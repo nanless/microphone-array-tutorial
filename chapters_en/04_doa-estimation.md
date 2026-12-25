@@ -119,6 +119,8 @@ $$X_1(f)X_2^*(f)=|X_2(f)|^2\,e^{-\mathrm{j}2\pi f\tau_0}.$$
 
 The cross-spectral phase $\angle\{X_1(f)X_2^*(f)\}=-2\pi f\tau_0$ is a straight line through the origin with slope $-2\pi\tau_0$ versus frequency $f$. For instance, at $\tau_0=58.3\ \mu\mathrm{s}$, the phase at $1\ \mathrm{kHz}$ and $2\ \mathrm{kHz}$ is roughly $-0.366\ \mathrm{rad}$ and $-0.733\ \mathrm{rad}$, respectively. When the inverse transform in Eq. (4-2) scans to $\tau=\tau_0$, the kernel $e^{+\mathrm{j}2\pi f\tau_0}$ flattens that negative phase slope to $0\ \mathrm{rad}$ across all bins so every frequency adds constructively in phase to build the main peak.
 
+In code, watch the conjugation order in `X1 * X2.conj()`: the conjugate belongs on reference channel `X2`. Writing `X1.conj() * X2` flips the phase slope to $+2\pi f\tau_0$, inverting the sign of both $\hat\tau_{12}$ and $\hat\theta$ so every right-side source is reported on the left.
+
 Real speech concentrates energy heavily in low-frequency formants: unweighted cross-correlation ($\Phi(f)=1$) preserves the source power spectrum $|X_2(f)|^2$, producing the shifted autocorrelation $R_{x_2x_2}(\tau-\tau_0)$ with a broad peak. The **Phase Transform (PHAT)** sets $\Phi(f)=1/|X_1(f)X_2^*(f)|$, flattening the in-band ($[-B,B]$) cross-spectral magnitude to unit modulus $e^{-\mathrm{j}2\pi f\tau_0}$ so every active bin votes equally (using normalized $\operatorname{sinc}(u)=\frac{\sin(\pi u)}{\pi u}$):
 
 $$\begin{aligned}
@@ -297,7 +299,7 @@ If an external convention measures angle from the array axis, replace $\arcsin$ 
 
 Implementing Eq. (4-4) accurately faces two main precision bottlenecks: **coarse integer sample grids** and **inter-channel phase mismatch**. At $f_s=16\ \mathrm{kHz}$, one sample period is $T_s=62.5\ \mu\mathrm{s}$; for a compact $d=4\ \mathrm{cm}$ spacing, stepping from lag $0$ to lag $1$ jumps directly from $0^\circ$ to $\arcsin(cT_s/d)\approx 32.4^\circ$. Two closed-form subsample refinement methods are standard:
 
-1. **Three-point parabolic local interpolation**: fits a quadratic parabola through an interior integer peak $l^*$ and its adjacent neighbors $R[l^*-1], R[l^*], R[l^*+1]$ to obtain the subsample offset $\Delta l$;
+1. **Three-point parabolic local interpolation**: fits a quadratic $q(t)=at^2+bt+c$ at local ticks $t\in\{-1,0,+1\}$ through $y_{-1}=R[l^*-1], y_0=R[l^*], y_{+1}=R[l^*+1]$. Solving gives $c=y_0$, $b=(y_{+1}-y_{-1})/2$, and $a=(y_{-1}-2y_0+y_{+1})/2$; setting $q'(t)=2at+b=0$ yields the vertex shift $\Delta l=-b/(2a)$ in line 1 of Eq. (4-5);
 2. **Frequency-domain $U_{\mathrm{zp}}$-fold zero-padded real trigonometric interpolation**: for the one-sided cross-spectrum $H_k$ ($k=0,\ldots,N/2$) of an even-$N$ real sequence, DC $k=0$ and the old Nyquist bin $k=N/2$ each appear once in the two-sided spectrum while interior conjugate pairs $k=1,\ldots,N/2-1$ appear in pairs.
 
 The continuous trigonometric interpolant $g(t)$ (with $t$ in original sample periods) and the three-point parabolic offset are
@@ -332,6 +334,38 @@ Let us trace the complete numerical pipeline in Figure 12—from waveform shift 
 - **Figure 12(a) — Zoomed two-channel waveforms**: Displays the $2.0$–$2.5\ \mathrm{ms}$ window for $d=4\ \mathrm{cm}$ and true $\theta=30^\circ$, where theoretical $\tau_0=d\sin 30^\circ/c=0.02/343\approx 58.309\ \mu\mathrm{s}$ ($\approx 0.933$ samples at $16\ \mathrm{kHz}$). The blue circle curve (Mic 2) arrives earlier, while the red square curve (Mic 1) shifts rightward by roughly $58\ \mu\mathrm{s}$.
 - **Figure 12(b) — GCC-PHAT curve on the $16\times$ refined grid**: Vertical dotted gray lines mark original integer sample ticks ($62.5\ \mu\mathrm{s}$ spacing), and green dash-dotted lines bracket the visible region $\pm d/c\approx\pm 116.6\ \mu\mathrm{s}$. Raw integer peak picking can only choose lag $1$ ($62.5\ \mu\mathrm{s}\Rightarrow 32.4^\circ$); $16\times$ trigonometric interpolation refines the step to $\Delta\tau=62.5/16=3.90625\ \mu\mathrm{s}$, placing the red triangle peak at fine index $15$, $\hat\tau_{12}=15\Delta\tau=58.59375\ \mu\mathrm{s}$ (annotated $58.6\ \mu\mathrm{s}$, or $0.9375$ samples), close to the $58.3\ \mu\mathrm{s}$ true-delay line.
 - **Figure 12(c) — Plane-wave geometry and angle inversion**: Substituting $\tau_{\mathrm{est}}=58.59375\ \mu\mathrm{s}$ into Eq. (4-4) yields $\hat\theta=\arcsin(343\,\tau_{\mathrm{est}}/0.04)\approx 30.16^\circ$, deviating from the $30^\circ$ truth by only about $0.16^\circ$.
+
+**6-step executable GCC-PHAT checklist**: Without reading the advanced boundary note above, these six steps (roughly 20 lines of pure NumPy) implement a complete wrap-safe, floor-protected, subsample dual-mic localizer:
+
+```python
+import numpy as np
+
+def gcc_phat_doa(x1, x2, fs, d, c=343.0, eps=1e-12):
+    n1, n2 = len(x1), len(x2)
+    # 1. Zero-pad to Nfft >= N1 + N2 - 1 so positive and negative lags never wrap
+    nfft = 1 << (n1 + n2 - 2).bit_length()
+    # 2. One-sided real FFT and cross-spectrum (conjugate X2 to preserve sign)
+    G = np.fft.rfft(x1, n=nfft) * np.fft.rfft(x2, n=nfft).conj()
+    # 3. PHAT whitening with relative denominator floor for weak bins
+    G_phat = G / np.maximum(np.abs(G), eps * (np.max(np.abs(G)) + eps))
+    # 4. Inverse FFT and prepend tail negative lags onto [-(N2-1), +(N1-1)]
+    cc = np.fft.irfft(G_phat, n=nfft)
+    cc = np.concatenate([cc[nfft - (n2 - 1):], cc[:n1]])
+    lags = np.arange(-(n2 - 1), n1)
+    # 5. Crop to visible region |lag|/fs <= d/c and refine peak via 3-point parabola
+    max_lag = int(np.floor(fs * d / c))
+    mask = np.abs(lags) <= max_lag
+    cc_vis, lags_vis = cc[mask], lags[mask]
+    idx = int(np.argmax(cc_vis))
+    delta = 0.0
+    if 0 < idx < len(cc_vis) - 1:
+        denom = 2.0 * (cc_vis[idx - 1] - 2.0 * cc_vis[idx] + cc_vis[idx + 1])
+        if abs(denom) > 1e-15:
+            delta = (cc_vis[idx - 1] - cc_vis[idx + 1]) / denom
+    # 6. Convert lag to seconds and invert azimuth via Eq. (4-4)
+    tau_12 = (lags_vis[idx] + delta) / fs
+    return tau_12, float(np.degrees(np.arcsin(np.clip(c * tau_12 / d, -1.0, 1.0))))
+```
 
 **Four-microphone subsample delay table**: Extending this fractional delay to a multichannel array, take a $4$-element ULA at $x=0,0.04,0.08,0.12\ \mathrm{m}$ with far-field source $\theta=30^\circ$, $c=343\ \mathrm{m/s}$, and $f_s=16\ \mathrm{kHz}$, so the inter-element delay is again $58.309\ \mu\mathrm{s}$ ($0.932945$ samples). To causally delay the earlier channels (Mics 2–4) into phase alignment with the latest-arriving Mic 1, the relative arrival times and required causal compensation delays are:
 
@@ -380,7 +414,7 @@ Exploiting this sparsity, **DUET (Degenerate Unmixing Estimation Technique)** by
 
 $$\hat\delta(k,\ell)=-\frac{1}{2\pi f_k}\arg\!\left(\frac{X_2(k,\ell)}{X_1(k,\ell)}\right)\quad(f_k>0).$$
 
-Note that $\hat\delta=\tau_{21}=-\tau_{12}$, and sensor spacing must stay below half the shortest wavelength to avoid phase wrapping. DUET then accumulates a power-weighted smoothed 2D histogram on the $(\alpha,\delta)$ plane with weights $|X_1 X_2|^p f_k^q$.
+Using the symmetric mapping $\hat\alpha=\hat a-\hat a^{-1}$ instead of raw ratio $\hat a$ keeps left and right sources balanced on the histogram axis: equal amplitude $\hat a=1$ maps to $0$, and swapping channels ($\hat a\mapsto 1/\hat a$) simply flips the sign (e.g., $2-1/2=+1.5$ vs. $1/2-2=-1.5$) instead of cramping $(0,1)$ against $(1,\infty)$. Note that $\hat\delta=\tau_{21}=-\tau_{12}$, and sensor spacing must stay below half the shortest wavelength to avoid phase wrapping. DUET then accumulates a power-weighted smoothed 2D histogram on the $(\alpha,\delta)$ plane with weights $|X_1 X_2|^p f_k^q$.
 
 The histogram can form several peaks when sources have distinguishable attenuation and delay pairs and each dominates enough bins. Two sources with the same attenuation and delay fall in the same cluster. Strong reverberation can reduce the number of bins dominated by one source, broadening the clusters or making them overlap.
 
@@ -397,7 +431,9 @@ R^{\mathrm{PHAT}}_{x_ix_j}\!\big(\tau_{ij}(\vec r)\big).\tag{4-6}$$
 
 Here the near-field predicted arrival-time difference is $\tau_{ij}(\vec r)=(d_i(\vec r)-d_j(\vec r))/c$, where $d_m(\vec r)=\|\vec r_m-\vec r\|$ is the Euclidean distance from candidate point $\vec r$ to Microphone $m$. Fixing a non-degenerate range difference for one pair traces one branch of a hyperbola in the plane (§4.4).
 
-Why is Eq. (4-6)—a sum of cross-correlations over distinct pairs $i<j$—called Steered Response **Power**? Start with just $M=2$ microphones and expand $(a+b)(a^*+b^*)=|a|^2+|b|^2+2\operatorname{Re}\{ab^*\}$. Plugging in delay-compensated whitened spectra $a=\tilde X_1(f)e^{+\mathrm{j}2\pi ft_1(\vec r)}$ and $b=\tilde X_2(f)e^{+\mathrm{j}2\pi ft_2(\vec r)}$ with $t_1-t_2=\tau_{12}(\vec r)$ yields
+Why is Eq. (4-6)—a sum of cross-correlations over distinct pairs $i<j$—called Steered Response **Power**? First check the positive phase-advance sign: sound traveling from $\vec r$ to Mic $m$ undergoes propagation lag $t_m(\vec r)=d_m(\vec r)/c$, multiplying its spectrum by $e^{-\mathrm{j}2\pi ft_m(\vec r)}$. Steering to $\vec r$ therefore applies the **phase-advance kernel** $e^{+\mathrm{j}2\pi ft_m(\vec r)}$ to cancel every channel's lag and align the direct wave in phase.
+
+Start with $M=2$ microphones and expand $(a+b)(a^*+b^*)=|a|^2+|b|^2+2\operatorname{Re}\{ab^*\}$. Plugging in phase-advanced whitened spectra $a=\tilde X_1(f)e^{+\mathrm{j}2\pi ft_1(\vec r)}$ and $b=\tilde X_2(f)e^{+\mathrm{j}2\pi ft_2(\vec r)}$ with $t_1-t_2=\tau_{12}(\vec r)$ yields
 
 $$|a+b|^2=\underbrace{|a|^2+|b|^2}_{2\text{ (position-independent)}}+2\operatorname{Re}\!\Bigl\{\tilde X_1(f)\tilde X_2^*(f)e^{+\mathrm{j}2\pi f\tau_{12}(\vec r)}\Bigr\}.$$
 
@@ -421,7 +457,7 @@ A concrete living-room example shows how multi-pair voting rescues a fooled pair
 
 The other $5$ pairs have different orientations, so the reflection scatters to an average score of $0.25$ at $+45^\circ$ while all five score $0.75$ at $0^\circ$. Summing all $6$ pairs yields $0.70+5\times 0.75=\mathbf{4.45}$ at $0^\circ$ versus $0.85+5\times 0.25=\mathbf{2.10}$ at $+45^\circ$, recovering the true direction; see [§9.4](09_source-tracking.md#sec-9-4) for feeding multi-peak extractions into a tracker.
 
-The reference [SRP-PHAT implementation](../codes/chapters/ch04/core/doa.py) (`srp_phat`) performs far-field azimuth scanning by summing cross-terms directly over the supplied $F$ nonnegative frequency bins and $L$ STFT frames, using far-field plane-wave predicted delays $\tau_{ij}(\theta)=-(\vec r_i-\vec r_j)^\top\vec u(\theta)/c$. Writing $G_{ij}(k,\ell)=X_i(k,\ell)X_j^*(k,\ell)$ and normalized cross-spectra $\tilde G_{\mathrm{PHAT},ij}(k,\ell)$ (shortened to $G,\tilde G_{\mathrm{PHAT}}$ inside the equation):
+The reference [SRP-PHAT implementation](../codes/chapters/ch04/core/doa.py) (`srp_phat`) performs far-field azimuth scanning by summing cross-terms directly over the supplied $F$ nonnegative frequency bins and $L$ STFT frames, using far-field plane-wave predicted delays $\tau_{ij}(\theta)=-(\vec r_i-\vec r_j)^\top\vec u(\theta)/c$. Let $B=M(M-1)/2$ denote the total number of unordered microphone pairs (distinct from the signal bandwidth $B$ in §4.2), $G_{ij}(k,\ell)=X_i(k,\ell)X_j^*(k,\ell)$ the raw cross-spectrum, and $\tilde G_{\mathrm{PHAT},ij}(k,\ell)$ its whitened version (shortened to $G,\tilde G_{\mathrm{PHAT}}$ below):
 
 $$\begin{aligned}
 g_{ij}&=\max_{k,\ell}|G_{ij}(k,\ell)|,\\
@@ -438,6 +474,8 @@ S(\theta)&=\frac1B\sum_{i<j}C_{ij}(\theta).
 \end{aligned}\tag{4-7}$$
 
 Comparing Eq. (4-7) with the continuous power expansion, note three implementation details: first, it normalizes per frame with hard-gated PHAT before averaging across frames; second, it averages one-sided bins equally without doubling interior positive bins; third, the denominators remain fixed at $L,F,B$ even when weak bins are gated to zero, so callers should verify peak prominence rather than trusting `argmax` on a flat score array.
+
+In NumPy, Eq. (4-7) vectorizes cleanly in three steps without nested loops: pack the frame-averaged whitened cross-spectra into `G_bar` of shape `(B, F)`; precompute the phase-advance table `V` across $N_g$ candidate angles with shape `(N_g, B, F)`; then evaluate all grid scores at once via `S = np.einsum("bf,gbf->g", G_bar, V).real / (B * F)`.
 
 **Three classical acceleration families for SRP-PHAT**. Brute-force full-grid scanning costs $O(N_{\mathrm{grid}}B)$ (via IFFT lookup) or $O(N_{\mathrm{grid}}BF)$ (direct frequency sum), which becomes heavy in 3D rooms or large arrays. Practical systems rely on three acceleration strategies:
 
@@ -599,7 +637,7 @@ Unpacking the error propagation and weighting matrices of both stages in Eq. (4-
 
     Because $d_i^0$ are initially unknown, implementations first compute a preliminary estimate $\hat{\vec\xi}_1^{(0)}$ using $\mathbf W_{\mathrm{Chan}}\approx\mathbf Q$, form $\hat{\mathbf B}$ from its implied distances, and run one refinement pass with $\hat{\mathbf W}_{\mathrm{Chan}}=c^2\hat{\mathbf B}\mathbf Q\hat{\mathbf B}$, simultaneously obtaining the covariance estimate $\operatorname{Cov}(\hat{\vec\xi}_1)\approx(\mathbf G^\top\hat{\mathbf W}_{\mathrm{Chan}}^{-1}\mathbf G)^{-1}$.
 
-2. **Stage-2 quadratic constraint and square-root failure boundary**: Stage 1 treats $R_1$ and $\vec p$ as independent variables, so noisy solutions violate $R_1^2=\|\vec p-\vec r_1\|^2$. Define relative coordinates $\vec\delta=\vec p-\vec r_1=[\delta_x,\delta_y]^\top$ and stack the squared Stage-1 estimates into $\vec y_2=[(\hat\delta_x^{(1)})^2,\,(\hat\delta_y^{(1)})^2,\,(\hat R_1^{(1)})^2]^\top$. Denoting Stage-1 error by $\vec e_1=[e_x,e_y,e_R]^\top$, expand each squared difference:
+2. **Stage-2 quadratic constraint and square-root failure boundary**: Stage 1 treats $R_1$ and $\vec p$ as independent variables, so noisy solutions violate $R_1^2=\|\vec p-\vec r_1\|^2$. Define relative coordinates $\vec\delta=\vec p-\vec r_1=[\delta_x,\delta_y]^\top$ and stack the squared Stage-1 estimates into $\vec y_2=[(\hat\delta_x^{(1)})^2,\,(\hat\delta_y^{(1)})^2,\,(\hat R_1^{(1)})^2]^\top$. Here $\mathbf G_2$ encodes three linear equations in $[\delta_x^2,\delta_y^2]^\top$: the first two keep $\delta_x^2\approx(\hat\delta_x^{(1)})^2$ and $\delta_y^2\approx(\hat\delta_y^{(1)})^2$, while the third restores the Pythagorean constraint $\delta_x^2+\delta_y^2\approx(\hat R_1^{(1)})^2$. Denoting Stage-1 error by $\vec e_1=[e_x,e_y,e_R]^\top$, expand each squared difference:
 
     $$\begin{aligned}
     \mathbf G_2&=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix}\in\mathbb R^{3\times 2},\\
@@ -643,7 +681,7 @@ Eq. (4-12) reveals two physical levers:
 - **Aperture lever $1/d$**: at broadside ($\theta=0^\circ$) with $d=4\ \mathrm{cm}$, $\sigma_\tau=10\ \mu\mathrm{s}$ translates to roughly $4.9^\circ$ standard deviation; doubling the spacing halves the angular standard deviation.
 - **Azimuth-cosine lever $1/|\cos\theta|$**: at $\theta=60^\circ$, $\cos 60^\circ=0.5$ doubles the standard deviation and quadruples variance; near endfire ($\theta\to\pm 90^\circ$), linearization breaks down and one should evaluate Eq. (4-4) and the visible region directly.
 
-On 3D horizontal planar arrays (such as tabletop circular or rectangular arrays), elevation suffers severe **Vertical Dilution of Precision (VDOP)**. Differentiating $u_z=\sin\phi_{\mathrm{el}}=\sqrt{1-u_x^2-u_y^2}$ gives $\mathrm{d}\phi_{\mathrm{el}}=-(u_x\mathrm{d}u_x+u_y\mathrm{d}u_y)/(\sin\phi_{\mathrm{el}}\cos\phi_{\mathrm{el}})$.
+On 3D horizontal planar arrays (such as tabletop circular or rectangular arrays), elevation suffers severe **Vertical Dilution of Precision (VDOP)**. Differentiating $u_z^2=\sin^2\phi_{\mathrm{el}}=1-u_x^2-u_y^2$ gives $2\sin\phi_{\mathrm{el}}\cos\phi_{\mathrm{el}}\,\mathrm{d}\phi_{\mathrm{el}}=-2u_x\mathrm{d}u_x-2u_y\mathrm{d}u_y$; canceling the factor $2$ yields $\mathrm{d}\phi_{\mathrm{el}}=-(u_x\mathrm{d}u_x+u_y\mathrm{d}u_y)/(\sin\phi_{\mathrm{el}}\cos\phi_{\mathrm{el}})$.
 
 As a source approaches the array plane ($\phi_{\mathrm{el}}\to 0^\circ$), $\sin\phi_{\mathrm{el}}\to 0$ drives elevation error amplification toward infinity. Purely planar arrays therefore measure horizontal azimuth reliably, whereas accurate low-elevation estimation requires physical vertical aperture.
 
@@ -699,7 +737,9 @@ $$\begin{aligned}
 &\quad + O\bigl(\rho^2\|\vec r_m\|_2^3\bigr).
 \end{aligned}$$
 
-Rationalization eliminates $1/\rho$ catastrophic cancellation and holds identically for all $\rho \ge 0$. At $\rho = 0$, it reduces smoothly to the far-field plane-wave path difference $-\vec r_m^\top\vec u$, while its derivative with respect to $\rho$ remains the finite constant $\frac{1}{2}\bigl(\|\vec r_m\|_2^2 - (\vec r_m^\top\vec u)^2\bigr)$ on the far-field boundary $\rho=0$ with no $r\to\infty$ singularity (vanishing only at geometries such as ULA endfire where transverse aperture collapses and curvature information disappears).
+Rationalization eliminates $1/\rho$ catastrophic cancellation and holds identically for all $\rho \ge 0$. At $\rho = 0$, it reduces smoothly to the far-field plane-wave path difference $-\vec r_m^\top\vec u$, while its derivative with respect to $\rho$ remains the finite constant $\frac{1}{2}\bigl(\|\vec r_m\|_2^2 - (\vec r_m^\top\vec u)^2\bigr)=\frac{1}{2}r_{m,\perp}^2$.
+
+By the Pythagorean theorem, $\|\vec r_m\|_2^2-(\vec r_m^\top\vec u)^2$ is simply the squared **perpendicular distance** $r_{m,\perp}^2$ from Mic $m$ to the source line-of-sight axis. There is no $r\to\infty$ singularity; curvature information vanishes only when transverse aperture collapses (such as ULA endfire, where $r_{m,\perp}=0$).
 
 Consequently, 2D search or Gauss–Newton optimization over the compact box $(\theta,\rho)\in[-\pi/2,\pi/2]\times[0,\rho_{\max}]$ ($\rho_{\max}=1/r_{\min}$) covers far-field ($\rho=0$) and near-field ($\rho>0$) sources seamlessly, bridging Chapter 4 DOA directly to [near-field acoustic imaging in Chapter 12](12_acoustic-imaging.md#sec-12-2) and [acoustic distance bubbles in Chapter 15](15_target-extraction-diarization.md#sec-15-3).
 
@@ -717,7 +757,7 @@ At $4\ \mathrm{kHz}$, this induces $[+7.48^\circ,0^\circ,+8.27^\circ]$ of curvat
 
 Beam-scanning methods form the $M\times M$ sample spatial covariance matrix $\hat{\mathbf R}_{xx}=\frac{1}{L}\sum_{\ell=1}^{L}\vec x_\ell\vec x_\ell^H$ from $L$ STFT snapshots $\vec x_\ell=\vec x(f_k,\ell)$ at a fixed narrowband bin $f_k$, steer a spatial filter across each candidate direction $\theta$, and record the output power spectrum (omitting the fixed bin argument $f_k$ below).
 
-**Conventional beam scanning (Bartlett spatial spectrum)**. Applies matched steering weights for delay-and-sum scanning. In unnormalized form $\vec w=\vec a(\theta)$:
+**Conventional beam scanning (Bartlett spatial spectrum)**. Applying complex weights $\vec w$ yields per-frame output $y_\ell=\vec w^H\vec x_\ell$, whose average output power is $\frac{1}{L}\sum_{\ell=1}^L |y_\ell|^2=\frac{1}{L}\sum_{\ell=1}^L \vec w^H\vec x_\ell\vec x_\ell^H\vec w=\vec w^H\hat{\mathbf R}_{xx}\vec w$. Setting unnormalized delay-and-sum weights $\vec w=\vec a(\theta)$ gives:
 
 $$P_B(\theta)=\vec a^H(\theta)\hat{\mathbf R}_{xx}\vec a(\theta).\tag{4-14}$$
 
@@ -754,7 +794,7 @@ $$P_C(\theta)=\frac{1}{\vec a^H(\theta)\hat{\mathbf R}_{xx}^{-1}\vec a(\theta)}.
 
 When scanning away from a true source, the optimizer uses remaining degrees of freedom to attenuate the true source and depress $P_C(\theta)$; when scanning onto a true source, the distortionless constraint forces it to pass the source, forming a sharp peak.
 
-When snapshot count $L<M$, $\hat{\mathbf R}_{xx}$ is singular, so practical code applies diagonal loading and solves linear systems instead of explicit matrix inversion. Always distinguish power-dimensioned **absolute loading** $\hat{\mathbf R}_{xx}+\varepsilon\mathbf I$ from scale-invariant dimensionless **relative loading** $\hat{\mathbf R}_{xx}+\alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\hat{\mathbf R}_{xx})}{M}\mathbf I$.
+When snapshot count $L<M$, $\hat{\mathbf R}_{xx}$ is singular, so practical code applies diagonal loading and solves linear systems instead of explicit inversion: stack grid steering columns into `A_grid`, compute `R_inv_A = np.linalg.solve(R_dl, A_grid)`, then form `q = np.sum(A_grid.conj() * R_inv_A, axis=0).real` and `P_C = 1.0 / q`. Always distinguish power-dimensioned **absolute loading** $\hat{\mathbf R}_{xx}+\varepsilon\mathbf I$ from scale-invariant dimensionless **relative loading** $\hat{\mathbf R}_{xx}+\alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\hat{\mathbf R}_{xx})}{M}\mathbf I$.
 
 Also distinguish the loaded Capon score from physical output power. Write $\mathbf R_{\mathrm{dl}}=\hat{\mathbf R}_{xx}+\varepsilon\mathbf I$ and weights $\vec w_\varepsilon=\mathbf R_{\mathrm{dl}}^{-1}\vec a/(\vec a^H\mathbf R_{\mathrm{dl}}^{-1}\vec a)$.
 
@@ -766,12 +806,17 @@ With $\hat{\mathbf R}_{xx}=\operatorname{diag}(1,9)$, $\vec a=[1,1]^\top$, and $
 
 **Inputs and convention**: Consider an $M=2$ half-wavelength ULA ($\vec a(\theta)=[1,e^{+\mathrm{j}\pi\sin\theta}]^\top$) with one source at $\theta=0^\circ$ (power $1$) and independent per-channel white noise variance $\sigma^2=0.25$ (input SNR $6.02\ \mathrm{dB}$). The ideal population covariance is $\hat{\mathbf R}_{xx}=\vec a_0\vec a_0^H+0.25\mathbf I=\begin{bmatrix}1.25&1\\1&1.25\end{bmatrix}$.
 
-**Bartlett spectrum (Eq. 4-14)**: At $\theta=0^\circ$ ($\vec a_0=[1,1]^\top$), $P_B(0^\circ)=\mathbf{4.5}$; at $\theta=30^\circ$ ($\vec a_{30}=[1,+\mathrm{j}]^\top$), $P_B(30^\circ)=1.25+1.25=\mathbf{2.5}$, yielding a peak-to-valley ratio of only $4.5/2.5=1.8$ ($2.55\ \mathrm{dB}$).
+**Bartlett spectrum (Eq. 4-14)**: Expanding the $2\times 2$ products explicitly:
+
+- At $\theta=0^\circ$ ($\vec a_0=[1,1]^\top$): $[1,1]\begin{bmatrix}1.25&1\\1&1.25\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=[2.25,2.25]\begin{bmatrix}1\\1\end{bmatrix}=\mathbf{4.5}$;
+- At $\theta=30^\circ$ ($\vec a_{30}=[1,+\mathrm{j}]^\top$, $\vec a_{30}^H=[1,-\mathrm{j}]$): $[1,-\mathrm{j}]\begin{bmatrix}1.25&1\\1&1.25\end{bmatrix}\begin{bmatrix}1\\\mathrm{j}\end{bmatrix}=(1.25+\mathrm{j})+(-\mathrm{j}+1.25)=\mathbf{2.5}$.
+
+This yields a peak-to-valley ratio of only $4.5/2.5=1.8$ ($2.55\ \mathrm{dB}$).
 
 **Capon spectrum (Eq. 4-15)**: $\det\hat{\mathbf R}_{xx}=1.25^2-1=0.5625$ and $\hat{\mathbf R}_{xx}^{-1}=\frac{1}{0.5625}\begin{bmatrix}1.25&-1\\-1&1.25\end{bmatrix}$.
 
-- At $\theta=0^\circ$: $q(0^\circ)=0.5/0.5625=8/9\implies P_C(0^\circ)=\mathbf{1.125}$ (signal power $1$ plus averaged white noise $0.125$);
-- At $\theta=30^\circ$: $q(30^\circ)=2.5/0.5625=40/9\implies P_C(30^\circ)=9/40=\mathbf{0.225}$.
+- At $\theta=0^\circ$: numerator $[1,1]\begin{bmatrix}1.25&-1\\-1&1.25\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=0.5$, giving $q(0^\circ)=0.5/0.5625=8/9\implies P_C(0^\circ)=\mathbf{1.125}$ (signal power $1$ plus averaged white noise $0.125$);
+- At $\theta=30^\circ$: numerator $[1,-\mathrm{j}]\begin{bmatrix}1.25&-1\\-1&1.25\end{bmatrix}\begin{bmatrix}1\\\mathrm{j}\end{bmatrix}=2.5$, giving $q(30^\circ)=2.5/0.5625=40/9\implies P_C(30^\circ)=9/40=\mathbf{0.225}$.
 
 Capon widens the peak-to-valley ratio to $1.125/0.225=\mathbf{5.0}$ ($6.99\ \mathrm{dB}$). At $30^\circ$, the optimal weight $\vec w_{\mathrm{opt}}=[0.5-0.4\mathrm{j},\,-0.4+0.5\mathrm{j}]^\top$ drives the complex response at the true $0^\circ$ source down to $0.1-0.1\mathrm{j}$ (power gain $0.02$), striking the minimum-total-power trade-off between suppressing $0^\circ$ leakage and limiting white-noise amplification.
 
@@ -798,7 +843,7 @@ Scanning candidate angle $\theta$ is like waving a fixed-length stick (candidate
 
 Turning that geometric picture into an algorithm gives the three steps of MUSIC:
 
-1. Perform Hermitian eigendecomposition on the $M\times M$ sample covariance $\hat{\mathbf R}_{xx}$ with eigenvalues ordered **descending**: the leading $K$ eigenvectors span the **signal subspace** $\mathbf E_s\in\mathbb C^{M\times K}$, and the trailing $M-K$ eigenvectors span the **noise subspace** $\mathbf E_n\in\mathbb C^{M\times(M-K)}$ (requiring $K<M$);
+1. Perform Hermitian eigendecomposition on the $M\times M$ sample covariance $\hat{\mathbf R}_{xx}$ with eigenvalues ordered **descending**: the leading $K$ eigenvectors span the **signal subspace** $\mathbf E_s\in\mathbb C^{M\times K}$, and the trailing $M-K$ eigenvectors span the **noise subspace** $\mathbf E_n\in\mathbb C^{M\times(M-K)}$ (requiring $K<M$). Watch out for the **ascending-order trap** in `vals, vecs = np.linalg.eigh(R_hat)`: NumPy returns eigenvalues from smallest to largest, so the $M-K$ noise eigenvectors sit first as `E_n = vecs[:, :M - K]` (or reverse columns via `vecs = vecs[:, ::-1]` first); slicing the wrong end swaps signal and noise subspaces completely;
 2. Under an ideal array manifold and spatially white noise, every true steering vector lies strictly inside the signal subspace and is orthogonal to the noise subspace;
 3. Scan candidate directions $\theta$ and define the pseudospectrum as the reciprocal of the squared projection norm onto the noise subspace:
 
@@ -856,17 +901,17 @@ Figure 95 illustrates both core subspace mechanisms side by side: under ideal wh
 3. **Check true direction $0^\circ$**: $\vec a^H(0^\circ)\vec e_2=0$ and $\vec a^H(0^\circ)\vec e_3=0$; the denominator vanishes identically and the pseudospectrum diverges to infinity.
 4. **Compare off-source angle $30^\circ$**: With $\vec a_{30}=[1,+\mathrm{j},-1]^\top$, $\vec a_{30}^H\vec e_2=(1+\mathrm{j})/\sqrt 2$ (squared modulus $1$) and $\vec a_{30}^H\vec e_3=(3-\mathrm{j})/\sqrt 6$ (squared modulus $5/3$), so the denominator equals $8/3$ and $P_{\mathrm{MU}}(30^\circ)=3/8=0.375$.
 
-**Coherent multipath rank collapse and Forward–Backward Spatial Smoothing (FSS / FBSS)**. When a reflection is a delayed copy of direct sound, $S_2(f)=q(f)S_1(f)$, normalizing direct-path power to $\mathbb E[|S_1(f)|^2]=1$ yields source covariance $\mathbf R_{ss}=\begin{bmatrix}1&q^*\\q&|q|^2\end{bmatrix}$ with determinant $|q|^2-|q|^2=0$ and rank $1$. Both directions merge into one composite vector and standard MUSIC fails.
+**Coherent multipath rank collapse and Forward–Backward Spatial Smoothing (FSS / FBSS)**. When a reflection is a delayed copy of direct sound, $S_2(f)=q(f)S_1(f)$, normalizing direct-path power to $\mathbb E[|S_1(f)|^2]=1$ yields source covariance $\mathbf R_{ss}=\begin{bmatrix}1&q^*\\q&|q|^2\end{bmatrix}$ with determinant $|q|^2-|q|^2=0$ and rank $1$. Returning to the 3D room picture, the 2D floor spanned by two independent sources collapses into a single 1D stick—the noise subspace expands to swallow both true steering directions, so standard MUSIC fails.
 
 In practice, this collapse is deceptively convincing: consider two half-wavelength mics receiving equal-amplitude in-phase $0^\circ$ direct sound plus a $30^\circ$ specular reflection ($\vec v=[2,\,1+\mathrm{j}]^\top$). Single-frequency covariance still has strict rank $1$, unit coherence magnitude, and eigenvalue ratio $61$ under $0.1\mathbf I_2$ white noise—looking just like a clean single source—yet single-source MUSIC places a $17.49$ false peak at **$14.48^\circ$** while both true angles score only $3.0$ (full calculation and WAV check in [E04-20](#e04-20)). High single-bin coherence never rules out a strong specular reflection.
 
-How do we break that phase lock? Intuitively, slicing a uniform linear array into overlapping shifted subarrays advances each incoming wave by an *angle-dependent* phase step from one subarray to the next; averaging subarray covariances decorrelates the locked cross-terms and reopens a full-rank signal subspace.
+How do we break that phase lock? Since time snapshots stay locked together, we **slide across space to create pseudo-snapshots**: slicing a uniform linear array into overlapping shifted subarrays advances each incoming wave by an *angle-dependent* phase step from one subarray to the next; averaging subarray covariances decorrelates the locked cross-terms and reopens a full-rank signal subspace.
 
 A minimal 4-mic check makes this tangible (full calculation in [E04-04](#e04-04)): two in-phase coherent sources at $\mp 30^\circ$ produce the rank-$1$ composite vector $\vec v=[2,0,-2,0]^\top$. Slicing the first $3$ elements $\vec u_1=[2,0,-2]^\top$ and last $3$ elements $\vec u_2=[0,-2,0]^\top$ gives two orthogonal vectors whose average $\frac{1}{2}(\vec u_1\vec u_1^H+\vec u_2\vec u_2^H)$ has eigenvalues $[4,2,0]$, restoring rank $2$.
 
 Formally, **Forward Spatial Smoothing (FSS)** by [Shan, Wax, and Kailath (*IEEE TASSP*, 1985)](https://doi.org/10.1109/TASSP.1985.1164649) partitions an $M$-element ULA into $L$ overlapping $P$-element subarrays ($P=M-L+1$). Define inter-element phase steps $\psi_k=\frac{2\pi d}{\lambda}\sin\theta_k$ and the unitary diagonal matrix $\mathbf D=\operatorname{diag}(e^{+\mathrm{j}\psi_1},\ldots,e^{+\mathrm{j}\psi_K})$ (obeying $\mathbf D^H=\mathbf D^{-1}$).
 
-Shifting right by $l-1$ elements multiplies column $k$ by $e^{+\mathrm{j}(l-1)\psi_k}$, so the $l$-th subarray manifold obeys $\mathbf A^{(l)}=\mathbf A_P\mathbf D^{l-1}$ ($l=1,\ldots,L$). Using $(\mathbf D^{l-1})^H=\mathbf D^{-(l-1)}$ and averaging across all $L$ subarrays gives
+Shifting right by $l-1$ elements multiplies column $k$ by $e^{+\mathrm{j}(l-1)\psi_k}$, so the $l$-th subarray manifold obeys $\mathbf A^{(l)}=\mathbf A_P\mathbf D^{l-1}$ ($l=1,\ldots,L$, with $\mathbf A_P\in\mathbb C^{P\times K}$, $\mathbf R_{\mathrm f}\in\mathbb C^{P\times P}$, and $\overline{\mathbf R}_{ss}\in\mathbb C^{K\times K}$). Using $(\mathbf D^{l-1})^H=\mathbf D^{-(l-1)}$ and averaging across all $L$ subarrays gives
 
 $$\begin{aligned}
 \mathbf R_{\mathrm f}
@@ -876,7 +921,9 @@ $$\begin{aligned}
 &=\frac{1}{L}\sum_{l=1}^{L}\mathbf D^{l-1}\mathbf R_{ss}\mathbf D^{-(l-1)}.
 \end{aligned}$$
 
-For $K$ fully coherent sources ($\mathbf R_{ss}=\vec c\vec c^H$, $c_k\ne 0$), define the $L\times K$ Vandermonde matrix $[\mathbf V_L]_{l,k}=(e^{+\mathrm{j}\psi_k})^{l-1}$ ($l=1,\ldots,L$) and stack shifted amplitude columns into $\mathbf C_{\mathrm f}$ to write the smoothed source covariance in Gram form:
+In code, there is no need to re-slice raw waveforms—simply average the $L$ diagonal $P\times P$ sub-blocks of the full $M\times M$ sample covariance: `R_f = sum(R_hat[l:l + P, l:l + P] for l in range(L)) / L`.
+
+For $K$ fully coherent sources ($\mathbf R_{ss}=\vec c\vec c^H$, $c_k\ne 0$), define the $L\times K$ Vandermonde matrix $[\mathbf V_L]_{l,k}=(e^{+\mathrm{j}\psi_k})^{l-1}$ ($l=1,\ldots,L$) and stack shifted amplitude columns into $\mathbf C_{\mathrm f}\in\mathbb C^{K\times L}$ to write the smoothed source covariance in Gram form:
 
 $$\begin{aligned}
 \mathbf C_{\mathrm f}
@@ -895,6 +942,8 @@ Exploiting ULA centrosymmetry, **Forward–Backward Spatial Smoothing (FBSS)** b
 Thus the manifold obeys $\mathbf J\vec a_P^*(\theta)=e^{-\mathrm{j}(P-1)\psi}\vec a_P(\theta)$, or in matrix form $\mathbf J\mathbf A_P^*=\mathbf A_P\mathbf D^{-(P-1)}$. Averaging $\mathbf R_{\mathrm f}$ with its conjugate-reversed copy gives
 
 $$\mathbf R_{\mathrm{fb}}=\frac{1}{2}\big(\mathbf R_{\mathrm f}+\mathbf J\mathbf R_{\mathrm f}^*\mathbf J\big).\tag{4-18}$$
+
+Here $\mathbf R_{\mathrm{fb}}\in\mathbb C^{P\times P}$. In NumPy, pre- and post-multiplying by $\mathbf J$ simply flips rows and columns simultaneously without constructing $\mathbf J$: `R_fb = 0.5 * (R_f + np.flip(R_f.conj(), axis=(0, 1)))`.
 
 Using $(\mathbf A_P\overline{\mathbf R}_{ss}\mathbf A_P^H)^*=\mathbf A_P^*\overline{\mathbf R}_{ss}^*(\mathbf A_P^*)^H$, $\mathbf J^H=\mathbf J$, $\mathbf J\mathbf A_P^*=\mathbf A_P\mathbf D^{-(P-1)}$, and $\mathbf D^*=\mathbf D^{-1}$ step by step (combining exponents $-(P-1)-(l-1)=-(P+l-2)$):
 
@@ -925,6 +974,8 @@ $$\begin{aligned}
 c_r&=\sum_{n-m=r}Q_{mn}\quad\big(-(M-1)\le r\le M-1\big),\\
 p(z)&=z^{M-1}f(z)=z^{M-1}\sum_{r=-(M-1)}^{M-1}c_r z^r=0.
 \end{aligned}\tag{4-19}$$
+
+Two NumPy details prevent sign bugs: diagonal sum $r=n-m$ matches `np.diagonal(Q, offset=r).sum()`, and `np.roots(coeffs)` expects **descending powers** (`coeffs = [np.diagonal(Q, offset=r).sum() for r in range(M - 1, -M, -1)]`); reversing the order yields reciprocal roots and flips every estimated angle.
 
 **Step 2 — Conjugate symmetry of coefficients**. Because $\mathbf Q=\mathbf E_n\mathbf E_n^H$ is Hermitian ($Q_{mn}=Q_{nm}^*$), swapping summation indices $(m,n)$ proves $c_{-r}=c_r^*$ in one line:
 
@@ -974,11 +1025,11 @@ Checking Worked Example 4-4's $M=3$ half-wavelength ULA with a $0^\circ$ source 
 
 When an array possesses **shift-invariant subarrays** (such as the first $P$ elements and last $P$ elements of a ULA displaced by $\Delta d$), ESPRIT ([Roy and Kailath, *IEEE TASSP*, 1989](https://doi.org/10.1109/29.32276)) bypasses grid search and recovers all DOAs in closed form from the eigenvalues of a $K\times K$ matrix.
 
-The physical intuition is straightforward: shifting a subarray along the axis by $\Delta d$ multiplies the $k$-th source's steering vector by a unit-modulus complex phase rotation $\zeta_k=e^{+\mathrm{j}\psi_k}$ (with real phase shift $\psi_k=2\pi\Delta d\sin\theta_k/\lambda$). Although eigendecomposition mixes the $K$ steering vectors through an unknown invertible matrix $\mathbf T$, those complex rotations survive intact as the eigenvalues of the $K\times K$ operator linking the two subarray blocks.
+Why does an algorithm built on linear **translation** carry **rotational** invariance in its name? Because shifting a subarray by $\Delta d$ in physical space multiplies the $k$-th steering vector by unit-modulus phase shift $\zeta_k=e^{+\mathrm{j}\psi_k}$ ($\psi_k=2\pi\Delta d\sin\theta_k/\lambda$), which **rotates** the vector counterclockwise by $\psi_k$ radians in the complex plane—**translation in space is rotation in the complex plane**. Even after eigendecomposition mixes the $K$ steering vectors via an unknown invertible matrix $\mathbf T$, those complex rotations survive intact as the eigenvalues of the $K\times K$ operator linking the two subarray blocks.
 
 Check a minimal 3-mic single-source toy example first: on a half-wavelength ULA at $30^\circ$, $\vec a=[1,\mathrm{j},-1]^\top$. The first two rows $\vec e_1=[1,\mathrm{j}]^\top$ and last two rows $\vec e_2=[\mathrm{j},-1]^\top$ obey $\vec e_2=\mathrm{j}\,\vec e_1$, so $\Psi=\zeta_1=\mathrm{j}$ has argument $+\pi/2$, inverting via $\arcsin((\pi/2)/\pi)=30^\circ$ with no grid search.
 
-Now derive the general $K$-source form. One unified signal subspace $\mathbf E_s\in\mathbb C^{M\times K}$ must be extracted from the **single full-array covariance $\hat{\mathbf R}_{xx}$**, then sliced into two blocks via selection matrices $\mathbf J_1,\mathbf J_2\in\mathbb R^{P\times M}$ (do not eigendecompose each subarray separately).
+Now derive the general $K$-source form. One unified signal subspace $\mathbf E_s\in\mathbb C^{M\times K}$ must be extracted from the **single full-array covariance $\hat{\mathbf R}_{xx}$**, then sliced into two blocks via selection matrices $\mathbf J_1,\mathbf J_2\in\mathbb R^{P\times M}$—never eigendecompose the two subarrays separately, or they acquire distinct change-of-basis matrices $\mathbf T_1\ne\mathbf T_2$, turning the operator into $\mathbf T_1^{-1}\mathbf D\mathbf T_2$ and breaking similarity to $\mathbf D$ (counterexample in [E04-13](#e04-13)).
 
 Under full-rank white-noise assumptions, the $K$ orthonormal columns of $\mathbf E_s$ and the $K$ steering columns of $\mathbf A$ **form two bases of the exact same $K$-dimensional signal subspace**. Hence a unique invertible change-of-basis matrix $\mathbf T\in\mathbb C^{K\times K}$ satisfies $\mathbf E_s=\mathbf A\mathbf T$, while shift invariance gives $\mathbf A_2=\mathbf A_1\mathbf D$ with $\mathbf D=\operatorname{diag}(\zeta_1,\ldots,\zeta_K)$.
 
@@ -1020,16 +1071,18 @@ Figure 141 places both grid-free subspace geometries side by side. The left pane
 
 Taking the SVD $[\mathbf E_{s1},\,\mathbf E_{s2}]=\mathbf U\boldsymbol\Sigma\mathbf V^H$ (equivalently eigendecomposing $2K\times 2K$ matrix $\mathbf E^H\mathbf E$), the Eckart–Young–Mirsky theorem ([Appendix C §18.3.1](18_appendix-advanced-math.md#sec-18-3-1)) guarantees that keeping the top $K$ singular triplets gives the minimum Frobenius-norm rank-$K$ approximation $[\hat{\mathbf E}_{s1},\,\hat{\mathbf E}_{s2}]$.
 
-Its exact $K$-dimensional right nullspace is spanned by the trailing $K$ columns of $\mathbf V=\begin{bmatrix}\mathbf V_{11}&\mathbf V_{12}\\\mathbf V_{21}&\mathbf V_{22}\end{bmatrix}$, meaning $\hat{\mathbf E}_{s1}\mathbf V_{12}+\hat{\mathbf E}_{s2}\mathbf V_{22}=\mathbf 0$. Multiplying on the right by $\mathbf V_{22}^{-1}$ whenever $\mathbf V_{22}$ is invertible gives:
+Its exact $K$-dimensional right nullspace is spanned by the trailing $K$ columns of the $2K\times 2K$ matrix $\mathbf V=\begin{bmatrix}\mathbf V_{11}&\mathbf V_{12}\\\mathbf V_{21}&\mathbf V_{22}\end{bmatrix}\in\mathbb C^{2K\times 2K}$ (four $K\times K$ blocks), giving $\hat{\mathbf E}_{s1}\mathbf V_{12}+\hat{\mathbf E}_{s2}\mathbf V_{22}=\mathbf 0$. Moving the first term right gives $\hat{\mathbf E}_{s2}\mathbf V_{22}=-\hat{\mathbf E}_{s1}\mathbf V_{12}$; multiplying on the right by $\mathbf V_{22}^{-1}$ when invertible yields $\hat{\mathbf E}_{s2}=\hat{\mathbf E}_{s1}(-\mathbf V_{12}\mathbf V_{22}^{-1})$, matching Eq. (4-20):
 
 $$\begin{aligned}
 \widehat{\boldsymbol\Psi}_{\mathrm{LS}}&=\mathbf E_{s1}^{+}\mathbf E_{s2},\\
 \widehat{\boldsymbol\Psi}_{\mathrm{TLS}}&=-\mathbf V_{12}\mathbf V_{22}^{-1}.
 \end{aligned}\tag{4-22}$$
 
+Watch the `np.linalg.svd` return trap in Python: `_, _, Vh = np.linalg.svd(E)` returns the conjugate transpose $\mathbf V^H$ rather than $\mathbf V$, so first compute `V = Vh.conj().T` before slicing `V12 = V[:K, K:]` and `V22 = V[K:, K:]` to solve `-np.linalg.solve(V22.T, V12.T).T`.
+
 When slicing overlapping subarrays in code (e.g., `E_s[:-1]` and `E_s[1:]`), copy the slices before applying any in-place row weighting so shared memory buffers do not alter the companion subarray. ESPRIT fails if the two subarrays are eigendecomposed separately, if $\operatorname{rank}(\mathbf A_1)<K$, if coherent multipath is not decorrelated, or if $\Delta d>\lambda/2$ causes phase wrapping.
 
-**Uniform Circular Array Phase-Mode ESPRIT (UCA-ESPRIT)**. Consider an open $M$-element UCA of radius $r$ with sensor polar angles $\gamma_m=2\pi m/M$, horizontal mathematical azimuth $\varphi=\pi/2-\theta$, and wavenumber $\kappa=2\pi f/c$. Its element-domain steering entries $a_m(\varphi)=e^{+\mathrm{j}\kappa r\cos(\varphi-\gamma_m)}$ lack linear translational invariance.
+**Uniform Circular Array Phase-Mode ESPRIT (UCA-ESPRIT)**. Consider an open $M$-element UCA of radius $r$ with sensor polar angles $\gamma_m=2\pi m/M$, horizontal mathematical azimuth $\varphi=\pi/2-\theta$ (polar $\varphi$ runs counterclockwise from $+x$, complementary to book azimuth $\theta$ clockwise from $+y$; see [Figure 138](03_array-geometry.md#sec-3-1-1)), and wavenumber $\kappa=2\pi f/c$. Its element-domain steering entries $a_m(\varphi)=e^{+\mathrm{j}\kappa r\cos(\varphi-\gamma_m)}$ lack linear translational invariance.
 
 The key idea is to take a discrete Fourier transform around the circle into **phase-mode beamspace**, then divide out the frequency-dependent cylindrical Bessel radial gain so azimuth $\varphi$ becomes a uniform Vandermonde phase progression $e^{-\mathrm{j}n\varphi}$ across mode order $n$. For first-order modes $n\in\{-1,0,+1\}$, the equalized steering vector is approximately $[e^{+\mathrm{j}\varphi},1,e^{-\mathrm{j}\varphi}]^\top$, whose adjacent rows differ by the exact scalar shift $e^{-\mathrm{j}\varphi}$—identical to a 3-element ULA.
 
@@ -1059,9 +1112,9 @@ b_n(\varphi)
 
 Because $|J_\ell(\kappa r)|$ decays rapidly once $|\ell|>\kappa r$ (see [Appendix C §18.6.1](18_appendix-advanced-math.md#sec-18-6-1)), truncating to $|n|\le N_m$ under $M>2\kappa r+2$ suppresses leading circular aliasing $|J_{n\pm M}(\kappa r)|$ to negligible levels.
 
-Notice that radial equalization $\mathbf B_{\mathrm{pm}}$ is non-unitary: sensor white noise $\sigma^2\mathbf I$ transforms into mode noise covariance $\sigma^2\mathbf B_{\mathrm{pm}}\mathbf B_{\mathrm{pm}}^H$, which for equally spaced sensors and distinct modes equals diagonal $\sigma^2\operatorname{diag}(|w_n|^2)/M$ with unequal mode variances.
+Notice that radial equalization $\mathbf B_{\mathrm{pm}}$ is non-unitary: sensor white noise $\sigma^2\mathbf I$ transforms into mode noise covariance $\sigma^2\mathbf W_{\mathrm n}$ ($\mathbf W_{\mathrm n}=\mathbf B_{\mathrm{pm}}\mathbf B_{\mathrm{pm}}^H$), which equals diagonal $\sigma^2\operatorname{diag}(|w_n|^2)/M$ for equally spaced sensors and distinct modes.
 
-Whiten under that mode noise covariance before extracting the signal subspace, then undo whitening back to original mode coordinates before applying Eq. (4-23); colored sensor noise requires its own covariance model. Even in a noiseless ideal case, a finite-element circular array retains residual circular aliasing error.
+Implement mode-domain whitening and angle recovery in three steps: (1) form $\mathbf R_{\mathrm w}=\mathbf W_{\mathrm n}^{-1/2}(\mathbf B_{\mathrm{pm}}\hat{\mathbf R}_{xx}\mathbf B_{\mathrm{pm}}^H)\mathbf W_{\mathrm n}^{-1/2}$ and extract its top $K$ eigenvectors $\mathbf E_{s,\mathrm w}$; (2) undo whitening via $\mathbf E_s=\mathbf W_{\mathrm n}^{1/2}\mathbf E_{s,\mathrm w}$; (3) slice the first $2N_m$ and last $2N_m$ rows of $\mathbf E_s$ to get eigenvalues $\hat\zeta_k\approx e^{-\mathrm{j}\varphi_k}$—note the minus sign in line 4 of Eq. (4-23), so $\hat\varphi_k=-\arg\hat\zeta_k$ and book azimuth is $\hat\theta_k=\pi/2-\hat\varphi_k$ wrapped to $(-\pi,\pi]$ (replace $\mathbf W_{\mathrm n}$ by $\mathbf B_{\mathrm{pm}}\mathbf R_{nn}\mathbf B_{\mathrm{pm}}^H$ for colored noise). Even in a noiseless ideal case, a finite-element circular array retains residual circular aliasing error.
 
 Note that this derivation presents horizontal 1D radially equalized phase-mode ESPRIT; for 2D localization with unknown elevation, [Mathews and Zoltowski (*IEEE TSP*, 1994)](https://doi.org/10.1109/78.317861) exploit cylindrical Bessel recurrence identities in real beamspace to bypass inverting elevation-dependent $J_n(\kappa r\sin\vartheta)$. The hard boundary of open circular arrays is the set of singular zeros $J_n(\kappa r)=0$, which commercial smart speakers routinely eliminate using rigid cylindrical or spherical baffles (numerical verification and $M=8$ vs. $M=4$ aliasing contrast in [E04-22](#e04-22)).
 
@@ -1079,6 +1132,10 @@ $$\begin{aligned}
 \mathbf R_{xx,f}&=\mathbf R_{xx,s,f}+\mathbf R_{nn,f}.
 \end{aligned}\tag{4-24}$$
 
+Equation (4-24) displays the theoretical signal–noise split; in actual code, given per-bin sample covariances $\hat{\mathbf R}_{xx}(f_j)$, one computes the focused covariance directly via
+
+$$\hat{\mathbf R}_{xx,f}=\frac{1}{J}\sum_{j=1}^J \mathbf T_j\hat{\mathbf R}_{xx}(f_j)\mathbf T_j^H.$$
+
 **Why should focusing matrices be unitary (RSS orthogonal Procrustes construction)?** Look at the second line of Eq. (4-24): whenever $\mathbf T_j$ is non-unitary ($\mathbf T_j\mathbf T_j^H\ne\mathbf I_M$), isotropic white noise is distorted into colored noise and can even grow a pure-noise eigenvalue larger than the true signal eigenvalue. Figure 48 visualizes this effect directly (full $2$-mic, $2$-frequency exact calculation and whitening matrix $\mathbf W$ in [E04-17](#e04-17)):
 
 ![Figure 48 Signal and noise eigenvalues after non-unitary focusing](../figures_en/fig48_focus_noise.png)
@@ -1088,7 +1145,7 @@ Figure 48 illustrates equal-weight two-frequency focusing on two microphones wit
 - **Figure 48(a) — Unwhitened non-unitary focusing**: preserves the target steering axis $\vec a/\sqrt 2$ exactly (noise power $1$, total signal-plus-noise power $3$), yet amplifies noise along the orthogonal pure-noise axis $\vec q/\sqrt 2$ to $5$ (higher than the target axis's $3$), tricking plain eigendecomposition into selecting the pure-noise axis as the dominant signal direction;
 - **Figure 48(b) — Jointly whitened correction**: whitening by the focused noise covariance $\mathbf R_{nn,f}$ flattens both noise floors back to $1$, restoring the target axis as the highest bar ($3$) against $1$ on the orthogonal axis and recovering the true principal eigenvector.
 
-To prevent noise coloring at the source, **Rotational Signal-Subspace (RSS) focusing** by [Hung and Kaveh (*IEEE TASSP*, 1988)](https://doi.org/10.1109/29.1655) enforces the unitary constraint $\mathbf T_j\mathbf T_j^H=\mathbf I_M$. Given coarse initial focusing manifolds $\mathbf A_j,\mathbf A_0$, expanding the Frobenius error under $\mathbf T_j^H\mathbf T_j=\mathbf I_M$ gives
+To prevent noise coloring at the source, **Rotational Signal-Subspace (RSS) focusing** by [Hung and Kaveh (*IEEE TASSP*, 1988)](https://doi.org/10.1109/29.1655) enforces the unitary constraint $\mathbf T_j\mathbf T_j^H=\mathbf I_M$. Choose $P_{\mathrm{foc}}\ge K$ coarse initial focusing angles to form $\mathbf A_j,\mathbf A_0\in\mathbb C^{M\times P_{\mathrm{foc}}}$. Expanding $\|\mathbf A_0-\mathbf T_j\mathbf A_j\|_F^2=\operatorname{tr}\!\big((\mathbf A_0-\mathbf T_j\mathbf A_j)^H(\mathbf A_0-\mathbf T_j\mathbf A_j)\big)$, unitarity $\mathbf T_j^H\mathbf T_j=\mathbf I_M$ eliminates $\mathbf T_j$ from the quadratic term via $\|\mathbf T_j\mathbf A_j\|_F^2=\operatorname{tr}(\mathbf A_j^H\mathbf T_j^H\mathbf T_j\mathbf A_j)=\|\mathbf A_j\|_F^2$:
 
 $$\begin{aligned}
 \|\mathbf A_0-\mathbf T_j\mathbf A_j\|_F^2
@@ -1096,7 +1153,7 @@ $$\begin{aligned}
 &\quad-2\operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf A_j\mathbf A_0^H),
 \end{aligned}$$
 
-so minimization is equivalent to maximizing $\operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf A_j\mathbf A_0^H)$. Substituting the SVD $\mathbf A(f_j)\mathbf A^H(f_0)=\mathbf U\boldsymbol\Sigma\mathbf V^H$ and setting unitary $\mathbf Z=\mathbf V^H\mathbf T_j\mathbf U$ (whose diagonal entries obey $\operatorname{Re}(Z_{ii})\le|Z_{ii}|\le 1$), cyclic trace invariance gives
+so minimization is equivalent to maximizing $\operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf A_j\mathbf A_0^H)$. Substituting the SVD $\mathbf A(f_j)\mathbf A^H(f_0)=\mathbf U\boldsymbol\Sigma\mathbf V^H$ and setting $\mathbf Z=\mathbf V^H\mathbf T_j\mathbf U$: as a product of unitary matrices, $\mathbf Z$ is unitary with unit-norm columns, so $\operatorname{Re}(Z_{ii})\le|Z_{ii}|\le\sqrt{\sum_m|Z_{mi}|^2}=1$. Cyclic trace invariance then gives
 
 $$\begin{aligned}
 \operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf U\boldsymbol\Sigma\mathbf V^H)
@@ -1146,7 +1203,7 @@ Two classic evolutions extend wideband subspace aggregation further:
 
     Why does $\sigma_{\min}(\mathbf D(\theta_k))$ vanish at any true source angle $\theta_k$? Because $\mathbf E_s(f_0)=\mathbf A(f_0)\mathbf T$ guarantees a frequency-independent nonzero vector $\vec v_k=\mathbf T^{-1}\vec e_k\in\mathbb C^K$ satisfying $\mathbf E_s(f_0)\vec v_k=\vec a(f_0,\theta_k)$.
 
-    Left-multiplying by $\boldsymbol\Phi(\Delta f_j,\theta_k)$ yields $\mathbf U_j(\theta_k)\vec v_k=\vec a(f_j,\theta_k)$ across all $j=1,\ldots,J-1$, so $\vec v_k^H\mathbf U_j^H(\theta_k)\mathbf E_n(f_j)=\vec 0^\top$ for every block simultaneously, making $\vec v_k^H\mathbf D(\theta_k)=\vec 0^\top$ and dropping the row rank of $\mathbf D(\theta_k)$.
+    Left-multiplying by $\boldsymbol\Phi(\Delta f_j,\theta_k)$ yields $\mathbf U_j(\theta_k)\vec v_k=\vec a(f_j,\theta_k)$ across all $j=1,\ldots,J-1$, so $\vec v_k^H\mathbf U_j^H(\theta_k)\mathbf E_n(f_j)=\vec 0^\top$ for every block simultaneously, making $\vec v_k^H\mathbf D(\theta_k)=\vec 0^\top$ and dropping the row rank of $\mathbf D(\theta_k)$ so $\sigma_{\min}(\mathbf D(\theta_k))\to 0$. Inverting $\sigma_{\min}$ in Eq. (4-25) thus creates sharp peaks at true sources, just like MUSIC.
 
     The size condition $(J-1)(M-K)\ge K$ allows $\mathbf D(\theta)$ to have full row rank. Check separately for rank loss at other angles.
 
@@ -1165,7 +1222,7 @@ When direct sound $\vec a$ and a single strong reflection $\beta\vec b$ share a 
 1. **Direct-Path Dominance (DPD) test**: [Nadiri and Rafaely (*IEEE/ACM TASLP*, 2014)](https://doi.org/10.1109/TASLP.2014.2337846) apply local "time-frame $\times$ adjacent-frequency" smoothing in the spherical-harmonics domain of a spherical array (where direction decouples from frequency) and check the ratio of the largest to second-largest singular value. A single dominant directional path remains approximately rank $1$ across neighboring frequencies (high ratio), while distinguishable overlapping paths lift the second singular value. Because a single strong reflection can also pass this test, a high ratio identifies a dominant-path candidate rather than independently proving physical direct-path identity. [Rafaely and Alhaiany (*Signal Processing* 143:42–47, 2018)](https://doi.org/10.1016/j.sigpro.2017.08.010) later proposed a fast directivity-based DPD alternative avoiding cross-frequency smoothing and SVDs.
 2. **Direct-Path Relative Transfer Function (DP-RTF)**: introduced by [Li, Girin, Horaud, and Gannot (*IEEE/ACM TASLP*, 2016)](https://www.gipsa-lab.grenoble-inp.fr/~laurent.girin/papers/Li_et_al_TASLP_2016.pdf). Intuitively, a long room response at a fixed STFT bin is approximated by a short cross-frame **Convolutive Transfer Function (CTF)** whose leading tap carries the earliest direct sound while later taps carry reflections. For two taps ($Q=2$), the two channels obey $x_p=a_0s_p+a_1s_{p-1}$ and $y_p=b_0s_p+b_1s_{p-1}$.
 
-    Invoking two-channel convolution commutativity $(a*y)_p=(b*x)_p$ cancels unknown source $s_p$ identically, expanding to $a_0y_p+a_1y_{p-1}=b_0x_p+b_1x_{p-1}$. Dividing through by $a_0\ne 0$ and rearranging gives an observation-only linear regression (note plain transpose $\vec z_p^\top\vec g$, not conjugate transpose):
+    Invoking two-channel convolution commutativity $(a*y)_p=(b*x)_p$ cancels unknown source $s_p$ identically—substituting $x_p,y_p$ shows both $a_0y_p+a_1y_{p-1}$ and $b_0x_p+b_1x_{p-1}$ expand to $a_0b_0s_p+(a_0b_1+a_1b_0)s_{p-1}+a_1b_1s_{p-2}$. Dividing through by $a_0\ne 0$ and rearranging gives an observation-only linear regression (note plain transpose $\vec z_p^\top\vec g$, not conjugate transpose):
 
     $$\begin{aligned}
     \vec z_p&=[x_p,\,x_{p-1},\,y_{p-1}]^\top,\\
@@ -1184,7 +1241,7 @@ When direct sound $\vec a$ and a single strong reflection $\beta\vec b$ share a 
     &\quad+u^2|\Gamma_x-\Gamma_n|^2,
     \end{aligned}$$
 
-    or quadratic $au^2+2bu+c_0=0$. When $\Gamma_x\ne\Gamma_n$ and $|\Gamma_x|<1$, we have $a>0$ and $c_0<0$. The roots have opposite signs, and the unique positive root is $u=(-b+\sqrt{b^2-ac_0})/a$. Taking $\gamma=1/u$ and rationalizing the denominator gives the estimate below. For finite CDR, the reliability weight is $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$.
+    or quadratic $au^2+2bu+c_0=0$. When $\Gamma_x\ne\Gamma_n$ and $|\Gamma_x|<1$, we have $a>0$ and $c_0<0$. The roots have opposite signs, and the unique positive root is $u=(-b+\sqrt{b^2-ac_0})/a$. Multiplying top and bottom of $\gamma=1/u=a/(-b+\sqrt{b^2-ac_0})$ by $(b+\sqrt{b^2-ac_0})$ turns the denominator into $(b^2-ac_0)-b^2=-ac_0=a(1-|\Gamma_x|^2)$ and cancels $a>0$, yielding the closed form below. For finite CDR, the reliability weight is $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$.
 
     $$\begin{aligned}
     a&=|\Gamma_x-\Gamma_n|^2,\\
@@ -1228,7 +1285,7 @@ $$\begin{aligned}
 +\operatorname{tr}\!\big(\mathbf R_k^{-1}\hat{\mathbf R}_{xx}\big)\Big].
 \end{aligned}$$
 
-Write the candidate covariance in spectral form $\mathbf R_k=\mathbf U\boldsymbol\Lambda_k\mathbf U^H$ with descending eigenvalues $\lambda_1\ge\cdots\ge\lambda_k\ge\sigma^2=\cdots=\sigma^2$. Because $\ln\det\mathbf R_k$ is independent of the eigenbasis $\mathbf U$, minimizing $\operatorname{tr}(\mathbf R_k^{-1}\hat{\mathbf R}_{xx})$ aligns the model eigenvectors with the descending sample eigenvectors, pairing the largest reciprocal weights $1/\sigma^2$ with the smallest trailing sample eigenvalues $\hat\lambda_{k+1},\ldots,\hat\lambda_M$.
+Write the candidate covariance in spectral form $\mathbf R_k=\mathbf U\boldsymbol\Lambda_k\mathbf U^H$ with descending eigenvalues $\lambda_1\ge\cdots\ge\lambda_k\ge\sigma^2=\cdots=\sigma^2$. Because $\ln\det\mathbf R_k$ is independent of $\mathbf U$, the rearrangement inequality (von Neumann's trace inequality) minimizes a sum of products by pairing large values with small ones—so minimizing $\operatorname{tr}(\mathbf R_k^{-1}\hat{\mathbf R}_{xx})$ aligns model eigenvectors with descending sample eigenvectors, pairing the largest reciprocal weights $1/\sigma^2$ with the smallest trailing eigenvalues $\hat\lambda_{k+1},\ldots,\hat\lambda_M$.
 
 Once the eigenbasis is aligned, the first $k$ terms decouple into independent scalar functions $\ln\lambda_i+\hat\lambda_i/\lambda_i$; setting the derivative $1/\lambda_i-\hat\lambda_i/\lambda_i^2=0$ sets each free signal eigenvalue to its exact MLE $\lambda_i=\hat\lambda_i$ (automatically preserving $\hat\lambda_k\ge a_k$). Dropping the constant $NM\ln\pi$ leaves
 
@@ -1275,7 +1332,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 \hat K&=\underset{0\le k<M}{\arg\min}\;\mathrm{Score}(k).
 \end{aligned}\tag{4-29}$$
 
-Rescaling MDL by $2$ onto AIC's twice-negative-log-likelihood scale ($2F_k+k(2M-k)\ln N$) reveals the exact distinction: whenever $N\ge 8$, $\ln N>2$, so MDL penalizes complexity more strongly and is statistically consistent as $N\to\infty$; AIC penalizes more lightly, reducing missed detections on weak sources or short windows while retaining a nonzero asymptotic overestimation probability.
+Rescaling MDL by $2$ onto AIC's twice-negative-log-likelihood scale ($2F_k+k(2M-k)\ln N$) reveals the exact distinction: whenever $N\ge 8$, $\ln N>2$, so MDL penalizes complexity more strongly and is **strongly consistent**—meaning its probability of selecting the exact true count $K$ approaches $100\%$ as $N\to\infty$, with neither misses nor overestimates. AIC penalizes more lightly, reducing missed detections on weak sources or short windows while retaining a nonzero asymptotic overestimation probability.
 
 **Worked Example 4-5: Hand Verification of MDL and AIC Decision Divergence**
 
@@ -1331,7 +1388,7 @@ $$\begin{aligned}
 \|\vec s\|_1&=\sum_{g=1}^{N_g}|s_g|.
 \end{aligned}$$
 
-Why does replacing $\ell_0$ with convex $\ell_1$ still drive entries exactly to zero? Geometrically, the $\ell_1$ level set is a **sharp-cornered diamond (cross-polytope)** whose vertices point directly along the coordinate axes; as the quadratic data-fit ellipse expands, it tends to hit an axis vertex first rather than a smooth face, zeroing out all non-source grid entries (see the complex soft-thresholding deadzone in [Appendix C §18.4.3](18_appendix-advanced-math.md#sec-18-4-3)).
+Why does replacing $\ell_0$ with convex $\ell_1$ still drive entries exactly to zero? Geometrically, the $\ell_1$ level set is a **sharp-cornered diamond (cross-polytope)** whose vertices point along the coordinate axes, so an expanding quadratic ellipse tends to strike an axis corner first and zero out non-source entries. The classic solver **ISTA (Iterative Shrinkage-Thresholding Algorithm)** alternates one gradient step $\vec z=\vec s+\alpha\boldsymbol\Phi^H(\vec y-\boldsymbol\Phi\vec s)$ with deadzone shrinkage—zeroing entries with $|z_g|\le\alpha\mu$ and shrinking larger magnitudes by $\alpha\mu$ at fixed phase ([Appendix C §18.4.3](18_appendix-advanced-math.md#sec-18-4-3)).
 
 Avoid stamping every sparse-localization paper with the same generic "single-snapshot, source-count-free" label. Classic [L1-SVD (Malioutov et al., *IEEE TSP*, 2005)](https://doi.org/10.1109/TSP.2005.850882), for instance, first compresses a multi-snapshot data matrix via SVD into a low-dimensional subspace before minimizing a joint row-sparse $\ell_{2,1}$ norm:
 
@@ -1353,7 +1410,7 @@ Check a single grid atom $\vec a_1$ ($\|\vec a_1\|_2^2=M$) to see the mechanism:
 
 Across $N_g$ grid atoms, set $\boldsymbol\Gamma_{\mathrm{sbl}}=\operatorname{diag}(\gamma_1,\ldots,\gamma_{N_g})$ with $\vec s\sim\mathcal{CN}(\vec 0,\boldsymbol\Gamma_{\mathrm{sbl}})$ independent of white noise $\vec v\sim\mathcal{CN}(\vec 0,\sigma^2\mathbf I_M)$.
 
-Integrating out latent amplitudes $\vec s$ (marginalization $p(\vec x;\boldsymbol\gamma)=\int p(\vec x|\vec s)p(\vec s;\boldsymbol\gamma)\,\mathrm{d}\vec s$) yields a zero-mean complex Gaussian marginal $\vec x\sim\mathcal{CN}(\vec 0,\boldsymbol\Sigma_x)$ with covariance
+Integrating out latent amplitudes $\vec s$ (marginalization $p(\vec x;\boldsymbol\gamma)=\int p(\vec x|\vec s)p(\vec s;\boldsymbol\gamma)\,\mathrm{d}\vec s$)—or directly taking $\mathbb E[\vec x\vec x^H]=\boldsymbol\Phi\mathbb E[\vec s\vec s^H]\boldsymbol\Phi^H+\mathbb E[\vec v\vec v^H]$ for independent $\vec s,\vec v$ in $\vec x=\boldsymbol\Phi\vec s+\vec v$—yields a zero-mean complex Gaussian marginal $\vec x\sim\mathcal{CN}(\vec 0,\boldsymbol\Sigma_x)$ with covariance
 
 $$\begin{aligned}
 \boldsymbol\Sigma_x
@@ -1423,7 +1480,7 @@ $$\begin{aligned}
 
 Here $\mathcal T(\vec u)$ is the $M\times M$ **Hermitian Toeplitz matrix** generated by first column $\vec u=[u_0,\ldots,u_{M-1}]^\top$—every diagonal parallel to the main diagonal is constant, obeying $[\mathcal T(\vec u)]_{mn}=u_{m-n}$ (with $u_{-r}=u_r^*$ and real diagonal $u_0\in\mathbb R$).
 
-Write $\mathbf T=\mathcal T(\vec u)$. The block matrix is positive semidefinite exactly when $\mathbf T\succeq\mathbf 0$, $\vec x$ belongs to the column space of $\mathbf T$, and $\vec x^H\mathbf T^{+}\vec x\le t$.
+Write $\mathbf T=\mathcal T(\vec u)$. By the **Schur complement** ([Appendix C §18.3.2](18_appendix-advanced-math.md#sec-18-3-2)), the block matrix is positive semidefinite exactly when $\mathbf T\succeq\mathbf 0$, $\vec x$ belongs to the column space of $\mathbf T$, and $\vec x^H\mathbf T^{+}\vec x\le t$. Intuitively, this block constraint acts as an energy guardrail bounding $\vec x^H\mathbf T^+\vec x$ below $t$, so minimizing $\frac{1}{2}(t+\operatorname{tr}(\mathbf T)/M)$ turns an infinite continuous dictionary search into a finite-dimensional SDP.
 
 For singular $\mathbf T$, the pseudoinverse drops any null-space component, so the condition $\mathbf T\mathbf T^+\vec x=\vec x$ must also be checked. For example, $\mathbf T=[0]$, $\vec x=[1]$, $t=0$ satisfy the scalar inequality, yet the block matrix has eigenvalue $-1$.
 
@@ -1595,7 +1652,7 @@ $$\begin{aligned}
 &=\eta^2(\theta)\frac{M(M^2-1)}{12}.
 \end{aligned}$$
 
-Substituting $\|\vec a'_\perp\|_2^2$ into $J_\theta=2L_{\mathrm{snap}}\,\mathrm{SNR}\,\|\vec a'_\perp\|_2^2$ and inverting gives the unbiased azimuth variance floor (in $\mathrm{rad}^2$):
+Substituting $\|\vec a'_\perp\|_2^2=\eta^2(\theta)\frac{M(M^2-1)}{12}$ into $J_\theta=2L_{\mathrm{snap}}\,\mathrm{SNR}\,\|\vec a'_\perp\|_2^2$ cancels the factor $2$ (from real and imaginary Gaussian components) against $12$ into $2/12=1/6$, giving $J_\theta=\frac{1}{6}L_{\mathrm{snap}}\,\mathrm{SNR}\,M(M^2-1)\eta^2(\theta)$; inverting yields the constant $6$ in the numerator of the unbiased azimuth variance floor (in $\mathrm{rad}^2$):
 
 $$\begin{aligned}
 \eta(\theta)&=\frac{2\pi d}{\lambda}\cos\theta,\\

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>入门前哨 · 15 分钟动手上手 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="107b893fe157"><style>
+<meta name="source-digest" content="586b84908ad2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -564,7 +564,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><img alt="图127：两麦平面波到达时差、GCC-PHAT 搜峰与延迟求和降噪" src="../figures/fig127_two_mic_quickstart_intuition.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>顺着 <code>(a) → (b) → (c)</code> 读图 127：左图 <code>(a)</code> 画出 $+30^\circ$ 平面波先到 <code>M2</code>，再多走橙线段 $d\sin\theta = 2.0\ \mathrm{cm}$ 到 <code>M1</code>，对应时差 $\tau_{12} = +58.3\ \mu\mathrm{s}$；右上 <code>(b)</code> 中 GCC-PHAT（蓝实线）白化幅值后在 <code>+58.6 μs</code> 处比普通互相关（灰虚线）收出更尖的峰；右下 <code>(c)</code> 里两单麦约 <code>6.0 dB</code>（<code>5.99</code> 与 <code>5.98 dB</code>），对齐平均升至 <code>8.94 dB</code> 贴近 <code>+3.01 dB</code> 理论线，高于未对齐的 <code>8.80 dB</code>。留意两组频谱口径的差异：图 127 采用低频占优的语音型频谱来突显 GCC-PHAT 相对普通互相关的白化锐化优势，因此全带 SNR 仅差 <code>0.14 dB</code>（未对齐导致的高频发闷实感见第 1 节 G01 实录），而下方一键脚本默认使用全带平坦宽带源，对应终端表中的 <code>+6.02 → +9.04 dB</code>。</p>
 <ul>
-<li><strong>几何与采样</strong>：两支全向麦克风沿 $x$ 轴摆放，间距 $d = 4\ \mathrm{cm}$（$0.04\ \mathrm{m}$）；采样率 $f_s = 16\ \mathrm{kHz}$（相邻两点间隔 $62.5\ \mu\mathrm{s}$），室温声速 $c = 343\ \mathrm{m/s}$。</li>
+<li><strong>几何与采样</strong>：两支全向麦克风沿 $x$ 轴对称摆放，第 1 麦在左（$x_1 = -2\ \mathrm{cm}$），第 2 麦在右（$x_2 = +2\ \mathrm{cm}$），间距 $d = 4\ \mathrm{cm}$（$0.04\ \mathrm{m}$）；采样率 $f_s = 16\ \mathrm{kHz}$（相邻两点间隔 $62.5\ \mu\mathrm{s}$），室温声速 $c = 343\ \mathrm{m/s}$。</li>
 <li><strong>角度与真实时差</strong>：水平方位角 $\theta$ 从正前方（$+y$ 轴）向 $+x$ 轴顺时针为正。正前方来波（$\theta = 0^\circ$）同时到达两麦，到达时间差 $\tau_{12} = t_1 - t_2 = 0\ \mu\mathrm{s}$；斜向来波（$\theta = 30^\circ$）先到第 2 麦、多走 $d\sin 30^\circ = 2\ \mathrm{cm}$ 才到第 1 麦。</li>
 <li><strong>信号与噪声</strong>：合成一段 $2\ \mathrm{s}$（$32000$ 点）宽带零均值目标声源，并在两通道分别叠加互不相关的高斯白噪声，使单麦输入<strong>信噪比（Signal-to-Noise Ratio，SNR）</strong>约等于 $6\ \mathrm{dB}$。</li>
 </ul>
@@ -572,7 +572,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>$$
 \tau_{12} = \frac{d\sin\theta}{c} = \frac{0.04 \times \sin 30^\circ}{343.0} = \frac{0.02}{343.0} \approx 58.31\ \mu\mathrm{s}.
 $$</p>
-<p>第二步算对齐后等权平均的理论噪声下降量。目标信号在两通道完全对齐，平均后功率保持 $100\%$；两路方差同为 $\sigma^2$ 且互不相关的白噪声各乘 $1/2$ 再相加，输出噪声方差变为 $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$，功率意义下的理论 SNR 增量为：</p>
+<p>第二步算对齐后等权平均的理论噪声下降量。目标信号在两通道完全对齐，平均后功率保持 $100\%$；因为方差度量的是随机起伏的平方平均值，信号幅度乘以常数 $1/2$ 时，平方后的方差会乘以 $(1/2)^2 = 1/4$。两路方差同为 $\sigma^2$ 且互不相关的白噪声经此缩放再相加，交叉项平均为零，输出噪声方差变为 $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$，功率意义下的理论 SNR 增量为：</p>
 <p>$$
 G_{\mathrm{DSB}} = 10\log_{10}\!\left(\frac{1}{1/2}\right) = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
 $$</p>
@@ -589,7 +589,7 @@ $$</p>
 | 目标分量保留度    | 100.00%（0.000 dB） | 100.00%（-0.0001 dB） | 目标同相叠加几乎无损             |
 +-------------------+---------------------+-----------------------+----------------------------------+
 </code></pre>
-<p>这套实验背后的算法并不神秘，核心直觉浓缩在下面 17 行纯 NumPy 逻辑里——第一步用<strong>广义互相关相位变换（GCC-PHAT）</strong>从两路互谱的相位差里找时差峰，第二步用<strong>延迟求和波束形成（DSB）</strong>把晚到的第 1 麦提前回拨 $-\hat{\tau}_{12}$ 与第 2 麦对齐再取平均：</p>
+<p>这套实验背后的算法并不神秘，下面这 17 行纯 NumPy 代码抽自 <code>quickstart_two_mic</code> 的核心逻辑（不含造数据与指标统计），第一步用<strong>广义互相关相位变换（GCC-PHAT）</strong>从两路互谱的相位差里找时差峰，第二步用<strong>延迟求和波束形成（DSB）</strong>把晚到的第 1 麦提前回拨 $-\hat{\tau}_{12}$ 与第 2 麦对齐再取平均：</p>
 <pre><code class="language-python">import numpy as np
 
 def delay(x, tau, fs=16000):                          # 频域相移实现亚采样时延
@@ -608,7 +608,14 @@ theta_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
 # 2) 延迟求和（DSB）：把晚到的第 1 麦提前回拨 -tau_hat 与第 2 麦对齐再平均
 y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 </code></pre>
-<p>上面 17 行省略了偶数长度奈奎斯特频点对称处理与指标统计，以便一眼看清数据流；完整可复现实现已内置在 <code>codes.chapters.ch00.quickstart_two_mic</code> 模块中，频谱插值边界与非整数延迟的细节分别在<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>与<a href="02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>展开。</p>
+<p>第一次读这 17 行时，下面四处最容易觉得像“黑盒”，用白话拆开就能一眼看懂：</p>
+<ol>
+<li><strong><code>delay</code> 为何用 FFT 拧相位做亚采样平移</strong>：在 $16\ \mathrm{kHz}$ 下相邻采样点相隔 $62.5\ \mu\mathrm{s}$，$58.31\ \mu\mathrm{s}$ 还不到 $1$ 个整点，数组无法按小数下标直接挪动。先用 <code>rfft</code> 把波形拆成各频率正弦分量，再乘以纯相位旋转因子 <code>np.exp(-2j * np.pi * f * tau)</code> 精准拧过对应角度，最后用 <code>irfft</code> 拼回时域，就实现了任意小数采样点的平滑移动。</li>
+<li><strong><code>G / (np.abs(G) + 1e-12)</code> 白化为何只留相位差</strong>：互谱 <code>G</code> 混杂了各频点音量高低与两麦相位差。除以自身幅值 <code>np.abs(G)</code>（分母加 <code>1e-12</code> 防止静音频点除零），会把所有频率的音量拉平到统一高度，只留下纯粹的相位差信息，反变换后才能在真实时差处收出尖峰。</li>
+<li><strong>终端表 <code>格距 3.91 μs</code> 从何而来</strong>：原始采样格距为 $62.5\ \mu\mathrm{s}$；反变换 <code>irfft(..., n_fft * up)</code> 设 <code>up = 16</code>，等价于在频谱高端补零插值，把时间轴细分成 $16$ 倍更密的网格，最小步长自然缩小为 $62.5 / 16 \approx 3.91\ \mu\mathrm{s}$。</li>
+<li><strong><code>cc[lags]</code> 为何能直接用负下标查负滞后</strong>：离散傅里叶逆变换输出的是首尾相连的循环数组，非负滞后 $0, +1, \dots$ 排在开头，负滞后 $-1, -2, \dots$ 倒序排在数组尾端（对应第 0 章 §0.2.3 的模长卷绕布局）。NumPy 恰好约定负索引从数组尾端倒数读取，因此 <code>cc[lags]</code> 自动把负、正滞后按顺序拼成连续搜索窗。</li>
+</ol>
+<p>上面 17 行省略了偶数长度奈奎斯特频点对称处理，完整可复现实现已内置在 <code>codes.chapters.ch00.quickstart_two_mic</code> 模块中，频谱插值边界与非整数延迟的细节分别在<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>与<a href="02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>展开。</p>
 <p>先用符号核对一次方向：$30^\circ$ 时声波先到第 2 麦，所以 $\hat{\tau}_{12}$ 为正。离线实验握有整段录音，可以直接把较晚的第 1 麦提前；实时系统无法预知未来采样点，会把较早的第 2 麦延迟同样时间后再相加。</p>
 <p>再留意一个初学者常困惑的几何边界：<strong>为什么正前方定位很准，声音靠近阵列两侧端射方向时角度误差会突然变大？</strong></p>
 <p>打一个生活中的比方：地上竖着一根木杆，<strong>正午太阳</strong>高挂在头顶附近时，太阳只要偏转几度，地上影子的长度变化最明显；到了<strong>黄昏斜阳</strong>贴近地平时，太阳角度再变几度，水平投影长度几乎贴近极限、不再灵敏变化。反过来，如果你只靠测量影子长度来反推太阳角度，黄昏时量错一小格长度，算出来的角度就会偏出好几度。</p>
@@ -650,11 +657,11 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <p><strong>对照刚才的终端表与图 127 练手读图</strong>：波形图、语谱图与波束方向图的基本定义见<a href="index.html#demo-listening">全书导读第 1 节“三步看懂”</a>，掌握这三步即可顺畅读懂全书 180 张编号插图。趁刚跑出两麦实测结果，可以立即做三项核对：先核对图 127 <code>(b)</code> 的 GCC-PHAT 尖峰是否落在终端表 <code>+58.59 μs</code> 附近，再对照图 127 <code>(c)</code> 的柱高与终端表 <code>+6.02 → +9.04 dB</code> 复查对齐降噪收益，最后顺手打开<a href="index.html#demo-listening">全书导读图 29</a>的波形包络与<a href="../assets/readme/lab/doa-lab.html">DOA 定位沙盒</a>的方向图，把三类图一次练熟。</p>
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-296e184f36">3. 三条定制学习路线（四关卡与附录 C 导航）</h2>
-<p>跑完第一个两麦实验后，不必从头到尾硬啃每一页数学。本书把前置数学分成两层：日常算法必需的 <strong>关卡 1A → 关卡 1B → 关卡 2</strong> 严格按线性顺序排在<a href="00_math-foundations.html">第 0 章 核心数学基础</a>，没有任何前向跳跃；专题才会用到的 <strong>关卡 3 工具</strong>（四坐标系桥接、三维旋转、$z$ 域多相、协同阵张量、凸优化、EM 与球谐函数）独立归口到<a href="18_appendix-advanced-math.html">附录 C 进阶数学工具箱</a>，首遍入门可以直接跳过，用时再查。</p>
+<p>跑完第一个两麦实验后，不必从头到尾硬啃每一页数学。本书把前置数学分成两层：日常算法必需的 <strong>关卡 1A → 关卡 1B → 关卡 2A → 关卡 2B → 关卡 2C</strong> 严格按线性顺序排在<a href="00_math-foundations.html">第 0 章 核心数学基础</a>，没有任何前向跳跃；专题才会用到的 <strong>关卡 3 工具</strong>（四坐标系桥接、三维旋转、$z$ 域多相、协同阵张量、凸优化、EM 与球谐函数）独立归口到<a href="18_appendix-advanced-math.html">附录 C 进阶数学工具箱</a>，首遍入门可以直接跳过，用时再查。</p>
 <p>先结合图 128 总览全书四道数学关卡与四类读者的对应路线，窄屏设备可<a href="../figures/fig128_book_roadmap_tracks.png">打开图 128 原图</a>：</p>
 <p><img alt="图128：全书四关卡数学依赖与四类读者定制学习路线" src="../figures/fig128_book_roadmap_tracks.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>读图 128 时上下对照看最省力：上半区实线框按从左到右的线性依赖排开第 0 章的三道核心关卡——<code>1A</code> 实数入门、<code>1B</code> 复变与时频以及细分为 <code>2A / 2B / 2C</code> 的核心算法底座，最右侧虚线框把附录 C 的关卡 <code>03</code> 独立标为按需查阅。下半区把读者按目标拆成零基础速通、算法研读、嵌入式工程与系统架构选型四类，并与上方关卡逐列对齐；下方两张表据此展开精确章节清单，并归并为三条可直接照表推进的路线，系统架构读者可在速通后直达第 11 章与分布式/可穿戴专题。</p>
-<p>先看清四道关卡与全书章节的一一解锁关系：</p>
+<p>先看清各数学关卡与全书章节的一一解锁关系（与<a href="index.html">全书导读第 4 节</a>的 5 站穿插地图完全一致）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（数学关卡 / 所在位置）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -678,16 +685,28 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <td><a href="02_basics-signal-model.html">第 2 章</a>、<a href="03_array-geometry.html">第 3 章</a>主线</td>
 </tr>
 <tr>
-<td><strong>关卡 2</strong></td>
-<td><a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3～§0.5</a></td>
-<td>SVD、Woodbury、GEV、Wirtinger 与贝叶斯</td>
-<td><a href="04_doa-estimation.html">第 4～11 章</a>核心主干</td>
+<td><strong>关卡 2A</strong></td>
+<td><a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a></td>
+<td>正交投影、预白化、SVD、Woodbury 与 GEV</td>
+<td><a href="04_doa-estimation.html">第 4 章（声源定位 DOA）</a></td>
+</tr>
+<tr>
+<td><strong>关卡 2B</strong></td>
+<td><a href="00_math-foundations.html#sec-0-4">第 0 章 §0.4</a></td>
+<td>Wirtinger 复梯度、MVDR/LCMV/Frost 与 GN–LM</td>
+<td><a href="05_beamforming.html">第 5 章（波束形成）</a>、<a href="06_aec.html">第 6 章（AEC 主干）</a></td>
+</tr>
+<tr>
+<td><strong>关卡 2C</strong></td>
+<td><a href="00_math-foundations.html#sec-0-5">第 0 章 §0.5</a></td>
+<td>复高斯、CRLB、维纳–卡尔曼与弥散场</td>
+<td><a href="07_wpe-dereverberation.html">第 7～11 章</a>主线</td>
 </tr>
 <tr>
 <td><strong>关卡 3</strong></td>
 <td><a href="18_appendix-advanced-math.html">附录 C</a></td>
 <td>四坐标系、$\mathrm{SO}(3)$、凸优化、EM 与球谐</td>
-<td><a href="12_acoustic-imaging.html">第 12～15 章</a>扩展专题与 <code>[★★]</code> 进阶节</td>
+<td><a href="12_acoustic-imaging.html">第 12～15 章</a>扩展专题与 <code>[★★★ 专题深化]</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -716,7 +735,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <tr>
 <td><strong>核心算法工程师主线</strong></td>
 <td>约 4 周</td>
-<td><a href="00_math-foundations.html#sec-0-1">关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="00_math-foundations.html#sec-0-2">关卡 1B</a> → <a href="02_basics-signal-model.html">第 2 章</a>、<a href="03_array-geometry.html">第 3 章</a> → <a href="00_math-foundations.html#sec-0-3">关卡 2</a> → <a href="04_doa-estimation.html#sec-4-1">第 4～11 章</a>。第 6 章先读<a href="06_aec.html#sec-6-1">核心主干</a>，再按需进入<a href="06_aec.html#sec-6-5-3">进阶选读</a>。</td>
+<td><a href="00_math-foundations.html#sec-0-1">关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="00_math-foundations.html#sec-0-2">关卡 1B</a> → <a href="02_basics-signal-model.html">第 2～3 章</a> → <a href="00_math-foundations.html#sec-0-3">关卡 2A</a> → <a href="04_doa-estimation.html">第 4 章</a> → <a href="00_math-foundations.html#sec-0-4">关卡 2B</a> → <a href="05_beamforming.html">第 5～6 章</a> → <a href="00_math-foundations.html#sec-0-5">关卡 2C</a> → <a href="07_wpe-dereverberation.html">第 7～11 章</a>。第 6 章先读<a href="06_aec.html#sec-6-1">核心主干</a>，再按需进入<a href="06_aec.html#sec-6-5-3">进阶选读</a>。</td>
 <td>贯通定位、波束、AEC、WPE、分离、追踪、实时硬件预算与系统验收规格</td>
 </tr>
 <tr>
@@ -787,7 +806,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <p>第一次运行跨章基线时，对照下面三项数字即可读懂输出是否正常：</p>
 <ul>
 <li><code>GCC-PHAT tau12 (samples): 3.0</code> 表示第 1 麦比第 2 麦晚到 3 个采样点（在 $16\ \mathrm{kHz}$ 下为 $187.5\ \mu\mathrm{s}$）。</li>
-<li><code>DSB target response</code> 与 <code>MVDR target response</code> 贴近 <code>1+0j</code>，说明目标方向无失真约束已经精确满足。</li>
+<li><code>DSB target response</code> 与 <code>MVDR target response</code> 贴近复数 <code>1+0j</code>（实部为 $1$、虚部为 $0$，表示振幅倍率恰好为 $1$ 且相位偏移为 $0^\circ$），说明目标方向的语音既没被放大衰减也没被扭曲相位，无失真约束已经精确满足。</li>
 <li><code>STFT round-trip maximum error</code> 落在 $10^{-15}$ 量级，说明分析—合成窗满足完全重建，误差只剩双精度浮点舍入。</li>
 </ul>
 <p>完整的 360 题逐题映射、各章独立脚本与音频核验入口，集中收录在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录总索引</a>与<a href="research/05_exercises_and_audio.html">练习与音频实验手册</a>。</p>

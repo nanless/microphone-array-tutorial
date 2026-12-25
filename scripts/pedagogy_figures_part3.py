@@ -2144,7 +2144,7 @@ def fig168_distributed_dim_boundary(lang: str = "zh") -> matplotlib.figure.Figur
              label=_t(lang, "集中式全网 8 麦 MWF", "Centralized 8-mic MWF"))
     ax0.plot(snr_in_db, sinr_danse1, color=GREEN, ls="--", marker="o", ms=5.8, lw=1.8,
              markerfacecolor="#FFFFFF", markeredgewidth=1.4,
-             label=_t(lang, "DANSE 单路压缩 ($r=1$，重合)", "DANSE 1-ch ($r=1$, exact match)"))
+             label=_t(lang, "DANSE 单路压缩（$Q=1$，重合）", "DANSE 1-ch ($Q=1$, exact match)"))
     ax0.plot(snr_in_db, sinr_local, color=MUTED, ls="-.", marker="s", ms=4.8, lw=1.7,
              label=_t(lang, "仅用本地 4 麦 MWF", "Local-only 4-mic MWF"))
 
@@ -2167,7 +2167,8 @@ def fig168_distributed_dim_boundary(lang: str = "zh") -> matplotlib.figure.Figur
     ax0.legend(loc="lower right", fontsize=7.6, framealpha=0.95)
     ax0.grid(True, ls="--", alpha=0.45)
 
-    # --- (b) Q=2 strong spatially correlated interferers: need r = 1 + Q = 3 channels ---
+    # --- (b) K_int=2 strong spatially correlated interferers (fixed non-adaptive basis):
+    #         need Q = 1 + K_int = 3 broadcast streams ---
     # Node 1 (1 mic near target) + Node 2 (4-mic half-wavelength ULA near 2 strong interferers)
     M1_b, M2_b = 1, 4
     M_b = M1_b + M2_b
@@ -2193,50 +2194,54 @@ def fig168_distributed_dim_boundary(lang: str = "zh") -> matplotlib.figure.Figur
 
     dims = [1, 2, 3, 4]
     sinr_by_dim = []
-    for r_dim in dims:
-        T_r = np.zeros((M_b, M1_b + r_dim), dtype=complex)
-        T_r[:M1_b, :M1_b] = np.eye(M1_b)
-        T_r[M1_b:, M1_b:] = Q_basis[:, :r_dim]
-        sinr_by_dim.append(mwf_out_sinr_db(R_ss_b, R_nn_b, T_r))
+    for q_dim in dims:
+        T_q = np.zeros((M_b, M1_b + q_dim), dtype=complex)
+        T_q[:M1_b, :M1_b] = np.eye(M1_b)
+        T_q[M1_b:, M1_b:] = Q_basis[:, :q_dim]
+        sinr_by_dim.append(mwf_out_sinr_db(R_ss_b, R_nn_b, T_q))
 
     ax1.axhline(opt_sinr, color=BLUE, ls="--", lw=1.7,
                 label=_t(lang, f"集中式最优上限 ({opt_sinr:.1f} dB)", f"Centralized opt. ({opt_sinr:.1f} dB)"))
     ax1.plot(dims, sinr_by_dim, color=RED, ls="-", marker="D", ms=7.0, lw=2.3,
              markerfacecolor="#FFFFFF", markeredgewidth=1.6,
-             label=_t(lang, "远端压缩子空间广播", "Remote compressed TX"))
-    # Highlight the recovery knee r = 1 + Q = 3
+             label=_t(lang, "固定子空间基广播（非自适应）", "Fixed-basis TX (non-adaptive)"))
+    # Highlight the recovery knee Q = 1 + K_int = 3
     ax1.scatter([3], [sinr_by_dim[2]], s=95, color=GREEN, edgecolor=INK, lw=1.0, zorder=6)
 
     for d_i, val in zip(dims, sinr_by_dim):
         if d_i == 3:
-            ax1.text(d_i, val - 0.72, f"{val:.1f} dB", ha="center", va="top",
+            ax1.text(d_i + 0.10, val - 0.78, f"{val:.1f} dB", ha="center", va="top",
                      fontsize=8.2, fontweight="semibold", color=GREEN)
+        elif d_i == 2:
+            ax1.text(d_i - 0.10, val + 0.62, f"{val:.1f} dB", ha="center", va="bottom",
+                     fontsize=8.2, fontweight="semibold", color=INK)
         else:
             ax1.text(d_i, val + 0.55, f"{val:.1f} dB", ha="center", va="bottom",
                      fontsize=8.2, fontweight="semibold", color=INK)
 
     ax1.text(
         0.78, 14.35,
-        _t(lang, "增维至 $r=1+Q=3$ 路：\n覆盖目标+2干扰子空间\n精确恢复集中式最优！",
-           "At $r=1+Q=3$ channels:\nspans target + 2 interferers\n& recovers centralized opt.!"),
-        ha="left", va="center", fontsize=7.6, color=INK,
+        _t(lang, "固定子空间基（非自适应）：\n增至 $Q=1+K_{\\mathrm{int}}=3$ 路\n覆盖目标+2干扰，恢复最优",
+           "Fixed subspace basis (non-adaptive):\n$Q=1+K_{\\mathrm{int}}=3$ spans target\n+ 2 interferers, restores opt."),
+        ha="left", va="center", fontsize=7.5, color=INK,
         bbox=dict(boxstyle="round,pad=0.34,rounding_size=0.16", fc=TINT_GREEN, ec=GREEN, lw=1.05),
         zorder=7,
     )
-    _draw_arrow(ax1, (2.42, 13.5), (2.94, sinr_by_dim[2] + 0.35), color=GREEN, lw=1.35, rad=-0.14, zorder=7)
+    arrow_start_x = 2.28 if lang == "zh" else 2.54
+    _draw_arrow(ax1, (arrow_start_x, 13.55), (2.94, sinr_by_dim[2] + 0.35), color=GREEN, lw=1.35, rad=-0.14, zorder=7)
 
     ax1.set_xticks(dims)
     ax1.set_xticklabels([
         _t(lang, "1\n(仅目标)", "1\n(target)"),
         _t(lang, "2\n(+1干扰)", "2\n(+1 int.)"),
-        _t(lang, "3 = 1+Q\n(全覆盖)", "3 = 1+Q\n(full)"),
+        _t(lang, "$3=1+K_{\\mathrm{int}}$\n(全覆盖)", "$3=1+K_{\\mathrm{int}}$\n(full)"),
         _t(lang, "4\n(全通道)", "4\n(raw)"),
     ], fontsize=8.2)
     ax1.set_xlim(0.65, 4.42)
     ax1.set_ylim(2.2, 16.5)
-    ax1.set_xlabel(_t(lang, "远端节点广播维数 r（$Q=2$ 强相关干扰）", "Remote broadcast dim r ($Q=2$ interferers)"))
+    ax1.set_xlabel(_t(lang, "远端广播路数 $Q$（$K_{\\mathrm{int}}=2$ 个强相关干扰）", "Remote broadcast streams $Q$ ($K_{\\mathrm{int}}=2$ interferers)"))
     ax1.set_ylabel(_t(lang, "输出 SINR (dB)", "Output SINR (dB)"))
-    ax1.set_title(_t(lang, "(b) 强空间相关干扰下的压缩维数边界", "(b) Dimension Boundary Under Correlated Noise"), fontsize=FS_TITLE)
+    ax1.set_title(_t(lang, "(b) 固定子空间基（非自适应）：强相关干扰", "(b) Fixed Subspace Basis (Non-Adaptive)"), fontsize=FS_TITLE)
     ax1.legend(loc="lower right", fontsize=7.6, framealpha=0.95)
     ax1.grid(True, ls="--", alpha=0.45)
 

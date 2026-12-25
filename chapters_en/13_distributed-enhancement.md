@@ -25,7 +25,7 @@ This chapter focuses on **waveform-level distributed collaborative enhancement**
 Figure 111 contrasts centralized backhaul against distributed compressed broadcasting:
 
 - **Panel (a) Centralized raw backhaul.** Every node sends all $M_u$ raw channels to a fusion center (FC). With the same sample rate and bit depth across channels, the audio data rate scales with the total channel count $\sum_u M_u$.
-- **Panel (b) DANSE compressed broadcast.** Each node compresses its $M_u$ local channels into $Q$ streams $\vec z_u = \mathbf F_u^H\vec x_u$ and broadcasts them to its peers. It estimates its own target from its raw channels and the compressed streams it receives. At the same sample rate and bit depth as the raw streams, node $u$ sends $Q/M_u$ of its original audio payload rate. Actual airtime also depends on the broadcast scheme, protocol overhead, and retransmissions. Sequential DANSE can reach each node's centralized multichannel Wiener filter (MWF) solution under the conditions in [§13.10](#sec-13-10), including a shared low-dimensional target subspace.
+- **Panel (b) DANSE compressed broadcast.** Each node linearly condenses its $M_u$ local microphone signals into just $Q$ compressed streams (written $\vec z_u = \mathbf F_u^H\vec x_u$ in §13.5) and broadcasts them to its peers. It estimates its own target from its raw channels and the compressed streams it receives. At the same sample rate and bit depth as the raw streams, node $u$ sends $Q/M_u$ of its original audio payload rate. Actual airtime also depends on the broadcast scheme, protocol overhead, and retransmissions. Sequential DANSE can reach each node's centralized multichannel Wiener filter (MWF) solution under the conditions in [§13.10](#sec-13-10), including a shared low-dimensional target subspace.
 
 Distinct nodes typically recover the target acoustic image as heard at their own location—left and right binaural hearing-aid nodes, for example, must preserve their own head-related cues—so optimal outputs need not be identical across nodes. Modeling this cleanly requires tracking discarded dimensions, node-specific target references, and when clocks and broadcast filters change.
 
@@ -141,7 +141,13 @@ Instead, write the clean target component across all $M$ microphones as $\vec x_
 
 In practical deployments where clean $d_u$ is unobserved, Voice Activity Detection (VAD) or time–frequency masks separate noise-only covariance $\hat{\mathbf R}_{nn}$ from speech-active covariance $\hat{\mathbf R}_{xx}$. Subtracting gives $\hat{\mathbf R}_{ss} = \hat{\mathbf R}_{xx} - \hat{\mathbf R}_{nn}$ (or the robust low-rank GEVD estimate in §13.12), whose $r_u$-th column supplies $\vec r_{xd_u} = \hat{\mathbf R}_{ss}\vec e_{r_u}$.
 
-Equation (13-3) also matches unweighted MWF, i.e., the speech-distortion-weighted SDW-MWF of [Chapter 5](05_beamforming.md) at $\mu = 1$. When $\mathbf R_{nn} \succ 0$ and the target is rank one ($\mathbf R_{ss} = \phi_s\vec a\vec a^H$), distinct node penalties $\mu_u > 0$ keep every centralized optimal weight collinear with $\mathbf R_{nn}^{-1}\vec a$, altering only the scalar Wiener gain.
+This subtraction rests on **short-term noise stationarity**: background noise statistics must stay consistent between silence and adjacent speech frames. If a sudden door slam or transient impact strikes during speech, the silence-estimated $\hat{\mathbf R}_{nn}$ misses it and subtraction leaks the new interference into $\hat{\mathbf R}_{ss}$.
+
+Equation (13-3) also matches unweighted MWF, i.e., the Speech-Distortion-Weighted MWF (SDW-MWF) of [Chapter 5](05_beamforming.md) at trade-off factor $\mu_u = 1$. Under source–noise orthogonality, SDW-MWF explicitly balances speech distortion against residual noise via:
+
+$$J_{\mathrm{SDW},u}(\vec w)=\mathbb{E}\big[|d_u-\vec w^H\vec x_s|^2\big]+\mu_u\,\mathbb{E}\big[|\vec w^H\vec n|^2\big].$$
+
+Choosing $\mu_u > 1$ suppresses noise more aggressively at higher distortion, whereas $\mu_u < 1$ favors speech fidelity. When $\mathbf R_{nn} \succ 0$ and the target is rank one ($\mathbf R_{ss} = \phi_s\vec a\vec a^H$), distinct node penalties $\mu_u > 0$ keep every centralized optimal weight collinear with $\mathbf R_{nn}^{-1}\vec a$, altering only the scalar Wiener gain.
 
 For multi-source or higher-rank targets ($\operatorname{rank}(\mathbf R_{ss}) \ge 2$), optimal weights stay inside the shared noise-weighted target subspace but need not stay collinear, so distinct $\mu_u$ can rotate directions inside that subspace. Because the sequential convergence theorem in §13.10 requires $Q = S$ and maps all node costs onto a common reference target, sharing a subspace alone does not guarantee convergence when nodes use different $\mu_u$.
 
@@ -199,6 +205,18 @@ With scalar Wiener gain $g_{\mathrm{W}} = \frac{\phi_s q}{1 + \phi_s q}$, the co
 3. **Single-channel real Wiener shrinkage**: Multiply by $g_{\mathrm{W}} = \frac{\rho}{1 + \rho} \in (0, 1)$, trading mild amplitude shrinkage for steeper noise suppression to achieve $\operatorname{NMSE}_u^\star = 1/(1 + \rho)$.
 
 This factorization reveals the core geometric insight of distributed compression: **because centralized optimal weights $\vec w_u^\star$ across all nodes $u = 1, \ldots, U$ are scalar multiples of the same global vector $\mathbf R_{nn}^{-1}\vec a$, each node only needs to share a one-dimensional spatial direction with the network.**
+
+Partitioning the shared vector $\vec w_{\mathrm{MVDR}}$ by node as $[\vec v_1^\top, \ldots, \vec v_U^\top]^\top$ splits the network-wide spatial inner product into a sum of per-node scalars:
+
+$$\begin{aligned}
+\vec w_{\mathrm{MVDR}}^H\vec x
+&=\sum_{v=1}^{U}\vec v_v^H\vec x_v
+ =\sum_{v=1}^{U} z_v,\\
+\hat d_u
+&=g_{\mathrm{W}}c_u\!\left(\vec v_u^H\vec x_u+\sum_{v\ne u} z_v\right).
+\end{aligned}$$
+
+Picture everyone at a table sharing one pot of master broth while each diner simply adjusts their own seasoning strength $c_u$: instead of sending every raw ingredient over the air, each remote node simmers its local sensors into one concentrated spoonful $z_v = \vec v_v^H\vec x_v$, and the local node blends its own portion with those condensed streams.
 
 #### Why Averaging Unnormalized MSE Across Nodes Distorts Rankings
 
@@ -442,14 +460,14 @@ $$\tilde{\mathbf R}_1=
 
 Solving gives $\vec h_1^\star = [25, 4, 1]^\top / 69$, lifting back to centralized $[25, 4, 11, -24]^\top / 69$ and MSE $8/69$ (pre-scaling the broadcast by $1/69$ scales the third receiving coefficient up by $69$, leaving $\vec w_{1,\mathrm{eff}}$ unchanged).
 
-Figure 168 contrasts the lossless broadcast dimension under white noise versus strong correlated interferers, and Real Audio Clinic Group G10 below lets you hear that cooperative gain directly.
+Figure 168 contrasts two distinct broadcast strategies: online adaptive DANSE above uses cross-node noise statistics and therefore needs only $Q = 1$ adapted stream for a single target regardless of how many correlated interferers are present, whereas Figure 168 shows a **fixed subspace projection basis without cross-node noise adaptation**, where broadcast dimension $Q$ must span both target and interferer directions. Real Audio Clinic Group G10 below lets you hear that cooperative gain directly.
 
 ![Figure 168: Distributed compression dimension boundary under spatially white noise versus correlated interferers](../figures_en/fig168_distributed_dim_boundary.png)
 
-Two dimension thresholds stand out in Figure 168:
+Two dimension thresholds stand out for fixed projection bases in Figure 168:
 
-- **Panel (a) Uncorrelated white noise**: Single-stream compression ($r = 1$, green circles) overlays centralized 8-mic MWF (solid blue) identically ($0.00\,\mathrm{dB}$ gap), staying $\approx 3\,\mathrm{dB}$ above local 4-mic MWF.
-- **Panel (b) Strong correlated interferers**: Under $Q = 2$ correlated interferers, broadcasting $r = 1$ or $2$ streams plateaus at $5.0\,\mathrm{dB}$; expanding to $r = 1 + Q = 3$ covers the target plus two interferer dimensions and restores centralized optimality at $10.9\,\mathrm{dB}$.
+- **Panel (a) Uncorrelated white noise**: Single-stream compression ($Q = 1$, green circles) overlays centralized 8-mic MWF (solid blue) identically ($0.00\,\mathrm{dB}$ gap), staying $\approx 3\,\mathrm{dB}$ above local 4-mic MWF.
+- **Panel (b) Strong correlated interferers (fixed subspace projection)**: With $K_{\mathrm{int}} = 2$ correlated interferers and no cross-node noise adaptation, broadcasting $Q = 1$ or $Q = 2$ streams plateaus at $5.0\,\mathrm{dB}$; expanding to $Q = 1 + K_{\mathrm{int}} = 3$ spans the target plus both interferer subspaces and restores centralized optimality at $10.9\,\mathrm{dB}$, matching $Q = 4$ raw backhaul. Under online adaptive DANSE, $Q = 1$ stream still suffices to reach the same optimum.
 
 **Real Distributed Enhancement Audio Clinic (Group G10, 16 kHz / 3.6 s, shared export gain)**: Real Mandarin female speech buried under real mechanical/fan noise and 8-channel room noise across 3 nodes—compare raw Node 1 against local 2-mic MWF and 3-node DANSE single-stream cooperation:
 
@@ -480,7 +498,7 @@ Two questions immediately arise at Eq. (13-12): **Why does reusing local block $
 
 Section 13.4's rank-one factorization answers the first: all centralized optimal weights share global direction $\mathbf R_{nn}^{-1}\vec a$ up to scalar factors. When active node $u$ solves Eq. (13-8) given fixed $\vec z_{-u}$, $\vec f_u^H\vec x_u$ extracts **the best current combination of node $u$'s raw sensors $\vec x_u$**—precisely the local slice peers lack, since they already receive everyone else's broadcasts directly.
 
-Broadcasting full $\hat d_u$ (which includes $\vec g_u^H\vec z_{-u}$) would recirculate peer streams in closed feedback loops, breaking DANSE's loop-free projection geometry ([Bertrand & Moonen 2010, Part I §III-A Eqs. (6)–(14)](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)).
+Broadcasting full $\hat d_u$ (which includes $\vec g_u^H\vec z_{-u}$) works like placing two speakerphones face to face: audio coming out of one speaker feeds straight back into the other mic in a runaway echo loop. Recirculating peer components creates closed-loop coupling that breaks DANSE's loop-free projection geometry ([Bertrand & Moonen 2010, Part I §III-A Eqs. (6)–(14)](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)).
 
 Round-robin updating activates one token-holding node $u$ per step ($1 \to 2 \to \cdots \to U \to 1 \to \cdots$): holding peer broadcasts fixed, node $u$ solves Eq. (13-8) for $[\vec f_u^\top, \vec g_u^\top]^\top$, updates its outbound broadcast to $\vec f_u$, and passes the token.
 
@@ -569,7 +587,7 @@ Working under exact stationary statistics with $\mathbf R_{xx} \succ 0$ (without
 
     Because $|c_u|^2 > 0$ does not depend on $\vec h_u$, solving node $u$'s local normal equations Eq. (13-8) minimizes the exact same centralized cost $J_s(\tilde{\vec w})$ restricted to $\operatorname{range}(\mathbf T_u^{(i)})$ (spanned by $[\vec x_u^\top, (\vec z_{-u}^{(i)})^\top]^\top$).
 
-2. **Step 2: Subspace inclusion and monotonicity.** Let $\tilde{\vec w}^{(i)}$ be the rescaled global iterate produced by the previously active node $p$, after node $p$ publishes its new local block $\vec f_p^{(i)} = c_p^*\tilde{\vec w}_p^{(i)}$ as its live broadcast. Then every node block $v = 1, \ldots, U$ of $\tilde{\vec w}^{(i)}$ is a scalar multiple of node $v$'s current broadcast: $\tilde{\vec w}_v^{(i)} = \beta_v^{(i)}\vec f_v^{(i)}$.
+2. **Step 2: Subspace inclusion and monotonicity.** Let $\tilde{\vec w}^{(i)}$ be the rescaled global iterate produced by the previously active node $p$, after node $p$ publishes its new local block $\vec f_p^{(i)} = c_p^*\tilde{\vec w}_p^{(i)}$ as its live broadcast. Then every node block $v = 1, \ldots, U$ of $\tilde{\vec w}^{(i)}$ is a scalar multiple $\tilde{\vec w}_v^{(i)} = \beta_v^{(i)}\vec f_v^{(i)}$: for $v = p$, $\beta_p^{(i)} = 1 / c_p^*$; for each peer $v \ne p$, node $p$'s previous solve scaled $\vec f_v^{(i)}$ by its receiving weight, so $\beta_v^{(i)} = g_{pv}^{(i)} / c_p^*$.
 
     Now pass the token to node $u$, whose projection $\mathbf T_u^{(i)}$ holds $\mathbf I_{M_u}$ in block $u$ and $\vec f_v^{(i)}$ in each peer block $v \ne u$. Forming candidate local weight $\bar{\vec h}_u$ with local block $\tilde{\vec w}_u^{(i)}$ and broadcast combiners $\{\beta_v^{(i)}\}_{v\ne u}$ yields:
 
@@ -585,9 +603,15 @@ Working under exact stationary statistics with $\mathbf R_{xx} \succ 0$ (without
       \in\operatorname{range}\big(\mathbf T_u^{(i)}\big).
     \end{aligned}$$
 
-    Because $\tilde{\vec w}^{(i)}$ already lies inside node $u$'s feasible span, minimizing $J_s$ over $\operatorname{range}(\mathbf T_u^{(i)})$ guarantees $J_s(\tilde{\vec w}^{(i+1)}) \le J_s(\tilde{\vec w}^{(i)})$, and publishing $\vec f_u^{(i+1)} = c_u^*\tilde{\vec w}_u^{(i+1)}$ preserves the invariant for the next node.
+    Because $\tilde{\vec w}^{(i)}$ already lies inside node $u$'s feasible span, minimizing $J_s$ over $\operatorname{range}(\mathbf T_u^{(i)})$ guarantees $J_s(\tilde{\vec w}^{(i+1)}) \le J_s(\tilde{\vec w}^{(i)})$, and publishing $\vec f_u^{(i+1)} = c_u^*\tilde{\vec w}_u^{(i+1)}$ preserves the invariant for the next node. Geometrically, $U$ hikers stand on a smooth convex bowl and take turns sliding straight to the lowest point along the coordinate slice they control, handing off their position so the relay glides to the unique bottom.
 
-    Since $J_s \ge J_s^\star \ge 0$ is bounded below, $\{J_s(\tilde{\vec w}^{(i)})\}$ converges, and strict convexity under $\mathbf R_{xx} \succ 0$ forces consecutive step differences $\|\tilde{\vec w}^{(i+1)} - \tilde{\vec w}^{(i)}\|_2 \to 0$.
+    Because $\tilde{\vec w}^{(i+1)}$ minimizes quadratic $J_s$ over a subspace containing $\tilde{\vec w}^{(i)}$, the step $\Delta\tilde{\vec w}^{(i)} = \tilde{\vec w}^{(i+1)} - \tilde{\vec w}^{(i)}$ is orthogonal to the first-order optimality gradient. By the same quadratic expansion as Eq. (13-10) and strong convexity under $\mathbf R_{xx} \succ 0$:
+
+    $$J_s(\tilde{\vec w}^{(i)})-J_s(\tilde{\vec w}^{(i+1)})
+    =(\Delta\tilde{\vec w}^{(i)})^H\mathbf R_{xx}\Delta\tilde{\vec w}^{(i)}
+    \ge\lambda_{\min}(\mathbf R_{xx})\,\|\Delta\tilde{\vec w}^{(i)}\|_2^2.$$
+
+    Since $\{J_s(\tilde{\vec w}^{(i)})\}$ decreases monotonically and stays bounded below by $J_s^\star \ge 0$, the left-hand gap tends to zero; with $\lambda_{\min}(\mathbf R_{xx}) > 0$, this forces consecutive steps $\|\tilde{\vec w}^{(i+1)} - \tilde{\vec w}^{(i)}\|_2 \to 0$.
 
 3. **Step 3: Fixed-point optimality via block stacking.** At a stationary fixed point $\tilde{\vec w}^\circ$ with nonzero broadcasts $\{\vec f_v^\circ\}$, activating any node $u$ satisfies $(\mathbf T_u^\circ)^H\mathbf R_{xx}\tilde{\vec w}^\circ = (\mathbf T_u^\circ)^H\vec r_{xs}$. Write the global residual as $\vec\rho^\circ = \mathbf R_{xx}\tilde{\vec w}^\circ - \vec r_{xs} = [(\vec\rho_1^\circ)^\top, \ldots, (\vec\rho_U^\circ)^\top]^\top$.
 
@@ -676,7 +700,7 @@ $$\begin{aligned}
 
 The rank condition follows from the same argument as the local covariance condition in [§13.5](#sec-13-5). Here the auxiliary problem uses compressed inputs from every node, including its own. If one node uses the same nonzero weights in two compressor columns, the two broadcasts are identical and $\mathbf R_{zz,i}$ is singular even when the raw observation covariance is the identity. See [E13-07](#e13-07) for rank-deficiency checks.
 
-Node $u$ extracts the $Q \times Q$ self-block $\mathbf G_{uu}^{i+1}$ acting on its own old stream $\vec z_u^i$, aligns $\mathbf F_u^i$ via $\mathbf F_u^i\mathbf G_{uu}^{i+1}$, and blends with step size $\alpha_i$:
+Node $u$ extracts the $Q \times Q$ self-block $\mathbf G_{uu}^{i+1}$ acting on its own old stream $\vec z_u^i$. Intuitively, $\mathbf G_{uu}^{i+1}$ is the optimal rotation and scaling node $u$ would apply to its own old broadcast if reconstructing $\vec d_u$ solely from network broadcasts $\vec z^i$. Right-multiplying $\mathbf F_u^i$ by $\mathbf G_{uu}^{i+1}$ aligns the old compressor to the exact target gauge of the new solution $\mathcal F_u(\{\mathbf F_v^i\})$, preventing sign or rotation cancellation when blending with step size $\alpha_i$:
 
 $$\begin{aligned}
 \mathbf F_u^{i+1}
@@ -712,9 +736,18 @@ The $rA$-DANSE$^+$ algorithm allows nodes to update their filter parameters at d
 
 Let node 1 observe $x_{11},x_{12}$ and node 2 observe $x_2$. The three observations are zero-mean and uncorrelated with unit variance. Both nodes estimate $s=x_{11}+x_2+\eta$, where $\eta$ is independent, zero-mean, unit-variance noise. Each node broadcasts one stream. Node 2 updates every iteration and always broadcasts $x_2$. Node 1 starts with weights $[1,1]^\top$ and updates only at $i=2^m$ for $m=0,1,\ldots$. The global step size $\alpha_i=1/(i+1)$ satisfies Eq. (13-15), but node 1's actual steps sum to a finite value because $1/(2^m+1)<2^{-m}$.
 
-Node 1's new solution assigns $[1,0]^\top$ to its local observations. If the old broadcast weights have slope $r>0$, alignment projects $[1,0]^\top$ onto the old direction, giving local weights $[1,r]^\top/(1+r^2)$. Blending by Eq. (13-14) gives the slope $r(1-\alpha_i)/(1+\alpha_i r^2)$.
+Node 1's new solution assigns $[1,0]^\top$ to its local observations. Writing the old broadcast weight as $[1,r]^\top$ ($r>0$), its stream $z_1 = x_{11} + r x_{12}$ has variance $1+r^2$, cross-correlation $1$ with $s$, and zero correlation with Node 2's $z_2 = x_2$. The auxiliary solve therefore gives self-alignment scalar $G_{11} = 1/(1+r^2)$, aligning the old weight to $[1,r]^\top/(1+r^2)$ before blending with $[1,0]^\top$ via Eq. (13-14):
 
-The slopes decrease from $1$, so each update retains at least $(1-\alpha_i)/(1+\alpha_i)$ times the previous slope. At the selected updates, this factor is $1/(1+2^{1-m})$. Since $1+x\le e^x$ and $\sum_{m=0}^{\infty}2^{1-m}=4$, the product of these factors is at least $e^{-4}>0$. Node 1's broadcast therefore retains a component along $x_{12}$. The recurrence gives a limiting slope of about $0.13283$ and node 2's mean-square error $1+r^2/(1+r^2)$ is about $1.01734$, compared with a centralized minimum of $1$.
+$$\begin{aligned}
+\vec f_1^{\mathrm{next}}
+&=(1-\alpha_i)\frac{1}{1+r^2}\begin{bmatrix}1\\r\end{bmatrix}
+  +\alpha_i\begin{bmatrix}1\\0\end{bmatrix}
+ =\frac{1}{1+r^2}\begin{bmatrix}1+\alpha_i r^2\\(1-\alpha_i)r\end{bmatrix},\\
+r_{\mathrm{next}}
+&=\frac{(1-\alpha_i)r}{1+\alpha_i r^2}.
+\end{aligned}$$
+
+Since $r$ decreases from $1$, we have $1+\alpha_i r^2 \le 1+\alpha_i$, so each update retains at least $(1-\alpha_i)/(1+\alpha_i)$ times the previous slope. Substituting $\alpha_i = 1/(2^m+1)$ at $i = 2^m$ simplifies this factor to $\frac{2^m}{2^m+2} = \frac{1}{1+2^{1-m}}$. Since $1+x\le e^x$ and $\sum_{m=0}^{\infty}2^{1-m}=4$, the product of these factors is at least $e^{-4}>0$. Node 1's broadcast therefore retains a component along $x_{12}$. The recurrence gives a limiting slope of about $0.13283$ and node 2's mean-square error $1+r^2/(1+r^2)$ is about $1.01734$, compared with a centralized minimum of $1$.
 
 Indexing a harmonic schedule by each node's own update count removes this finite total step-size obstruction. A schedule with node-local step sizes is a separate iteration rule, whose convergence conditions require a separate check.
 
@@ -768,11 +801,13 @@ Figure 170 compares link load, hop latency, and local filter dimension across fu
 
 ![Figure 170: Wireless acoustic sensor network topologies: full mesh, star hub, and tree TI-DANSE comparison](../figures_en/fig170_wasn_topology_comm_latency.png)
 
-Note that **in-network summation alone is not yet Topology-Independent DANSE (TI-DANSE)**. Full-mesh DANSE assigns each peer its own receiving block, whereas tree summation collapses all peers into one $Q$-dimensional sum $\vec z_{-u,\mathrm{sum}}$, fixing local dimension at $M_u + Q$.
+Note that **in-network summation alone is not yet Topology-Independent DANSE (TI-DANSE)**. In a full mesh, node $u$ tracks $U - 1$ separate peer channels, so local dimension $L_u = M_u + (U - 1)Q$ grows with $U$ and local solver cost scales as $O(U^3)$. In tree TI-DANSE, every link carries a constant $Q$ streams and all peers merge into one $Q$-dimensional sum $\vec z_{-u,\mathrm{sum}}$, locking local dimension permanently at $M_u + Q$ regardless of network size.
 
 Factoring out scalar $g_u^*$ in the 1D case ($Q = 1$) shows why normalization is needed: $\hat d_u = \vec f_u^H\vec x_u + g_u^*\sum_{v\ne u} z_v = g_u^*\bigl((\vec f_u / g_u)^H\vec x_u + \sum_{v\ne u} z_v\bigr)$, so dividing the local weight by $g_u$ puts every node's broadcast on the exact same scale before summation.
 
-Generalizing to $Q \ge 1$, Szurley, Bertrand, and Moonen introduced **transmitter-side inverse-transform normalization** in TI-DANSE (*IEEE TSIPN* 3(1), 2017 / [Tech. Report 15-87 §§III–IV](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)): multiplying local block $\mathbf F_u$ (denoted $\mathbf W_{uu}$ originally) by the inverse of invertible $Q \times Q$ receiving matrix $\mathbf G_u$ forms transmit compressor $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$. Factoring out $\mathbf G_u^H$ verifies the alignment:
+Generalizing to $Q \ge 1$, Szurley, Bertrand, and Moonen introduced **transmitter-side inverse-transform normalization** in TI-DANSE (*IEEE TSIPN* 3(1), 2017 / [Tech. Report 15-87 §§III–IV](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)): multiplying local block $\mathbf F_u$ (denoted $\mathbf W_{uu}$ originally) by the inverse of invertible $Q \times Q$ receiving matrix $\mathbf G_u$ forms transmit compressor $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$.
+
+Think of tree summation as pooling deposits in a shared currency: every node receives the network pool in that common currency and converts it via its own exchange matrix $\mathbf G_u^H$ into local target units. Before depositing local block $\mathbf F_u$ back into the pool, node $u$ must right-multiply by $\mathbf G_u^{-1}$ to strip away its private receiving scale so all nodes add in the exact same coordinates. Factoring out $\mathbf G_u^H$ verifies the alignment:
 
 $$\begin{aligned}
 \hat{\vec d}_u
@@ -787,9 +822,11 @@ $$\begin{aligned}
  =\mathbf G_u^{-H}\mathbf F_u^H\vec x_u.
 \end{aligned}$$
 
+Step 2 of §13.9's two-node benchmark verifies this directly: targeting $d_2 = 2s$, Node 2 solved local block $\vec f_2 = [8, -2]^\top / 13$ and receiving scalar $g_2 = 25 / 13$. Dividing before transmission yields $\vec p_2 = \vec f_2 / g_2 = [8, -2]^\top / 25$. The pooled sum $z_1 + z_2 = \frac{1}{25}(4x_1 + 2x_2 + 8x_3 - 2x_4)$ now shares one global scale: Node 2 multiplies by $g_2 = 25 / 13$ to recover $d_2$, while Node 1 multiplies $z_2$ by $g_1 = 25 / 26$ to recover $d_1$.
+
 Setting $\vec z_u = \mathbf P_u^H\vec x_u$ aligns node $u$'s local contribution with the peer sum $\sum_{v\ne u}\vec z_v$ in a shared $Q$-dimensional coordinate frame. Exercise [E13-16](#e13-16) checks tree routing and link drops; live deployments also need spanning-tree recovery and smooth covariance transitions.
 
-**Node Dropout Pruning and Warm-Start Rejoin (Dynamic Covariance Resizing).** In a fully connected $U$-node ad-hoc network, node $u$ maintains $L_u \times L_u$ local total and noise covariances $\tilde{\mathbf R}_{xx, u}$ and $\tilde{\mathbf R}_{nn, u}$ over $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$. When remote node $q$ ($q \ne u$) drops out, surviving nodes delete the $Q$ rows and columns of $\vec z_q$ to extract positive-definite $(L_u - Q)$-order principal submatrices $\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}$ and $\tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ and form reduced target covariance $\tilde{\mathbf R}_{ss, u}^{\mathrm{red}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{red}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ (or a local GEVD estimate).
+**Node Dropout Pruning and Warm-Start Rejoin (Full-Mesh Dynamic Covariance Resizing).** The row/column pruning and block-diagonal expansion below **apply to fully connected $U$-node meshes** (on tree TI-DANSE, a broken link disconnects a subtree and requires spanning-tree rebuilding first). In a full mesh, node $u$ maintains $L_u \times L_u$ local total and noise covariances $\tilde{\mathbf R}_{xx, u}$ and $\tilde{\mathbf R}_{nn, u}$ over $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$. When remote node $q$ ($q \ne u$) drops out, surviving nodes delete the $Q$ rows and columns of $\vec z_q$ to extract positive-definite $(L_u - Q)$-order principal submatrices $\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}$ and $\tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ and form reduced target covariance $\tilde{\mathbf R}_{ss, u}^{\mathrm{red}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{red}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ (or a local GEVD estimate).
 
 Because node $u$'s local sensors $\vec x_u$ always occupy the leading $M_u$ entries of $\tilde{\vec x}_u$, its reference channel keeps the **local index** $r_u^{\mathrm{loc}} \in \{1, \ldots, M_u\}$ across dimension changes—never the global channel index $r_u$, whose dimension $M$ no longer matches $L_u - Q$. Solving with the $(L_u - Q)$-dimensional local selector $\vec e_{r_u^{\mathrm{loc}}}$ yields:
 
@@ -872,7 +909,7 @@ $$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix}.
 
 **Route 1 (direct Eq. (13-6))**: $\mathbf R_{nn}^{-1}$ has diagonals $4/3$ and off-diagonals $-2/3$, giving $\mathbf R_{nn}^{-1}\vec a = [0, 2]^\top$ and $q = 4$. Thus $\lambda_1 = 1 + q = 5$, $\lambda_2 = 1$, dry-source weight is $[0, 2/5]^\top$, and MMSE is $1/5 = 0.2$.
 
-**Route 2 (Cholesky triangular whitening)**: Numerical code typically factors $\mathbf R_{nn} = \mathbf L\mathbf L^H$ and forms $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$. Because $\mathbf U = \mathbf L^{-1}\mathbf R_{nn}^{1/2}$ satisfies $\mathbf U\mathbf U^H = \mathbf L^{-1}\mathbf R_{nn}\mathbf L^{-H} = \mathbf I$, $\tilde{\mathbf C} = \mathbf U\mathbf C\mathbf U^H$ is unitarily similar to symmetric whitening Eq. (13-18) and shares identical eigenvalues. Since lower-triangular $\mathbf L$ is not Hermitian, the right factor and coordinate lift must use conjugate-transpose inverse $\mathbf L^{-H} = (\mathbf L^H)^{-1}$:
+**Route 2 (Cholesky triangular whitening)**: Numerical code typically factors $\mathbf R_{nn} = \mathbf L\mathbf L^H$ and forms $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$—substituting $\mathbf R_{xx} = \mathbf L\mathbf L^H + \phi_s\vec a\vec a^H$ cancels the noise term cleanly to $\mathbf L^{-1}(\mathbf L\mathbf L^H)\mathbf L^{-H} = \mathbf I_2$. Because $\mathbf U = \mathbf L^{-1}\mathbf R_{nn}^{1/2}$ satisfies $\mathbf U\mathbf U^H = \mathbf L^{-1}\mathbf R_{nn}\mathbf L^{-H} = \mathbf I$, $\tilde{\mathbf C} = \mathbf U\mathbf C\mathbf U^H$ is unitarily similar to symmetric whitening Eq. (13-18) and shares identical eigenvalues. Since lower-triangular $\mathbf L$ is not Hermitian, the right factor and coordinate lift must use conjugate-transpose inverse $\mathbf L^{-H} = (\mathbf L^H)^{-1}$:
 
 $$\begin{aligned}
 \mathbf L&=\begin{bmatrix}
@@ -912,7 +949,7 @@ Retaining §13.5's block-sparse projection $\mathbf T_u \in \mathbb{C}^{M \times
 
 The unifying geometric insight is remarkably simple: whether minimizing MSE, suppressing noise under spatial nulls, or maximizing SNR or canonical correlation, whenever objectives and constraints depend on data purely through filtered outputs $\mathbf W^H\vec x$, restricting $\mathbf W = \mathbf T_u\mathbf H_u$ forces node $u$ to solve a compressed subproblem **strictly isomorphic** to the centralized original.
 
-Formally, let $\mathbf W \in \mathbb{C}^{M \times R}$ be the global spatial filter matrix, and suppose objective $\varphi$ and constraints $\eta_j$ depend on $\mathbf W$ solely through filtered outputs $\mathbf W^H\vec x$ and deterministic linear projections $\mathbf W^H\mathbf B_k$:
+Formally, let $\mathbf W \in \mathbb{C}^{M \times R}$ be the global spatial filter matrix, and suppose objective $\varphi$ and constraints $\eta_j$ depend on $\mathbf W$ solely through filtered outputs $\mathbf W^H\vec x$ and deterministic linear projections $\mathbf W^H\mathbf B_k$—where $\mathbf B_0$ holds known deterministic objective matrices (omitted if absent) and $\mathbf B_j$ holds deterministic constraint matrices such as the LCMV steering and null matrix $\mathbf C_{\mathrm c}$:
 
 $$\begin{aligned}
 \min_{\mathbf W\in\mathbb{C}^{M\times R}}\;&
@@ -1049,7 +1086,7 @@ B_{\mathrm{spec}}
 
 At $50\%$ overlap ($f_s = 16000\,\mathrm{Hz}, N = 512, H = 256, Q = 1$), $62.5$ frames/s $\times 257$ bins $\times 64$ bits $= 1028000\,\mathrm{bit/s}$—over $4\times$ higher than time-domain PCM16 due to $2\times$ frame overlap and $64$-bit floats.
 
-Practical systems therefore synthesize a time-domain broadcast via inverse WOLA before encoding unless subband quantization or active-bin pruning is used ([E13-09](#e13-09)). Link-layer transport also multiplies airtime: physical-layer broadcast sends $U$ packets/frame, full-mesh unicast sends $U(U - 1)$, and tree up-cast plus down-cast uses $2(U - 1)$ directed link messages plus multi-hop delay.
+Practical systems therefore synthesize a time-domain broadcast via inverse WOLA before encoding unless subband quantization or active-bin pruning is used ([E13-09](#e13-09)). Synthesizing back to time domain and re-analyzing at the receiver carries two trade-offs: an extra pair of synthesis/analysis framing latencies, and mild cross-band aliasing when time-varying frequency weights are inverted and re-windowed. System architects therefore balance airtime bitrate against latency and spectral fidelity. Link-layer transport also multiplies airtime: physical-layer broadcast sends $U$ packets/frame, full-mesh unicast sends $U(U - 1)$, and tree up-cast plus down-cast uses $2(U - 1)$ directed link messages plus multi-hop delay.
 
 #### Smaller Per-Node Matrices Do Not Imply Smaller Network-Wide Memory
 
@@ -1087,7 +1124,12 @@ Deploying cross-device waveform collaboration starts with hardware clock skew an
 
 Over wired boardroom or broadcast LANs, **AES67 / IEEE 1588 Precision Time Protocol version 2 (PTP / PTPv2)** interfaces suppress long-term SRO only when a hardware sample-clock servo locks each ADC to the Grandmaster; PTP timestamps alone do not prove sampling lock. At $48\,\mathrm{kHz}$, $\pm 1\,\mu\mathrm{s}$ worst-case opposing skew produces a static $1.728^\circ$ offset at $2.4\,\mathrm{kHz}$ ($< 0.001\,\mathrm{dB}$ coherent-sum loss).
 
-In ad-hoc wireless networks of phones, earbuds, or smart speakers, independent crystals accumulate phase drift steadily. A $100\,\mathrm{ppm}$ offset rotates relative phase at $2.4\,\mathrm{kHz}$ by $86.4^\circ/\mathrm{s}$, hitting a $180^\circ$ null in $2.083\,\mathrm{s}$ under equal amplitudes ([E13-19](#e13-19)).
+In ad-hoc wireless networks of phones, earbuds, or smart speakers, independent crystals accumulate phase drift steadily. A $100\,\mathrm{ppm}$ offset rotates relative phase at $2.4\,\mathrm{kHz}$ by $360^\circ f\varepsilon = 86.4^\circ/\mathrm{s}$; the cross-node cross-spectrum spins like electric fan blades, averaging out across snapshots and collapsing inter-node coherence. Starting in phase, equal-amplitude sums hit a complete $180^\circ$ null in
+
+$$t_{\mathrm{null}}=\frac{1}{2f\varepsilon}
+=\frac{1}{2\times 2400\times 10^{-4}}\approx 2.083\,\mathrm{s}$$
+
+(full budget in [E13-19](#e13-19)).
 
 On our $16\,\mathrm{kHz}$ 4-mic synthetic benchmark, let remote Node 2 run $+100\,\mathrm{ppm}$ fast at $f_d = 16001.6\,\mathrm{Hz}$ with zero initial offset. Reconstructing local instant $n / 16000\,\mathrm{s}$ via asynchronous sample-rate conversion (SRC) interpolates at remote coordinate $m_n = n \times 1.0001$.
 
@@ -1121,7 +1163,9 @@ Figure 67 summarizes SRO compensation and $5$-packet ($800$-sample) dropout reco
 
 When hardware lock is absent, consumer wireless networks must **estimate $\varepsilon$ blindly** from asynchronous audio. Let initial offset be $\tau_0$ and constant offset be $\varepsilon = (f_{s,2} - f_{s,1}) / f_{s,1}$ ($f_s = f_{s,1}$, so $\varepsilon > 0$ means Node 2 samples faster).
 
-For pure tone $s(t) = e^{\mathrm{j}2\pi f_k t}$, Node 1 captures $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$ and Node 2 captures $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$ ($|\varepsilon| \ll 1$). In the STFT domain at hop $H$, after coarse alignment and with negligible phase change from within-frame drift, frame $\ell$ approximately satisfies $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$.
+For pure tone $s(t) = e^{\mathrm{j}2\pi f_k t}$, Node 1 captures $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$. Why does a faster clock ($\varepsilon > 0$) introduce a minus sign $1 - \varepsilon$? Picture a watch running fast: when its hand reaches tick $n$, true physical time has not yet reached $n / f_s$, so Node 2's $n$-th sample actually captures an **earlier physical instant** $\frac{n}{f_s(1 + \varepsilon)} \approx (1 - \varepsilon)\frac{n}{f_s}$ (using $\frac{1}{1+\varepsilon} \approx 1 - \varepsilon$ for $|\varepsilon| \ll 1$), giving $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$.
+
+Splitting the sample index into frame start plus within-frame offset $n = \ell H + r$ ($r = 0, \ldots, N - 1$) turns the exponent into $(1 - \varepsilon)\frac{\ell H + r}{f_s} = \frac{\ell H + r}{f_s} - \frac{\varepsilon\ell H}{f_s} - \frac{\varepsilon r}{f_s}$. After coarse alignment and neglecting intra-frame drift $-\varepsilon r / f_s$, factoring out the frame-start lag yields $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$.
 
 To avoid colliding with the diffuse-field spatial coherence $\Gamma_{uv}(f)$ below, we denote the cross-PSD by $\hat G_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$ (consistent with Eq. (13-2)), whose phase advances by $+2\pi f_k \varepsilon H / f_s$ per frame. Forming the $L$-frame conjugate product $P_k[\ell] = \hat G_{12}[k, \ell + L]\,\hat G_{12}^*[k, \ell]$ cancels static acoustic phase and $\tau_0$, isolating a linear phase ramp in $f_k$:
 
@@ -1196,7 +1240,7 @@ At frame $\ell = 20$, $\delta(20) = 0.512$ triggers $m_{20} = +1$ (skipping $1$ 
 
 The frame-start approximation requires $|\varepsilon|N\ll1$. At $N=512$ and $\varepsilon=100\,\mathrm{ppm}$, the omitted drift at the last sample ($r=511$) is $0.0511$ samples. Use samplewise resampling when the within-frame drift exceeds the phase-error budget. The signal must also be bandlimited below Nyquist. For $x[n]=(-1)^n$, taking the real part of the rotated Nyquist coefficient scales its amplitude by $\cos(\pi\Delta_\ell)$. At $|\Delta_\ell|=0.5$ it disappears because $\cos(\pi/2)=0$.
 
-Systems requiring cross-node localization or DASF-LCMV nulls also perform **node geometry self-localization** via multi-source TDOA Multidimensional Scaling (MDS) or isotropic diffuse coherence $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$. Wireless physical layers differ sharply in jitter, sync, and loss:
+Why can blind DANSE collaborate without knowing device coordinates? Because DANSE estimates cross-channel covariances straight from synchronized recordings, absorbing node spacing and room reflections implicitly into second-order statistics. When a system also needs talker DOA or directional DASF-LCMV nulls, however, it must first run **node geometry self-localization**—via multi-source TDOA Multidimensional Scaling (MDS), or by finding the first zero crossing $f_0 = c / (2 d_{uv})$ of isotropic diffuse coherence $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$ to invert spacing $d_{uv} = c / (2 f_0)$. Wireless physical layers differ sharply in jitter, sync, and loss:
 
 | Transport PHY / Protocol | Typical Payload & Coding | Latency & Jitter Profile | Clock Synchronization Capability | Loss Pattern & Waveform-Level Collaboration Fit |
 |---|---|---|---|---|

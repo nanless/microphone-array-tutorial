@@ -12,7 +12,7 @@
 
 如果你刚接触多麦克风阵列，请先按[全书导读](00_overview.md)与[15 分钟入门指南](00a_quickstart.md)中的四关卡路径（配图 128 全书学习路线图）跑通第 0～11 章核心主干；本节承接主线之后，面向研究生与研发工程师整理**进阶专题阅读、开源基线复现与真实多通道硬件实测的递进路线**。
 
-在掌握第 1～11 章主线后，可按需查阅[附录 C 进阶数学工具箱](18_appendix-advanced-math.md)（关卡 3）解锁高阶推导，并结合下列经典文献与五步递进实验继续深入：
+在掌握第 1～11 章主线后，可按需查阅[附录 C 进阶数学工具箱](18_appendix-advanced-math.md)（关卡 3）解锁高阶推导，并结合下列经典文献与五步递进实验继续深入。**动手优先提示**：不必等把下方四类经典论文全部通读后再写代码；更顺手的节奏是先跑通第 5 条中的纯 NumPy 教学核与受控房间仿真，亲眼看到波形、波束图和误差变化后，再带着具体疑问回查对应论文。
 
 1. **基础阅读**：Van Veen & Buckley, [*Beamforming: A Versatile Approach to Spatial Filtering*](https://doi.org/10.1109/53.665)，刊于 *IEEE ASSP Magazine*（1988）；Krim & Viberg, [*Two Decades of Array Signal Processing Research: The Parametric Approach*](https://doi.org/10.1109/79.526899)，刊于 *IEEE Signal Processing Magazine*（1996）。
 2. **语音场景综述**：Kumatani、McDonough 与 Raj, [*Microphone Array Processing for Distant Speech Recognition: From Close-Talking Microphones to Far-Field Sensors*](https://doi.org/10.1109/MSP.2012.2205285)，刊于 *IEEE Signal Processing Magazine* 29(6):127–140（2012）；Gannot 等，*A Consolidated Perspective on Multimicrophone Speech Enhancement and Source Separation*，刊于 *IEEE/ACM TASLP*（2017）。Kumatani 等另有主标题相同、副标题为 *Towards Real-World Deployment* 的文章，检索时请连同副标题核对。
@@ -144,59 +144,61 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 | **方向八：扩散先验盲分离** | 无阵型、无成对标签的多麦无监督分离 | ArrayDPS（ICML 2025） | [§8.3](08_speech-separation.md#sec-8-3) |
 | **方向九：语音/空间大模型前端** | 全双工对话与空间听觉的离散词元输入 | Moshi、Qwen2-Audio、Mimi / DAC | [§6.1](06_aec.md#sec-6-1)、[§10.3](10_engineering-practice.md#sec-10-3) |
 
+**按算力与目标的新手切入建议**：若你面向端侧低算力设备或工程落地，建议优先从**方向三（目标提取）**与**方向九（大模型前端与观测加回）**切入，先夯实第 5、6、10 章的线性波束与 AEC；若你在单张 GPU 上开展远场会议转写或研究复现，优先从**方向一（预训练后端 + GSS）**、**方向二（阵列无关）**、**方向六（几何无关前端）**与**方向七（CHiME-9 / DiCoW）**上手；若拥有充足多卡算力并探索前沿离线算法，再进一步钻研**方向五（复谱映射骨干）**、**方向四（生成式增强）**与**方向八（扩散先验盲分离）**。
+
 #### 研究方向一：预训练模型用作远场识别后端
 
-- **干什么用**：把大规模预训练语音识别模型（如 Whisper、WavLM）接在经典导引源分离（GSS）与统计波束之后，兼顾强语言先验与前端空间抗混响能力（参见 [CHiME-7/8 综述，arXiv:2507.18161](https://arxiv.org/abs/2507.18161)）。
+- **干什么用**：先靠前端空间波束把房间混响和多人串音洗干净，再交给见识过海量语音的预训练识别大模型转写文字；具体做法是把 Whisper、WavLM 等模型接在经典导引源分离（GSS）与统计波束之后，兼顾强语言先验与前端空间抗混响能力（参见 [CHiME-7/8 综述，arXiv:2507.18161](https://arxiv.org/abs/2507.18161)）。
 - **对应哪章**：衔接 [§5.9](05_beamforming.md#sec-5-9) 掩码统计波束与 [§8.4](08_speech-separation.md#sec-8-4) 导引源分离。
 - **适用前提**：评测表明大模型后端与物理前端互补而非互相替代；对比不同系统时需固定识别解码器、日志来源与文本规范化规则。
 
 #### 研究方向二：阵列无关系统
 
-- **干什么用**：在阵元数、摆放拓扑和硬件未知的跨设备会议录音上，统一完成说话人日志、多通道增强与远场识别（见 Cornell 等 [CHiME-8 DASR 任务报告](https://www.isca-archive.org/chime_2024/cornell24_chime.pdf)及 ESPnet / NeMo 官方基线）。
+- **干什么用**：不用提前量好麦克风摆放尺寸或写死通道数量，让一套系统直接通吃会议桌圆阵、平板和未知阵型设备；它在跨设备会议录音上统一完成说话人日志、多通道增强与远场识别（见 Cornell 等 [CHiME-8 DASR 任务报告](https://www.isca-archive.org/chime_2024/cornell24_chime.pdf)及 ESPnet / NeMo 官方基线）。
 - **对应哪章**：衔接 [§8.6](08_speech-separation.md#sec-8-6) 连续分离与 [§11.4](11_selection-guide.md#sec-11-4) 跨场景选型。
 - **适用前提**：该报告重在定义跨设备任务与两条参考基线，跨硬件泛化力受训练语料覆盖、时钟同步状态与官方评分脚本共同约束。
 
 #### 研究方向三：目标说话人提取
 
-- **干什么用**：借助预注册声纹、视觉口型或空间方向提示，从多人混音中仅提取指定目标语音；代表架构包括 [TEA-PSE](https://doi.org/10.1109/ICASSP43922.2022.9747765) / [3.0](https://arxiv.org/abs/2303.07704)、跨注意力逐帧关联的 [CIENet](https://arxiv.org/abs/2402.17146)，以及在有线耳机线控麦加装 3D 打印被动微结构的 [SonicSieve](https://arxiv.org/abs/2504.10793v3)（CHI 2026）。
+- **干什么用**：只给模型提供一条描述目标的提示线索（几秒声纹、嘴唇画面或方向），从一群人里单把那一位目标的声音抠出来；代表架构包括 [TEA-PSE](https://doi.org/10.1109/ICASSP43922.2022.9747765) / [3.0](https://arxiv.org/abs/2303.07704)、跨注意力逐帧关联的 [CIENet](https://arxiv.org/abs/2402.17146)，以及在有线耳机线控麦加装 3D 打印被动微结构的 [SonicSieve](https://arxiv.org/abs/2504.10793v3)（CHI 2026）。
 - **对应哪章**：FiLM 调制、目标沉默双态损失与近场距离气泡推导见[专题Ⅳ §15.1～§15.3](15_target-extraction-diarization.md#sec-15-1)；引入回声参考的个性化 AEC 见 [§6.5](06_aec.md#sec-6-5)。
 - **适用前提**：跨版本网络结构不可混谈；依赖被动微结构的方向提取需要对应物理壳体与匹配训练数据，无法靠纯软件在普通耳机上复现。
 
 #### 研究方向四：生成式语音增强与推理加速
 
-- **干什么用**：在复数 STFT 或隐空间用扩散、随机微分方程（SDE）或流匹配先验采样重建人声，改善极低信噪比下的听感自然度；代表作有 [SGMSE+](https://github.com/sp-uhh/sgmse)、判别粗估加扩散细化的 [StoRM](https://github.com/sp-uhh/storm)（*IEEE/ACM TASLP* 2023）与文本查询流匹配 [FlowSep](https://doi.org/10.1109/ICASSP49660.2025.10890129)（ICASSP 2025）。
+- **干什么用**：传统判别式降噪像用橡皮擦抹噪点，信噪比太低时容易把人声一起擦闷；生成式方法改用扩散先验（按干净语音分布逐步去噪重绘）或流匹配，在复数 STFT 或隐空间采样重建自然人声，代表作有 [SGMSE+](https://github.com/sp-uhh/sgmse)、判别粗估加扩散细化的 [StoRM](https://github.com/sp-uhh/storm)（*IEEE/ACM TASLP* 2023）与文本查询流匹配 [FlowSep](https://doi.org/10.1109/ICASSP49660.2025.10890129)（ICASSP 2025）。
 - **对应哪章**：与 [§5.9](05_beamforming.md#sec-5-9) 解析波束和 [§10.5](10_engineering-practice.md#sec-10-5) 评测指标对照。
-- **适用前提**：极低信噪比下存在“音素幻觉”风险，评测须同时查内容一致性与下游 WER；多通道扩展需核对采样步数、前瞻延迟与跨麦相位自洽，参考脚本采样器及静音归一化细节见[源码复现手册](../codes/chapters/ch00/research/04_source_reproduction.md#appendix-b-reproduction)。
+- **适用前提**：极低信噪比下存在“音素幻觉”风险——模型可能把强噪声脑补成听起来清晰却完全说错的字音，评测须同时查内容一致性与下游 WER；多通道扩展需核对采样步数、前瞻延迟与跨麦相位自洽，参考脚本采样器及静音归一化细节见[源码复现手册](../codes/chapters/ch00/research/04_source_reproduction.md#appendix-b-reproduction)。
 
 #### 研究方向五：TF-GridNet 与复数谱映射骨干
 
-- **干什么用**：在复 STFT 域直接回归各目标源的实部与虚部频谱，借频轴、时轴与全频带自注意力交替建模突破线性盲分离瓶颈；代表作为 [TF-GridNet](https://doi.org/10.1109/TASLP.2023.3304482)（ICASSP / *TASLP* 2023）与去掉循环层、改用卷积前馈的 [TF-Locoformer](https://arxiv.org/abs/2408.03440)（IWAENC 2024）。
+- **干什么用**：把多麦复数频谱看成一张二维网格，让网络沿着频率轴、时间轴与全频带轮流做自注意力扫描，端到端直接回归各目标源的实部与虚部频谱以突破线性盲分离瓶颈；代表作为 [TF-GridNet](https://doi.org/10.1109/TASLP.2023.3304482)（ICASSP / *TASLP* 2023）与去掉循环层、改用卷积前馈的 [TF-Locoformer](https://arxiv.org/abs/2408.03440)（IWAENC 2024）。
 - **对应哪章**：衔接 [§8.3](08_speech-separation.md#sec-8-3) 卷积混合模型与 [§8.6](08_speech-separation.md#sec-8-6) 神经多通道分离。
 - **适用前提**：对比前须区分单通道无混响会议版与多通道带噪混响期刊版，并锁定通道数、STFT 窗移与方差归一化开关；结构与复谱契约核查见[语音分离研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#tflocoformer)。
 
 #### 研究方向六：几何无关前端的期刊研究
 
-- **干什么用**：面向缺少预设阵元三维坐标的真实长会议，串联局部日志、全局声纹聚类与目标说话人活动检测（TS-VAD），再以主特征值（EV）和 $C_{50}$ 选麦并级联 WPE、GSS 与空间预测多通道维纳滤波（Kamo 等，[*CSL* 2026](https://arxiv.org/html/2502.09859v2)）。
+- **干什么用**：面向真实长会议里没有预设三维阵元坐标的场景，先靠日志判断谁在说话，再自动挑出信号最干净的几只麦来做去混响和分离；具体串联局部日志、全局声纹聚类与目标说话人活动检测（TS-VAD），以主特征值（EV）和 $C_{50}$ 选麦并级联 WPE、GSS 与空间预测多通道维纳滤波（Kamo 等，[*CSL* 2026](https://arxiv.org/html/2502.09859v2)）。
 - **对应哪章**：融合 [§7.3](07_wpe-dereverberation.md#sec-7-3) 多通道 WPE、[§8.4](08_speech-separation.md#sec-8-4) GSS 与 [§15.5](15_target-extraction-diarization.md#sec-15-5) TS-VAD。
 - **适用前提**：“几何无关”只免除了预先标定三维坐标，仍要求参与融合的通道采样时钟同步，并不能自动免疫跨设备时钟漂移或剧烈声学域失配。
 
 #### 研究方向七：CHiME-9 与大模型后端
 
-- **干什么用**：[CHiME-9](https://www.chimechallenge.org/challenges/chime9/index) 的 MCoRec 面向全景多会话转写，ECHI 面向 $20\ \mathrm{ms}$ 以内低延迟流式助听；代表模型 [DiCoW](https://doi.org/10.1016/j.csl.2025.101841)（*CSL* 2026）直接把日志活动掩码注入 Whisper 编码器端到端输出目标说话人文本，跳过中间波形分离。
+- **干什么用**：一条路线用全景音视频同时记录多桌对话，另一条把延迟压到 $20\ \mathrm{ms}$ 以内做助听增强，同时探索让识别大模型直接读懂日志标签出字——[CHiME-9](https://www.chimechallenge.org/challenges/chime9/index) 的 MCoRec 面向全景多会话转写，ECHI 面向低延迟流式助听；代表模型 [DiCoW](https://doi.org/10.1016/j.csl.2025.101841)（*CSL* 2026）直接把日志活动掩码注入 Whisper 编码器端到端输出目标说话人文本，跳过中间波形分离。
 - **对应哪章**：流式低延迟助听衔接[专题Ⅲ §14.7](14_spatial-wearable-arrays.md#sec-14-7)，条件转写与级联链路对比见[专题Ⅳ §15.7](15_target-extraction-diarization.md#sec-15-7)。
 - **适用前提**：两项赛事延迟与模态口径不同，榜单不可混排；DiCoW 属离线转写架构，不能充当 $20\ \mathrm{ms}$ 助听前端，其多版本分支入口与代码/权重分层许可详见[源码复现手册](../codes/chapters/ch00/research/04_source_reproduction.md#appendix-b-reproduction)。
 
 #### 研究方向八：扩散先验用于无监督盲分离
 
-- **干什么用**：在既无阵列几何也无成对干净训练标签的条件下，利用预训练单说话人扩散先验执行后验采样，并同步估计相对房间冲激响应完成多麦盲分离（[ArrayDPS](https://proceedings.mlr.press/v267/xu25f.html)，ICML 2025）。
+- **干什么用**：既不用量阵列几何，也不用准备成对干净训练标签，而是借预训练单说话人扩散模型充当“人声常识裁判”，在后验采样中边反推相对房间冲激响应边把多人多麦混音拆开（[ArrayDPS](https://proceedings.mlr.press/v267/xu25f.html)，ICML 2025）。
 - **对应哪章**：直接对照 [§8.3](08_speech-separation.md#sec-8-3) AuxIVA 独立向量分析。
 - **适用前提**：输出目标为参考麦处的混响源像而非干声，仍要求已知说话人数、通道同步与线性混合，且显存与 400 步采样开销仅适于离线研究；开源实现的帧移差异与评测准则（Mean / Max / ML）核查见[语音分离研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md)。
 
 #### 研究方向九：全双工语音大模型（Audio-LLM / Speech-to-Speech）与空间听觉大模型（Spatial-LLM）时代的前端定位
 
-- **干什么用**：为全双工语音对话模型（如 [Moshi](https://kyutai.org/assets/pdfs/Moshi.pdf)）、多模态音频理解模型（如 [Qwen2-Audio](https://qwenlm.github.io/blog/qwen2-audio/)）及离散音频编解码器（[Mimi](https://kyutai.org/assets/pdfs/Moshi.pdf#page=10)、[EnCodec](https://arxiv.org/abs/2210.13438)、[DAC](https://arxiv.org/abs/2306.06546)）提供干净、低失真且保留必要空间线索的前端输入。
+- **干什么用**：新一代语音大模型先通过神经编解码器把连续波形压成离散音频词元（类似把声音编码成一串“音频文字”）再直接听和说；前端要为全双工对话模型（如 [Moshi](https://kyutai.org/assets/pdfs/Moshi.pdf)）、多模态音频理解模型（如 [Qwen2-Audio](https://qwenlm.github.io/blog/qwen2-audio/)）及离散音频编解码器（[Mimi](https://kyutai.org/assets/pdfs/Moshi.pdf#page=10)、[EnCodec](https://arxiv.org/abs/2210.13438)、[DAC](https://arxiv.org/abs/2306.06546)）提供干净、低失真且保留必要空间线索的输入。
 - **对应哪章**：线性回声消除见[第 6 章](06_aec.md#sec-6-1)，时钟校准与观测加回见 [§10.2～§10.3](10_engineering-practice.md#sec-10-2)，近场分辨见 [§15.3～§15.4](15_target-extraction-diarization.md#sec-15-3)。
-- **适用前提**：免提场景单靠混合波形无法唯一拆解扬声器回声，仍需接入数字播放参考做线性 AEC；前端谱形或相位改动会改变离散词元序列，应在同批录音上对照观测加回版本核查 WER、打断起音与空间方位。
+- **适用前提**：免提场景单靠混合波形无法唯一拆解扬声器回声，仍需接入数字播放参考做线性 AEC；前端谱形或相位改动会改变离散词元序列，必要时按比例混回部分原始拾音（观测加回）缓解伪影，并在同批录音上对照观测加回版本核查 WER、打断起音与空间方位。
 
 #### 专题：神经网络前端的泛化失配与四类对策
 
@@ -235,10 +237,14 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 
 **第 1 级 · 硬件 / ADC 削波、极性反相与声学密封**
 
+一分钟量化自检——**绿线**：各通道峰值 $\le -1\ \mathrm{dBFS}$、直流偏置趋近零且近场同源零滞后互相关为正；**红线**：出现满幅平顶削波、单通道反相负相关或低频腔体漏气串音。
+
 1. **PDM / TDM 数字阵列满幅尖啸、直流饱和或声道错位** → 依次排查总线时序与偏置：① PDM 麦 `L/R` 选通脚接反或上下时钟边沿错配引起双路混叠；② TDM 帧同步（`FSYNC`）极性、字长（16/24/32 bit）或时隙错位 1 bit 导致符号位翻转爆音；③ 采集首级漏加高通去直流滤波器引起偏置漂移与定点饱和；同步确认峰值留足余量（低于 $-1\ \mathrm{dBFS}$）并核对零滞后麦间互相关极性（详见 §10.2）。
 2. **MEMS 差分阵 / 超指向低频完全失去指向性** → 优先排查整机结构中的**硅麦声学密封垫圈是否漏气**。差分阵与低频超指向依赖相邻拾音口之间微小的气压相位差；一旦防尘网或橡胶垫圈密封不严造成内腔声学短路串音，低频相位差瞬间拉平，波束零陷消失且自噪声剧烈放大（详见 §5.3、§10.2）。
 
 **第 2 级 · SRO 时钟漂移、驱动丢块与参考时延对齐**
+
+一分钟量化自检——**绿线**：跨设备相对采样率偏移 $|\mathrm{SRO}| < 5\ \mathrm{ppm}$、驱动 `xrun` 丢块计数为 $0$ 且 STFT 重叠窗积和恒定；**红线**：$|\mathrm{SRO}| \ge 5\ \mathrm{ppm}$ 导致长时相位持续漂移、出现丢块跳变或逆变换音量周期起伏。
 
 3. **多麦录音各通道逐渐错位** → 先区分恒定初始触发时差、偶发驱动丢帧与跨晶振采样率偏移（SRO）。单机多麦应由同一硬件主时钟统一驱动同步采样；多台无共享时钟设备须持续估计相对采样率偏差并施加分数延迟重采样。PDM 与 TDM 仅是板级串行传输协议，不能自动消除独立设备间的晶振漂移（详见 §10.2）。
 4. **实时 AEC 在静止房间突然出现短促回声** → 对照驱动 `xrun` 日志、帧计数与队列水位。若一侧丢块后样本紧排，参考与采集的相对延迟会跳变一个块长；若填零维持采样时间轴，则排查短时无效数据造成的自适应异常（见 [§10.2.1](10_engineering-practice.md#sec-10-2-1) 与 [§6.4](06_aec.md#sec-6-4)）。
@@ -246,13 +252,19 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 
 **第 3 级 · AEC 线性收敛与非线性残余**
 
+一分钟量化自检——**绿线**：远端单讲稳态线性 $\mathrm{ERLE} \ge 10$～$15\ \mathrm{dB}$ 且参考与采集块时延偏差 $\le 2\ \mathrm{ms}$；**红线**：单讲 $\mathrm{ERLE} < 10\ \mathrm{dB}$、块时延漂移超 $2\ \mathrm{ms}$ 或微型扬声器发生非线性削波。
+
 6. **AEC 残余回声较大或双讲发散** → 按信号流顺序核查：数字参考取点是否漏掉系统音效或后级 EQ、参考与采集块时延是否对齐、扬声器是否发生非线性饱和削波，以及自适应滤波器抽头总长是否覆盖主要回声尾长。若线性段已收敛而残余仍带明显远端谐波失真，再调整[非线性残余抑制（RES/NLP）工作点](06_aec.md#sec-6-5)或评估学习型 AEC；WebRTC AEC3 架构排查对照 [§6.8](06_aec.md#sec-6-8)。
 
 **第 4 级 · WPE 保护间隔与早反保护**
 
+一分钟量化自检——**绿线**：保护延迟 $\Delta \ge 20$～$50\ \mathrm{ms}$（按帧移换算通常为 $2$～$6$ 帧，避开早期反射）且静音帧功率下界 $\varepsilon > 0$；**红线**：$\Delta$ 过小伤及直达与早反、或静音段底噪突然抬升。
+
 7. **去混响后直达语音发闷、辅音削弱或静音段底噪突然抬升** → 首先核查预测保护延迟 $\Delta$ 是否过小（例如 $\Delta=1$ 会连带抵消有益早期反射，见图 23 与题 11）；其次核查时变功率估计的正则下界 $\varepsilon$，防止静音帧病态求逆引起首字或暂停段底噪冲高；最后确认帧长、抽头阶数 $K$ 与迭代轮数匹配房间混响尾长（详见 §7.2、§7.3）。
 
 **第 5 级 · DOA、阵元标定与导向失配**
+
+一分钟量化自检——**绿线**：快拍数满足 $L > M$（中心化减均值时取 $L > M+1$）、协方差条件数受控且主峰稳定落在物理有效角域；**红线**：$L \le M$ 引起协方差奇异、镜像假峰压过主峰或实测通道相位误差超 $\pi/8$。
 
 8. **MUSIC 没有峰或峰位剧烈抖动** → 先查样本协方差矩阵秩与二范数条件数：未中心化二阶矩在快拍数 $L<M$ 时必然奇异，减均值中心化后在 $L\le M$ 时必然奇异；再核对源数 $K$ 与噪声子空间特征值台阶，并排查强墙面镜面反射与直达声相干。前后向空间平滑仅适用于具备平移不变子阵的规则几何（如 ULA），且会折损孔径（详见 §2.5、§4.6）。
 9. **GCC-PHAT 峰位在离散时延格点间跳变** → 常见原因是缺少亚采样时延细化或互相关网格过粗，也可能是强反射峰压过直达峰（图 13）。图 12 采用 16 倍频域互谱补零插值，工程上可按算力选用时域插值或频域加权相位斜率拟合（详见 §4.2）。
@@ -260,6 +272,8 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 11. **仿真很好、实测很差** → 采用控制变量法在仿真中逐项注入阵元位置公差、幅相失配、外壳散射、频响起伏、SRO 与扬声器非线性，定位主导退化项。物理毫米容差应由最高工作频率允许的相位误差上限（如 $\pi/12$ 或 $\pi/8$）反推，并在多方位多距离点复核标定结果。
 
 **第 6 级 · 波束对角加载与后置降噪**
+
+一分钟量化自检——**绿线**：目标方向无明显失真且白噪声增益 $\mathrm{WNG} \ge 0\ \mathrm{dB}$（超指向低频段经对角加载托底不发散）；**红线**：$\mathrm{WNG} < 0\ \mathrm{dB}$ 伴随明显底噪嘶嘶声或目标语音自相消发闷。
 
 12. **波束输出目标失真或超指向底噪暴涨** → 若目标发闷失真，先查 DOA、相对传递函数（RTF）与幅相标定是否自洽，再排查目标语音是否泄漏进噪声协方差导致目标相消，强混响室内应核查是否需把平面波导向切换为早期反射 RTF（§5.4、§5.9）。若超指向输出底噪很大，重点核查白噪声增益（WNG）与弥散相干矩阵条件数，改用迹相对对角加载 $\alpha_{\mathrm{dl}}$ 或显式 WNG 下限约束，并调优后置谱平滑系数控制音乐噪声（§5.3、§5.4）。
 
@@ -293,17 +307,17 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 | $\mathrm{CRLB}(\theta)=\dfrac{6}{L_{\mathrm{snap}}\,\mathrm{SNR}\,M(M^2-1)\eta^2(\theta)}$，<br>$\eta(\theta)=\dfrac{2\pi d}{\lambda}\cos\theta$ | 单源窄带远场、确定性未知源、圆对称复高斯白噪声下 ULA 方位角无偏估计的局部方差下界（式(4-30)，$L_{\mathrm{snap}}$ 为独立快拍数，不检查全局混叠） | §2.6、§4.8 |
 | $R_{ij}=\sum_{k=1}^K P_k e^{\mathrm{j}\kappa(\vec r_i-\vec r_j)^\top\vec u_k}+\sigma_v^2\delta_{ij}$；$\hat r[\ell]=\dfrac{1}{N_\ell}\sum_{p_i-p_j=\ell}\hat R_{ij}$ | 稀疏阵差分协同阵（滞后 $\ell=p_i-p_j$，重数 $N_\ell$）二阶统计虚拟孔径扩展（式(3-10)）；须满足不相关源、准平稳及通道幅相一致 | §3.3、E03-07 |
 | $\hat\theta = \arcsin(c\hat\tau_{12}/d)$ | 双麦远场时延差到前半平面方位角主值的映射；本书约定 $\tau_{12}=t_1-t_2$ 并由 $X_1X_2^*$ 互相关峰估计，消解前后镜像歧义需额外基线 | §2.1、§4.2 |
-| $R(\tau)$：$\int\Phi G_{12}e^{\mathrm{j}2\pi f\tau}\mathrm{d}f$ | 广义互相关（GCC）时延谱（互谱 $G_{12}=X_1 X_2^*$），$\Phi=1/\lvert G_{12}\rvert$ 时对应 PHAT 加权 | §4.2 |
-| $\hat{\vec p}=\arg\max_{\vec r}\sum R^{\mathrm{PHAT}}$ | 可控响应功率（SRP-PHAT）多麦对空间网格投票定位 | §4.3 |
+| $R_{12}(\tau)=\int_{-\infty}^{\infty}\Phi(f)G_{12}(f)e^{\mathrm{j}2\pi f\tau}\mathrm{d}f$ | 广义互相关（GCC）时延谱（互谱 $G_{12}(f)=X_1(f)X_2^*(f)$），$\Phi(f)=1/\lvert G_{12}(f)\rvert$ 时对应 PHAT 加权 | §4.2 |
+| $\hat{\vec p}=\arg\max_{\vec r}\sum_{(i,j)}R_{ij}^{\mathrm{PHAT}}\bigl(\tau_{ij}(\vec r)\bigr)$ | 可控响应功率（SRP-PHAT）多麦对空间网格投票定位 | §4.3 |
 | $P_C(\theta)=1/\bigl(\vec{a}^H(\theta)\hat{\mathbf{R}}_{xx}^{-1}\vec{a}(\theta)\bigr)$ | Capon 最小方差空间谱 | §4.5 |
 | $P_{\mathrm{MU}}(\theta)=\|\mathbf E_n^H\vec a\|_2^{-2}$ | MUSIC 噪声子空间正交伪谱 | §4.6 |
 | $\vec{w}_{\mathrm{DSB}} = \vec{a}/M$ | 单位模长导向矢量（$\vec a^H\vec a=M$）下的延迟求和权重；一般幅度流形下的无失真匹配滤波权重为 $\vec a/(\vec a^H\vec a)$ | §5.2 |
 | $\lvert B(\theta)\rvert=\lvert\sin(M\psi/2)/[M\sin(\psi/2)]\rvert$ | 等权 ULA 归一化阵因子，空间相位差 $\psi=2\pi d(\sin\theta-\sin\theta_0)/\lambda$ | §5.2 |
-| $\vec w_{\mathrm{SD}}$：$\mathbf{\Gamma}^{-1}\vec a/q_{\Gamma}$ | 超指向波束权重（$q_{\Gamma}=\vec a^H\mathbf{\Gamma}^{-1}\vec a$）：无失真约束下最小化各向同性弥散噪声输出功率 | §5.3 |
-| $\vec w_{\mathrm{MVDR}}=\mathbf R_{nn}^{-1}\vec a/q$（$q=\vec a^H\mathbf R_{nn}^{-1}\vec a$） | 最小方差无失真响应（MVDR）波束权重 | §5.4 |
+| $\vec w_{\mathrm{SD}}=\dfrac{\mathbf{\Gamma}^{-1}\vec a}{\vec a^H\mathbf{\Gamma}^{-1}\vec a}$ | 超指向波束权重：无失真约束下最小化各向同性弥散噪声（相干矩阵 $\mathbf{\Gamma}$）输出功率 | §5.3 |
+| $\vec w_{\mathrm{MVDR}}=\dfrac{\mathbf R_{nn}^{-1}\vec a}{\vec a^H\mathbf R_{nn}^{-1}\vec a}$ | 最小方差无失真响应（MVDR）波束权重 | §5.4 |
 | $\vec w_{\mathrm{LCMV}}=\mathbf R^{-1}\mathbf C(\mathbf C^H\mathbf R^{-1}\mathbf C)^{-1}\vec f$ | 线性约束最小方差波束（式(5-11)）：$\mathbf C^H\vec w=\vec f$ 指定响应 $g_k=\vec w^H\vec c_k$ 须取共轭 $f_k=g_k^*$ | §5.5 |
 | $\vec w_{\mathrm{SDW}}=(\mathbf R_{ss}+\mu\mathbf R_{nn})^{-1}\mathbf R_{ss}\vec e_r$ | 语音失真加权多通道维纳滤波（式(5-13)）：$\mu>0$ 调节降噪与失真折中，估计参考通道 $r$ 的目标声像 | [§5.5.1](05_beamforming.md#sec-5-5-1) |
-| $e=d-y$ | 广义旁瓣相消器（GSC）用固定主支路 $d$ 减去阻塞自适应支路 $y$；阻塞矩阵理想、自由度充足且收敛时等价于对应 LCMV | §5.6 |
+| $y_{\mathrm{GSC}}=\vec w_q^H\vec x-\vec w_a^H\mathbf B^H\vec x$ | 广义旁瓣相消器（GSC）用固定无失真支路 $d=\vec w_q^H\vec x$ 减去阻塞自适应支路 $y=\vec w_a^H\mathbf B^H\vec x$（$\mathbf B^H\vec a=\vec 0$）；收敛时等价于对应 LCMV | §5.6 |
 | $\hat{\vec w}[n+1]=\hat{\vec w}[n]+\mu\dfrac{e[n]\vec x[n]}{\|\vec x[n]\|_2^2+\varepsilon}$ | NLMS 自适应回声抵消更新（式(6-3)，$e[n]=d[n]-\hat{\vec w}^\top[n]\vec x[n]$）；理想无噪收缩需 $0<\mu<2$，小能量帧由 $\varepsilon>0$ 保护 | §6.1 |
 | $\mathrm{ERLE}=10\log_{10}(E_y/E_e)$ | 远端单讲窗口 $\mathcal W$ 内的纯回声功率衰减（式(6-35)，$E_y$ 为纯回声能量，$E_e$ 为残余回声能量） | [§6.9](06_aec.md#sec-6-9) |
 | WPE 预测模型，见式(7-1) | 用带保护间隔 $\Delta$ 的过去频域帧线性预测晚期混响；完整表达式在表后展开 | §7.1 |
@@ -539,7 +553,7 @@ $$
 \approx0.38360.\tag{17-1}
 $$
 
-最大反射阶数按镜像覆盖半径准则确定：对长宽高两两计算面内尺度 $ab/\sqrt{a^2+b^2}$ 并取最小值，本房间最小项来自 $10$ m 与 $6$ m 两边，即 $60/\sqrt{136}\approx5.145$ m。将未舍入精确值代入上取整公式（临界整数附近不要提前截断中间小数），得到镜像阶数 $\lceil343\cdot0.6/(60/\sqrt{136})-1\rceil=40$。
+最大反射阶数按镜像覆盖半径准则确定：对长宽高两两计算面内尺度 $ab/\sqrt{a^2+b^2}$ 并取最小值——在几何上，直角边为 $a,b$ 的直角三角形面积既等于 $\frac{1}{2}ab$ 又等于 $\frac{1}{2}\sqrt{a^2+b^2}\,h$，因此 $h=ab/\sqrt{a^2+b^2}$ 正好是斜边上的高，代表镜像网格沿对角线方向每增一阶推进的最短垂直步长。本房间最小项来自 $10$ m 与 $6$ m 两边，即 $60/\sqrt{136}\approx5.145$ m。将未舍入精确值代入上取整公式（临界整数附近不要提前截断中间小数），得到镜像阶数 $\lceil343\cdot0.6/(60/\sqrt{136})-1\rceil=40$。
 
 仿真关闭随机微扰、混合射线追踪与空气吸收，实际阶数写入结果报告。需要留意，式(17-1)的 $\alpha$ 与“$0.6$ s”仅是镜像法输入参数，实际合成 RIR 的衰减快慢仍须从输出波形重新测量（锁定版本信息见[外部源码锁定清单](../codes/chapters/ch00/SOURCES.lock.json)）。
 
@@ -1012,7 +1026,7 @@ P_{\mathrm{dist}}^{(s)}
 
 第二条路径先计入 $20\ \mathrm{dB}$ 的 AEC 衰减，SINR 跃升 $12.36\ \mathrm{dB}$ 至 $+2.15\ \mathrm{dB}$；此时混响占残余干扰的 $82.0\%$，再串 MIMO-WPE 与四麦 MVDR 后最终 SINR 达 $10\log_{10}(400/21)\approx +12.80\ \mathrm{dB}$，比错误路径高出约 $22.82\ \mathrm{dB}$。
 
-**第二步：本题的六级上游优先排障顺序**。给定遥测同时触发时钟检查（`sro_ppm = 80 > 5`）和重叠段检查（重叠占比 `0.24 > 0.10`，`der_percent = 32 > 20`）。按上游优先顺序先查时钟；若无规则触发且记录缺项，则判为测量不足：
+**第二步：本题的六级上游优先排障顺序**。说明一下它与 §17.4 主干排障树的关系：两者同源，均遵循“硬件与时钟在先、线性消除居中、高阶日志分离在后”的上游优先原则；不同之处在于，§17.4 面向通用多麦联调给出六级物理主干流程，而本节六条规则是将其中可量化的线上指标（并纳入可穿戴通透延迟与风噪遥测）编排成的**遥测诊断规则队列**。给定遥测同时触发时钟检查（`sro_ppm = 80 > 5`）和重叠段检查（重叠占比 `0.24 > 0.10`，`der_percent = 32 > 20`）。按上游优先顺序先查时钟；若无规则触发且记录缺项，则判为测量不足：
 
 1. **硬件采样时钟与总线同步（§10.2、§13.15）**：SRO 引起的跨节点相位偏移随频率与时长累积；本题 $80\ \mathrm{ppm}$ 超过 $5\ \mathrm{ppm}$ 阈值，首查项为 `clock_sro_drift`，核对主时钟或连续重采样状态后再评估协方差与 IPD 相干性；
 2. **主动通透电声延迟预算（§14.10）**：按 $100\ \mu\mathrm{s}$ 预算核对电子声相对直达声的时差与幅相；等幅同相相差 $2000\ \mu\mathrm{s}$ 时首个零点落在 $250\ \mathrm{Hz}$，需调支路时差/幅相而非加后置增益；

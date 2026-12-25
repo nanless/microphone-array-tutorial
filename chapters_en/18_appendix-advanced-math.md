@@ -167,6 +167,8 @@ q_{w,2}\vec q_{v,1} + q_{w,1}\vec q_{v,2} + \vec q_{v,2}\times\vec q_{v,1}
 \mathbf R(\mathbf q_2 \circ_{\mathrm H} \mathbf q_1) &= \mathbf R(\mathbf q_2)\mathbf R(\mathbf q_1).
 \end{aligned}$$
 
+Readers often wonder why the Hamilton product mixes a negative dot product with a positive cross product. Expanding $\mathbf q_2 = q_{w,2} + x_2\mathrm i + y_2\mathrm j + z_2\mathrm k$ times $\mathbf q_1 = q_{w,1} + x_1\mathrm i + y_1\mathrm j + z_1\mathrm k$ directly by distributivity explains both terms: the real parts give $q_{w,2}q_{w,1}$, like imaginary pairs flip sign via $\mathrm i^2 = \mathrm j^2 = \mathrm k^2 = -1$ to collect into the scalar $-(x_2x_1 + y_2y_1 + z_2z_1) = -\vec q_{v,2}^\top\vec q_{v,1}$, scalar–imaginary products give $q_{w,2}\vec q_{v,1} + q_{w,1}\vec q_{v,2}$, and distinct imaginary pairs combine under the cyclic anti-commuting rules $\mathrm{ij}=\mathrm k=-\mathrm{ji}$, $\mathrm{jk}=\mathrm i=-\mathrm{kj}$, and $\mathrm{ki}=\mathrm j=-\mathrm{ik}$ into $(y_2z_1 - z_2y_1)\mathrm i + (z_2x_1 - x_2z_1)\mathrm j + (x_2y_1 - y_2x_1)\mathrm k = +\vec q_{v,2}\times\vec q_{v,1}$.
+
 **Why the Half-Angle $\phi/2$ and Sandwich Product $\mathbf q \circ_{\mathrm H} \mathbf v \circ_{\mathrm H} \mathbf q^*$?**
 
 Embed any 3D vector $\vec v$ as a pure imaginary quaternion $\mathbf v = [0, \vec v^\top]^\top$; a unit quaternion's inverse is its conjugate $\mathbf q^{-1} = \mathbf q^* = [q_w, -\vec q_v^\top]^\top$. A single-sided product $\mathbf q \circ_{\mathrm H} \mathbf v$ creates a nonzero scalar part $-\vec q_v^\top\vec v$ and leaves 3D space.
@@ -191,7 +193,7 @@ v'_w &= (-\vec q_v^\top\vec v)q_w - (q_w\vec v + \vec q_v\times\vec v)^\top(-\ve
 = \mathbf R(\mathbf q)\vec v.
 \end{aligned}$$
 
-The scalar part vanishes because $\vec q_v\times\vec v$ is orthogonal to $\vec q_v$. The vector part uses $-\vec v\times\vec q_v = +\vec q_v\times\vec v$ and the triple product $-(\vec q_v\times\vec v)\times\vec q_v = \vec q_v\times(\vec q_v\times\vec v) = (\vec q_v^\top\vec v)\vec q_v - \|\vec q_v\|_2^2\vec v$.
+The scalar part vanishes because $\vec q_v\times\vec v$ is orthogonal to $\vec q_v$. The vector part uses $-\vec v\times\vec q_v = +\vec q_v\times\vec v$ together with the **BAC-CAB vector triple-product identity** $\vec a\times(\vec b\times\vec c) = (\vec a^\top\vec c)\vec b - (\vec a^\top\vec b)\vec c$: setting $\vec a = \vec b = \vec q_v$ and $\vec c = \vec v$ yields $-(\vec q_v\times\vec v)\times\vec q_v = \vec q_v\times(\vec q_v\times\vec v) = (\vec q_v^\top\vec v)\vec q_v - \|\vec q_v\|_2^2\vec v$.
 
 As a quick check, rotate $\vec v = [1, 2, 3]^\top$ by $+90^\circ$ around $+z$ using $\mathbf q = [\frac{\sqrt 2}{2}, 0, 0, \frac{\sqrt 2}{2}]^\top$: first $\mathbf p = [-\frac{3\sqrt 2}{2}, -\frac{\sqrt 2}{2}, \frac{3\sqrt 2}{2}, \frac{3\sqrt 2}{2}]^\top$, then right-multiplying by $\mathbf q^*$ gives $v'_w = 0$ and $\vec v' = [-2, 1, 3]^\top$, matching $\mathbf R_z(90^\circ)\vec v$.
 
@@ -231,6 +233,8 @@ $$2q_w[\vec q_v]_\times = \begin{bmatrix}0 & -1 & 0\\ 1 & 0 & 0\\ 0 & 0 & 0\end{
 which sum exactly to $\mathbf R_z(90^\circ)$ in Eq. (18-2).
 
 Interpolating from identity $\mathbf q_0 = [1, 0, 0, 0]^\top$ to $\mathbf q_1$ gives $\cos\Omega = \frac{\sqrt 2}{2}$ ($\Omega = 45^\circ$). At midpoint $t = 0.5$, weight $\frac{\sin 22.5^\circ}{\sin 45^\circ} \approx 0.5412$ produces $\operatorname{SLERP}(\mathbf q_0, \mathbf q_1; 0.5) = [\cos 22.5^\circ, 0, 0, \sin 22.5^\circ]^\top \approx [0.9239, 0, 0, 0.3827]^\top$, matching $\mathbf R_z(45^\circ)$. Passing $-\mathbf q_1$ without flipping sign yields $\Omega = 135^\circ$ and routes the midpoint the long way to $-135^\circ$.
+
+In head-worn IMU attitude tracking ([Chapter 9 §9.4](09_source-tracking.md#sec-9-4) and [Chapter 14 §14.3](14_spatial-wearable-arrays.md#sec-14-3)), these tools work together in three direct steps: each gyroscope angular-velocity reading $\vec\omega$ over step $\Delta t$ forms an incremental rotation $\Delta\vec\theta = \vec\omega\Delta t$ and delta quaternion $\delta\mathbf q = [\cos(\|\Delta\vec\theta\|_2/2),\ \sin(\|\Delta\vec\theta\|_2/2)\,\Delta\vec\theta/\|\Delta\vec\theta\|_2]^\top$, which updates the pose via $\mathbf q_{t+1} = \mathbf q_t \circ_{\mathrm H} \delta\mathbf q$ followed by renormalization to arrest drift; because IMU timestamps rarely align with audio STFT frame centers, SLERP interpolates between adjacent IMU poses at each audio frame center; finally, the passive transpose $\mathbf R(\mathbf q)^\top$ rotates world-fixed source directions into the head-local frame to keep the rendered sound scene anchored in space.
 
 For a full hand calculation verifying $\mathrm{SO}(3)$ non-commutativity and passive transpose inversion, see exercise [E00-02](00_math-foundations.md#e00-02).
 
@@ -355,7 +359,13 @@ $$\begin{aligned}
 &= \left\lvert\cos\!\left(\frac{\Omega_{\mathrm{d}}}{2}\right)\right\rvert.
 \end{aligned}$$
 
-It stays near $1$ at low frequencies, drops to $-3\ \mathrm{dB}$ at $f_s/4$ ($\Omega_{\mathrm{d}} = \pi/2$), and vanishes completely at Nyquist ($\Omega_{\mathrm{d}} = \pi$). Wideband high-fidelity fractional delays therefore use windowed $\operatorname{sinc}$ or higher-order Lagrange / Farrow filters ([Appendix B Figure 36](17_appendix-guide.md)).
+It stays near $1$ at low frequencies, drops to $-3\ \mathrm{dB}$ at $f_s/4$ ($\Omega_{\mathrm{d}} = \pi/2$), and vanishes completely at Nyquist ($\Omega_{\mathrm{d}} = \pi$); see [Appendix B §17.6.8 E17-02 and Figure 36](17_appendix-guide.md#e17-02) for the full analytic curve versus PCM16 measurement.
+
+For wideband high-fidelity fractional delays, practical implementations truncate the infinite kernel to an odd-length $L = 2P + 1$ causal FIR filter centered on a fixed integer group delay $P$ (total delay $D = P + \alpha$), multiplied by a smooth taper window $w[n]$ (such as Hann, Hamming, or Kaiser) to suppress truncation sidelobes:
+
+$$h_{\mathrm{win}}[n] = w[n]\,\operatorname{sinc}(n - P - \alpha),\qquad n = 0, 1, \ldots, 2P,$$
+
+optionally normalized by $\sum_{n=0}^{2P} h_{\mathrm{win}}[n]$ to preserve exact unit DC gain. When $\alpha$ must vary continuously from frame to frame (such as live SRO compensation), higher-order Lagrange or Farrow structures avoid recomputing the impulse response on every sample.
 
 <a name="sec-18-2-4"></a>
 
@@ -418,7 +428,7 @@ $$\begin{aligned}
 
 Both lower bounds follow from one unified **Weyl singular-value interlacing inequality**: for any same-sized $\mathbf X, \mathbf Y \in \mathbb{C}^{M\times N}$ and indices $i + j - 1 \le \min(M, N)$, $\sigma_{i+j-1}(\mathbf X + \mathbf Y) \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$.
 
-Its geometric proof is a dimension count: the orthogonal complement of $\mathbf X$'s top $i - 1$ right singular vectors (dimension $N - i + 1$), the matching complement for $\mathbf Y$ (dimension $N - j + 1$), and the top $i + j - 1$ right singular subspace of $\mathbf X + \mathbf Y$ share a unit vector $\vec z$, so $\sigma_{i+j-1}(\mathbf X+\mathbf Y) \le \|(\mathbf X+\mathbf Y)\vec z\|_2 \le \|\mathbf X\vec z\|_2 + \|\mathbf Y\vec z\|_2 \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$.
+Its geometric proof is a straightforward dimension count inside $\mathbb{C}^N$: we seek a unit vector $\vec z$ satisfying three homogeneous linear conditions simultaneously—orthogonal to the top $i - 1$ right singular vectors of $\mathbf X$ ($i - 1$ linear equations), orthogonal to the top $j - 1$ right singular vectors of $\mathbf Y$ ($j - 1$ equations), and lying inside the top $i + j - 1$ right singular subspace of $\mathbf X + \mathbf Y$ (equivalently orthogonal to the remaining $N - (i + j - 1)$ right singular vectors). Summing all constraints gives $(i - 1) + (j - 1) + [N - (i + j - 1)] = N - 1 < N$, one fewer constraint than the $N$ degrees of freedom, so the solution subspace has dimension at least $1$ and contains a unit vector $\vec z$; the triangle inequality then gives $\sigma_{i+j-1}(\mathbf X+\mathbf Y) \le \|(\mathbf X+\mathbf Y)\vec z\|_2 \le \|\mathbf X\vec z\|_2 + \|\mathbf Y\vec z\|_2 \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$.
 
 Split $\mathbf G = (\mathbf G - \mathbf B) + \mathbf B$. Because $\operatorname{rank}(\mathbf B) \le K$, its $(K+1)$-th singular value vanishes ($\sigma_{K+1}(\mathbf B) = 0$). Applying the Weyl bound in two steps establishes both norms:
 
@@ -485,6 +495,8 @@ $$\begin{aligned}
 Check a small numerical comparison: taking noise-free $\mathbf A_0 = [1, 2, 2]^\top$, $\vec b_0 = [2, 4, 4]^\top$ ($x_{\mathrm{true}} = 2$) with balanced perturbations $\mathbf A = [1.4, 1.6, 2.2]^\top$ and $\vec b = [1.8, 4.2, 3.9]^\top$, OLS underestimates at $\hat x_{\mathrm{OLS}} \approx 1.9038$.
 
 Meanwhile, the augmented SVD gives $\sigma_1(\mathbf A) \approx 3.0594 > \sigma_2([\mathbf A, \vec b]) \approx 0.6708$ (joint perturbation cost $\|\Delta\mathbf C\|_F^2 = \sigma_2^2 = 0.4500$) and $\vec v_2 = [0.8944, -0.4472]^\top$, verifying $\hat{\mathbf C}\vec v_2 = \vec 0$ and recovering $\hat x_{\mathrm{TLS}} = 2.0000$ exactly. Always inspect both the singular-value gap and $\lvert v_{n+1,n+1}\rvert$, since a tiny denominator magnifies normalization error.
+
+Extending the right-hand side to multiple columns $\mathbf A\mathbf X \approx \mathbf B$ ($\mathbf A, \mathbf B \in \mathbb{C}^{m\times K}$), taking the SVD of the augmented matrix $[\mathbf A, \mathbf B] \in \mathbb{C}^{m\times 2K}$, and partitioning the $2K\times 2K$ right singular matrix into four $K\times K$ blocks places the approximate nullspace of the best rank-$K$ fit in the trailing $K$ columns $[\mathbf V_{12}^\top, \mathbf V_{22}^\top]^\top$, yielding the closed-form multi-column solution $\hat{\mathbf X}_{\mathrm{TLS}} = -\mathbf V_{12}\mathbf V_{22}^{-1}$ whenever $\mathbf V_{22}$ is invertible. This is the exact algebraic origin of TLS-ESPRIT in [Chapter 4 §4.6](04_doa-estimation.md#sec-4-6), where stacking the two subarray signal subspaces into $[\mathbf E_{s1}, \mathbf E_{s2}]$ produces the rotation operator $\hat{\boldsymbol\Psi}_{\mathrm{TLS}} = -\mathbf V_{12}\mathbf V_{22}^{-1}$.
 
 For a finite-snapshot sample covariance $\hat{\mathbf R} = \mathbf R + \mathbf E$ ($\mathbf R, \mathbf E$ Hermitian $M\times M$ with descending eigenvalues), two classical bounds quantify eigenvalue and subspace sensitivity:
 
@@ -669,7 +681,7 @@ First verify the two trace derivatives in Eq. (18-8) entrywise: $\operatorname{t
   &= \operatorname{tr}\!\bigl((\mathbf W^{-H})^\top\mathrm{d}\mathbf W^*\bigr).
   \end{aligned}$$
 
-  Matching entrywise partials gives $\frac{\partial\ln\lvert\det\mathbf W\rvert^2}{\partial\mathbf W^*} = \mathbf W^{-H}$, and halving yields $\frac{\partial\ln\lvert\det\mathbf W\rvert}{\partial\mathbf W^*} = \frac{1}{2}\mathbf W^{-H}$. Quick check on diagonal $\mathbf W = \operatorname{diag}(w_1, w_2)$: $\ln\lvert\det\mathbf W\rvert^2 = \ln(w_1^* w_1) + \ln(w_2^* w_2)$ differentiates with respect to $w_k^*$ to $1/w_k^* = (\mathbf W^{-H})_{kk}$.
+  Expanding the trace gives $\operatorname{tr}(\mathbf G^\top\mathrm{d}\mathbf W^*) = \sum_{i,j} G_{ij}\,\mathrm{d}W_{ij}^*$, so the partial-derivative matrix reads off directly as $\mathbf G = \frac{\partial\ln\lvert\det\mathbf W\rvert^2}{\partial\mathbf W^*} = \mathbf W^{-H}$, and halving yields $\frac{\partial\ln\lvert\det\mathbf W\rvert}{\partial\mathbf W^*} = \frac{1}{2}\mathbf W^{-H}$. This agrees seamlessly with $\mathrm{d}J = 2\operatorname{Re}\{\operatorname{tr}[(\frac{\partial J}{\partial\mathbf W^*})^H\mathrm{d}\mathbf W]\}$ above because conjugating the scalar trace satisfies $\bigl(\operatorname{tr}(\mathbf G^H\mathrm{d}\mathbf W)\bigr)^* = \operatorname{tr}(\mathbf G^\top\mathrm{d}\mathbf W^*)$, bridging the conjugate transpose $^H$ and plain transpose $^\top$. Quick check on diagonal $\mathbf W = \operatorname{diag}(w_1, w_2)$: $\ln\lvert\det\mathbf W\rvert^2 = \ln(w_1^* w_1) + \ln(w_2^* w_2)$ differentiates with respect to $w_k^*$ to $1/w_k^* = (\mathbf W^{-H})_{kk}$.
 
 - **Deterministic Burg / Log-Det matrix divergence and global-minimum proof**: Given $\hat{\mathbf R} \succ \mathbf 0$, consider $\mathcal L(\mathbf R) = \ln\det\mathbf R + \operatorname{tr}(\mathbf R^{-1}\hat{\mathbf R})$ ([Chapter 0 §0.5.1](00_math-foundations.md#sec-0-5-1) Eq. (0-38) proves this equals the Proper complex Gaussian negative log-likelihood). Combining the first two differentials with cyclic trace permutation gives:
 
@@ -700,6 +712,8 @@ $$\begin{aligned}
 &\mathrm{d}\Bigl(\ln\det\mathbf R + \operatorname{tr}(\mathbf R^{-1}\hat{\mathbf R})\Bigr)\\
 &\quad = \operatorname{tr}\!\Bigl(\bigl(\mathbf R^{-1} - \mathbf R^{-1}\hat{\mathbf R}\mathbf R^{-1}\bigr)\mathrm{d}\mathbf R\Bigr).
 \end{aligned}\tag{18-8}$$
+
+Combining the second and third lines of Eq. (18-8) directly yields the step-size-free Iterative Projection (IP) equation of AuxIVA in [Chapter 8 §8.3](08_speech-separation.md#sec-8-3). At each frequency bin, AuxIVA's quadratic surrogate reads $Q(\mathbf W_f) = -\ln\lvert\det\mathbf W_f\rvert^2 + \sum_{n=1}^M \vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}$, where $\vec w_{nf}^H$ is row $n$ of the demixing matrix $\mathbf W_f$ and $\mathbf V_{nf} \succ \mathbf 0$ is the weighted input covariance for source $n$; setting its conjugate derivative with respect to row $n$ to zero via Eq. (18-8) gives $\vec w_{nf}^H\mathbf V_{nf} = (\mathbf W_f^{-1})_{n,:}$, or equivalently $\mathbf W_f\mathbf V_{nf}\vec w_{nf} = \vec e_n$, turning non-convex blind separation into sequential linear solves and normalizations.
 
 <a name="sec-18-4-2"></a>
 
@@ -869,6 +883,8 @@ w_i^{(t)} &= \frac{1}{\sqrt{\lvert x_i^{(t)}\rvert^2 + \delta^2}}.
 
 Verify the one-step descent chain on $J(x) = \frac{1}{2}(x - 2)^2 + \sqrt{x^2 + 1}$ ($A = 1, y = 2, \lambda = 1, \delta = 1$) starting from $x^{(0)} = 0$ ($u^{(0)} = 1, w^{(0)} = 1, J(0) = 3.0$): Eq. (18-11) solves $(1 + 1)x^{(1)} = 2$ to give $x^{(1)} = 1$, confirming $J(1) = 0.5 + \sqrt{2} \approx 1.9142 \le Q(1\mid 0) = 2.0 \le J(0) = 3.0$.
 
+The same alternating reweighted quadratic-solve principle powers WPE blind dereverberation in [Chapter 7 §7.2](07_wpe-dereverberation.md#sec-7-2): under a time-varying complex Gaussian negative log-likelihood, WPE alternates between solving a weighted linear least-squares prediction filter $\mathbf G$ with fixed inverse-variance weights $\lambda_{nf}^{-1}$ and updating the per-bin variances $\lambda_{nf} = \lvert E(n, f)\rvert^2$ from the new residual. Just like IRLS in Eq. (18-11), each iteration replaces a difficult non-quadratic joint objective with an easily solved weighted linear system.
+
 Applying the same surrogate principle to maximize latent-variable log-likelihoods yields the EM algorithm; because EM builds directly on conditional probabilities and complex Gaussian likelihoods, we present it without forward jumps right inside **§18.5.1** below.
 
 ![Figure 122 Upper-lower duality between MM/IRLS tangent majorization descent and EM tangent ELBO ascent](../figures_en/fig122_mm_em_duality_geometry.png)
@@ -917,7 +933,7 @@ $$\begin{aligned}
 &\underbrace{=}_{\text{E-step tangency}} \ln p(\vec x; \theta^{(t)}).
 \end{aligned}$$
 
-In spectral non-negative matrix factorization (NMF / ILRMA), we approximate observed power $\mathbf V$ by $\hat{\mathbf V} = \mathbf W\mathbf H$ with non-negative entries. Euclidean distance $\frac{1}{2}(v - \hat v)^2$ focuses almost entirely on loud low-frequency bins, while generalized KL $v\ln(v/\hat v) - v + \hat v$ sits in between. The **Itakura–Saito (IS) divergence** $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$ is strictly **scale-invariant** ($D_{\mathrm{IS}}(\alpha v \| \alpha\hat v) = D_{\mathrm{IS}}(v \| \hat v)$ for $\alpha > 0$) and penalizes under-estimation steeply, preserving weak high-frequency fricatives (Figure 180a).
+In spectral non-negative matrix factorization (NMF / ILRMA), we approximate observed power $\mathbf V$ by $\hat{\mathbf V} = \mathbf W\mathbf H$ with non-negative entries (this section follows the standard NMF notation $\mathbf W\mathbf H$, whereas [Chapter 8 §8.3](08_speech-separation.md#sec-8-3) and [Appendix A](16_appendix-symbols-math.md) rename the basis and activation matrices $\mathbf T_n$ and $\mathbf H_n$—i.e., $\mathbf W \leftrightarrow \mathbf T_n$ and $\mathbf H \leftrightarrow \mathbf H_n$—to avoid clashing with the spatial demixing matrix $\mathbf W_f$). Euclidean distance $\frac{1}{2}(v - \hat v)^2$ focuses almost entirely on loud low-frequency bins, while generalized KL $v\ln(v/\hat v) - v + \hat v$ sits in between. The **Itakura–Saito (IS) divergence** $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$ is strictly **scale-invariant** ($D_{\mathrm{IS}}(\alpha v \| \alpha\hat v) = D_{\mathrm{IS}}(v \| \hat v)$ for $\alpha > 0$) and penalizes under-estimation steeply, preserving weak high-frequency fricatives (Figure 180a).
 
 Assuming positive $v_{ft}, \hat v_{ft}$ and positive initialization, comparing $D_{\mathrm{IS}}$ with the scalar complex Gaussian negative log-likelihood $\ln\hat v + v/\hat v$ in [Chapter 0 §0.5.1](00_math-foundations.md#sec-0-5-1) Eq. (0-38) shows they differ only by $-\ln v - 1$, so IS-NMF equals complex-Gaussian MLE. At $v=0$ and $\hat v>0$, the Gaussian criterion stays finite at $\ln\hat v$ while $D_{\mathrm{IS}} \to +\infty$; for zero-power bins use the Gaussian likelihood directly or report any positive power floor explicitly.
 
@@ -925,7 +941,7 @@ Assuming positive $v_{ft}, \hat v_{ft}$ and positive initialization, comparing $
 
 Let $\hat v_{ft}^{(r)} = \sum_k W_{fk}H_{kt}^{(r)}$ and $\alpha_{fkt} \triangleq \frac{W_{fk}H_{kt}^{(r)}}{\hat v_{ft}^{(r)}} > 0$ ($\sum_k \alpha_{fkt} = 1$). Holding $\mathbf W$ fixed, majorize $\sum_{f,t}\bigl(\frac{v_{ft}}{\hat v_{ft}} + \ln\hat v_{ft}\bigr)$ step by step:
 
-1. **Explicit Jensen substitution for convex $1/\hat v_{ft}$**: Since $\varphi(u) = 1/u$ is strictly convex on $(0, \infty)$, rewrite $\hat v_{ft} = \sum_k \alpha_{fkt}\bigl(\frac{W_{fk}H_{kt}}{\alpha_{fkt}}\bigr)$, apply Eq. (18-9), and substitute $\alpha_{fkt}$ back explicitly:
+1. **Explicit Jensen substitution for convex $1/\hat v_{ft}$**: Since $\varphi(u) = 1/u$ is strictly convex on $(0, \infty)$, rewrite $\hat v_{ft} = \sum_k \alpha_{fkt}\bigl(\frac{W_{fk}H_{kt}}{\alpha_{fkt}}\bigr)$, apply Eq. (18-9), and substitute $\alpha_{fkt}$ back explicitly. Choosing the current component shares $\alpha_{fkt}$ as the convex weights serves two essential purposes: their unit sum $\sum_k \alpha_{fkt} = 1$ allows Jensen's inequality to split the sum in the denominator, and even more importantly, at $H_{kt} = H_{kt}^{(r)}$ every bracketed ratio $\frac{W_{fk}H_{kt}^{(r)}}{\alpha_{fkt}}$ collapses to the exact same value $\hat v_{ft}^{(r)}$, forcing Jensen's inequality to hold with equality so the surrogate sits tangent to the objective at the current iterate:
 
    $$\begin{aligned}
    \frac{1}{\hat v_{ft}}
@@ -1038,12 +1054,12 @@ A greedy pass grabs $C_{11} = 2$, then $C_{32} = 4$, and gets stuck with $C_{23}
    \tilde{\mathbf C}^{(2)} = \begin{bmatrix}0 & 2 & 4\\ 0 & 6 & 4\\ 4 & 0 & 0\end{bmatrix}.$$
 
 3. **Minimum line cover**: Zeros sit at $(1,1), (2,1), (3,2), (3,3)$. Because rows $1$ and $2$ both share column $1$, only $2$ independent zeros exist; just **2 lines** (Column 1 and Row 3, $< 3$) cover all zeros, so augmentation is needed.
-4. **Dual shift by $\delta$ and augmentation**: The smallest uncovered entry inside rows $\{1, 2\}$, columns $\{2, 3\}$ is $\delta = 2$ at $(1, 2)$. Adding $\delta = 2$ to uncovered rows $u_1, u_2$ and subtracting $2$ from covered column $v_1$ gives $\vec u = [4, 5, 4]^\top$ and $\vec v = [-2, 0, 1]^\top$ (equivalently, subtract $2$ from uncovered entries and add $2$ at intersection $(3, 1)$):
+4. **Dual shift by $\delta$ and augmentation**: The smallest uncovered entry inside rows $\{1, 2\}$, columns $\{2, 3\}$ is $\delta = 2$ at $(1, 2)$. Adding $\delta = 2$ to uncovered rows $u_1, u_2$ and subtracting $2$ from covered column $v_1$ gives $\vec u = [4, 5, 4]^\top$ and $\vec v = [-2, 0, 1]^\top$. Checking $\tilde C_{ij} = C_{ij} - u_i - v_j$ shows exactly how all four cell categories shift: entries in uncovered rows and uncovered columns decrease by $\delta$; entries covered by a single row line or a single column line stay unchanged; and entries at doubly covered row–column intersections (here $(3, 1)$) increase by $\delta$:
 
    $$\tilde{\mathbf C}^{(3)} = \mathbf C - \bigl(\vec u\vec 1^\top + \vec 1\vec v^\top\bigr)
    = \begin{bmatrix}0 & 0 & 2\\ 0 & 4 & 2\\ 6 & 0 & 0\end{bmatrix} \ge \mathbf 0.$$
 
-   The new zero at $(1, 2)$ unlocks $3$ independent zeros $(1\mapsto 2,\ 2\mapsto 1,\ 3\mapsto 3)$ with primal cost $4 + 3 + 5 = 12$ and dual sum $(4+5+4) + (-2+0+1) = 12$ (zero duality gap, saving $2$ over greedy; see [E00-15](00_math-foundations.md#e00-15) for an independent $3\times 3$ certificate).
+   This update guarantees finite termination: because $\delta > 0$ is the minimum uncovered entry, every reduced cost remains non-negative while at least one new zero appears in the uncovered submatrix; meanwhile all existing matched zeros lie on singly covered lines and remain intact. Thus each shift strictly enlarges the zero-edge reachable set, producing an augmenting path that raises the maximum matching size by at least $1$ after at most $K$ shifts. Over a $K\times K$ matrix, at most $K$ augmentation rounds of $O(K^2)$ work each guarantee convergence to a zero-gap optimum in $O(K^3)$ time. Returning to our example, the new zero at $(1, 2)$ unlocks $3$ independent zeros $(1\mapsto 2,\ 2\mapsto 1,\ 3\mapsto 3)$ with primal cost $4 + 3 + 5 = 12$ and dual sum $(4+5+4) + (-2+0+1) = 12$ (zero duality gap, saving $2$ over greedy; see [E00-15](00_math-foundations.md#e00-15) for an independent $3\times 3$ certificate).
 
 ![Figure 180 Advanced statistics and assignment overview: divergences, heavy tails, nonlinear filtering, and Hungarian matching](../figures_en/fig180_is_div_heavy_tail_hungarian.png)
 
@@ -1060,11 +1076,11 @@ When reading Figure 180, match each panel to one core statistical tool in this s
 
 **(5) Statistical Gating, Confidence Bounds, and Graph / Distributed Convergence Tools**
 
-Outlier rejection in tracking ([Chapter 9 §9.2](09_source-tracking.md#sec-9-2)) and system-level acceptance testing ([Chapter 11 §11.5](11_selection-guide.md#sec-11-5)) require more than single point estimates; four statistical tools provide rigorous bounds:
+Outlier rejection in tracking ([Chapter 9 §9.2](09_source-tracking.md#sec-9-2)) and system-level acceptance testing ([Chapter 11 §11.5](11_selection-guide.md#sec-11-5)) require more than single point estimates; four statistical tools provide rigorous bounds, followed at the end of this subsection by two graph-theoretic spanning-tree and spectral-radius convergence tools for wireless distributed arrays:
 
 1. **Mahalanobis distance and $\chi^2_m$ gating (NIS)**: Whitening a Kalman innovation $\vec\nu_t \sim \mathcal N(\vec 0, \mathbf S_t)$ ($\vec\nu_t \in \mathbb{R}^m$) via $\tilde{\vec\nu}_t = \mathbf S_t^{-1/2}\vec\nu_t \sim \mathcal N(\vec 0, \mathbf I_m)$ ([Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5)) turns its squared norm into the **squared Mahalanobis distance** (Normalized Innovation Squared, NIS) $d_t^2 = \vec\nu_t^\top\mathbf S_t^{-1}\vec\nu_t = \sum_{i=1}^m \tilde\nu_{t,i}^2$, which follows a **chi-squared $\chi^2_m$** distribution. Setting a $95\%$ gate ($3.84$ for $m = 1$, $5.99$ for $m = 2$, $7.81$ for $m = 3$) rejects observations with $d_t^2 > \gamma_G$; note that even under a perfectly calibrated model, a $95\%$ gate still rejects roughly $5\%$ of valid observations.
 2. **Exact zero-failure binomial upper bound**: Across $n$ independent Bernoulli trials with $k = 0$ failures and true failure rate $p$, observing zero failures has probability $(1 - p)^n$. Solving $(1 - p_U)^n = \alpha$ gives the one-sided $(1-\alpha)$ exact upper bound $p_U = 1 - \alpha^{1/n}$. Guaranteeing $p < 1\%$ at $95\%$ confidence requires $1 - 0.05^{1/n} < 0.01$: $n = 298$ leaves $p_U = 1.00024\%$ (still above $1\%$), so at least $n = 299$ clean passes are required ($0.99691\%$).
-3. **Wilson score confidence interval**: For general failures $k \ge 0$ ($\hat p = k/n$), the naive Wald interval $\hat p \pm z\sqrt{\hat p(1-\hat p)/n}$ collapses to zero width $[0, 0]$ at $k = 0$. The **Wilson score interval** retains the unknown true variance $p(1-p)/n$, rearranging $\frac{(\hat p - p)^2}{p(1-p)/n} = z^2$ into the quadratic $(1 + \frac{z^2}{n})p^2 - (2\hat p + \frac{z^2}{n})p + \hat p^2 = 0$ and solving by the quadratic formula (for $k = 0, n = 20, z = 1.96$, giving $[0, 16.1\%]$). Because Wilson is still a normal approximation, strict finite-sample sign-off uses exact binomial bounds.
+3. **Wilson score confidence interval**: For general failures $k \ge 0$ ($\hat p = k/n$), let $z = \Phi^{-1}(1 - \alpha/2)$ denote the two-sided standard normal quantile (for instance, $z \approx 1.96$ for $95\%$ confidence and $z \approx 2.58$ for $99\%$ confidence). The naive Wald interval $\hat p \pm z\sqrt{\hat p(1-\hat p)/n}$ collapses to zero width $[0, 0]$ at $k = 0$. The **Wilson score interval** retains the unknown true variance $p(1-p)/n$, rearranging $\frac{(\hat p - p)^2}{p(1-p)/n} = z^2$ into the quadratic $(1 + \frac{z^2}{n})p^2 - (2\hat p + \frac{z^2}{n})p + \hat p^2 = 0$ and solving by the quadratic formula (for $k = 0, n = 20, z = 1.96$, giving $[0, 16.1\%]$). Because Wilson is still a normal approximation, strict finite-sample sign-off uses exact binomial bounds.
 4. **Bonferroni multiple-testing correction**: When testing $K$ acceptance criteria simultaneously, let $E_i$ be a false positive on metric $i$. By **Boole's union bound** $P\!\bigl(\bigcup_{i=1}^K E_i\bigr) \le \sum_{i=1}^K P(E_i)$, tightening each individual level to $\alpha_i = \alpha / K$ bounds the family-wise error rate (FWER) by $\alpha$ without assuming independence among metrics:
 
 $$\begin{aligned}
@@ -1119,14 +1135,14 @@ Above modal order $\lvert m\rvert > \lceil e\kappa r / 2\rceil$, $\lvert J_m(\ka
 
 Small-amplitude sound pressure $p(\vec r, t)$ in air satisfies the linear wave equation $\nabla^2 p - \frac{1}{c^2}\frac{\partial^2 p}{\partial t^2} = 0$, with $\nabla^2 = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} + \frac{\partial^2}{\partial z^2}$. Substituting a time-harmonic factor $p(\vec r, t) = p(\vec r)e^{+\mathrm{j}\omega t}$ ($\omega = 2\pi f = \kappa c$) brings down $-\omega^2$ and yields the frequency-domain **Helmholtz equation** $(\nabla^2 + \kappa^2)p(\vec r) = 0$.
 
-Separating variables $p(r, \vartheta, \alpha) = R_l(r)Y_l^m(\vartheta, \alpha)$ in spherical coordinates $(r, \vartheta, \alpha)$ (throughout this book we uniformly denote spherical Bessel and spherical harmonic order by $l \ge 0$, consistent with Chapters 5 and 14 and Appendix A) assigns eigenvalue $-l(l+1)$ to the angular part and isolates the radial ODE:
+Separating variables $p(r, \vartheta, \alpha) = R_l(r)Y_l^m(\vartheta, \alpha)$ in spherical coordinates $(r, \vartheta, \alpha)$ (throughout this book we uniformly denote spherical Bessel and spherical harmonic order by $l \ge 0$, consistent with Chapters 5 and 14 and Appendix A) assigns eigenvalue $-l(l+1)$ to the angular part—much like the squared wavenumber $k_n^2$ on a vibrating string, it measures how rapidly the spherical standing pattern oscillates across angle, with higher order $l$ packing more nodal lines on the sphere and raising the radial centrifugal barrier $l(l+1)/r^2$—and isolates the radial ODE:
 
 $$\begin{aligned}
 &\frac{\mathrm{d}}{\mathrm{d}r}\!\left(r^2\frac{\mathrm{d}R_l}{\mathrm{d}r}\right)\\
 &\quad + \bigl[\kappa^2 r^2 - l(l+1)\bigr]R_l(r) = 0.
 \end{aligned}$$
 
-Its two linearly independent radial solutions are the **spherical Bessel function of the first kind** $j_l(x) = \sqrt{\frac{\pi}{2x}}J_{l+1/2}(x)$ (standing wave, finite at the origin) and the **second kind** $y_l(x)$ (singular at the origin). Combining them forms the outgoing traveling wave—the **spherical Hankel function of the second kind** $h_l^{(2)}(x) = j_l(x) - \mathrm{j}y_l(x)$:
+Its two linearly independent radial solutions are the **spherical Bessel function of the first kind** $j_l(x) = \sqrt{\frac{\pi}{2x}}J_{l+1/2}(x)$ (finite at the origin, representing free-space standing waves formed by superposed arrivals) and the **second kind** $y_l(x)$ (singular at the origin). Just as Euler's formula combines sine and cosine into a complex traveling wave, pairing $j_l$ with $-\mathrm{j}y_l$ builds the outgoing traveling wave—the **spherical Hankel function of the second kind** $h_l^{(2)}(x) = j_l(x) - \mathrm{j}y_l(x)$, which models the scattered sound radiating outward after hitting a rigid sphere:
 
 $$\begin{aligned}
 &\biggl[\frac{1}{r^2}\frac{\partial}{\partial r}\!\left(r^2\frac{\partial}{\partial r}\right)\\
@@ -1190,7 +1206,7 @@ b_l^{\mathrm{rigid}}(\kappa R)
 &= \frac{4\pi}{(\kappa R)^2\,\bigl\lvert h_l^{(2)\prime}(\kappa R)\bigr\rvert} > 0.
 \end{aligned}\tag{18-20}$$
 
-Because $j_l'(x)$ and $-y_l'(x)$ share no positive real zeros, the denominator never vanishes and the numerator remains fixed at $4\pi$. Checking $\kappa R = \pi$ for $l = 0$: $j_0'(\pi) = -\frac{1}{\pi}$ and $y_0'(\pi) = -\frac{1}{\pi^2}$ yield $h_0^{(2)\prime}(\pi) = -\frac{1}{\pi} + \mathrm{j}\frac{1}{\pi^2}$ of modulus $\frac{1}{\pi}\sqrt{1 + 1/\pi^2}$, so Eq. (18-20) gives:
+Because $j_l'(x)$ and $-y_l'(x)$ share no positive real zeros, the denominator never vanishes and the numerator remains fixed at $4\pi$. The Wronskian identity proves this in one line by contradiction: if some positive real $x_0 > 0$ satisfied both $j_l'(x_0) = 0$ and $y_l'(x_0) = 0$, substituting them into $W\{j_l, y_l\}(x_0) = j_l(x_0)y_l'(x_0) - j_l'(x_0)y_l(x_0)$ would yield $0$, contradicting $W\{j_l, y_l\}(x_0) = 1/x_0^2 > 0$. Checking $\kappa R = \pi$ for $l = 0$: $j_0'(\pi) = -\frac{1}{\pi}$ and $y_0'(\pi) = -\frac{1}{\pi^2}$ yield $h_0^{(2)\prime}(\pi) = -\frac{1}{\pi} + \mathrm{j}\frac{1}{\pi^2}$ of modulus $\frac{1}{\pi}\sqrt{1 + 1/\pi^2}$, so Eq. (18-20) gives:
 
 $$\begin{aligned}
 \bigl\lvert b_0^{\mathrm{rigid}}(\pi)\bigr\rvert
@@ -1274,6 +1290,8 @@ Comparing the three first-order FOA normalizations:
 | 1 | $(1, -1)$ Dipole $Y$ | $n_{y,\mathrm{AmbiX}}$ | $\sqrt{3}\,n_{y,\mathrm{AmbiX}}$ | $\sqrt{3/(4\pi)}\,n_{y,\mathrm{AmbiX}}$ |
 | 2 | $(1, 0)$ Dipole $Z$ | $n_{z,\mathrm{AmbiX}}$ | $\sqrt{3}\,n_{z,\mathrm{AmbiX}}$ | $\sqrt{3/(4\pi)}\,n_{z,\mathrm{AmbiX}}$ |
 | 3 | $(1, +1)$ Dipole $X$ | $n_{x,\mathrm{AmbiX}}$ | $\sqrt{3}\,n_{x,\mathrm{AmbiX}}$ | $\sqrt{3/(4\pi)}\,n_{x,\mathrm{AmbiX}}$ |
+
+The last two columns also explain why the radial modal weights in [Chapter 14 §14.2](14_spatial-wearable-arrays.md#sec-14-2) drop the leading $4\pi$: because $Y_{l,m}^{\mathrm{N3D}} = \sqrt{4\pi}\,Y_{l,m}^{\mathrm{ortho}}$, replacing the conjugate pair $Y_l^m(\Omega_r)\bigl(Y_l^m(\Omega_s)\bigr)^*$ in the 3D spherical Jacobi–Anger expansion with N3D (or matching order-scaled SN3D) harmonics multiplies two factors of $\sqrt{4\pi}$ that absorb the $4\pi$ factor inside $b_l(\kappa r)$, leaving Chapter 14's spherical-mean convention naturally normalized to $b_0^{\mathrm{rigid}}(0) = 1$.
 
 **Gauss–Legendre Numerical Quadrature**
 

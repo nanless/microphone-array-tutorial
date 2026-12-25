@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Quick-Start · 15-Minute Hands-On Lab · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a37dfb5e820e"><style>
+<meta name="source-digest" content="fad66d19096e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -564,7 +564,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><img alt="Figure 127: Two-mic plane-wave TDOA, GCC-PHAT peak, and DSB SNR gain" src="../figures_en/fig127_two_mic_quickstart_intuition.png" onerror="this.alt+=' (figure missing)'" /></p>
 <p>Read Figure 127 from <code>(a) → (b) → (c)</code> to tie the geometry directly to the terminal numbers below. Panel <code>(a)</code> shows a $+30^\circ$ wave hitting <code>M2</code> first and traveling an extra $d\sin\theta = 2.0\ \mathrm{cm}$ to <code>M1</code>, yielding $\tau_{12} = +58.3\ \mu\mathrm{s}$. Panel <code>(b)</code> contrasts standard cross-correlation with GCC-PHAT, whose whitened peak sharpens at <code>+58.6 μs</code>. Panel <code>(c)</code> shows single-mic inputs (<code>5.99</code> and <code>5.98 dB</code>) rising to <code>8.94 dB</code> when aligned—approaching the <code>+3.01 dB</code> limit and beating the <code>8.80 dB</code> unaligned sum. Note the source-spectrum difference: Figure 127 uses a low-frequency-tilted speech-like spectrum to highlight GCC-PHAT's whitening advantage over standard cross-correlation—so broadband SNR differs by only <code>0.14 dB</code> (hear the high-frequency dulling of unaligned summation directly in Section 1's G01 clips)—whereas the one-command script below defaults to a flat broadband source, producing the <code>+6.02 → +9.04 dB</code> figures in the terminal table.</p>
 <ul>
-<li><strong>Geometry and sampling</strong>: Two omnidirectional microphones sit $d = 4\ \mathrm{cm}$ ($0.04\ \mathrm{m}$) apart along the $x$-axis at $f_s = 16\ \mathrm{kHz}$ ($62.5\ \mu\mathrm{s}$ per sample) and room-temperature sound speed $c = 343\ \mathrm{m/s}$.</li>
+<li><strong>Geometry and sampling</strong>: Two omnidirectional microphones sit symmetrically along the $x$-axis—mic 1 on the left ($x_1 = -2\ \mathrm{cm}$) and mic 2 on the right ($x_2 = +2\ \mathrm{cm}$)—separated by $d = 4\ \mathrm{cm}$ ($0.04\ \mathrm{m}$), at $f_s = 16\ \mathrm{kHz}$ ($62.5\ \mu\mathrm{s}$ per sample) and room-temperature sound speed $c = 343\ \mathrm{m/s}$.</li>
 <li><strong>Angles and true delays</strong>: Horizontal angle $\theta$ increases clockwise from broadside ($+y$) toward $+x$. A broadside wave ($\theta = 0^\circ$) hits both mics simultaneously ($\tau_{12} = t_1 - t_2 = 0\ \mu\mathrm{s}$); at $\theta = 30^\circ$, the wave hits mic 2 first and travels $d\sin 30^\circ = 2\ \mathrm{cm}$ farther to mic 1.</li>
 <li><strong>Signal and noise</strong>: A $2\ \mathrm{s}$ ($32000$-sample) broadband zero-mean source is mixed with independent Gaussian white noise on each channel at roughly $6\ \mathrm{dB}$ single-mic <strong>Signal-to-Noise Ratio (SNR)</strong>.</li>
 </ul>
@@ -572,7 +572,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>$$
 \tau_{12} = \frac{d\sin\theta}{c} = \frac{0.04 \times \sin 30^\circ}{343.0} = \frac{0.02}{343.0} \approx 58.31\ \mu\mathrm{s}.
 $$</p>
-<p>Second, predict the ideal noise reduction from aligned equal-weight averaging. The aligned target stays at $100\%$ power, while two independent noises of variance $\sigma^2$ scaled by $1/2$ sum to variance $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$, yielding power SNR gain:</p>
+<p>Second, predict the ideal noise reduction from aligned equal-weight averaging. The aligned target stays at $100\%$ power. Because variance measures mean squared fluctuation, scaling a noise waveform's amplitude by $1/2$ scales its variance by $(1/2)^2 = 1/4$; summing two independent noise channels of variance $\sigma^2$ after scaling cancels cross terms and leaves output noise variance $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$, yielding power SNR gain:</p>
 <p>$$
 G_{\mathrm{DSB}} = 10\log_{10}\!\left(\frac{1}{1/2}\right) = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
 $$</p>
@@ -589,7 +589,7 @@ $$</p>
 | Target Signal Retention     |   100.00% (0.000 dB) | 100.00% (-0.0001 dB) | aligned target preserved       |
 +-----------------------------+----------------------+----------------------+--------------------------------+
 </code></pre>
-<p>The core intuition fits inside 17 lines of pure NumPy. First, <strong>Generalized Cross-Correlation with Phase Transform (GCC-PHAT)</strong> whitens the cross-spectrum so only phase differences drive the delay peak; second, <strong>Delay-and-Sum Beamforming (DSB)</strong> shifts the later mic 1 signal back by $-\hat{\tau}_{12}$ to align with mic 2 before averaging:</p>
+<p>The snippet below extracts the core logic of <code>quickstart_two_mic</code> (omitting synthetic data generation and metric reporting) into 17 lines of pure NumPy. First, <strong>Generalized Cross-Correlation with Phase Transform (GCC-PHAT)</strong> whitens the cross-spectrum so only phase differences drive the delay peak; second, <strong>Delay-and-Sum Beamforming (DSB)</strong> shifts the later mic 1 signal back by $-\hat{\tau}_{12}$ to align with mic 2 before averaging:</p>
 <pre><code class="language-python">import numpy as np
 
 def delay(x, tau, fs=16000):                          # Fractional delay via phase shift
@@ -608,7 +608,14 @@ theta_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
 # 2) Delay-and-Sum (DSB): advance the later mic 1 by -tau_hat and average both channels
 y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 </code></pre>
-<p>Those 17 lines omit even-length Nyquist symmetry handling and metric reporting to keep the signal flow transparent; the full reproducible implementation lives in <code>codes.chapters.ch00.quickstart_two_mic</code>, with interpolation boundaries explained in <a href="04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a> and fractional delays in <a href="02_basics-signal-model.html#e02-20">Exercise E02-20</a>.</p>
+<p>If four lines in this snippet look mysterious on first sight, here is what each one does in plain English:</p>
+<ol>
+<li><strong>Why <code>delay</code> uses FFT phase rotation for a $58.31\ \mu\mathrm{s}$ shift</strong>: At $16\ \mathrm{kHz}$, adjacent samples sit $62.5\ \mu\mathrm{s}$ apart, so $58.31\ \mu\mathrm{s}$ is less than one sample and cannot be done by shifting array indices. Splitting the signal into sinusoids with <code>rfft</code>, rotating each frequency $f$ by the phase factor <code>np.exp(-2j * np.pi * f * tau)</code>, and reassembling with <code>irfft</code> shifts the wave by any fractional delay cleanly.</li>
+<li><strong>Why <code>G / (np.abs(G) + 1e-12)</code> leaves only phase differences</strong>: The raw cross-spectrum <code>G</code> mixes frequency-dependent signal loudness with inter-mic phase offset. Dividing by its magnitude <code>np.abs(G)</code> (with <code>1e-12</code> preventing division by zero in silent bins) flattens all frequencies to unit amplitude so only pure arrival-time phase drives a sharp peak.</li>
+<li><strong>Where <code>grid 3.91 us</code> in the table comes from</strong>: The native sample step is $62.5\ \mu\mathrm{s}$. Requesting <code>n_fft * up</code> points with <code>up = 16</code> zero-pads the spectrum before <code>irfft</code>, interpolating the correlation curve onto a $16\times$ finer lag grid of $62.5 / 16 \approx 3.91\ \mu\mathrm{s}$.</li>
+<li><strong>Why negative <code>lags</code> work directly in <code>cc[lags]</code></strong>: An inverse FFT produces a circular buffer where non-negative lags $0, +1, \dots$ sit at the front and negative lags $-1, -2, \dots$ sit at the tail (derived in Chapter 0 §0.2.3). Because NumPy counts negative indices backward from the end of an array, <code>cc[lags]</code> automatically gathers the full symmetric window from <code>-k</code> through <code>+k</code>.</li>
+</ol>
+<p>Those 17 lines omit even-length Nyquist symmetry handling; the full reproducible implementation lives in <code>codes.chapters.ch00.quickstart_two_mic</code>, with interpolation boundaries explained in <a href="04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a> and fractional delays in <a href="02_basics-signal-model.html#e02-20">Exercise E02-20</a>.</p>
 <p>Check the sign right away: at $30^\circ$, mic 2 receives the sound first, so $\hat{\tau}_{12}$ is positive. Because the offline demo holds the whole clip, it advances the later mic 1 signal; a real-time system instead holds back the earlier mic 2 signal by the same duration before summing.</p>
 <p>Now look at a geometric boundary that often surprises newcomers: <strong>why is bearing estimation sharp near broadside, yet much noisier near endfire?</strong></p>
 <p>Think of a vertical stick standing in sunlight. Near <strong>high noon</strong>, a few degrees of sun motion shifts the shadow edge noticeably across the ground. Near <strong>sunset</strong>, when light skims almost horizontally, the projection along the axis barely changes per degree—so a tiny error in measuring the projection length stretches into several degrees of error when you infer the sun's angle.</p>
@@ -650,12 +657,12 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <p><strong>Cross-checking your terminal table and Figure 127</strong>: The three-step definitions of waveforms, spectrograms, and beampatterns are already given in <a href="index.html#demo-listening">Overview Section 1</a>—keeping that quick checklist handy makes all 180 numbered figures immediately approachable. Practice right away on the run you just completed: confirm that the sharp GCC-PHAT peak in Figure 127 <code>(b)</code> aligns with <code>+58.59 us</code> in the terminal table, compare the bar heights in Figure 127 <code>(c)</code> with the <code>+6.02 → +9.04 dB</code> aligned gain (recalling the spectral note above), and then inspect the envelopes in <a href="index.html#demo-listening">Overview Figure 29</a> alongside the live spatial spectrum in the <a href="../assets/readme/lab/doa-lab.html?lang=en">DOA sandbox</a>.</p>
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-296e184f36" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ff7f95eefe">3. Three Tailored Study Tracks (Four-Gate &amp; Appendix C Navigation)</h2>
-<p>Now that your first array experiment works, pick a study track instead of reading every math proof upfront. Core prerequisites progress strictly linearly inside <a href="00_math-foundations.html">Chapter 0 Core Mathematical Foundations</a> (Gates 1A → 1B → 2, with zero forward jumps).</p>
+<p>Now that your first array experiment works, pick a study track instead of reading every math proof upfront. Core prerequisites progress strictly linearly inside <a href="00_math-foundations.html">Chapter 0 Core Mathematical Foundations</a> (Gates 1A → 1B → 2A → 2B → 2C, with zero forward jumps).</p>
 <p>Specialized Gate 3 tools—four-frame coordinates, $\mathrm{SO}(3)$ rotations, $z$-domain polyphase, sparse coarray tensors, convex optimization, EM, and spherical harmonics—sit in <a href="18_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a>. Skip them on your first pass and consult them only when needed.</p>
 <p>Figure 128 maps all four math gates to four reader profiles; on narrow screens, <a href="../figures_en/fig128_book_roadmap_tracks.png">open Figure 128 full size</a>.</p>
 <p><img alt="Figure 128: Four-gate math dependencies and four reader study tracks" src="../figures_en/fig128_book_roadmap_tracks.png" onerror="this.alt+=' (figure missing)'" /></p>
 <p>Compare the top and bottom halves of Figure 128 column by column. Across the top, solid boxes show Chapter 0's linear prerequisites—<code>1A</code> basics, <code>1B</code> phasors and STFT, and the <code>2A / 2B / 2C</code> core engine—while the dashed <code>03</code> box separates Appendix C for on-demand lookup. Along the bottom, four reader tracks align under the gates they need, and the two tables below map them to exact chapters and three actionable study paths.</p>
-<p>Here is how the four gates map cleanly to every chapter:</p>
+<p>Here is how every math gate maps cleanly to the book's chapters (matching the five-station interleaved roadmap in <a href="index.html">Overview Section 4</a>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Math Gate / Location)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -679,16 +686,28 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <td><a href="02_basics-signal-model.html">Chapter 2</a>, <a href="03_array-geometry.html">Chapter 3</a> core</td>
 </tr>
 <tr>
-<td><strong>Gate 2</strong></td>
-<td><a href="00_math-foundations.html#sec-0-3">Chapter 0 §0.3–§0.5</a></td>
-<td>SVD, Woodbury, GEV, Wirtinger derivatives, Bayes</td>
-<td><a href="04_doa-estimation.html">Chapters 4–11</a> main track</td>
+<td><strong>Gate 2A</strong></td>
+<td><a href="00_math-foundations.html#sec-0-3">Chapter 0 §0.3</a></td>
+<td>Projections, pre-whitening, SVD, Woodbury, GEV</td>
+<td><a href="04_doa-estimation.html">Chapter 4 (DOA Estimation)</a></td>
+</tr>
+<tr>
+<td><strong>Gate 2B</strong></td>
+<td><a href="00_math-foundations.html#sec-0-4">Chapter 0 §0.4</a></td>
+<td>Wirtinger gradients, MVDR/LCMV/Frost, GN–LM</td>
+<td><a href="05_beamforming.html">Chapter 5 (Beamforming)</a>, <a href="06_aec.html">Chapter 6 (AEC Core)</a></td>
+</tr>
+<tr>
+<td><strong>Gate 2C</strong></td>
+<td><a href="00_math-foundations.html#sec-0-5">Chapter 0 §0.5</a></td>
+<td>Complex Gaussians, CRLB, Wiener–Kalman, diffuse field</td>
+<td><a href="07_wpe-dereverberation.html">Chapters 7–11</a> main track</td>
 </tr>
 <tr>
 <td><strong>Gate 3</strong></td>
 <td><a href="18_appendix-advanced-math.html">Appendix C</a></td>
 <td>Four frames, $\mathrm{SO}(3)$, convex optimization, EM, spherical harmonics</td>
-<td><a href="12_acoustic-imaging.html">Chapters 12–15</a> &amp; <code>[★★]</code> optional sections</td>
+<td><a href="12_acoustic-imaging.html">Chapters 12–15</a> &amp; <code>[★★★ Specialized]</code> sections</td>
 </tr>
 </tbody>
 </table></div>
@@ -717,7 +736,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <tr>
 <td><strong>Core Algorithm Engineer Track</strong></td>
 <td>~4 weeks</td>
-<td><a href="00_math-foundations.html#sec-0-1">Gate 1A</a> → <a href="01_problem-definition.html">Chapter 1</a> → <a href="00_math-foundations.html#sec-0-2">Gate 1B</a> → <a href="02_basics-signal-model.html">Chapter 2</a> and <a href="03_array-geometry.html">Chapter 3</a> → <a href="00_math-foundations.html#sec-0-3">Gate 2</a> → <a href="04_doa-estimation.html#sec-4-1">Chapters 4–11</a>. In Chapter 6, start with the <a href="06_aec.html#sec-6-1">core track</a> and return to <a href="06_aec.html#sec-6-5-3">the advanced track</a> as needed.</td>
+<td><a href="00_math-foundations.html#sec-0-1">Gate 1A</a> → <a href="01_problem-definition.html">Chapter 1</a> → <a href="00_math-foundations.html#sec-0-2">Gate 1B</a> → <a href="02_basics-signal-model.html">Chapters 2–3</a> → <a href="00_math-foundations.html#sec-0-3">Gate 2A</a> → <a href="04_doa-estimation.html">Chapter 4</a> → <a href="00_math-foundations.html#sec-0-4">Gate 2B</a> → <a href="05_beamforming.html">Chapters 5–6</a> → <a href="00_math-foundations.html#sec-0-5">Gate 2C</a> → <a href="07_wpe-dereverberation.html">Chapters 7–11</a>. In Chapter 6, start with the <a href="06_aec.html#sec-6-1">core track</a> and return to <a href="06_aec.html#sec-6-5-3">the advanced track</a> as needed.</td>
 <td>Full command of DOA, beamforming, AEC, WPE, separation, tracking, real-time budgets, and acceptance specs</td>
 </tr>
 <tr>
@@ -788,7 +807,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <p>These outputs show what to look for on your first run of the cross-chapter baselines:</p>
 <ul>
 <li><code>GCC-PHAT tau12 (samples): 3.0</code> means mic 1 arrives 3 samples after mic 2 ($187.5\ \mu\mathrm{s}$ at $16\ \mathrm{kHz}$).</li>
-<li><code>DSB target response</code> and <code>MVDR target response</code> near <code>1+0j</code> confirm exact distortionless gain on the target.</li>
+<li><code>DSB target response</code> and <code>MVDR target response</code> near the complex number <code>1+0j</code> (real part $1$, imaginary part $0$—meaning unit amplitude gain and $0^\circ$ phase shift) confirm exact distortionless gain on the target.</li>
 <li><code>STFT round-trip maximum error</code> around $10^{-15}$ confirms perfect analysis–synthesis reconstruction up to double-precision rounding.</li>
 </ul>
 <p>For per-exercise entry points across all 360 problems and audio verification commands, open the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a> and the <a href="research/05_exercises_and_audio.html">Audio &amp; Exercise Experiment Manual</a>.</p>

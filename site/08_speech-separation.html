@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 8 章 · 语音分离 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="107b893fe157"><style>
+<meta name="source-digest" content="586b84908ad2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -491,7 +491,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-7c0095c9a8">8. 语音分离</h1>
-<p>第 7 章讨论了单一或多个声源在房间传播中形成的晚期混响拖尾。本章转向经典的“鸡尾酒会问题”：当客厅左侧 $-38^\circ$ 的男声 A 与右侧 $+42^\circ$ 的女声 B 在同一空间同时开口时，怎样从混叠在一起的录音里，各自提取出清晰独立的人声流？</p>
+<p>第 7 章讨论了单一或多个声源在房间传播中形成的晚期混响拖尾。先由第 7 章的 MIMO-WPE 把动辄数百毫秒的晚期混响剪短回单帧窗长以内，本章的窄带逐频乘法混合模型（式(8-2)）才能重新生效。在此基础上，本章转向经典的“鸡尾酒会问题”：当客厅左侧 $-38^\circ$ 的男声 A 与右侧 $+42^\circ$ 的女声 B 在同一空间同时开口时，怎样从混叠在一起的录音里，各自提取出清晰独立的人声流？</p>
 <p>本章沿三条互补主线展开，并以同一场“左男声 A + 右女声 B”客厅重叠对话贯通全章：免训练的经典盲源分离（Blind Source Separation，BSS）、活动导引源分离（Guided Source Separation，GSS），以及深度神经网络与连续语音分离（CSS）。同时，§8.2 阐明三类方法在完整多麦前端链路中的接口位置与级联顺序。</p>
 <blockquote>
 <p><strong>适用范围与复现提示</strong>：本章提供两组互补听诊资产——§8.1 的真实男女重叠听诊室采用开源实录普通话人声与真实房间噪声构造，帮助读者凭听感直接辨认分离增益、排列反转与块边界咔哒声；§8.4.5、§8.6 与章末练习则配套固定随机种子的确定性教学算例，方便纸笔复算并在普通 CPU 上精确核验误差。可运行教学代码位于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08"><code>codes/chapters/ch08/</code></a>，上游开源库接口审计、实录切片口径与复现指令见<a href="research/02_aec_wpe_separation.html">分离源码研究手册</a>。</p>
@@ -798,7 +798,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 \begin{bmatrix}0.4&3.1\\2.8&0.6\end{bmatrix}.
 $$</p>
 <p>枚举 $2!=2$ 种排列：顺排 $\pi=(1,2)$（主对角线之和）总损失为 $0.4+0.6=1.0$；反排 $\pi=(2,1)$（副对角线之和）总损失为 $3.1+2.8=5.9$。因为 $1.0\lt 5.9$，顺排胜出，本步训练损失取 $\mathcal L_{\mathrm{PIT}}=1.0$。</p>
-<p>式(8-5)的反向传播按<strong>活动排列分支</strong>执行：当最小损失对应的排列 $\pi^\star$ 唯一且成对损失可微时，局部梯度就沿胜出配对 $(\hat s_n,s_{\pi^\star(n)})$ 传回输出头。若多个排列并列且分支梯度不同，目标在该点不可微，程序须约定选支或合并规则。若梯度相同，一阶导数仍可存在。例如两条参考均为零，两个估计为 $u,v$，任一排列的平方误差和都是 $u^2+v^2$；由于若干损失的逐点最小值一般非凸（例如 $\min(x,-x)=-|x|$），这属于自动微分规则而非凸次梯度保证。</p>
+<p>式(8-5)的反向传播按<strong>活动排列分支</strong>执行：当最小损失对应的排列 $\pi^\star$ 唯一且成对损失可微时，局部梯度就沿胜出配对 $(\hat s_n,s_{\pi^\star(n)})$ 传回输出头。若多个排列并列且分支梯度不同，目标在该点不可微，程序须约定选支或合并规则。若梯度相同，一阶导数仍可存在，例如两条参考均为零、两个估计为 $u,v$ 时，任一排列的平方误差和都是 $u^2+v^2$。因为几个损失取最小值得到的折线往往是向上折弯的非凸函数（例如 $\min(x,-x)=-|x|$ 呈倒 V 尖顶），交点处并不具备凸优化那样的全局次梯度性质，沿胜出分支回传只是深度学习框架的常规自动微分约定。</p>
 <p>理解了排列分支开关，就能看清为什么早期逐帧独立 PIT 听感不佳，必须升级为<strong>整句级置换不变训练（utterance-level PIT，uPIT）</strong>：</p>
 <ul>
 <li><strong>逐帧 PIT 的跳变风险</strong>：若每帧独立选最小排列，在清辅音、停顿或能量接近的过渡帧上，两套排列代价非常接近，开关 $\pi^\star$ 容易在相邻帧来回跳变，同一声道上一秒男声、下一秒女声。</li>
@@ -855,8 +855,9 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 <li><strong>静态同分布高斯源的旋转不可辨识性</strong>：若两真实源 $s_1,s_2$ 为独立标准正态变量，联合密度正比于 $\exp[-(s_1^2+s_2^2)/2]$，等密度线是正圆。对 $\vec s$ 乘以任意角度的正交旋转矩阵后，平方和、单位协方差与联合密度全都保持不变，仅凭静态分布无法还原原坐标轴。</li>
 <li><strong>预白化只能消去一半自由度</strong>：对零均值正定协方差观测做白化，可将协方差化为 $\mathbf I_M$，但左乘任意酉矩阵仍保持协方差为 $\mathbf I_M$。练习 <a href="#e08-17">E08-17</a> 用四个离散非高斯点演示了“白化加 $45^\circ$ 旋转后严格零相关却明显不独立”的现象（完整证明见 <a href="https://www.cs.helsinki.fi/u/ahyvarin/papers/bookfinal_ICA.pdf">Hyvärinen 等 ICA 教材 §7.4～7.5，第 158–163 页</a>）。若观测协方差本身秩亏，对角加载只能稳定求逆，不能凭空补出缺失的独立源维度。</li>
 </ol>
-<p>反过来说，只要声源具备<strong>非高斯重尾分布</strong>（如语音的超高斯稀疏性）、<strong>不同的时变方差包络</strong>或<strong>不同的跨时间自相关结构</strong>，盲分离就能重新锁定剩余的酉旋转角。</p>
-<p><strong>从 ICA 最小互信息到似然目标的桥梁</strong>：怎样把“两路输出尽可能统计独立”写成可优化的函数？信息论用<strong>互信息</strong>衡量随机变量之间的统计依赖。对线性解混 $\vec y=\mathbf W\vec x$，在实平面上复矩阵 $\mathbf W$ 把体积缩放 $|\det\mathbf W|^2$ 倍，使微分熵增加 $2\ln|\det\mathbf W|$，展开得到：</p>
+<p>反过来说，只要声源具备<strong>非高斯重尾分布</strong>（如语音的超高斯稀疏性）、<strong>不同的时变方差包络</strong>或<strong>不同的跨时间自相关结构</strong>，盲分离就能重新锁定剩余的酉旋转角。中心极限定理给出了直观的物理画面：单人说话大部分时刻在静音或弱音附近徘徊、开口瞬间才陡然冲高，幅度直方图是一座高耸的尖塔；一旦把两三位说话人叠在一起，独立随机变量相加会让分布越加越圆润、趋近钟形高斯曲线。ICA 寻找的正是“最像尖塔、最不像钟形”的投影方向，从而逆向拆出单人语音。</p>
+<p><strong>从 ICA 最小互信息到似然目标的桥梁</strong>：怎样把“两路输出尽可能统计独立”写成可优化的函数？信息论借用两个直观标尺：<strong>微分熵 $H(y)$</strong> 衡量信号的随机分散程度（越尖锐集中熵越小，越散漫宽胖熵越大），<strong>互信息 $I(y_1,\dots,y_M)$</strong> 衡量各路输出之间共享了多少重复信息（完全独立时为 $0$，仍混在一起时大于 $0$）。</p>
+<p>为何线性变换 $\vec y=\mathbf W\vec x$ 会让熵多出对数行列式？先看一维实数缩放 $y=ax$（$a\ne 0$）：把坐标拉长 $|a|$ 倍后，概率密度必须压矮到 $1/|a|$ 才能保持总面积为 $1$，即 $p_Y(y)=\frac{1}{|a|}p_X(y/a)$，代入熵定义 $-\mathbb{E}[\ln p_Y(Y)]$ 便多出 $\ln|a|$，得到热身关系 $H(ax)=H(x)+\ln|a|$。推广到 $M$ 维复向量 $\vec y=\mathbf W\vec x$，二维实平面上的体积缩放倍数为 $|\det\mathbf W|^2$，使微分熵增加 $\ln|\det\mathbf W|^2=2\ln|\det\mathbf W|$，展开互信息得：</p>
 <p>$$I(y_1,\dots,y_M)=\sum_{n=1}^{M}H(y_n)-H(\vec y)=\sum_{n=1}^{M}H(y_n)-H(\vec x)-2\ln|\det\mathbf W|.$$</p>
 <p>因为输入观测的熵 $H(\vec x)$ 与待求的 $\mathbf W$ 无关，<strong>最小化各路输出的互信息，恰好等价于最小化“各路边缘熵之和减去对数行列式体积屏障”</strong>。在频率域用语音的非高斯先验密度 $-\ln p(y_n)$ 近似未知的边缘熵 $H(y_n)$，便直接桥接到最大似然（最小负对数似然）框架：先验项把各路输出拉向尖峰重尾的独立语音分布，对数行列式项 $-2\ln|\det\mathbf W|$ 则阻止所有行塌缩成同一路输出。</p>
 <p>在进入跨频联合模型前，经典<strong>频域独立成分分析（FD-ICA）</strong>在每个频点独立最小化上述互信息，只能事后修补第一重频带置换（若修补失败，就会听出 G07 第 4 段那样低频男声、高频女声的撕裂怪声）。代表方案 <a href="https://doi.org/10.1109/TSA.2004.832994">Sawada 等（<em>IEEE TSAP</em>，2004）</a> 分两阶段执行：先由估计混合矩阵 $\hat{\mathbf A}_f=\mathbf W_f^{-1}$ 各列的通道相位比反推 DOA 归槽；再对低频分辨率不足或高频空间混叠频点，利用同一说话人跨频包络 $|y_{nf}(t)|$ 的时间相关性补齐排列。</p>
@@ -886,7 +887,8 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 \det\mathbf J_{\mathbb{R}}
 &=\det(\mathbf W_f)\det(\mathbf W_f^*)=|\det\mathbf W_f|^2.
 \end{aligned}$$</p>
-<p data-track-tier="2" data-track-group="tgrp-1">现在把上文的最小互信息桥梁落成精确负对数似然。设统计帧数为 $T$，对第 $n$ 个源取球对称复拉普拉斯先验 $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$，采用尺度约定 $\sigma=1/2$ 便得到 $\exp(-2r_n)$ 中的系数 $2$，其中全带二范数 $r_n(t)=\|\bar{\vec y}_n(t)\|_2$ 把同一说话人所有频点耦合在一起。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">现在把上文的最小互信息桥梁落成精确负对数似然。设统计帧数为 $T$，先并排对比两种拉普拉斯先验如何决定频点各自为战还是捆成一体：经典 FD-ICA 假设各频点独立，联合密度是逐频连乘 $\prod_f\exp(-2|y_{nf}|)=\exp\bigl(-2\sum_f|y_{nf}|\bigr)$，交换频点顺序毫无代价；AuxIVA 则用球对称复拉普拉斯先验 $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$，把全部频点打包进同一个根号，形成 $\exp\bigl(-2\sqrt{\sum_f|y_{nf}|^2}\bigr)$。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">这里的尺度参数 $\sigma=1/2$ 只是把分布宽度定在 $1/2$ 的常规约定（改取其他正数 $\sigma$ 仅按常数倍缩放第一项，不改变跨频耦合本质），选 $\sigma=1/2$ 恰好在负对数里给出系数 $2$，与雅可比项系数对齐，其中全带二范数 $r_n(t)=\|\bar{\vec y}_n(t)\|_2$ 把同一说话人所有频点耦合在一起。</p>
 <p data-track-tier="2" data-track-group="tgrp-1">由各帧与各源独立，以及逐频变量代换 $p(\{\vec x_f(t)\}_f)=\prod_{n=1}^M p(\bar{\vec y}_n(t))\cdot\prod_{f=1}^F|\det\mathbf W_f|^2$，对全部 $T$ 帧取负对数再除以 $T$（常数项略去）：</p>
 <p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 -\frac{1}{T}\sum_{t=1}^T\ln p\bigl(\{\vec x_f(t)\}_f\bigr)
@@ -930,7 +932,7 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 <p data-track-tier="2" data-track-group="tgrp-2">直接相乘可见 $\vec w_2^H\vec c_1 = w_{21}^*w_{22}^* - w_{22}^*w_{21}^* = 0$。也就是说，余子式向量 $\vec c_1$ 严格正交于已固定的第 $2$ 行，保持 $|\vec w_1^H\vec c_1|$ 足够大就能防止第 $1$ 行塌陷到第 $2$ 行上。下面把这一几何机制推广到一般 $M$ 通道，分三步完整推导：</p>
 <ol data-track-tier="2" data-track-group="tgrp-2">
 <li>
-<p><strong>切线上界消去根号</strong>：对任意 $u\ge 0$ 与 $u_0>0$，把差值直接配成完全平方即可证明上界不等式：</p>
+<p><strong>切线上界消去根号</strong>：带根号的 $2\sqrt{\sum_f|y_{nf}|^2}$ 像一座弯曲圆顶，把所有频点死死拧在一起没法逐频求导；MM 算法的巧思是在当前迭代点给弯曲曲线盖上一条紧紧贴合的直线切线上界，把根号拆成可逐频求导的普通二次型——每压低一次直线上界，原弯曲目标也必然跟着下降。对任意 $u\ge 0$ 与 $u_0>0$，把差值配成完全平方即可验证上界不等式：</p>
 <p>$$\frac{u}{\sqrt{u_0}}+\sqrt{u_0}-2\sqrt{u}
     =\frac{(\sqrt{u}-\sqrt{u_0})^2}{\sqrt{u_0}}\ge 0
     \implies\ 2\sqrt{u}\le\frac{u}{\sqrt{u_0}}+\sqrt{u_0},$$</p>
@@ -988,8 +990,9 @@ r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 <li>第 3 行 $\vec u$：无需显式计算余子式，直接通过线性求解得到与其余 $M-1$ 行保持加权正交的新解混方向。</li>
 <li>第 4 行 $\vec w_{nf}$：把新方向按加权二次型归一至 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$，达到本轮代理上界的最小值。乘上任意单位模相位因子仍会得到同样的最小值。</li>
 </ul>
-<p data-track-tier="2" data-track-group="tgrp-2"><strong>迷你 $2\times 2$ 手算直觉</strong>：若双麦当前 $\mathbf W=\mathbf I_2$、加权协方差 $\mathbf V=[2,1;\ 1,2]$，解 $\mathbf W\mathbf V\vec u=\vec e_1$ 得 $\vec u=[2/3,-1/3]^\top$，按加权二次型分母 $\sqrt{2/3}$ 归一得到 $\vec w=[\sqrt{2/3},\ -1/\sqrt{6}]^\top\approx[0.8165,\ -0.4082]^\top$。</p>
-<p data-track-tier="2" data-track-group="tgrp-2">核对可知 $\vec w^\top\mathbf V\vec w=1$ 而欧氏模方仅 $5/6$——IP 锁住的是“加权输出功率为 $1$”，并非把滤波器做成单位长度（完整代入与共轭写回见<a href="#e08-07">E08-07</a> 与 <a href="#e08-10">E08-10</a>）。</p>
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>迷你 $2\times 2$ 手算直觉与正交验证</strong>：若双麦当前 $\mathbf W=\mathbf I_2$、加权协方差 $\mathbf V=[2,1;\ 1,2]$，解 $\mathbf W\mathbf V\vec u=\vec e_1$ 得 $\vec u=[2/3,-1/3]^\top$，按加权二次型分母 $\sqrt{2/3}$ 归一得到 $\vec w_1=[\sqrt{2/3},\ -1/\sqrt{6}]^\top\approx[0.8165,\ -0.4082]^\top$。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">核对可知 $\vec w_1^\top\mathbf V\vec w_1=1$ 而欧氏模方仅 $5/6$——IP 锁住的是加权输出功率为 $1$，而非单位欧氏长度。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">接着走完第 $2$ 行完成几何正交验证：把 $\vec w_1^\top$ 写回 $\mathbf W$ 第 $1$ 行后，解 $\mathbf W\mathbf V\vec u_2=\vec e_2$ 得 $\vec u_2=[0,1/2]^\top$，归一得 $\vec w_2=[0,1/\sqrt{2}]^\top$；代入验算 $\vec w_1^\top\mathbf V\vec w_2=[\sqrt{2/3},-1/\sqrt{6}][1/\sqrt{2},\sqrt{2}]^\top=1/\sqrt{3}-1/\sqrt{3}=0$，两路输出在 $\mathbf V$ 度量下严格正交、串音清零（复数写回见<a href="#e08-07">E08-07</a> 与 <a href="#e08-10">E08-10</a>）。</p>
 <p data-track-tier="2" data-track-group="tgrp-2">实现式(8-8)时有两条工程规则：第一，第三步调用线性方程求解器解 $(\mathbf W_f\mathbf V_{nf})\vec u=\vec e_n$，不显式求逆；第二，每算完一个源 $n$ 的列向量 $\vec w_{nf}$，应立刻取共轭转置 $\vec w_{nf}^H$ 写回 $\mathbf W_f$ 第 $n$ 行，再用新矩阵解下一个源 $n+1$。若并行读取旧矩阵更新所有行，会破坏余子式跨行正交性；各开源库在分母因子 $2r_n(t)$ 与 $r_n(t)$ 上的差异见<a href="research/02_aec_wpe_separation.html#bss">盲分离源码研究手册</a>与 <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono，2011</a>。</p>
 <p data-track-tier="2" data-track-group="tgrp-2">需要注意的是，IP 更新要求 $\mathbf V_{nf}\succ\mathbf 0$ 且 $\mathbf W_f$ 可逆；当两说话人空间共线或长段静音导致 $\mathbf V_{nf}$ 秩亏时，线性方程奇异，需施加对角加载或跳过更新。</p>
 <p data-track-tier="2" data-track-group="tgrp-2">为加速单行顺序投影（常称 <strong>IP1</strong>），Ono（IWAENC 2012）与 <a href="https://doi.org/10.23919/Eusipco47968.2020.9287508">Nakashima 等（EUSIPCO 2020）</a> 提出了同时更新两行的<strong>成对迭代投影（IP2）</strong>：固定其余 $M-2$ 行，将两行联合更新化为 $2\times 2$ 广义特征值问题闭式求解，通常能以更少轮数收敛至同等分离精度。</p>
@@ -1066,6 +1069,7 @@ v_{nk}&=\begin{cases}
 <p>两者相乘即可用极少数基数 $K$ 还原谐波共变结构——例如 $2\times 2$ 模板 $[1,0.2;\ 0.5,1]$ 乘以两帧激活 $[2,0.5;\ 0.1,3]$，直接算出预测功率谱 $[2.02,1.10;\ 1.10,3.25]$（完整手算见<a href="#e08-08">练习 E08-08</a>）。</p>
 <p>记谱基编号 $k=1,\dots,K$、帧号 $t=1,\dots,T$，预测功率谱矩阵 $\mathbf\Lambda_n=\mathbf T_n\mathbf H_n\in\mathbb{R}_+^{F\times T}$ 的第 $(f,t)$ 元 $\lambda_{nft}>0$ 写为：</p>
 <p id="eq-8-10" class="equation-anchor">$$\lambda_{nft}=\sum_{k=1}^K T_{nfk}H_{nkt}.\tag{8-10}$$</p>
+<p>式(8-10)天然自带一把“跨频音色激活锁”：同一说话人的全部频点 $f$ 共用同一套时间激活系数 $H_{nkt}$。每当第 $k$ 个音色模板在第 $t$ 帧亮起，它的基频与所有高次泛音就在全频带上被同一个 $H_{nkt}$ 同步拉高，从而像拉链一样把跨频排列锁死，防止频带乱串。</p>
 <p>假设各源在每个时频点独立服从零均值圆对称复高斯分布 $y_{nft}\sim\mathcal{CN}(0,\lambda_{nft})$，即密度为 $(\pi\lambda_{nft})^{-1}\exp(-|y_{nft}|^2/\lambda_{nft})$。连同雅可比项 $|\det\mathbf W_f|^2$ 对全部 $T$ 帧取负对数求和（此处未除以 $T$，故雅可比项保留因子 $-2T$）并略去常数，得 ILRMA 全局目标：</p>
 <p id="eq-8-11" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
@@ -1151,10 +1155,12 @@ J_{\mathrm{MNMF}}=\sum_{f,t}\bigl(\ln\det \mathbf R_{ft}
 \hat{\vec c}_{nft}&=\mathbf R_{nft}
 \mathbf R_{ft}^{-1}\vec x_{ft}.
 \end{aligned}\tag{8-14}$$</p>
+<p>退化到单麦（$M=1$）就能一眼看懂式(8-14)：此时矩阵化为标量，式(8-14)正是熟悉的“按功率占比分蛋糕”公式 $\hat c_{nft}=\frac{\lambda_{nft}}{\sum_{n'}\lambda_{n'ft}}x_{ft}$；升到多麦后，只是把标量比例推广成按各源空间协方差方向切分混合向量的矩阵版本。</p>
 <p>数值计算时应先解 $\mathbf R_{ft}\vec u=\vec x_{ft}$ 再左乘 $\mathbf R_{nft}$（两矩阵一般不可交换），再取第 $r$ 元作为参考麦分离谱。由于 $\sum_n\mathbf R_{nft}=\mathbf R_{ft}$，恒有 $\sum_n\hat{\vec c}_{nft}=\vec x_{ft}$——相加等于混合只是维纳滤波的代数恒等式，不能作为分离准确的证据（原始公式见 <a href="https://www.eurasip.org/Proceedings/Eusipco/eusipco2019/Proceedings/papers/1570533283.pdf">FastMNMF 论文 §II-A 式(1)～(4)</a>）。</p>
 <h3 id="sec-u-2ca5a1dda2" data-track-tier="3">FastMNMF 的共同合同对角化 [★★★ 专题深化]</h3>
 <p>原版 MNMF 之所以运算缓慢，是因为 $\lambda_{nft}$ 随每帧变化，总协方差 $\mathbf R_{ft}=\sum_n\lambda_{nft}\mathbf G_{nf}$ 在每个 $(f,t)$ 格点都是不同的 $M\times M$ 稠密矩阵，每轮迭代需要 $F\times T$ 次 $O(M^3)$ 求逆。</p>
-<p><strong>FastMNMF</strong> 用一条简洁的代数约束消除了这一瓶颈：假设在固定频点 $f$ 上，所有 $N$ 个源的空间矩阵 $\mathbf G_{1f},\dots,\mathbf G_{Nf}$ 能被<strong>同一个可逆矩阵 $\mathbf Q_f\in\mathbb{C}^{M\times M}$ 同时作合同对角化</strong>（图 152 直观对比了满秩 MNMF 与 FastMNMF 的矩阵降维和算力曲线）。此处将波束空间变换后的观测记为 $\tilde{\vec x}_{ft}$：</p>
+<p><strong>FastMNMF</strong> 用一条简洁的代数约束消除了这一瓶颈：假设在固定频点 $f$ 上，所有 $N$ 个源的空间矩阵 $\mathbf G_{1f},\dots,\mathbf G_{Nf}$ 能被<strong>同一个可逆矩阵 $\mathbf Q_f\in\mathbb{C}^{M\times M}$ 同时作合同对角化</strong>（图 152 直观对比了满秩 MNMF 与 FastMNMF 的降维和算力曲线）。</p>
+<p>用白话说，“同时合同对角化”就是先用一套公共线性换轴 $\tilde{\vec x}_{ft}=\mathbf Q_f\vec x_{ft}$ 把相互纠缠的 $M$ 路信号旋转拉伸成 $M$ 条互不相关的虚拟声道，让每个说话人在新坐标下的协方差矩阵都只剩主对角线权重：</p>
 <p id="eq-8-15" class="equation-anchor">$$\begin{aligned}
 \mathbf Q_f\mathbf G_{nf}\mathbf Q_f^H
 &=\operatorname{diag}(\vec g_{nf}),\\
@@ -1276,7 +1282,7 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
     \end{aligned}\tag{8-18}$$</p>
 <p>其中 $\mathbf B_n\in\mathbb{C}^{M\times M}$ 专指第 $n$ 个空间簇的厄米正定形状矩阵。将 $\mathbf B_n$ 乘以任意正标量 $c>0$ 时，分母 $\det(c\mathbf B_n)=c^M\det\mathbf B_n$ 与分子 $(q_n/c)^{-M}=c^M q_n^{-M}$ 中的因子 $c^M$ 精确抵消，因此每次更新后需固定代表尺度（如 $\operatorname{tr}(\mathbf B_n)=M$），这纯粹为了消去参数缩放歧义，与声功率无关。</p>
 <p>混合模型的后验概率 $\gamma_n(f,t)$ 用作软时频掩码。这里常说的“免训练”是指形状矩阵与混合权重直接在当前片段上用期望最大化（EM）迭代拟合，无需预先训练分离网络权重，但系统仍依赖上游说话人起止时间标注。</p>
-<p><strong>单源幅相抵消检验</strong>：单人主导时 $\vec Y=s\vec a$（$s\ne 0$），球面归一化得 $\vec z=\frac{s\vec a}{|s|\|\vec a\|_2}=e^{\mathrm{j}\angle s}\frac{\vec a}{\|\vec a\|_2}$。代入 $q_n=\vec z^H\mathbf B_n^{-1}\vec z$，左右两端的 $(e^{\mathrm{j}\angle s})^*$ 与 $e^{\mathrm{j}\angle s}$ 乘积恒为 $1$：语音响度 $|s|$ 与跳变相位 $e^{\mathrm{j}\angle s}$ 一并消去，只保留纯空间方向。</p>
+<p><strong>单源幅相抵消检验</strong>：单人主导时 $\vec Y=s\vec a$（$s\ne 0$），归一化得 $\vec z=e^{\mathrm{j}\angle s}\frac{\vec a}{\|\vec a\|_2}$。代入 $q_n=\vec z^H\mathbf B_n^{-1}\vec z$，两端 $(e^{\mathrm{j}\angle s})^*$ 与 $e^{\mathrm{j}\angle s}$ 乘积恒为 $1$：消掉的只是每帧跳变的<strong>全局发声相位</strong>与响度 $|s|$，而 $\vec a$ 各分量间的<strong>麦克风相对相位差</strong>（时延指纹）完好保留。</p>
 <p><strong>为什么式(8-18)会出现 $-M$ 次幂 $q_n^{-M}$？</strong> 设想原始多麦复谱服从零均值复高斯 $\vec y\sim\mathcal{CN}(\vec 0,\mathbf B_n)$，密度正比于 $\exp(-\vec y^H\mathbf B_n^{-1}\vec y)/\det\mathbf B_n$。按极坐标拆成径向幅度 $r=\|\vec y\|_2>0$ 与单位方向 $\vec z=\vec y/r$，指数随之化为 $\exp(-r^2 q_n)$。</p>
 <p>回忆微积分中的体积元：二维平面（$\mathbb{R}^2$）圆环面积元是 $r\,\mathrm{d}r$，三维空间（$\mathbb{R}^3$）球壳体积元是 $r^2\,\mathrm{d}r$；推广到 $2M$ 维实空间 $\mathbb{C}^M\cong\mathbb{R}^{2M}$，球壳体积元自然是 $r^{2M-1}\,\mathrm{d}r$。</p>
 <p>为消除响度起伏，把 $r$ 从 $0$ 积分到 $\infty$：将 $r^{2M-1}\,\mathrm{d}r$ 拆成 $(r^2)^{M-1}(r\,\mathrm{d}r)$，作换元 $u=r^2 q_n$（故 $r^2=u/q_n$、$r\,\mathrm{d}r=\mathrm{d}u/(2q_n)$），并代入伽马函数 $\Gamma(M)=\int_0^\infty u^{M-1}e^{-u}\,\mathrm{d}u=(M-1)!$：</p>
@@ -1290,7 +1296,7 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 </li>
 <li>
 <p><strong>导引（Guided）</strong>：若在每个频点独立跑无约束 cACGMM，不同频点的簇编号互不相通，仍会出现跨频置换。GSS 引入<strong>说话人活动时间标注</strong> $a_j(t)\in\{0,1\}$ 作为全频带统一锚点：当标注显示第 $t$ 帧说话人乙沉默（$a_2(t)=0$）时，所有频点上说话人乙对应的簇在该帧一律置零禁用。</p>
-<p>各说话人的独白和停顿能提供跨频关联线索。即使标注准确，若某说话人与背景的方向分布相同，独白帧上的两类后验仍只按先验权重分配。例如两类先验权重相等时，两类各占 $1/2$。CHiME-5 原论文使用人工转写时间戳作导引，自动说话人日志的漏标和误标会直接影响掩码。全员停顿时，正权重的恒活跃背景类（$a_0(t)\equiv 1$）为后验归一化提供正分母。</p>
+<p>回到客厅对话的画面：只要男声 A 有一两秒独白（此时女声 B 沉默，$a_2(t)=0$），活动标注就像给这几秒内全部 $257$ 个频点统一贴上了“这是 A 的 1 号簇”标签，牢牢锁住所有频点的簇编号对应，防止高低频串台。即使标注准确，若某说话人与背景的方向分布相同，独白帧上的两类后验仍只按先验权重分配，例如先验相等时两类各占 $1/2$。CHiME-5 原论文使用人工转写时间戳作导引，自动说话人日志的漏标和误标会直接影响掩码；全员停顿时，正权重的恒活跃背景类（$a_0(t)\equiv 1$）为后验归一化提供正分母。</p>
 </li>
 <li>
 <p><strong>级联</strong>：完整流水线依次执行 <strong>MIMO-WPE 去混响 → 活动导引 cACGMM 估计软掩码 → 掩码加权计算目标/干扰原始功率 SCM → MVDR 波束形成</strong>（见 <a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker 等，CHiME-5 2018，§3.3 式(9)～(12)</a>）。</p>
@@ -1315,8 +1321,16 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 {\sum_\ell a_{\ell t}\pi_\ell p_\ell(\vec z_t)}.
 \end{aligned}\tag{8-19}$$</p>
 <p>第一行的条件归一化分母代入贝叶斯公式后上下约消，化简为第二行。混合权重 $\vec\pi$ 通常按帧均值 $\pi_j\leftarrow\frac{1}{T}\sum_t\gamma_{jt}$ 加正地板重归一更新（见 <a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker 等，2018，§3.2 式(5)～(8)</a>）。</p>
-<p><strong>M 步形状更新的几何含义</strong>：在单位球面上，二次型 $q_t=\vec z_t^H\mathbf B^{-1}\vec z_t$ 衡量观测方向 $\vec z_t$ 与当前主轴的偏离程度；离主轴越近，$q_t$ 越小、对更新的拉动权重 $1/q_t$ 越大。</p>
-<p>取最简两麦对角情形 $\mathbf B=\operatorname{diag}(b_1,b_2)$ 与单方向 $\vec z_t=[1,0]^\top$：此时 $q_t=1/b_1$，式(8-20)单帧代价化为 $\ln(b_1b_2)+2\ln(1/b_1)=\ln(b_2/b_1)$。该值只依赖轴比 $b_2/b_1$，既验证了标量缩放不变性，也表明单方向观测会让 $b_2\to 0$ 发生奇异塌缩。</p>
+<p><strong>M 步形状更新的几何含义与标量求导热身</strong>：在单位球面上，形状矩阵 $\mathbf B$ 就像套在球面数据上的方向椭球——当某位说话人稳稳站在固定方位时，$\mathbf B$ 沿他的导向主轴被拉成一只<strong>细长橄榄球</strong>（主特征值大、其余特征值小），紧裹住该方向的全部帧；弥散房间底噪没有固定方向，对应的 $\mathbf B$ 则接近一只圆滚滚的足球（$\approx\mathbf I_M$）。二次型 $q_t=\vec z_t^H\mathbf B^{-1}\vec z_t$ 衡量观测方向 $\vec z_t$ 偏离主轴的程度：离主轴越近，$q_t$ 越小、更新拉动权重 $1/q_t$ 越大。</p>
+<p>进入复矩阵微扰前，先用 $M=2$ 对角矩阵 $\mathbf B=\operatorname{diag}(b_1,b_2)$ 做三行普通高数求导热身。对方向 $\vec z_t=[z_{t1},z_{t2}]^\top$，此时 $q_t=|z_{t1}|^2/b_1+|z_{t2}|^2/b_2$，单源极简检验下若 $\vec z_t=[1,0]^\top$ 则代价化为 $\ln(b_2/b_1)$，仅依赖轴比且单方向会令 $b_2\to 0$ 奇异塌缩。一般情形下，对 $J(b_1,b_2)=\sum_t\gamma_t(\ln b_1+\ln b_2+2\ln q_t)$ 按标量链式法则对 $b_1$ 求偏导并令为零：</p>
+<p>$$\begin{aligned}
+\frac{\partial J}{\partial b_1}
+&=\sum_t\gamma_t\left(\frac{1}{b_1}
+  +\frac{2}{q_t}\cdot\frac{-|z_{t1}|^2}{b_1^2}\right)=0\\
+\implies\quad b_1
+&=\frac{2}{\sum_t\gamma_t}\sum_t\frac{\gamma_t}{q_t}|z_{t1}|^2.
+\end{aligned}$$</p>
+<p>下面的矩阵微扰推导，正是把这三行普通标量微积分原样推广到一般非对角厄米正定矩阵 $\mathbf B$ 上。</p>
 <p>下面固定当轮责任权重 $\gamma_t\ge 0$（省略频点与类别下标，设 $\sum_t\gamma_t>0$），由式(8-18)写出加权负对数似然子目标 $J_{\mathrm{cACG}}(\mathbf B)$：</p>
 <p id="eq-8-20" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{cACG}}(\mathbf B)&=\sum_t\gamma_t\bigl[\ln\det \mathbf B
@@ -1738,7 +1752,10 @@ s_2 & s_1\\
 </tr>
 </tbody>
 </table></div>
-<p><strong>工程选型一句话决策</strong>：追求极低编码延迟且环境接近干声近讲，先试范式④；只要进入真实远场多麦混响会议室，范式③（及其与解析 MVDR 级联的 <code>MISO-BF-MISO</code>）或离线带日志的范式②通常更稳健。下表进一步从四个系统维度对比范式④与范式③两类主流神经路线：</p>
+<p><strong>工程选型一句话决策</strong>：追求极低编码延迟且环境接近干声近讲，先试范式④；只要进入真实远场多麦混响会议室，范式③（及其与解析 MVDR 级联的 <code>MISO-BF-MISO</code>）或离线带日志的范式②通常更稳健。</p>
+<p><strong>解剖 TF-GridNet 端到端闭环（范式③的完整数据流）</strong>：以当前远场多麦分离代表 <strong>TF-GridNet</strong> 为例，走通一次“从多麦录音到多路人声”的完整端到端流程。首先把 $M$ 支麦的 STFT 实部与虚部沿通道轴拼接成形状 <code>(2M, F, T)</code> 的 Stacked RI 张量，经一层 2D 卷积与归一化融合局部跨麦相位差与宽带纹理，映射为隐藏特征网格 <code>(C, F, T)</code>。</p>
+<p>接着特征依次穿过 $B$ 个堆叠的 <strong>GridNet 块</strong>，每块内做三步交替扫描：① <strong>帧内跨频双向扫描</strong>（沿频率轴 $F$ 串联同一时刻的基音与高次泛音，防高低频串槽）；② <strong>子带跨时间双向扫描</strong>（沿时间轴 $T$ 追踪单一频点的连续能量轨迹并压低混响尾）；③ <strong>跨帧全频自注意力</strong>（压缩帧级摘要做全局关联，借独白段锁定整句说话人身份）。末端经反卷积直接输出参考麦上 $N$ 路复谱实虚部 <code>(2N, F, T)</code>，逆 STFT 还原 $N$ 路波形后，直接送入 §8.1 整句级 <strong>uPIT</strong> 与 §8.5 <strong>负 SI-SDR</strong> 损失端到端训练。</p>
+<p>下表进一步从四个系统维度对比范式④与范式③两类主流神经路线：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（对比维度 / 时域端到端编解码分离（Conv-TasNet / DPRNN / SepFormer））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1791,10 +1808,10 @@ s_2 & s_1\\
 <p>先看图 103 中窗口 1 到窗口 2 的两条输出。窗口 2 把 A 和 B 的槽位对调，重叠区 1 的匹配负责把它们接回原来的轨道。随后校正同轨信号的极性和增益，用互补权重 $(1-r,r)$ 淡变。A 结束后，窗口 3 可把 C 接到空出的轨 1。两条轨道各自在同一时刻至多保留一位说话人，A、B 重叠说话时两条轨道可以同时有声。<a href="https://arxiv.org/abs/2001.11482">LibriCSS 论文 §2</a></p>
 <p>工程落地 CSS 需明确四项核心协议：</p>
 <ol>
-<li><strong>滑窗分块与上下文边界</strong>：设定每个处理块长度（如 $1.2\ \mathrm{s}$ 或 $2.4\ \mathrm{s}$）、左侧历史上下文与右侧未来前瞻量。</li>
+<li><strong>滑窗分块与三段上下文边界</strong>：因为窗口首尾边缘缺少足够上下文语境，分离质量往往弱于窗体中段，工业 CSS 常将每个处理块（如 $1.2\ \mathrm{s}$ 或 $2.4\ \mathrm{s}$）划分为“左侧历史缓冲 + 中间有效输出 + 右侧未来前瞻”三段，只截取中间高质量段送入拼接。</li>
 <li><strong>互补重叠加权拼接</strong>：规定块移步长与重叠窗，使相邻块在重叠区的权重之和严格等于 $1$。</li>
 <li><strong>跨块输出槽位对齐（stitching）</strong>：利用重叠区波形相关性或声纹嵌入，消除各块独立推理导致的跨块槽位翻转。</li>
-<li><strong>单人段旁路</strong>。若分离器把同一个人的辅音和元音分到两槽，只听主槽可能漏掉词尾。<a href="#e08-26">E08-26</a> 用能量比 $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$ 演示这一机制。低能量比也可能来自第二位轻声说话的人。工程上可先通过独立的说话人数或重叠检测确认只有一人，再考虑合并。判不清时保留两个槽。<a href="https://arxiv.org/abs/2103.02378">Wang 等，2021，预印本 §III-B</a></li>
+<li><strong>单人段旁路与防清擦音吞字</strong>。单人说话时，高频清擦音（如 <code>/s/</code>、<code>sh</code>）不含周期基音且能量窄带分散，容易被双槽分离器误当成另一路噪声而扔进副槽，若直接丢弃副槽就会出现“吞词尾/丢字”。<a href="#e08-26">E08-26</a> 用能量比 $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$ 演示这一机制；由于轻声第二说话人也会产生低能量比，工程上可先通过独立的说话人数或重叠检测确认单人再合并，判不清时保留双槽。<a href="https://arxiv.org/abs/2103.02378">Wang 等，2021，预印本 §III-B</a></li>
 </ol>
 <p>在线部署没有干净参考，最轻量的跨块对齐是比对相邻两块重叠区波形的相似度。记前一块第 $i$ 槽与当前块第 $j$ 槽在重叠区内的去均值列向量为 $\vec u_i,\vec v_j$，在两路能量高于静音门限时，计算绝对归一化互相关矩阵 $C_{ij}$ 并求最优排列 $\hat\pi$：</p>
 <p id="eq-8-31" class="equation-anchor">$$\begin{aligned}
@@ -1826,7 +1843,7 @@ g_n&=\arg\min_{g\in\mathbb R}
 <li><strong>图 38(b) 未关联硬拼</strong>：槽 $0$ 在灰色 $0.8$～$1.2\ \mathrm{s}$ 重叠区内 $250\ \mathrm{Hz}$ 主分量持续跌落，被 $625\ \mathrm{Hz}$ 干扰源彻底取代，全段 SI-SDR 跌至约 $-3.34\ \mathrm{dB}$。</li>
 <li><strong>图 38(c) 重叠关联拼接</strong>：交换对齐并交叉淡变后，槽 $0$ 在整个 $2\ \mathrm{s}$ 内稳稳锁住 $250\ \mathrm{Hz}$ 目标源，SI-SDR 恢复至 $+20.00\ \mathrm{dB}$。</li>
 </ul>
-<p id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic">然而，<strong>排列对齐只是跨块拼接的第一步——极性跳变同样致命</strong>。回顾 §8.1 G07 第 5 段真实样本（<a href="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">CSS 块边界极性跳变</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="CSS 块边界极性跳变" src="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">请使用上方 WAV 链接下载。</audio>）：哪怕每 $0.6\ \mathrm{s}$ 的窗口把男声 A 都稳稳送进了同一个槽位，只要相邻块输出出现一次正负号翻转，拼接瞬间波形突跳就会在 $0.6/1.2/1.8/2.4/3.0\ \mathrm{s}$ 炸出 $5$ 处刺耳的“咔哒”声。</p>
+<p id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic">然而，<strong>排列对齐只是跨块拼接的第一步——极性跳变同样致命</strong>。回顾 §8.1 G07 第 5 段真实样本（<a href="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">CSS 块边界极性跳变</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="CSS 块边界极性跳变" src="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">请使用上方 WAV 链接下载。</audio>）：哪怕每 $0.6\ \mathrm{s}$ 的窗口把男声 A 都稳稳送进了同一个槽位，只要相邻块输出出现一次正负号翻转，拼接瞬间波形突跳就会在 $0.6/1.2/1.8/2.4/3.0\ \mathrm{s}$ 炸出 $5$ 处刺耳的“咔哒”声。这种随机反相的根源正是 §8.5 指出的 <strong>SI-SDR 极性不变性陷阱</strong>：训练损失对 $\hat{\vec s}$ 与 $-\hat{\vec s}$ 给出完全相同的满分，使网络对正反相毫无约束，滑窗逐块前向时就可能这块输出正号、下一块翻成负号。</p>
 <p>从代数上可以算清为什么仅靠绝对互相关匹配会失效：设重叠区 $[0.8,1.2)\ \mathrm{s}$ 内的线性过渡进度为 $r=(t-0.8)/0.4\in[0,1]$（前块权重 $1-r$、后块权重 $r$）。若第 $2$ 块顺序正确却带着 $-2$ 倍极性翻转与增益跳变，未校正叠合幅度 $(1-r)\cdot 1+r\cdot(-2)=1-3r$ 会在 $r=1/3$（约 $0.933\ \mathrm{s}$）处精确过零相消。</p>
 <p>仅翻极性虽得 $1+r$ 避开零点，却仍留 $+6\ \mathrm{dB}$ 音量台阶；唯有先去直流再按重叠区最小二乘乘以标量 $g_n=-1/2$，才能使包络恒为 $1$，正如图 71 所示（四点手算与完整双窗误差见<a href="#e08-24">练习 E08-24</a> 式(8-39)～(8-40)）：</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig71_css_polarity_gain.png"><img alt="图71：槽位排列对齐后的极性与增益跳变校正及相对误差对比" src="../figures/fig71_css_polarity_gain.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
@@ -1852,7 +1869,7 @@ g_n&=\arg\min_{g\in\mathbb R}
 \text{满足}\quad&\sum_{n=1}^Ny_n=x.
 \end{aligned}\tag{8-33}$$</p>
 <p>先看一个两源数字例：设混合 $x=4$、初始估计 $\widehat y_1=1,\ \widehat y_2=1$（尚差残差 $r=2$），若第 $2$ 路不确定度是第 $1$ 路的 $3$ 倍（$v_1=1,\ v_2=3$），最优分配把残差按 $1:3$ 拆分，第 $1$ 路加 $0.5$、第 $2$ 路加 $1.5$ 得到 $(1.5,\ 2.5)$（完整代价对比见<a href="#e08-20">练习 E08-20</a>）。</p>
-<p><strong>复拉格朗日推导</strong>：引入复乘子 $\eta\in\mathbb{C}$ 构造实值拉格朗日函数（相关仿射投影背景见<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a> 与<a href="00_math-foundations.html#sec-0-4">§0.4</a>）：</p>
+<p><strong>复拉格朗日推导</strong>：复等式约束 $u=\sum_{n=1}^N y_n-x=0$ 等价于“实部为零、虚部也为零”两条实数等式。引入复乘子 $\eta=\eta_r+\mathrm{j}\eta_i\in\mathbb{C}$ 并将 $u$ 拆成 $u_r+\mathrm{j}u_i$，则 $\operatorname{Re}(\eta^*u)=\eta_r u_r+\eta_i u_i$ 恰好把两条实约束合成一个实标量罚项，保证拉格朗日函数始终是可求极值的实值函数（仿射投影背景见<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a> 与<a href="00_math-foundations.html#sec-0-4">§0.4</a>）：</p>
 <p>$$\mathcal L(\{y_n\},\eta)=\frac{1}{2}\sum_{n=1}^N\frac{|y_n-\widehat y_n|^2}{v_n}
 +\operatorname{Re}\!\left[\eta^*\Bigl(\sum_{n=1}^N y_n-x\Bigr)\right].$$</p>
 <p>把模方拆成 $|y_n-\widehat y_n|^2=(y_n-\widehat y_n)(y_n^*-\widehat y_n^*)$，并展开 $\operatorname{Re}(\eta^*u)=\frac{1}{2}(\eta^*u+\eta u^*)$。由 Wirtinger 复微分规则（<a href="00_math-foundations.html#sec-0-4-1">第 0 章 §0.4.1 式(0-30)</a>），把 $y_n$ 视作常量对 $y_n^*$ 求偏导，第一项的系数 $1/2$ 保持不变（不出现实微分的 $2$ 倍因子），与第二项的 $1/2$ 同步约去：</p>

@@ -24,7 +24,9 @@
 
 #### 与定位、增强和语义成像的区别
 
-[第 4 章](04_doa-estimation.md)的波达方向估计（Direction of Arrival，DOA）关注“声源在哪个角度或坐标”；[第 5 章](05_beamforming.md)的波束形成提取目标方向的复数频谱，重建可听的增强波形。本章则利用形式相近的空间权重处理通道间二阶统计量，定量估计各候选格点的声源功率分布：
+[第 4 章](04_doa-estimation.md)的波达方向估计（Direction of Arrival，DOA）关注“声源在哪个角度或坐标”；[第 5 章](05_beamforming.md)的波束形成提取目标方向的复数频谱，重建可听的增强波形。如果把第 5 章的语音增强比作拿一支“长焦定向话筒”对准目标做实时录音，那么本章的声学成像更像用一台“声学红外热像仪”做长曝光拍照。
+
+形成互谱矩阵 $\hat{\mathbf R}$ 时，各路信号的瞬时波形与绝对相位已在多帧平方平均中被抹平，只留下通道间的能量与相对相位统计；最终热力图上每个像素代表的是该处相当于多少“灯泡瓦数”（空间功率贡献），而不再是可以放出来听的语音波形。本章利用形式相近的空间权重处理通道间二阶统计量，定量估计各候选格点的声源功率分布：
 
 | 任务 | 主要输出 | 验证时需要什么 |
 |---|---|---|
@@ -86,7 +88,7 @@ $$\begin{aligned}
 
 #### 距离衰减与相位的正负
 
-待测设备通常位于阵列近场，同一声源到达各支麦克风不仅有相位差，还有不可忽略的球面波距离衰减差。先假定静止均匀自由场、无遮挡，且声源为各向同性单极子点源。
+待测设备通常位于阵列近场，同一声源到达各支麦克风不仅有相位差，还有不可忽略的球面波距离衰减差。先假定静止均匀自由场、无遮挡，且声源为各向同性单极子点源——可以把它想象成一只在空气中均匀鼓起又收缩的小气球，向四面八方发出强弱完全一致的球面波。
 
 记第 $m$ 支麦克风坐标为 $\vec r_m$，第 $j$ 格坐标为 $\vec p_j$，公共参考点为 $\vec r_0$（常选阵列几何中心）。源点到第 $m$ 麦的距离为 $r_{mj} = \|\vec p_j - \vec r_m\|$，到参考点的距离为 $r_{0j} = \|\vec p_j - \vec r_0\|$，相对路程差 $\Delta r_{mj} = r_{mj} - r_{0j}$（单位均为 $\mathrm{m}$）。相对于参考点的无量纲传播向量第 $m$ 分量为：
 
@@ -114,6 +116,8 @@ $$\begin{aligned}
 a_{1j}&=\frac{0.50}{0.40}e^{-\mathrm{j}5\pi(-0.10)}=1.25\,e^{+\mathrm{j}\pi/2}=+1.25\,\mathrm{j},\\
 a_{2j}&=\frac{0.50}{0.60}e^{-\mathrm{j}5\pi(+0.10)}=\frac{5}{6}e^{-\mathrm{j}\pi/2}\approx -0.833\,\mathrm{j}.
 \end{aligned}$$
+
+把这两个复数翻成物理白话就一目了然：麦 $1$ 比参考点近 $1/4$ 波长，波前**早到**四分之一周期（超前 $90^\circ$，对应乘 $+\mathrm{j}$），且离声源更近所以声压放大为参考点的 $1.25$ 倍；麦 $2$ 比参考点远 $1/4$ 波长，波前**晚到**四分之一周期（滞后 $90^\circ$，对应乘 $-\mathrm{j}$），声压衰减为参考点的 $5/6 \approx 0.833$ 倍。
 
 再核对指数正负号：全书前向傅里叶变换采用核 $e^{-\mathrm{j}2\pi f t}$，因此晚到达（正时延 $\tau = \Delta r_{mj}/c > 0$）对应负相位因子 $e^{-\mathrm{j}2\pi f\tau} = e^{-\mathrm{j}\kappa\Delta r_{mj}}$。
 
@@ -150,7 +154,7 @@ $$\vec x_\ell\vec x_\ell^H=
 x_{2,\ell}x_{1,\ell}^* & |x_{2,\ell}|^2
 \end{pmatrix}.$$
 
-主对角元 $|x_{1,\ell}|^2$、$|x_{2,\ell}|^2$ 是实非负的各通道自功率，不含绝对相位；非对角元 $x_{1,\ell}x_{2,\ell}^*$ 与 $x_{2,\ell}x_{1,\ell}^*$ 互为共轭，模长等于幅度乘积，辐角精确保存通道间相位差 $\angle x_{1,\ell} - \angle x_{2,\ell}$。若把共轭转置 $^H$ 误写成普通转置 $^\top$，相位差就会错变为相位和，空间定位信息随之丢失。
+主对角元 $|x_{1,\ell}|^2$、$|x_{2,\ell}|^2$ 是实非负的各通道自功率，不含绝对相位；非对角元 $x_{1,\ell}x_{2,\ell}^*$ 与 $x_{2,\ell}x_{1,\ell}^*$ 互为共轭，模长等于幅度乘积，辐角精确保存通道间相位差 $\angle x_{1,\ell} - \angle x_{2,\ell}$。可以把 $M \times M$ 的互谱矩阵看作一张记录所有麦克风两两配合情况的“关系表”：主对角格子记每支麦自己的响度，非对角格子记两支麦的响度乘积与步调快慢（相位差）。若把共轭转置 $^H$ 误写成普通转置 $^\top$，相位差就会错变为相位和，空间定位信息随之丢失。
 
 再检查样本互谱矩阵 $\hat{\mathbf R}$ 的半正定性：任取 $M$ 维复向量 $\vec v$ 构造二次型，把求和号提出来可得：
 
@@ -160,7 +164,7 @@ $$\begin{aligned}
 &=\frac{1}{L}\sum_{\ell=1}^{L}|\vec v^H\vec x_\ell|^2\ge 0.
 \end{aligned}$$
 
-每一项都是复内积的模平方，因此只要保留完整对角与非对角元素，$\hat{\mathbf R}$ 必为 Hermitian 半正定矩阵（$\hat{\mathbf R} \succeq 0$）。这一性质由外积平方和直接保证，并不要求样本均值恰好为零；式(12-3)定义的是未中心化二阶矩，中心化协方差还需减去 $\bar{\vec x}\bar{\vec x}^H$（见[附录 A E16-02](16_appendix-symbols-math.md#e16-02)）。
+每一项都是复内积的模平方，因此只要保留完整对角与非对角元素，$\hat{\mathbf R}$ 必为 Hermitian（厄米，即共轭对称，后文简称厄米）半正定矩阵（$\hat{\mathbf R} \succeq 0$）。从物理上看，“半正定”意味着无论把波束探照灯指向空间哪个方向，用任意权重 $\vec v$ 算出来的输出功率永远 $\ge 0$，绝不会凭空算出负能量。这一性质由外积平方和直接保证，并不要求样本均值恰好为零；式(12-3)定义的是未中心化二阶矩，中心化协方差还需减去 $\bar{\vec x}\bar{\vec x}^H$（见[附录 A E16-02](16_appendix-symbols-math.md#e16-02)）。
 
 #### 峰值复幅度与均方复系数
 
@@ -263,7 +267,7 @@ b_i&=\mathbb{E}[|y_i|^2]\\
 &=\vec w_i^H\mathbf R\vec w_i.
 \end{aligned}\tag{12-7}$$
 
-矩阵乘法 $(1 \times M)(M \times M)(M \times 1)$ 给出一个标量。互谱矩阵 $\mathbf R$ 为厄米矩阵时，二次型 $b_i$ 等于自己的共轭，因此是实数。若虚部相对于矩阵和权重的尺度明显超出舍入误差，先检查互谱的共轭对称性和权重的共轭方向。完整互谱矩阵还具有半正定性，故 $b_i\ge 0$。§12.6 的对角删除保留厄米性，却可能使矩阵不定，此时扫描值可以是负实数。
+矩阵乘法 $(1 \times M)(M \times M)(M \times 1)$ 给出一个标量。互谱矩阵 $\mathbf R$ 为厄米矩阵时，二次型 $b_i$ 等于自己的共轭，因此是实数。若虚部相对于矩阵和权重的尺度明显超出舍入误差，先检查互谱的共轭对称性和权重的共轭方向。完整互谱矩阵还具有半正定性，像一层“非负保护”保证任意方向输出功率均 $b_i\ge 0$；§12.6 的对角删除保留厄米性，却人为挖掉主对角正能量、打破了这层保护，矩阵变为不定，扫描值才会掉到零以下。
 
 为让扫描输出直接对齐参考点源强尺度，本章默认采用**单位匹配响应权重**（当第 $i$ 格单独存在单位源强且无噪时，扫描输出恰好为 $1$）：
 
@@ -359,7 +363,9 @@ $$\begin{aligned}
 $$\frac{\mathrm{d}}{\mathrm{d}z}\|\vec a_i\|_2^2
 =\sum_{m=1}^{M}\frac{2z\rho_m^2}{(z^2+\rho_m^2)^2}>0.$$
 
-随深度 $z$ 增大，$\|\vec a_i\|_2$ 单调增至 $\sqrt{M}$；向靠近阵列的浅处扫描（$z$ 减小）时，$\|\vec a_i\|_2$ 单调缩小。因此 Formulation III 的权重范数 $\|\vec w_i^{\mathrm{III}}\|_2 = 1/\|\vec a_i\|_2$（以及 Formulation II 中的 $r_{mi}/r_{0i}$）在浅深度被放大，会把三维扫描主峰**拉向离阵列更近的浅深度侧**。反之，若采用未作 $r_{0i}$ 归一化的自由场格林函数 $1/r_{mi}$，范数随深度增大而减小，峰位则会偏向更深处。
+随深度 $z$ 增大，$\|\vec a_i\|_2$ 单调增至 $\sqrt{M}$；向靠近阵列的浅处扫描（$z$ 减小）时，$\|\vec a_i\|_2$ 单调缩小。这好比在探照灯扫向近处时悄悄拧大了“放大器旋钮”：Formulation III 的权重范数 $\|\vec w_i^{\mathrm{III}}\|_2 = 1/\|\vec a_i\|_2$（以及 Formulation II 中的 $r_{mi}/r_{0i}$）在浅深度越放越大，哪怕真源还在深处，浅处读数也会被旋钮抬成假高峰，把三维扫描主峰**拉向离阵列更近的浅深度侧**。
+
+反之，Formulation IV 把每个格点的权重范数锁死在同一常数 $1/\sqrt{M}$（锁住放大器旋钮不动），让相位对齐度单独决胜负，峰位自然无偏，代价是真源处的绝对读数需要额外换算。若采用未作 $r_{0i}$ 归一化的自由场格林函数 $1/r_{mi}$，范数随深度增大而减小，峰位则会偏向更深处。
 
 Sarradj 在三维声源映射中系统比较了四类经典导向权重（见 [Sarradj 2012，§2.1～2.5 与表 1](https://doi.org/10.1155/2012/292695) 及 Acoular 的 `steer_type` 命名），并按信噪比（Signal-to-Noise Ratio，SNR）与白噪声增益（White Noise Gain，WNG）权衡定位与源强精度：
 
@@ -459,7 +465,7 @@ $$\begin{aligned}
 = \frac{P_{12}P_{21}}{P_{11}P_{22}}\,\epsilon_2^{(t)}.
 \end{aligned}$$
 
-写成矩阵分裂 $\mathbf P = \mathbf L + \mathbf U$（$\mathbf L$ 含主对角与下三角，$\mathbf U$ 为严格上三角），无约束 $2 \times 2$ 迭代矩阵与唯一非零特征值（每轮收缩因子 $\rho_{\mathrm{GS}}$）为：
+写成矩阵分裂 $\mathbf P = \mathbf L + \mathbf U$，这里下三角（含主对角）与严格上三角分别为 $\mathbf L = \begin{pmatrix}P_{11} & 0\\ P_{21} & P_{22}\end{pmatrix}$ 与 $\mathbf U = \begin{pmatrix}0 & P_{12}\\ 0 & 0\end{pmatrix}$，于是无约束 $2 \times 2$ 迭代矩阵与唯一非零特征值（每轮收缩因子 $\rho_{\mathrm{GS}}$）为：
 
 $$-\mathbf L^{-1}\mathbf U=
 \begin{pmatrix}
@@ -474,6 +480,8 @@ $$\rho_{\mathrm{GS}}
 = \frac{|\vec a_1^H\vec a_2|^4}{\|\vec a_1\|_2^4\|\vec a_2\|_2^4}
 = \left(\frac{|\vec a_1^H\vec a_2|^2}{\|\vec a_1\|_2^2\|\vec a_2\|_2^2}\right)^2
 = \rho_{12}^2.$$
+
+从直觉上看，误差从第 $2$ 格传给第 $1$ 格时乘了一次耦合比 $P_{12}/P_{11}$，紧接着又从第 $1$ 格弹回第 $2$ 格乘了一次 $P_{21}/P_{22}$，“一去一回”连乘两次，恰好得到平方级别的收缩因子 $\rho_{12}^2$。
 
 若改用 §12.7 的秩一模板向量 $\vec h_i = \operatorname{vec}(\vec a_i\vec a_i^H)$，也可等价写成 $\rho_{\mathrm{GS}} = |\vec h_1^H\vec h_2|^2 / (\|\vec h_1\|_2^2\|\vec h_2\|_2^2)$。仅当两列等范数时，才有 $P_{12} = P_{21} = \rho_{12}$，收缩因子才进一步简写为 $P_{12}^2$。
 
@@ -635,11 +643,18 @@ $$\begin{aligned}
 \min_{\vec q\ge 0}\;&\|\mathbf H\vec q-\vec c\|_2^2.
 \end{aligned}\tag{12-17}$$
 
-字典 $\mathbf H \in \mathbb{C}^{M^2 \times J}$ 的每列 $\vec h_j$ 属于 $\mathbb{C}^{M^2}$（与 §12.8 中 $M$ 维的相干通道向量 $\vec h$ 维度不同）。记模型重构为 $\mathbf M(\vec q) = \sum_{j=1}^J q_j\vec a_j\vec a_j^H$、矩阵残差为 $\mathbf E = \mathbf M(\vec q) - \hat{\mathbf R}$，因为拉直向量的欧氏范数平方等于矩阵元素模平方之和，式(12-17)等价于在 $\vec q \ge 0$ 下最小化 $\|\mathbf E\|_F^2$。这一基础模型暂未加入噪声方差列、稀疏预算或相关源交叉项。
+若初次见到 $\operatorname{vec}$、$\otimes$ 与 $\diamond$ 觉得抽象，拿一个双麦（$2 \times 2$）矩阵直接按列拉直就全看透了：设观测 $\hat{\mathbf R} = \begin{pmatrix}R_{11} & R_{12}\\ R_{21} & R_{22}\end{pmatrix}$、某格导向列 $\vec a_j = [a_{1j}, a_{2j}]^\top$，则该格模板矩阵为 $\vec a_j\vec a_j^H = \begin{pmatrix}|a_{1j}|^2 & a_{1j}a_{2j}^*\\ a_{2j}a_{1j}^* & |a_{2j}|^2\end{pmatrix}$。
+
+- **`vec(·)` 就是“竖着按列抄成一长条”**：先把第 1 列抄下来，再接上第 2 列，观测变成 $4 \times 1$ 长向量 $\vec c = [R_{11}, R_{21}, R_{12}, R_{22}]^\top$；
+- **Kronecker 积 $\vec a_j^*\otimes\vec a_j$ 只是模板拉直的简写**：把 $\vec a_j\vec a_j^H$ 按列抄下，正好是 $\vec h_j = [|a_{1j}|^2,\, a_{2j}a_{1j}^*,\, a_{1j}a_{2j}^*,\, |a_{2j}|^2]^\top = [a_{1j}^*\vec a_j^\top,\, a_{2j}^*\vec a_j^\top]^\top$；
+- **Khatri–Rao 积 $\mathbf A^*\diamond\mathbf A$ 就是“按格并排拼大表”**：把全部 $J$ 个格点拉直后的 $4 \times 1$ 模板条 $\vec h_1,\ldots,\vec h_J$ 逐列拼成 $4 \times J$ 的系数矩阵 $\mathbf H$；
+- **Frobenius 范数平方 $\|\mathbf E\|_F^2$ 就是“逐格误差平方和”**：把残差矩阵 $\mathbf E = \sum_j q_j\vec a_j\vec a_j^H - \hat{\mathbf R}$ 里 4 个格子的误差模平方全加起来，与拉直后的普通欧氏距离平方 $\|\mathbf H\vec q - \vec c\|_2^2$ 完全是同一笔账。
+
+字典 $\mathbf H \in \mathbb{C}^{M^2 \times J}$ 的每列 $\vec h_j$ 属于 $\mathbb{C}^{M^2}$（与 §12.8 中 $M$ 维的相干通道向量 $\vec h$ 维度不同）。这一基础模型暂未加入噪声方差列、稀疏预算或相关源交叉项。
 
 #### 实向量化为什么有平方根2
 
-常见 NNLS 求解器（如 Lawson–Hanson 有效集法）只接收实数矩阵与实数向量，如何把复数式(12-17)无损改写成实数问题？因为待求 $\vec q \in \mathbb{R}_+^J$ 为实向量，残差矩阵 $\mathbf E$ 恒为 Hermitian 矩阵：主对角元 $E_{mm}$ 为实数，下三角元与上三角元共轭，故 $|E_{nm}|^2 = |E_{mn}|^2 = (\operatorname{Re} E_{mn})^2 + (\operatorname{Im} E_{mn})^2$。
+常见 NNLS 求解器（如 Lawson–Hanson 有效集法）只接收实数矩阵与实数向量，如何把复数式(12-17)无损改写成实数问题？因为待求 $\vec q \in \mathbb{R}_+^J$ 为实向量，残差矩阵 $\mathbf E$ 恒为厄米矩阵：主对角元 $E_{mm}$ 为实数，下三角元与上三角元共轭，故 $|E_{nm}|^2 = |E_{mn}|^2 = (\operatorname{Re} E_{mn})^2 + (\operatorname{Im} E_{mn})^2$。
 
 按对角线与上下三角合并同类项，把 $M^2$ 个元素的模平方整理为：
 
@@ -649,7 +664,7 @@ $$\begin{aligned}
 &\quad+2\sum_{1\le m<n\le M}(\operatorname{Im} E_{mn})^2.
 \end{aligned}\tag{12-18}$$
 
-式(12-18)直接给出紧凑实数字典的构造方式：从每个 $M \times M$ Hermitian 矩阵中取出 $M$ 个实对角元、$\frac{M(M-1)}{2}$ 个上三角实部（**乘以 $\sqrt{2}$**）以及 $\frac{M(M-1)}{2}$ 个上三角虚部（**同样乘以 $\sqrt{2}$**），拼成长为 $M^2$ 的实列向量。
+式(12-18)直接给出紧凑实数字典的构造方式：从每个 $M \times M$ 厄米矩阵中取出 $M$ 个实对角元、$\frac{M(M-1)}{2}$ 个上三角实部（**乘以 $\sqrt{2}$**）以及 $\frac{M(M-1)}{2}$ 个上三角虚部（**同样乘以 $\sqrt{2}$**），拼成长为 $M^2$ 的实列向量。
 
 用 $2 \times 2$ 厄米矩阵 $\mathbf E = \begin{pmatrix}E_{11} & a + \mathrm{j}b \\ a - \mathrm{j}b & E_{22}\end{pmatrix}$ 拉直即可验算：按四个元素求模平方得 $\|\mathbf E\|_F^2 = E_{11}^2 + E_{22}^2 + 2a^2 + 2b^2$。
 
@@ -809,7 +824,7 @@ B&=\vec w_p^H\mathbf D\vec w_p\approx q_p|\vec w_p^H\vec g_p|^2=q_p.
 
 完整 CSM 下的 CLEAN-SC 拥有一条优雅的代数保证：只要当前残差矩阵 $\mathbf D \succeq 0$ 半正定，按式(12-25)剥离秩一相干成分后，即使源间存在串扰，下一轮残差矩阵依然保持半正定，不会扣出负特征值。
 
-证明分三步。首先，由 $\vec w_p^H\vec h = (\vec w_p^H\mathbf D\vec w_p)/B = 1$ 知匹配响应归一。因 $\mathbf D \succeq 0$，它存在唯一 Hermitian 半正定平方根 $\mathbf D^{1/2}$；定义辅助向量 $\vec u = \mathbf D^{1/2}\vec w_p / \sqrt{B}$，直接核验其单位范数 $\vec u^H\vec u = (\vec w_p^H\mathbf D\vec w_p)/B = 1$。用 $\mathbf D^{1/2}$ 与 $\vec u$ 重写 $\mathbf G_{\mathrm{sc}}$：
+证明分三步。首先，由 $\vec w_p^H\vec h = (\vec w_p^H\mathbf D\vec w_p)/B = 1$ 知匹配响应归一。因 $\mathbf D \succeq 0$，它存在唯一厄米半正定平方根 $\mathbf D^{1/2}$；定义辅助向量 $\vec u = \mathbf D^{1/2}\vec w_p / \sqrt{B}$，直接核验其单位范数 $\vec u^H\vec u = (\vec w_p^H\mathbf D\vec w_p)/B = 1$。用 $\mathbf D^{1/2}$ 与 $\vec u$ 重写 $\mathbf G_{\mathrm{sc}}$：
 
 $$\begin{aligned}
 \mathbf G_{\mathrm{sc}}&=\frac{(\mathbf D\vec w_p)(\vec w_p^H\mathbf D)}{B}
@@ -873,7 +888,11 @@ $$\begin{aligned}
 
 再记只保留 $\vec h\vec h^H$ 主对角线的对角阵为 $\mathbf D_{\vec h} = \operatorname{diag}(|h_1|^2,\ldots,|h_M|^2)$（与 §12.7 的 CMF 字典 $\mathbf H$ 区分）。
 
-令删对角残差矩阵匹配该相干成分 $\mathbf D_{\mathrm{trim}} \approx B\bigl(\vec h\vec h^H - \mathbf D_{\vec h}\bigr)$。将等式两边同除以 $B$ 并右乘 $\vec w_{\mathrm{DR},p}$，再左乘 $\vec w_{\mathrm{DR},p}^H$ 并代入 $\vec w_{\mathrm{DR},p}^H\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p} / B = 1$，整理为两行关系：
+令删对角残差矩阵匹配该相干成分 $\mathbf D_{\mathrm{trim}} \approx B\bigl(\vec h\vec h^H - \mathbf D_{\vec h}\bigr)$，按三步过渡推出耦合不动点方程：
+
+1. **内积共轭移项**：将模型两边同除以 $B$ 并右乘 $\vec w_{\mathrm{DR},p}$，右端展开为 $\vec h(\vec h^H\vec w_{\mathrm{DR},p}) - \mathbf D_{\vec h}\vec w_{\mathrm{DR},p}$；由复内积共轭关系 $\vec h^H\vec w_{\mathrm{DR},p} = (\vec w_{\mathrm{DR},p}^H\vec h)^*$ 移项，得下方第一式。
+2. **左乘得模平方**：对第一式两边同左乘 $\vec w_{\mathrm{DR},p}^H$，左端首项由峰值定义化为 $\vec w_{\mathrm{DR},p}^H\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p} / B = 1$，右端化为 $(\vec w_{\mathrm{DR},p}^H\vec h)^*(\vec w_{\mathrm{DR},p}^H\vec h) = |\vec w_{\mathrm{DR},p}^H\vec h|^2$，得下方第二式。
+3. **外积不变性定相位规范**：由于剥离矩阵 $B(\vec h\vec h^H - \mathbf D_{\vec h})$ 只依赖外积 $\vec h\vec h^H$，给 $\vec h$ 整体乘上任意单位相移 $e^{\mathrm{j}\theta}$ 时外积 $(e^{\mathrm{j}\theta}\vec h)(e^{\mathrm{j}\theta}\vec h)^H = \vec h\vec h^H$ 保持不变；因此可自由选定全局相位，令标量 $\vec w_{\mathrm{DR},p}^H\vec h$ 取实正平方根。
 
 $$\begin{aligned}
 \frac{\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}}{B}+\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}
@@ -882,7 +901,7 @@ $$\begin{aligned}
 &=|\vec w_{\mathrm{DR},p}^H\vec h|^2.
 \end{aligned}$$
 
-取实正相位规范 $\vec w_{\mathrm{DR},p}^H\vec h = \sqrt{1+\vec w_{\mathrm{DR},p}^H\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}$ 回代第一式，得出 Sijtsma 的删对角耦合不动点方程（参见 [Sijtsma 2007，式(24)～(27)](https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content)）：
+将实正相位规范 $\vec w_{\mathrm{DR},p}^H\vec h = \sqrt{1+\vec w_{\mathrm{DR},p}^H\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}$ 回代第一式，得出 Sijtsma 的删对角耦合不动点方程（参见 [Sijtsma 2007，式(24)～(27)](https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content)）：
 
 $$\vec h=
 \frac{\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}/B+\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}
@@ -967,7 +986,7 @@ b_i=\vec w_i^H\mathbf R_{\mathrm{coh}}\vec w_i,\qquad
 
 若进一步把未知空间白噪声 $\sigma^2\mathbf I$ 引入模型，观测 $2\mathbf I_2$ 还能被“无声源（$\vec q = \vec 0$）、纯白噪声 $\sigma^2 = 2$”完全解释。扩充噪声模型虽然更贴近实际，也可能带来新的源噪辨识权衡。
 
-维度上，$M \times M$ Hermitian 矩阵最多张成 $M^2$ 维实空间，$J \le M^2$ 只是模板线性无关的必要条件。对于**远场等幅均匀线阵（Uniform Linear Array，ULA）**，实维数上限更小：设相邻阵元相位差为 $\psi_j$，模板第 $(m, n)$ 项 $e^{\mathrm{j}(m-n)\psi_j}$ 仅依赖滞后 $m - n$。
+维度上，$M \times M$ 厄米矩阵最多张成 $M^2$ 维实空间，$J \le M^2$ 只是模板线性无关的必要条件。对于**远场等幅均匀线阵（Uniform Linear Array，ULA）**，实维数上限更小：设相邻阵元相位差为 $\psi_j$，模板第 $(m, n)$ 项 $e^{\mathrm{j}(m-n)\psi_j}$ 仅依赖滞后 $m - n$。
 
 主对角恒为实数 $1$，正滞后 $1,\ldots,M-1$ 各自最多贡献一个实部与一个虚部，负滞后由共轭确定，因此总实维数上限仅 $1 + 2(M - 1) = 2M - 1$（去对角后为 $2M - 2$）。例如 $8$ 麦 ULA 上限仅 $15$ 与 $14$，远小于 $8^2 = 64$（差分共阵见[第 3 章](03_array-geometry.md)）。近场球面波与二维非规则螺旋阵正是通过打破等间隔冗余来增加独立观测维度。
 
@@ -1127,7 +1146,7 @@ NASA 外场阵列规程明确区分“部署前后的台架绝对标定”与“
 
 航空翼型、起落架与汽车风噪测试是声学成像的核心工业场景，此时静止自由场式(12-2)需要按流场与运动条件修正：
 
-1. **均匀亚声速流的对流格林函数**：设背景气流沿 $+x$ 方向以马赫向量 $\vec M_a = (M_a, 0, 0)^\top$（$0 \le M_a < 1$，普朗特–格劳厄特因子 $\beta = \sqrt{1 - M_a^2}$）运动，源点到第 $m$ 麦的位移为 $\Delta\vec r_{mj} = \vec r_m - \vec p_j = (\Delta x, \Delta y, \Delta z)^\top$。球面波一边以声速 $c$ 膨胀、一边随气流以速度 $c\vec M_a$ 平流，传播时间 $\tau_{mj}$ 满足 $\|\Delta\vec r_{mj} - c\tau_{mj}\vec M_a\|_2^2 = c^2\tau_{mj}^2$。记 $r_c = c\tau_{mj}$ 展开整理：
+1. **均匀亚声速流的对流格林函数**：设背景气流沿 $+x$ 方向以马赫向量 $\vec M_a = (M_a, 0, 0)^\top$ 运动，其中 $0 \le M_a < 1$，普朗特–格劳厄特因子 $\beta = \sqrt{1 - M_a^2}$ 刻画气流压缩效应（风速越快越小于 $1$）；源点到第 $m$ 麦的位移为 $\Delta\vec r_{mj} = \vec r_m - \vec p_j = (\Delta x, \Delta y, \Delta z)^\top$。球面波一边以声速 $c$ 膨胀、一边随气流以速度 $c\vec M_a$ 平流，传播时间 $\tau_{mj}$ 满足 $\|\Delta\vec r_{mj} - c\tau_{mj}\vec M_a\|_2^2 = c^2\tau_{mj}^2$。记 $r_c = c\tau_{mj}$ 展开整理：
 
     $$\begin{aligned}
     (\Delta x - M_a r_c)^2 + \Delta y^2 + \Delta z^2 &= r_c^2, \\
@@ -1151,7 +1170,7 @@ NASA 外场阵列规程明确区分“部署前后的台架绝对标定”与“
 
     此外，自由场对流格林函数的**幅度衰减**与修正距离 $R^*_{mj} = \sqrt{\Delta x^2 + \beta^2(\Delta y^2 + \Delta z^2)}$ 成反比（$\propto 1/R^*_{mj}$），而非 $1/r_{c,mj}$。
 
-2. **开口喷流风洞的 Amiet 剪切层折射修正**：当阵列位于喷流外的静止消声室时，声波先在喷流内对流，再穿透剪切层折射。**Amiet（1978）**将薄剪切层建模为平面涡片，按费马最短时间原理搜索折射点 $\vec p_{\mathrm{sl}}$ 极小化总传播时间 $\tau_{mj} = \min_{\vec p_{\mathrm{sl}}}[\tau_{\mathrm{in}}(\vec p_j \to \vec p_{\mathrm{sl}}) + \|\vec r_m - \vec p_{\mathrm{sl}}\|_2 / c]$，并同步修正幅度透射系数，消除表观下游偏移。
+2. **开口喷流风洞的 Amiet 剪切层折射修正**：当阵列位于喷流外的静止消声室时，声波先在喷流内对流，再穿透剪切层折射。**Amiet（1978）**将薄剪切层建模为平面涡片，按费马最短时间原理（就像光从空气斜射进水里会拐弯，声波跨过气流边界也走总耗时最短的折线）搜索折射点 $\vec p_{\mathrm{sl}}$ 极小化总传播时间 $\tau_{mj} = \min_{\vec p_{\mathrm{sl}}}[\tau_{\mathrm{in}}(\vec p_j \to \vec p_{\mathrm{sl}}) + \|\vec r_m - \vec p_{\mathrm{sl}}\|_2 / c]$，并同步修正幅度透射系数，消除表观下游偏移。
 
 3. **旋转与运动声源的 ROSI 去多普勒化**：把静态声学相机对准高速旋转的风力机或工业风机时，每片叶片叶尖尾缘的局部气动声源会随叶轮扫过一整圈，静态平均 CSM 会把尖锐的叶尖热点抹成一圈模糊光环，分不清哪一片叶片存在异常。**ROSI（Rotating Source Identifier，Sijtsma 等 2001）**在随叶片固联的旋转系中布点，按滞后方程计算到达第 $m$ 麦的接收时刻 $t_r$：
 
@@ -1176,7 +1195,7 @@ $$\Delta x \approx 1.22\,\frac{\lambda z}{D} = 1.22\,\frac{c\,z}{f D}.
 $$\tilde{\vec u}_{\mathrm{px}} \propto \mathbf K_{\mathrm{cam}}\,[\mathbf R_{\mathrm{cam}} \mid \vec t_{\mathrm{cam}}]\,\tilde{\vec p}_j,
 \tag{12-37}$$
 
-式中 $\mathbf K_{\mathrm{cam}} \in \mathbb{R}^{3\times 3}$ 为相机内参，$[\mathbf R_{\mathrm{cam}} \mid \vec t_{\mathrm{cam}}] \in \mathbb{R}^{3\times 4}$ 为阵列到相机的外参刚体变换（共面扫描网格时退化为二维单应性矩阵）。
+式中 $\mathbf K_{\mathrm{cam}} \in \mathbb{R}^{3\times 3}$ 为相机内参（刻画镜头焦距与图像中心像素），$[\mathbf R_{\mathrm{cam}} \mid \vec t_{\mathrm{cam}}] \in \mathbb{R}^{3\times 4}$ 为阵列到相机的外参刚体变换（刻画阵心与相机之间的旋转和平移位置，共面扫描网格时退化为二维单应性矩阵）。
 
 工程中最隐蔽的叠加误差来自**镜头—阵心偏置与扫描深度误差引发的视差**。设阵心在 $(0, 0, 0)$、镜头偏置在 $(b_{\mathrm{cam}}, 0, 0)$、真实源在 $(0, 0, z)$ 而扫描面误设为 $\zeta = \hat z$。从镜头 $(b_{\mathrm{cam}}, 0, 0)$ 引一条视线穿过重建点 $(0, 0, \hat z)$ 交真实表面 $\zeta = z$ 于横向坐标 $x_{\mathrm{proj}}$，由两个直角三角形相似可得：
 
@@ -1229,7 +1248,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 
 逐项代读式(12-38)的四步作用：
 
-- **分数幂矩阵 $\mathbf R^{1/\nu}$**：保持全部正交特征方向 $\vec u_m$ 不变，只把非负特征值 $\lambda_m$ 压缩为 $\lambda_m^{1/\nu}$，先缩小不同模态之间的动态跨度。
+- **分数幂矩阵 $\mathbf R^{1/\nu}$**：注意这是矩阵的“特征值开方”——保持全部正交特征方向 $\vec u_m$ 不变，只把非负特征值 $\lambda_m$ 压缩为 $\lambda_m^{1/\nu}$，**不是**把矩阵里的每个元素逐个直接开 $\nu$ 次方，从而先缩小不同模态之间的动态跨度。
 - **单位导向扫描 $\tilde{\vec a}_i^H\mathbf R^{1/\nu}\tilde{\vec a}_i$**：展开为 $\sum_{m=1}^M \lambda_m^{1/\nu}|\tilde{\vec a}_i^H\vec u_m|^2$，每个模态按方向投影权重 $|\tilde{\vec a}_i^H\vec u_m|^2 \in [0, 1]$ 加权。
 - **外层 $\nu$ 次幂 $(\cdots)^\nu$**：对下文的单源算例，真源位置的投影权重为 $1$，外层幂将特征值还原为 $(\lambda_1^{1/\nu})^\nu = \lambda_1$。其他导向方向的投影权重取 $\nu$ 次幂后降低。若两个格点的导向矢量成比例，单位化后投影权重都为 $1$，这一操作无法分辨这两个格点。
 - **尺度因子 $1/\|\vec a_i\|_2^2$**：把单位导向扫描量纲换回式(12-8)的参考点均方声压尺度（如单源真格处 $\lambda_1 / \|\vec a_1\|_2^2 = q_1$）。
@@ -1244,7 +1263,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 
 1. **不适用对角删除**：分数幂算子依赖半正定矩阵的非负特征值（$\lambda_m \ge 0$）。按 §12.6 删去主对角线后矩阵出现负特征值，实数分数幂失效，因此 Acoular 的 `BeamformerFunctional` 将 `r_diag` 固定为 `False`。
 2. **多源积分功率不守恒**：当 $\nu > 1$ 时矩阵开方不满足加法分配律，$(\mathbf R_1 + \mathbf R_2)^{1/2} \ne \mathbf R_1^{1/2} + \mathbf R_2^{1/2}$。多源 FB 输出既不等于各单源 FB 图之和，也不能靠除以单源 PSF 列和还原总功率（见 [E12-18](#e12-18) 手算）。
-3. **离网格弱源会被指数级低估**：一般输出为 $b_{\mathrm{FB},i} = \bigl(\sum_m\lambda_m^{1/\nu}|\vec u_m^H\tilde{\vec a}_i|^2\bigr)^\nu / \|\vec a_i\|_2^2$。设空间存在真实功率为 $q_2$ 的弱源且恰对应某一特征模态，而离散扫描格点的单位导向向量 $\vec v_{\mathrm{s}}$ 与真实弱源单位向量 $\vec v_{\mathrm{t}}$ 存在离网格失配，记离网格能量捕获比为 $\eta = |\vec v_{\mathrm{s}}^H\vec v_{\mathrm{t}}|^2 \in [0, 1]$。当扫描向量与其他信号模态正交且余下 $1 - \eta$ 能量落入零空间时，弱源读数会衰减为 $\eta^\nu q_2$；在一般非正交多源场中则须按完整模态投影逐项计算。
+3. **离网格弱源会被指数级低估**：一般输出为 $b_{\mathrm{FB},i} = \bigl(\sum_m\lambda_m^{1/\nu}|\vec u_m^H\tilde{\vec a}_i|^2\bigr)^\nu / \|\vec a_i\|_2^2$。设空间存在真实功率为 $q_2$ 的弱源且恰对应某一特征模态 $\lambda_2$，而离散扫描格点的单位导向向量 $\vec v_{\mathrm{s}}$ 与真实弱源单位向量 $\vec v_{\mathrm{t}}$ 存在离网格失配，记离网格能量捕获比为 $\eta = |\vec v_{\mathrm{s}}^H\vec v_{\mathrm{t}}|^2 \in [0, 1]$。当扫描向量与其他信号模态正交且余下 $1 - \eta$ 能量落入零空间时，压缩扫描仅捕获 $\eta\lambda_2^{1/\nu}$，外层取 $\nu$ 次幂后变为 $(\eta\lambda_2^{1/\nu})^\nu = \eta^\nu\lambda_2$，再除以 $\|\vec a_i\|_2^2$ 便得到衰减后的弱源读数 $\eta^\nu q_2$；在一般非正交多源场中则须按完整模态投影逐项计算。
 
 下表汇总了 [E12-17](#e12-17)（单源基准 $P_{21} = 1/4$）与 [E12-18](#e12-18)（离网格弱源 $\eta = 0.8$）随阶数 $\nu$ 变化的“压旁瓣收益”与“伤弱源代价”，方便现场选取折中阶数：
 
@@ -1254,6 +1273,17 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 | $2$（平方根） | $-12.04\,\mathrm{dB}$ | $0.640$ | $-1.94\,\mathrm{dB}$ |
 | $4$（四次方根） | $-24.08\,\mathrm{dB}$ | $0.410$ | $-3.88\,\mathrm{dB}$ |
 | $8$（高阶锐化） | $-48.16\,\mathrm{dB}$ | $0.168$ | $-7.75\,\mathrm{dB}$ |
+
+**本章六种主干声学成像算法核心数学差别总表。** 截至此处，全章六种主干算法已全部推导完毕。下表从数学目标、是否依赖理论点扩散函数（PSF）、是否支持对角删除（DR）与区域功率守恒性四个维度横向对照，方便立项时直接查表选型：
+
+| 主干算法 | 数学目标与输入域 | 是否依赖理论 PSF | 是否支持 DR | 区域功率守恒性 | 核心优缺点与适用场景 |
+|---|---|---|---|---|---|
+| 常规 DAS 扫描（§12.4） | 逐格二次型 $b_i = \vec w_i^H\hat{\mathbf R}\vec w_i$（扫描域） | 否（仅用导向权重） | 支持（须配式(12-16)补偿） | 否（主瓣与旁瓣重叠重复计账） | 极快、稳健，适合初筛与实时预览；分辨受瑞利限与高旁瓣制约 |
+| DAMAS（§12.5） | 非负投影 Gauss–Seidel 迭代（完整 CSM 下等价最小化 $\|\mathbf M(\vec q)-\hat{\mathbf R}\|_F^2$） | 是（强依赖理论 $\mathbf P$） | 支持（须同步改用 DR PSF） | 在非相干、在网格与模型匹配时近似守恒 | 旁瓣剥离干净、物理量纲清晰；密网格稠密迭代慢且对传播失配敏感 |
+| 扫描域 NNLS（§12.5） | 最小化扫描图残差 $\min_{\vec q\ge 0}\|\mathbf P\vec q-\vec b\|_2^2$（扫描域） | 是（强依赖理论 $\mathbf P$） | 支持（保留有符号负扫描值） | 在模型匹配时近似守恒 | 显式给出最优扫描拟合；压缩 CSM 后丢弃部分相位结构，最优点与 DAMAS 不同 |
+| CMF（§12.7） | 最小化矩阵域 $\|\sum_j q_j\vec a_j\vec a_j^H-\hat{\mathbf R}\|_F^2$（可加噪声列与 $\ell_1$ 预算） | 否（直接用导向外积模板字典） | 支持（模板与观测同步去对角） | 无预算基础版在模型匹配时守恒；加 $\ell_1$ 预算时受限 | 直接保留完整互谱信息、易扩展白噪声与稀疏先验；大网格下求解开销高 |
+| CLEAN-SC（§12.8） | 从实测 CSM 逐轮提取与峰值空间相干的秩一成分并剥离 | 否（用实测相干向量替代理论 PSF） | 支持（须用式(12-27)不动点内循环） | 孤立非相干源近似守恒；近源首轮串扰会重分配份额 | 速度远快于 DAMAS、对轻度传播失配鲁棒；强相干反射会被并入同一成分剥走 |
+| Functional Beamforming（§12.11） | 对完整 $\hat{\mathbf R}\succeq 0$ 取特征值 $1/\nu$ 次幂扫描后再取 $\nu$ 次幂 | 否（仅做一次特征分解与扫描） | 不支持（负特征值令实数分数幂失效） | 否（矩阵开方非线性，破坏多源可加性） | 免迭代按指数 $\nu$ 猛压单源旁瓣、适合实时监测；会按 $\eta^\nu$ 指数低估离网格弱源 |
 
 #### 高级成像方法改变哪一步 [★★★ 专题深化]
 
@@ -1283,7 +1313,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 | SODIX（互谱矩阵指向性源建模，Source Directivity Modeling in the CSM） | 在固定网格上为每对“声源—麦克风”拟合非负方向辐射幅度 | 诊断显著偏离单极子的指向性声源（Funke 等 2014）；参数达 $J \times M$，可用方向/空间平滑正则化，也存在不加平滑的零正则情形 |
 | ROSI 旋转声源成像 | 按式(12-35)滞后发射时刻重采样去多普勒化，在随动坐标系成像 | 适用于风扇、螺旋桨、叶片与通过噪声（Sijtsma 等 2001）；静态平均 CSM 不适用 |
 | 流场与剪切层成像 | 按式(12-34)对流距离与 Amiet（1978）折射模型重算传播向量 | 用于风洞流场外阵列测量；未修正时表观源位向下游偏移 |
-| 近场声全息（Nearfield Acoustic Holography，NAH） | 在 $z \ll \lambda$ 极近距全息面捕获倏逝波，逆传播重建源面声压与振速 | 突破半波长衍射极限（Maynard 等 1985；Williams 1999）；需亚波长密集采样与波数正则化 |
+| 近场声全息（Nearfield Acoustic Holography，NAH） | 在 $z \ll \lambda$ 极近距全息面捕获倏逝波（紧贴表面、随距离指数衰减的非传播近场声波），逆传播重建源面声压与振速 | 突破半波长衍射极限（Maynard 等 1985；Williams 1999）；需亚波长密集采样与波数正则化 |
 | 球面谐波常规波束成像（Spherical Harmonic Conventional Beamforming，SH-CBF） | 将刚性球阵投影至球谐（Spherical Harmonic，SH）模态域，经径向散射函数均衡后做 $4\pi$ 全景扫描或反卷积 | 适用于车舱异响（Buzz, Squeak, and Rattle，BSR）与客舱全景成像；受空间混叠 $N \approx \kappa r$ 与低频径向逆噪声放大制约（见[附录 C §18.6](18_appendix-advanced-math.md#sec-18-6)、[第 5 章 §5.8](05_beamforming.md#sec-5-8)、[第 14 章 §14.2](14_spatial-wearable-arrays.md#sec-14-2)） |
 
 **维度四：打破固定网格与手工正则预算（应对离网格分摊与调参敏感）**
@@ -1649,7 +1679,7 @@ b_{\mathrm{FB},i}(\nu)&=q_1\frac{\|\vec a_1\|_2^2}{\|\vec a_i\|_2^2}
 
 **第一步：二阶矩阵平方根与双源精确解。** 由 §12.8 已知 $\mathbf R$ 主对角为 $5/4$、$R_{12} = (7 + \mathrm{j}\sqrt{3})/8$，故 $\operatorname{tr}(\mathbf R) = 5/2$，$|R_{12}|^2 = 13/16$，$\det(\mathbf R) = 3/4 > 0$（两特征值为 $(5 \pm \sqrt{13})/4 > 0$）。
 
-对非零二阶 Hermitian 半正定矩阵 $\mathbf R$，记 $T_R = \operatorname{tr}(\mathbf R)$、$D_R = \sqrt{\det\mathbf R}$ 与 $\tau_R = T_R + 2D_R$，其唯一半正定平方根满足下式（零矩阵直接取 $\mathbf 0^{1/2} = \mathbf 0$）：
+对非零二阶厄米半正定矩阵 $\mathbf R$，记 $T_R = \operatorname{tr}(\mathbf R)$、$D_R = \sqrt{\det\mathbf R}$ 与 $\tau_R = T_R + 2D_R$；由二阶 Cayley–Hamilton 恒等式 $\mathbf R^2 = T_R\mathbf R - (\det\mathbf R)\mathbf I_2$ 将下方右式平方，展开后恰好得到 $(\mathbf R + D_R\mathbf I_2)^2 = \tau_R\mathbf R$，故唯一半正定平方根满足下式（零矩阵直接取 $\mathbf 0^{1/2} = \mathbf 0$）：
 
 $$\begin{aligned}
 \mathbf R^{1/2}&=\frac{\mathbf R+\sqrt{\det\mathbf R}\,\mathbf I_2}
@@ -1673,7 +1703,9 @@ b_{\mathrm{FB},i}(2)&=\frac{(4b_i+\sqrt{3})^2}{4(5+2\sqrt{3})}.
 
 **第二步：积分功率不守恒与算子单调性。** 在 $\nu = 1$ 下，两格和 $25/16$ 除以单源 PSF 列和 $5/4$ 恰还原总功率 $1.25$。在 $\nu = 2$ 下，由于 $(\mathbf R_1 + \mathbf R_2)^{1/2} \ne \mathbf R_1^{1/2} + \mathbf R_2^{1/2}$，两格 FB 之和为 $(1045 + 102\sqrt{3})/832 \approx 1.46835238$，既不等于 $1.25$ 也不等于线性假想和 $85/64 = 1.328125$。
 
-即便除以 $\nu = 2$ 单源 PSF 列和 $17/16$，仍得 $(1045 + 102\sqrt{3})/884 \approx 1.38197871 \ne 1.25$。顺带指出，由 Loewner–Heinz 算子单调定理可知，对任意 $\nu \ge 1$，$\mathbf R \succeq q_j\vec a_j\vec a_j^H$ 保持 $1/\nu$ 次幂序，因此若不相干各源均精确在格点上，必有 $b_{\mathrm{FB},j}(\nu) \ge q_j$。
+即便除以 $\nu = 2$ 单源 PSF 列和 $17/16$，仍得 $(1045 + 102\sqrt{3})/884 \approx 1.38197871 \ne 1.25$。
+
+顺带指出，Loewner–Heinz 算子单调定理表明：只要半正定矩阵满足 $\mathbf A \succeq \mathbf B \succeq 0$，对任意 $0 \le r \le 1$ 仍保持 $\mathbf A^r \succeq \mathbf B^r$。据此对任意 $\nu \ge 1$，$\mathbf R \succeq q_j\vec a_j\vec a_j^H$ 保持 $1/\nu$ 次幂序，因此若不相干各源均精确在格点上，必有 $b_{\mathrm{FB},j}(\nu) \ge q_j$。
 
 **第三步：多阵元离网格弱源低估机理。** 当 $M > J$ 时，低秩矩阵 $\mathbf R$ 留有 $M - J$ 个**零特征值方向**。取 $M = 3$，强源 $\vec a_1 = [1, 1, 1]^\top$（$q_1 = 1$）在格上，正交弱源 $\vec a_{\mathrm{true},2} = [1, z, z^2]^\top$（$z = e^{-\mathrm{j}2\pi/3}, q_2 = 1/4$），则 $\mathbf R$ 特征值为 $\lambda_1 = 3, \lambda_2 = 3/4, \lambda_3 = 0$。
 

@@ -640,8 +640,8 @@
         "Constant Overlap-Add"
       ],
       "category": "Signal Processing and Mathematical Foundations",
-      "summary": "Requires shifted products of analysis and synthesis windows to sum to a non-zero constant across the steady time axis (Σ_ℓ w_syn[n-ℓ H]w_ana[n-ℓ H]=C), yieldin…",
-      "full": "Requires shifted products of analysis and synthesis windows to sum to a non-zero constant across the steady time axis ($\\sum_\\ell w_{\\mathrm{syn}}[n-\\ell H]w_{\\mathrm{ana}}[n-\\ell H]=C$), yielding constant-gain reconstruction of unmodified spectra without pointwise normalization; with pointwise normalization, non-zero sum everywhere suffices ([§0.2.4](00_math-foundations.md#sec-0-2-4), §2.5)",
+      "summary": "When slicing audio into windowed frames and stitching them back together, overlapping windows must sum to a flat constant everywhere so playback volume does no…",
+      "full": "When slicing audio into windowed frames and stitching them back together, overlapping windows must sum to a flat constant everywhere so playback volume does not pulse up and down. Formally, shifted products of analysis and synthesis windows sum to a non-zero constant across the steady time axis ($\\sum_\\ell w_{\\mathrm{syn}}[n-\\ell H]w_{\\mathrm{ana}}[n-\\ell H]=C$), yielding constant-gain reconstruction of unmodified spectra without pointwise normalization; with pointwise normalization, non-zero sum everywhere suffices ([§0.2.4](00_math-foundations.md#sec-0-2-4), §2.5)",
       "links": [
         {
           "label": "§0.2.4",
@@ -831,7 +831,7 @@
       ],
       "category": "Signal Processing and Mathematical Foundations",
       "summary": "Discrete-time linear filter whose current output is a finite weighted sum of recent input samples and whose impulse response vanishes identically beyond a fini…",
-      "full": "Discrete-time linear filter whose current output is a finite weighted sum of recent input samples and whose impulse response vanishes identically beyond a finite number of taps; inherently BIBO-stable and foundational to time-domain beamforming, adaptive AEC, and polyphase filtering (§5.1, §6.1)",
+      "full": "Discrete-time linear filter whose current output is a finite weighted sum of recent input samples and whose impulse response vanishes identically beyond a finite number of taps; inherently BIBO-stable (Bounded-Input, Bounded-Output: finite inputs always produce finite outputs without blowing up) and foundational to time-domain beamforming, adaptive AEC, and polyphase filtering (§5.1, §6.1)",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -1247,8 +1247,8 @@
         "Output Inverse Theorem"
       ],
       "category": "Adaptive Filtering, Enhancement, and Separation",
-      "summary": "Write the finite room transfer functions as polynomials in the delay variable q=z⁻¹. A causal FIR bank can produce an undelayed unit impulse when the channels…",
-      "full": "Write the finite room transfer functions as polynomials in the delay variable $q=z^{-1}$. A causal FIR bank can produce an undelayed unit impulse when the channels have no zero shared by all, including at $q=0$. A delayed target can preserve a shared pure delay. Nearly shared roots or small changes in the paths can amplify noise, which motivates regularized inversion with $\\varepsilon_{\\mathrm{MINT}}$ ([§7.6](07_wpe-dereverberation.md#sec-7-6), [E07-16](07_wpe-dereverberation.md#e07-16))",
+      "summary": "A single microphone usually cannot stably invert room reverberation because room zeros fall outside the unit circle, yet multiple microphones can combine finit…",
+      "full": "A single microphone usually cannot stably invert room reverberation because room zeros fall outside the unit circle, yet multiple microphones can combine finite filters into a clean dry impulse as long as all channels share no common blind spot (common zero). Formally, write the finite room transfer functions as polynomials in the delay variable $q=z^{-1}$: a causal FIR bank can produce an undelayed unit impulse when the channels have no zero shared by all, including at $q=0$; a delayed target can preserve a shared pure delay. Nearly shared roots or small changes in the paths can amplify noise, which motivates regularized inversion with $\\varepsilon_{\\mathrm{MINT}}$ ([§7.6](07_wpe-dereverberation.md#sec-7-6), [E07-16](07_wpe-dereverberation.md#e07-16))",
       "links": [
         {
           "label": "§7.6",
@@ -1409,8 +1409,8 @@
         "FastMNMF"
       ],
       "category": "Adaptive Filtering, Enhancement, and Separation",
-      "summary": "Accelerates MNMF dramatically by constraining all sources' spatial covariance matrices at each frequency bin to be jointly diagonalizable by a shared nonsingul…",
-      "full": "Accelerates MNMF dramatically by constraining all sources' spatial covariance matrices at each frequency bin to be jointly diagonalizable by a shared nonsingular transformation matrix, reducing matrix inversions to scalar divisions; optimizing that diagonalizer must retain the log-determinant Jacobian term in the likelihood ([§8.3](08_speech-separation.md#sec-8-3) and E08-18–E08-19)",
+      "summary": "Standard MNMF spends heavy compute inverting large per-source spatial matrices at every bin; FastMNMF assumes all sources' spatial matrices can be diagonalized…",
+      "full": "Standard MNMF spends heavy compute inverting large per-source spatial matrices at every bin; FastMNMF assumes all sources' spatial matrices can be diagonalized together in one shared coordinate frame, turning matrix inversions into fast scalar divisions. Formally, it constrains all sources' spatial covariance matrices at each frequency bin to be jointly diagonalizable by a shared nonsingular transformation matrix; optimizing that diagonalizer must retain the log-determinant Jacobian term in the likelihood ([§8.3](08_speech-separation.md#sec-8-3) and E08-18–E08-19)",
       "links": [
         {
           "label": "§8.3",
@@ -1428,8 +1428,8 @@
         "Complex Angular Central Gaussian Mixture Model"
       ],
       "category": "Adaptive Filtering, Enhancement, and Separation",
-      "summary": "Models unit-norm-normalized multi-channel complex directional vectors via a mixture distribution, using the EM algorithm to estimate per-source time–frequency…",
-      "full": "Models unit-norm-normalized multi-channel complex directional vectors via a mixture distribution, using the EM algorithm to estimate per-source time–frequency posterior masks; directional normalization strips away absolute acoustic power scaling ([§8.4.2](08_speech-separation.md#sec-8-4-2))",
+      "summary": "Strips away loudness swings from each time–frequency snapshot so only inter-microphone directional ratios remain, then clusters those directional vectors to as…",
+      "full": "Strips away loudness swings from each time–frequency snapshot so only inter-microphone directional ratios remain, then clusters those directional vectors to assign every cell softly to the best-matching talker. Formally, it models unit-norm-normalized multi-channel complex directional vectors via a mixture distribution and uses the EM algorithm to estimate per-source time–frequency posterior masks; directional normalization removes absolute acoustic power scaling ([§8.4.2](08_speech-separation.md#sec-8-4-2))",
       "links": [
         {
           "label": "§8.4.2",
@@ -1546,8 +1546,8 @@
         "SDR"
       ],
       "category": "Adaptive Filtering, Enhancement, and Separation",
-      "summary": "Extends SI-SDR's single-scalar projection to orthogonal projection onto a short causal FIR Toeplitz subspace, tolerating benign fractional delays and short lin…",
-      "full": "Extends SI-SDR's single-scalar projection to orthogonal projection onto a short causal FIR Toeplitz subspace, tolerating benign fractional delays and short linear equalization without penalizing them as distortion; widely used in multi-channel and reverberant speech separation benchmarks ([§8.5](08_speech-separation.md#sec-8-5))",
+      "summary": "Whereas standard SI-SDR penalizes even a one-sample shift or mild tonal tilt as severe distortion, CI-SDR allows a tiny linear filter to align the reference be…",
+      "full": "Whereas standard SI-SDR penalizes even a one-sample shift or mild tonal tilt as severe distortion, CI-SDR allows a tiny linear filter to align the reference before scoring so only audible leakage and artifacts are penalized. Formally, it extends SI-SDR's scalar projection to orthogonal projection onto a short causal FIR Toeplitz subspace, tolerating benign fractional delays and short linear equalization in multi-channel and reverberant separation benchmarks ([§8.5](08_speech-separation.md#sec-8-5))",
       "links": [
         {
           "label": "§8.5",
@@ -1584,8 +1584,8 @@
         "Generalized Eigenvalue Decomposition"
       ],
       "category": "Adaptive Filtering, Enhancement, and Separation",
-      "summary": "Jointly diagonalizes mixture and noise spatial covariances in the metric of the noise covariance. GEVD-MWF performs low-rank target covariance reconstruction f…",
-      "full": "Jointly diagonalizes mixture and noise spatial covariances in the metric of the noise covariance. GEVD-MWF performs low-rank target covariance reconstruction from dominant generalized eigenvectors to robustify Wiener filtering—distinct from the GEV beamformer that directly maximizes output SNR ([Extended Topic II §13.12](13_distributed-enhancement.md#sec-13-12))",
+      "summary": "Acts like putting on glasses that flatten background noise to uniform brightness before spotting the strongest target direction, splitting the mixture into cle…",
+      "full": "Acts like putting on glasses that flatten background noise to uniform brightness before spotting the strongest target direction, splitting the mixture into clean principal components in the noise metric. Formally, it jointly diagonalizes mixture and noise spatial covariances in the metric of the noise covariance: GEVD-MWF performs low-rank target covariance reconstruction from dominant generalized eigenvectors to robustify Wiener filtering, distinct from the GEV beamformer that directly maximizes output SNR ([Extended Topic II §13.12](13_distributed-enhancement.md#sec-13-12))",
       "links": [
         {
           "label": "Extended Topic II §13.12",
@@ -1877,8 +1877,8 @@
         "Cramér–Rao Lower Bound"
       ],
       "category": "Beamforming and Array Metrics",
-      "summary": "Under a specified observation probability model and standard regularity conditions, the theoretical matrix lower bound on the error covariance of any unbiased…",
-      "full": "Under a specified observation probability model and standard regularity conditions, the theoretical matrix lower bound on the error covariance of any unbiased parameter estimator; altering noise statistics, nuisance-parameter structure, or estimator bias assumptions changes the bound itself ([§2.6.6](02_basics-signal-model.md#sec-2-6-6), [§4.8.2](04_doa-estimation.md#sec-4-8-2))",
+      "summary": "Draws a physical precision ceiling telling you the tightest accuracy any unbiased estimator can possibly reach for a given microphone count, snapshot duration,…",
+      "full": "Draws a physical precision ceiling telling you the tightest accuracy any unbiased estimator can possibly reach for a given microphone count, snapshot duration, and SNR—no tuning can beat it under the same model. Formally, under a specified observation probability model and regularity conditions, it gives the matrix lower bound on the error covariance of any unbiased parameter estimator; altering noise statistics, nuisance parameters, or estimator bias changes the bound itself ([§2.6.6](02_basics-signal-model.md#sec-2-6-6), [§4.8.2](04_doa-estimation.md#sec-4-8-2))",
       "links": [
         {
           "label": "§2.6.6",
@@ -2106,8 +2106,8 @@
         "Difference Coarray"
       ],
       "category": "Beamforming and Array Metrics",
-      "summary": "Set of all signed spatial vector differences r_m-r_(m') between physical sensor coordinates. Under mutually uncorrelated quasi-stationary sources and matched s…",
-      "full": "Set of all signed spatial vector differences $\\vec{r}_m-\\vec{r}_{m'}$ between physical sensor coordinates. Under mutually uncorrelated quasi-stationary sources and matched sensor gains, rearranging second-order cross-correlations synthesizes a higher-dimensional virtual ULA covariance, though symmetric positive/negative lag span should not be misread as doubling physical aperture (§3.3)",
+      "summary": "Collects every pairwise spacing vector between physical microphones and lines them up into a longer \"virtual array\" in second-order correlation space to resolv…",
+      "full": "Collects every pairwise spacing vector between physical microphones and lines them up into a longer \"virtual array\" in second-order correlation space to resolve more sources than physical mics. Formally, it is the set of all signed spatial vector differences $\\vec{r}_m-\\vec{r}_{m'}$ between physical sensor coordinates; under mutually uncorrelated quasi-stationary sources and matched gains, rearranging second-order cross-correlations synthesizes a higher-dimensional virtual ULA covariance, though symmetric positive/negative lag span should not be misread as doubling physical aperture (§3.3)",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -2172,8 +2172,8 @@
         "W-Disjoint Orthogonality"
       ],
       "category": "Beamforming and Array Metrics",
-      "summary": "Approximate assumption that high-energy STFT supports of distinct speech sources rarely overlap, leaving each time–frequency cell dominated by at most one talk…",
-      "full": "Approximate assumption that high-energy STFT supports of distinct speech sources rarely overlap, leaving each time–frequency cell dominated by at most one talker; strictly stronger than statistical uncorrelation or inner-product orthogonality (for example, $[1,1]$ and $[1,-1]$ have zero inner product yet non-disjoint support at both coordinates). Weakened by heavy reverberation tails and dense multi-speaker overlap (§8.6; see [Yılmaz & Rickard, 2004](https://doi.org/10.1109/TSP.2004.828896))",
+      "summary": "When two people speak at once, most tiny tiles on a fine time–frequency spectrogram are dominated by only one voice—like two drawings occupying different pixel…",
+      "full": "When two people speak at once, most tiny tiles on a fine time–frequency spectrogram are dominated by only one voice—like two drawings occupying different pixels—so per-tile masking can separate them. Formally, it assumes high-energy STFT supports of distinct speech sources rarely overlap, which is strictly stronger than inner-product orthogonality (for example, $[1,1]$ and $[1,-1]$ have zero inner product yet non-disjoint support at both coordinates) and weakens under heavy reverberation or dense overlap (§8.6; see [Yılmaz & Rickard, 2004](https://doi.org/10.1109/TSP.2004.828896))",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -2207,8 +2207,8 @@
         "Directional Audio Coding"
       ],
       "category": "Beamforming and Array Metrics",
-      "summary": "Parametric spatial audio representation estimating instantaneous active intensity, energy density, DOA, and diffuseness ψ∈[0,1] from FOA pressure and velocity…",
-      "full": "Parametric spatial audio representation estimating instantaneous active intensity, energy density, DOA, and diffuseness $\\psi\\in[0,1]$ from FOA pressure and velocity to render direct and diffuse streams separately ([Extended Topic III §14.4](14_spatial-wearable-arrays.md#sec-14-4))",
+      "summary": "Splits the surrounding sound field in every frequency band into two accounts—direct sound coming from a clear bearing and diffuse ambiance arriving from all ar…",
+      "full": "Splits the surrounding sound field in every frequency band into two accounts—direct sound coming from a clear bearing and diffuse ambiance arriving from all around—and renders each separately. Formally, it is a parametric spatial audio representation estimating instantaneous active intensity, energy density, DOA, and diffuseness $\\psi\\in[0,1]$ from FOA pressure and velocity to synthesize direct and diffuse streams ([Extended Topic III §14.4](14_spatial-wearable-arrays.md#sec-14-4))",
       "links": [
         {
           "label": "Extended Topic III §14.4",
@@ -2751,8 +2751,8 @@
         "Labeled Multi-Bernoulli Filter"
       ],
       "category": "Localization and Tracking",
-      "summary": "Random Finite Set multi-target tracker directly propagating labeled existence probabilities and spatial densities to maintain track identities natively (§9.3)",
-      "full": "Random Finite Set multi-target tracker directly propagating labeled existence probabilities and spatial densities to maintain track identities natively (§9.3)",
+      "summary": "Assigns every candidate talker in the room a numbered \"ID card\" and updates both whether that person is still present and where they are at every frame, elimin…",
+      "full": "Assigns every candidate talker in the room a numbered \"ID card\" and updates both whether that person is still present and where they are at every frame, eliminating post-hoc track stitching. Formally, it is a Random Finite Set multi-target tracker directly propagating labeled existence probabilities and spatial densities to maintain track identities natively (§9.3)",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -2810,8 +2810,8 @@
         "Probability Hypothesis Density Filter"
       ],
       "category": "Localization and Tracking",
-      "summary": "Propagates the first-order intensity function D(x) of a multi-target point process within the Random Finite Set (RFS) framework. Integrating D(x) over any spat…",
-      "full": "Propagates the first-order intensity function $D(\\vec{x})$ of a multi-target point process within the Random Finite Set (RFS) framework. Integrating $D(\\vec{x})$ over any spatial region gives the expected number of targets inside that region; practical trackers extract state estimates from intensity peaks or Gaussian-mixture components, though local peak count does not identically equal true target cardinality (§9.3)",
+      "summary": "Instead of assigning fixed IDs as talkers enter and leave, maintains a continuously updated \"crowd heat map\" over space whose integral over any region tells yo…",
+      "full": "Instead of assigning fixed IDs as talkers enter and leave, maintains a continuously updated \"crowd heat map\" over space whose integral over any region tells you how many talkers are expected inside it. Formally, it propagates the first-order intensity function $D(\\vec{x})$ of a multi-target point process within the Random Finite Set (RFS) framework; practical trackers extract state estimates from intensity peaks or Gaussian-mixture components, though local peak count does not identically equal true target cardinality (§9.3)",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -2824,8 +2824,8 @@
         "Optimal Sub-Pattern Assignment"
       ],
       "category": "Localization and Tracking",
-      "summary": "Unified multi-target tracking metric jointly penalizing spatial localization error and cardinality (missed-target or false-track) mismatches (§9.3.3, §10.5)",
-      "full": "Unified multi-target tracking metric jointly penalizing spatial localization error and cardinality (missed-target or false-track) mismatches (§9.3.3, §10.5)",
+      "summary": "A combined multi-target tracking scorecard that deducts points both for angular localization error and for missed or extra false tracks, judging accuracy and c…",
+      "full": "A combined multi-target tracking scorecard that deducts points both for angular localization error and for missed or extra false tracks, judging accuracy and completeness in one number. Formally, it is a unified multi-target metric jointly penalizing spatial localization error and cardinality (missed-target or false-track) mismatches (§9.3.3, §10.5)",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -3612,8 +3612,8 @@
       },
       {
         "api": "`np.fft.fftfreq` vs. `rfftfreq`",
-        "trap": "Upper half of a full two-sided DFT stores negative frequencies (last bin $k=N-1$ is $-f_s/N$); even-$N$ Nyquist bin $k=N/2$ is labeled $-f_s/2$ two-sided vs. $+f_s/2$ one-sided",
-        "fix": "Map signed frequencies via Eq. (16-1); do not read trailing indices as $> f_s/2$; in one-sided Parseval sums weight DC and even-$N$ Nyquist by $1$ and all other retained bins by $2$",
+        "trap": "Upper half of a full two-sided DFT stores negative frequencies (last bin $k=N-1$ is $-f_s/N$); even-$N$ Nyquist bin $k=N/2$ is labeled $-f_s/2$ two-sided vs. $+f_s/2$ one-sided; real signals satisfy conjugate symmetry $X[N-k]=X^*[k]$, so `rfft` drops the redundant negative half",
+        "fix": "Map signed frequencies via Eq. (16-1); do not read trailing indices as $> f_s/2$; in one-sided Parseval energy sums, weight unique self-conjugate DC and even-$N$ Nyquist bins by $1$ and every interior bin (carrying an omitted conjugate twin) by $2$",
         "ref": "[E16-06](#e16-06)"
       },
       {
@@ -3671,9 +3671,9 @@
         "ref": "[§12.3](12_acoustic-imaging.md#sec-12-3), [§12.11](12_acoustic-imaging.md#sec-12-11)"
       },
       {
-        "api": "BSM / MagLS & spherical libraries (AmbiX / `SOFA` / `sph_harm`)",
-        "trap": "AmbiX and `SOFA` measure azimuth counterclockwise from $+x$ (opposite to our planar $+y$ clockwise frame) and store channels in ACN order `[W,Y,Z,X]` rather than `[W,X,Y,Z]`; N3D, SN3D, and orthonormal harmonics differ by $\\sqrt{2l+1}$ and $\\sqrt{4\\pi}$; BSM linear fit $\\mathbf H^H\\vec w_e\\approx\\vec p_e^*$ conjugates the target HRTF",
-        "fix": "Convert bearings via $\\alpha=\\pi/2-\\theta$ and $\\vartheta=\\pi/2-\\phi_{\\mathrm{el}}$, verify ACN channel order and harmonic normalization before decoding, switch BSM to MagLS above phase-wrapping frequencies, and apply Rule N6 loading ($\\varepsilon/\\alpha_{\\mathrm{dl}}$)",
+        "api": "BSM / MagLS & spherical libraries (AmbiX / `SOFA` / `sph_harm_y`)",
+        "trap": "AmbiX and `SOFA` measure azimuth counterclockwise from $+x$ (opposite to our planar $+y$ clockwise frame) and store channels in ACN order `[W,Y,Z,X]` rather than `[W,X,Y,Z]`; SciPy's modern `sph_harm_y(n, m, theta, phi)` takes order `n`, degree `m`, colatitude `theta`, and azimuth `phi` (deprecated `sph_harm(m, n, theta, phi)` inverted both `(m, n)` and `(azimuth, colatitude)`); N3D, SN3D, and orthonormal harmonics differ by $\\sqrt{2l+1}$ and $\\sqrt{4\\pi}$; BSM linear fit $\\mathbf H^H\\vec w_e\\approx\\vec p_e^*$ conjugates the target HRTF",
+        "fix": "Convert bearings via $\\alpha=\\pi/2-\\theta$ and $\\vartheta=\\pi/2-\\phi_{\\mathrm{el}}$, verify `(n, m, theta, phi)` order in `sph_harm_y` along with ACN channel order and harmonic normalization before decoding, switch BSM to MagLS above phase-wrapping frequencies, and apply Rule N6 loading ($\\varepsilon/\\alpha_{\\mathrm{dl}}$)",
         "ref": "[§14.2](14_spatial-wearable-arrays.md#sec-14-2), [§14.5–§14.6](14_spatial-wearable-arrays.md#sec-14-5)"
       }
     ]

@@ -1140,7 +1140,7 @@
       "t": "eq",
       "id": "eq-0-21",
       "title": "Eq. (0-21) · 0.3.3 Singular Value Decomposition (SVD), Condition Number, and Tikhonov Regularization",
-      "sub": "For full-column-rank (r = N) matrices, the ℓ_2 condition number κ_2(G) triangleq σ_1 / σ_r ≥ 1 measures the a…",
+      "sub": "Summarizing the SVD, Moore–Penrose pseudoinverse G⁺, and normal-equation condition-number squaring law:",
       "url": "00_math-foundations.html#eq-0-21",
       "kw": "0-21 (0-21) eq-0-21 G = U Sigma V H = i=1 r sigma i , vec u i vec v i H ( sigma 1 sigma r > 0), G + = V Sigma + U H = i=1 r 1 sigma i , vec v i vec u i H, kappa 2( G H G) = sigma 1",
       "ch": "Chapter 0 · Mathematical & Signal Analysis Foundations"
@@ -1149,7 +1149,7 @@
       "t": "eq",
       "id": "eq-0-22",
       "title": "Eq. (0-22) · 0.3.3 Singular Value Decomposition (SVD), Condition Number, and Tikhonov Regularization",
-      "sub": "The unique minimizer sits at x̃_i = σ_i/(σ_i² + ε)ỹ_i (with x̃_i = 0 for i > r). Rotating back via V and com…",
+      "sub": "This links the matrix formula directly to singular-value filtering, giving the closed-form Tikhonov soft shri…",
       "url": "00_math-foundations.html#eq-0-22",
       "kw": "0-22 (0-22) eq-0-22 vec x varepsilon = ( G H G + varepsilon I N) -1 G H vec y = i=1 r w i( varepsilon ) , vec u i H vec y sigma i , vec v i, w i( varepsilon ) sigma i 2 sigma i 2 +",
       "ch": "Chapter 0 · Mathematical & Signal Analysis Foundations"
@@ -1248,7 +1248,7 @@
       "t": "eq",
       "id": "eq-0-33",
       "title": "Eq. (0-33) · 0.4.2 Complex Lagrange Multipliers, MVDR/LCMV, and Frost Projection",
-      "sub": "Because R ≻ 0 and C has full column rank, the K× K matrix CᴴR⁻¹C ≻ 0 is strictly invertible. Substituting λ b…",
+      "sub": "Including the single-constraint case K = 1 (C = a, f = 1) yields the closed-form LCMV and MVDR beamformers an…",
       "url": "00_math-foundations.html#eq-0-33",
       "kw": "0-33 (0-33) eq-0-33 vec w LCMV = R -1 C ( C H R -1 C ) -1 vec f, P min LCMV = vec f H ( C H R -1 C ) -1 vec f, vec w MVDR = R -1 vec a vec a H R -1 vec a , P min MVDR = 1 vec a H R",
       "ch": "Chapter 0 · Mathematical & Signal Analysis Foundations"
@@ -1293,7 +1293,7 @@
       "t": "eq",
       "id": "eq-0-38",
       "title": "Eq. (0-38) · 0.5.1 Bayesian Inference, Complex Gaussians, and Covariance Estimation",
-      "sub": "For L independent zero-mean snapshots, computing -1/LlnΠ_(ℓ=1)^L p(z_ℓ), dropping constant Mlnπ, and applying…",
+      "sub": "producing the exact average negative log-likelihood:",
       "url": "00_math-foundations.html#eq-0-38",
       "kw": "0-38 (0-38) eq-0-38 p( vec z) = 1 pi M det ( R zz ) exp ! (-( vec z - vec mu ) H R zz -1 ( vec z - vec mu ) ), L NLL ( R zz ) = - 1 L =1 L ln p( vec z ) - M ln pi = ln det R zz + t",
       "ch": "Chapter 0 · Mathematical & Signal Analysis Foundations"
@@ -1329,7 +1329,7 @@
       "t": "eq",
       "id": "eq-0-42",
       "title": "Eq. (0-42) · 0.5.3 Wiener Filtering (Wiener–Hopf) and Kalman Filtering",
-      "sub": "Multiplying by φ_s and factoring out w_MVDR = R_nn⁻¹a / β proves the classic decomposition: the multichannel…",
+      "sub": "which proves the classic decomposition: the multichannel Wiener filter factors identically into a distortionl…",
       "url": "00_math-foundations.html#eq-0-42",
       "kw": "0-42 (0-42) eq-0-42 vec w W = R xx -1 vec r xs , E ! (s - vec w W H vec x) vec x H = vec 0 , MMSE = phi s - vec r xs H R xx -1 vec r xs , vec w W = ( SINR MVDR 1 + SINR MVDR ) vec ",
       "ch": "Chapter 0 · Mathematical & Signal Analysis Foundations"
@@ -1482,7 +1482,7 @@
       "t": "ex",
       "id": "e00-01",
       "title": "E00-01: Spherical/AES69 Coordinate Transforms, Direction Cosines, and Second-Order Fresnel Path-Difference Approximation",
-      "sub": "Problem. (1) Given book planar-array coordinates θ_book = 30°, elevation φ_el = 45°, and range r = 1.5 m, compute the SH counterc…",
+      "sub": "Problem. First-pass pacing note: on your first pass through Gate 1B, focus on the book Cartesian position p, spherical angle γ in…",
       "url": "00_math-foundations.html#e00-01",
       "kw": "E00-01 e00-01 E00-01: Spherical/AES69 Coordinate Transforms, Direction Cosines, and Second-Order Fresnel Path-Difference Approximation",
       "ch": "Chapter 0 · Mathematical & Signal Analysis Foundations"
@@ -1545,7 +1545,7 @@
       "t": "ex",
       "id": "e00-08",
       "title": "E00-08: Sherman–Morrison–Woodbury Inversion Lemma, Rank-One Covariance Update, and Block Schur-Complement Determinant",
-      "sub": "Problem. Let R = I_3 + 2uuᴴ with u = [1, j, -1]ᵀ: (1) write R explicitly, compute R⁻¹ via Eq. (0-24), and find the interferer com…",
+      "sub": "Problem. First-pass pacing note: on your first pass through Gate 2A, completing part (1) (rank-one Woodbury inverse and interfere…",
       "url": "00_math-foundations.html#e00-08",
       "kw": "E00-08 e00-08 E00-08: Sherman–Morrison–Woodbury Inversion Lemma, Rank-One Covariance Update, and Block Schur-Complement Determinant",
       "ch": "Chapter 0 · Mathematical & Signal Analysis Foundations"
@@ -2841,7 +2841,7 @@
       "t": "eq",
       "id": "eq-2-2",
       "title": "Eq. (2-2) · 2.4.1 Room Impulse Response and Early vs. Late Reflections",
-      "sub": "With this physical picture in hand, write the discrete-time observation model. Denoting the dry source sequen…",
+      "sub": "4. Scale and sum by linearity: Weight each response by spike amplitude u[k], sum over all past instants k, re…",
       "url": "02_basics-signal-model.html#eq-2-2",
       "kw": "2-2 (2-2) eq-2-2 x m n = q=0 Q-1 h m q ,u n-q +v m n .",
       "ch": "Chapter 2 · Acoustic Propagation & Array Signal Model"
@@ -2904,7 +2904,7 @@
       "t": "eq",
       "id": "eq-2-9",
       "title": "Eq. (2-9) · 2.5.3 STFT Synthesis: NOLA and Real-Spectrum Endpoints [★★ Advanced]",
-      "sub": "On unmodified spectra, inverse real FFT recovers windowed frame z_m,ℓ[q]=x_m[ℓ H+q]g[q]; multiplying again by…",
+      "sub": "On unmodified spectra, inverse real FFT recovers windowed frame z_m,ℓ[q]=x_m[ℓ H+q]g[q]. Multiplying again by…",
       "url": "02_basics-signal-model.html#eq-2-9",
       "kw": "2-9 (2-9) eq-2-9 q =n- H, D g n = g 2 q , x m n = 1 D g n g q ,z m, q .",
       "ch": "Chapter 2 · Acoustic Propagation & Array Signal Model"
@@ -2931,7 +2931,7 @@
       "t": "eq",
       "id": "eq-2-12",
       "title": "Eq. (2-12) · 2.6.3 Directivity Index: Target-Direction Advantage in a Diffuse Field",
-      "sub": "Under a 3D spherically isotropic diffuse field, DI is defined as:",
+      "sub": "Under a 3D spherically isotropic diffuse field, let target power be P_s and total isotropic noise power be P_…",
       "url": "02_basics-signal-model.html#eq-2-12",
       "kw": "2-12 (2-12) eq-2-12 DI =10 log 10 |B( Omega 0)| 2 1 4 pi 4 pi |B( Omega )| 2 ,d Omega .",
       "ch": "Chapter 2 · Acoustic Propagation & Array Signal Model"
@@ -2967,7 +2967,7 @@
       "t": "eq",
       "id": "eq-2-16",
       "title": "Eq. (2-16) · E02-08: Why Doesn't the Sum of Squared One-Sided Spectral Magnitudes Equal Signal Power?",
-      "sub": "2. Restoring omitted negative-frequency energy: Full 4-point DFT is [0, 2, 0, 2], whereas rfft keeps only non…",
+      "sub": "2. Restoring omitted negative-frequency energy: By unnormalized N-point two-sided Parseval's identity, zero-p…",
       "url": "02_basics-signal-model.html#eq-2-16",
       "kw": "2-16 (2-16) eq-2-16 E x = n=0 N x-1 |x n | 2 = 1 N k=0 N/2 c k|X + k | 2, P x = 1 N N x k=0 N/2 c k|X + k | 2, c k = 1, k , 2, k ,",
       "ch": "Chapter 2 · Acoustic Propagation & Array Signal Model"
@@ -3030,7 +3030,7 @@
       "t": "eq",
       "id": "eq-2-23",
       "title": "Eq. (2-23) · E02-17: Given a Known Excitation Signal, How Do We Invert an Unknown Acoustic Path?",
-      "sub": "Expanding the objective and setting its gradient to zero yields Eq. (2-22) (ε≥0 shares the dimension of |U[k]…",
+      "sub": "Only the first non-negative term depends on z, vanishing uniquely at z=U*X/D, which gives Eq. (2-22) (ε≥0 sha…",
       "url": "02_basics-signal-model.html#eq-2-23",
       "kw": "2-23 (2-23) eq-2-23 H k = gamma k H k + U * k V k |U k | 2+ varepsilon , gamma k = |U k | 2 |U k | 2+ varepsilon .",
       "ch": "Chapter 2 · Acoustic Propagation & Array Signal Model"
@@ -3921,7 +3921,7 @@
       "t": "eq",
       "id": "eq-3-6",
       "title": "Eq. (3-6) · 3.2.2 Worked Example 3-3: Numbers for a 6-Microphone Circular Ring",
-      "sub": "With d=0.0375 m, f_(*)=c/(√3d)≈ 5280.8 Hz (≈ 5.28 kHz). More generally, with baselines b_m=r_m-r_0, an arbitr…",
+      "sub": "Why does this integer-wavelength rule govern any 3D array? Picture each sensor's complex phase as a clock han…",
       "url": "03_array-geometry.html#eq-3-6",
       "kw": "3-6 (3-6) eq-3-6 vec b m ( vec u- vec v) lambda (m=1, ,M-1).",
       "ch": "Chapter 3 · Microphone Array Geometry"
@@ -5100,7 +5100,7 @@
       "t": "eq",
       "id": "eq-4-14",
       "title": "Eq. (4-14) · 4.5 Beam-Scanning Methods: Bartlett and Capon",
-      "sub": "Conventional beam scanning (Bartlett spatial spectrum). Applies matched steering weights for delay-and-sum sc…",
+      "sub": "Conventional beam scanning (Bartlett spatial spectrum). Applying complex weights w yields per-frame output y_…",
       "url": "04_doa-estimation.html#eq-4-14",
       "kw": "4-14 (4-14) eq-4-14 P B( theta )= vec a H( theta ) R xx vec a( theta ).",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
@@ -5172,7 +5172,7 @@
       "t": "eq",
       "id": "eq-4-22",
       "title": "Eq. (4-22) · 4.6.2 Rotational Invariance Subspace Methods (LS/TLS-ESPRIT and UCA-ESPRIT) [★★ Advanced]",
-      "sub": "Its exact K-dimensional right nullspace is spanned by the trailing K columns of V= V_11 V_12, V_21 V_22, mean…",
+      "sub": "Its exact K-dimensional right nullspace is spanned by the trailing K columns of the 2K× 2K matrix V= V_11 V_1…",
       "url": "04_doa-estimation.html#eq-4-22",
       "kw": "4-22 (4-22) eq-4-22 Psi LS = E s1 + E s2 , Psi TLS =- V 12 V 22 -1 .",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
@@ -5208,7 +5208,7 @@
       "t": "eq",
       "id": "eq-4-26",
       "title": "Eq. (4-26) · 4.6.4 Direct-Path Screening Under Strong Reverberation (DPD / DP-RTF / CDR) [★★ Advanced]",
-      "sub": "Invoking two-channel convolution commutativity (a*y)_p=(b*x)_p cancels unknown source s_p identically, expand…",
+      "sub": "Invoking two-channel convolution commutativity (a*y)_p=(b*x)_p cancels unknown source s_p identically—substit…",
       "url": "04_doa-estimation.html#eq-4-26",
       "kw": "4-26 (4-26) eq-4-26 vec z p = x p, ,x p-1 , ,y p-1 , vec g = b 0/a 0, ,b 1/a 0, ,-a 1/a 0 , y p = vec z p vec g.",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
@@ -5217,7 +5217,7 @@
       "t": "eq",
       "id": "eq-4-27",
       "title": "Eq. (4-27) · 4.6.4 Direct-Path Screening Under Strong Reverberation (DPD / DP-RTF / CDR) [★★ Advanced]",
-      "sub": "or quadratic au²+2bu+c_0=0. When Γ_x≠Γ_n and |Γ_x| 0 and c_0<0. The roots have opposite signs, and the unique…",
+      "sub": "or quadratic au²+2bu+c_0=0. When Γ_x≠Γ_n and |Γ_x| 0 and c_0 0, yielding the closed form below. For finite CD…",
       "url": "04_doa-estimation.html#eq-4-27",
       "kw": "4-27 (4-27) eq-4-27 a =| Gamma x- Gamma n| 2, b =| Gamma x| 2- Gamma nRe Gamma x , c 0 =| Gamma x| 2-1, CDR nodir = b+ b 2-ac 0 1-| Gamma x| 2 .",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
@@ -5244,7 +5244,7 @@
       "t": "eq",
       "id": "eq-4-30",
       "title": "Eq. (4-30) · 4.8.2 Theoretical Precision Floors: Narrowband ULA and Wideband Knapp–Carter CRLB",
-      "sub": "Substituting ‖a'_(⊥)‖_2² into J_θ=2L_snap SNR ‖a'_(⊥)‖_2² and inverting gives the unbiased azimuth variance f…",
+      "sub": "Substituting ‖a'_(⊥)‖_2²=η²(θ)(M(M²-1))/12 into J_θ=2L_snap SNR ‖a'_(⊥)‖_2² cancels the factor 2 (from real a…",
       "url": "04_doa-estimation.html#eq-4-30",
       "kw": "4-30 (4-30) eq-4-30 eta ( theta ) = 2 pi d lambda cos theta , G theta =M(M 2-1) eta 2( theta ), CRLB( theta ) = 6 L snap ,SNR ,G theta .",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
@@ -6378,7 +6378,7 @@
       "t": "eq",
       "id": "eq-5-5",
       "title": "Eq. (5-5) · Array Factor, Sidelobes, and the White-Noise Gain Ceiling",
-      "sub": "Letting ψ=(2π d/λ)(sinθ-sinθ_0) be the residual adjacent-element phase difference, the finite geometric serie…",
+      "sub": "With wavelength λ=c/f and residual adjacent-element phase difference ψ=(2π d/λ)(sinθ-sinθ_0), the finite geom…",
       "url": "05_beamforming.html#eq-5-5",
       "kw": "5-5 (5-5) eq-5-5 B DSB ( psi )=e j(M-1) psi /2 sin (M psi /2) M sin ( psi /2) .",
       "ch": "Chapter 5 · Beamforming"
@@ -6396,7 +6396,7 @@
       "t": "eq",
       "id": "eq-5-7",
       "title": "Eq. (5-7) · 5.3.1 Differential Microphone Arrays: From First-Order Cardioid to Higher-Order Designs",
-      "sub": "Expanding 1-e^(-jκd(α+cosφ))≈ jκ d(α+cosφ) for κ d≪ 1 and normalizing on-axis gain at φ=0 gives the closed-fo…",
+      "sub": "For κ d≪ 1, write the small phase angle x=ω[τ+τ_p(φ)]=κ d(α+cosφ) and expand e^(-jx)=1-jx+O(x²), which rearra…",
       "url": "05_beamforming.html#eq-5-7",
       "kw": "5-7 (5-7) eq-5-7 H( omega , varphi ) =1-g ,e -j omega tau + tau p( varphi ) kappa d( alpha + cos varphi ) (g=1, , kappa d 1), D( varphi ) = alpha + cos varphi alpha +1 , varphi ",
       "ch": "Chapter 5 · Beamforming"
@@ -6405,7 +6405,7 @@
       "t": "eq",
       "id": "eq-5-8",
       "title": "Eq. (5-8) · 5.4 Minimum Variance Distortionless Response (MVDR and MPDR)",
-      "sub": "The Minimum Variance Distortionless Response (MVDR / Capon) beamformer plugs the measured or estimated M× M n…",
+      "sub": "While holding unit response along the desired look direction (wᴴa(θ_0)=1), MVDR automatically suppresses ever…",
       "url": "05_beamforming.html#eq-5-8",
       "kw": "5-8 (5-8) eq-5-8 min vec w ; vec w H R nn vec w, s.t. ; vec w H vec a( theta 0)=1.",
       "ch": "Chapter 5 · Beamforming"
@@ -6486,9 +6486,9 @@
       "t": "eq",
       "id": "eq-5-17",
       "title": "Eq. (5-17) · Worked Example 5-3: How GSC Subtracts an Interference Replica",
-      "sub": "4. Population MMSE solution: under zero-mean uncorrelated target and interferer (𝔼[is*]=0), the Wiener normal…",
+      "sub": "4. Population MMSE solution: under exact target blocking (Bᴴa_0=0), the lower branch carries only interferenc…",
       "url": "05_beamforming.html#eq-5-17",
-      "kw": "5-17 (5-17) eq-5-17 h opt = E ud * E |u| 2 , h opt * = g u g +0.1068j h opt -0.1068j.",
+      "kw": "5-17 (5-17) eq-5-17 h opt = E ud * E |u| 2 = g u * g * , h opt * = g u g +0.1068j h opt -0.1068j.",
       "ch": "Chapter 5 · Beamforming"
     },
     {
@@ -6522,7 +6522,7 @@
       "t": "eq",
       "id": "eq-5-21",
       "title": "Eq. (5-21) · 5.7.2 Wiener, LSA, and OM-LSA Post-Filtering (with Figure 51)",
-      "sub": "Given beamformer output Y(k,ℓ)=wᴴx, residual noise PSD estimate λ̂_d (from wᴴR̂_nnw or MCRA tracking), and to…",
+      "sub": "Given beamformer output Y(k,ℓ)=wᴴx=S+N (with zero-mean uncorrelated S and N), residual noise PSD estimate λ̂_…",
       "url": "05_beamforming.html#eq-5-21",
       "kw": "5-21 (5-21) eq-5-21 r = lambda d/ Phi yy , G= max (1-r,G min ), S=GY.",
       "ch": "Chapter 5 · Beamforming"
@@ -6612,9 +6612,9 @@
       "t": "eq",
       "id": "eq-5-31",
       "title": "Eq. (5-31) · E05-13: Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?",
-      "sub": "Reference Answer: Worst-case gain over the ball is max(0,|wᴴa_0|-ε‖w‖_2), converting the problem to",
+      "sub": "Reference Answer: Worst-case gain over the ball is max(0,|wᴴa_0|-ε_a‖w‖_2), converting the problem to",
       "url": "05_beamforming.html#eq-5-31",
-      "kw": "5-31 (5-31) eq-5-31 min vec w ; | vec w | 2 2, s.t. ;| vec w H vec a 0|- epsilon | vec w | 2 1.",
+      "kw": "5-31 (5-31) eq-5-31 min vec w ; | vec w | 2 2, s.t. ;| vec w H vec a 0|- epsilon a | vec w | 2 1.",
       "ch": "Chapter 5 · Beamforming"
     },
     {
@@ -6990,7 +6990,7 @@
       "t": "ex",
       "id": "e05-03",
       "title": "E05-03: How Does White Noise Gain Bound Worst-Case Steering Error?",
-      "sub": "With nominal 2-mic steering a_0=[1,1]ᵀ, compare equal-weight w_A=[0.5,0.5]ᵀ and differential w_B=[2,-1]ᵀ. Given ‖a_true-a_0‖_2≤ε=…",
+      "sub": "With nominal 2-mic steering a_0=[1,1]ᵀ, compare equal-weight w_A=[0.5,0.5]ᵀ and differential w_B=[2,-1]ᵀ. Given ‖a_true-a_0‖_2≤ε_…",
       "url": "05_beamforming.html#e05-03",
       "kw": "E05-03 e05-03 E05-03: How Does White Noise Gain Bound Worst-Case Steering Error?",
       "ch": "Chapter 5 · Beamforming"
@@ -7080,7 +7080,7 @@
       "t": "ex",
       "id": "e05-13",
       "title": "E05-13: Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?",
-      "sub": "For 2-mic nominal steering a_0=[1,1]ᵀ, white noise R_nn=I_2, and uncertainty ball ‖e‖_2≤ε=0.2, solve §5.4.1's worst-case optimiza…",
+      "sub": "For 2-mic nominal steering a_0=[1,1]ᵀ, white noise R_nn=I_2, and uncertainty ball ‖e‖_2≤ε_a=0.2, solve §5.4.1's worst-case optimi…",
       "url": "05_beamforming.html#e05-13",
       "kw": "E05-13 e05-13 E05-13: Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?",
       "ch": "Chapter 5 · Beamforming"
@@ -7944,7 +7944,7 @@
       "t": "eq",
       "id": "eq-6-10",
       "title": "Eq. (6-10) · 6.4 Delay Alignment, Double-Talk Detection, and Adaptation Control",
-      "sub": "Because inverting an L× L matrix R_xx online is costly, Benesty et al. substitute the converged adaptive filt…",
+      "sub": "Because inverting R_xx online costs O(L³), Benesty et al. cleverly borrow the converged adaptive weights ŵ[n…",
       "url": "06_aec.html#eq-6-10",
       "kw": "6-10 (6-10) eq-6-10 vec r xd n = lambda dtd vec r xd n-1 +(1- lambda dtd ) , vec x n d n , sigma d 2 n = lambda dtd sigma d 2 n-1 +(1- lambda dtd ) ,d 2 n , nu 2 n = vec r xd n , v",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
@@ -9609,7 +9609,7 @@
       "t": "eq",
       "id": "eq-7-17",
       "title": "Eq. (7-17) · Shared Power Variance Is a Modeling Choice",
-      "sub": "Applying this identity with M=-PC⁻¹ and M=RGC⁻¹ to differentiate with respect to G*, and differentiating with…",
+      "sub": "Apply this rule with M=-PC⁻¹ and M=RGC⁻¹ to differentiate w.r.t. G*. Writing whitened energy q_n=E_nᴴC⁻¹E_n,…",
       "url": "07_wpe-dereverberation.html#eq-7-17",
       "kw": "7-17 (7-17) eq-7-17 0 =( R G- P) C -1 , R G = P, lambda n = vec E n H C -1 vec E n M .",
       "ch": "Chapter 7 · Dereverberation (WPE)"
@@ -12633,7 +12633,7 @@
       "t": "eq",
       "id": "eq-9-15",
       "title": "Eq. (9-15) · EKF: Differentiating Under Our Azimuth Convention [★★ Advanced]",
-      "sub": "Evaluating at ŝ_t⁻ gives the 1× 4 Jacobian and wrapped innovation:",
+      "sub": "Reading off ∂ h/∂ x=+b/r² and ∂ h/∂ y=-a/r² (with zero velocity partials) and evaluating at ŝ_t⁻ gives the 1…",
       "url": "09_source-tracking.html#eq-9-15",
       "kw": "9-15 (9-15) eq-9-15 H t= s h( vec s t -)= b/r 2 -a/r 2 0 0 , nu t=wrap pi ! (z t-h( vec s t -) ).",
       "ch": "Chapter 9 · Sound Source Tracking"
@@ -12651,7 +12651,7 @@
       "t": "eq",
       "id": "eq-9-17",
       "title": "Eq. (9-17) · UKF: Propagating Sigma Points and Nonlinear Moments [★★ Advanced]",
-      "sub": "Weights sum to 1, symmetric offsets cancel to recover m, and pairwise outer products recover P. Passing each…",
+      "sub": "Weights sum to 1 and symmetric offsets cancel to recover m; because the matrix product equals the sum of colu…",
       "url": "09_source-tracking.html#eq-9-17",
       "kw": "9-17 (9-17) eq-9-17 vec y = i=0 2L W i (m) y i, S y= i=0 2L W i (c) i i , P sy = i=0 2L W i (c) i i .",
       "ch": "Chapter 9 · Sound Source Tracking"
@@ -12669,7 +12669,7 @@
       "t": "eq",
       "id": "eq-9-19",
       "title": "Eq. (9-19) · IMM: Interacting Mixing Before Prediction and Update [★★ Advanced]",
-      "sub": "Step 2: Backward Mixing and Mode Probability Updates. Indoor speakers alternate between standing and brisk wa…",
+      "sub": "and invokes Lemma 9-1 to mix its initial state (ŝ_j⁰,P_j⁰):",
       "url": "09_source-tracking.html#eq-9-19",
       "kw": "9-19 (9-19) eq-9-19 c j = i=1 M mu i T ij , mu i|j = mu i T ij c j , vec s j 0 = i=1 M mu i|j vec s i, delta ij = vec s i- vec s j 0, P j 0= i=1 M mu i|j (P i+ delta ij delta ij ).",
       "ch": "Chapter 9 · Sound Source Tracking"
@@ -12687,9 +12687,9 @@
       "t": "eq",
       "id": "eq-9-21",
       "title": "Eq. (9-21) · Mode Likelihood Normalization, Coasting Through Dropouts, and Bias Boundaries in IMM [★★ Advanced]",
-      "sub": "In Eq. (9-20), L_j must be the full normalized density including its prefactor, evaluated stably in the log d…",
+      "sub": "In Eq. (9-20), L_j must be the full normalized density including its prefactor. To prevent floating-point und…",
       "url": "09_source-tracking.html#eq-9-21",
-      "kw": "9-21 (9-21) eq-9-21 j= ln L j=- 1 2 ln (2 pi S j)- nu j 2 2S j , ln a j= ln c j+ j, mu j += exp ! ( ln a j- ln k a k ).",
+      "kw": "9-21 (9-21) eq-9-21 j= ln L j=- 1 2 ln (2 pi S j)- nu j 2 2S j , ln a j= ln c j+ j, m= max k ln a k, mu j += exp ! ( ln a j-m- ln k e ln a k-m ).",
       "ch": "Chapter 9 · Sound Source Tracking"
     },
     {
@@ -12714,7 +12714,7 @@
       "t": "eq",
       "id": "eq-9-24",
       "title": "Eq. (9-24) · 3-D Directions: Known Pose, Tangent Planes, and Spherical Distributions [★★★ Specialized]",
-      "sub": "Normalizing a nonzero 3-D vector v (r=‖v‖_2) to u=v/r via the quotient rule gives the orthogonal tangent-plan…",
+      "sub": "Normalizing a nonzero 3-D vector v (r=‖v‖_2) to u=v/r: differentiating r²=vᵀ v gives 2r dr=2vᵀ dv, hence dr=(…",
       "url": "09_source-tracking.html#eq-9-24",
       "kw": "9-24 (9-24) eq-9-24 du=J ,dv, J= I-uu r , C u vJ .",
       "ch": "Chapter 9 · Sound Source Tracking"
@@ -12741,7 +12741,7 @@
       "t": "eq",
       "id": "eq-9-27",
       "title": "Eq. (9-27) · 3-D Directions: Known Pose, Tangent Planes, and Spherical Distributions [★★★ Specialized]",
-      "sub": "Multiplying prior vMF(m_0,k_0) by directional likelihood ∝exp(k_yyᵀ u) yields the closed-form conjugate poste…",
+      "sub": "Intuitively, for a small angle δ between u and m, mᵀ u=cosδ≈ 1-δ²/2 so e^(km^ᵀu)∝ e^(-kδ^2/2): concentration…",
       "url": "09_source-tracking.html#eq-9-27",
       "kw": "9-27 (9-27) eq-9-27 eta +=k 0m 0+k yy, k += | eta + | 2, m += eta +/k +,",
       "ch": "Chapter 9 · Sound Source Tracking"
@@ -13893,7 +13893,7 @@
       "t": "eq",
       "id": "eq-10-4",
       "title": "Eq. (10-4) · 10.2 Acoustic Pickup, Synchronization, and Gain Staging",
-      "sub": "Whenever the true output magnitude fits inside B-bit representation, the unique residue modulo 2^B equals the…",
+      "sub": "and the linear-phase slope of e^(-jωN(RM-1)/2) directly yields N-stage group delay τ_g=N(RM-1)/(2f_PDM). Summ…",
       "url": "10_engineering-practice.html#eq-10-4",
       "kw": "10-4 (10-4) eq-10-4 H CIC (z) = ( 1-z -RM 1-z -1 ) N, B max =B in + N log 2(RM) , | H CIC (f) | = | sin ( pi fRM/f PDM ) RM sin ( pi f/f PDM ) | N, tau g = N(RM-1) 2f PDM .",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -14028,7 +14028,7 @@
       "t": "eq",
       "id": "eq-10-19",
       "title": "Eq. (10-19) · Multiplication, Wide Accumulation, and Rounding in Q1.15 [★★ Advanced]",
-      "sub": "For Q1.15 vectors X_i,H_i∈[-32768,32767], each integer product X_i H_i has 30 fractional bits (Q2.30). q15dot…",
+      "sub": "For Q1.15 vectors X_i,H_i∈[-32768,32767], multiplying two 16-bit signed numbers gives a 32-bit integer whose…",
       "url": "10_engineering-practice.html#eq-10-19",
       "kw": "10-19 (10-19) eq-10-19 A = i X iH i, y real =A/2 30 , q =rne(A/2 15 ), Y =sat 16 (q).",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -14100,7 +14100,7 @@
       "t": "eq",
       "id": "eq-10-27",
       "title": "Eq. (10-27) · Known Faulty Microphones: Synchronously Subsetting Observations, Target Vectors, and Covariances",
-      "sub": "3. Low-frequency inter-channel Magnitude-Squared Coherence (MSC) check: On compact arrays, monitor neighborin…",
+      "sub": "and monitor neighboring-mic sample MSC:",
       "url": "10_engineering-practice.html#eq-10-27",
       "kw": "10-27 (10-27) eq-10-27 gamma mk 2(f) = | S mk (f) | 2 S mm (f) , S kk (f) .",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -15144,7 +15144,7 @@
       "t": "eq",
       "id": "eq-11-2",
       "title": "Eq. (11-2) · Scenario Condition Shifts and Smart Automotive Cabin Hard Boundaries",
-      "sub": "- Headrest zone isolation LCR and the ICC 0 with illustrative relative pressure ratio 0<g<1 at the ear. Facto…",
+      "sub": "Assuming illustrative relative pressure ratio 0<g<1 at the ear and factoring out direct-wave phase, the Local…",
       "url": "11_selection-guide.html#eq-11-2",
       "kw": "11-2 (11-2) eq-11-2 LCR z,q = 10 log 10 ! ( P z z P z q ), |H ICC (f) | 2 = |1 + g ,e -j2 pi f Delta Rx | 2 = 1 + g 2 + 2g cos ! (2 pi f Delta Rx ), f m = 2m + 1 2 Delta Rx , m = 0",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
@@ -15207,7 +15207,7 @@
       "t": "eq",
       "id": "eq-11-9",
       "title": "Eq. (11-9) · 11.5.4 Even Among Qualified Candidates, There May Be No Unique Best Choice [★★ Advanced]",
-      "sub": "Balanced solutions inside non-convex dents can be reached via an ε-constraint (e.g., minimize Metric 1 subjec…",
+      "sub": "Fixing an ideal reference point z^⋆ (each component ≤ min_(x∈ F) f_j(x)), positive scales s_j > 0, and positi…",
       "url": "11_selection-guide.html#eq-11-9",
       "kw": "11-9 (11-9) eq-11-9 J Cheb (x; , vec w, vec z ) = max 1 j M w j , f j(x) - z j s j , x = min x F max 1 j M w j , f j(x) - z j s j .",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
@@ -15225,7 +15225,7 @@
       "t": "eq",
       "id": "eq-11-11",
       "title": "Eq. (11-11) · 11.5.6 Comparing Candidates Under Unknown Deployment Composition [★★ Advanced]",
-      "sub": "Equation (11-10) uses a fixed set of scenario weights ω = (ω_1, …, ω_J)ᵀ. When those weights describe deploym…",
+      "sub": "Alternatively, a team may cap worst-case error in every single scenario. These two goals lead to worst-case r…",
       "url": "11_selection-guide.html#eq-11-11",
       "kw": "11-11 (11-11) eq-11-11 R(x) = max vec omega W j=1 J omega j e j(x) J=2 = ; max ! J(x; q -), , J(x; q +) , S(x) = max 1 j J e j(x).",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
@@ -15711,7 +15711,7 @@
       "t": "ex",
       "id": "e11-21",
       "title": "E11-21: Automotive Multi-Zone Bus Synchronization, Headrest Beamforming, and Double-Talk Protection",
-      "sub": "In the horizontal plane of a smart cabin, the driver's mouth sits at s_D=(-0.35,0) m and the front passenger's mouth sits at s_P=…",
+      "sub": "In the cabin horizontal plane, set the origin at the center console with +x pointing right toward the front passenger and +y poin…",
       "url": "11_selection-guide.html#e11-21",
       "kw": "E11-21 e11-21 E11-21: Automotive Multi-Zone Bus Synchronization, Headrest Beamforming, and Double-Talk Protection",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
@@ -16719,7 +16719,7 @@
       "t": "eq",
       "id": "eq-12-27",
       "title": "Eq. (12-27) · Full-CSM and Diagonal-Removed CLEAN-SC Formulas Are Not Interchangeable [★★★ Specialized]",
-      "sub": "Choosing positive real phase gauge w_DR,pᴴh = √(1+w_DR,pᴴD_hw_DR,p) and substituting back yields Sijtsma's co…",
+      "sub": "Substituting the positive real gauge w_DR,pᴴh = √(1+w_DR,pᴴD_hw_DR,p) back into Line 1 yields Sijtsma's coupl…",
       "url": "12_acoustic-imaging.html#eq-12-27",
       "kw": "12-27 (12-27) eq-12-27 vec h= D trim vec w DR,p /B+ D vec h vec w DR,p 1+ vec w DR,p H D vec h vec w DR,p .",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -18006,7 +18006,7 @@
       "t": "eq",
       "id": "eq-13-14",
       "title": "Eq. (13-14) · Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem [★★ Advanced]",
-      "sub": "Node u extracts the Q × Q self-block G_uuⁱ⁺¹ acting on its own old stream z_uⁱ, aligns F_uⁱ via F_uⁱG_uuⁱ⁺¹,…",
+      "sub": "Node u extracts the Q × Q self-block G_uuⁱ⁺¹ acting on its own old stream z_uⁱ. Intuitively, G_uuⁱ⁺¹ is the o…",
       "url": "13_distributed-enhancement.html#eq-13-14",
       "kw": "13-14 (13-14) eq-13-14 F u i+1 =(1- alpha i) F u i G uu i+1 + alpha i F u( F v i ).",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
@@ -19257,7 +19257,7 @@
       "t": "eq",
       "id": "eq-14-11",
       "title": "Eq. (14-11) · Pressure–Velocity Phase and Sign Conventions Under Euler's Momentum Equation",
-      "sub": "Splitting complex intensity I_c = 1/2p*u = I_a + jI_r separates two physical motions: active intensity I_a be…",
+      "sub": "Splitting complex intensity I_c = 1/2p*u = I_a + jI_r separates two familiar wave behaviors. In a traveling w…",
       "url": "14_spatial-wearable-arrays.html#eq-14-11",
       "kw": "14-11 (14-11) eq-14-11 vec I a = 1 2 Re p * vec u , vec I r = 1 2 Im p * vec u , E = |p| 2 4 rho 0 c 2 + rho 0 | vec u | 2 2 4 .",
       "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
@@ -20472,7 +20472,7 @@
       "t": "eq",
       "id": "eq-15-25",
       "title": "Eq. (15-25) · Log-Odds Bayesian Fusion of Spatial Phase Difference and Voiceprint Similarity",
-      "sub": "Let π_s ∈ (0, 1) be speaker s's prior activity probability. Denote the spatial phase-alignment cosine by c_s,…",
+      "sub": "Taking natural logarithms turns the product into a sum; under exponential-family likelihoods, the two log-lik…",
       "url": "15_target-extraction-diarization.html#eq-15-25",
       "kw": "15-25 (15-25) eq-15-25 eta s, = ln ! ( pi s 1- pi s ) + kappa sp ( c s, sp - tau sp ) + kappa emb ( c s, emb - tau emb ),",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
@@ -25818,7 +25818,7 @@
       "t": "term",
       "id": "term-002",
       "title": "Constant Overlap-Add (COLA)",
-      "sub": "Requires shifted products of analysis and synthesis windows to sum to a non-zero constant across the steady time axis (Σ_ℓ w_syn[n-ℓ H]w_ana[n-ℓ H]=C), yieldin…",
+      "sub": "When slicing audio into windowed frames and stitching them back together, overlapping windows must sum to a flat constant everywhere so playback volume does no…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "COLA Constant Overlap-Add Signal Processing and Mathematical Foundations",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26169,7 +26169,7 @@
       "t": "term",
       "id": "term-041",
       "title": "Multiple-Input/Output Inverse Theorem (MINT)",
-      "sub": "Write the finite room transfer functions as polynomials in the delay variable q=z⁻¹. A causal FIR bank can produce an undelayed unit impulse when the channels…",
+      "sub": "A single microphone usually cannot stably invert room reverberation because room zeros fall outside the unit circle, yet multiple microphones can combine finit…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "MINT Multiple-Input Output Inverse Theorem Adaptive Filtering, Enhancement, and Separation",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26250,7 +26250,7 @@
       "t": "term",
       "id": "term-050",
       "title": "FastMNMF",
-      "sub": "Accelerates MNMF dramatically by constraining all sources' spatial covariance matrices at each frequency bin to be jointly diagonalizable by a shared nonsingul…",
+      "sub": "Standard MNMF spends heavy compute inverting large per-source spatial matrices at every bin; FastMNMF assumes all sources' spatial matrices can be diagonalized…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "FastMNMF Adaptive Filtering, Enhancement, and Separation",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26259,7 +26259,7 @@
       "t": "term",
       "id": "term-051",
       "title": "Complex Angular Central Gaussian Mixture Model (cACGMM)",
-      "sub": "Models unit-norm-normalized multi-channel complex directional vectors via a mixture distribution, using the EM algorithm to estimate per-source time–frequency…",
+      "sub": "Strips away loudness swings from each time–frequency snapshot so only inter-microphone directional ratios remain, then clusters those directional vectors to as…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "cACGMM Complex Angular Central Gaussian Mixture Model Adaptive Filtering, Enhancement, and Separation",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26313,7 +26313,7 @@
       "t": "term",
       "id": "term-057",
       "title": "Convolutive-Transfer-Function Invariant SDR (CI-SDR)",
-      "sub": "Extends SI-SDR's single-scalar projection to orthogonal projection onto a short causal FIR Toeplitz subspace, tolerating benign fractional delays and short lin…",
+      "sub": "Whereas standard SI-SDR penalizes even a one-sample shift or mild tonal tilt as severe distortion, CI-SDR allows a tiny linear filter to align the reference be…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "CI-SDR Convolutive-Transfer-Function Invariant SDR SDR Adaptive Filtering, Enhancement, and Separation",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26331,7 +26331,7 @@
       "t": "term",
       "id": "term-059",
       "title": "Generalized Eigenvalue Decomposition (GEVD)",
-      "sub": "Jointly diagonalizes mixture and noise spatial covariances in the metric of the noise covariance. GEVD-MWF performs low-rank target covariance reconstruction f…",
+      "sub": "Acts like putting on glasses that flatten background noise to uniform brightness before spotting the strongest target direction, splitting the mixture into cle…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "GEVD Generalized Eigenvalue Decomposition Adaptive Filtering, Enhancement, and Separation",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26493,7 +26493,7 @@
       "t": "term",
       "id": "term-077",
       "title": "Cramér–Rao Lower Bound (CRLB / CRB)",
-      "sub": "Under a specified observation probability model and standard regularity conditions, the theoretical matrix lower bound on the error covariance of any unbiased…",
+      "sub": "Draws a physical precision ceiling telling you the tightest accuracy any unbiased estimator can possibly reach for a given microphone count, snapshot duration,…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "CRLB CRB Cramér–Rao Lower Bound Beamforming and Array Metrics",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26601,7 +26601,7 @@
       "t": "term",
       "id": "term-089",
       "title": "Difference Coarray",
-      "sub": "Set of all signed spatial vector differences r_m-r_(m') between physical sensor coordinates. Under mutually uncorrelated quasi-stationary sources and matched s…",
+      "sub": "Collects every pairwise spacing vector between physical microphones and lines them up into a longer \"virtual array\" in second-order correlation space to resolv…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "Difference Coarray Beamforming and Array Metrics",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26637,7 +26637,7 @@
       "t": "term",
       "id": "term-093",
       "title": "W-Disjoint Orthogonality (WDO)",
-      "sub": "Approximate assumption that high-energy STFT supports of distinct speech sources rarely overlap, leaving each time–frequency cell dominated by at most one talk…",
+      "sub": "When two people speak at once, most tiny tiles on a fine time–frequency spectrogram are dominated by only one voice—like two drawings occupying different pixel…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "WDO W-Disjoint Orthogonality Beamforming and Array Metrics",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26655,7 +26655,7 @@
       "t": "term",
       "id": "term-095",
       "title": "Directional Audio Coding (DirAC)",
-      "sub": "Parametric spatial audio representation estimating instantaneous active intensity, energy density, DOA, and diffuseness ψ∈[0,1] from FOA pressure and velocity…",
+      "sub": "Splits the surrounding sound field in every frequency band into two accounts—direct sound coming from a clear bearing and diffuse ambiance arriving from all ar…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "DirAC Directional Audio Coding Beamforming and Array Metrics",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26952,7 +26952,7 @@
       "t": "term",
       "id": "term-128",
       "title": "Labeled Multi-Bernoulli (LMB) Filter",
-      "sub": "Random Finite Set multi-target tracker directly propagating labeled existence probabilities and spatial densities to maintain track identities natively (§9.3)",
+      "sub": "Assigns every candidate talker in the room a numbered \"ID card\" and updates both whether that person is still present and where they are at every frame, elimin…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "LMB Labeled Multi-Bernoulli Filter Localization and Tracking",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26988,7 +26988,7 @@
       "t": "term",
       "id": "term-132",
       "title": "Probability Hypothesis Density (PHD) Filter",
-      "sub": "Propagates the first-order intensity function D(x) of a multi-target point process within the Random Finite Set (RFS) framework. Integrating D(x) over any spat…",
+      "sub": "Instead of assigning fixed IDs as talkers enter and leave, maintains a continuously updated \"crowd heat map\" over space whose integral over any region tells yo…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "PHD Probability Hypothesis Density Filter Localization and Tracking",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -26997,7 +26997,7 @@
       "t": "term",
       "id": "term-133",
       "title": "Optimal Sub-Pattern Assignment (OSPA)",
-      "sub": "Unified multi-target tracking metric jointly penalizing spatial localization error and cardinality (missed-target or false-track) mismatches (§9.3.3, §10.5)",
+      "sub": "A combined multi-target tracking scorecard that deducts points both for angular localization error and for missed or extra false tracks, judging accuracy and c…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "OSPA Optimal Sub-Pattern Assignment Localization and Tracking",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"

@@ -27,7 +27,7 @@ Acoustic Echo Cancellation (AEC) exploits a known loudspeaker playback reference
 
 Weighted Prediction Error (WPE) acts directly on that observation: in the Short-Time Fourier Transform (STFT) domain, linearly predict the current frame's late reverberation tail from past frames and subtract it, leaving a **guard delay $\Delta$** between the current frame and the predictor history so the talker's own direct vowels are not canceled along with the tail.
 
-Before touching equations, spend one minute with the **Real Conference-Room Reverberation Clinic (Group G06, real LibriSpeech female speech convolved with the real REVERB 2014 (OpenSLR SLR28) large-room 8-mic RIR, measured $T_{60}=0.746\ \mathrm{s}$, 16 kHz, 3.6 s, shared export gain)** to hear the single-mic ceiling, the 4-mic MIMO jump, and the damage of an overly small $\Delta$:
+Before touching equations, spend one minute with the **Real Conference-Room Reverberation Clinic (Group G06)**—real LibriSpeech female speech convolved with the real REVERB 2014 / OpenSLR SLR28 large-room 8-mic RIR ($T_{60}=0.746\ \mathrm{s}$, 16 kHz, 3.6 s, shared export gain)—to hear the single-mic ceiling, the 4-mic MIMO jump, and the damage of an overly small $\Delta$:
 
 - [Dry Speech Reference: Anechoic Original (Crisp Articulation)](../assets/real_audio_clinic/audio/g06_dry_ref.wav)
 - [Real Large-Room 1-Mic Reverb ($T_{60}=0.746\ \mathrm{s}$, measured SI-SDR `−17.14 dB`)](../assets/real_audio_clinic/audio/g06_reverb_1mic.wav)
@@ -35,7 +35,11 @@ Before touching equations, spend one minute with the **Real Conference-Room Reve
 - [4-Mic MIMO-WPE ($\Delta=3$ frames / $24\ \mathrm{ms}$, measured SI-SDR `−12.67 dB`, `+4.47 dB` gain over reverb)](../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav)
 - [Too-Small Delay Counterexample ($\Delta=1$ frame / $8\ \mathrm{ms}$, measured SI-SDR `−18.62 dB`, hollowed vowels)](../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav)
 
-Listening to these five matched clips clarifies the spectrogram trade-off you will inspect in [§7.2 Figure 20](#fig-20): a single microphone has limited degrees of freedom and trims pause tails modestly, whereas 4-mic MIMO-WPE pools cross-channel history to raise real-room SI-SDR from `-17.14 dB` to `-12.67 dB` while preserving natural voice fullness. To test those limits interactively, open the zero-install [Blind Dereverberation (WPE) Lab](../assets/readme/lab/wpe-lab.html) (click the top-right English toggle, or append `?lang=en` when served locally) and switch among the three presets—*Recommended (T60=0.6s, Δ=3, K=6)*, *Counterexample: Δ=0 Eats Direct Vowels*, and *Oversized Δ Misses Early Tail*—or drag $T_{60}$, taps $K$, and guard delay $\Delta$ manually to watch the predictor eat into direct vowels.
+> **Why are both reverberant and dereverberated SI-SDR values negative here?** A real large-room RIR adds dense early reflections and phase coloration. Under single-scalar alignment against an anechoic reference, early reflections not strictly in phase with the direct arrival count as error, pulling absolute scores below zero. Read matched relative gains (`+1.14 dB` mono, `+4.47 dB` 4-mic) alongside listening clarity rather than treating negative values as failure.
+
+Listening to these five matched clips clarifies the spectrogram trade-off you will inspect in [§7.2 Figure 20](#fig-20): a single microphone has limited degrees of freedom and trims pause tails modestly, whereas 4-mic MIMO-WPE pools cross-channel history to raise real-room SI-SDR from `-17.14 dB` to `-12.67 dB` while preserving voice fullness.
+
+To test those limits interactively, open the zero-install [Blind Dereverberation (WPE) Lab](../assets/readme/lab/wpe-lab.html) (click the top-right English toggle, or append `?lang=en` when served locally) and switch presets—*Recommended*, *Δ=0 Eats Direct Vowels*, and *Oversized Δ Misses Early Tail*—or drag $T_{60}$, $K$, and $\Delta$ manually.
 
 <a id="fig-149"></a>![Figure 149: Room impulse response three-zone cut and WPE guard delay / prediction taps mapping](../figures_en/fig149_rir_wpe_delay_taps.png)
 
@@ -117,10 +121,14 @@ Verify each symbol and convention in Eq. (7-1):
 - $G(k)$ is the complex tap at lag $k$, multiplying $X(n-k)$ via its **complex conjugate $G^*(k)$** so that vector inner product $\vec g^H\vec x(n)$ matches $\vec w^H\vec x$ in Chapter 5 beamforming;
 - Summing $K$ terms from $k=\Delta$ to $\Delta+K-1$ skips the $\Delta-1$ guard frames $n-1,\dots,n-\Delta+1$ and regresses on the $K$ earlier frames; $\Delta$ and $K$ must be chosen jointly with hop size, utterance duration, and distortion tolerance.
 
+Two intuitive questions often arise at Eq. (7-1). First, **past frames $X(n-k)$ already contain reverberation, so does subtracting them double-count echoes?** An ideal exponential decay resolves this: if $X(n)=s(n)+aX(n-1)$, unrolling $\Delta$ steps yields $X(n)=s(n)+a s(n-1)+\dots+a^{\Delta-1}s(n-\Delta+1)+a^\Delta X(n-\Delta)$. The entire infinite tail past lag $\Delta$ sits neatly packaged inside $X(n-\Delta)$, so subtracting $a^\Delta X(n-\Delta)$ trims the whole late tail in one shot while leaving direct sound and early reflections intact.
+
+Second, the **conjugate star $G^*(k)$** is purely a complex inner-product convention rather than extra physics. Writing $\vec g^H\vec x(n)$ matches Chapter 5 beamforming notation so complex calculus rules carry over seamlessly, as long as estimation and filtering share the same conjugation convention.
+
 Why preserve the first $\approx 30$–$50\ \mathrm{ms}$ of early reflections while targeting late tails past $50\ \mathrm{ms}$? Three coupled mechanisms explain this boundary:
 
 - **Haas / precedence effect**: As illustrated in the three-stage RIR anatomy of [Chapter 2 §2.4 Fig. 92](02_basics-signal-model.md#sec-2-4), sparse early reflections arriving within $\approx 30$–$50\ \mathrm{ms}$ after direct sound fuse perceptually with the direct arrival, boosting loudness and syllabic SNR; dense late reflections past $\approx 50\ \mathrm{ms}$ smear across subsequent syllable onsets and consonant boundaries.
-- **Clarity index $C_{50}$ and Modulation Transfer Function (MTF / STI)**: Room acoustics and REVERB benchmarks score early-to-late energy via **clarity index $C_{50}$** (direct arrival at $t=0$), while Schroeder's diffuse-field **Modulation Transfer Function (MTF)** describes how reverberation low-pass flattens $1$–$12\ \mathrm{Hz}$ syllabic modulations $f_{\mathrm{mod}}$. The denominator constant $6\ln 10\approx 13.82$ comes directly from the $-60\ \mathrm{dB}$ decay definition: dropping acoustic energy to $10^{-6}=e^{-6\ln 10}$ over $T_{60}$ gives exponential energy decay $e^{-(6\ln 10)t/T_{60}}$, whose normalized Fourier magnitude yields the noiseless MTF:
+- **Clarity index $C_{50}$ and Modulation Transfer Function (MTF / STI)**: Room acoustics and REVERB benchmarks score early-to-late energy via **clarity index $C_{50}$** (direct arrival at $t=0$), while Schroeder's diffuse-field **Modulation Transfer Function (MTF)** describes how reverberation flattens speech envelope modulations. Here $f_{\mathrm{mod}}$ is the syllabic envelope rate—conversational speech runs around $3$–$5$ syllables per second ($f_{\mathrm{mod}}\approx 4\ \mathrm{Hz}$). Setting energy decay rate $\gamma=6\ln 10/T_{60}\approx 13.82/T_{60}$ (so energy drops to $10^{-6}=e^{-6\ln 10}$ over $T_{60}$), taking the Fourier integral of normalized energy impulse response $\gamma e^{-\gamma t}$ gives $\int_0^\infty \gamma e^{-\gamma t}e^{-\mathrm{j}2\pi f_{\mathrm{mod}}t}\,\mathrm{d}t=\gamma/(\gamma+\mathrm{j}2\pi f_{\mathrm{mod}})$, whose magnitude yields the noiseless MTF:
 
 $$\begin{aligned}
 C_{50}&=10\log_{10}\frac{\int_0^{0.05}h^2(t)\,\mathrm{d}t}
@@ -271,7 +279,7 @@ Because $H$ denotes conjugate transpose, $\vec g^H\vec x(n)$ expands to $\sum_{k
 
 This separation—"time-invariant room filter plus time-varying speech variance"—is the physical root of WPE's inverse-power weighting (original derivation in [Nakatani et al., 2010](https://doi.org/10.1109/TASL.2010.2052251); concise summary in [Kinoshita et al., 2017, §3.1 Eqs. (8)–(12)](https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf)).
 
-To form a likelihood, assign a probability law to complex residual $E(n)$. Writing $E=a+\mathrm{j}b$ with independent zero-mean real Gaussian parts $a,b\sim\mathcal N(0,\lambda/2)$ gives total variance $\mathbb{E}[|E|^2]=\mathbb{E}[a^2]+\mathbb{E}[b^2]=\lambda$ and zero pseudo-variance $\mathbb{E}[E^2]=0$.
+To form a likelihood, assign a probability law to complex residual $E(n)$. Writing $E=a+\mathrm{j}b$ with independent zero-mean real Gaussian parts $a,b\sim\mathcal N(0,\lambda/2)$ gives total variance $\mathbb{E}[|E|^2]=\mathbb{E}[a^2]+\mathbb{E}[b^2]=\lambda$. Expanding $E^2=(a^2-b^2)+\mathrm{j}\,2ab$ shows why the pseudo-variance vanishes: equal variance and independence give $\mathbb{E}[E^2]=(\lambda/2-\lambda/2)+\mathrm{j}\cdot 0=0$, meaning the distribution has no elliptical tilt in the complex plane and stays invariant under phase rotation.
 
 This phase-invariant law is the **circularly symmetric (proper) complex Gaussian distribution** (see [Chapter 0 §0.5](00_math-foundations.md#sec-0-5)), with density
 
@@ -305,9 +313,13 @@ $$L=\prod_{n\in\mathcal V}
 
 Equation (7-5) does **not** assume observed frames $X(n)$ are mutually independent: past frames enter the conditional mean $\vec g^H\vec x(n)$ explicitly, so the chain rule factors the joint density into conditional innovation densities.
 
-Now check a decisive probabilistic safeguard: **why does the change-of-variables Jacobian from observations to residuals equal $1$?** If we simply minimized residual energy—or allowed current-frame weight $g_0$ to vary freely—the optimizer could shrink all weights to zero and collapse the signal into a trivial all-zero solution.
+Now check a decisive probabilistic safeguard: **why does the change-of-variables Jacobian from observations to residuals equal $1$?** Writing out $3$ frames with a single tap ($K=1$) and $\Delta=1$ makes this transparent: $E(1)=X(1)$, $E(2)=X(2)-g^*X(1)$, and $E(3)=X(3)-g^*X(2)$ form the matrix map
 
-Because guard delay satisfies $\Delta\ge 1$ and the coefficient on current frame $X(n)$ is pinned to $1$, the linear map $E(n)=X(n)-\vec g^H\vec x(n)$ forms a **unit lower-triangular matrix** with ones down the diagonal. Geometrically, it only shears space without shrinking volume, so its Jacobian determinant is identically $1$: the conditional density of the observations equals the residual density exactly, letting us maximize residual likelihood while ruling out the trivial zero collapse.
+$$\begin{bmatrix}E(1)\\E(2)\\E(3)\end{bmatrix}
+=\begin{bmatrix}1&0&0\\-g^*&1&0\\0&-g^*&1\end{bmatrix}
+\begin{bmatrix}X(1)\\X(2)\\X(3)\end{bmatrix}.$$
+
+Whenever $\Delta\ge 1$ and the current-frame weight is pinned to $1$, the map is a **unit lower-triangular matrix** whose determinant equals $1\times 1\times 1=1$. Geometrically, it shears space without shrinking volume, so observation likelihood equals residual likelihood exactly and blocks trivial zero collapse. By contrast, setting $\Delta=0$ with free weight $g_0^*$ changes every diagonal entry to $1-g_0^*$ (determinant $(1-g_0^*)^3$), letting $g_0^*=1$ erase all direct speech into a singular zero solution.
 
 Taking $-\ln L$ turns the product in Eq. (7-5) into a sum:
 
@@ -420,7 +432,9 @@ $$\begin{aligned}
 
 Whenever $a_n<\lambda_{\min}$, $f'(\lambda)>0$ across $[\lambda_{\min},+\infty)$, so $\lambda_{\min}$ is the exact constrained minimizer. Some implementations also smooth $|E(n)|^2$ across adjacent frames with a moving average to reflect speech-envelope continuity; because that alters the prior, the unpenalized likelihood Eq. (7-6) is no longer guaranteed to decrease at every step (Exercise [E07-09](#e07-09)).
 
-More broadly, [Jukić, van Waterschoot, Gerkmann & Doclo (*IEEE/ACM TASLP*, 2015)](https://doi.org/10.1109/TASLP.2015.2438549) unified WPE inside $\ell_p$-norm sparse linear prediction via iteratively reweighted least squares (IRLS). The probabilistic bridge is direct: modeling the early-speech residual by a complex Generalized Gaussian Distribution (GGD), $p(E)\propto \exp(-|E|^p/\beta)$, turns maximum likelihood into minimizing $\sum_n |E(n)|^p$. Factoring $|E(n)|^p=|E(n)|^{p-2}|E(n)|^2$ and freezing the previous-iteration weights $w(n)=(|E(n)|^2+\lambda_{\min})^{p/2-1}$ reduces each iteration to closed-form IRLS weighted least squares—linking ordinary least squares ($p=2$, constant weights), sparse $\ell_p$ prediction ($0<p\le 1$, down-weighting strong speech peaks), and standard time-varying Gaussian WPE ($1/(|E(n)|^2+\lambda_{\min})$) as the $p\to 0$ log-sparse limit.
+More broadly, [Jukić, van Waterschoot, Gerkmann & Doclo (*IEEE/ACM TASLP*, 2015)](https://doi.org/10.1109/TASLP.2015.2438549) unified WPE inside $\ell_p$-norm sparse linear prediction via iteratively reweighted least squares (IRLS). Modeling the early-speech residual by a complex Generalized Gaussian Distribution (GGD), $p(E)\propto \exp(-|E|^p/\beta)$, turns maximum likelihood into minimizing $\sum_n |E(n)|^p$. Factoring $|E(n)|^p=|E(n)|^{p-2}|E(n)|^2$ and freezing previous weights $w(n)=(|E(n)|^2+\lambda_{\min})^{p/2-1}$ reduces each iteration to closed-form IRLS weighted least squares.
+
+One parameter axis links three regimes: $p=2$ gives unweighted OLS, $0<p\le 1$ down-weights strong speech peaks via sparse $\ell_p$ penalties, and by the calculus limit $\lim_{p\to 0}\frac{|E|^p-1}{p}=\ln|E|$, letting $p\to 0$ transitions smoothly to a logarithmic penalty $\ln|E|^2$ whose weight exponent $p/2-1$ lands at $-1$—recovering standard WPE inverse-power weights $1/(|E(n)|^2+\lambda_{\min})$.
 
 [Section 7.3](#sec-7-3) extends this alternating procedure to multiple channels. [Figure 99](#fig-99) labels frames by $t$ and frequency bins by $f$ to show how the two steps alternate and how the variance sets the weights.
 
@@ -483,7 +497,7 @@ L_Q(Y)&=10\log_{10}\frac{Q(Y)}{T(Y)}.
 
 Here $L_Q$ improves from $-17.56\ \mathrm{dB}$ (reverberant) to $-20.13\ \mathrm{dB}$ (WPE output, a $2.57\ \mathrm{dB}$ gain). Absolute quiet-region energy $Q(Y)$ drops from $11884.24$ to $4119.55$ ($4.60\ \mathrm{dB}$), differing from $L_Q$ because total energy $T(Y)$ also falls from $677482.17$ to $424136.95$.
 
-Next score active-segment fidelity over $\mathcal A$. Vectorizing candidate and clean-reference entries over $\mathcal A$ into $\vec y$ and $\vec s$ and fitting one global complex scalar gain $a$ (removing only uniform scaling and global phase) defines Normalized Mean Squared Error (NMSE):
+Next score active-segment fidelity over $\mathcal A$. Vectorizing candidate and clean-reference entries over $\mathcal A$ into $\vec y$ and $\vec s$, fit one global complex scalar gain $a=\vec y^H\vec s/\|\vec y\|_2^2$ minimizing $\|a\vec y-\vec s\|_2^2$ (denominator $\vec y^H\vec y=\|\vec y\|_2^2$, removing only uniform scaling and global phase) and normalize by $\|\vec s\|_2^2$ to define Normalized Mean Squared Error (NMSE):
 
 $$\begin{aligned}
 a&=\frac{\vec y^H\vec s}{\vec y^H\vec y},\\
@@ -503,7 +517,9 @@ At first glance, readers may wonder why active-segment NMSE slipped by $0.97\ \m
 
 #### Matrix Layout of the Multi-Output Predictor
 
-A single microphone can only exploit single-channel autocorrelation, whose predictive power fades quickly as guard delay grows. A microphone array samples the reverberant field simultaneously across multiple positions, providing richer cross-channel degrees of freedom—just as MINT reveals in [§7.6](#sec-7-6). Multiple-Input Multiple-Output (MIMO) WPE (Yoshioka & Nakatani, 2012) predicts frame $n$ on microphone $m$ ($m=1,\dots,M$) as a linear combination of past frames across **all $M$ microphones** over $K$ lags.
+A single microphone relies solely on single-channel autocorrelation, whose predictive power fades as guard delay grows. In a real room, wall reflections create distinct standing-wave notches across space: where one microphone falls into a deep frequency null, another centimeters away sits near a peak.
+
+Sampling the reverberant field across multiple positions lets channels fill each other's spectral nulls, unlocking richer degrees of freedom—just as MINT reveals in [§7.6](#sec-7-6). Multiple-Input Multiple-Output (MIMO) WPE (Yoshioka & Nakatani, 2012) predicts frame $n$ on mic $m$ ($m=1,\dots,M$) linearly from past frames across **all $M$ microphones** over $K$ lags.
 
 Suppressing bin index $f$, write the cross-channel prediction contribution $b_{m,k}(n)$ from all $M$ microphones at lag $k$ toward output channel $m$. We index $G_{m',m}(k)$ with historical input channel $m'$ first and output channel $m$ second—matching entry $(m',m)$ of lag subblock $\mathbf G_k\in\mathbb{C}^{M\times M}$ in Eq. (7-14) so $(\mathbf G_k^H)_{m,m'}=G^*_{m',m}(k)$ directly:
 
@@ -535,6 +551,18 @@ $$\begin{aligned}
 \vec E_n&=\vec X_n-\mathbf G^H\vec q_n.
 \end{aligned}\tag{7-14}$$
 
+Writing out the minimal multichannel case $M=2,K=1$ as an explicit $2\times 2$ matrix makes cross-channel coupling concrete: with $\vec q_n=\begin{bmatrix}X_1(n-\Delta)\\X_2(n-\Delta)\end{bmatrix}$ and $\mathbf G=\begin{bmatrix}G_{11}&G_{12}\\G_{21}&G_{22}\end{bmatrix}$, conjugate transposition gives
+
+$$\mathbf G^H\vec q_n
+=\begin{bmatrix}G_{11}^*&G_{21}^*\\G_{12}^*&G_{22}^*\end{bmatrix}
+\begin{bmatrix}X_1(n-\Delta)\\X_2(n-\Delta)\end{bmatrix}
+=\begin{bmatrix}
+G_{11}^*X_1(n-\Delta)+G_{21}^*X_2(n-\Delta)\\
+G_{12}^*X_1(n-\Delta)+G_{22}^*X_2(n-\Delta)
+\end{bmatrix}.$$
+
+Row 1 predicts microphone 1's tail from both microphones' histories, and row 2 predicts microphone 2's tail likewise; larger $K$ simply stacks additional lag blocks below.
+
 Check dimensions in Eq. (7-14) through the **mono-to-MIMO dimension map** below. A single microphone looks back $K$ frames along one timeline; an $M$-microphone array captures $M$ spatial snapshots at every lag, stacking $K$ lags into a $D=MK$ spatio-temporal regressor $\vec q_n$ to predict all $M$ output channels jointly:
 
 | Object | Single-Channel WPE ($M=1$) | Multichannel MIMO-WPE ($M$ mics, $D=MK$) | Physical & Computational Role |
@@ -548,9 +576,9 @@ Because all $M$ output channels share the same matrix $\mathbf R$, **one** Chole
 
 #### Direct Design-Matrix Solving: Avoiding Squared Condition Numbers
 
-Normal equations (7-14) need numerical care in multichannel arrays because forming $\mathbf R=\mathbf A^H\mathbf A$ squares the spectral condition number: $\kappa_2(\mathbf A^H\mathbf A)=\kappa_2(\mathbf A)^2$ ([Chapter 0 §0.3.3 Eq. (0-21)](00_math-foundations.md#sec-0-3-3)). Under strongly collinear history, subtle directional modes still visible in double precision can vanish after squaring into $\mathbf R$.
+Normal equations (7-14) need numerical care in multichannel arrays because forming $\mathbf R=\mathbf A^H\mathbf A$ squares the spectral condition number: $\kappa_2(\mathbf A^H\mathbf A)=\kappa_2(\mathbf A)^2$ ([Chapter 0 §0.3.3 Eq. (0-21)](00_math-foundations.md#sec-0-3-3)). Double-precision arithmetic holds roughly $16$ decimal digits (machine epsilon $\approx 2.22\times 10^{-16}$): a weak $10^{-9}$ cross-channel difference stays well resolved in $\mathbf A$, yet squaring into $\mathbf A^H\mathbf A$ shrinks it to $10^{-18}$, where $1+10^{-18}$ rounds silently to $1$ and erases the mode.
 
-Unifying single-channel ($D=K,M=1$) and multichannel ($D=MK$) problems in matrix least squares: let valid frame count be $T_v=|\mathcal V|$ and $w_n=1/\lambda_n$. Form weighted design matrix $\mathbf A\in\mathbb{C}^{T_v\times D}$ with row $n$ equal to $\sqrt{w_n}\vec q_n^H$, and target matrix $\mathbf B\in\mathbb{C}^{T_v\times M}$ with row $n$ equal to $\sqrt{w_n}\vec X_n^H$. Conjugating rows converts $\vec E_n=\vec X_n-\mathbf G^H\vec q_n$ into right-multiplication $\vec E_n^H=\vec X_n^H-\vec q_n^H\mathbf G$.
+Unifying single-channel ($D=K,M=1$) and multichannel ($D=MK$) problems in matrix least squares requires moving the unknown matrix $\mathbf G$ to the right side of the product ($\|\mathbf A\mathbf G-\mathbf B\|_F^2$). Taking the conjugate transpose of $\vec E_n=\vec X_n-\mathbf G^H\vec q_n$ gives row vector $\vec E_n^H=\vec X_n^H-\vec q_n^H\mathbf G$. With valid count $T_v=|\mathcal V|$ and $w_n=1/\lambda_n$, form weighted design matrix $\mathbf A\in\mathbb{C}^{T_v\times D}$ (row $n$ equals $\sqrt{w_n}\vec q_n^H$) and target matrix $\mathbf B\in\mathbb{C}^{T_v\times M}$ (row $n$ equals $\sqrt{w_n}\vec X_n^H$).
 
 The weighted residual sum of squares equals $\|\mathbf A\mathbf G-\mathbf B\|_F^2$, with $\mathbf A^H\mathbf A=\mathbf R$ and $\mathbf A^H\mathbf B=\mathbf P$. Incorporating diagonal loading from Eq. (7-9) yields the augmented least-squares problem:
 
@@ -637,9 +665,9 @@ $$\operatorname{tr}\bigl(
 -\mathbf G^H\mathbf P\mathbf C^{-1}
 +\mathbf G^H\mathbf R\mathbf G\mathbf C^{-1}\bigr).$$
 
-Verify the matrix Wirtinger rule entrywise: since $\operatorname{tr}(\mathbf G^H\mathbf M)=\sum_{i,j}(\mathbf G^H)_{ij}M_{ji}=\sum_{i,j}G_{ji}^*M_{ji}$, holding $\mathbf G$ fixed and differentiating with respect to the single conjugate entry $G_{ji}^*$ picks out $M_{ji}$, proving $\frac{\partial\operatorname{tr}(\mathbf G^H\mathbf M)}{\partial\mathbf G^*}=\mathbf M$ ([Appendix C §18.4.1 Eq. (18-8)](18_appendix-advanced-math.md#sec-18-4-1)).
+Verify the matrix Wirtinger rule entrywise (just as in §7.2, treat $\mathbf G$ and $\mathbf G^*$ as independent variables, differentiating only w.r.t. $\mathbf G^*$ while holding $\mathbf G$ constant): since $\operatorname{tr}(\mathbf G^H\mathbf M)=\sum_{i,j}(\mathbf G^H)_{ij}M_{ji}=\sum_{i,j}G_{ji}^*M_{ji}$, differentiating w.r.t. $G_{ji}^*$ picks out $M_{ji}$, proving $\frac{\partial\operatorname{tr}(\mathbf G^H\mathbf M)}{\partial\mathbf G^*}=\mathbf M$ ([Appendix C §18.4.1 Eq. (18-8)](18_appendix-advanced-math.md#sec-18-4-1)).
 
-Applying this identity with $\mathbf M=-\mathbf P\mathbf C^{-1}$ and $\mathbf M=\mathbf R\mathbf G\mathbf C^{-1}$ to differentiate with respect to $\mathbf G^*$, and differentiating with respect to $\lambda_n$, yields:
+Apply this rule with $\mathbf M=-\mathbf P\mathbf C^{-1}$ and $\mathbf M=\mathbf R\mathbf G\mathbf C^{-1}$ to differentiate w.r.t. $\mathbf G^*$. Writing whitened energy $q_n=\vec E_n^H\mathbf C^{-1}\vec E_n$, differentiating $M\ln\lambda_n+q_n/\lambda_n$ w.r.t. $\lambda_n$ gives $M/\lambda_n-q_n/\lambda_n^2=0$, and setting both derivatives to zero yields:
 
 $$\begin{aligned}
 \mathbf 0&=(\mathbf R\mathbf G-\mathbf P)\mathbf C^{-1},\\
@@ -749,15 +777,21 @@ $$\begin{aligned}
   +\vec k_n\bigl(E_n^{\mathrm{prior}}\bigr)^*.
 \end{aligned}\tag{7-20}$$
 
+Before expanding the algebra, note the intuitive role of **Kalman gain $\vec k_n$**: it acts as an adaptive per-frame step-size vector throttled by denominator $\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n$. During loud stressed vowels, large early-speech variance $\lambda_n$ inflates the denominator and shrinks $\vec k_n$, protecting taps from vowel bias; during pauses and late decay tails, tiny $\lambda_n$ enlarges $\vec k_n$ so the filter adapts quickly to pure reverberation.
+
 **Step-by-step derivation of Eq. (7-20)** (via Sherman–Morrison–Woodbury in [Chapter 0 §0.3.4](00_math-foundations.md#sec-0-3-4)):
 
-1. **Step 1 (Complex Hermitian rank-1 inversion)**: Apply $(\mathbf A+\vec u c^{-1}\vec u^H)^{-1}=\mathbf A^{-1}-\frac{\mathbf A^{-1}\vec u\vec u^H\mathbf A^{-1}}{c+\vec u^H\mathbf A^{-1}\vec u}$ to $\mathbf R_n=\alpha\mathbf R_{n-1}+\lambda_n^{-1}\vec q_n\vec q_n^H$ with $\mathbf A=\alpha\mathbf R_{n-1}$ ($\mathbf A^{-1}=\alpha^{-1}\mathbf\Psi_{n-1}$), $\vec u=\vec q_n$, and $c=\lambda_n$; multiplying numerator and denominator by $\alpha$ gives lines 1–2:
+1. **Step 1 (Complex Hermitian rank-1 inversion)**: Apply $(\mathbf A+\vec u c^{-1}\vec u^H)^{-1}=\mathbf A^{-1}-\frac{\mathbf A^{-1}\vec u\vec u^H\mathbf A^{-1}}{c+\vec u^H\mathbf A^{-1}\vec u}$ to $\mathbf R_n=\alpha\mathbf R_{n-1}+\lambda_n^{-1}\vec q_n\vec q_n^H$ with $\mathbf A=\alpha\mathbf R_{n-1}$ ($\mathbf A^{-1}=\alpha^{-1}\mathbf\Psi_{n-1}$), $\vec u=\vec q_n$, and $c=\lambda_n$. Multiply numerator and denominator of the second term by $\alpha$, factor out $\frac{1}{\alpha}$, and group $\mathbf\Psi_{n-1}\vec q_n$ over the denominator as $\vec k_n$:
 
     $$\begin{aligned}
     \mathbf\Psi_n
     &=\alpha^{-1}\mathbf\Psi_{n-1}
-      -\frac{\alpha^{-1}\mathbf\Psi_{n-1}\vec q_n\,\vec q_n^H\alpha^{-1}\mathbf\Psi_{n-1}}
+      -\frac{\alpha^{-2}\mathbf\Psi_{n-1}\vec q_n\,\vec q_n^H\mathbf\Psi_{n-1}}
         {\lambda_n+\alpha^{-1}\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}\\
+    &=\frac{1}{\alpha}\mathbf\Psi_{n-1}
+      -\frac{1}{\alpha}\cdot
+      \frac{\mathbf\Psi_{n-1}\vec q_n\,\vec q_n^H\mathbf\Psi_{n-1}}
+        {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}\\
     &=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{n-1}
       -\underbrace{\frac{\mathbf\Psi_{n-1}\vec q_n}
         {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}}_{\vec k_n}
@@ -800,7 +834,7 @@ Dimensionally, $\mathbf\Psi_{n-1}\sim\lambda/X^2$ gives $\vec k_n\sim 1/X$, so $
 Figure 100 summarizes the causal cycle and forgetting-factor trade-off visually (the horizontal axis labels frames by $t$, matching $n$ in the text):
 
 - **Figure 100(a) (Frame-causal loop)**: Future frames $n+1,\dots$ remain strictly unseen; each frame runs ① predict $\vec e_n$ using prior $\mathbf G_{n-1}$ $\to$ ② compute gain $\vec k_n$ from $\mathbf R_{n-1}^{-1}$ and $\lambda_n$ $\to$ ③ update $\mathbf G_n$ and $\mathbf R_n^{-1}$ with forgetting factor $\alpha$.
-- **Figure 100(b) (Illustrative exponential response)**: Each curve starts at a prescribed floor $b=3.9(1-\alpha)/(1+\alpha)$. From frame $240$ onward the plot adds a unit jump decaying as $\alpha^{2(n-240)}$ and shows ten times the base-ten logarithm of the sum. For $\alpha=0.980,0.995,0.999$ the asymptotes are about $-14.05,-20.10,-27.10\ \mathrm{dB}$. The last curve is still at about $-13.37\ \mathrm{dB}$ at frame $1800$. Measured WPE tracking error additionally depends on the sound field, excitation, and power estimates.
+- **Figure 100(b) (Steady-state precision vs. tracking-speed trade-off)**: **Pushing forgetting factor $\alpha$ closer to $1$ lowers the steady-state error floor, but slows recovery after a talker move or room change**. Each illustrative curve starts at floor $b=3.9(1-\alpha)/(1+\alpha)$ and adds a unit jump decaying as $\alpha^{2(n-240)}$ from frame $240$ onward (plotted as $10\log_{10}$ of the sum): asymptotes for $\alpha=0.980,0.995,0.999$ sit near $-14.05,-20.10,-27.10\ \mathrm{dB}$, yet $\alpha=0.999$ still lingers near $-13.37\ \mathrm{dB}$ at frame $1800$. Measured WPE tracking error also depends on the sound field, excitation, and power estimates.
 
 **Long-silence failure boundary (two instability mechanisms) and opening-syllable pop protection**: During long silences or near-zero residuals, Eqs. (7-18) and (7-20) face two distinct blowup mechanisms:
 
@@ -923,7 +957,7 @@ This specialized subsection unpacks the algebraic assumptions and failure modes 
 
 The Multiple-input/output INverse Theorem (MINT) asks whether finite-length FIR filters can invert Room Impulse Responses (RIRs) *exactly* when those RIRs are known. For Z-transform and pole–zero prerequisites, see [Appendix C §18.2](18_appendix-advanced-math.md#sec-18-2) and Fig. 117(a). Writing $z^{-1}$ for a one-sample delay and $N_h$ for polynomial degree (tap length $N_h+1$, distinct from Chapter 8's $L_h$), channel $m$'s FIR transfer function is $H_m(z)=\sum_{\tau=0}^{N_h}h_m[\tau]z^{-\tau}$.
 
-Why does single-microphone ($M=1$) direct inversion fail? Real-room $H_1(z)$ is generally non-minimum-phase with zeros outside the unit circle (Appendix C Fig. 117(a)). On a minimal two-tap path $H_1(z)=1-2z^{-1}$ (zero $z_0=2$ outside the unit circle), causal series expansion gives
+Why does single-microphone ($M=1$) direct inversion fail? Real-room $H_1(z)$ is generally non-minimum-phase with zeros outside the unit circle (Appendix C Fig. 117(a)). On a minimal two-tap path $H_1(z)=1-2z^{-1}$ (zero $z_0=2$ outside the unit circle), the time-domain room relation is $y[n]=x[n]-2x[n-1]$ (an echo twice as strong as direct sound). Attempting causal inversion $x[n]=y[n]+2x[n-1]$ doubles any tiny $0.001$ sensor error at every sample ($0.001\to 0.002\to 0.004\to\cdots$), exploding past $1000\times$ within $20$ samples; the Z-domain series shows the exact same divergence:
 
 $$\frac{1}{H_1(z)}=\frac{1}{1-2z^{-1}}
 =1+2z^{-1}+4z^{-2}+8z^{-3}+\cdots,$$
@@ -942,6 +976,8 @@ $$\begin{bmatrix}1 & 1\\ a & b\end{bmatrix}
 \det\mathcal{H}=b-a.$$
 
 Whenever $a\ne b$ (distinct zeros $z_1=-a\ne -b=z_2$), $\det\mathcal{H}=b-a\ne 0$ yields unique finite weights $u_1=-b/(a-b)$ and $u_2=a/(a-b)$—even if $|a|>1$ and $|b|>1$ (both channels non-minimum-phase!).
+
+Plugging in concrete numbers exposes how sharply near-common zeros amplify errors. With opposite reflections ($a=0.5,b=-0.5$), weights are $u_1=u_2=0.5$ and independent sensor-noise variance drops to $0.5\sigma^2$. Shrink the gap to $0.01$ ($a=0.5,b=0.49$) and weights jump to $u_1=-0.49/0.01=-49$ and $u_2=0.50/0.01=50$: a $0.001$ tap error on path 1 is magnified $49\times$ into $-0.049$ residual reflection, while sensor-noise power explodes by $(-49)^2+50^2=4901\times$ ($\approx +36.9\ \mathrm{dB}$), burying the speech (regularized trade-off in Fig. 54 and [E07-16](#e07-16)).
 
 To generalize to arbitrary degrees $N_h,N_u$, set delay variable $\zeta=z^{-1}$ (distinct from filter vector $\vec u$). Matching powers $\zeta^0,\dots,\zeta^{N_h+N_u}$ gives $\mathcal{H}\vec u=\vec e_{d_0}$ with generalized Sylvester matrix $\mathcal{H}\in\mathbb{R}^{(N_h+N_u+1)\times M(N_u+1)}$. Full row rank for arbitrary valid $d_0$ requires at least as many columns as rows:
 
@@ -1095,13 +1131,13 @@ G_{\mathrm{Wiener}}(n,f)&=\max\!\left\{
   G_{\min}\right\}.
 \end{aligned}\tag{7-28}$$
 
-When the delayed dry speech input stops ($\sigma_s^2(n-N_e,f)=0$), the first line of Eq. (7-28) reduces to the free decay in Eq. (7-27). Substituting reverberant observation power $|X(n-N_e,f)|^2$ for dry speech power feeds an already-tailed signal through the same exponential pole a second time: at a fixed frequency with zero initial states, cascading the discrete Polack model and Eq. (7-28) yields a unit impulse response of $(1-\rho)^2\rho^{N_e}(m+1)\rho^m$ starting at frame $N_e$ (with $m=n-N_e\ge 0$). The convolution sums $m+1$ terms, each containing $\rho^j\rho^{m-j}=\rho^m$; the extra $(m+1)$ factor lengthens the tail, which still tends to zero for $0<\rho<1$.
+When the delayed dry speech input stops ($\sigma_s^2(n-N_e,f)=0$), the first line of Eq. (7-28) reduces to the free decay in Eq. (7-27). Substituting reverberant observation power $|X(n-N_e,f)|^2$ for dry speech power feeds an already-tailed signal through the same exponential pole a second time: at a fixed frequency with zero initial states, cascading the discrete Polack model and Eq. (7-28) from frame $N_e$ onward ($m=n-N_e\ge 0$) convolves two decaying exponentials via $\sum_{j=0}^{m}\rho^j\rho^{m-j}=\sum_{j=0}^{m}\rho^m=(m+1)\rho^m$, yielding unit impulse response $(1-\rho)^2\rho^{N_e}(m+1)\rho^m$ whose extra $(m+1)$ factor lengthens the tail while still tending to zero for $0<\rho<1$.
 
 In observation-driven estimators, Lebart et al. (2001) scale delayed smoothed PSD directly as $\hat\sigma_r^2(n,f)=e^{-2\gamma_{\mathrm d}(f)T_e}\hat\sigma_x^2(n-N_e,f)$, while [Habets, Gannot & Cohen (*IEEE SPL*, 2009, §III Eqs. (10)–(15))](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf) add a DRR-dependent factor $\kappa$ separating direct and diffuse energy. Per-frame power vs. amplitude decay calculations appear in [E07-18](#e07-18) (Schroeder $T_{20}$ fitting in Appendix B [E17-12](17_appendix-guide.md#e17-12)).
 
 #### WPD Places Historical and Spatial Constraints Inside a Single Objective [★★ Advanced]
 
-**Intuition and joint objective**: Since MIMO-WPE and MVDR/MPDR beamforming pair tightly, can we place **current-frame spatial steering** and **historical tail cancellation** inside one constrained optimization? Weighted Power minimization Distortionless response (WPD; [Nakatani & Kinoshita, 2019](https://doi.org/10.1109/LSP.2019.2911179)) does exactly this.
+**Intuition and joint objective**: Since MIMO-WPE and MVDR/MPDR beamforming pair tightly, can we place **current-frame spatial steering** and **historical tail cancellation** inside one constrained optimization? Weighted Power minimization Distortionless response (WPD; [Nakatani & Kinoshita, 2019](https://doi.org/10.1109/LSP.2019.2911179)) does exactly this. Recall from [Chapter 5 §5.4](05_beamforming.md#sec-5-4) that with an exact target steering vector, MPDR (using total target-present covariance) yields the exact same optimal beamformer as MVDR (using noise-only covariance), so we write weighted MPDR below to match the total-covariance formulation.
 
 <a id="fig-150"></a>![Figure 150: Joint dereverberation and beamforming: cascaded WPE to MVDR vs. single-step joint WPD](../figures_en/fig150_wpe_mvdr_vs_wpd.png)
 
@@ -1141,7 +1177,7 @@ $$\bar{\mathbf R}=\begin{bmatrix}
 \end{bmatrix},\qquad
 y_n=\vec w^H\vec x_n+\vec h^H\vec q_n.$$
 
-Match each block directly to Eq. (7-14): $\mathbf A=\sum_n\vec x_n\vec x_n^H/\lambda_n\in\mathbb{C}^{M\times M}$ is current weighted covariance, $\mathbf C=\sum_n\vec q_n\vec q_n^H/\lambda_n=\mathbf R\in\mathbb{C}^{D\times D}$ is Eq. (7-14)'s history autocorrelation matrix, and $\mathbf B^H=\sum_n\vec q_n\vec x_n^H/\lambda_n=\mathbf P\in\mathbb{C}^{D\times M}$ is Eq. (7-14)'s cross-correlation matrix.
+Match each block directly to Eq. (7-14) (here $\mathbf C$ is a local block shorthand for history autocorrelation $\mathbf R$, distinct from the spatial shape matrix in §7.3): $\mathbf A=\sum_n\vec x_n\vec x_n^H/\lambda_n\in\mathbb{C}^{M\times M}$ is current weighted covariance, $\mathbf C=\sum_n\vec q_n\vec q_n^H/\lambda_n=\mathbf R\in\mathbb{C}^{D\times D}$ is Eq. (7-14)'s history autocorrelation matrix, and $\mathbf B^H=\sum_n\vec q_n\vec x_n^H/\lambda_n=\mathbf P\in\mathbb{C}^{D\times M}$ is Eq. (7-14)'s cross-correlation matrix.
 
 Because $\bar{\mathbf R}\succ\mathbf 0$, both $\mathbf C$ and the Schur complement $\mathbf S=\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H$ are strictly positive definite. Writing Lagrangian stationarity $\bar{\mathbf R}\bar{\vec w}=\eta\bar{\vec v}$ ($\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$) in two block rows yields:
 
@@ -1150,18 +1186,21 @@ $$\begin{aligned}
 \mathbf B^H\vec w+\mathbf C\vec h&=\vec 0.
 \end{aligned}$$
 
-Because history taps carry no distortionless constraint, the lower block equals zero and solves directly to $\vec h=-\mathbf C^{-1}\mathbf B^H\vec w=-\mathbf G\vec w$, where $\mathbf G=\mathbf C^{-1}\mathbf B^H=\mathbf R^{-1}\mathbf P$ is verbatim the MIMO-WPE predictor of Eq. (7-14). Setting $\vec u=\vec h+\mathbf G\vec w=\vec h+\mathbf C^{-1}\mathbf B^H\vec w$, expanding the quadratic form, and adding/subtracting $\vec w^H\mathbf B\mathbf C^{-1}\mathbf B^H\vec w$ completes the square:
+Because history taps carry no distortionless constraint, the lower block equals zero and solves directly to $\vec h=-\mathbf C^{-1}\mathbf B^H\vec w=-\mathbf G\vec w$, where $\mathbf G=\mathbf C^{-1}\mathbf B^H=\mathbf R^{-1}\mathbf P$ is verbatim the MIMO-WPE predictor of Eq. (7-14). The matrix square completion below mirrors elementary scalar completing the square, $aw^2+2bwh+ch^2=(a-b^2/c)w^2+c(h+\frac{b}{c}w)^2$: gather all $\vec h$ terms into one nonnegative quadratic form, leaving Schur complement $\mathbf S$ on $\vec w$. Setting $\vec u=\vec h+\mathbf G\vec w=\vec h+\mathbf C^{-1}\mathbf B^H\vec w$, subtracting and adding $\vec w^H\mathbf B\mathbf C^{-1}\mathbf B^H\vec w$ completes the square:
 
 $$\begin{aligned}
 \bar{\vec w}^H\bar{\mathbf R}\bar{\vec w}
 &=\vec w^H\mathbf A\vec w+\vec w^H\mathbf B\vec h
   +\vec h^H\mathbf B^H\vec w+\vec h^H\mathbf C\vec h\\
 &=\vec w^H\bigl(\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H\bigr)\vec w\\
+&\quad+\bigl(\vec w^H\mathbf B\mathbf C^{-1}\mathbf B^H\vec w
+  +\vec w^H\mathbf B\vec h+\vec h^H\mathbf B^H\vec w+\vec h^H\mathbf C\vec h\bigr)\\
+&=\vec w^H\bigl(\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H\bigr)\vec w\\
 &\quad+\bigl(\vec h+\mathbf C^{-1}\mathbf B^H\vec w\bigr)^H
   \mathbf C\bigl(\vec h+\mathbf C^{-1}\mathbf B^H\vec w\bigr).
 \end{aligned}$$
 
-Since $\mathbf C\succ\mathbf 0$, the second term is nonnegative and vanishes uniquely at $\vec u=\vec 0\iff\vec h=-\mathbf G\vec w$, reducing constrained minimization to $\min_{\vec w^H\vec v=1}\vec w^H\mathbf S\vec w$. Summarizing the three-step block elimination:
+Since $\mathbf C\succ\mathbf 0$, the second term is nonnegative and vanishes uniquely at $\vec u=\vec 0\iff\vec h=-\mathbf G\vec w$, reducing constrained minimization to $\min_{\vec w^H\vec v=1}\vec w^H\mathbf S\vec w$. For the final substitution, conjugating $\vec h_\star=-\mathbf G\vec w_\star$ gives $\vec h_\star^H=-\vec w_\star^H\mathbf G^H$, so $y_n=\vec w_\star^H\vec x_n+\vec h_\star^H\vec q_n=\vec w_\star^H\vec x_n-\vec w_\star^H\mathbf G^H\vec q_n=\vec w_\star^H(\vec x_n-\mathbf G^H\vec q_n)$. Summarizing the three-step block elimination:
 
 $$\begin{aligned}
 \mathbf B^H\vec w+\mathbf C\vec h&=\vec 0

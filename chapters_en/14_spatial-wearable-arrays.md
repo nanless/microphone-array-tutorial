@@ -48,6 +48,10 @@ Throughout this chapter we use the book's forward Fourier kernel $e^{-\mathrm{j}
 
 ### 14.2 First-Order Ambisonics (FOA) and Tetrahedral Array Encoding
 
+Picture wrapping a transparent globe around the array center. Any 3D sound field arriving from all directions decomposes into standard **"directional petal templates"** (spherical harmonics) painted on that globe, much like musical chords decompose into pure sine harmonics. Order $0$ is a single uniform sphere **$W$** recording total omnidirectional pressure; order $1$ adds three orthogonal figure-of-eight petals **$X$ (front–back), $Y$ (left–right), and $Z$ (up–down)** recording which way sound pushes. Together, these four channels form **First-Order Ambisonics (FOA)**, enough to rotate an entire 3D scene or aim virtual microphones anywhere.
+
+Stacking sharper higher-order petals ($l = 2, 3, \ldots, N$) yields $(N+1)^2$ channels known as **Higher-Order Ambisonics (HOA)**, sharpening spatial resolution at the cost of more capsules and heavier low-frequency equalization. The `[★★★ Specialized]` subsection right below documents coordinate and scaling conversions needed for code; on a first read, note the $W/X/Y/Z$ definitions in Eqs. (14-1)–(14-2) and move straight to tetrahedral encoding.
+
 #### Spherical Angles, First-Order Real Spherical Harmonics, and SN3D / ACN Conventions [★★★ Specialized]
 
 Before modeling 3D spatial sound capture, align the three coordinate conventions encountered across this book (visualized geometrically in [Chapter 0, §0.1, Fig. 88](00_math-foundations.md#sec-0-1)):
@@ -243,11 +247,23 @@ Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\phi_0}-1-1+e^{-\mathrm{j}\phi_0}\bigr
 =\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\phi_0 \ne 0.
 \end{aligned}$$
 
-When $X=0$, the ratio is undefined. Report the two magnitudes separately in that case. Before equalization, the vertical channel $Z$ should ideally be zero, yet it exhibits $|Z|/|X| \approx 20.70\%$ spurious leakage at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$. Commercial tetrahedral arrays usually adopt cardioid rather than omnidirectional capsules, combining monopole and radial-gradient responses to alter Eq. (14-6) and soften the open-sphere null at $\kappa R = \pi$.
+When $X=0$, the ratio is undefined. Report the two magnitudes separately in that case. Why does a purely horizontal wave leak into vertical channel $Z$? Geometrically, both front-left `FLU` and back-right `BRU` sit in the **upper hemisphere** ($+z$), while `FRD` and `BLD` sit in the **lower hemisphere** ($-z$). A $45^\circ$ horizontal wave reaches `FLU` early ($e^{+\mathrm{j}\phi_0}$), `FRD`/`BLD` in the middle ($1$), and `BRU` late ($e^{-\mathrm{j}\phi_0}$), so the upper sum $2\cos\phi_0$ falls below the lower sum $2$; their difference $2(\cos\phi_0 - 1)$ fails to cancel, creating spurious vertical leakage $Z$.
 
-Equation (14-6) exposes two physical boundaries for spherical arrays: the first positive-frequency null of the zeroth-order open-sphere mode at $\kappa R = \pi$ and low-frequency white-noise amplification (compare radial curves in [Appendix C, §18.6.3, Fig. 89](18_appendix-advanced-math.md#sec-18-6-3)). We unpack rigid-sphere scattering and Tikhonov radial equalization step by step below.
+Before equalization, $Z$ already shows $|Z|/|X| \approx 20.70\%$ leakage at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$. Commercial tetrahedral arrays usually adopt cardioid rather than omnidirectional capsules, combining monopole and radial-gradient responses to alter Eq. (14-6) and soften the open-sphere null at $\kappa R = \pi$.
 
-Look at the physical intuition before the algebra: the open-sphere null lands at $\kappa R = \pi$ because **the sphere diameter $2R$ equals one exact wavelength $\lambda$**. As a plane wave passes through a transparent sphere, positive and negative halves of the cycle cancel across the surface so the sphere average vanishes. Mounting capsules on a solid rigid ball stops waves from passing through the interior and excites an outgoing scattered field that fills every null (Fig. 171(b)).
+Equation (14-6) exposes two physical boundaries for spherical arrays: the first positive-frequency null of the zeroth-order open-sphere mode at $\kappa R = \pi$ and low-frequency white-noise amplification (compare radial curves in [Appendix C, §18.6.3, Fig. 89](18_appendix-advanced-math.md#sec-18-6-3)). We unpack the open-sphere null, rigid-sphere scattering, and Tikhonov radial equalization step by step below.
+
+Two lines of elementary calculus show why the open-sphere zeroth mode must vanish at $\kappa R = \pi$: align the wave's arrival direction with the north pole ($\vec n_{\mathrm{src}}^\top\vec u = \cos\vartheta$), integrate $e^{\mathrm{j}\kappa R\cos\vartheta}$ over latitude rings of area $2\pi\sin\vartheta\,\mathrm{d}\vartheta$, and substitute $t = \cos\vartheta \in [-1, 1]$:
+
+$$\begin{aligned}
+b_0^{\mathrm{open}}(\kappa R)
+&=\frac{1}{4\pi}\int_{0}^{\pi}e^{\mathrm{j}\kappa R\cos\vartheta}\,2\pi\sin\vartheta\,\mathrm{d}\vartheta\\
+&=\frac{1}{2}\int_{-1}^{1}e^{\mathrm{j}\kappa R t}\,\mathrm{d}t
+=\left.\frac{e^{\mathrm{j}\kappa R t}}{2\mathrm{j}\kappa R}\right|_{-1}^{1}
+=\frac{\sin(\kappa R)}{\kappa R}.
+\end{aligned}$$
+
+The physics now jump off the page: at $\kappa R = \pi$, **the sphere diameter $2R$ equals one exact wavelength $\lambda$**, so integrating from the back pole ($t = -1$) to the front pole ($t = +1$) spans one full wave cycle whose positive and negative halves cancel identically. Physically, this matches an interior standing wave whose node lies on the transparent sphere. Mounting capsules on a solid rigid ball physically fills the interior so no interior cavity standing wave can form; waves can only diffract around the hard surface, filling every null (Fig. 171(b)).
 
 Using [Appendix C, §18.6.2 Eq. (18-19)](18_appendix-advanced-math.md#sec-18-6-2), radial Helmholtz solutions outside $r \ge R$ combine standing spherical Bessel functions $j_l(\kappa r)$ with outgoing spherical Hankel functions of the second kind $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$. Let us compute the exact rigid-sphere modal weights and confirm why no zeros remain.
 
@@ -293,7 +309,13 @@ b_l^{\mathrm{rigid}}(\kappa R)
 
 Every term now has a clear role: the numerator has constant magnitude, while the denominator $h_l^{(2)\prime}(\xi) = j_l'(\xi) - \mathrm{j}y_l'(\xi)$ never vanishes on the positive real axis because $j_l'$ and $y_l'$ share no common zeros. Under our phasor convention $e^{+\mathrm{j}\omega t}$, outgoing waves require $h_l^{(2)}(\kappa r)$; copying $h_l^{(1)}(\kappa r)$ from $e^{-\mathrm{j}\omega t}$ texts conjugates scattering phase completely.
 
-Evaluating the null point $\kappa R = \pi$ at $l = 0$ confirms this immediately: the open sphere vanishes ($|b_0^{\mathrm{open}}(\pi)| = 0$), whereas $j_0'(\pi) = -1/\pi$ and $y_0'(\pi) = -1/\pi^2$ give $|b_0^{\mathrm{rigid}}(\pi)| = 1/\sqrt{\pi^2 + 1} \approx 0.3033 > 0$.
+For $l = 0$, elementary functions confirm zero-free behavior directly without special-function tables: combining $j_0(\xi) = \frac{\sin\xi}{\xi}$ and $y_0(\xi) = -\frac{\cos\xi}{\xi}$ gives $h_0^{(2)}(\xi) = \frac{\mathrm{j}}{\xi}e^{-\mathrm{j}\xi}$, whose derivative $h_0^{(2)\prime}(\xi) = \frac{\xi - \mathrm{j}}{\xi^2}e^{-\mathrm{j}\xi}$ yields:
+
+$$b_0^{\mathrm{rigid}}(\kappa R)=\frac{e^{+\mathrm{j}\kappa R}}{1+\mathrm{j}\kappa R},
+\qquad
+\big|b_0^{\mathrm{rigid}}(\kappa R)\big|=\frac{1}{\sqrt{1+(\kappa R)^2}}>0.$$
+
+Thus $|b_0^{\mathrm{rigid}}|$ remains strictly positive at every frequency. At the open-sphere null $\kappa R = \pi$, $|b_0^{\mathrm{open}}(\pi)| = 0$, whereas $|b_0^{\mathrm{rigid}}(\pi)| = 1/\sqrt{1 + \pi^2} \approx 0.3033 > 0$.
 
 Next check the low-frequency dipole limit $x = \kappa R \ll 1$: differentiating $y_1(x) \approx -1/x^2$ gives $y_1'(x) \approx 2/x^3$ while $j_1'(x) \approx 1/3$ is negligible, so $h_1^{(2)\prime}(x) \approx -2\mathrm{j}/x^3$:
 
@@ -347,6 +369,8 @@ Enabling $\lambda_{\mathrm{reg}} = 0.05$ automatically rolls off $l = 3, 4$ at l
 <a name="sec-14-3"></a>
 
 ### 14.3 Three-Dimensional Sound-Field Rotation and Head-Tracked Coordinate Transforms
+
+Once a microphone array sits on a listener's head, turning the head by $30^\circ$ deals conventional beamformers three simultaneous blows. First, a fixed forward mainlobe swings $30^\circ$ off the stationary talker. Second, an adaptive beamformer's previously learned noise covariance $\mathbf R_{nn}$ goes stale, aiming its spatial nulls $30^\circ$ away from room interferers until it re-converges. Third, asymmetric head and pinna scattering reshapes sensor amplitudes with angle, so simple phase delays cannot steer the manifold back—motivating spherical-harmonic rotation and head-tracked transforms.
 
 #### Cascaded Euler Rotation Matrices and Zeroth-Order Invariance
 
@@ -431,7 +455,7 @@ $$\begin{aligned}
 
 Equation (14-10) separates two frequently confused signs: in-phase particle velocity $\vec u$ points along **net acoustic energy propagation** $\vec d_{\mathrm{prop}}$, whereas FOA $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ points **back toward the source** $\vec n_{\mathrm{src}} = -\vec d_{\mathrm{prop}}$.
 
-Splitting complex intensity $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$ separates two physical motions: **active intensity** $\vec I_a$ behaves like steady river current carrying acoustic energy downstream, whereas **reactive intensity** $\vec I_r$ behaves like bathtub waves sloshing back and forth with zero net flow out of the tub. Summing potential and kinetic densities gives **time-averaged total energy density** $E$:
+Splitting complex intensity $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$ separates two familiar wave behaviors. In a traveling wave, pressure $p$ and velocity $\vec u$ oscillate in phase so $p^*\vec u$ is purely real ($\vec I_r = \vec 0$), yielding **active intensity** $\vec I_a$—like steady river current carrying energy downstream. In a standing wave or reactive near field, $p$ and $\vec u$ are $90^\circ$ out of phase (like a pendulum stopping at peak displacement) so $p^*\vec u$ is purely imaginary ($\vec I_a = \vec 0$), yielding **reactive intensity** $\vec I_r$—like bathtub waves sloshing locally with zero net outflow. Summing potential and kinetic densities gives **time-averaged total energy density** $E$:
 
 $$\begin{aligned}
 \vec I_a&=\frac{1}{2}\operatorname{Re}\{p^*\vec u\},\\
@@ -470,7 +494,7 @@ The equality conditions pinpoint both physical endpoints:
 - For finite positive mean energy, $\psi=0$ holds if and only if, at the measurement point, $\vec u=p\hat{\vec d}/(\rho_0 c)$ for almost every nonzero-energy snapshot, with a fixed real unit propagation direction $\hat{\vec d}$. A single free-field traveling wave satisfies this condition. A coherent sum of waves can also satisfy it at one point.
 - $\psi = 1 \iff \mathbb{E}[\vec I_a] = \vec 0$—covering isotropic diffuse reverberation, equal-amplitude opposing standing waves, and pure $90^\circ$-quadrature reactive near fields.
 
-For example, set $\rho_0 c=1$. Two plane waves travel at $\pm 60^\circ$ from $+x$, each with pressure phasor $1$ at the sensor. Add a third wave traveling along $-x$ with pressure phasor $-1/2$. The transverse velocity components cancel, leaving $p=3/2$ and $\vec u=(3/2)\hat{\vec x}$. This three-wave field gives $\psi=0$ at that point.
+For example, set $\rho_0 c=1$ with two plane waves traveling at $\pm 60^\circ$ from $+x$, each having pressure phasor $1$ and particle velocity $\vec u_{1,2} = [1/2, \pm\sqrt{3}/2, 0]^\top$ by Eq. (14-10). Add a third wave traveling along $-x$ ($\vec d_{\mathrm{prop},3} = [-1, 0, 0]^\top$) with pressure phasor $-1/2$, whose velocity is $\vec u_3 = (-1/2)[-1, 0, 0]^\top = [+1/2, 0, 0]^\top$. Summing all three gives $p = 1 + 1 - 1/2 = 3/2$, $u_x = 1/2 + 1/2 + 1/2 = 3/2$, and $u_y = \sqrt{3}/2 - \sqrt{3}/2 + 0 = 0$, leaving $\vec u = (3/2)\hat{\vec x}$ and $\psi = 0$ despite three waves.
 
 Now consider an uncorrelated mix of one stationary plane wave ($E_{\mathrm{dir}}$, $\|\mathbb{E}[\vec I_{a,\mathrm{dir}}]\|_2 = c E_{\mathrm{dir}}$) and an isotropic diffuse field ($E_{\mathrm{diff}}$, $\mathbb{E}[\vec I_{a,\mathrm{diff}}] = \vec 0$). Zero cross-expectation yields $\mathbb{E}[E] = E_{\mathrm{dir}} + E_{\mathrm{diff}}$ and net flux $c E_{\mathrm{dir}}$. Defining linear Direct-to-Diffuse Ratio $\mathrm{DDR}_{\mathrm{lin}} = E_{\mathrm{dir}} / E_{\mathrm{diff}}$ and canceling $c$ in Eq. (14-12) produces Figure 76(c)'s curve:
 
@@ -516,7 +540,7 @@ Setting normalized medium constants $\rho_0 = 1, c = 1$, we evaluate three canon
 
 **What this shows**: Shifting phase from $0^\circ$ to $90^\circ$ keeps the phantom azimuth at $45^\circ$ while converting part of forward transport into transverse reactive sloshing $\vec I_r = [-0.5, +0.5, 0]^\top$, raising $\psi$ from $0.057191$ to $0.292893$. If both waves are uncorrelated across frames, the long-window average converges to the same $1 - 1/\sqrt{2} \approx 0.292893$ (see Figure 76(a)–(b)).
 
-**Where single-direction parameterization breaks down**: When two talkers overlap in the same time–frequency bin, active intensity reports only their energy-weighted vector sum. In particular, two equal-power talkers facing each other ($+x$ and $-x$) cancel net flux to $\mathbb{E}[\vec I_a] = \vec 0$ and $\psi = 1$, misclassifying two clean voices as pure diffuse reverberation ([E14-05](#e14-05)).
+**Where single-direction parameterization breaks down**: DirAC summarizes each time–frequency tile with **one single net flux arrow** $\vec I_a$, like reading two crossing river currents off a single weathervane. Two orthogonal streams ($+x$ and $+y$) merge into a diagonal $45^\circ$ phantom arrow where neither talker stands, while two equal head-on talkers ($+x$ and $-x$) cancel net flux to $\mathbb{E}[\vec I_a] = \vec 0$ and $\psi = 1$, tricking the decoder into rendering two crisp voices as pure diffuse reverberation ([E14-05](#e14-05)).
 
 #### Reading Figure 76 and Multi-Source Boundaries of Parametric Spatial Coding
 
@@ -560,7 +584,9 @@ $$\begin{aligned}
 
 This sum is independent of incidence angle, and computing it requires no inversion of small singular values. It approximates total radiated power up to a scale factor when the loudspeakers have comparable radiation efficiencies and their sound fields interact negligibly. With coherent playback, the radiated power also depends on phase and propagation. See [Zotter, Pomberger, and Noisternig, 2012, §4 and Eqs. (30)–(31)](https://doi.org/10.3813/AAA.918490).
 
-Practical Ambisonics decoders further apply frequency-dependent modal weights—Basic, $\max\text{-}r_E$, or in-phase. Below $\approx 700\ \mathrm{Hz}$, human localization tracks interaural phase, so **Basic decoding** ($g_l = 1$) accurately reproduces the **Gerzon velocity vector** $\vec r_V = \frac{\sum_\ell d_\ell \vec u_\ell}{\sum_\ell d_\ell}$. Above $\approx 700\ \mathrm{Hz}$ or away from the central sweet spot, negative antiphase rear lobes cause coloration and image pull; tapering higher-order weights $g_l$ trades slightly wider mainlobes for concentrated acoustic energy or strictly non-negative speaker feeds.
+Practical Ambisonics decoders further apply frequency-dependent modal weights—Basic, $\max\text{-}r_E$, or in-phase. Below $\approx 700\ \mathrm{Hz}$, wavelengths exceed head size so speaker pressures add **coherently** at the ears and localization tracks interaural phase; **Basic decoding** ($g_l = 1$) accurately reproduces the **Gerzon velocity vector** $\vec r_V = \frac{\sum_\ell d_\ell \vec u_\ell}{\sum_\ell d_\ell}$, where negative rear gains $d_{\mathrm{rear}} < 0$ times $-\vec n_s$ actually assist forward pointing.
+
+Above $\approx 700\ \mathrm{Hz}$ or away from the central sweet spot, speaker contributions combine **incoherently in power** ($d_\ell^2 \ge 0$) and localization follows the **Gerzon energy vector** $\vec r_E$: Basic decoding's antiphase negative rear gains square into positive energy $d_{\mathrm{rear}}^2 > 0$ at $-\vec n_s$, actively pulling the perceived image backward behind the head. Tapering higher-order weights $g_l$ trades slightly wider mainlobes for suppressed rear energy or strictly non-negative speaker feeds.
 
 Take a centrally symmetric $D$-dimensional spherical $3$-design loudspeaker array and a unit source direction $\vec n_s$ in the span of the layout. A horizontal ring uses horizontal source directions, while a spherical layout accepts any 3D direction. Unit speaker vectors $\{\vec u_\ell\}_{\ell=1}^L$ satisfy zero odd moments $\sum_\ell \vec u_\ell = \vec 0$ and $\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$, with isotropic second moment $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$. Consider first-order loudspeaker feeds $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ with dipole weight $g_1 \ge 0$ (matching Eq. (14-29) in [E14-14](#e14-14)). The $3$-design moments give the sum of squared feed gains and the direction vectors weighted by those gains squared:
 
@@ -637,7 +663,7 @@ $$\begin{aligned}
 \in\mathbb{C}^{Q\times 1}.
 \end{aligned}\tag{14-14}$$
 
-Check the conjugation carefully under $\hat p_e(\Omega_q) = \vec w_e^H \vec h(\Omega_q)$. Transposing the row vector $\vec w_e^H \mathbf H$ produces $\hat{\vec p}_e = \mathbf H^\top \vec w_e^*$, and taking the complex conjugate of both sides gives **$\mathbf H^H \vec w_e = \hat{\vec p}_e^*$**. Thus left-multiplying column $\vec w_e$ by $\mathbf H^H$ fits the **conjugated target vector $\vec p_e^*$**; dropping the conjugate flips phase and reverses left/right ITD lead–lag.
+Check the conjugation carefully under $\hat p_e(\Omega_q) = \vec w_e^H \vec h(\Omega_q)$. Stacking all $Q$ directions into a row vector writes $\hat{\vec p}_e^\top = \vec w_e^H \mathbf H$; taking the Hermitian transpose $^H$ of both sides reverses the product order and turns $(\hat{\vec p}_e^\top)^H = \hat{\vec p}_e^*$, yielding **$\mathbf H^H \vec w_e = \hat{\vec p}_e^*$**. Thus left-multiplying column $\vec w_e$ by $\mathbf H^H$ fits the **conjugated target vector $\vec p_e^*$**; dropping the conjugate flips phase and reverses left/right ITD lead–lag.
 
 #### Normal Equations for Complex Least-Squares BSM (BSM-LS)
 
@@ -705,7 +731,7 @@ Why does fitting complex phase hurt high-frequency magnitude so severely? Compar
 
 Complex-plane geometry exposes the collapse immediately (Fig. 173(b)). Suppose a direction targets $-1$ (unit magnitude, $180^\circ$ phase) where the low-dimensional array can only emit non-negative reals. Outputting $+1$ incurs squared error $|1 - (-1)|^2 = 4$, whereas **going silent at $0$** cuts squared error fourfold to $|0 - (-1)|^2 = 1$. Forced to match rigid phase, BSM-LS prefers shutting off ($0$) over the opposite sign ($+1$), digging deep notches that sound hollow and dull.
 
-Psychoacoustic **Duplex Theory** unlocks the solution: behavioral sensitivity to pure-tone fine-structure ITD weakens around $1.5\ \mathrm{kHz}$, while higher-frequency localization relies primarily on **ILD and monaural spectral magnitudes** $|p_e(\Omega_q)|$. Geometrically, **BSM-MagLS** relaxes each target from a single rigid point $p_e(\Omega_q)$ to **the entire circle of radius $m_{e,q} = |p_e(\Omega_q)|$** (Fig. 173(b)): any point on that circle preserves exact high-frequency loudness and timbre (Schörkhuber et al., 2018; Madmoni et al., 2020 / 2025).
+Psychoacoustic **Duplex Theory** unlocks the solution: behavioral sensitivity to pure-tone fine-structure ITD weakens around $1.5\ \mathrm{kHz}$, while higher-frequency localization relies primarily on **ILD and monaural pinna spectral magnitudes** $|p_e(\Omega_q)|$. Geometrically, **BSM-MagLS** relaxes each target from a rigid point $p_e(\Omega_q)$ to **the entire circle of radius $m_{e,q} = |p_e(\Omega_q)|$** (Fig. 173(b)). Why does letting go of high-frequency absolute phase actually *rescue* spatial realism? Because stopping BSM-LS from zeroing out phase-conflicted directions preserves left–right ILD contrast and high-frequency pinna notches intact (Schörkhuber et al., 2018; Madmoni et al., 2020 / 2025).
 
 #### Alternating Phase Projection and Proof of Monotonic Descent [★★ Advanced]
 
@@ -747,7 +773,11 @@ Combining the inequalities gives $J^{(t+1)}\le J^{(t)}$. The objective values co
 
 Use the preceding bin's solution to initialize local optimization at the current bin. [Schörkhuber et al., 2018, Eqs. (12)–(15)](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3) also apply a common phase rotation to reduce the difference between neighboring filters.
 
-A recursive approximation starts from the low-frequency complex LS solution. It takes the previous bin's synthesized phase $\phi_q(f_k)=\angle[\vec w_e^H(f_{k-1})\vec h(\Omega_q,f_{k-1})]$ and combines it with the current target magnitude in one linear solve. This is the update in [Hold et al., 2023, Eqs. (5)–(6)](https://acris.aalto.fi/ws/portalfiles/portal/104923196/DAGA2023_Holdetal_MagLS_Phase_Continuation.pdf#page=3). Their Eq. (7) also adds an expected phase increment $\Delta_\phi$ to the previous bin's phase. Eq. (8) estimates a common increment from the low-frequency zeroth-order channel, while Eq. (9) estimates it by direction. Both use the low-frequency phase progression to continue the group delay.
+An efficient bin-by-bin recursive approximation starts from the low-frequency complex LS solution and predicts the next bin's phase by adding an expected phase advance $\Delta_\phi$ ([Hold et al., 2023](https://acris.aalto.fi/ws/portalfiles/portal/104923196/DAGA2023_Holdetal_MagLS_Phase_Continuation.pdf#page=3)):
+
+$$\phi_q(f_k)=\angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q,f_{k-1})\bigr]+\Delta_\phi,$$
+
+followed by one linear solve against the current target magnitudes. The advance $\Delta_\phi$ can be set to zero, or estimated from low-frequency phase progression—either globally via the zeroth-order channel or per direction—to keep group delay smooth across frequency.
 
 For dynamic head tracking, head-tracked BSM counter-rotates the target HRTF grid via $p_e(\mathbf R_{\mathrm{head}}^\top \Omega_q)$ to keep sound images world-locked (Madmoni et al., 2025). Under either iterative or recursive workflows, avoid independent phase jumps across adjacent bins: random inter-bin discontinuities produce severe **non-causal pre-ringing and wrap-around truncation artifacts** after IFFT into finite-length FIR filters, so cross-frequency phase continuity and global group-delay alignment are required before time-domain export.
 
@@ -833,7 +863,7 @@ $$\vec w_{e,\mathrm{BMVDR}}
 \qquad e\in\{\mathrm{L},\mathrm{R}\}.
 \tag{14-20}$$
 
-Writing the complex scalar ratio $\eta = a_{r_{\mathrm{R}}}^* / a_{r_{\mathrm{L}}}^*$, the right-ear filter equals $\vec w_{\mathrm{R},\mathrm{BMVDR}} = \eta\,\vec w_{\mathrm{L},\mathrm{BMVDR}}$. Substituting into Eq. (14-22) pulls $|\eta|$ cleanly out of numerator and denominator:
+Writing the complex scalar ratio $\eta = a_{r_{\mathrm{R}}}^* / a_{r_{\mathrm{L}}}^*$, the right-ear filter equals $\vec w_{\mathrm{R},\mathrm{BMVDR}} = \eta\,\vec w_{\mathrm{L},\mathrm{BMVDR}}$. Denoting per-ear output noise variances by $\sigma_{\mathrm{L},\mathrm{out}}^2, \sigma_{\mathrm{R},\mathrm{out}}^2$ and cross-ear noise covariance by $r_{\mathrm{LR}}$, substituting into the interaural coherence $\mathrm{IC}_{\mathrm{out}} = |r_{\mathrm{LR}}| / \sqrt{\sigma_{\mathrm{L},\mathrm{out}}^2\sigma_{\mathrm{R},\mathrm{out}}^2}$ defined below in Eq. (14-22) pulls $|\eta|$ cleanly out of numerator and denominator:
 
 $$\begin{aligned}
 r_{\mathrm{LR}}(0)
@@ -846,7 +876,7 @@ r_{\mathrm{LR}}(0)
 |\eta|^2\sigma_{\mathrm{L},\mathrm{out}}^2(0)}}=1.
 \end{aligned}$$
 
-Regardless of how diffuse $\mathbf R_{nn}$ is, output interaural coherence locks strictly to $\mathrm{IC}_{\mathrm{out}} \equiv 1$—the $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}} \equiv 1$ "in-head collapse" of [Chapter 5, §5.5](05_beamforming.md#sec-5-5).
+Regardless of how diffuse $\mathbf R_{nn}$ is, output interaural coherence locks strictly to $\mathrm{IC}_{\mathrm{out}} \equiv 1$—the $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}} \equiv 1$ "in-head collapse" of [Chapter 5, §5.5](05_beamforming.md#sec-5-5). Why does $\mathrm{IC} = 1$ yank ambience inside the head? Because both ears now receive identical noise waveforms up to one fixed gain and delay, just like playing a mono track over stereo headphones—stripping away the random inter-ear differences the brain relies on to sense a wide surrounding room.
 
 Picture wearing hearing aids in a lively café: under pure BMVDR, clinking dishes and background chatter collapse from around the room into one cramped point inside your skull, right on top of the talker. Blending in a small fraction $\beta$ of raw ear microphones opens an acoustic vent that returns background ambience outside the head while keeping target localization exact (Fig. 174).
 
@@ -993,13 +1023,15 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 
 The plus sign in $\pm\omega\tau$ corresponds to downstream flow (mic $1 \to 2$, adding internal delay $\tau$ to convective lag $d/U_c$), and the minus sign to upstream flow. Once wind becomes spatially incoherent ($\gamma_{\mathrm{wind}} \to 0$), the cross term vanishes and differential noise immediately doubles to $2\sigma_w^2$ ($+3.01\ \mathrm{dB}$).
 
-At $250\ \mathrm{Hz}$ ($\lambda = 1.37\ \mathrm{m}$) and $d = 1.5\ \mathrm{cm}$, a first-order cardioid differential pair ($\tau = d/c$) needs equalization $1/[2\sin(\kappa d)] \approx 7.3\times$ ($+17.25\ \mathrm{dB}$) for unit target gain, while a zero-delay dipole ($\tau = 0$) needs $14.6\times$ ($+23.26\ \mathrm{dB}$).
+At $250\ \mathrm{Hz}$ ($\lambda = 1.37\ \mathrm{m}$) and $d = 1.5\ \mathrm{cm}$, a **three-step causal chain** explains the wind blow-up:
 
-Whereas correlated far-field noise cancels upon subtraction, the zero-delay dipole hits $\cos(2.5\pi) = 0$ for an exact $+3.01\ \mathrm{dB}$ wind-variance doubling, and the cardioid shifts to $+3.11\ \mathrm{dB}$ (downstream) or $+2.91\ \mathrm{dB}$ (upstream). Including equalization, output low-frequency wind power ends up **$+20.2$ to $+20.4\ \mathrm{dB}$ (cardioid) and $+26.3\ \mathrm{dB}$ (dipole)** louder than a single omnidirectional mic.
+1. **Subtraction cancels $\approx 86\%$ of speech**: Because $d \ll \lambda$ ($\kappa d \approx 0.0687\ \mathrm{rad}$), cardioid subtraction ($\tau = d/c$) shrinks desired speech amplitude to $2\sin(\kappa d) \approx 0.137$, wiping out $\approx 86.3\%$ of target loudness;
+2. **Forced $7.3\times$ ($+17.25\ \mathrm{dB}$) equalization**: Restoring flat speech gain forces an equalization boost of $1/[2\sin(\kappa d)] \approx 7.3\times$ for a cardioid—or $14.6\times$ ($+23.26\ \mathrm{dB}$) for a zero-delay dipole ($\tau = 0$);
+3. **Incoherent wind explodes by $\approx +20.3\ \mathrm{dB}$**: Unlike correlated far-field sound, uncorrelated wind doubles in power upon subtraction ($+3.01\ \mathrm{dB}$ for dipole at $\cos 2.5\pi = 0$; $+3.11\ \mathrm{dB}$ downstream or $+2.91\ \mathrm{dB}$ upstream for cardioid). Adding the equalization boost leaves output low-band wind **$+20.2$ to $+20.4\ \mathrm{dB}$ ($\approx +20.3\ \mathrm{dB}$, cardioid) and $+26.3\ \mathrm{dB}$ (dipole)** louder than a single bare mic.
 
 Commercial hearables therefore run real-time wind detectors tracking **low-frequency inter-mic coherence drops plus steep sub-$500\ \mathrm{Hz}$ energy tilt**. When $50$–$500\ \mathrm{Hz}$ coherence falls below acoustic bounds amid surging low-band power, the pipeline boosts diagonal loading (relaxing toward delay-and-sum) or hands low-frequency capture over to occluded internal sensors.
 
-**Strouhal Vortex-Shedding Physics of Open-Cell Foam and Fur Windscreens**: Airflow at speed $U$ past a bare bluff body (such as a microphone capsule or earbud stem of diameter $D$) sheds Kármán vortices at the **Strouhal frequency** $f_s = \mathrm{St}\,U / D$, with $\mathrm{St} \approx 0.2$ for cylindrical stems in subcritical flow. At cycling speed $U = 5\ \mathrm{m/s}$ and $D = 6\ \mathrm{mm}$, shedding falls at $f_s = 0.2 \times 5 / 0.006 \approx 167\ \mathrm{Hz}$—right inside human vocal fundamentals, where simple high-pass filtering cannot remove it cleanly.
+**Strouhal Vortex-Shedding Physics of Open-Cell Foam and Fur Windscreens**: Airflow at speed $U$ past a bare bluff body (such as a microphone capsule or earbud stem of diameter $D$) sheds Kármán vortices at the **Strouhal frequency** $f_{\mathrm{St}} = \mathrm{St}\,U / D$ (written $f_{\mathrm{St}}$ to distinguish it from sampling rate $f_s$; $\mathrm{St} \approx 0.2$ for cylindrical stems in subcritical flow). At cycling speed $U = 5\ \mathrm{m/s}$ and $D = 6\ \mathrm{mm}$, shedding falls at $f_{\mathrm{St}} = 0.2 \times 5 / 0.006 \approx 167\ \mathrm{Hz}$—right inside human vocal fundamentals, where simple high-pass filtering cannot remove it cleanly.
 
 Open-cell foam and fur ("deadcat") windscreens suppress wind via **two coupled mechanisms**:
 
@@ -1022,7 +1054,7 @@ Figure 113 links both wearable acoustic regimes side by side. **Panel (a)** illu
 
 Focusing on Panel (a)'s air–bone synergy, imagine saying crisp sibilants like "sixty-four" in a stiff breeze: low-frequency vowel energy travels cleanly through skull tissue into the sealed ear canal without wind interference, while the high-frequency `/s/` hiss above $2\ \mathrm{kHz}$ cannot cross bone and relies on the outer air mic once wind turbulence fades. Two complementary bands emerge:
 
-- **Low-frequency occlusion boost and wind isolation**: Across $100$–$800\ \mathrm{Hz}$, sealing the ear canal traps bone-conducted energy via the **Occlusion Effect (OE)**, elevating low-frequency in-ear own-voice pressure (by an amount depending on seal, insertion depth, and sensor placement) while physically shielding the canal from external wind and ambient noise.
+- **Low-frequency occlusion boost and wind isolation**: Plug your ears while speaking or crunching a cracker and your head immediately booms—the sealed canal acts like a tiny bicycle pump trapping skull vibrations that would otherwise vent outward. Across $100$–$800\ \mathrm{Hz}$, this **Occlusion Effect (OE)** elevates low-frequency in-ear own-voice pressure (depending on seal, insertion depth, and sensor placement) while physically shielding the canal from external wind and ambient noise.
 - **High-frequency bone roll-off and naive-equalization hiss**: Above $2\ \mathrm{kHz}$ across unvoiced fricatives and plosives (`/s/`, `/sh/`, `/t/`), soft-tissue and housing coupling steeply attenuates bone conduction—precisely where outdoor wind turbulence fades and outer air mics retain clean SNR. Multiplying a single in-ear sensor by naive inverse gain $1/H_{\mathrm{occ}}(f)$ boosts internal circuit thermal noise tens-fold into loud high-frequency hiss.
 
 During hardware selection, distinguish an **in-ear feedback microphone** from a **bone-conduction accelerometer (VPU)**. Although the unified linear model below combines both into $H_{\mathrm{occ}}(f)$, a bone-conduction VPU's mechanical bandwidth typically rolls off above $1$–$2\ \mathrm{kHz}$ and depends heavily on contact pressure against concha cartilage, so loose fit causes amplitude and phase drift. Moreover, while a VPU rejects airborne noise, it directly picks up footsteps, chewing, swallowing, and housing rubs, requiring voice activity detection and online relative-transfer-function tracking.
@@ -1101,7 +1133,9 @@ g_{\mathrm{MVDR},2}
 &=\frac{H_{\mathrm{occ}}/\sigma_{\mathrm{in}}^2}{q}.
 \end{aligned}$$
 
-Thus **fused output SINR equals the exact algebraic sum of outer-mic SNR and in-ear SNR**. When heavy wind swamps the outer mic at low frequencies ($\sigma_{\mathrm{air}}^2 \to \infty$), $\vec g_{\mathrm{MVDR}} \to [0, 1/H_{\mathrm{occ}}^*]^\top$ automatically de-equalizes occlusion boost; when bone conduction vanishes at high frequencies ($H_{\mathrm{occ}} \to 0$), $\vec g_{\mathrm{MVDR}} \to [1, 0]^\top$ automatically shuts off in-ear noise amplification.
+Thus **fused output SINR equals the exact algebraic sum of outer-mic SNR and in-ear SNR**—classic **Maximal Ratio Combining (MRC)**, where each sensor votes in proportion to its local SNR at that frequency so the cleaner channel takes over automatically.
+
+When heavy wind swamps the outer mic at low frequencies ($\sigma_{\mathrm{air}}^2 \to \infty$), $\vec g_{\mathrm{MVDR}} \to [0, 1/H_{\mathrm{occ}}^*]^\top$; the conjugate star ensures that conjugate inner-product filtering $\hat S = g_2^* Y_{\mathrm{in}} = (1/H_{\mathrm{occ}})(H_{\mathrm{occ}}S_{\mathrm{air}} + v_{\mathrm{in}})$ cancels both magnitude and phase of $H_{\mathrm{occ}}$ to restore natural timbre. When bone conduction vanishes at high frequencies ($H_{\mathrm{occ}} \to 0$), $\vec g_{\mathrm{MVDR}} \to [1, 0]^\top$ automatically shuts off in-ear noise amplification.
 
 When severe wind and ambient noise overwhelm even high-frequency air paths—leaving only low-pass body-conducted cues—modern hearables pair linear MVDR/MMSE front-ends with **lightweight neural bandwidth extension**: from time-domain SEANet (Tagliasacchi et al., 2020), through low-latency **Configurable EBEN** (Hauret et al., 2023), to memory-constrained hybrid Transformer–Mamba **TRAMBA** (Sui et al., 2024).
 
@@ -1194,7 +1228,7 @@ $$f_m
 m=0,1,2,\ldots
 \tag{14-27}$$
 
-Equation (14-27) yields the decisive latency scale: when passive and active gains are comparable, pushing the first notch $f_0 = 1/(2\tau_{\mathrm{proc}})$ to at least $5\ \mathrm{kHz}$ requires **$\tau_{\mathrm{proc}} \le 100\ \mu\mathrm{s}$** (a path- and band-specific design condition rather than a universal perceptual limit). By contrast, an $8\ \mathrm{ms}$ STFT-buffered arrival delay puts the first notch at $62.5\ \mathrm{Hz}$ with notches every $125\ \mathrm{Hz}$ alternating with constructive $+6\ \mathrm{dB}$ peaks at $f_m^{\mathrm{peak}} = m/\tau_{\mathrm{proc}}$, creating harsh metallic coloration.
+Equation (14-27) yields the decisive latency scale: when passive and active gains are comparable, pushing the first notch $f_0 = 1/(2\tau_{\mathrm{proc}})$ to at least $5\ \mathrm{kHz}$ requires **$\tau_{\mathrm{proc}} \le 100\ \mu\mathrm{s}$** (a path- and band-specific design condition rather than a universal perceptual limit). By contrast, a typical $16\ \mathrm{ms}$-frame, $8\ \mathrm{ms}$-hop STFT voice pipeline (arrival delay $\tau_{\mathrm{proc}} = 8\ \mathrm{ms}$) puts the first notch at $62.5\ \mathrm{Hz}$ with notches every $125\ \mathrm{Hz}$ alternating with constructive $+6\ \mathrm{dB}$ peaks at $f_m^{\mathrm{peak}} = m/\tau_{\mathrm{proc}}$, creating harsh metallic coloration.
 
 Two hardware realities refine Eq. (14-26): first, passive eartip leakage $g_{\mathrm{leak}}(f)$ is low-pass, giving peak-to-notch depth $20\log_{10}\frac{\bigl||g_{\mathrm{leak}}(f)| - |g_{\mathrm{ht}}(f)|\bigr|}{|g_{\mathrm{leak}}(f)| + |g_{\mathrm{ht}}(f)|}$ that becomes deepest where $|g_{\mathrm{leak}}(f)| = |g_{\mathrm{ht}}(f)|$; second, reversed receiver leads or inverted DSP sign ($g_{\mathrm{leak}} g_{\mathrm{ht}} < 0$) flip the cosine sign, turning $f = 0\ \mathrm{Hz}$ and the low bass into a broadband cancellation hole.
 
@@ -1236,8 +1270,8 @@ This microsecond-vs.-millisecond latency split (see [Chapter 10, §10.1](10_engi
 
 **Wearable ANC and voice-uplink coexistence**: Matching [Chapter 6, §6.1](06_aec.md#sec-6-1)'s physical divide between digital waveform subtraction (AEC) and in-air acoustic superposition (ANC / Hear-Through), hybrid-ANC earbuds share outer feedforward (FF) and ear-canal feedback (FB) microphones across ANC and uplink calls, creating two coupled loops:
 
-- **Ear-canal secondary-path $S(z)$ echo cancellation**: During calls, far-end speech plus ANC anti-noise from the receiver couples through secondary path $S(z)$ into the FB mic (often $+10$ to $+25\ \mathrm{dB}$ louder than bone-conducted own voice). Linear in-ear echo cancellation using the known drive signal and online $\hat S(z)$ must subtract playback *before* §14.9 cross-modal fusion to protect uplink quality and $H_{\mathrm{occ}}(f)$ tracking.
-- **`FxLMS` gating during own-voice speech**: Adaptive feedback/hybrid ANC uses Filtered-x LMS (`FxLMS`) to minimize FB error; unchecked own-voice energy entering FB can drive `FxLMS` to diverge or cancel the wearer's voice. Production hearables use an own-voice activity detector (OVAD, combining FF/FB energy ratios and coherence) to freeze or throttle `FxLMS` and transition to OEC.
+- **Ear-canal secondary-path $S(z)$ echo cancellation**: During calls, far-end speech plus ANC anti-noise from the receiver couples through the **secondary path $S(z)$** (the acoustic path from earbud speaker through the sealed canal to the FB mic) into the FB mic, often $+10$ to $+25\ \mathrm{dB}$ louder than bone-conducted own voice. Linear in-ear echo cancellation using the known drive signal and online $\hat S(z)$ must subtract playback *before* §14.9 cross-modal fusion to protect uplink quality and $H_{\mathrm{occ}}(f)$ tracking.
+- **`FxLMS` gating during own-voice speech**: Adaptive feedback/hybrid ANC relies on **Filtered-x LMS (`FxLMS`)**—an adaptive update that pre-filters reference noise by $\hat S(z)$ to compensate the ear-canal path—to minimize FB error; unchecked own-voice energy entering FB can drive `FxLMS` to diverge or cancel the wearer's voice. Production hearables use an own-voice activity detector (OVAD, combining FF/FB energy ratios and coherence) to freeze or throttle `FxLMS` and transition to OEC.
 
 **Bluetooth Classic Hands-Free Profile (HFP) vs. BLE LE Audio uplink trade-offs**: Wireless transport profiles directly bound whether spatial multi-channel audio can leave the earbuds. Bluetooth Classic **HFP (Hands-Free Profile)** runs over synchronous connection-oriented links (`SCO` / `eSCO`), whereas **BLE LE Audio** introduces **Connected Isochronous Streams (CIS)** and **Broadcast Isochronous Streams (BIS)**:
 

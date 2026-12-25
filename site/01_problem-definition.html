@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 1 章 · 问题定义与双耳启示 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="107b893fe157"><style>
+<meta name="source-digest" content="586b84908ad2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -408,7 +408,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-5cd90bfd4e">1. 从一个生活场景出发：问题定义</h1>
 <p>本章从客厅里的远场语音交互出发，先理清声源定位、波束形成和声源追踪各自的输入与输出，再讲清楚功率、分贝、信噪比以及传声器物理特性。接着，我们通过一步步手算回答两个核心问题：把多只麦克风的波形对齐后取平均，为什么能压低随机底噪？如果时延没对齐或噪声彼此相关，为什么有时不仅降不了噪，反而会损伤目标语音或放大自噪声？随后我们以人类双耳听觉为参照，剖析双耳时间差、双耳声级差与耳廓方向谱形，看看机器麦克风阵列能够借鉴到哪一步、又在哪些地方遵循不同的物理规律。</p>
-<p>读完本章，你将能够分清整体音量缩放、均方功率、中心化方差与分量信噪比（SNR），区分全向声压型与指向性声压梯度型传声器并核算声学过载点（AOP）与 dBFS–SPL 换算，独立推算理想空间白噪声下的四麦平均增益及三类阵列评价指标，理解硅麦手册 $\mathrm{dB(A)}$ 指标为何会掩盖低频自噪声，并辨析双耳几何模型与心理声学实验阈值之间的区别。</p>
+<p>读完本章，你将能够用简单算术区分音量旋钮缩放、平均信号功率与信噪比（SNR），看懂全向硅麦与指向性话筒的物理差别并按标尺换算数字电平（dBFS）与过载上限（AOP），亲手算出理想独立底噪下四只麦克风平均为何能净赚 $6\ \mathrm{dB}$ 以及三类阵列评价尺度的区别，明白手册标称的 A 计权指标 $\mathrm{dB(A)}$ 为何会藏住低频电路底噪，并分清双耳几何公式与人类听觉实验极限之间的界线。</p>
 <span id="sec-u-81896116fa" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e074a7e92" class="anchor-alias" aria-hidden="true"></span><span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-1">1.1 任务定义与理想阵列收益</h2>
 <span id="sec-u-05ec932a34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c36b7ac16e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1-1">1.1.1 客厅里的远距离语音问题</h3>
 <p>想象你坐在客厅沙发上，对 3 米外的智能音箱说一句“今天天气怎么样”。近讲通话时嘴唇离手机麦克风只有几厘米，直达语音远强于周围杂音；一旦拉开到 3 米距离，直达声在传播途中明显衰减，音箱必须同时面对五类性质不同的干扰：</p>
@@ -466,7 +466,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p id="eq-1-1" class="equation-anchor">$$
 P_u = \frac{1}{N}\sum_{n=0}^{N-1}u[n]^2. \tag{1-1}
 $$</p>
-<p>式(1-1)中 $n$ 是从 $0$ 到 $N-1$ 的离散样本下标，$N$ 是统计窗内的总样本数。若 $u[n]$ 是归一化到 $[-1, 1]$ 的数字幅度，算出的 $P_u$ 就是无量纲数字均方功率；结合传声器灵敏度与声压级校准常数，可将其换算为单点声压平方（$\mathrm{Pa}^2$）。</p>
+<p>式(1-1)中 $n$ 是从 $0$ 到 $N-1$ 的离散样本下标，$N$ 是统计窗内的总样本数。之所以先平方再平均，是因为声波波形绕零线正负对称摆动，直接相加几乎抵消为零；平方后各项全为非负且与物理声能成正比。若 $u[n]$ 是归一化到 $[-1, 1]$ 的数字幅度，算出的 $P_u$ 就是无量纲数字均方功率；结合传声器灵敏度与声压级校准常数，可将其换算为单点声压平方（$\mathrm{Pa}^2$）。</p>
 <p>为什么式(1-1)没有先减去样本均值？记这段记录的样本均值为 $\bar u = \frac{1}{N}\sum_{n=0}^{N-1} u[n]$，按相同分母 $N$ 计算去均值后的<strong>中心化样本方差</strong> $V_N$，把平方项逐项展开就能看清两者的精确关系：</p>
 <p>$$
 \begin{aligned}
@@ -478,9 +478,17 @@ V_N &= \frac{1}{N}\sum_{n=0}^{N-1}\bigl(u[n]-\bar u\bigr)^2 \\
 &= P_u - 2\bar u^2 + \bar u^2 = P_u - \bar u^2.
 \end{aligned}
 $$</p>
-<p>恒等式 $P_u = V_N + \bar u^2$ 有两层实用的工程含义。第一，真实麦克风和模数转换电路常带有微小<strong>直流偏置（DC offset）</strong>，安静环境下录到的波形也会略微偏离零线（$\bar u \neq 0$）；若不先去均值或过隔直高通滤波器就直接套用式(1-1)，人耳听不见的直流能量 $\bar u^2$ 就会虚增底噪读数。</p>
+<p>恒等式 $P_u = V_N + \bar u^2$ 有两层实用的工程含义。第一，声音本质上是空气压强绕大气压来回振动引起的鼓膜起伏，恒定不变的直流偏移不会带动鼓膜振动，人耳完全听不见。但真实麦克风与模数转换电路常带微小<strong>直流偏置（DC offset）</strong>，使安静录音的零线整体平移（$\bar u \neq 0$）；若不先去均值或过隔直高通滤波器就直接套用式(1-1)，这层听不见的直流能量 $\bar u^2$ 就会虚增底噪读数。</p>
 <p>第二，即便随机噪声模型的总体数学期望为零（$\mathbb{E}[u[n]]=0$，此时总体均方等于总体方差），截取一段有限长度 $N$ 的样本时，样本均值 $\bar u$ 通常也不会恰好为零（见练习 <a href="#e01-04">E01-04</a>）。</p>
-<p>声学信号强弱动辄跨越百万倍，工程上习惯用<strong>分贝（decibel，dB）</strong>这种对数标度来压缩大跨度比值。记住一条简单规则即可（完整换算见<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 关卡 1A）：比较<strong>功率、能量或方差</strong>之比时，用 $10\log_{10}(P_2/P_1)$；比较<strong>声压、电压或波形幅度</strong>之比（且功率与幅度平方成正比）时，因平方会从对数里提出来变成系数 $2$，改用 $20\log_{10}(|A_2|/|A_1|)$。因此，功率翻倍约增加 $+3.01\ \mathrm{dB}$，幅度翻倍则令功率变为 $4$ 倍、约增加 $+6.02\ \mathrm{dB}$。</p>
+<p>声学信号强弱动辄跨越百万倍，工程上习惯用<strong>分贝（decibel，dB）</strong>这种对数标度来压缩大跨度比值（完整换算见<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 关卡 1A）。由于声学功率正比于幅度平方（$P \propto |A|^2$），把平方指数 $2$ 从对数里提出来就得到分贝的两条基本规则：</p>
+<p>$$
+\begin{aligned}
+\Delta L_{\mathrm{power}} &= 10\log_{10}\frac{P_2}{P_1}, \\
+\Delta L_{\mathrm{amp}} &= 10\log_{10}\frac{|A_2|^2}{|A_1|^2}
+= 20\log_{10}\frac{|A_2|}{|A_1|}.
+\end{aligned}
+$$</p>
+<p>记住对照即可：比较<strong>功率、能量或方差</strong>之比用系数 $10$，功率翻倍约增加 $+3.01\ \mathrm{dB}$；比较<strong>声压、电压或波形幅度</strong>之比用系数 $20$，幅度翻倍令功率变为 $4$ 倍、约增加 $+6.02\ \mathrm{dB}$。</p>
 <p>在受控仿真实验里，可以把干净目标语音 $s[n]$ 和加性噪声 $v[n]$ 分开保存，在同一个时间窗 $[0, N-1]$ 上按式(1-1)分别算出目标功率 $P_s$ 与噪声功率 $P_v$。由此定义功率意义下的<strong>信噪比（Signal-to-Noise Ratio，SNR）</strong>以及处理后的信噪比改善倍数 $G$：</p>
 <p id="eq-1-2" class="equation-anchor">$$
 \begin{aligned}
@@ -504,9 +512,19 @@ $$</p>
 <p><strong>1. 声压型（全向）与声压梯度型（指向性）传声器</strong></p>
 <p>商用微机电系统（MEMS）硅麦绝大多数属于<strong>声压型传声器（pressure microphone）</strong>。它的振膜背面是密闭背腔（仅留微小静压平衡孔），正面感受单点标量声压随时间的变化。只要封装尺寸远小于声波波长，声压型传声器对四面八方的声波几乎等灵敏，呈现<strong>全向（omnidirectional）</strong>响应；正因单颗硅麦不挑方向，设备才需要把多颗硅麦拉开间距组成阵列，靠后续处理合成空间指向性。</p>
 <p>另一类<strong>声压梯度型传声器（pressure-gradient microphone）</strong>允许声波同时到达振膜前后两面，驱动力取决于振膜两侧的声压差。可以把振膜想象成漂在海面上的一个小浮标，用来感受水波经过时的坡度：当海浪波长很长（低频声波）时，跨越毫米级浮标的水面几乎是平的，前后高度差微乎其微；当波长变短（频率升高）时，水面坡度变陡，前后压差随之增大。</p>
-<p>回到真实声学物理中，设声波以与振膜法线夹角 $\theta$ 入射、前后声程差为 $\Delta x\cos\theta$。在尺寸远小于波长时，两侧压差满足 $\Delta p \propto (\Delta x/\lambda)\cos\theta \propto f\cos\theta$——这既造就了天然的 $\cos\theta$“8 字形”双向指向，也带来了低频随频率 $f$ 滚降的代价。将声压与声压梯度分量按比例叠加，还可制成单振膜心形或超心形话筒；但双面开口结构易受气流喷麦、风噪与近讲低频隆起影响，因此在紧凑消费电子阵列中远不如全向 MEMS 硅麦普及。</p>
+<p>回到真实声学物理中，设波长为 $\lambda = c/f$ 的单频余弦波 $p_0\cos(\omega t)$ 以与振膜法线夹角 $\theta$ 入射，声波绕过振膜前后两面多走声程 $\Delta s = \Delta x\cos\theta$，对应时差 $\Delta t = \Delta s/c$ 与相位差 $\Delta\phi = 2\pi f\Delta t = 2\pi(\Delta x/\lambda)\cos\theta$。将两面声压相减并用余弦和差化积展开，在 $\Delta x \ll \lambda$（即 $|\Delta\phi|\ll 1$）下取小角近似 $\sin(\Delta\phi/2)\approx\Delta\phi/2$：</p>
+<p>$$
+\begin{aligned}
+\Delta p(t) &= p_0\cos(\omega t) - p_0\cos(\omega t - \Delta\phi) \\
+&= -2p_0\sin\!\left(\frac{\Delta\phi}{2}\right)\sin\!\left(\omega t - \frac{\Delta\phi}{2}\right) \\
+&\approx -p_0\,\frac{2\pi\Delta x}{\lambda}\cos\theta\;\sin\!\left(\omega t - \frac{\Delta\phi}{2}\right).
+\end{aligned}
+$$</p>
+<p>由此可见，压差幅值满足 $\Delta p \propto (\Delta x/\lambda)\cos\theta \propto f\cos\theta$——这既造就了天然的 $\cos\theta$“8 字形”双向指向，也带来了低频随频率 $f$ 滚降的代价。</p>
+<p>把全向声压响应（各方向同为 $1$）与声压梯度响应（$\cos\theta$）等比例相加，就得到经典的<strong>心形（cardioid）</strong>指向 $1+\cos\theta$：正前方 $\theta=0^\circ$ 相加得 $1+1=2$ 最响，正侧面 $\theta=90^\circ$ 得 $1+0=1$ 降为一半，正后方 $\theta=180^\circ$ 得 $1-1=0$ 完全抵消，画在极坐标上恰好形似一颗桃心。不过双面开口结构易受气流喷麦、风噪与近讲低频隆起影响，因此在紧凑消费电子阵列中远不如全向 MEMS 硅麦普及。</p>
 <p><strong>2. 声压标尺加减法：灵敏度、dBFS 换算与声学过载点（AOP）</strong></p>
-<p>看懂硅麦规格书里的分贝参数，不必死记公式，只要在脑海里竖起一把<strong>声压标尺</strong>做加减法即可。声学上把人耳听阈 $p_0 = 20\ \mu\mathrm{Pa}$ 定为 $0\ \mathrm{dB\ SPL}$；代入幅度分贝换算，有效声压 $1\ \mathrm{Pa}$ 恰好落在 $20\log_{10}(1 / 2\times10^{-5}) \approx 93.98\ \mathrm{dB\ SPL}$，行业统一把 <strong>$94\ \mathrm{dB\ SPL}$</strong> 当作全行业通用的标尺零基准刻度。</p>
+<p>看懂硅麦规格书里的分贝参数，不必死记公式，只要在脑海里竖起一把<strong>声压标尺</strong>做加减法即可。声学上把人耳听阈 $p_0 = 20\ \mu\mathrm{Pa}$ 定为 $0\ \mathrm{dB\ SPL}$；日常生活中安静卧室约 $30\ \mathrm{dB\ SPL}$，面对面交谈约 $60\ \mathrm{dB\ SPL}$。</p>
+<p>代入幅度分贝换算，有效声压 $1\ \mathrm{Pa}$ 落在 $20\log_{10}(1 / 2\times10^{-5}) \approx 93.98\ \mathrm{dB\ SPL}$。行业统一把接近近距吸尘器轰鸣响度的 <strong>$94\ \mathrm{dB\ SPL}$</strong> 定为通用零基准刻度，而 $120\ \mathrm{dB\ SPL}$ 则已接近雷声或喷气机起飞的人耳痛阈。</p>
 <p>在数字音频端，<strong>$0\ \mathrm{dBFS}$ 是数字表示所能容纳的最大不削波天花板</strong>，所有未削波的正常数字电平都是负数。以一颗常见的数字 PDM 或 $\mathrm{I^2S}$ 硅麦为例，手册写着灵敏度 $-26\ \mathrm{dBFS}\ @\ 94\ \mathrm{dB\ SPL}$、信噪比 $65\ \mathrm{dB(A)}$，顺着标尺三步加减就能读出全部动态边界：</p>
 <ol>
 <li><strong>对齐基准刻度</strong>：外界声压 $94\ \mathrm{dB\ SPL}$ 钉在数字标尺的 $-26\ \mathrm{dBFS}$ 处；</li>
@@ -518,10 +536,10 @@ $$</p>
 L_{\mathrm{dBFS}} = L_{\mathrm{SPL}} - 94 + S_{\mathrm{dBFS}}, \qquad
 L_{\mathrm{SPL,FS}} = 94 - S_{\mathrm{dBFS}}.
 $$</p>
-<p>模拟麦克风则改以 $\mathrm{dBV/Pa}$ 标称灵敏度，换算逻辑相同。硬件选型时还需核对<strong>声学过载点（Acoustic Overload Point，AOP）</strong>，即总谐波失真（THD）达到 $10\%$ 时的声压上限，商用硅麦常见于 $120$～$135\ \mathrm{dB\ SPL}$。智能音箱大音量播歌时，机内扬声器传到邻近麦克风的声压极高；一旦峰值逼近或超过 AOP，振膜或前放电路就会剧烈非线性削波，此时第 6 章的线性回声消除器会因线性假设失效而留下大量残余回声。</p>
+<p>模拟麦克风则改以 $\mathrm{dBV/Pa}$ 标称灵敏度，换算逻辑相同。硬件选型时还需核对<strong>声学过载点（Acoustic Overload Point，AOP）</strong>，即声波过强顶平波形、导致<strong>总谐波失真（THD，指原本纯净单频音被削波后额外生出的二倍频、三倍频等杂音能量占比）</strong>达到 $10\%$ 时的声压上限，商用硅麦常见于 $120$～$135\ \mathrm{dB\ SPL}$。智能音箱大音量播歌时，机内扬声器传到邻近麦克风的声压极高；一旦峰值逼近或超过 AOP，振膜或前放电路就会剧烈非线性削波，此时第 6 章的线性回声消除器会因线性假设失效而留下大量残余回声。</p>
 <p><strong>3. 人声语音频带与采样率基准</strong></p>
 <p>全书算例反复用到 $16\ \mathrm{kHz}$ 采样率以及 $1\ \mathrm{kHz}$、$4\ \mathrm{kHz}$、$7\ \mathrm{kHz}$ 等代表频点，它们直接对应人声的物理频谱结构。成人浊音基频大约在 $85$～$255\ \mathrm{Hz}$（男声偏低、女声与童声偏高）；决定元音音色与主要语言可懂度的声道共振峰集中在 $0.3$～$3.4\ \mathrm{kHz}$；区分“s/sh/f”等清辅音与摩擦音的细节能量则延伸至 $4$～$8\ \mathrm{kHz}$。</p>
-<p>按奈奎斯特采样定理，传统窄带电话用 $8\ \mathrm{kHz}$ 采样（覆盖至 $4\ \mathrm{kHz}$），智能音箱与语音识别前端主流用 $16\ \mathrm{kHz}$ 宽带采样（覆盖至 $8\ \mathrm{kHz}$，本书多数教学算例采用该基准），专业视频会议、空间音频与可穿戴通透设备则常采用 $48\ \mathrm{kHz}$ 全带采样。</p>
+<p>按奈奎斯特采样定理，要想无失真记下每秒振动 $f$ 次的声波，每秒至少得拍 $2f$ 次以上波形快照，因此采样率 $f_s$ 最高只能覆盖 $f_s/2$ 频率。据此，传统窄带电话用 $8\ \mathrm{kHz}$ 采样（覆盖至 $4\ \mathrm{kHz}$），智能音箱与语音识别前端主流用 $16\ \mathrm{kHz}$ 宽带采样（覆盖至 $8\ \mathrm{kHz}$，本书多数教学算例采用该基准），专业视频会议、空间音频与可穿戴通透设备则常采用 $48\ \mathrm{kHz}$ 全带采样。</p>
 <h3 id="sec-1-1-5" data-track-tier="2">1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 [★★ 进阶选读]</h3>
 <blockquote>
 <p><strong>选读导引</strong>：初次阅读可先跳过本节，直接前往 <a href="#sec-1-1-6">§1.1.6</a> 掌握四麦同相叠加 +6 dB 的核心机理；需要做硅麦选型或小孔径差分阵列低频底噪预算时，再回来精读本节。</p>
@@ -586,7 +604,7 @@ $$</p>
 <p>现在我们亲手算清麦克风阵列最经典的一笔账：为什么把四只麦克风的录音对齐再平均，能把独立底噪压低约 $6\ \mathrm{dB}$？先借两个日常画面建立直觉：一是<strong>合唱团齐唱</strong>，四位歌手按同一节拍唱同一个音时，歌声整齐叠成四倍响亮，而各自零星的换气杂音彼此错开、并不会同步叠高；二是<strong>手机夜景多帧降噪</strong>，相机连拍多张照片先对齐建筑轮廓再求平均，静止楼房保持锐利，各帧随机乱跳的暗光噪点互相抵消而变干净。</p>
 <p>回到麦克风阵列，这背后服从精确的信号统计规律：对齐之后，各路目标语音波峰对波峰、波谷对波谷，幅度叠成 $M$ 倍、功率变成 $M^2$ 倍；各路互不相关的传感器底噪正负随机起伏，叠加后功率只增至 $M$ 倍，两者相除就净赚 $M$ 倍信噪比。</p>
 <p>在展开一般 $M$ 通道的双重求和之前，先用两条极短的 4 点序列手算一次，亲眼看见“交叉项抵消”是怎么发生的。设双麦的独立噪声分别为 $v_1 = [1, 1, -1, -1]$、$v_2 = [1, -1, 1, -1]$，每路均方功率都是 $(1+1+1+1)/4 = 1$。直接相加得 $v_1 + v_2 = [2, 0, 0, -2]$，均方功率为 $(4+0+0+4)/4 = 2$，正好等于两路功率直接相加 $1 + 1 = 2$，而不是幅度翻倍后的 $4$——原因在于逐点交叉乘积 $v_1[n]v_2[n] = [1, -1, -1, 1]$ 两正两负恰好抵消为零。</p>
-<p>下面把这段直觉写成零跳步的通用代数推导。假设目标声源处在远场，各麦克风灵敏度一致，且已精确补偿传播时差。对齐后的第 $m$ 路观测信号（$m=1,\ldots,M$）写成</p>
+<p>上面的 4 点序列只算了单段确定样本的平均；要刻画随机噪声在长期录制中的普遍规律，下面改用数学期望 $\mathbb{E}[\cdot]$ 表示“重复观测极多次后的统计平均”。假设目标声源处在远场，各麦克风灵敏度一致，且已精确补偿传播时差。对齐后的第 $m$ 路观测信号（$m=1,\ldots,M$）写成</p>
 <p>$$
 x_m[n] = s[n] + v_m[n],
 $$</p>
@@ -601,7 +619,7 @@ $$</p>
 <p>先算直接求和 $z[n]$ 中目标与噪声各自的功率：</p>
 <ul>
 <li><strong>目标同相叠加</strong>：$M$ 份相同的 $s[n]$ 相加得到 $M s[n]$，幅度放大 $M$ 倍，平方后目标功率变为 $\mathbb{E}\bigl[(M s[n])^2\bigr]=M^2 P_s$。</li>
-<li><strong>不相关噪声按功率相加</strong>：把噪声和 $\sum_{m=1}^{M}v_m[n]$ 平方展开，会得到 $M$ 个自身平方项 $v_m[n]^2$ 和 $M(M-1)$ 个跨通道交叉项 $v_m[n]v_\ell[n]$（$m\ne\ell$）。对平方和取数学期望：</li>
+<li><strong>不相关噪声按功率相加</strong>：把噪声和平方写成两个相同括号相乘 $\bigl(\sum_{m=1}^{M}v_m[n]\bigr)\bigl(\sum_{\ell=1}^{M}v_\ell[n]\bigr)$，两套通道下标 $m$ 与 $\ell$ 各自跑遍 $1$ 到 $M$。逐项乘开后，下标相等（$m=\ell$）构成 $M$ 个自身平方项 $v_m[n]^2$，下标不等（$m\ne\ell$）构成 $M(M-1)$ 个跨通道交叉项 $v_m[n]v_\ell[n]$。对整式取数学期望：</li>
 </ul>
 <p>$$
 \begin{aligned}
@@ -739,7 +757,8 @@ $$</p>
 </table></div>
 <p>读这张表时，最容易混淆的是 WNG 里的“白”。单通道信号处理常说的“时间白噪声”是指各频率功率谱平坦；而 WNG 要求的则是<strong>空间白（spatially white）</strong>，即对齐目标之后，不同麦克风之间的噪声互不相关且方差相等。</p>
 <p>这两者是完全不同的维度。把一段频谱平坦的时间白噪声原样复制四份送进四个通道，四路噪声在空间上 $100\%$ 相关，求平均降不了任何噪声；反过来，四路独立的低频闪烁噪声可以随频率改变功率。若四路在每个频点上的功率谱密度也都相等，逐频协方差便是单位阵的标量倍数。仅知道四路全频带总方差相等，还无法判断某一频点是否满足空间白假设。</p>
-<p><strong>实战洞察：相关性怎样直接吃掉 6 dB 收益</strong>。现实中的空调风声和房间混响在相邻麦克风间总带有跨通道相关性。设四路等功率噪声的两两相关系数均为 $\rho$，等权平均后的输出噪声功率不再是 $1/4$，而是 $(1+3\rho)/4$：当 $\rho=0$（完全独立）时净赚 $+6.02\ \mathrm{dB}$；只要相关性升到 $\rho=0.5$，收益就腰斩至 $+2.04\ \mathrm{dB}$；若四路完全同相（$\rho=1$），收益归零为 $0.00\ \mathrm{dB}$。更有趣的是，受输出功率非负约束，四路等相关的物理下界锁死在 $\rho \ge -1/3$，完整推导与配方法验算见章末练习 <a href="#e01-01">E01-01</a>。</p>
+<p><strong>实战洞察：相关性怎样直接吃掉 6 dB 收益</strong>。现实中的空调风声和房间混响在相邻麦克风间总带有跨通道相关性。设四路等功率噪声的两两相关系数均为 $\rho$，等权平均后的输出噪声功率不再是 $1/4$，而是 $(1+3\rho)/4$：当 $\rho=0$（完全独立）时净赚 $+6.02\ \mathrm{dB}$；只要相关性升到 $\rho=0.5$，收益就腰斩至 $+2.04\ \mathrm{dB}$；若四路完全同相（$\rho=1$），收益归零为 $0.00\ \mathrm{dB}$。</p>
+<p>顺带一提，四路等相关系数也不能无限取负，物理下界锁死在 $\rho \ge -1/3$。好比四个人一起“唱反调”：两个人可以彻底反着来（你涨 $+1$ 我就跌 $-1$，相关系数达 $-1$）；但四个人站在一起，若甲和乙唱反调、甲和丙也唱反调，乙和丙就不得不同步，四人不可能互相都完全唱反调，最多两两负相关到 $-1/3$。完整推导与配方法验算见章末练习 <a href="#e01-01">E01-01</a>。</p>
 <p>在<a href="#sec-1-1-6">§1.1.6</a>的等幅对齐条件下，单位目标响应时线性 WNG 的上限是阵元数 $M$，延迟求和恰好达到上限。线性 WNG 是非负的信噪比之比。当 $0\lt \mathrm{WNG}\lt 1$ 时，$\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(\mathrm{WNG})$ 为负，表示独立底噪相对单麦被放大。<a href="#e01-09">练习 E01-09</a>对照两组权重，把这个变化算到了分贝。</p>
 <p>室内晚期混响常近似为各向同性弥散场，可以用 DI 衡量方向选择的收益。<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3</a>会展示小孔径超指向波束怎样用大幅值相减权重提高 DI，同时付出放大独立底噪的代价。</p>
 <p>关于在仿真中按合法空间协方差矩阵合成相关噪声的完整方法，见<a href="02_basics-signal-model.html#sec-2-5-2">第 2 章 §2.5.2</a>与<a href="00_math-foundations.html#sec-0-2-5">第 0 章 §0.2.5</a>。关于远场麦克风阵列服务于语音识别的系统综述，可延伸阅读 Kumatani、McDonough 与 Raj 的经典论文 <a href="https://doi.org/10.1109/MSP.2012.2205285">《Microphone Array Processing for Distant Speech Recognition》（IEEE SPM，2012）</a>。</p>
@@ -756,15 +775,15 @@ $$</p>
 <p><strong>双耳时间差（Interaural Time Difference，ITD）</strong>衡量同一声波波前到达左右两耳的时间先后。按图 1(a) 坐标系，正前方为 $\theta=0^\circ$、向右偏转为正，记声波到达左、右耳的时刻为 $t_L$ 与 $t_R$，定义 $\tau = t_L - t_R$：右侧声源（$\theta>0^\circ$）先到右耳、后到左耳，故 $\tau > 0$；左侧声源则 $\tau \lt  0$。</p>
 <p>为什么有头部遮挡时，声波多走的路程是 $a\sin\theta + a\theta$？我们对照图 1(a) 一步步画出经典的 <strong>Woodworth 刚性球头高频射线模型</strong>（Woodworth，1938；Woodworth 与 Schlosberg，1954）。把头看作球心在原点 $O$、半径为 $a$ 的刚性球，右耳 $R$ 与左耳 $L$ 位于水平直径两端 $(a, 0)$ 与 $(-a, 0)$。考虑右前方 $0 \le \theta \le \pi/2$ 入射的远场平面波，朝向声源的单位向量为 $\vec u = (\sin\theta, \cos\theta)$：</p>
 <ol>
-<li><strong>迎风侧直线超前段 $a\sin\theta$</strong>：右耳 $R$ 面对声源被直接照亮。过右耳 $R$ 与过球心 $O$ 作两条平行等相位波前，它们垂直于入射方向 $\vec u$；$\overrightarrow{OR}=(a,0)$ 在 $\vec u$ 上的投影为 $a\sin\theta$，因此两波前处处相距 $a\sin\theta$。左侧与球面相切于切点 $T$ 的声线垂直于半径 $OT$，故切点 $T$ 恰好落在过球心 $O$ 的波前上；波前触达右耳 $R$ 后，沿切线声线到达切点 $T$ 前还要走过图 1(a) 中位于 $T$ 上游的橙色直线段，其长度正好等于 $a\sin\theta$。</li>
-<li><strong>背风侧贴球面绕行弧长 $a\theta$</strong>：切点半径 $OT$ 垂直于声源方向 $\vec u$（$OT \perp \vec u$），而左耳半径 $OL$ 沿 $-x$ 轴垂直于正前方轴线 $+y$（$OL \perp +y$）；两组射线分别互相垂直，故夹角 $\angle TOL$ 精确等于 $\vec u$ 与 $+y$ 的夹角 $\theta$（弧度）。声波过切点 $T$ 后贴球面绕射到阴影区的左耳 $L$，走过的紫色圆弧长度正是 $a\theta$。</li>
+<li><strong>迎风侧直线超前段 $a\sin\theta$</strong>：右耳 $R$ 面对声源被直接照亮。过右耳 $R$ 与过球心 $O$ 作两条平行等相位波前，它们都垂直于声源方向 $\vec u$；用向量点积算出 $\overrightarrow{OR}=(a,0)$ 沿 $\vec u=(\sin\theta,\cos\theta)$ 的投影长度 $a\cdot\sin\theta+0\cdot\cos\theta=a\sin\theta$，这正是两道波前的垂直间距。左侧与球面相切于切点 $T$ 的声线垂直于半径 $OT$，故 $T$ 恰好落在过球心 $O$ 的波前上；波前先压过右耳 $R$ 后，沿左侧相切声线到达 $T$ 前还要走过图 1(a) 的橙色直线段，长度正好等于 $a\sin\theta$。</li>
+<li><strong>背风侧贴球面绕行弧长 $a\theta$</strong>：半径 $OT$ 垂直于声源方向 $\vec u$，而左耳半径 $OL$ 沿 $-x$ 轴垂直于正前方 $+y$ 轴；把 $(\vec u, +y)$ 这对夹角为 $\theta$ 的射线整体逆时针转过 $90^\circ$ 就分别重合到 $(OT, OL)$，因此圆心角 $\angle TOL$ 精确等于 $\theta$（弧度）。声波过切点 $T$ 后贴球面绕射到阴影区的左耳 $L$，走过的紫色圆弧长度正是半径乘圆心角 $a\theta$。</li>
 </ol>
 <p>将直线段 $a\sin\theta$ 与球面弧长 $a\theta$ 相加，得总路程差 $\Delta d = a(\theta + \sin\theta)$；除以声速 $c$ 并按奇对称推广到前半平面 $-\pi/2 \le \theta \le \pi/2$，就得到 Woodworth 球头时差公式：</p>
 <p id="eq-1-5" class="equation-anchor">$$
 \tau_{\mathrm{sphere}}(\theta)
 = \frac{a}{c}\bigl(\theta+\sin\theta\bigr). \tag{1-5}
 $$</p>
-<p>理想球头关于左右耳连线前后对称。后半平面的方向可先折回同侧前半平面。令 $\theta_{\mathrm f}=\arcsin(\sin\theta)$，再把 $\theta_{\mathrm f}$ 代入式(1-5)。例如右后方 $120^\circ$ 与右前方 $60^\circ$ 的预测时差相同，约 $488\ \mu\mathrm{s}$。</p>
+<p>理想球头关于左右耳连线前后对称。因为反正弦函数 $\arcsin(\cdot)$ 的主值域固定落在 $[-\pi/2, +\pi/2]$（恰好对应左正侧到右正侧的前半平面），只需先令 $\theta_{\mathrm f}=\arcsin(\sin\theta)$ 把后半平面方向自动折回同侧前半平面，再把 $\theta_{\mathrm f}$ 代入式(1-5)即可。例如右后方 $120^\circ$ 满足 $\sin 120^\circ=\sin 60^\circ$，取 $\arcsin$ 自动折回右前方 $60^\circ$，两者预测时差同为约 $488\ \mu\mathrm{s}$。</p>
 <p>手算式(1-5)时留意单位统一：$a$ 取米（$\mathrm{m}$）、$c$ 取米每秒（$\mathrm{m/s}$），括号内单独出现的 $\theta$ <strong>必须先换算成弧度（$\mathrm{rad}$）</strong>，这样 $a\theta$ 才是弧长，除出结果的单位才是秒（$\mathrm{s}$）。</p>
 <p>代入成人常用等效头半径 $a = 8.75\ \mathrm{cm} = 0.0875\ \mathrm{m}$ 与室温声速 $c = 343\ \mathrm{m/s}$，复算图 1(b) 的两个关键刻度：</p>
 <ul>
@@ -787,15 +806,16 @@ $$</p>
 \tau_{\mathrm{free}}(\theta) = \frac{2a}{c}\sin\theta. \tag{1-6}
 $$</p>
 <p>代入 $2a = 0.175\ \mathrm{m}$ 和 $\theta = 90^\circ$，自由场最大时差只有 $0.175 / 343 \approx 510\ \mu\mathrm{s}$，比球头绕射少约 $146\ \mu\mathrm{s}$。而在正前方小角度下，一阶近似 $\sin\theta \approx \theta$ 使式(1-5)与式(1-6)都退化为 $\frac{2a}{c}\theta$，这正是图 1(b) 两线在 $0^\circ$ 附近贴合、越往两侧分叉越大的原因。</p>
-<p>还需说明 Woodworth 公式的适用边界：它是波长远小于头尺寸时的高频射线近似（小角度极限约为 $\frac{2a}{c}\sin\theta$）。当频率进入长波散射区，即波数 $\kappa = 2\pi f/c$ 满足 $\kappa a = 2\pi f a / c \ll 1$（成人头大致对应 $f \lesssim 500\ \mathrm{Hz}$），Kuhn（<em>JASA</em>，1977）由刚性球波散射展开证明，低频有效双耳时差收敛于</p>
+<p>还需说明 Woodworth 公式的适用边界：它是波长远小于头尺寸时的高频射线近似（小角度极限约为 $\frac{2a}{c}\sin\theta$）。</p>
+<p>当频率进入低频长波区时，记波数 $\kappa = 2\pi f/c = 2\pi/\lambda$，则无量纲量 $\kappa a = 2\pi a / \lambda$ 的分子 $2\pi a \approx 55\ \mathrm{cm}$ 正好是成人脑袋一圈的<strong>头周长</strong>。所谓 $\kappa a \ll 1$，说白了就是“头周长 $55\ \mathrm{cm}$ 远小于声波波长”，例如 $200\ \mathrm{Hz}$ 波长约 $1.72\ \mathrm{m}$，对成人头大致对应 $f \lesssim 500\ \mathrm{Hz}$。在此低频区，Kuhn（<em>JASA</em>，1977）由刚性球波散射展开证明，有效双耳时差收敛于</p>
 <p>$$
 \tau_{\mathrm{LF}}(\theta) \approx \frac{3a}{c}\sin\theta,
 $$</p>
-<p>其系数比高频小角度极限高出 $3/2$（$1.5$ 倍）。这个 $1.5$ 倍的物理来历很直观：在波长远大于头径的低频段，声波并不像光线那样直直擦过球头，刚性球体迫使空气质点像溪水绕过圆石那样加速贴面绕流，在球面激发出偶极子散射声场，使球面两侧的相位变化率比自由场入射波陡了恰好 $1.5$ 倍。在 $\theta=90^\circ$ 处低频时差可达约 $765\ \mu\mathrm{s}$，高于高频射线模型的 $656\ \mu\mathrm{s}$ 与自由场双点的 $510\ \mu\mathrm{s}$（球散射级数复算见<a href="03_array-geometry.html#e03-17">第 3 章练习 E03-17</a>，过渡频段与耳道偏心修正见 <a href="https://doi.org/10.1121/1.4861243">Aaronson 与 Hartmann，2014</a>）。</p>
+<p>其系数比高频小角度极限多出恰好 $3/2$（$1.5$ 倍）。物理画面并不难懂：声波波长远超头径时，声波穿不过坚硬的颅骨，空气质点只能像溪水遇到光滑圆石那样被迫加速贴面绕流。绕流在球面两侧额外叠出一层附加散射声场，把原本平缓的波前相位变化率拉陡了 $3/2$ 倍，等价于声波绕过头部显得多花了一半时间。因此 $\theta=90^\circ$ 处低频时差可达约 $765\ \mu\mathrm{s}$，高于高频射线模型的 $656\ \mu\mathrm{s}$ 与自由场双点的 $510\ \mu\mathrm{s}$（球散射级数复算见<a href="03_array-geometry.html#e03-17">第 3 章练习 E03-17</a>，过渡频段与耳道偏心修正见 <a href="https://doi.org/10.1121/1.4861243">Aaronson 与 Hartmann，2014</a>）。</p>
 <h3 id="sec-1-2-2">1.2.2 声级差、细结构与包络要分别判断</h3>
 <p>除了到达先后，两耳听到的响度也不同。<strong>双耳声级差（Interaural Level Difference，ILD）</strong>度量左右耳接收声压级的差值。中高频段波长短于头部直径，头部在远侧耳投下明显“声影”，使远耳显著弱于近耳；低频段波长远大于头径，声波轻松绕过头部，声级差随之变小。因此，远场双耳 ILD 主要来自头部随频率变化的散射与遮挡，而非自由空间里十几厘米的微小距离衰减差。</p>
 <p>在符号约定上，本书统一取<strong>“右耳声级减左耳声级”</strong>：右耳更响时 $\mathrm{ILD} > 0$，左耳更响时 $\mathrm{ILD} \lt  0$。这样规定后，右侧声源（$\theta>0^\circ$）同时对应正的 $\mathrm{ITD}=t_L-t_R>0$、正的 $\mathrm{ILD}=L_R-L_L>0$ 与正的右减左相位差 $\mathrm{IPD}>0$，符号高度一致。</p>
-<p>过渡到<a href="02_basics-signal-model.html#sec-2-1-1">第 2 章 §2.1.1</a>阵列模型时，记清换号对应即可：以左麦（麦 1）为参考，右麦（麦 2）相对到达时延为 $\tau_{21}=t_2-t_1=-\mathrm{ITD}\lt 0$（右麦早到），在频率 $f$ 处对应右耳相对左耳的实数相位超前 $\mathrm{IPD}(f)=2\pi f\,\mathrm{ITD}$（绕回 $[-\pi,\pi)$）。</p>
+<p>过渡到<a href="02_basics-signal-model.html#sec-2-1-1">第 2 章 §2.1.1</a>阵列模型时，记清换号对应即可：以左麦（麦 1）为参考，右麦（麦 2）相对到达时延为 $\tau_{21}=t_2-t_1=-\mathrm{ITD}\lt 0$（右麦早到）。频率为 $f$ 的声波每个周期耗时 $T=1/f$、相位转过整整一圈 $2\pi$ 弧度，因此时差 $\mathrm{ITD}$ 占 $\mathrm{ITD}/T = f\,\mathrm{ITD}$ 个周期，对应右耳相对左耳的实数相位超前 $\mathrm{IPD}(f)=2\pi f\,\mathrm{ITD}$（绕回 $[-\pi,\pi)$）。</p>
 <p>后续在关卡 1B 的<a href="00_math-foundations.html#sec-0-2-2">第 0 章 §0.2.2</a>与<a href="02_basics-signal-model.html#sec-2-3">第 2 章 §2.3</a>中，这一相位超前还将紧凑地改写为一个复数相位因子。部分外部文献采用左减右约定，阅读时需核对符号；练习 <a href="#e01-08">E01-08</a> 将复算 ILD 与增益失配。</p>
 <p>早在 1907 年，瑞利勋爵（Lord Rayleigh）就在经典论文<a href="https://doi.org/10.1080/14786440709463595">《On our perception of sound direction》</a>中提出，人耳低频主要靠相位/时间差、高频主要靠强度差定位，后世称为<strong>双工理论（Duplex Theory，亦译双重理论）</strong>。</p>
 <p>现代心理声学表明，这两类线索并非在某个固定频率一刀切。解读实验结论时，需区分声波的两种时间尺度：<strong>细结构（fine structure）</strong>好比吉他琴弦本身的快速振动，每秒来回几百到几千次，决定音高；<strong>包络（envelope）</strong>好比右手拨弦带出的强弱节奏，每秒只起伏几到几十次。哪怕琴弦振得太快、听神经已追不上单个周期，大脑依然能靠拨弦节奏的先后判断哪只耳朵先听到重拍。下表总结了图 1(c) 对应的实验认识与常见误读：</p>
@@ -830,7 +850,7 @@ $$</p>
 <p><strong>[★★ 进阶选读] 心理声学“三对一错”阶梯法如何定义阈值</strong>：上述二选一强迫选择（Two-Interval Forced-Choice，2IFC）实验每次播放两段等响 $500\ \mathrm{ms}$ 纯音（首尾加 $100\ \mathrm{ms}$ 渐入渐出防咔嗒声），分别带 $\pm\Delta\mathrm{ITD}/2$。阶梯规则是“连续答对 3 次缩小时差一档、答错 1 次放宽一档”；设单次判对概率为 $p$，上下步长相等时平衡于 $p^3 = 1 - p^3 = 0.5$，对应 $p = 0.5^{1/3} \approx 79.4\%$ 的正确率阈值。</p>
 </blockquote>
 <p><strong>双耳真实音频听诊室（G02 · 请佩戴区分左右的耳机试听）</strong></p>
-<p>用真实女声卷积 SADIE II 人工头（KU100）实测右前方 $60^\circ$ 的头相关冲激响应（Head-Related Impulse Response，HRIR，即下节 §1.2.3 头相关传递函数 HRTF 的时域版本），再把时间差与声级差拆开重组，即可戴耳机亲耳感受双耳线索的分工与拉扯（四段共用同一导出增益，请调低音量试听，数据署名与许可见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室数据说明</a>）：</p>
+<p>用真实女声卷积 SADIE II 人工头（KU100）实测右前方 $60^\circ$ 的头相关冲激响应（Head-Related Impulse Response，HRIR），即下节 §1.2.3 头相关传递函数 HRTF 的时域版本，再把时间差与声级差拆开重组，即可戴耳机亲耳感受双耳线索的分工与拉扯（四段共用同一导出增益，请调低音量试听，数据署名与许可见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室数据说明</a>）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（双耳立体声样本（G02 · 需戴耳机） / 实测 ITD（右耳领先））" aria-description="可横向滚动" id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
@@ -867,19 +887,24 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>机器麦克风阵列</strong>直接采集通道相位，不受人类听神经锁相上限限制，但在高频会遇到周期重复引发的<strong>相位绕圈歧义（即第 2、3 章详述的空间混叠，spatial aliasing）</strong>。定义单频<strong>双耳相位差（IPD）</strong>为右减左相位差：纯延迟 $\tau = t_L - t_R$ 产生的相位差为 $2\pi f\tau$（弧度），而相位每隔整圈 $2\pi$（$360^\circ$）就会回到原点。</p>
+<p><strong>机器麦克风阵列</strong>直接采集通道相位，不受人类听神经<strong>锁相</strong>上限限制——所谓神经锁相，好比神经元像跟着节拍器打拍子一样，在声波每个周期的固定波峰位置放电；超过约 $1.4\ \mathrm{kHz}$ 后神经元来不及每秒放电上千次，节拍就跟丢了。机器电路虽然能轻松跟住数万赫兹，却会在高频遇到周期重复引发的<strong>相位绕圈歧义（即第 2、3 章详述的空间混叠，spatial aliasing）</strong>。定义单频<strong>双耳相位差（IPD）</strong>为右减左相位差：纯延迟 $\tau = t_L - t_R$ 产生的相位差为 $2\pi f\tau$（弧度），而相位每隔整圈 $2\pi$（$360^\circ$）就会回到原点。</p>
 <p>用 $f = 2\ \mathrm{kHz}$ 持续纯音算一笔账，其周期为 $T = 1/2000 = 500\ \mu\mathrm{s}$：</p>
 <ul>
-<li><strong>超出物理范围的伪歧义</strong>：$\tau_1 = +100\ \mu\mathrm{s}$ 与 $\tau_2 = +600\ \mu\mathrm{s}$ 相差整整一个周期，在 $2\ \mathrm{kHz}$ 下相位同为 $72^\circ$（$432^\circ \equiv 72^\circ\ \bmod 360^\circ$）。但在间距 $17.5\ \mathrm{cm}$ 的自由场双麦上，式(1-6)限定最大时差只有 $\pm 510\ \mu\mathrm{s}$，$+600\ \mu\mathrm{s}$ 可由物理范围直接排除。</li>
-<li><strong>真正落在物理范围内的歧义</strong>：对比 <strong>$\tau_1 = +450\ \mu\mathrm{s}$（右前方大角度）与 $\tau_2 = -50\ \mu\mathrm{s}$（左前方小角度）</strong>。两者都合法落在 $[-510, +510]\ \mu\mathrm{s}$ 内，却恰好相差一个周期 $500\ \mu\mathrm{s}$。在 $2\ \mathrm{kHz}$ 下，两者相位分别为 $+324^\circ$ 与 $-36^\circ$，绕圈后完全重合，单频无法辨别左右。如果声源同时含有 $1\ \mathrm{kHz}$ 宽带分量，相同路程差在 $1\ \mathrm{kHz}$ 下给出 $+162^\circ$ 与 $-18^\circ$，两个候选便一目了然。</li>
+<li><strong>超出物理范围的伪歧义</strong>：$\tau_1 = +100\ \mu\mathrm{s}$ 与 $\tau_2 = +600\ \mu\mathrm{s}$ 相差整整一个周期，按 $360^\circ\times(\tau/T)$ 算得相位分别为 $72^\circ$ 与 $432^\circ$，绕圈后同为 $72^\circ$（$432^\circ - 360^\circ = 72^\circ$）。但在间距 $17.5\ \mathrm{cm}$ 的自由场双麦上，式(1-6)限定最大时差只有 $\pm 510\ \mu\mathrm{s}$，$+600\ \mu\mathrm{s}$ 可由物理范围直接排除。</li>
+<li><strong>真正落在物理范围内的歧义</strong>：对比 <strong>$\tau_1 = +450\ \mu\mathrm{s}$（右前方大角度）与 $\tau_2 = -50\ \mu\mathrm{s}$（左前方小角度）</strong>。两者都合法落在 $[-510, +510]\ \mu\mathrm{s}$ 内，却恰好相差一个周期 $500\ \mu\mathrm{s}$。在 $2\ \mathrm{kHz}$ 下，算得 $360^\circ\times(450/500)=+324^\circ$ 与 $360^\circ\times(-50/500)=-36^\circ$，两者相差整整一圈 $360^\circ$，绕圈后完全重合，单频无法辨别左右。如果声源同时含有 $1\ \mathrm{kHz}$ 宽带分量（周期 $1000\ \mu\mathrm{s}$），相同路程差给出 $+162^\circ$ 与 $-18^\circ$，两个候选便一目了然。</li>
 </ul>
 <p>因此，机器阵列化解高频混叠主要靠三条路径：缩小阵元间距、联合宽带多频点相位斜率，或采用非均匀间距布局（详见<a href="02_basics-signal-model.html#sec-2-6">§2.6</a>、<a href="03_array-geometry.html#sec-3-2">§3.2</a>与<a href="04_doa-estimation.html#e04-16">练习 E04-16</a>）。此外，外壳散射或传感器滤波会引入附加相移，此时不能直接把观测 IPD 除以 $2\pi f$ 当作几何传播时差（见练习 <a href="#e01-10">E01-10</a> 与<a href="02_basics-signal-model.html#sec-2-3">§2.3</a>）。</p>
 <h3 id="sec-1-2-3">1.2.3 方向相关频谱与头相关传递函数</h3>
 <p>如果只靠左右两耳的一维时间差和声级差，定位不仅在正中矢状面（$\theta=0^\circ$，两耳对称且 $\mathrm{ITD}=\mathrm{ILD}=0$）分不清正前、头顶与脑后，而且在任意偏侧角 $\theta\ne 0^\circ$ 下都存在一般的<strong>混淆锥（cone of confusion）</strong>——以两耳连线（耳间轴）为轴的圆锥面上，所有方向到近似球对称双耳的 ITD 相同、ILD 也几乎一致。</p>
-<p>人类怎样破解这个圆锥面上的前后与俯仰模糊？答案藏在外耳耳廓的凹凸褶皱和头肩部反射里。来自不同仰角和前后方位的声波进入耳道前会发生微小多径干涉，使某些频段相长增强形成<strong>谱峰</strong>、另一些频段相消形成<strong>谱谷</strong>，像给每个方向盖上了独特的“频谱指纹”。经典研究表明，中平面仰角判断主要依赖 $4$～$16\ \mathrm{kHz}$ 的耳廓谱形，尤其是随仰角升高而向高频移动的耳甲腔反射凹口（Hebrank 与 Wright，1974；Blauert，1997）。下图直观对照了双耳混淆锥几何与随仰角移动的耳廓谱凹口（窄屏设备可点击<a href="../figures/fig91_cone_of_confusion_pinna.png">查看图 91 原图</a>）：</p>
+<p>人类怎样破解这个圆锥面上的前后与俯仰模糊？答案藏在外耳耳廓的凹凸褶皱和头肩部反射里。来自不同仰角和前后方位的声波，一部分直入耳道，另一部分经耳甲腔后壁弹回再进入耳道。当反射声比直达声多走的路程差 $\Delta l$ 恰好等于半个波长（$\Delta l = \lambda/2$）时，波峰撞上波谷发生反相抵消，在频谱上切出一道尖锐的<strong>谱谷（凹口）</strong>，其中心频率满足</p>
+<p>$$
+f_{\mathrm{notch}} = \frac{c}{2\Delta l}.
+$$</p>
+<p>代入两个手算数字就能对齐生活尺度：当水平正前方来声的反射程差约为 $\Delta l = 2.1\ \mathrm{cm}$ 时，凹口落在 $343/(2\times 0.021) \approx 8.17\ \mathrm{kHz}$；当声源抬高、反射程差缩短至 $\Delta l = 1.7\ \mathrm{cm}$ 时，凹口随之移到 $343/(2\times 0.017) \approx 10.1\ \mathrm{kHz}$。</p>
+<p>经典研究表明，中平面仰角判断主要依赖 $4$～$16\ \mathrm{kHz}$ 的这类耳廓谱峰与凹口指纹（Hebrank 与 Wright，1974；Blauert，1997）。下图直观对照了双耳混淆锥几何与随仰角移动的耳廓谱凹口（窄屏设备可点击<a href="../figures/fig91_cone_of_confusion_pinna.png">查看图 91 原图</a>）：</p>
 <p><img alt="图91：双耳等时差混淆锥与耳廓谱形俯仰线索" src="../figures/fig91_cone_of_confusion_pinna.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>读图 91 时，把左右两幅子图对照来看：子图 <code>(a)</code> 画出绕双耳连线轴旋转的等 ITD 混淆锥，锥面上的 <code>A（前方）</code>、<code>B（上方）</code> 与 <code>C（后方）</code> 三点到双耳的程差 $\Delta r$ 相同，单靠 ITD 无法分辨，需要靠微幅转头或频谱线索打破对称。子图 <code>(b)</code> 展示 $5$～$12\ \mathrm{kHz}$ 的耳廓谱凹口：随着俯仰角 $\phi_{\mathrm{el}}$ 从 $-30^\circ$、$0^\circ$ 升到 $+30^\circ$，凹口中心频率由约 $6.2\ \mathrm{kHz}$ 移至 $8.1\ \mathrm{kHz}$ 再到 $10.2\ \mathrm{kHz}$，清晰标示出声源高低。</p>
-<p>声学上用<strong>头相关传递函数（Head-Related Transfer Function，HRTF）</strong>来完整描述这一空间滤波过程。具体地说，先测出声源传到左耳（或右耳）入口处的复频率响应，记录每个频率的幅度缩放与相位移动；再除以移走人体后自由场头心参考点处的复频率响应，所得比值就是该方向的 HRTF。正因为每个频点同时携带幅度与相位信息，ITD、ILD 和方向谱形并不是三股孤立信号，而是同一对双耳传递函数的三个切面。</p>
+<p>声学上用<strong>头相关传递函数（Head-Related Transfer Function，HRTF）</strong>来完整描述这一空间滤波过程。具体地说，先测出声源传到左耳（或右耳）入口处的复频率响应，记录每个频率的幅度缩放与相位移动；再除以移走人体后自由场头心参考点处的复频率响应，所得比值就是该方向的 HRTF。之所以特意做这次相除，是为了把测试扬声器自身的偏音以及声源距离带来的公共衰减从分子分母中一并约掉，只纯粹留下头部、躯干和耳廓施加的方向滤波指纹。正因为每个频点同时携带幅度与相位信息，ITD、ILD 和方向谱形并不是三股孤立信号，而是同一对双耳传递函数的三个切面。</p>
 <p>依靠谱形定位有一个天然难点：耳道实际收到的频谱等于<strong>声源自身频谱乘以方向传递函数</strong>。如果观测到某频段能量偏弱，究竟是耳廓切出了谱谷，还是声源本来就没发这个频率？单一纯音只占一根谱线，无法勾勒谱轮廓；只有宽带声源才允许跨频观察谱形，或在有效频点上做左右复谱比值约去共同源谱（练习 <a href="#e01-10">E01-10</a> 将具体对比逐频复比与全带声级差的差异）。关于实测 HRTF 及其 AES69（SOFA）球面坐标系与球谐余纬角对照，将在引入三维方向向量后的<a href="03_array-geometry.html#sec-3-1">第 3 章 §3.1</a>统一展开（人类空间听觉综述见 <a href="https://doi.org/10.1146/annurev.ps.42.020191.001031">Middlebrooks 与 Green，1991</a>）。</p>
 <h3 id="sec-1-2-4">1.2.4 双耳线索怎样对应机器阵列</h3>
 <p>在混响房间里，直达声到达几毫秒到几十毫秒后，墙壁反射声会从各个角度接踵而至，但日常交谈时我们仍觉得声音来自说话人嘴里。心理声学把这种现象称为<strong>优先效应（precedence effect）</strong>：两段相似声音在短时窗内先后到达双耳时，方位判断主要由最先到达的直达声主导（原始实验见 <a href="https://doi.org/10.2307/1418275">Wallach 等，1949</a>；边界综述见 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4310855/">Brown 等，2015</a>）。当然，早期反射并未消失，它会增加响度与空间丰满度，而过长的晚期混响照样会降低语言可懂度。</p>
@@ -1009,12 +1034,14 @@ $$</p>
 <p>两边同除以 $2$，得 $1-\rho \ge 0$，即上界 $\rho \le 1$。</p>
 </li>
 <li>
-<p>反过来，对任意实权重 $w_1,w_2,w_3,w_4$，加权和 $\sum_{m=1}^{4}w_m v_m$ 的均方期望可整理为</p>
+<p>反过来，对任意实权重 $w_1,w_2,w_3,w_4$，先把加权和 $\sum_{m=1}^{4}w_m v_m$ 平方拆成对角项与交叉项，再补加并减去 $\rho\sum_{m=1}^{4}w_m^2$ 配出完全平方：</p>
 <p>$$
     \begin{aligned}
     \mathbb{E}\!\left[\left(\sum_{m=1}^{4}w_m v_m\right)^2\right]
-    &= (1-\rho)\sum_{m=1}^{4}w_m^2 \\
-    &\quad + \rho\left(\sum_{m=1}^{4}w_m\right)^2.
+    &= \sum_{m=1}^{4}w_m^2 + \rho\sum_{m\ne\ell}w_m w_\ell \\
+    &= \sum_{m=1}^{4}w_m^2 + \rho\!\left[\left(\sum_{m=1}^{4}w_m\right)^2 - \sum_{m=1}^{4}w_m^2\right] \\
+    &= (1-\rho)\sum_{m=1}^{4}w_m^2
+    + \rho\left(\sum_{m=1}^{4}w_m\right)^2.
     \end{aligned}
     $$</p>
 <p>记权重和 $S_w = \sum_{m=1}^{4}w_m$。当 $0\le\rho\le 1$ 时两项均非负；当 $-1/3\le\rho\lt 0$ 时，将<a href="#sec-1-1-6">§1.1.6</a>证明的不等式 $S_w^2 \le 4\sum_{m=1}^{4}w_m^2$（与 §1.1.6 同法展开 $\sum(w_m - S_w/4)^2 \ge 0$）两边同乘负数 $\rho$ 得 $\rho S_w^2 \ge 4\rho\sum_{m=1}^{4}w_m^2$，代入整理可得</p>
@@ -1398,13 +1425,14 @@ B_{RL}(f) &= \frac{Y_R(f)}{Y_L(f)} = \frac{H_R(f)}{H_L(f)}, \\
 \mathrm{IPD}(f) = \arg B_{RL}(f).
 \end{aligned} \tag{1-15}
 $$</p>
-<p>其中 $\mathrm{ILD}(f)$ 单位为 $\mathrm{dB}$，$\mathrm{IPD}(f) \in [-\pi, \pi)$ 为主值辐角（$Y_R/Y_L$ 与互谱 $Y_R Y_L^*$ 仅差正实因子 $|Y_L|^2$，辐角相同）。将 $B_{RL}(f)$ 分子分母同乘分母共轭 $(1 + 0.5e^{\mathrm{j}\Omega_{\mathrm{d}}})$ 有理化：</p>
+<p>其中 $\mathrm{ILD}(f)$ 单位为 $\mathrm{dB}$，$\mathrm{IPD}(f) \in [-\pi, \pi)$ 为主值辐角（$Y_R/Y_L$ 与互谱 $Y_R Y_L^*$ 仅差正实因子 $|Y_L|^2$，辐角相同）。将 $B_{RL}(f)$ 分子分母同乘分母共轭 $(1 + 0.5e^{\mathrm{j}\Omega_{\mathrm{d}}})$ 有理化，利用欧拉公式 $e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}} = 2\mathrm{j}\sin\Omega_{\mathrm{d}}$ 化简分子：</p>
 <p>$$
 \begin{aligned}
 B_{RL}(f)
-&= \frac{1-0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}}
+&= \frac{\bigl(1-0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)\bigl(1+0.5e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr)}
 {|1+0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}|^2} \\
-&\quad \times \bigl(1+0.5e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr) \\
+&= \frac{1 - 0.25 + 0.5\bigl(e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)}
+{1.25 + \cos\Omega_{\mathrm{d}}} \\
 &= \frac{0.75 + \mathrm{j}\sin\Omega_{\mathrm{d}}}
 {1.25 + \cos\Omega_{\mathrm{d}}}.
 \end{aligned}
@@ -1475,7 +1503,8 @@ $$</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：IEC 61672-1 A 计权与端射一阶差分均衡公式。</strong> IEC 61672-1 规定 A 计权由四个极点频率 $f_1 = 20.598997\ \mathrm{Hz}$、$f_2 = 107.65265\ \mathrm{Hz}$、$f_3 = 737.86223\ \mathrm{Hz}$、$f_4 = 12194.217\ \mathrm{Hz}$ 确定，并在 $1000\ \mathrm{Hz}$ 归一化为 $0\ \mathrm{dB}$。在 $1000\ \mathrm{Hz}$ 处 $R_{\mathrm{A}}(1000) \approx 0.7944$，对应分贝补偿常数约为 $+2.000\ \mathrm{dB}$。</p>
 <p>对于间距 $d$ 的端射双麦一阶后向零陷差分器（推导见<a href="03_array-geometry.html#sec-3-1-2">第 3 章算例 3-1</a>与<a href="05_beamforming.html#sec-5-3-1">第 5 章 §5.3.1</a>），设<strong>麦 1 在前、麦 2 在后</strong>，并记单程电角度 $\phi_{\mathrm{d}} = 2\pi f d / c$。以麦 1 为参考（$a_1=1$），前向目标先到麦 1、晚到麦 2，故 $a_2^{\mathrm{tar}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}$；后向 $180^\circ$ 干扰先到麦 2、早到麦 1，故 $a_2^{\mathrm{rear}} = e^{+\mathrm{j}\phi_{\mathrm{d}}}$。</p>
-<p>将第 2 麦乘以延迟因子 $e^{-\mathrm{j}\phi_{\mathrm{d}}}$ 后与第 1 麦相减（$x_1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}x_2$），后向响应为 $1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}e^{+\mathrm{j}\phi_{\mathrm{d}}} = 0$，精确归零；前向目标复增益为 $g_{\mathrm{tar}} = 1 - e^{-\mathrm{j}2\phi_{\mathrm{d}}}$，其模平方为 $|g_{\mathrm{tar}}|^2 = 4\sin^2\phi_{\mathrm{d}}$。</p>
+<p>将第 2 麦乘以延迟因子 $e^{-\mathrm{j}\phi_{\mathrm{d}}}$ 后与第 1 麦相减（$x_1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}x_2$），后向响应为 $1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}e^{+\mathrm{j}\phi_{\mathrm{d}}} = 0$，精确归零。</p>
+<p>前向目标复增益提出半角因子得 $g_{\mathrm{tar}} = 1 - e^{-\mathrm{j}2\phi_{\mathrm{d}}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}\bigl(e^{\mathrm{j}\phi_{\mathrm{d}}}-e^{-\mathrm{j}\phi_{\mathrm{d}}}\bigr) = 2\mathrm{j}e^{-\mathrm{j}\phi_{\mathrm{d}}}\sin\phi_{\mathrm{d}}$，其模平方为 $|g_{\mathrm{tar}}|^2 = 4\sin^2\phi_{\mathrm{d}}$。</p>
 <p>同时，两路不相关同谱自噪声相减后功率谱翻倍为 $2 S_{vv}(f)$。为恢复前向单位无失真响应，输出须除以 $g_{\mathrm{tar}}$，噪声功率谱便除以 $4\sin^2\phi_{\mathrm{d}}$，约去公因子 $2$ 得</p>
 <p id="eq-1-16" class="equation-anchor">$$
 \begin{aligned}
@@ -1493,7 +1522,7 @@ $$</p>
 <ul>
 <li><strong>$100\ \mathrm{Hz}$ 未计权底噪与差分放大</strong>：在 $100\ \mathrm{Hz}$ 处，$S_B(100)/S_A(100) = 0.5\times(1+10) = 5.5$，乙款底噪比甲款高出 $+7.40\ \mathrm{dB}$。同时 $d = 0.01\ \mathrm{m}$ 差分阵在 $100\ \mathrm{Hz}$ 处的线性 WNG 仅为 $2\sin^2(2\pi/343) \approx 0.000671$（$-31.73\ \mathrm{dB}$，自噪声功率放大约 $1490$ 倍），到 $1000\ \mathrm{Hz}$ 升至 $0.06636$（$-11.78\ \mathrm{dB}$），跨越 1 个十倍频程相差约 $20\ \mathrm{dB}$（$19.95\ \mathrm{dB}$）。</li>
 <li><strong>宽带与全音频带下的 A 计权假象</strong>：在 $[50, 8000]\ \mathrm{Hz}$ 网格（步长 $10\ \mathrm{Hz}$、$796$ 点）上，乙款在权重最高的 $1$～$8\ \mathrm{kHz}$ 趋近 $0.5 S_0$，低频 $1/f$ 峰值则被 A 计权大幅压掉，总计权底噪仅为甲款的 $0.6926$ 倍——乙款标称 A 计权信噪比（$\mathrm{dB(A)}$）反而<strong>高出 $+1.59\ \mathrm{dB}$</strong>。若按 $[20, 20000]\ \mathrm{Hz}$ 全音频带积分，乙款高频优势区更宽，计权底噪比降至 $0.6434$，标称优势扩大到 <strong>$+1.91\ \mathrm{dB}$</strong>（例如甲款标 $65.0\ \mathrm{dB(A)}$ 时乙款可标约 $66.9\ \mathrm{dB(A)}$）。</li>
-<li><strong>$[100, 4000]\ \mathrm{Hz}$ 语音频带差分输出总底噪</strong>：当 $2\pi f d/c \ll 1$ 时，$\sin(2\pi f d/c) \approx 2\pi f d/c$，公共几何系数在比值中约去，两款连续渐近积分可手算出精确有理数：</li>
+<li><strong>$[100, 4000]\ \mathrm{Hz}$ 语音频带差分输出总底噪</strong>：当 $2\pi f d/c \ll 1$ 时，$\sin(2\pi f d/c) \approx 2\pi f d/c$，公共几何系数在比值中约去；利用幂函数原函数 $\int f^{-2}\,\mathrm{d}f = -f^{-1}$ 与 $\int f^{-3}\,\mathrm{d}f = -\frac{1}{2}f^{-2}$（常数 $1000\times\frac{1}{2}=500$），两款连续渐近积分可手算出精确有理数：</li>
 </ul>
 <p>$$
 \begin{aligned}

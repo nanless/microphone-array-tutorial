@@ -30,7 +30,7 @@ Consider two microphones spaced $d=4\ \mathrm{cm}$ apart. When sound travels alo
 
 Because sign slips on delays and phases are the easiest mistake in array math, we lock down one consistent geometric convention before writing our first equation (for trigonometry and 3D direction cosines, see [Chapter 0 §0.1](00_math-foundations.md#sec-0-1)). Place microphone 1 at origin $x=0$ and microphone 2 at $x=d>0$; define **broadside** perpendicular to the baseline as $\theta=0^\circ$, with positive azimuth $\theta$ measured clockwise from $+y$ toward $+x$ (tilting toward microphone 2). Let unit vector $\vec u(\theta)$ point from the array toward the source so the wave propagates along $-\vec u(\theta)$, and define signed pairwise TDOA as $\tau_{ij}=t_i-t_j$.
 
-Under this convention, whenever $\theta>0^\circ$, microphone 2 sits closer to the source so $t_2<t_1$, giving $\tau_{21}=t_2-t_1<0$ and $\tau_{12}=t_1-t_2>0$. Under a plane-wave model, microphone 1 lies a signed extra path $d\sin\theta$ farther from the source than microphone 2; dividing by $c$ gives the signed pairwise TDOAs:
+Under this convention, whenever $\theta>0^\circ$, microphone 2 sits closer to the source so $t_2<t_1$, giving $\tau_{21}=t_2-t_1<0$ and $\tau_{12}=t_1-t_2>0$. Under a plane-wave model, dropping a perpendicular from microphone 1 onto the ray passing through microphone 2 forms a right triangle of hypotenuse $d$ whose angle between baseline and wavefront equals $\theta$; the opposite leg is therefore $d\sin\theta$, and dividing by $c$ gives the signed pairwise TDOAs:
 
 $$\begin{aligned}
 \tau_{12}&=t_1-t_2=\frac{d\sin\theta}{c},\\
@@ -59,7 +59,7 @@ Digital hardware records discrete samples at fixed intervals rather than continu
 
 Picking cross-correlation peaks strictly at integer sample lags would quantize the entire hemisphere into just a few coarse bearings, so practical localizers use **subsample TDOA estimation**—via parabolic or sinc interpolation, zero-padded upsampling, or frequency-domain cross-phase slope fitting ([Chapter 4 §4.2](04_doa-estimation.md#sec-4-2)).
 
-Likewise, avoid substituting two-point linear interpolation for higher-order fractional-delay filters in the time domain. Averaging two adjacent samples applies a cosine low-pass filter $\cos(\pi f/f_s)$: at $4\ \mathrm{kHz}$ ($f_s=16\ \mathrm{kHz}$), it cuts channel magnitude by $-3.01\ \mathrm{dB}$ and collapses a $-48.66\ \mathrm{dB}$ cancellation null to just $-10.67\ \mathrm{dB}$ (full derivation and 8-tap windowed-sinc fix in Exercise [E02-20](#e02-20)).
+Likewise, avoid substituting two-point linear interpolation for higher-order fractional-delay filters in the time domain. Averaging two adjacent samples smooths out sharp edges: slowly varying low frequencies barely change, whereas rapidly alternating high frequencies partly cancel each other, applying a cosine low-pass filter $\cos(\pi f/f_s)$. At $4\ \mathrm{kHz}$ ($f_s=16\ \mathrm{kHz}$), it cuts channel magnitude by $-3.01\ \mathrm{dB}$ and collapses a $-48.66\ \mathrm{dB}$ null to $-10.67\ \mathrm{dB}$ (derivation and 8-tap windowed-sinc fix in Exercise [E02-20](#e02-20)).
 
 **Real-Audio Clinic (G03 · Half-Sample Interpolation)**: Compare the same real Mandarin female speech shifted by $0.5$ sample via two-point linear interpolation vs. a 31-tap windowed-sinc kernel ($16\ \mathrm{kHz}$, shared export gain; lower volume first):
 
@@ -98,11 +98,21 @@ A point source in free space radiates expanding concentric spherical waves. Depe
 
 Why does spherical-wave pressure amplitude decay strictly as $1/r$? Energy conservation makes this transparent: in lossless free space, total acoustic power $W$ radiated by an omnidirectional point source spreads uniformly across a sphere of area $4\pi r^2$, so intensity drops as $I(r)=W/(4\pi r^2)\propto 1/r^2$. Because intensity scales with squared pressure amplitude, pressure falls as $p\propto\sqrt{I}\propto 1/r$—doubling distance halves pressure and cuts intensity to one-quarter ($\approx -6.02\ \mathrm{dB}$ per doubling).
 
-Equivalently, spherically symmetric pressure satisfies the radial wave equation $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$, treating $rp$ as a 1D wave whose outward-traveling solution is
+In the wave equation, write $\partial_r^2$ for taking two partial derivatives with respect to radius $r$ at fixed time $t$. Applying the product rule checks the spherical radial Laplacian:
+
+$$\begin{aligned}
+\frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
+&= \frac{1}{r}\bigl(2r\partial_r p + r^2\partial_r^2 p\bigr) \\
+&= 2\partial_r p + r\partial_r^2 p
+= \partial_r(p + r\partial_r p)
+= \partial_r^2(rp),
+\end{aligned}$$
+
+so spherically symmetric pressure obeys the 1D-form radial wave equation $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$. Setting $u(r,t)=rp=A\,s_0(t-r/c)$, the chain rule multiplies by $-1/c$ per $r$-derivative to give $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$ alongside $u_{tt}=A\,s_0''(t-r/c)$, satisfying $u_{rr}=c^{-2}u_{tt}$. Dividing by $r$ yields the outward spherical solution
 
 $$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$
 
-where $s_0(\cdot)$ is the emitted waveform and $A$ is a scale constant—capturing both $1/r$ geometric spreading and $r/c$ propagation delay at once.
+where $s_0(\cdot)$ is the emitted waveform and $A$ is a scale constant. Why does the minus sign in $t-r/c$ denote an **outward** wave? Tracking one wave crest holds $t-r/c = C$, or $r = c(t-C)$: as time $t$ increases, radius $r$ expands outward at speed $c$ (whereas $t+r/c$ shrinks inward). Together, $1/r$ and $r/c$ capture spreading loss and arrival delay.
 
 <a name="sec-2-2-2"></a>
 
@@ -141,19 +151,24 @@ Without Taylor approximation, squaring both sides of $\sqrt{r^2+a^2}\le r+\lambd
 - On a compact $D=7\ \mathrm{cm}$ circular array at $1\ \mathrm{kHz}$ ($\lambda=0.343\ \mathrm{m}$), $r_F=2\times0.07^2/0.343\approx2.86\ \mathrm{cm}$. Yet lips at $3\ \mathrm{cm}$ completely violate $r\gg D$—sensor distances and $1/r_m$ amplitudes differ several-fold, so $r>2.86\ \mathrm{cm}$ does not justify a far-field plane-wave model.
 - Conversely, on a $D=1.26\ \mathrm{m}$ conference-room linear array at $1\ \mathrm{kHz}$, $r_F=2\times1.26^2/0.343\approx9.26\ \mathrm{m}$. Inside a typical meeting room only a few meters wide, talkers remain permanently in the radiating near field, where plane-wave steering vectors incur notable curvature mismatch.
 
-Fraunhofer distance is therefore a smooth scaling guide rather than an abrupt boundary; before adopting a plane-wave model, check phase curvature at the highest operating frequency alongside $r/D$, $r/\lambda$, and inter-sensor amplitude ratios (tabulated in Exercise [E02-09](#e02-09)).
+Fraunhofer distance is therefore a smooth scaling guide rather than an abrupt boundary. Before adopting a plane-wave model, check phase curvature at the highest operating frequency alongside $r/D$, dimensionless range $r/\lambda$ (often called "electrical distance" by analogy with antenna theory—unrelated to electricity, simply distance measured in wavelengths $\lambda$, just as $D/\lambda$ is "electrical size"), and inter-sensor amplitude ratios (tabulated in Exercise [E02-09](#e02-09)).
 
-In close-talking headsets and handsets, one must also distinguish the **radiating Fresnel near field** from the **acoustic reactive near field**. In classical aperture field theory (Balanis, *Antenna Theory*, Ch. 2), the radiating Fresnel zone for electrically large apertures spans $0.62\sqrt{D^3/\lambda} \le r < 2D^2/\lambda$. For an acoustically small point monopole, once electrical range enters $\kappa r = 2\pi r/\lambda \lesssim 1$ (roughly $36\ \mathrm{cm}$ at a $150\ \mathrm{Hz}$ male fundamental, shrinking to $\approx 5.5\ \mathrm{cm}$ at $1\ \mathrm{kHz}$), the $1/r^2$ inertial velocity component overwhelms the $1/r$ traveling wave. Just $r = 3\ \mathrm{cm}$ from the lips at $f = 150\ \mathrm{Hz}$, the near-field pressure-gradient component is **$12.1\times$ stronger** ($\approx +21.7\ \mathrm{dB}$) than the far-field wave—because pressure gradient grows as $1/r^2$ rather than $1/r$, close-talk pressure-gradient mics and differential arrays experience strong low-frequency bass boost, the **proximity effect** ([Chapter 5 §5.3](05_beamforming.md#sec-5-3)).
+In close-talking headsets and handsets, picture three distinct acoustic zones: in the **reactive near field** (lips centimeters from a mic), air sloshes back and forth with the mouth before detaching into a traveling wave; in the **radiating Fresnel near field** (a meter or two from a large conference bar), waves travel outward yet stay noticeably curved; and in the **far field** (3 m from a small living-room speaker), local wavefronts are effectively flat.
 
-**[★★ Advanced] Linearized Momentum-Equation Derivation of the $12.1\times$ Proximity Factor (skippable on a first pass)**: To verify the $1/(\kappa r)$ factor analytically, use the complex-phasor notation of [Chapter 0 §0.2.2](00_math-foundations.md#sec-0-2-2) (developed into full array vectors in §2.3) to write single-frequency outward spherical pressure as $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$ with wavenumber $\kappa = \omega/c = 2\pi/\lambda$. Applying the linearized momentum equation $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$ (air density $\rho_0$, radial particle velocity $v_r$) via the product rule yields:
+In classical aperture field theory (Balanis, *Antenna Theory*, Ch. 2), the radiating Fresnel zone for large apertures spans $0.62\sqrt{D^3/\lambda} \le r < 2D^2/\lambda$. For an acoustically small monopole, once $\kappa r = 2\pi r/\lambda \lesssim 1$ ($\approx 36\ \mathrm{cm}$ at $150\ \mathrm{Hz}$, shrinking to $\approx 5.5\ \mathrm{cm}$ at $1\ \mathrm{kHz}$), the $1/r^2$ inertial velocity component overwhelms the $1/r$ traveling wave.
+
+Just $r = 3\ \mathrm{cm}$ from the lips at $f = 150\ \mathrm{Hz}$, the near-field pressure-gradient component is **$12.1\times$ stronger** ($\approx +21.7\ \mathrm{dB}$) than the far-field wave—because pressure gradient grows as $1/r^2$ rather than $1/r$, close-talk pressure-gradient mics and differential arrays experience strong low-frequency bass boost, the **proximity effect** ([Chapter 5 §5.3](05_beamforming.md#sec-5-3)).
+
+**[★★ Advanced] Linearized Momentum-Equation Derivation of the $12.1\times$ Proximity Factor (skippable on a first pass)**: To verify $1/(\kappa r)$ analytically, write single-frequency outward spherical pressure via [Chapter 0 §0.2.2](00_math-foundations.md#sec-0-2-2) as $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$ ($\kappa = \omega/c = 2\pi/\lambda$). The linearized momentum equation $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$ is simply **Newton's second law $F=ma$** for a tiny air parcel: pressure gradient $-\partial_r p$ is net force per unit volume, while $\rho_0\partial_t v_r = \mathrm{j}\omega\rho_0 v_r$ is mass density times acceleration. Applying the product rule with $\kappa/\omega=1/c$ and $1/\mathrm{j}=-\mathrm{j}$ yields:
 
 $$\begin{aligned}
 -\frac{\partial}{\partial r}\!\left(\frac{e^{-\mathrm{j}\kappa r}}{r}\right)
 &=\left(\mathrm{j}\kappa + \frac{1}{r}\right)
 \frac{e^{-\mathrm{j}\kappa r}}{r},\\
 v_r(r)
-&=\frac{1}{\mathrm{j}\omega\rho_0}\left(-\frac{\partial p}{\partial r}\right)
-=\frac{p(r)}{\rho_0 c}
+&=\frac{1}{\mathrm{j}\omega\rho_0}\left(\mathrm{j}\kappa + \frac{1}{r}\right)p(r)
+=\frac{1}{\rho_0}\left(\frac{\kappa}{\omega}+\frac{1}{\mathrm{j}\omega r}\right)p(r) \\
+&=\frac{p(r)}{\rho_0 c}
 \left(1 - \frac{\mathrm{j}}{\kappa r}\right).
 \end{aligned}$$
 
@@ -350,7 +365,9 @@ When someone speaks indoors, microphones capture not only the direct wave travel
 
 #### 2.4.1 Room Impulse Response and Early vs. Late Reflections
 
-With room geometry, temperature/humidity, and source/microphone coordinates held fixed, the acoustic channel from source to microphone $m$ behaves as a Linear Time-Invariant (LTI) system whose response to a unit impulse is the **Room Impulse Response (RIR)**.
+With room geometry, temperature/humidity, and source/microphone positions held fixed, sound propagation obeys two everyday physical properties: **linearity** (doubling voice loudness doubles the recording, and two talkers speaking together produce the sum of their individual recordings) and **time-invariance** (clapping now or three seconds later produces the same echo waveform shifted by three seconds). Any channel obeying both is a **Linear Time-Invariant (LTI)** system.
+
+In discrete time, a single crisp spike equal to $1$ at $n=0$ and $0$ everywhere else is the **unit impulse** $\delta[n]$; the room's full direct-plus-echo output to $\delta[n]$ is the **Room Impulse Response (RIR)**.
 
 Before writing equations, inspect Figure 92 to connect spatial wall reflections directly with their arrival-time impulse sequence. Every specular wall bounce acts like free-field radiation from a **virtual mirror source** placed symmetrically behind the wall; higher-order bounces traverse longer distances, arriving later and weaker at the microphone.
 
@@ -361,7 +378,12 @@ Read the two panels of Figure 92 side by side:
 - **Panel (a) First- and second-order mirror sources in a rectangular room**: The solid black rectangle depicts the real room containing source $S$ (green dot) and microphone $M$ (blue square), surrounded by dashed virtual mirror rooms. The solid green segment is the shortest **direct path**; the orange single-bounce path off the top wall equals a straight ray from the **first-order virtual source $S_1$** (orange circle); the purple two-bounce path off the top and right walls equals a straight ray from the **second-order virtual source $S_2$** (purple circle).
 - **Panel (b) Three-stage RIR anatomy and $T_{60}$ decay**: Plotting relative energy ($\mathrm{dB}$) against arrival time ($\mathrm{ms}$), paths line up in matching colors: the earliest green **direct sound** peak (about $-1.5\ \mathrm{dB}$ relative to the total response energy), sparse resolvable orange **early reflections**, and the dense exponentially decaying purple **late reverberation tail**. Above the impulses, the dark-red **Energy Decay Curve (EDC)** falls monotonically across the $-60\ \mathrm{dB}$ line, with the horizontal double arrow marking reverberation time $T_{60}$.
 
-With this physical picture in hand, write the discrete-time observation model. Denoting the dry source sequence by $u[n]$, the $Q$-tap discrete RIR from source to microphone $m$ by $h_m[q]$, and channel-$m$ additive noise by $v_m[n]$, each recording is the linear convolution of source and RIR plus noise:
+Combining both LTI properties yields discrete linear convolution in four simple steps:
+
+1. **Split speech into impulses**: Represent any source sequence $u[n]$ as a train of timed spikes, $u[n]=\sum_k u[k]\delta[n-k]$;
+2. **Record the zero-time template**: A unit impulse $\delta[n]$ at time $0$ produces the $Q$-tap RIR $h_m[n]$ at microphone $m$;
+3. **Shift by time-invariance**: A unit impulse delayed to instant $k$, $\delta[n-k]$, yields the exact same response shifted later to $h_m[n-k]$;
+4. **Scale and sum by linearity**: Weight each response by spike amplitude $u[k]$, sum over all past instants $k$, relabel elapsed lag $q=n-k$ (so $k=n-q$), and add channel noise $v_m[n]$ to obtain:
 
 $$\begin{aligned}
 x_m[n]&=\sum_{q=0}^{Q-1}h_m[q]\,u[n-q]+v_m[n].
@@ -410,7 +432,9 @@ Where does constant $0.161$ in Eq. (2-3) come from? Under an ideal diffuse field
 
 1. **Diffuse-field premise and hemispherical cosine flux integral**: Let reverberant energy density $E(t)$ ($\mathrm{J/m^3}$) be spatially uniform and isotropic over all $4\pi\ \mathrm{sr}$, carrying $E/(4\pi)$ per steradian.
 
-    Taking a small wall patch with inward normal as polar axis $\vartheta=0$ in spherical coordinates $(\vartheta,\varphi)$, only the incident hemisphere ($0\le\vartheta\le\pi/2$, $0\le\varphi<2\pi$) strikes the wall with normal velocity $c\cos\vartheta$. Why does solid angle carry the factor $\sin\vartheta$? Picture slicing a unit-radius globe along latitude circles: near the North Pole ($\vartheta\to 0$), a circle has tiny radius $\sin\vartheta$ and circumference $2\pi\sin\vartheta$; at the equator ($\vartheta=\pi/2$), circumference widens to $2\pi$. Multiplying ring circumference by strip width $\mathrm{d}\vartheta$ gives belt area $2\pi\sin\vartheta\,\mathrm{d}\vartheta$, or $\mathrm{d}\Omega=\sin\vartheta\,\mathrm{d}\vartheta\,\mathrm{d}\varphi$ per azimuth slice $\mathrm{d}\varphi$. Integrating and using $\int_0^{\pi/2}\sin\vartheta\cos\vartheta\,\mathrm{d}\vartheta=\bigl[\tfrac12\sin^2\vartheta\bigr]_0^{\pi/2}=\tfrac12$ yields incident wall energy flux $J_{\mathrm{in}}$ ($\mathrm{W/m^2}$):
+    Taking a small wall patch $\mathrm{d}S$ with inward normal as polar axis $\vartheta=0$ in spherical coordinates $(\vartheta,\varphi)$, only the incident hemisphere ($0\le\vartheta\le\pi/2$, $0\le\varphi<2\pi$) strikes the wall. Over $1\ \mathrm{s}$, rays arriving at angle $\vartheta$ sweep out a slanted cylinder of base $\mathrm{d}S$, slant length $c$, and perpendicular height $c\cos\vartheta$, whose volume $c\cos\vartheta\,\mathrm{d}S$ delivers normal flux proportional to $c\cos\vartheta$.
+
+    Why does solid angle carry the factor $\sin\vartheta$? Picture slicing a unit-radius globe along latitude circles: near the North Pole ($\vartheta\to 0$), a circle has tiny radius $\sin\vartheta$ and circumference $2\pi\sin\vartheta$; at the equator ($\vartheta=\pi/2$), circumference widens to $2\pi$. Multiplying ring circumference by strip width $\mathrm{d}\vartheta$ gives belt area $2\pi\sin\vartheta\,\mathrm{d}\vartheta$, or $\mathrm{d}\Omega=\sin\vartheta\,\mathrm{d}\vartheta\,\mathrm{d}\varphi$ per azimuth slice $\mathrm{d}\varphi$. Integrating and using $\int_0^{\pi/2}\sin\vartheta\cos\vartheta\,\mathrm{d}\vartheta=\bigl[\tfrac12\sin^2\vartheta\bigr]_0^{\pi/2}=\tfrac12$ yields incident wall energy flux $J_{\mathrm{in}}$ ($\mathrm{W/m^2}$):
 
     $$\begin{aligned}
     J_{\mathrm{in}}
@@ -423,7 +447,7 @@ Where does constant $0.161$ in Eq. (2-3) come from? Under an ideal diffuse field
     =\frac{E c}{4}.
     \end{aligned}$$
 
-2. **Wall-collision rate and mean free path**: With total surface area $S$ and total acoustic energy $E V$, total power hitting the walls equals $J_{\mathrm{in}} S = E c S/4$; dividing by $E V$ gives average wall collisions per second $\frac{J_{\mathrm{in}} S}{E V}=\frac{cS}{4V}$. Equivalently, the convex-enclosure **mean free path** is $\ell_{\mathrm{mfp}}=4V/S$ (for a cube of side $L_0$, $\ell_{\mathrm{mfp}}=4L_0^3/(6L_0^2)=2L_0/3$).
+2. **Wall-collision rate and mean free path**: With total surface area $S$ and total acoustic energy $E V$, total power hitting the walls equals $J_{\mathrm{in}} S = E c S/4$; dividing by $E V$ gives average wall collisions per second $\frac{J_{\mathrm{in}} S}{E V}=\frac{cS}{4V}$. Dividing distance traveled per second ($c$) by collisions per second ($cS/4V$) yields the convex-enclosure **mean free path** $\ell_{\mathrm{mfp}}=c/(cS/4V)=4V/S$ (for a cube of side $L_0$, $\ell_{\mathrm{mfp}}=4L_0^3/(6L_0^2)=2L_0/3$).
 3. **Fractional energy loss rate**: Each bounce absorbs average fraction $\bar\alpha=A/S$, yielding fractional energy loss rate $\frac{cS\bar\alpha}{4V}=\frac{cA}{4V}$.
 4. **First-order differential equation**:
 
@@ -442,11 +466,16 @@ Where does constant $0.161$ in Eq. (2-3) come from? Under an ideal diffuse field
 
 Numerator $24\ln10$ comes from $6\ln10$ multiplied by geometric factor $4$ from the hemispherical flux integral, giving constant $0.161$ physical units of $\mathrm{s/m}$.
 
-Steps 3–4 linearized discrete survival factor $(1-\bar\alpha)$ per bounce under weak absorption ($\bar\alpha\ll1$). In heavily treated rooms where $\bar\alpha$ is larger, $N_c=\frac{cS}{4V}t$ bounces leave survival fraction $(1-\bar\alpha)^{N_c} = e^{N_c\ln(1-\bar\alpha)}$, yielding **Eyring's reverberation formula** ([Eyring 1930](https://doi.org/10.1121/1.1915175)):
+Steps 3–4 linearized discrete survival factor $(1-\bar\alpha)$ per bounce under weak absorption ($\bar\alpha\ll1$). In heavily treated rooms where $\bar\alpha$ is larger, $N_c=\frac{cS}{4V}t$ bounces leave survival fraction $(1-\bar\alpha)^{N_c} = e^{\frac{cS}{4V}t\ln(1-\bar\alpha)}$. Setting this equal to $10^{-6}$ at $t=T_{60}$ and taking natural logs yields **Eyring's reverberation formula** ([Eyring 1930](https://doi.org/10.1121/1.1915175)):
 
-$$T_{60}=\frac{-0.161\,V}{S\ln(1-\bar\alpha)}.$$
+$$\begin{aligned}
+\frac{cS}{4V}T_{60}\ln(1-\bar\alpha) &= -6\ln 10 \\
+\Longrightarrow\quad T_{60}
+&= \frac{-24\ln 10}{c}\frac{V}{S\ln(1-\bar\alpha)}
+\approx \frac{-0.161\,V}{S\ln(1-\bar\alpha)}.
+\end{aligned}$$
 
-Check both limits: as $\bar\alpha\to0^+$, $-\ln(1-\bar\alpha)\approx\bar\alpha$ reduces $S\bar\alpha=A$ back to Sabine's formula; as $\bar\alpha\to1^-$, $-\ln(1-\bar\alpha)\to+\infty$ drives Eyring's $T_{60}\to 0$ cleanly, whereas Sabine's formula retains $0.161V/S$ (of course an anechoic chamber no longer hosts a diffuse field).
+Do not worry about the minus sign in the numerator: because $0<1-\bar\alpha<1$, $\ln(1-\bar\alpha)$ is strictly negative, so the two minus signs cancel to give a positive $T_{60}$. Check both limits: as $\bar\alpha\to0^+$, $-\ln(1-\bar\alpha)\approx\bar\alpha$ reduces $S\bar\alpha=A$ back to Sabine's formula; as $\bar\alpha\to1^-$, $-\ln(1-\bar\alpha)\to+\infty$ drives Eyring's $T_{60}\to 0$ cleanly, whereas Sabine's formula retains $0.161V/S$ (of course an anechoic chamber no longer hosts a diffuse field).
 
 When absorption is distributed highly unevenly across the three orthogonal wall pairs—such as an acoustically tiled ceiling and carpeted floor paired with bare glass side walls (the flat-room geometry in Exercise E02-19)—both Sabine and Eyring formulas drift from measurements because they rely on one global $\bar\alpha$. Fitzroy (*JASA*, 1959; see Kuttruff, *Room Acoustics*) gives the area-weighted three-axis estimate using opposing-pair areas $S_x,S_y,S_z$ and mean absorptions $\bar\alpha_x,\bar\alpha_y,\bar\alpha_z$:
 
@@ -478,7 +507,7 @@ For a directional source (such as a human mouth radiating higher on-axis intensi
 
 Reusing the incident wall flux $J_{\mathrm{in}}=E_r c/4$ from §2.4.2, critical distance follows in four steps:
 
-1. **Direct energy density $E_d$**: An omnidirectional source of acoustic power $W$ ($\mathrm{W}$) produces spherical intensity $I_d=W/(4\pi r^2)$ and traveling-wave energy density $E_d=I_d/c=W/(4\pi r^2 c)$ (multiplied by $Q_{\mathrm{dir}}$ for directional sources).
+1. **Direct energy density $E_d$**: An omnidirectional source of power $W$ ($\mathrm{W}$) yields spherical intensity $I_d=W/(4\pi r^2)$ ($\mathrm{W/m^2}=\mathrm{J/(s\cdot m^2)}$, energy crossing $1\ \mathrm{m^2}$ per second). Because sound advances $c\ \mathrm{m}$ each second, spreading that energy across an air column of length $c$ gives volume energy density $E_d=I_d/c=W/(4\pi r^2 c)$ ($\mathrm{J/m^3}$; multiplied by $Q_{\mathrm{dir}}$ for directional sources).
 2. **Steady-state reverberant energy density $E_r$**: Absorbed wall power across equivalent absorption area $A$ equals $P_{\mathrm{abs}}=(E_r c/4)A$. Steady-state power balance $W = E_r cA/4$ gives $E_r=4W/(cA)$.
 3. **Equating $E_d(d_c)=E_r$**: Canceling $W$ and $c$ from both sides gives
 
@@ -520,12 +549,14 @@ Three practical takeaways follow from this table:
 
 **Low-Frequency Breakdown of the Diffuse-Field Assumption: Schroeder Frequency**
 
-Sabine's formula, critical distance, and the spherical $\operatorname{sinc}$ diffuse noise model in §2.6.7 all assume many overlapping room normal modes mix the field uniformly. Once frequency drops low enough that wavelength approaches room dimensions, sparsely separated discrete standing waves dominate (the **modal regime**), where moving half a meter between antinode and node swings level by over ten decibels.
+Sabine's formula, critical distance, and the spherical $\operatorname{sinc}$ diffuse noise model in §2.6.7 all assume many overlapping room normal modes mix the field uniformly. Once frequency drops low enough that wavelength approaches room dimensions, sparsely separated discrete standing waves dominate (the **modal regime**)—just like humming in a tiled bathroom, where a few low notes boom loudly while neighboring pitches sound dead, and moving half a meter swings level by over ten decibels.
 
-M. R. Schroeder (review in [Schroeder 1996, *JASA* 99(5)](https://doi.org/10.1121/1.414868)) set the crossover between the modal and **diffuse regimes** at threefold modal overlap $M_{\mathrm{ov}} = \Delta f_{-3\mathrm{dB}}\cdot\frac{\mathrm{d}N}{\mathrm{d}f} = 3$. Here $\Delta f_{-3\mathrm{dB}} = \frac{6\ln 10}{2\pi T_{60}} \approx \frac{2.20}{T_{60}}$ is the half-power resonance width of a single exponentially decaying room mode (sharper at larger $T_{60}$), and $\frac{\mathrm{d}N}{\mathrm{d}f} \approx \frac{4\pi V f^2}{c^3}$ is Weyl's asymptotic modal density (the number of 3D standing-wave modes per hertz). Solving $M_{\mathrm{ov}}=3$ for $f$ gives:
+M. R. Schroeder (review in [Schroeder 1996, *JASA* 99(5)](https://doi.org/10.1121/1.414868)) set the crossover between the modal and **diffuse regimes** at threefold modal overlap $M_{\mathrm{ov}} = \Delta f_{-3\mathrm{dB}}\cdot\frac{\mathrm{d}N}{\mathrm{d}f} = 3$. Two quantities govern this crossover: single-mode half-power bandwidth $\Delta f_{-3\mathrm{dB}} = \frac{6\ln 10}{2\pi T_{60}} \approx \frac{2.20}{T_{60}}$ (longer $T_{60}$ makes each resonance peak narrower), and Weyl's modal density $\frac{\mathrm{d}N}{\mathrm{d}f} \approx \frac{4\pi V f^2}{c^3}$ (higher frequencies fit quadratically more 3D standing waves per hertz). Canceling $2\pi$ and dividing by $3$ ($12\ln 10 / 3 = 4\ln 10$) solves for $f$:
 
 $$\begin{aligned}
 \frac{6\ln 10}{2\pi T_{60}}\cdot\frac{4\pi V f^2}{c^3} &= 3 \\
+\Longrightarrow\quad \frac{12\ln 10\cdot V f^2}{c^3 T_{60}} &= 3
+\;\Longrightarrow\; f^2 = \frac{c^3 T_{60}}{4\ln 10\cdot V} \\
 \Longrightarrow\quad f_{\mathrm{Sch}}
 &= \sqrt{\frac{c^3}{4\ln 10}}\sqrt{\frac{T_{60}}{V}} \\
 &\approx 2000\sqrt{\frac{T_{60}}{V}}\ \text{(Hz)}.
@@ -547,7 +578,7 @@ Because $h^2(\tau)\ge0$, $D(t)$ is strictly monotonically non-increasing and smo
 
 In Figure 5(b), nominal exponential $T_{60}=500\ \mathrm{ms}$ starts at direct arrival $t_0=12\ \mathrm{ms}$; after superposing $4$ early reflections with the late tail, the EDC crosses $-60\ \mathrm{dB}$ at $506\ \mathrm{ms}$ ($494\ \mathrm{ms}$ post-direct)—remember to subtract the $12\ \mathrm{ms}$ pre-arrival silence.
 
-In real rooms, background noise flattens the decay curve well before $-60\ \mathrm{dB}$. Accordingly, [ISO 3382-2:2008 §3.5, §6](https://www.iso.org/standard/36201.html) and [ISO 26101-2:2024 §3.1 preview](https://cdn.standards.iteh.ai/samples/80878/f518546e15e14344a88592ebc8222e9b/ISO-26101-2-2024.pdf) fit linear slopes over clean mid-decay ranges—$-5$ to $-25\ \mathrm{dB}$ for $T_{20}$, or $-5$ to $-35\ \mathrm{dB}$ for $T_{30}$—avoiding both the direct drop and the late noise floor.
+In real rooms, background noise flattens the decay curve well before $-60\ \mathrm{dB}$. Accordingly, [ISO 3382-2:2008 §3.5, §6](https://www.iso.org/standard/36201.html) and [ISO 26101-2:2024 §3.1 preview](https://cdn.standards.iteh.ai/samples/80878/f518546e15e14344a88592ebc8222e9b/ISO-26101-2-2024.pdf) fit linear slopes over clean mid-decay ranges and extrapolate to $60\ \mathrm{dB}$. Watch the naming: **$T_{20}$ is not the time for a $20\ \mathrm{dB}$ drop**—it multiplies the time from $-5$ to $-25\ \mathrm{dB}$ by $3$ to estimate full $60\ \mathrm{dB}$ decay, while $T_{30}$ multiplies the $-5$ to $-35\ \mathrm{dB}$ span by $2$.
 
 Figure 136 pairs Schroeder backward-integrated $T_{20}/T_{60}$ slope fitting with critical-distance $d_c$ crossovers across room reverberation levels (click [open Figure 136 full resolution](../figures_en/fig136_schroeder_t60_critical_dist.png)):
 
@@ -602,7 +633,7 @@ Nearly every localization, beamforming, dereverberation, and separation algorith
 
 Speech is broadband and non-stationary. An utterance-wide magnitude spectrum does not directly show when phonemes or sources change, even though the complete complex DFT remains invertible.
 
-The **Short-Time Fourier Transform (STFT)** lays a 1D waveform onto a 2D grid much like a **musical staff**: time runs left to right across frames $\ell$, pitch rises bottom to top across frequency bins $k$, and each complex entry stores both loudness (magnitude) and inter-channel arrival phase. It slices each channel into overlapping short frames multiplied by a smooth analysis window before applying an FFT; spectrograms like Figure 6(b) map magnitude to color while spatial phase remains intact inside the complex array.
+The **Short-Time Fourier Transform (STFT)** lays a 1D waveform onto a 2D grid much like a **musical staff**: time runs left to right across frames $\ell$, pitch rises bottom to top across frequency bins $k$, and each complex entry stores both loudness (magnitude) and inter-channel phase. Each overlapping frame is multiplied by a tapered analysis window before the FFT—cutting abruptly with a flat box creates edge jumps that spill tone energy into neighboring bins (**spectral leakage**). Figure 6(b) maps magnitude to color while spatial phase remains intact inside the complex array.
 
 Window length and hop size match downstream task needs: speech enhancement and beamforming commonly pair a $32\ \mathrm{ms}$ window with an $8\ \mathrm{ms}$ hop ($75\%$ overlap), whereas ASR feature extractors such as [Kaldi's standard MFCC recipe](https://kaldi-asr.org/doc/feat.html) pair a $25\ \mathrm{ms}$ frame with a $10\ \mathrm{ms}$ shift. Match sampling rate, window type, window length, and hop size when reproducing published systems.
 
@@ -615,7 +646,7 @@ e^{-\mathrm{j}2\pi kq/N},\\
 f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor.
 \end{aligned}\tag{2-5}$$
 
-Here $x_m[\cdot]$ is channel-$m$ real audio, $z_{m,\ell}[q]$ is the windowed frame ($q=0,\dots,N_w-1$), and $X_m[k,\ell]\in\mathbb{C}$ is the short-time complex coefficient at bin $k$, frame $\ell$. Because real inputs obey conjugate symmetry across negative frequencies, implementations typically store only one-sided non-negative bins $0\le k\le\lfloor N/2\rfloor$.
+Here $x_m[\cdot]$ is channel-$m$ real audio, $z_{m,\ell}[q]$ is the windowed frame ($q=0,\dots,N_w-1$), and $X_m[k,\ell]\in\mathbb{C}$ is the short-time complex coefficient at bin $k$, frame $\ell$. For real audio, each negative-frequency bin is simply the **complex conjugate** of its positive-frequency twin (same magnitude, opposite imaginary sign, zero extra information), so implementations store only one-sided non-negative bins $0\le k\le\lfloor N/2\rfloor$.
 
 In a full two-sided $N$-point DFT array, upper indices $k>N/2$ represent negative physical frequencies $(k-N)f_s/N<0$, and for even $N$, bin $k=N/2$ is the shared Nyquist bin $\pm f_s/2$. Centered boundary padding or tail padding simply zero-extends $x_m$ prior to evaluating Eq. (2-5).
 
@@ -643,7 +674,7 @@ Distinguish boundary zero-padding (which adds *time frames*) from within-frame F
 
 The STFT converts one broadband time-delay problem into parallel **approximately narrowband** subproblems. Because fixed delay $\tau$ induces phase rotation $-2\pi f_k\tau$ proportional to $f_k$, every bin $k$ uses its own steering vector $\vec a(f_k,\theta)$.
 
-Why "approximately" narrowband? Finite window length $N_w$ gives each STFT bin a nonzero mainlobe passband width: components offset by $|\Delta f|\le B$ from bin center $f_k$ incur up to $2\pi B|\tau|\ \mathrm{rad}$ phase error when modeled at $f_k$ (e.g., $B=125\ \mathrm{Hz}$ and $|\tau|=0.5\ \mathrm{ms}$ give $22.5^\circ$). Effective width $B$ is determined by window length $N_w$—zero-padding the FFT alone interpolates bin spacing without narrowing the mainlobe.
+Why "approximately" narrowband? Finite window length $N_w$ gives each STFT bin a nonzero mainlobe passband width: components offset by $|\Delta f|\le B$ from bin center $f_k$ incur up to $2\pi B|\tau|\ \mathrm{rad}$ phase error when modeled at $f_k$. For a $32\ \mathrm{ms}$ window whose mainlobe half-width is on the order of $100\ \mathrm{Hz}$, plugging $B=125\ \mathrm{Hz}$ and $|\tau|=0.5\ \mathrm{ms}$ gives $2\pi\times 125\times 0.0005=\pi/8\ \mathrm{rad}=22.5^\circ$. Effective width $B$ is fixed by $N_w$—zero-padding the FFT interpolates bins without narrowing the mainlobe.
 
 With a common direct-path timing reference, the largest inter-microphone propagation delay is at most about $D/c$, where $D$ is the array aperture. For a large array, use $2\pi B|\tau|$ to check the direct-path subband phase error. Then use the length of the significant reflection tail to assess $N_w\gg Q$. FFT zero-padding adds frequency samples and leaves both approximations unchanged.
 
@@ -651,7 +682,15 @@ Furthermore, when the analysis window is much longer than the primary channel im
 
 $$X_m[k,\ell] \approx H_m[k]\,S[k,\ell] + V_m[k,\ell].$$
 
-The free-field narrowband model $\vec x \approx \vec a(f_k,\theta)\,s + \vec v$ across Chapters 2–5 is a special case of MTF. Once a room reflection approaches or exceeds the analysis window length, however, per-frame multiplication departs noticeably from exact linear convolution.
+Readers often ask: why not stretch the STFT window to $2\ \mathrm{s}$ so $N_w \gg Q$ holds even for $500\ \mathrm{ms}$ reverb? Comparing three window sizes shows the core trade-off:
+
+| STFT Window Length | Frequency & Reverb Behavior | Speech Stationarity & Latency Cost |
+|---|---|---|
+| Too short (e.g., $8\ \mathrm{ms}$) | Wide subbands, much shorter than echoes; MTF breaks | Low latency, but coarse frequency resolution |
+| Standard (e.g., $32\ \mathrm{ms}$) | Balanced time–frequency grid for direct & short paths | Matches $20\text{--}30\ \mathrm{ms}$ speech stationarity, yet misses $500\ \mathrm{ms}$ tails |
+| Stretched (e.g., $2\ \mathrm{s}$) | Covers long tails so $N_w\gg Q$ | Blurs dozens of syllables and moving talkers, adding $2\ \mathrm{s}$ lag |
+
+This dilemma is why long room reverberation calls for cross-frame CTF rather than giant windows. The free-field narrowband model $\vec x \approx \vec a(f_k,\theta)\,s + \vec v$ across Chapters 2–5 is a special case of MTF. Once a room reflection approaches or exceeds the analysis window length, however, per-frame multiplication departs noticeably from exact linear convolution.
 
 Figure 45 illustrates this gap on a minimal 4-point toy example: source $u=[1,2,3,4]$ (padded with two trailing zeros for aligned comparison) and short reflection $h=[1,0,1/2]$, processed with a 4-point periodic Hann window, hop $2$, per-frame spectral multiplication, and **Weighted Overlap-Add (WOLA)** synthesis—applying an inverse FFT to each frame, multiplying by the synthesis window again, overlapping onto the time axis, and normalizing pointwise by the summed squared window (Eq. (2-9) in §2.5.3).
 
@@ -660,7 +699,7 @@ Figure 45 illustrates this gap on a minimal 4-point toy example: source $u=[1,2,
 Compare the three panels top to bottom along shared output index $n=0\text{--}5$:
 
 - **Panel (a) Exact time-domain linear convolution**: Blue stems show the true 6-sample linear convolution $[1,2,3.5,5,1.5,2]$, preserving reflection overlap at $n=2,3$ and the post-offset tail at $n=4,5$.
-- **Panel (b) Per-frame 4-point FFT multiplication + WOLA**: Filled red squares output $[1,3,3,4.5,0,1]$; compared against open blue reference circles, circular wrap-around inflates $n=1$ spuriously to $3$.
+- **Panel (b) Per-frame 4-point FFT multiplication + WOLA**: Filled red squares output $[1,3,3,4.5,0,1]$, inflating $n=1$ spuriously to $3$. Four-point DFT multiplication performs **circular convolution**, joining both frame ends into a ring so echoes spilling past the right edge wrap back into the left edge like a snake passing through a screen wall and corrupt $n=1$.
 - **Panel (c) Per-frame 8-point zero-padded multiplication (4-pt slice) + WOLA**: Filled purple squares output $[1,2,3,4.5,0,1]$. Within-frame zero-padding eliminates circular wrap-around at $n=1$ (restoring $2$), yet windowing and filtering do not commute ($g[0]=0$ erases source samples needed later in the convolution) and slicing back to 4 points drops cross-frame tails, leaving clear discrepancies across $n=2\text{--}5$. Exercise [E02-14](#e02-14) walks through the frame tables, window non-commutativity Eq. (2-18), and companion $16\ \mathrm{kHz}$ audio files.
 
 > **[★★ Advanced] Exact STFT Convolution: Cross-Band Filtering and the CTF Model**
@@ -725,14 +764,29 @@ $$\begin{aligned}
 
 Conjugate transposition turns $2\mathrm{j}$ into $-2\mathrm{j}$. Main-diagonal entries $1$ and $4$ are squared magnitudes $|X_1|^2, |X_2|^2$ (non-negative real channel energies); off-diagonal entries $X_1X_2^*=-2\mathrm{j}$ and $X_2X_1^*=+2\mathrm{j}$ are complex conjugates ($\mathbf R^H=\mathbf R$, **Hermitian**) whose phase angles preserve inter-channel phase lags.
 
+Why does averaging outer products across frames lock onto source bearing despite random speech phases? Write frame $\ell$ in polar form as $X_{1,\ell}=A_\ell e^{\mathrm{j}\psi_\ell}$ and $X_{2,\ell}=A_\ell e^{\mathrm{j}(\psi_\ell+\phi)}$, where $\psi_\ell$ jumps randomly with spoken syllables while $\phi$ is fixed by direction:
+
+$$\begin{aligned}
+X_{2,\ell}X_{1,\ell}^*
+&= \bigl(A_\ell e^{\mathrm{j}(\psi_\ell+\phi)}\bigr)
+\bigl(A_\ell e^{-\mathrm{j}\psi_\ell}\bigr) \\
+&= A_\ell^2 e^{\mathrm{j}(\psi_\ell+\phi-\psi_\ell)}
+= A_\ell^2 e^{\mathrm{j}\phi}.
+\end{aligned}$$
+
+The unknown speech phase $e^{\mathrm{j}\psi_\ell}$ cancels out identically in every frame, letting fixed directional phasors $A_\ell^2 e^{\mathrm{j}\phi}$ accumulate coherently across frames.
+
 Different algorithms feed different statistics into this same machinery: Capon scanning and MUSIC localization form mixture $\hat{\mathbf R}_{xx}$, whereas [§5.4 MVDR beamforming](05_beamforming.md#sec-5-4) ideally requires interference-plus-noise covariance $\hat{\mathbf R}_{nn}$ (or sensor-noise $\hat{\mathbf R}_{vv}$ when only self-noise is present; substituting mixture $\hat{\mathbf R}_{xx}$ yields MPDR).
 
-Next inspect the population second moment under $K$ far-field sources $\vec x=\mathbf A\vec s+\vec v$, with $M\times K$ steering matrix $\mathbf A=[\vec a(\theta_1),\dots,\vec a(\theta_K)]$, source covariance $\mathbf R_{ss}=\mathbb{E}[\vec s\vec s^H]$, noise covariance $\mathbf R_{vv}=\mathbb{E}[\vec v\vec v^H]$, and $K\times M$ source–noise cross-covariance $\mathbf C_{sv}=\mathbb{E}[\vec s\vec v^H]$:
+Next inspect the population second moment under $K$ far-field sources $\vec x=\mathbf A\vec s+\vec v$, with $M\times K$ steering matrix $\mathbf A=[\vec a(\theta_1),\dots,\vec a(\theta_K)]$, source covariance $\mathbf R_{ss}=\mathbb{E}[\vec s\vec s^H]$, noise covariance $\mathbf R_{vv}=\mathbb{E}[\vec v\vec v^H]$, and $K\times M$ source–noise cross-covariance $\mathbf C_{sv}=\mathbb{E}[\vec s\vec v^H]$. Expanding $(\mathbf A\vec s+\vec v)(\vec s^H\mathbf A^H+\vec v^H)$ and pulling constant $\mathbf A$ outside expectation gives:
 
 $$\begin{aligned}
 \mathbf R_{xx}=\mathbb{E}[\vec x\vec x^H]
-&=\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}\\
-&\quad+\mathbf A\mathbf C_{sv}
+&=\mathbb{E}\bigl[(\mathbf A\vec s+\vec v)(\vec s^H\mathbf A^H+\vec v^H)\bigr] \\
+&=\mathbf A\mathbb{E}[\vec s\vec s^H]\mathbf A^H+\mathbb{E}[\vec v\vec v^H]
++\mathbf A\mathbb{E}[\vec s\vec v^H]+\mathbb{E}[\vec v\vec s^H]\mathbf A^H \\
+&=\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}
++\mathbf A\mathbf C_{sv}
 +\mathbf C_{sv}^H\mathbf A^H.
 \end{aligned}$$
 
@@ -755,7 +809,7 @@ On finite data, estimating $\hat{\mathbf R}_{xx}(f_k)$ via Eq. (2-6) hits two pr
 
     $$\operatorname{rank}(\hat{\mathbf R}_{xx})\le \min(M,L).$$
 
-    Whenever $L<M$, uncentered $\hat{\mathbf R}_{xx}$ is guaranteed singular; subtracting empirical mean $\bar{\vec x}$ in $\hat{\mathbf C}_L$ imposes $\sum_{\ell=1}^L(\vec x_\ell-\bar{\vec x})=\vec 0$ and caps rank at $L-1$, making $\hat{\mathbf C}_L$ singular whenever $L\le M$.
+    Whenever $L<M$, uncentered $\hat{\mathbf R}_{xx}$ is guaranteed singular—like trying to solve $8$ unknowns from only $2$ equations without enough independent information to invert the matrix. Subtracting empirical mean $\bar{\vec x}$ in $\hat{\mathbf C}_L$ imposes $\sum_{\ell=1}^L(\vec x_\ell-\bar{\vec x})=\vec 0$ and caps rank at $L-1$, making $\hat{\mathbf C}_L$ singular whenever $L\le M$.
 
 2. **Correlated overlapping frames & ill-conditioned inversion**: Even for $L\ge M$, $75\%$-overlapping STFT frames share three-quarters of their samples, leaving effective degrees of freedom well below $L$ so small eigenvalues fluctuate near zero and amplify $\hat{\mathbf R}^{-1}$ in Capon/MVDR. Practical estimators therefore pair condition-number monitoring with regularization.
 
@@ -775,7 +829,16 @@ Second is weighting snapshots by speech/noise **time-frequency masks** to isolat
 
 Conversely, synthesizing multichannel diffuse or directional test noise with a prescribed unit-diagonal **spatial coherence matrix** $\mathbf\Gamma(f)$ from uncorrelated white noise $\vec z$ ($\mathbb{E}[\vec z\vec z^H]=\mathbf I_M$; spherical/cylindrical methods in [Habets et al., *JASA* 2008](https://doi.org/10.1121/1.2987429)) seeks a coloring matrix $\mathbf C$ such that $\vec v=\mathbf C\vec z$ satisfies $\mathbf C\mathbf C^H=\mathbf\Gamma(f)$.
 
-Non-negative output power for arbitrary weights requires $\mathbf\Gamma(f)$ to be Hermitian positive semidefinite (PSD). Applying the spectral decomposition $\mathbf\Gamma=\mathbf U\mathbf\Lambda\mathbf U^H$ ([Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5)) yields the Hermitian square root $\mathbf C=\mathbf\Gamma^{1/2}=\mathbf U\mathbf\Lambda^{1/2}\mathbf U^H$ satisfying $\mathbb{E}[\vec v\vec v^H]=\mathbf\Gamma$.
+Non-negative output power for arbitrary weights requires $\mathbf\Gamma(f)$ to be Hermitian positive semidefinite (PSD). Applying the spectral decomposition $\mathbf\Gamma=\mathbf U\mathbf\Lambda\mathbf U^H$ ([Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5)) and taking Hermitian square root $\mathbf C=\mathbf\Gamma^{1/2}=\mathbf U\mathbf\Lambda^{1/2}\mathbf U^H$ verifies directly:
+
+$$\begin{aligned}
+\mathbb{E}[\vec v\vec v^H]
+&= \mathbf C\,\mathbb{E}[\vec z\vec z^H]\,\mathbf C^H
+= \mathbf C\mathbf I_M\mathbf C^H
+= \mathbf U\mathbf\Lambda^{1/2}\mathbf U^H\mathbf U\mathbf\Lambda^{1/2}\mathbf U^H
+= \mathbf U\mathbf\Lambda\mathbf U^H
+= \mathbf\Gamma.
+\end{aligned}$$
 
 Unlike lower-triangular Cholesky factorization—which needs strict positive definiteness and breaks on rank-deficient boundaries such as DC diffuse noise ($\mathbf\Gamma(0)=\vec 1\vec 1^\top$, rank $1$) or the Chapter 1 E01-01 four-mic bound $\rho=-1/3$—$\mathbf\Gamma^{1/2}$ stays exact and unique across all PSD boundaries. Matrices with negative eigenvalues beyond numerical tolerance (e.g., $\rho=-0.4$ giving $\lambda_{\min}=-0.2$) should be rejected explicitly as unphysical (see the [spatial-coherence and A-weighting core module](../codes/chapters/ch01/core/spatial_coherence_and_dba.py)).
 
@@ -785,7 +848,7 @@ Unlike lower-triangular Cholesky factorization—which needs strict positive def
 
 After frequency-domain beamforming or masking, short-time spectra must synthesize back into playable real waveforms. Our [spectral core module](../codes/chapters/ch02/core/spectral.py) arranges multichannel STFT tensors as `channels × freq_bins × frames` ($M\times F\times L$), from which the [covariance core module](../codes/chapters/ch03/core/covariance.py) accumulates $F$ matrices of shape $M\times M$.
 
-On unmodified spectra, inverse real FFT recovers windowed frame $z_{m,\ell}[q]=x_m[\ell H+q]g[q]$; multiplying again by synthesis window $g[q]$, overlap-adding across frames covering sample $n$, and dividing by squared-window sum $D_g[n]$ executes **Weighted Overlap-Add (WOLA)**:
+On unmodified spectra, inverse real FFT recovers windowed frame $z_{m,\ell}[q]=x_m[\ell H+q]g[q]$. Multiplying again by the tapered synthesis window $g[q]$—which smoothly cross-fades frame edges and suppresses clicks whenever spectral edits create boundary steps—overlap-adding across frames covering sample $n$, and dividing by squared-window sum $D_g[n]$ executes **Weighted Overlap-Add (WOLA)**:
 
 $$\begin{aligned}
 q_\ell&=n-\ell H,\qquad
@@ -800,7 +863,7 @@ Enabling `center=True` pads each end by half a window. For a periodic Hann windo
 
 For offline synthesis, pass the original sample count as `length` to discard extra samples added when the final frame was padded. A real-time system has to wait until the required samples arrive. Its latency budget includes the window, the hop, and hardware buffering. See [Chapter 10 §10.1.1](10_engineering-practice.md#sec-10-1-1) for how these delays arise.
 
-When algorithms modify a one-sided spectrum before inverse transformation, **real-signal Hermitian endpoint constraints** apply: DC ($k=0$) must be purely real, and for even $N$, self-conjugate Nyquist ($k=N/2$) must also be purely real. For odd $N$, no Nyquist bin exists and top bin $k=(N-1)/2$ remains a general complex positive frequency.
+When algorithms modify a one-sided spectrum before inverse transformation, **real-signal Hermitian endpoint constraints** apply: DC ($k=0$) must be purely real, and for even $N$, self-conjugate Nyquist ($k=N/2$) must also be purely real. Checking Eq. (2-5) confirms why: $k=0$ uses pure-real weights $e^0=1$ and $k=N/2$ uses pure-real alternating weights $e^{-\mathrm{j}\pi q}=(-1)^q$, so summing real samples produces strictly real outputs. For odd $N$, no Nyquist bin exists and top bin $k=(N-1)/2$ remains a general complex positive frequency.
 
 Matching [NumPy `irfft`](https://numpy.org/doc/stable/reference/generated/numpy.fft.irfft.html), our synthesizer ignores imaginary parts written onto DC or even-$N$ Nyquist (Exercise E02-12). Even when every single frame obeys endpoint symmetry, modified overlapping frames generally disagree on shared samples—Exercise E02-18 shows how WOLA resolves conflicts via least squares.
 
@@ -935,10 +998,13 @@ Where do the constant $0.886$ and denominator $Md$ come from? To align exponents
 
 $$w_m^* a_m(\theta) = \frac{1}{M}e^{-\mathrm{j}\kappa md\sin\theta_0}\,e^{+\mathrm{j}\kappa md\sin\theta} = \frac{1}{M}e^{\mathrm{j}m\psi}.$$
 
-Substituting into Eq. (2-10) and setting $u=-\psi=\kappa d(\sin\theta_0-\sin\theta)$ in the finite geometric-series identity $A_M(u)=\sum_{m=0}^{M-1}e^{-\mathrm{j}mu}$ from [Chapter 0 §0.2.2 Eq. (0-9)](00_math-foundations.md#sec-0-2-2) gives the complex array factor $\frac{1}{M}A_M(-\psi)$ (consistent with [Chapter 5 Eq. (5-5)](05_beamforming.md#sec-5-2)) for $\psi\notin 2\pi\mathbb{Z}$:
+Substituting into Eq. (2-10) and setting $u=-\psi=\kappa d(\sin\theta_0-\sin\theta)$ in the finite geometric-series identity from [Chapter 0 §0.2.2 Eq. (0-9)](00_math-foundations.md#sec-0-2-2)—factoring half-angle phasors $e^{\mathrm{j}M\psi/2}$ and $e^{\mathrm{j}\psi/2}$ and applying $e^{-\mathrm{j}\alpha}-e^{\mathrm{j}\alpha}=-2\mathrm{j}\sin\alpha$—yields the complex array factor $\frac{1}{M}A_M(-\psi)$ (consistent with [Chapter 5 Eq. (5-5)](05_beamforming.md#sec-5-2)) for $\psi\notin 2\pi\mathbb{Z}$:
 
 $$\begin{aligned}
-B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
+B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}
+=\frac{1}{M}\frac{1-e^{\mathrm{j}M\psi}}{1-e^{\mathrm{j}\psi}} \\
+&=\frac{1}{M}\frac{e^{\mathrm{j}M\psi/2}\bigl(e^{-\mathrm{j}M\psi/2}-e^{\mathrm{j}M\psi/2}\bigr)}
+{e^{\mathrm{j}\psi/2}\bigl(e^{-\mathrm{j}\psi/2}-e^{\mathrm{j}\psi/2}\bigr)} \\
 &=e^{\mathrm{j}(M-1)\psi/2}\,
 \frac{\sin(M\psi/2)}{M\sin(\psi/2)}.
 \end{aligned}$$
@@ -966,7 +1032,13 @@ Tracing this derivation makes both the physical scaling laws and the breakdown b
 
 **Side Lobe Level (SLL)** is the decibel ratio of the tallest sidelobe peak inside the visible angular domain to the mainlobe peak. On an equal-weight ULA with large $M$ whose first sidelobe falls inside visible space, the Dirichlet kernel near the mainlobe approaches the continuous rectangular-aperture pattern $\sin x/x$.
 
-Differentiating $\lvert\sin x/x\rvert$ leads to $\tan x=x$, whose first sidelobe sits at $x\approx4.4934$. Evaluating $\lvert\sin(4.4934)/4.4934\rvert\approx0.2172$ yields the textbook asymptotic SLL of $20\log_{10}0.2172\approx-13.26\ \mathrm{dB}$ ($\approx 0.047$ in power).
+Differentiating $\sin x/x$ by the quotient rule and setting the derivative to zero gives:
+
+$$\frac{\mathrm{d}}{\mathrm{d}x}\!\left(\frac{\sin x}{x}\right) = \frac{x\cos x - \sin x}{x^2} = 0
+\;\Longrightarrow\; x\cos x = \sin x
+\;\Longrightarrow\; \tan x = x.$$
+
+Solving numerically places the first sidelobe at $x\approx4.4934$, where $\lvert\sin(4.4934)/4.4934\rvert\approx0.2172$ yields the textbook asymptotic SLL of $20\log_{10}0.2172\approx-13.26\ \mathrm{dB}$ ($\approx 0.047$ in power).
 
 By Fourier duality, uniform sensor weights act as a hard rectangular spatial window accompanied by sinc sidelobe ringing. Tapering weights higher in the middle and softer at the edges (Hamming or Dolph–Chebyshev shading) lowers sidelobes substantially at the price of a wider mainlobe, whereas suppressing specific strong interferers without widening the mainlobe calls for adaptive MVDR nulling ([Chapter 5 §5.4](05_beamforming.md#sec-5-4)).
 
@@ -993,7 +1065,7 @@ Converting to decibels gives an exact SLL of $20\log_{10}[2/(3\sqrt{6})]\approx-
 
 Inside late room reverberation arriving evenly from all directions, checking a single sidelobe peak is insufficient. Instead, we measure the ratio of target-direction power response to spherical-average power response across all directions: the **Directivity Index (DI)**. Note that local turbulent wind noise consists of low-coherence non-acoustic pressure fluctuations rather than an acoustic diffuse field, so acoustic DI does not measure wind-noise rejection.
 
-Under a 3D spherically isotropic diffuse field, DI is defined as:
+Under a 3D spherically isotropic diffuse field, let target power be $P_s$ and total isotropic noise power be $P_n$. Single-mic input SNR is $P_s/P_n$; beamformer output target power becomes $|B(\Omega_0)|^2 P_s$ while output diffuse noise power becomes $\bigl(\frac{1}{4\pi}\int_{4\pi}|B(\Omega)|^2\,\mathrm{d}\Omega\bigr)P_n$. Dividing output SNR by input SNR cancels $P_s/P_n$, giving DI in decibels:
 
 $$\begin{aligned}
 \mathrm{DI}&=10\log_{10}\frac{|B(\Omega_0)|^2}
@@ -1017,7 +1089,11 @@ $$\begin{aligned}
 \mathrm{WNG}_{\mathrm{dB}}&=10\log_{10}\mathrm{WNG}.
 \end{aligned}\tag{2-13}$$
 
-Direct substitution verifies Eq. (2-13): single-mic input SNR is $|s|^2/\sigma^2$; filtering through $\vec w$ produces output target power $|\vec w^H\vec a(\theta_0)|^2|s|^2$ and output white-noise power $\vec w^H(\sigma^2\mathbf I)\vec w = \sigma^2\|\vec w\|_2^2$, and dividing the output SNR by $|s|^2/\sigma^2$ cancels $|s|^2/\sigma^2$ to leave Eq. (2-13).
+Direct substitution verifies Eq. (2-13): single-mic input SNR is $|s|^2/\sigma^2$; filtering through $\vec w$ gives output target power $|\vec w^H\vec a(\theta_0)|^2|s|^2$ and output white-noise power
+
+$$\vec w^H(\sigma^2\mathbf I)\vec w = \sigma^2\sum_{m=1}^{M} w_m^* w_m = \sigma^2\sum_{m=1}^{M}|w_m|^2 = \sigma^2\|\vec w\|_2^2.$$
+
+Dividing output SNR by $|s|^2/\sigma^2$ cancels $|s|^2/\sigma^2$ and leaves Eq. (2-13).
 
 Under the distortionless constraint $\vec w^H\vec a(\theta_0)=1$, linear WNG reduces to the reciprocal squared weight norm $\mathrm{WNG}=1/\|\vec w\|_2^2$:
 
@@ -1049,9 +1125,11 @@ This gives the full-height $0\ \mathrm{dB}$ grating lobe at $-7.7^\circ$ in Figu
 
 Check the exact boundary $d=\lambda/2$: steering to $\theta_0=-90^\circ$ leaves $\sin(+90^\circ)-\sin(-90^\circ)=2=\lambda/d$, giving $+\pi$ and $-\pi$ inter-sensor phases (differing by $2\pi$) at opposite endfires. Strict uniqueness over closed $[-90^\circ,90^\circ]$ thus requires $d<\lambda/2$; the engineering rule "$d\le\lambda/2$" simply excludes endfire-to-endfire boundary degeneracy.
 
-**Unified Wave-Vector $\vec k$-Space (k-space) Perspective**: Define the propagation **wave vector** $\vec k=-\kappa\vec u=-\frac{2\pi}{\lambda}\vec u$ ($\mathrm{rad/m}$), giving steering components $a_m(\vec k)=e^{-\mathrm{j}\vec k^\top(\vec r_m-\vec r_1)}$. In three dimensions, propagating far-field waves lie on the **dispersion sphere** $\|\vec k\|_2=\omega/c$, while a planar array observes only in-plane components inside a visible disk of radius $\omega/c$.
+**[★★ Advanced] Unified Wave-Vector $\vec k$-Space and Reciprocal-Lattice Perspective (skippable on a first pass)**: Spatial aliasing mirrors time-domain sampling aliasing directly. Sampling a waveform every $T_s$ seconds creates periodic spectral copies spaced by $f_s=1/T_s$ that alias if they enter the signal band; placing microphones every $d$ meters samples space discretely, creating periodic wavenumber copies whose repeat points form the **reciprocal lattice**.
 
-For sensors on a regular spatial lattice, the response repeats across the corresponding **reciprocal lattice**, and a replica produces a visible grating lobe whenever it lands inside the array's visible set (the 3D sphere or planar disk). On a 1D ULA of spacing $d$, visible wavenumbers span $[-\kappa,+\kappa]$ (width $2\kappa$) while reciprocal copies sit $2\pi/d$ apart, so keeping copies outside visible space across all steering angles requires $2\pi/d > 2\kappa = 4\pi/\lambda \iff d < \lambda/2$; applying the same rule to a hexagonal grid gives $d<\lambda/\sqrt{3}$ in [Chapter 3 §3.2.2](03_array-geometry.md#sec-3-2-2) (Johnson & Dudgeon 1993; Van Trees 2002).
+Formally, define the propagation **wave vector** $\vec k=-\kappa\vec u=-\frac{2\pi}{\lambda}\vec u$ ($\mathrm{rad/m}$), giving steering entries $a_m(\vec k)=e^{-\mathrm{j}\vec k^\top(\vec r_m-\vec r_1)}$. Real 3D propagating waves live on the sphere $\|\vec k\|_2=\omega/c$ (projecting onto a disk of radius $\omega/c$ for a planar array), and any reciprocal-lattice copy landing inside that visible set produces a grating lobe.
+
+On a 1D ULA of spacing $d$, visible wavenumbers span $[-\kappa,+\kappa]$ (width $2\kappa$) while reciprocal copies sit $2\pi/d$ apart, so keeping copies outside visible space across all steering angles requires $2\pi/d > 2\kappa = 4\pi/\lambda \iff d < \lambda/2$; applying the same rule to a hexagonal grid gives $d<\lambda/\sqrt{3}$ in [Chapter 3 §3.2.2](03_array-geometry.md#sec-3-2-2) (Johnson & Dudgeon 1993; Van Trees 2002).
 
 <a name="sec-2-6-6"></a>
 
@@ -1076,9 +1154,18 @@ Consider an $M=4$ half-wavelength ULA ($d=\lambda/2$, physical span $1.5\lambda$
 - **WNG in dB**: At broadside $\vec a(0^\circ)=[1,1,1,1]^\top$ and $\vec w=[1/4,1/4,1/4,1/4]^\top$, $\vec w^H\vec a=1$ and $\|\vec w\|_2^2=4\times(1/16)=1/4$ hit the linear ceiling $\mathrm{WNG}=4$, giving $\mathrm{WNG}_{\mathrm{dB}} = 10\log_{10}4 \approx$ **6.02 dB** ($\approx$ **6 dB**);
 - **DI**: Integrating the 4-mic half-wavelength DSB pattern over the full 3D sphere in Eq. (2-12) (worked out term by term in E02-10) yields the identical $\mathrm{DI} = 10\log_{10}4 \approx$ **6.02 dB** ($\approx$ **6 dB**).
 
-    Why does 3D spherically isotropic $\mathrm{DI}$ equal electronic $\mathrm{WNG}_{\mathrm{dB}}$ identically at $d=\lambda/2$? Compute directly the spatial coherence between two omnidirectional microphones separated by $d=r_{mn}$ inside a 3D isotropic diffuse field (see also [Chapter 0 §0.5.4 Eq. (0-44)](00_math-foundations.md#sec-0-5-4), which [Chapter 5 §5.1](05_beamforming.md#sec-5-1) uses to form the diffuse noise covariance; theory and reverberation-chamber verification in [Cook et al., *JASA* 1955](https://doi.org/10.1121/1.1908122)).
+    Why does 3D spherically isotropic $\mathrm{DI}$ equal electronic $\mathrm{WNG}_{\mathrm{dB}}$ identically at $d=\lambda/2$? First rewrite the denominator of Eq. (2-12) in matrix form to link DI directly with the diffuse spatial coherence matrix $\mathbf\Gamma_{\mathrm{3D}}$:
 
-    Align the polar axis $\vartheta=0$ along the two-mic baseline, where the unit-sphere latitude-ring solid-angle element is $\mathrm{d}\Omega=\sin\vartheta\,\mathrm{d}\vartheta\,\mathrm{d}\alpha$ (ring radius $\sin\vartheta$ times $\mathrm{d}\vartheta$). Averaging plane-wave phase $e^{\mathrm{j}\kappa d\cos\vartheta}$ uniformly over $4\pi$ and substituting $u=\cos\vartheta$ ($\mathrm{d}u=-\sin\vartheta\,\mathrm{d}\vartheta$, swapping limits to drop the minus sign) yields:
+    $$\begin{aligned}
+    \frac{1}{4\pi}\int_{4\pi}|B(\Omega)|^2\,\mathrm{d}\Omega
+    &= \frac{1}{4\pi}\int_{4\pi}\vec w^H\vec a(\Omega)\vec a^H(\Omega)\vec w\,\mathrm{d}\Omega \\
+    &= \vec w^H\!\left(\frac{1}{4\pi}\int_{4\pi}\vec a(\Omega)\vec a^H(\Omega)\,\mathrm{d}\Omega\right)\!\vec w
+    = \vec w^H\mathbf\Gamma_{\mathrm{3D}}\vec w.
+    \end{aligned}$$
+
+    Entry $(m,n)$ of $\mathbf\Gamma_{\mathrm{3D}}$ is the spatial coherence between two omnidirectional microphones spaced by $d=r_{mn}$. Three steps derive it from independent plane waves: treat a 3D isotropic diffuse field as infinitely many uncorrelated equal-power plane waves from all directions; each direction $\Omega$ contributes inter-sensor phase shift $e^{\mathrm{j}\kappa d\cos\vartheta}$; because distinct directions are uncorrelated, normalized coherence is the uniform spherical average of $e^{\mathrm{j}\kappa d\cos\vartheta}$ over $4\pi$ steradians ([Chapter 0 §0.5.4 Eq. (0-44)](00_math-foundations.md#sec-0-5-4); [Cook et al., *JASA* 1955](https://doi.org/10.1121/1.1908122)).
+
+    **Note the temporary coordinate tilt**: Earlier sections kept the polar axis vertical; here, so the wave angle depends on a single polar coordinate $\vartheta$, we temporarily tip the sphere to align the **North Pole axis ($\vartheta=0$) along the two-mic baseline**. With solid-angle element $\mathrm{d}\Omega=\sin\vartheta\,\mathrm{d}\vartheta\,\mathrm{d}\alpha$, substituting $u=\cos\vartheta$ ($\mathrm{d}u=-\sin\vartheta\,\mathrm{d}\vartheta$, swapping limits to drop the minus sign) yields:
 
     $$\begin{aligned}
     \Gamma_{\mathrm{3D}}(f,d)
@@ -1097,13 +1184,15 @@ Consider an $M=4$ half-wavelength ULA ($d=\lambda/2$, physical span $1.5\lambda$
     =\operatorname{sinc}\!\left(\frac{2d}{\lambda}\right).
     \end{aligned}$$
 
-    At half-wavelength spacing $d=\lambda/2$, sensors separated by $q=|m-n|$ lags satisfy $2r_{mn}/\lambda=q$, giving coherence $\operatorname{sinc}(q) = 0$ for every distinct pair ($q\ne0$). At this frequency, the 3D diffuse spatial covariance matrix collapses to $\mathbf I_M$, matching the second-order spatial statistics of uncorrelated white sensor noise.
+    At half-wavelength spacing $d=\lambda/2$, sensors separated by $q=|m-n|$ lags satisfy $2r_{mn}/\lambda=q$, giving $\operatorname{sinc}(q) = 0$ for every distinct pair ($q\ne0$). Hence $\mathbf\Gamma_{\mathrm{3D}}=\mathbf I_M$, the DI denominator simplifies to $\vec w^H\mathbf I_M\vec w=\|\vec w\|_2^2$, and the DI formula matches electronic $\mathrm{WNG}_{\mathrm{dB}}$ identically.
 
     *Convention note*: Throughout this book ([Chapter 0 §0.5.4](00_math-foundations.md#sec-0-5-4), [Chapter 5 §5.1](05_beamforming.md#sec-5-1), [Appendix A](16_appendix-symbols-math.md#sec-16-1)), normalized $\operatorname{sinc}(x)=\sin(\pi x)/(\pi x)$ ($\operatorname{sinc}(0)=1$) places zeros at nonzero integers $q$; papers using unnormalized $\sin x/x$ place the same zeros at $q\pi$.
 
     In automotive cabins or acoustically tiled, carpeted low-ceiling conference rooms where vertical reflections are heavily absorbed, residual noise hugs the horizontal plane closer to a 2D cylindrical diffuse field with coherence $J_0(\kappa d)$ (Exercise E02-19 quantifies the zero-crossing shift and excess noise leakage).
 
 Scaling takeaway: at half-wavelength spacing under 3D diffuse statistics, 4-mic DSB delivers $\approx 6\ \mathrm{dB}$ on both $\mathrm{WNG}_{\mathrm{dB}}$ and $\mathrm{DI}$. At low frequencies ($d\ll\lambda/2$) where diffuse noise becomes strongly correlated ($\operatorname{sinc}(2d/\lambda)\approx1$), DSB keeps $\mathrm{WNG}_{\mathrm{dB}} = 6\ \mathrm{dB}$ while $\mathrm{DI}$ collapses toward $0\ \mathrm{dB}$; switching to superdirective weights lifts $\mathrm{DI}$ at the cost of plunging $\mathrm{WNG}_{\mathrm{dB}}$.
+
+This also explains what you heard in [§2.5.5](#sec-2-5-5) on the 16-mic DEMAND river recording: long low-frequency wavelengths put $d\ll\lambda/2$ with $\operatorname{sinc}(2d/\lambda)\approx 1$, so deep water rumble adds almost in phase with DI near $0\ \mathrm{dB}$, whereas shorter high-frequency wavelengths decorrelate near zero and soften the splash hiss noticeably.
 
 All four metrics above rest on far-field plane-wave manifolds. When a talker moves close to the array and enters the near field (§2.2), steering vectors, scan grids, and parameter vectors need to incorporate range explicitly.
 
@@ -1335,7 +1424,7 @@ On four real unwindowed samples $x=[1,0,-1,0]$, NumPy's unnormalized forward `rf
 **Reference Solution**:
 
 1. **Time-domain ground truth**: $(1^2+0^2+(-1)^2+0^2)/4=0.5$ (discrete mean square; $\mathrm{Pa}^2$ if calibrated).
-2. **Restoring omitted negative-frequency energy**: Full 4-point DFT is `[0, 2, 0, 2]`, whereas `rfft` keeps only non-negative `[0, 2, 0]`. Interior positive bins paired with conjugate negative bins carry weight $2$, while unpaired DC ($k=0$) and even-$N$ Nyquist ($k=N/2$) carry weight $1$. For $N_x$-sample input zero-padded to $N\ge N_x$ with one-sided $X_+[k]$, Parseval's identity gives total energy $E_x$ and original-support mean square $P_x$:
+2. **Restoring omitted negative-frequency energy**: By unnormalized $N$-point two-sided Parseval's identity, zero-padding leaves time-domain energy unchanged: $\sum_{n=0}^{N_x-1}|x[n]|^2 = \frac{1}{N}\sum_{k=0}^{N-1}|X[k]|^2$. Full 4-point DFT is `[0, 2, 0, 2]`, whereas `rfft` uses conjugate symmetry ($|X[N-k]|^2=|X[k]|^2$) to store only `[0, 2, 0]`. Interior positive bins paired with conjugate negative bins therefore carry weight $2$, while unpaired DC ($k=0$) and even-$N$ Nyquist ($k=N/2$) carry weight $1$; folding the sum into one-sided $X_+[k]$ and dividing by $N_x$ yields original mean square $P_x$:
 
     $$\begin{aligned}
     E_x&=\sum_{n=0}^{N_x-1}|x[n]|^2\\
@@ -1428,7 +1517,7 @@ Using a shared synthetic source and explicitly separated RIR components—direct
     D[n]&=10\log_{10}\frac{E[n]}{E[n_0]}.
     \end{aligned}\tag{2-17}$$
 
-    Squaring amplitude envelope $\exp[-3\ln(10)t/T_{60}]$ gives power decay $10^{-6t/T_{60}}$, so $T_{60}$ independently sets tail slope while overall tail gain sets $E_r/E_d$ ($E_r=E_d$ at $0\ \mathrm{dB}$ vs. $E_r=10^{-0.6}E_d\approx0.251189E_d$ at $6\ \mathrm{dB}$). At $f_s=16\ \mathrm{kHz}$, tail length $1.2\ \mathrm{s}$, and seed `2026092802`, compare $-60\ \mathrm{dB}$ crossings under full-RIR vs. tail-only normalization:
+    Squaring amplitude envelope $\exp[-3\ln(10)t/T_{60}]$ yields $\bigl(e^{-3\ln(10)t/T_{60}}\bigr)^2 = e^{-6\ln(10)t/T_{60}} = \bigl(e^{\ln 10}\bigr)^{-6t/T_{60}} = 10^{-6t/T_{60}}$ (dropping to $10^{-6}$, or $-60\ \mathrm{dB}$, at $t=T_{60}$), so $T_{60}$ independently sets tail slope while overall tail gain sets $E_r/E_d$ ($E_r=E_d$ at $0\ \mathrm{dB}$ vs. $E_r=10^{-0.6}E_d\approx0.251189E_d$ at $6\ \mathrm{dB}$). At $f_s=16\ \mathrm{kHz}$, tail length $1.2\ \mathrm{s}$, and seed `2026092802`, compare $-60\ \mathrm{dB}$ crossings under full-RIR vs. tail-only normalization:
 
 | Nominal $T_{60}$ (s) / DRR (dB) | Full-RIR First $-60\ \mathrm{dB}$ Post-Direct (ms) | Tail-Only Normalized First $-60\ \mathrm{dB}$ Post-Tail-Start (ms) |
 |---|---:|---:|
@@ -1661,7 +1750,16 @@ Reversing E02-13 and E02-14—where $h$ was known and $x$ computed—simulate ac
     \widehat H[k]&=\frac{U^*[k]X[k]}{|U[k]|^2+\varepsilon}.
     \end{aligned}\tag{2-22}$$
 
-    Expanding the objective and setting its gradient to zero yields Eq. (2-22) ($\varepsilon\ge0$ shares the dimension of $|U[k]|^2$; the sweep experiment below parameterizes dimensionless $\varepsilon=\rho\max_k|U[k]|^2$). Substituting $X[k]=U[k]H[k]+V[k]$ into Eq. (2-22) separates shrinkage bias from noise gain:
+    Equation (2-22) needs no complex calculus—high-school completing the square suffices. Writing $U=U[k]$, $X=X[k]$, and $D=|U|^2+\varepsilon>0$, expand and group terms:
+
+    $$\begin{aligned}
+    |Uz-X|^2+\varepsilon|z|^2
+    &= D|z|^2 - U^*Xz - UX^*z^* + |X|^2 \\
+    &= D\left|z-\frac{U^*X}{D}\right|^2
+    + |X|^2 - \frac{|U^*X|^2}{D}.
+    \end{aligned}$$
+
+    Only the first non-negative term depends on $z$, vanishing uniquely at $z=U^*X/D$, which gives Eq. (2-22) ($\varepsilon\ge0$ shares the dimension of $|U[k]|^2$; the sweep experiment below parameterizes dimensionless $\varepsilon=\rho\max_k|U[k]|^2$). Substituting $X[k]=U[k]H[k]+V[k]$ into Eq. (2-22) separates shrinkage bias from noise gain:
 
     $$\begin{aligned}
     \widehat H[k]&=\gamma_k H[k]
@@ -1793,7 +1891,7 @@ Next, place a 3D-designed endfire ($\theta_0=+90^\circ$, $\vec a(f)=[1,e^{\mathr
     =J_0(\kappa d).
     \end{aligned}\tag{2-28}$$
 
-    Low-frequency Taylor expansions $1-(\kappa d)^2/6$ (3D) vs. $1-(\kappa d)^2/4$ (2D) show faster horizontal decorrelation in 2D ($\mathbb{E}[\cos^2\alpha]=1/2 > \mathbb{E}[\cos^2\vartheta]=1/3$) when ceiling and carpet absorption removes steep elevation waves.
+    Picture the zeroth-order Bessel function $J_0(x)$ as the cross-section of circular ripples after dropping a pebble into a pond: starting at $1$ at $x=0$, it oscillates up and down with decaying amplitude like a damped cosine, crossing zero first at $2.4048$ rather than $\pi\approx 3.1416$ for $\operatorname{sinc}$. Low-frequency Taylor expansions $1-(\kappa d)^2/6$ (3D) vs. $1-(\kappa d)^2/4$ (2D) show faster horizontal decorrelation in 2D ($\mathbb{E}[\cos^2\alpha]=1/2 > \mathbb{E}[\cos^2\vartheta]=1/3$) when ceiling and carpet absorption removes steep elevation waves.
 
 2. **First zero crossing shifts $23.45\%$ lower**: 3D hits zero at $\kappa d=\pi$, $f_{0,\mathrm{3D}}=c/(2d)=343/0.08 =$ **4287.5 Hz** (where 2D is already strongly negative at $J_0(\pi)\approx\mathbf{-0.3042}$).
 
@@ -1848,7 +1946,7 @@ At $f_s=16\ \mathrm{kHz}$, suppose time-domain alignment requires integer delay 
     &\quad \Big/\sum_{q=0}^{K_{\mathrm{tap}}-1}w[q]\,\operatorname{sinc}(q-D).
     \end{aligned}\tag{2-30}$$
 
-    Factor $\cos(\Omega_{\mathrm{d}}/2)$ reveals the cause directly: while phase $e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}$ is exact, magnitude suffers a cosine low-pass roll-off.
+    Setting $\eta=0.5$ in the first line and factoring out half-angle phasor $e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}$ gives the second line: $\frac{1}{2}(1+e^{-\mathrm{j}\Omega_{\mathrm{d}}}) = e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}\frac{e^{\mathrm{j}\Omega_{\mathrm{d}}/2}+e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}}{2} = e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}\cos(\Omega_{\mathrm{d}}/2)$. Factor $\cos(\Omega_{\mathrm{d}}/2)$ reveals the cause directly: while phase $e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}$ is exact, magnitude suffers a cosine low-pass roll-off.
 
     Checking 4-point kernel $h_{\mathrm{lin},4}=[1/2,1/2,0,0]$ (DFT $[1,\,0.5-0.5\mathrm{j},\,0,\,0.5+0.5\mathrm{j}]$): DC $[1,1,1,1]\to[1,1,1,1]$ ($0\ \mathrm{dB}$); $8\ \mathrm{kHz}$ $[1,-1,1,-1]\to[0,0,0,0]$ (**$-\infty\ \mathrm{dB}$ complete Nyquist notch**). At quarter-rate $4\ \mathrm{kHz}$, $[1,0,-1,0]\to[0.5,0.5,-0.5,-0.5]$ samples an underlying sinusoid at $\pm 45^\circ$ whose peak amplitude shrinks to $1/\sqrt{2}\approx\mathbf{0.7071}$ (**$-3.01\ \mathrm{dB}$**).
 

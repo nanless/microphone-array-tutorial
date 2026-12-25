@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 0 · Mathematical & Signal Analysis Foundations · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a37dfb5e820e"><style>
+<meta name="source-digest" content="fad66d19096e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -525,8 +525,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 \end{aligned}\tag{0-1}$$</p>
 <p>Using purely real trigonometry in Eq. (0-1), we can already see how the simplest two-microphone array selects a direction. Suppose two microphones receive equal-amplitude single-frequency waves separated by phase offset $\psi$, written $\cos(\omega t)$ and $\cos(\omega t - \psi)$ with continuous angular frequency $\omega = 2\pi f$ ($\mathrm{rad/s}$):</p>
 <ul>
-<li><strong>In-phase addition (delay-and-sum prototype)</strong>: Substituting $A = \omega t$ and $B = \omega t - \psi$ into line 3 of Eq. (0-1) yields $\cos(\omega t) + \cos(\omega t - \psi) = 2\cos(\psi/2)\cos(\omega t - \psi/2)$. The output amplitude is $2\lvert\cos(\psi/2)\rvert$, and the power ratio relative to one microphone is $4\cos^2(\psi/2) = 2(1+\cos\psi)$. Testing three angles makes the pattern concrete: facing the source ($\psi = 0$) amplifies power $4\times$; a quarter-cycle lag ($\psi = \pi/2$) yields $2\times$ power; anti-phase ($\psi = \pm\pi$) cancels completely to zero.</li>
-<li><strong>Anti-phase subtraction (first-order differential prototype)</strong>: Line 4 of Eq. (0-1) yields $\cos(\omega t) - \cos(\omega t - \psi) = -2\sin(\psi/2)\sin(\omega t - \psi/2)$, with power ratio $4\sin^2(\psi/2) = 2(1-\cos\psi)$. Now $\psi = 0$ forms a null while $\psi = \pm\pi$ reaches the peak (see <a href="03_array-geometry.html#sec-3-1">Chapter 3 §3.1</a>, <a href="05_beamforming.html#sec-5-3-1">Chapter 5 §5.3.1</a>, and <a href="15_target-extraction-diarization.html#sec-15-3">Chapter 15 §15.3</a>).</li>
+<li><strong>In-phase addition (delay-and-sum prototype)</strong>: Substituting $A = \omega t$ and $B = \omega t - \psi$ into line 3 of Eq. (0-1) yields $\cos(\omega t) + \cos(\omega t - \psi) = 2\cos(\psi/2)\cos(\omega t - \psi/2)$. The output amplitude is $2\lvert\cos(\psi/2)\rvert$; because acoustic power scales with squared amplitude, squaring this ratio against unit single-mic amplitude $1^2$ and applying the half-angle rule $2\cos^2(\psi/2) = 1 + \cos\psi$ from Eq. (0-1) gives the power ratio $4\cos^2(\psi/2) = 2(1+\cos\psi)$. Testing three angles makes the pattern concrete: facing the source ($\psi = 0$) amplifies power $4\times$; a quarter-cycle lag ($\psi = \pi/2$) yields $2\times$ power; anti-phase ($\psi = \pm\pi$) cancels completely to zero.</li>
+<li><strong>Anti-phase subtraction (first-order differential prototype)</strong>: Line 4 of Eq. (0-1) yields $\cos(\omega t) - \cos(\omega t - \psi) = -2\sin(\psi/2)\sin(\omega t - \psi/2)$; squaring amplitude $2\lvert\sin(\psi/2)\rvert$ and substituting $2\sin^2(\psi/2) = 1 - \cos\psi$ gives power ratio $4\sin^2(\psi/2) = 2(1-\cos\psi)$. Now $\psi = 0$ forms a null while $\psi = \pm\pi$ reaches the peak (see <a href="03_array-geometry.html#sec-3-1">Chapter 3 §3.1</a>, <a href="05_beamforming.html#sec-5-3-1">Chapter 5 §5.3.1</a>, and <a href="15_target-extraction-diarization.html#sec-15-3">Chapter 15 §15.3</a>).</li>
 </ul>
 <p>Real sum-to-product formulas remain manageable for two microphones, but extending them to $8$ or $64$ microphones becomes cumbersome—which directly motivates introducing complex numbers and Euler's formula in §0.2.2.</p>
 <p>To describe where a sound source sits in 2D or 3D space, Chapters 2–13 adopt a default right-handed Cartesian frame $(x, y, z)$: a linear array lies along the $x$-axis, $+y$ points straight ahead (broadside front), and $+z$ points upward. Horizontal azimuth $\theta_{\mathrm{book}}$ is measured <strong>clockwise</strong> from $+y$ toward $+x$, while elevation $\phi_{\mathrm{el}} \in [-90^\circ, +90^\circ]$ tilts upward from the horizontal plane. Projecting a unit vector first onto the horizontal plane (length $\cos\phi_{\mathrm{el}}$) and then onto $x$ and $y$ gives the book's source-pointing unit vector:</p>
@@ -540,7 +540,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 \vec p &= r\vec u = \begin{bmatrix}x\\ y\\ z\end{bmatrix}.
 \end{aligned}$$</p>
 <p>To invert a known position $\vec p = [x, y, z]^\top \neq \vec 0$ back into spherical angles, first compute range $r = \sqrt{x^2+y^2+z^2}$ and elevation $\phi_{\mathrm{el}} = \arcsin(z/r)$. For horizontal azimuth, ordinary single-argument $\arctan(x/y)$ fails in two ways: it divides by zero whenever $y = 0$, and it outputs values strictly inside $(-\pi/2, \pi/2)$, so it cannot tell $(+1, +1)$ in quadrant I apart from $(-1, -1)$ in quadrant III—both give quotient $+1$, discarding half the circle.</p>
-<p>Engineering code therefore uses the two-argument four-quadrant function $\operatorname{atan2}(\text{opposite}, \text{adjacent})$, which checks numerator and denominator signs separately to cover the full circle $(-\pi, \pi]$. In our book frame, $x = r\cos\phi_{\mathrm{el}}\sin\theta_{\mathrm{book}}$ is the opposite side and $y = r\cos\phi_{\mathrm{el}}\cos\theta_{\mathrm{book}}$ is the adjacent side, so $\theta_{\mathrm{book}} = \operatorname{atan2}(x, y)$ (note $x$ first, $y$ second). Azimuth is non-unique only directly at the zenith or nadir poles where $\lvert z\rvert = r$ and horizontal projection vanishes.</p>
+<p>Engineering code therefore uses the two-argument four-quadrant function $\operatorname{atan2}(\text{opposite}, \text{adjacent})$, which checks numerator and denominator signs separately to cover the full circle $(-\pi, \pi]$. In our book frame, $x = r\cos\phi_{\mathrm{el}}\sin\theta_{\mathrm{book}}$ is the opposite side and $y = r\cos\phi_{\mathrm{el}}\cos\theta_{\mathrm{book}}$ is the adjacent side, so $\theta_{\mathrm{book}} = \operatorname{atan2}(x, y)$ (note $x$ first, $y$ second). Checking the $+x$-axis point $(x, y) = (1, 0)$ locks in the argument order: plain $\arctan(1/0)$ divides by zero, whereas $\operatorname{atan2}(1, 0) = +\pi/2 = +90^\circ$ points straight clockwise to the right, and broadside $(0, 1)$ gives $\operatorname{atan2}(0, 1) = 0^\circ$. Azimuth is non-unique only directly at the zenith or nadir poles where $\lvert z\rvert = r$ and horizontal projection vanishes.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig88_spherical_coords_so3.png"><img alt="Figure 88: 3D spherical coordinate frames and rigid-body attitude rotation preview" src="../figures_en/fig88_spherical_coords_so3.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Figure 88, compare the two geometric panels:</p>
 <ul>
@@ -652,7 +652,7 @@ P_u &= V_N + \bar u^2.
 &\le 10\log_{10}\!\left(\frac{r_1 + r_2}{2}\right),
 \end{aligned}$$</p>
 <p>with equality only when $r_1 = r_2$ (the general $B$-frame version follows from Jensen's inequality in <a href="18_appendix-advanced-math.html#sec-18-4-2">Appendix C §18.4.2</a>). For example, if two equal-denominator blocks achieve power ratios $4$ ($+6.02\ \mathrm{dB}$) and $16$ ($+12.04\ \mathrm{dB}$), the frame-wise $\mathrm{dB}$ average corresponds to geometric mean $\sqrt{64} = 8$ ($+9.03\ \mathrm{dB}$), whereas the pooled power ratio $(4+16)/2 = 10$ gives $+10.00\ \mathrm{dB}$. Exercise E00-03 repeats this equal-denominator comparison with ratios $1$ and $99$.</p>
-<p>With denominator energy $D_i>0$ and power ratio $r_i$ in frame $i$, pooling energies gives $\sum_i D_i r_i/\sum_i D_i$. For the same ratios $4$ and $16$ but energies $100$ and $1$ in their denominators, the pooled result is $10\log_{10}(416/101)\approx6.15\ \mathrm{dB}$, below the equally weighted framewise mean of $9.03\ \mathrm{dB}$. A comparison by Jensen's inequality requires the same weights in both averages.</p>
+<p>With denominator energy $D_i>0$ and power ratio $r_i$ in frame $i$, pooling energies gives $\sum_i D_i r_i/\sum_i D_i$. For the same ratios $4$ and $16$ with denominator energies $D_1 = 100$ and $D_2 = 1$, the two numerator energies are $100\times 4 = 400$ and $1\times 16 = 16$, giving pooled numerator $400 + 16 = 416$ and pooled denominator $100 + 1 = 101$; thus $10\log_{10}(416/101)\approx 6.15\ \mathrm{dB}$, below the equally weighted framewise mean of $9.03\ \mathrm{dB}$. A comparison by Jensen's inequality requires the same weights in both averages.</p>
 <p><strong>Fixed-Point Uniform Quantization Noise and $\mathrm{SQNR} = 6.02B + 1.76\ \mathrm{dB}$</strong> (<a href="10_engineering-practice.html#sec-10-4">Chapter 10 §10.4</a>)</p>
 <p>A $B\text{-}\mathrm{bit}$ signed uniform quantizer spanning full scale $[-A, +A]$ has $2^B$ levels with step size $\Delta = \frac{2A}{2^B}$. When signal amplitude is much larger than $\Delta$ and varies across levels, rounding error $e$ fills one quantization cell $[-\Delta/2, +\Delta/2]$ evenly. Computing the deterministic cell-average mean-square error directly by elementary integration yields:</p>
 <p>$$\begin{aligned}
@@ -669,7 +669,7 @@ P_u &= V_N + \bar u^2.
 = 20B\log_{10}2 + 10\log_{10}(1.5)\\
 &\approx 6.02B + 1.76\ \mathrm{dB}.
 \end{aligned}\tag{0-4}$$</p>
-<p>Each added bit adds roughly $6.02\ \mathrm{dB}$ of dynamic range (about $98.1\ \mathrm{dB}$ for a $16\text{-}\mathrm{bit}$ full-scale sine wave). Natural speech has a peak-to-RMS crest factor roughly $10$–$12\ \mathrm{dB}$ higher than a sinusoid, so practical designs reserve headroom based on actual RMS levels.</p>
+<p>Each added bit adds roughly $6.02\ \mathrm{dB}$ of dynamic range (about $98.1\ \mathrm{dB}$ for a $16\text{-}\mathrm{bit}$ full-scale sine wave). The ratio of peak amplitude $A$ to root-mean-square level $A/\sqrt{2}$ is called the <strong>crest factor</strong>, which equals $\sqrt{2}$ (about $3.01\ \mathrm{dB}$) for a sinusoid; natural speech combines quiet syllables with sharp plosive spikes, pushing its crest factor to $13$–$15\ \mathrm{dB}$ (roughly $10$–$12\ \mathrm{dB}$ above a sine wave). Sizing full scale purely from sine waves would clip speech peaks, so practical designs reserve $10$–$15\ \mathrm{dB}$ of headroom above actual RMS levels.</p>
 <blockquote>
 <p><strong>Gate 1A Station Check-In</strong>: You now have all mathematical tools needed for <a href="01_problem-definition.html">Chapter 1 (Problem Formulation &amp; Binaural Cues)</a> and <a href="11_selection-guide.html#sec-11-1">Chapter 11 §11.1–§11.2</a>. Pause Chapter 0 here and read Chapter 1 to build acoustic intuition; return to <a href="#sec-0-2">§0.2 Gate 1B</a> before starting Chapters 2–3.</p>
 </blockquote>
@@ -730,8 +730,17 @@ r_m &= \|\,r\vec u - \vec r_m\,\|_2
 <p>$$\frac{2\pi}{\lambda}\cdot\frac{D^2}{8r} \le \frac{\pi}{8}
 \quad\Longleftrightarrow\quad
 r \ge r_{\mathrm{F}} \triangleq \frac{2D^2}{\lambda}.$$</p>
-<p>How much amplitude is lost at this boundary $r = r_{\mathrm{F}}$ when a uniform continuous aperture of length $D$ sums a broadside spherical wave using flat far-field delays? Pure real trigonometry gives the exact answer. Along $x \in [-D/2, D/2]$, the quadratic phase lag is $\Delta\phi(x) = \frac{2\pi}{\lambda}\frac{x^2}{2r_{\mathrm{F}}} = \frac{\pi}{2}(x/D)^2$ (reaching $\pi/8$ at both ends), and expanding $\cos(\omega t - \Delta\phi(x)) = \cos(\Delta\phi(x))\cos(\omega t) + \sin(\Delta\phi(x))\sin(\omega t)$ via line 1 of Eq. (0-1) separates the two quadrature parts.</p>
-<p>Averaging over $u = x/D \in [-1/2, 1/2]$ yields $C\cos(\omega t) + S\sin(\omega t)$, where $C = \int_{-1/2}^{1/2}\cos(\frac{\pi}{2}u^2)\,\mathrm{d}u \approx 0.9847$ and $S = \int_{-1/2}^{1/2}\sin(\frac{\pi}{2}u^2)\,\mathrm{d}u \approx 0.1295$. Since the envelope amplitude of $C\cos(\omega t) + S\sin(\omega t)$ is $\sqrt{C^2 + S^2}$, the normalized coherent amplitude ratio is:</p>
+<p>How much amplitude is lost at this boundary $r = r_{\mathrm{F}}$ when a uniform continuous aperture of length $D$ sums a broadside spherical wave using flat far-field delays? Pure real trigonometry gives the exact answer. Along $x \in [-D/2, D/2]$, substituting $r_{\mathrm{F}} = 2D^2/\lambda$ cancels the wavelength $\lambda$ cleanly:</p>
+<p>$$\Delta\phi(x) = \frac{2\pi}{\lambda}\cdot\frac{x^2}{2r_{\mathrm{F}}} = \frac{2\pi}{\lambda}\cdot\frac{x^2}{2(2D^2/\lambda)} = \frac{\pi}{2}\left(\frac{x}{D}\right)^2,$$</p>
+<p>which reaches $\frac{\pi}{2}\cdot\frac{1}{4} = \frac{\pi}{8}$ at both ends $x = \pm D/2$. Expanding $\cos(\omega t - \Delta\phi(x)) = \cos(\Delta\phi(x))\cos(\omega t) + \sin(\Delta\phi(x))\sin(\omega t)$ via line 1 of Eq. (0-1) separates the two quadrature parts.</p>
+<p>Next, average across the aperture via $\frac{1}{D}\int_{-D/2}^{D/2}(\cdot)\,\mathrm{d}x$: changing variables to $u = x/D$ gives $x = Du$, $\mathrm{d}x = D\,\mathrm{d}u$, and limits $[-1/2, 1/2]$, so the factor $D$ cancels the leading $1/D$ exactly. The summed wave becomes $C\cos(\omega t) + S\sin(\omega t)$, where $C = \int_{-1/2}^{1/2}\cos(\frac{\pi}{2}u^2)\,\mathrm{d}u \approx 0.9847$ and $S = \int_{-1/2}^{1/2}\sin(\frac{\pi}{2}u^2)\,\mathrm{d}u \approx 0.1295$.</p>
+<p>Finally, apply the auxiliary-angle identity: factor out $G_{\mathrm{F}} = \sqrt{C^2 + S^2}$, define $\cos\psi_0 = C/G_{\mathrm{F}}$ and $\sin\psi_0 = S/G_{\mathrm{F}}$ ($\cos^2\psi_0 + \sin^2\psi_0 = 1$), and reverse line 1 of Eq. (0-1):</p>
+<p>$$\begin{aligned}
+C\cos(\omega t) + S\sin(\omega t)
+&= G_{\mathrm{F}}\bigl(\cos\psi_0\cos(\omega t) + \sin\psi_0\sin(\omega t)\bigr)\\
+&= G_{\mathrm{F}}\cos(\omega t - \psi_0).
+\end{aligned}$$</p>
+<p>Hence the normalized coherent amplitude ratio relative to an ideal plane wave is:</p>
 <p>$$\begin{aligned}
 G_{\mathrm{F}}^2 &= \left(\int_{-1/2}^{1/2}\cos\!\left(\frac{\pi}{2}u^2\right)\mathrm{d}u\right)^2\\
 &\quad + \left(\int_{-1/2}^{1/2}\sin\!\left(\frac{\pi}{2}u^2\right)\mathrm{d}u\right)^2,\\
@@ -817,7 +826,7 @@ A_M(u) &= \sum_{m=0}^{M-1} e^{-\mathrm{j}m u}
 <p>Three fundamental array laws follow directly from Eq. (0-9):</p>
 <ul>
 <li><strong>Mainlobe peak</strong>: At $\psi = 0$ (facing the steered angle), every term equals $1$, so the unnormalized sum reaches $M$ and the normalized gain is $1$.</li>
-<li><strong>Beamwidth and angular resolution</strong>: At $M\psi/2 = \pm\pi$ ($\psi = \pm 2\pi/M$), the numerator hits its first zero while the denominator stays nonzero, setting the Rayleigh angular scale near $\lambda/(Md) \approx \lambda/D$: larger apertures carve narrower mainlobes.</li>
+<li><strong>Beamwidth and angular resolution</strong>: At $M\psi/2 = \pm\pi$ ($\psi = \pm 2\pi/M$), the numerator hits its first zero while the denominator stays nonzero. For broadside steering ($\theta_0 = 0^\circ$), plugging $\psi = \frac{2\pi d}{\lambda}\sin\theta$ into $\psi = \pm\frac{2\pi}{M}$ and canceling $2\pi$ yields $\sin\theta_{\mathrm{null}} = \pm\frac{\lambda}{Md}$; under the small-angle approximation $\sin\theta_{\mathrm{null}} \approx \theta_{\mathrm{null}}$ (radians), the broadside angular resolution scale is $\theta_{\mathrm{null}} \approx \frac{\lambda}{Md} \approx \frac{\lambda}{D}$ with $D = (M-1)d$, so larger apertures carve narrower mainlobes.</li>
 <li><strong>Spatial grating lobes and half-wavelength spacing</strong>: Whenever $\lvert\psi\rvert = 2\pi$, numerator and denominator vanish together again and the magnitude rebounds to the full mainlobe height, creating a <strong>spatial grating lobe</strong>. Because $\lvert\sin\theta - \sin\theta_0\rvert \le 2$ (equality at opposite endfire angles $\pm 90^\circ$), avoiding grating lobes for all steering and arrival angles requires $\frac{2\pi d}{\lambda}\cdot 2 \lt  2\pi$, yielding <strong>$d \lt  \lambda/2$</strong>. At the boundary $d = \lambda/2$ steered to $+90^\circ$, a grating lobe just enters at $-90^\circ$ (see <a href="02_basics-signal-model.html#sec-2-6">Chapter 2 §2.6</a> and <a href="03_array-geometry.html#sec-3-2">Chapter 3 §3.2</a>).</li>
 <li><strong>Concrete $d = 4\ \mathrm{cm}$ spacing check</strong>: Many smart speakers and conference bars space adjacent microphones by $d = 4\ \mathrm{cm}$. At $c = 343\ \mathrm{m/s}$, setting $\lambda/2 = d$ gives the grating-lobe ceiling $f_{\max} = \frac{c}{2d} = \frac{343}{0.08} \approx 4288\ \mathrm{Hz}$, covering core speech pitch and the first two or three formants ($300$–$4000\ \mathrm{Hz}$). Above $4.3\ \mathrm{kHz}$, half a wavelength becomes shorter than the mic spacing, so waves from another angle produce the exact same phase shift modulo $2\pi$ and create directional ghost peaks.</li>
 </ul>
@@ -836,6 +845,7 @@ Y(f) &= \int_{-\infty}^{\infty} x(t - \tau_0)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{
 \end{aligned}\tag{0-10}$$</p>
 <p>Equation (0-10) locks down our book-wide phase-sign convention: <strong>a signal arriving later by $\tau_0 > 0$ acquires a negative phase lag $\phi(f) = -2\pi f\tau_0$ at positive frequencies $f > 0$</strong>. Converting the far-field path difference $\Delta r_{m,1} = -\vec r_m^\top\vec u$ from Eq. (0-7) into arrival delay $\tau_m = -\vec r_m^\top\vec u / c$ and substituting into Eq. (0-10) gives the uniform far-field steering-vector entry:</p>
 <p>$$a_m(\theta) = e^{-\mathrm{j}2\pi f\tau_m} = e^{+\mathrm{j}\kappa\vec r_m^\top\vec u} = e^{+\mathrm{j}\kappa x_m\sin\theta}.$$</p>
+<p>Notice the double-negative sign cancellation here: for a horizontal linear array along the $x$-axis, a source on the right ($\theta > 0$, so $\sin\theta > 0$) reaches a right-side microphone ($x_m > 0$) <strong>earlier</strong> than the origin, giving a negative arrival delay $\tau_m = -x_m\sin\theta / c \lt  0$; plugging negative $\tau_m$ into the negative shift factor $e^{-\mathrm{j}2\pi f\tau_m}$ of Eq. (0-10) flips the sign to a positive phase lead $e^{+\mathrm{j}(2\pi f/c)x_m\sin\theta} = e^{+\mathrm{j}\kappa x_m\sin\theta}$.</p>
 <p>For a ULA with positions $x_m = md$ ($m = 0, \ldots, M-1$) and equal-weight steering coefficients $w_m = \frac{1}{M}e^{+\mathrm{j}\kappa m d\sin\theta_0}$, conjugating $w_m$ to $w_m^* = \frac{1}{M}e^{-\mathrm{j}\kappa m d\sin\theta_0}$ and summing across sensors yields:</p>
 <p>$$\begin{aligned}
 &\sum_{m=0}^{M-1} w_m^* a_m(\theta)\\
@@ -885,7 +895,7 @@ Y(f) &= \int_{-\infty}^{\infty} x(t - \tau_0)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{
 &= 2\cos\!\left(2\pi\Delta f\!\left(t + \frac{\phi'_0}{2\pi}\right)\right)\\
 &\quad \times \cos\!\left(2\pi f_0\!\left(t + \frac{\phi_0}{2\pi f_0}\right)\right).
 \end{aligned}$$</p>
-<p>The fast carrier shifts by the <strong>phase delay</strong> $\tau_p(f) = -\frac{\phi(f)}{2\pi f}$, while the slowly beating envelope shifts by the <strong>group delay</strong> $\tau_g(f) = -\frac{1}{2\pi}\frac{\mathrm{d}\phi(f)}{\mathrm{d}f}$.</p>
+<p>Picture the final line above as a rapid $f_0$ carrier ripple wrapped inside a slowly beating $2\cos(2\pi\Delta f\cdot\cdots)$ loudness envelope (wave-packet pouch). Because a positive time delay $\tau > 0$ replaces $t$ by $t - \tau$, rewriting $t + \frac{\phi_0}{2\pi f_0} = t - \bigl(-\frac{\phi_0}{2\pi f_0}\bigr)$ and $t + \frac{\phi'_0}{2\pi} = t - \bigl(-\frac{\phi'_0}{2\pi}\bigr)$ explains the minus signs directly: the fast carrier shifts by the <strong>phase delay</strong> $\tau_p(f) = -\frac{\phi(f)}{2\pi f}$, while the slowly beating loudness envelope shifts by the <strong>group delay</strong> $\tau_g(f) = -\frac{1}{2\pi}\frac{\mathrm{d}\phi(f)}{\mathrm{d}f}$. For a pure delay $\phi(f) = -2\pi f\tau_0$, the negative slope $\phi'_0 = -2\pi\tau_0$ combines with the leading minus sign to recover $+\tau_0$.</p>
 <p>For a pure time delay, unwrapped phase is a straight line through the origin, so both delays equal $\tau_0$. Watch for the <strong>phase-wrapping</strong> boundary: numerical <code>atan2</code> returns principal values in $(-\pi, \pi]$, jumping by $2\pi$ whenever $f\tau_0$ crosses a half-integer, so phase must be unwrapped before estimating slope or group delay (<a href="02_basics-signal-model.html#sec-2-3">Chapter 2 §2.3</a>, <a href="04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a>).</p>
 <p>Finally, look at spectral symmetry for real signals and the <strong>physical meaning of negative frequency $-f$</strong>. Because a real waveform satisfies $x^*(t) = x(t)$, conjugating both sides of the forward Fourier integral gives:</p>
 <p>$$\begin{aligned}
@@ -925,15 +935,16 @@ e^{-\mathrm{j}\frac{2\pi}{N}(N - k)n}
 &\quad = \sum_{n=0}^{N-1}\lvert x[n]\rvert^2.
 \end{aligned}\tag{0-12}$$</p>
 <p><strong>2. Circular Convolution Theorem and Zero-Padded Linear Equivalence</strong></p>
-<p>Multiplying two $N$-point spectra pointwise ($Y[k] = X[k]H[k]$) and taking the $N$-point IDFT yields:</p>
+<p>Multiplying two $N$-point spectra pointwise ($Y[k] = X[k]H[k]$), substituting $X[k] = \sum_{r=0}^{N-1} x[r]e^{-\mathrm{j}\frac{2\pi}{N}kr}$ and $H[k] = \sum_{m=0}^{N-1} h[m]e^{-\mathrm{j}\frac{2\pi}{N}km}$ from Eq. (0-11), combining exponents, and taking the $N$-point IDFT yields:</p>
 <p>$$\begin{aligned}
 y_{\mathrm{circ}}[n]
 &= \frac{1}{N}\sum_{k=0}^{N-1} X[k]H[k]\,e^{+\mathrm{j}\frac{2\pi}{N}kn}\\
-&= \sum_{r=0}^{N-1}\sum_{m=0}^{N-1} x[r]h[m]\\
-&\quad \times \left(\frac{1}{N}\sum_{k=0}^{N-1}e^{+\mathrm{j}\frac{2\pi}{N}k(n-r-m)}\right)\\
+&= \frac{1}{N}\sum_{k=0}^{N-1}\left(\sum_{r=0}^{N-1} x[r]e^{-\mathrm{j}\frac{2\pi}{N}kr}\right)\left(\sum_{m=0}^{N-1} h[m]e^{-\mathrm{j}\frac{2\pi}{N}km}\right)e^{+\mathrm{j}\frac{2\pi}{N}kn}\\
+&= \sum_{r=0}^{N-1}\sum_{m=0}^{N-1} x[r]h[m]\underbrace{\left(\frac{1}{N}\sum_{k=0}^{N-1}e^{+\mathrm{j}\frac{2\pi}{N}k(n-r-m)}\right)}_{\delta_N[n-r-m]}\\
 &= \sum_{m=0}^{N-1} h[m]\,x\bigl[(n - m)\bmod N\bigr]
-\triangleq (x \circledast_N h)[n].
+\triangleq (x \circledast_N h)[n],
 \end{aligned}$$</p>
+<p>where the modulo-$N$ impulse $\delta_N[n-r-m]$ uniquely picks out $r = (n - m)\bmod N$ inside $\{0, \ldots, N-1\}$.</p>
 <p>Because the orthogonality sum selects $r \equiv n - m \pmod N$, spectral multiplication performs periodic <strong>circular convolution</strong>. Physical room propagation, however, is aperiodic <strong>linear convolution</strong> $y_{\mathrm{lin}}[n] = \sum_{m=0}^{L_h-1} h[m]x[n-m]$, whose nonzero support spans $L_{\mathrm{lin}} = L_x + L_h - 1$ samples. Without zero-padding ($N = L_x$), the $L_h - 1$ tail samples at $n \ge N$ wrap back modulo $N$ onto the start of the block, causing time-domain circular aliasing (<a href="06_aec.html#sec-6-2-1">Chapter 6 §6.2.1</a>).</p>
 <p>Zero-padding both sequences to length $N_{\mathrm{pad}} \ge L_x + L_h - 1$ before the FFT leaves enough room for the full linear tail so wrap-around never occurs:</p>
 <p id="eq-0-13" class="equation-anchor">$$\begin{aligned}
@@ -951,13 +962,15 @@ N_{\mathrm{pad}} &\ge L_x + L_h - 1 \;\Longrightarrow\\
 <li>$q = +1$: $R_{12}[+1] = x_1[1]x_2^*[0] = 1\cdot 1 = 1$ (positive lag $+1$ means mic 1 arrives later than mic 2).</li>
 </ul>
 <p>Swapping the two channels shifts the peak of $R_{21}[q]$ to $q = -1$. To move this operation into the frequency domain without skipping steps, define the time-reversed conjugated sequence $\tilde x_2[n] \triangleq x_2^*[-n]$, so $x_2^*[n - q] = \tilde x_2[q - n]$ and $R_{12}[q] = \sum_n x_1[n]\tilde x_2[q - n] = (x_1 * \tilde x_2)[q]$.</p>
-<p>For finite sequences of lengths $L_1$ and $L_2$, avoiding circular wrap-around requires zero-padding to $N_{\mathrm{pad}} \ge L_1 + L_2 - 1$. Store the correlation in modulo-$N_{\mathrm{pad}}$ order as $R_{12}^{\mathrm{wrap}}[r]$—placing non-negative lags $q \ge 0$ at $r = q$ and negative lags $q \lt  0$ at $r = N_{\mathrm{pad}} + q$. Taking the padded DFT of $\tilde x_2[n]$ and substituting $m = -n$ modulo $N_{\mathrm{pad}}$ yields:</p>
+<p>For finite sequences of lengths $L_1$ and $L_2$, avoiding circular wrap-around requires zero-padding to $N_{\mathrm{pad}} \ge L_1 + L_2 - 1$. Store the correlation in modulo-$N_{\mathrm{pad}}$ order as $R_{12}^{\mathrm{wrap}}[r]$—placing non-negative lags $q \ge 0$ at $r = q$ and negative lags $q \lt  0$ at the array tail $r = N_{\mathrm{pad}} + q$.</p>
+<p>Likewise, the nonzero samples of the time-reversed conjugated sequence $\tilde x_2[n] = x_2^*[-n]$ live at negative indices $n = -m$ ($m = 0, \ldots, L_2 - 1$); inside an $N_{\mathrm{pad}}$-point circular DFT buffer, each $n = -m$ wraps to tail index $r = (N_{\mathrm{pad}} - m)\bmod N_{\mathrm{pad}}$ ($m = 0$ at $r = 0$, $m = 1$ at $r = N_{\mathrm{pad}} - 1$, and so on). Using $e^{-\mathrm{j}2\pi k} = 1$ for every integer $k$, the $N_{\mathrm{pad}}$-point DFT of $\tilde x_2$ simplifies cleanly:</p>
 <p>$$\begin{aligned}
-\tilde X_2[k] &= \sum_{n} x_2^*[-n]\,e^{-\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}kn}\\
-&= \sum_{m} x_2^*[m]\,e^{+\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}km}\\
-&= \left(\sum_{m} x_2[m]\,e^{-\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}km}\right)^*
+\tilde X_2[k] &= \sum_{m=0}^{L_2-1} x_2^*[m]\,e^{-\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}k\bigl((N_{\mathrm{pad}} - m)\bmod N_{\mathrm{pad}}\bigr)}\\
+&= \sum_{m=0}^{L_2-1} x_2^*[m]\,\underbrace{e^{-\mathrm{j}2\pi k}}_{1}\,e^{+\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}km}\\
+&= \left(\sum_{m=0}^{L_2-1} x_2[m]\,e^{-\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}km}\right)^*
 = X_{2,\mathrm{pad}}^*[k].
 \end{aligned}$$</p>
+<p>This exact circular tail layout directly explains the negative-index shortcut in <a href="00a_quickstart.html">Quick-Start (<code>00a</code>) Section 2</a>: because negative lags $q \lt  0$ land at the IFFT buffer tail $N_{\mathrm{pad}} + q$, NumPy indexing <code>cc[lags]</code> automatically gathers negative and positive lags in contiguous order.</p>
 <p>Combining this with Eq. (0-13)—and setting $x_1 = x_2$ to pair autocorrelation with power spectrum—yields the discrete cross-correlation and <strong>Wiener–Khinchin theorem</strong> (matching <code>scipy.signal.correlate</code>):</p>
 <p id="eq-0-14" class="equation-anchor">$$\begin{aligned}
 R_{12}[q] &\triangleq \sum_{n\in\mathbb{Z}} x_1[n]\,x_2^*[n - q]\\
@@ -993,14 +1006,15 @@ X[k, \ell] &= \sum_{r=0}^{N-1} x[\ell H + r]\,w_a[r]\,e^{-\mathrm{j}\frac{2\pi}{
 <p><strong>Unified Book-Wide STFT Axis Convention</strong>: Chapters 2, 5, and 8 and Appendix A place <strong>frequency-bin index $k$ first and time-frame index $\ell$ second</strong>, written $X_m[k, \ell]$, matching the default <code>F × T</code> 2D spectrogram layout in Python / SciPy / Librosa. Only Chapter 7 (WPE dereverberation) locally uses frame-first $X(n, f)$ to follow Nakatani and <code>nara_wpe</code> conventions; check axis order at software boundaries.</p>
 </blockquote>
 <p><strong>What is spectral leakage?</strong> Picture snipping $N$ samples out of a smooth endless sinusoid with a pair of scissors. The abrupt drop to zero at both cut edges creates sharp steps that require wide skirts of extra frequency components to synthesize. Mathematically, this hard cut multiplies the signal by a <strong>rectangular window</strong> in time, which convolves its ideal spectral line with the Dirichlet kernel in Eq. (0-9) and spills energy into neighboring bins.</p>
-<p>The rectangular window has a mainlobe peak of $N$. Set $v=Nu/2$. For large $N$, the normalized magnitude is approximately $|\sin v/v|$. The first sidelobe falls between $v=\pi$ and $v=2\pi$. Setting the numerator of the derivative of $\sin v/v$ to zero gives $v\cos v-\sin v=0$, with a peak at $v\approx4.4934$, slightly before $3\pi/2$. The peak is about $-13.26\ \mathrm{dB}$ relative to the mainlobe (<a href="https://doi.org/10.1109/PROC.1978.10837">Harris, 1978, Fig. 13</a>).</p>
+<p>Here $u = 2\pi(f - f_0)/f_s$ is the digital angular frequency offset from the tone (matching the phase increment $u$ in Eq. (0-9)), so the rectangular window spectrum is the $N$-point Dirichlet kernel $A_N(u) = e^{-\mathrm{j}\frac{N-1}{2}u}\frac{\sin(Nu/2)}{\sin(u/2)}$ with mainlobe peak $N$. Set $v = Nu/2$. For large $N$ and small $u$, $\sin(u/2) \approx u/2$ and the normalized magnitude is approximately $|\sin v/v|$. The first sidelobe falls between $v=\pi$ and $v=2\pi$. Setting the numerator of the derivative of $\sin v/v$ to zero gives $v\cos v-\sin v=0$, with a peak at $v\approx4.4934$, slightly before $3\pi/2$. The peak is about $-13.26\ \mathrm{dB}$ relative to the mainlobe (<a href="https://doi.org/10.1109/PROC.1978.10837">Harris, 1978, Fig. 13</a>).</p>
 <p>To suppress sidelobes, engineers often use a <strong>periodic (DFT-even) Hann window</strong>. The denominator below is $N$, and the stored samples run from $r=0$ to $r=N-1$. The first sample is zero and the next zero occurs at $r=N$, the start of the next period. The last stored sample is generally positive.</p>
 <p>$$\begin{aligned}
 w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &= \frac{1}{2} - \frac{1}{4}e^{+\mathrm{j}\frac{2\pi r}{N}} - \frac{1}{4}e^{-\mathrm{j}\frac{2\pi r}{N}}
 \quad(0 \le r \lt  N).
 \end{aligned}$$</p>
-<p>By the DFT frequency-shift property, multiplying by $e^{\pm\mathrm{j}\frac{2\pi r}{N}}$ shifts the spectrum by $\pm 1$ bin: $\sum_{r=0}^{N-1} w[r]e^{\pm\mathrm{j}\frac{2\pi r}{N}}e^{-\mathrm{j}\frac{2\pi}{N}kr} = W[(k\mp 1)\bmod N]$. The Hann spectrum therefore subtracts two quarter-amplitude $\pm 1$-shifted rectangular spectra from a half-amplitude central copy, canceling far-out sidelobes so the first sidelobe plunges to <strong>$-31.5\ \mathrm{dB}$</strong> (at twice the mainlobe width) and roll-off steepens from $6$ to $18\ \mathrm{dB/oct}$.</p>
+<p>By the DFT frequency-shift property, multiplying by $e^{\pm\mathrm{j}\frac{2\pi r}{N}}$ shifts the spectrum by $\pm 1$ bin: $\sum_{r=0}^{N-1} w[r]e^{\pm\mathrm{j}\frac{2\pi r}{N}}e^{-\mathrm{j}\frac{2\pi}{N}kr} = W[(k\mp 1)\bmod N]$. The Hann spectrum is therefore $\frac{1}{2}A_N(u) - \frac{1}{4}A_N(u - \frac{2\pi}{N}) - \frac{1}{4}A_N(u + \frac{2\pi}{N})$.</p>
+<p>Why does subtracting $\pm 1$-bin shifted copies collapse the far sidelobes? Plugging $u \pm \frac{2\pi}{N}$ into $A_N(u)$ flips $\sin(Nu/2 \pm \pi) = -\sin(Nu/2)$ while the linear phase prefactor $e^{-\mathrm{j}\frac{N-1}{2}(u \pm 2\pi/N)}$ simultaneously introduces a factor near $-1$, so the two minus signs cancel and the shifted far sidelobes match the sign of the central $\frac{1}{2}A_N(u)$. Combining them as $\frac{1}{2} - \frac{1}{4} - \frac{1}{4}$ therefore cancels the slow $1/u$ sidelobe tails against each other, dropping the first sidelobe to <strong>$-31.5\ \mathrm{dB}$</strong> (at twice the mainlobe width) and steepening roll-off from $6$ to $18\ \mathrm{dB/oct}$.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig130_stft_window_tradeoff.png"><img alt="Figure 130 STFT sliding-window framing and mainlobe–sidelobe trade-off across common windows" src="../figures_en/fig130_stft_window_tradeoff.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Read Figure 130 by pairing time-domain framing with frequency-domain window spectra:</p>
 <ul>
@@ -1027,8 +1041,10 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &\qquad = \frac{1-\cos\frac{2\pi r}{N}}{2} + \frac{1+\cos\frac{2\pi r}{N}}{2} = 1;\\
 &\text{(2) }50\%\text{ (}0 \le r \lt  N/2\text{), squared sum (counterexample):}\\
 &\quad w_{\mathrm{Hann}}^2[r] + w_{\mathrm{Hann}}^2\!\left[r+\tfrac{N}{2}\right]
-= \frac{1+\cos^2\frac{2\pi r}{N}}{2}\\
-&\qquad = \frac{3}{4} + \frac{1}{4}\cos\frac{4\pi r}{N} \in [0.50,\ 1.00];\\
+= \left(\frac{1-\cos\frac{2\pi r}{N}}{2}\right)^2 + \left(\frac{1+\cos\frac{2\pi r}{N}}{2}\right)^2\\
+&\qquad = \frac{2 + 2\cos^2\frac{2\pi r}{N}}{4}
+= \frac{1+\cos^2\frac{2\pi r}{N}}{2}
+= \frac{3}{4} + \frac{1}{4}\cos\frac{4\pi r}{N} \in [0.50,\ 1.00];\\
 &\text{(3) }75\%\text{ (}H=N/4,\ 0 \le r \lt  N/4\text{), 4-frame squared:}\\
 &\quad \sum_{q=0}^{3} w_{\mathrm{Hann}}^2\!\left[r+\tfrac{qN}{4}\right]
 = \left(\frac{3}{4}+\frac{1}{4}\cos\frac{4\pi r}{N}\right)\\
@@ -1152,6 +1168,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 \mathbf R &= \mathbf U\boldsymbol{\Lambda}\mathbf U^H = \sum_{m=1}^M \lambda_m\vec u_m\vec u_m^H,\\
 \mathbf R^{\pm 1/2} &= \mathbf U\boldsymbol{\Lambda}^{\pm 1/2}\mathbf U^H.
 \end{aligned}\tag{0-19}$$</p>
+<p>Verify both square-root properties in one line: using $\mathbf U^H\mathbf U = \mathbf I_M$, multiplying directly gives $\mathbf R^{1/2}\mathbf R^{1/2} = \mathbf U\boldsymbol{\Lambda}^{1/2}(\mathbf U^H\mathbf U)\boldsymbol{\Lambda}^{1/2}\mathbf U^H = \mathbf U\boldsymbol{\Lambda}\mathbf U^H = \mathbf R$, and because every $\lambda_m > 0$ is real, $(\mathbf R^{1/2})^H = \mathbf U(\boldsymbol{\Lambda}^{1/2})^H\mathbf U^H = \mathbf R^{1/2}$ remains Hermitian.</p>
 <p><strong>Correlated noise-coloring intuition</strong>: Left-multiplying unit independent white noise $\vec z$ ($\mathbb{E}[\vec z\vec z^H] = \mathbf I_M$) by $\mathbf R^{1/2}$ creates $\vec v = \mathbf R^{1/2}\vec z$ with exact target covariance:</p>
 <p>$$\begin{aligned}
 \mathbb{E}\bigl[\vec v\vec v^H\bigr]
@@ -1169,6 +1186,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 </blockquote>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-3-1">0.3.1 Least Squares, Orthogonal Projection, and Pseudoinverse</h3>
 <p>In localization and separation, we constantly split an $M$-microphone observation into two pieces: the component lying inside the space spanned by target steering vectors, and the residual perpendicular to that space. For a complex matrix $\mathbf A \in \mathbb{C}^{M\times K}$ of rank $r = \operatorname{rank}(\mathbf A)$, the set of all linear combinations of its columns (or rows) is a subspace, and the number of vectors in a maximal linearly independent basis is its dimension.</p>
+<p>Before reading the table, picture a concrete 3D scene: take a full-column-rank $3\times 2$ matrix $\mathbf A$ whose two non-collinear columns span a flat 2D tabletop passing through the origin—that plane is the <strong>column space</strong> $\mathcal R(\mathbf A)$, while the single vertical line poking straight out of the table is the <strong>left nullspace</strong> $\mathcal N(\mathbf A^H)$, perpendicular to every vector on the table. Meanwhile, because the two columns are linearly independent, no nonzero input is crushed to zero, so the <strong>nullspace</strong> $\mathcal N(\mathbf A)$ holds only $\{\vec 0\}$ and the entire 2D input plane forms the <strong>conjugate row space</strong> $\mathcal R(\mathbf A^H)$.</p>
 <p>The fundamental theorem of linear algebra partitions the input space $\mathbb{C}^K$ and observation space $\mathbb{C}^M$ into two orthogonal complementary pairs (using $\mathbf A^H$ over $\mathbb{C}$):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Fundamental Subspace / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -1239,7 +1257,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <li><strong>Idempotence and $\{0, 1\}$ eigenvalues</strong>: Direct multiplication gives $\mathbf P^2 = \mathbf A(\mathbf A^H\mathbf A)^{-1}(\mathbf A^H\mathbf A)(\mathbf A^H\mathbf A)^{-1}\mathbf A^H = \mathbf P$. If $\mathbf P\vec v = \lambda\vec v$ ($\vec v \neq \vec 0$), left-multiplying by $\mathbf P$ gives $\lambda\vec v = \mathbf P\vec v = \mathbf P^2\vec v = \lambda^2\vec v$, so $(\lambda^2 - \lambda)\vec v = \vec 0$ and every eigenvalue is strictly $0$ or $1$.</li>
 <li><strong>Trace equals subspace dimension</strong>: Applying the cyclic trace identity in Eq. (0-17) gives $\operatorname{tr}(\mathbf P) = \operatorname{tr}\!\bigl((\mathbf A^H\mathbf A)^{-1}\mathbf A^H\mathbf A\bigr) = \operatorname{tr}(\mathbf I_K) = K$.</li>
 </ul>
-<p>Because $\vec b_\parallel^H\vec b_\perp = \vec b^H(\mathbf P - \mathbf P^2)\vec b = 0$, the complex Pythagorean identity $\|\vec b\|_2^2 = \|\vec b_\parallel\|_2^2 + \|\vec b_\perp\|_2^2$ holds identically.</p>
+<p>Because $\vec b = \vec b_\parallel + \vec b_\perp$ and the perpendicular residual obeys $\vec b_\parallel^H\vec b_\perp = \vec b^H\mathbf P^H(\mathbf I_M - \mathbf P)\vec b = \vec b^H(\mathbf P - \mathbf P^2)\vec b = 0$, expanding $\|\vec b_\parallel + \vec b_\perp\|_2^2 = \|\vec b_\parallel\|_2^2 + \vec b_\parallel^H\vec b_\perp + \vec b_\perp^H\vec b_\parallel + \|\vec b_\perp\|_2^2$ eliminates both cross terms, proving the complex Pythagorean identity $\|\vec b\|_2^2 = \|\vec b_\parallel\|_2^2 + \|\vec b_\perp\|_2^2$.</p>
 <p>The second line of Eq. (0-20) also reveals SI-SDR's physical boundary: during target-speaker silence ($\vec s = \vec 0$), the denominator $\|\vec s\|_2^2 = 0$ creates a division-by-zero singularity, so Chapter 15 switches to dedicated silence-energy objectives in silent segments.</p>
 <p><strong>Worked Anchor 0-3 (Entry-by-Entry Complex Column-Space Projection; <code>E00-06</code> uses an independent matrix).</strong></p>
 <p>Take observation $\vec b = [1, 1, 0]^\top$ ($\|\vec b\|_2^2 = 2$) and full-column-rank $\mathbf A \in \mathbb{C}^{3\times 2}$ (note $+\mathrm{j}$ conjugates to $-\mathrm{j}$ in column 3 of $\mathbf A^H$):</p>
@@ -1298,12 +1316,13 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 <p>$$\mathbf G = \frac{1}{\sqrt{2}}\begin{bmatrix}3 & -1\\ 3 & 1\end{bmatrix},\qquad
 \mathbf G^\top\mathbf G = \begin{bmatrix}9 & 0\\ 0 & 1\end{bmatrix}.$$</p>
 <p>Its columns are $\vec g_1 = \frac{3}{\sqrt{2}}[1, 1]^\top$ (length $3$ at $45^\circ$) and $\vec g_2 = \frac{1}{\sqrt{2}}[-1, 1]^\top$ (length $1$ at $135^\circ$). Reading off $\mathbf V = \mathbf I_2$, $\sigma_1 = 3$, $\sigma_2 = 1$, $\vec u_1 = \frac{1}{\sqrt{2}}[1, 1]^\top$, and $\vec u_2 = \frac{1}{\sqrt{2}}[-1, 1]^\top$, we see that $\mathbf G$ stretches the horizontal axis by $3$, leaves the vertical axis at $1$, and rotates the resulting ellipse counterclockwise by $45^\circ$.</p>
-<p>For general $\mathbf G \in \mathbb{C}^{M\times N}$, $\mathbf G^H\mathbf G \in \mathbb{C}^{N\times N}$ is always Hermitian positive semidefinite, so Eq. (0-19) gives $\mathbf G^H\mathbf G = \mathbf V\boldsymbol{\Lambda}\mathbf V^H$. Define the <strong>singular values</strong> $\sigma_i = \sqrt{\lambda_i} > 0$ for the $r = \operatorname{rank}(\mathbf G)$ positive eigenvalues and the left singular vectors $\vec u_i = \frac{1}{\sigma_i}\mathbf G\vec v_i$. Checking orthonormality:</p>
+<p>For general $\mathbf G \in \mathbb{C}^{M\times N}$, $\mathbf G^H\mathbf G \in \mathbb{C}^{N\times N}$ is always Hermitian positive semidefinite, so Eq. (0-19) gives $\mathbf G^H\mathbf G = \mathbf V\boldsymbol{\Lambda}\mathbf V^H$. Define the <strong>singular values</strong> $\sigma_i = \sqrt{\lambda_i} > 0$ for the $r = \operatorname{rank}(\mathbf G)$ positive eigenvalues and the left singular vectors $\vec u_i = \frac{1}{\sigma_i}\mathbf G\vec v_i$ (so $\mathbf G\vec v_i = \sigma_i\vec u_i$). Checking orthonormality:</p>
 <p>$$\begin{aligned}
 \vec u_i^H\vec u_j &= \frac{1}{\sigma_i\sigma_j}\vec v_i^H(\mathbf G^H\mathbf G)\vec v_j\\
 &= \frac{\lambda_j}{\sigma_i\sigma_j}\vec v_i^H\vec v_j = \delta_{ij},
 \end{aligned}$$</p>
-<p>where $\delta_{ij}$ is the Kronecker delta ($1$ if $i = j$, else $0$). Extending $\{\vec u_1, \ldots, \vec u_r\}$ to an $M\times M$ unitary matrix $\mathbf U$ yields the <strong>full SVD</strong> and its compact <strong>thin SVD</strong> $\mathbf G = \mathbf U_r\boldsymbol{\Sigma}_r\mathbf V_r^H$:</p>
+<p>where $\delta_{ij}$ is the Kronecker delta ($1$ if $i = j$, else $0$). For the remaining zero-eigenvalue columns ($j > r$, $\lambda_j = 0$), computing the squared norm gives $\|\mathbf G\vec v_j\|_2^2 = \vec v_j^H(\mathbf G^H\mathbf G)\vec v_j = \lambda_j\|\vec v_j\|_2^2 = 0$, so $\mathbf G\vec v_j = \vec 0$ identically.</p>
+<p>Extending $\{\vec u_1, \ldots, \vec u_r\}$ to an $M\times M$ unitary matrix $\mathbf U$ and stacking all $N$ columns $\mathbf G\vec v_i = \sigma_i\vec u_i$ ($i \le r$) and $\mathbf G\vec v_j = \vec 0$ ($j > r$) side by side yields $\mathbf G\mathbf V = \mathbf U\boldsymbol{\Sigma}$; right-multiplying by $\mathbf V^H$ ($\mathbf V\mathbf V^H = \mathbf I_N$) closes the construction of the <strong>full SVD</strong> $\mathbf G = \mathbf U\boldsymbol{\Sigma}\mathbf V^H$ and its compact <strong>thin SVD</strong> $\mathbf G = \mathbf U_r\boldsymbol{\Sigma}_r\mathbf V_r^H$:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Factor / Full SVD Shape)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1334,7 +1353,9 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 </tr>
 </tbody>
 </table></div>
-<p>For full-column-rank ($r = N$) matrices, the <strong>$\ell_2$ condition number</strong> $\kappa_2(\mathbf G) \triangleq \sigma_1 / \sigma_r \ge 1$ measures the aspect ratio between the longest and shortest semi-axes of the output ellipse. Setting $\tilde{\vec x} = \mathbf V^H\vec x$, unitary invariance gives $\|\mathbf G\vec x\|_2^2 = \sum_{i=1}^r \sigma_i^2\lvert\tilde x_i\rvert^2 \le \sigma_1^2\|\vec x\|_2^2$ (attained at $\vec x = \vec v_1$), so $\|\mathbf G\|_2 = \sigma_1$ and $\|\mathbf G^+\|_2 = 1/\sigma_r$. Summarizing the <strong>SVD</strong>, <strong>Moore–Penrose pseudoinverse</strong> $\mathbf G^+$, and <strong>normal-equation condition-number squaring law</strong>:</p>
+<p>For full-column-rank ($r = N$) matrices, the <strong>$\ell_2$ condition number</strong> $\kappa_2(\mathbf G) \triangleq \sigma_1 / \sigma_r \ge 1$ measures the aspect ratio between the longest and shortest semi-axes of the output ellipse. Setting $\tilde{\vec x} = \mathbf V^H\vec x$, unitary invariance gives $\|\mathbf G\vec x\|_2^2 = \sum_{i=1}^r \sigma_i^2\lvert\tilde x_i\rvert^2 \le \sigma_1^2\|\vec x\|_2^2$ (attained at $\vec x = \vec v_1$), so $\|\mathbf G\|_2 = \sigma_1$ and $\|\mathbf G^+\|_2 = 1/\sigma_r$. Here $\boldsymbol{\Sigma}^+ \in \mathbb{R}^{N\times M}$ is formed by transposing the shape of $\boldsymbol{\Sigma}$ and inverting each nonzero singular value $\sigma_i \mapsto 1/\sigma_i$ while keeping all zero entries at $0$. When $\mathbf G$ has full column rank ($r = N$), substituting thin SVD $\mathbf G = \mathbf U_N\boldsymbol{\Sigma}_N\mathbf V^H$ into the normal-equation left inverse from §0.3.1 confirms exact agreement:</p>
+<p>$$(\mathbf G^H\mathbf G)^{-1}\mathbf G^H = (\mathbf V\boldsymbol{\Sigma}_N^2\mathbf V^H)^{-1}(\mathbf V\boldsymbol{\Sigma}_N\mathbf U_N^H) = \mathbf V\boldsymbol{\Sigma}_N^{-2}(\mathbf V^H\mathbf V)\boldsymbol{\Sigma}_N\mathbf U_N^H = \mathbf V\boldsymbol{\Sigma}_N^{-1}\mathbf U_N^H = \mathbf G^+.$$</p>
+<p>Summarizing the <strong>SVD</strong>, <strong>Moore–Penrose pseudoinverse</strong> $\mathbf G^+$, and <strong>normal-equation condition-number squaring law</strong>:</p>
 <p id="eq-0-21" class="equation-anchor">$$\begin{aligned}
 \mathbf G &= \mathbf U\boldsymbol{\Sigma}\mathbf V^H = \sum_{i=1}^r \sigma_i\,\vec u_i\vec v_i^H\qquad(\sigma_1 \ge \cdots \ge \sigma_r > 0),\\
 \mathbf G^+ &= \mathbf V\boldsymbol{\Sigma}^+\mathbf U^H = \sum_{i=1}^r \frac{1}{\sigma_i}\,\vec v_i\vec u_i^H,\\
@@ -1371,7 +1392,14 @@ J_\varepsilon(\vec x)
 &\quad = (\sigma_i^2 + \varepsilon)\left\lvert\tilde x_i - \frac{\sigma_i}{\sigma_i^2 + \varepsilon}\tilde y_i\right\rvert^2\\
 &\qquad + \frac{\varepsilon}{\sigma_i^2 + \varepsilon}\lvert\tilde y_i\rvert^2.
 \end{aligned}$$</p>
-<p>The unique minimizer sits at $\tilde x_i = \frac{\sigma_i}{\sigma_i^2 + \varepsilon}\tilde y_i$ (with $\tilde x_i = 0$ for $i > r$). Rotating back via $\mathbf V$ and comparing with the regularized normal equation gives the closed-form <strong>Tikhonov soft shrinkage</strong> and <strong>Truncated SVD (TSVD) hard threshold</strong> (relative cutoff $\rho \ge 0$):</p>
+<p>The unique minimizer sits at $\tilde x_i = \frac{\sigma_i}{\sigma_i^2 + \varepsilon}\tilde y_i$ (with $\tilde x_i = 0$ for $i > r$). Rotating back via $\mathbf V$ and cross-checking against the regularized normal equation by substituting $\mathbf G = \mathbf U\boldsymbol{\Sigma}\mathbf V^H$ and $\mathbf I_N = \mathbf V\mathbf V^H$ confirms exact equivalence:</p>
+<p>$$\begin{aligned}
+(\mathbf G^H\mathbf G + \varepsilon\mathbf I_N)^{-1}\mathbf G^H\vec y
+&= \mathbf V\bigl(\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma} + \varepsilon\mathbf I_N\bigr)^{-1}\mathbf V^H\bigl(\mathbf V\boldsymbol{\Sigma}^\top\mathbf U^H\vec y\bigr)\\
+&= \mathbf V\bigl(\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma} + \varepsilon\mathbf I_N\bigr)^{-1}\boldsymbol{\Sigma}^\top\mathbf U^H\vec y
+= \sum_{i=1}^r \frac{\sigma_i}{\sigma_i^2 + \varepsilon}(\vec u_i^H\vec y)\vec v_i.
+\end{aligned}$$</p>
+<p>This links the matrix formula directly to singular-value filtering, giving the closed-form <strong>Tikhonov soft shrinkage</strong> and <strong>Truncated SVD (TSVD) hard threshold</strong> (relative cutoff $\rho \ge 0$):</p>
 <p id="eq-0-22" class="equation-anchor">$$\begin{aligned}
 \hat{\vec x}_\varepsilon &= (\mathbf G^H\mathbf G + \varepsilon\mathbf I_N)^{-1}\mathbf G^H\vec y\\
 &= \sum_{i=1}^r w_i(\varepsilon)\,\frac{\vec u_i^H\vec y}{\sigma_i}\,\vec v_i,\\
@@ -1440,7 +1468,7 @@ w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon},\\
 &= \left(\sum_{r=0}^{N-1} c_r\,e^{-\mathrm{j}\frac{2\pi}{N}kr}\right)\frac{1}{\sqrt{N}}e^{+\mathrm{j}\frac{2\pi}{N}km}\\
 &= \lambda_k\,(\vec f_k)_m.
 \end{aligned}$$</p>
-<p>Thus <strong>every circulant matrix shares the exact same Fourier eigenvectors, and its eigenvalues are the $N$-point DFT of its first column $\vec c$</strong>. Frequency-domain block adaptive filtering (FDAF, Chapter 6) relies on this property to replace matrix convolution with $O(N\log N)$ FFT scalar products.</p>
+<p>Note that $(\vec f_k)_n = \frac{1}{\sqrt{N}}e^{+\mathrm{j}\frac{2\pi}{N}kn} = F_{kn}^* = (\mathbf F^H)_{nk}$, so $\vec f_k$ is precisely column $k$ of $\mathbf F^H$. Stacking all $N$ columns side by side gives $\mathbf C\mathbf F^H = \mathbf F^H\operatorname{diag}(\lambda_0, \ldots, \lambda_{N-1})$, and left-multiplying by $\mathbf F$ ($\mathbf F\mathbf F^H = \mathbf I_N$) yields line 1 of Eq. (0-25), $\mathbf F\mathbf C\mathbf F^H = \operatorname{diag}\!\bigl(\operatorname{DFT}(\vec c)\bigr)$. Thus <strong>every circulant matrix shares the exact same Fourier eigenvectors, and its eigenvalues are the $N$-point DFT of its first column $\vec c$</strong>. Frequency-domain block adaptive filtering (FDAF, Chapter 6) relies on this property to replace matrix convolution with $O(N\log N)$ FFT scalar products.</p>
 <ol start="3">
 <li>
 <p><strong>Vandermonde matrices (ULA manifold and multi-source identifiability)</strong>: Under our §0.2.2 positive-phase convention, the steering matrix of an $M$-mic ULA for $K$ far-field sources has entries $A_{mk} = z_k^{m-1}$ ($m = 1, \ldots, M$, $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$)—a complex Vandermonde matrix. To evaluate the square $M = K$ determinant $D_K(z_1, \ldots, z_K)$:</p>
@@ -1527,7 +1555,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 &= \operatorname{diag}\!\bigl(\lambda_1^{\mathrm{GEV}}, \ldots, \lambda_M^{\mathrm{GEV}}\bigr).
 \end{aligned}\tag{0-28}$$</p>
 <p>Distinguish a <strong>congruence transform</strong> $\boldsymbol{\Phi}^H\mathbf R\boldsymbol{\Phi}$ from a <strong>similarity transform</strong> $\mathbf S^{-1}\mathbf R\mathbf S$: similarity preserves individual eigenvalues but destroys Hermitian symmetry whenever $\mathbf S$ is non-unitary, whereas congruence rescales individual eigenvalues yet always preserves Hermitian symmetry and semidefiniteness—allowing two covariances to be diagonalized simultaneously.</p>
-<p>For a rank-one point target $\mathbf R_{ss} = \phi_s\vec a\vec a^H$, the whitened matrix $\tilde{\mathbf R}_{ss} = \phi_s(\mathbf L^{-1}\vec a)(\mathbf L^{-1}\vec a)^H$ has a single nonzero eigenvalue $\lambda_{\max}^{\mathrm{GEV}} = \phi_s\|\mathbf L^{-1}\vec a\|_2^2 = \phi_s\vec a^H\mathbf R_{nn}^{-1}\vec a$ with eigenvector $\vec q_1 \propto \mathbf L^{-1}\vec a$, mapping back to $\vec w_{\mathrm{GEV}} \propto \mathbf L^{-H}(\mathbf L^{-1}\vec a) = \mathbf R_{nn}^{-1}\vec a$.</p>
+<p>For a rank-one point target $\mathbf R_{ss} = \phi_s\vec a\vec a^H$, denote $\vec v = \mathbf L^{-1}\vec a$ so $\tilde{\mathbf R}_{ss} = \phi_s\vec v\vec v^H$. Direct multiplication verifies $\tilde{\mathbf R}_{ss}\vec v = \phi_s\vec v(\vec v^H\vec v) = (\phi_s\|\vec v\|_2^2)\vec v$ (while any $\vec z \perp \vec v$ obeys $\tilde{\mathbf R}_{ss}\vec z = \vec 0$), and $\|\vec v\|_2^2 = \vec a^H\mathbf L^{-H}\mathbf L^{-1}\vec a = \vec a^H(\mathbf L\mathbf L^H)^{-1}\vec a = \vec a^H\mathbf R_{nn}^{-1}\vec a$. Hence $\tilde{\mathbf R}_{ss}$ has a single nonzero eigenvalue $\lambda_{\max}^{\mathrm{GEV}} = \phi_s\|\mathbf L^{-1}\vec a\|_2^2 = \phi_s\vec a^H\mathbf R_{nn}^{-1}\vec a$ with eigenvector $\vec q_1 \propto \mathbf L^{-1}\vec a$, mapping back to $\vec w_{\mathrm{GEV}} \propto \mathbf L^{-H}(\mathbf L^{-1}\vec a) = \mathbf R_{nn}^{-1}\vec a$.</p>
 <p>Now derive the practical <strong>speech-leakage eigenvalue compression law</strong>. If estimated noise covariance absorbs $\epsilon > 0$ times the target speech ($\tilde{\mathbf R}_{nn} = \mathbf R_{nn} + \epsilon\mathbf R_{ss}$), substituting into the generalized eigenproblem and collecting $\mathbf R_{ss}\vec w$ terms gives:</p>
 <p>$$\begin{aligned}
 \mathbf R_{ss}\vec w &= \tilde\lambda(\mathbf R_{nn} + \epsilon\mathbf R_{ss})\vec w\\
@@ -1608,7 +1636,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 \nabla_{\vec w^*}\bigl(\vec w^H\vec a\bigr) = \vec a,\\
 \nabla_{\vec w^*}\bigl(\vec w^H\mathbf R\vec w\bigr) &= \mathbf R\vec w\qquad(\mathbf R = \mathbf R^H).
 \end{aligned}\tag{0-30}$$</p>
-<p><strong>Why does steepest descent point along $-\nabla_{\vec w^*}J$, whereas $-\nabla_{\vec w}J$ climbs uphill along the imaginary axis?</strong> Write the first-order total differential of real $J(\vec w)$ under perturbation $\delta\vec w = \delta\vec w_{\mathrm{R}} + \mathrm{j}\delta\vec w_{\mathrm{I}}$. Using $\operatorname{Re}\{(a - \mathrm{j}b)(c + \mathrm{j}d)\} = ac + bd$, pack both real gradients back into one complex inner product:</p>
+<p><strong>Why does steepest descent point along $-\nabla_{\vec w^*}J$, whereas $-\nabla_{\vec w}J$ climbs uphill along the imaginary axis?</strong> Write the first-order total differential of real $J(\vec w)$ under perturbation $\delta\vec w = \delta\vec w_{\mathrm{R}} + \mathrm{j}\delta\vec w_{\mathrm{I}}$. Because $J$ is real-valued, both real partials $\frac{\partial J}{\partial\vec w_{\mathrm{R}}}$ and $\frac{\partial J}{\partial\vec w_{\mathrm{I}}}$ are purely real vectors, so taking the conjugate transpose of $\nabla_{\vec w^*}J = \frac{1}{2}\bigl(\frac{\partial J}{\partial\vec w_{\mathrm{R}}} + \mathrm{j}\frac{\partial J}{\partial\vec w_{\mathrm{I}}}\bigr)$ simply flips $+\mathrm{j}$ to $-\mathrm{j}$ and transposes it, giving $(\nabla_{\vec w^*}J)^H = \frac{1}{2}\bigl(\frac{\partial J}{\partial\vec w_{\mathrm{R}}} - \mathrm{j}\frac{\partial J}{\partial\vec w_{\mathrm{I}}}\bigr)^\top$. Using $\operatorname{Re}\{(a - \mathrm{j}b)(c + \mathrm{j}d)\} = ac + bd$, pack both real gradients back into one complex inner product:</p>
 <p id="eq-0-31" class="equation-anchor">$$\begin{aligned}
 \mathrm{d}J &= \left(\frac{\partial J}{\partial\vec w_{\mathrm{R}}}\right)^\top\delta\vec w_{\mathrm{R}}
 + \left(\frac{\partial J}{\partial\vec w_{\mathrm{I}}}\right)^\top\delta\vec w_{\mathrm{I}}\\
@@ -1638,7 +1666,14 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 \mathbf C^H\vec w &= -\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)\vec\lambda = \vec f\\
 &\Longrightarrow\quad \vec\lambda = -\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f.
 \end{aligned}$$</p>
-<p>Because $\mathbf R \succ \mathbf 0$ and $\mathbf C$ has full column rank, the $K\times K$ matrix $\mathbf C^H\mathbf R^{-1}\mathbf C \succ \mathbf 0$ is strictly invertible. Substituting $\vec\lambda$ back into $\vec w$—and specializing to $K = 1$ ($\mathbf C = \vec a$, $f = 1$)—produces closed-form <strong>LCMV</strong> and <strong>MVDR</strong> beamformers and their minimum output powers:</p>
+<p>Because $\mathbf R \succ \mathbf 0$ and $\mathbf C$ has full column rank, the $K\times K$ matrix $\mathbf C^H\mathbf R^{-1}\mathbf C \succ \mathbf 0$ is strictly invertible. Substituting $\vec\lambda$ back into $\vec w$ gives $\vec w_{\mathrm{LCMV}}$; plugging $\vec w_{\mathrm{LCMV}}$ into $\vec w_{\mathrm{LCMV}}^H\mathbf R\vec w_{\mathrm{LCMV}}$ and canceling $\mathbf R^{-1}\mathbf R = \mathbf I_M$ and $(\mathbf C^H\mathbf R^{-1}\mathbf C)(\mathbf C^H\mathbf R^{-1}\mathbf C)^{-1} = \mathbf I_K$ via Hermitian symmetry gives:</p>
+<p>$$\begin{aligned}
+P_{\min}^{\mathrm{LCMV}}
+&= \vec w_{\mathrm{LCMV}}^H\mathbf R\vec w_{\mathrm{LCMV}}\\
+&= \vec f^H\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\mathbf C^H\mathbf R^{-1}\mathbf R\mathbf R^{-1}\mathbf C\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f\\
+&= \vec f^H\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f.
+\end{aligned}$$</p>
+<p>Including the single-constraint case $K = 1$ ($\mathbf C = \vec a$, $f = 1$) yields the closed-form <strong>LCMV</strong> and <strong>MVDR</strong> beamformers and their minimum output powers:</p>
 <p id="eq-0-33" class="equation-anchor">$$\begin{aligned}
 \vec w_{\mathrm{LCMV}} &= \mathbf R^{-1}\mathbf C\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f,\\
 P_{\min}^{\mathrm{LCMV}} &= \vec f^H\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f,\\
@@ -1700,14 +1735,16 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 &= \bigl(\mathbf I_M - \mu\,\mathbf P_\perp\mathbf R\mathbf P_\perp\bigr)\vec e^{(t)},\\
 0 &\lt  \mu \lt  \frac{2}{\lambda_{\max}(\mathbf P_\perp\mathbf R\mathbf P_\perp)}.
 \end{aligned}\tag{0-34}$$</p>
-<p>Here is the full convergence proof: because both $\vec w^{(t)}$ and $\vec w_{\mathrm{LCMV}}$ lie in the constraint plane, their error $\vec e^{(t)} = \vec w^{(t)} - \vec w_{\mathrm{LCMV}}$ obeys $\mathbf C^H\vec e^{(t)} = \vec 0$, so $\mathbf P_\perp\vec e^{(t)} = \vec e^{(t)}$. At the optimum, Eq. (0-33) shows $\mathbf R\vec w_{\mathrm{LCMV}}$ lies inside $\mathcal R(\mathbf C)$, so $\mathbf P_\perp\mathbf R\vec w_{\mathrm{LCMV}} = \vec 0$. Subtracting $\vec w_{\mathrm{LCMV}} = \mathbf P_\perp\vec w_{\mathrm{LCMV}} + \vec w_{\mathrm{q}}$ from the update yields:</p>
+<p>Here is the full convergence proof: because both $\vec w^{(t)}$ and $\vec w_{\mathrm{LCMV}}$ lie in the constraint plane, their error $\vec e^{(t)} = \vec w^{(t)} - \vec w_{\mathrm{LCMV}}$ obeys $\mathbf C^H\vec e^{(t)} = \vec 0$, so $\mathbf P_\perp\vec e^{(t)} = \vec e^{(t)}$.</p>
+<p>First verify the fixed-point split: because $\vec w_{\mathrm{LCMV}}$ satisfies $\mathbf C^H\vec w_{\mathrm{LCMV}} = \vec f$, expanding the projector directly gives $\mathbf P_\perp\vec w_{\mathrm{LCMV}} + \vec w_{\mathrm{q}} = \vec w_{\mathrm{LCMV}} - \mathbf C(\mathbf C^H\mathbf C)^{-1}(\mathbf C^H\vec w_{\mathrm{LCMV}}) + \mathbf C(\mathbf C^H\mathbf C)^{-1}\vec f = \vec w_{\mathrm{LCMV}}$. At the optimum, Eq. (0-33) also shows $\mathbf R\vec w_{\mathrm{LCMV}} = \mathbf C(\mathbf C^H\mathbf R^{-1}\mathbf C)^{-1}\vec f \in \mathcal R(\mathbf C)$, so $\mathbf P_\perp\mathbf R\vec w_{\mathrm{LCMV}} = \vec 0$. Subtracting $\vec w_{\mathrm{LCMV}} = \mathbf P_\perp\vec w_{\mathrm{LCMV}} + \vec w_{\mathrm{q}}$ from the update yields:</p>
 <p>$$\begin{aligned}
 \vec e^{(t+1)} &= \mathbf P_\perp\vec e^{(t)} - \mu\,\mathbf P_\perp\mathbf R\vec w^{(t)}\\
 &\quad + \mu\,\mathbf P_\perp\mathbf R\vec w_{\mathrm{LCMV}}\\
 &= \vec e^{(t)} - \mu\,\mathbf P_\perp\mathbf R\vec e^{(t)}\\
 &= \bigl(\mathbf I_M - \mu\,\mathbf P_\perp\mathbf R\mathbf P_\perp\bigr)\vec e^{(t)}.
 \end{aligned}$$</p>
-<p>Within the orthogonal-complement subspace, the nonzero eigenvalues of Hermitian $\mathbf P_\perp\mathbf R\mathbf P_\perp$ are all strictly positive. Demanding modal decay $\lvert 1 - \mu\lambda_i\rvert \lt  1$ for every active mode yields the exact stability interval $0 \lt  \mu \lt  2/\lambda_{\max}(\mathbf P_\perp\mathbf R\mathbf P_\perp)$. In the rank-one interferer case of Figure 87a, $\mathbf P_\perp\mathbf R\mathbf P_\perp$ has nonzero eigenvalues $\{1, 19/3\}$; starting from $\vec w^{(0)} = \vec w_{\mathrm{q}}$ places the initial error entirely along the $\lambda_{\max} = 19/3$ eigenvector, so $\mu^\star = 3/19 \approx 0.1579$ converges to the exact MVDR solution on the very first iteration.</p>
+<p>Eigendecomposing the Hermitian positive-semidefinite operator $\mathbf H_\perp \triangleq \mathbf P_\perp\mathbf R\mathbf P_\perp = \mathbf U\boldsymbol{\Lambda}\mathbf U^H$ and rotating coordinates via $\tilde{\vec e}^{(t)} = \mathbf U^H\vec e^{(t)}$ decouples the matrix recursion into $M$ independent scalar modes $\tilde e_i^{(t+1)} = (1 - \mu\lambda_i)\tilde e_i^{(t)}$, so $\tilde e_i^{(t)} = (1 - \mu\lambda_i)^t\tilde e_i^{(0)}$.</p>
+<p>A natural question arises here: $\mathbf P_\perp\mathbf R\mathbf P_\perp$ has $K$ zero eigenvalues ($\lambda_i = 0$, where $1 - \mu\cdot 0 = 1$ never shrinks) along the constraint column space $\mathcal R(\mathbf C)$—why do those zero modes not stall convergence? Precisely because every error vector obeys $\mathbf C^H\vec e^{(t)} = \vec 0$, meaning $\vec e^{(t)} \perp \mathcal R(\mathbf C)$, so its component along all $K$ zero-eigenvalue directions is identically zero ($\tilde e_i^{(0)} = 0$) from start to finish. Convergence therefore depends strictly on the remaining $M - K$ positive eigenvalues in $\mathcal N(\mathbf C^H)$, where $\lvert 1 - \mu\lambda_i\rvert \lt  1$ yields the exact stability interval $0 \lt  \mu \lt  2/\lambda_{\max}(\mathbf P_\perp\mathbf R\mathbf P_\perp)$. In the rank-one interferer case of Figure 87a, $\mathbf P_\perp\mathbf R\mathbf P_\perp$ has nonzero eigenvalues $\{1, 19/3\}$; starting from $\vec w^{(0)} = \vec w_{\mathrm{q}}$ places the initial error entirely along the $\lambda_{\max} = 19/3$ eigenvector, so $\mu^\star = 3/19 \approx 0.1579$ converges to the exact MVDR solution on the very first iteration.</p>
 <p>Convex optimization, Jensen's inequality, Second-Order Cone Programming (SOCP), NNLS KKT conditions, MagLS alternating projections, $\ell_1$ soft-thresholding, and Semidefinite Programming (SDP) are collected in <a href="18_appendix-advanced-math.html#sec-18-4-2">Appendix C §18.4.2</a>–<a href="18_appendix-advanced-math.html#sec-18-4-3">§18.4.3</a>.</p>
 <span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-4-3">0.4.3 Gauss–Newton and Levenberg–Marquardt Iteration</h3>
 <p>In near-field geometric localization (<a href="04_doa-estimation.html#sec-4-4">Chapter 4 §4.4</a>), the TDOA residual vector $\vec r(\vec p)$ depends nonlinearly on source coordinates $\vec p$, so $\min_{\vec p}\frac{1}{2}\|\vec r(\vec p)\|_2^2$ has no single-shot linear solution. The geometric strategy is plain: at the current point $\vec p^{(t)}$, replace the curved residual with its local tangent plane, solve a linear least-squares step, and add a damping term to stop the step from overshooting the local tangent region.</p>
@@ -1786,7 +1823,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 R_{zz} &= \mathbb{E}[\lvert z\rvert^2] = \sigma_u^2 + \sigma_v^2,\\
 C_{zz} &= \mathbb{E}[z^2] = (\sigma_u^2 - \sigma_v^2) + \mathrm{j}\,2\mathbb{E}[uv].
 \end{aligned}\tag{0-37}$$</p>
-<p>A complex random vector is second-order <strong>Proper</strong> if and only if its centered pseudo-covariance vanishes ($\mathbf C_{zz} = \mathbf 0$); for a scalar this requires equal real/imaginary variances $\sigma_u^2 = \sigma_v^2$ and zero cross-covariance $\operatorname{Cov}(u, v) = 0$. Proper vectors may carry a nonzero mean $\vec\mu \neq \vec 0$, whereas the stronger property of <strong>circular symmetry</strong> ($\vec z \overset{d}{=} e^{\mathrm{j}\alpha}\vec z$) forces $\vec\mu = \vec 0$. For zero-mean complex Gaussians, propriety and circular symmetry are identical (Schreier &amp; Scharf 2010).</p>
+<p>A complex random vector is second-order <strong>Proper</strong> if and only if its centered pseudo-covariance vanishes ($\mathbf C_{zz} = \mathbf 0$); for a scalar this requires equal real/imaginary variances $\sigma_u^2 = \sigma_v^2$ and zero cross-covariance $\operatorname{Cov}(u, v) = 0$. Picture a scatter cloud of samples on the complex plane: the real part $\sigma_u^2 - \sigma_v^2$ measures how squashed the cloud is between the horizontal and vertical axes, while the imaginary part $2\mathbb{E}[uv]$ measures how tilted it is relative to those axes; only an isotropic circular cloud with neither squash nor tilt (compare the blue circle and dashed red ellipse in Figure 87b) has zero pseudo-covariance. Proper vectors may carry a nonzero mean $\vec\mu \neq \vec 0$, whereas the stronger property of <strong>circular symmetry</strong> ($\vec z \overset{d}{=} e^{\mathrm{j}\alpha}\vec z$) forces $\vec\mu = \vec 0$. For zero-mean complex Gaussians, propriety and circular symmetry are identical (Schreier &amp; Scharf 2010).</p>
 <p><strong>Why does the Proper complex Gaussian density drop the real Gaussian's $\frac{1}{2}$ factor?</strong> Check the scalar zero-mean case $M = 1$ ($z = u + \mathrm{j}v$, total variance $R_{zz} = \sigma^2$). Since $C_{zz} = 0$, $u$ and $v$ are uncorrelated with equal variance $\sigma_u^2 = \sigma_v^2 = \sigma^2/2$, giving 2D real covariance $\boldsymbol{\Sigma}_2 = \frac{\sigma^2}{2}\mathbf I_2$. Plugging into the 2D real Gaussian density:</p>
 <p>$$\begin{aligned}
 p(u, v) &= \frac{1}{(2\pi)^{2/2}\sqrt{(\sigma^2/2)^2}}\\
@@ -1796,15 +1833,17 @@ p(u, v) &= \frac{1}{(2\pi)^{2/2}\sqrt{(\sigma^2/2)^2}}\\
 <p>Both factors of $2$ cancel cleanly! Four steps using Hermitian eigendecomposition extend this straight to the $M$-dimensional <strong>Proper complex Gaussian $\mathcal{CN}(\vec\mu, \mathbf R_{zz})$</strong> density:</p>
 <ol>
 <li>Eigendecompose $\mathbf R_{zz} \succ \mathbf 0$ as $\mathbf R_{zz} = \mathbf U\boldsymbol{\Lambda}\mathbf U^H$ ($\lambda_m > 0$) and rotate coordinates via $\tilde{\vec z} = \mathbf U^H(\vec z - \vec\mu)$;</li>
-<li>Unitary maps correspond to orthogonal volume-preserving rotations in $\mathbb{R}^{2M}$ (unit Jacobian determinant), so density stays unchanged: $p(\vec z) = p(\tilde{\vec z})$;</li>
-<li>Check the transformed second-order moments: covariance diagonalizes to $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^H] = \mathbf U^H\mathbf R_{zz}\mathbf U = \boldsymbol{\Lambda}$, and pseudo-covariance stays zero via $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^\top] = \mathbf U^H\mathbf C_{zz}\mathbf U^* = \mathbf 0$, so the entries $\tilde z_m \sim \mathcal{CN}(0, \lambda_m)$ are mutually independent;</li>
+<li>Splitting $\mathbf U = \mathbf A + \mathrm{j}\mathbf B$ maps this action onto the $2M\times 2M$ real block matrix $\mathbf Q_{\mathrm{real}} = \begin{bmatrix}\mathbf A & -\mathbf B\\ \mathbf B & \mathbf A\end{bmatrix}$; $\mathbf U^H\mathbf U = \mathbf I_M$ directly yields $\mathbf Q_{\mathrm{real}}^\top\mathbf Q_{\mathrm{real}} = \mathbf I_{2M}$, so $\lvert\det\mathbf Q_{\mathrm{real}}\rvert = 1$ (volume-preserving rotation) and the density stays unchanged: $p(\vec z) = p(\tilde{\vec z})$;</li>
+<li>Check the transformed second-order moments: covariance diagonalizes to $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^H] = \mathbf U^H\mathbf R_{zz}\mathbf U = \boldsymbol{\Lambda}$; for pseudo-covariance, taking the <strong>plain transpose</strong> (without conjugation) gives $\tilde{\vec z}^\top = (\vec z - \vec\mu)^\top(\mathbf U^H)^\top = (\vec z - \vec\mu)^\top\mathbf U^*$, so $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^\top] = \mathbf U^H\mathbf C_{zz}\mathbf U^* = \mathbf 0$ and the entries $\tilde z_m \sim \mathcal{CN}(0, \lambda_m)$ are mutually independent;</li>
 <li>Multiply the $M$ scalar densities and substitute back $\prod_{m=1}^M \lambda_m = \det\mathbf R_{zz}$ and $\tilde{\vec z}^H\boldsymbol{\Lambda}^{-1}\tilde{\vec z} = (\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)$:</li>
 </ol>
 <p>$$\begin{aligned}
 p(\vec z) &= \prod_{m=1}^M \frac{1}{\pi\lambda_m}\exp\!\left(-\frac{\lvert\tilde z_m\rvert^2}{\lambda_m}\right)\\
 &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr).
 \end{aligned}$$</p>
-<p>For $L$ independent zero-mean snapshots, computing $-\frac{1}{L}\ln\prod_{\ell=1}^L p(\vec z_\ell)$, dropping constant $M\ln\pi$, and applying the cyclic trace rule to rewrite $\frac{1}{L}\sum_\ell \vec z_\ell^H\mathbf R_{zz}^{-1}\vec z_\ell = \operatorname{tr}(\mathbf R_{zz}^{-1}\hat{\mathbf R})$ produces the exact average negative log-likelihood:</p>
+<p>For $L$ independent zero-mean snapshots, compute $-\frac{1}{L}\ln\prod_{\ell=1}^L p(\vec z_\ell)$ and drop the constant $M\ln\pi$. Applying the scalar-to-trace trick—a $1\times 1$ scalar equals its own trace, and cyclic permutation (Eq. (0-17)) moves $\vec z_\ell^H$ to the right—rewrites the quadratic average cleanly:</p>
+<p>$$\frac{1}{L}\sum_{\ell=1}^L \vec z_\ell^H\mathbf R_{zz}^{-1}\vec z_\ell = \frac{1}{L}\sum_{\ell=1}^L \operatorname{tr}\!\bigl(\vec z_\ell^H\mathbf R_{zz}^{-1}\vec z_\ell\bigr) = \operatorname{tr}\!\left(\mathbf R_{zz}^{-1}\cdot\frac{1}{L}\sum_{\ell=1}^L \vec z_\ell\vec z_\ell^H\right) = \operatorname{tr}\!\bigl(\mathbf R_{zz}^{-1}\hat{\mathbf R}\bigr),$$</p>
+<p>producing the exact average negative log-likelihood:</p>
 <p id="eq-0-38" class="equation-anchor">$$\begin{aligned}
 p(\vec z) &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\\
 &\quad \times \exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr),\\
@@ -1812,9 +1851,11 @@ p(\vec z) &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\\
 &= -\frac{1}{L}\sum_{\ell=1}^L \ln p(\vec z_\ell) - M\ln\pi\\
 &= \ln\det\mathbf R_{zz} + \operatorname{tr}\!\bigl(\mathbf R_{zz}^{-1}\hat{\mathbf R}\bigr).
 \end{aligned}\tag{0-38}$$</p>
-<p>Whenever $\hat{\mathbf R} \succ \mathbf 0$, Hermitian spectral decomposition from §0.2.5 alone proves that the maximum-likelihood estimate is uniquely $\hat{\mathbf R}_{\mathrm{MLE}} = \hat{\mathbf R}$. Set $\mathbf M = \hat{\mathbf R}^{1/2}\mathbf R_{zz}^{-1}\hat{\mathbf R}^{1/2} \succ \mathbf 0$ with positive eigenvalues $\mu_1, \ldots, \mu_M > 0$. Using the cyclic trace rule $\operatorname{tr}(\mathbf R_{zz}^{-1}\hat{\mathbf R}) = \operatorname{tr}(\mathbf M)$ and $\det\mathbf M = \det(\hat{\mathbf R}) / \det(\mathbf R_{zz})$:</p>
+<p>Whenever $\hat{\mathbf R} \succ \mathbf 0$, Hermitian spectral decomposition from §0.2.5 alone proves that the maximum-likelihood estimate is uniquely $\hat{\mathbf R}_{\mathrm{MLE}} = \hat{\mathbf R}$. Evaluate the baseline $\mathcal L_{\mathrm{NLL}}(\hat{\mathbf R}) = \ln\det\hat{\mathbf R} + \operatorname{tr}(\hat{\mathbf R}^{-1}\hat{\mathbf R}) = \ln\det\hat{\mathbf R} + M$, and define $\mathbf M = \hat{\mathbf R}^{1/2}\mathbf R_{zz}^{-1}\hat{\mathbf R}^{1/2} \succ \mathbf 0$ with positive eigenvalues $\mu_1, \ldots, \mu_M > 0$. Using $\operatorname{tr}(\mathbf R_{zz}^{-1}\hat{\mathbf R}) = \operatorname{tr}(\mathbf M) = \sum_{m=1}^M \mu_m$ and $\det\mathbf M = \det(\hat{\mathbf R}) / \det(\mathbf R_{zz}) = \prod_{m=1}^M \mu_m$, subtracting line by line yields:</p>
 <p>$$\begin{aligned}
 \mathcal L_{\mathrm{NLL}}(\mathbf R_{zz}) - \mathcal L_{\mathrm{NLL}}(\hat{\mathbf R})
+&= \bigl(\ln\det\mathbf R_{zz} + \operatorname{tr}(\mathbf R_{zz}^{-1}\hat{\mathbf R})\bigr) - \bigl(\ln\det\hat{\mathbf R} + M\bigr)\\
+&= \operatorname{tr}(\mathbf M) - M - \ln\!\left(\frac{\det\hat{\mathbf R}}{\det\mathbf R_{zz}}\right)\\
 &= \operatorname{tr}(\mathbf M) - M - \ln\det\mathbf M\\
 &= \sum_{m=1}^M \bigl(\mu_m - 1 - \ln\mu_m\bigr) \ge 0.
 \end{aligned}$$</p>
@@ -1860,6 +1901,13 @@ C_{XX}[k] &= \mathbb{E}\bigl[X[k]^2\bigr]\\
 <p>Latent-variable EM, KL and Itakura–Saito divergences, IS-NMF multiplicative updates, and non-Gaussian acoustic priors (spherical Laplace and cACG) are collected in <a href="18_appendix-advanced-math.html#sec-18-5-1">Appendix C §18.5.1</a>–<a href="18_appendix-advanced-math.html#sec-18-5-2">§18.5.2</a>.</p>
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-5-2">0.5.2 Fisher Information and the Cramér–Rao Lower Bound (CRLB)</h3>
 <p>For a given observation $\vec x$, the negative second derivative of its log likelihood at a specified parameter value is the observed information. A new observation can yield a different curve and a different peak. Under the regularity conditions below, averaging the negative curvature under the distribution at the true parameter gives the Fisher information $I(\theta)=-\mathbb E[\partial_\theta^2\ln p]=\mathbb E[(\partial_\theta\ln p)^2]$. A steeper expected drop away from the true parameter indicates that the observations distinguish nearby parameter values more precisely.</p>
+<p>Differentiating the normalization identity $\int p(\vec x;\theta)\,\mathrm{d}\vec x = 1$ twice establishes both forms in two lines: the first derivative gives $\int (\partial_\theta\ln p)\,p\,\mathrm{d}\vec x = 0$, and differentiating again via the product rule with $\partial_\theta p = p\,\partial_\theta\ln p$ yields:</p>
+<p>$$\begin{aligned}
+0 &= \partial_\theta\int (\partial_\theta\ln p)\,p\,\mathrm{d}\vec x
+= \int (\partial_\theta^2\ln p)\,p\,\mathrm{d}\vec x + \int (\partial_\theta\ln p)\,(\partial_\theta p)\,\mathrm{d}\vec x\\
+&= \mathbb{E}\bigl[\partial_\theta^2\ln p\bigr] + \mathbb{E}\bigl[(\partial_\theta\ln p)^2\bigr]
+\;\Longrightarrow\; -\mathbb{E}\bigl[\partial_\theta^2\ln p\bigr] = \mathbb{E}\bigl[(\partial_\theta\ln p)^2\bigr].
+\end{aligned}$$</p>
 <p>Assuming regularity conditions—differentiability of $p(\vec x;\vec\theta)$ in $\vec\theta \in \mathbb{R}^P$, parameter-independent support, valid differentiation under the integral, and finite positive-definite Fisher information—the error covariance of <strong>any</strong> unbiased estimator $\hat{\vec\theta}(\vec x)$ ($\mathbb{E}[\hat{\vec\theta}] = \vec\theta$) cannot beat the <strong>Cramér–Rao Lower Bound (CRLB)</strong> given by the inverse <strong>Fisher Information Matrix (FIM)</strong> $\mathbf I(\vec\theta)$:</p>
 <p id="eq-0-39" class="equation-anchor">$$\begin{aligned}
 \operatorname{Cov}(\hat{\vec\theta}) &= \mathbb{E}\!\bigl[(\hat{\vec\theta} - \vec\theta)(\hat{\vec\theta} - \vec\theta)^\top\bigr] \succeq \mathbf I^{-1}(\vec\theta),\\
@@ -1879,7 +1927,21 @@ C_{XX}[k] &= \mathbb{E}\bigl[X[k]^2\bigr]\\
 \operatorname{Var}(\hat\theta) &\ge \frac{1}{I(\theta)}.
 \end{aligned}$$</p>
 <p>For $L$ independent Proper complex Gaussian snapshots $\vec x_\ell \sim \mathcal{CN}(\vec\mu(\vec\theta), \mathbf C(\vec\theta))$, the final line of Eq. (0-39) gives the <strong>Slepian–Bangs formula</strong> combining covariance-variation and mean-variation terms (Stoica &amp; Nehorai 1989, 1990; Kay 1993).</p>
-<p>Under parameter-independent white noise $\mathbf C = \sigma_v^2\mathbf I_M$ ($\partial_i\mathbf C = \mathbf 0$), the trace term drops out. Define the $\ell$-th snapshot noise residual $\vec v_\ell \triangleq \vec x_\ell - \vec\mu(\vec\theta) \sim \mathcal{CN}(\vec 0, \sigma_v^2\mathbf I_M)$. From Eq. (0-38), $\ln p = -\frac{1}{\sigma_v^2}\sum_\ell \vec v_\ell^H\vec v_\ell + \text{const}$ yields score $s_i = \frac{2}{\sigma_v^2}\sum_\ell \operatorname{Re}\{(\partial_{\theta_i}\vec\mu)^H\vec v_\ell\}$. Expanding $2\operatorname{Re}\{a\} = a + a^*$ when taking $\mathbb{E}[s_i s_j]$, the unconjugated cross terms vanish by circularity $\mathbb{E}[\vec v_\ell\vec v_\ell^\top] = \mathbf 0$, leaving $[\mathbf I(\vec\theta)]_{ij} = \frac{2L}{\sigma_v^2}\operatorname{Re}\{(\partial_i\vec\mu)^H(\partial_j\vec\mu)\}$.</p>
+<p>Under parameter-independent white noise $\mathbf C = \sigma_v^2\mathbf I_M$ ($\partial_i\mathbf C = \mathbf 0$), the trace term drops out. Define the $\ell$-th snapshot noise residual $\vec v_\ell \triangleq \vec x_\ell - \vec\mu(\vec\theta) \sim \mathcal{CN}(\vec 0, \sigma_v^2\mathbf I_M)$, whose derivative with respect to real $\theta_i$ is $\partial_i\vec v_\ell = -\partial_i\vec\mu$. Differentiating $\ln p = -\frac{1}{\sigma_v^2}\sum_{\ell=1}^L \vec v_\ell^H\vec v_\ell + \text{const}$ from Eq. (0-38) via the product rule cancels both minus signs into a plus sign:</p>
+<p>$$\begin{aligned}
+s_i &= \partial_i\ln p
+= -\frac{1}{\sigma_v^2}\sum_{\ell=1}^L \bigl((\partial_i\vec v_\ell)^H\vec v_\ell + \vec v_\ell^H(\partial_i\vec v_\ell)\bigr)\\
+&= \frac{1}{\sigma_v^2}\sum_{\ell=1}^L \bigl((\partial_i\vec\mu)^H\vec v_\ell + \vec v_\ell^H(\partial_i\vec\mu)\bigr)
+= \frac{2}{\sigma_v^2}\sum_{\ell=1}^L \operatorname{Re}\!\bigl\{(\partial_i\vec\mu)^H\vec v_\ell\bigr\}.
+\end{aligned}$$</p>
+<p>Now evaluate $\mathbb{E}[s_i s_j]$: independence and zero mean eliminate cross-snapshot products, leaving $L$ identical single-snapshot terms. Setting $a_i = (\partial_i\vec\mu)^H\vec v_\ell$, $a_j = (\partial_j\vec\mu)^H\vec v_\ell$ and expanding $2\operatorname{Re}\{a_i\} = a_i + a_i^*$, circularity $\mathbb{E}[\vec v_\ell\vec v_\ell^\top] = \mathbf 0$ kills $\mathbb{E}[a_i a_j] = (\partial_i\vec\mu)^H\mathbb{E}[\vec v_\ell\vec v_\ell^\top](\partial_j\vec\mu)^* = 0$ and leaves the exact factor of $2$:</p>
+<p>$$\begin{aligned}
+[\mathbf I(\vec\theta)]_{ij} &= \mathbb{E}[s_i s_j]
+= \frac{L}{\sigma_v^4}\,\mathbb{E}\!\bigl[(a_i + a_i^*)(a_j + a_j^*)\bigr]\\
+&= \frac{L}{\sigma_v^4}\Bigl(\underbrace{\mathbb{E}[a_i a_j] + \mathbb{E}[a_i^* a_j^*]}_{0} + \mathbb{E}[a_i a_j^*] + \mathbb{E}[a_i^* a_j]\Bigr)\\
+&= \frac{L}{\sigma_v^4}\cdot 2\operatorname{Re}\!\Bigl\{(\partial_i\vec\mu)^H\underbrace{\mathbb{E}[\vec v_\ell\vec v_\ell^H]}_{\sigma_v^2\mathbf I_M}(\partial_j\vec\mu)\Bigr\}
+= \frac{2L}{\sigma_v^2}\operatorname{Re}\!\bigl\{(\partial_i\vec\mu)^H(\partial_j\vec\mu)\bigr\}.
+\end{aligned}$$</p>
 <p>Now apply the $2\times 2$ matrix inverse formula from §0.2.5 (Eq. (0-17)) to derive the exact 2-mic narrowband TDOA CRLB. Use microphone 1 as reference, write the inter-microphone delay as $\tau_{21} = t_2 - t_1$ (abbreviated as $\tau$ during this derivation), and let $\varphi$ be the initial phase at the reference microphone. The two-channel mean is $\vec\mu(\tau, \varphi) = A e^{\mathrm{j}\varphi}[1,\ e^{-\mathrm{j}\omega\tau}]^\top$ with $\mathrm{SNR} = \lvert A\rvert^2/\sigma_v^2$. Differentiating with respect to delay $\tau$ and initial phase $\varphi$:</p>
 <p>$$\begin{aligned}
 \partial_\tau\vec\mu &= A e^{\mathrm{j}\varphi}\begin{bmatrix}0\\ -\mathrm{j}\omega e^{-\mathrm{j}\omega\tau}\end{bmatrix},\\
@@ -1910,6 +1972,13 @@ G_k &= \Bigl(\prod_{i=k+1}^M \hat\lambda_i\Bigr)^{1/(M-k)},\\
 A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 \end{aligned}\tag{0-40}$$</p>
 <p>Notice the direct link between Wax–Kailath and the AM–GM inequality of §0.1.2: the geometric mean of the $M - k$ positive noise eigenvalues never exceeds their arithmetic mean, so the bracketed ratio stays $\le 1$ and the negative log-likelihood is always non-negative. It vanishes if and only if all noise eigenvalues are equal (a perfectly flat white-noise floor); overestimating $k$ barely trims the likelihood while triggering a steep jump in the complexity penalty $\frac{1}{2}p_k\ln L$.</p>
+<p>A quick mental-math check for $M = 4$ microphones, $L = 100$ snapshots, and sample eigenvalues $\hat{\vec\lambda} = [100, 1, 1, 1]$ (one strong source plus flat white noise) makes this balance concrete:</p>
+<ul>
+<li>Guessing $k = 0$: across all four eigenvalues, $G_0 = 100^{1/4} \approx 3.162$ and $A_0 = 25.75$, giving a huge mismatch cost $-400\ln(3.162/25.75) \approx +838.9$ with $p_0 = 0$, so $\mathrm{MDL}(0) \approx 838.9$;</li>
+<li>Guessing $k = 1$: the trailing three noise eigenvalues $[1, 1, 1]$ are completely flat so the likelihood term is $0$, while $p_1 = 1(8 - 1) = 7$ gives $\mathrm{MDL}(1) = \frac{1}{2}\cdot 7\ln(100) \approx 16.1$ (minimum);</li>
+<li>Guessing $k = 2$: the trailing $[1, 1]$ still yields zero likelihood cost, but $p_2 = 2(8 - 2) = 12$ pushes the penalty up to $\mathrm{MDL}(2) = \frac{1}{2}\cdot 12\ln(100) \approx 27.6 > 16.1$.</li>
+</ul>
+<p>MDL cleanly picks the true source count $k = 1$.</p>
 <p>In the book's coordinates, $\tau_{21} = t_2 - t_1 = -d\sin\theta/c$. Switching to the opposite sign order $\tau_{12} = t_1 - t_2$ reverses the sign of the information cross term $I_{\tau\varphi}$, yet Eq. (0-40) squares that term, leaving the delay-variance bound unchanged.</p>
 <p>For $M=2$, converting the delay bound to an angular bound gives the same deterministic CRLB as treating each snapshot's complex amplitude $s_\ell=A_\ell e^{\mathrm{j}\varphi_\ell}$ as unknown. The amplitude derivative $\partial_A\vec\mu$ is orthogonal to $\partial_\tau\vec\mu$ under $\operatorname{Re}\{\cdot\}$. An unknown real amplitude therefore costs no delay information. Each snapshot measures delay through the noisy inter-microphone phase difference. The unknown phase halves the information per snapshot whether it is shared across frames or estimated independently.</p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-5-3">0.5.3 Wiener Filtering (Wiener–Hopf) and Kalman Filtering</h3>
@@ -1946,9 +2015,16 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 &\succeq \operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}),
 \end{aligned}$$</p>
 <p>without any Gaussianity assumption.</p>
-<p>Notably, under strong positive inter-channel noise correlation, GLS can even assign a <strong>negative weight</strong> to the noisier channel: for $\mathbf A = [1, 1]^\top$ and:</p>
-<p>$$\mathbf C_{nn} = \begin{bmatrix}1 & 1.2\\ 1.2 & 2\end{bmatrix},$$</p>
-<p>the optimal weights are $[+1.333, -0.333]^\top$ (summing to $1$), subtracting common-mode noise.</p>
+<p>Notably, under strong positive inter-channel noise correlation, GLS can even assign a <strong>negative weight</strong> to the noisier channel. For $\mathbf A = [1, 1]^\top$ and $\mathbf C_{nn}$ below ($\det\mathbf C_{nn} = 1\times 2 - 1.2^2 = 0.56$), the $2\times 2$ inverse formula (Eq. (0-17)) verifies this directly by hand:</p>
+<p>$$\begin{aligned}
+\mathbf C_{nn} &= \begin{bmatrix}1 & 1.2\\ 1.2 & 2\end{bmatrix},\qquad
+\mathbf C_{nn}^{-1} = \frac{1}{0.56}\begin{bmatrix}2 & -1.2\\ -1.2 & 1\end{bmatrix},\\
+\mathbf A^\top\mathbf C_{nn}^{-1} &= \frac{1}{0.56}\bigl[0.8,\ -0.2\bigr],\qquad
+\mathbf A^\top\mathbf C_{nn}^{-1}\mathbf A = \frac{0.6}{0.56},\\
+\vec g_{\mathrm{GLS}}^\top &= (\mathbf A^\top\mathbf C_{nn}^{-1}\mathbf A)^{-1}\mathbf A^\top\mathbf C_{nn}^{-1}
+= \frac{1}{0.6}\bigl[0.8,\ -0.2\bigr] = \left[+\frac{4}{3},\ -\frac{1}{3}\right].
+\end{aligned}$$</p>
+<p>The optimal weights are roughly $[+1.333, -0.333]^\top$ (summing to $1$), subtracting common-mode noise to push the estimation variance below single-mic variance $1.0$ down to $0.56 / 0.6 = 14/15 \approx 0.933$.</p>
 <p><strong>2. Wiener–Hopf Orthogonality Principle and MVDR + Post-Filter Equivalence</strong></p>
 <p>For a random target $s$ (variance $\phi_s$) and multichannel observation $\vec x$ with cross-correlation $\vec r_{xs} = \mathbb{E}[\vec x s^*]$, expanding the mean-square error gives:</p>
 <p>$$\begin{aligned}
@@ -1956,15 +2032,19 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 &= \phi_s - \vec w^H\vec r_{xs} - \vec r_{xs}^H\vec w + \vec w^H\mathbf R_{xx}\vec w.
 \end{aligned}$$</p>
 <p>Setting $\nabla_{\vec w^*}\mathrm{MSE} = -\vec r_{xs} + \mathbf R_{xx}\vec w = \vec 0$ via Eq. (0-30) yields the <strong>Wiener–Hopf solution</strong> $\vec w_{\mathrm{W}} = \mathbf R_{xx}^{-1}\vec r_{xs}$ and the <strong>orthogonality principle</strong> (optimal residual is orthogonal to the observation space).</p>
-<p>Now specialize to a single target plus uncorrelated interference-and-noise $\vec x = \vec a s + \vec n$. Writing total interference-plus-noise covariance uniformly as $\mathbf R_{nn}$ gives $\mathbf R_{xx} = \mathbf R_{nn} + \phi_s\vec a\vec a^H$ and $\vec r_{xs} = \phi_s\vec a$. Letting $\beta \triangleq \vec a^H\mathbf R_{nn}^{-1}\vec a$, the MVDR output SINR is $\mathrm{SINR}_{\mathrm{MVDR}} = \phi_s\beta$. Applying the Woodbury identity (Eq. (0-23)) to $\mathbf R_{xx}^{-1}\vec a$:</p>
+<p>Now specialize to a single target plus uncorrelated interference-and-noise $\vec x = \vec a s + \vec n$. Writing total interference-plus-noise covariance uniformly as $\mathbf R_{nn}$ gives $\mathbf R_{xx} = \mathbf R_{nn} + \phi_s\vec a\vec a^H$ and $\vec r_{xs} = \phi_s\vec a$. Letting $\beta \triangleq \vec a^H\mathbf R_{nn}^{-1}\vec a$, verify the MVDR output SINR from Eq. (0-33): $\vec w_{\mathrm{MVDR}} = \mathbf R_{nn}^{-1}\vec a / \beta$ satisfies distortionless gain $\vec w_{\mathrm{MVDR}}^H\vec a = 1$ (output target power $\phi_s$) with output noise power $P_{\min}^{\mathrm{MVDR}} = 1/\beta$, so $\mathrm{SINR}_{\mathrm{MVDR}} = \phi_s / (1/\beta) = \phi_s\beta$.</p>
+<p>Matching Eq. (0-23)'s Woodbury lemma with $\mathbf A = \mathbf R_{nn}$, $\mathbf U = \vec a$, $\mathbf C = [\phi_s]$ ($\mathbf C^{-1} = \phi_s^{-1}$), and $\mathbf V = \vec a^H$ gives $\mathbf R_{xx}^{-1}$ and then $\mathbf R_{xx}^{-1}\vec a$:</p>
 <p>$$\begin{aligned}
+\mathbf R_{xx}^{-1} &= \bigl(\mathbf R_{nn} + \phi_s\vec a\vec a^H\bigr)^{-1}\\
+&= \mathbf R_{nn}^{-1} - \mathbf R_{nn}^{-1}\vec a\bigl(\phi_s^{-1} + \vec a^H\mathbf R_{nn}^{-1}\vec a\bigr)^{-1}\vec a^H\mathbf R_{nn}^{-1}\\
+&= \mathbf R_{nn}^{-1} - \frac{\phi_s\mathbf R_{nn}^{-1}\vec a\vec a^H\mathbf R_{nn}^{-1}}{1 + \phi_s\beta},\\
 \mathbf R_{xx}^{-1}\vec a
-&= \mathbf R_{nn}^{-1}\vec a\\
-&\quad - \frac{\phi_s\mathbf R_{nn}^{-1}\vec a\vec a^H\mathbf R_{nn}^{-1}\vec a}{1 + \phi_s\beta}\\
-&= \left(1 - \frac{\phi_s\beta}{1+\phi_s\beta}\right)\mathbf R_{nn}^{-1}\vec a\\
-&= \frac{\mathbf R_{nn}^{-1}\vec a}{1 + \phi_s\beta}.
+&= \left(1 - \frac{\phi_s\beta}{1+\phi_s\beta}\right)\mathbf R_{nn}^{-1}\vec a
+= \frac{\mathbf R_{nn}^{-1}\vec a}{1 + \phi_s\beta}.
 \end{aligned}$$</p>
-<p>Multiplying by $\phi_s$ and factoring out $\vec w_{\mathrm{MVDR}} = \mathbf R_{nn}^{-1}\vec a / \beta$ proves the classic decomposition: the multichannel Wiener filter factors identically into a <strong>distortionless MVDR spatial beamformer cascaded with a real scalar Wiener post-filter</strong> (<a href="05_beamforming.html#sec-5-5-1">Chapter 5 §5.5.1</a>):</p>
+<p>Multiplying both sides by $\phi_s$ and inserting $\beta/\beta$ to factor out $\vec w_{\mathrm{MVDR}} = \mathbf R_{nn}^{-1}\vec a / \beta$:</p>
+<p>$$\vec w_{\mathrm{W}} = \mathbf R_{xx}^{-1}(\phi_s\vec a) = \frac{\phi_s\beta}{1 + \phi_s\beta}\cdot\frac{\mathbf R_{nn}^{-1}\vec a}{\beta} = \left(\frac{\mathrm{SINR}_{\mathrm{MVDR}}}{1 + \mathrm{SINR}_{\mathrm{MVDR}}}\right)\vec w_{\mathrm{MVDR}},$$</p>
+<p>which proves the classic decomposition: the multichannel Wiener filter factors identically into a <strong>distortionless MVDR spatial beamformer cascaded with a real scalar Wiener post-filter</strong> (<a href="05_beamforming.html#sec-5-5-1">Chapter 5 §5.5.1</a>):</p>
 <p id="eq-0-42" class="equation-anchor">$$\begin{aligned}
 \vec w_{\mathrm{W}} &= \mathbf R_{xx}^{-1}\vec r_{xs},\\
 \mathbb{E}\!\bigl[(s - \vec w_{\mathrm{W}}^H\vec x)\vec x^H\bigr] &= \vec 0^\top,\\
@@ -1973,12 +2053,13 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 \mathrm{SINR}_{\mathrm{MVDR}} &= \phi_s\vec a^H\mathbf R_{nn}^{-1}\vec a.
 \end{aligned}\tag{0-42}$$</p>
 <p><strong>3. Kalman Filter and Joseph Stabilized Covariance Update</strong> (<a href="06_aec.html#sec-6-6-5">Chapter 6 §6.6.5</a> and <a href="09_source-tracking.html#sec-9-2">Chapter 9 §9.2</a>)</p>
-<p><strong>Prerequisite Refresher: 1D Scalar Kalman "Precision Addition" Warm-Up</strong>. Before stepping into matrix recursions, consider fusing two independent noisy scalar estimates of the same static position: prior prediction $\hat s^-$ (variance $P^-$) and new sensor measurement $z$ (variance $R$). Inverse variances ($1/P^-$ and $1/R$) measure each source's <strong>information precision</strong>; weighting inversely by variance yields:</p>
+<p><strong>Prerequisite Refresher: 1D Scalar Kalman "Precision Addition" Warm-Up</strong>. Before stepping into matrix recursions, consider fusing two independent noisy scalar estimates of the same static position: prior prediction $\hat s^-$ (variance $P^-$) and new sensor measurement $z$ (variance $R$). Inverse variances ($1/P^-$ and $1/R$) measure each source's <strong>information precision</strong>; weighting <strong>inversely by variance (proportionally to precision)</strong> gives:</p>
 <p>$$\begin{aligned}
 K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
-\hat s^+ &= \hat s^- + K(z - \hat s^-),\qquad
-\frac{1}{P^+} = \frac{1}{P^-} + \frac{1}{R}.
+\hat s^+ &= (1 - K)\hat s^- + K z = \hat s^- + K(z - \hat s^-).
 \end{aligned}$$</p>
+<p>Applying uncorrelated variance addition (Eq. (0-3)) verifies precision addition directly:</p>
+<p>$$P^+ = (1 - K)^2 P^- + K^2 R = \frac{R^2 P^- + (P^-)^2 R}{(P^- + R)^2} = \frac{P^- R}{P^- + R} \;\Longrightarrow\; \frac{1}{P^+} = \frac{1}{P^-} + \frac{1}{R}.$$</p>
 <p>Check both limits: when the sensor is razor-sharp ($R \to 0$), $K \to 1$ (trust the new reading); when the sensor is very noisy ($R \to \infty$), $K \to 0$ (stick with the prediction), and fused precision always exceeds either source alone. The matrix Kalman filter generalizes this exact precision-addition law to vector states.</p>
 <p>Consider a linear-Gaussian state-space model with transition $\vec s_t = \mathbf F\vec s_{t-1} + \vec w_t$ ($\vec w_t \sim \mathcal N(\vec 0, \mathbf Q)$) and observation $\vec z_t = \mathbf H\vec s_t + \vec v_t$ ($\vec v_t \sim \mathcal N(\vec 0, \mathbf R)$), where process noise, measurement noise, and prior errors are mutually independent. Four steps derive the entire recursion cleanly:</p>
 <ol>
@@ -1998,12 +2079,15 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
    &\quad - \mathbf P_{t|t-1}\mathbf H^\top\mathbf K^\top + \mathbf K\mathbf S_t\mathbf K^\top.
    \end{aligned}$$</p>
 <ol start="4">
-<li><strong>Completing the matrix square for the optimal gain (no matrix calculus required)</strong>: Assuming $\mathbf S_t \succ \mathbf 0$, define the candidate gain $\mathbf K_t \triangleq \mathbf P_{t|t-1}\mathbf H^\top\mathbf S_t^{-1}$, which satisfies $\mathbf K_t\mathbf S_t = \mathbf P_{t|t-1}\mathbf H^\top$ and $\mathbf S_t\mathbf K_t^\top = \mathbf H\mathbf P_{t|t-1}$. Rewriting Step 3 directly as a completed quadratic form gives:</li>
+<li><strong>Completing the matrix square for the optimal gain (no matrix calculus required)</strong>: Assuming $\mathbf S_t \succ \mathbf 0$, define the candidate gain $\mathbf K_t \triangleq \mathbf P_{t|t-1}\mathbf H^\top\mathbf S_t^{-1}$, which satisfies $\mathbf K_t\mathbf S_t = \mathbf P_{t|t-1}\mathbf H^\top$ and $\mathbf S_t\mathbf K_t^\top = \mathbf H\mathbf P_{t|t-1}$. Subtracting and adding $\mathbf K_t\mathbf S_t\mathbf K_t^\top$ in Step 3 completes the matrix square directly:</li>
 </ol>
 <p>$$\begin{aligned}
    \mathbf P_{t|t}(\mathbf K)
    &= \mathbf P_{t|t-1} - \mathbf K\mathbf S_t\mathbf K_t^\top
    - \mathbf K_t\mathbf S_t\mathbf K^\top + \mathbf K\mathbf S_t\mathbf K^\top\\
+   &= \mathbf P_{t|t-1} - \mathbf K_t\mathbf S_t\mathbf K_t^\top\\
+   &\quad + \bigl(\mathbf K\mathbf S_t\mathbf K^\top - \mathbf K\mathbf S_t\mathbf K_t^\top
+   - \mathbf K_t\mathbf S_t\mathbf K^\top + \mathbf K_t\mathbf S_t\mathbf K_t^\top\bigr)\\
    &= \bigl(\mathbf P_{t|t-1} - \mathbf K_t\mathbf S_t\mathbf K_t^\top\bigr)\\
    &\quad + (\mathbf K - \mathbf K_t)\mathbf S_t(\mathbf K - \mathbf K_t)^\top.
    \end{aligned}$$</p>
@@ -2032,7 +2116,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-7-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-7-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-7-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-7-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-5-4">0.5.4 3D Diffuse-Field Spatial Coherence and $\operatorname{sinc}$ Derivation</h3>
 <p>When modeling reverberant room noise (<a href="05_beamforming.html#sec-5-1">Chapter 5 §5.1</a> and <a href="14_spatial-wearable-arrays.html#sec-14-8">Chapter 14 §14.8</a>), a 3D isotropic diffuse field treats ambient sound as a superposition of uncorrelated equal-power plane waves arriving uniformly from every solid angle $\Omega = (\vartheta, \alpha)$ on the unit sphere $S^2$. Why does the spatial coherence between two omnidirectional microphones separated by $d = \|\vec r_i - \vec r_j\|_2$ at wavenumber $\kappa = 2\pi f/c$ simplify to a $\operatorname{sinc}$ function?</p>
 <p>First picture the spherical area element $\mathrm{d}\Omega = \sin\vartheta\,\mathrm{d}\vartheta\,\mathrm{d}\alpha$: at colatitude $\vartheta$, the horizontal circle of latitude has radius $\sin\vartheta$, so a small azimuthal step traces arc length $\sin\vartheta\,\mathrm{d}\alpha$; multiplying by the meridian step $\mathrm{d}\vartheta$ gives the surface patch area, integrating over the whole sphere to $\int_0^{2\pi}\mathrm{d}\alpha\int_0^\pi\sin\vartheta\,\mathrm{d}\vartheta = 4\pi$.</p>
-<p>Because a 3D diffuse field arrives isotropically with equal power from every direction and has no preferred axis, we may choose the spherical north pole $+z$ directly along the line connecting the two microphones. A plane wave arriving at colatitude $\vartheta$ then produces phase shift $\kappa d\cos\vartheta$ between the two microphones. Substituting $x = \cos\vartheta$ ($\mathrm{d}x = -\sin\vartheta\,\mathrm{d}\vartheta$, mapping $\vartheta = 0 \to \pi$ onto $x = +1 \to -1$ and canceling the minus sign when flipping limits) gives:</p>
+<p>Because a 3D diffuse field arrives isotropically with equal power from every direction and has no preferred axis, we may choose the spherical north pole $+z$ directly along the line connecting the two microphones. A single plane wave at colatitude $\vartheta$ then produces inter-microphone phase factor $e^{\mathrm{j}\kappa d\cos\vartheta}$. Because plane waves from distinct directions $\Omega \neq \Omega'$ are statistically uncorrelated, all cross-direction terms vanish inside $\mathbb{E}[x_1 x_2^*]$, leaving only same-direction phase factors weighted uniformly by $1/(4\pi)$; normalizing by single-mic power turns spatial coherence into the unit-sphere average of $e^{\mathrm{j}\kappa d\cos\vartheta}$. Substituting $x = \cos\vartheta$ ($\mathrm{d}x = -\sin\vartheta\,\mathrm{d}\vartheta$, mapping $\vartheta = 0 \to \pi$ onto $x = +1 \to -1$ and canceling the minus sign when flipping limits) gives:</p>
 <p id="eq-0-44" class="equation-anchor">$$\begin{aligned}
 \gamma_{\mathrm{3D}}(f)
 &= \frac{1}{4\pi}\int_0^{2\pi}\mathrm{d}\alpha\int_0^\pi e^{\mathrm{j}\kappa d\cos\vartheta}\sin\vartheta\,\mathrm{d}\vartheta\\
@@ -2043,6 +2127,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 &= \operatorname{sinc}\!\left(\frac{2fd}{c}\right)\qquad
 \left(\operatorname{sinc}(u) \triangleq \frac{\sin(\pi u)}{\pi u}\right).
 \end{aligned}\tag{0-44}$$</p>
+<p>Verify the final substitution explicitly: plugging in $\kappa = 2\pi f/c$ gives $\kappa d = \frac{2\pi f d}{c} = \pi\left(\frac{2fd}{c}\right)$, so $\frac{\sin(\kappa d)}{\kappa d} = \frac{\sin(\pi u)}{\pi u} = \operatorname{sinc}(u)$ with $u = 2fd/c$. Watch out for a classic Python coding bug: NumPy's <code>np.sinc(u)</code> uses this exact normalized $\frac{\sin(\pi u)}{\pi u}$ convention, so pass <code>np.sinc(2 * f * d / c)</code> directly—avoid multiplying an extra $\pi$ as <code>np.sinc(kappa * d)</code>, which shifts the first zero down to $1/\pi$ of its true frequency.</p>
 <p>Check physical limits: as $d \to 0$ or $f \to 0$, $\gamma_{\mathrm{3D}} \to 1$ (long low-frequency waves arrive nearly in phase across nearby microphones, making diffuse noise strongly correlated); the first spatial zero occurs right at half-wavelength spacing $d = \lambda/2$ ($\kappa d = \pi$).</p>
 <p><strong>Three-frequency $d = 4\ \mathrm{cm}$ diffuse-field check</strong> ($c = 343\ \mathrm{m/s}$, dimensionless $u = 2fd/c$):</p>
 <ul>
@@ -2305,7 +2390,8 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </table></div>
 <p><a id="e00-01"></a></p>
 <span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3a2a44e31a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3361f27e71">E00-01: Spherical/AES69 Coordinate Transforms, Direction Cosines, and Second-Order Fresnel Path-Difference Approximation</h3>
-<p><strong>Problem.</strong> (1) Given book planar-array coordinates $\theta_{\mathrm{book}} = 30^\circ$, elevation $\phi_{\mathrm{el}} = 45^\circ$, and range $r = 1.5\ \mathrm{m}$, compute the SH counterclockwise azimuth $\alpha$, colatitude $\vartheta$, AES69/SOFA angles $(\phi_{\mathrm{SOFA}}, \delta_{\mathrm{SOFA}})$, book Cartesian position $\vec p$, and AmbiX/SOFA local Cartesian position $\vec p_{\mathrm{AmbiX}}$; then use the spherical law of cosines to find the spatial angle $\gamma$ to a second direction $(\theta_2, \phi_{\mathrm{el},2}) = (-60^\circ, 0^\circ)$.</p>
+<p><strong>Problem.</strong> <em>First-pass pacing note: on your first pass through Gate 1B, focus on the book Cartesian position $\vec p$, spherical angle $\gamma$ in part (1), and all of part (2)'s Fresnel check; the SH and AES69/SOFA four-frame conversions rely on <a href="18_appendix-advanced-math.html#sec-18-1-1">Appendix C §18.1.1</a> and can wait until Chapters 5 and 14.</em></p>
+<p>(1) Given book planar-array coordinates $\theta_{\mathrm{book}} = 30^\circ$, elevation $\phi_{\mathrm{el}} = 45^\circ$, and range $r = 1.5\ \mathrm{m}$, compute the SH counterclockwise azimuth $\alpha$, colatitude $\vartheta$, AES69/SOFA angles $(\phi_{\mathrm{SOFA}}, \delta_{\mathrm{SOFA}})$, book Cartesian position $\vec p$, and AmbiX/SOFA local Cartesian position $\vec p_{\mathrm{AmbiX}}$; then use the spherical law of cosines to find the spatial angle $\gamma$ to a second direction $(\theta_2, \phi_{\mathrm{el},2}) = (-60^\circ, 0^\circ)$.</p>
 <p>(2) At $c = 343\ \mathrm{m/s}$, $f = 3430\ \mathrm{Hz}$, and linear aperture $D = 0.20\ \mathrm{m}$, calculate the Fraunhofer boundary $r_{\mathrm{F}}$, and compare the exact path difference, first-order plane-wave error, and second-order Fresnel phase error for a near-field source at $r = 0.50\ \mathrm{m}$, $\theta = 30^\circ$ arriving at $x_m = +0.10\ \mathrm{m}$.</p>
 <p><strong>Solution.</strong> Applying <a href="18_appendix-advanced-math.html#sec-18-1-1">Appendix C §18.1.1</a> Eq. (18-1) and Eqs. (0-5)–(0-7) of this chapter:</p>
 <ul>
@@ -2465,7 +2551,8 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </ul>
 <p><a id="e00-08"></a></p>
 <span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-50" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b73da58296" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c878f90061">E00-08: Sherman–Morrison–Woodbury Inversion Lemma, Rank-One Covariance Update, and Block Schur-Complement Determinant</h3>
-<p><strong>Problem.</strong> Let $\mathbf R = \mathbf I_3 + 2\vec u\vec u^H$ with $\vec u = [1, \mathrm{j}, -1]^\top$: (1) write $\mathbf R$ explicitly, compute $\mathbf R^{-1}$ via Eq. (0-24), and find the interferer compression ratio $\|\mathbf R^{-1}\vec u\|_2 / \|\vec u\|_2$; (2) partition $\mathbf R$ into top-left $2\times 2$ block $\mathbf A_{11}$ and scalar $a_{22}$, compute Schur complement $S$, and verify $\det\mathbf R = \det(\mathbf A_{11})\cdot S = 1 + 2\|\vec u\|_2^2$ (<a href="18_appendix-advanced-math.html#sec-18-3-2">Appendix C §18.3.2</a> Eq. (18-5)).</p>
+<p><strong>Problem.</strong> <em>First-pass pacing note: on your first pass through Gate 2A, completing part (1) (rank-one Woodbury inverse and interferer null depth) is sufficient; part (2)'s block Schur-complement determinant relies on <a href="18_appendix-advanced-math.html#sec-18-3-2">Appendix C §18.3.2</a> and can be deferred until needed.</em></p>
+<p>Let $\mathbf R = \mathbf I_3 + 2\vec u\vec u^H$ with $\vec u = [1, \mathrm{j}, -1]^\top$: (1) write $\mathbf R$ explicitly, compute $\mathbf R^{-1}$ via Eq. (0-24), and find the interferer compression ratio $\|\mathbf R^{-1}\vec u\|_2 / \|\vec u\|_2$; (2) partition $\mathbf R$ into top-left $2\times 2$ block $\mathbf A_{11}$ and scalar $a_{22}$, compute Schur complement $S$, and verify $\det\mathbf R = \det(\mathbf A_{11})\cdot S = 1 + 2\|\vec u\|_2^2$ (<a href="18_appendix-advanced-math.html#sec-18-3-2">Appendix C §18.3.2</a> Eq. (18-5)).</p>
 <p><strong>Solution.</strong> Form the outer product $\vec u\vec u^H$ and covariance $\mathbf R$:</p>
 <p>$$\begin{aligned}
 \vec u\vec u^H &= \begin{bmatrix}1 & -\mathrm{j} & -1\\ \mathrm{j} & 1 & -\mathrm{j}\\ -1 & \mathrm{j} & 1\end{bmatrix},\\

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 10 章 · 工程实现、评测与产业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="107b893fe157"><style>
+<meta name="source-digest" content="586b84908ad2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -550,11 +550,53 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><strong>标准对称 WOLA 的稳态结构延迟等于整窗长 $N$</strong>：在<a href="00_math-foundations.html#sec-0-2-4">第 0 章 §0.2.4</a> 式(0-16)的对称 WOLA（如 $\sqrt{\mathrm{Hann}}$ 或双 Hann COLA）中，分析与合成窗均跨完整 $N$ 点并在两端平滑衰减至零。</p>
 <p>每新到 $H=128$ 个样本（$T_{\mathrm{hop}}=8\ \mathrm{ms}$），虽可拼上环形缓冲里 $N-H=384$ 个旧样本完成变换滤波，但这批新样本处于当前帧右端衰减边沿，必须等待后续 $N/H-1=3$ 帧（额外 $24\ \mathrm{ms}$）依次滑过并加权重叠相加，才能精确还原输出。因此稳态结构延迟为</p>
 <p>$$T_{\mathrm{WOLA}}=\frac{H+(N-H)}{f_s}=\frac{N}{f_s}=32\ \mathrm{ms},$$</p>
-<p>而非单帧移 $8\ \mathrm{ms}$。保持 $H=8\ \mathrm{ms}$ 不变而将窗长 $N$ 从 $32\ \mathrm{ms}$ 缩至 $16\ \mathrm{ms}$，延迟会直接减少 $16\ \mathrm{ms}$，代价是频率分辨率变粗、混响覆盖变短。若网络还向右偷看 $K_{\mathrm{look}}$ 个未来帧，则会再叠加 $K_{\mathrm{look}}H/f_s$。</p>
+<p>而非单帧移 $8\ \mathrm{ms}$。初学时常疑惑：“既然第 0 帧（$8\ \mathrm{ms}$）就已经算过新样本 $x[0]$ 了，为什么不能此刻就播出来？”追踪单个样本 $x[0]$（$t=0$ 到达）的一生即可一眼看清：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（帧号 / 收齐时刻）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">帧号</th>
+<th scope="col" style="text-align: right;">收齐时刻</th>
+<th scope="col">本帧覆盖采样范围</th>
+<th scope="col">$x[0]$ 在窗内位置与状态</th>
+<th scope="col">能否输出 $x[0]$？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">第 0 帧</td>
+<td style="text-align: right;">$8\ \mathrm{ms}$</td>
+<td>$[-384,128)$</td>
+<td>位于右端衰减边沿（索引 $384$），仅乘上第 $1$ 份微弱窗权</td>
+<td>否（振幅严重偏小）</td>
+</tr>
+<tr>
+<td style="text-align: right;">第 1 帧</td>
+<td style="text-align: right;">$16\ \mathrm{ms}$</td>
+<td>$[-256,256)$</td>
+<td>移至窗中心附近（索引 $256$），累加第 $2$ 份窗权</td>
+<td>否（仍缺后两帧叠加）</td>
+</tr>
+<tr>
+<td style="text-align: right;">第 2 帧</td>
+<td style="text-align: right;">$24\ \mathrm{ms}$</td>
+<td>$[-128,384)$</td>
+<td>移至左半窗（索引 $128$），累加第 $3$ 份窗权</td>
+<td>否（仍缺末帧补齐）</td>
+</tr>
+<tr>
+<td style="text-align: right;">第 3 帧</td>
+<td style="text-align: right;">$32\ \mathrm{ms}$</td>
+<td>$[0,512)$</td>
+<td>抵达左端（索引 $0$），累加第 $4$ 份窗权，四帧窗权平方和精确等于 $1$</td>
+<td><strong>是（完整还原交付）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>保持 $H=8\ \mathrm{ms}$ 不变而将窗长 $N$ 从 $32\ \mathrm{ms}$ 缩至 $16\ \mathrm{ms}$，延迟会直接减少 $16\ \mathrm{ms}$，代价是频率分辨率变粗、混响覆盖变短。若网络还向右偷看 $K_{\mathrm{look}}$ 个未来帧，则会再叠加 $K_{\mathrm{look}}H/f_s$。</p>
 </li>
 <li>
 <p><strong>仅分析、重叠保留与非对称短合成窗可以缩短结构延迟</strong>：后端若只消费频域特征（如 DOA、VAD、KWS），收齐当前帧移的 $H$ 个新样本即可计算特征。仅考虑分块等待时，延迟低至 $T_{\mathrm{hop}}=8\ \mathrm{ms}$。</p>
-<p>采用<a href="06_aec.html#sec-6-2-1">重叠保留法（OLS）</a>做线性 FIR 滤波时，设滤波器长 $L$ 点，须满足 $H\le N-L+1$，才能把每次 $N$ 点逆变换的末尾 $H$ 点直接作为无混叠输出。其分块等待也可低至一个帧移，滤波器自身的延迟另计。</p>
+<p>采用<a href="06_aec.html#sec-6-2-1">重叠保留法（OLS）</a>做线性 FIR 滤波时，设滤波器长 $L$ 点，须满足 $H\le N-L+1$，才能把每次 $N$ 点逆变换的末尾 $H$ 点直接作为无混叠输出。与对称 WOLA 需要等待后续帧把渐弱窗权叠加凑回 $1$ 不同，OLS 不做加窗重叠相加，而是用前面已缓存的 $N-H\ge L-1$ 个旧样本吸收循环卷积卷绕伪影，逆变换后直接截出末尾 $H$ 个无混叠新点立刻交付，因此分块等待可低至一个帧移，滤波器自身的群延迟另计。</p>
 <p>Mauler 与 Martin 的非对称低延迟窗对保留长历史分析窗，并把合成窗限制在最新的 $M_s\ll N$ 点，结构延迟可降至 $M_s/f_s$。</p>
 <p>若缩短历史分析窗后仍满足各自的滤波或重构条件，稳态分块延迟可以保持原值，频率分辨率则会降低。</p>
 </li>
@@ -595,7 +637,7 @@ $$</p>
 <li><strong>ADC/DAC 内部数字滤波群延迟</strong>：按器件型号、采样率、滤波模式和频带查表。例如 <a href="https://www.ti.com/lit/ds/symlink/tlv320adc6140.pdf">TI TLV320ADC6140 数据手册</a>表 26、34、40 分别给出 $48/44.1\ \mathrm{kHz}$ 下的线性相位、低延迟与超低延迟群延迟，典型值为 $17.1/f_s$、$7.7/f_s$ 与 $4.1/f_s$。这些典型值的表征频带分别到 $0.454f_s$、$0.365f_s$ 与 $0.325f_s$，幅频通带须按同一表的通带纹波另查。表 23、31、37 在 $16/14.7\ \mathrm{kHz}$ 下对应给出 $15.7/f_s$、$7.6/f_s$ 与 $4.3/f_s$。播放侧的 <a href="https://www.ti.com/lit/ds/symlink/pcm5102a.pdf">PCM510xA 数据手册</a>表 8 给出低延迟滤波群延迟 $3.5/f_s$。</li>
 </ul>
 <p><strong>端到端硬件加算法延迟手算示例。</strong> 考察 $f_s=16\ \mathrm{kHz}$、$N=512$（$32\ \mathrm{ms}$）、帧移 $H=128$（$T_{\mathrm{hop}}=8.00\ \mathrm{ms}$）的对称 WOLA 前端：输入 DMA 乒乓半块对齐帧移，单帧计算耗时 $T_{\mathrm{comp}}=3.50\ \mathrm{ms}\lt T_{\mathrm{hop}}$，调度抖动忽略。下表对比<strong>异步上行交付</strong>（算完即送 ASR 或网络队列）与<strong>同步乒乓双缓冲回放</strong>（经同节拍 TX DMA 送 DAC）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（延迟环节 / 异步上行 (ms)）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（延迟环节 / 异步上行 (ms)）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">延迟环节</th>
@@ -645,7 +687,7 @@ $$</p>
 </table></div>
 <p>核对上表需把握两条记账规则。第一，不要重复计算首帧移：输入 DMA 攒满 $H=128$ 点（$8.00\ \mathrm{ms}$）正是对称 WOLA 结构延迟 $T_{\mathrm{WOLA}}=32.00\ \mathrm{ms}$ 里的首帧移，其余 $(N-H)/f_s=24.00\ \mathrm{ms}$ 才是重叠相加的后续等待。</p>
 <p>第二，分清<strong>异步上行</strong>与<strong>同步乒乓缓冲</strong>中计算耗时的去向：异步上行一算完即可推给下游，因此 $T_{\mathrm{comp}}=3.50\ \mathrm{ms}$ 直接计入总延迟（$36.48\ \mathrm{ms}$）。</p>
-<p>在同步乒乓双缓冲中，只要满足 $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$，计算耗时就会被整个 $8.00\ \mathrm{ms}$ 的输出乒乓窗吸收——到 TX DMA 切换为 $40.98\ \mathrm{ms}$，加 DAC 为 $41.20\ \mathrm{ms}$——不要把 $3.50\ \mathrm{ms}$ 和 $8.00\ \mathrm{ms}$ 重复相加（回调时间戳对照见 <a href="#e10-17">E10-17</a>）。</p>
+<p>在同步乒乓双缓冲中，TX DMA 同样配了 Ping/Pong 两只交替抽屉：当 DAC 正在按硬件时钟匀速播完上一只抽屉里的 $8.00\ \mathrm{ms}$ 音频时，DSP 在这整整 $8.00\ \mathrm{ms}$ 内算完当前帧（耗时 $3.50\ \mathrm{ms}$）并写入另一只空抽屉待命，必须等到下一个 $8.00\ \mathrm{ms}$ 换屉节拍才开始送往 DAC。只要满足 $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$，计算耗时就会被整个 $8.00\ \mathrm{ms}$ 的输出乒乓窗完全吸收——到 TX DMA 切换为 $40.98\ \mathrm{ms}$，加 DAC 为 $41.20\ \mathrm{ms}$——不要把 $3.50\ \mathrm{ms}$ 和 $8.00\ \mathrm{ms}$ 重复相加（回调时间戳对照见 <a href="#e10-17">E10-17</a>）。</p>
 <p>在提交正式工程测试报告时，不宜只报一个笼统的“平均延迟”。稳态运行阶段至少应给出中位数（$\mathrm{p50}$）与长尾分位数（如 $\mathrm{p95}$、$\mathrm{p99}$）、有效测量样本数、测试总时长及分位数插值定义（小样本下最近秩与线性插值的差异见第 11 章练习 <a href="11_selection-guide.html#e11-04">E11-04</a>）。</p>
 <p>模型冷启动开销（文件读取、计算图编译、内存池分配与首帧状态预热）需与稳态流式指标单独建表；同时须注明测量起止物理位置（如声压到达麦克风振膜至模拟输出首波，或驱动回调入口至首个 ASR 词元产出）以及设备电源策略与并发负载模式。</p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-1-2">10.1.2 实时回调的期限与数据搬运</h3>
@@ -667,7 +709,7 @@ $$</p>
 <p><img alt="图106：实时音频无锁管线与 DMA 乒乓双缓冲架构" src="../figures/fig106_realtime_lockfree_dma.png" onerror="this.alt+='（图缺失）'" /></p>
 <p><a href="../figures/fig106_realtime_lockfree_dma.png">查看原尺寸图 106（实时音频管线）</a></p>
 <p>结合图 106 从左到右可以同时核对硬件与软件三层边界：左侧是 DMA 乒乓双缓冲与高优先级中断服务（ISR）回调域，中间是依靠原子读写索引隔开的 SPSC 无锁环形队列，右侧则是运行在定长内存与帧移期限内的 DSP 实时工作线程及低优先级异步遥测旁路。重点盯紧左侧红虚线标出的 <strong><code>Cache 一致性边界</code></strong>，下表三项操作缺一不可：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（通路与边界 / 硬件现场发生什么）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（通路与边界 / 硬件现场发生什么）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">通路与边界</th>
@@ -705,7 +747,7 @@ $$</p>
 <li><strong>声学往返总偏移（播放缓冲 → 扬声器 → 空气 → 麦克风 → 采集缓冲）</strong>：在播放索引 $n_{\mathrm{out}}$ 注入 $20\ \mathrm{ms}$、$900$～$4500\ \mathrm{Hz}$ 线性扫频脉冲，对去均值录得片段做归一化互相关定位峰值 $n_{\mathrm{in}}$（无外放对照最大相关 $0.109$，有声试次最低相关 $0.659$）。在 $128$ 点回调下 $20$ 次偏移中位数为 $5103$ 点即 $106.31\ \mathrm{ms}$（重开同参数流测得 $105.60\ \mathrm{ms}$，反映流启动相位轻微波动）；在 $480$ 点回调下为 $5555$ 点即 $115.73\ \mathrm{ms}$。</li>
 <li><strong>正向转发时间戳配对与“差分消偏”核验（采集 → 软件延迟线 → 播放）</strong>：单次绝对测量往往把空气飞行时间、系统隐藏缓冲和驱动上报偏置混在一锅里，很难拆清谁多报了谁。这个实验的巧妙之处在于<strong>交替插入两档已知软件延迟</strong>——在同一条 $128$ 点双工流中，把首次录得的探测片段交替经过 $60\ \mathrm{ms}$（$2880$ 点）与 $100\ \mathrm{ms}$（$4800$ 点）软件缓冲转发二次外放，再对比两档之差：</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（插入软件缓冲 / 试次）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（插入软件缓冲 / 试次）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">插入软件缓冲</th>
@@ -749,7 +791,7 @@ $$</p>
 <li>流启动后先做一轮静音底噪与正弦扫频自检，核查各通道本底谱平坦度、幅相一致性以及大声压下是否存在未知压缩，确认拿到未污染的脉冲编码调制（Pulse-Code Modulation，PCM）波形后再送入自研前端。</li>
 </ol>
 <p>综合上述数据依赖与实时约束，整机模块接入时的接口检查清单如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（模块 / 启用条件）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（模块 / 启用条件）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:10em">模块</th>
@@ -843,8 +885,15 @@ $$</p>
 <p>$$\mathrm{SINAD}\approx 6.02\,\mathrm{ENOB}+1.76\ \mathrm{dB}.$$</p>
 <p>下面用一套完整数字跑一遍 <strong>MEMS → PGA → ADC 串联增益树</strong>，先假设各环节统一为同带宽未计权口径以便直接加减分贝。取一只模拟 MEMS 麦克风，灵敏度 $-38\ \mathrm{dBV/Pa}$，即 $94\ \mathrm{dB\ SPL}$ 下输出 $12.59\ \mathrm{mV}_{\mathrm{rms}}$。</p>
 <p>这颗麦的本底噪声 $\mathrm{EIN}=28\ \mathrm{dB\ SPL}$，比 $94\ \mathrm{dB\ SPL}$ 低 $66\ \mathrm{dB}$，对应噪声电压 $-104\ \mathrm{dBV}$ 即 $6.31\ \mu\mathrm{V}_{\mathrm{rms}}$；其过载点 $\mathrm{AOP}=126\ \mathrm{dB\ SPL}$，高出 $94\ \mathrm{dB\ SPL}$ 共 $32\ \mathrm{dB}$，对应输出 $-6\ \mathrm{dBV}$ 即 $0.501\ \mathrm{V}_{\mathrm{rms}}$。</p>
-<p>后级接满幅电压 $1.0\ \mathrm{V}_{\mathrm{rms}}$（$0\ \mathrm{dBV}$）、$\mathrm{ENOB}=14.5$ 的 ADC，由上式得 $\mathrm{SINAD}\approx 89.05\ \mathrm{dB}$，对应底噪 $-89.05\ \mathrm{dBFS}$。把两种 PGA 增益放进同一声压标尺对照：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（PGA 增益设定 / ADC 满幅对应声压）" aria-description="可横向滚动"><table>
+<p>后级接满幅电压 $1.0\ \mathrm{V}_{\mathrm{rms}}$（$0\ \mathrm{dBV}$）、$\mathrm{ENOB}=14.5$ 的 ADC，由上式得 $\mathrm{SINAD}\approx 89.05\ \mathrm{dB}$，对应底噪 $-89.05\ \mathrm{dBFS}$。以 $G_{\mathrm{PGA}}=+6\ \mathrm{dB}$ 为例，按四步算清满幅天花板与合并等效底噪：</p>
+<ol>
+<li><strong>ADC 满幅对应声压</strong>：$0\ \mathrm{dBV}$ 满幅折回麦端为 $-G_{\mathrm{PGA}}\ \mathrm{dBV}$，相对 $94\ \mathrm{dB\ SPL}$（$-38\ \mathrm{dBV}$）高出 $38-G_{\mathrm{PGA}}\ \mathrm{dB}$，故 $\mathrm{SPL}_{\mathrm{FS}}=94+(38-G_{\mathrm{PGA}})=132-G_{\mathrm{PGA}}\ \mathrm{dB\ SPL}$——$G_{\mathrm{PGA}}=+6\ \mathrm{dB}$ 时恰为 $126.0\ \mathrm{dB\ SPL}$，$+18\ \mathrm{dB}$ 时降至 $114.0\ \mathrm{dB\ SPL}$；</li>
+<li><strong>麦底噪落入 ADC 位置</strong>：$-104\ \mathrm{dBV}+G_{\mathrm{PGA}}$，两档分别落到 $-98.0\ \mathrm{dBFS}$ 与 $-86.0\ \mathrm{dBFS}$；</li>
+<li><strong>两路独立底噪按线性功率叠加</strong>：在 $+6\ \mathrm{dB}$ 档，合并数字底噪为 $10\log_{10}\!\bigl(10^{-98/10}+10^{-89.05/10}\bigr)=10\log_{10}\!\bigl(1.585\times 10^{-10}+1.245\times 10^{-9}\bigr)\approx -88.53\ \mathrm{dBFS}$；</li>
+<li><strong>折回系统等效输入声压级</strong>：$\mathrm{EIN}_{\mathrm{sys}}=126.0+(-88.53)\approx 37.5\ \mathrm{dB\ SPL}$（同理 $+18\ \mathrm{dB}$ 档合并底噪为 $10\log_{10}(10^{-86/10}+10^{-89.05/10})\approx -84.25\ \mathrm{dBFS}$，折回 $114.0-84.25\approx 29.7\ \mathrm{dB\ SPL}$）。</li>
+</ol>
+<p>把两种 PGA 增益放进同一声压标尺对照：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（PGA 增益设定 / ADC 满幅对应声压）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">PGA 增益设定</th>
@@ -872,7 +921,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>这个算例一眼暴露出“两头顾不上”的瓶颈：要同时无损覆盖 $28$～$126\ \mathrm{dB\ SPL}$ 这 $98\ \mathrm{dB}$ 的跨度，单纯靠拧 PGA 旋钮永远顾此失彼，必须选用动态范围 $\ge 104\ \mathrm{dB}$（$\mathrm{ENOB}\gtrsim 17$）的高性能音频 ADC，或在前端引入双增益通道。实际查器件手册时还需注意口径对齐：麦克风 A 计权 EIN 不能直接与未计权 ADC 指标相减，名义 24 位接口本身也不自动代表低底噪。</p>
-<p><strong>声腔亥姆霍兹谐振、防水透气膜与机壳前驱波（全书唯一主讲处）。</strong> 裸麦装配进整机外壳后，开孔通道与硅胶套前腔会构成微型亥姆霍兹共鸣器（Helmholtz resonator；<a href="03_array-geometry.html#sec-3-4-2">第 3 章 §3.4.2</a> 与<a href="11_selection-guide.html#sec-11-4">第 11 章 §11.4</a> 均统一回指本节口径）。设声速为 $c$、导音孔截面积为 $S=\pi d^2/4$、有效声学通道长度为 $L_{\mathrm{eff}}$（含端口末端修正）、振膜前死腔容积为 $V$，其一阶谐振频率为</p>
+<p><strong>声腔亥姆霍兹谐振、防水透气膜与机壳前驱波（全书唯一主讲处）。</strong> 裸麦装配进整机外壳后，开孔通道与硅胶套前腔会构成微型亥姆霍兹共鸣器（Helmholtz resonator；<a href="03_array-geometry.html#sec-3-4-2">第 3 章 §3.4.2</a> 与<a href="11_selection-guide.html#sec-11-4">第 11 章 §11.4</a> 均统一回指本节口径）。它的物理画面与对着空汽水瓶口吹气发声完全一样：导音孔里来回震荡的那一小段空气柱充当“质量块”（孔越细越长，等效空气质量越大），孔后振膜前方的密闭死腔充当受压回弹的“空气弹簧”（容积越大，弹簧越软），因此长窄通道配大死腔会让谐振频率显著下移。设声速为 $c$、导音孔截面积为 $S=\pi d^2/4$、有效声学通道长度为 $L_{\mathrm{eff}}$（含端口末端修正）、振膜前死腔容积为 $V$，其一阶谐振频率为</p>
 <p id="eq-10-3" class="equation-anchor">$$
 f_H=\frac{c}{2\pi}\sqrt{\frac{S}{V L_{\mathrm{eff}}}}.
 \tag{10-3}
@@ -886,7 +935,7 @@ $$</p>
 <p><strong>排障现场：机壳固体前驱波冲穿 AEC。</strong> 在自带大功率扬声器的智能音箱和会议机中，常会遇到怪现象：按扬声器到麦克风的物理距离对齐了空气声延迟，大音量放歌时 AEC 冲激响应主峰前方却多出一串“提前到达的毛刺”，导致残余回声怎么调步长都压不净。</p>
 <p>根源在于塑料、铝合金外壳或 PCB 中的固体弹性波速高达 $c_{\mathrm{solid}}\approx 2000$～$5000\ \mathrm{m/s}$，比空气声速快 $6$～$15$ 倍，机械振动会抢在空气直达声之前到达麦克风，留下超前“前驱伪影（precursor）”及非线性壳体共振。此外，MEMS 振膜本身具有 $-100$～$-125\ \mathrm{dBV/g}$（等效约 $65$～$90\ \mathrm{dB\ SPL/g}$）的机械加速度灵敏度——即便封死导音孔，壳体振动仍会耦合出电学回声。因此高功率外放终端必须用软性电路板（FPC）、硅胶减震套与独立密封声腔做好机电隔振。</p>
 <p><strong>多麦克风数字音频总线选型。</strong> 在数字麦克风与主控芯片互连层面，工程中主要在脉冲密度调制（Pulse-Density Modulation，PDM）、芯片间音频总线（Inter-IC Sound，I²S）、时分复用总线（Time-Division Multiplexing，TDM）、MIPI SoundWire、汽车音频总线（Automotive Audio Bus，A²B）与外置通用串行总线音频类（USB Audio Class 2.0，UAC2）之间权衡：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（总线标准 / 线缆与引脚数）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（总线标准 / 线缆与引脚数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">总线标准</th>
@@ -957,7 +1006,14 @@ $$</p>
 <p>$$
 \left(\frac{1-z^{-RM}}{1-z^{-1}}\right)^N = \left(\sum_{k=0}^{RM-1} z^{-k}\right)^N \pmod{2^B}.
 $$</p>
-<p>只要最终等效 FIR 的最大可能输出幅度严格落在 $B$ 位补码能唯一表示的区间内，模 $2^B$ 的唯一代表元就必然等于无溢出的数学真值。设位时钟为 $f_{\mathrm{PDM}}$、抽取倍数为 $R$、梳状微分延迟为 $M$（常取 $M=1$）、级联阶数为 $N$，则未缩放 $N$ 阶 CIC 滤波器的传递函数、Hogenauer 无溢出位宽 $B_{\max}$、归一化幅度响应 $|\widetilde H_{\mathrm{CIC}}(f)|$ 与线性相位群延迟 $\tau_g$ 分别为</p>
+<p>只要最终等效 FIR 的最大可能输出幅度严格落在 $B$ 位补码能唯一表示的区间内，模 $2^B$ 的唯一代表元就必然等于无溢出的数学真值。把单位圆 $z=e^{\mathrm{j}\omega}$（$\omega=2\pi f/f_{\mathrm{PDM}}$）代入单阶传递函数，分子分母各提半角因子 $e^{-\mathrm{j}\omega RM/2}$ 与 $e^{-\mathrm{j}\omega/2}$ 并套用 $e^{\mathrm{j}\theta}-e^{-\mathrm{j}\theta}=2\mathrm{j}\sin\theta$：</p>
+<p>$$
+\begin{aligned}
+H_1(e^{\mathrm{j}\omega})&=\frac{1-e^{-\mathrm{j}\omega RM}}{1-e^{-\mathrm{j}\omega}}=\frac{e^{-\mathrm{j}\omega RM/2}\bigl(e^{\mathrm{j}\omega RM/2}-e^{-\mathrm{j}\omega RM/2}\bigr)}{e^{-\mathrm{j}\omega/2}\bigl(e^{\mathrm{j}\omega/2}-e^{-\mathrm{j}\omega/2}\bigr)}=e^{-\mathrm{j}\omega(RM-1)/2}\frac{\sin(\omega RM/2)}{\sin(\omega/2)},\\
+\left|\widetilde H_{\mathrm{CIC}}(f)\right|&=\left|\frac{H_1(e^{\mathrm{j}2\pi f/f_{\mathrm{PDM}}})}{RM}\right|^N=\left|\frac{\sin(\pi fRM/f_{\mathrm{PDM}})}{RM\sin(\pi f/f_{\mathrm{PDM}})}\right|^N,
+\end{aligned}
+$$</p>
+<p>线性相位因子 $e^{-\mathrm{j}\omega N(RM-1)/2}$ 的斜率也直接给出了 $N$ 阶总群延迟 $\tau_g=N(RM-1)/(2f_{\mathrm{PDM}})$。汇总如下：设位时钟为 $f_{\mathrm{PDM}}$、抽取倍数为 $R$、梳状微分延迟为 $M$（常取 $M=1$）、级联阶数为 $N$，则未缩放 $N$ 阶 CIC 滤波器的传递函数、Hogenauer 无溢出位宽 $B_{\max}$、归一化幅度响应 $|\widetilde H_{\mathrm{CIC}}(f)|$ 与线性相位群延迟 $\tau_g$ 分别为</p>
 <p id="eq-10-4" class="equation-anchor">$$
 \begin{aligned}
 H_{\mathrm{CIC}}(z)
@@ -978,7 +1034,7 @@ $$</p>
 <p><strong>有符号与无符号输入编码位宽差异</strong>：数字 PDM 麦克风内部 ASIC 以高频位时钟 $f_{\mathrm{PDM}}=Rf_s$ 运行高阶 $\Sigma\Delta$ 调制器，将量化噪声推向高频；如取 $R=64$ 时，$f_s=48/16\ \mathrm{kHz}$ 分别对应 $3.072/1.024\ \mathrm{MHz}$。由于 CIC 直流最大增益为 $G_{\max}=(RM)^N$，位宽增长上界为 $\lceil N\log_2(RM)\rceil$ 位，需按输入编码区分口径：</p>
 <ul>
 <li><strong>单极性无符号编码 $\{0,1\}$（$B_{\mathrm{in}}=1\ \mathrm{bit}$）</strong>：对四阶 $\mathrm{Sinc}^4$（$N=4, M=1$），首级 $R_1=16$（$G_{\max}=2^{16}$）需 $1+16=\mathbf{17\ \mathrm{bit}}$ 无符号寄存器，单级直抽 $R_2=64$（$G_{\max}=2^{24}$）需 $1+24=\mathbf{25\ \mathrm{bit}}$ 无符号寄存器。硬件 RTL 常做无符号模累加并在末级减去直流偏置 $(RM)^N/2$ 以省 $1\ \mathrm{bit}$ 面积。</li>
-<li><strong>双极性有符号补码 $\{-1,+1\}$（$B_{\mathrm{in}}=2\ \mathrm{bit}$）</strong>：同时表示 $+1$ 与 $-1$ 的最小补码宽度为 $B_{\mathrm{in}}=2\ \mathrm{bit}$。因 $k$ 位有符号正端上限仅达 $2^{k-1}-1$（$2^{16}-1=65\,535\lt 65\,536$），全 $+1$ 满幅会冲破 $17/25$ 位有符号上限，故无溢出位宽须取 $2+16=\mathbf{18\ \mathrm{bit}}$（24 位仅余 $6\ \mathrm{bit}$）与 $2+24=\mathbf{26\ \mathrm{bit}}$（超 24 位 $2\ \mathrm{bit}$，见练习 <a href="#e10-27">E10-27</a>）。</li>
+<li><strong>双极性有符号补码 $\{-1,+1\}$（$B_{\mathrm{in}}=2\ \mathrm{bit}$）</strong>：$1$ 位有符号补码只能表达 $\{0,-1\}$ 而装不下 $+1$，同时表示 $+1$（<code>01</code>）与 $-1$（<code>11</code>）的最小补码宽度为 $B_{\mathrm{in}}=2\ \mathrm{bit}$。因 $k$ 位有符号正端上限仅达 $2^{k-1}-1$（$2^{16}-1=65\,535\lt 65\,536$），全 $+1$ 满幅会冲破 $17/25$ 位有符号上限，故无溢出位宽须取 $2+16=\mathbf{18\ \mathrm{bit}}$（24 位仅余 $6\ \mathrm{bit}$）与 $2+24=\mathbf{26\ \mathrm{bit}}$（超 24 位 $2\ \mathrm{bit}$，见练习 <a href="#e10-27">E10-27</a>）。</li>
 </ul>
 </li>
 <li>
@@ -1007,10 +1063,10 @@ $$</p>
 <ul>
 <li>
 <p><strong>线性 AEC 的脉冲滑移与抵消上限</strong>：在 $f_s=16\ \mathrm{kHz}$、$\varepsilon=100\ \mathrm{ppm}$ 下，播放参考与录音每秒相对滑移 $f_s\varepsilon=1.6$ 个采样点，每 $0.625\ \mathrm{s}$ 冲激响应便平移 $1$ 抽头。</p>
-<p>在 $4\ \mathrm{kHz}$ 的单音对照中，若真回声和估计回声的幅度相等，$0.1$ 点延迟误差（$6.25\ \mu\mathrm{s}$）对应 $9^\circ$ 相差。相减后的幅度为原回声的 $|1-e^{-\mathrm{j}0.05\pi}|$，该单音最多衰减约 $16.1\ \mathrm{dB}$。宽带 ERLE 另需按信号能量核算；回声峰滑出滤波器的时间取决于剩余抽头，例如 $48$ 点余量在当前漂移速率下约够 $30\ \mathrm{s}$。</p>
+<p>在 $4\ \mathrm{kHz}$ 的单音对照中，若真回声和估计回声的幅度相等，$0.1$ 点延迟误差（$6.25\ \mu\mathrm{s}$）对应 $\Delta\phi=9^\circ$（$0.05\pi\ \mathrm{rad}$）相差。提半角因子化简残差幅度比得 $|1-e^{-\mathrm{j}\Delta\phi}|=2|\sin(\Delta\phi/2)|=2\sin(4.5^\circ)\approx 0.1569$，换算分贝为 $20\log_{10}(0.1569)\approx\mathbf{-16.09\ \mathrm{dB}}$，该单音最多衰减约 $16.1\ \mathrm{dB}$。宽带 ERLE 另需按信号能量核算；回声峰滑出滤波器的时间取决于剩余抽头，例如 $48$ 点余量在当前漂移速率下约够 $30\ \mathrm{s}$。</p>
 </li>
 <li>
-<p><strong>异步波束的高频梳状相消与 SCM 相干衰减</strong>：跨时钟域两麦的附加相位漂移 $\Delta\phi(f,T)=2\pi f\,\Delta t(T)$ 随频率与时间双线性增长。两路等权平均 $\frac{1}{2}[\cos\varphi+\cos(\varphi-2\pi f\Delta t)]=\cos(\pi f\Delta t)\cos(\varphi-\pi f\Delta t)$ 引入包络因子 $|\cos(\pi f\Delta t)|$：$T=1\ \mathrm{s}$（$\Delta t\approx 99.99\ \mu\mathrm{s}$）时 $1\ \mathrm{kHz}$ 仅衰 $0.44\ \mathrm{dB}$，但 $4\ \mathrm{kHz}$ 相位差近 $144^\circ$，目标损失约 $10.20\ \mathrm{dB}$。</p>
+<p><strong>异步波束的高频梳状相消与 SCM 相干衰减</strong>：跨时钟域两麦的附加相位漂移 $\Delta\phi(f,T)=2\pi f\,\Delta t(T)$ 随频率与时间双线性增长。两路等权平均 $\frac{1}{2}[\cos\varphi+\cos(\varphi-2\pi f\Delta t)]=\cos(\pi f\Delta t)\cos(\varphi-\pi f\Delta t)$ 引入包络因子 $|\cos(\pi f\Delta t)|$：$T=1\ \mathrm{s}$（$\Delta t\approx 99.99\ \mu\mathrm{s}$）时 $1\ \mathrm{kHz}$ 仅衰 $0.44\ \mathrm{dB}$，但 $4\ \mathrm{kHz}$ 总相位差近 $144^\circ$（代入包络的波束半角约 $72^\circ$，$\cos 72^\circ\approx 0.309$），目标损失约 $10.20\ \mathrm{dB}$。</p>
 <p>进一步地，在长度 $T_{\mathrm{avg}}$ 的时间窗内估计空间协方差矩阵（SCM）时，恒定相位旋转速率 $2\pi f\varepsilon$ 会将非对角互功率谱乘以衰减因子（其中 $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$）：</p>
 </li>
 </ul>
@@ -1022,7 +1078,8 @@ e^{-\mathrm{j}2\pi f\varepsilon t}\,\mathrm{d}t
 \operatorname{sinc}(f\varepsilon T_{\mathrm{avg}}).
 \end{aligned}
 $$</p>
-<p>例如在 $f=4\ \mathrm{kHz}$、$\varepsilon=100\ \mathrm{ppm}$ 下，取 $T_{\mathrm{avg}}=1\ \mathrm{s}$ 平均窗就会把互谱相干幅度压低至 $|\operatorname{sinc}(0.4)|\approx 0.757$，延长至 $T_{\mathrm{avg}}=2.5\ \mathrm{s}$ 时非对角互相关直接归零，因此 MVDR/GEV 往往比延迟求和更早失效。</p>
+<pre><code>把被积复指数 $e^{-\mathrm{j}2\pi f\varepsilon t}$ 想象成一根以转速 $f\varepsilon$ 匀速打转的时钟指针：在 $f=4\ \mathrm{kHz}$、$\varepsilon=100\ \mathrm{ppm}$ 下指针每秒转 $f\varepsilon=0.4$ 圈。取 $T_{\mathrm{avg}}=1\ \mathrm{s}$ 平均窗时指针扫过 $0.4$ 圈（$144^\circ$），各时刻矢量部分相消把互谱相干幅度压低至 $|\operatorname{sinc}(0.4)|\approx 0.757$；一旦延长至 $T_{\mathrm{avg}}=1/(f\varepsilon)=2.5\ \mathrm{s}$，指针恰好转满一整圈（$360^\circ$），各方向矢量头尾相接完全抵消，非对角互相关直接归零，因此 MVDR/GEV 往往比延迟求和更早失效。
+</code></pre>
 <p>设备允许时，让采集与播放共享同一时钟。同一机壳内的多路 ADC 与播放 DAC 可由同一主时钟（<code>MCLK</code>/<code>BCLK</code>）驱动，局域网专业设备可利用硬件锁相维持同步。跨独立终端无法共享时钟时，使用在线 SRO 估计和分数延迟重采样，并持续跟踪温漂。</p>
 <p><img alt="图107：多麦硬件时钟同步拓扑与定点 Q 格式动态范围" src="../figures/fig107_clock_sync_fixedpoint.png" onerror="this.alt+='（图缺失）'" /></p>
 <p><a href="../figures/fig107_clock_sync_fixedpoint.png">查看原尺寸图 107（时钟同步与定点精度）</a></p>
@@ -1062,7 +1119,7 @@ $$</p>
 <p>只有在同一时间窗内用同一主机计时器同时读取两台硬件的帧增量 $\Delta N_d,\Delta N_r$，公共因子 $1+\eta$ 才会对消而测出真实相对 SRO（不可辨识反例见练习 <a href="#e10-24">E10-24</a>）。</p>
 <p>拿到频偏估计后，离线教学函数 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>resample_sro_to_reference</code></a> 先检查输出点数上限再以两点线性插值核验重采样方向。线性插值高频滚降大（见<a href="17_appendix-guide.html#e17-02">附录 B E17-02 图 36</a>）且阻带抑制弱，降采样场景须配合带抗混叠低通的多相或多项式滤波器（混叠折回算例见练习 <a href="#e10-19">E10-19</a>）。</p>
 <span id="sec-u-38edc89a29" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f9e36547b8" data-track-tier="2">专题：有状态重采样的比率、余量与时间标记 [★★ 进阶选读]</h3>
-<p>流式系统必须在连续分块回调间无缝传递<strong>亚采样分数相位与滤波器历史状态</strong>。如图 158 所示，完整的有状态异步采样率转换器（ASRC）由两级闭环协同工作：左图 (a) 用比例—积分（PI）控制器盯住环形缓冲区水位（目标 $50\%$），防止 $+100\ \mathrm{ppm}$ 频偏在几分钟内冲破上溢爆音区或跌入下溢断流区；右图 (b) 则在相邻四个整数采样点之间，用 4 点 Farrow 三次多项式平滑插出逐帧递增的分数采样点 $\mu_k$；这里的 $\mu_k$ 对应下文式(10-8)～式(10-9) 的分数余量 $\eta_k\in[0,1)$，区别于式(10-7) 的主机计时器频偏 $\eta$。</p>
+<p>流式系统必须在连续分块回调间无缝传递<strong>亚采样分数相位与滤波器历史状态</strong>。如图 158 所示，完整的有状态异步采样率转换器（ASRC）由两级闭环协同工作：左图 (a) 用比例—积分（PI）控制器盯住环形缓冲区水位（目标 $50\%$），防止 $+100\ \mathrm{ppm}$ 频偏在几分钟内冲破上溢爆音区或跌入下溢断流区——把环形缓冲当成一只同时进水与放水的水箱，<strong>比例项（P）</strong>在水位偏离 $50\%$ 时立即按瞬时偏差微调重采样倍率把水位拉回中线，<strong>积分项（I）</strong>则持续累积历史水位偏差并自动锁死恒定的 $+100\ \mathrm{ppm}$ 稳态频偏，使水位在稳态下精确停在 $50\%$ 而无静差；右图 (b) 则在相邻四个整数采样点之间，用 4 点 Farrow 三次多项式平滑插出逐帧递增的分数采样点 $\mu_k$；这里的 $\mu_k$ 对应下文式(10-8)～式(10-9) 的分数余量 $\eta_k\in[0,1)$，区别于式(10-7) 的主机计时器频偏 $\eta$。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig158_asrc_ring_buffer_farrow.png"><img alt="图158 有状态异步重采样（ASRC）：环形缓冲 PI 闭环与 Farrow 分数内插" src="../figures/fig158_asrc_ring_buffer_farrow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>设输入流第 $0$ 点对应物理时刻 $t_0$，输入采样率为 $f_d$，目标参考采样率为 $f_s$；第 $k$ 个输出样本对应时刻 $k/f_s$，映射到输入样本轴的连续分数索引 $u_k$、整数基点 $q_k$ 与分数余量 $\eta_k\in[0,1)$ 依次为</p>
 <p id="eq-10-8" class="equation-anchor">$$
@@ -1093,7 +1150,11 @@ y[k]&=\sum_{p=0}^{P}\eta_k^p\,v_p[q_k]\\
 \end{aligned}
 \tag{10-9}
 $$</p>
-<p>工程中最常用 <strong>$P=3$ 三次拉格朗日 Farrow 滤波器</strong>，取 $M_{\mathrm{fd}}=4,\ D_0=2$，对应输入滑动向量 $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top$。其全部 $4\times 4$ 常量矩阵 $\mathbf{C}=[c_{p,m}]$（行 $p=0,\dots,3$，列 $m=0,\dots,3$）可直接离线固化在只读存储器中：</p>
+<p>工程中最常用 <strong>$P=3$ 三次拉格朗日 Farrow 滤波器</strong>，取 $M_{\mathrm{fd}}=4,\ D_0=2$，对应输入滑动向量 $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top$。从几何上看，它就是找唯一一条同时穿过这四个相邻已知样本点（对应延迟坐标 $m=0,1,2,3$）的光滑三次曲线，再读出曲线在分数位置 $D=2-\eta_k$ 处的高度；第 $m$ 个基函数在自身坐标 $D=m$ 处取 $1$、在其余三点处为 $0$。以第 $0$ 列（$m=0$）为例，把 $D=2-\eta_k$ 直接代入三次拉格朗日乘积展开：</p>
+<p>$$
+h_0(\eta_k)=\frac{(D-1)(D-2)(D-3)}{(0-1)(0-2)(0-3)}=\frac{(1-\eta_k)(-\eta_k)(-1-\eta_k)}{-6}=-\frac{1}{6}\eta_k+\frac{1}{6}\eta_k^3.
+$$</p>
+<p>按 $\eta_k^0,\eta_k^1,\eta_k^2,\eta_k^3$ 升幂读出系数，正好得矩阵 $\mathbf{C}$ 的第 $0$ 列 $[0,-\frac{1}{6},0,\frac{1}{6}]^\top$（其余三列 $m=1,2,3$ 同理展开）。其全部 $4\times 4$ 常量矩阵 $\mathbf{C}=[c_{p,m}]$（行 $p=0,\dots,3$，列 $m=0,\dots,3$）可直接离线固化在只读存储器中：</p>
 <p>$$
 \mathbf{C}=\begin{bmatrix}
 0 & 0 & 1 & 0\\
@@ -1150,7 +1211,7 @@ $$</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-3">10.3 NS、控制信号与唤醒分支</h2>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-1">10.3.1 单通道 NS 的方法和边界</h3>
 <p>在传统模块化前端中，单通道噪声抑制（NS）通常放在波束形成输出的单声道信号之后。这样既把降噪算力降至逐麦处理的 $1/M$，又使时变非线性增益位于线性 AEC 与空间滤波下游，不会破坏回声路径辨识或阵元间相位差。端到端多通道联合增强网络或为定位前置的特征清理支路则按各自训练假设取点。常见单通道降噪路线的核心思想与工程风险对比如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（方法 / 基本思想）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:46em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（方法 / 基本思想）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:46em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:18em">方法</th>
@@ -1219,7 +1280,7 @@ Y&=S+V,\\
 \end{aligned}
 \tag{10-11}
 $$</p>
-<p>式中上标 $*$ 表示复共轭。即便目标与噪声零均值且统计不相关，使总体期望满足 $\mathbb{E}[SV^*]=0$，在<strong>单个短时频点</strong>上瞬时交叉项 $2\operatorname{Re}(SV^*)$ 仍可正可负，瞬时噪声功率 $|V|^2$ 也会围绕 $D_f$ 涨落。一旦 $|Y|^2\lt \alpha D_f$，直接相减会出现负功率；引入非负截断后，负偏差被削平而正尖峰被保留，既带来正偏置（见练习 <a href="#e10-18">E10-18</a>），逆变换回时域后又形成短促跳跃的音调伪影，即<strong>音乐噪声（musical noise）</strong>。</p>
+<p>式中上标 $*$ 表示复共轭。即便目标与噪声零均值且统计不相关，使总体期望满足 $\mathbb{E}[SV^*]=0$，在<strong>单个短时频点</strong>上瞬时交叉项 $2\operatorname{Re}(SV^*)$ 仍可正可负，瞬时噪声功率 $|V|^2$ 也会围绕 $D_f$ 涨落。一旦 $|Y|^2\lt \alpha D_f$，直接相减会出现负功率；引入非负截断后，负偏差被削平而正尖峰被保留，既带来正偏置（见练习 <a href="#e10-18">E10-18</a>），而单个孤立频点经 $512$ 点逆 STFT 后还原出来的正是一段持续 $32\ \mathrm{ms}$ 的短促正弦纯音——这些随机冒尖的孤立频点逐帧在不同频率上时现时灭，合成回时域听起来就像一连串乱跳的短纯音水滴声，即<strong>音乐噪声（musical noise）</strong>。</p>
 <p>为抑制音乐噪声，工程谱减引入过减因子 $\alpha\ge 0$ 与相对观测功率的谱地板比例 $0\le\beta\le 1$。简写 $P=|Y_{f,t}|^2$、$D=D_f$，完整重建步骤为</p>
 <p id="eq-10-12" class="equation-anchor">$$
 \begin{aligned}
@@ -1239,7 +1300,7 @@ $$</p>
 <p>结合图 159 可以直接看懂音乐噪声从何而来：图 159(a) 展示单帧含噪功率谱在 $2.5\ \mathrm{kHz}$ 以上的纯噪区剧烈上下起伏，频频冲过平均噪声底 $\hat\lambda_d(f)$（即式(10-12) 的估计噪声功率谱 $D_f$，沿用全书统一噪声谱记号）；图 159(b) 中传统硬半波整流（红色曲线）把低于均值的位置一刀削死，却把零星冲高的随机毛刺孤立保留下来，逆变换后就是听感刺耳的“水滴状音乐噪声”。</p>
 <p>加入过减因子与谱下限（绿色曲线，$\alpha=2.4,\ \beta=0.06$）后，既压低了高频残峰高度，又用平稳微底噪掩蔽了跳动感。需要注意两处谱下限定义的对照：图 159(b) 遵循 Berouti（1979）原式，以噪声底 $\beta\hat\lambda_d(f)$ 作平坦下限；而上文式(10-12) 按观测功率 $\beta P$ 约束最小幅度增益 $\sqrt{\beta}$，两者在低信噪比频点上的托底基准不同。</p>
 <p><strong>真实人声工程故障听诊室（G09，16 kHz、3.6 s、共用导出增益）。</strong> 把 §10.2 的 ADC 削波、§10.2.1 的 100 ppm SRO 漂移与本节的谱减音乐噪声放在同一段真实男声上并排盲听，能立刻把三个抽象故障名与真实听觉指纹绑在一起（请先调低音量）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（试听成员 / 工程故障与条件）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（试听成员 / 工程故障与条件）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
 <th scope="col">试听成员</th>
@@ -1288,7 +1349,7 @@ $$</p>
 <li><a href="audio/spectral_floor00.wav">零地板输出（$\beta=0$）</a><audio class="audio-sample" controls preload="none" data-audio-group="spectral_subtraction" aria-label="零地板输出（$\beta=0$）" src="audio/spectral_floor00.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
 <p>前 $6400$ 点（$0.4\ \mathrm{s}$）纯噪声前奏段的浮点均方根（RMS）幅度（共同导出增益 $1$）如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（前奏版本 / 均方根幅度（数字满幅为 1））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（前奏版本 / 均方根幅度（数字满幅为 1））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">前奏版本</th>
@@ -1325,10 +1386,10 @@ D_t&=\widetilde{\alpha}_{d,t}D_{t-1}
 \tag{10-13}
 $$</p>
 <p>观察 $\widetilde{\alpha}_{d,t}=\alpha_d+(1-\alpha_d)p'_t$ 的两个极限：在纯背景噪声下 $p'_t\to 0$，$\widetilde{\alpha}_{d,t}\to\alpha_d$，噪声谱正常跟踪环境变化；语音出现使 $p'_t\to 1$ 时，$\widetilde{\alpha}_{d,t}\to 1$，更新步长自动收紧保护旧模板，语音结束后再平滑恢复（三步手算见练习 <a href="#e10-21">E10-21</a> 与 <a href="#sec-10-6">§10.6</a> 图 57(a)）。</p>
-<p>更完整的两轮搜索 IMCRA 及增强端 OM-LSA 语音存在后验概率见<a href="05_beamforming.html#sec-5-7">第 5 章 §5.7</a> 与<a href="research/01_spatial_and_tracking.html#mcra-postfilter">空间与追踪源码研究</a>，注意不要将噪声更新控制量 $p'_t$ 与最终谱增益后验混为一谈。</p>
+<p>拆开看 MCRA 内部为何要“先平滑、再找局部最小”，也能马上看懂它的响应边界：单帧纯噪声功率 $|Y_{f,t}|^2$ 随机起伏极剧烈，若直接在原始谱上取最小值，谷底会被严重拉低到远低于真实噪声均值；因此 MCRA 先沿频率与时间做短时平滑压平随机波动，再在长度为 $L_{\min}$ 帧（通常约 $0.8$～$1.5\ \mathrm{s}$）的滑动窗内跟踪局部最小值——借助人类说话每隔约一秒就会出现的音节间隙，窗内谷底便能可靠贴住背景噪声底。这一机制的固有代价是<strong>噪声突增滞后</strong>：一旦空调启动或车速骤升使背景噪声整体抬高一个台阶，滑窗里仍残留着抬升前的旧低谷，必须等整整 $L_{\min}$ 帧（约 $1\ \mathrm{s}$）滚过把旧低谷彻底挤出窗口，局部最小值才会跃上新台阶并放开 $D_t$ 追赶。在接口衔接上，MCRA 产出的噪声功率谱估计 $D_t$（即 $\hat{\lambda}_d$）直接送入下游维纳滤波或<a href="05_beamforming.html#sec-5-7">第 5 章 §5.7</a> 的 OM-LSA 对数谱幅度增益器去计算先验/后验信噪比，而上式的软控制量 $p'_t$ 仅管噪声模板刷新步长，不要与 OM-LSA 的最终语音存在后验概率混为一谈（更完整的两轮搜索 IMCRA 见<a href="research/01_spatial_and_tracking.html#mcra-postfilter">空间与追踪源码研究</a>）。</p>
 <p><strong>非平稳噪声失配对照实验（过减损伤 vs 滞后残余）。</strong> 为直观拆解“目标渗入噪声模板”与“旧模板滞后于噪声阶跃”两类故障，配套音频组合成了一段 $2\ \mathrm{s}$（$32\,000$ 点）、$16\ \mathrm{kHz}$ 单声道信号 $y[n]=s[n]+v[n]$。其中干净目标 $s[n]$ 由幅度 $0.12$ 的 $500\ \mathrm{Hz}$ 余弦与幅度 $0.08$ 的 $1500\ \mathrm{Hz}$ 余弦叠加而成，前 $0.4\ \mathrm{s}$ 静音，首尾各有 $320$ 点 $\sin^2$ 淡入淡出。</p>
 <p>加性独立高斯白噪声在 $1.2\ \mathrm{s}$（样本 $19\,200$）前标准差为 $\sigma=0.03$，之后突增 $4$ 倍至 $\sigma=0.12$（方差增至 $16$ 倍）。三条 WOLA 谱减支路共用 $512$ 点周期 Hann 窗、$128$ 点帧移以及式(10-12)中的 $\alpha=1,\ \beta=0.04$，仅改变噪声功率来源：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（支路 / 噪声功率来源）" aria-description="可横向滚动"><table class="noise-readable-table">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（支路 / 噪声功率来源）" aria-description="可横向滚动"><table class="noise-readable-table">
 <thead>
 <tr>
 <th scope="col">支路</th>
@@ -1377,7 +1438,7 @@ U=\sum_{n\in W}u_n^2,\\
 \tag{10-15}
 $$</p>
 <p>在阶跃前 <code>[9600, 16000)</code>（$0.6$～$1.0\ \mathrm{s}$）与阶跃后 <code>[22400, 28800)</code>（$1.4$～$1.8\ \mathrm{s}$）两段 $6400$ 点稳态窗上（目标功率 $0.0104$），四路输出的误差分解如下。各路浮点与实际 16 位 PCM 总 MSE 在四位有效数字内一致（完整整数和见<a href="noise_audio/MANIFEST.json">噪声失配音频清单</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（输出 / 阶跃前 /）" aria-description="可横向滚动"><table class="noise-readable-table">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（输出 / 阶跃前 /）" aria-description="可横向滚动"><table class="noise-readable-table">
 <thead>
 <tr>
 <th scope="col">输出</th>
@@ -1432,7 +1493,7 @@ $$</p>
 </ul>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-3">10.3.3 控制状态不能只看一个 VAD 比特</h3>
 <p>推而广之，整机音频前端的状态机不宜只靠一颗近端 VAD 布尔信号指挥全局，而应联合<strong>近端语音活动、远端播放参考能量（含滤波器历史抽头能量）与双讲检测</strong>组成四态或多维概率门控矩阵：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（状态 / AEC 自适应）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:70em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（状态 / AEC 自适应）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:70em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">状态</th>
@@ -1521,7 +1582,7 @@ $$</p>
 <p>不同 DSP 手册的攻击/释放时间定义可能不同：式(10-18)的 $\tau_g$ 采用一阶指数响应到达 $1-e^{-1}\approx 63.2\%$ 的定义，部分压限器手册则标注 $10\%$～$90\%$ 上升时间 $t_{10\text{–}90}=\tau_g\ln 9\approx 2.197\,\tau_g$（或 $0$～$99\%$ 对应 $\approx 4.6\,\tau_g$），跨文档搬运参数前应先换算口径。</p>
 <p>第二，整块 AGC 天然付出 $1$ 个块长的因果等待——若块末突然出现大峰值，硬上限 $1/p_k$ 会把同一块开头原本正常的弱语音一并提前压低。</p>
 <p>图 40 与主音频清单 <code>agc_blocks</code> 组采用 $2\ \mathrm{s}$、$16\ \mathrm{kHz}$ 分段调幅 $500\ \mathrm{Hz}$ 正弦，幅度在 $0.525\ \mathrm{s}$ 从 $0.1$ 跳至 $0.9$、在 $0.8\ \mathrm{s}$ 跌至 $0.03$，设 $\tau_{\mathrm{att}}=20\ \mathrm{ms},\ \tau_{\mathrm{rel}}=200\ \mathrm{ms}$。下表对比了三种配置在三个特征窗内的输出/输入均方根比（手算见练习 <a href="#e10-20">E10-20</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（处理版本 / 0.50～0.52 s（突增前夕））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（处理版本 / 0.50～0.52 s（突增前夕））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">处理版本</th>
@@ -1560,7 +1621,7 @@ $$</p>
 <li><a href="audio/agc_blocks_100ms.wav">100 ms 块、按时间常数换算系数</a><audio class="audio-sample" controls preload="none" data-audio-group="agc_blocks" aria-label="100 ms 块、按时间常数换算系数" src="audio/agc_blocks_100ms.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="audio/agc_blocks_100ms_wrong_alpha.wav">100 ms 块、错误复用短块系数</a><audio class="audio-sample" controls preload="none" data-audio-group="agc_blocks" aria-label="100 ms 块、错误复用短块系数" src="audio/agc_blocks_100ms_wrong_alpha.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
-<p>工业通信栈（如 WebRTC <code>AGC2</code> 与会议终端 DSP）普遍在<strong>对数分贝域</strong>设计静态压缩曲线，而不在线性域直接运行式(10-17)。原因有二：人耳响度感知近似对数律，分贝域一阶递推等价于线性幅度几何插值，跨越 $20$～$40\ \mathrm{dB}$ 动态范围更自然；同时，纯峰值反比法则在停顿期会把增益一路推向 $g_{\max}$ 放大底噪，开口时又骤然压低，形成<strong>增益喘息（pumping）</strong>。</p>
+<p>工业通信栈（如 WebRTC <code>AGC2</code> 与会议终端 DSP）普遍在<strong>对数分贝域</strong>设计静态压缩曲线，而不在线性域直接运行式(10-17)。原因有二：人耳响度感知近似对数律，分贝域一阶递推等价于线性幅度几何插值，跨越 $20$～$40\ \mathrm{dB}$ 动态范围更自然——反之，在线性域从 $g=10$ 降到 $g=1$ 与从 $1$ 降到 $0.1$ 虽同为 $-20\ \mathrm{dB}$，线性差值却相差 $10$ 倍，造成强弱音听感响应极不对称；同时，纯峰值反比法则在停顿期 $p_k\to 0$ 时会让目标增益 $p_\star/p_k\to\infty$ 发散，把增益一路推向 $g_{\max}$ 放大底噪，开口时又骤然压低，形成<strong>增益喘息（pumping）</strong>。</p>
 <p>工业对数域 AGC 因此将输入短时电平 $L_{\mathrm{in}}$（$\mathrm{dBFS}$）划分为四个协同工作区：</p>
 <ol>
 <li><strong>底噪门限保持/扩展区（Noise Gate）</strong>：在 $L_{\mathrm{in}}\lt T_{\mathrm{gate}}$（如 $\lt -55\ \mathrm{dBFS}$）区间内，结合 VAD 概率在纯背景段冻结增益或压回 $0\ \mathrm{dB}$，从根源切断停顿期放大底噪的增益喘息；</li>
@@ -1575,7 +1636,7 @@ $$</p>
     T_{\mathrm{knee}}+\Delta L/R, & 2\Delta L\ge W,
     \end{cases}
     $$</p>
-<p>其斜率在两个边界点 $T_{\mathrm{knee}}\pm W/2$ 处分别与 $1$ 和 $1/R$ 连续衔接；</p>
+<p>其斜率在两个边界点 $T_{\mathrm{knee}}\pm W/2$ 处分别与 $1$ 和 $1/R$ 连续衔接；例如取 $T_{\mathrm{knee}}=-18\ \mathrm{dBFS}$、$R=3$、$W=6\ \mathrm{dB}$，输入恰在拐点 $L_{\mathrm{in}}=-18\ \mathrm{dBFS}$（$\Delta L=0$）时，软拐点给出 $L_{\mathrm{out}}=-18+\frac{(1/3-1)\times 3^2}{12}=-18.5\ \mathrm{dBFS}$，用 $0.5\ \mathrm{dB}$ 柔和过渡抹平了硬折角；</p>
 </li>
 <li>
 <p><strong>前瞻硬限幅区（Lookahead Limiter，逼近 $-1\ \mathrm{dBFS}$）</strong>：在链路末端串接 $1$～$5\ \mathrm{ms}$ 短前瞻限幅器拦截突发尖峰，让主包络控制保持平稳。</p>
@@ -1583,7 +1644,7 @@ $$</p>
 </ol>
 <h3 id="sec-u-ac2d6fad98">采样峰值、真峰值与响度</h3>
 <p>数字样本绝对值不超过 $1.0$（$0\ \mathrm{dBFS}$），不代表 DAC 低通重建后的连续模拟波形也不会削波。广播与流媒体标准（ITU-R BS.1770 / EBU R128，参考实现见 <a href="https://github.com/jiixyj/libebur128"><code>libebur128</code></a>）严格区分三个量：<strong>离散采样峰值（sample peak）</strong>是数字序列最大绝对值；<strong>真峰值（true peak）</strong>通过过采样插值（如 $48\ \mathrm{kHz}$ 四倍过采样）估计采样点间的连续包络极值；<strong>综合响度（LUFS/LKFS）</strong>则经 K 加权滤波后再做门控长时能量统计。</p>
-<p>手算一个直观的采样间过冲例子：设 $f_s=48\ \mathrm{kHz}$，输入 $12\ \mathrm{kHz}$、连续幅度 $0.95$、初相 $\pi/4$ 的余弦 $x(t)=0.95\cos(2\pi\times 12000t+\pi/4)$。离散采样相位依次落在 $\pi/4,3\pi/4,5\pi/4,7\pi/4,\dots$，每个数字样本绝对值都是 $0.95/\sqrt{2}\approx 0.67175$（约 $-3.46\ \mathrm{dBFS}$），但相邻同号样本正中间的连续波峰依然高达 $0.95$。</p>
+<p>手算一个直观的采样间过冲例子：设 $f_s=48\ \mathrm{kHz}$，输入 $12\ \mathrm{kHz}$、连续幅度 $0.95$、初相 $\pi/4$ 的余弦 $x(t)=0.95\cos(2\pi\times 12000t+\pi/4)$。每周期仅采 $4$ 个点，离散采样相位依次落在 $\pi/4,3\pi/4,5\pi/4,7\pi/4,\dots$，就像把四个采样点全都踩在波峰两侧的“半山腰”上，每个数字样本绝对值都是 $0.95/\sqrt{2}\approx 0.67175$（约 $-3.46\ \mathrm{dBFS}$），恰好错开了相邻同号样本正中央高达 $0.95$ 的连续山顶。</p>
 <p>把这段波形的增益提高到 $1.4$ 倍，采样峰仍低于满幅（约 $0.94045$），理想重建峰值却升到 $0.95\times1.4=1.33$。若实际重建达到这个幅度且对应通路的线性上限为 $1.0$，就会削波。硬件余量和滤波器响应决定了实际削波的测点和电平。</p>
 <p>用 <code>libebur128</code> 评估增益调整前的 $10\ \mathrm{s}$ 渐变信号，采样峰值为 $0.671751$，真峰值估计为 $0.946371$，测量过程见<a href="research/03_industrial_deployment.html#webrtc-silero-libebur128">工业部署手册的真峰值对照</a>。将数字域 $\mathrm{dBFS}$ 或 $\mathrm{LUFS}$ 换算为物理声压级前，还需标定电声灵敏度。</p>
 <h3 id="sec-u-20759246d6">控制接口的合法块长与会话状态</h3>
@@ -1593,7 +1654,15 @@ $$</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-4-1">10.4.1 从浮点实现到目标芯片</h3>
 <p>在微控制器（MCU）、蓝牙耳机音频 DSP 或神经网络处理器（NPU）上部署前端算法时，从浮点原型走向定点或整数量化必须闯过四道门槛：<strong>信号动态范围定标、乘累加器防溢出位宽、非线性函数（$\sqrt{\cdot},1/x,\ln,\exp$）查表逼近，以及跨模块尺度对齐</strong>。</p>
 <p><strong>定点 <code>Qm.n</code> 记法约定。</strong> 在音频定点运算中，有符号 <strong><code>Qm.n</code></strong> 格式用 $B=m+n$ 位二进制补码整数 $X\in[-2^{B-1},\,2^{B-1}-1]$ 表示实数 $x=X\cdot 2^{-n}$，其中 $m$ 含符号位和整数位，$n$ 为二进制小数位。最常用的 16 位有符号音频格式 <strong><code>Q1.15</code></strong>（$m=1,\ n=15$）对应缩放因子 $2^{15}=32\,768$，覆盖范围 $[-1,\,1-2^{-15}]$，最小非零步阶幅度为 $2^{-15}\approx -90.3\ \mathrm{dBFS}$。</p>
-<p>需要注意将其与<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 式(0-4) 给出的满幅正弦均匀量化信噪比 $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.1\ \mathrm{dB}$ 区分开：前者是最小码字相对满幅的比值（满幅/最小步阶动态范围 $90.3\ \mathrm{dB}$），后者比较的是满幅正弦平均功率 $1/2$ 与量化噪声方差 $\Delta^2/12$。</p>
+<p>需要注意将其与<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 式(0-4) 给出的满幅正弦均匀量化信噪比 $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.09\ \mathrm{dB}$ 区分开。取满幅峰值 $A_{\mathrm{FS}}=1$、量化步阶 $\Delta=2^{-15}$，三行对照立刻看出两者为何恒差 $7.78\ \mathrm{dB}$：</p>
+<p>$$
+\begin{aligned}
+\mathrm{DR}_{\mathrm{FS/LSB}}&=20\log_{10}\!\left(\frac{A_{\mathrm{FS}}}{\Delta}\right)=10\log_{10}\!\left(\frac{1}{\Delta^2}\right)=15\times 20\log_{10}2\approx 90.31\ \mathrm{dB},\\
+\mathrm{SQNR}_{\mathrm{sine}}&=10\log_{10}\!\left(\frac{A_{\mathrm{FS}}^2/2}{\Delta^2/12}\right)=10\log_{10}\!\left(\frac{6}{\Delta^2}\right)=\mathrm{DR}_{\mathrm{FS/LSB}}+10\log_{10}6\approx 98.09\ \mathrm{dB},\\
+\mathrm{SQNR}_{\mathrm{sine}}-\mathrm{DR}_{\mathrm{FS/LSB}}&=10\log_{10}6\approx 7.78\ \mathrm{dB}.
+\end{aligned}
+$$</p>
+<p>可见前者比的是满幅与最小步阶，后者比的是满幅正弦平均功率 $1/2$ 与均匀量化噪声方差 $\Delta^2/12$，两者分子之比恒为 $(1/2)/(1/12)=6$，因此不论多少位字长，满幅正弦量化信噪比都比满幅/最小步阶动态范围恒高 $10\log_{10}6\approx 7.78\ \mathrm{dB}$。</p>
 <p>对于功率谱、空间协方差 $\hat{\mathbf{R}}_{xx}=\sum_t\vec{x}_t\vec{x}_t^H$ 与 MVDR/WPE 求解，纯 16 位 <code>Q1.15</code> 的瓶颈之一是平方后有效码字变小（见 <a href="#sec-10-2-1">§10.2.1</a> 图 107(b)）。以幅度约为 $-42\ \mathrm{dBFS}$ 的频点为例，<code>Q1.15</code> 的码字 $256$ 表示 $2^{-7}$。平方后按原格式存储，$2^{-14}$ 对应的码字仅为 $256^2/32768=2$。</p>
 <p>更弱语音或安静频点底噪在平方后会直接下溢为零，门槛可一步算清。在最近偶数舍入（$\operatorname{rne}$）下，码字 $|X|=128$ 满足 $128^2/2^{15}=0.5$，恰好向偶数 $0$ 舍入，对应幅度 $20\log_{10}(128/32768)\approx\mathbf{-48.2\ \mathrm{dBFS}}$（精确 $-48.16\ \mathrm{dBFS}$），所有 $|X|\le 128$ 的频点平方后全部归零，容易导致协方差矩阵秩亏。</p>
 <p>若改用直接向下截断，因 $181^2/2^{15}=32\,761/32\,768\approx 0.9998\lt 1$，下溢门槛进一步提前到 $|X|\le 181$，对应 $20\log_{10}(181/32768)\approx\mathbf{-45.2\ \mathrm{dBFS}}$（精确 $-45.16\ \mathrm{dBFS}$）。</p>
@@ -1601,7 +1670,7 @@ $$</p>
 <p>为了在无浮点单元或功耗受限的 DSP 上兼顾动态范围与吞吐，工业库（如 XMOS <code>lib_xcore_math</code>、ADI SHARC、Cadence HiFi）普遍采用<strong>块浮点（BFP）</strong>。用十进制做个直观类比：记账表里有一整列很小的测量值 $[0.00012,\ 0.00035,\ -0.00028]$，与其给每个数单独配一个小数点指数，不如在表头统一标一个共享量纲“$\times 10^{-5}$”，表内只存三位整数 $[12,\ 35,\ -28]$，既省空间又保住全部有效数字。</p>
 <p>回到二进制硬件，块浮点就是让同一数据块（一帧 $N$ 个频点或 $M$ 维通道向量）共享<strong>一个整型指数 $e_{\mathrm{blk}}$</strong>，块内元素存为 $B_m$ 位有符号尾数 $\vec{m}$，真值为 $\vec{x}=(\vec{m}/2^{B_m-1})\,2^{e_{\mathrm{blk}}}$。按整数尾数记法时，等价指数为 $e_{\mathrm{int}}=e_{\mathrm{blk}}-(B_m-1)$。</p>
 <p>每次蝶形、外积或矩阵加减前，BFP 先扫描整块的冗余前导符号位数（<code>headroom</code>，不计必需符号位），扣除算子保护位 $s_{\mathrm{guard}}$ 后执行移位 $s=\mathrm{headroom}-s_{\mathrm{guard}}$（非负左移、负值右移），并同步更新共享指数 $e_{\mathrm{blk}}\leftarrow e_{\mathrm{blk}}-s$。</p>
-<p>仍以上述峰值码字 $256=2^8$（$-42\ \mathrm{dBFS}$）的 <code>Q1.15</code> 弱信号块复算：该 16 位有符号码字带有 $6\ \mathrm{bit}$ 冗余符号位。对单值宽乘积平方取保护位 $s_{\mathrm{guard}}=0$，左移 $6$ 位得尾数 $16384$ 并记录共享指数 $e_{\mathrm{blk}}=-6$；若下一步要将两正码字相加，则留 $1$ 位保护位、只左移 $5$ 位。</p>
+<p>仍以上述峰值码字 $256=2^8$（$-42\ \mathrm{dBFS}$）的 <code>Q1.15</code> 弱信号块复算：把 16 位有符号码字 <code>256</code> 按二进制展开为 <code>0_000000_1_00000000</code>，最左 $1$ 位 <code>0</code> 是必需符号位，紧随其后连续 $6$ 个与符号位相同的 <code>000000</code> 就是 $6\ \mathrm{bit}$ 冗余前导符号位（<code>headroom = 6</code>）。对单值宽乘积平方取保护位 $s_{\mathrm{guard}}=0$，整体左移 $6$ 位挤掉冗余符号位，得尾数 <code>0_1_00000000_000000</code>（$16384$）并记录共享指数 $e_{\mathrm{blk}}=-6$；若下一步要将两正码字相加，则留 $1$ 位保护位、只左移 $5$ 位。</p>
 <p>左移后执行平方，得到尾数 $16384^2/32768=8192$、共享指数 $2e_{\mathrm{blk}}=-12$，同样精确还原 $8192\times 2^{-15}\times 2^{-12}=2^{-14}$。这个块的平方输出步长为 $2^{-27}$，比按原 <code>Q1.15</code> 存储的 $2^{-15}$ 小 $4096$ 倍。原先量化输入时已丢失的信息无法恢复。</p>
 <p>快拍不足或强相干干扰也会使空间协方差矩阵接近秩亏，即使计算精度足以保留平方结果。平均对角功率为正时，可按矩阵迹缩放对角加载。若静默使协方差全为零，相对加载量也为零，此时可暂停更新，沿用上次有效权重或回退到固定波束。</p>
 <p>在神经网络量化一侧，同样称为 <code>INT8</code> 推理，定标策略差别很大（参见 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime 官方量化指南</a>）：<strong>动态训练后量化（Dynamic PTQ）</strong>离线量化权重、运行时动态扫描激活极值，无需校准集但增加在线归约开销；<strong>静态训练后量化（Static PTQ）</strong>借助覆盖近讲大声压、低信噪比与静默的校准集离线固化缩放参数，适合纯整型 NPU，但校准覆盖不全会导致激活截断。</p>
@@ -1609,7 +1678,7 @@ $$</p>
 <p>此外，在将模型推上目标芯片前，应先冻结张量形状、流式块长、算子集版本（opset）与定标方案再实测。权重从 <code>FP32</code> 量化到 <code>INT8</code> 后，静态存储体积可缩小至约 $1/4$，但<strong>推理速度并不会自动快四倍</strong>：实测加速比取决于芯片是否具备 <code>INT8</code> 点积指令（如 ARM DotProd / AVX-VNNI）、反量化搬运开销与算子融合程度。端侧本地推理、云端处理与端云协同架构，应在隐私边界、弱网可用性、无线抖动、OTA 更新与电池功耗间按实测权衡。</p>
 <h3 id="sec-u-71daf71541" data-track-tier="2">Q1.15 的乘积、累加与输出取整 [★★ 进阶选读]</h3>
 <p>落到具体算子实现时，即便同样声明为 <code>Q1.15</code> 内积，<strong>累加器位宽、舍入位置与半级取整规则</strong>略有差异，就会导致逐位偏差或小信号死区。配套 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>q15_quantize</code></a> 先将 $[-1,1)$ 实数乘以 $2^{15}=32\,768$，按<strong>最近偶数舍入（$\operatorname{rne}$）</strong>取整并饱和截断（$\operatorname{sat}_{16}$）到 $[-32768,32767]$：负满幅 $-1$ 精确编码为 $-32768$，正满幅 $+1$ 饱和为 $32767/32768\approx 0.9999695$（实数接口也会显式拒绝复数输入以防误接）。</p>
-<p>对两列 <code>Q1.15</code> 码字 $X_i,H_i\in[-32768,32767]$ 做内积滤波时，单项乘积 $X_i H_i$ 带 $30$ 个小数位（<code>Q2.30</code>）。<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>q15_dot</code></a> 先在 64 位宽整数累加器中无损求和，仅在最后右移换回 15 位小数并做一次最近偶数舍入与饱和：</p>
+<p>对两列 <code>Q1.15</code> 码字 $X_i,H_i\in[-32768,32767]$ 做内积滤波时，两个 16 位有符号数相乘得 32 位整数，小数位相加为 $15+15=30$ 位，剩余高 $2$ 位包含 $1$ 位符号位与 $1$ 位整数位（用于容纳 $(-1)\times(-1)=+1$），因此单项乘积 $X_i H_i$ 天然处于 <code>Q2.30</code> 格式。<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>q15_dot</code></a> 先在 64 位宽整数累加器中无损求和，仅在最后右移换回 15 位小数并做一次最近偶数舍入与饱和：</p>
 <p id="eq-10-19" class="equation-anchor">$$
 \begin{aligned}
 A&=\sum_i X_iH_i,\\
@@ -1651,7 +1720,7 @@ $$</p>
 <li><strong>剔除凑整补零样本</strong>：推理包装器为凑整帧补入并在输出端裁掉的零样本不计入分母。</li>
 </ol>
 <p><strong>实算示例：4 麦 16 kHz 实时前端的算力与片上 SRAM 预算。</strong> 为把上述口径落到纸笔可验的数字，下面核算一套 4 麦、$f_s=16\ \mathrm{kHz}$、$N=512$（$F=257$）、帧移 $H=128$（$125\ \mathrm{帧/s}$）的 <code>float32</code>/<code>complex64</code> 传统前端。统一约定：$1$ 复 MAC $=4$ 实 MAC，$N$ 点实数基 2 FFT 计 $1.25\,N\log_2 N$ 实 MAC，$1\ \mathrm{KiB}=1024\ \mathrm{B}$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（模块 / 配置与手算口径）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（模块 / 配置与手算口径）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">模块</th>
@@ -1695,7 +1764,7 @@ $$</p>
 </table></div>
 <p>从上表可直观读出两点结构特征，并可按四行逐步复算总账：</p>
 <ol>
-<li><strong>逐项算力拆解</strong>：STFT/iSTFT 每次 512 点 RFFT 占 $1.25\times 512\times 9=5760$ 实 MAC，加窗 $512$ 实 MAC，5 路每秒 125 帧合 $3.92\ \mathrm{MMAC/s}$；线性 AEC（$11.14\ \mathrm{MMAC/s}$、$86.1\ \mathrm{KiB}$）与逐帧 MVDR/GEV（$13.36\ \mathrm{MMAC/s}$、$48.2\ \mathrm{KiB}$）合计占去逾八成算力与内存，单通道后滤波不到 $3\%$（$0.84\ \mathrm{MMAC/s}$），全链合计 <strong>$29.26\ \mathrm{MMAC/s}$</strong>、<strong>$166.6\ \mathrm{KiB}$</strong>。</li>
+<li><strong>逐项算力拆解</strong>：STFT/iSTFT 每次 512 点 RFFT 占 $1.25\times 512\times 9=5760$ 实 MAC，加窗 $512$ 实 MAC，5 路每秒 125 帧合 $3.92\ \mathrm{MMAC/s}$；线性 PBFDAF AEC 中每路 256 点 RFFT 为 $1.25\times 256\times 8=2560$ 实 MAC，每麦包含 $16$ 分块频域滤波（$16\times 129\times 4=8256$）+ $16$ 分块权重更新（$8256$）+ 误差重建/约束 $2$ 次 256 点 RFFT（$5120$）共 $21\,632$ 实 MAC，连同 1 路参考 FFT 合计 $(2560+4\times 21\,632)\times 125\approx 11.14\ \mathrm{MMAC/s}$。线性 AEC（$11.14\ \mathrm{MMAC/s}$、$86.1\ \mathrm{KiB}$）与逐帧 MVDR/GEV（$13.36\ \mathrm{MMAC/s}$、$48.2\ \mathrm{KiB}$）合计占去逾八成算力与内存，单通道后滤波不到 $3\%$（$0.84\ \mathrm{MMAC/s}$），全链合计 <strong>$29.26\ \mathrm{MMAC/s}$</strong>、<strong>$166.6\ \mathrm{KiB}$</strong>。</li>
 <li><strong>厄米压缩与神经扩展</strong>：利用 $4\times 4$ 厄米对称性（仅存 $4$ 实对角 $+6$ 复上三角，每矩阵 $64\ \mathrm{B}$），可将两座 SCM 内存从 $64.3\ \mathrm{KiB}$ 压半至 $32.1\ \mathrm{KiB}$。若把传统后滤波换成轻量神经模型（如 $64$ 单元双层 GRU），通常额外增加 $5$～$15\ \mathrm{MMAC/s}$ 与 $40$～$120\ \mathrm{KiB}$ 张量池。上板摸底时，应在同一芯片锁频下为每行补测<strong>最坏帧耗时、实测 RTF、栈/堆峰值与平均/峰值功率</strong>。</li>
 </ol>
 <p>想亲手验证“窗长 $N$ vs 帧移 $H$ 如何把 RTF 低估 $4$ 倍”以及各阶段延迟瀑布如何累加，可以现在打开<a href="../assets/readme/lab/pipeline-lab.html">端到端管线与实时延迟实验室</a>，切换窗长 $N$、帧移 $H$ 下拉项并拖动单帧计算耗时滑块实时观察截止期告警。</p>
@@ -1721,7 +1790,7 @@ $$</p>
 <p>比全链常开降低逾 $35$ 倍。但第一级误触发率直接决定续航：若嘈杂环境下误触发把占空比推高至 $d=10\%$，平均功耗会升至 $19.5\ \mathrm{mW}$，待机时长缩水近四分之三；且大音量外放音乐时，无 AEC 的单麦第一级会被外放淹没，此时需启用带回声消除的唤醒通路保障打断唤醒率。</p>
 <h3 id="sec-10-4-3">10.4.3 把吞吐、排队、内存和功率放进同一预算</h3>
 <p>仅看平均 $\mathrm{RTF}\lt 1$ 会掩盖突发帧耗时尖峰引发的实时违约。通过六帧串行队列算例（复算见练习 <a href="#e10-14">E10-14</a>），可以把吞吐、尾延迟、并发内存与续航放在同一张账本里核对：四通道 $16\ \mathrm{kHz}$ <code>float32</code> 每 $10\ \mathrm{ms}$ 交付一块 $160$ 点新样本，单条不可抢占工作线程的服务耗时为 $[4,4,25,4,4,4]\ \mathrm{ms}$（第 2 帧模拟一次偶发求逆或缓存未命中尖峰），总容量 $3$ 帧（含正在执行帧），每帧相对截止期 $10\ \mathrm{ms}$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（帧号 / 到达 ms）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（帧号 / 到达 ms）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">帧号</th>
@@ -1822,7 +1891,7 @@ $$</p>
 </ol>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-5">10.5 评测体系</h2>
 <p>没有任何一项单一分数能独自代表整套音频前端的成败。面向工业交付的评测体系需同时覆盖任务识别率、通信听音质量、空间连续性、实时资源边界与长稳压力测试：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（对象 / 可用指标）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（对象 / 可用指标）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">对象</th>
@@ -1902,7 +1971,7 @@ $$</p>
 </ol>
 <h3 id="sec-u-274faa96b4">客观评分的有效输入与取点</h3>
 <p>研发日常回归常借助侵入式与无参考开源打分工具加快迭代，企业会议室终端（如 Microsoft Teams Rooms 与 Zoom Rooms 认证）还会联合考核加权终端耦合损耗（<code>TCLw</code>）、<strong>ETSI TS 103 224</strong> 声场复现与 <strong>ETSI TS 103 106（<code>3QUEST</code>）</strong> 三维含噪质量（详见<a href="11_selection-guide.html#sec-11-5-1">第 11 章 §11.5.1</a>）。下表汇总了常用客观评分器的机制、频带与验收盲区：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（客观评估工具 / 参考需求与机制）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（客观评估工具 / 参考需求与机制）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">客观评估工具</th>
@@ -2017,7 +2086,7 @@ $$</p>
 <p>复用外部代码时需重点核清两项工程边界：一是检查硬件绑定许可与权重/语料独立条款，例如 <a href="https://github.com/xmos/lib_voice">XMOS <code>lib_voice</code></a> 的商用许可限定于指定芯片，不同于通用 MIT/BSD 许可；二是核清底层读写单位与尾部排空，例如 <a href="https://libsndfile.github.io/libsndfile/api.html"><code>libsndfile</code></a> 中 <code>sf_readf_*</code> 按多声道时间帧计数、而 <code>sf_read_*</code> 按展开标量项计数。完整八层源码入口、锁定版本与复现记录，归档于<a href="research/03_industrial_deployment.html">工业部署研究文档</a>、<a href="research/04_source_reproduction.html">源码复现手册</a>及<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">上游锁定清单</a>。</p>
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-7">10.7 联调与验收</h2>
 <p>多模块系统联调不宜一上来就把整条链路全开盲调参数，而应顺着信号因果依赖逐级放行、逐级立桩验收：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（阶段 / 检查内容）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（阶段 / 检查内容）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">阶段</th>
@@ -2070,7 +2139,7 @@ $$</p>
 </table></div>
 <p>写进产品需求规格书的每一条验收门限，都应同时绑定<strong>声学工况、统计分位数与样本量</strong>。例如只写“定位误差 $\lt 5^\circ$”缺少约束力，应补齐为“在混响 $T_{60}=0.5\ \mathrm{s}$、距离 $3\ \mathrm{m}$、水平 $12$ 个均匀方位、风扇噪声信噪比 $10\ \mathrm{dB}$ 下，$500$ 句语音有效帧绝对误差的 $\mathrm{p90}\lt 5^\circ$”。</p>
 <p>量产上线后出于隐私合规与带宽限制，设备默认不回传原始录音，因此需要一套无隐私泄露的结构化遥测日志。配套的<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/engineering/telemetry_schema.json">遥测字段模式定义</a>给出了不含用户身份、文本与音频的诊断字段集：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（字段组 / 单位与统计口径）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（字段组 / 单位与统计口径）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">字段组</th>
@@ -2136,7 +2205,7 @@ $$</p>
 <p>多模块离线排错时，最有效的手段是<strong>把回声残差、方向状态与波束输出锚定到同一采样序号轴上对账</strong>。例如在 $16\ \mathrm{kHz}$ 三麦可控合成记录中依次排布远端单讲、近端单讲与双讲（中途阶跃播放增益，参见第 6 章 <a href="06_aec.html#e06-26">E06-26</a>），并同步记录方向状态的采集序号与发布序号。</p>
 <p>比如某帧方位状态采集于样本 $3200$（$200\ \mathrm{ms}$），到样本 $3840$（$240\ \mathrm{ms}$）发布时已满 $40\ \mathrm{ms}$；到波束于样本 $4000$（$250\ \mathrm{ms}$）消费时，尽管距发布仅 $10\ \mathrm{ms}$，实际龄期已达 $50\ \mathrm{ms}$。若有效期上限为 $45\ \mathrm{ms}$，此处就应触发宽波束或冻结回退（见第 9 章练习 <a href="09_source-tracking.html#e09-08">E09-08</a>）。并列跑通理想真值、因果有效与超期陈旧三组对照，即可迅速定位劣化根源。</p>
 <p>日常实测排错可按症状顺藤摸瓜：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（现象 / 先查）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（现象 / 先查）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">现象</th>
@@ -2178,15 +2247,20 @@ $$</p>
 <li><strong>长时对数有效值能量离群判据</strong>：在数秒滑动窗上比较各通道电平 $L_m(t)=10\log_{10}(\widehat{P}_m(t))$ 与全阵中位数。连续全零需先排除静音与链路配置再定位数字故障；中高频（$>3\ \mathrm{kHz}$）持续偏低 $15$～$25\ \mathrm{dB}$ 多对应堵孔或遮挡；静默期单路底噪高出 $20\ \mathrm{dB}$ 以上常指向前置击穿或局部风噪。</li>
 <li><strong>削波比例与直流偏置漂移判据</strong>：持续监控各路削波率与滑动均值 $\widehat{\mu}_m$。MEMS 振膜受跌落冲击发生静电吸合或漏电时，常表现为单边硬削波或直流偏置大幅漂移。</li>
 <li>
-<p><strong>低频段跨通道幅度平方相干性（MSC）判据</strong>：对紧凑阵列，在相邻间距 $d$ 满足 $\kappa d=2\pi fd/c\ll 1$ 的低频段监测相邻通道的样本 MSC：</p>
+<p><strong>低频段跨通道幅度平方相干性（MSC）判据</strong>：对紧凑阵列，在相邻间距 $d$ 满足 $\kappa d=2\pi fd/c\ll 1$ 的低频段，利用 $K_{\mathrm{snap}}$ 帧无重叠快拍计算样本互谱与自谱</p>
+<p>$$
+    \widehat S_{mk}(f)=\frac{1}{K_{\mathrm{snap}}}\sum_{\ell=1}^{K_{\mathrm{snap}}}X_m(f,\ell)\,X_k^*(f,\ell),\qquad
+    \widehat S_{mm}(f)=\frac{1}{K_{\mathrm{snap}}}\sum_{\ell=1}^{K_{\mathrm{snap}}}|X_m(f,\ell)|^2,
+    $$</p>
+<p>再监测相邻通道的样本 MSC：</p>
 <p id="eq-10-27" class="equation-anchor">$$
     \gamma_{mk}^2(f)
     =\frac{\left|\widehat S_{mk}(f)\right|^2}
       {\widehat S_{mm}(f)\,\widehat S_{kk}(f)}.
     \tag{10-27}
     $$</p>
-<p><strong>物理直觉与健康基线</strong>：低频波长远大于麦距，健康相邻麦克风看到的几乎是同一声场，相干度接近 $1$。在三维各向同性扩散声场中，理论相干度为 $\gamma_{mk}^2(f)=\operatorname{sinc}^2(2fd/c)$；例如 $f=300\ \mathrm{Hz}$、$d=5\ \mathrm{cm}$、$c=343\ \mathrm{m/s}$ 时高达 $0.975$。</p>
-<p><strong>零相干故障统计门限</strong>：反之，若通道失效并输出与邻居无关的独立噪声（$H_0:\gamma^2=0$），当两路为独立同分布、零均值 proper 复高斯信号且采用 $K_{\mathrm{snap}}\ge 2$ 个无重叠快拍（不另减均值）估计式(10-27)时，统计量精确服从 $\hat\gamma^2\sim\mathrm{Beta}(1,K_{\mathrm{snap}}-1)$（Goodman 1957；Carter 1987），其上尾概率为</p>
+<p><strong>单帧失效陷阱与高维几何直觉</strong>：计算式(10-27)必须跨多帧平均（$K_{\mathrm{snap}}\ge 2$，工程常用 $16$～$32$ 帧）——若误用单帧快拍（$K_{\mathrm{snap}}=1$），分子 $|X_m X_k^*|^2=|X_m|^2|X_k|^2$ 与分母精确约去，$\gamma_{mk}^2(f)\equiv 1$ 恒成立，哪怕坏麦输出完全无关的白噪声也会被误判为满分相干。把两通道在 $K_{\mathrm{snap}}$ 帧上的复频点序列看成两条 $K_{\mathrm{snap}}$ 维复向量 $\vec{x}_m,\vec{x}_k$，式(10-27)恰好是这两条高维向量夹角余弦的平方 $\cos^2\angle(\vec{x}_m,\vec{x}_k)$：低频波长远大于麦距，健康相邻麦感应到的声波近乎同步、两向量近乎共线（相干度接近 $1$；三维各向同性扩散场理论值为 $\operatorname{sinc}^2(2fd/c)$，如 $f=300\ \mathrm{Hz},d=5\ \mathrm{cm},c=343\ \mathrm{m/s}$ 时高达 $0.975$）；反之，坏麦输出的独立噪声在高维空间里与邻居近似正交（夹角趋近 $90^\circ$），相干度跌向 $0$，且快拍维数 $K_{\mathrm{snap}}$ 越高，随机向量碰巧共线的概率越低。</p>
+<p><strong>零相干故障统计门限</strong>：当故障通道输出与邻居无关的独立噪声（$H_0:\gamma^2=0$），且两路为独立同分布、零均值 proper 复高斯信号、采用 $K_{\mathrm{snap}}\ge 2$ 个无重叠快拍（不另减均值）估计式(10-27)时，统计量精确服从 $\hat\gamma^2\sim\mathrm{Beta}(1,K_{\mathrm{snap}}-1)$（Goodman 1957；Carter 1987），其上尾概率为</p>
 <p>$$
     \Pr(\hat\gamma^2>\tau\mid H_0)=(1-\tau)^{K_{\mathrm{snap}}-1}.
     $$</p>
@@ -2196,7 +2270,7 @@ $$</p>
 <p><strong>本机外放自检回声一致性判据</strong>：带扬声器设备可利用开机提示音或日常外放，对比各麦相对播放参考的互相关峰值与 AEC 主抽头能量相对出厂基线的偏移，并在固定播放链路或跨通道对照下定位单麦灵敏度衰落与堵孔。</p>
 </li>
 </ol>
-<p>一旦确诊某颗麦克风失效，接下来是核心算法抉择：<strong>不要简单地把坏麦通道清零（或将旧权重里对应项置零）了事</strong>。原 $M$ 麦波束权重 $\vec{w}$ 是靠跨通道相消整体求解并满足 $\vec{w}^H\vec{d}=1$ 的；抠掉其中一项后，剩余通道旧权重之和可能严重偏离 $1$，甚至恰好归零把目标语音彻底抵消。</p>
+<p>一旦确诊某颗麦克风失效，接下来是核心算法抉择：<strong>不要简单地把坏麦通道清零（或将旧权重里对应项置零）了事</strong>。原 $M$ 麦波束权重 $\vec{w}$ 是靠跨通道正反相消整体求解并满足 $\vec{w}^H\vec{d}=1$ 的；就像三人协作发力时突然有一人松手，余下两路若仍保持原来的相反符号（下文三麦反例中恰为 $-1/2$ 与 $+1/2$），就会彼此互杀抵消，把近端目标语音直接清零。</p>
 <p>正确做法是将观测维度同步收缩到有序健康子集 $\mathcal{I}$（健康麦数 $K=|\mathcal{I}|\ge 1$），并在子阵上重算最优权重。构造实选择矩阵 $\mathbf{S}\in\mathbb{R}^{K\times M}$，使其第 $k$ 行仅在第 $k$ 个健康通道列取 $1$、其余元素为 $0$。</p>
 <p>在窄带模型 $\vec{x}=\vec{d}S+\vec{n}$ 与噪声协方差 $\mathbf{R}_{nn}=\mathbb{E}[\vec{n}\vec{n}^H]$ 下，利用 $\mathbf{S}^H=\mathbf{S}^\top$ 按完全相同的行序抽取观测向量、目标响应与 $K\times K$ 厄米主子协方差矩阵（主子矩阵正定性见<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>，子阵模型见 <a href="https://arxiv.org/pdf/1705.08255">Zhang 等 2017</a>）：</p>
 <p id="eq-10-28" class="equation-anchor">$$
@@ -2241,7 +2315,7 @@ C=2\operatorname{Re}\mathbb{E}\bigl[(g-1)s\,n_y^*\bigr].
 \tag{10-30}
 $$</p>
 <p>正交窗内交叉项 $C=0$，三支路的有效通道权重、目标保真与实际 16 位 PCM 误差总账对照如下（全精度整数平方和存档见<a href="channel_audio/MANIFEST.json">独立坏麦音频清单</a>，对角加载延伸讨论见练习 <a href="#e10-26">E10-26</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（对照支路 / 有效通道权重）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（对照支路 / 有效通道权重）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:10em">对照支路</th>
@@ -2298,7 +2372,7 @@ $$</p>
 <p>第二，若相对传递函数原本以刚损坏的<strong>参考麦克风</strong>作分母，需区分“按式(10-28)保留原参考定义下的子向量 $\vec{d}_{\mathcal{I}}$（输出尺度不变）”与“改选新健康麦重新归一化（目标幅相基准随之切换）”；极端情况下若全部阵元失效（$K=0$），则应显式报错并切入安全静音或旁路态。</p>
 <span id="sec-10-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-8">10.8 本章练习</h2>
 <p>本章共设 $28$ 道可复算工程练习（<code>E10-01</code>～<code>E10-28</code>），全部保留原编号。建议读者先在纸上手算中间量与物理单位，再按难度分层选做并运行脚本逐项核对：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（难度分层 / 题号范围）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 24（难度分层 / 题号范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">难度分层</th>
@@ -2356,7 +2430,7 @@ $$</p>
 <h3 id="sec-u-3a1873c082">E10-04：平均处理量够，为什么还会丢帧</h3>
 <p>每 $10\ \mathrm{ms}$ 到达一块不重叠的 $10\ \mathrm{ms}$ 新音频，共六块（总源时长 $60\ \mathrm{ms}$），各块处理耗时依次为 $[2,18,18,2,2,2]\ \mathrm{ms}$。单条不可抢占串行工作线程总容量上限为 $2$ 帧（含正在执行的帧），满队时丢弃新到达帧，每帧截止期为到达后 $10\ \mathrm{ms}$。逐帧推演接纳、完工、违约与丢帧结果。</p>
 <p><strong>参考答案</strong>：逐帧调度时间线如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 24（帧号（从 0 开始） / 到达（ms））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 25（帧号（从 0 开始） / 到达（ms））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">帧号（从 0 开始）</th>
@@ -2475,7 +2549,7 @@ $$</p>
 <h3 id="sec-u-864ef35c3f">E10-17：三个时间戳为什么不等于三段算法耗时？</h3>
 <p>（1）设同一条 $16\ \mathrm{kHz}$ 全双工音频流的硬件时间戳准确可信。某次回调收到 $160$ 个输入样本并直接原样拷入本次 $160$ 点输出缓冲，无算法附加缓冲。输入块首样本的 ADC 物理采样时刻为 $5.000\ \mathrm{s}$，回调唤醒时刻为 $5.015\ \mathrm{s}$，输出块首样本预定送达 DAC 播放时刻为 $5.045\ \mathrm{s}$，本次回调拷贝耗时 $3\ \mathrm{ms}$ 且按期返回。求输入首样本的数据龄期、播放缓冲排队提前量，以及首样本从 ADC 到 DAC 的真实总延迟。</p>
 <p>（2）再追踪下表五次变长回调（每样本 $0.0625\ \mathrm{ms}$，回调只读启动时刻及之前已发布结果），核算三枚探测标签的命运与延迟：标签 A（输入索引 $120$、$122\ \mathrm{ms}$ 发布至输出索引 $180$）、标签 B（输入索引 $200$、$133\ \mathrm{ms}$ 发布），以及索引 $480$、$150\ \mathrm{ms}$ 发布的标签 C（回调 4 报 <code>paInputOverflow</code>），真机实测对照见 §10.1.2。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 25（回调 / 点数）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 26（回调 / 点数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">回调</th>
@@ -2554,7 +2628,7 @@ $$</p>
 <h3 id="sec-u-b2bedf4b83">E10-18：无偏功率差经过截断后还无偏吗</h3>
 <p>考察单个实数频点：干净目标系数固定为 $S=1$，零均值噪声 $V$ 以等概率 $0.5$ 取 $+1$ 或 $-1$（真实噪声方差 $D=\mathbb{E}[V^2]=1$）。按式(10-11)、式(10-12)取谱减参数 $\alpha=1$、零地板 $\beta=0$，枚举两种噪声状态下的带噪观测、未截断功率差与非负截断后功率，并比较它们的数学期望。</p>
 <p><strong>参考答案</strong>：两种等概率状态的逐项计算如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 26（噪声 / 观测）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 27（噪声 / 观测）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">噪声 $V$</th>
@@ -2608,7 +2682,7 @@ $$</p>
 <li><strong>第 2 步</strong>：$r_2=9>2\implies I_2=1$，$p'_2=3/4$，$\widetilde{\alpha}_{d,2}=19/20$，$D_2=(19/20)(9/5)+(1/20)\cdot 9=54/25=2.16$；</li>
 <li><strong>第 3 步</strong>：$r_3=1\le 2\implies I_3=0$，$p'_3=3/8$，$\widetilde{\alpha}_{d,3}=7/8$，$D_3=(7/8)(54/25)+(1/8)\cdot 9=603/200=3.015$。</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 27（调用 / 软控制）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 28（调用 / 软控制）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">调用</th>
@@ -2655,7 +2729,7 @@ $$</p>
 <li><strong>无限完整尾部</strong>：$E_\infty[n]=\sum_{k=n}^{\infty}2^{-k}=2^{1-n}$，$E_\infty[0]=2$，归一化衰减为严格直线 $D_\infty[n]=-10n\log_{10}2$，对应斜率 $b_\infty=-100\log_{10}2\approx -30.1030\ \mathrm{dB/s}$，真实混响时间 $T_{60,\infty}=0.6/\log_{10}2\approx\mathbf{1.9932\ \mathrm{s}}$。</li>
 <li><strong>四点截断反向累加</strong>：保留能量 $[1,1/2,1/4,1/8]$ 后，从后向前累加得：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 28（索引 / 时刻（s））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 29（索引 / 时刻（s））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">索引 $n$</th>
@@ -2774,7 +2848,7 @@ $$</p>
 <p><strong>$7\ \mathrm{kHz}$ 通带滚降与线性相位群延迟</strong>：代入式(10-4)第三、四行得：</p>
 </li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 29（抽取配置 / 无符号 位宽）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 30（抽取配置 / 无符号 位宽）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">抽取配置</th>
@@ -2821,7 +2895,7 @@ $$</p>
 <h3 id="sec-u-03c8a938bf">E10-28：P.340 双讲双工分级与 P.808 众包听测筛查</h3>
 <p>在这个教学算例中，发送与接收的单讲整段有效值同为 $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$。三套候选方案单讲 ERLE 与双讲整段有效值 $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ 依次为：候选 A（$48\ \mathrm{dB}$，$0.04,0.20$）、候选 B（$35\ \mathrm{dB}$，$0.08,0.10$）、候选 C（$32\ \mathrm{dB}$，$0.16,0.18$）。</p>
 <p>用下表模拟 P.808 的众包质控。每名受试者对候选 C 的四条样本、一道口头指令要求打 $1$ 分的陷阱题及两道黄金锚点题，各投一张 $1$～$5$ 的整数票。黄金锚点由先前听测得到的平均分分别为 $4.8$ 和 $1.4$；本题要求两项绝对偏差均不超过 $1.0$，且 $r_{\mathrm{clean}}>r_{\mathrm{deg}}$。请完成 P.340 分档并计算筛查前后的均分。参见 <a href="https://www.itu.int/rec/T-REC-P.808-202106-I/en">P.808 附录 A 的五级量表</a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 30（受试者 / 陷阱题得分）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 31（受试者 / 陷阱题得分）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">受试者</th>

@@ -3278,15 +3278,37 @@
     "fig61_equal_drr_response.png": {
       "Analytic refl. / src power": "Analytic reflection/source"
     },
+    "fig64_imaging_calibration.png": {
+      "(b) Diagonal Removal (DR) Under Unequal Sensor Gains": "(b) Diagonal Removal (DR) with Unequal Gains"
+    },
+    "fig67_distributed_transport.png": {
+      "Full-window mean hides spikes;\nlocal fallback cuts gap NMSE by ~35%": "Full mean hides spikes;\nlocal fallback cuts gap −35%",
+      "Inside 50 ms Loss Gap Only": "50 ms Loss Gap Only"
+    },
     "fig68_phase_reference.png": {
       "Reference": "Ref.",
       "High-tone inverted": "HF 180°",
       "High-tone −90°": "HF −90°"
     },
+    "fig69_reference_timing.png": {
+      "(d) Playback Stopped: 10 Frames Mislabeled \"Near-End Only\"": "(d) Playback Stopped: 10 False \"Near-End\" Frames"
+    },
+    "fig70_prediction_delays.png": {
+      "Pulses Overlap\n→ Target Cancelled": "Overlap →\nCancelled",
+      "Shifted +24 ms\nAvoids Direct Path": "Shift +24 ms\nClears Direct",
+      "0.00 (Target Preserved)": "0.00 (Preserved)"
+    },
+    "fig78_own_voice_fusion.png": {
+      "(d) Steady-State Reference Error Breakdown (MSE $\\times 10^{-3}$)": "(d) Steady-State Reference Error (MSE $\\times 10^{-3}$)"
+    },
     "fig79_hear_through_comb.png": {
       "Delay τ = 2.0 ms": "τ = 2.0 ms",
       "Ultra-low τ = 0.1 ms": "τ = 0.1 ms",
       "1st notch 250 Hz (+ odd multiples)": "Notches: 250 Hz × odd"
+    },
+    "fig80_tse_conditioning_modes.png": {
+      "(d) Single-Speaker Bypass Gate & Fricative Protection": "(d) Single-Speaker Bypass & Fricative Protection",
+      "Bypass Threshold\n−18 dB": "Bypass\n−18 dB"
     },
     "fig81_nearfield_distance_bubble.png": {
       "Far-field DSB (10 cm)": "DSB, d = 10 cm",
@@ -3298,9 +3320,16 @@
       "Spatio-spectral Spk 1": "Spat.-spec. (S1)",
       "Spatio-spectral Spk 2": "Spat.-spec. (S2)"
     },
+    "fig84_complex_phasor_fourier.png": {
+      "(c) STFT Synthesis Window Denominator ($N=32$)": "(c) STFT Synthesis Sum ($N=32$)"
+    },
+    "fig86_hermitian_rayleigh_gev.png": {
+      "(b) Generalized Eigenvalue Optimum vs. Unwhitened Steering": "(b) GEV Optimum vs. Unwhitened Matched Filter"
+    },
     "fig87_wirtinger_probability_bayesian.png": {
       "Proper ($|C_{zz}|=0$, solid $2\\sigma$ circle)": "Proper: $|C_{zz}|=0$",
-      "Improper ($|C_{zz}|=0.721$, dashed $2\\sigma$ ellipse)": "Improper: $|C_{zz}|=0.721$"
+      "Improper ($|C_{zz}|=0.721$, dashed $2\\sigma$ ellipse)": "Improper: $|C_{zz}|=0.721$",
+      "(d) Kalman Predict–Update Joseph Covariance Recursion": "(d) Kalman Predict–Update (Joseph Form)"
     },
     "fig92_ism_rir_anatomy.png": {
       "Direct": "Dir.",
@@ -3311,7 +3340,8 @@
       "Contravariant weight": "Contragredient\nweight"
     },
     "fig118_svd_geometry_conditioning.png": {
-      "Weak mode\nsmoothly damped": "Weak mode\ndamped"
+      "Weak mode\nsmoothly damped": "Weak mode\ndamped",
+      "④ Output ellipse\n$\\mathbf{G} = \\mathbf{U}\\mathbf{\\Sigma}\\mathbf{V}^H$": "④ Output\n$\\mathbf{G} = \\mathbf{U}\\mathbf{\\Sigma}\\mathbf{V}^H$"
     }
   }
 }

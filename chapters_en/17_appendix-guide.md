@@ -12,7 +12,7 @@
 
 If you are new to microphone arrays, follow the four-gate core path in the [Overview](00_overview.md) and [15-Minute Quickstart Guide](00a_quickstart.md) (see Figure 128 for the book-wide track map) through Chapters 0–11 first. This section picks up after the core track, mapping out **advanced topic study, open-source baseline reproduction, and real multi-channel hardware validation** for graduate researchers and systems engineers.
 
-After mastering Chapters 1–11, consult [Appendix C: Advanced Math Toolbox](18_appendix-advanced-math.md) (Gate 3) on demand and follow the classic literature and five-stage experimental progression below:
+After mastering Chapters 1–11, consult [Appendix C: Advanced Math Toolbox](18_appendix-advanced-math.md) (Gate 3) on demand and follow the classic literature and five-stage experimental progression below. **Hands-on-first tip**: you do not need to finish all four literature groups before touching code; a smoother workflow is to run Step 1 (pure-NumPy kernels) and Step 2 (controlled room simulation) inside Item 5 first, inspect the waveforms, beampatterns, and error curves directly, and then read the matching papers with concrete questions in mind.
 
 1. **Foundational tutorials**: Van Veen & Buckley, [*Beamforming: A Versatile Approach to Spatial Filtering*](https://doi.org/10.1109/53.665), *IEEE ASSP Magazine* (1988); Krim & Viberg, [*Two Decades of Array Signal Processing Research: The Parametric Approach*](https://doi.org/10.1109/79.526899), *IEEE Signal Processing Magazine* (1996).
 2. **Speech-focused surveys**: Kumatani, McDonough & Raj, [*Microphone Array Processing for Distant Speech Recognition: From Close-Talking Microphones to Far-Field Sensors*](https://doi.org/10.1109/MSP.2012.2205285), *IEEE Signal Processing Magazine* 29(6):127–140 (2012); Gannot et al., *A Consolidated Perspective on Multimicrophone Speech Enhancement and Source Separation*, *IEEE/ACM TASLP* (2017). Verify the subtitle when citing Kumatani et al., as a companion article shares the same main title with the subtitle *Towards Real-World Deployment*.
@@ -146,59 +146,61 @@ This section bridges classical array models to nine representative frontier dire
 | **Direction 8: Diffusion Blind Separation** | Unsupervised multi-mic separation with no labels | ArrayDPS (ICML 2025) | [§8.3](08_speech-separation.md#sec-8-3) |
 | **Direction 9: Audio/Spatial-LLM Front-Ends** | Discrete audio tokens for full-duplex dialogue | Moshi, Qwen2-Audio, Mimi / DAC | [§6.1](06_aec.md#sec-6-1), [§10.3](10_engineering-practice.md#sec-10-3) |
 
+**Starter entry guide by compute and goal**: If you target low-power edge hardware or product deployment, start with **Direction 3 (Target Extraction)** and **Direction 9 (Audio-LLM front-ends and observation adding)** after mastering Chapters 5, 6, and 10. If you have a single GPU for far-field meeting transcription or benchmark reproduction, start with **Direction 1 (Foundation ASR + GSS)**, **Direction 2 (Array-Agnostic)**, **Direction 6 (Geometry-Agnostic)**, and **Direction 7 (CHiME-9 / DiCoW)**. If you have multi-GPU compute for offline algorithmic research, dive into **Direction 5 (Complex Spectral Backbones)**, **Direction 4 (Generative Enhancement)**, and **Direction 8 (Diffusion Blind Separation)**.
+
 #### Direction 1: Pretrained Foundation Models as Distant ASR Back-Ends
 
-- **What it does**: Pairs large pretrained ASR decoders (Whisper, WavLM) with classical Guided Source Separation (GSS) and statistical beamformers to combine strong language priors with spatial dereverberation ([CHiME-7/8 survey, arXiv:2507.18161](https://arxiv.org/abs/2507.18161)).
+- **What it does**: Cleans reverberation and speaker crosstalk spatially first, then hands the cleaner stream to a large speech-recognition model trained on massive audio corpora—pairing Whisper or WavLM with classical Guided Source Separation (GSS) and statistical beamformers to combine strong language priors with spatial dereverberation ([CHiME-7/8 survey, arXiv:2507.18161](https://arxiv.org/abs/2507.18161)).
 - **Matching chapter**: Connects to mask-guided beamforming ([§5.9](05_beamforming.md#sec-5-9)) and GSS ([§8.4](08_speech-separation.md#sec-8-4)).
 - **Validity conditions**: Pretrained back-ends complement rather than replace spatial front-ends; fair comparisons must fix the ASR decoder, diarization input, and text normalizer.
 
 #### Direction 2: Array-Agnostic Systems
 
-- **What it does**: Unifies diarization, multi-channel enhancement, and ASR across heterogeneous devices with unknown array layouts (Cornell et al., [CHiME-8 DASR report](https://www.isca-archive.org/chime_2024/cornell24_chime.pdf), with official ESPnet and NeMo baselines).
+- **What it does**: Lets one pipeline run across tabletop rings, tablets, and unfamiliar layouts without pre-measuring mic coordinates or hardcoding channel counts—unifying diarization, multi-channel enhancement, and ASR across heterogeneous meeting devices (Cornell et al., [CHiME-8 DASR report](https://www.isca-archive.org/chime_2024/cornell24_chime.pdf), with official ESPnet and NeMo baselines).
 - **Matching chapter**: Connects to continuous separation ([§8.6](08_speech-separation.md#sec-8-6)) and scenario sizing ([§11.4](11_selection-guide.md#sec-11-4)).
 - **Validity conditions**: Defines a benchmark and two reference pipelines rather than a single universal layer; cross-device generalization remains bounded by training corpora, clock alignment, and task scoring rules.
 
 #### Direction 3: Target Speaker Extraction
 
-- **What it does**: Uses enrolled voiceprints, lip motion, or directional cues to isolate one designated talker, represented by [TEA-PSE](https://doi.org/10.1109/ICASSP43922.2022.9747765) / [3.0](https://arxiv.org/abs/2303.07704), frame-varying cross-attention [CIENet](https://arxiv.org/abs/2402.17146), and [SonicSieve](https://arxiv.org/abs/2504.10793v3) (CHI 2026, attaching a 3D-printed passive acoustic microstructure to a wired earphone mic).
+- **What it does**: Gives the model a single clue describing who to listen to (a short voiceprint, lip video, or spatial bearing) so it pulls only that person out of a crowd—represented by [TEA-PSE](https://doi.org/10.1109/ICASSP43922.2022.9747765) / [3.0](https://arxiv.org/abs/2303.07704), frame-varying cross-attention [CIENet](https://arxiv.org/abs/2402.17146), and [SonicSieve](https://arxiv.org/abs/2504.10793v3) (CHI 2026, attaching a 3D-printed passive acoustic microstructure to a wired earphone mic).
 - **Matching chapter**: FiLM conditioning, dual-state silent losses, and distance bubbles are derived in [Topic IV §15.1–§15.3](15_target-extraction-diarization.md#sec-15-1); personalized AEC with playback reference appears in [§6.5](06_aec.md#sec-6-5).
 - **Validity conditions**: Separate model revisions carefully; microstructure-based directional extraction requires matched physical hardware and training data and cannot be reproduced by software alone.
 
 #### Direction 4: Generative Speech Enhancement and Sampling Acceleration
 
-- **What it does**: Applies complex-STFT diffusion or latent flow-matching priors to improve perceptual naturalness at very low SNR, exemplified by [SGMSE+](https://github.com/sp-uhh/sgmse), [StoRM](https://github.com/sp-uhh/storm) (*IEEE/ACM TASLP* 2023), and text-queried [FlowSep](https://doi.org/10.1109/ICASSP49660.2025.10890129) (ICASSP 2025).
+- **What it does**: Whereas discriminative denoisers act like an eraser that can smudge speech at very low SNR, generative enhancers use diffusion priors (iteratively redrawing clean speech from noise) or flow matching to reconstruct natural timbre—exemplified by [SGMSE+](https://github.com/sp-uhh/sgmse), [StoRM](https://github.com/sp-uhh/storm) (*IEEE/ACM TASLP* 2023), and text-queried [FlowSep](https://doi.org/10.1109/ICASSP49660.2025.10890129) (ICASSP 2025).
 - **Matching chapter**: Contrasts with analytical beamforming ([§5.9](05_beamforming.md#sec-5-9)) and evaluation protocols ([§10.5](10_engineering-practice.md#sec-10-5)).
-- **Validity conditions**: Carries phoneme hallucination risk at low SNR, so audit content faithfulness and WER jointly; multi-channel comparisons must match lookahead, sampling steps, and inter-channel phase consistency (sampler and zero-input normalization details in the [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md#appendix-b-reproduction)).
+- **Validity conditions**: Carries phoneme hallucination risk at very low SNR—the model can invent crisp-sounding yet completely wrong words out of noise—so audit content faithfulness and WER jointly; multi-channel comparisons must match lookahead, sampling steps, and inter-channel phase consistency (sampler and zero-input normalization details in the [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md#appendix-b-reproduction)).
 
 #### Direction 5: TF-GridNet and Complex Spectral Mapping Backbones
 
-- **What it does**: Regresses target real and imaginary STFT spectra end-to-end by alternating frequency, subband-time, and full-band self-attention, exemplified by [TF-GridNet](https://doi.org/10.1109/TASLP.2023.3304482) (ICASSP / *TASLP* 2023) and the RNN-free [TF-Locoformer](https://arxiv.org/abs/2408.03440) (IWAENC 2024).
+- **What it does**: Treats the multi-channel complex spectrogram as a 2D grid and sweeps alternately along frequency, time, and full-band self-attention to paint each speaker's real and imaginary spectrum directly—exemplified by [TF-GridNet](https://doi.org/10.1109/TASLP.2023.3304482) (ICASSP / *TASLP* 2023) and the RNN-free [TF-Locoformer](https://arxiv.org/abs/2408.03440) (IWAENC 2024).
 - **Matching chapter**: Builds on convolutive mixing ([§8.3](08_speech-separation.md#sec-8-3)) and neural multi-channel separation ([§8.6](08_speech-separation.md#sec-8-6)).
 - **Validity conditions**: Distinguish the anechoic monaural conference version from the noisy reverberant multi-channel journal version, pinning channel count, STFT settings, and variance-normalization switches (static contract audit in the [Speech Separation Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#tflocoformer)).
 
 #### Direction 6: Journal Studies on Geometry-Agnostic Front-Ends
 
-- **What it does**: Cascades local diarization, global speaker clustering, and TS-VAD with eigenvalue (EV) and $C_{50}$ channel pruning followed by WPE, GSS, and SP-MWF for real meetings without preset 3D mic coordinates (Kamo et al., [*CSL* 2026](https://arxiv.org/html/2502.09859v2)).
+- **What it does**: Handles real long meetings where nobody measured 3D mic coordinates by finding who spoke first and automatically picking the cleanest microphones for dereverberation and separation—cascading local diarization, global clustering, and TS-VAD with eigenvalue (EV) and $C_{50}$ channel pruning followed by WPE, GSS, and SP-MWF (Kamo et al., [*CSL* 2026](https://arxiv.org/html/2502.09859v2)).
 - **Matching chapter**: Combines MIMO-WPE ([§7.3](07_wpe-dereverberation.md#sec-7-3)), GSS ([§8.4](08_speech-separation.md#sec-8-4)), and TS-VAD ([§15.5](15_target-extraction-diarization.md#sec-15-5)).
 - **Validity conditions**: "Geometry-agnostic" removes hardcoded 3D coordinates only; fused channels still require sample-level clock sync and remain sensitive to clock drift or severe domain shift.
 
 #### Direction 7: CHiME-9 and Conditioned Foundation Back-Ends
 
-- **What it does**: [CHiME-9](https://www.chimechallenge.org/challenges/chime9/index) separates 360° audiovisual transcription (MCoRec) from $\le 20\ \mathrm{ms}$ causal hearing-aid enhancement (ECHI), while [DiCoW](https://doi.org/10.1016/j.csl.2025.101841) (*CSL* 2026) injects diarization masks directly into Whisper encoders for end-to-end target-speaker transcription.
+- **What it does**: Splits next-generation benchmarks between panoramic multi-conversation transcription and $\le 20\ \mathrm{ms}$ hearing aids while feeding diarization masks directly into ASR models—[CHiME-9](https://www.chimechallenge.org/challenges/chime9/index) defines MCoRec and ECHI, while [DiCoW](https://doi.org/10.1016/j.csl.2025.101841) (*CSL* 2026) injects diarization masks straight into Whisper encoders for end-to-end target-speaker transcription.
 - **Matching chapter**: Low-latency hearing enhancement connects to [Topic III §14.7](14_spatial-wearable-arrays.md#sec-14-7); conditioned ASR vs. cascaded separation is analyzed in [Topic IV §15.7](15_target-extraction-diarization.md#sec-15-7).
 - **Validity conditions**: Never merge MCoRec and ECHI into one table; offline DiCoW cannot serve as a $20\ \mathrm{ms}$ streaming hearing aid, and version branches plus layered code/checkpoint licenses are documented in the [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md#appendix-b-reproduction).
 
 #### Direction 8: Diffusion Priors for Unsupervised Blind Source Separation
 
-- **What it does**: Performs unsupervised multi-channel blind separation without array geometry or clean paired labels by combining a pretrained single-speaker diffusion prior with per-step Relative RIR estimation ([ArrayDPS](https://proceedings.mlr.press/v267/xu25f.html), ICML 2025).
+- **What it does**: Separates multi-channel mixtures with neither array coordinates nor paired clean training labels by using a pretrained single-speaker diffusion model as a "natural-speech judge" while estimating Relative RIRs at each sampling step ([ArrayDPS](https://proceedings.mlr.press/v267/xu25f.html), ICML 2025).
 - **Matching chapter**: Contrasts directly with AuxIVA statistical blind separation ([§8.3](08_speech-separation.md#sec-8-3)).
 - **Validity conditions**: Recovers reverberant source images at the reference mic rather than dry speech, assumes known speaker count and synchronous linear mixing, and targets offline study given $>7\ \mathrm{GB}$ VRAM and 400-step sampling (paper-vs-code hop details and Mean/Max/ML protocols in the [Speech Separation Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md)).
 
 #### Direction 9: Front-End Positioning in the Era of Full-Duplex Audio-LLMs and Spatial-LLMs
 
-- **What it does**: Supplies clean, phase-appropriate audio inputs to full-duplex dialogue models ([Moshi](https://kyutai.org/assets/pdfs/Moshi.pdf)), multimodal audio LLMs ([Qwen2-Audio](https://qwenlm.github.io/blog/qwen2-audio/)), and discrete neural codecs ([Mimi](https://kyutai.org/assets/pdfs/Moshi.pdf#page=10), [EnCodec](https://arxiv.org/abs/2210.13438), [DAC](https://arxiv.org/abs/2306.06546)).
+- **What it does**: New speech-to-speech LLMs first compress continuous waveforms into discrete audio tokens (acting like a "text alphabet for sound") before reasoning and speaking; front-ends supply clean, low-distortion, spatially faithful audio to full-duplex dialogue models ([Moshi](https://kyutai.org/assets/pdfs/Moshi.pdf)), multimodal audio LLMs ([Qwen2-Audio](https://qwenlm.github.io/blog/qwen2-audio/)), and discrete neural codecs ([Mimi](https://kyutai.org/assets/pdfs/Moshi.pdf#page=10), [EnCodec](https://arxiv.org/abs/2210.13438), [DAC](https://arxiv.org/abs/2306.06546)).
 - **Matching chapter**: Linear AEC ([Chapter 6](06_aec.md#sec-6-1)), clock alignment and observation adding ([§10.2–§10.3](10_engineering-practice.md#sec-10-2)), and near-field separation ([§15.3–§15.4](15_target-extraction-diarization.md#sec-15-3)).
-- **Validity conditions**: Hands-free echo cannot be separated uniquely from a single mix without the digital playback reference; because spectral or phase edits alter discrete tokens, benchmark baseline, post-filtered, and observation-added outputs on the same recordings for WER, barge-in onset, or bearing accuracy.
+- **Validity conditions**: Hands-free echo cannot be separated uniquely from a single mix without the digital playback reference; because spectral or phase edits alter discrete tokens, mixing back a small fraction of the raw capture (observation adding) can soften processing artifacts, and baseline, post-filtered, and observation-added outputs should be benchmarked on the same recordings for WER, barge-in onset, or bearing accuracy.
 
 #### Special Focus: Generalization Mismatch in Neural Front-Ends and Four Engineering Countermeasures
 
@@ -237,10 +239,14 @@ Below we expand the twelve most common front-end failures in strict Figure 178 u
 
 **Stage 1 · Hardware / ADC Clipping, Polarity & Acoustic Sealing**
 
+One-minute quantitative check—**Green**: channel peaks $\le -1\ \mathrm{dBFS}$, near-zero DC offset, and positive zero-lag inter-mic correlation on a centered near source; **Red**: flat-top digital clipping, inverted-polarity negative correlation, or low-frequency gasket leakage.
+
 1. **PDM / TDM digital array emits full-scale screech, DC saturation, or channel swaps** → Audit bus timing and DC offsets sequentially: (1) inverted PDM `L/R` strapping or mismatched clock edges interleave bitstreams; (2) a 1-bit shift in TDM `FSYNC` polarity, word width (16/24/32 bit), or slot alignment flips sign bits into full-scale pops; (3) omitting a front-end DC-blocking high-pass filter triggers offset drift and saturation. Confirm peak headroom below $-1\ \mathrm{dBFS}$ and check zero-lag inter-mic correlation polarity (§10.2).
 2. **MEMS differential / superdirective array loses low-frequency directivity completely** → Inspect **acoustic gasket seals around the MEMS ports**. Differential and low-frequency superdirective beams rely on tiny inter-port pressure phase differences; an enclosure leak causes internal acoustic short-circuit crosstalk that collapses low-frequency phase differences, erasing nulls and magnifying self-noise (§5.3, §10.2).
 
 **Stage 2 · Clock Drift (SRO), Driver Drops & Reference Delay Alignment**
+
+One-minute quantitative check—**Green**: cross-device $|\mathrm{SRO}| < 5\ \mathrm{ppm}$, zero driver `xrun` drops, and flat STFT overlap-add window sum; **Red**: $|\mathrm{SRO}| \ge 5\ \mathrm{ppm}$ causing continuous phase drift, buffer drops, or periodic amplitude ripple.
 
 3. **Multi-channel recordings drift out of alignment over time** → Distinguish constant startup offset, sporadic buffer drops, and cross-crystal Sampling Rate Offset (SRO). Lock single-enclosure arrays onto one hardware master clock; synchronize independent wireless devices via continuous SRO estimation and fractional-delay resampling. PDM and TDM are serial bus protocols and do not lock independent oscillators (§10.2).
 4. **Short echo bursts appear in a static room** → Inspect driver `xrun` logs, frame counters, and queue watermarks. Dropping a block and packing later samples shifts relative reference delay by one block; zero-filling preserves the sample timeline but still disrupts adaptive updates during the gap ([§10.2.1](10_engineering-practice.md#sec-10-2-1), [§6.4](06_aec.md#sec-6-4)).
@@ -248,13 +254,19 @@ Below we expand the twelve most common front-end failures in strict Figure 178 u
 
 **Stage 3 · AEC Linear Convergence & Nonlinear Residual**
 
+One-minute quantitative check—**Green**: steady far-end single-talk linear $\mathrm{ERLE} \ge 10$–$15\ \mathrm{dB}$ with playback-to-capture bulk delay error $\le 2\ \mathrm{ms}$; **Red**: $\mathrm{ERLE} < 10\ \mathrm{dB}$, delay drift $> 2\ \mathrm{ms}$, or nonlinear micro-speaker clipping.
+
 6. **High residual echo or double-talk divergence** → Trace the chain in order: check whether the digital reference tap misses OS effects or post-EQ, whether bulk playback-to-capture delay is aligned, whether the micro-speaker clips nonlinearly, and whether filter taps cover the dominant echo tail. Once linear convergence holds yet harmonics correlated with playback remain, tune [nonlinear RES/NLP](06_aec.md#sec-6-5) or neural-assisted AEC; consult [§6.8](06_aec.md#sec-6-8) for WebRTC AEC3 diagnostics.
 
 **Stage 4 · WPE Prediction Delay & Early Reflections**
 
+One-minute quantitative check—**Green**: protection delay $\Delta \ge 20$–$50\ \mathrm{ms}$ (typically $2$–$6$ frames, sparing early reflections) with positive variance floor $\varepsilon > 0$; **Red**: overly short $\Delta$ eroding direct speech/early reflections or silence-frame noise surges.
+
 7. **Dull direct speech, clipped consonants, or pause noise surges after WPE** → Check whether prediction delay $\Delta$ is too small (e.g., $\Delta=1$ strips useful early reflections; Figure 23 & Problem 11), verify the time-varying variance floor $\varepsilon$ to prevent ill-conditioned inversion on silence frames, and match frame size, tap order $K$, and iterations to the room's reverb tail (§7.2, §7.3).
 
 **Stage 5 · DOA, Array Calibration & Steering Mismatch**
+
+One-minute quantitative check—**Green**: snapshot count $L > M$ ($L > M+1$ when mean-centered), controlled covariance condition number, and stable peaks inside the valid FOV; **Red**: singular $L \le M$ covariance, mirror ghost peaks outvoting the true bearing, or calibration phase error exceeding $\pi/8$.
 
 8. **MUSIC shows no peak or jittery peaks** → Check sample covariance rank and 2-norm condition number first: uncentered matrices are singular when $L<M$, and mean-centered matrices when $L\le M$. Next verify source count $K$ against the eigenvalue gap and check for coherent wall reflections. Forward–backward spatial smoothing applies only to shift-invariant geometries such as ULAs and trades away aperture (§2.5, §4.6).
 9. **GCC-PHAT peak jumps between integer lags** → Usually caused by missing subsample refinement, coarse delay grids, or a strong reflection outvoting the direct path (Fig. 13). Figure 12 uses $16\times$ frequency-domain zero-padded interpolation; production code may use time-domain parabolic/sinc interpolation or weighted phase-slope fitting (§4.2).
@@ -262,6 +274,8 @@ Below we expand the twelve most common front-end failures in strict Figure 178 u
 11. **Great in simulation, poor on hardware** → Inject non-idealities one at a time in simulation—position tolerances, gain/phase mismatch, baffle diffraction, transducer ripple, SRO, and speaker nonlinearity—to isolate the dominant cause. Derive physical millimeter tolerances from allowable phase error at maximum frequency (such as $\pi/12$ or $\pi/8$) and cross-check calibrated arrays across multiple bearings and ranges.
 
 **Stage 6 · Beamformer Diagonal Loading & Post-Filtering**
+
+One-minute quantitative check—**Green**: undistorted target voice with $\mathrm{WNG} \ge 0\ \mathrm{dB}$ (or loaded low-band superdirective floor kept bounded); **Red**: $\mathrm{WNG} < 0\ \mathrm{dB}$ with loud thermal hiss or muffled target self-cancellation.
 
 12. **Distorted target speech or loud superdirective hiss** → For muffled targets, audit DOA, RTF, and gain/phase calibration first, then check for target leakage into the noise covariance (target cancellation) and consider switching from plane-wave steering to an early-reflection RTF in reverberant rooms (§5.4, §5.9). For loud low-frequency hiss, inspect WNG and diffuse coherence conditioning, apply trace-relative diagonal loading $\alpha_{\mathrm{dl}}$ or explicit WNG constraints, and tune post-filter smoothing to curb musical noise (§5.3, §5.4).
 
@@ -295,17 +309,17 @@ This card focuses **exclusively on acoustic physics and multi-microphone array a
 | $\mathrm{CRLB}(\theta)=\dfrac{6}{L_{\mathrm{snap}}\,\mathrm{SNR}\,M(M^2-1)\eta^2(\theta)}$,<br>$\eta(\theta)=\dfrac{2\pi d}{\lambda}\cos\theta$ | Local variance lower bound for any unbiased ULA azimuth estimator under single narrowband far-field deterministic unknown source and circular complex white Gaussian noise (Eq. (4-30), $L_{\mathrm{snap}}$ independent snapshots; does not guard against global aliasing) | §2.6, §4.8 |
 | $R_{ij}=\sum_{k=1}^K P_k e^{\mathrm{j}\kappa(\vec r_i-\vec r_j)^\top\vec u_k}+\sigma_v^2\delta_{ij}$; $\hat r[\ell]=\dfrac{1}{N_\ell}\sum_{p_i-p_j=\ell}\hat R_{ij}$ | Sparse-array difference coarray (signed lag $\ell=p_i-p_j$, redundancy $N_\ell$) second-order statistical virtual aperture extension (Eq. (3-10)); requires uncorrelated sources, quasi-stationarity, and matched channel gain/phase | §3.3, E03-07 |
 | $\hat\theta = \arcsin(c\hat\tau_{12}/d)$ | Far-field two-mic TDOA-to-front-hemisphere principal azimuth mapping; $\tau_{12}=t_1-t_2$ estimated from $X_1X_2^*$ peak, requiring non-collinear baselines to resolve front–back ambiguity | §2.1, §4.2 |
-| $R(\tau)$: $\int\Phi G_{12}e^{\mathrm{j}2\pi f\tau}\mathrm{d}f$ | Generalized Cross-Correlation (GCC) delay function ($G_{12}=X_1 X_2^*$); $\Phi=1/\lvert G_{12}\rvert$ gives PHAT weighting | §4.2 |
-| $\hat{\vec p}=\arg\max_{\vec r}\sum R^{\mathrm{PHAT}}$ | Steered Response Power (SRP-PHAT) multi-pair spatial grid voting localization | §4.3 |
+| $R_{12}(\tau)=\int_{-\infty}^{\infty}\Phi(f)G_{12}(f)e^{\mathrm{j}2\pi f\tau}\mathrm{d}f$ | Generalized Cross-Correlation (GCC) delay function ($G_{12}(f)=X_1(f)X_2^*(f)$); $\Phi(f)=1/\lvert G_{12}(f)\rvert$ gives PHAT weighting | §4.2 |
+| $\hat{\vec p}=\arg\max_{\vec r}\sum_{(i,j)}R_{ij}^{\mathrm{PHAT}}\bigl(\tau_{ij}(\vec r)\bigr)$ | Steered Response Power (SRP-PHAT) multi-pair spatial grid voting localization | §4.3 |
 | $P_C(\theta)=1/\bigl(\vec{a}^H(\theta)\hat{\mathbf{R}}_{xx}^{-1}\vec{a}(\theta)\bigr)$ | Capon minimum-variance spatial spectrum | §4.5 |
 | $P_{\mathrm{MU}}(\theta)=\|\mathbf E_n^H\vec a\|_2^{-2}$ | MUSIC noise-subspace orthogonality pseudospectrum | §4.6 |
 | $\vec{w}_{\mathrm{DSB}} = \vec{a}/M$ | Delay-and-sum weights under unit-modulus steering ($\vec a^H\vec a=M$); general distortionless matched-filter weight is $\vec a/(\vec a^H\vec a)$ | §5.2 |
 | $\lvert B(\theta)\rvert=\lvert\sin(M\psi/2)/[M\sin(\psi/2)]\rvert$ | Normalized equal-weight ULA array factor, residual spatial phase $\psi=2\pi d(\sin\theta-\sin\theta_0)/\lambda$ | §5.2 |
-| $\vec w_{\mathrm{SD}}$: $\mathbf{\Gamma}^{-1}\vec a/q_{\Gamma}$ | Superdirective weights ($q_{\Gamma}=\vec a^H\mathbf{\Gamma}^{-1}\vec a$) minimizing isotropic diffuse noise power under distortionless constraint | §5.3 |
-| $\vec w_{\mathrm{MVDR}}=\mathbf R_{nn}^{-1}\vec a/q$ ($q=\vec a^H\mathbf R_{nn}^{-1}\vec a$) | Minimum Variance Distortionless Response (MVDR) beamformer weights | §5.4 |
+| $\vec w_{\mathrm{SD}}=\dfrac{\mathbf{\Gamma}^{-1}\vec a}{\vec a^H\mathbf{\Gamma}^{-1}\vec a}$ | Superdirective weights minimizing isotropic diffuse noise (coherence matrix $\mathbf{\Gamma}$) power under distortionless constraint | §5.3 |
+| $\vec w_{\mathrm{MVDR}}=\dfrac{\mathbf R_{nn}^{-1}\vec a}{\vec a^H\mathbf R_{nn}^{-1}\vec a}$ | Minimum Variance Distortionless Response (MVDR) beamformer weights | §5.4 |
 | $\vec w_{\mathrm{LCMV}}=\mathbf R^{-1}\mathbf C(\mathbf C^H\mathbf R^{-1}\mathbf C)^{-1}\vec f$ | Linearly Constrained Minimum Variance weights, Eq. (5-11): in $\mathbf C^H\vec w=\vec f$, target complex response $g_k=\vec w^H\vec c_k$ requires conjugated entry $f_k=g_k^*$ | §5.5 |
 | $\vec w_{\mathrm{SDW}}=(\mathbf R_{ss}+\mu\mathbf R_{nn})^{-1}\mathbf R_{ss}\vec e_r$ | Speech-Distortion-Weighted Multichannel Wiener Filter, Eq. (5-13): $\mu>0$ trades noise suppression against speech distortion for reference channel $r$ | [§5.5.1](05_beamforming.md#sec-5-5-1) |
-| $e=d-y$ | Generalized Sidelobe Canceller (GSC) subtracting blocking adaptive branch $y$ from fixed target branch $d$; matches LCMV under ideal orthogonal blocking, sufficient DOFs, and convergence | §5.6 |
+| $y_{\mathrm{GSC}}=\vec w_q^H\vec x-\vec w_a^H\mathbf B^H\vec x$ | Generalized Sidelobe Canceller (GSC) subtracting blocking adaptive branch $y=\vec w_a^H\mathbf B^H\vec x$ ($\mathbf B^H\vec a=\vec 0$) from fixed distortionless branch $d=\vec w_q^H\vec x$; matches LCMV at convergence | §5.6 |
 | $\hat{\vec w}[n+1]=\hat{\vec w}[n]+\mu\dfrac{e[n]\vec x[n]}{\|\vec x[n]\|_2^2+\varepsilon}$ | NLMS adaptive echo cancellation update (Eq. (6-3), $e[n]=d[n]-\hat{\vec w}^\top[n]\vec x[n]$); ideal noiseless one-step contraction requires $0<\mu<2$, with low-energy frames safeguarded by $\varepsilon>0$ | §6.1 |
 | $\mathrm{ERLE}=10\log_{10}(E_y/E_e)$ | Echo Return Loss Enhancement over far-end single-talk window $\mathcal W$ (Eq. (6-35), pure echo energy $E_y$ over residual echo energy $E_e$) | [§6.9](06_aec.md#sec-6-9) |
 | WPE prediction model, Eq. (7-1) | Linearly predicts late reverberation from past STFT frames beyond protection delay $\Delta$; expanded below | §7.1 |
@@ -548,7 +562,7 @@ $$
 \approx0.38360.\tag{17-1}
 $$
 
-Maximum reflection order follows that release's image-radius coverage rule: evaluating pairwise face-altitude scales $ab/\sqrt{a^2+b^2}$ across room dimensions yields minimum $10\cdot6/\sqrt{10^2+6^2}=60/\sqrt{136}\approx5.145$ m; substituting the unrounded value into the ceiling formula (avoid pre-rounding intermediate decimals near integer thresholds) gives `max_order` $= \lceil343\cdot0.6/(60/\sqrt{136})-1\rceil=40$.
+Maximum reflection order follows that release's image-radius coverage rule: evaluating pairwise face-altitude scales $ab/\sqrt{a^2+b^2}$ across room dimensions—geometrically, a right triangle with legs $a$ and $b$ has area both $\frac{1}{2}ab$ and $\frac{1}{2}\sqrt{a^2+b^2}\,h$, so its altitude to the hypotenuse is $h=ab/\sqrt{a^2+b^2}$, marking the shortest perpendicular distance per reflection order across the image lattice—yields minimum $10\cdot6/\sqrt{10^2+6^2}=60/\sqrt{136}\approx5.145$ m; substituting the unrounded value into the ceiling formula (avoid pre-rounding intermediate decimals near integer thresholds) gives `max_order` $= \lceil343\cdot0.6/(60/\sqrt{136})-1\rceil=40$.
 
 Random phase jitter, hybrid ray tracing, and air absorption are disabled throughout, with `max_order` recorded in `RESULTS.json`. Crucially, $\alpha$ in Eq. (17-1) and nominal `"0.6 s"` are image-source **input parameters**; actual decay time must be re-measured from synthesized RIR waveforms (pinned release tracked in the [external source lock manifest](../codes/chapters/ch00/SOURCES.lock.json)).
 
@@ -1010,7 +1024,7 @@ Compute: (1) compare stage-by-stage $\mathrm{SINR}_{\mathrm{dB}}$ between "wrong
 
 Echo accounts for over $95\%$ of the initial interference. In the downstream-only case, WPE and the beamformer reduce reverberation power to one tenth and halve sensor-noise power while echo power remains $10$. The total drops from $10.51$ to $10.055$, a $+0.19\,\mathrm{dB}$ gain in SINR. The $20\,\mathrm{dB}$ AEC attenuation specified for the second path raises SINR by $+12.36\,\mathrm{dB}$ to $+2.15\,\mathrm{dB}$. Late reverb then accounts for $0.50/0.61\approx82.0\%$ of the interference. With the specified WPE and four-microphone MVDR factors, the final SINR is $10\log_{10}(400/21)\approx+12.80\,\mathrm{dB}$. The difference between the two final outputs is $10\log_{10}(4022/21)\approx22.82\,\mathrm{dB}$.
 
-**Step 2: Upstream-first order for this exercise's six diagnostic rules**. The supplied measurements trigger the clock check (`sro_ppm = 80 > 5`) and the overlap check (`0.24 > 0.10` and `der_percent = 32 > 20`). The clock check takes priority in this exercise. The six rules use the measurements available. If none fires and some measurements are missing, the result is insufficient telemetry.
+**Step 2: Upstream-first order for this exercise's six diagnostic rules**. Note how this queue relates to the six-stage physical backbone in §17.4: both share the same upstream-first principle (hardware and clocks before linear cancellation, followed by downstream separation), while this exercise packages quantitative online indicators—including wearable hear-through and wind telemetry—into an **automated telemetry diagnostic rule queue**. The supplied measurements trigger the clock check (`sro_ppm = 80 > 5`) and the overlap check (`0.24 > 0.10` and `der_percent = 32 > 20`). The clock check takes priority in this exercise. The six rules use the measurements available. If none fires and some measurements are missing, the result is insufficient telemetry.
 
 1. **Hardware clock & bus synchronization (§10.2, §13.15)**: SRO-induced cross-node phase drift grows with frequency and elapsed time. The exercise's $80\ \mathrm{ppm}$ exceeds its $5\ \mathrm{ppm}$ check threshold, so inspect shared sampling clocks or continuous resampling first (`clock_sro_drift`), then assess spatial covariance, IPD, and GSS coherence using the residual drift and statistical window;
 2. **Active hear-through electroacoustic latency (§14.10)**: Check relative electronic/direct-path delay and gain/phase against the exercise's $100\ \mu\mathrm{s}$ budget. Equal-gain, initially in-phase paths separated by $2000\ \mu\mathrm{s}$ have their first cancellation zero at $250\ \mathrm{Hz}$. Finite post-gain cannot restore that exactly cancelled output component; changing the electronic branch's gain, phase, or relative delay changes the cancellation itself;

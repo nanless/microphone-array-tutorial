@@ -69,11 +69,20 @@ A common accounting mistake is stating unconditionally that **STFT / WOLA steady
 
     $$T_{\mathrm{WOLA}}=\frac{H+(N-H)}{f_s}=\frac{N}{f_s}=32\ \mathrm{ms},$$
 
-    rather than $8\ \mathrm{ms}$. Under symmetric WOLA, halving $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ at fixed $H=8\ \mathrm{ms}$ cuts steady-state delay by $16\ \mathrm{ms}$ at the expense of coarser frequency resolution and shorter reverb coverage. Any additional right context of $K_{\mathrm{look}}$ future frames adds $K_{\mathrm{look}}H/f_s$ on top.
+    rather than $8\ \mathrm{ms}$. Readers often ask why sample $x[0]$ (arriving at $t=0$) cannot be played out right after Frame $0$ ($8\ \mathrm{ms}$) finishes processing it. Tracing the life of single sample $x[0]$ across four overlapping frames makes the $32\ \mathrm{ms}$ wait concrete:
+
+    | Frame | Ready Time | Window Sample Span | Position & Window Weight of $x[0]$ | Ready to Emit $x[0]$? |
+    |---:|---:|---|---|---|
+    | Frame 0 | $8\ \mathrm{ms}$ | $[-384,128)$ | Tapered right edge (index $384$); only 1st tiny window weight applied | No (heavily attenuated) |
+    | Frame 1 | $16\ \mathrm{ms}$ | $[-256,256)$ | Near window center (index $256$); 2nd overlap weight added | No (still missing 2 frames) |
+    | Frame 2 | $24\ \mathrm{ms}$ | $[-128,384)$ | Left half (index $128$); 3rd overlap weight added | No (still missing last frame) |
+    | Frame 3 | $32\ \mathrm{ms}$ | $[0,512)$ | Far left edge (index $0$); 4th weight completes COLA sum $=1$ | **Yes (exact reconstruction)** |
+
+    Under symmetric WOLA, halving $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ at fixed $H=8\ \mathrm{ms}$ cuts steady-state delay by $16\ \mathrm{ms}$ at the expense of coarser frequency resolution and shorter reverb coverage. Any additional right context of $K_{\mathrm{look}}$ future frames adds $K_{\mathrm{look}}H/f_s$ on top.
 
 2. **Analysis-only processing, overlap-save, and asymmetric short-synthesis windows can reduce structural delay.** For downstream tasks that consume only spectral features, such as DOA, VAD, and KWS, the analysis can run as soon as the current hop's $H$ new samples arrive. The block wait can be as short as $T_{\mathrm{hop}}=8\ \mathrm{ms}$.
 
-    For linear FIR filtering with [overlap-save (OLS)](06_aec.md#sec-6-2-1), a filter of length $L$ requires $H\le N-L+1$ to emit the last $H$ samples of each $N$-point inverse transform free of aliasing. The block wait can be one hop. Any delay intrinsic to the filter is counted separately.
+    For linear FIR filtering with [overlap-save (OLS)](06_aec.md#sec-6-2-1), a filter of length $L$ requires $H\le N-L+1$ to emit the last $H$ samples of each $N$-point inverse transform free of aliasing. Unlike symmetric WOLA, which waits for subsequent tapered frames to sum back to $1$, OLS uses no synthesis window overlap-add: the $N-H\ge L-1$ buffered old samples absorb circular-convolution wrap-around so the trailing $H$ alias-free samples leave immediately after one inverse FFT. The block wait can therefore drop to one hop, with any delay intrinsic to the filter counted separately.
 
     Mauler and Martin's asymmetric low-latency window pairs retain a long analysis history and place synthesis over the newest $M_s\ll N$ samples, reducing structural delay to $M_s/f_s$.
 
@@ -136,7 +145,7 @@ Keep **VAD hangover delay** distinct from audio playback latency as well: holdin
 
 Two accounting rules keep this ledger exact. First, never double-count the first hop: filling the $H=128$-sample input DMA buffer ($8.00\ \mathrm{ms}$) is already the first hop of symmetric WOLA ($T_{\mathrm{WOLA}}=32.00\ \mathrm{ms}$), while the remaining $(N-H)/f_s=24.00\ \mathrm{ms}$ is the overlap-add synthesis wait.
 
-Second, separate **asynchronous uplink** from **synchronous Ping-Pong buffering**. On an asynchronous uplink, enhanced frames leave as soon as compute ends, so $T_{\mathrm{comp}}=3.50\ \mathrm{ms}$ adds directly ($36.48\ \mathrm{ms}$). Under synchronous Ping-Pong buffering, as long as $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$, compute time is absorbed inside the $8.00\ \mathrm{ms}$ TX double-buffer window ($40.98\ \mathrm{ms}$ to TX DMA swap, $41.20\ \mathrm{ms}$ including DAC)—so avoid double-counting $3.50\ \mathrm{ms}$ and $8.00\ \mathrm{ms}$ (cf. Exercise [E10-17](#e10-17)).
+Second, separate **asynchronous uplink** from **synchronous Ping-Pong buffering**. On an asynchronous uplink, enhanced frames leave as soon as compute ends, so $T_{\mathrm{comp}}=3.50\ \mathrm{ms}$ adds directly ($36.48\ \mathrm{ms}$). Under synchronous Ping-Pong playback, TX DMA likewise alternates between two Ping/Pong drawers: while the DAC clocks out the previous $8.00\ \mathrm{ms}$ drawer, the DSP has that entire $8.00\ \mathrm{ms}$ window to finish computing ($3.50\ \mathrm{ms}$) and fill the spare drawer, which only swaps to the DAC at the next $8.00\ \mathrm{ms}$ tick. As long as $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$, compute time is fully absorbed inside the $8.00\ \mathrm{ms}$ TX double-buffer window ($40.98\ \mathrm{ms}$ to TX DMA swap, $41.20\ \mathrm{ms}$ including DAC)—so avoid double-counting $3.50\ \mathrm{ms}$ and $8.00\ \mathrm{ms}$ (cf. Exercise [E10-17](#e10-17)).
 
 Formal test reports should avoid reporting a bare "mean latency" alone. Include median ($\mathrm{p50}$) and tail quantiles ($\mathrm{p95}$, $\mathrm{p99}$), sample count, test duration, and quantile interpolation convention (nearest-rank vs. linear differences are examined in Chapter 11, Exercise [E11-04](11_selection-guide.md#e11-04)).
 
@@ -246,7 +255,12 @@ Once close clapping or loud playback pushes the diaphragm or preamplifier outsid
 
 $$\mathrm{SINAD}\approx 6.02\,\mathrm{ENOB}+1.76\ \mathrm{dB}.$$
 
-Assume matched unweighted bandwidth across stages so decibels add directly. Take an analog MEMS mic with sensitivity $-38\ \mathrm{dBV/Pa}$ ($12.59\ \mathrm{mV}_{\mathrm{rms}}$ at $94\ \mathrm{dB\ SPL}$), $\mathrm{EIN}=28\ \mathrm{dB\ SPL}$ ($-104\ \mathrm{dBV}$, $6.31\ \mu\mathrm{V}_{\mathrm{rms}}$), and $\mathrm{AOP}=126\ \mathrm{dB\ SPL}$ ($-6\ \mathrm{dBV}$, $0.501\ \mathrm{V}_{\mathrm{rms}}$). Pair it with a $1.0\ \mathrm{V}_{\mathrm{rms}}$ ($0\ \mathrm{dBV}$) full-scale ADC at $\mathrm{ENOB}=14.5$ ($\mathrm{SINAD}\approx 89.05\ \mathrm{dB}$, floor $-89.05\ \mathrm{dBFS}$):
+Assume matched unweighted bandwidth across stages so decibels add directly. Take an analog MEMS mic with sensitivity $-38\ \mathrm{dBV/Pa}$ ($12.59\ \mathrm{mV}_{\mathrm{rms}}$ at $94\ \mathrm{dB\ SPL}$), $\mathrm{EIN}=28\ \mathrm{dB\ SPL}$ ($-104\ \mathrm{dBV}$, $6.31\ \mu\mathrm{V}_{\mathrm{rms}}$), and $\mathrm{AOP}=126\ \mathrm{dB\ SPL}$ ($-6\ \mathrm{dBV}$, $0.501\ \mathrm{V}_{\mathrm{rms}}$). Pair it with a $1.0\ \mathrm{V}_{\mathrm{rms}}$ ($0\ \mathrm{dBV}$) full-scale ADC at $\mathrm{ENOB}=14.5$ ($\mathrm{SINAD}\approx 89.05\ \mathrm{dB}$, floor $-89.05\ \mathrm{dBFS}$). Four arithmetic steps trace the $+6\ \mathrm{dB}$ PGA case explicitly:
+
+1. **ADC full-scale SPL**: referring $0\ \mathrm{dBV}$ full scale back to the mic gives $-G_{\mathrm{PGA}}\ \mathrm{dBV}$, which sits $38-G_{\mathrm{PGA}}\ \mathrm{dB}$ above $94\ \mathrm{dB\ SPL}$ ($-38\ \mathrm{dBV}$), yielding $\mathrm{SPL}_{\mathrm{FS}}=132-G_{\mathrm{PGA}}\ \mathrm{dB\ SPL}$—$126.0\ \mathrm{dB\ SPL}$ at $+6\ \mathrm{dB}$ and $114.0\ \mathrm{dB\ SPL}$ at $+18\ \mathrm{dB}$;
+2. **Mic noise floor at the ADC**: $-104\ \mathrm{dBV}+G_{\mathrm{PGA}}$ lands at $-98.0\ \mathrm{dBFS}$ ($+6\ \mathrm{dB}$) or $-86.0\ \mathrm{dBFS}$ ($+18\ \mathrm{dB}$);
+3. **Power sum of uncorrelated noise floors**: at $+6\ \mathrm{dB}$, total digital noise is $10\log_{10}\!\bigl(10^{-98/10}+10^{-89.05/10}\bigr)=10\log_{10}\!\bigl(1.585\times 10^{-10}+1.245\times 10^{-9}\bigr)\approx -88.53\ \mathrm{dBFS}$;
+4. **System EIN in SPL**: $\mathrm{EIN}_{\mathrm{sys}}=126.0+(-88.53)\approx 37.5\ \mathrm{dB\ SPL}$ (similarly, $+18\ \mathrm{dB}$ gives $10\log_{10}(10^{-86/10}+10^{-89.05/10})\approx -84.25\ \mathrm{dBFS}$ and $114.0-84.25\approx 29.7\ \mathrm{dB\ SPL}$):
 
 | PGA Gain | ADC Full-Scale SPL | Mic EIN at ADC | Combined System EIN | Engineering Trade-Off |
 |---:|---:|---:|---:|---|
@@ -255,7 +269,7 @@ Assume matched unweighted bandwidth across stages so decibels add directly. Take
 
 No single PGA setting covers the $98\ \mathrm{dB}$ span from $28$ to $126\ \mathrm{dB\ SPL}$ on a $14.5$-bit ADC; covering both ends requires an ADC with $\ge 104\ \mathrm{dB}$ dynamic range ($\mathrm{ENOB}\gtrsim 17$) or a dual-gain front end. When consulting datasheets, match A-weighting and bandwidth before subtracting EIN from ADC noise; a nominal 24-bit interface does not guarantee a low noise floor.
 
-**Helmholtz cavity resonance, ePTFE membranes, and enclosure precursors (book's primary reference).** Once mounted inside a housing, the acoustic port and front cavity form a miniature Helmholtz resonator (referenced centrally by [Chapter 3, §3.4.2](03_array-geometry.md#sec-3-4-2) and [Chapter 11, §11.4](11_selection-guide.md#sec-11-4)). With sound speed $c$, port area $S=\pi d^2/4$, effective channel length $L_{\mathrm{eff}}$, and front dead-cavity volume $V$, its first resonance frequency is
+**Helmholtz cavity resonance, ePTFE membranes, and enclosure precursors (book's primary reference).** Once mounted inside a housing, the acoustic port and front cavity form a miniature Helmholtz resonator (referenced centrally by [Chapter 3, §3.4.2](03_array-geometry.md#sec-3-4-2) and [Chapter 11, §11.4](11_selection-guide.md#sec-11-4)). Physically it behaves just like blowing across the neck of an empty soda bottle: the air plug oscillating inside the port acts as the moving mass (longer, narrower ducts increase acoustic mass) while the enclosed cavity behind it acts as an air spring (larger volumes make a softer spring), so narrow ducts and large dead cavities pull resonance downward. With sound speed $c$, port area $S=\pi d^2/4$, effective channel length $L_{\mathrm{eff}}$, and front dead-cavity volume $V$, its first resonance frequency is
 
 $$
 f_H=\frac{c}{2\pi}\sqrt{\frac{S}{V L_{\mathrm{eff}}}}.
@@ -305,7 +319,16 @@ $$
 \left(\frac{1-z^{-RM}}{1-z^{-1}}\right)^N = \left(\sum_{k=0}^{RM-1} z^{-k}\right)^N \pmod{2^B}.
 $$
 
-Whenever the true output magnitude fits inside $B$-bit representation, the unique residue modulo $2^B$ equals the exact mathematical output. For bit clock $f_{\mathrm{PDM}}$, decimation $R$, comb delay $M$ (typically $M=1$), and cascade order $N$, the transfer function, Hogenauer register width $B_{\max}$, normalized magnitude $|\widetilde H_{\mathrm{CIC}}(f)|$, and linear-phase group delay $\tau_g$ are
+Whenever the true output magnitude fits inside $B$-bit representation, the unique residue modulo $2^B$ equals the exact mathematical output. Evaluating a single section on the unit circle $z=e^{\mathrm{j}\omega}$ ($\omega=2\pi f/f_{\mathrm{PDM}}$), factoring half-angles $e^{-\mathrm{j}\omega RM/2}$ and $e^{-\mathrm{j}\omega/2}$, and applying $e^{\mathrm{j}\theta}-e^{-\mathrm{j}\theta}=2\mathrm{j}\sin\theta$ gives
+
+$$
+\begin{aligned}
+H_1(e^{\mathrm{j}\omega})&=\frac{1-e^{-\mathrm{j}\omega RM}}{1-e^{-\mathrm{j}\omega}}=\frac{e^{-\mathrm{j}\omega RM/2}\bigl(e^{\mathrm{j}\omega RM/2}-e^{-\mathrm{j}\omega RM/2}\bigr)}{e^{-\mathrm{j}\omega/2}\bigl(e^{\mathrm{j}\omega/2}-e^{-\mathrm{j}\omega/2}\bigr)}=e^{-\mathrm{j}\omega(RM-1)/2}\frac{\sin(\omega RM/2)}{\sin(\omega/2)},\\
+\left|\widetilde H_{\mathrm{CIC}}(f)\right|&=\left|\frac{H_1(e^{\mathrm{j}2\pi f/f_{\mathrm{PDM}}})}{RM}\right|^N=\left|\frac{\sin(\pi fRM/f_{\mathrm{PDM}})}{RM\sin(\pi f/f_{\mathrm{PDM}})}\right|^N,
+\end{aligned}
+$$
+
+and the linear-phase slope of $e^{-\mathrm{j}\omega N(RM-1)/2}$ directly yields $N$-stage group delay $\tau_g=N(RM-1)/(2f_{\mathrm{PDM}})$. Summarizing: for bit clock $f_{\mathrm{PDM}}$, decimation $R$, comb delay $M$ (typically $M=1$), and cascade order $N$, the transfer function, Hogenauer register width $B_{\max}$, normalized magnitude $|\widetilde H_{\mathrm{CIC}}(f)|$, and linear-phase group delay $\tau_g$ are
 
 $$
 \begin{aligned}
@@ -326,7 +349,7 @@ $$
 
 1. **Unsigned vs. signed two's-complement input width**: Inside a PDM mic, a high-order $\Sigma\Delta$ modulator runs at $f_{\mathrm{PDM}}=Rf_s$ (e.g., $3.072\ \mathrm{MHz}$ for $48\ \mathrm{kHz}, R=64$; $1.024\ \mathrm{MHz}$ for $16\ \mathrm{kHz}, R=64$), pushing quantization noise upward. With maximum DC gain $G_{\max}=(RM)^N$, register growth is $\lceil N\log_2(RM)\rceil$ bits, splitting by input coding:
     - **Unipolar unsigned $\{0,1\}$ ($B_{\mathrm{in}}=1\ \mathrm{bit}$)**: For $\mathrm{Sinc}^4$ ($N=4, M=1$), first-stage $R_1=16$ ($G_{\max}=2^{16}$) needs $1+16=\mathbf{17\ \mathrm{bit}}$ unsigned registers and single-stage $R_2=64$ ($G_{\max}=2^{24}$) needs $1+24=\mathbf{25\ \mathrm{bit}}$ unsigned registers. Hardware RTL often accumulates modulo-unsigned and subtracts constant DC offset $(RM)^N/2$ afterward to save $1\ \mathrm{bit}$.
-    - **Bipolar signed two's complement $\{-1,+1\}$ ($B_{\mathrm{in}}=2\ \mathrm{bit}$)**: Representing both $+1$ and $-1$ requires $B_{\mathrm{in}}=2\ \mathrm{bit}$. Because a $k$-bit signed ceiling is only $2^{k-1}-1$ ($2^{16}-1=65{,}535<65{,}536$), full-scale $+1$ overflows $17/25$-bit signed registers; overflow-free widths are $2+16=\mathbf{18\ \mathrm{bit}}$ ($6\ \mathrm{bit}$ headroom in a 24-bit signed register) and $2+24=\mathbf{26\ \mathrm{bit}}$ ($2\ \mathrm{bit}$ past 24-bit; see Exercise [E10-27](#e10-27)).
+    - **Bipolar signed two's complement $\{-1,+1\}$ ($B_{\mathrm{in}}=2\ \mathrm{bit}$)**: A 1-bit signed word can represent only $\{0,-1\}$ and cannot encode $+1$, so representing both $+1$ (`01`) and $-1$ (`11`) requires $B_{\mathrm{in}}=2\ \mathrm{bit}$. Because a $k$-bit signed ceiling is only $2^{k-1}-1$ ($2^{16}-1=65{,}535<65{,}536$), full-scale $+1$ overflows $17/25$-bit signed registers; overflow-free widths are $2+16=\mathbf{18\ \mathrm{bit}}$ ($6\ \mathrm{bit}$ headroom in a 24-bit signed register) and $2+24=\mathbf{26\ \mathrm{bit}}$ ($2\ \mathrm{bit}$ past 24-bit; see Exercise [E10-27](#e10-27)).
 
 2. **Shaped-noise aliasing and passband droop**. Far below $f_{\mathrm{PDM}}$, the ideally shaped noise PSD of an $L_{\Sigma\Delta}$-order modulator rises by about $6L_{\Sigma\Delta}\ \mathrm{dB}$ per octave ($24\ \mathrm{dB}$ for fourth order). For a single-stage CIC, start by evaluating $N\ge L_{\Sigma\Delta}+1$. Another option is to decimate to $2f_s$ or $4f_s$ with $\mathrm{Sinc}^4$, then use half-band FIR stages. Check noise power folded into the target band at each stage and the passband droop of the full chain before choosing the orders and rate changes.
 
@@ -355,8 +378,8 @@ Crystal tolerances are quoted in parts per million ($\mathrm{ppm}$, $1\ \mathrm{
 
 **Field failure: USB mic plus HDMI speaker blowing up after 10 minutes.** Pairing a USB array microphone with an independent HDMI display or Bluetooth speaker often sounds crisp for the first minute, then suddenly erupts into echo bursts or rhythmic dulling ten minutes later. Two independent crystals differing by $100\ \mathrm{ppm}$ slip by $60\ \mathrm{ms}$ over $10\ \mathrm{min}$—even though single-frame acoustic TDOA never changed—pushing the echo peak past the AEC filter window and scrambling inter-channel phase:
 
-- **Impulse creep and cancellation ceiling in linear AEC**: At $16\ \mathrm{kHz}$ and $100\ \mathrm{ppm}$, playback and capture drift by about $1.6$ samples per second. In a $4\ \mathrm{kHz}$ tone test with equal echo and estimate amplitudes, $0.1$ sample of timing error ($6.25\ \mu\mathrm{s}$) gives $9^\circ$ phase error. The remaining amplitude fraction is $|1-e^{-\mathrm{j}0.05\pi}|$, or about $16.1\ \mathrm{dB}$ of attenuation for this tone. Measure broadband ERLE from signal energy. The echo peak leaves the FIR window according to its initial margin. For example, $48$ taps of margin allow about $30\ \mathrm{s}$ at this drift rate.
-- **High-frequency comb cancellation and SCM coherence decay**: Across unsynchronized mics, phase drift $\Delta\phi(f,T)=2\pi f\,\Delta t(T)$ grows in both $f$ and $T$. Equal-index averaging gives $\frac{1}{2}[\cos\varphi+\cos(\varphi-2\pi f\Delta t)]=\cos(\pi f\Delta t)\cos(\varphi-\pi f\Delta t)$, introducing envelope factor $|\cos(\pi f\Delta t)|$. At $T=1\ \mathrm{s}$ ($\Delta t\approx 99.99\ \mu\mathrm{s}$), $1\ \mathrm{kHz}$ loses just $0.44\ \mathrm{dB}$, whereas $4\ \mathrm{kHz}$ approaches $144^\circ$ shift and loses $10.20\ \mathrm{dB}$. Over an SCM averaging window $T_{\mathrm{avg}}$, constant phase rotation multiplies off-diagonal cross-spectra by ($\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$):
+- **Impulse creep and cancellation ceiling in linear AEC**: At $16\ \mathrm{kHz}$ and $100\ \mathrm{ppm}$, playback and capture drift by about $1.6$ samples per second. In a $4\ \mathrm{kHz}$ tone test with equal echo and estimate amplitudes, $0.1$ sample of timing error ($6.25\ \mu\mathrm{s}$) gives $\Delta\phi=9^\circ$ ($0.05\pi\ \mathrm{rad}$) phase error. Factoring the half-angle yields residual amplitude ratio $|1-e^{-\mathrm{j}\Delta\phi}|=2|\sin(\Delta\phi/2)|=2\sin(4.5^\circ)\approx 0.1569$, or $20\log_{10}(0.1569)\approx\mathbf{-16.09\ \mathrm{dB}}$ (about $16.1\ \mathrm{dB}$ maximum attenuation for this tone). Measure broadband ERLE from signal energy. The echo peak leaves the FIR window according to its initial margin. For example, $48$ taps of margin allow about $30\ \mathrm{s}$ at this drift rate.
+- **High-frequency comb cancellation and SCM coherence decay**: Across unsynchronized mics, phase drift $\Delta\phi(f,T)=2\pi f\,\Delta t(T)$ grows in both $f$ and $T$. Equal-index averaging gives $\frac{1}{2}[\cos\varphi+\cos(\varphi-2\pi f\Delta t)]=\cos(\pi f\Delta t)\cos(\varphi-\pi f\Delta t)$, introducing envelope factor $|\cos(\pi f\Delta t)|$. At $T=1\ \mathrm{s}$ ($\Delta t\approx 99.99\ \mu\mathrm{s}$), $1\ \mathrm{kHz}$ loses just $0.44\ \mathrm{dB}$, whereas $4\ \mathrm{kHz}$ approaches $144^\circ$ total phase shift (half-angle $\approx 72^\circ$ inside the envelope, $\cos 72^\circ\approx 0.309$) and loses $10.20\ \mathrm{dB}$. Over an SCM averaging window $T_{\mathrm{avg}}$, constant phase rotation multiplies off-diagonal cross-spectra by ($\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$):
 
 $$
 \begin{aligned}
@@ -367,7 +390,7 @@ e^{-\mathrm{j}2\pi f\varepsilon t}\,\mathrm{d}t
 \end{aligned}
 $$
 
-At $f=4\ \mathrm{kHz}$ and $\varepsilon=100\ \mathrm{ppm}$, a $T_{\mathrm{avg}}=1\ \mathrm{s}$ window shrinks coherence magnitude to $|\operatorname{sinc}(0.4)|\approx 0.757$, and $T_{\mathrm{avg}}=2.5\ \mathrm{s}$ nulls cross-correlation completely—explaining why MVDR/GEV often fails sooner than delay-and-sum under SRO.
+Picture $e^{-\mathrm{j}2\pi f\varepsilon t}$ as a clock hand spinning steadily at rate $f\varepsilon$ ($0.4\ \mathrm{rev/s}$ at $f=4\ \mathrm{kHz}$ and $\varepsilon=100\ \mathrm{ppm}$). Over a $T_{\mathrm{avg}}=1\ \mathrm{s}$ window, the hand sweeps $0.4$ turns ($144^\circ$), shrinking coherence magnitude to $|\operatorname{sinc}(0.4)|\approx 0.757$; extending to $T_{\mathrm{avg}}=1/(f\varepsilon)=2.5\ \mathrm{s}$ lets the hand complete one full $360^\circ$ revolution so vectors cancel around the circle and off-diagonal cross-correlation nulls completely—explaining why MVDR/GEV often fails sooner than delay-and-sum under SRO.
 
 Hardware design therefore follows one simple rule: **share a physical clock whenever possible**. Drive all ADCs and loopback DACs inside an enclosure from one master clock (`MCLK`/`BCLK`) and enable hardware clock locking on networked audio links; use software "online SRO estimation → fractional-delay SRC → thermal tracking" only across genuinely clock-independent devices.
 
@@ -424,7 +447,7 @@ Offline helper [`resample_sro_to_reference`](../codes/chapters/ch10/core/enginee
 
 #### Special Topic: Rate Direction, Unconsumed Remainders, and Gap Propagation in Stateful SRC [★★ Advanced]
 
-Streaming resamplers carry **sub-sample fractional phase and filter state** across chunk callbacks. Figure 158 illustrates the complete stateful Asynchronous Sample Rate Converter (ASRC): Panel (a) uses a proportional-integral (PI) loop to hold ring-buffer fill near $50\%$ so $+100\ \mathrm{ppm}$ drift never hits overflow glitches or underflow dropouts; Panel (b) evaluates a 4-point cubic Farrow polynomial across neighboring integer samples to track smoothly advancing fractional phases $\mu_k$ (corresponding to the fractional remainder $\eta_k\in[0,1)$ in Eqs. (10-8)–(10-9), distinct from the host-timer rate skew $\eta$ in Eq. (10-7)).
+Streaming resamplers carry **sub-sample fractional phase and filter state** across chunk callbacks. Figure 158 illustrates the complete stateful Asynchronous Sample Rate Converter (ASRC): Panel (a) uses a proportional-integral (PI) loop to hold ring-buffer fill near $50\%$ so $+100\ \mathrm{ppm}$ drift never hits overflow glitches or underflow dropouts—viewing the ring buffer as a tank filling and draining concurrently, the **proportional (P)** term nudges the resampling ratio immediately to pull water level back toward $50\%$, while the **integral (I)** term accumulates past level error to lock in the steady $+100\ \mathrm{ppm}$ crystal offset with zero steady-state fill bias; Panel (b) evaluates a 4-point cubic Farrow polynomial across neighboring integer samples to track smoothly advancing fractional phases $\mu_k$ (corresponding to the fractional remainder $\eta_k\in[0,1)$ in Eqs. (10-8)–(10-9), distinct from the host-timer rate skew $\eta$ in Eq. (10-7)).
 
 ![Figure 158: Stateful ASRC with ring-buffer PI loop and 4-point Farrow fractional interpolation](../figures_en/fig158_asrc_ring_buffer_farrow.png)
 
@@ -466,7 +489,13 @@ y[k]&=\sum_{p=0}^{P}\eta_k^p\,v_p[q_k]\\
 \tag{10-9}
 $$
 
-For the workhorse **$P=3$ cubic Lagrange Farrow filter** ($M_{\mathrm{fd}}=4,\ D_0=2$, operating on $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top$), the complete $4\times 4$ constant coefficient matrix $\mathbf{C}=[c_{p,m}]$ (rows $p=0,\dots,3$, columns $m=0,\dots,3$) is precomputed once in ROM:
+For the workhorse **$P=3$ cubic Lagrange Farrow filter** ($M_{\mathrm{fd}}=4,\ D_0=2$, operating on $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top$), the geometry is simple: fit the unique smooth cubic passing through those four neighboring samples at coordinates $m=0,1,2,3$ and evaluate it at fractional position $D=2-\eta_k$; basis polynomial $m$ equals $1$ at $D=m$ and $0$ at the other three points. Expanding column $0$ ($m=0$) at $D=2-\eta_k$ illustrates how every column is formed:
+
+$$
+h_0(\eta_k)=\frac{(D-1)(D-2)(D-3)}{(0-1)(0-2)(0-3)}=\frac{(1-\eta_k)(-\eta_k)(-1-\eta_k)}{-6}=-\frac{1}{6}\eta_k+\frac{1}{6}\eta_k^3.
+$$
+
+Reading coefficients of $\eta_k^0,\eta_k^1,\eta_k^2,\eta_k^3$ gives column $0$ directly as $[0,-\frac{1}{6},0,\frac{1}{6}]^\top$ (columns $m=1,2,3$ follow identically). The complete $4\times 4$ constant coefficient matrix $\mathbf{C}=[c_{p,m}]$ (rows $p=0,\dots,3$, columns $m=0,\dots,3$) is precomputed once in ROM:
 
 $$
 \mathbf{C}=\begin{bmatrix}
@@ -589,7 +618,7 @@ Y&=S+V,\\
 \tag{10-11}
 $$
 
-Even when zero-mean uncorrelated $S$ and $V$ give $\mathbb{E}[SV^*]=0$, at any **individual short-time bin** the cross-term $2\operatorname{Re}(SV^*)$ fluctuates positively and negatively while $|V|^2$ fluctuates around $D_f$. Whenever $|Y|^2<\alpha D_f$, raw subtraction turns negative; clamping dips to zero while leaving random peaks creates positive bias (Exercise [E10-18](#e10-18)) and resynthesizes isolated spikes into warbly tonal blips called **musical noise**.
+Even when zero-mean uncorrelated $S$ and $V$ give $\mathbb{E}[SV^*]=0$, at any **individual short-time bin** the cross-term $2\operatorname{Re}(SV^*)$ fluctuates positively and negatively while $|V|^2$ fluctuates around $D_f$. Whenever $|Y|^2<\alpha D_f$, raw subtraction turns negative; clamping dips to zero while leaving random peaks creates positive bias (Exercise [E10-18](#e10-18)), and each isolated surviving bin resynthesizes through the $512$-point inverse STFT into a $32\ \mathrm{ms}$ pure-tone burst jumping randomly in frequency from frame to frame—producing the warbly water-drop blips known as **musical noise**.
 
 Practical spectral subtraction introduces oversubtraction $\alpha\ge 0$ and relative floor $0\le\beta\le 1$. Writing $P=|Y_{f,t}|^2$ and $D=D_f$:
 
@@ -659,7 +688,9 @@ D_t&=\widetilde{\alpha}_{d,t}D_{t-1}
 \tag{10-13}
 $$
 
-Check the two limits of $\widetilde{\alpha}_{d,t}=\alpha_d+(1-\alpha_d)p'_t$: in pure noise ($p'_t\to 0$), $\widetilde{\alpha}_{d,t}\to\alpha_d$ tracks ambient changes smoothly; during speech ($p'_t\to 1$), $\widetilde{\alpha}_{d,t}\to 1$ slows updates to shield $D_t$ from speech leakage (hand steps in Exercise [E10-21](#e10-21) and [§10.6](#sec-10-6) Fig. 57(a)). For two-pass IMCRA and OM-LSA posteriors, see [Chapter 5, §5.7](05_beamforming.md#sec-5-7) and [Spatial & Tracking Research Notes](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md#mcra-postfilter), keeping noise-update control $p'_t$ separate from final gain posteriors.
+Check the two limits of $\widetilde{\alpha}_{d,t}=\alpha_d+(1-\alpha_d)p'_t$: in pure noise ($p'_t\to 0$), $\widetilde{\alpha}_{d,t}\to\alpha_d$ tracks ambient changes smoothly; during speech ($p'_t\to 1$), $\widetilde{\alpha}_{d,t}\to 1$ slows updates to shield $D_t$ from speech leakage (hand steps in Exercise [E10-21](#e10-21) and [§10.6](#sec-10-6) Fig. 57(a)).
+
+Two details clarify how MCRA behaves in practice. First, raw single-frame noise power $|Y_{f,t}|^2$ fluctuates so sharply that taking its sliding minimum directly would bias the floor far below true noise power; MCRA therefore smooths spectra in frequency and time first, then tracks the local minimum over a sliding window of $L_{\min}$ frames (typically $0.8\text{--}1.5\ \mathrm{s}$) so natural speech pauses anchor the noise valley. Second, this sliding minimum inevitably introduces a **step-up tracking lag** of roughly $L_{\min}$ frames ($\approx 1\ \mathrm{s}$): when an air conditioner starts or road noise jumps upward, the old pre-jump valley stays inside the window until all $L_{\min}$ frames roll past and push it out. At the downstream interface, MCRA feeds its noise PSD estimate $D_t$ ($\hat{\lambda}_d$) into a Wiener or [Chapter 5, §5.7](05_beamforming.md#sec-5-7) OM-LSA gain estimator to compute *a priori* and *a posteriori* SNRs, while $p'_t$ governs noise-template smoothing only and remains separate from OM-LSA's final speech-presence posterior (two-pass IMCRA details appear in [Spatial & Tracking Research Notes](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md#mcra-postfilter)).
 
 **Nonstationary noise-mismatch experiment (target distortion vs. stale-template lag).** To separate target leakage into the noise template from a stale template lagging a noise jump, our companion audio suite synthesizes a $2\ \mathrm{s}$ ($32{,}000$-sample), $16\ \mathrm{kHz}$ mono mixture $y[n]=s[n]+v[n]$. Target $s[n]$ sums a $0.12$-amplitude $500\ \mathrm{Hz}$ cosine and a $0.08$-amplitude $1500\ \mathrm{Hz}$ cosine (silent over $0\text{--}0.4\ \mathrm{s}$, with $320$-sample $\sin^2$ fades).
 
@@ -812,7 +843,7 @@ Branch C reuses $10\ \mathrm{ms}$ coefficients on $100\ \mathrm{ms}$ blocks and 
 - [100 ms blocks, scaled via time constant](../codes/chapters/ch10/audio/agc_blocks_100ms.wav)
 - [100 ms blocks, unscaled short-block coefficients](../codes/chapters/ch10/audio/agc_blocks_100ms_wrong_alpha.wav)
 
-Production stacks (WebRTC `AGC2`, conference DSPs) design **piecewise compression curves in the logarithmic $\mathrm{dB}$ domain** rather than linear Eq. (10-17). Human loudness perception is roughly logarithmic, so $\mathrm{dB}$ smoothing gives smooth geometric transitions across $20\text{--}40\ \mathrm{dB}$. Pure peak riding also ramps gain to $g_{\max}$ during pauses and drops sharply on speech onset, causing audible **gain pumping**.
+Production stacks (WebRTC `AGC2`, conference DSPs) design **piecewise compression curves in the logarithmic $\mathrm{dB}$ domain** rather than linear Eq. (10-17). Human loudness perception is roughly logarithmic, so $\mathrm{dB}$ smoothing gives smooth geometric transitions across $20\text{--}40\ \mathrm{dB}$—by contrast, in the linear domain stepping $g$ from $10$ to $1$ versus from $1$ to $0.1$ spans the same $-20\ \mathrm{dB}$ yet differs $10\times$ in linear increment, skewing attack/release feel across levels. Pure peak riding also diverges ($p_\star/p_k\to\infty$) as $p_k\to 0$ during pauses, ramping gain straight to $g_{\max}$ and dropping sharply on speech onset to cause audible **gain pumping**.
 
 Industrial log-domain AGCs therefore divide short-term input level $L_{\mathrm{in}}$ ($\mathrm{dBFS}$) into four regions:
 
@@ -829,7 +860,7 @@ Industrial log-domain AGCs therefore divide short-term input level $L_{\mathrm{i
     \end{cases}
     $$
 
-    joining slopes $1$ and $1/R$ continuously at $T_{\mathrm{knee}}\pm W/2$;
+    joining slopes $1$ and $1/R$ continuously at $T_{\mathrm{knee}}\pm W/2$—for example, with $T_{\mathrm{knee}}=-18\ \mathrm{dBFS}$, $R=3$, and $W=6\ \mathrm{dB}$, an input right at the knee ($L_{\mathrm{in}}=-18\ \mathrm{dBFS},\ \Delta L=0$) outputs $-18+\frac{(1/3-1)\times 3^2}{12}=-18.5\ \mathrm{dBFS}$, rounding the corner gently by $0.5\ \mathrm{dB}$;
 
 4. **Lookahead limiter (near $-1\ \mathrm{dBFS}$)**: appends a $1\text{--}5\ \mathrm{ms}$ lookahead limiter at the output to catch sharp transients cleanly.
 
@@ -837,7 +868,7 @@ Industrial log-domain AGCs therefore divide short-term input level $L_{\mathrm{i
 
 Keeping discrete samples within $[-1,1]$ ($0\ \mathrm{dBFS}$) does not guarantee the DAC-reconstructed continuous waveform stays unclipped. Standards (ITU-R BS.1770 / EBU R128; [`libebur128`](https://github.com/jiixyj/libebur128)) separate **sample peak** ($\max_n|x[n]|$), **true peak** (inter-sample envelope peak estimated via oversampling, e.g., $4\times$ at $48\ \mathrm{kHz}$), and **integrated loudness** (`LUFS`/`LKFS` via K-weighting and gated energy).
 
-Hand-check an inter-sample overshoot example: at $48\ \mathrm{kHz}$, sample a $12\ \mathrm{kHz}$ cosine ($4$ samples/cycle) of amplitude $0.95$ and initial phase $\pi/4$, $x(t)=0.95\cos(2\pi\times 12000t+\pi/4)$. Discrete phases hit $\pi/4,3\pi/4,5\pi/4,7\pi/4,\dots$, so every digital sample has magnitude $0.95/\sqrt{2}\approx 0.67175$ ($\approx -3.46\ \mathrm{dBFS}$), yet the continuous crest midway between adjacent same-sign samples still reaches $0.95$.
+Hand-check an inter-sample overshoot example: at $48\ \mathrm{kHz}$, sample a $12\ \mathrm{kHz}$ cosine ($4$ samples/cycle) of amplitude $0.95$ and initial phase $\pi/4$, $x(t)=0.95\cos(2\pi\times 12000t+\pi/4)$. Discrete phases hit $\pi/4,3\pi/4,5\pi/4,7\pi/4,\dots$—every sample lands halfway down the slopes straddling the crest, so every digital sample has magnitude $0.95/\sqrt{2}\approx 0.67175$ ($\approx -3.46\ \mathrm{dBFS}$), neatly missing the true $0.95$ peak midway between adjacent same-sign samples.
 
 Applying $1.4\times$ gain keeps the samples below full scale ($0.94045<1$), while ideal reconstruction peaks at $0.95\times1.4=1.33$. Clipping occurs if actual reconstruction reaches that level and the signal path has a linear ceiling of $1.0$. Hardware headroom and the filter response determine where it occurs.
 
@@ -861,7 +892,17 @@ Porting floating-point prototypes onto MCUs, earbud DSPs, or integer NPUs crosse
 
 **Fixed-point `Qm.n` notation.** Signed **`Qm.n`** represents a real number $x=X\cdot 2^{-n}$ using a $B=m+n$-bit two's-complement integer $X\in[-2^{B-1},\,2^{B-1}-1]$, where $m$ counts the sign and integer bits and $n$ counts fractional bits. Standard 16-bit audio format **`Q1.15`** ($m=1,\ n=15$) scales by $2^{15}=32{,}768$, covers $[-1,\,1-2^{-15}]$, and has minimum nonzero step $2^{-15}\approx -90.3\ \mathrm{dBFS}$.
 
-Keep this $90.3\ \mathrm{dB}$ full-scale/LSB ratio distinct from the full-scale sine quantization SNR $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.1\ \mathrm{dB}$ derived in [Chapter 0, §0.1.2](00_math-foundations.md#sec-0-1-2) Eq. (0-4), which compares sine power $1/2$ against uniform quantization variance $\Delta^2/12$.
+Keep this $90.31\ \mathrm{dB}$ full-scale/LSB ratio distinct from the full-scale sine quantization SNR $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.09\ \mathrm{dB}$ derived in [Chapter 0, §0.1.2](00_math-foundations.md#sec-0-1-2) Eq. (0-4). With full-scale peak $A_{\mathrm{FS}}=1$ and step $\Delta=2^{-15}$, three lines show why the two numbers always differ by $7.78\ \mathrm{dB}$:
+
+$$
+\begin{aligned}
+\mathrm{DR}_{\mathrm{FS/LSB}}&=20\log_{10}\!\left(\frac{A_{\mathrm{FS}}}{\Delta}\right)=10\log_{10}\!\left(\frac{1}{\Delta^2}\right)=15\times 20\log_{10}2\approx 90.31\ \mathrm{dB},\\
+\mathrm{SQNR}_{\mathrm{sine}}&=10\log_{10}\!\left(\frac{A_{\mathrm{FS}}^2/2}{\Delta^2/12}\right)=10\log_{10}\!\left(\frac{6}{\Delta^2}\right)=\mathrm{DR}_{\mathrm{FS/LSB}}+10\log_{10}6\approx 98.09\ \mathrm{dB},\\
+\mathrm{SQNR}_{\mathrm{sine}}-\mathrm{DR}_{\mathrm{FS/LSB}}&=10\log_{10}6\approx 7.78\ \mathrm{dB}.
+\end{aligned}
+$$
+
+The first compares full scale to one LSB, whereas the second compares full-scale sine power $1/2$ to uniform quantization variance $\Delta^2/12$, leaving a constant ratio $(1/2)/(1/12)=6$ ($10\log_{10}6\approx 7.78\ \mathrm{dB}$) at any word length.
 
 Power spectra, spatial covariances $\hat{\mathbf{R}}_{xx}=\sum_t\vec{x}_t\vec{x}_t^H$, and MVDR or WPE solves are sensitive to coarse quantization after squaring (see [§10.2.1](#sec-10-2-1), Fig. 107(b)). For a bin near $-42\ \mathrm{dBFS}$, `Q1.15` code $256$ represents $2^{-7}$. Squaring and storing in the same format represents $2^{-14}$ with code $256^2/32768=2$.
 
@@ -875,7 +916,7 @@ In binary hardware, an entire block ($N$ spectral bins or an $M$-mic vector) sha
 
 Before butterflies, outer products, or additions, BFP scans block `headroom` (redundant leading sign bits excluding the sign bit), subtracts operator guard bits $s_{\mathrm{guard}}$, shifts by $s=\mathrm{headroom}-s_{\mathrm{guard}}$, and updates $e_{\mathrm{blk}}\leftarrow e_{\mathrm{blk}}-s$.
 
-Re-checking the peak-$256$ ($-42\ \mathrm{dBFS}$) `Q1.15` block: a 16-bit signed code has $6$ redundant sign bits. For single-value wide squaring ($s_{\mathrm{guard}}=0$), shifting left by $6$ gives $16384$ with $e_{\mathrm{blk}}=-6$ (adding two such positive codes would reserve $1$ guard bit and shift by $5$).
+Re-checking the peak-$256$ ($-42\ \mathrm{dBFS}$) `Q1.15` block: writing signed 16-bit `256` in binary as `0_000000_1_00000000` exposes $1$ required sign bit followed by $6$ redundant copies `000000` (`headroom = 6`). For single-value wide squaring ($s_{\mathrm{guard}}=0$), shifting left by $6$ strips the redundant zeros to yield `0_1_00000000_000000` ($16384$) with $e_{\mathrm{blk}}=-6$ (adding two such positive codes would reserve $1$ guard bit and shift by $5$).
 
 Squaring after the shift yields mantissa $16384^2/32768=8192$ and shared exponent $2e_{\mathrm{blk}}=-12$. It reconstructs the same exact $2^{-14}$. The squared-output step for this block is $2^{-27}$, or $4096$ times finer than the $2^{-15}$ step of plain `Q1.15`. Input quantization still limits the information available.
 
@@ -891,7 +932,7 @@ Before deploying onto edge silicon, freeze input shapes, chunk hops, ONNX opset 
 
 Even inside nominal `Q1.15` inner products, differing **accumulator widths, rounding points, or tie rules** break bit-exactness or create small-signal deadzones. [`q15_quantize`](../codes/chapters/ch10/core/engineering.py) multiplies $[-1,1)$ floats by $2^{15}=32{,}768$, applies **round-to-nearest-even ($\operatorname{rne}$)**, and saturates ($\operatorname{sat}_{16}$) onto $[-32768,32767]$—encoding $-1$ exactly as $-32768$ while clamping $+1$ at $32767/32768\approx 0.9999695$ (explicitly rejecting complex inputs).
 
-For `Q1.15` vectors $X_i,H_i\in[-32768,32767]$, each integer product $X_i H_i$ has $30$ fractional bits (`Q2.30`). [`q15_dot`](../codes/chapters/ch10/core/engineering.py) sums losslessly in 64-bit signed integers and rounds once at the end:
+For `Q1.15` vectors $X_i,H_i\in[-32768,32767]$, multiplying two 16-bit signed numbers gives a 32-bit integer whose fractional bits sum to $15+15=30$, leaving $32-30=2$ upper bits ($1$ sign bit plus $1$ integer bit needed to hold $(-1)\times(-1)=+1$), so each product $X_i H_i$ sits naturally in `Q2.30`. [`q15_dot`](../codes/chapters/ch10/core/engineering.py) sums losslessly in 64-bit signed integers and rounds once at the end:
 
 $$
 \begin{aligned}
@@ -953,7 +994,7 @@ Follow four denominator rules for Eq. (10-20):
 
 Two structural takeaways stand out from the item-by-item tally:
 
-1. **Per-stage compute breakdown**: Each 512-point real FFT costs $1.25\times 512\times 9=5760$ real MACs plus $512$ window multiplies, giving $3.92\ \mathrm{MMAC/s}$ across 5 paths at $125\ \mathrm{frames/s}$. Linear AEC ($11.14\ \mathrm{MMAC/s}$, $86.1\ \mathrm{KiB}$) and per-frame MVDR/GEV ($13.36\ \mathrm{MMAC/s}$, $48.2\ \mathrm{KiB}$) take over $80\%$ of compute and RAM while the single-channel post-filter stays under $3\%$ ($0.84\ \mathrm{MMAC/s}$), totaling **$29.26\ \mathrm{MMAC/s}$** and **$166.6\ \mathrm{KiB}$**.
+1. **Per-stage compute breakdown**: Each 512-point real FFT costs $1.25\times 512\times 9=5760$ real MACs plus $512$ window multiplies, giving $3.92\ \mathrm{MMAC/s}$ across 5 paths at $125\ \mathrm{frames/s}$. In linear PBFDAF AEC, each 256-point real FFT costs $1.25\times 256\times 8=2560$ real MACs, and each mic performs $16$-partition filtering ($16\times 129\times 4=8256$) plus $16$-partition weight update ($8256$) plus $2$ error/constraint FFTs ($5120$) for $21{,}632$ real MACs, giving $(2560+4\times 21{,}632)\times 125\approx 11.14\ \mathrm{MMAC/s}$. Linear AEC ($11.14\ \mathrm{MMAC/s}$, $86.1\ \mathrm{KiB}$) and per-frame MVDR/GEV ($13.36\ \mathrm{MMAC/s}$, $48.2\ \mathrm{KiB}$) take over $80\%$ of compute and RAM while the single-channel post-filter stays under $3\%$ ($0.84\ \mathrm{MMAC/s}$), totaling **$29.26\ \mathrm{MMAC/s}$** and **$166.6\ \mathrm{KiB}$**.
 2. **Hermitian packing and neural add-ons**: Compact Hermitian storage ($4$ real diagonals $+6$ complex off-diagonals $=64\ \mathrm{B}$ per $4\times 4$ matrix) halves SCM RAM from $64.3$ to $32.1\ \mathrm{KiB}$. Swapping the classical post-filter for a lightweight neural model (e.g., a 64-unit 2-layer GRU) adds $5\text{--}15\ \mathrm{MMAC/s}$ and $40\text{--}120\ \mathrm{KiB}$ of tensor arena. Under locked clocks on hardware, add measured **worst-case frame time, cumulative RTF, stack/arena peak RAM, and mean/peak power**.
 
 To test the $4\times$ window-length RTF trap and stage-by-stage latency waterfalls interactively, open the [Pipeline & Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en), switch the window length $N$ and hop $H$ dropdown selectors, and drag the per-frame compute-time slider to observe deadline warnings live.
@@ -1236,7 +1277,14 @@ Dust, oil, moisture, finger occlusion, or ESD-damaged PDM lines are routine fiel
 
 1. **Long-window log-RMS outlier detector**: Track multi-second $L_m(t)=10\log_{10}(\widehat{P}_m(t))$ against array median. All-zero streams require checking excitation and mute state before flagging digital faults; sustained $15\text{--}25\ \mathrm{dB}$ deficit above $3\ \mathrm{kHz}$ points to port blockage; a channel $>20\ \mathrm{dB}$ above median in quiet intervals points to preamp breakdown or wind rub.
 2. **Clipping fraction and DC-offset monitor**: Track per-channel clipping rate and sliding mean $\widehat{\mu}_m$ to spot diaphragm pull-in or op-amp saturation after shock.
-3. **Low-frequency inter-channel Magnitude-Squared Coherence (MSC) check**: On compact arrays, monitor neighboring-mic MSC at low frequencies where $\kappa d=2\pi fd/c\ll 1$:
+3. **Low-frequency inter-channel Magnitude-Squared Coherence (MSC) check**: On compact arrays, at low frequencies where $\kappa d=2\pi fd/c\ll 1$, estimate sample cross- and auto-PSDs across $K_{\mathrm{snap}}$ non-overlapping snapshots
+
+    $$
+    \widehat S_{mk}(f)=\frac{1}{K_{\mathrm{snap}}}\sum_{\ell=1}^{K_{\mathrm{snap}}}X_m(f,\ell)\,X_k^*(f,\ell),\qquad
+    \widehat S_{mm}(f)=\frac{1}{K_{\mathrm{snap}}}\sum_{\ell=1}^{K_{\mathrm{snap}}}|X_m(f,\ell)|^2,
+    $$
+
+    and monitor neighboring-mic sample MSC:
 
     $$
     \gamma_{mk}^2(f)
@@ -1245,7 +1293,7 @@ Dust, oil, moisture, finger occlusion, or ESD-damaged PDM lines are routine fiel
     \tag{10-27}
     $$
 
-    **Physical intuition and healthy baseline**: Low-frequency wavelengths vastly exceed mic spacing, so healthy neighbors sense nearly the same acoustic field and stay highly coherent. In a 3-D isotropic diffuse field, theoretical coherence is $\gamma_{mk}^2(f)=\operatorname{sinc}^2(2fd/c)$—about $0.975$ at $300\ \mathrm{Hz}$, $d=5\ \mathrm{cm}$, and $c=343\ \mathrm{m/s}$.
+    **Single-frame $K_{\mathrm{snap}}=1$ trap and high-dimensional geometry**: Eq. (10-27) requires averaging over multiple snapshots ($K_{\mathrm{snap}}\ge 2$, typically $16\text{--}32$ frames). On a single frame ($K_{\mathrm{snap}}=1$), $|X_m X_k^*|^2=|X_m|^2|X_k|^2$ cancels the denominator identically so $\gamma_{mk}^2(f)\equiv 1$ even for completely uncorrelated noise from a dead mic. Treating the $K_{\mathrm{snap}}$ complex bins of channels $m$ and $k$ as two vectors $\vec{x}_m,\vec{x}_k\in\mathbb{C}^{K_{\mathrm{snap}}}$, Eq. (10-27) is literally their squared cosine similarity $\cos^2\angle(\vec{x}_m,\vec{x}_k)$: low-frequency wavelengths vastly exceed mic spacing so healthy neighbors stay nearly collinear ($\gamma_{mk}^2\approx 1$; $\operatorname{sinc}^2(2fd/c)\approx 0.975$ in a 3-D diffuse field at $300\ \mathrm{Hz}, d=5\ \mathrm{cm}, c=343\ \mathrm{m/s}$), whereas uncorrelated fault noise is nearly orthogonal to its neighbor in high dimensions ($\cos^2\to 0$), with chance alignment shrinking exponentially as $K_{\mathrm{snap}}$ grows.
 
     **Null-hypothesis fault threshold**: Conversely, if a dead channel outputs uncorrelated noise ($H_0:\gamma^2=0$), estimating Eq. (10-27) from $K_{\mathrm{snap}}\ge 2$ non-overlapping iid zero-mean proper complex Gaussian snapshots (uncentered) yields $\hat\gamma^2\sim\mathrm{Beta}(1,K_{\mathrm{snap}}-1)$ (Goodman, 1957; Carter, 1987), with upper tail
 
@@ -1257,7 +1305,7 @@ Dust, oil, moisture, finger occlusion, or ESD-damaged PDM lines are routine fiel
 
 4. **Built-in loudspeaker playback self-test**: Speaker-equipped devices compare per-mic cross-correlation peaks and AEC main-tap energies during chimes or playback against factory baselines to spot transfer-path drift across channels.
 
-Once a faulty mic is confirmed, avoid merely zeroing its input samples or zeroing its entry inside the old beamformer weight vector $\vec{w}$. Because $\vec{w}$ achieves $\vec{w}^H\vec{d}=1$ through cross-channel cancellation, deleting one term can collapse the remaining sum far from $1$—or straight to zero, erasing target speech completely.
+Once a faulty mic is confirmed, avoid merely zeroing its input samples or zeroing its entry inside the old beamformer weight vector $\vec{w}$. Because $\vec{w}$ achieves $\vec{w}^H\vec{d}=1$ through balanced cross-channel cancellation, dropping one channel while leaving the remaining entries with their old opposing signs (such as $-1/2$ and $+1/2$ in the three-mic counterexample below) causes the surviving healthy channels to cancel each other out and erase target speech completely.
 
 Instead, contract the beamformer synchronously onto the ordered healthy subset $\mathcal{I}$ ($K=|\mathcal{I}|\ge 1$). Build real selection matrix $\mathbf{S}\in\mathbb{R}^{K\times M}$ placing $1$ in the column of each healthy channel and $0$ elsewhere.
 

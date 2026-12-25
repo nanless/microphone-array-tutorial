@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 15 章 · 条件目标提取与多通道日志 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="107b893fe157"><style>
+<meta name="source-digest" content="586b84908ad2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -640,8 +640,10 @@ Z_{c,t}=\gamma_c H_{c,t}+\beta_c,\\
 <p id="eq-15-3" class="equation-anchor">$$\mathbf Z_{\mathrm{attn}}=\mathbf H
 +\mathbf V\,\operatorname{softmax}\!\left(
 \frac{\mathbf K^\top\mathbf Q}{\sqrt{d_k}}\right).\tag{15-3}$$</p>
+<p>初次对照 Transformer 常见教材的读者容易对式(15-3) 的矩阵顺序产生疑惑：许多文献把帧按<strong>行</strong>排列（$\mathbf Q_{\mathrm{row}}\in\mathbb R^{T\times d_k}, \mathbf K_{\mathrm{row}}\in\mathbb R^{T_{\mathrm v}\times d_k}, \mathbf V_{\mathrm{row}}\in\mathbb R^{T_{\mathrm v}\times C}$），写成 $\operatorname{softmax}_{\mathrm{row}}(\mathbf Q_{\mathrm{row}}\mathbf K_{\mathrm{row}}^\top/\sqrt{d_k})\mathbf V_{\mathrm{row}}$；本章因特征图沿<strong>列</strong>排帧（$\mathbf Q=\mathbf Q_{\mathrm{row}}^\top, \mathbf K=\mathbf K_{\mathrm{row}}^\top, \mathbf V=\mathbf V_{\mathrm{row}}^\top$），把常见写法整体转置便得到 $\mathbf V\operatorname{softmax}_{\mathrm{col}}(\mathbf K^\top\mathbf Q/\sqrt{d_k})$，两者在数学上完全等价。</p>
 <p>相似度矩阵 $\mathbf S=\mathbf K^\top\mathbf Q/\sqrt{d_k}$ 的形状为 $T_{\mathrm{v}}\times T$。若查询与键的各分量相互独立、均值为 $0$、方差为 $1$，则点积方差为 $d_k$，缩放后为 $1$。这个模型解释了缩放为何能减轻大维数时的 softmax 饱和。见 <a href="https://papers.neurips.cc/paper/7181-attention-is-all-you-need.pdf#page=4">Vaswani 等，2017，§3.2.1</a>。</p>
-<p>对 $\mathbf S$ 沿列做 softmax，得到权重矩阵 $\mathbf A$。每个音频帧只对有效线索帧分配权重，权重和为 $1$。在线推理还须屏蔽决策时尚未到达的线索帧。若只有一帧可用，权重就是 $1$。若没有任何可用帧，可把该列融合残差置零，沿用该帧的声学特征。最后将 $\mathbf V\mathbf A\in\mathbb R^{C\times T}$ 加回 $\mathbf H$。视频帧可用时刻见 <a href="#sec-15-6">§15.6</a>。</p>
+<p>对 $\mathbf S$ 沿列做 softmax，得到权重矩阵 $\mathbf A$。每个音频帧只对有效线索帧分配权重，权重和为 $1$。用最简的 2 帧手算（$C=1, d_k=1$）走一遍即可看透：设两帧线索键 $\mathbf K=[1, 0]$、值 $\mathbf V=[10, 2]$，当前音频帧查询 $q=2$，打分列为 $\mathbf K^\top q/\sqrt{1}=[2, 0]^\top$；沿列取 softmax 得权重 $[e^2/(e^2+1),\,1/(e^2+1)]^\top\approx[0.881, 0.119]^\top$，融合值 $\mathbf V\vec a\approx 10\times 0.881 + 2\times 0.119 \approx 9.05$，权重自动偏向更匹配的第 1 帧线索。</p>
+<p>在线推理还须屏蔽决策时尚未到达的线索帧，且<strong>必须在进入 softmax 前把未来帧打分设为 $-\infty$（不能置 $0$）</strong>：因为 $e^{-\infty}=0$ 才能让未来帧权重彻底归零，而若只把打分置 $0$，由于 $e^0=1$，未来帧仍会分走正权重（如上例若把第 2 帧打分置 $0$，它仍会抢走 $11.9\%$ 权重；设为 $-\infty$ 后权重才变成 $[1, 0]^\top$）。若只有一帧可用，权重就是 $1$；若没有任何可用帧，可把该列融合残差置零，沿用该帧的声学特征。最后将 $\mathbf V\mathbf A\in\mathbb R^{C\times T}$ 加回 $\mathbf H$。视频帧可用时刻见 <a href="#sec-15-6">§15.6</a>。</p>
 <p>下表从运算形式、张量开销、调制直觉与失效模式四个维度对比三种条件融合机制：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（融合方式 / 核心运算与输出形状）" aria-description="可横向滚动"><table>
 <thead>
@@ -693,7 +695,7 @@ AF[k,\ell]=\frac{1}{|\mathcal P|}\sum_{(p,q)\in\mathcal P}
 &-\Delta\phi_{pq}(\theta_0,k)\Bigr).
 \end{aligned}$$</p>
 <p>当直达声来自目标方向 $\theta_0$ 时，观测相位差与理论值吻合，$AF[k,\ell]\to +1$。这个分数度量单个频点的相位匹配程度。其他方向也可能产生相近或相同的相位差，可以结合多通道频谱或声纹辅助判断。</p>
-<p>取间距 $4\ \mathrm{cm}$ 的一对麦克风，声速为 $343\ \mathrm{m/s}$。让目标与干扰分别位于 $+90^\circ$ 与 $-90^\circ$，两者的麦间相位差相隔 $4\pi f(0.04)/343$。在 $250\ \mathrm{Hz}$ 处取余弦，得分约为 $0.934$。在 $4287.5\ \mathrm{Hz}$ 处相位正好相差 $2\pi$，两个方向都得 $1$。这个例子展示了<a href="03_array-geometry.html">第 3 章</a>讨论的空间混叠。</p>
+<p>取间距 $4\ \mathrm{cm}$ 的一对麦克风，声速为 $343\ \mathrm{m/s}$。让目标与干扰分别位于 $+90^\circ$ 与 $-90^\circ$，两方向的正弦差为 $\sin(+90^\circ)-\sin(-90^\circ)=2$，代入 $\Delta\phi=\frac{2\pi fd}{c}\Delta(\sin\theta)$ 得两者麦间相位差相隔 $2\times\frac{2\pi fd}{c}=4\pi f(0.04)/343$。这一单对算例直观暴露了纯相位特征“<strong>低频糊、高频混</strong>”的两端局限：在 $250\ \mathrm{Hz}$ 低频处波长远大于麦距，相位差仅约 $0.366\ \mathrm{rad}$，取余弦得分高达 $0.934$，干扰与目标 $+1$ 糊在一起拉不开差距；而在 $4287.5\ \mathrm{Hz}$ 高频处相位差正好绕满一整圈 $2\pi$，两个相反方向同得 $+1$，落入<a href="03_array-geometry.html">第 3 章</a>讨论的空间混叠。</p>
 <p>为了不迷失在近年涌现的大量模型名里，先立起一条清晰的<strong>问题演进轴</strong>，再把六类代表架构挂到对应节点上：</p>
 <ol>
 <li><strong>摆脱“必须提前录声纹”</strong>：先靠二分方位角窗（<code>Cone of Silence</code>）实现免注册纯空间提取，再拓展到可自定义三维拾音盒（<code>ReZero</code>）与文本/事件提示的双耳按需拾音（<code>Semantic Hearing</code>）；</li>
@@ -791,8 +793,15 @@ AF[k,\ell]=\frac{1}{|\mathcal P|}\sum_{(p,q)\in\mathcal P}
 \end{aligned}$$</p>
 <p>由这一闭式梯度可以直接看出两项良好性质：</p>
 <ul>
-<li><strong>理想静音极小点与相对安全气囊</strong>：当输出精确静音 $\hat{\vec s} = \vec 0$ 时，$\mathcal L_{\mathrm{absent}} = 10\log_{10} 1 = 0\ \mathrm{dB}$ 达到全局下界且梯度平滑归零；分母中的 $E_{\mathrm{floor}} = \tau_{\mathrm{floor}}\|\vec x\|_2^2$ 就像一层随输入音量自动充气的<strong>相对安全气囊</strong>——无论录音整体放大或缩小 $10\ \mathrm{dB}$，相同比例的漏声受到完全相同的 dB 惩罚，且由均值不等式 $E_{\mathrm{floor}} + \|\hat{\vec s}\|_2^2 \ge 2\sqrt{E_{\mathrm{floor}}}\,\|\hat{\vec s}\|_2$ 保证梯度范数全局有界（$\le \frac{10}{\ln 10\sqrt{E_{\mathrm{floor}}}}$），避免零点梯度爆炸。</li>
+<li><strong>理想静音极小点、防梯度爆炸与相对安全气囊</strong>：式(15-7) 括号里的“$1+$”不可省去——若去掉 $1+$ 直接写 $10\log_{10}(\|\hat{\vec s}\|_2^2/E_{\mathrm{floor}})$，当输出逼近理想静音 $\|\hat{\vec s}\|_2\to 0$ 时，损失会跌向 $-\infty$，梯度 $\propto\hat{\vec s}/\|\hat{\vec s}\|_2^2$ 反而发散爆炸。加上 $1+$ 后，当输出精确静音 $\hat{\vec s} = \vec 0$ 时，$\mathcal L_{\mathrm{absent}} = 10\log_{10} 1 = 0\ \mathrm{dB}$ 达到全局下界且梯度平滑归零；分母中的 $E_{\mathrm{floor}} = \tau_{\mathrm{floor}}\|\vec x\|_2^2$ 就像一层随输入音量自动充气的<strong>相对安全气囊</strong>——无论录音整体放大或缩小 $10\ \mathrm{dB}$，相同比例的漏声受到完全相同的 dB 惩罚。再对非负实数 $a=\sqrt{E_{\mathrm{floor}}}$ 与 $b=\|\hat{\vec s}\|_2$ 应用均值不等式 $a^2+b^2\ge 2ab$，立刻得到全局有界的梯度范数上界：</li>
 </ul>
+<p>$$\begin{aligned}
+  E_{\mathrm{floor}}+\|\hat{\vec s}\|_2^2&\ge 2\sqrt{E_{\mathrm{floor}}}\,\|\hat{\vec s}\|_2,\\
+  \bigl\|\nabla_{\hat{\vec s}}\mathcal L_{\mathrm{absent}}\bigr\|_2
+  &=\frac{20}{\ln 10}\frac{\|\hat{\vec s}\|_2}{E_{\mathrm{floor}}+\|\hat{\vec s}\|_2^2}
+  \le\frac{10}{\ln 10\sqrt{E_{\mathrm{floor}}}},
+  \end{aligned}$$</p>
+<p>等号在 $\|\hat{\vec s}\|_2=\sqrt{E_{\mathrm{floor}}}$ 处取到，从根本上杜绝了静音零点附近的梯度爆炸。</p>
 <p><strong>真实人声条件提取听诊室（G12 第 1 组：前 $1.5\ \mathrm{s}$ 目标沉默防漏）</strong>：下面三段 $16\ \mathrm{kHz}$、$4.0\ \mathrm{s}$、共用导出增益的真实中文对话样本中，$0$～$1.5\ \mathrm{s}$ 只有干扰男声讲话、目标女声完全沉默，$1.5\ \mathrm{s}$ 后女声才加入开口，直观听出纯 SI-SDR 与双态能量地板的差别：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（真实人声试听样本 / 提取策略）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
@@ -846,7 +855,7 @@ R_{21,\mathrm{dB}}=10\log_{10}\!\left(
 <p><strong>情形 B（目标沉默）</strong>：令 $\vec s_{\mathrm{ref}} = [0, 0, 0, 0]^\top$，混合输入仅含干扰 $\vec x = \vec v$（能量 $4$）。标准 SI-SDR 在式(15-4) 遭遇 $0/0$ 奇异；双态损失切入式(15-7)，能量地板 $E_{\mathrm{floor}} = 0.004$，三档输出对照如下：</p>
 <ul>
 <li>准确输出静音 $\hat{\vec s} = \vec 0$：能量为 $0$，$\mathcal L_{\mathrm{dual}} = 0.0\ \mathrm{dB}$；</li>
-<li>泄漏十分之一混合能量，即 $\hat{\vec s} = \sqrt{0.099}\,\vec v$、$\|\hat{\vec s}\|_2^2 = 0.396$：对数真数 $1 + 0.396 / 0.004 = 100$，$\mathcal L_{\mathrm{dual}} = +20.0\ \mathrm{dB}$；</li>
+<li>泄漏约十分之一（精确取 $9.9\%$ 以便凑整心算）混合能量，即 $\hat{\vec s} = \sqrt{0.099}\,\vec v$、$\|\hat{\vec s}\|_2^2 = 0.396$：对数真数恰好凑成整百 $1 + 0.396 / 0.004 = 1 + 99 = 100$，$\mathcal L_{\mathrm{dual}} = +20.0\ \mathrm{dB}$；</li>
 <li>完全失效原样透传 $\hat{\vec s} = \vec x$（能量 $4$）：惩罚升至 $10\log_{10}(1001) \approx +30.00\ \mathrm{dB}$。</li>
 </ul>
 </li>
@@ -907,7 +916,7 @@ r_m(r,\theta)-r
 \end{gathered}\tag{15-14}$$</p>
 <p>设 $3 \times 2$ 约束矩阵 $\mathbf C = [\vec a_1, \vec a_\infty]$、期望响应 $\vec f = [1, 0]^\top$，最小范数解满足 $\vec w = \mathbf C(\mathbf C^H\mathbf C)^{-1}\vec f$。利用左右对称性，分三步写出 $\vec w = [w_{-1}, w_0, w_{+1}]^\top$：</p>
 <ol>
-<li><strong>利用对称性降维</strong>：$\vec w$ 落在 $\{\vec a_1, \vec a_\infty\}$ 张成的列空间内，两向量左右对称，因此两侧权重必然相等，记 $w_{-1} = w_{+1} = w_{\mathrm{out}}$。</li>
+<li><strong>利用对称性降维</strong>：由最小范数解 $\vec w = \mathbf C(\mathbf C^H\mathbf C)^{-1}\vec f$，令系数向量 $\vec\alpha=(\mathbf C^H\mathbf C)^{-1}\vec f=[\alpha_1,\alpha_2]^\top$，则 $\vec w=\alpha_1\vec a_1+\alpha_2\vec a_\infty$ 必落在 $\{\vec a_1, \vec a_\infty\}$ 张成的列空间内（任何与该列空间正交的反对称分量都不改变两条约束，却只会增大 $\|\vec w\|_2^2$，因而在最优解中必为零）。由于 $\vec a_1$ 与 $\vec a_\infty$ 均左右对称，两者的线性组合必然满足两侧权重相等，记 $w_{-1} = w_{+1} = w_{\mathrm{out}}$。</li>
 <li><strong>代入远场零陷约束</strong>：$\vec w^H [1, 1, 1]^\top = w_{\mathrm{out}}^* + w_0^* + w_{\mathrm{out}}^* = 0$，移项得 $w_0^* = -2w_{\mathrm{out}}^*$，两边取共轭得到 $w_0 = -2w_{\mathrm{out}}$。权重正比于二阶空间中心差分 $[1, -2, 1]^\top$。正横平面波在三个阵元的相位一致，因而精确抵消。其他来向的平面波有不同的阵元相位，须另算响应。</li>
 <li><strong>代入近场无失真约束</strong>：把 $w_0 = -2w_{\mathrm{out}}$ 代入 $\vec w^H [u_1, 1, u_1]^\top = 1$，展开得 $w_{\mathrm{out}}^* u_1 - 2w_{\mathrm{out}}^* + w_{\mathrm{out}}^* u_1 = 2w_{\mathrm{out}}^*(u_1 - 1) = 1$。解出 $w_{\mathrm{out}}^* = \frac{1}{2(u_1 - 1)}$，再取共轭（$u_1^* = e^{-\mathrm{j}\phi_1}$），得到闭式最优权重：</li>
 </ol>
@@ -940,13 +949,22 @@ r_m(r,\theta)-r
 <p>代入两个极端相位滞后就能直观摸清数量级：大孔径给出 $\phi_1 = -\pi/2$ 时，$\sin^2(-\pi/4) = 1/2$，式(15-17) 给出 $\mathrm{WNG} = 4/3$（$+1.25\ \mathrm{dB}$），底噪反而受抑；小孔径使 $|\phi_1| = 0.03\ \mathrm{rad}$ 时，$\mathrm{WNG} \approx 6.0\times 10^{-4}$（$-32.2\ \mathrm{dB}$），热噪声暴涨逾千倍。</p>
 <p>在 $r_1, r_2 \gg d$ 的小角度区，$\phi(r) \approx -\pi d^2 / (\lambda r)$，远端干扰功率按 $(r_1 / r_2)^2$ 衰减（远 $10$ 倍约抑 $20\ \mathrm{dB}$）。但该机制也有明确的孔径与频率红线：一旦 $r_1 \gg r_F = 2D^2/\lambda$，二阶差分必陷入下节分析的底噪放大困境。</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4b408b843f" data-track-tier="2">孔径缩水与白噪声增益塌缩：可穿戴小阵列的物理红线 [★★ 进阶选读]</h3>
-<p>普通三麦远场延迟求和波束（Delay-and-Sum Beamformer，DSB）$\vec w_{\mathrm{DSB}} = [1/3, 1/3, 1/3]^\top$ 的白噪声增益为 $\mathrm{WNG}_{\mathrm{DSB}} = 3$（$+4.77\ \mathrm{dB}$），能压低麦克风底噪。而距离气泡靠二阶差分 $[1, -2, 1]^\top$ 抵消平面波：当间距 $d$ 过小或频率 $f$ 过低致 $|\phi_1| \ll 1$ 时，$\mathrm{WNG} \approx \frac{2}{3}\phi_1^2 \propto \frac{d^4 f^2}{r_1^2 c^2}$，<strong>按间距的四次方陡降</strong>。</p>
+<p>普通三麦远场延迟求和波束（Delay-and-Sum Beamformer，DSB）$\vec w_{\mathrm{DSB}} = [1/3, 1/3, 1/3]^\top$ 的白噪声增益为 $\mathrm{WNG}_{\mathrm{DSB}} = 3$（$+4.77\ \mathrm{dB}$），能压低麦克风底噪。而距离气泡靠二阶差分 $[1, -2, 1]^\top$ 抵消平面波：当间距 $d$ 过小或频率 $f$ 过低致 $|\phi_1| \ll 1$ 时，为什么白噪声增益会按间距的<strong>四次方</strong>陡降？顺着“二次叠二次”的三步代数链一眼看清：</p>
+<ol>
+<li><strong>球面曲率程差出第一个 $d^2$</strong>：当 $d \ll r_1$ 时，由式(15-10) 得正横外侧额外程差 $\Delta r_1 = \sqrt{r_1^2+d^2}-r_1 \approx \frac{d^2}{2r_1}$；</li>
+<li><strong>乘以波数得滞后相位</strong>：$\phi_1 = -\frac{2\pi f}{c}\Delta r_1 \approx -\frac{\pi f d^2}{c r_1}$，同样正比于 $d^2$；</li>
+<li><strong>小角正弦平方再叠一次平方</strong>：在 $|\phi_1|\ll 1$ 时有 $\sin(\phi_1/2)\approx\phi_1/2$，代入式(15-17) 得：</li>
+</ol>
+<p>$$\mathrm{WNG} = \frac{8}{3}\sin^2\!\left(\frac{\phi_1}{2}\right)
+   \approx \frac{2}{3}\phi_1^2
+   \approx \frac{2\pi^2 d^4 f^2}{3 r_1^2 c^2}\propto d^4.$$</p>
+<p>几何曲率的 $d^2$ 与功率增益的平方相乘，形成了严苛的四次方物理红线：把阵元间距缩至原来的 $1/5$（如从 $10\ \mathrm{cm}$ 缩到 $2\ \mathrm{cm}$），线性白噪声增益骤降 $5^4 = 625$ 倍，换算分贝约恶化 $10\log_{10}625 \approx 27.96\ \mathrm{dB}$（这正是下文算例 15-2 中大、小孔径相差 $27.61\ \mathrm{dB}$ 的根源）。</p>
 <p>在 $|\phi_1| \ll 1$ 区域如果直接硬解式(15-14)，分母 $e^{-\mathrm{j}\phi_1} - 1 \to 0$ 会把各支麦克风的热噪声放大几十甚至上千倍。工程上常给约束 Gram 阵加上阻尼 $\delta > 0$——相当于在硬约束上<strong>稍微松一口子</strong>，允许目标增益略微低于 $1$、远场零陷不再绝对为零，以此换取权重范数大幅收敛：</p>
 <p id="eq-15-18" class="equation-anchor">$$\vec w_{\mathrm{reg}}
 =\mathbf C\bigl(\mathbf C^H\mathbf C+\delta\mathbf I_2\bigr)^{-1}
 \vec f.\tag{15-18}$$</p>
 <p>为什么要在<strong>约束空间的 $2\times 2$ Gram 阵</strong>上加 $\delta\mathbf I_2$，而不是在传感器空间对 $\mathbf R_{nn} = \mathbf I_3$ 加白噪加载 $\varepsilon\mathbf I_3$？因为后者只是把 $\mathbf I_3$ 乘以标量 $(1 + \varepsilon)$，代入 $\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$ 后分子分母精确抵消，解纹丝不动。</p>
-<p>反观式(15-18)，由矩阵恒等式 $\mathbf C(\mathbf C^H\mathbf C+\delta\mathbf I_2)^{-1}\vec f = (\mathbf C\mathbf C^H+\delta\mathbf I_3)^{-1}\mathbf C\vec f$，它实际求解的是软约束最小二乘 $\min_{\vec w}\|\mathbf C^H\vec w - \vec f\|_2^2 + \delta\|\vec w\|_2^2$。当 $\vec a_1$ 与 $\vec a_\infty$ 几乎共线时，式(15-18) 虽能压住权重范数，却不得不以同时牺牲近场增益 $|B(r_1, 0^\circ)|^2 \lt  1$ 与远场零陷深度为代价。</p>
+<p>反观式(15-18)，从直接展开即相等的矩阵分配律 $\mathbf C(\mathbf C^H\mathbf C+\delta\mathbf I_2) = (\mathbf C\mathbf C^H+\delta\mathbf I_3)\mathbf C$ 出发，两边同时左乘 $(\mathbf C\mathbf C^H+\delta\mathbf I_3)^{-1}$、右乘 $(\mathbf C^H\mathbf C+\delta\mathbf I_2)^{-1}$，便得到推入恒等式 $\mathbf C(\mathbf C^H\mathbf C+\delta\mathbf I_2)^{-1} = (\mathbf C\mathbf C^H+\delta\mathbf I_3)^{-1}\mathbf C$；再右乘 $\vec f$ 即知式(15-18) 精确求解软约束最小二乘 $\min_{\vec w}\|\mathbf C^H\vec w - \vec f\|_2^2 + \delta\|\vec w\|_2^2$。当 $\vec a_1$ 与 $\vec a_\infty$ 几乎共线时，式(15-18) 虽能压住权重范数，却不得不以同时牺牲近场增益 $|B(r_1, 0^\circ)|^2 \lt  1$ 与远场零陷深度为代价。</p>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3f3f377afd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-180e9089b7">锚点手算算例 15-2：10 cm 桌面线阵对 2 cm 微型线阵的距离气泡复算</h3>
 <p>设声速 $c = 343\ \mathrm{m/s}$、频率 $f = 3430\ \mathrm{Hz}$（波长 $\lambda = c / f = 0.10\ \mathrm{m}$），正横近场目标位于 $r_1 = 0.40\ \mathrm{m}$，同向远端干扰位于 $r_2 = 4.00\ \mathrm{m}$。下面并列复算桌面线阵（$d = 0.10\ \mathrm{m}$，$D = 0.20\ \mathrm{m}$）与微型耳柄线阵（$d = 0.02\ \mathrm{m}$，$D = 0.04\ \mathrm{m}$），对应函数 <code>broadside_distance_bubble_weights</code>：</p>
 <ol>
@@ -1072,7 +1090,7 @@ h_m[0]\,x_m[n]+h_m[1]\,x_m[n-1]\bigr).\tag{15-20}$$</p>
     \end{aligned}\tag{15-22}$$</p>
 </li>
 </ol>
-<p>对式(15-22) 三式求和可以做一步代数核验：无论 $a \ge b$ 还是 $b > a$，恒有 $\max(0, a - b) + \max(0, b - a) + \min(a, b) = \max(a, b)$。因此第 $t$ 帧三项误差之和等于 $\max\bigl(N_{\mathrm{ref}}(t), N_{\mathrm{hyp}}(t)\bigr) - N_{\mathrm{cor}}^{(\pi)}(t)$。</p>
+<p>对式(15-22) 的混淆项 $E_{\mathrm{conf}}^{(\pi)}(t)$ 可以用“配对槽位”来理解：每帧多报的人数已计入虚警、少报的人数已计入漏检，剩下能在真值与预测之间两两配对的槽位恰好有 $\min\bigl(N_{\mathrm{ref}}(t), N_{\mathrm{hyp}}(t)\bigr)$ 个；扣除其中身份完全对上的 $N_{\mathrm{cor}}^{(\pi)}(t)$ 个，余下的就是“报了有人说话、却贴错人名”的混淆人数。举一个单帧微例：若某帧真实发声者为甲、乙（$N_{\mathrm{ref}}=2$），系统只报出丙一人（$N_{\mathrm{hyp}}=1, N_{\mathrm{cor}}=0$），则漏检 $2-1=1$、虚警 $0$、配对槽位 $\min(2,1)=1$，混淆为 $1-0=1$（漏掉一人、另一人还贴错名，同一人不会被重复计两次）。再对式(15-22) 三式求和做一步代数核验：无论 $a \ge b$ 还是 $b > a$，恒有 $\max(0, a - b) + \max(0, b - a) + \min(a, b) = \max(a, b)$。因此第 $t$ 帧三项误差之和等于 $\max\bigl(N_{\mathrm{ref}}(t), N_{\mathrm{hyp}}(t)\bigr) - N_{\mathrm{cor}}^{(\pi)}(t)$。</p>
 <p>因为 $E_{\mathrm{miss}}(t)$ 与 $E_{\mathrm{FA}}(t)$ 不依赖排列 $\pi$，最小化总误差等价于在 $K \times K$ 整数共现矩阵 $M_{s,j} = \sum_{t=0}^{T-1} r_{s,t} h_{j,t}$ 上求<strong>最大权二分图匹配</strong>，可用匈牙利算法在 $\mathcal O(K^3)$ 时间内精确解出 $\pi^\star$：</p>
 <p id="eq-15-23" class="equation-anchor">$$\begin{aligned}
 \pi^\star&=\arg\max_{\pi\in\mathcal S_K}
@@ -1110,8 +1128,8 @@ E_{\mathrm{miss}}(t)+E_{\mathrm{FA}}(t)
 \mathrm{BCE}\bigl(y_{t,s},\;\hat y_{t,\pi(s)}\bigr).$$</p>
 <p>取一个 $K = 2, T = 2$ 的小算例检验排列选取：第 1 帧单讲真值 $(y_{1,1}, y_{1,2}) = (1, 0)$，第 2 帧双讲真值 $(1, 1)$。设网络输出槽位翻转：第 1 帧 $(\hat y_{1,1}, \hat y_{1,2}) = (0.1, 0.9)$，第 2 帧 $(0.8, 0.9)$。分别核算两种排列：</p>
 <ul>
-<li><strong>恒等排列 $\pi_1 = (1, 2)$</strong>：第 1 帧损失 $-\ln 0.1 - \ln 0.1 \approx 4.605$，第 2 帧 $-\ln 0.8 - \ln 0.9 \approx 0.329$，四项均值 $4.934 / 4 \approx 1.233$；</li>
-<li><strong>对调排列 $\pi_2 = (2, 1)$</strong>：第 1 帧损失 $-2\ln 0.9 \approx 0.211$，第 2 帧仍为 $0.329$，四项均值 $0.539 / 4 \approx 0.135$。</li>
+<li><strong>恒等排列 $\pi_1 = (1, 2)$</strong>：第 1 帧真值 $(1, 0)$ 配预测 $(0.1, 0.9)$，两槽分别代入 $y=1$ 与 $y=0$ 分支得 $-\ln(0.1) - \ln(1 - 0.9) = -\ln 0.1 - \ln 0.1 \approx 4.605$；第 2 帧得 $-\ln 0.8 - \ln 0.9 \approx 0.329$，四项均值 $4.934 / 4 \approx 1.233$；</li>
+<li><strong>对调排列 $\pi_2 = (2, 1)$</strong>：第 1 帧真值 $(1, 0)$ 配预测 $(0.9, 0.1)$，两槽代入得 $-\ln(0.9) - \ln(1 - 0.1) = -2\ln 0.9 \approx 0.211$；第 2 帧仍为 $0.329$，四项均值 $0.539 / 4 \approx 0.135$。</li>
 </ul>
 <p>两人例可直接比较两种排列，选中 $\pi_2$，平均损失约为 $0.135$。对更多说话人，可先构造代价矩阵 $C_{sj}=\sum_{t=1}^T\mathrm{BCE}(y_{t,s},\hat y_{t,j})$。原式的最小化随之化为 $\min_\pi\sum_s C_{s,\pi(s)}$。构造代价矩阵需要 $O(TK^2)$ 运算，匈牙利算法用 $O(K^3)$ 运算找到精确匹配。这种做法依赖损失可按说话人对相加。输出槽数仍限制同时可表示的人数，例如三个说话人同时发言时，两个槽最多能给出两人的活动标签。<a href="https://www.isca-archive.org/interspeech_2021/dovrat21_interspeech.pdf#page=2">成对代价与最优指派</a>。</p>
 <p>再看突破固定槽位上限的 <strong>EEND-EDA（编码器—解码器吸引子）</strong>。Horiguchi 等（<a href="https://doi.org/10.1109/TASLP.2022.3162080">IEEE/ACM TASLP 2022</a>）将主干输出的一组 $D$ 维帧嵌入 $\{\vec e_t\}_{t=1}^T \subset \mathbb{R}^D$ 先送入长短期记忆（LSTM）编码器汇总成全局隐状态 $(\vec h_0, \vec c_0) = \operatorname{LSTM}_{\mathrm{enc}}(\vec e_1, \ldots, \vec e_T)$，再由 LSTM 解码器以零向量为输入逐步吐出候选吸引子 $\vec a_s \in \mathbb{R}^D$（$s = 1, 2, \ldots$）：</p>
@@ -1182,7 +1200,16 @@ q_s&=\sigma\bigl(\vec w^\top\vec a_s+b\bigr),\\
 <span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-021bf8ae7d">空间相位差与声纹相似度的对数几率贝叶斯融合</h3>
 <p>在多麦克风会议室（如 CHiME-6 / CHiME-7 多人对话）中，单靠单通道声纹做 TS-VAD 仍容易在双人重叠帧上犹豫：两人声音叠加后，混合频谱提取出的嵌入向量落在两位说话人中心的中间地带，余弦相似度双双跌至 $0.45$ 左右。此时阵列的<strong>空间通道间相位差（IPD）</strong>恰好提供互补证据——即便两人同时发声，他们在不同频点上仍暴露出各自的到达方向相位。</p>
 <p>在下述对数几率融合模型中，以 $s$ 编号说话人、$\ell$ 编号时间帧：$z_{s,\ell}\in\{0,1\}$ 表示第 $s$ 位说话人在第 $\ell$ 帧是否发声。模型输出 $\gamma_{s,\ell}=P(z_{s,\ell}=1\mid\mathcal O_\ell)$，是给定观测时该指示量为 $1$ 的边缘概率。一帧内可以有多人同时发声，例如该帧可同时得到 $\gamma_{1,\ell}=0.90$ 与 $\gamma_{2,\ell}=0.88$。</p>
-<p>设说话人 $s$ 的先验发声概率为 $\pi_s \in (0, 1)$。第 $\ell$ 帧的空间相位匹配度记为 $c_{s,\ell}^{\mathrm{sp}} = \cos(\Delta\psi_\ell - \Delta\phi_s) \in [-1, 1]$，其中 $\Delta\psi_\ell$ 为实测麦间相位差，$\Delta\phi_s$ 为说话人 $s$ 的先验方向相位差；帧级声纹余弦相似度记为 $c_{s,\ell}^{\mathrm{emb}} \in [-1, 1]$。在条件独立指数族似然下，两项对数似然比直接相加：</p>
+<p>设说话人 $s$ 的先验发声概率为 $\pi_s \in (0, 1)$。第 $\ell$ 帧的空间相位匹配度记为 $c_{s,\ell}^{\mathrm{sp}} = \cos(\Delta\psi_\ell - \Delta\phi_s) \in [-1, 1]$，其中 $\Delta\psi_\ell$ 为实测麦间相位差，$\Delta\phi_s$ 为说话人 $s$ 的先验方向相位差；帧级声纹余弦相似度记为 $c_{s,\ell}^{\mathrm{emb}} \in [-1, 1]$。</p>
+<p>为什么融合公式会把先验与两路线索在对数空间里直接相加？用四行贝叶斯对数几率即可直推出来：记观测 $\mathcal O_\ell=(c_{s,\ell}^{\mathrm{sp}}, c_{s,\ell}^{\mathrm{emb}})$，在给定发声状态 $z_{s,\ell}$ 后假设空间与声纹观测条件独立，由贝叶斯定理写出后验几率之比并取对数：</p>
+<p>$$\begin{aligned}
+\frac{\gamma_{s,\ell}}{1-\gamma_{s,\ell}}
+&=\frac{P(z_{s,\ell}=1\mid\mathcal O_\ell)}{P(z_{s,\ell}=0\mid\mathcal O_\ell)}\\
+&=\frac{\pi_s}{1-\pi_s}
+\cdot\frac{p(c_{s,\ell}^{\mathrm{sp}}\mid z_{s,\ell}=1)}{p(c_{s,\ell}^{\mathrm{sp}}\mid z_{s,\ell}=0)}
+\cdot\frac{p(c_{s,\ell}^{\mathrm{emb}}\mid z_{s,\ell}=1)}{p(c_{s,\ell}^{\mathrm{emb}}\mid z_{s,\ell}=0)}.
+\end{aligned}$$</p>
+<p>两边取自然对数后乘法化为加法；在指数族似然假设下，两项对数似然比分别是关于 $c_{s,\ell}^{\mathrm{sp}}$ 与 $c_{s,\ell}^{\mathrm{emb}}$ 的线性打分，记后验对数几率为 $\eta_{s,\ell}=\ln\bigl(\gamma_{s,\ell}/(1-\gamma_{s,\ell})\bigr)$ 并反解 $\gamma_{s,\ell}$，便得到式(15-25)～(15-26)：</p>
 <p id="eq-15-25" class="equation-anchor">$$\begin{aligned}
 \eta_{s,\ell}&=\ln\!\left(\frac{\pi_s}{1-\pi_s}\right)
 +\kappa_{\mathrm{sp}}\bigl(
@@ -1211,10 +1238,11 @@ m_\ell^{\mathrm{sil}}&=\prod_{j=1}^{K}\bigl(1-\gamma_{j,\ell}\bigr).
 <ol start="2">
 <li>
 <p><strong>单讲观测协方差的静默底噪 $\hat{\mathbf R}_{vv}$ 扣除（防“保护空调”）</strong>：不要把单讲观测协方差 $\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}$ 直接当作纯净目标协方差 $\hat{\mathbf R}_{ss}^{(c)}$。独白帧里除了说话人，还有持续运转的会议室空调声 $\vec x_\ell = \vec a_c s_{c,\ell} + \vec v_\ell$，期望为 $\mathbf R_{ss}^{(c)} + \mathbf R_{vv}$。如果不扣掉 $\hat{\mathbf R}_{vv}$，Souden MVDR 就会把空调底噪当成目标声音的一部分去“保护”，反过来把真的人声压低 $3$～$4\ \mathrm{dB}$！</p>
-<p>考察无其他干扰人时的各向同性白底噪情形：此时总干扰加噪声协方差退化为 $\mathbf R_{nn}^{(c)} = \mathbf R_{vv} = \sigma_v^2\mathbf I_M$，记单麦信噪比 $\rho = \phi_s / \sigma_v^2$，设单位模导向矢量 $|a_{c,m}| = 1$（$\vec a_c^H\vec a_c = M$）。逐步展开四行代数，即可算出归一化通带增益 $\vec w_c^H\vec a_c / a_{c,r}$ 的严格收缩：</p>
+<p>为了看清这一缩水如何发生，先提前写出下文式(15-29)（源自<a href="05_beamforming.html#e05-11">第 5 章 E05-11</a>）的 Souden MVDR 形式：给定目标协方差估计 $\mathbf R_{\mathrm{tar}}$ 与总干扰加噪协方差 $\mathbf R_{nn}^{(c)}$，参考通道 $r$（$\vec e_r$ 为第 $r$ 分量为 $1$ 的单位列向量）的权重为 $\vec w_c = \frac{(\mathbf R_{nn}^{(c)})^{-1}\mathbf R_{\mathrm{tar}}\vec e_r}{\operatorname{tr}[(\mathbf R_{nn}^{(c)})^{-1}\mathbf R_{\mathrm{tar}}]}$，其理想无失真目标是使通道 $r$ 上的目标响应满足 $\vec w_c^H\vec a_c = a_{c,r}$（即归一化通带比 $\vec w_c^H\vec a_c / a_{c,r} = 1$）。</p>
+<p>现在考察无其他干扰人时的各向同性白底噪情形：$\mathbf R_{nn}^{(c)} = \mathbf R_{vv} = \sigma_v^2\mathbf I_M$，若不扣底噪，直接把独白观测协方差 $\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)} = \phi_s\vec a_c\vec a_c^H + \sigma_v^2\mathbf I_M$ 当作 $\mathbf R_{\mathrm{tar}}$ 代入上式。记单麦信噪比 $\rho = \phi_s / \sigma_v^2$，设单位模导向矢量 $|a_{c,m}| = 1$（$\vec a_c^H\vec a_c = M$），并注意标量内积 $\vec a_c^H\vec e_r = a_{c,r}^*$（取出 $\vec a_c$ 第 $r$ 分量的复共轭）。逐步展开四行代数，即可算出归一化通带增益 $\vec w_c^H\vec a_c / a_{c,r}$ 的严格收缩：</p>
 <p>$$\begin{aligned}
     \bigl(\mathbf R_{nn}^{(c)}\bigr)^{-1}\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}
-    &=\mathbf R_{vv}^{-1}\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}
+    &=\mathbf R_{vv}^{-1}\bigl(\phi_s\vec a_c\vec a_c^H+\sigma_v^2\mathbf I_M\bigr)
     =\rho\,\vec a_c\vec a_c^H+\mathbf I_M,\\
     \operatorname{tr}\!\bigl[\mathbf R_{vv}^{-1}
     \hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}\bigr]
@@ -1287,7 +1315,7 @@ m_\ell^{\mathrm{sil}}&=\prod_{j=1}^{K}\bigl(1-\gamma_{j,\ell}\bigr).
 <li><strong>采样帧率不成整数倍</strong>：语音 STFT 常采用 $f_s = 16\ \mathrm{kHz}$、帧移 $H = 256$ 点（步长 $H_{\mathrm{a}} = 16\ \mathrm{ms}$，即 $62.5$ 帧/秒），而摄像头常运行在 $f_{\mathrm{v}} = 25\ \mathrm{fps}$（周期 $T_{\mathrm{v}} = 40\ \mathrm{ms}$）或 $30\ \mathrm{fps}$（$33.33\ \mathrm{ms}$）。当比值 $T_{\mathrm{v}} / H_{\mathrm{a}} = 2.5$ 时，每 $2$ 帧视频对应 $5$ 帧音频，呈现交替复用 <code>[2, 3, 2, 3, ...]</code> 的有理节拍。</li>
 <li><strong>图像信号处理器（ISP）与传输管线滞后</strong>：麦克风音频经 I2S/TDM 总线进入 DSP 只需数毫秒；而 CMOS 曝光读出、ISP 降噪、USB/MIPI 传输与人脸裁剪常比同一物理时刻的声音晚到主机 <strong>$\Delta t_{\mathrm{av}} = +60\ \mathrm{ms}$～$+150\ \mathrm{ms}$</strong>。</li>
 </ol>
-<p>把这两个时间轴关系写成显式公式（对应 <code>map_video_to_audio_frames</code>）。设第 $\ell$ 个音频跳步 $[\ell H_{\mathrm{a}}, (\ell+1)H_{\mathrm{a}})$ 的中心时刻为 $t_{\mathrm{a}}[\ell] = (\ell + 0.5)H_{\mathrm{a}}$；第 $m$ 帧视频覆盖曝光区间 $[m T_{\mathrm{v}}, (m+1)T_{\mathrm{v}})$，真实曝光中心为 $t_{\mathrm{v}}[m] = (m + 0.5)T_{\mathrm{v}}$。</p>
+<p>把这两个时间轴关系写成显式公式（对应 <code>map_video_to_audio_frames</code>）。相机快门在整个曝光窗口 $[m T_{\mathrm{v}}, (m+1)T_{\mathrm{v}})$ 内持续感光积分，因此工程上用区间中点 $t_{\mathrm{v}}[m] = (m + 0.5)T_{\mathrm{v}}$ 代表第 $m$ 帧所捕捉唇形的平均物理时刻；相应地，第 $\ell$ 个音频跳步 $[\ell H_{\mathrm{a}}, (\ell+1)H_{\mathrm{a}})$ 也取区间中点 $t_{\mathrm{a}}[\ell] = (\ell + 0.5)H_{\mathrm{a}}$ 对齐到同一物理时间轴。</p>
 <p>受相机管线滞后 $\Delta t_{\mathrm{av}} \ge 0$ 影响，第 $m$ 帧视频抵达主机的时刻推迟至 $t_{\mathrm{v}}[m] + \Delta t_{\mathrm{av}} = (m + \tfrac{1}{2})T_{\mathrm{v}} + \Delta t_{\mathrm{av}}$。流式程序在音频决策时刻 $t_{\mathrm{a}}[\ell]$ 只能读取<strong>已经抵达</strong>的视频帧，因此要求满足一行因果到达不等式：</p>
 <p>$$\bigl(m+\tfrac{1}{2}\bigr)T_{\mathrm{v}}+\Delta t_{\mathrm{av}}\le t_{\mathrm{a}}[\ell]
 \;\;\Longleftrightarrow\;\;
@@ -1336,7 +1364,7 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}
 </tbody>
 </table></div>
 <p>式(15-31)估计的是硬门控模型中的截断比例。实际系统应在每个音频帧的决策时刻，检查哪些视觉特征已经到达，以及门控是否让该帧通过。缓冲、分析窗等待和音频回退都会改变结果。</p>
-<p>广播播放同步另有一套时间定义。对同一事件，以画面呈现时刻减去声音呈现时刻作为偏移，正值表示声音超前，负值表示声音滞后。<a href="https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf#page=1">ITU-R BT.1359-1，前言 (g) 与注 1</a> 报告的平均可察觉偏移两侧阈值约为 $-125$、$+45\ \mathrm{ms}$，平均可接受偏移两侧阈值约为 $-185$、$+90\ \mathrm{ms}$。若最终播放时声音实际超前画面 $100\ \mathrm{ms}$，则超出该实验的平均可接受上界。式(15-30) 的 $\Delta t_{\mathrm{av}}$ 是视频从曝光中心到主机可用的内部管线延迟。播放偏移须在呈现端测量。</p>
+<p>广播播放同步另有一套时间定义。对同一事件，以画面呈现时刻减去声音呈现时刻作为偏移，正值表示声音超前，负值表示声音滞后。<a href="https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf#page=1">ITU-R BT.1359-1，前言 (g) 与注 1</a> 报告的平均可察觉偏移两侧阈值约为 $-125$、$+45\ \mathrm{ms}$，平均可接受偏移两侧阈值约为 $-185$、$+90\ \mathrm{ms}$。正负号不对称可以用生活常识一眼记住：自然界光速远快于声速，人脑早已习惯“先见嘴动后闻其声”（负值、声音滞后），因此宽容到 $-125\ \mathrm{ms}$ 才察觉；而现实中几乎不会出现“先闻其声后见嘴动”（正值、声音超前），人耳对此极其敏感，只要超前 $+45\ \mathrm{ms}$ 就会觉得嘴型对不上。若最终播放时声音实际超前画面 $100\ \mathrm{ms}$，则超出该实验的平均可接受上界。式(15-30) 的 $\Delta t_{\mathrm{av}}$ 是视频从曝光中心到主机可用的内部管线延迟。播放偏移须在呈现端测量。</p>
 <p>工程上通常先用同步闪光与拍手信号标定 $\Delta t_{\mathrm{av}}$，再给音频增加等长缓冲补偿管线偏移；这会增加系统等待，且零偏移下仍存在视频采样节拍导致的基线等待。若产品延迟预算极紧（如 $15\ \mathrm{ms}$），建议让词首瞬态由音频主导，避免用视觉直接硬门控高频子带，而让视觉慢速更新空间追踪先验。</p>
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-68ea4aa72c">唇部遮挡下的视觉置信度门控与纯音频平滑回退</h3>
 <p>真实会议室里的另一类高频退化是<strong>唇部遮挡</strong>：端咖啡杯挡住下半张脸、低头看笔记、转身写白板或逆光丢点。若融合网络过度信任视觉分支，一旦看不见嘴唇运动，频点 $k$、时间帧 $\ell$ 上的视听掩码 $M_{\mathrm{av}}[k, \ell] \in [0, 1]$ 便会骤跌至接近 $0$，导致正常人声断流。</p>

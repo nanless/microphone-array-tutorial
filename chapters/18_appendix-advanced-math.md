@@ -171,6 +171,8 @@ q_{w,2}\vec q_{v,1} + q_{w,1}\vec q_{v,2} + \vec q_{v,2}\times\vec q_{v,1}
 \mathbf R(\mathbf q_2 \circ_{\mathrm H} \mathbf q_1) &= \mathbf R(\mathbf q_2)\mathbf R(\mathbf q_1).
 \end{aligned}$$
 
+初学者常好奇 Hamilton 乘积里为什么同时冒出“负点积”和“正叉积”。把 $\mathbf q_2 = q_{w,2} + x_2\mathrm i + y_2\mathrm j + z_2\mathrm k$ 与 $\mathbf q_1 = q_{w,1} + x_1\mathrm i + y_1\mathrm j + z_1\mathrm k$ 按多项式分配律展开就能看透：实部相乘得 $q_{w,2}q_{w,1}$，同类虚部相乘由 $\mathrm i^2 = \mathrm j^2 = \mathrm k^2 = -1$ 全部翻负，合并成标量项 $-(x_2x_1 + y_2y_1 + z_2z_1) = -\vec q_{v,2}^\top\vec q_{v,1}$；标量与虚部交叉相乘得 $q_{w,2}\vec q_{v,1} + q_{w,1}\vec q_{v,2}$；不同虚部交叉相乘按循环反交换律 $\mathrm{ij}=\mathrm k=-\mathrm{ji}$、$\mathrm{jk}=\mathrm i=-\mathrm{kj}$、$\mathrm{ki}=\mathrm j=-\mathrm{ik}$ 合并，正好凑出三维叉积 $(y_2z_1 - z_2y_1)\mathrm i + (z_2x_1 - x_2z_1)\mathrm j + (x_2y_1 - y_2x_1)\mathrm k = +\vec q_{v,2}\times\vec q_{v,1}$。
+
 **为什么旋转公式采用半角 $\phi/2$ 与三明治夹乘 $\mathbf q \circ_{\mathrm H} \mathbf v \circ_{\mathrm H} \mathbf q^*$？**
 
 把三维向量 $\vec v$ 嵌入为纯虚四元数 $\mathbf v = [0, \vec v^\top]^\top$，单位四元数的逆恰好是共轭 $\mathbf q^{-1} = \mathbf q^* = [q_w, -\vec q_v^\top]^\top$。若只做单边乘法 $\mathbf q \circ_{\mathrm H} \mathbf v$，结果会产生非零标量部 $-\vec q_v^\top\vec v$ 而跑出三维空间。
@@ -195,7 +197,7 @@ v'_w &= (-\vec q_v^\top\vec v)q_w - (q_w\vec v + \vec q_v\times\vec v)^\top(-\ve
 = \mathbf R(\mathbf q)\vec v.
 \end{aligned}$$
 
-其中实部利用了 $\vec q_v\times\vec v$ 垂直于 $\vec q_v$ 从而内积为零，虚部利用了反对称性 $-\vec v\times\vec q_v = +\vec q_v\times\vec v$ 以及向量三重积 $-(\vec q_v\times\vec v)\times\vec q_v = \vec q_v\times(\vec q_v\times\vec v) = (\vec q_v^\top\vec v)\vec q_v - \|\vec q_v\|_2^2\vec v$。
+其中实部利用了 $\vec q_v\times\vec v$ 垂直于 $\vec q_v$ 从而内积为零，虚部利用了反对称性 $-\vec v\times\vec q_v = +\vec q_v\times\vec v$ 以及向量三重积的 **BAC-CAB 恒等式** $\vec a\times(\vec b\times\vec c) = (\vec a^\top\vec c)\vec b - (\vec a^\top\vec b)\vec c$——将 $\vec a = \vec b = \vec q_v$ 与 $\vec c = \vec v$ 代入，恰好得到 $-(\vec q_v\times\vec v)\times\vec q_v = \vec q_v\times(\vec q_v\times\vec v) = (\vec q_v^\top\vec v)\vec q_v - \|\vec q_v\|_2^2\vec v$。
 
 以绕 $+z$ 转 $90^\circ$ 的 $\mathbf q = [\frac{\sqrt 2}{2}, 0, 0, \frac{\sqrt 2}{2}]^\top$ 作用在 $\vec v = [1, 2, 3]^\top$ 速检：先得 $\mathbf p = [-\frac{3\sqrt 2}{2},\ -\frac{\sqrt 2}{2},\ \frac{3\sqrt 2}{2},\ \frac{3\sqrt 2}{2}]^\top$，右乘 $\mathbf q^*$ 后实部 $v'_w = 0$，虚部 $\vec v' = [-2, 1, 3]^\top$，与 $\mathbf R_z(90^\circ)\vec v$ 一致。
 
@@ -237,6 +239,8 @@ $$2q_w[\vec q_v]_\times = \begin{bmatrix}0 & -1 & 0\\ 1 & 0 & 0\\ 0 & 0 & 0\end{
 从单位姿态 $\mathbf q_0 = [1, 0, 0, 0]^\top$ 向 $\mathbf q_1$ 插值时，$\cos\Omega = \frac{\sqrt 2}{2}$ 得 $\Omega = 45^\circ$；中点 $t = 0.5$ 的权重为 $\frac{\sin 22.5^\circ}{\sin 45^\circ} \approx 0.5412$。
 
 算得 $\operatorname{SLERP}(\mathbf q_0, \mathbf q_1; 0.5) = [\cos 22.5^\circ, 0, 0, \sin 22.5^\circ]^\top \approx [0.9239, 0, 0, 0.3827]^\top$，精确对应 $\mathbf R_z(45^\circ)$。若错用 $-\mathbf q_1$ 且漏做符号翻转，则 $\Omega = 135^\circ$，中点会绕远路落到 $-135^\circ$。
+
+在[第 9 章 §9.4](09_source-tracking.md#sec-9-4)与[第 14 章 §14.3](14_spatial-wearable-arrays.md#sec-14-3)的头戴 IMU 姿态追踪链路中，这套四元数工具按三步直接落地：陀螺仪每拍读出角速度矢量 $\vec\omega$ 后，将微步转角 $\Delta\vec\theta = \vec\omega\Delta t$ 构造成增量四元数 $\delta\mathbf q = [\cos(\|\Delta\vec\theta\|_2/2),\ \sin(\|\Delta\vec\theta\|_2/2)\,\Delta\vec\theta/\|\Delta\vec\theta\|_2]^\top$，按 $\mathbf q_{t+1} = \mathbf q_t \circ_{\mathrm H} \delta\mathbf q$ 递推并重新单位化以抑制浮点漂移；由于 IMU 采样时钟通常与音频 STFT 帧中心错开，系统用 SLERP 在相邻两条 IMU 姿态间插值对齐到音频帧时刻；最后取被动转置 $\mathbf R(\mathbf q)^\top$ 将世界坐标系下的声源方向转入头戴阵列局部坐标系，完成稳态声像锁定。
 
 关于 $\mathrm{SO}(3)$ 旋转矩阵非交换性与被动转置逆的完整手算核验，可配合完成练习 [E00-02](00_math-foundations.md#e00-02)。
 
@@ -359,7 +363,13 @@ $$\begin{aligned}
 &= \left\lvert\cos\!\left(\frac{\Omega_{\mathrm{d}}}{2}\right)\right\rvert.
 \end{aligned}$$
 
-它在低频接近 $1$，在 $f_s/4$（$\Omega_{\mathrm{d}} = \pi/2$）处已跌至 $-3\ \mathrm{dB}$，到奈奎斯特频率 $\Omega_{\mathrm{d}} = \pi$ 时直接归零。因此宽带高保真分数时延需改用加窗截断 $\operatorname{sinc}$ 或高阶 Lagrange / Farrow 滤波器（见[附录 B 图 36](17_appendix-guide.md)）。
+它在低频接近 $1$，在 $f_s/4$（$\Omega_{\mathrm{d}} = \pi/2$）处已跌至 $-3\ \mathrm{dB}$，到奈奎斯特频率 $\Omega_{\mathrm{d}} = \pi$ 时直接归零；这一解析滚降曲线与 PCM16 量化实测的完整对比见[附录 B §17.6.8 E17-02 与图 36](17_appendix-guide.md#e17-02)。
+
+要在宽带音频上实现高保真分数时延，实际工程把无限长的理想核截断为奇数长 $L = 2P + 1$ 抽头的因果 FIR 滤波器，主动引入 $P$ 个采样点的固定整数群延迟使总延迟 $D = P + \alpha$ 居中，并乘上平滑窗函数 $w[n]$（如 Hann、Hamming 或 Kaiser 窗）压低截断旁瓣：
+
+$$h_{\mathrm{win}}[n] = w[n]\,\operatorname{sinc}(n - P - \alpha),\qquad n = 0, 1, \ldots, 2P,$$
+
+必要时再除以 $\sum_{n=0}^{2P} h_{\mathrm{win}}[n]$ 保证直流增益严格为 $1$。若系统需要逐帧平滑改变小数延迟 $\alpha$（如实时 SRO 补偿），则可改用只需按多项式系数在线组合的高阶 Lagrange 或 Farrow 滤波器。
 
 <a name="sec-18-2-4"></a>
 
@@ -422,7 +432,7 @@ $$\begin{aligned}
 
 验证这两条下界只需一条统一的**奇异值 Weyl 交错不等式**：对任意同维矩阵 $\mathbf X, \mathbf Y \in \mathbb{C}^{M\times N}$ 与满足 $i + j - 1 \le \min(M, N)$ 的下标，恒有 $\sigma_{i+j-1}(\mathbf X + \mathbf Y) \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$。
 
-其几何依据是维数交集：$\mathbf X$ 的前 $i - 1$ 个右奇异向量正交补维数为 $N - i + 1$，$\mathbf Y$ 对应正交补维数为 $N - j + 1$，两者与 $\mathbf X + \mathbf Y$ 的前 $i + j - 1$ 个右奇异子空间必相交于某单位向量 $\vec z$，由三角不等式可得 $\sigma_{i+j-1}(\mathbf X+\mathbf Y) \le \|(\mathbf X+\mathbf Y)\vec z\|_2 \le \|\mathbf X\vec z\|_2 + \|\mathbf Y\vec z\|_2 \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$。
+其几何依据是直接的维数计数：在 $N$ 维空间 $\mathbb{C}^N$ 中，寻找同时满足三条要求的单位向量 $\vec z$——与 $\mathbf X$ 的前 $i - 1$ 个右奇异向量正交（占 $i - 1$ 条齐次线性约束）、与 $\mathbf Y$ 的前 $j - 1$ 个右奇异向量正交（占 $j - 1$ 条约束），且落在 $\mathbf X + \mathbf Y$ 的前 $i + j - 1$ 个右奇异子空间内（等价于与剩余 $N - (i + j - 1)$ 个右奇异向量正交）。把三组线性约束条数相加，总计 $(i - 1) + (j - 1) + [N - (i + j - 1)] = N - 1 < N$，比变量自由度 $N$ 少 $1$，因此解空间维数至少为 $1$，必存在非零单位交向量 $\vec z$；再由三角不等式可得 $\sigma_{i+j-1}(\mathbf X+\mathbf Y) \le \|(\mathbf X+\mathbf Y)\vec z\|_2 \le \|\mathbf X\vec z\|_2 + \|\mathbf Y\vec z\|_2 \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$。
 
 将矩阵拆成 $\mathbf G = (\mathbf G - \mathbf B) + \mathbf B$，由于 $\operatorname{rank}(\mathbf B) \le K$，其第 $K+1$ 个奇异值必为零（$\sigma_{K+1}(\mathbf B) = 0$）。分两步套用上述 Weyl 交错界：
 
@@ -491,6 +501,8 @@ $$\begin{aligned}
 看一组小型手算对照：真值 $x_{\mathrm{true}} = 2$ 的无噪关系 $\mathbf A_0 = [1, 2, 2]^\top$、$\vec b_0 = [2, 4, 4]^\top$ 叠加对称扰动得 $\mathbf A = [1.4, 1.6, 2.2]^\top$、$\vec b = [1.8, 4.2, 3.9]^\top$，此时 OLS 偏低估计为 $\hat x_{\mathrm{OLS}} \approx 1.9038$。
 
 对 $[\mathbf A, \vec b]$ 做 SVD 得 $\sigma_1(\mathbf A) \approx 3.0594 > \sigma_2([\mathbf A, \vec b]) \approx 0.6708$，最小扰动 $\|\Delta\mathbf C\|_F^2 = \sigma_2^2 = 0.4500$；末右奇异向量 $\vec v_2 = [0.8944, -0.4472]^\top$ 满足 $\hat{\mathbf C}\vec v_2 = \vec 0$，得 $\hat x_{\mathrm{TLS}} = 2.0000$。实务中须同时核对奇异值间隔与 $\lvert v_{n+1,n+1}\rvert$，分母过小会放大归一误差。
+
+把上述单列右端推广到多列方程 $\mathbf A\mathbf X \approx \mathbf B$（$\mathbf A, \mathbf B \in \mathbb{C}^{m\times K}$）时，对增广矩阵 $[\mathbf A, \mathbf B] \in \mathbb{C}^{m\times 2K}$ 做 SVD，将 $2K\times 2K$ 右奇异矩阵按 $K\times K$ 均分为四块；末 $K$ 列构成最佳秩 $K$ 逼近的近似零空间 $[\mathbf V_{12}^\top, \mathbf V_{22}^\top]^\top$，在 $\mathbf V_{22}$ 可逆时直接解出多列闭式解 $\hat{\mathbf X}_{\mathrm{TLS}} = -\mathbf V_{12}\mathbf V_{22}^{-1}$。这正是[第 4 章 §4.6](04_doa-estimation.md#sec-4-6) TLS-ESPRIT 把双子阵信号子空间拼成 $[\mathbf E_{s1}, \mathbf E_{s2}]$ 后求解旋转算子 $\hat{\boldsymbol\Psi}_{\mathrm{TLS}} = -\mathbf V_{12}\mathbf V_{22}^{-1}$ 的完整代数来源。
 
 有限快拍样本协方差 $\hat{\mathbf R} = \mathbf R + \mathbf E$（$\mathbf R, \mathbf E$ 为 $M\times M$ 厄米矩阵，特征值降序排列）对特征值与信号子空间的影响，由两条经典微扰定理定界：
 
@@ -680,7 +692,7 @@ $$\mathrm{d}J = 2\operatorname{Re}\!\left\{\operatorname{tr}\!\left[\left(\frac{
   &= \operatorname{tr}\!\bigl((\mathbf W^{-H})^\top\mathrm{d}\mathbf W^*\bigr).
   \end{aligned}$$
 
-  对照逐元素偏导得 $\frac{\partial\ln\lvert\det\mathbf W\rvert^2}{\partial\mathbf W^*} = \mathbf W^{-H}$，两边乘 $\frac{1}{2}$ 得 $\frac{\partial\ln\lvert\det\mathbf W\rvert}{\partial\mathbf W^*} = \frac{1}{2}\mathbf W^{-H}$。
+  按迹的定义展开可知 $\operatorname{tr}(\mathbf G^\top\mathrm{d}\mathbf W^*) = \sum_{i,j} G_{ij}\,\mathrm{d}W_{ij}^*$，因此直接读出偏导矩阵 $\mathbf G = \frac{\partial\ln\lvert\det\mathbf W\rvert^2}{\partial\mathbf W^*} = \mathbf W^{-H}$，两边乘 $\frac{1}{2}$ 得 $\frac{\partial\ln\lvert\det\mathbf W\rvert}{\partial\mathbf W^*} = \frac{1}{2}\mathbf W^{-H}$。这一读法与本节开头 $\mathrm{d}J = 2\operatorname{Re}\{\operatorname{tr}[(\frac{\partial J}{\partial\mathbf W^*})^H\mathrm{d}\mathbf W]\}$ 完全自洽：对标量迹取复共轭满足 $\bigl(\operatorname{tr}(\mathbf G^H\mathrm{d}\mathbf W)\bigr)^* = \operatorname{tr}(\mathbf G^\top\mathrm{d}\mathbf W^*)$，从而把共轭转置 $^H$ 与普通转置 $^\top$ 无缝桥接起来。
 
   用 $2\times 2$ 对角阵 $\mathbf W = \operatorname{diag}(w_1, w_2)$ 速检：$\ln\lvert\det\mathbf W\rvert^2 = \ln(w_1^* w_1) + \ln(w_2^* w_2)$，对 $w_k^*$ 求偏导恰为 $1/w_k^* = (\mathbf W^{-H})_{kk}$。
 
@@ -713,6 +725,8 @@ $$\begin{aligned}
 &\mathrm{d}\Bigl(\ln\det\mathbf R + \operatorname{tr}(\mathbf R^{-1}\hat{\mathbf R})\Bigr)\\
 &\quad = \operatorname{tr}\!\Bigl(\bigl(\mathbf R^{-1} - \mathbf R^{-1}\hat{\mathbf R}\mathbf R^{-1}\bigr)\mathrm{d}\mathbf R\Bigr).
 \end{aligned}\tag{18-8}$$
+
+将式(18-8)中第二条与第三条联用，可直接推出[第 8 章 §8.3](08_speech-separation.md#sec-8-3) AuxIVA 的免步长迭代投影（IP）方程。在每个频点，AuxIVA 的二次代理目标为 $Q(\mathbf W_f) = -\ln\lvert\det\mathbf W_f\rvert^2 + \sum_{n=1}^M \vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}$，其中 $\vec w_{nf}^H$ 为解混矩阵 $\mathbf W_f$ 的第 $n$ 行、$\mathbf V_{nf} \succ \mathbf 0$ 为该声源的加权输入协方差；按式(18-8)对第 $n$ 行求共轭偏导并置零，得 $\vec w_{nf}^H\mathbf V_{nf} = (\mathbf W_f^{-1})_{n,:}$，即 $\mathbf W_f\mathbf V_{nf}\vec w_{nf} = \vec e_n$，从而将非凸盲分离转化为逐行求解线性方程并归一化的闭式更新。
 
 <a name="sec-18-4-2"></a>
 
@@ -884,6 +898,8 @@ w_i^{(t)} &= \frac{1}{\sqrt{\lvert x_i^{(t)}\rvert^2 + \delta^2}}.
 
 用一维手算例检验单步下降链：取 $J(x) = \frac{1}{2}(x - 2)^2 + \sqrt{x^2 + 1}$（对应 $A = 1, y = 2, \lambda = 1, \delta = 1$），从 $x^{(0)} = 0$ 出发（$u^{(0)} = 1,\ w^{(0)} = 1$，$J(0) = 3.0$）。按式(18-11)解 $(1 + 1)x^{(1)} = 2$ 得 $x^{(1)} = 1$，核验三值关系：$J(1) = 0.5 + \sqrt{2} \approx 1.9142 \le Q(1\mid 0) = 2.0 \le J(0) = 3.0$，严丝合缝。
 
+这套“先按当前残差构造权重，再求解加权二次最小二乘”的交替重加权思路，同样支撑[第 7 章 §7.2](07_wpe-dereverberation.md#sec-7-2)的 WPE 盲去混响：WPE 在复高斯时变方差负对数似然下交替执行两步——给定各时频格点逆方差权重 $\lambda_{nf}^{-1}$ 求解线性预测滤波器 $\mathbf G$，再按新得到的去混响残差更新时变方差 $\lambda_{nf} = \lvert E(n, f)\rvert^2$。与式(18-11)的 IRLS 相同，每次迭代都把棘手的非二次联合优化拆成容易求解的加权线性方程组。
+
 将 MM 思想用于含隐变量的概率似然极大化便得到 EM 算法；由于它直接用到条件概率与复高斯似然，我们将其安排在下一节 **§18.5.1** 紧接着展开。
 
 ![图122 MM/IRLS 相切上界代理下降与 EM 相切下界 ELBO 上升的上下对偶几何](../figures/fig122_mm_em_duality_geometry.png)
@@ -934,7 +950,7 @@ $$\begin{aligned}
 \underbrace{=}_{\text{E 步紧贴}} \ln p(\vec x; \theta^{(t)}).
 \end{aligned}$$
 
-在频谱非负矩阵分解（NMF / ILRMA）中，需用 $\hat{\mathbf V} = \mathbf W\mathbf H$ 近似观测功率谱 $\mathbf V$（三者元素均非负）。欧氏距离 $\frac{1}{2}(v - \hat v)^2$ 对绝对差敏感，会把拟合精力几乎全押在强能量低频上；广义 KL 散度 $v\ln(v/\hat v) - v + \hat v$ 居中。
+在频谱非负矩阵分解（NMF / ILRMA）中，需用 $\hat{\mathbf V} = \mathbf W\mathbf H$ 近似观测功率谱 $\mathbf V$（三者元素均非负；本节沿用 NMF 文献习惯写作 $\mathbf W\mathbf H$，而在[第 8 章 §8.3](08_speech-separation.md#sec-8-3)与[附录 A](16_appendix-symbols-math.md)中为避免与空间解混矩阵 $\mathbf W_f$ 撞符，分别记为基矩阵 $\mathbf T_n$ 与激活矩阵 $\mathbf H_n$，即 $\mathbf W \leftrightarrow \mathbf T_n$、$\mathbf H \leftrightarrow \mathbf H_n$）。欧氏距离 $\frac{1}{2}(v - \hat v)^2$ 对绝对差敏感，会把拟合精力几乎全押在强能量低频上；广义 KL 散度 $v\ln(v/\hat v) - v + \hat v$ 居中。
 
 相比之下，**Itakura–Saito（IS）散度** $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$ 满足**严格尺度不变性** $D_{\mathrm{IS}}(\alpha v \| \alpha\hat v) = D_{\mathrm{IS}}(v \| \hat v)$（$\alpha > 0$），且在低估区间（$\hat v < v$）惩罚急剧变陡，能平等保护高频弱清擦音细节（见下文图 180a）。
 
@@ -944,7 +960,7 @@ $$\begin{aligned}
 
 记当前迭代重构谱 $\hat v_{ft}^{(r)} = \sum_k W_{fk}H_{kt}^{(r)}$ 与归一化分量占比 $\alpha_{fkt} \triangleq \frac{W_{fk}H_{kt}^{(r)}}{\hat v_{ft}^{(r)}} > 0$（满足 $\sum_k \alpha_{fkt} = 1$）。固定 $\mathbf W$ 更新 $\mathbf H$ 时，对目标 $\sum_{f,t}\bigl(\frac{v_{ft}}{\hat v_{ft}} + \ln\hat v_{ft}\bigr)$ 构造上界代理：
 
-1. **凸项 $1/\hat v_{ft}$ 的詹森不等式显式代入**：函数 $\varphi(u) = 1/u$ 在 $(0, \infty)$ 严格凸（二阶导 $2/u^3 > 0$）。先把 $\hat v_{ft} = \sum_k \alpha_{fkt}\bigl(\frac{W_{fk}H_{kt}}{\alpha_{fkt}}\bigr)$ 写成凸组合，再套用式(18-9)并把 $\alpha_{fkt}$ 完整代回：
+1. **凸项 $1/\hat v_{ft}$ 的詹森不等式显式代入**：函数 $\varphi(u) = 1/u$ 在 $(0, \infty)$ 严格凸（二阶导 $2/u^3 > 0$）。先把 $\hat v_{ft} = \sum_k \alpha_{fkt}\bigl(\frac{W_{fk}H_{kt}}{\alpha_{fkt}}\bigr)$ 写成凸组合，再套用式(18-9)并把 $\alpha_{fkt}$ 完整代回。之所以特意选当前分量占比 $\alpha_{fkt}$ 作权重，既因为权重之和为 $1$ 才能套用詹森不等式把分母中的求和拆开，更因为当 $H_{kt} = H_{kt}^{(r)}$ 时括号内每一项 $\frac{W_{fk}H_{kt}^{(r)}}{\alpha_{fkt}}$ 恰好全等于同一常数 $\hat v_{ft}^{(r)}$，保证詹森不等式在切点精确取等、让代理曲线与原函数严丝合缝地相切：
 
    $$\begin{aligned}
    \frac{1}{\hat v_{ft}}
@@ -1059,12 +1075,12 @@ $$\mathbf C = \begin{bmatrix}2 & 4 & 7\\ 3 & 9 & 8\\ 8 & 4 & 5\end{bmatrix}.$$
    \tilde{\mathbf C}^{(2)} = \begin{bmatrix}0 & 2 & 4\\ 0 & 6 & 4\\ 4 & 0 & 0\end{bmatrix}.$$
 
 3. **最少线覆盖检验**：$\tilde{\mathbf C}^{(2)}$ 的全部零元位于 $(1,1), (2,1), (3,2), (3,3)$。由于第 $1, 2$ 行的零元都挤在第 $1$ 列，最多只能挑出 $2$ 个独立零元；只需用**第 $1$ 列与第 $3$ 行**共 $2$ 条线（$< 3$）即可盖住全部零，尚未收敛。
-4. **对偶势调整与增广**：在未被线覆盖的 $2\times 2$ 子块 $\begin{bmatrix}2 & 4\\ 6 & 4\end{bmatrix}$（第 $1, 2$ 行与第 $2, 3$ 列）中取最小元 $\delta = 2$。把未覆盖行势 $u_1, u_2$ 加 $2$、已覆盖列势 $v_1$ 减 $2$，得到新对偶势 $\vec u = [4, 5, 4]^\top$ 与 $\vec v = [-2, 0, 1]^\top$（等价于未盖元减 $2$、双盖交叉点 $(3,1)$ 加 $2$）：
+4. **对偶势调整与增广**：在未被线覆盖的 $2\times 2$ 子块 $\begin{bmatrix}2 & 4\\ 6 & 4\end{bmatrix}$（第 $1, 2$ 行与第 $2, 3$ 列）中取最小元 $\delta = 2$。把未覆盖行势 $u_1, u_2$ 加 $2$、已覆盖列势 $v_1$ 减 $2$，得到新对偶势 $\vec u = [4, 5, 4]^\top$ 与 $\vec v = [-2, 0, 1]^\top$。按 $\tilde C_{ij} = C_{ij} - u_i - v_j$ 核对矩阵中四类格子的变化：未覆盖行且未覆盖列的格子减去 $\delta$；仅被一条覆盖行或仅被一条覆盖列盖住的格子保持不变；同时被覆盖行与覆盖列双重盖住的交叉点（此处为 $(3, 1)$）加上 $\delta$：
 
    $$\tilde{\mathbf C}^{(3)} = \mathbf C - \bigl(\vec u\vec 1^\top + \vec 1\vec v^\top\bigr)
    = \begin{bmatrix}0 & 0 & 2\\ 0 & 4 & 2\\ 6 & 0 & 0\end{bmatrix} \ge \mathbf 0.$$
 
-   新出现的零元 $(1, 2)$ 打通了 $3$ 条独立零边 $(1\mapsto 2,\ 2\mapsto 1,\ 3\mapsto 3)$。核对总代价为 $4 + 3 + 5 = 12$，对偶目标为 $(4+5+4) + (-2+0+1) = 12$，对偶间隙严格为零，比贪心法净省 $2$（另见练习 [E00-15](00_math-foundations.md#e00-15) 的独立 $3\times 3$ 对偶证书验算）。
+   这一操作保证算法在有限步内必然终止：由于 $\delta > 0$ 是未覆盖子块的最小值，所有约化代价仍保持非负，同时未覆盖子块内至少多出 $1$ 个新零元，而原有独立匹配零元都落在单次覆盖线上不受破坏，因此零边可达集严格扩大，至多调势 $K$ 次便出现增广路径使最大独立零元数至少加 $1$。在有限 $K\times K$ 矩阵上最多增广 $K$ 轮、每轮耗时 $O(K^2)$，故总计在 $O(K^3)$ 步内必达满匹配。回到本例，新出现的零元 $(1, 2)$ 打通了 $3$ 条独立零边 $(1\mapsto 2,\ 2\mapsto 1,\ 3\mapsto 3)$。核对总代价为 $4 + 3 + 5 = 12$，对偶目标为 $(4+5+4) + (-2+0+1) = 12$，对偶间隙严格为零，比贪心法净省 $2$（另见练习 [E00-15](00_math-foundations.md#e00-15) 的独立 $3\times 3$ 对偶证书验算）。
 
 ![图180 高阶统计与指派全景：散度曲线、语音重尾分布、非线性滤波与匈牙利匹配](../figures/fig180_is_div_heavy_tail_hungarian.png)
 
@@ -1081,11 +1097,11 @@ $$\mathbf C = \begin{bmatrix}2 & 4 & 7\\ 3 & 9 & 8\\ 8 & 4 & 5\end{bmatrix}.$$
 
 **（五）统计门控、置信界与图论/分布式收敛工具**
 
-在追踪异常值剔除（[第 9 章 §9.2](09_source-tracking.md#sec-9-2)）与系统级压测验收（[第 11 章 §11.5](11_selection-guide.md#sec-11-5)）中，不能仅靠单次样本点估下结论，需要配备四套统计检验工具：
+在追踪异常值剔除（[第 9 章 §9.2](09_source-tracking.md#sec-9-2)）与系统级压测验收（[第 11 章 §11.5](11_selection-guide.md#sec-11-5)）中，不能仅靠单次样本点估下结论，需要配备四套统计检验工具；本节末尾一并汇总无线分布式阵列常用的图论生成树与迭代谱半径收敛判据：
 
 1. **马氏距离与 $\chi^2_m$ 门控（NIS）**：对卡尔曼观测新息 $\vec\nu_t \sim \mathcal N(\vec 0, \mathbf S_t)$（$\vec\nu_t \in \mathbb{R}^m$），按 [第 0 章 §0.2.5](00_math-foundations.md#sec-0-2-5) 用 $\mathbf S_t^{-1/2}$ 白化得 $\tilde{\vec\nu}_t = \mathbf S_t^{-1/2}\vec\nu_t \sim \mathcal N(\vec 0, \mathbf I_m)$。其欧氏范数平方即**马氏距离平方**（归一化新息平方 NIS）$d_t^2 = \vec\nu_t^\top\mathbf S_t^{-1}\vec\nu_t = \sum_{i=1}^m \tilde\nu_{t,i}^2$——作为 $m$ 个独立标准正态的平方和，它服从自由度为 $m$ 的**卡方分布 $\chi^2_m$**。设定 $95\%$ 门限（$m = 1$ 取 $3.84$，$m = 2$ 取 $5.99$，$m = 3$ 取 $7.81$），若 $d_t^2 > \gamma_G$ 则拒收观测；同时须知即便模型完全正确，$95\%$ 门限仍会正常拒收约 $5\%$ 的观测。
 2. **二项零失误置信上界**：在 $n$ 次独立伯努利测试中发生 $k = 0$ 次失误，若真实失误率为 $p$，全通过概率为 $(1 - p)^n$。令 $(1 - p_U)^n = \alpha$ 解得单侧 $(1-\alpha)$ 精确置信上界 $p_U = 1 - \alpha^{1/n}$。例如要以 $95\%$ 置信度保证失误率低于 $1\%$，须满足 $1 - 0.05^{1/n} < 0.01$：$n = 298$ 时上界为 $1.00024\%$ 仍超限，至少需要 $n = 299$ 次全通过才降至 $0.99691\%$。
-3. **Wilson 得分置信区间**：对一般失误数 $k \ge 0$（经验率 $\hat p = k/n$），朴素正态 Wald 区间 $\hat p \pm z\sqrt{\hat p(1-\hat p)/n}$ 在 $k = 0$ 时会退化为零宽度 $[0, 0]$。**Wilson 得分置信区间**保留未知真实方差 $p(1-p)/n$，由 $\frac{(\hat p - p)^2}{p(1-p)/n} = z^2$ 整理为一元二次方程 $(1 + \frac{z^2}{n})p^2 - (2\hat p + \frac{z^2}{n})p + \hat p^2 = 0$，套用求根公式解出闭式解（例如 $k = 0, n = 20, z = 1.96$ 给出 $[0, 16.1\%]$）。Wilson 区间属于正态近似，严格有限样本验收应改用精确二项界。
+3. **Wilson 得分置信区间**：对一般失误数 $k \ge 0$（经验率 $\hat p = k/n$），记 $z = \Phi^{-1}(1 - \alpha/2)$ 为标准正态分布的双侧分位数，例如 $95\%$ 置信水平取 $z \approx 1.96$、$99\%$ 取 $z \approx 2.58$。朴素正态 Wald 区间 $\hat p \pm z\sqrt{\hat p(1-\hat p)/n}$ 在 $k = 0$ 时会退化为零宽度 $[0, 0]$。**Wilson 得分置信区间**保留未知真实方差 $p(1-p)/n$，由 $\frac{(\hat p - p)^2}{p(1-p)/n} = z^2$ 整理为一元二次方程 $(1 + \frac{z^2}{n})p^2 - (2\hat p + \frac{z^2}{n})p + \hat p^2 = 0$，套用求根公式解出闭式解（例如 $k = 0, n = 20, z = 1.96$ 给出 $[0, 16.1\%]$）。Wilson 区间属于正态近似，严格有限样本验收应改用精确二项界。
 4. **Bonferroni 多重检验校正**：同时验收 $K$ 个指标，设第 $i$ 项出现假阳性错误事件为 $E_i$。由概率论**并集上界（Boole 不等式）** $P\!\bigl(\bigcup_{i=1}^K E_i\bigr) \le \sum_{i=1}^K P(E_i)$ 可知，把每项单项显著性水平收紧为 $\alpha_i = \alpha / K$，就能无需独立性假设地保证全族错误率（FWER）不超过 $\alpha$：
 
 $$\begin{aligned}
@@ -1146,14 +1162,14 @@ $$e^{\mathrm{j}\kappa r\cos(\alpha - \alpha_s)}
 
 代入单频简谐时间因子 $p(\vec r, t) = p(\vec r)e^{+\mathrm{j}\omega t}$（$\omega = 2\pi f = \kappa c$），对时间求二阶偏导拉出 $-\omega^2$，化为频域**亥姆霍兹（Helmholtz）方程** $(\nabla^2 + \kappa^2)p(\vec r) = 0$。
 
-在球坐标 $(r, \vartheta, \alpha)$ 下写出球面拉普拉斯算子并作**分离变量** $p(r, \vartheta, \alpha) = R_l(r)Y_l^m(\vartheta, \alpha)$（全书统一以 $l \ge 0$ 记球贝塞尔与球谐阶次，与第 5 章、第 14 章及附录 A 保持一致）。角度部分贡献特征值 $-l(l+1)$，从而分离出径向常微分方程：
+在球坐标 $(r, \vartheta, \alpha)$ 下写出球面拉普拉斯算子并作**分离变量** $p(r, \vartheta, \alpha) = R_l(r)Y_l^m(\vartheta, \alpha)$（全书统一以 $l \ge 0$ 记球贝塞尔与球谐阶次，与第 5 章、第 14 章及附录 A 保持一致）。角度部分贡献特征值 $-l(l+1)$——好比一维振弦上的空间波数平方 $k_n^2$，刻画球面驻波在角度方向的起伏密度，阶次 $l$ 越高，球面波瓣节线越密，径向方程里对应的离心势垒 $l(l+1)/r^2$ 也越强——从而分离出径向常微分方程：
 
 $$\begin{aligned}
 &\frac{\mathrm{d}}{\mathrm{d}r}\!\left(r^2\frac{\mathrm{d}R_l}{\mathrm{d}r}\right)\\
 &\quad + \bigl[\kappa^2 r^2 - l(l+1)\bigr]R_l(r) = 0.
 \end{aligned}$$
 
-它的两个线性无关解分别是**第一类球贝塞尔函数** $j_l(x) = \sqrt{\frac{\pi}{2x}}J_{l+1/2}(x)$（原点有限的驻波解）与**第二类球贝塞尔函数** $y_l(x)$（原点奇异解）。两者组合成向外辐射的行波解——**第二类球汉克尔函数** $h_l^{(2)}(x) = j_l(x) - \mathrm{j}y_l(x)$：
+它的两个线性无关解分别是**第一类球贝塞尔函数** $j_l(x) = \sqrt{\frac{\pi}{2x}}J_{l+1/2}(x)$（原点有限，对应自由空间内各方向波叠加而成的驻波）与**第二类球贝塞尔函数** $y_l(x)$（原点奇异解）。正如同欧拉公式把正弦和余弦拼成复指数行波，把实部的 $j_l$ 与虚部的 $-y_l$ 组合，便得到向外辐射的行波解——**第二类球汉克尔函数** $h_l^{(2)}(x) = j_l(x) - \mathrm{j}y_l(x)$，用来描述声波撞到刚性球面后向外散开的散射波：
 
 $$\begin{aligned}
 &\biggl[\frac{1}{r^2}\frac{\partial}{\partial r}\!\left(r^2\frac{\partial}{\partial r}\right)\\
@@ -1217,7 +1233,7 @@ b_l^{\mathrm{rigid}}(\kappa R)
 &= \frac{4\pi}{(\kappa R)^2\,\bigl\lvert h_l^{(2)\prime}(\kappa R)\bigr\rvert} > 0.
 \end{aligned}\tag{18-20}$$
 
-因 $j_l'(x)$ 与 $-y_l'(x)$ 在正实轴无公共零点，分母严格非零且分子恒为 $4\pi$。代算 $\kappa R = \pi$ 处零阶幅值：$j_0'(\pi) = -\frac{1}{\pi}$、$y_0'(\pi) = -\frac{1}{\pi^2}$，得 $h_0^{(2)\prime}(\pi) = -\frac{1}{\pi} + \mathrm{j}\frac{1}{\pi^2}$，模长为 $\frac{1}{\pi}\sqrt{1 + 1/\pi^2}$；代入式(18-20)约去 $\pi$ 得：
+因 $j_l'(x)$ 与 $-y_l'(x)$ 在正实轴无公共零点，分母严格非零且分子恒为 $4\pi$。这一点可用刚证出的朗斯基恒等式直接反证：若存在某正实点 $x_0 > 0$ 同时满足 $j_l'(x_0) = 0$ 与 $y_l'(x_0) = 0$，代入 $W\{j_l, y_l\}(x_0) = j_l(x_0)y_l'(x_0) - j_l'(x_0)y_l(x_0)$ 将得 $0$，与已证恒等式 $W\{j_l, y_l\}(x_0) = 1/x_0^2 > 0$ 矛盾，因此两者在正实轴上不会同时为零。代算 $\kappa R = \pi$ 处零阶幅值：$j_0'(\pi) = -\frac{1}{\pi}$、$y_0'(\pi) = -\frac{1}{\pi^2}$，得 $h_0^{(2)\prime}(\pi) = -\frac{1}{\pi} + \mathrm{j}\frac{1}{\pi^2}$，模长为 $\frac{1}{\pi}\sqrt{1 + 1/\pi^2}$；代入式(18-20)约去 $\pi$ 得：
 
 $$\begin{aligned}
 \bigl\lvert b_0^{\mathrm{rigid}}(\pi)\bigr\rvert
@@ -1303,6 +1319,8 @@ e^{\mathrm{j}\kappa\vec u_s^\top\vec r}
 | 1 | $(1, -1)$ 偶极 $Y$ | $n_{y,\mathrm{AmbiX}}$ | $\sqrt{3}\,n_{y,\mathrm{AmbiX}}$ | $\sqrt{3/(4\pi)}\,n_{y,\mathrm{AmbiX}}$ |
 | 2 | $(1, 0)$ 偶极 $Z$ | $n_{z,\mathrm{AmbiX}}$ | $\sqrt{3}\,n_{z,\mathrm{AmbiX}}$ | $\sqrt{3/(4\pi)}\,n_{z,\mathrm{AmbiX}}$ |
 | 3 | $(1, +1)$ 偶极 $X$ | $n_{x,\mathrm{AmbiX}}$ | $\sqrt{3}\,n_{x,\mathrm{AmbiX}}$ | $\sqrt{3/(4\pi)}\,n_{x,\mathrm{AmbiX}}$ |
+
+对照上表末两列还能看清[第 14 章 §14.2](14_spatial-wearable-arrays.md#sec-14-2)径向模态权重为何去掉了前置因子 $4\pi$：由于 $Y_{l,m}^{\mathrm{N3D}} = \sqrt{4\pi}\,Y_{l,m}^{\mathrm{ortho}}$，将三维球谐 Jacobi–Anger 展开中的一对共轭标准正交基 $Y_l^m(\Omega_r)\bigl(Y_l^m(\Omega_s)\bigr)^*$ 换为 N3D（或配对应阶次比例的 SN3D）基时，两只 $\sqrt{4\pi}$ 相乘恰好吸收掉 $b_l(\kappa r)$ 里的 $4\pi$，从而使第 14 章球面均值归一化口径自然满足 $b_0^{\mathrm{rigid}}(0) = 1$。
 
 **高斯—勒让德（Gauss–Legendre）数值求积**
 

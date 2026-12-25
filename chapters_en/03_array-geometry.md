@@ -88,7 +88,9 @@ $$\begin{aligned}
 a_m(f,\vec u)&=e^{-\mathrm{j}2\pi f\tau_{m0}}.
 \end{aligned}\tag{3-1}$$
 
-For the reference sensor itself, $\tau_{00}=0$ and $a_0=1$ identically. Whenever $(\vec r_m-\vec r_0)^\top\vec u>0$, sensor $m$ lies closer to the source than sensor $0$, so the wavefront arrives earlier ($\tau_{m0}<0$) and produces a positive phase advance.
+For the reference sensor itself, $\tau_{00}=0$ and $a_0=1$ identically. The minus sign in line 2 of Eq. (3-1) reflects simple geometry: $\vec u$ points **from the array toward the source**, while the wavefront travels opposite to $\vec u$. The inner product $(\vec r_m-\vec r_0)^\top\vec u$ measures how far sensor $m$ protrudes toward the source relative to sensor $0$: a positive projection means shorter travel and earlier arrival ($\tau_{m0}=t_m-t_0<0$), so $e^{-\mathrm{j}2\pi f\tau_{m0}}$ yields a positive phase advance.
+
+At a fixed frequency $f$, collecting the steering vector $\vec a(f,\vec u)=[a_0,\dots,a_{M-1}]^\top$ across every admissible 3D direction $\vec u$ forms the **array manifold**. Beginners can view it directly as a continuous lookup table mapping **direction $\to$ multichannel complex phase fingerprint**: each incoming direction imprints a signature phase pattern across the sensors, and localization or beamforming algorithms match real recordings against this table.
 
 Let us cross-check against [§2.3](02_basics-signal-model.md#sec-2-3)'s horizontal hand calculation: for a ULA with $d=0.04\ \mathrm{m}$, $\theta=30^\circ$, and $\phi_{\mathrm{el}}=0^\circ$, we have $\vec u=[0.5,\sqrt{3}/2,0]^\top$. The projection of Mic 1 relative to Mic 0 is $0.04\times0.5=0.02\ \mathrm{m}$, giving $\tau_{10}=-0.02/343\approx-58.31\ \mathrm{\mu s}$ and $+20.99^\circ$ steering phase at $1\ \mathrm{kHz}$, matching Chapter 2.
 
@@ -188,10 +190,12 @@ Here $x_1$ is the front microphone closer to the mouth, $x_2$ is the rear microp
 
     $$\begin{aligned}
     |B_{\mathrm{front}}|
-    &=|1-1.01\,e^{-\mathrm{j}2\phi_{\mathrm d}}|\approx0.3663,\\
+    &=|1-1.01\,e^{-\mathrm{j}2\phi_{\mathrm d}}|\\
+    &=\sqrt{(1-1.01\cos 2\phi_{\mathrm d})^2+(1.01\sin 2\phi_{\mathrm d})^2}
+    \approx0.3663,\\
     20\log_{10}\frac{0.01}{|B_{\mathrm{front}}|}
-    &\approx20\log_{10}\frac{0.01}{0.3663}\\
-    &\approx-31.28\ \mathrm{dB}.
+    &\approx20\log_{10}\frac{0.01}{0.3663}
+    \approx-31.28\ \mathrm{dB}.
     \end{aligned}$$
 
     Keep the two denominators distinct: $-40\ \mathrm{dB}$ is relative to a single mic input, whereas **$-31.3\ \mathrm{dB}$** is the true normalized beampattern null depth. Even a $1\%$ gain error fills an infinite null up to roughly $-31\ \mathrm{dB}$, highlighting why miniature DMAs demand tight capsule matching and factory calibration (see [Exercise E03-12](#e03-12) for audible synthetic comparisons).
@@ -206,7 +210,9 @@ $$\begin{aligned}
 
 canceling $\mathrm{j}\phi_{\mathrm d}$ identically so the normalized pattern converges to the frequency-invariant cardioid ($1,0.5,0$ at $0^\circ,90^\circ,180^\circ$).
 
-Its frontal linear white noise gain is $G(f)=4\sin^2\phi_{\mathrm d}/2=2\sin^2\phi_{\mathrm d}$ ($-11.78\ \mathrm{dB}$ at $1\ \mathrm{kHz}$); cascading a scalar bass-boost equalizer scales both target and self-noise identically without improving $\mathrm{WNG}_{\mathrm{dB}}$. Complete arbitrary-angle cardioid/supercardioid derivations, higher-order DMAs, and $1/f^3$ noise budgets are developed in [Chapter 5 §5.3.1](05_beamforming.md#sec-5-3-1).
+Checking the white-noise-gain definition $\mathrm{WNG}(f)=|\vec w^H\vec a|^2/\|\vec w\|_2^2$ on Eq. (3-2), the weight vector $\vec w=[1,\,-e^{+\mathrm{j}\phi_{\mathrm d}}]^\top$ (satisfying $\vec w^H\vec x=X_1-e^{-\mathrm{j}\phi_{\mathrm d}}X_2$) has squared norm $\|\vec w\|_2^2=|1|^2+|-e^{+\mathrm{j}\phi_{\mathrm d}}|^2=2$, while frontal target power gain is $|Y|^2=(2\sin\phi_{\mathrm d})^2=4\sin^2\phi_{\mathrm d}$. Dividing gives $\mathrm{WNG}(f)=4\sin^2\phi_{\mathrm d}/2=2\sin^2\phi_{\mathrm d}$ ($-11.78\ \mathrm{dB}$ at $1\ \mathrm{kHz}$).
+
+Cascading a scalar bass-boost equalizer scales both target and self-noise identically without improving $\mathrm{WNG}_{\mathrm{dB}}$. Complete arbitrary-angle cardioid/supercardioid derivations, higher-order DMAs, and $1/f^3$ noise budgets are developed in [Chapter 5 §5.3.1](05_beamforming.md#sec-5-3-1).
 
 <a name="sec-3-1-3"></a>
 
@@ -217,7 +223,7 @@ Why does a linear array have a cone of confusion, a planar array an upper/lower 
 $$\mathbf G\vec u=-c\vec\tau,\qquad
 \|\vec u\|_2=1.\tag{3-3}$$
 
-The rank $\operatorname{rank}(\mathbf G)$ directly counts how many spatial degrees of freedom pure time delays lock down:
+In plain terms, $\operatorname{rank}(\mathbf G)$ counts how many **independent spatial dimensions** the microphone baselines span—$1$ along a line, $2$ across a flat plane, and $3$ once sensors extend into height—directly determining how many directional degrees of freedom pure time delays lock down:
 
 - **Collinear array ($\operatorname{rank}(\mathbf G)=1$)**: All baselines share one axis (say $x$), locking only $u_x$. Whenever $|u_x|<1$, the remaining relation $u_y^2+u_z^2=1-u_x^2>0$ cuts a circle of radius $\sqrt{1-u_x^2}$ on the unit sphere—precisely the cone of confusion (shrinking to a single point only at endfire $u_x=\pm1$). Adding more sensors along the same line never raises the rank above $1$.
 - **Non-collinear planar array ($\operatorname{rank}(\mathbf G)=2$)**: For a circular or square array in the $xy$-plane, the third column vanishes ($b_{m,z}=0$). The system uniquely fixes $(u_x,u_y)$, leaving two symmetric vertical solutions $u_z=\pm\sqrt{1-u_x^2-u_y^2}$ whenever $u_x^2+u_y^2<1$. For example, $(u_x,u_y)=(0.3,0.4)$ gives $u_z=\pm\sqrt{0.75}\approx\pm0.866$: both mirror directions produce identical delays across arbitrarily many coplanar mics (verified in [Exercise E03-14](#e03-14)).
@@ -268,7 +274,7 @@ $$\begin{aligned}
 The resulting geometry tensor $\mathbf R_c^\top\mathbf R_c$ depends solely on sensor dispersion around the array centroid, completely independent of which microphone was chosen as reference. Comparing three canonical layouts:
 
 - **Symmetric spherical array**: $\mathbf R_c^\top\mathbf R_c\propto\mathbf I_3$, yielding equal eigenvalues and an isotropic 3D CRLB across all directions;
-- **Horizontal planar UCA ($M\ge3$)**: $\mathbf R_c^\top\mathbf R_c=\operatorname{diag}(\frac{M}{2}r^2,\frac{M}{2}r^2,0)$, isotropic in the $xy$-plane yet singular along $z$;
+- **Horizontal planar UCA ($M\ge3$)**: By the discrete trigonometric orthogonality identities for $\alpha_m=2\pi m/M$ ($\sum_{m=0}^{M-1}\cos^2\alpha_m=\sum_{m=0}^{M-1}\sin^2\alpha_m=M/2$ and $\sum_{m=0}^{M-1}\cos\alpha_m\sin\alpha_m=0$), $\mathbf R_c^\top\mathbf R_c=\operatorname{diag}(\frac{M}{2}r^2,\frac{M}{2}r^2,0)$ is isotropic in the $xy$-plane yet singular along $z$;
 - **Near-planar orthogonal array**: $\mathbf G=\operatorname{diag}(d,d,h)$ ($h\le d$) under i.i.d. TDOA noise has $\lambda_{\min}(\mathbf G^\top\mathbf G)=h^2$, so normal-component variance scales as $1/h^2$ (standard deviation as $1/h$).
 
 **Failure boundary**: Eq. (3-3) and the Fisher tensors above assume unwrapped true delays $\vec\tau$; single-frequency modulo-$2\pi$ wrapped phases can still suffer narrowband spatial aliasing even when $\operatorname{rank}(\mathbf G)=3$ (§3.2.2).
@@ -379,7 +385,7 @@ Taking diameter $D=7.5\ \mathrm{cm}$ (radius $r=3.75\ \mathrm{cm}=0.0375\ \mathr
 
 2. **Step 2 — From conservative adjacent-chord check to exact hexagonal layer-spacing aliasing ceiling**: Applying the sufficient half-wavelength rule $d\le\lambda/2$ to adjacent sensors yields a conservative check $f_{\mathrm{check}}=c/(2d)=343/(2\times0.0375)\approx4573\ \mathrm{Hz}$ ($\approx 4.6\ \mathrm{kHz}$): below $4.6\ \mathrm{kHz}$, no adjacent pair exceeds $\pm\pi$ phase difference, so aliasing cannot occur.
 
-    Under $16\ \mathrm{kHz}$ sampling (Nyquist $8\ \mathrm{kHz}$), however, the ring's exact horizontal alias-free ceiling is **$5.28\ \mathrm{kHz}$** ($d<\lambda/\sqrt{3}\approx0.577\lambda$; theorem in [Tucker, Zhao, Ahmad, and Potter 2022, *IEEE SPL* §V-B](https://doi.org/10.1109/LSP.2022.3224834) and [open-access full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9757818/)). Writing out the six vertices ($\alpha_m=m\pi/3$) exposes the geometry immediately: all six sensors sit on **three horizontal lines** $y=-\frac{\sqrt{3}}{2}d$, $y=0$, and $y=+\frac{\sqrt{3}}{2}d$, spaced vertically by **$d_\perp=\frac{\sqrt{3}}{2}d$**.
+    Under $16\ \mathrm{kHz}$ sampling (Nyquist $8\ \mathrm{kHz}$), however, the ring's exact horizontal alias-free ceiling is **$5.28\ \mathrm{kHz}$** ($d<\lambda/\sqrt{3}\approx0.577\lambda$; theorem in [Tucker, Zhao, Ahmad, and Potter 2022, *IEEE SPL* §V-B](https://doi.org/10.1109/LSP.2022.3224834) and [open-access full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9757818/)). Listing all six vertices at $\alpha_m=m\pi/3$ makes the layout immediate: $(d,0)$, $(\tfrac12 d,+\tfrac{\sqrt{3}}{2}d)$, $(-\tfrac12 d,+\tfrac{\sqrt{3}}{2}d)$, $(-d,0)$, $(-\tfrac12 d,-\tfrac{\sqrt{3}}{2}d)$, and $(\tfrac12 d,-\tfrac{\sqrt{3}}{2}d)$ all fall on **three horizontal lines** $y=-\frac{\sqrt{3}}{2}d$, $y=0$, and $y=+\frac{\sqrt{3}}{2}d$, spaced vertically by **$d_\perp=\frac{\sqrt{3}}{2}d$**.
 
     Comparing front $\theta=0^\circ$ ($\vec u=[0,1,0]^\top$) against rear $\theta=180^\circ$ ($\vec v=[0,-1,0]^\top$), the difference $\vec u-\vec v=[0,2,0]^\top$ has zero $x$-component, collapsing the ring onto a 3-layer ULA of spacing $d_\perp=\frac{\sqrt{3}}{2}d$ along $y$. Avoiding integer-cycle wrap-around requires this layer spacing to remain strictly below half a wavelength:
 
@@ -389,7 +395,9 @@ Taking diameter $D=7.5\ \mathrm{cm}$ (radius $r=3.75\ \mathrm{cm}=0.0375\ \mathr
     d<\frac{\lambda}{\sqrt{3}}\approx0.577\lambda.
     \end{aligned}$$
 
-    With $d=0.0375\ \mathrm{m}$, $f_*=c/(\sqrt{3}d)\approx \mathbf{5280.8\ \mathrm{Hz}}$ ($\approx 5.28\ \mathrm{kHz}$). More generally, with baselines $\vec b_m=\vec r_m-\vec r_0$, an arbitrary array aliases two distinct admissible directions $\vec u\ne\vec v$ at wavelength $\lambda$ iff every baseline path-difference projection is an integer number of wavelengths ($\mathbb{Z}$ denotes the integers):
+    With $d=0.0375\ \mathrm{m}$, $f_*=c/(\sqrt{3}d)\approx \mathbf{5280.8\ \mathrm{Hz}}$ ($\approx 5.28\ \mathrm{kHz}$).
+
+    Why does this integer-wavelength rule govern any 3D array? Picture each sensor's complex phase as a clock hand: turning by an integer number of full revolutions ($2\pi k$) lands on the exact same dial position. Requiring $a_m(f,\vec u)=a_m(f,\vec v)$ across baseline $\vec b_m=\vec r_m-\vec r_0$ means the phase difference $\frac{2\pi}{\lambda}\vec b_m^\top(\vec u-\vec v)$ equals $2\pi k_m$ ($k_m\in\mathbb{Z}$); dividing both sides by $2\pi$ yields the general aliasing condition ($\mathbb{Z}$ denotes the integers):
 
     $$\begin{aligned}
     \frac{\vec b_m^\top(\vec u-\vec v)}{\lambda}&\in\mathbb{Z}
@@ -401,7 +409,7 @@ Taking diameter $D=7.5\ \mathrm{cm}$ (radius $r=3.75\ \mathrm{cm}=0.0375\ \mathr
     - At $1\ \mathrm{kHz}$: $\lambda=0.343\ \mathrm{m}$, giving $D/\lambda=0.075/0.343\approx0.219$—**barely one-fifth of a wavelength**;
     - At $4\ \mathrm{kHz}$: $\lambda=0.08575\ \mathrm{m}$, giving $D/\lambda=0.075/0.08575\approx0.875$—approaching a full wavelength.
 
-4. **Step 4 — Exact equal-weight beamwidth of the circular ring**: The rough scale $\lambda/D$ ($4.57\ \mathrm{rad}$ at $1\ \mathrm{kHz}$, $1.14\ \mathrm{rad}$ at $4\ \mathrm{kHz}$) is only an order-of-magnitude guide—do not apply the ULA formula $0.886\lambda/D$ to a ring. Using the 6-element ring coordinates (without a 7th center mic) and $\kappa=2\pi f/c$, equal-weight DSB steered to $\theta_0=0^\circ$ gives
+4. **Step 4 — Exact equal-weight beamwidth of the circular ring**: The rough scale $\lambda/D$ ($4.57\ \mathrm{rad}$ at $1\ \mathrm{kHz}$, $1.14\ \mathrm{rad}$ at $4\ \mathrm{kHz}$) is only an order-of-magnitude guide—do not apply the ULA formula $0.886\lambda/D$ to a ring. With $\kappa=2\pi f/c$, an arriving wave has phase $\kappa\,\vec r_m^\top\vec u_\theta$ at mic $m$, while steering to $\theta_0$ multiplies by conjugate weight $e^{-\mathrm{j}\kappa\vec r_m^\top\vec u_{\theta_0}}$, leaving residual phase $\psi_m$ (shifting the reference only adds a common phase leaving $|B|$ unchanged). Equal-weight averaging across the 6-element ring (without a 7th center mic) gives
 
     $$\begin{aligned}
     \vec u_\theta&=(\sin\theta,\cos\theta,0)^\top,\\
@@ -421,10 +429,31 @@ Because a circular ring scans all $360^\circ$ of azimuth, doubling the one-sided
 
 **[★★ Advanced] Why Is $d<\lambda/\sqrt{3}$ Sufficient for *Every* Horizontal Direction Pair? (Dual-Lattice Shortest-Vector Proof)**
 
-Checking $0^\circ$ versus $180^\circ$ proves only **necessity**—could an oblique pair alias at a lower frequency? Setting $\vec w=(\vec u-\vec v)/\lambda$ in wavenumber space and using the **dual (reciprocal) lattice** (cf. [Chapter 2 §2.6.5](02_basics-signal-model.md#sec-2-6-5)) settles sufficiency in three steps:
+Checking $0^\circ$ versus $180^\circ$ proves only **necessity**—could an oblique pair alias at a lower frequency? Set $\vec w=(\vec u-\vec v)/\lambda$ and picture a 2D wavenumber map before computing.
+
+Because any two horizontal unit vectors differ by length at most $2$, every physically reachable $\vec w$ stays inside a disk of radius $2/\lambda$ centered at the origin. Meanwhile, the "aliasing danger points" where all baselines wrap by full cycles form a discrete grid called the **dual (reciprocal) lattice** (cf. [Chapter 2 §2.6.5](02_basics-signal-model.md#sec-2-6-5)). If the closest nonzero danger point sits outside radius $2/\lambda$, the physical disk touches zero danger points and no horizontal pair can alias. Let us compute that shortest distance in three steps:
 
 - **Step 1 — Primitive lattice basis**: Referencing $\vec r_0=(d,0)^\top$, choose primitive hexagonal vectors $\vec v_1=(-\frac12 d,\frac{\sqrt{3}}{2}d)^\top$ and $\vec v_2=(-\frac12 d,-\frac{\sqrt{3}}{2}d)^\top$. Checking all five baselines $\vec b_m=\vec r_m-\vec r_0$ ($m=1,\dots,5$) gives $\vec v_1$, $2\vec v_1+\vec v_2$, $2\vec v_1+2\vec v_2$, $\vec v_1+2\vec v_2$, and $\vec v_2$—every baseline is an integer combination of $\vec v_1,\vec v_2$. Setting $\mathbf V=[\vec v_1,\vec v_2]$, Eq. (3-6) holds iff $\mathbf V^\top\vec w=[k_1,k_2]^\top\in\mathbb{Z}^2$.
-- **Step 2 — Dual basis and shortest nonzero dual vector**: Left-multiplying by $(\mathbf V^\top)^{-1}$ and setting $[\vec w_1,\vec w_2]=(\mathbf V^\top)^{-1}$ (enforcing $\vec v_i^\top\vec w_j=\delta_{ij}$) yields $\vec w=k_1\vec w_1+k_2\vec w_2$. Inverting the $2\times2$ matrix gives $\vec w_1=(-1/d,+\frac{1}{\sqrt{3}d})^\top$ and $\vec w_2=(-1/d,-\frac{1}{\sqrt{3}d})^\top$ ($\vec v_1^\top\vec w_1=1$, $\vec v_1^\top\vec w_2=0$). Any nonzero integer pair $(k_1,k_2)$ has squared dual-vector norm
+- **Step 2 — Dual basis and shortest nonzero dual vector**: Left-multiplying by $(\mathbf V^\top)^{-1}$ and setting $[\vec w_1,\vec w_2]=(\mathbf V^\top)^{-1}$ (enforcing $\vec v_i^\top\vec w_j=\delta_{ij}$) yields $\vec w=k_1\vec w_1+k_2\vec w_2$. Inverting the $2\times2$ matrix $\mathbf V^\top$ directly ($\det\mathbf V^\top=\frac{\sqrt{3}}{2}d^2$):
+
+    $$\begin{aligned}
+    (\mathbf V^\top)^{-1}
+    &=\begin{bmatrix}
+    -\frac{d}{2} & \frac{\sqrt{3}}{2}d\\
+    -\frac{d}{2} & -\frac{\sqrt{3}}{2}d
+    \end{bmatrix}^{-1}
+    =\frac{2}{\sqrt{3}d^2}
+    \begin{bmatrix}
+    -\frac{\sqrt{3}}{2}d & -\frac{\sqrt{3}}{2}d\\
+    \frac{d}{2} & -\frac{d}{2}
+    \end{bmatrix}\\
+    &=\begin{bmatrix}
+    -\frac{1}{d} & -\frac{1}{d}\\
+    \frac{1}{\sqrt{3}d} & -\frac{1}{\sqrt{3}d}
+    \end{bmatrix},
+    \end{aligned}$$
+
+    whose columns give $\vec w_1=(-1/d,+\frac{1}{\sqrt{3}d})^\top$ and $\vec w_2=(-1/d,-\frac{1}{\sqrt{3}d})^\top$ ($\vec v_1^\top\vec w_1=1$, $\vec v_1^\top\vec w_2=0$). Any nonzero integer pair $(k_1,k_2)$ has squared dual-vector norm
 
     $$\begin{aligned}
     \|k_1\vec w_1+k_2\vec w_2\|_2^2
@@ -492,7 +521,7 @@ $$\begin{aligned}
 {\|\vec a_t\|_2^2}=1-\rho_f^2.
 \end{aligned}\tag{3-8}$$
 
-Figure 47 illustrates this mechanism on our 6-microphone circular ring:
+Geometrically, $\hat\beta\vec a_c$ is the orthogonal projection of observed steering vector $\vec a_t$ onto the 1D complex line spanned by candidate $\vec a_c$, making residual $\vec a_t-\hat\beta\vec a_c$ perpendicular to $\vec a_c$. Dividing the complex Pythagorean relation $\|\vec a_t\|_2^2=\|\hat\beta\vec a_c\|_2^2+\|\vec a_t-\hat\beta\vec a_c\|_2^2$ by $\|\vec a_t\|_2^2$ gives projection fraction $\rho_f^2$ and residual fraction $\epsilon_f=1-\rho_f^2$. Figure 47 illustrates this mechanism on our 6-microphone circular ring:
 
 ![Figure 47 Multi-frequency relative manifold comparison on a 6-microphone circular ring](../figures_en/fig47_hexagon_multifrequency.png)
 
@@ -563,7 +592,7 @@ Placing 1D uniform spatial sampling directly beside undergraduate time-domain Ny
 
 Figure 93 visualizes both the wavefront mechanism and the broadband grating-lobe map of a ULA:
 
-- **Subfigure (a) — Wavefront coincidence mechanism at $d=\lambda$**: When four ULA sensors (labeled $m_1\text{--}m_4$ in the diagram) are spaced by one full wavelength, a $0^\circ$ broadside wave (blue horizontal wavefronts propagating top-to-bottom) hits all sensors in phase; meanwhile, a $+90^\circ$ endfire wave (red-brown vertical wavefronts arriving from $+x$ and propagating right-to-left $\leftarrow$ across $m_4\text{--}m_1$) advances by one full cycle ($2\pi\ \mathrm{rad}$) per spacing. Both directions produce identical sensor phases, creating a full-height spurious grating lobe.
+- **Subfigure (a) — Wavefront coincidence mechanism at $d=\lambda$**: When four ULA sensors (labeled $m_1\text{--}m_4$ in 1-based notation, matching zero-based Mic $0\text{--}3$ here) are spaced by one full wavelength, a $0^\circ$ broadside wave (blue horizontal wavefronts propagating top-to-bottom) hits all sensors in phase; meanwhile, a $+90^\circ$ endfire wave (red-brown vertical wavefronts arriving from $+x$ and propagating right-to-left $\leftarrow$ across $m_4\text{--}m_1$) advances by one full cycle ($2\pi\ \mathrm{rad}$) per spacing. Both directions produce identical sensor phases, creating a full-height spurious grating lobe.
 - **Subfigure (b) — Broadband beampattern of an 8-mic ULA ($d=5\ \mathrm{cm}$, steered to $\theta_0=45^\circ$)**: Horizontal axis is arrival azimuth ($-90^\circ\text{--}+90^\circ$), vertical axis is frequency ($0.5\text{--}8\ \mathrm{kHz}$), and color encodes response ($\mathrm{dB}$). Below the dashed red full-field limit $f_{\mathrm{alias}}=c/(2d)=3.43\ \mathrm{kHz}$, only the true mainlobe at $+45^\circ$ appears. Once frequency crosses the $\theta_0=45^\circ$ onset $c/[d(1+\sin 45^\circ)]\approx 4.02\ \mathrm{kHz}$, the dotted orange $0\ \mathrm{dB}$ grating lobe enters from $-90^\circ$ and sweeps toward broadside (reaching $\approx -8.65^\circ$ at $8\ \mathrm{kHz}$).
 
 **Hands-on grating-lobe experiment**: Open the [online 4-Mic Beamforming Lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) (or the [local interactive lab](../assets/readme/lab/array-lab.html), adding `?lang=en` when served locally), steer off broadside, and drag the spacing $d$ and frequency $f$ sliders past $d=\lambda/2$ to watch a full-height $0\ \mathrm{dB}$ grating lobe emerge from endfire and sweep inward.
@@ -595,6 +624,8 @@ $$\begin{aligned}
 b_l^{\mathrm{open}}(\kappa R)&=4\pi\mathrm{j}^l\,j_l(\kappa R),\\
 b_l^{\mathrm{rigid}}(\kappa R)&=\frac{4\pi\mathrm{j}^{l-1}}{(\kappa R)^2\,h_l^{(2)\prime}(\kappa R)}.
 \end{aligned}$$
+
+Here the prime in $h_l^{(2)\prime}(x)=\mathrm{d}h_l^{(2)}(x)/\mathrm{d}x$ denotes the first derivative of the spherical Hankel function of the second kind with respect to dimensionless argument $x=\kappa R$, coming directly from the zero-radial-velocity boundary condition on a rigid shell.
 
 Why does an open sphere develop blind frequencies? Because it samples only the free-field incident wave, its $l$-th mode weight is proportional to spherical Bessel function $j_l(\kappa R)$. For the zeroth omnidirectional mode $j_0(\kappa R)=\sin(\kappa R)/(\kappa R)$, whenever diameter $D=2R$ equals one wavelength $\lambda$ ($\kappa R=\pi$), surface pressures cancel identically into a standing-wave null $j_0(\pi)=0$—at $R=4.2\ \mathrm{cm}$, $f=c/(2R)\approx4.08\ \mathrm{kHz}$ wipes out the $l=0$ mode and causes direct radial inversion to blow up sensor noise.
 
@@ -668,9 +699,11 @@ Why do $O(M)$ physical sensors in a nested array generate $O(M^2)$ contiguous la
 
 Together, $N_1+N_2$ physical ticks populate all $N_2(N_1+1)$ consecutive lags $0\text{--}[N_2(N_1+1)-1]$ without gaps. For even $M$, taking $N_1=N_2=M/2$ maximizes the span at $L=M^2/4+M/2-1=\mathcal{O}(M^2)$—for example, $M=6$ with $N_1=N_2=3$ gives $\{0,1,2\}\cup\{3,7,11\}$, $L=11$, and virtual dimension $L+1=12$.
 
-For coprime arrays ([Vaidyanathan and Pal 2011](https://doi.org/10.1109/TSP.2010.2089682)), Bézout's identity guarantees that unbounded combinations $nM_1-mM_2$ reach every integer. Within the prototype bounds $0\le m<M_1$ and $0\le n<M_2$, however, solving $nM_1-mM_2=M_1+M_2$ gives $(n-1)M_1=(m+1)M_2$, which by coprimality forces $m=M_1-1,n=M_2+1$ (and reversing signs forces $m=M_1+1$)—just out of range.
+Intuitively, a coprime array ([Vaidyanathan and Pal 2011](https://doi.org/10.1109/TSP.2010.2089682)) works like a **Vernier caliper**: two sparse scales with coprime strides $M_1,M_2$ stagger their ticks so pairwise differences synthesize fine unit-step lags. If the strides share a common factor—for example $M_1=2$ and $M_2=4$—every sensor sits on an even tick and no difference can ever produce an odd lag.
 
-Consequently, the prototype's first lag hole appears at $\pm(M_1+M_2)$, leaving $L_p=M_1+M_2-1=\mathcal{O}(M)$ (Figure 10's $(3,4)$ prototype $\{0,3,4,6,8,9\}$ covers $[-6,6]$ with holes at $\pm7$). Doubling the first subarray to $2M_1$ sensors extends the hole-free segment to $L_e=M_1M_2+M_1-1=\mathcal{O}(M_1M_2)$ (9 sensors for $(3,4)$ cover $[-14,14]$, giving a $15\times15$ virtual matrix).
+By Bézout's identity, unbounded combinations $nM_1-mM_2$ reach every integer whenever $\gcd(M_1,M_2)=1$. Within the prototype bounds $0\le m<M_1$ and $0\le n<M_2$, however, solving $nM_1-mM_2=M_1+M_2$ gives $(n-1)M_1=(m+1)M_2$, which by coprimality forces $m=M_1-1,n=M_2+1$ (and reversing signs forces $m=M_1+1$)—just out of range.
+
+Consequently, the prototype's first lag hole appears at $\pm(M_1+M_2)$, leaving $L_p=M_1+M_2-1=\mathcal{O}(M)$ (Figure 10's $(3,4)$ prototype $\{0,3,4,6,8,9\}$ covers $[-6,6]$ with holes at $\pm7$). Doubling the first subarray to $2M_1$ sensors extends the hole-free segment to $L_e=M_1M_2+M_1-1=\mathcal{O}(M_1M_2)$: for $(3,4)$ with 9 sensors, the extended subarrays $\{0,4,8,12,16,20\}$ and $\{0,3,6,9\}$ plug the missing lag $7$ via $16-9=7$, spanning $[-14,14]$ for a $15\times15$ virtual matrix.
 
 When studying coarrays, keep three physical distinctions clear:
 
@@ -719,7 +752,7 @@ $$\operatorname{vec}(\mathbf R_{xx})
 =(\mathbf A^*\diamond\mathbf A)\vec p
 +\sigma_v^2\operatorname{vec}(\mathbf I_M).$$
 
-Here $\mathbf A=[\vec a_1,\dots,\vec a_K]\in\mathbb{C}^{M\times K}$ is the physical steering matrix, $\vec p=[P_1,\dots,P_K]^\top$ collects source powers, and $\diamond$ is the column-wise Khatri–Rao product. Column $k$ becomes $\vec a_k^*\otimes\vec a_k$, whose entries $a_{j,k}^*a_{i,k}=e^{\mathrm{j}\kappa(x_i-x_j)\sin\theta_k}$ act as a single-snapshot observation on virtual sensors placed at all differences $x_i-x_j$ driven by positive real power vector $\vec p$.
+Here $\mathbf A=[\vec a_1,\dots,\vec a_K]\in\mathbb{C}^{M\times K}$ is the physical steering matrix, $\mathbf A^*\diamond\mathbf A\in\mathbb{C}^{M^2\times K}$ is the column-wise Khatri–Rao product, $\vec p=[P_1,\dots,P_K]^\top\in\mathbb{R}^K$ collects source powers, and $\operatorname{vec}(\mathbf R_{xx})\in\mathbb{C}^{M^2}$, $\operatorname{vec}(\mathbf I_M)\in\mathbb{R}^{M^2}$ are column-stacked vectors. Column $k$ becomes $\vec a_k^*\otimes\vec a_k$, whose entries $a_{j,k}^*a_{i,k}=e^{\mathrm{j}\kappa(x_i-x_j)\sin\theta_k}$ act as a single-snapshot observation on virtual sensors placed at all differences $x_i-x_j$ driven by positive real power vector $\vec p$.
 
 Inspecting line 1: white noise $\sigma_v^2$ sits solely on zero lag $\ell=0$, while every source term depends only on $\ell=p_i-p_j$. Averaging sample covariance entries with $p_i-p_j=\ell$ therefore estimates the virtual lag sequence $\hat r[\ell]$.
 
@@ -752,7 +785,7 @@ To see how a **small physical covariance $\mathbf R_{xx}$ builds a larger virtua
     \end{bmatrix}.
     \end{aligned}$$
 
-- **Step 2 — Extract contiguous lags $r[-3]\text{--}r[+3]$ via $\ell=p_i-p_j$**:
+- **Step 2 — Extract contiguous lags $r[-3]\text{--}r[+3]$ via $\ell=p_i-p_j$** (in code, always compute **row position minus column position** when reading $\hat R_{ij}$: for $\ell=+1=p_1-p_0$, read `R[1, 0]` rather than `R[0, 1]`, or every lag conjugates and flips all estimated DOA signs):
 
     - $\ell=0$ (diagonals): $r[0]=2.1$;
     - $\ell=+1$ ($p_1-p_0=1$, entry $R_{10}$): $r[1]=1+\mathrm{j}$;
@@ -783,13 +816,37 @@ To see how a **small physical covariance $\mathbf R_{xx}$ builds a larger virtua
 
     In the $4\times4$ virtual matrix $\mathbf T$, however, the new virtual steering vector $\vec v_3=[1,-\mathrm{j},-1,\mathrm{j}]^\top$ is orthogonal to both $\vec v_1$ and $\vec v_2$ with $\|\vec v_3\|_2^2=4$, yielding real lags $r[0]=3.1,r[\pm1]=1,r[\pm2]=-1,r[\pm3]=1$ and eigenvalues $4.1,4.1,4.1,0.1$ (noise eigenvector $[1,-1,1,-1]^\top$)—genuinely resolving **$K=3>M-1=2$** sources.
 
-    In finite snapshots, plugging sample lag averages $\hat r[\ell]$ directly into $\mathbf T$ **does not guarantee positive semidefiniteness** ([E03-07](#e03-07) shows single snapshot $[1,0,1]^\top$ producing eigenvalue $-1/3$). Subspace pipelines therefore apply **coarray spatial smoothing** ([Pal and Vaidyanathan 2010, Section IV](https://doi.org/10.1109/TSP.2010.2049264)):
+    Watch two boundaries in practice: first, taking an outer product $\vec z\vec z^H$ directly on the deduplicated virtual lag vector $\vec z=[r[-L],\dots,r[+L]]^\top$ acts like a single virtual snapshot whose rank is always $1$, collapsing whenever $K\ge2$; second, plugging finite-sample averages $\hat r[\ell]$ directly into $\mathbf T$ **does not guarantee positive semidefiniteness** ([E03-07](#e03-07) shows single snapshot $[1,0,1]^\top$ giving eigenvalue $-1/3$). Subspace pipelines therefore apply **coarray spatial smoothing** ([Pal and Vaidyanathan 2010, Section IV](https://doi.org/10.1109/TSP.2010.2049264)):
 
     $$\mathbf R_{\mathrm{ss}}
     =\frac{1}{L+1}\sum_{q=0}^{L}\vec t_q\vec t_q^H
     =\frac{1}{L+1}\mathbf T\mathbf T^H.$$
 
-    The $L+1$ columns $\vec t_q$ of $\mathbf T$ represent $L+1$ overlapping length-$(L+1)$ virtual subarrays sliding across contiguous lags $[-L,+L]$. Averaging their outer products ensures $\vec v^H\mathbf R_{\mathrm{ss}}\vec v=\frac{1}{L+1}\|\mathbf T^H\vec v\|_2^2\ge0$ for all $\vec v$, strictly restoring Hermitian PSD (see [E03-07](#e03-07) Eq. (3-16) for the single-snapshot counterexample and squared-eigenvalue mapping).
+    In our $4\times4$ example, the four columns $\vec t_0=[r[0],r[1],r[2],r[3]]^\top$, $\vec t_1=[r[-1],r[0],r[1],r[2]]^\top$, $\vec t_2=[r[-2],r[-1],r[0],r[1]]^\top$, and $\vec t_3=[r[-3],r[-2],r[-1],r[0]]^\top$ are literally four sliding virtual subarrays stepping across contiguous lags $[-3,+3]$. Averaging their outer products both restores full signal-subspace rank and guarantees $\vec v^H\mathbf R_{\mathrm{ss}}\vec v=\frac{1}{L+1}\|\mathbf T^H\vec v\|_2^2\ge0$ for all $\vec v$, preserving Hermitian PSD (see [E03-07](#e03-07) Eq. (3-16) for the single-snapshot counterexample and squared-eigenvalue mapping).
+
+In practice, coarray spatial smoothing translates directly into five NumPy steps (with `X` of shape `(M, N_snap)` and integer grid ticks `p`):
+
+```python
+import numpy as np
+
+# 1. Sample physical covariance R_hat (M, M)
+R_hat = (X @ X.conj().T) / X.shape[1]
+# 2. Average strictly by row-minus-column lag = p[i] - p[j] (e.g., lag=+1 reads R_hat[1, 0])
+buckets = {}
+for i, pi in enumerate(p):
+    for j, pj in enumerate(p):
+        buckets.setdefault(pi - pj, []).append(R_hat[i, j])
+r_lag = {lag: np.mean(vals) for lag, vals in buckets.items()}
+# 3. Find hole-free half-span L around 0 and assemble (L+1, L+1) Toeplitz T
+L = 0
+while (L + 1) in r_lag and -(L + 1) in r_lag:
+    L += 1
+T = np.array([[r_lag[a - b] for b in range(L + 1)] for a in range(L + 1)])
+# 4. Spatial smoothing restores full signal rank and Hermitian PSD
+R_ss = (T @ T.conj().T) / (L + 1)
+# 5. Eigendecompose (np.linalg.eigh returns ascending eigenvalues) for Chapter 4 MUSIC / ESPRIT
+eigvals, eigvecs = np.linalg.eigh(R_ss)
+```
 
 <a name="sec-3-3-3"></a>
 
@@ -889,7 +946,11 @@ Because $A>0$, the first term is nonnegative and vanishes uniquely at $\hat g=B/
 
 Keep two vectors distinct: the **fitted residual** $\vec r=\vec y-\hat g\vec z$ always satisfies $\vec z^H\vec r=0$ by optimality, whereas finite-sample **true noise** $\vec n=\vec y-g\vec z$ typically has $\vec z^H\vec n\ne0$, so orthogonality never proves unbiasedness. Using a noisy reference mic $X_0$ directly as $z_i$ also inflates the denominator by reference noise power and attenuates $\hat g$ toward zero (errors-in-variables bias in [E03-13](#e03-13)).
 
-The companion [self-calibration demo](../codes/chapters/ch03/examples/self_calibration_demo.py) and [channel calibration module](../codes/chapters/ch03/core/calibration.py) demonstrate anchored self-calibration on a 4-mic ULA across $3$ unknown scenarios ($48$ snapshots each inside $[-60^\circ,60^\circ]$), fixing $g_0=1$ and anchoring Mic 1's phase relative to Mic 0 before alternating updates of source spectra, DOAs, and gain magnitudes (reproduction command in the Chapter Exercises note box).
+The companion [self-calibration demo](../codes/chapters/ch03/examples/self_calibration_demo.py) and [channel calibration module](../codes/chapters/ch03/core/calibration.py) demonstrate anchored self-calibration on a 4-mic ULA across $3$ unknown scenarios ($48$ snapshots each inside $[-60^\circ,60^\circ]$), fixing $g_0=1$ and anchoring Mic 1's phase relative to Mic 0 before running a 3-step alternating-minimization loop (reproduction command in the Chapter Exercises note box):
+
+1. **Fix $\theta_q$ and $\vec g$, update source spectra $s_{qt}$ in closed form**: Setting $\vec h_q=\operatorname{diag}(\vec g)\vec a(\theta_q)$, project each snapshot via $s_{qt}=(\vec h_q^H\vec x_{qt})/\|\vec h_q\|_2^2$;
+2. **Fix $s_{qt}$ and $\vec g$, update each scenario DOA $\theta_q$**: Run a 1D angular grid search plus local refinement to minimize that scenario's residual;
+3. **Fix $s_{qt}$ and $\theta_q$, update channel gains $g_m$ via Eq. (3-12)**: Keep $g_0=1$ and Mic 1's external phase anchor fixed, iterating until cost $J$ converges.
 
 In a numerical check with complex Gaussian noise RMS $0.005$, the true $0^\circ$ anchor converges in 21 iterations, recovering $[-40^\circ,0^\circ,35^\circ]$ as $[-39.994^\circ,-0.012^\circ,34.997^\circ]$ (cost $0.011823\to 0.011719$). Feeding a $+5^\circ$ anchor error on noiseless data still converges to residual $1.1\times10^{-28}$ while shifting angles to $[-49.631^\circ,-6.840^\circ,27.031^\circ]$—confirming that **tiny residuals prove internal consistency, not anchor accuracy**.
 
@@ -956,7 +1017,7 @@ Implementations solve the positive-definite normal equations directly without ex
 
 Mechanical packaging also introduces two **boundary-reflection and acoustic-resonance mismatches**:
 
-- **Tabletop half-space rigid reflection and comb filtering**: Mounting a conference puck flush on a rigid table ($h\to0$) sums direct and reflected waves nearly in phase, adding roughly $+6.02\ \mathrm{dB}$ without in-band comb notches. Elevating the array to height $h$ (e.g., $h=2\ \mathrm{cm}$) creates a $2h$ round-trip path for overhead waves and carves a first half-wave notch where $2h=\lambda/2$, i.e., $f_{\mathrm{notch}}=c/(4h)\approx4.29\ \mathrm{kHz}$, which shifts with elevation.
+- **Tabletop half-space rigid reflection and comb filtering**: Mounting a conference puck flush on a rigid table ($h\to0$) sums direct and reflected waves nearly in phase, adding roughly $+6.02\ \mathrm{dB}$ without in-band comb notches. Elevating the array to height $h$ (e.g., $h=2\ \mathrm{cm}$) creates a $2h$ round-trip path for overhead waves and carves evenly spaced deep notches at odd half-wave frequencies $f=(2k+1)c/(4h)$ ($k=0,1,2,\dots$, starting at $f_{\mathrm{notch}}=c/(4h)\approx4.29\ \mathrm{kHz}$)—resembling the teeth of a comb, hence **comb filtering**—which shift with elevation.
 - **MEMS acoustic-port Helmholtz resonance**: Acoustic ports into a MEMS front cavity act as miniature Helmholtz resonators. **Short straight front-cavity ports typically resonate around $8\text{--}15\ \mathrm{kHz}$, whereas elongated narrow sound ducts or compliant elastomer boots pull the resonance down into $3\text{--}8\ \mathrm{kHz}$**, creating multi-decibel gain peaks and steep phase shifts. Unit-to-unit scatter in glue thickness, dust-mesh damping, or port alignment shifts these peaks and worsens high-frequency mismatch. The full hardware acoustic-cavity model, waterproof ePTFE membranes, and mechanical isolation are developed centrally in [Chapter 10 §10.2](10_engineering-practice.md#sec-10-2), while low-frequency gasket micro-leaks appear in §3.4.4 and [E03-18](#e03-18).
 
 <a name="sec-3-4-3"></a>
@@ -974,7 +1035,7 @@ Check three directions for a $2\ \mathrm{mm}$ offset along $+x$ (reference exact
 
 Calibrating 3D microphone positions follows two tracks:
 
-- **Anchor-based geometric calibration**: Playing calibration sounds from known directions $\vec u_q$ ($q=1,\dots,Q$) lets multichannel TDOAs invert for baseline $\vec b$. Even with an unknown constant hardware capture delay $\delta_t$, stacking equivalent path offset $\ell_t=c\delta_t$ into $\vec p_{\mathrm{cal}}=(\vec b^\top,\ell_t)^\top$ and direction rows into $\mathbf U\in\mathbb{R}^{Q\times3}$ yields the dimensionless augmented linear calibration model:
+- **Anchor-based geometric calibration**: Playing calibration sounds from known directions $\vec u_q$ ($q=1,\dots,Q$) lets multichannel TDOAs invert for baseline $\vec b$. Even with an unknown constant hardware capture delay $\delta_t$, stacking equivalent path offset $\ell_t=c\delta_t$ into $\vec p_{\mathrm{cal}}=(\vec b^\top,\ell_t)^\top$ and direction rows into $\mathbf U\in\mathbb{R}^{Q\times3}$ yields a dimensionless augmented linear model (multiplying $\delta_t$ by $c$ converts seconds to meters for numerical scaling so all columns of $\mathbf D$ stay in $[-1,1]$ instead of mixing units $343\times$ apart):
 
   $$\begin{aligned}
   \tau_q&=-\frac{\vec u_q^\top\vec b}{c}+\delta_t,\qquad

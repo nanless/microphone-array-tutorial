@@ -29,6 +29,8 @@ $$a_m(f,\theta)=e^{+\mathrm{j}2\pi f(m-1)d\sin\theta/c}.\tag{5-2}$$
 
 Single-bin derivations below suppress $(k,\ell)$ or $f$. Because Eq. (5-1) fixes the conjugate inner product $y=\vec w^H\vec x$, the complex coefficient actually multiplying channel observation $x_m$ is $w_m^*$: for equal-weight delay-and-sum $\vec w=\vec a/M$, $w_m^*=a_m^*/M$ exactly cancels the phase advance of $a_m$. Every sign and conjugation rule in this chapter strictly obeys this convention.
 
+Writing the complex multiplier in polar form as $w_m^*=|w_m|e^{-\mathrm j\angle w_m}$ turns every complex product in Eq. (5-1) into a concrete acoustic operation: magnitude $|w_m|$ adjusts the volume of microphone $m$, phase $-\angle w_m$ shifts that channel's waveform forward or backward in phase, and the $M$ scaled, phase-shifted signals are then summed. Along the look direction, waves align crest-to-crest and add constructively; along an interference direction, shifting two channels $180^\circ$ out of phase collides crests with troughs to cancel them. Throughout the rest of this chapter, read any complex weight vector $\vec w$ through this physical lens: adjust volume by $|w_m|$, shift phase by $-\angle w_m$, and sum.
+
 The first half (§§5.2–5.5) develops constrained minimum-variance beamforming: Delay-and-Sum (DSB), Superdirective, and Minimum Variance Distortionless Response (MVDR) build a unified core, which §5.5 extends to multi-constraint LCMV before connecting to Speech Distortion Weighted Multichannel Wiener Filtering (SDW-MWF, §5.5.1) and time-domain Frost updates (§5.5.2).
 
 The second half (§§5.6–5.9) covers the Generalized Sidelobe Canceler (GSC), post-filtering, spherical-harmonics 3D beamforming, and neural mask-guided architectures including Generalized Eigenvalue (GEV) beamforming.
@@ -51,7 +53,7 @@ Practical acoustic backgrounds are decomposed into three canonical spatial corre
 
 - **Spatially white noise**: models microphone or preamplifier self-noise when channels have equal noise power and are uncorrelated, giving $\mathbf R_{vv}=\phi_v\mathbf I$. If self-noise is the only unwanted component, the total interference-plus-noise covariance is $\mathbf R_{nn}=\mathbf R_{vv}$. White Noise Gain (WNG) quantifies the beamformer's sensitivity to that noise. Wind produces pressure fluctuations that may remain correlated between nearby microphones, depending on spacing and frequency. See the example in [Chapter 14 §14.8](14_spatial-wearable-arrays.md#sec-14-8).
 - **Isotropic diffuse noise**: represents late room reverberation or ambient background mixed uniformly across directions via repeated wall reflections, $\mathbf R_{\mathrm{diff}}=\phi_d\mathbf\Gamma$. As proved by spherical integration in [Chapter 0 §0.5.4](00_math-foundations.md#sec-0-5-4) Eq. (0-44), the normalized 3D spherically isotropic spatial coherence matrix has entries $[\mathbf\Gamma]_{ij}=\operatorname{sinc}(2fd_{ij}/c)$ with $\operatorname{sinc}(x)=\sin(\pi x)/(\pi x)$. At low frequencies and small spacings $[\mathbf\Gamma]_{ij}\to 1$ (highly in-phase across sensors, enabling compact differential arrays); at half-wavelength multiples $[\mathbf\Gamma]_{ij}=0$; and at high frequencies or wide spacings $\mathbf\Gamma\to\mathbf I$. For a 2D cylindrical diffuse field confined to the horizontal plane, the coherence becomes $J_0(2\pi fd_{ij}/c)$ ([Habets and Gannot, *JASA*, 2008](https://israelcohen.com/wp-content/uploads/2018/05/JASA_Nov2008.pdf)).
-- **Directional point interference**: represents a competing talker or another localized source. A single point interferer contributes a rank-$1$ term $\phi_i\vec a(\theta_i)\vec a^H(\theta_i)$. An adaptive beamformer can use the interchannel phase relationships to attenuate the interferer. At a finite interference-to-noise ratio, MVDR may leave a small response at the interference direction, as [Exercise E05-02](#e05-02) shows.
+- **Directional point interference**: represents a competing talker or another localized source. A single point interferer contributes a rank-$1$ term $\phi_i\vec a(\theta_i)\vec a^H(\theta_i)$: for a two-microphone pair with inter-sensor phase difference $\psi_i=2\pi f d\sin\theta_i/c$, this outer product expands explicitly to $\phi_i\begin{bmatrix}1&e^{-\mathrm j\psi_i}\\e^{+\mathrm j\psi_i}&1\end{bmatrix}$. Its second row is simply the first row times the constant $e^{+\mathrm j\psi_i}$ (rank $1$), reflecting a locked phase relation across sensors that can be wiped out completely by phase-rotating and subtracting the second channel; by contrast, spatially white noise $\phi_v\mathbf I_2=\begin{bmatrix}\phi_v&0\\0&\phi_v\end{bmatrix}$ has all zero off-diagonals (full rank $2$), so independent channel fluctuations cannot be canceled by any linear combination. At a finite interference-to-noise ratio, MVDR may leave a small response at the interference direction, as [Exercise E05-02](#e05-02) shows.
 
 Following [Chapter 2 §§2.6.3–2.6.4](02_basics-signal-model.md#sec-2-6-3), the White Noise Gain (WNG) and diffuse-field Directivity Factor $Q$ (and Directivity Index, DI) of any weight $\vec w$ for desired steering vector $\vec a$ are
 
@@ -70,7 +72,7 @@ $$\begin{aligned}
 &\qquad=\vec w^H\mathbf\Gamma\vec w,
 \end{aligned}$$
 
-whose bracketed $(i,j)$ entry is precisely $\frac{1}{4\pi}\int_{4\pi}e^{\mathrm j\kappa\vec u(\Omega)^\top(\vec r_i-\vec r_j)}\,\mathrm{d}\Omega=\operatorname{sinc}(2fd_{ij}/c)=[\mathbf\Gamma]_{ij}$ ([Chapter 0 §0.5.4](00_math-foundations.md#sec-0-5-4) Eq. (0-44)).
+whose bracketed $(i,j)$ entry is precisely $\frac{1}{4\pi}\int_{4\pi}e^{\mathrm j\kappa\vec u(\Omega)^\top(\vec r_i-\vec r_j)}\,\mathrm{d}\Omega=\operatorname{sinc}(2fd_{ij}/c)=[\mathbf\Gamma]_{ij}$ ([Chapter 0 §0.5.4](00_math-foundations.md#sec-0-5-4) Eq. (0-44)), where $\kappa=2\pi f/c=2\pi/\lambda$ is the acoustic wavenumber, $\vec r_i,\vec r_j\in\mathbb R^3$ are the 3D positions of microphones $i$ and $j$, and $d_{ij}=\|\vec r_i-\vec r_j\|_2$ is their spacing.
 
 **Term-by-term reading (Eq. 5-3)**:
 
@@ -109,11 +111,12 @@ Take two omnidirectional microphones spaced by $d=4\ \mathrm{cm}$ at $f=1\ \math
 
 1. Geometric delay $\Delta\tau=d\sin 30^\circ/c=0.02/343\approx 58.3\ \mu\mathrm{s}$, propagation phase shift $\Delta\phi=2\pi f\Delta\tau\approx 0.366\ \mathrm{rad}$ ($21.0^\circ$);
 2. Mic 2 arrives first, $\tau_{21}=-58.3\ \mu\mathrm{s}$, giving steering vector $\vec a=[1,\,e^{+\mathrm{j}0.366}]^\top$ and DSB weights $\vec w_{\mathrm{DSB}}=\vec a/2$, verifying $\vec w_{\mathrm{DSB}}^H\vec a=1$;
-3. In $y=\vec w^H\vec x$, Mic 2 is multiplied by $w_2^*=0.5e^{-\mathrm{j}0.366}$ (delaying it by $58.3\ \mu\mathrm{s}$) for in-phase addition; under i.i.d. equal-variance white noise, target power stays $1$ while noise power halves to $0.5^2+0.5^2=0.5$, lifting output SNR by $10\log_{10}2\approx 3.01\ \mathrm{dB}$.
+3. In $y=\vec w^H\vec x$, Mic 2 is multiplied by $w_2^*=0.5e^{-\mathrm{j}0.366}$ (delaying it by $58.3\ \mu\mathrm{s}$) for in-phase addition; under i.i.d. equal-variance white noise, target power stays $1$ while noise power halves to $0.5^2+0.5^2=0.5$, lifting output SNR by $10\log_{10}2\approx 3.01\ \mathrm{dB}$;
+4. **Why does an off-axis sound get quieter?** Suppose another $1\ \mathrm{kHz}$ wave arrives from opposite endfire $\theta=-90^\circ$ (wavelength $\lambda=c/f=0.343\ \mathrm{m}$): it reaches Mic 1 first and Mic 2 later with propagation phase $2\pi d\sin(-90^\circ)/\lambda\approx -0.733\ \mathrm{rad}$ ($-42.0^\circ$). Adding Mic 2's fixed weight shift $-0.366\ \mathrm{rad}$ opens the residual angle between the two length-$0.5$ phasors to $-1.099\ \mathrm{rad}$ ($-63.0^\circ$), shrinking their resultant length to $|0.5+0.5e^{-\mathrm j 1.099}|=\cos(1.099/2)\approx 0.853$ ($-1.38\ \mathrm{dB}$). Attenuation is modest only because $d=4\ \mathrm{cm}$ is far below half a wavelength ($17.15\ \mathrm{cm}$); widening spacing to $d=\lambda/2$ with broadside steering $0^\circ$ ($\vec w=[0.5,0.5]^\top$) makes an endfire $+90^\circ$ interferer arrive exactly $180^\circ$ out of phase ($\vec a=[1,-1]^\top$), canceling identically to zero.
 
 #### Array Factor, Sidelobes, and the White-Noise Gain Ceiling
 
-Letting $\psi=(2\pi d/\lambda)(\sin\theta-\sin\theta_0)$ be the residual adjacent-element phase difference, the finite geometric series in [Chapter 2 §§2.6.1–2.6.5](02_basics-signal-model.md#sec-2-6-1) gives the unit-response DSB ULA beampattern:
+With wavelength $\lambda=c/f$ and residual adjacent-element phase difference $\psi=(2\pi d/\lambda)(\sin\theta-\sin\theta_0)$, the finite geometric series in [Chapter 2 §§2.6.1–2.6.5](02_basics-signal-model.md#sec-2-6-1) gives the unit-response DSB ULA beampattern:
 
 $$B_{\mathrm{DSB}}(\psi)=e^{\mathrm{j}(M-1)\psi/2}\frac{\sin(M\psi/2)}{M\sin(\psi/2)}.\tag{5-5}$$
 
@@ -142,6 +145,8 @@ $$\begin{aligned}
 \mathbf\Gamma^{-1}\vec a.
 \end{aligned}\tag{5-6}$$
 
+The physical intuition behind Eq. (5-6) fits in three sentences: at low frequencies where wavelength far exceeds sensor spacing, diffuse noise arrives nearly in phase at adjacent microphones; superdirective weights subtract channels with large, nearly opposite coefficients to wipe out that common-mode diffuse noise while exploiting the tiny endfire travel-time difference to rebuild unit target gain; yet independent sensor self-noise cannot cancel across channels, so those large opposing weights amplify electronic white noise quadratically.
+
 As $f\to 0$ or spacing vanishes, $\mathbf\Gamma\to\vec 1\vec 1^\top$ degenerates into a rank-$1$ singular matrix. In the small-spacing limit $d/\lambda\to 0$, **Uzkov's theorem (1946)** proves that an $M$-element isotropic ULA steered to **endfire** ($\theta_0=\pm 90^\circ$) in a 3D spherical diffuse field approaches maximum directivity factor $Q_{\max}=M^2$, or $\mathrm{DI}_{\max}=20\log_{10}M\ \mathrm{dB}$ (for instance, $Q_{\max}=4\leftrightarrow 6.02\ \mathrm{dB}$ for a 2-mic hypercardioid).
 
 **[★★★ Specialized]** Legendre orthogonality proof of Uzkov's bound: define the endfire axial angle $\varphi\in[0,\pi]$ measured from the steered endfire axis ($\varphi=0$ front endfire, $\varphi=\pi$ rear). As $d/\lambda\to 0$, finite differences along an $M$-element endfire ULA synthesize all degree-$\le(M-1)$ polynomials in $\cos\varphi$, expanding as $D(\varphi)=\sum_{l=0}^{M-1}c_l P_l(\cos\varphi)$ (spherical orthogonality in [Appendix C §§18.6.2–18.6.3](18_appendix-advanced-math.md#sec-18-6-2)).
@@ -164,8 +169,8 @@ Note that **broadside limits sit far below $M^2$** (a symmetric 2-mic broadside 
 **Inputs and convention**: A compact $2$-mic ULA at $d=0.05\lambda$, with 3D spherical diffuse coherence $\rho=\operatorname{sinc}(0.1)\approx 0.9836316$; intermediates kept in double precision, displayed to four decimals.
 
 1. **Ill-conditioning of $\mathbf\Gamma$**: $\det\mathbf\Gamma=1-\rho^2\approx 0.0325$, eigenvalues $1.9836$ and $0.0164$ (condition number $\kappa_2\approx 121$), and $\mathbf\Gamma^{-1}\approx\begin{bmatrix}30.80&-30.29\\-30.29&30.80\end{bmatrix}$.
-2. **Broadside degeneration ($\theta_0=0^\circ$)**: $\vec a_0=[1,1]^\top$ is already a symmetric eigenvector of $\mathbf\Gamma$, so $\vec w_{\mathrm{SD}}=[0.5,0.5]^\top=\vec w_{\mathrm{DSB}}$, giving $\mathrm{WNG}_{\mathrm{dB}}\approx +3.01\ \mathrm{dB}$ and $Q=2/(1+\rho)\approx 1.008$ ($\mathrm{DI}\approx +0.04\ \mathrm{dB}$).
-3. **Endfire solution ($\theta_0=90^\circ$)**: $\psi=0.1\pi\approx 0.3142\ \mathrm{rad}$, $\vec a=[1,\,0.9511+0.3090\mathrm{j}]^\top$; denominator $Q=\vec a^H\mathbf\Gamma^{-1}\vec a\approx 3.9737$, giving $\vec w_{\mathrm{SD}}\approx[0.5000-2.3559\mathrm{j},\,-0.2525+2.3951\mathrm{j}]^\top$ ($|w_1|=|w_2|\approx 2.41$).
+2. **Broadside degeneration ($\theta_0=0^\circ$)**: a broadside target arrives simultaneously at both sensors ($\vec a_0=[1,1]^\top$), sharing the exact in-phase signature of low-frequency diffuse noise; subtracting the two channels would cancel the target right along with the noise, leaving no way to extract extra directivity. Algebraically, $\vec a_0$ is already a symmetric eigenvector of $\mathbf\Gamma$, so $\vec w_{\mathrm{SD}}=[0.5,0.5]^\top=\vec w_{\mathrm{DSB}}$, giving $\mathrm{WNG}_{\mathrm{dB}}\approx +3.01\ \mathrm{dB}$ and $Q=2/(1+\rho)\approx 1.008$ ($\mathrm{DI}\approx +0.04\ \mathrm{dB}$).
+3. **Endfire solution ($\theta_0=90^\circ$)**: $\psi=0.1\pi\approx 0.3142\ \mathrm{rad}$, $\vec a=[1,\,0.9511+0.3090\mathrm{j}]^\top$; computing the intermediate vector $\vec v=\mathbf\Gamma^{-1}\vec a\approx[1.9869-9.3616\mathrm j,\,-1.0033+9.5174\mathrm j]^\top$ and normalization denominator $Q=\vec a^H\vec v\approx 3.9737$ gives $\vec w_{\mathrm{SD}}=\vec v/Q\approx[0.5000-2.3559\mathrm{j},\,-0.2525+2.3951\mathrm{j}]^\top$ ($|w_1|=|w_2|\approx 2.41$).
 4. **Large-number cancellation mechanism**: $w_1^*a_1\approx 0.5000+2.3559\mathrm{j}$ and $w_2^*a_2\approx 0.5000-2.3559\mathrm{j}$ rely on huge opposite imaginary parts canceling to yield unit response $1$.
 5. **Evaluating $\mathrm{WNG}_{\mathrm{dB}}$ and $\mathrm{DI}$**: $\|\vec w_{\mathrm{SD}}\|_2^2\approx 11.60\implies\mathrm{WNG}_{\mathrm{dB}}\approx\mathbf{-10.6\ dB}$, buying $Q\approx 3.9737\implies\mathrm{DI}\approx +5.99\ \mathrm{dB}$ (hugging the $6.02\ \mathrm{dB}$ two-mic ceiling). By comparison, endfire DSB achieves $\mathrm{WNG}_{\mathrm{dB}}=+3.01\ \mathrm{dB}$ and $\vec w_{\mathrm{DSB}}^H\mathbf\Gamma\vec w_{\mathrm{DSB}}=(1+\rho\cos 0.1\pi)/2\approx 0.9677\implies Q\approx 1.033$, i.e., **$\mathrm{DI}\approx +0.14\ \mathrm{dB}$**.
 6. **Gain-mismatch amplification**: a $+1\%$ amplitude error on Mic 2 ($\vec a_{\mathrm{mis}}=[1,1.01e^{+\mathrm{j}0.3142}]^\top$) shifts the superdirective output to $1.0050-0.0236\mathrm{j}$—a $2.41\%$ error, nearly $5\times$ DSB's $0.5\%$ deviation (tight bound in [E05-03](#e05-03)).
@@ -192,7 +197,7 @@ Before deployment, run four routine checks on computed weights: (i) $\mathrm{WNG
 
 #### 5.3.1 Differential Microphone Arrays: From First-Order Cardioid to Higher-Order Designs
 
-Earbuds, smart glasses, and compact speakers frequently employ **Differential Microphone Arrays (DMAs)** that combine tightly spaced subtraction, internal delay, and frequency equalization to synthesize spatial-gradient patterns. Consider an endfire pair along the $x$ axis separated by $d$: front Mic 1 at $x=0$ and rear Mic 2 at $x=d$, with **front look direction along $-x$** (a front wave reaches Mic 1 first and Mic 2 later). Measuring axial angle $\varphi\in[0,\pi]$ from $-x$ ($\varphi=0$ front, $\varphi=180^\circ$ rear along $+x$), the propagation delay at Mic 2 relative to Mic 1 is $\tau_p(\varphi)=(d/c)\cos\varphi$.
+Earbuds, smart glasses, and compact speakers frequently employ **Differential Microphone Arrays (DMAs)** that combine tightly spaced subtraction, internal delay, and frequency equalization to synthesize spatial-gradient patterns. Consider an endfire pair along the $x$ axis separated by $d$: front Mic 1 at $x=0$ and rear Mic 2 at $x=d$, with **front look direction along $-x$** (a front wave reaches Mic 1 first and Mic 2 later). Measuring axial angle $\varphi\in[0,\pi]$ from $-x$ ($\varphi=0$ front, $\varphi=180^\circ$ rear along $+x$), its relation to §5.1's broadside azimuth $\theta\in[-90^\circ,+90^\circ]$ is simply $\varphi=90^\circ+\theta$, so $\cos\varphi=-\sin\theta$ and the propagation delay at Mic 2 relative to Mic 1 is $\tau_p(\varphi)=(d/c)\cos\varphi=-d\sin\theta/c$, matching $\tau_{21}$'s sign convention identically.
 
 **Time-domain wave-packet intuition (why a $44\ \mu\mathrm s$ delay blocks rear noise)**: On a typical earbud pair spaced by $d=1.5\ \mathrm{cm}$ ($c=343\ \mathrm{m/s}$), sound takes $T=d/c\approx 43.7\ \mu\mathrm s$ ($\approx 44\ \mu\mathrm s$) to cross between microphones. A first-order cardioid forms $y(t)=x_1(t)-x_2(t-T)$, delaying the rear mic by another $44\ \mu\mathrm s$ before subtracting:
 
@@ -201,7 +206,7 @@ Earbuds, smart glasses, and compact speakers frequently employ **Differential Mi
 
 Generalizing to an adjustable internal delay ratio, set $y(t)=x_1(t)-g\,x_2(t-\tau)$ with gain $g=1$, internal delay $\tau=\alpha T$ ($T=d/c$, dimensionless delay ratio $\alpha\in[0,1]$), and acoustic wavenumber $\kappa=\omega/c=2\pi f/c=2\pi/\lambda$ ($\omega=2\pi f$).
 
-Expanding $1-e^{-\mathrm{j}\kappa d(\alpha+\cos\varphi)}\approx\mathrm{j}\kappa d(\alpha+\cos\varphi)$ for $\kappa d\ll 1$ and normalizing on-axis gain at $\varphi=0$ gives the closed-form first-order DMA frequency response, frequency-invariant low-frequency pattern, and spherical diffuse directivity factor ([Elko and Pong, *ICASSP*, 1997](https://doi.org/10.1109/ICASSP.1997.599609)):
+For $\kappa d\ll 1$, write the small phase angle $x=\omega[\tau+\tau_p(\varphi)]=\kappa d(\alpha+\cos\varphi)$ and expand $e^{-\mathrm jx}=1-\mathrm jx+\mathcal O(x^2)$, which rearranges directly to $1-e^{-\mathrm jx}\approx +\mathrm jx$. Substituting and normalizing on-axis gain at $\varphi=0$ gives the closed-form first-order DMA frequency response, frequency-invariant low-frequency pattern, and spherical diffuse directivity factor ([Elko and Pong, *ICASSP*, 1997](https://doi.org/10.1109/ICASSP.1997.599609)):
 
 $$\begin{aligned}
 H(\omega,\varphi)&=1-g\,e^{-\mathrm{j}\omega[\tau+\tau_p(\varphi)]}\\
@@ -229,7 +234,7 @@ $$\begin{aligned}
 &=\frac{\alpha^2+\alpha+1/3}{\alpha^2-\alpha+1/3},
 \end{aligned}$$
 
-sets $2(1/3-\alpha^2)=0$, yielding the **supercardioid** $\alpha=1/\sqrt 3$ with linear $\mathrm{FBR}=7+4\sqrt 3\approx 13.928$ ($11.44\ \mathrm{dB}$). The four canonical first-order patterns compare as follows:
+applying the quotient rule sets its numerator $(2\alpha+1)(\alpha^2-\alpha+1/3)-(\alpha^2+\alpha+1/3)(2\alpha-1)=2(1/3-\alpha^2)=0$, yielding the **supercardioid** $\alpha=1/\sqrt 3$ with linear $\mathrm{FBR}=7+4\sqrt 3\approx 13.928$ ($11.44\ \mathrm{dB}$). The four canonical first-order patterns compare as follows:
 
 | First-Order Pattern | Delay Ratio $\alpha$ | Null Axial Angle $\varphi_{\mathrm{null}}$ | Spherical Directivity $Q$ | Directivity Index $\mathrm{DI}$ | Primary Design Criterion |
 |---|---:|---:|---:|---:|---|
@@ -240,7 +245,7 @@ sets $2(1/3-\alpha^2)=0$, yielding the **supercardioid** $\alpha=1/\sqrt 3$ with
 
 ![Figure 145: First- and second-order DMA polar patterns and low-frequency equalization white-noise penalty](../figures_en/fig145_dma_patterns_eq_cost.png)
 
-**How to read Figure 145**: Panel `(a)` compares dipole, hypercardioid, supercardioid, cardioid, and second-order cardioid polar patterns (its legend uses normalized weight $\alpha_1=\alpha/(1+\alpha)$, matching $\alpha=0,1/3,1/\sqrt 3,1$ and nulls at $90^\circ,109.47^\circ,125.26^\circ,180^\circ$). Panel `(b)` quantifies the $d=1.5\ \mathrm{cm}$ low-frequency penalty: flattening the first- and second-order slopes drops $200\ \mathrm{Hz}$ WNG to $-22.8\ \mathrm{dB}$ and $-47.4\ \mathrm{dB}$, far below the $-10\ \mathrm{dB}$ warning line and $+3.0\ \mathrm{dB}$ DSB baseline.
+**How to read Figure 145**: Panel `(a)` compares dipole, hypercardioid, supercardioid, cardioid, and second-order cardioid polar patterns; its legend rewrites $D(\varphi)$ as a convex mix of omnidirectional and dipole terms $D(\varphi)=\alpha_1+(1-\alpha_1)\cos\varphi$ with normalized omnidirectional weight $\alpha_1=\alpha/(1+\alpha)$, matching $\alpha=0,1/3,1/\sqrt 3,1$ ($\alpha_1=0,0.25,0.366,0.50$) and nulls at $90^\circ,109.47^\circ,125.26^\circ,180^\circ$. Panel `(b)` quantifies the $d=1.5\ \mathrm{cm}$ low-frequency penalty: flattening the first- and second-order slopes drops $200\ \mathrm{Hz}$ WNG to $-22.8\ \mathrm{dB}$ and $-47.4\ \mathrm{dB}$, far below the $-10\ \mathrm{dB}$ warning line and $+3.0\ \mathrm{dB}$ DSB baseline.
 
 Four physical effects dominate real-world first-order DMA deployment:
 
@@ -251,7 +256,7 @@ Four physical effects dominate real-world first-order DMA deployment:
     &=2\pi^2(1+\alpha)^2\left(\frac{d}{\lambda}\right)^2.
     \end{aligned}$$
 
-    Flattening on-axis response to unity with a $1/(\mathrm{j}\omega)$ integrator therefore boosts uncorrelated self-noise power as $1/G_{\mathrm{WNG}}\propto 1/f^2$—a $4\times$ ($+6\ \mathrm{dB}$) jump per descending octave, requiring gain capping and high-pass roll-off near $100$–$150\ \mathrm{Hz}$.
+    Flattening on-axis response to unity with a $1/(\mathrm{j}\omega)$ integrator therefore boosts uncorrelated self-noise power as $1/G_{\mathrm{WNG}}\propto 1/f^2$—a $4\times$ ($+6\ \mathrm{dB}$) jump per descending octave, requiring gain capping and high-pass roll-off near $100$–$150\ \mathrm{Hz}$. Crucially, **white-noise SNR already falls into a trough before equalization**: small-spacing subtraction cancels nearly in-phase low-frequency speech down to $\propto f$ while preserving uncorrelated sensor noise intact, and the equalizer simply lifts both the shrunken voice and the self-noise floor together by the same factor, making low-frequency hiss audible.
 
     Crucially, this interacts with the low-frequency $1/f$ MEMS flicker noise introduced in [Chapter 1 §1.1.5](01_problem-definition.md#sec-1-1-5): when $d\ll\lambda$, subtraction attenuates low-frequency speech $\propto f$, equalization boosts power $\propto 1/f^2$, and multiplying by a MEMS $1/f$ floor produces an output self-noise PSD climbing as **$1/f^3$**.
 
@@ -262,13 +267,22 @@ Four physical effects dominate real-world first-order DMA deployment:
     $$\frac{\partial}{\partial r}\!\left(\frac{e^{-\mathrm{j}\kappa r}}{r}\right)
     =-\left(\mathrm{j}\kappa+\frac{1}{r}\right)\frac{e^{-\mathrm{j}\kappa r}}{r}.$$
 
-    For an on-axis source, reference both responses to the pressure at the nearer microphone. With $d\ll r$ and $\kappa d\ll1$, the internal delay ratio $\alpha$ gives $H_{\mathrm{near}}\approx d[\mathrm{j}\kappa(1+\alpha)+1/r]$. The far-field response is $H_{\mathrm{far}}\approx\mathrm{j}\kappa d(1+\alpha)$, giving a magnitude ratio of about $\sqrt{1+1/[\kappa r(1+\alpha)]^2}$. At $f=100\ \mathrm{Hz}$ and $r=0.1\ \mathrm m$, this is $14.89\ \mathrm{dB}$ for a dipole ($\alpha=0$) and $9.27\ \mathrm{dB}$ for a cardioid ($\alpha=1$).
+    For an on-axis source at distance $r$ from front Mic 1 and $r+d$ from rear Mic 2, referencing pressure to front Mic 1 gives rear-to-front spherical-wave ratio $\frac{r}{r+d}e^{-\mathrm j\kappa d}=\frac{1}{1+d/r}e^{-\mathrm j\kappa d}$. Applying internal delay $\tau=\alpha d/c$ before subtracting and expanding to first order for $d\ll r$ and $\kappa d\ll 1$ ($\frac{1}{1+d/r}\approx 1-d/r$, $e^{-\mathrm j\kappa d(1+\alpha)}\approx 1-\mathrm j\kappa d(1+\alpha)$) yields:
+
+    $$\begin{aligned}
+    H_{\mathrm{near}}
+    &=1-\frac{1}{1+d/r}e^{-\mathrm j\kappa d(1+\alpha)}\\
+    &\approx 1-\!\left(1-\frac{d}{r}\right)\!\bigl(1-\mathrm j\kappa d(1+\alpha)\bigr)\\
+    &\approx d\!\left[\mathrm j\kappa(1+\alpha)+\frac{1}{r}\right].
+    \end{aligned}$$
+
+    Because internal delay $\tau=\alpha d/c$ shifts only the rear channel's phase (producing $\mathrm j\kappa(1+\alpha)$) without altering spherical geometric spreading $1/(1+d/r)$, the real $1/r$ term does not carry $1+\alpha$. Comparing against far-field response $H_{\mathrm{far}}\approx\mathrm{j}\kappa d(1+\alpha)$ gives a magnitude boost ratio of about $\sqrt{1+1/[\kappa r(1+\alpha)]^2}$. At $f=100\ \mathrm{Hz}$ and $r=0.1\ \mathrm m$, this is $14.89\ \mathrm{dB}$ for a dipole ($\alpha=0$) and $9.27\ \mathrm{dB}$ for a cardioid ($\alpha=1$).
 
     The proximity effect offsets part of the $+6\ \mathrm{dB/oct}$ roll-off and makes bass response sensitive to mouth distance. In a reverberant room, strong early reflections arriving in the main lobe can also reduce effective DI below the free-field value.
 
 3. **MEMS gasket leakage destroying the cardioid null (production pitfall)**: On a compact $d=1\ \mathrm{cm}$ earbud at $200\ \mathrm{Hz}$, true acoustic phase difference $\kappa d$ is only $2.10^\circ$. A microscopic silicone gasket leak acts as a high-pass acoustic vent and easily adds $3^\circ$–$15^\circ$ of parasitic phase shift—larger than the acoustic path itself. At $\delta\phi=+5^\circ$, the rear $180^\circ$ gain rises to $1.19\times$ ($+1.52\ \mathrm{dB}$) above the nominal unit front gain while the actual front response drops to $0.191$, making **the rear $15.90\ \mathrm{dB}$ louder than the front** and inverting the cardioid into a rear-facing pickup (exact derivation in [E05-16](#e05-16)). Mass-produced DMAs therefore require airtight seal screening and low-frequency phase pairing.
 
-4. **Single-frequency check and higher-order trade-offs**: for $d=2\ \mathrm{cm}$, $c=343\ \mathrm{m/s}$, and cardioid $\alpha=1$ ($T\approx 58.31\ \mu\mathrm{s}$), at $500\ \mathrm{Hz}$ nominal on-axis magnitude is $|H_f|=2|\sin(\kappa d)|\approx 0.3643$, equalized $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(|H_f|^2/2)\approx -11.78\ \mathrm{dB}$, and $1\%$ gain mismatch fills the rear null to $-31.23\ \mathrm{dB}$ (normalized to nominal on-axis gain); at $\kappa d=\pi$ ($\approx 8.58\ \mathrm{kHz}$) on-axis comb cancellation sets the upper band edge.
+4. **Single-frequency check and higher-order trade-offs**: for $d=2\ \mathrm{cm}$, $c=343\ \mathrm{m/s}$, and cardioid $\alpha=1$ ($T\approx 58.31\ \mu\mathrm{s}$), raw on-axis response $H_f=H(\omega,0)=1-e^{-\mathrm j 2\kappa d}=2\mathrm j e^{-\mathrm j\kappa d}\sin(\kappa d)$ has exact magnitude $|H_f|=2|\sin(\kappa d)|$; at $500\ \mathrm{Hz}$ ($\kappa d\approx 0.1832\ \mathrm{rad}$), $|H_f|\approx 0.3643$, equalized $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(|H_f|^2/2)\approx -11.78\ \mathrm{dB}$, and $1\%$ gain mismatch fills the rear null to $-31.23\ \mathrm{dB}$ (normalized to nominal on-axis gain); at $\kappa d=\pi$ ($\approx 8.58\ \mathrm{kHz}$) on-axis comb cancellation sets the upper band edge.
 
     Cascading $N$-th-order differentials (e.g., second-order hypercardioid $Q_{\max}=9\leftrightarrow 9.54\ \mathrm{dB}$) shrinks unequalized low-frequency on-axis gain to $\mathcal O((\kappa d)^N)$, scaling equalized white-noise power as $(\lambda/d)^{2N}$ ($+6N\ \mathrm{dB/oct}$; see [Elko, 2004](https://doi.org/10.1007/1-4020-7769-6_2) and [Benesty and Chen, Springer, 2013](https://doi.org/10.1007/978-3-642-33753-6)). Practical compact arrays therefore split bands: first-order or DSB at very low frequencies, higher-order differential in midband, and conventional beamforming at high frequencies.
 
@@ -276,7 +290,11 @@ Four physical effects dominate real-world first-order DMA deployment:
 
 ### 5.4 Minimum Variance Distortionless Response (MVDR and MPDR)
 
-The Minimum Variance Distortionless Response (MVDR / Capon) beamformer plugs the measured or estimated $M\times M$ noise-plus-interference spatial covariance $\mathbf R_{nn}=\mathbb{E}[\vec n\vec n^H]$ directly into the distortionless power-minimization problem:
+DSB and superdirective arrays inspect geometry alone without knowing which direction in the room is currently noisy. The **Minimum Variance Distortionless Response (MVDR / Capon)** beamformer estimates the noise-plus-interference spatial covariance $\mathbf R_{nn}=\mathbb{E}[\vec n\vec n^H]$ directly from noise observations, giving the output noise power for any weight vector:
+
+$$\mathbb{E}\!\left[|\vec w^H\vec n|^2\right]=\mathbb{E}\!\left[(\vec w^H\vec n)(\vec w^H\vec n)^H\right]=\vec w^H\mathbb{E}[\vec n\vec n^H]\vec w=\vec w^H\mathbf R_{nn}\vec w.$$
+
+While holding unit response along the desired look direction ($\vec w^H\vec a(\theta_0)=1$), MVDR automatically suppresses every direction carrying actual interference power to minimize total output noise:
 
 $$\min_{\vec w}\;\vec w^H\mathbf R_{nn}\vec w,\qquad \text{s.t.}\;\vec w^H\vec a(\theta_0)=1.\tag{5-8}$$
 
@@ -319,7 +337,7 @@ Because $\mathbf R_{nn}\succ\mathbf 0$, equality holds if and only if $\Delta\ve
 
 **Contragredient whitening geometry**: Think of currency conversion: if you rescale an itemized bill (observation $\vec x$) from dollars to yen via exchange operator $\mathbf R_{nn}^{-1/2}$, unit-price weights ($\vec w$) must transform inversely by $\mathbf R_{nn}^{+1/2}$ so total spend $y=\vec w^H\vec x$ stays unchanged.
 
-Formally, with Hermitian square root $\mathbf R_{nn}^{1/2}$, define whitened observation $\tilde{\vec x}=\mathbf R_{nn}^{-1/2}\vec x$, whitened steering $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$, and the **contragredient** weight $\tilde{\vec w}=\mathbf R_{nn}^{+1/2}\vec w$:
+Formally, eigen-decomposing Hermitian positive-definite $\mathbf R_{nn}=\mathbf U\mathbf\Lambda\mathbf U^H$ (all eigenvalues positive) defines its Hermitian positive-definite square root $\mathbf R_{nn}^{1/2}=\mathbf U\mathbf\Lambda^{1/2}\mathbf U^H$ and inverse square root $\mathbf R_{nn}^{-1/2}=\mathbf U\mathbf\Lambda^{-1/2}\mathbf U^H$ (obeying $\mathbf R_{nn}^{1/2}\mathbf R_{nn}^{1/2}=\mathbf R_{nn}$). Define whitened observation $\tilde{\vec x}=\mathbf R_{nn}^{-1/2}\vec x$, whitened steering $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$, and the **contragredient** weight $\tilde{\vec w}=\mathbf R_{nn}^{+1/2}\vec w$. After whitening, the noise covariance becomes the identity $\mathbb E[\tilde{\vec n}\tilde{\vec n}^H]=\mathbf R_{nn}^{-1/2}\mathbf R_{nn}\mathbf R_{nn}^{-1/2}=\mathbf I$, turning the problem into minimizing $\|\tilde{\vec w}\|_2^2$ subject to $\tilde{\vec w}^H\tilde{\vec a}=\vec w^H\vec a=1$; by Cauchy–Schwarz ($1=|\tilde{\vec w}^H\tilde{\vec a}|^2\le\|\tilde{\vec w}\|_2^2\|\tilde{\vec a}\|_2^2$), the minimum norm holds if and only if $\tilde{\vec w}\propto\tilde{\vec a}$:
 
 $$\begin{aligned}
 y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
@@ -329,7 +347,7 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
 \iff \vec w\propto\mathbf R_{nn}^{-1}\vec a.
 \end{aligned}$$
 
-In whitened space the noise covariance is $\mathbf I$, so the optimal weight simply aligns collinearly with $\tilde{\vec a}$ (matched filtering), and mapping back yields $\vec w\propto\mathbf R_{nn}^{-1}\vec a$ (see Figure 96(a) below).
+In whitened space, the optimal weight aligns collinearly with $\tilde{\vec a}$ (matched filtering), and mapping back yields $\vec w\propto\mathbf R_{nn}^{-1}\vec a$ (see Figure 96(a) below).
 
 **Term-by-term reading (Eq. 5-9)**:
 
@@ -340,9 +358,11 @@ For spatially white noise $\mathbf R_{nn}=\sigma_n^2\mathbf I$ with $\sigma_n^2>
 
 **Essential distinction: MPDR vs. MVDR and target self-cancellation under mismatch (Van Trees, *Optimum Array Processing*, 2002)**
 
-When clean target-free segments are unavailable and one replaces $\mathbf R_{nn}$ in Eq. (5-9) with the **total observation covariance $\mathbf R_{xx}$**, the filter is termed **Minimum Power Distortionless Response (MPDR)**, $\vec w_{\mathrm{MPDR}}=\frac{\mathbf R_{xx}^{-1}\vec a}{\vec a^H\mathbf R_{xx}^{-1}\vec a}$. Assume uncorrelated zero-mean target and noise with true steering vector $\vec a_{\mathrm{true}}$ and source power $\phi_s$, so $\mathbf R_{xx}=\mathbf R_{nn}+\phi_s\vec a_{\mathrm{true}}\vec a_{\mathrm{true}}^H$.
+When clean target-free segments are unavailable and one replaces $\mathbf R_{nn}$ in Eq. (5-9) with the **total observation covariance $\mathbf R_{xx}$**, the filter is termed **Minimum Power Distortionless Response (MPDR)**, $\vec w_{\mathrm{MPDR}}=\frac{\mathbf R_{xx}^{-1}\vec a}{\vec a^H\mathbf R_{xx}^{-1}\vec a}$.
 
-Applying the Sherman–Morrison rank-$1$ inverse identity ([Chapter 0 §0.3.4](00_math-foundations.md#sec-0-3-4)) to expand $\mathbf R_{xx}^{-1}$, and defining $q_0=\vec a^H\mathbf R_{nn}^{-1}\vec a$, $q_t=\vec a_{\mathrm{true}}^H\mathbf R_{nn}^{-1}\vec a_{\mathrm{true}}$, and $r=\vec a^H\mathbf R_{nn}^{-1}\vec a_{\mathrm{true}}$, yields step by step:
+Before running the algebra, picture why MPDR fails so dramatically under tiny pointing errors: suppose the true talker stands at $+3^\circ$ while the distortionless constraint locks $0^\circ$ ($\vec w^H\vec a(0^\circ)=1$), which is just empty space. Because MPDR minimizes total output power in $\mathbf R_{xx}$, the louder the real talker speaks at $+3^\circ$, the more the optimizer treats that talker as the loudest interferer in the room—protecting empty space at $0^\circ$ while carving a deep null straight onto the talker at $+3^\circ$. The derivation below quantifies this **target self-cancellation**.
+
+Assume uncorrelated zero-mean target and noise with true steering vector $\vec a_{\mathrm{true}}$ and source power $\phi_s$, so $\mathbf R_{xx}=\mathbf R_{nn}+\phi_s\vec a_{\mathrm{true}}\vec a_{\mathrm{true}}^H$. Applying the Sherman–Morrison rank-$1$ inverse identity ([Chapter 0 §0.3.4](00_math-foundations.md#sec-0-3-4)) to expand $\mathbf R_{xx}^{-1}$, and defining $q_0=\vec a^H\mathbf R_{nn}^{-1}\vec a$, $q_t=\vec a_{\mathrm{true}}^H\mathbf R_{nn}^{-1}\vec a_{\mathrm{true}}$, and $r=\vec a^H\mathbf R_{nn}^{-1}\vec a_{\mathrm{true}}$ (because $\mathbf R_{nn}^{-1}$ is Hermitian, the reverse inner product equals $\vec a_{\mathrm{true}}^H\mathbf R_{nn}^{-1}\vec a=r^*$), yields step by step:
 
 $$\begin{aligned}
 \mathbf R_{xx}^{-1}
@@ -379,16 +399,16 @@ with equality **if and only if** $\vec a_{\mathrm{true}}=c\vec a$ (collinear):
 
 **Numerical check: how a $3^\circ$ pointing error causes MPDR self-cancellation at high SNR**
 
-Take a half-wavelength $2$-mic ULA ($d=\lambda/2$) in white noise $\mathbf R_{nn}=\mathbf I_2$, steered nominally to $0^\circ$ ($\vec a=[1,1]^\top$) while the true talker sits just **$3^\circ$** off-axis ($\phi_3=\pi\sin 3^\circ\approx 0.1644\ \mathrm{rad}$, $\vec a_{\mathrm{true}}=[1,e^{+\mathrm j\phi_3}]^\top$). Direct substitution yields $q_0=q_t=2$, $|r|=2\cos(\phi_3/2)\approx 1.9932$, and $\Delta_{\mathrm{CS}}=4\sin^2(\phi_3/2)\approx 0.0270$:
+Take a half-wavelength $2$-mic ULA ($d=\lambda/2$) in white noise $\mathbf R_{nn}=\mathbf I_2$, steered nominally to $0^\circ$ ($\vec a=[1,1]^\top$) while the true talker sits just **$3^\circ$** off-axis ($\phi_3=\pi\sin 3^\circ\approx 0.1644\ \mathrm{rad}$, $\vec a_{\mathrm{true}}=[1,e^{+\mathrm j\phi_3}]^\top$). Direct substitution yields $q_0=q_t=2$; factoring out the half-angle gives $r=1+e^{+\mathrm j\phi_3}=2e^{+\mathrm j\phi_3/2}\cos(\phi_3/2)$, so $|r|=2\cos(\phi_3/2)\approx 1.9932$ and $\Delta_{\mathrm{CS}}=4-4\cos^2(\phi_3/2)=4\sin^2(\phi_3/2)\approx 0.0270$:
 
 - **At $0\ \mathrm{dB}$ input SNR ($\phi_s=1$)**: $|\vec w_{\mathrm{MPDR}}^H\vec a_{\mathrm{true}}|=1.9932/(2+0.0270)\approx 0.983$ ($-0.15\ \mathrm{dB}$, virtually untouched);
 - **At $30\ \mathrm{dB}$ input SNR ($\phi_s=1000$)**: $|\vec w_{\mathrm{MPDR}}^H\vec a_{\mathrm{true}}|=1.9932/(2+26.97)\approx 0.0688$ (**$-23.25\ \mathrm{dB}$**)—just a $3^\circ$ steering error triggers over $23\ \mathrm{dB}$ of target self-cancellation in a quiet high-SNR scene!
 
 #### Worked Example 5-2: Numerical Derivation of a 2-Mic MVDR Beamformer
 
-**Inputs and convention**: Half-wavelength $2$-mic ULA ($d=\lambda/2$), target at $0^\circ$ ($\vec a_0=[1,1]^\top$), interferer at $+30^\circ$ ($\vec a_i=[1,+\mathrm{j}]^\top$, power $10$), per-mic white noise variance $1$ ($\mathrm{INR}=10\ \mathrm{dB}$).
+**Inputs and convention**: Half-wavelength $2$-mic ULA ($d=\lambda/2$), target at $0^\circ$ ($\vec a_0=[1,1]^\top$), interferer at $+30^\circ$ (adjacent phase shift $\pi\sin 30^\circ=\pi/2$, so $\vec a_i=[1,e^{+\mathrm j\pi/2}]^\top=[1,+\mathrm{j}]^\top$, power $10$), per-mic white noise variance $1$ ($\mathrm{INR}=10\ \mathrm{dB}$).
 
-1. **Covariance and inverse**: $\mathbf R_{nn}=10\vec a_i\vec a_i^H+\mathbf I=\begin{bmatrix}11&-10\mathrm{j}\\+10\mathrm{j}&11\end{bmatrix}$, $\det\mathbf R_{nn}=121-100=21$ (eigenvalues $21,1$, condition number $21$), $\mathbf R_{nn}^{-1}=\frac{1}{21}\begin{bmatrix}11&+10\mathrm{j}\\-10\mathrm{j}&11\end{bmatrix}$.
+1. **Covariance and inverse**: adding white noise to $10\vec a_i\vec a_i^H=10\begin{bmatrix}1&-\mathrm j\\+\mathrm j&1\end{bmatrix}$ gives $\mathbf R_{nn}=10\vec a_i\vec a_i^H+\mathbf I=\begin{bmatrix}11&-10\mathrm{j}\\+10\mathrm{j}&11\end{bmatrix}$, $\det\mathbf R_{nn}=121-100=21$ (eigenvalues $21,1$, condition number $21$), $\mathbf R_{nn}^{-1}=\frac{1}{21}\begin{bmatrix}11&+10\mathrm{j}\\-10\mathrm{j}&11\end{bmatrix}$.
 2. **Complex weights**: $\mathbf R_{nn}^{-1}\vec a_0=\frac{1}{21}[11+10\mathrm{j},\,11-10\mathrm{j}]^\top$, denominator $q=22/21$ (minimum residual total noise $1/q=21/22\approx 0.9545$), giving
 
 $$\begin{aligned}
@@ -416,7 +436,9 @@ $$\begin{aligned}
 
 #### Diagonal Loading, WNG Constraint, and LOCATA Real-Recording Comparison
 
-To guard robustness while suppressing interference, append a White Noise Gain floor $G_{\mathrm{WNG}}\ge G_{\min}$ alongside $\vec w^H\vec a=1$, i.e., $\|\vec w\|_2^2\le\delta=1/G_{\min}$. Feasibility requires $\delta\ge 1/\|\vec a\|_2^2$ ($\delta\ge 1/M$ for unit-modulus steering $\|\vec a\|_2^2=M$).
+To guard robustness while suppressing interference, append a White Noise Gain floor $G_{\mathrm{WNG}}\ge G_{\mathrm{WNG},\min}$ (written $G_{\mathrm{WNG},\min}$ to distinguish it from §5.7's post-filter gain floor $G_{\min}$) alongside $\vec w^H\vec a=1$, i.e., $\|\vec w\|_2^2\le\delta=1/G_{\mathrm{WNG},\min}$. Feasibility requires $\delta\ge 1/\|\vec a\|_2^2$ ($\delta\ge 1/M$ for unit-modulus steering $\|\vec a\|_2^2=M$).
+
+The standard practical implementation is **diagonal loading**, replacing the estimated covariance with $\hat{\mathbf R}_{nn}+\varepsilon\mathbf I$. Physically, this tells the solver to imagine an extra layer of uncorrelated virtual white noise of variance $\varepsilon$ on every microphone—immediately penalizing huge weights and pulling the beamformer back from fragile deep nulls toward stable WNG headroom.
 
 **Four-step Cox duality proof ([Cox, Zeskind, and Owen, *IEEE TASSP*, 1987](https://doi.org/10.1109/TASSP.1987.1165054))**: Intuitively, $\|\vec w\|_2^2\le\delta$ acts like a spring-loaded guard wall whose pushback force is the nonnegative multiplier $\varepsilon\ge 0$: if the unloaded weight stays inside, no force acts ($\varepsilon=0$); if it tries to cross, the wall applies just enough diagonal-loading pushback $\varepsilon^\star>0$ to hold it on the boundary.
 
@@ -436,7 +458,7 @@ To guard robustness while suppressing interference, append a White Noise Gain fl
 
 2. **Complementary slackness**: by $\varepsilon(\|\vec w(\varepsilon)\|_2^2-\delta)=0$, if the unloaded optimum already obeys $\|\vec w(0)\|_2^2\le\delta$, then $\varepsilon^\star=0$; otherwise $\varepsilon^\star>0$ and the optimum lies strictly on the boundary $\|\vec w(\varepsilon^\star)\|_2^2=\delta$.
 
-3. **Monotonicity of weight norm in $\varepsilon$**: eigen-expand $\hat{\mathbf R}_{nn}=\sum_{m=1}^M\lambda_m\vec u_m\vec u_m^H$ with $\alpha_m=|\vec u_m^H\vec a|^2\ge 0$ and $S_k(\varepsilon)=\sum_{m=1}^M\alpha_m(\lambda_m+\varepsilon)^{-k}$. Substituting $(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a=\sum_{m=1}^M\frac{\vec u_m^H\vec a}{\lambda_m+\varepsilon}\vec u_m$ into the squared norm and differentiating via $S_k'(\varepsilon)=-kS_{k+1}(\varepsilon)$ gives:
+3. **Monotonicity of weight norm in $\varepsilon$**: eigen-expand $\hat{\mathbf R}_{nn}=\sum_{m=1}^M\lambda_m\vec u_m\vec u_m^H$ (the eigenvectors of a Hermitian matrix are orthonormal, $\vec u_i^H\vec u_j=\delta_{ij}$) with $\alpha_m=|\vec u_m^H\vec a|^2\ge 0$ and $S_k(\varepsilon)=\sum_{m=1}^M\alpha_m(\lambda_m+\varepsilon)^{-k}$. Substituting $(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a=\sum_{m=1}^M\frac{\vec u_m^H\vec a}{\lambda_m+\varepsilon}\vec u_m$ into numerator and denominator, orthonormality gives $\|(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a\|_2^2=S_2(\varepsilon)$ and $\vec a^H(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a=S_1(\varepsilon)$; differentiating via $S_k'(\varepsilon)=-kS_{k+1}(\varepsilon)$ gives:
 
    $$\begin{aligned}
    \|\vec w(\varepsilon)\|_2^2
@@ -519,27 +541,27 @@ This subsection and §5.4.2 use convex second-order cone optimization and subspa
 
 Practical beamformer mismatch stems from four root causes: **A. steering-vector mismatch**, **B. finite-snapshot covariance error**, **C. coherent interference / strong early reflections**, and **D. target leakage into $\hat{\mathbf R}_{nn}$ causing self-cancellation**. Beyond fixed diagonal loading, four classical hardening routes apply:
 
-1. **Worst-case norm-ball optimization (SOCP) and Robust Capon Beamforming (RCB)**: assuming true steering lies in Euclidean ball $\mathcal U=\{\vec a_0+\vec e:\|\vec e\|_2\le\epsilon\}$ around nominal $\vec a_0$, enforcing $|\vec w^H\vec a|\ge 1$ over all $\vec a\in\mathcal U$ ([Vorobyov, Gershman, and Luo, *IEEE TSP*, 2003](https://doi.org/10.1109/TSP.2002.806865)) converts into a convex SOCP in three steps:
+1. **Worst-case norm-ball optimization (SOCP) and Robust Capon Beamforming (RCB)**: assuming true steering lies in Euclidean ball $\mathcal U=\{\vec a_0+\vec e:\|\vec e\|_2\le\epsilon_a\}$ around nominal $\vec a_0$ (writing the uncertainty radius as $\epsilon_a$ to keep it distinct from diagonal loading $\varepsilon$), enforcing $|\vec w^H\vec a|\ge 1$ over all $\vec a\in\mathcal U$ ([Vorobyov, Gershman, and Luo, *IEEE TSP*, 2003](https://doi.org/10.1109/TSP.2002.806865)) converts into a convex SOCP in three steps:
 
-    Write $z=\vec w^H\vec a_0$ for the nominal complex response. If $\vec w\ne\vec 0$, the possible changes $\vec w^H\vec e$ fill a disk of radius $\epsilon\|\vec w\|_2$.
+    Write $z=\vec w^H\vec a_0$ for the nominal complex response. If $\vec w\ne\vec 0$, the possible changes $\vec w^H\vec e$ fill a disk of radius $\epsilon_a\|\vec w\|_2$.
 
-    For $z\ne 0$, moving toward the origin by $\rho=\min(|z|,\epsilon\|\vec w\|_2)$ attains the minimum magnitude; choose $\vec e=-(z/|z|)\rho\,\vec w/\|\vec w\|_2^2$.
+    For $z\ne 0$, moving toward the origin by $\rho=\min(|z|,\epsilon_a\|\vec w\|_2)$ attains the minimum magnitude; choose $\vec e=-(z/|z|)\rho\,\vec w/\|\vec w\|_2^2$.
 
     If $z=0$ (including $\vec w=\vec 0$), the choice $\vec e=\vec 0$ attains zero. The worst-case response constraint is therefore:
 
     $$\begin{aligned}
-    &\min_{\|\vec e\|_2\le\epsilon}|\vec w^H(\vec a_0+\vec e)|\\
-    &\qquad=\max\!\bigl(0,\,|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2\bigr)\ge 1.
+    &\min_{\|\vec e\|_2\le\epsilon_a}|\vec w^H(\vec a_0+\vec e)|\\
+    &\qquad=\max\!\bigl(0,\,|\vec w^H\vec a_0|-\epsilon_a\|\vec w\|_2\bigr)\ge 1.
     \end{aligned}$$
 
     Second, by **phase-rotation invariance**, multiplying $\vec w$ by any unit phase $e^{\mathrm j\phi}$ leaves both $\vec w^H\hat{\mathbf R}_{nn}\vec w$ and $\|\vec w\|_2$ unchanged, so we may rotate $\vec w$ until $\vec w^H\vec a_0$ is real and nonnegative, turning nonconvex $|\vec w^H\vec a_0|$ into linear $\operatorname{Re}(\vec w^H\vec a_0)$ (nominal gain sits above $1$; hand proof in [E05-13](#e05-13)):
 
     $$\min_{\vec w}\;\vec w^H\hat{\mathbf R}_{nn}\vec w,\qquad
-    \text{s.t.}\;\operatorname{Re}(\vec w^H\vec a_0)\ge 1+\epsilon\|\vec w\|_2.$$
+    \text{s.t.}\;\operatorname{Re}(\vec w^H\vec a_0)\ge 1+\epsilon_a\|\vec w\|_2.$$
 
-    Third, compare **RCB intuition** ([Li, Stoica, and Wang, *IEEE TSP*, 2003](https://doi.org/10.1109/TSP.2003.812831)): over the same ball $\mathcal U$, RCB searches for the corrected steering vector $\hat{\vec a}$ maximizing the Capon power estimate (minimizing $\vec a^H\hat{\mathbf R}_{nn}^{-1}\vec a$), whose KKT condition yields adaptive diagonal loading and optimal weights matching worst-case SOCP up to a positive scalar (identical normalized pattern and output SINR).
+    Third, compare **RCB intuition** ([Li, Stoica, and Wang, *IEEE TSP*, 2003](https://doi.org/10.1109/TSP.2003.812831)): over the same ball $\mathcal U$, RCB solves $\min_{\vec a}\ \vec a^H\hat{\mathbf R}_{nn}^{-1}\vec a\ \text{s.t.}\ \|\vec a-\vec a_0\|_2\le\epsilon_a$ to find the corrected steering vector $\hat{\vec a}$ maximizing the Capon power estimate $(\vec a^H\hat{\mathbf R}_{nn}^{-1}\vec a)^{-1}$, whose KKT condition yields adaptive diagonal loading and optimal weights matching worst-case SOCP up to a positive scalar (identical normalized pattern and output SINR).
 
-2. **Eigenspace-projection beamforming ([Chang and Yeh, *IEEE TAP*, 1992](https://doi.org/10.1109/8.202711))**: orthogonally projects nominal steering onto the dominant signal-plus-interference subspace $\tilde{\vec a}=\mathbf U_s\mathbf U_s^H\vec a_0$ before solving, curbing noise-subspace jitter and small-angle cancellation; risks dropping weak targets into the noise subspace at low SNR.
+2. **Eigenspace-projection beamforming ([Chang and Yeh, *IEEE TAP*, 1992](https://doi.org/10.1109/8.202711))**: eigen-decomposes the observation covariance and collects the $P$ orthonormal eigenvectors of its largest eigenvalues (the dominant signal-plus-interference subspace, $P<M$) as columns of $\mathbf U_s\in\mathbb C^{M\times P}$ ($\mathbf U_s^H\mathbf U_s=\mathbf I_P$), then orthogonally projects nominal steering as $\tilde{\vec a}=\mathbf U_s\mathbf U_s^H\vec a_0$ before solving, curbing noise-subspace jitter and small-angle cancellation; risks dropping weak targets into the noise subspace at low SNR.
 3. **Spatial-spectrum integration covariance reconstruction ([Gu and Leshem, *IEEE TSP*, 2012](https://doi.org/10.1109/TSP.2012.2194289))**: computes Capon spectrum $\hat P(\theta)=[\vec a^H(\theta)\hat{\mathbf R}_{xx}^{-1}\vec a(\theta)]^{-1}$, excises target sector $\Theta_{\mathrm{tar}}$, and integrates over complement $\bar\Theta=\Theta\setminus\Theta_{\mathrm{tar}}$ to rebuild clean $\hat{\mathbf R}_{nn}=\int_{\bar\Theta}\hat P(\theta)\vec a(\theta)\vec a^H(\theta)\,\mathrm{d}\theta$, paired with QCQP online steering refinement; discrete grids require aligned $\Delta\theta$ scaling and white-noise floor matching.
 4. **Forward–Backward Spatial Smoothing (FBSS)**: for Class-C coherent interferers on ULAs, subarray smoothing via [Chapter 4 §4.6.1](04_doa-estimation.md#sec-4-6-1) Eq. (4-18) restores rank ([Pillai and Kwon, 1989](https://doi.org/10.1109/29.17496)) at the cost of reduced aperture and subarray-level weighting; speech enhancement more commonly folds beneficial early reflections into the target RTF constraint.
 
@@ -547,7 +569,7 @@ The troubleshooting matrix below summarizes remedies; every tuning change should
 
 | Observed Symptom | Root Cause | Primary Remedy | Alternative / Combined |
 |---|---|---|---|
-| DOA jitter noticeably attenuates target | A. Steering mismatch | Worst-case SOCP / RCB (set $\epsilon$ from error spread) | Derivative-constrained LCMV (§5.5) flat mainlobe |
+| DOA jitter noticeably attenuates target | A. Steering mismatch | Worst-case SOCP / RCB (set $\epsilon_a$ from error spread) | Derivative-constrained LCMV (§5.5) flat mainlobe |
 | Performance swings across hardware batches | A. Channel mismatch | Factory calibration + SOCP / RCB | Raise diagonal loading |
 | Muffled / canceled voice after noisy segments | D. Target leakage | Improve VAD/SPP and noise estimation | Eigenspace projection / spectral reconstruction |
 | Ill-conditioned inverse with few snapshots | B. Estimation error | Relative diagonal loading + covariance smoothing | Reduce order or drop hard constraints |
@@ -571,15 +593,15 @@ Eliminating off-axis coloration requires synthesizing a **Frequency-Invariant Be
 
     Discretizing onto physical microphones yields **FIR filter-and-sum** (outer elements naturally acquire lower low-pass cutoffs so active aperture shrinks smoothly with frequency) and octave-banded **harmonic nested subarrays** sharing central elements (see [Chapter 3 §3.3.3](03_array-geometry.md#sec-3-3-3)).
 
-2. **Convex SOCP broadband pattern matching with a WNG floor**: For arbitrary discrete or irregular geometries, minimize worst-case complex pattern mismatch against a frequency-independent target $B_{\mathrm{des}}(\theta)$ over an angular grid $\Theta$ at each bin $f_k$, subject to distortionless and WNG floor constraints:
+2. **Convex SOCP broadband pattern matching with a WNG floor**: For arbitrary discrete or irregular geometries, minimize worst-case complex pattern mismatch against a frequency-independent target $B_{\mathrm{des}}(\theta)$ over an angular grid $\Theta$ at each bin $f_k$, subject to distortionless and WNG floor constraints $G_{\mathrm{WNG},\min}$:
 
     $$\begin{aligned}
     \min_{\vec w(f_k)}\;&\max_{\theta\in\Theta}\;\lvert\vec w^H(f_k)\vec a(\theta,f_k)-B_{\mathrm{des}}(\theta)\rvert\\
     \text{s.t.}\;&\vec w^H(f_k)\vec a(\theta_0,f_k)=1,\\
-    &\lVert\vec w(f_k)\rVert_2^2\le\frac{1}{G_{\min}}.
+    &\lVert\vec w(f_k)\rVert_2^2\le\frac{1}{G_{\mathrm{WNG},\min}}.
     \end{aligned}$$
 
-    Introducing a scalar ceiling variable $t$ (known in optimization as an epigraph variable) rewrites "minimize the worst mismatch across all angles" as "lower the ceiling $t$ while keeping every angle's mismatch below $t$." Each per-angle bound $\lvert\vec w^H(f_k)\vec a(\theta,f_k)-B_{\mathrm{des}}(\theta)\rvert\le t$ and the norm bound $\lVert\vec w(f_k)\rVert_2\le 1/\sqrt{G_{\min}}$ become standard second-order cone constraints solvable to global optimality in polynomial time ([Appendix C §18.4.2](18_appendix-advanced-math.md#sec-18-4-2), sharing the same convex machinery as §5.4.1).
+    Introducing a scalar ceiling variable $t$ (known in optimization as an epigraph variable) rewrites "minimize the worst mismatch across all angles" as "lower the ceiling $t$ while keeping every angle's mismatch below $t$." Each per-angle bound $\lvert\vec w^H(f_k)\vec a(\theta,f_k)-B_{\mathrm{des}}(\theta)\rvert\le t$ and the norm bound $\lVert\vec w(f_k)\rVert_2\le 1/\sqrt{G_{\mathrm{WNG},\min}}$ become standard second-order cone constraints solvable to global optimality in polynomial time ([Appendix C §18.4.2](18_appendix-advanced-math.md#sec-18-4-2), sharing the same convex machinery as §5.4.1).
 
 Keep in mind the **low-frequency physical aperture limit**: effective aperture cannot exceed physical span $D$. Once $D/\lambda\lesssim 0.5$, the array cannot passively sustain a narrow target beamwidth $B_{\mathrm{des}}(\theta)$—forcing tight matching pushes the solver into §5.3's superdirective cancellation and WNG collapse. Below $D/\lambda\lesssim 0.5$, every feasible FIB must explicitly trade low-frequency beamwidth against WNG headroom.
 
@@ -615,19 +637,19 @@ $$\begin{aligned}
 
 For instance, adding a hard $+30^\circ$ null ($\mathbf C=[\vec a_0,\vec a_i]$, $\vec f=[1,0]^\top$) in Worked Example 5-2 locks $\vec w_{\mathrm{LCMV}}=[0.5+0.5\mathrm{j},\,0.5-0.5\mathrm{j}]^\top$ for every $\mathbf R_{nn}\succ\mathbf 0$, carving a $-\infty\ \mathrm{dB}$ null at $+30^\circ$ while lowering $\mathrm{WNG}_{\mathrm{dB}}$ to $0\ \mathrm{dB}$ (below MVDR's $+0.39\ \mathrm{dB}$).
 
-**Contrast with a $3$-mic array ($1$ DOF left for noise suppression)**: Keep the exact same two constraints on a half-wavelength $3$-mic ULA—unit gain at $0^\circ$ ($\vec a_0=[1,1,1]^\top$) and a hard null at $+30^\circ$ ($\vec a_i=[1,+\mathrm j,-1]^\top$). With $M-K_c=1$ remaining complex DOF, LCMV can still adaptively reject noise:
+**Contrast with a $3$-mic array ($1$ DOF left for noise suppression)**: Keep the exact same two constraints on a half-wavelength $3$-mic ULA—unit gain at $0^\circ$ ($\vec a_0=[1,1,1]^\top$) and a hard null at $+30^\circ$ (adjacent phase step $\pi/2$, giving phases $0,\pi/2,\pi$, so $\vec a_i=[1,+\mathrm j,-1]^\top$). With $M-K_c=1$ remaining complex DOF, LCMV can still adaptively reject noise:
 
 - Under equal white noise $\mathbf R_{nn}=\mathbf I_3$, LCMV chooses $\vec w=[0.375+0.125\mathrm j,\,0.25,\,0.375-0.125\mathrm j]^\top$ with output noise just $0.375$ ($4.26\ \mathrm{dB}$ below the $2$-mic hard null's $1.000$).
 - If Mic 3 becomes noisy ($\mathbf R_{nn}=\operatorname{diag}(1,1,9)$), keeping the fixed weights would inflate output noise to $1.625$. Using its single spare DOF, LCMV shrinks Mic 3 to $|w_3|\approx 0.132$ with $\vec w\approx[0.4583+0.3750\mathrm j,\,0.4167-0.3333\mathrm j,\,0.1250-0.0417\mathrm j]^\top$, maintaining exact $1$ at $0^\circ$ and $0$ at $+30^\circ$ while halving output noise to **$0.7917$** ($-3.12\ \mathrm{dB}$).
 
-**First-order derivative flatness constraint and local complex-response trade-off (with Figure 50)**: Against small DOA jitter, arrays often pair unit gain with a **zero first-derivative constraint** $\dot{\vec a}_0^H\vec w=0$.
+**First-order derivative flatness constraint and local complex-response trade-off (with Figure 50)**: Against small DOA jitter, arrays often pair unit gain with a **zero first-derivative constraint** $\dot{\vec a}_0^H\vec w=0$. Geometrically, a sharp peaked mainlobe loses gain immediately if the talker shifts by a few degrees, whereas setting the first derivative to zero shaves the peak into a level plateau so both gain and phase stay flat across small head movements.
 
 On a center-referenced $3$-mic ULA at $[-d,0,d]$ with spatial phase step $\phi=2\pi fd\sin\theta/c$, $\vec a(\phi)=[e^{-\mathrm{j}\phi},1,e^{+\mathrm{j}\phi}]^\top$ has broadside derivative $\vec a'(0)=[-\mathrm{j},0,+\mathrm{j}]^\top$.
 
 Why must the phase origin sit at the array center? Referencing left-end Mic 1 ($[0,d,2d]$) multiplies the complex beampattern by an angle-dependent linear phase $e^{+\mathrm j\phi}$, making the complex first derivative nonzero even when the magnitude pattern is symmetric; centering the origin lets symmetric real weights produce a purely real response that flattens magnitude and phase together. Under unequal noise $\mathbf R_{nn}=\operatorname{diag}(1,2,4)$:
 
-- Single-constraint MVDR avoids noisy Mic 3 via asymmetric weights $\vec w_V=[4,2,1]^\top/7$, minimizing output noise to $4/7\approx 0.5714$. However, $B_V(\phi)=(2+5\cos\phi-3\mathrm{j}\sin\phi)/7$ retains nonzero imaginary slope $B'_V(0)=-3\mathrm{j}/7$, causing angle-dependent group-delay dispersion and $\mathcal O(\phi^2)$ complex error $|B_V(\phi)-1|^2$.
-- Adding $\mathbf C=[\vec a(0),\vec a'(0)]$, $\vec f=[1,0]^\top$ gives $\vec a'(0)^H\vec w=\mathrm j(w_1-w_3)=0\implies w_1=w_3$ and $2w_1+w_2=1\implies w_2=1-2w_1$. Substituting into $J(w_1)=|w_1|^2+2|1-2w_1|^2+4|w_1|^2=13|w_1|^2-8\operatorname{Re}(w_1)+2$ and setting $\partial J/\partial w_1^*=13w_1-4=0$ yields $w_1=w_3=4/13$, $w_2=5/13$, i.e., $\vec w_D=[4,5,4]^\top/13$. This produces purely real $B_D(\phi)=(5+8\cos\phi)/13$ with zero first derivative and $\mathcal O(\phi^4)$ squared error, at higher noise $10/13\approx 0.7692$ (while nominal $G_{\mathrm{WNG}}$ rises from $2.333$ to $2.965$ due to more uniform weighting).
+- Single-constraint MVDR avoids noisy Mic 3 via asymmetric weights $\vec w_V=[4,2,1]^\top/7$, minimizing output noise to $4/7\approx 0.5714$. Substituting into $B_V(\phi)=\vec w_V^H\vec a(\phi)=\frac{1}{7}(4e^{-\mathrm j\phi}+2+e^{+\mathrm j\phi})$ and expanding via Euler's formula yields $B_V(\phi)=(2+5\cos\phi-3\mathrm{j}\sin\phi)/7$, which retains nonzero imaginary slope $B'_V(0)=-3\mathrm{j}/7$, causing angle-dependent group-delay dispersion and $\mathcal O(\phi^2)$ complex error $|B_V(\phi)-1|^2$.
+- Adding $\mathbf C=[\vec a(0),\vec a'(0)]$, $\vec f=[1,0]^\top$: conjugate-transposing flips the imaginary signs to $\vec a'(0)^H=[+\mathrm j,0,-\mathrm j]$, so $\vec a'(0)^H\vec w=\mathrm j(w_1-w_3)=0$ forces $w_1=w_3$ and $2w_1+w_2=1\implies w_2=1-2w_1$. Substituting into $J(w_1)=|w_1|^2+2|1-2w_1|^2+4|w_1|^2=13|w_1|^2-8\operatorname{Re}(w_1)+2$ and setting $\partial J/\partial w_1^*=13w_1-4=0$ yields $w_1=w_3=4/13$, $w_2=5/13$, i.e., $\vec w_D=[4,5,4]^\top/13$. Substituting into $B_D(\phi)=\vec w_D^H\vec a(\phi)=\frac{1}{13}(4e^{-\mathrm j\phi}+5+4e^{+\mathrm j\phi})$ cancels the imaginary parts identically, producing purely real $B_D(\phi)=(5+8\cos\phi)/13$ with zero first derivative and $\mathcal O(\phi^4)$ squared error, at higher noise $10/13\approx 0.7692$ (while nominal $G_{\mathrm{WNG}}$ rises from $2.333$ to $2.965$ due to more uniform weighting).
 
 ![Figure 50 Local complex response and noise cost of derivative constraints](../figures_en/fig50_derivative_constraints.png)
 
@@ -648,9 +670,9 @@ $$\begin{aligned}
 
 where $q_x=\vec a_x^H\mathbf R_x^{-1}\vec a_x$ and $q_y=\vec a_y^H\mathbf R_y^{-1}\vec a_y$, slashing inversion cost from $O((M_x M_y)^3)$ to $O(M_x^3+M_y^3)$. Under a single oblique interferer $(\psi_{xi},\psi_{yi})$, however, any separable pattern factors as $B_x(\psi_x)B_y(\psi_y)$; zeroing it forces $B_x(\psi_{xi})=0$ or $B_y(\psi_{yi})=0$, carving full-column or full-row "cross-hair null troughs" that collaterally attenuate bystanders (hand check in [E05-17](#e05-17)).
 
-**[★★ Advanced]** **Binaural beamforming (BMVDR collapse and BLCMV)**: Smart glasses and hearing aids synthesize left and right outputs $Y_{\mathrm{L}}=\vec w_{\mathrm{L}}^H\vec x$ and $Y_{\mathrm{R}}=\vec w_{\mathrm{R}}^H\vec x$.
+**[★★ Advanced]** **Binaural beamforming (BMVDR collapse and BLCMV)**: Smart glasses and hearing aids synthesize left and right outputs $Y_{\mathrm{L}}=\vec w_{\mathrm{L}}^H\vec x$ and $Y_{\mathrm{R}}=\vec w_{\mathrm{R}}^H\vec x$. Human hearing locates sounds from subtle timing and level differences between the two ears; when processing forces every surrounding sound into the same ear-to-ear ratio as the frontal target, the entire acoustic scene flattens into a single mono point in the center of the head—known as **binaural spatial-cue collapse**.
 
-Preserving only the target image $\vec w_e^H\vec a=a_e$ ($e\in\{\mathrm{L},\mathrm{R}\}$) under shared $\mathbf R_{nn}$ forces single-constraint **BMVDR** weights to align collinearly with $\vec w_0=\frac{\mathbf R_{nn}^{-1}\vec a}{\vec a^H\mathbf R_{nn}^{-1}\vec a}$: $\vec w_{\mathrm{L}}=a_{\mathrm{L}}^*\vec w_0$ and $\vec w_{\mathrm{R}}=a_{\mathrm{R}}^*\vec w_0$.
+Preserving only the target image $\vec w_e^H\vec a=a_e$ ($e\in\{\mathrm{L},\mathrm{R}\}$) under shared $\mathbf R_{nn}$ forces single-constraint **BMVDR** weights to align collinearly with $\vec w_0=\frac{\mathbf R_{nn}^{-1}\vec a}{\vec a^H\mathbf R_{nn}^{-1}\vec a}$: $\vec w_{\mathrm{L}}=a_{\mathrm{L}}^*\vec w_0$ and $\vec w_{\mathrm{R}}=a_{\mathrm{R}}^*\vec w_0$. Checking the conjugate scalar factor confirms $(a_e^*\vec w_0)^H\vec a=(a_e^*)^*(\vec w_0^H\vec a)=a_e\cdot 1=a_e$.
 
 This immediately exposes why all spatial cues collapse: for *any* input component $\vec x$, the output Interaural Transfer Function (ITF) reduces identically to the target's own ratio:
 
@@ -715,6 +737,8 @@ $$\begin{aligned}
 &(\mu\mathbf R_{nn}+\phi_s\vec a\vec a^H)^{-1}\phi_s\vec a\\
 &\quad=\Biggl(\frac{1}{\mu}\mathbf R_{nn}^{-1}\\
 &\qquad-\frac{\frac{\phi_s}{\mu^2}\mathbf R_{nn}^{-1}\vec a\vec a^H\mathbf R_{nn}^{-1}}{1+\frac{\phi_s}{\mu}q}\Biggr)\phi_s\vec a\\
+&\quad=\left(\frac{\phi_s}{\mu}-\frac{\frac{\phi_s^2}{\mu^2}q}{1+\frac{\phi_s}{\mu}q}\right)\mathbf R_{nn}^{-1}\vec a\\
+&\quad=\frac{\phi_s}{\mu}\!\left(1-\frac{\phi_s q}{\mu+\phi_s q}\right)\mathbf R_{nn}^{-1}\vec a\\
 &\quad=\frac{\phi_s}{\mu+\phi_s q}\mathbf R_{nn}^{-1}\vec a\\
 &\quad=\frac{\phi_s q}{\mu+\phi_s q}\cdot\frac{\mathbf R_{nn}^{-1}\vec a}{q},
 \end{aligned}$$
@@ -727,7 +751,7 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\\
 \vec w_{\mathrm{SDW}}&=G_\mu\vec w_{\mathrm{MVDR}}.
 \end{aligned}\tag{5-14}$$
 
-Here $\xi_{\mathrm{out}}=\phi_s q$ is precisely the MVDR output a priori SNR, and $\mu\to 0^+$ smoothly drives $G_\mu\to 1$ back to distortionless MVDR. If strong reverberation raises the target covariance rank above one, the scalar factorization in Eq. (5-14) and the trace shortcut lose their rank-$1$ premise. Use the general form in Eq. (5-13) (see [E05-11](#e05-11)).
+Because MVDR keeps output target power at $\phi_s|\vec w_{\mathrm{MVDR}}^H\vec a|^2=\phi_s$ while cutting residual noise power to $1/q$, their ratio $\xi_{\mathrm{out}}=\phi_s/(1/q)=\phi_s q$ is precisely the MVDR output a priori SNR, and $\mu\to 0^+$ smoothly drives $G_\mu\to 1$ back to distortionless MVDR. If strong reverberation raises the target covariance rank above one, the scalar factorization in Eq. (5-14) and the trace shortcut lose their rank-$1$ premise. Use the general form in Eq. (5-13) (see [E05-11](#e05-11)).
 
 ![Figure 146: Decomposition of SDW-MWF into MVDR cascaded with a scalar Wiener post-filter and the μ trade-off](../figures_en/fig146_sdw_mwf_decomposition.png)
 
@@ -745,7 +769,7 @@ Here $\xi_{\mathrm{out}}=\phi_s q$ is precisely the MVDR output a priori SNR, an
 
 When hardware latency budgets forbid long-window STFT framing, the **Frost algorithm ([Frost, *Proc. IEEE*, 1972](https://doi.org/10.1109/PROC.1972.8817))** solves time-domain LCMV online across $J$-tap FIR filters per channel. Using complex conjugation to unify real and complex baseband/subband forms, stack $M$ channels across $J$ tap instants into $\vec w[l],\vec x[l]\in\mathbb C^{MJ}$ with output $y[l]=\vec w^H[l]\vec x[l]$.
 
-After broadband coarse and fractional-delay pre-alignment (Farrow or windowed $\operatorname{sinc}$ FIR) aligns the target across sensors, constraining the $j$-th tap slice sum to equal desired impulse response $f_j$ defines the $MJ\times J$ block-diagonal constraint matrix:
+After broadband coarse and fractional-delay pre-alignment (Farrow or windowed $\operatorname{sinc}$ FIR) aligns the target across sensors, every microphone sees the identical target sample $s[l-j]$ at tap $j$, so the $M$-channel weighted sum at tap $j$ equals $\bigl(\sum_{m=1}^M w_{m,j}^*\bigr)s[l-j]=f_j^* s[l-j]$. Fixing each tap slice sum to $f_j$ therefore locks the array into a fixed single-channel FIR response for the target while letting per-channel weights adapt freely against interference, defining the $MJ\times J$ block-diagonal constraint matrix:
 
 $$\begin{aligned}
 \mathbf C&=\operatorname{blockdiag}(\vec 1_M,\ldots,\vec 1_M)
@@ -785,7 +809,7 @@ Single-step real and complex constraint checks appear in [E05-06](#e05-06). Fros
 
 ### 5.6 Generalized Sidelobe Canceler (GSC): Adaptive Cancellation Under Constraints
 
-The **Generalized Sidelobe Canceler (GSC; [Griffiths and Jim, *IEEE TAP*, 1982](https://doi.org/10.1109/TAP.1982.1142739))** explicitly splits Frost's orthogonal decomposition into two parallel upper and lower paths.
+The **Generalized Sidelobe Canceler (GSC; [Griffiths and Jim, *IEEE TAP*, 1982](https://doi.org/10.1109/TAP.1982.1142739))** explicitly splits Frost's orthogonal decomposition into two parallel upper and lower paths. Think of GSC as a spatial active-noise-canceling headphone: the upper branch acts as the main pickup carrying target speech plus sidelobe interference, while the lower branch acts like an exterior reference mic whose blocking matrix strips out target speech, leaving a clean interference sample that an adaptive filter shapes into an exact replica to subtract away.
 
 ![Figure 17 GSC architecture](../figures_en/fig17_gsc.png)
 
@@ -811,10 +835,10 @@ Three constructions of $\mathbf B$ dominate practice: (i) **pre-aligned adjacent
 1. **Upper-branch interference leakage**: $g_u=\vec w_q^H\vec a_{60}\approx 0.0436+0.2043\mathrm{j}$ ($|g_u|\approx 0.2089\leftrightarrow -13.60\ \mathrm{dB}$).
 2. **Lower-branch target blocking and interference pickup**: $\mathbf B^H\vec a_0=0$, while $g_\ell=\mathbf B^H\vec a_{60}\approx 1.9127-0.4086\mathrm{j}$ ($|g_\ell|\approx 1.9559$, yielding a clean high-SIR interference reference).
 3. **Single-frame ledger ($s=1,i=1$)**: $\vec x\approx[2.0000,\,0.0873+0.4086\mathrm{j}]^\top$, giving $d\approx 1.0436+0.2043\mathrm{j}$ and $u\approx 1.9127-0.4086\mathrm{j}$.
-4. **Population MMSE solution**: under zero-mean uncorrelated target and interferer ($\mathbb{E}[is^*]=0$), the Wiener normal equation gives
+4. **Population MMSE solution**: under exact target blocking ($\mathbf B^H\vec a_0=0$), the lower branch carries only interference $u=g_\ell i$ while $d=s+g_u i$; with zero-mean uncorrelated target and interferer ($\mathbb{E}[is^*]=0$), cross-correlation $\mathbb E[ud^*]=g_\ell g_u^*\mathbb E[|i|^2]$ and variance $\mathbb E[|u|^2]=|g_\ell|^2\mathbb E[|i|^2]$ give $h_{\mathrm{opt}}=g_\ell g_u^*/|g_\ell|^2=g_u^*/g_\ell^*$, and conjugating both sides gives $h_{\mathrm{opt}}^*=g_u/g_\ell$:
 
 $$\begin{aligned}
-h_{\mathrm{opt}}&=\frac{\mathbb{E}[ud^*]}{\mathbb{E}[|u|^2]},\\
+h_{\mathrm{opt}}&=\frac{\mathbb{E}[ud^*]}{\mathbb{E}[|u|^2]}=\frac{g_u^*}{g_\ell^*},\\
 h_{\mathrm{opt}}^*&=\frac{g_u}{g_\ell}\approx +0.1068\mathrm{j}\\
 &\implies h_{\mathrm{opt}}\approx -0.1068\mathrm{j}.
 \end{aligned}\tag{5-17}$$
@@ -881,11 +905,13 @@ C=\frac{2}{M(M-1)}\sum_{1\le i<j\le M}\operatorname{Re}\Phi_{ij},\\
 \hat\Phi_{n,\mathrm{out}}=\hat\phi_{n,\mathrm{in}}\|\vec w\|_2^2.
 \end{aligned}\tag{5-19}$$
 
+The mechanism behind Eq. (5-19) is straightforward: for pre-aligned channel signals $x_i=s+n_i$ with zero-mean uncorrelated target and equal-variance uncorrelated noise of power $\phi_n$, auto-spectra equal $\Phi_{ii}=\mathbb E[|x_i|^2]=\phi_s+\phi_n$ while cross-spectra equal $\Phi_{ij}=\mathbb E[x_i x_j^*]=\phi_s$ ($i\ne j$). Subtracting eliminates unknown target power $\phi_s$ directly ($\Phi_{ii}-\Phi_{ij}=\phi_n$), averaging across all channels and pairs gives $\hat\phi_{n,\mathrm{in}}=A-C$, and multiplying by $\|\vec w\|_2^2$ scales uncorrelated noise to the beamformer output. When two aligned channels share known real diffuse coherence $\Gamma_{12}=\rho$, we have $\Phi_{ii}=\phi_s+\phi_n$ and $\operatorname{Re}\Phi_{12}=\phi_s+\rho\phi_n$, which solve directly to McCowan's two-mic correction $\hat\phi_{n,\mathrm{in}}=(A-C)/(1-\rho)$ (full derivation and $\rho\to 1$ instability in [E05-07](#e05-07)).
+
 <a name="sec-5-7-1"></a>
 
 #### 5.7.1 Per-Time-Frequency Speech Presence Probability (SPP) and MCRA
 
-Unlike binary frame-level VAD, **Speech Presence Probability (SPP)** assigns a continuous soft probability to every time–frequency bin $(k,\ell)$. In code, keep two probabilities distinct: $p_n(k,\ell)$ gating recursive noise-spectrum updates, and posterior $p_s(k,\ell)$ blending log-domain enhancement gains.
+Unlike binary frame-level VAD, **Speech Presence Probability (SPP)** assigns a continuous soft probability to every time–frequency bin $(k,\ell)$. In code, keep two probabilities distinct: $p_n(k,\ell)$ gating recursive noise-spectrum updates, and posterior $p_s(k,\ell)$ blending log-domain enhancement gains. Note carefully: **$p_n(k,\ell)$ is still a speech presence probability (not a noise presence probability!)**—the subscript $n$ only indicates that it gates the noise-PSD update, so $p_n\to 1$ during strong speech and $p_n\to 0$ during pure noise; avoid swapping $p_n$ and $1-p_n$ in implementation.
 
 To track slowly varying background noise without waiting for long pauses, **Minima Controlled Recursive Averaging (MCRA; [Cohen and Berdugo, *IEEE SPL*, 2002](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Jan2002.pdf))** tracks the local sliding-window minimum of smoothed power per bin, derives update probability $p_n(k,\ell)$ from the smoothed-to-minimum ratio, and modulates the output residual noise PSD estimate $\hat\lambda_d(k,\ell)$ ([§5.4](#sec-5-4) uses $\sigma_n^2$ for the input spatially white noise variance at each microphone) via time-varying forgetting factor $\tilde\alpha_d(k,\ell)$:
 
@@ -901,7 +927,7 @@ Here $\alpha_d\in(0,1)$ is the base smoothing constant: during active speech ($p
 
 #### 5.7.2 Wiener, LSA, and OM-LSA Post-Filtering (with Figure 51)
 
-Given beamformer output $Y(k,\ell)=\vec w^H\vec x$, residual noise PSD estimate $\hat\lambda_d$ (from $\vec w^H\hat{\mathbf R}_{nn}\vec w$ or MCRA tracking), and total power $\Phi_{yy}$, single-channel real Wiener post-filtering with gain floor $G_{\min}\in(0,1)$ is
+Given beamformer output $Y(k,\ell)=\vec w^H\vec x=S+N$ (with zero-mean uncorrelated $S$ and $N$), residual noise PSD estimate $\hat\lambda_d$ (from $\vec w^H\hat{\mathbf R}_{nn}\vec w$ or MCRA tracking), and total power $\Phi_{yy}=\phi_s+\hat\lambda_d$, minimizing single-channel MSE $\mathbb E[|S-GY|^2]=\phi_s(1-G)^2+\hat\lambda_d G^2$ over real gain $G$ yields the ideal Wiener gain $G=\frac{\phi_s}{\phi_s+\hat\lambda_d}=1-\frac{\hat\lambda_d}{\Phi_{yy}}$. Adding gain floor $G_{\min}\in(0,1)$ produces single-channel real Wiener post-filtering:
 
 $$\begin{aligned}
 r&=\hat\lambda_d/\Phi_{yy},\qquad
@@ -913,7 +939,7 @@ Protect the denominator with a positive power floor if $\Phi_{yy}$ can be zero. 
 
 For an ideal rank-$1$ target and consistent statistics, MVDR followed by the Wiener gain in Eq. (5-21) equals standard MWF ($\mu=1$ in Eq. (5-14)) when neither floor affects the result. For example, if total beamformer output power is $0.505$ and noise power is $0.5$, the Wiener gain is about $0.00990$. Setting $G_{\min}=0.1$ makes the cascade apply a gain of $0.1$, above the standard MWF gain. The cascade lets each stage be tuned separately. Full-rank SDW-MWF avoids explicit steering vectors.
 
-Moving to the log-spectral amplitude criterion, define per-bin **a priori SNR** $\xi(k,\ell)=\phi_s(k,\ell)/\hat\lambda_d(k,\ell)$, **a posteriori SNR** $\gamma(k,\ell)=|Y(k,\ell)|^2/\hat\lambda_d(k,\ell)$, and combined variable $\nu=\frac{\xi}{1+\xi}\gamma$.
+Moving to the log-spectral amplitude criterion, define per-bin **a priori SNR** $\xi(k,\ell)=\phi_s(k,\ell)/\hat\lambda_d(k,\ell)$, **a posteriori SNR** $\gamma(k,\ell)=|Y(k,\ell)|^2/\hat\lambda_d(k,\ell)$, and combined variable $\nu=\frac{\xi}{1+\xi}\gamma$. Keep the two SNRs distinct: a posteriori SNR $\gamma$ is the directly observed ratio of noisy bin energy to noise floor in the current frame, whereas a priori SNR $\xi$ is the true clean-speech-to-noise power ratio, which cannot be observed directly and must be tracked smoothly via the decision-directed recursion below.
 
 Under circular complex Gaussian speech presence ($H_1$), Ephraim–Malah (1985) minimized $\mathbb{E}[(\ln|S|-\ln|\hat S|)^2\mid Y,H_1]$ to obtain **conditional LSA gain $G_{H_1}$**, paired with **Decision-Directed (DD) a priori SNR recursion** (typical $\alpha_{\mathrm{DD}}\in[0.95,0.98]$):
 
@@ -935,7 +961,7 @@ $$\begin{aligned}
 &=(1+\xi)\exp\!\left(-\gamma\frac{\xi}{1+\xi}\right).
 \end{aligned}$$
 
-Bayes' rule then gives posterior $p_s=P(H_1\mid Y)$. Minimizing unconditional log-magnitude MSE $\mathbb{E}[(\ln|S|-\ln|\hat S|)^2\mid Y]$ formally yields $p_s\mathbb{E}[\ln|S|\mid Y,H_1]+(1-p_s)\mathbb{E}[\ln|S|\mid Y,H_0]$.
+Dividing numerator and denominator of Bayes' rule by $(1-q_0)f_1(Y)$ gives posterior $p_s=P(H_1\mid Y)=\frac{(1-q_0)f_1(Y)}{(1-q_0)f_1(Y)+q_0 f_0(Y)}=\left[1+\frac{q_0}{1-q_0}\Lambda\right]^{-1}$. Minimizing unconditional log-magnitude MSE $\mathbb{E}[(\ln|S|-\ln|\hat S|)^2\mid Y]$ formally yields $p_s\mathbb{E}[\ln|S|\mid Y,H_1]+(1-p_s)\mathbb{E}[\ln|S|\mid Y,H_0]$.
 
 Because $S=0$ under $H_0$ sends unconstrained $\ln|S|\to-\infty$, OM-LSA enforces floor gain $G_{H_0}=G_{\min}$, replacing the $H_0$ term with $\ln(G_{\min}|Y|)$. Rearranging to $\ln G=p_s\ln G_{H_1}+(1-p_s)\ln G_{\min}$ and exponentiating gives the **OM-LSA geometric gain combination** (Cohen and Berdugo, 2001):
 
@@ -986,7 +1012,7 @@ Linear and planar arrays suffer effective aperture foreshortening when steered t
 
 **Exact coordinate bridge** (matching [Appendix C §18.1.1](18_appendix-advanced-math.md#sec-18-1-1) Eq. (18-1)): complex orthonormal harmonics $Y_l^m(\Omega)$ use colatitude $\vartheta\in[0,\pi]$ (downward from $+z$) and mathematical azimuth $\alpha\in[0,2\pi)$ (counterclockwise from $+x$ toward $+y$). This book's planar azimuth $\theta$ (clockwise from $+y$ toward $+x$) and elevation $\phi_{\mathrm{el}}$ map via $\alpha=(\pi/2-\theta)\bmod 2\pi$ and $\vartheta=\pi/2-\phi_{\mathrm{el}}$. When calling [SciPy `sph_harm_y(n, m, theta, phi)`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.sph_harm_y.html), parameter `n` corresponds to order $l$, `theta` expects colatitude $\vartheta$, and `phi` expects azimuth $\alpha$.
 
-**Spherical expansion and rigid-sphere null elimination**: Let the sphere radius be **$R$** (radial coordinate $r$) and wavenumber $\kappa=2\pi f/c$. For a unit plane wave from solid angle $\Omega_s$, the order-$N$ truncated SH expansion of surface pressure is
+**Spherical expansion and rigid-sphere null elimination**: Let the sphere radius be **$R$** (radial coordinate $r$) and wavenumber $\kappa=2\pi f/c$. For a unit plane wave from solid angle $\Omega_s$, applying the plane-wave spherical-harmonic identity (**Jacobi–Anger expansion**, derived in [Appendix C §18.6.2](18_appendix-advanced-math.md#sec-18-6-2)) yields the order-$N$ truncated SH expansion of surface pressure:
 
 $$\begin{aligned}
 \int_{S^2} Y_l^{m*}(\Omega)Y_p^q(\Omega)\,\mathrm{d}\Omega&=\delta_{lp}\delta_{mq},\\
@@ -1019,13 +1045,13 @@ y(\Omega_0,\Omega_s)
 \bigl(\cos\Theta=\vec u_0^\top\vec u_s\bigr).
 \end{aligned}$$
 
-Because the response depends solely on angular separation $\Theta$ between $\Omega_0$ and $\Omega_s$, the beampattern is strictly **3D rotation-invariant**—maintaining identical beamwidth and sidelobes at every azimuth and elevation. Since $\sum_{l=0}^N(2l+1)=(N+1)^2$ and $P_l(1)=1$, choosing uniform order weights $c_l=\frac{4\pi}{(N+1)^2}$ guarantees unit on-axis gain $y(0)=1$ and attains maximum 3D spherical directivity $Q_{\max}=(N+1)^2$.
+Because the response depends solely on angular separation $\Theta$ between $\Omega_0$ and $\Omega_s$, the beampattern is strictly **3D rotation-invariant**—maintaining identical beamwidth and sidelobes at every azimuth and elevation. Since $\sum_{l=0}^N(2l+1)=(N+1)^2$ and $P_l(1)=1$, choosing uniform order weights $c_l=\frac{4\pi}{(N+1)^2}$ guarantees unit on-axis gain $y(0)=1$ and attains maximum 3D spherical directivity $Q_{\max}=(N+1)^2$. This shares the exact algebraic root of §5.3's Uzkov theorem: matching truncation order $N$ to degree $M-1$ of an $M$-element line array ($M=N+1$) recovers the same Legendre weight sum $\sum_{l=0}^N(2l+1)=(N+1)^2$, except that a sphere attains this ceiling along every 3D direction rather than only at endfire.
 
-At $N=1$, this sets $c_0=c_1=4\pi/4=\pi$; substituting $P_0(x)=1$ and $P_1(x)=x$ yields $y(\Theta)=\frac{1}{4}(1+3\cos\Theta)$—a 3D hypercardioid with a null at $109.47^\circ$ and $Q=(1+1)^2=4$ ($6.02\ \mathrm{dB}$) in every look direction (explaining why the rigid sphere outperforms the long linear array near endfire in §5.10.1).
+At $N=1$, this sets $c_0=c_1=4\pi/4=\pi$; substituting $P_0(\cos\Theta)=1$ and $P_1(\cos\Theta)=\cos\Theta$ term by term yields $y(\Theta)=\pi\cdot\frac{1}{4\pi}\cdot 1+\pi\cdot\frac{3}{4\pi}\cos\Theta=\frac{1}{4}(1+3\cos\Theta)$—identical to §5.3.1 Eq. (5-7)'s $\alpha=1/3$ first-order hypercardioid, with a null at $109.47^\circ$ and $Q=(1+1)^2=4$ ($6.02\ \mathrm{dB}$) in every look direction (explaining why the rigid sphere outperforms the long linear array near endfire in §5.10.1).
 
-**Minimal $N=1$ (4-mic) SH sampling matrix worked anchor**: On a discrete $M$-mic sphere, sensor pressures satisfy $\vec p=\mathbf Y\vec p_{\mathrm{lm}}$. Linearly recombining the $l=1$ conjugate pair $Y_1^{\pm 1}$ via $(Y_1^{-1}-Y_1^1)/\sqrt 2$ and $\mathrm j(Y_1^{-1}+Y_1^1)/\sqrt 2$ yields four real orthonormal modes $\bigl[\frac{1}{\sqrt{4\pi}},\,\sqrt{\frac{3}{4\pi}}x,\,\sqrt{\frac{3}{4\pi}}y,\,\sqrt{\frac{3}{4\pi}}z\bigr]$.
+**Minimal $N=1$ (4-mic) SH sampling matrix worked anchor**: On a discrete $M$-mic sphere, sensor pressures satisfy $\vec p=\mathbf Y\vec p_{\mathrm{lm}}$. Linearly recombining the $l=1$ conjugate pair $Y_1^{\pm 1}$ via $(Y_1^{-1}-Y_1^1)/\sqrt 2$ and $\mathrm j(Y_1^{-1}+Y_1^1)/\sqrt 2$ yields four real orthonormal modes $\bigl[\frac{1}{\sqrt{4\pi}},\,\sqrt{\frac{3}{4\pi}}x,\,\sqrt{\frac{3}{4\pi}}y,\,\sqrt{\frac{3}{4\pi}}z\bigr]$, where $(x,y,z)$ are the Cartesian coordinates of the unit sensor direction vector.
 
-In First-Order Ambisonics (FOA; [Chapter 14 §14.2](14_spatial-wearable-arrays.md#sec-14-2)), the standard **ACN channel order** lists these four modes for $(l,m)=(0,0),(1,-1),(1,0),(1,+1)$ as `[W, Y, Z, X]` (a column permutation that leaves orthogonality and condition number unchanged). Placing four microphones on regular-tetrahedron vertices $\vec u_q\in\frac{1}{\sqrt 3}\{(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)\}$ cancels $\sqrt 3$ with $1/\sqrt 3$ identically:
+In First-Order Ambisonics (FOA; [Chapter 14 §14.2](14_spatial-wearable-arrays.md#sec-14-2)), the standard **ACN channel order** lists these four modes for $(l,m)=(0,0),(1,-1),(1,0),(1,+1)$ as `[W, Y, Z, X]` (a column permutation that leaves orthogonality and condition number unchanged). Placing four microphones on regular-tetrahedron vertices $\vec u_q=(x_q,y_q,z_q)\in\frac{1}{\sqrt 3}\{(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)\}$ cancels $\sqrt 3$ with $1/\sqrt 3$ identically so every matrix entry becomes $\pm\frac{1}{\sqrt{4\pi}}$:
 
 $$\begin{aligned}
 \mathbf Y_{\mathrm{tet}}
@@ -1067,7 +1093,7 @@ One firm high-frequency boundary governs truncation: above $\kappa R>N$, unsampl
 
 ### 5.9 Deep Neural Network (DNN) Beamforming
 
-Classical adaptive beamformers struggle most to estimate $\mathbf R_{nn}$ and $\mathbf R_{ss}$ stably under nonstationary strong noise and overlapping speech. **Mask-based statistical hybrid beamforming** trains a neural network to predict real nonnegative time–frequency masks $m_s(k,\ell), m_n(k,\ell)\in[0,1]$, then uses those masks to weight multichannel snapshots. The resulting spatial covariances determine the beamformer weights.
+Classical adaptive beamformers struggle most to estimate $\mathbf R_{nn}$ and $\mathbf R_{ss}$ stably under nonstationary strong noise and overlapping speech. **Mask-based statistical hybrid beamforming** splits the job cleanly: instead of letting a neural network overwrite waveforms directly—which risks nonlinear distortion and ASR mismatch—the network acts strictly as an "intelligent time–frequency labeler" predicting real nonnegative masks $m_s(k,\ell), m_n(k,\ell)\in[0,1]$ that score how speech-like or noise-like each bin is, while linear analytical MVDR executes the actual spatial denoising with low distortion.
 
 MVDR enforces unit response for a specified steering vector. If the actual target transfer function differs, the beamformer can attenuate the target.
 
@@ -1103,7 +1129,7 @@ falling back smoothly to prior valid weights, DSB, or reference-mic passthrough 
 
 Given $\hat{\mathbf R}_{xx},\hat{\mathbf R}_{ss},\hat{\mathbf R}_{nn}$, avoiding target cancellation in reverberant rooms hinges on **practical Relative Transfer Function (RTF) estimation**, which follows two principal routes:
 
-1. **Covariance Subtraction (CS)**: forms $\hat{\mathbf R}_{ss}^{\mathrm{CS}}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$, extracts its principal eigenvector $\vec v_{\max}$, and normalizes by reference channel $r$ to get $\hat{\vec a}_{\mathrm{CS}}=\vec v_{\max}/v_{\max,r}$. With finite snapshots, subtraction can lose positive semidefiniteness, and spatially colored estimation residuals in $\hat{\mathbf R}_{nn}$ directly bias the principal eigenvector.
+1. **Covariance Subtraction (CS)**: forms $\hat{\mathbf R}_{ss}^{\mathrm{CS}}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$, extracts its principal eigenvector $\vec v_{\max}$, and normalizes by reference channel $r$ to get $\hat{\vec a}_{\mathrm{CS}}=\vec v_{\max}/v_{\max,r}$. Under ideal rank-$1$ $\mathbf R_{ss}=\phi_s\vec b\vec b^H$, checking $\mathbf R_{ss}\vec b=\phi_s(\vec b^H\vec b)\vec b=(\phi_s\|\vec b\|_2^2)\vec b$ confirms that $\vec b$ is the sole nonzero-eigenvalue eigenvector, so $\vec v_{\max}$ is strictly collinear with $\vec b$. With finite snapshots, however, subtraction can lose positive semidefiniteness, and spatially colored estimation residuals in $\hat{\mathbf R}_{nn}$ directly bias the principal eigenvector.
 2. **Covariance Whitening (CW / GEV-RTF; [Markovich-Golan and Gannot, *ICASSP*, 2015](https://doi.org/10.1109/ICASSP.2015.7178028); [Gannot et al., *IEEE/ACM TASLP*, 2017](https://doi.org/10.1109/TASLP.2016.2647702))**: whitens $\hat{\mathbf R}_{xx}$ (or $\hat{\mathbf R}_{ss}$) via the Hermitian inverse square root $\hat{\mathbf R}_{nn}^{-1/2}$, extracts the principal eigenvector $\vec v_{\max}=\operatorname{PEV}(\cdot)$ in the whitened domain, unwhitens back to sensor space, and normalizes by reference channel $r$:
 
 $$\begin{aligned}
@@ -1142,7 +1168,7 @@ g_{\mathrm{BAN}}&=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\ha
 {\operatorname{tr}(\hat{\mathbf R}_{nn}^{-1}\hat{\mathbf R}_{ss})}.
 \end{aligned}\tag{5-27}$$
 
-**Five-way beamformer algebraic unification (up to a scalar post-filter under rank-$1$ target)**: Whenever the target obeys the rank-$1$ model $\mathbf R_{ss}=\phi_s\vec b\vec b^H$, with reference-normalized RTF $\vec a=\vec b/b_r$, matched total covariance $\mathbf R_{xx}=\mathbf R_{nn}+\mathbf R_{ss}$, and $q_b=\vec b^H\mathbf R_{nn}^{-1}\vec b$, all five mainstream beamformers—**MVDR, MPDR, GSC, GEV, and rank-$1$ SDW-MWF**—align strictly along $\mathbf R_{nn}^{-1}\vec b$, achieve the identical peak narrowband output SNR $\phi_s q_b$, and differ only by a per-bin complex scalar post-filter (using cyclic trace invariance $\operatorname{tr}(\mathbf R_{nn}^{-1}\vec b\vec b^H)=\vec b^H\mathbf R_{nn}^{-1}\vec b=q_b$):
+**Five-way beamformer algebraic unification (up to a scalar post-filter under rank-$1$ target)**: Whenever the target obeys the rank-$1$ model $\mathbf R_{ss}=\phi_s\vec b\vec b^H$, with reference-normalized RTF $\vec a=\vec b/b_r$, matched total covariance $\mathbf R_{xx}=\mathbf R_{nn}+\mathbf R_{ss}$, and $q_b=\vec b^H\mathbf R_{nn}^{-1}\vec b$, all five mainstream beamformers—**MVDR, MPDR, GSC, GEV, and rank-$1$ SDW-MWF**—align strictly along $\mathbf R_{nn}^{-1}\vec b$, achieve the identical peak narrowband output SNR $\phi_s q_b$, and differ only by a per-bin complex scalar post-filter (using cyclic trace invariance $\operatorname{tr}(\mathbf R_{nn}^{-1}\vec b\vec b^H)=\vec b^H\mathbf R_{nn}^{-1}\vec b=q_b$, and writing the unknown complex scalar $\frac{\phi_s(\vec b^H\vec v)}{\lambda}$ from left-multiplying the GEV equation by $\mathbf R_{nn}^{-1}$ simply as $c$):
 
 $$\begin{aligned}
 &\text{MPDR / GSC:}\\
@@ -1190,7 +1216,7 @@ Because real $g_{\mathrm{BAN}}>0$ cancels only magnitude $|c|$ and leaves eigenv
 | Souden MVDR (Eq. 5-27) | $\frac{b_r^*\mathbf R_{nn}^{-1}\vec b}{q_b}$ | Exact $1$ (avoids dividing by $b_r$) | Preserves complex reference image (breaks at full rank) |
 | Rank-$1$ SDW-MWF (Eqs. 5-13/5-14) | $\frac{\phi_s q_b}{\mu+\phi_s q_b}\cdot\frac{b_r^*\mathbf R_{nn}^{-1}\vec b}{q_b}$ | Real Wiener shrinkage $G_\mu\in(0,1)$ | Zero phase distortion, minimizes weighted reference MSE |
 
-Notice Souden's elegance: $\mathbf R_{ss}\vec e_r=\phi_s b_r^*\vec b$ automatically attaches conjugate factor $b_r^*$ without dividing by $b_r$ (avoiding blow-up at reference-channel notches), and $\vec w_{S,r}^H\vec b=b_r$ recovers the reference image $b_r S$ identically (numerical check and full-rank breakdown in [E05-11](#e05-11)).
+Notice Souden's elegance: because right-multiplying $\mathbf R_{ss}=\phi_s\vec b\vec b^H$ by $\vec e_r$ selects the $r$-th entry $b_r^*$ of row vector $\vec b^H=[b_1^*,\ldots,b_M^*]$, the product $\mathbf R_{ss}\vec e_r=\phi_s\vec b(\vec b^H\vec e_r)=\phi_s b_r^*\vec b$ automatically attaches conjugate factor $b_r^*$ without dividing by $b_r$ (avoiding blow-up at reference-channel notches), and $\vec w_{S,r}^H\vec b=b_r$ recovers the reference image $b_r S$ identically (numerical check and full-rank breakdown in [E05-11](#e05-11)).
 
 > **Reciprocal Transmit-Side Dual: Acoustic Contrast Control (ACC)**
 > Eq. (5-27)'s generalized eigenvalue problem has an exact transmit-side mirror in automotive and personal sound zones called **Acoustic Contrast Control (ACC; [Choi and Kim, *JASA*, 2002](https://doi.org/10.1121/1.1456926))**. ACC tunes $M$ loudspeaker weights $\vec q$ to maximize the bright-to-dark acoustic potential-energy ratio $\frac{\vec q^H\mathbf R_B\vec q}{\vec q^H\mathbf R_D\vec q}\iff\mathbf R_B\vec q=\lambda_{\max}\mathbf R_D\vec q$, with bright-zone matrix $\mathbf R_B$ mirroring $\hat{\mathbf R}_{ss}$ and dark-zone matrix $\mathbf R_D$ mirroring $\hat{\mathbf R}_{nn}$. When the bright zone shrinks to one far-field point ($\mathbf R_B=\vec a\vec a^H$) and the dark zone is the full sphere ($\mathbf R_D=\mathbf\Gamma$), ACC reduces to Eq. (5-6)'s superdirective weights, while low-frequency array effort ($\|\vec q\|_2^2$) and diagonal loading mirror receive-side WNG collapse.
@@ -1226,7 +1252,7 @@ Figure 68 demonstrates this on a noiseless $500\ \mathrm{Hz}+1500\ \mathrm{Hz}$ 
 
 `(c)` compares steady-state average power and waveform MSE side by side with three-decimal labels: all three waveforms share identical average power $0.010$, whereas their MSE against the reference is $0.000$, $0.020$ ($\mathrm{NMSE}=2$), and $0.010$ ($\mathrm{NMSE}=1$), with PCM measurements closely matching the analytic values (apart from tiny quantization differences).
 
-Whenever a reliable RTF $\vec a$ with $g=\vec w^H\vec a\ne 0$ is available, divide by conjugate $\vec w/g^*$ to lock zero-phase reference alignment. Likewise, Eq. (5-25) requires a scalar mask shared across all channels; applying per-channel square-root masks before covariance estimation alters inter-channel amplitude ratios and, if masks vary across frames, can raise the rank of the target covariance (see [E05-12](#e05-12)).
+Whenever a reliable RTF $\vec a$ with $g=\vec w^H\vec a\ne 0$ is available, divide by conjugate $\vec w_{\mathrm{cal}}=\vec w/g^*$ to lock zero-phase reference alignment—checking directly gives $\vec w_{\mathrm{cal}}^H\vec a=(\vec w/g^*)^H\vec a=\frac{1}{(g^*)^*}\vec w^H\vec a=g/g=1$, whereas dividing by unconjugated $g$ yields $g/g^*=e^{+\mathrm j 2\angle g}$ and doubles the phase error. Likewise, Eq. (5-25) requires a scalar mask shared across all channels; applying per-channel square-root masks before covariance estimation alters inter-channel amplitude ratios and, if masks vary across frames, can raise the rank of the target covariance (see [E05-12](#e05-12)).
 
 <a name="sec-5-9-2"></a>
 
@@ -1363,9 +1389,9 @@ At low INR, MVDR protects white-noise headroom and places the null off at $44.82
 
 #### E05-03: How Does White Noise Gain Bound Worst-Case Steering Error?
 
-With nominal $2$-mic steering $\vec a_0=[1,1]^\top$, compare equal-weight $\vec w_A=[0.5,0.5]^\top$ and differential $\vec w_B=[2,-1]^\top$. Given $\|\vec a_{\mathrm{true}}-\vec a_0\|_2\le\epsilon=0.02$, derive the exact upper bound on $|\vec w^H\vec a_{\mathrm{true}}-1|$ and construct the worst-case perturbation achieving equality.
+With nominal $2$-mic steering $\vec a_0=[1,1]^\top$, compare equal-weight $\vec w_A=[0.5,0.5]^\top$ and differential $\vec w_B=[2,-1]^\top$. Given $\|\vec a_{\mathrm{true}}-\vec a_0\|_2\le\epsilon_a=0.02$, derive the exact upper bound on $|\vec w^H\vec a_{\mathrm{true}}-1|$ and construct the worst-case perturbation achieving equality.
 
-**Reference Answer**: From $\vec w^H\vec a_0=1$ and Cauchy–Schwarz, $|\vec w^H\vec e|\le\epsilon\|\vec w\|_2=\epsilon/\sqrt{G_{\mathrm{WNG}}}$, giving worst-case gain lower bound $\max(0,1-\epsilon/\sqrt{G_{\mathrm{WNG}}})$, attained identically by the anti-collinear perturbation $\vec e_{\mathrm{worst}}=-\epsilon\vec w/\|\vec w\|_2$:
+**Reference Answer**: From $\vec w^H\vec a_0=1$ and Cauchy–Schwarz, $|\vec w^H\vec e|\le\epsilon_a\|\vec w\|_2=\epsilon_a/\sqrt{G_{\mathrm{WNG}}}$, giving worst-case gain lower bound $\max(0,1-\epsilon_a/\sqrt{G_{\mathrm{WNG}}})$, attained identically by the anti-collinear perturbation $\vec e_{\mathrm{worst}}=-\epsilon_a\vec w/\|\vec w\|_2$:
 
 | Weight Vector | Linear WNG | WNG (dB) | Complex Error Bound | Gain Lower Bound | Worst-Case Perturbation $\vec e_{\mathrm{worst}}$ |
 |---|---:|---:|---:|---:|---|
@@ -1541,17 +1567,17 @@ Verify two mathematical boundaries of §5.9 mask statistics:
 
 #### E05-13: Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?
 
-For $2$-mic nominal steering $\vec a_0=[1,1]^\top$, white noise $\mathbf R_{nn}=\mathbf I_2$, and uncertainty ball $\|\vec e\|_2\le\epsilon=0.2$, solve §5.4.1's worst-case optimization analytically without a convex solver, and verify nominal response and true $G_{\mathrm{WNG}}$.
+For $2$-mic nominal steering $\vec a_0=[1,1]^\top$, white noise $\mathbf R_{nn}=\mathbf I_2$, and uncertainty ball $\|\vec e\|_2\le\epsilon_a=0.2$, solve §5.4.1's worst-case optimization analytically without a convex solver, and verify nominal response and true $G_{\mathrm{WNG}}$.
 
-**Reference Answer**: Worst-case gain over the ball is $\max(0,|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2)$, converting the problem to
+**Reference Answer**: Worst-case gain over the ball is $\max(0,|\vec w^H\vec a_0|-\epsilon_a\|\vec w\|_2)$, converting the problem to
 
-$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2\ge 1.\tag{5-31}$$
+$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\epsilon_a\|\vec w\|_2\ge 1.\tag{5-31}$$
 
-By Cauchy–Schwarz $|\vec w^H\vec a_0|\le\sqrt 2\|\vec w\|_2$, the constraint requires $(\sqrt 2-\epsilon)\|\vec w\|_2\ge 1$, giving norm lower bound $\|\vec w\|_2\ge 1/(\sqrt 2-\epsilon)$ for $\epsilon<\sqrt 2$. Choosing collinear real weights $\vec w=[t,t]^\top$ ($\|\vec w\|_2=\sqrt 2 t$) attains equality at $\sqrt 2 t=1/(\sqrt 2-\epsilon)$, i.e., $t=1/(2-\sqrt 2\epsilon)\approx 0.582358$.
+By Cauchy–Schwarz $|\vec w^H\vec a_0|\le\sqrt 2\|\vec w\|_2$, the constraint requires $(\sqrt 2-\epsilon_a)\|\vec w\|_2\ge 1$, giving norm lower bound $\|\vec w\|_2\ge 1/(\sqrt 2-\epsilon_a)$ for $\epsilon_a<\sqrt 2$. Choosing collinear real weights $\vec w=[t,t]^\top$ ($\|\vec w\|_2=\sqrt 2 t$) attains equality at $\sqrt 2 t=1/(\sqrt 2-\epsilon_a)$, i.e., $t=1/(2-\sqrt 2\epsilon_a)\approx 0.582358$.
 
-Nominal gain is $2t\approx 1.164716>1$ because nominal gain must sit above $1$ so that subtracting the uncertainty disk $\epsilon\|\vec w\|_2\approx 0.164716$ lands worst-case gain exactly on $1$.
+Nominal gain is $2t\approx 1.164716>1$ because nominal gain must sit above $1$ so that subtracting the uncertainty disk $\epsilon_a\|\vec w\|_2\approx 0.164716$ lands worst-case gain exactly on $1$.
 
-At $\epsilon\ge\sqrt 2$, the ball contains zero and the problem is infeasible. Evaluate nominal WNG from full Eq. (5-3), $G_{\mathrm{WNG}}=(2t)^2/(2t^2)=2$, rather than $1/\|\vec w\|_2^2\approx 1.4743$.
+At $\epsilon_a\ge\sqrt 2$, the ball contains zero and the problem is infeasible. Evaluate nominal WNG from full Eq. (5-3), $G_{\mathrm{WNG}}=(2t)^2/(2t^2)=2$, rather than $1/\|\vec w\|_2^2\approx 1.4743$.
 
 <a id="e05-14"></a>
 
@@ -1636,7 +1662,7 @@ Consider a $2\times 2$ uniform rectangular planar array with $\vec a(\psi_x,\psi
 
     Their Kronecker product yields $\vec w_{\mathrm{kron}}=\frac{1}{16}[6+3\mathrm{j},\,2+\mathrm{j},\,6-3\mathrm{j},\,2-\mathrm{j}]^\top$, achieving minimum output noise $1/(q_x q_y)=9/16$.
 
-2. A single oblique point interferer $\vec a_i=[1,\mathrm{j},\mathrm{j},-1]^\top$ breaks covariance separability. Separable patterns $B(\psi_x,\psi_y)=B_x(\psi_x)B_y(\psi_y)$ can only carve full-row or full-column "cross-hair troughs"; for joint $4\times 4$ LCMV with $\mathbf C=[\vec a_0,\vec a_i]$, forming the $2\times 2$ Gram matrix $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}4&2\mathrm j\\-2\mathrm j&4\end{bmatrix}$ ($\det\mathbf G=12$, $\mathbf G^{-1}=\frac{1}{12}\begin{bmatrix}4&-2\mathrm j\\2\mathrm j&4\end{bmatrix}$) gives $\vec w_{\mathrm{joint}}=\mathbf C\mathbf G^{-1}[1,0]^\top=\frac{1}{6}(2\vec a_0+\mathrm j\vec a_i)=\frac{1}{6}[2+\mathrm{j},1,1,2-\mathrm{j}]^\top$ with a localized point null:
+2. A single oblique point interferer $\vec a_i=[1,\mathrm{j},\mathrm{j},-1]^\top$ breaks covariance separability. Separable patterns $B(\psi_x,\psi_y)=B_x(\psi_x)B_y(\psi_y)$ can only carve full-row or full-column "cross-hair troughs"; for joint $4\times 4$ LCMV with $\mathbf C=[\vec a_0,\vec a_i]$, forming the $2\times 2$ Gram matrix $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}4&2\mathrm j\\-2\mathrm j&4\end{bmatrix}$ ($\det\mathbf G=12$, $\mathbf G^{-1}=\frac{1}{12}\begin{bmatrix}4&-2\mathrm j\\2\mathrm j&4\end{bmatrix}$) gives $\vec w_{\mathrm{joint}}=\mathbf C\mathbf G^{-1}[1,0]^\top=\frac{1}{6}(2\vec a_0+\mathrm j\vec a_i)=\frac{1}{6}[2+\mathrm{j},1,1,2-\mathrm{j}]^\top$ with a localized point null. Evaluating the bystander direction $(\pi/2,0)$ with steering $\vec a_{\mathrm{by}}=[1,\mathrm j]^\top\otimes[1,1]^\top=[1,1,\mathrm j,\mathrm j]^\top$ gives $\vec w_{\mathrm{joint}}^H\vec a_{\mathrm{by}}=\frac{1}{6}[(2-\mathrm j)+1+\mathrm j+(2+\mathrm j)\mathrm j]=\frac{1+\mathrm j}{3}$ and preserved power $|\frac{1+\mathrm j}{3}|^2=2/9\approx 0.222$:
 
 | Beamforming Design | $(0,0)$ Target | $(\pi/2,\pi/2)$ Interferer | Linear $G_{\mathrm{WNG}}$ | Bystander $(\pi/2,0)$ Preserved Power |
 |---|---:|---:|---:|---:|

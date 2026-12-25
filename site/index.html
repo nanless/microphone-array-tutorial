@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>从入门到工业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="107b893fe157"><style>
+<meta name="source-digest" content="586b84908ad2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1228,14 +1228,14 @@ main.course .course-online-note { display:block; }
 <td>残差音频（需接入同步的播放参考信号）</td>
 </tr>
 <tr>
-<td>去混响（WPE）</td>
+<td>去混响（WPE，加权预测误差法）</td>
 <td>削弱多次墙面反射造成的晚期混响拖尾</td>
 <td>去尾后的音频（需同步核查目标语音保真）</td>
 </tr>
 <tr>
 <td>语音分离</td>
 <td>把同时开口的多人语音拆成独立音轨</td>
-<td>多路音轨或目标音轨（需处理跨块槽位对齐）</td>
+<td>多路音轨或目标音轨（需处理跨块槽位对齐，避免同一说话人在不同时间块里跳换通道编号）</td>
 </tr>
 <tr>
 <td>声源追踪</td>
@@ -1252,7 +1252,7 @@ main.course .course-online-note { display:block; }
 <ul id="audio-spatial" data-audio-group="spatial">
 <li><strong>（a）两支麦对齐相加（时延补偿与等权平均）</strong>：处理前，单麦蓝色实线上布满随机噪声毛刺；系统补偿两麦 3 个采样点的到达时差后再取平均。处理后，橙色虚线紧贴绿色目标，毛刺明显变细。试听：<a href="audio/spatial_reference.wav">延迟参考</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="延迟参考" src="audio/spatial_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/spatial_mic1.wav">单麦输入</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="单麦输入" src="audio/spatial_mic1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/spatial_aligned.wav">对齐平均输出</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="对齐平均输出" src="audio/spatial_aligned.wav">请使用上方 WAV 链接下载。</audio>。</li>
 <li><strong>（b）回声消除与双讲保护（AEC 权重冻结）</strong>：处理前，前 $1.2\ \mathrm{s}$ 只有设备外放的远端回声，滤波器迅速把蓝色回声压到接近零；进入 $1.2$～$1.8\ \mathrm{s}$ 阴影区后近端人同时开口，系统立即暂停更新滤波器系数。处理后，橙色输出紧贴绿色近端目标，既压低回声又没有误消人声。试听：<a href="audio/aec_near.wav">干净近端参考</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="干净近端参考" src="audio/aec_near.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/aec_microphone.wav">麦克风混合</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="麦克风混合" src="audio/aec_microphone.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/aec_frozen.wav">双讲冻结残差</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="双讲冻结残差" src="audio/aec_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
-<li><strong>（c）自适应定向拾音（门控广义旁瓣抵消，GSC）</strong>：处理前，$0$～$0.5\ \mathrm{s}$ 浅紫色区间里只有旁向干扰，算法趁机学出干扰方向并快速压低它；进入 $0.6$～$2.0\ \mathrm{s}$ 目标说话段后立即暂停更新，避免误消目标。处理后，橙色虚线紧跟绿色目标参考且失真很低（原理见<a href="05_beamforming.html#sec-5-6">第 5 章 §5.6</a>）。试听：<a href="audio/gsc_reference.wav">目标参考</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="目标参考" src="audio/gsc_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_array.wav">含干扰阵元输入</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="含干扰阵元输入" src="audio/gsc_array.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_gate_frozen.wav">门控 GSC 输出</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="门控 GSC 输出" src="audio/gsc_gate_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
+<li><strong>（c）自适应定向拾音（门控广义旁瓣抵消，简称 GSC）</strong>：这种结构先把目标语音从一条辅助支路里挡出去，再让滤波器专心学习并抵消旁向干扰。处理前，$0$～$0.5\ \mathrm{s}$ 浅紫色区间里只有旁向干扰，算法趁机学出干扰方向并快速压低它；进入 $0.6$～$2.0\ \mathrm{s}$ 目标说话段后立即暂停更新，避免误消目标。处理后，橙色虚线紧跟绿色目标参考且失真很低（原理见<a href="05_beamforming.html#sec-5-6">第 5 章 §5.6</a>）。试听：<a href="audio/gsc_reference.wav">目标参考</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="目标参考" src="audio/gsc_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_array.wav">含干扰阵元输入</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="含干扰阵元输入" src="audio/gsc_array.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_gate_frozen.wav">门控 GSC 输出</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="门控 GSC 输出" src="audio/gsc_gate_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
 </ul>
 <blockquote>
 <p><strong>适用范围与复现提示</strong>：图 29 配套音频采用确定性模型按统一增益导出，便于单独观察每项机制；真实房间声学效果可试听首页 <a href="https://nanless.github.io/microphone-array-tutorial/site/#course-real-audio-title">LOCATA 15 麦实录</a>与第 8 节的 DEMAND 16 麦自然环境录音，参数见<a href="research/05_exercises_and_audio.html">音频实验手册</a>。</p>
@@ -1260,8 +1260,8 @@ main.course .course-online-note { display:block; }
 <p><strong>三步看懂波形、语谱图与波束方向图</strong>（零基础读图速览）：</p>
 <ol>
 <li><strong>时域波形图</strong>（如上图 <code>(a)</code>）：横轴是时间，纵轴是瞬时声压幅度。上下起伏越宽代表声音越响，轮廓上毛刺越密说明高频随机噪声越多；两个波形的波峰若左右错开，就是到达时间差。</li>
-<li><strong>时频语谱图</strong>（如第 2、7、8 章）：横轴是时间，纵轴是频率（下低音、上高音），颜色深浅或亮暗代表能量强弱。清晰人声呈现一条条横排谐波亮纹；音节结束后亮纹向右拖出模糊尾巴是混响，整片均匀底色是背景宽带噪声。</li>
-<li><strong>波束方向图</strong>（如第 2、3、5 章）：圆周或横轴代表来波角度，径向或纵轴代表增益（单位 dB）。对准目标的突起叫主瓣（通常标为 <code>0 dB</code>），其他方向越低越好；特别深窄的凹槽叫零陷，用来定向压掉旁向干扰；若在非目标方向冒出与主瓣等高的尖峰，则是空间混叠栅瓣。</li>
+<li><strong>时频语谱图</strong>（如第 2、7、8 章）：横轴是时间，纵轴是频率（下低音、上高音），颜色深浅或亮暗代表能量强弱。清晰人声呈现一条条横排谐波亮纹（由基频与整数倍泛音构成的平行亮带）；音节结束后亮纹向右拖出模糊尾巴是混响，整片均匀底色是背景宽带噪声。</li>
+<li><strong>波束方向图</strong>（如第 2、3、5 章）：圆周或横轴代表来波角度，径向或纵轴代表增益（单位 dB）。对准目标的突起叫主瓣（通常标为 <code>0 dB</code>），其他方向越低越好；特别深窄的凹槽叫零陷，用来定向压掉旁向干扰；若在非目标方向冒出与主瓣等高的尖峰，则是空间混叠栅瓣（因麦距超过半波长，别的来波方向凑出相同相位差而形成的方向重影）。</li>
 </ol>
 <hr />
 <span id="sec-u-142ea3f046" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-461c9549d0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2afd7c6509" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06e6cf7b78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8458c949f" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-1ab73f99c1">2. 21 个文件一览</h2>

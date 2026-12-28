@@ -20,13 +20,30 @@
   var indexError = false;
   var prevFocus = null;
 
+  function fallbackAssetBase() {
+    var rootEl = document.documentElement;
+    var raw = (rootEl && typeof rootEl.getAttribute === "function" && rootEl.getAttribute("data-asset-prefix")) ||
+      (document.body && typeof document.body.getAttribute === "function" && document.body.getAttribute("data-asset-prefix")) || "";
+    raw = String(raw || "").trim();
+    if (raw) return raw.charAt(raw.length - 1) === "/" ? raw : (raw + "/");
+    return /\/research\//i.test(location.pathname) ? "../assets/" : "assets/";
+  }
+
   function site() {
-    return window.MaspSite || {
+    if (window.MaspSite) return window.MaspSite;
+    var ab = fallbackAssetBase();
+    var srp = ab.replace(/assets\/$/, "");
+    return {
       lang: /^en/i.test(document.documentElement.lang || "") ? "en" : "zh",
       isResearch: /\/research\//i.test(location.pathname),
-      assetBase: /\/research\//i.test(location.pathname) ? "../assets/" : "assets/",
+      assetBase: ab,
+      siteRootPrefix: srp,
       t: function (k) { return k; },
-      resolveSiteHref: function (u) { return u; },
+      resolveSiteHref: function (u) {
+        if (!u) return "#";
+        if (/^(?:https?:|mailto:|data:|#|\/)/i.test(u)) return u;
+        return srp + String(u).replace(/^\.\//, "");
+      },
       ensureVisibleForTarget: function () {},
       loadScriptOnce: function (src) {
         return new Promise(function (resolve, reject) {
@@ -63,7 +80,7 @@
     backdrop = document.createElement("div");
     backdrop.className = "masp-search-backdrop";
     backdrop.setAttribute("role", "dialog");
-    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-hidden", "true");
     backdrop.setAttribute("aria-label", S.t("search.open"));
 
     var modal = document.createElement("div");
@@ -497,6 +514,8 @@
   function openModal() {
     prevFocus = document.activeElement;
     ensureModal();
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.removeAttribute("aria-hidden");
     backdrop.classList.add("is-open");
     inputEl.focus();
     inputEl.select();
@@ -509,6 +528,8 @@
   function closeModal() {
     if (!backdrop) return;
     backdrop.classList.remove("is-open");
+    backdrop.removeAttribute("aria-modal");
+    backdrop.setAttribute("aria-hidden", "true");
     if (prevFocus && typeof prevFocus.focus === "function") {
       try { prevFocus.focus(); } catch (_) {}
     }

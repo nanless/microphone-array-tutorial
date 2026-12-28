@@ -3,7 +3,7 @@
 <meta name="description" content="源码研究导读：本手册衔接在教程正文的数学推导之后，面向初学者与工程人员拆解“从黑板公式走向开源库与嵌入式固件”时最常遇到的工程接口问题：张量维序与坐标系如何对齐、跨帧状态如何初始化与冻结、参考信号从何处取点、上游源码入口位于哪个文件，以及…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>源码研究导读 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="c3d0d9171217"><style>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -338,6 +338,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap"><a href="04_source_reproduction.html">源码获取与独立复现记录</a></div>
 <div class="chap"><a href="05_exercises_and_audio.html">章节代码练习与音频实验</a></div>
 <div class="chap"><a href="06_frontier_and_verification.html">第 0 章核验与第 12–15 章前沿源码</a></div>
+<div class="chap"><a href="../solutions/index.html">独立题解与排错库</a></div>
+<div class="chap"><a href="../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../micro_toys/index.html">纯 NumPy 微玩具</a></div>
 <div class="chap"><a href="../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
 <div class="chap"><a href="../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
@@ -479,7 +483,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>固定版本源码获取</strong>：上游按需获取工具说明见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/upstream/README.md">源码获取指南</a>；获取步骤仅检出固定源码与许可，不自动安装依赖或执行第三方程序。</li>
 <li><strong>许可与报告边界</strong>：各上游代码、权重与数据分别适用各自许可证，本手册不将第三方源码合并重新授权；新执行的复核报告统一输出到终端或指定当前路径，不覆盖历史记录。</li>
 </ul><div class="pn"><span><a href="../index.html">← 教程首页</a></span><span><a href="01_spatial_and_tracking.html" title="空间处理与追踪源码研究">下一篇 →</a></span></div>
-<footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">6 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+<footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">7 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-36d7d8d487">证据等级徽章说明</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-32dc3845c0">从一个问题开始阅读</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-517ca81f96">阅读源码的共同顺序</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-d01413d846">快速起步命令与文档映射</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
   const peerFragments = new Map([["sec-u-32dc3845c0","sec-u-9f0d386e31"],["sec-u-36d7d8d487","sec-u-7ae5c9bd09"],["sec-u-517ca81f96","sec-u-24b24c525d"],["sec-u-d01413d846","sec-u-4c1e5c6e08"],["sec-u-ec01d12fa1","sec-u-519a7f1eee"]]);

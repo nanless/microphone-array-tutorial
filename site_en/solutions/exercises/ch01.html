@@ -1,0 +1,1267 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="solutions/exercises/ch01" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chapter 1 · Problem Definition Solutions: Solution. Equal averaging produces output noise vout=(v1+v2+v3+v4)/4. Expanding the squared four-term sum yields 4…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Chapter 1 · Problem Definition Solutions · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="solutions/exercises/ch01" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 1 · Problem Definition Solutions</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/solutions/exercises/ch01.html" data-lang-peer="../../../site/solutions/exercises/ch01.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="../index.html">Standalone Solutions & Troubleshooting Library</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a></div>
+<div class="chap"><a href="ch00.html">Chapter 0 · Math Foundations Solutions</a></div>
+<div class="chap cur" aria-current="page">Chapter 1 · Problem Definition Solutions</div>
+<ul>
+<li><a href="ch01.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-a9bd8902f8">E01-01: Four Microphones Do Not Automatically Yield 6 dB</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-3549682306">E01-02: Is a Quieter Sound Necessarily Cleaner?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-a473c02eff">E01-03: How Much Weight Should a Noisier Microphone Receive?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-e69f031d84">E01-04: Why Cross-Terms Cannot Be Dropped in Short Windows</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-36a9604f4f">E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-1f25bd5c32">E01-06: With a Head vs. Without a Head—How Much Does ITD Change?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-1cff66bd0a">E01-07: How Much About SNR Can Total Mixture Power Actually Tell Us?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-5a48d70925">E01-08: Half the Amplitude on the Left—What Is the ILD?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-ec7260361a">E01-09: Preserving the Target Unchanged—Why Does Self-Noise Still Blow Up?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-5b247422f2">E01-10: When Source Timbre Changes, How Does Binaural ILD Change?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-25bb72e618">E01-11: Silicon MEMS dBA SNR Trap and Differential Low-Frequency Self-Noise Budget</a></li>
+</ul>
+<div class="chap"><a href="ch02.html">Chapter 2 · Signal Model Solutions</a></div>
+<div class="chap"><a href="ch03.html">Chapter 3 · Array Geometry Solutions</a></div>
+<div class="chap"><a href="ch04.html">Chapter 4 · DOA Estimation Solutions</a></div>
+<div class="chap"><a href="ch05.html">Chapter 5 · Beamforming Solutions</a></div>
+<div class="chap"><a href="ch06.html">Chapter 6 · AEC Solutions</a></div>
+<div class="chap"><a href="ch07.html">Chapter 7 · WPE Dereverberation Solutions</a></div>
+<div class="chap"><a href="ch08.html">Chapter 8 · Speech Separation Solutions</a></div>
+<div class="chap"><a href="ch09.html">Chapter 9 · Source Tracking Solutions</a></div>
+<div class="chap"><a href="ch10.html">Chapter 10 · Engineering Practice Solutions</a></div>
+<div class="chap"><a href="ch11.html">Chapter 11 · Selection Guide Solutions</a></div>
+<div class="chap"><a href="ch12.html">Chapter 12 · Acoustic Imaging Solutions</a></div>
+<div class="chap"><a href="ch13.html">Chapter 13 · Distributed Arrays Solutions</a></div>
+<div class="chap"><a href="ch14.html">Chapter 14 · Spatial & Wearable Solutions</a></div>
+<div class="chap"><a href="ch15.html">Chapter 15 · Target Extraction & Diarization Solutions</a></div>
+<div class="chap"><a href="ch16.html">Chapter 16 · Appendix A Solutions</a></div>
+<div class="chap"><a href="ch17.html">Chapter 17 · Appendix B Solutions</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">Advanced Deep Dives & Math Toolbox</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="ch01.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-a9bd8902f8">E01-01: Four Microphones Do Not Automatically Yield 6 dB</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-3549682306">E01-02: Is a Quieter Sound Necessarily Cleaner?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-a473c02eff">E01-03: How Much Weight Should a Noisier Microphone Receive?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-e69f031d84">E01-04: Why Cross-Terms Cannot Be Dropped in Short Windows</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-36a9604f4f">E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-1f25bd5c32">E01-06: With a Head vs. Without a Head—How Much Does ITD Change?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-1cff66bd0a">E01-07: How Much About SNR Can Total Mixture Power Actually Tell Us?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-5a48d70925">E01-08: Half the Amplitude on the Left—What Is the ILD?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-ec7260361a">E01-09: Preserving the Target Unchanged—Why Does Self-Noise Still Blow Up?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-5b247422f2">E01-10: When Source Timbre Changes, How Does Binaural ILD Change?</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-25bb72e618">E01-11: Silicon MEMS dBA SNR Trap and Differential Low-Frequency Self-Noise Budget</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="chapter-1-problem-definition--exercise-solutions-e01-01e01-11" class="anchor-alias" aria-hidden="true"></span><span id="chapter-1-problem-definition-exercise-solutions-e01-01e01-11" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-82217ce57c">Chapter 1: Problem Definition — Exercise Solutions (E01-01–E01-11)</h1>
+<blockquote>
+<p>This file collects complete derivations, numerical checks, and failure-boundary notes for all <strong>11 exercises</strong> in <a href="../../01_problem-definition.html">Chapter 1: Problem Definition</a>. Back to <a href="../index.html">Solutions Volume Index</a> | Open <a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="quick-exercise-index" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2c82aedf10">Quick Exercise Index</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (ID / Topic)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Topic</th>
+<th scope="col">Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E01-01</code></td>
+<td>Four Microphones Do Not Automatically Yield 6 dB</td>
+<td><a href="#e01-01">Solution</a> | <a href="../../01_problem-definition.html#e01-01">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-02</code></td>
+<td>Is a Quieter Sound Necessarily Cleaner?</td>
+<td><a href="#e01-02">Solution</a> | <a href="../../01_problem-definition.html#e01-02">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-03</code></td>
+<td>How Much Weight Should a Noisier Microphone Receive?</td>
+<td><a href="#e01-03">Solution</a> | <a href="../../01_problem-definition.html#e01-03">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-04</code></td>
+<td>Why Cross-Terms Cannot Be Dropped in Short Windows</td>
+<td><a href="#e01-04">Solution</a> | <a href="../../01_problem-definition.html#e01-04">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-05</code></td>
+<td>Why a One-Sample Misalignment Hurts High Frequencies Much More</td>
+<td><a href="#e01-05">Solution</a> | <a href="../../01_problem-definition.html#e01-05">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-06</code></td>
+<td>With a Head vs. Without a Head—How Much Does ITD Change?</td>
+<td><a href="#e01-06">Solution</a> | <a href="../../01_problem-definition.html#e01-06">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-07</code></td>
+<td>How Much About SNR Can Total Mixture Power Actually Tell Us?</td>
+<td><a href="#e01-07">Solution</a> | <a href="../../01_problem-definition.html#e01-07">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-08</code></td>
+<td>Half the Amplitude on the Left—What Is the ILD?</td>
+<td><a href="#e01-08">Solution</a> | <a href="../../01_problem-definition.html#e01-08">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-09</code></td>
+<td>Preserving the Target Unchanged—Why Does Self-Noise Still Blow Up?</td>
+<td><a href="#e01-09">Solution</a> | <a href="../../01_problem-definition.html#e01-09">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-10</code></td>
+<td>When Source Timbre Changes, How Does Binaural ILD Change?</td>
+<td><a href="#e01-10">Solution</a> | <a href="../../01_problem-definition.html#e01-10">Problem</a></td>
+</tr>
+<tr>
+<td><code>E01-11</code></td>
+<td>Silicon MEMS dBA SNR Trap and Differential Low-Frequency Self-Noise Budget</td>
+<td><a href="#e01-11">Solution</a> | <a href="../../01_problem-definition.html#e01-11">Problem</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e01-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e01-01-four-microphones-do-not-automatically-yield-6-db" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a9bd8902f8">E01-01: Four Microphones Do Not Automatically Yield 6 dB</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-01">Back to E01-01</a></li>
+</ul>
+<p><strong>Solution.</strong> Equal averaging produces output noise $v_{\mathrm{out}}=(v_1+v_2+v_3+v_4)/4$. Expanding the squared four-term sum yields $4$ diagonal squares $v_m^2$ plus $\binom{4}{2}=6$ distinct pairs each appearing twice ($v_m v_\ell$ and $v_\ell v_m$) for $12$ cross-products in total. Taking expectation with unit diagonals and pairwise correlation $\rho$ gives</p>
+<p>$$
+\begin{aligned}
+P_{v,\mathrm{out}}
+&= \mathbb{E}\!\Bigl[
+\bigl((v_1+v_2+v_3+v_4)/4\bigr)^2\Bigr] \\
+&= \frac{4\times 1 + 12\rho}{16}
+= \frac{1+3\rho}{4}.
+\end{aligned} \tag{1-7}
+$$</p>
+<p>Because aligned target power stays fixed at $P_s$, SNR improvement over one microphone equals $G = 1/P_{v,\mathrm{out}}$ ($10\log_{10}G$ in dB):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Noise Correlation / Output Noise Power)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Noise Correlation $\rho$</th>
+<th scope="col">Output Noise Power $P_{v,\mathrm{out}}$</th>
+<th scope="col">SNR Gain vs. 1 Mic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0$</td>
+<td>$0.250$</td>
+<td>$6.02\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$0.5$</td>
+<td>$0.625$</td>
+<td>$2.04\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$1$</td>
+<td>$1.000$</td>
+<td>$0.00\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>At $\rho=1$, all four microphones record the exact same zero-mean unit-power noise waveform ($v_1=v_2=v_3=v_4$); summing four identical copies and dividing by $4$ returns that waveform untouched. Multi-microphone averaging reduces noise only to the extent that channels fluctuate independently and partly cancel—adding more microphones never suppresses strongly coherent interference on its own.</p>
+<p><strong>Further Reflection: Can $\rho$ take arbitrary negative values?</strong> Algebraically, smaller $\rho$ lowers Eq. (1-7), yet physically <strong>the mean-square power of any real linear combination must remain non-negative</strong>, locking $\rho$ into a strict admissible range:</p>
+<ol>
+<li>The raw sum $(v_1+v_2+v_3+v_4)$ has mean-square expectation $4(1+3\rho)\ge 0$. Dividing by $4$ yields $1+3\rho \ge 0$, hence $\rho \ge -1/3$. Plugging $\rho=-0.4$ into Eq. (1-7) yields impossible negative power $P_{v,\mathrm{out}}=-0.05$, proving no four-channel random process can share uniform pairwise correlation $-0.4$.</li>
+<li>
+<p>Any pairwise difference $(v_1-v_2)$ expands to</p>
+<p>$$
+    \begin{aligned}
+    \mathbb{E}\bigl[(v_1-v_2)^2\bigr]
+    &= \mathbb{E}[v_1^2] - 2\mathbb{E}[v_1 v_2] + \mathbb{E}[v_2^2] \\
+    &= 1 - 2\rho + 1 = 2(1-\rho) \ge 0.
+    \end{aligned}
+    $$</p>
+<p>Dividing by $2$ gives $1-\rho \ge 0$, hence $\rho \le 1$.</p>
+</li>
+<li>
+<p>Conversely, for arbitrary real weights $w_1,w_2,w_3,w_4$, split the squared sum into diagonal and cross terms, then add and subtract $\rho\sum_{m=1}^4 w_m^2$ to complete the square:</p>
+<p>$$
+    \begin{aligned}
+    \mathbb{E}\!\left[\left(\sum_{m=1}^{4}w_m v_m\right)^2\right]
+    &= \sum_{m=1}^{4}w_m^2 + \rho\sum_{m\ne\ell}w_m w_\ell \\
+    &= \sum_{m=1}^{4}w_m^2 + \rho\!\left[\left(\sum_{m=1}^{4}w_m\right)^2 - \sum_{m=1}^{4}w_m^2\right] \\
+    &= (1-\rho)\sum_{m=1}^{4}w_m^2
+    + \rho\left(\sum_{m=1}^{4}w_m\right)^2.
+    \end{aligned}
+    $$</p>
+<p>Let $S_w = \sum_{m=1}^{4}w_m$. For $0\le\rho\le 1$, both terms are non-negative immediately; for $-1/3\le\rho\lt 0$, multiplying the inequality $S_w^2 \le 4\sum_{m=1}^{4}w_m^2$ from <a href="../../01_problem-definition.html#sec-1-1-6">§1.1.6</a> (by expanding $\sum(w_m - S_w/4)^2 \ge 0$, the same trick as §1.1.6) by negative $\rho$ gives $\rho S_w^2 \ge 4\rho\sum_{m=1}^{4}w_m^2$, so</p>
+<p>$$
+    \begin{aligned}
+    (1-\rho)\sum_{m=1}^{4}w_m^2 + \rho S_w^2
+    &\ge (1-\rho+4\rho)\sum_{m=1}^{4}w_m^2 \\
+    &= (1+3\rho)\sum_{m=1}^{4}w_m^2 \ge 0.
+    \end{aligned}
+    $$</p>
+<p>Thus every $-1/3 \le \rho \le 1$ ensures non-negative power across all weights (generalized in <a href="../../02_basics-signal-model.html#sec-2-5">Chapter 2 §2.5</a> and <a href="../../16_appendix-symbols-math.html#sec-16-3">Appendix A §16.3</a> as positive semidefiniteness of spatial covariance matrices).</p>
+</li>
+</ol>
+<p>At valid $\rho=-0.2$, Eq. (1-7) gives $P_{v,\mathrm{out}}=0.1$ ($10\ \mathrm{dB}$ gain); this does not break the $6.02\ \mathrm{dB}$ 4-mic WNG limit because negatively correlated noise is not spatially white. At boundary $\rho=-1/3$, ideal four-channel noise sums to zero, yet tiny independent self-noise or gain mismatch immediately breaks such fragile cancellation in hardware. Moreover, diffuse room correlation varies with frequency and spacing (<a href="../../02_basics-signal-model.html#sec-2-6">§2.6</a>) rather than staying constant across broadband speech.</p>
+<p><a id="e01-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e01-02-is-a-quieter-sound-necessarily-cleaner" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3549682306">E01-02: Is a Quieter Sound Necessarily Cleaner?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-02">Back to E01-02</a></li>
+</ul>
+<p><strong>Solution.</strong> Applying Eq. (1-1), squared entries $[0,1,0,1]$ give original mean square $(0+1+0+1)/4 = 0.5$; scaling by $0.5$ yields $[0, 0.5, 0, -0.5]$ with squared sum $0.25 + 0.25 = 0.5$ and mean square $0.5 / 4 = 0.125$.</p>
+<p>The power ratio is $0.125 / 0.5 = 0.25$, giving digital level change $10\log_{10}0.25 = 20\log_{10}0.5 \approx -6.02\ \mathrm{dB}$. Note that this is a digital mean-square drop, not calibrated acoustic $\mathrm{dB\ SPL}$. Scaling both target and noise by $0.5$ multiplies $P_s$ and $P_v$ alike by $0.25$, canceling out and leaving SNR unchanged. Listening tests across algorithms should therefore share one common export gain so per-file peak normalization does not disguise true attenuation or gain.</p>
+<p><a id="e01-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e01-03-how-much-weight-should-a-noisier-microphone-receive" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a473c02eff">E01-03: How Much Weight Should a Noisier Microphone Receive?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-03">Back to E01-03</a></li>
+</ul>
+<p><strong>Solution.</strong> Constraint $w_1 + w_2 = 1$ keeps target output equal to $(w_1+w_2)s = s$. Because zero-mean noises are uncorrelated, cross-terms vanish and output noise power equals $w_1^2 P_{v_1} + w_2^2 P_{v_2}$:</p>
+<ul>
+<li><strong>Equal averaging</strong> ($w_1=w_2=0.5$): Output noise power is $0.5^2\times 1 + 0.5^2\times 4 = 0.25 + 1.00 = 1.25$—worse than using clean microphone 1 alone (noise power $1$).</li>
+<li><strong>Optimal weighting</strong>: Substituting $w_2 = 1 - w_1$ and completing the square gives</li>
+</ul>
+<p>$$
+\begin{aligned}
+P_{v,\mathrm{out}} &= w_1^2 \cdot 1 + (1-w_1)^2 \cdot 4 \\
+&= 5w_1^2 - 8w_1 + 4 \\
+&= 5(w_1 - 0.8)^2 + 0.8.
+\end{aligned}
+$$</p>
+<p>Since $5(w_1 - 0.8)^2 \ge 0$, output noise attains its minimum $0.8$ uniquely at $w_1 = 0.8$, $w_2 = 0.2$ (check: $0.8^2\times 1 + 0.2^2\times 4 = 0.64 + 0.16 = 0.8$).</p>
+<p>This shows that <strong>a noisier microphone is still useful</strong>: weighting channels inversely to noise variance ($1:1/4 = 4:1$, assigning $0.2$ to mic 2) beats even the cleaner single microphone ($0.8 \lt  1.0$).</p>
+<p>Always state the comparison baseline when citing dB gains: optimal weighting beats equal averaging by $10\log_{10}(1.25/0.8)\approx 1.94\ \mathrm{dB}$, and beats single mic 1 by $10\log_{10}(1/0.8)\approx 0.97\ \mathrm{dB}$. Minimum Variance Distortionless Response (MVDR) beamforming in Chapter 5 extends this idea to complex frequency-domain weights and general spatially correlated noise.</p>
+<p><a id="e01-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e01-04-why-cross-terms-cannot-be-dropped-in-short-windows" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e69f031d84">E01-04: Why Cross-Terms Cannot Be Dropped in Short Windows</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-04">Back to E01-04</a></li>
+</ul>
+<p><strong>Solution.</strong> For any window length $N$, squaring and averaging $\bigl(v_1[n]+v_2[n]\bigr)/2$ yields the exact identity</p>
+<p>$$
+\begin{aligned}
+P_{\mathrm{avg}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
+C_{12} &= \frac{1}{N}\sum_{n=0}^{N-1}v_1[n]v_2[n].
+\end{aligned} \tag{1-8}
+$$</p>
+<p>Here $C_{12}$ is the uncentered sample cross-moment; over the 3-sample prefix $\bar v_1 = \bar v_2 = 1/3 \ne 0$, so $C_{12}$ differs from centered sample covariance. Plugging in both windows:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Window Slice / Samplewise)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Window Slice</th>
+<th scope="col">Samplewise $v_1[n]v_2[n]$</th>
+<th scope="col">$P_1, P_2$</th>
+<th scope="col">Cross-Term $C_{12}$</th>
+<th scope="col">Equal-Average Sequence</th>
+<th scope="col">Average Output MS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All 4 samples ($N=4$)</td>
+<td>$[1,-1,-1,1]$</td>
+<td>$1, 1$</td>
+<td>$0$</td>
+<td>$[1,0,0,-1]$</td>
+<td>$2/4=0.5$</td>
+</tr>
+<tr>
+<td>First 3 samples ($N=3$)</td>
+<td>$[1,-1,-1]$</td>
+<td>$1, 1$</td>
+<td>$-1/3$</td>
+<td>$[1,0,0]$</td>
+<td>$1/3$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Checking Eq. (1-8): over $N=4$, $(1+1+0)/4 = 0.5$ ($\approx 3.01\ \mathrm{dB}$ below mic 1); over $N=3$, $(1+1-2/3)/4 = 1/3$ ($\approx 4.77\ \mathrm{dB}$ below mic 1). On finite windows, avoid dropping $2C_{12}$ by appealing to asymptotic zero correlation—shifting slice bounds visibly changes finite-sample cross-terms. Conversely, $C_{12}=0$ over 4 samples only means empirical orthogonality, not statistical independence.</p>
+<p><a id="e01-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e01-05-why-a-one-sample-misalignment-hurts-high-frequencies-much-more" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-36a9604f4f">E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-05">Back to E01-05</a></li>
+</ul>
+<p><strong>Solution.</strong> Denote discrete angular frequency by $\Omega_{\mathrm{d}} = 2\pi f / f_s$ ($\mathrm{rad}/\text{sample}$) and set $s[n] = \cos(\Omega_{\mathrm{d}} n)$. Using the cosine sum-to-product identity with $\alpha = \Omega_{\mathrm{d}} n$ and $\beta = \Omega_{\mathrm{d}}(n-1)$—half-difference $\frac{\pi f}{f_s}$ and half-sum $\Omega_{\mathrm{d}}(n - 0.5)$—simplifies the unaligned average to</p>
+<p>$$
+\begin{aligned}
+y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
++ \cos\bigl(\Omega_{\mathrm{d}}(n-1)\bigr)\Bigr] \\
+&= \cos\!\left(\frac{\pi f}{f_s}\right)
+\cos\!\left(\Omega_{\mathrm{d}}\left(n-\frac{1}{2}\right)\right).
+\end{aligned} \tag{1-9}
+$$</p>
+<p>The second cosine shifts the waveform by half a sample relative to channel 1; the leading factor $\cos(\pi f/f_s)$ governs target amplitude retention (positive at $1$ and $4\ \mathrm{kHz}$), squaring to $\cos^2(\pi f/f_s)$ for power retention:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Target Frequency / Half-Angle)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Target Frequency $f$</th>
+<th scope="col">Half-Angle $\pi f/f_s$</th>
+<th scope="col">Amplitude Retention</th>
+<th scope="col">Power Retention</th>
+<th scope="col">Target Level Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1\ \mathrm{kHz}$</td>
+<td>$\pi/16$</td>
+<td>$0.9808$</td>
+<td>$0.9619$</td>
+<td>$-0.17\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$4\ \mathrm{kHz}$</td>
+<td>$\pi/4$</td>
+<td>$0.7071$</td>
+<td>$0.5000$</td>
+<td>$-3.01\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same $62.5\ \mu\mathrm{s}$ (1-sample) error spans barely one-sixteenth of a cycle at $1\ \mathrm{kHz}$ ($-0.17\ \mathrm{dB}$), yet spans a full quarter-cycle ($90^\circ$) at $4\ \mathrm{kHz}$, halving target power ($-3.01\ \mathrm{dB}$), and cancels completely at the $8\ \mathrm{kHz}$ Nyquist frequency. Causal real-time pipelines cannot advance lagging channel 2; instead, buffering leading channel 1 by 1 sample into $s[n-1]$ restores full amplitude at a 1-sample shared bulk delay.</p>
+<p><strong>Companion Audio Comparison.</strong> The in-repo <code>alignment_error</code> audio group synthesizes a $2\ \mathrm{s}$ superposition of $1\ \mathrm{kHz}$ and $4\ \mathrm{kHz}$ tones (peak amplitude $0.18$ each):</p>
+<ul id="audio-alignment-error" data-audio-group="alignment_error">
+<li>Two-channel misaligned input: <a href="../../../site/audio/alignment_array.wav"><code>alignment_array.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_array.wav" src="../../../site/audio/alignment_array.wav">Use the WAV link above to download.</audio></li>
+<li>Uncompensated direct average (muffled $4\ \mathrm{kHz}$ high tone): <a href="../../../site/audio/alignment_unaligned.wav"><code>alignment_unaligned.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_unaligned.wav" src="../../../site/audio/alignment_unaligned.wav">Use the WAV link above to download.</audio></li>
+<li>Delay-aligned average after 1-sample buffer on leading mic: <a href="../../../site/audio/alignment_aligned.wav"><code>alignment_aligned.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_aligned.wav" src="../../../site/audio/alignment_aligned.wav">Use the WAV link above to download.</audio></li>
+<li>Clean reference sharing the 1-sample bulk delay: <a href="../../../site/audio/alignment_reference.wav"><code>alignment_reference.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_reference.wav" src="../../../site/audio/alignment_reference.wav">Use the WAV link above to download.</audio></li>
+</ul>
+<p>Comparing the second and third clips makes the weaker $4\ \mathrm{kHz}$ component clearly audible. Steady-state measurements on the exported audio over $[0.1, 1.9)\ \mathrm{s}$ give $-0.17\ \mathrm{dB}$ at $1\ \mathrm{kHz}$ and $-3.01\ \mathrm{dB}$ at $4\ \mathrm{kHz}$ (with the aligned clip matching the reference sample for sample), agreeing closely with Eq. (1-9).</p>
+<p><a id="e01-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e01-06-with-a-head-vs-without-a-headhow-much-does-itd-change" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1f25bd5c32">E01-06: With a Head vs. Without a Head—How Much Does ITD Change?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-06">Back to E01-06</a></li>
+</ul>
+<p><strong>Solution.</strong> Convert degrees to radians via $\pi/180$ first. At $\theta=30^\circ=\pi/6\ \mathrm{rad}$ with $\sin 30^\circ=0.5$, the spherical-head formula gives $(0.0875/343)(\pi/6 + 0.5) \approx 261.122\ \mu\mathrm{s}$, whereas the free-field pair gives $(0.175/343)\times 0.5 \approx 255.102\ \mu\mathrm{s}$. Across all four bearings:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Source Azimuth / Rigid Spherical Head ITD (Eq. (1-5)))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Source Azimuth $\theta$</th>
+<th scope="col">Rigid Spherical Head ITD (Eq. (1-5))</th>
+<th scope="col">Free-Field Two-Point ITD (Eq. (1-6))</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0^\circ$</td>
+<td>$0.000\ \mu\mathrm{s}$</td>
+<td>$0.000\ \mu\mathrm{s}$</td>
+</tr>
+<tr>
+<td>$1^\circ$</td>
+<td>$8.905\ \mu\mathrm{s}$</td>
+<td>$8.904\ \mu\mathrm{s}$</td>
+</tr>
+<tr>
+<td>$30^\circ$</td>
+<td>$261.122\ \mu\mathrm{s}$</td>
+<td>$255.102\ \mu\mathrm{s}$</td>
+</tr>
+<tr>
+<td>$90^\circ$</td>
+<td>$655.815\ \mu\mathrm{s}$</td>
+<td>$510.204\ \mu\mathrm{s}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because both $\theta$ and $\sin\theta$ are odd functions, moving to $-\theta$ on the left keeps the magnitude identical and makes the ITD negative. At $f_s = 16\ \mathrm{kHz}$, $655.815\ \mu\mathrm{s}$ equals $0.000655815 \times 16000 \approx 10.493$ sample periods.</p>
+<p>Rounding a known delay to the nearest sample introduces at most half a sample of quantization error. A real recording also introduces estimation error. <a href="../../04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a> shows how to estimate delays between samples. <a href="../../02_basics-signal-model.html#e02-20">Exercise E02-20</a> shows how to apply the compensation.</p>
+<p>The $\approx 146\ \mu\mathrm{s}$ gap at $90^\circ$ also reminds us that flush-mounting microphones on a baffled enclosure versus suspending them in open air requires matching the physical array manifold.</p>
+<p><a id="e01-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e01-07-how-much-about-snr-can-total-mixture-power-actually-tell-us" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1cff66bd0a">E01-07: How Much About SNR Can Total Mixture Power Actually Tell Us?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-07">Back to E01-07</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<p><strong>Step 1: Expand squared mixture power completely.</strong> Applying Eq. (1-1) across $N$ real samples yields the exact mixture-power identity:</p>
+<p>$$
+\begin{aligned}
+P_x &= \frac{1}{N}\sum_{n=0}^{N-1}\bigl(s[n]+v[n]\bigr)^2
+= P_s + P_v + 2C_{sv}, \\
+C_{sv} &= \frac{1}{N}\sum_{n=0}^{N-1}s[n]v[n].
+\end{aligned} \tag{1-10}
+$$</p>
+<p>Here $C_{sv}$ is the uncentered target–interference cross-moment within one channel (distinct from inter-channel noise cross-moment $C_{12}$ in E01-04). Total mixture power equals $P_s + P_v$ if and only if $C_{sv}=0$.</p>
+<p><strong>Step 2: Identical component SNR, sharply different mixture power.</strong> Across all three cases, $s^2$ and $v^2$ equal $[1,1,1,1]$, giving $P_s = P_v = 1$ and component $\mathrm{SNR} = 0\ \mathrm{dB}$, yet $C_{sv}$ varies from $+1$ to $-1$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Interferer / Samplewise)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Interferer $v$</th>
+<th scope="col">Samplewise $s[n]v[n]$</th>
+<th scope="col">Cross-Term $C_{sv}$</th>
+<th scope="col">Mixture $x=s+v$</th>
+<th scope="col">Mixture MS $P_x$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$[1,1,-1,-1]$</td>
+<td>$[1,-1,-1,1]$</td>
+<td>$0$</td>
+<td>$[2,0,0,-2]$</td>
+<td>$1+1+0=2$</td>
+</tr>
+<tr>
+<td>$v=s$ (in-phase)</td>
+<td>$[1,1,1,1]$</td>
+<td>$1$</td>
+<td>$[2,-2,2,-2]$</td>
+<td>$1+1+2=4$</td>
+</tr>
+<tr>
+<td>$v=-s$ (anti-phase)</td>
+<td>$[-1,-1,-1,-1]$</td>
+<td>$-1$</td>
+<td>$[0,0,0,0]$</td>
+<td>$1+1-2=0$</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the bottom row, anti-phase interference reduces the mixture to complete silence ($P_x=0$)—not because noise was cleaned out, but because target and interferer canceled each other completely.</p>
+<p><strong>Step 3: From one observed mixture alone, component decomposition is non-unique.</strong> Given $x=[2,0,-2,0]$ ($P_x = (4+0+4+0)/4 = 2$):</p>
+<ul>
+<li><strong>Proposal A</strong> ($s=v=[1,0,-1,0]$): $P_s = P_v = 0.5$, $C_{sv} = 0.5$, checking $0.5 + 0.5 + 2\times 0.5 = 2$, with $\mathrm{SNR} = 1$ ($0\ \mathrm{dB}$).</li>
+<li><strong>Proposal B</strong> ($s=[1.5,0,-1.5,0]$, $v=[0.5,0,-0.5,0]$): sums sample for sample to $[2,0,-2,0]$ with $P_s = 1.125$, $P_v = 0.125$, $C_{sv} = 0.375$, and $P_x = 2$, yet reports linear $\mathrm{SNR} = 9$ ($\approx 9.54\ \mathrm{dB}$).</li>
+</ul>
+<p>Thus <strong>total mixture energy before and after processing cannot uniquely determine true SNR gain</strong>. Simulation benchmarks evaluate separately stored components (<a href="../../10_engineering-practice.html#sec-10-5">Chapter 10 §10.5</a>), while field evaluations pair speech/silence segmentation cautiously with listening tests.</p>
+<p><a id="e01-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e01-08-half-the-amplitude-on-the-leftwhat-is-the-ild" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5a48d70925">E01-08: Half the Amplitude on the Left—What Is the ILD?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-08">Back to E01-08</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<p><strong>Step 1: Connecting RMS amplitude ratio and mean-square power ratio.</strong> With mean-square powers $P_L, P_R$ and RMS amplitudes $A_L = \sqrt{P_L}$, $A_R = \sqrt{P_R}$ under a common positive reference $A_0$ ($A_L, A_R > 0$), subtracting levels cancels $A_0$:</p>
+<p>$$
+\mathrm{ILD} = L_R - L_L
+= 20\log_{10}\frac{A_R}{A_L}
+= 10\log_{10}\frac{P_R}{P_L}. \tag{1-11}
+$$</p>
+<p>Matched left and right microphone sensitivities are needed for digital level differences to reflect true spatial level differences.</p>
+<p><strong>Step 2: Verifying $20\log_{10}$ vs. $10\log_{10}$ consistency.</strong> Amplitude ratio $A_R/A_L = 0.4/0.2 = 2$ yields $\mathrm{ILD} = 20\log_{10}2 \approx +6.02\ \mathrm{dB}$; squaring to powers $P_R = 0.16$ and $P_L = 0.04$ gives ratio $4$ and $10\log_{10}4 \approx +6.02\ \mathrm{dB}$, matching identically. Watch out for the common slip of plugging amplitude ratio $2$ into $10\log_{10}2 \approx 3.01\ \mathrm{dB}$.</p>
+<p><strong>Step 3: Common scaling vs. unilateral gain mismatch.</strong> Scaling both channels by $0.5$ leaves the ratio at $2$ ($\mathrm{ILD} = +6.02\ \mathrm{dB}$); scaling only the right channel by $0.5$ equalizes both RMS values to $0.2$ and zeroes $\mathrm{ILD}$. In general, unlinked per-channel preamp or Automatic Gain Control (AGC) gains $g_L, g_R$ inject a bias of $20\log_{10}(g_R/g_L)$, which is why binaural devices and arrays link gains across channels rather than running independent per-channel AGCs.</p>
+<p><strong>Step 4: Independent manipulation of ITD and ILD with PCM readback.</strong> We synthesize a $2\ \mathrm{s}$ ($f_s = 16000\ \mathrm{Hz}$) four-tone source $s[n]$ combining $500$, $800$, $1300$, and $2400\ \mathrm{Hz}$ at peak $0.08$ each with $20\ \mathrm{ms}$ onset/offset ramps, then generate five stereo audio clips via integer delay plus gain:</p>
+<p>$$
+\begin{aligned}
+x_L[n] &= g_L s[n-d_L], &
+x_R[n] &= g_R s[n-d_R], \\
+\tau &= \frac{d_L-d_R}{f_s}, &
+f_s &= 16000\ \mathrm{Hz}.
+\end{aligned} \tag{1-12}
+$$</p>
+<p>Fixing $d_R = 0$ and setting $d_L \in \{0, 8\}$ samples ($8/16000 = +500\ \mu\mathrm{s}$), each clip keeps $32008$ frames to preserve the delay tail. Listen at low volume over L/R-verified headphones:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Stereo Audio Sample (Left Ch. 0, Right Ch. 1) / Left Delay)" aria-description="Scrollable horizontally" id="audio-binaural" data-audio-group="binaural"><table>
+<thead>
+<tr>
+<th scope="col">Stereo Audio Sample (Left Ch. 0, Right Ch. 1)</th>
+<th scope="col">Left Delay $d_L$</th>
+<th scope="col">Gains $g_L, g_R$</th>
+<th scope="col">Analytical ITD</th>
+<th scope="col">Analytical ILD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../site/binaural_audio/reference.wav">Reference: diotic in-phase, equal level</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="Reference: diotic in-phase, equal level" src="../../../site/binaural_audio/reference.wav">Use the WAV link above to download.</audio></td>
+<td>$0$</td>
+<td>$1, 1$</td>
+<td>$0\ \mu\mathrm{s}$</td>
+<td>$0.00\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../../site/binaural_audio/itd_only.wav">Pure ITD shift</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="Pure ITD shift" src="../../../site/binaural_audio/itd_only.wav">Use the WAV link above to download.</audio></td>
+<td>$8$</td>
+<td>$1, 1$</td>
+<td>$+500\ \mu\mathrm{s}$</td>
+<td>$0.00\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../../site/binaural_audio/ild_only.wav">Pure ILD shift</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="Pure ILD shift" src="../../../site/binaural_audio/ild_only.wav">Use the WAV link above to download.</audio></td>
+<td>$0$</td>
+<td>$0.5, 1$</td>
+<td>$0\ \mu\mathrm{s}$</td>
+<td>$+6.02\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../../site/binaural_audio/consistent.wav">Congruent cues (both right)</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="Congruent cues (both right)" src="../../../site/binaural_audio/consistent.wav">Use the WAV link above to download.</audio></td>
+<td>$8$</td>
+<td>$0.5, 1$</td>
+<td>$+500\ \mu\mathrm{s}$</td>
+<td>$+6.02\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../../site/binaural_audio/conflicting.wav">Conflicting cues (time right, level left)</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="Conflicting cues (time right, level left)" src="../../../site/binaural_audio/conflicting.wav">Use the WAV link above to download.</audio></td>
+<td>$8$</td>
+<td>$1, 0.5$</td>
+<td>$+500\ \mu\mathrm{s}$</td>
+<td>$-6.02\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>In <code>consistent.wav</code>, the right ear leads by $+500\ \mu\mathrm{s}$ <em>and</em> is $+6.02\ \mathrm{dB}$ louder; in <code>conflicting.wav</code>, the right ear still leads while the left ear is $6.02\ \mathrm{dB}$ louder, making time–intensity trading clearly audible over headphones.</p>
+<p>Steady-state measurements on these five exported files (analytical mean square $0.0128$ at gain $1$ and $0.0032$ at gain $0.5$) confirm ITDs of $0\ \mu\mathrm{s}$ or $+500\ \mu\mathrm{s}$ and ILDs of $0.00\ \mathrm{dB}$ or $\pm 6.02\ \mathrm{dB}$, matching theory. See the <a href="../../../site/binaural_audio/MANIFEST.json">binaural audio parameter manifest</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/core/binaural_cues.py">binaural-cue core implementation</a>.</p>
+<p><a id="e01-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e01-09-preserving-the-target-unchangedwhy-does-self-noise-still-blow-up" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ec7260361a">E01-09: Preserving the Target Unchanged—Why Does Self-Noise Still Blow Up?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-09">Back to E01-09</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<p><strong>Step 1: Check distortionless target preservation.</strong> Output $y = (w_1+w_2)s + w_1 v_1 + w_2 v_2$ satisfies $0.5 + 0.5 = 1$ and $2 + (-1) = 1$, keeping target $s$ at output power $P_s$ in both cases.</p>
+<p><strong>Step 2: Expand squared output noise power.</strong> Because $\mathbb{E}[v_1 v_2]=0$, the cross-term vanishes and output noise power equals the sum of squared weights:</p>
+<p>$$
+\begin{aligned}
+P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
+= w_1^2 + w_2^2, \\
+\mathrm{WNG} &= \frac{P_s/(w_1^2+w_2^2)}{P_s/1}
+= \frac{1}{w_1^2+w_2^2}, \\
+\mathrm{WNG}_{\mathrm{dB}} &= 10\log_{10}\mathrm{WNG}.
+\end{aligned} \tag{1-13}
+$$</p>
+<p>Evaluating Eq. (1-13) across both weight pairs:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Weight Pair / Target Gain)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Weight Pair $(w_1, w_2)$</th>
+<th scope="col">Target Gain $w_1+w_2$</th>
+<th scope="col">Output Noise Power $w_1^2+w_2^2$</th>
+<th scope="col">Linear WNG</th>
+<th scope="col">$\mathrm{WNG}_{\mathrm{dB}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(0.5, 0.5)$</td>
+<td>$0.5+0.5=1$</td>
+<td>$0.5^2+0.5^2=0.5$</td>
+<td>$1/0.5=2$</td>
+<td>$+3.01\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$(2, -1)$</td>
+<td>$2-1=1$</td>
+<td>$2^2+(-1)^2=5$</td>
+<td>$1/5=0.2$</td>
+<td>$-6.99\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Step 3: Why a minus sign cancels coherent signals yet adds independent noise.</strong> Under $(2, -1)$, identical target waveforms satisfy $2s - 1s = s$; independent thermal noises $v_1$ and $v_2$, however, never oppose each other when inverted, so $(-1)^2 = +1$ adds to $2^2 = 4$, quintupling output self-noise.</p>
+<p>Negative $\mathrm{WNG}_{\mathrm{dB}} \approx -6.99\ \mathrm{dB}$ means nearly $7\ \mathrm{dB}$ of SNR degradation relative to one microphone—the core physical price paid by compact differential and superdirective beamformers in Chapter 5 whenever large opposing weights subtract interference.</p>
+<p><a id="e01-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e01-10-when-source-timbre-changes-how-does-binaural-ild-change" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5b247422f2">E01-10: When Source Timbre Changes, How Does Binaural ILD Change?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-10">Back to E01-10</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<p><strong>Step 1: Two-tap frequency responses via Euler's formula and time shift.</strong> Denote discrete angular frequency by $\Omega_{\mathrm{d}} = 2\pi f / f_s$. Under forward Fourier kernel $e^{-\mathrm{j}\Omega_{\mathrm{d}} n}$, delaying $s[n-1]$ by 1 sample multiplies $S(f)$ by $e^{-\mathrm{j}\Omega_{\mathrm{d}}}$, yielding output spectra $Y_L(f), Y_R(f)$ and squared magnitude responses:</p>
+<p>$$
+\begin{aligned}
+H_L(f) &= 1 + 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, &
+H_R(f) &= 1 - 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, \\
+Y_L(f) &= S(f)H_L(f), &
+Y_R(f) &= S(f)H_R(f), \\
+|H_L(f)|^2 &= 1.25 + \cos\Omega_{\mathrm{d}}, &
+|H_R(f)|^2 &= 1.25 - \cos\Omega_{\mathrm{d}}.
+\end{aligned} \tag{1-14}
+$$</p>
+<p>Multiplying $H_L(f)$ by its complex conjugate verifies the bottom row:</p>
+<p>$$
+\begin{aligned}
+|H_L(f)|^2
+&= \bigl(1+0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)
+\bigl(1+0.5e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr) \\
+&= 1 + 0.25 + 0.5\bigl(e^{-\mathrm{j}\Omega_{\mathrm{d}}}
++ e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr) \\
+&= 1.25 + \cos\Omega_{\mathrm{d}}.
+\end{aligned}
+$$</p>
+<p>Replacing $+0.5$ with $-0.5$ gives $|H_R(f)|^2 = 1.25 - \cos\Omega_{\mathrm{d}}$. Since $|\cos\Omega_{\mathrm{d}}|\le 1$, both power gains remain strictly inside $[0.25, 2.25]$.</p>
+<p><strong>Step 2: Canceling unknown source spectrum at active bins.</strong> Whenever $S(f)\ne 0$ and $H_L(f), H_R(f)\ne 0$, the binaural complex ratio $B_{RL}(f)$ cancels unknown $S(f)$ cleanly:</p>
+<p>$$
+\begin{aligned}
+B_{RL}(f) &= \frac{Y_R(f)}{Y_L(f)} = \frac{H_R(f)}{H_L(f)}, \\
+\mathrm{ILD}(f) &= 20\log_{10}|B_{RL}(f)|, \quad
+\mathrm{IPD}(f) = \arg B_{RL}(f).
+\end{aligned} \tag{1-15}
+$$</p>
+<p>Here $\mathrm{ILD}(f)$ is in $\mathrm{dB}$ and $\mathrm{IPD}(f) \in [-\pi, \pi)$ is the principal argument ($Y_R/Y_L$ and cross-spectrum $Y_R Y_L^*$ differ only by positive real $|Y_L|^2$ and share the same phase). Rationalizing $B_{RL}(f)$ by multiplying top and bottom by $(1 + 0.5e^{\mathrm{j}\Omega_{\mathrm{d}}})$ and using Euler's identity $e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}} = 2\mathrm{j}\sin\Omega_{\mathrm{d}}$ yields</p>
+<p>$$
+\begin{aligned}
+B_{RL}(f)
+&= \frac{\bigl(1-0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)\bigl(1+0.5e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr)}
+{|1+0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}|^2} \\
+&= \frac{1 - 0.25 + 0.5\bigl(e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)}
+{1.25 + \cos\Omega_{\mathrm{d}}} \\
+&= \frac{0.75 + \mathrm{j}\sin\Omega_{\mathrm{d}}}
+{1.25 + \cos\Omega_{\mathrm{d}}}.
+\end{aligned}
+$$</p>
+<p>Because $1.25 + \cos\Omega_{\mathrm{d}} > 0$ and the real part $0.75 > 0$ (general quadrants require two-argument <code>atan2</code>), per-bin phase simplifies to $\mathrm{IPD}(f) = \arctan(\sin\Omega_{\mathrm{d}} / 0.75)$.</p>
+<p>Evaluating at $f_1 = 1\ \mathrm{kHz}$ ($\Omega_{\mathrm{d}}=\pi/8$) and $f_2 = 7\ \mathrm{kHz}$ ($\Omega_{\mathrm{d}}=7\pi/8$): opposite cosines ($\pm 0.9239$) swap left/right gains and negate per-bin ILD, whereas identical sines ($0.3827$) produce the identical IPD $+27.03^\circ$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Frequency / Left Power Gain)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Frequency $f$</th>
+<th scope="col">Left Power Gain $\lvert H_L(f)\rvert^2$</th>
+<th scope="col">Right Power Gain $\lvert H_R(f)\rvert^2$</th>
+<th scope="col">Analytical Bin ILD</th>
+<th scope="col">Analytical Bin IPD (R − L)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1\ \mathrm{kHz}$</td>
+<td>$2.1739$</td>
+<td>$0.3261$</td>
+<td>$-8.24\ \mathrm{dB}$</td>
+<td>$+27.03^\circ$</td>
+</tr>
+<tr>
+<td>$7\ \mathrm{kHz}$</td>
+<td>$0.3261$</td>
+<td>$2.1739$</td>
+<td>$+8.24\ \mathrm{dB}$</td>
+<td>$+27.03^\circ$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because this dispersive two-tap pair is not a pure delay, $\mathrm{IPD}(f)$ does not obey $2\pi f\tau$ and cannot be divided by $2\pi f$ to infer a single geometric delay.</p>
+<p><strong>Step 3: Broadband total ILD remains weighted by source spectrum.</strong> Over an integer-period steady-state window, $1\ \mathrm{kHz}$ and $7\ \mathrm{kHz}$ are orthogonal. With per-tone input mean square $P_{s,k} = A_{f_k}^2/2$, left broadband power is $P_L = P_{s,1}|H_L(f_1)|^2 + P_{s,2}|H_L(f_2)|^2$ (and likewise for $P_R$):</p>
+<ul>
+<li><strong>Flat source <code>flat</code></strong>: each tone has input MS $0.1^2/2 = 0.005$, giving $P_L = P_R = 0.005\times(2.1739 + 0.3261) = 0.0125$ and broadband ILD $0.00\ \mathrm{dB}$.</li>
+<li><strong>Tilted source <code>tilted</code></strong>: input MS shifts to $0.12^2/2 = 0.0072$ and $0.04^2/2 = 0.0008$; with $h_L, h_R$ unchanged, concentrating energy at $1\ \mathrm{kHz}$ (where left gain dominates) gives</li>
+</ul>
+<p>$$
+\begin{aligned}
+P_L &= 0.0072\times 2.1739 + 0.0008\times 0.3261 \approx 0.01591, \\
+P_R &= 0.0072\times 0.3261 + 0.0008\times 2.1739 \approx 0.00409,
+\end{aligned}
+$$</p>
+<p>shifting broadband ILD to $10\log_{10}(P_R / P_L) \approx \mathbf{-5.90\ \mathrm{dB}}$. Changing source timbre leaves per-bin ratio $H_R(f)/H_L(f)$ unchanged while shifting broadband ILD substantially, and arithmetic averaging of per-bin dB values does not generally give broadband ILD.</p>
+<p><strong>Companion Audio Comparison.</strong> Comparing the second and fourth clips over headphones makes the leftward image shift clearly audible. Steady-state measurements confirm broadband ILDs of $0.00\ \mathrm{dB}$ and $-5.90\ \mathrm{dB}$, with per-bin ILD and IPD remaining at $\mp 8.24\ \mathrm{dB}$ and $+27.03^\circ$ (implementation in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/core/spectral_cues.py">spectral-cue core module</a>):</p>
+<ul id="audio-spectral" data-audio-group="spectral">
+<li>Flat-spectrum mono source: <a href="../../../site/spectral_audio/flat_source.wav"><code>flat_source.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="flat_source.wav" src="../../../site/spectral_audio/flat_source.wav">Use the WAV link above to download.</audio></li>
+<li>Flat-spectrum stereo output (broadband ILD $\approx 0\ \mathrm{dB}$): <a href="../../../site/spectral_audio/flat_stereo.wav"><code>flat_stereo.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="flat_stereo.wav" src="../../../site/spectral_audio/flat_stereo.wav">Use the WAV link above to download.</audio></li>
+<li>Tilted-spectrum mono source: <a href="../../../site/spectral_audio/tilted_source.wav"><code>tilted_source.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="tilted_source.wav" src="../../../site/spectral_audio/tilted_source.wav">Use the WAV link above to download.</audio></li>
+<li>Tilted-spectrum stereo output (broadband ILD $\approx -5.90\ \mathrm{dB}$): <a href="../../../site/spectral_audio/tilted_stereo.wav"><code>tilted_stereo.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="tilted_stereo.wav" src="../../../site/spectral_audio/tilted_stereo.wav">Use the WAV link above to download.</audio></li>
+<li>Asset verification manifest: <a href="../../../site/spectral_audio/MANIFEST.json">spectral audio parameter manifest</a></li>
+</ul>
+<p><strong>Step 4: Zero-locus failure boundaries.</strong> Eq. (1-15) breaks down at two zero loci: <strong>source spectral nulls ($S(f)=0$)</strong>, where both channels vanish into $0/0$ and require energy well above the noise floor; and <strong>channel transfer zeros ($H_L(f)=0$ or $H_R(f)=0$)</strong>—for example, $h_L=[1, 1]$ and $h_R=[1, -1]$ zero $H_L$ at Nyquist ($\mathrm{ILD}\to +\infty$) and $H_R$ at DC ($\mathrm{ILD}\to -\infty$), erasing phase references simultaneously. Even with accurate $B_{RL}(f)$, mapping back to azimuth still requires a calibrated array manifold (<a href="../../03_array-geometry.html#sec-3-4">§3.4</a>).</p>
+<p><a id="e01-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e01-11-silicon-mems-dba-snr-trap-and-differential-low-frequency-self-noise-budget" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-25bb72e618">E01-11: Silicon MEMS dBA SNR Trap and Differential Low-Frequency Self-Noise Budget</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-11">Back to E01-11</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<p><strong>Step 1: IEC 61672-1 A-weighting and endfire first-order differential equalization.</strong> IEC 61672-1 defines A-weighting via four pole frequencies $f_1 = 20.598997\ \mathrm{Hz}$, $f_2 = 107.65265\ \mathrm{Hz}$, $f_3 = 737.86223\ \mathrm{Hz}$, and $f_4 = 12194.217\ \mathrm{Hz}$, normalized to $0\ \mathrm{dB}$ at $1000\ \mathrm{Hz}$. At $1000\ \mathrm{Hz}$, $R_{\mathrm{A}}(1000) \approx 0.7944$, giving an offset of $\approx +2.000\ \mathrm{dB}$.</p>
+<p>For an endfire two-mic rear-null differential pair spaced at $d$ (see <a href="../../03_array-geometry.html#sec-3-2-2">Chapter 3 Worked Example 3-1</a> and <a href="../../05_beamforming.html#sec-5-4-1">Chapter 5 §5.4.1</a>), place <strong>mic 1 in front and mic 2 behind</strong>, with one-way electrical angle $\phi_{\mathrm{d}} = 2\pi f d / c$. Referenced to mic 1 ($a_1=1$), a forward target reaches mic 2 delayed ($a_2^{\mathrm{tar}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}$), whereas a $180^\circ$ rear interferer reaches mic 2 earlier ($a_2^{\mathrm{rear}} = e^{+\mathrm{j}\phi_{\mathrm{d}}}$).</p>
+<p>Delaying mic 2 by $e^{-\mathrm{j}\phi_{\mathrm{d}}}$ and subtracting from mic 1 ($x_1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}x_2$) nulls rear interference identically ($1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}e^{+\mathrm{j}\phi_{\mathrm{d}}} = 0$). Factoring out the half-angle phasor gives forward gain $g_{\mathrm{tar}} = 1 - e^{-\mathrm{j}2\phi_{\mathrm{d}}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}\bigl(e^{\mathrm{j}\phi_{\mathrm{d}}}-e^{-\mathrm{j}\phi_{\mathrm{d}}}\bigr) = 2\mathrm{j}e^{-\mathrm{j}\phi_{\mathrm{d}}}\sin\phi_{\mathrm{d}}$, so $|g_{\mathrm{tar}}|^2 = 4\sin^2\phi_{\mathrm{d}}$. Subtracting two uncorrelated identically distributed sensor self-noises doubles raw noise PSD to $2 S_{vv}(f)$; dividing by $g_{\mathrm{tar}}$ for distortionless forward gain divides noise PSD by $4\sin^2\phi_{\mathrm{d}}$, canceling the factor of $2$:</p>
+<p>$$
+\begin{aligned}
+R_{\mathrm{A}}(f)
+&= \frac{f_4^2 f^4}{(f^2+f_1^2)(f^2+f_4^2)} \\
+&\quad \times \frac{1}{\sqrt{(f^2+f_2^2)(f^2+f_3^2)}}, \\
+A(f) &= 20\log_{10}R_{\mathrm{A}}(f)
+- 20\log_{10}R_{\mathrm{A}}(1000), \\
+S_{vv,\mathrm{out}}(f)
+&= \frac{S_{vv}(f)}{2\sin^2(2\pi f d/c)}.
+\end{aligned} \tag{1-16}
+$$</p>
+<p>Denominator $2\sin^2(2\pi f d/c)$ is precisely the narrowband linear $\mathrm{WNG}(f)$ of the endfire first-order differential pair. At spatial-aliasing frequencies $f = k c/(2d)$ where $\sin(2\pi f d/c)=0$, the forward target coincides with the rear null and inverse equalization diverges.</p>
+<p><strong>Step 2: Comparing datasheet $\mathrm{dB(A)}$ advantage against differential speech-band penalty.</strong> Substituting $S_A(f)=S_0$ and $S_B(f)=0.5 S_0(1+1000/f)$:</p>
+<ul>
+<li><strong>Unweighted $100\ \mathrm{Hz}$ noise &amp; differential boost</strong>: At $100\ \mathrm{Hz}$, $S_B(100)/S_A(100) = 0.5\times(1+10) = 5.5$ (<code>Mic B</code> is $+7.40\ \mathrm{dB}$ noisier). Meanwhile, at $d = 0.01\ \mathrm{m}$, $100\ \mathrm{Hz}$ linear WNG is $2\sin^2(2\pi/343) \approx 0.000671$ ($-31.73\ \mathrm{dB}$, boosting self-noise $\approx 1490\times$), rising to $0.06636$ ($-11.78\ \mathrm{dB}$) at $1000\ \mathrm{Hz}$—nearly a $20\ \mathrm{dB}$ ($19.95\ \mathrm{dB}$) swing over one decade.</li>
+<li><strong>The A-weighted datasheet illusion</strong>: On $[50, 8000]\ \mathrm{Hz}$ ($10\ \mathrm{Hz}$ step, $796$ bins), <code>Mic B</code> approaches $0.5 S_0$ across heavily weighted $1\text{--}8\ \mathrm{kHz}$ while A-weighting suppresses its low-frequency $1/f$ rise, yielding $0.6926\times$ the weighted noise of <code>Mic A</code>—a <strong>$+1.59\ \mathrm{dB}$ higher datasheet A-weighted SNR ($\mathrm{dB(A)}$)</strong>. Across full audio $[20, 20000]\ \mathrm{Hz}$, the wider high-frequency region drops the weighted noise ratio to $0.6434$, widening <code>Mic B</code>'s headline lead to <strong>$+1.91\ \mathrm{dB}$</strong> (e.g., $66.9\ \mathrm{dB(A)}$ vs. $65.0\ \mathrm{dB(A)}$).</li>
+<li><strong>Differential output noise across $[100, 4000]\ \mathrm{Hz}$</strong>: For $2\pi f d/c \ll 1$, $\sin(2\pi f d/c) \approx 2\pi f d/c$ cancels common geometry factors in the ratio; using antiderivatives $\int f^{-2}\,\mathrm{d}f = -f^{-1}$ and $\int f^{-3}\,\mathrm{d}f = -\frac{1}{2}f^{-2}$ (giving $1000\times\frac{1}{2}=500$) yields exact rational asymptotic integrals:</li>
+</ul>
+<p>$$
+\begin{aligned}
+I_A &= \int_{100}^{4000} f^{-2}\,\mathrm{d}f
+= \frac{1}{100} - \frac{1}{4000} = \frac{39}{4000}, \\
+I_B &= 0.5\int_{100}^{4000}
+\bigl(f^{-2} + 1000 f^{-3}\bigr)\,\mathrm{d}f \\
+&= 0.5\left[\frac{39}{4000}
++ 500\left(\frac{1}{10^4} - \frac{1}{1.6\times 10^7}\right)\right] \\
+&= \frac{1911}{64000}, \\
+\frac{I_B}{I_A} &= \frac{1911/64000}{39/4000}
+= \frac{1911}{624} \\
+&= \frac{49}{16} = 3.0625.
+\end{aligned}
+$$</p>
+<p>Taking logarithms yields a continuous asymptotic penalty of $10\log_{10}(49/16) = 20\log_{10}(7/4) \approx +4.86\ \mathrm{dB}$. Summing exact $\sin^2$ Eq. (1-16) across all $391$ discrete $10\ \mathrm{Hz}$ bins in $[100, 4000]\ \mathrm{Hz}$ weights the steeper $f^{-3}$ left endpoint at $100\ \mathrm{Hz}$ slightly more heavily, yielding power ratio $3.179$ (<strong>$+5.02\ \mathrm{dB}$ worse</strong>).</p>
+<p>In short, a capsule leading on the datasheet by $1.6\text{--}1.9\ \mathrm{dB(A)}$ ends up roughly $5\ \mathrm{dB}$ noisier on a $1\ \mathrm{cm}$ differential array—a net swing of nearly $7\ \mathrm{dB}$.</p><div class="pn"><span><a href="ch00.html" title="Chapter 0 · Math Foundations Solutions">← Previous</a></span><span><a href="ch02.html" title="Chapter 2 · Signal Model Solutions">Next →</a></span></div>
+<footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e01-01","e01-01"],["e01-02","e01-02"],["e01-03","e01-03"],["e01-04","e01-04"],["e01-05","e01-05"],["e01-06","e01-06"],["e01-07","e01-07"],["e01-08","e01-08"],["e01-09","e01-09"],["e01-10","e01-10"],["e01-11","e01-11"],["sec-u-1cff66bd0a","sec-u-18de151f2c"],["sec-u-1f25bd5c32","sec-u-759110492b"],["sec-u-25bb72e618","sec-u-c3d820fa3f"],["sec-u-2c82aedf10","sec-u-35446fa80c"],["sec-u-3549682306","sec-u-f277de1aa7"],["sec-u-36a9604f4f","sec-u-7c4b67ce5c"],["sec-u-5a48d70925","sec-u-d10085615c"],["sec-u-5b247422f2","sec-u-dcdd7fffd2"],["sec-u-82217ce57c","sec-u-665f4ed9e2"],["sec-u-a473c02eff","sec-u-814afa6804"],["sec-u-a9bd8902f8","sec-u-13bdf48a99"],["sec-u-e69f031d84","sec-u-c36045fcae"],["sec-u-ec7260361a","sec-u-5a8c86a7c7"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_en.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

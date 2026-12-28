@@ -1,0 +1,1462 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="solutions/exercises/ch07" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 7 章 · 去混响习题全解：参考解答：首个具备完整历史的帧号为 Delta+K-1=3+2-1=4（回读第 1、0 两帧，每帧含 2 个通道）。有效帧总数为 12-4=8 帧；堆叠回归向量维数为 D=MK=4，正规矩阵尺寸为 4× 4…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>第 7 章 · 去混响习题全解 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="solutions/exercises/ch07" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../../index.html">🏠 首页</a> &nbsp;/&nbsp; 第 7 章 · 去混响习题全解</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/solutions/exercises/ch07.html" data-lang-peer="../../../site_en/solutions/exercises/ch07.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="../index.html">独立题解卷与听感排错速查库</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a></div>
+<div class="chap"><a href="ch00.html">第 0 章 · 数学基础习题全解</a></div>
+<div class="chap"><a href="ch01.html">第 1 章 · 问题定义习题全解</a></div>
+<div class="chap"><a href="ch02.html">第 2 章 · 信号模型习题全解</a></div>
+<div class="chap"><a href="ch03.html">第 3 章 · 阵列几何习题全解</a></div>
+<div class="chap"><a href="ch04.html">第 4 章 · 声源定位习题全解</a></div>
+<div class="chap"><a href="ch05.html">第 5 章 · 波束形成习题全解</a></div>
+<div class="chap"><a href="ch06.html">第 6 章 · 回声消除习题全解</a></div>
+<div class="chap cur" aria-current="page">第 7 章 · 去混响习题全解</div>
+<ul>
+<li><a href="ch07.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-8d4954f97d">E07-01：有效帧与矩阵尺寸</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-c5ba7e25e2">E07-02：复共轭写反会怎样？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-7f3c84d386">E07-03：加载修复了什么？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-8ee075e8c2">E07-04：预测只用历史，为什么仍会读到未来？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-a8ed0e0134">E07-05：WPD 的历史权重什么时候不为零？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-a07890c1cc">E07-06：共享 WPE 功率为什么除以通道数？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-e977ef7d36">E07-07：把 WPD 拆成 WPE 与加权 MPDR，为什么还会得到同一个答案？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-9134240666">E07-08：复数加权求解与加载后的正交性</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-b2865c35cc">E07-09：功率地板和平滑是否仍在最小化原目标？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-0392440900">E07-10：换了历史顺序，为什么矩阵尺寸仍对而结果错了？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-8689e7cd82">E07-11：递推统计等价于哪一个批量问题？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-5381100e6e">E07-12：整块加载后，后级协方差少了哪一项？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-36aa8556d6">E07-13：拖尾减少时，持续目标还保住了吗？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-27308919d7">E07-14：实倒谱相同，为什么仍不能恢复相位？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-d3be987d6c">E07-15：原设计满秩，为什么正规方程回退也救不回来？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-1492c82876">E07-16：MINT 近似公共零点噪声放大与受限正则逆的权衡</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-cdf74e576c">E07-17：精确逆与受限正则逆的六个PCM文件</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-7c28a64b17">E07-18：0.6 s的T60如何换成8 ms的功率衰减？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-48ea05a403">E07-19：分布式传播时差下的源时刻对齐与六个 PCM 波形对照</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-dd96602ac2">E07-20：长静音下在线 RLS-WPE 逆协方差指数爆炸、首字爆音与凸对角回拉门控</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-22574494a9">E07-21：AEC 与 WPE 线性级联可辨识性、前置 NLP 破坏反例与分频带阶数 K(f) 预算</a></li>
+</ul>
+<div class="chap"><a href="ch08.html">第 8 章 · 语音分离习题全解</a></div>
+<div class="chap"><a href="ch09.html">第 9 章 · 声源追踪习题全解</a></div>
+<div class="chap"><a href="ch10.html">第 10 章 · 工程实践习题全解</a></div>
+<div class="chap"><a href="ch11.html">第 11 章 · 系统选型习题全解</a></div>
+<div class="chap"><a href="ch12.html">第 12 章 · 声学成像习题全解</a></div>
+<div class="chap"><a href="ch13.html">第 13 章 · 分布式阵列习题全解</a></div>
+<div class="chap"><a href="ch14.html">第 14 章 · 空间可穿戴习题全解</a></div>
+<div class="chap"><a href="ch15.html">第 15 章 · 目标提取与日志习题全解</a></div>
+<div class="chap"><a href="ch16.html">第 16 章 · 附录 A 习题全解</a></div>
+<div class="chap"><a href="ch17.html">第 17 章 · 附录 B 习题全解</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="ch07.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-8d4954f97d">E07-01：有效帧与矩阵尺寸</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-c5ba7e25e2">E07-02：复共轭写反会怎样？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-7f3c84d386">E07-03：加载修复了什么？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-8ee075e8c2">E07-04：预测只用历史，为什么仍会读到未来？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-a8ed0e0134">E07-05：WPD 的历史权重什么时候不为零？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-a07890c1cc">E07-06：共享 WPE 功率为什么除以通道数？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-e977ef7d36">E07-07：把 WPD 拆成 WPE 与加权 MPDR，为什么还会得到同一个答案？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-9134240666">E07-08：复数加权求解与加载后的正交性</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-b2865c35cc">E07-09：功率地板和平滑是否仍在最小化原目标？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-0392440900">E07-10：换了历史顺序，为什么矩阵尺寸仍对而结果错了？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-8689e7cd82">E07-11：递推统计等价于哪一个批量问题？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-5381100e6e">E07-12：整块加载后，后级协方差少了哪一项？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-36aa8556d6">E07-13：拖尾减少时，持续目标还保住了吗？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-27308919d7">E07-14：实倒谱相同，为什么仍不能恢复相位？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-d3be987d6c">E07-15：原设计满秩，为什么正规方程回退也救不回来？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-1492c82876">E07-16：MINT 近似公共零点噪声放大与受限正则逆的权衡</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-cdf74e576c">E07-17：精确逆与受限正则逆的六个PCM文件</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-7c28a64b17">E07-18：0.6 s的T60如何换成8 ms的功率衰减？</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-48ea05a403">E07-19：分布式传播时差下的源时刻对齐与六个 PCM 波形对照</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-dd96602ac2">E07-20：长静音下在线 RLS-WPE 逆协方差指数爆炸、首字爆音与凸对角回拉门控</a></li>
+<li>&nbsp;&nbsp;<a href="ch07.html#sec-u-22574494a9">E07-21：AEC 与 WPE 线性级联可辨识性、前置 NLP 破坏反例与分频带阶数 K(f) 预算</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="第-7-章去混响wpe--习题全解e07-01e07-21" class="anchor-alias" aria-hidden="true"></span><span id="第-7-章去混响wpe-习题全解e07-01e07-21" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-0405cb3c8f">第 7 章：去混响（WPE） · 习题全解（E07-01～E07-21）</h1>
+<blockquote>
+<p>本文件收录 <a href="../../07_wpe-dereverberation.html">第 7 章：去混响（WPE）</a> 全部 <strong>21 道</strong>练习题的完整推导、数值复算与边界讨论。返回<a href="../index.html">独立题解卷总目录</a> ｜ 查看<a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>。</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="本章题解速览" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-35446fa80c">本章题解速览</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（题号 / 题目）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">题号</th>
+<th scope="col">题目</th>
+<th scope="col">快速跳转</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E07-01</code></td>
+<td>有效帧与矩阵尺寸</td>
+<td><a href="#e07-01">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-01">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-02</code></td>
+<td>复共轭写反会怎样？</td>
+<td><a href="#e07-02">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-02">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-03</code></td>
+<td>加载修复了什么？</td>
+<td><a href="#e07-03">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-03">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-04</code></td>
+<td>预测只用历史，为什么仍会读到未来？</td>
+<td><a href="#e07-04">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-04">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-05</code></td>
+<td>WPD 的历史权重什么时候不为零？</td>
+<td><a href="#e07-05">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-05">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-06</code></td>
+<td>共享 WPE 功率为什么除以通道数？</td>
+<td><a href="#e07-06">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-06">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-07</code></td>
+<td>把 WPD 拆成 WPE 与加权 MPDR，为什么还会得到同一个答案？</td>
+<td><a href="#e07-07">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-07">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-08</code></td>
+<td>复数加权求解与加载后的正交性</td>
+<td><a href="#e07-08">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-08">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-09</code></td>
+<td>功率地板和平滑是否仍在最小化原目标？</td>
+<td><a href="#e07-09">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-09">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-10</code></td>
+<td>换了历史顺序，为什么矩阵尺寸仍对而结果错了？</td>
+<td><a href="#e07-10">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-10">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-11</code></td>
+<td>递推统计等价于哪一个批量问题？</td>
+<td><a href="#e07-11">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-11">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-12</code></td>
+<td>整块加载后，后级协方差少了哪一项？</td>
+<td><a href="#e07-12">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-12">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-13</code></td>
+<td>拖尾减少时，持续目标还保住了吗？</td>
+<td><a href="#e07-13">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-13">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-14</code></td>
+<td>实倒谱相同，为什么仍不能恢复相位？</td>
+<td><a href="#e07-14">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-14">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-15</code></td>
+<td>原设计满秩，为什么正规方程回退也救不回来？</td>
+<td><a href="#e07-15">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-15">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-16</code></td>
+<td>MINT 近似公共零点噪声放大与受限正则逆的权衡</td>
+<td><a href="#e07-16">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-16">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-17</code></td>
+<td>精确逆与受限正则逆的六个PCM文件</td>
+<td><a href="#e07-17">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-17">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-18</code></td>
+<td>0.6 s的T60如何换成8 ms的功率衰减？</td>
+<td><a href="#e07-18">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-18">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-19</code></td>
+<td>分布式传播时差下的源时刻对齐与六个 PCM 波形对照</td>
+<td><a href="#e07-19">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-19">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-20</code></td>
+<td>长静音下在线 RLS-WPE 逆协方差指数爆炸、首字爆音与凸对角回拉门控</td>
+<td><a href="#e07-20">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-20">原题</a></td>
+</tr>
+<tr>
+<td><code>E07-21</code></td>
+<td>AEC 与 WPE 线性级联可辨识性、前置 NLP 破坏反例与分频带阶数 K(f) 预算</td>
+<td><a href="#e07-21">查看解答</a> ｜ <a href="../../07_wpe-dereverberation.html#e07-21">原题</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e07-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e07-01有效帧与矩阵尺寸" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8d4954f97d">E07-01：有效帧与矩阵尺寸</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-01">返回正文 E07-01</a></li>
+</ul>
+<p><strong>参考解答</strong>：首个具备完整历史的帧号为 $\Delta+K-1=3+2-1=4$（回读第 $1$、$0$ 两帧，每帧含 $2$ 个通道）。有效帧总数为 $12-4=8$ 帧；堆叠回归向量维数为 $D=MK=4$，正规矩阵尺寸为 $4\times 4$；最近与最远历史帧起点分别滞后 $24\ \mathrm{ms}$ 与 $32\ \mathrm{ms}$。样本数 $8>4$ 仅是满秩的必要条件，是否良态仍取决于历史向量是否线性独立。</p>
+<p><a id="e07-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e07-02复共轭写反会怎样" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c5ba7e25e2">E07-02：复共轭写反会怎样？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-02">返回正文 E07-02</a></li>
+</ul>
+<p><strong>参考解答</strong>：由生成式得 $X_1=(0.5-0.25\mathrm{j})\times 1=0.5-0.25\mathrm{j}$。正规方程精确恢复 $G=0.5+0.25\mathrm{j}$，用共轭 $G^*X_{t-1}$ 预测后，第 $1$～$11$ 帧残差在双精度误差内全为零（仅首帧 $X_0=1$ 保留）。若在预测相减时漏写共轭误算为 $G X_0$，第 $1$ 帧残差会冒出 $(0.5-0.25\mathrm{j})-(0.5+0.25\mathrm{j})=-0.5\mathrm{j}$ 的纯虚部误差。</p>
+<p><a id="e07-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e07-03加载修复了什么" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7f3c84d386">E07-03：加载修复了什么？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-03">返回正文 E07-03</a></li>
+</ul>
+<p><strong>参考解答</strong>：加载前 $\mathbf R$ 的特征值为 $0$ 与 $2$，不可逆（只要各帧历史向量共线，外积和便始终秩 $1$）。由 $\operatorname{tr}(\mathbf R)=2$ 得绝对加载量 $\varepsilon=0.1\times 2/2=0.1$，加载后特征值平移为 $0.1$ 与 $2.1$，条件数降为 $21$，唯一解为 $\vec g=[1/2.1,1/2.1]^\top\approx[0.47619,0.47619]^\top$。加载通过惩罚抽头范数选出稳定的对称解，但不能凭空补回缺失的差模信息。</p>
+<p><a id="e07-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e07-04预测只用历史为什么仍会读到未来" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8ee075e8c2">E07-04：预测只用历史，为什么仍会读到未来？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-04">返回正文 E07-04</a></li>
+</ul>
+<p><strong>参考解答</strong>：两段序列的有效帧均为 $n=1,2,3$，历史回归量均为 $[1,1,1]$。序列 A 的权重为 $[1,1,1]$，得 $R=3,r=3,\hat g=1$，有效帧残差全为 $0$；序列 B 因第 $3$ 帧翻倍，权重变为 $[1,1,1/4]$，得 $R=9/4,r=5/2$，全局抽头变为 $\hat g=10/9$。</p>
+<p>于是第 $1$ 帧输出从 $0$ 变成 $1-10/9=-1/9$（第 $3$ 帧为 $8/9$）。运行 <code>offline_wpe()</code> 可直接复现：即便不开跨帧功率平滑，只要 $\hat g$ 由全段统计算出，未来第 $3$ 帧的改动也会改变过去第 $1$ 帧的输出。</p>
+<p><a id="e07-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e07-05wpd-的历史权重什么时候不为零" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a8ed0e0134">E07-05：WPD 的历史权重什么时候不为零？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-05">返回正文 E07-05</a></li>
+</ul>
+<p><strong>参考解答</strong>：先解 $\bar{\mathbf R}\vec u=\bar{\vec v}$：第 $1,3$ 行联立 $2u_1+u_3=1$、$u_1+2u_3=0$ 得 $u_1=2/3,u_3=-1/3$；第 $2,4$ 行得 $u_2=1,u_4=0$。归一化分母为 $\bar{\vec v}^\top\vec u=5/3$，故最优权重为 $\bar{\vec w}=[0.4,\ 0.6,\ -0.2,\ 0]^\top$，最小输出功率为 $1/(5/3)=0.6$。</p>
+<p>若强制历史权重为零，仅用左上角 $\operatorname{diag}(2,1)$ 求 MPDR 得 $[1/3,\ 2/3,\ 0,\ 0]^\top$，输出功率升至 $2/3\approx 0.667$。正是第 $1$ 麦当前观测与第 $3$ 维历史分量之间的非零互相关 $1$，使历史抽头 $-0.2$ 得以介入相消（出处见 <a href="https://arxiv.org/pdf/1908.02710">Nakatani 与 Kinoshita，2019，§II、§IV</a>）。</p>
+<p><a id="e07-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e07-06共享-wpe-功率为什么除以通道数" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a07890c1cc">E07-06：共享 WPE 功率为什么除以通道数？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-06">返回正文 E07-06</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li><strong>由似然导出通道平均</strong>：对 $M$ 维圆对称复高斯向量，负对数似然如式(7-16)所示为 $M\ln\lambda+\sum_{m=1}^M|E_m|^2/\lambda$。令一阶导数为零得 $M\lambda=\sum_{m=1}^M|E_m|^2$，故共享方差等于 $M$ 路模平方的算术均值。</li>
+<li><strong>代入初值</strong>：由 $|1+\mathrm{j}|^2=2$、$|2|^2=4$，算得共享方差 $\hat\lambda=(2+4)/2=3$（逐通道独立模型分别给出 $2$ 与 $4$）。</li>
+<li><strong>单路失配与全局缩放</strong>：仅第 $2$ 路翻倍得 $[1+\mathrm{j},\ 4]$，共享功率跃升至 $(2+16)/2=9$（被强通道主导）；两路同乘 $c=2$ 时共享功率按 $|c|^2=4$ 缩放到 $12$，在正规方程式(7-14)中分子与分母的 $|c|^2$ 精确约消，滤波器系数保持不变，而单路增益失配则会改变帧间权重（代码见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py">分步练习实现</a>）。</li>
+</ol>
+<p><a id="e07-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e07-07把-wpd-拆成-wpe-与加权-mpdr为什么还会得到同一个答案" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e977ef7d36">E07-07：把 WPD 拆成 WPE 与加权 MPDR，为什么还会得到同一个答案？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-07">返回正文 E07-07</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p><strong>核验配方恒等式与残差协方差</strong>：在正文式(7-31)的分块记号下，$\mathbf G=\mathbf C^{-1}\mathbf B^H$ 正是式(7-14)的多通道 WPE 预测矩阵。将 $\vec u=\vec h+\mathbf G\vec w$ 代入 $\vec u^H\mathbf C\vec u$ 展开，多出的 $\vec w^H\mathbf B\mathbf C^{-1}\mathbf B^H\vec w$ 与 $\vec w^H\mathbf S\vec w$ 中的减项精确抵消。将 WPE 残差 $\vec z_t=\vec x_t-\mathbf G^H\vec q_t$ 代入同权协方差定义并利用 $\mathbf C\mathbf G=\mathbf B^H$ 化简：</p>
+<p>$$\sum_t\frac{\vec z_t\vec z_t^H}{\lambda_t}
+    =\mathbf A-\mathbf B\mathbf G-\mathbf G^H\mathbf B^H
+    +\mathbf G^H\mathbf C\mathbf G
+    =\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H=\mathbf S.$$</p>
+<p>由于无失真约束 $\vec w^H\vec v=1$ 不限制 $\vec h$，令 $\vec u=\vec 0$ 便得出 $\vec h_\star=-\mathbf G\vec w_\star$，余下目标即以 $\mathbf S$ 为协方差的加权 MPDR。</p>
+</li>
+<li>
+<p><strong>代入 E07-05 数值复算</strong>：给定 $\mathbf A=\operatorname{diag}(2,1)$、$\mathbf B=\operatorname{diag}(1,0)$、$\mathbf C=\operatorname{diag}(2,1)$、$\vec v=[1,1]^\top$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（分步中间量 / 代数表达式）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">分步中间量</th>
+<th scope="col">代数表达式</th>
+<th scope="col">手算结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一级 MIMO-WPE 矩阵 $\mathbf G$</td>
+<td>解 $\mathbf C\mathbf G=\mathbf B^\top$</td>
+<td>$\operatorname{diag}(1/2,\ 0)$</td>
+</tr>
+<tr>
+<td>残差加权协方差（舒尔补）$\mathbf S$</td>
+<td>$\mathbf A-\mathbf B\mathbf G$</td>
+<td>$\operatorname{diag}(3/2,\ 1)$</td>
+</tr>
+<tr>
+<td>未归一化空间波束方向</td>
+<td>$\mathbf S^{-1}\vec v$</td>
+<td>$[2/3,\ 1]^\top$</td>
+</tr>
+<tr>
+<td>无失真归一化分母</td>
+<td>$\vec v^\top \mathbf S^{-1}\vec v$</td>
+<td>$5/3$</td>
+</tr>
+<tr>
+<td>最优当前空间权重与历史权重</td>
+<td>$\vec w_\star,\ \vec h_\star=-\mathbf G\vec w_\star$</td>
+<td>$[2/5,\ 3/5]^\top,\ [-1/5,\ 0]^\top$</td>
+</tr>
+</tbody>
+</table></div>
+<p>取快照 $\vec x=[2,1]^\top,\vec q=[2,3]^\top$ 核对：先算 WPE 残差 $\vec z=\vec x-\mathbf G^\top\vec q=[1,1]^\top$，再经 $\vec w_\star$ 输出 $2/5+3/5=1$，与四维权重 $[0.4,0.6,-0.2,0]^\top$ 直接内积结果 $1$ 及最小目标功率 $0.6$ 完全一致（验证见 <a href="https://arxiv.org/pdf/1910.13707">Boeddeker 等，ICASSP 2020，§4 与附录</a>；独立加载偏差见练习 <a href="#e07-12">E07-12</a>）。</p>
+</li>
+</ol>
+<p><a id="e07-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e07-08复数加权求解与加载后的正交性" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9134240666">E07-08：复数加权求解与加载后的正交性</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-08">返回正文 E07-08</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p><strong>构造复数正规方程</strong>：有效帧 $3,4,5$ 读取的历史向量恰为第 $0,1,2$ 帧。按式(7-8)累加加权外积与互相关，注意第 $4$ 帧当前观测取共轭 $(-\mathrm{j}/2)^*=+\mathrm{j}/2$，乘权重 $2$ 与 $[0,1]^\top$ 得 $[0,\mathrm{j}]^\top$：</p>
+<p>$$\mathbf R=\begin{bmatrix}
+    2&-\mathrm{j}\\
+    \mathrm{j}&3
+    \end{bmatrix},\qquad
+    \vec r=\begin{bmatrix}
+    3\\
+    4\mathrm{j}
+    \end{bmatrix}.$$</p>
+</li>
+<li>
+<p><strong>无加载求解与正交性检验</strong>：联立 $2g_1-\mathrm{j}g_2=3$ 与 $\mathrm{j}g_1+3g_2=4\mathrm{j}$ 解得 $\vec g=[1,\mathrm{j}]^\top$。用 $\vec g^H\vec q_n=[1,-\mathrm{j}]\vec q_n$ 算出三帧预测值为 $1,-\mathrm{j},2$，残差 $E_1(n)$ 依次为 $-1,\mathrm{j}/2,1$，加权残差平方和为</p>
+<p>$$\begin{aligned}
+    J(\vec g)&=1\times|-1|^2+2\times|\mathrm{j}/2|^2+1\times|1|^2\\
+    &=1+2\times\frac{1}{4}+1=\frac{5}{2}=2.5.
+    \end{aligned}$$</p>
+<p>累加 $\sum w_n\vec q_n E_1^*(n)=[-1,0]^\top+[0,-\mathrm{j}]^\top+[1,\mathrm{j}]^\top=[0,0]^\top$，验证无加载解满足残差与回归空间严格正交。</p>
+</li>
+<li>
+<p><strong>加入绝对对角加载 $\varepsilon=1$</strong>：改解 $(\mathbf R+\mathbf I_2)\vec g_\varepsilon=\vec r$，解得</p>
+<p>$$\vec g_\varepsilon=\begin{bmatrix}
+    8/11\\
+    9\mathrm{j}/11
+    \end{bmatrix},\qquad
+    \vec e_\varepsilon=\begin{bmatrix}
+    -8/11\\
+    7\mathrm{j}/22\\
+    16/11
+    \end{bmatrix}.$$</p>
+<p>此时原无加载误差升至 $J(\vec g_\varepsilon)=689/242\approx2.8471>2.5$，且 $\vec r-\mathbf R\vec g_\varepsilon=\varepsilon\vec g_\varepsilon\ne\vec 0$；但在惩罚目标 $J(\cdot)+\varepsilon\|\cdot\|_2^2$ 下，$\vec g_\varepsilon$ 取得最小值 $89/22\approx4.0455$，低于无加载解的 $4.5$（此处 $\varepsilon=1$ 为绝对加载，区别于比例 $\alpha_{\mathrm{dl}}$）。</p>
+</li>
+</ol>
+<p><a id="e07-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e07-09功率地板和平滑是否仍在最小化原目标" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b2865c35cc">E07-09：功率地板和平滑是否仍在最小化原目标？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-09">返回正文 E07-09</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li><strong>无约束更新</strong>：取 $\lambda=[1,9]$，得全局最小值 $2+\ln 9\approx4.197225$；</li>
+<li><strong>功率地板 $\lambda_{\min}=2$</strong>：第 $1$ 帧钳位到边界，取 $\lambda=[2,9]$，得受约束最优值 $1/2+1+\ln 18\approx4.390372$；</li>
+<li><strong>跨帧均值平滑</strong>：两帧取均值 $\lambda=[5,5]$，原自由方差目标升至 $1/5+9/5+2\ln 5\approx5.218876$（仅在捆绑两帧方差的受限模型下最优）。</li>
+</ol>
+<p>若 $a_1=0$，代入 $\lambda_1=1,0.1,0.01$ 得单帧目标 $0,-2.302585,-4.605170$，随 $\lambda_1\downarrow 0^+$ 发散至 $-\infty$，可见正数功率地板不可或缺。</p>
+<p><a id="e07-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e07-10换了历史顺序为什么矩阵尺寸仍对而结果错了" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0392440900">E07-10：换了历史顺序，为什么矩阵尺寸仍对而结果错了？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-10">返回正文 E07-10</a></li>
+</ul>
+<p><strong>参考解答</strong>：按滞后优先展开的历史向量为 $\vec q=[3,13,2,12,1,11]^\top$，内积预测值为</p>
+<p>$$\vec g^H\vec q=3-13\mathrm{j}+4+12\mathrm{j}+0+11=18-\mathrm{j}.$$</p>
+<p>改为通道优先排列（下标 $[0,2,4,1,3,5]$）时，历史变为 $\vec q'=[3,2,1,13,12,11]^\top$。若将系数同步按同一置换矩阵 $\mathbf\Pi$ 重排为 $\vec g'=[1,\ 2,\ 0,\ \mathrm{j},\ -\mathrm{j},\ 1]^\top$，由酉性 $\mathbf\Pi^H\mathbf\Pi=\mathbf I$ 知内积恒等于 $18-\mathrm{j}$；若仅重排历史却沿用旧系数 $\vec g$，尺寸虽仍为 $6\times 1$，预测值却错为 $16+11\mathrm{j}$。</p>
+<p><a id="e07-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e07-11递推统计等价于哪一个批量问题" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8689e7cd82">E07-11：递推统计等价于哪一个批量问题？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-11">返回正文 E07-11</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p><strong>展开等价批量形式</strong>：第 $3$ 步递推统计量等于指数衰减先验加上三帧指数加权和（权重 $[1/4,1/2,1]$）：</p>
+<p>$$\begin{aligned}
+    R_3&=\alpha^3R_0+\sum_{i=1}^3\alpha^{3-i}q_i^2\\
+    &=\frac{2}{8}+\frac{1}{4}+\frac{4}{2}+1=\frac{7}{2},\\
+    r_3&=\alpha^3r_0+\sum_{i=1}^3\alpha^{3-i}q_iX_i\\
+    &=\frac{1}{8}+\frac{0.8}{4}+\frac{3.2}{2}+1
+    =\frac{117}{40},
+    \end{aligned}$$</p>
+<p>故 $g_3=r_3/R_3=117/140\approx0.835714$（不可遗漏 $\alpha^3 R_0$ 与 $\alpha^3 r_0$）。</p>
+</li>
+<li>
+<p><strong>先验输出时序</strong>：三次更新后的新系数为 $0.65,0.77,0.835714$，式(7-19)依次读取旧系数 $0.5,0.65,0.77$，先验残差依次为 $0.3$、$0.3$ 与 $0.23$。</p>
+</li>
+<li>
+<p><strong>静音遗忘与逆矩阵发散</strong>：后续两帧零历史下，继续遗忘使 $(R,r)$ 缩为 $(7/8,117/160)$，冻结则保持 $(7/2,117/40)$；若使用式(7-20)的 RLS 逆矩阵递推，连续零输入在 $\alpha=0.95$ 下第 $13838$ 步、$\alpha=0.5$ 下第 $1024$ 步即溢出双精度上限（验证脚本见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/examples/wpe_silence_boundary.py">静音边界示例</a>，门控详算见 <a href="#e07-20">E07-20</a>）。</p>
+</li>
+</ol>
+<p><a id="e07-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e07-12整块加载后后级协方差少了哪一项" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5381100e6e">E07-12：整块加载后，后级协方差少了哪一项？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-12">返回正文 E07-12</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li><strong>分解已加载联合问题</strong>：第一级带加载预测矩阵 $\mathbf G_\varepsilon=(\mathbf C+\varepsilon\mathbf I_2)^{-1}\mathbf B^H=\operatorname{diag}(1/3,0)$，已加载舒尔补 $\mathbf S_\varepsilon=\mathbf A+\varepsilon\mathbf I_2-\mathbf B\mathbf G_\varepsilon=\operatorname{diag}(8/3,2)$。</li>
+<li>
+<p><strong>对比残差经验协方差 $\mathbf R_z$</strong>：用 $\mathbf G_\varepsilon$ 滤出残差直接算同权协方差 $\mathbf R_z$，代入 $(\mathbf C+\varepsilon\mathbf I_2)\mathbf G_\varepsilon=\mathbf B^H$ 得两者精确差值：</p>
+<p>$$\begin{aligned}
+    \mathbf R_z&=\mathbf A-\mathbf B\mathbf G_\varepsilon
+      -\mathbf G_\varepsilon^H\mathbf B^H
+      +\mathbf G_\varepsilon^H\mathbf C\mathbf G_\varepsilon,\\
+    \mathbf S_\varepsilon&=\mathbf R_z+\varepsilon\mathbf I
+      +\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon.
+    \end{aligned}\tag{S7-1}$$</p>
+<p>代入本题得 $\mathbf R_z=\operatorname{diag}(14/9,1)$，需补上修正项 $\varepsilon(\mathbf I_2+\mathbf G_\varepsilon^H\mathbf G_\varepsilon)=\operatorname{diag}(10/9,1)$ 才还原 $\mathbf S_\varepsilon=\operatorname{diag}(8/3,2)$。</p>
+</li>
+<li>
+<p><strong>验证权重差异</strong>：精确 $\mathbf S_\varepsilon$ 给出空间权重 $[3/7,4/7]^\top$ 与历史权重 $[-1/7,0]^\top$（与直接解四维方程一致，目标值 $8/7$）；若后级仅加载 $\mathbf R_z+\mathbf I_2=\operatorname{diag}(23/9,2)$ 而漏掉 $\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon$，权重偏离为 $[18/41,23/41]^\top$ 与 $[-6/41,0]^\top$。</p>
+</li>
+</ol>
+<p><a id="e07-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e07-13拖尾减少时持续目标还保住了吗" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-36aa8556d6">E07-13：拖尾减少时，持续目标还保住了吗？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-13">返回正文 E07-13</a></li>
+</ul>
+<p><strong>参考解答</strong>：式(7-33)第三行给出已知反馈系数 $0.65$ 的精确逆滤波对照（可在双精度浮点舍入精度内还原 $s[n]$），盲离线 WPE 则未知该先验。四条对比音频如下（播放前请调低音量）：</p>
+<ul id="audio-wpe-predictable" data-audio-group="wpe_predictable">
+<li><a href="../../audio/wpe_predictable_target.wav">纯音目标</a><audio class="audio-sample" controls preload="none" data-audio-group="wpe_predictable" aria-label="纯音目标" src="../../audio/wpe_predictable_target.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../audio/wpe_predictable_reverberant.wav">带反馈尾声的观测</a><audio class="audio-sample" controls preload="none" data-audio-group="wpe_predictable" aria-label="带反馈尾声的观测" src="../../audio/wpe_predictable_reverberant.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../audio/wpe_predictable_oracle_inverse.wav">已知真值逆滤波输出</a><audio class="audio-sample" controls preload="none" data-audio-group="wpe_predictable" aria-label="已知真值逆滤波输出" src="../../audio/wpe_predictable_oracle_inverse.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../audio/wpe_predictable_output.wav">盲WPE输出</a><audio class="audio-sample" controls preload="none" data-audio-group="wpe_predictable" aria-label="盲WPE输出" src="../../audio/wpe_predictable_output.wav">请使用上方 WAV 链接下载。</audio></li>
+</ul>
+<p>在纯音稳态区间 $[0.4,0.9)\ \mathrm{s}$（采样 $[6400,14400)$）内，同时计算幅度投影增益 $g$ 与<strong>不做增益补偿</strong>的相对平方误差 $\eta$：</p>
+<p>$$\begin{aligned}
+g&=\frac{\vec s^\top\vec y}{\vec s^\top\vec s},\\
+\eta&=\frac{\|\vec y-\vec s\|_2^2}{\|\vec s\|_2^2}.
+\end{aligned}\tag{S7-2}$$</p>
+<p>读取导出 PCM 文件的实测结果如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（待评信号 / 稳态投影增益）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">待评信号</th>
+<th scope="col" style="text-align: right;">稳态投影增益 $g$</th>
+<th scope="col" style="text-align: right;">未补偿相对平方误差 $\eta$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>含反馈尾声观测</td>
+<td style="text-align: right;">2.8046</td>
+<td style="text-align: right;">3.2634</td>
+</tr>
+<tr>
+<td>已知真值逆滤波</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">0.0000</td>
+</tr>
+<tr>
+<td>盲 WPE 输出</td>
+<td style="text-align: right;">0.5282</td>
+<td style="text-align: right;">0.2231</td>
+</tr>
+</tbody>
+</table></div>
+<p>纯音停发后的 $[1.0,2.0)\ \mathrm{s}$ 尾声区间，盲 WPE 将反馈拖尾功率压低了约 $11.66\ \mathrm{dB}$；但回看稳态发声区，盲 WPE 却将目标幅度削减至 $0.5282$ 倍，损失了近一半目标。</p>
+<p>原因在于 $1\ \mathrm{kHz}$ 纯音在 $\Delta=4$（$32\ \mathrm{ms}$）跨度内恰好走完 $32$ 个整周期，过去帧仍能精准预测当前目标（完整细节见<a href="../../research/05_exercises_and_audio.html">练习及音频手册</a>）。这再次印证了 §7.6 的谐波自抵消边界：评测去混响必须同时核查尾声衰减与有声段目标保真度。</p>
+<p><a id="e07-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e07-14实倒谱相同为什么仍不能恢复相位" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-27308919d7">E07-14：实倒谱相同，为什么仍不能恢复相位？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-14">返回正文 E07-14</a></li>
+</ul>
+<p><strong>参考解答</strong>：在数字角频率 $\Omega_{\mathrm{d}}$（$\mathrm{rad}$/采样点）下，$H_1(\Omega_{\mathrm{d}})=1+\frac{1}{2}e^{-\mathrm{j}\Omega_{\mathrm{d}}}$ 与 $H_2(\Omega_{\mathrm{d}})=\frac{1}{2}+e^{-\mathrm{j}\Omega_{\mathrm{d}}}$ 的模平方 $|H(\Omega_{\mathrm{d}})|^2$ 化简后恒同为 $\frac{5}{4}+\cos\Omega_{\mathrm{d}}$。</p>
+<p>于是在全部 $8$ 个频点 $\Omega_{\mathrm{d},k}=2\pi k/8$（$k=0,\dots,7$）上，对数功率 $L_k=\ln|H(2\pi k/8)|^2$ 逐点相等，代入 $8$ 点逆 DFT 得到的实倒谱完全相同：</p>
+<p>$$c_r[q]=\frac{1}{8}\sum_{k=0}^{7}
+L_k\,e^{\mathrm{j}\pi kq/4}.
+\tag{S7-3}$$</p>
+<p>其中 $k\in\{0,\dots,7\}$ 为 DFT 频点索引，$q$ 为倒频率索引。对比三个代表性频点的复响应：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（数字角频率 （/采样点） / 共同模平方）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">数字角频率 $\Omega_{\mathrm{d}}$（$\mathrm{rad}$/采样点）</th>
+<th scope="col">$H_1(\Omega_{\mathrm{d}})$</th>
+<th scope="col">$H_2(\Omega_{\mathrm{d}})$</th>
+<th scope="col" style="text-align: right;">共同模平方 $\lvert H\rvert^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0$</td>
+<td>$3/2$</td>
+<td>$3/2$</td>
+<td style="text-align: right;">$9/4$</td>
+</tr>
+<tr>
+<td>$\pi/2$</td>
+<td>$1-\mathrm{j}/2$</td>
+<td>$1/2-\mathrm{j}$</td>
+<td style="text-align: right;">$5/4$</td>
+</tr>
+<tr>
+<td>$\pi$</td>
+<td>$1/2$</td>
+<td>$-1/2$</td>
+<td style="text-align: right;">$1/4$</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 $\Omega_{\mathrm{d}}=\pi/2$ 处两者幅度同为 $\sqrt{5}/2$，相角却分别为 $-0.46365\ \mathrm{rad}$ 与 $-1.10715\ \mathrm{rad}$；在 $\Omega_{\mathrm{d}}=\pi$ 处极性完全相反。实倒谱在取模时抹去了零点位于单位圆内（$z=-1/2$）还是圆外（$z=-2$）的信息，无最小相位先验时无法唯一恢复复信道相位（<a href="https://dsp-group.mit.edu/wp-content/uploads/2024/11/nonnlinearfiltering_1968.pdf">Oppenheim 等，1968</a>）。</p>
+<p><a id="e07-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e07-15原设计满秩为什么正规方程回退也救不回来" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d3be987d6c">E07-15：原设计满秩，为什么正规方程回退也救不回来？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-15">返回正文 E07-15</a></li>
+</ul>
+<p><strong>参考解答</strong>：因 $\det\mathbf A=\eta\ne 0$，原设计矩阵满秩，唯一精确解为 $\vec g=[1,-1]^\top$，残差为零，二范数条件数约为 $2/\eta=2\times 10^9$。</p>
+<p>在无限精度下构造正规方程得：</p>
+<p>$$\mathbf A^\top\mathbf A=\begin{bmatrix}
+1&1\\
+1&1+10^{-18}
+\end{bmatrix},\qquad
+\mathbf A^\top\vec b=\begin{bmatrix}
+0\\
+-10^{-18}
+\end{bmatrix}.$$</p>
+<p>但双精度在 $1.0$ 附近的机器精度约为 $2.22\times 10^{-16}\gg 10^{-18}$，右下角的 $1+10^{-18}$ 存入内存即舍入为 $1.0$，令 $\mathbf A^\top\mathbf A$ 坍缩成秩 $1$ 矩阵。对比 <code>solve_prediction_design()</code> 两条路径：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（求解器路径 / 实际分解与诊断的矩阵）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">求解器路径</th>
+<th scope="col">实际分解与诊断的矩阵</th>
+<th scope="col" style="text-align: right;">双精度数值秩</th>
+<th scope="col" style="text-align: right;">二范数条件数</th>
+<th scope="col">求得系数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>normal</code></td>
+<td>舍入后的 $\mathbf A^\top\mathbf A$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$\infty$</td>
+<td>$-2.5\times 10^{-19}$ $\cdot[1,1]^\top$</td>
+</tr>
+<tr>
+<td><code>design_lstsq</code></td>
+<td>原始设计矩阵 $\mathbf A$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$\approx 2\times 10^9$</td>
+<td>$[1,\ -1]^\top$</td>
+</tr>
+</tbody>
+</table></div>
+<p>一旦平方把 $10^{-9}$ 压成 $10^{-18}$ 并被机器精度吞没，即使 <code>normal</code> 路径回退求伪逆也再找不回差模方向 $[1,-1]^\top$；而直接对 $\mathbf A$ 作 QR/SVD 分解的 <code>design_lstsq</code> 完好保留 $10^{-9}$ 信息并还原真解（求解核见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/core/dereverberation.py">第 7 章离线 WPE 核心实现</a>）。</p>
+<p><a id="e07-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e07-16mint-近似公共零点噪声放大与受限正则逆的权衡" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1492c82876">E07-16：MINT 近似公共零点噪声放大与受限正则逆的权衡</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-16">返回正文 E07-16</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p><strong>精确逆（$\varepsilon_{\mathrm{MINT}}=0$）与近似公共零点放大</strong>：联立 $u_1+u_2=1$ 与 $au_1+bu_2=0$，当 $a\ne b$ 时唯一解为 $u_1=-b/(a-b),\;u_2=a/(a-b)$，输出后路径底噪方差为 $(u_1^2+u_2^2)\sigma^2$：</p>
+<ul>
+<li><strong>分离良好（$a=0.5,b=-0.5$）</strong>：$u_1=u_2=1/2$，底噪方差降至 $0.5\sigma^2$（比单麦低 $3\ \mathrm{dB}$）；</li>
+<li><strong>近似公共零点（$a=0.5,b=0.49$）</strong>：$u_1=-49,u_2=50$，底噪方差增至 $4901\sigma^2$（约 $+36.9\ \mathrm{dB}$），且第 $1$ 路系数偏移 $0.001$ 会将残留反射放大 $49$ 倍至 $-0.049$；当 $a=b=0.5$ 时方程无解（该放大针对后路径独立传感器底噪，声源处共模噪声不被额外放大）。</li>
+</ul>
+</li>
+<li>
+<p><strong>受限正则逆与总体均方误差对齐</strong>：令 $u_1=t,u_2=1-t$，残余反射抽头为 $r(t)=b+dt$（$d=a-b=0.01$），噪声放大倍数为 $V(t)=t^2+(1-t)^2$。引入无量纲惩罚系数 $\varepsilon_{\mathrm{MINT}}\ge 0$（与 WPE 语音方差 $\lambda$ 明确区分），当 $d^2+2\varepsilon_{\mathrm{MINT}}>0$ 时对严格凸目标求导得唯一极小解：</p>
+<p>$$\begin{aligned}
+    J(t)&=(b+dt)^2+\varepsilon_{\mathrm{MINT}} V(t),\\
+    \frac{J'(t)}{2}&=db+(d^2+2\varepsilon_{\mathrm{MINT}})t-\varepsilon_{\mathrm{MINT}},\\
+    t_\star&=\frac{\varepsilon_{\mathrm{MINT}}-db}{d^2+2\varepsilon_{\mathrm{MINT}}}.
+    \end{aligned}\tag{S7-4}$$</p>
+<p>代入 $\varepsilon_{\mathrm{MINT}}=0,10^{-4},10^{-2}$，例如 $\varepsilon_{\mathrm{MINT}}=10^{-4}$ 时得 $t_\star=-16,r=0.33$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（正则系数 / 最优权重）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">正则系数 $\varepsilon_{\mathrm{MINT}}$</th>
+<th scope="col" style="text-align: right;">最优权重 $(u_1,u_2)$</th>
+<th scope="col" style="text-align: right;">残留反射系数 $r$</th>
+<th scope="col" style="text-align: right;">传感器噪声放大倍数 $\lVert\vec u\rVert_2^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0$（精确 MINT 逆）</td>
+<td style="text-align: right;">$(-49,\ 50)$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$4901$</td>
+</tr>
+<tr>
+<td>$10^{-4}$（匹配信噪比）</td>
+<td style="text-align: right;">$(-16,\ 17)$</td>
+<td style="text-align: right;">$0.33$</td>
+<td style="text-align: right;">$545$</td>
+</tr>
+<tr>
+<td>$10^{-2}$（强权重惩罚）</td>
+<td style="text-align: right;">$(17/67,\ 50/67)$</td>
+<td style="text-align: right;">$33/67\approx 0.4925$</td>
+<td style="text-align: right;">$2789/4489\approx 0.6213$</td>
+</tr>
+</tbody>
+</table></div>
+<p>设延迟源 $s[n-L]$ 均方功率为 $P_s>0$，独立后路径底噪方差为 $\sigma^2$。由 $u_1+u_2=1$，瞬时误差为 $rs[n-L]+u_1\nu_1[n]+u_2\nu_2[n]$，取总体均方期望 $\mathcal E$ 得：</p>
+<p>$$\begin{aligned}
+    \mathcal E&=r^2P_s+\sigma^2\|\vec u\|_2^2,\\
+    \varepsilon_{\mathrm{MINT}}&=\sigma^2/P_s,\\
+    \mathcal E/P_s&=r^2+\varepsilon_{\mathrm{MINT}}\|\vec u\|_2^2.
+    \end{aligned}\tag{S7-5}$$</p>
+<p>取 $\varepsilon_{\mathrm{MINT}}=\sigma^2/P_s$ 时，式(S7-4)最小化的正是真实总体 MSE。在 $P_s=0.005,\;\sigma^2=5\times 10^{-7}$（$\varepsilon_{\mathrm{MINT}}=10^{-4}$）下，精确逆总 MSE 为 $0.0024505$，而正则逆将反射项 $0.0005445$ 与噪声项 $0.0002725$ 折中至 $0.0008170$，总误差削减三分之二。完整反射—噪声权衡曲线与量化音频误差对比参见正文 <a href="../../07_wpe-dereverberation.html#sec-7-6">§7.6 图 54</a>。</p>
+</li>
+</ol>
+<p><a id="e07-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e07-17精确逆与受限正则逆的六个pcm文件" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cdf74e576c">E07-17：精确逆与受限正则逆的六个PCM文件</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-17">返回正文 E07-17</a></li>
+</ul>
+<p><strong>参考解答</strong>：六条 WAV 统一以增益 $1$ 导出，其中两路阵列观测为双声道，其余四条为单声道（播放前请先调低音量）：</p>
+<ul id="audio-mint" data-audio-group="mint">
+<li><a href="../../mint_audio/mint_reference.wav">源参考</a><audio class="audio-sample" controls preload="none" data-audio-group="mint" aria-label="源参考" src="../../mint_audio/mint_reference.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../mint_audio/mint_well_array.wav">反射系数差为1的双麦观测</a><audio class="audio-sample" controls preload="none" data-audio-group="mint" aria-label="反射系数差为1的双麦观测" src="../../mint_audio/mint_well_array.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../mint_audio/mint_near_array.wav">反射系数差为0.01的双麦观测</a><audio class="audio-sample" controls preload="none" data-audio-group="mint" aria-label="反射系数差为0.01的双麦观测" src="../../mint_audio/mint_near_array.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../mint_audio/mint_well_exact.wav">差为1的精确逆输出</a><audio class="audio-sample" controls preload="none" data-audio-group="mint" aria-label="差为1的精确逆输出" src="../../mint_audio/mint_well_exact.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../mint_audio/mint_near_exact.wav">差为0.01的精确逆输出</a><audio class="audio-sample" controls preload="none" data-audio-group="mint" aria-label="差为0.01的精确逆输出" src="../../mint_audio/mint_near_exact.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../mint_audio/mint_near_regularized.wav">差为0.01的受限正则输出</a><audio class="audio-sample" controls preload="none" data-audio-group="mint" aria-label="差为0.01的受限正则输出" src="../../mint_audio/mint_near_regularized.wav">请使用上方 WAV 链接下载。</audio></li>
+</ul>
+<p>重读正式发布的 16 位量化音频（PCM）样本后（数值记录见<a href="../../mint_audio/MANIFEST.json">音频清单</a>），三组配置的误差如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（已知路径滤波配置 / 总体理论 MSE）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">已知路径滤波配置</th>
+<th scope="col" style="text-align: right;">总体理论 MSE</th>
+<th scope="col" style="text-align: right;">有限样本浮点 MSE</th>
+<th scope="col" style="text-align: right;">实际读回 PCM MSE</th>
+<th scope="col" style="text-align: right;">相对平方误差（NMSE）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$b=-0.5$，精确逆 $(0.5,0.5)$</td>
+<td style="text-align: right;">$2.5000\times10^{-7}$</td>
+<td style="text-align: right;">$2.4849\times10^{-7}$</td>
+<td style="text-align: right;">$2.4732\times10^{-7}$</td>
+<td style="text-align: right;">$0.000049$</td>
+</tr>
+<tr>
+<td>$b=0.49$，精确逆 $(-49,50)$</td>
+<td style="text-align: right;">$0.0024505$</td>
+<td style="text-align: right;">$0.0024653$</td>
+<td style="text-align: right;">$0.0024653$</td>
+<td style="text-align: right;">$0.493080$</td>
+</tr>
+<tr>
+<td>$b=0.49$，正则逆 $\varepsilon_{\mathrm{MINT}}=10^{-4}$</td>
+<td style="text-align: right;">$0.0008170$</td>
+<td style="text-align: right;">$0.0008199$</td>
+<td style="text-align: right;">$0.0008199$</td>
+<td style="text-align: right;">$0.163986$</td>
+</tr>
+</tbody>
+</table></div>
+<p>试听对照能直接感受到差异：在 $|a-b|=0.01$ 时，<code>mint_near_exact.wav</code> 虽消除了回声，但被放大 $4901$ 倍的底噪几乎淹没乐音；<code>mint_near_regularized.wav</code> 留有轻微回声，底噪则明显回落。有限样本浮点 MSE（$0.0008199$）与总体理论值（$0.0008170$）的微小差异源于有限长样本交叉均值不为零（实现见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/core/mint_teaching.py">MINT 教学实现</a>，核验命令见 §7.7）。</p>
+<p><a id="e07-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e07-1806-s的t60如何换成8-ms的功率衰减" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7c28a64b17">E07-18：0.6 s的T60如何换成8 ms的功率衰减？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-18">返回正文 E07-18</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li><strong>统一时间单位</strong>：单帧帧移 $H=128/16000=0.008\ \mathrm{s}$。由式(7-27)，每帧电平变化为 $-60\times 0.008/0.6=-0.8\ \mathrm{dB}$；</li>
+<li><strong>区分功率与幅度因子</strong>：单帧功率衰减比为 $\rho=10^{-0.08}\approx0.8317637711$，单帧幅度衰减比为 $\sqrt{\rho}=10^{-0.04}\approx0.9120108394$；</li>
+<li><strong>跨多帧累积对比</strong>：推进 $j$ 帧后，功率比为 $\rho^j$、幅度比为 $\rho^{j/2}$、电平变化为 $-0.8j\ \mathrm{dB}$：</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（推进帧数 / 经过物理时间（））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">推进帧数 $j$</th>
+<th scope="col" style="text-align: right;">经过物理时间（$\mathrm{s}$）</th>
+<th scope="col" style="text-align: right;">晚期功率比 $\rho^j$</th>
+<th scope="col" style="text-align: right;">幅度包络比 $\rho^{j/2}$</th>
+<th scope="col" style="text-align: right;">电平变化（$\mathrm{dB}$）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$10$</td>
+<td style="text-align: right;">$0.080$</td>
+<td style="text-align: right;">$0.1584893192$</td>
+<td style="text-align: right;">$0.3981071706$</td>
+<td style="text-align: right;">$-8$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$25$</td>
+<td style="text-align: right;">$0.200$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0.1$</td>
+<td style="text-align: right;">$-20$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$75$</td>
+<td style="text-align: right;">$0.600$</td>
+<td style="text-align: right;">$10^{-6}$</td>
+<td style="text-align: right;">$10^{-3}$</td>
+<td style="text-align: right;">$-60$</td>
+</tr>
+</tbody>
+</table></div>
+<p>到第 $75$ 帧（恰满 $0.6\ \mathrm{s}$）时，功率降为 $10^{-6}$、幅度降为 $10^{-3}$；若误将幅度因子 $0.9120$ 代入功率递推，$75$ 帧后“功率”仅降到 $10^{-3}$（$-30\ \mathrm{dB}$），衰减斜率慢了一半。</p>
+<p><a id="e07-19"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="e07-19分布式传播时差下的源时刻对齐与六个-pcm-波形对照" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-48ea05a403">E07-19：分布式传播时差下的源时刻对齐与六个 PCM 波形对照</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-19">返回正文 E07-19</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一部分（离散帧索引与单参数拟合）</strong>：固定单位权重与零加载，求解单参数系数 $g$ 与残差 $e_t$：</p>
+<p>$$\begin{aligned}
+R&=\sum_{t=6}^{9}q_t^2,&
+r&=\sum_{t=6}^{9}q_ty_t,\\
+g&=r/R\quad(R>0),&
+e_t&=y_t-gq_t.
+\end{aligned}\tag{S7-6}$$</p>
+<p>逐帧列出参考当前目标 $y_t=s[t-3]$ 与两种辅助历史回归量：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（接收帧 / 参考源时刻）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">接收帧 $t$</th>
+<th scope="col" style="text-align: right;">参考源时刻 $t-3$</th>
+<th scope="col" style="text-align: right;">参考当前目标 $y_t$</th>
+<th scope="col" style="text-align: right;">统一延迟历史 $s[t-3]$</th>
+<th scope="col" style="text-align: right;">修正延迟历史 $s[t-6]$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$6$</td>
+<td style="text-align: right;">$3$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$7$</td>
+<td style="text-align: right;">$4$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$8$</td>
+<td style="text-align: right;">$5$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$9$</td>
+<td style="text-align: right;">$6$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>统一延迟（$\Delta_m=3$）</strong>：真实源间隔 $b_m=0$，辅助历史 $\vec q=[0,1,0,0]^\top$ 与目标 $\vec y$ 重合，代入式(S7-6)得 $R=1,r=1,g=1$，四帧残差全归零，直达声被完全抹除；</li>
+<li><strong>修正延迟（$\Delta_m=6$）</strong>：恢复 $b_m=3$，历史移至 $\vec q=[1,0,0,0]^\top$，算得 $R=1,r=0,g=0$，完好保留目标 $[0,1,0,0]^\top$（若目标改为周期等于保护间隔的纯音仍会发生自抵消；代码见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/core/prediction_delays.py">分布式延迟教学实现</a>）。</li>
+</ul>
+<p><strong>第二部分（六个 PCM 波形对照）</strong>：单脉冲长 $128$ 点（$8\ \mathrm{ms}$，$0\le j\lt 128$）定义为</p>
+<p>$$\begin{aligned}
+p[j]&=0.1\cos(\pi j/16)\,e[j],\\
+e[j]&=\sin^2(\pi j/127).
+\end{aligned}\tag{S7-7}$$</p>
+<p>六条文件补齐尾部至 $33024$ 点（$2.064\ \mathrm{s}$），以共同增益 $1$ 导出（<code>delay_array.wav</code> 为双声道，其余五个为单声道；播放前请调低音量）：</p>
+<ul id="audio-delay" data-audio-group="delay">
+<li><a href="../../delay_audio/delay_reference.wav">接收时轴上的参考目标</a><audio class="audio-sample" controls preload="none" data-audio-group="delay" aria-label="接收时轴上的参考目标" src="../../delay_audio/delay_reference.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../delay_audio/delay_array.wav">双通道观测：参考在前、辅助在后</a><audio class="audio-sample" controls preload="none" data-audio-group="delay" aria-label="双通道观测：参考在前、辅助在后" src="../../delay_audio/delay_array.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../delay_audio/delay_common_history.wav">统一延迟的辅助历史</a><audio class="audio-sample" controls preload="none" data-audio-group="delay" aria-label="统一延迟的辅助历史" src="../../delay_audio/delay_common_history.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../delay_audio/delay_aligned_history.wav">修正延迟的辅助历史</a><audio class="audio-sample" controls preload="none" data-audio-group="delay" aria-label="修正延迟的辅助历史" src="../../delay_audio/delay_aligned_history.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../delay_audio/delay_common_residual.wav">统一延迟的一参数拟合残差</a><audio class="audio-sample" controls preload="none" data-audio-group="delay" aria-label="统一延迟的一参数拟合残差" src="../../delay_audio/delay_common_residual.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="../../delay_audio/delay_aligned_residual.wav">修正延迟的一参数拟合残差</a><audio class="audio-sample" controls preload="none" data-audio-group="delay" aria-label="修正延迟的一参数拟合残差" src="../../delay_audio/delay_aligned_residual.wav">请使用上方 WAV 链接下载。</audio></li>
+</ul>
+<p>在稳态窗口 $[1536,30720)$（$19$ 个完整周期、共 $29184$ 点）上按式(S7-6)拟合单标量 $g$：单脉冲浮点能量约 $0.238123$，$38$ 个脉冲总能量约 $9.048674$（PCM 参考均方功率约 $3.1004\times 10^{-4}$）。统一延迟下 $q_{\mathrm c}$ 与 $x_{\mathrm{ref}}$ 重合得 $g=1$、残差归零；修正延迟下脉冲支撑错开得 $g=0$、完好保留目标（完整记录见<a href="../../delay_audio/MANIFEST.json">延迟音频清单</a>）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（实际 PCM 残差文件 / 拟合系数）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">实际 PCM 残差文件</th>
+<th scope="col" style="text-align: right;">拟合系数 $g$</th>
+<th scope="col" style="text-align: right;">实际 PCM 输出均方功率</th>
+<th scope="col" style="text-align: right;">实际 PCM 相对平方误差（NMSE）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>统一延迟（<code>delay_common_residual</code>）</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<td>修正延迟（<code>delay_aligned_residual</code>）</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$3.1004\times 10^{-4}$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+</tbody>
+</table></div>
+<p>三联图源时刻对齐、接收波形与目标误消对比参见正文 <a href="../../07_wpe-dereverberation.html#sec-7-8">§7.8 图 70</a>（只读核验命令见 §7.7 提示框）。</p>
+<p><a id="e07-20"></a></p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e07-20长静音下在线-rls-wpe-逆协方差指数爆炸首字爆音与凸对角回拉门控" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dd96602ac2">E07-20：长静音下在线 RLS-WPE 逆协方差指数爆炸、首字爆音与凸对角回拉门控</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-20">返回正文 E07-20</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p><strong>无门控静音与指定非零历史下的过冲</strong>：每帧除以 $\alpha=0.99$ 使第 $1000$ 帧末逆矩阵膨胀为：</p>
+<p>$$\mathbf\Psi_{1000}=0.99^{-1000}\mathbf I_2
+    \approx 23\,163.565104\,\mathbf I_2.$$</p>
+<p>第 $1001$ 帧先验残差尚正常（$E_{1001}^{\mathrm{prior}}=0.995$），但式(7-20)卡尔曼增益第 $1$ 分量飙升至 $k_1=231.635651/(0.99+2.316357)\approx 70.0576754$，令抽头一步跳到 $g_1\approx 70.2073870$。对第 $1002$ 帧指定的历史向量，$E_{1002}^{\mathrm{prior}}=1-g_1\approx -69.2073870$，产生 $+36.80\ \mathrm{dB}$ 的首字过冲爆音。</p>
+</li>
+<li>
+<p><strong>式(7-21)能量门控与凸对角回拉</strong>：</p>
+<ul>
+<li><strong>各向异性两步收缩</strong>：取 $\mathbf\Psi_0=\operatorname{diag}(4,2)$、$\delta=0.5$（目标逆 $2\mathbf I_2$）、$\beta=0.25$，两帧静音后收缩为 $\mathbf\Psi_1=\operatorname{diag}(7/2,2)$ 与 $\mathbf\Psi_2=\operatorname{diag}(25/8,2)$，保持正定并单调靠拢 $2$；</li>
+<li>
+<p><strong>$1000$ 帧门控对比</strong>：回到 $\mathbf\Psi_0=\mathbf I_2$，取 $\delta=1,\;\beta=0.05,\;\tau_e=10^{-4}$。静音期间 $\mathbf\Psi_{1000}=\mathbf I_2$ 与 $\vec g_{1000}=[0.5,0]^\top$ 保持不动；第 $1001$ 帧恢复递推得精确分数：</p>
+<p>$$\begin{aligned}
+        k_1&=\frac{0.01}{0.99+0.0001}
+          =\frac{100}{9901}\approx 0.0101000,\\
+        g_1&=\frac{1}{2}+\frac{100}{9901}\times\frac{199}{200}
+          =\frac{5050}{9901}\approx 0.5100495,\\
+        E_{1002}^{\mathrm{prior}}
+        &=1-\frac{5050}{9901}
+          =\frac{4851}{9901}\approx 0.4899505,
+        \end{aligned}$$</p>
+<p>彻底消除了首字过冲（工程上常把 $\tau_e$ 设在本底热噪声上方 $6$～$10\ \mathrm{dB}$）。</p>
+</li>
+</ul>
+</li>
+</ol>
+<p><a id="e07-21"></a></p>
+<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="e07-21aec-与-wpe-线性级联可辨识性前置-nlp-破坏反例与分频带阶数-kf-预算" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-22574494a9">E07-21：AEC 与 WPE 线性级联可辨识性、前置 NLP 破坏反例与分频带阶数 K(f) 预算</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../07_wpe-dereverberation.html#e07-21">返回正文 E07-21</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一部分（三种级联次序精确分数对比）</strong>：记前置掩码 $\gamma_t\in[0,1]$ 与非交换缺陷项 $\Delta_{\mathrm{nlp}}[t]$ 为：</p>
+<p>$$\begin{aligned}
+\widetilde Z_t&=\gamma_t(D_t-\hat Y_t),\\
+\Delta_{\mathrm{nlp}}[t]
+&=\gamma_t\sum_{k=\Delta}^{\Delta+K-1}G_k^*Z_{t-k}
+  -\sum_{k=\Delta}^{\Delta+K-1}
+   G_k^*\bigl(\gamma_{t-k}Z_{t-k}\bigr).
+\end{aligned}\tag{S7-8}$$</p>
+<ol>
+<li>
+<p><strong>标准顺序（线性 AEC → WPE）</strong>：理想线性 AEC 还原 $Z_t$，正规方程为</p>
+<p>$$\mathbf R_{\mathrm{lin}}=\begin{bmatrix}
+    29/16&15/8\\
+    15/8&9/4
+    \end{bmatrix},\qquad
+    \vec r_{\mathrm{lin}}=\begin{bmatrix}
+    11/8\\
+    3/2
+    \end{bmatrix},$$</p>
+<p>行列式 $9/16>0$，精确恢复 $\hat{\vec g}_{\mathrm{lin}}=[1/2,1/4]^\top$，尾音残差为 $[0,0,0]^\top$。</p>
+</li>
+<li>
+<p><strong>错误前置 NLP（线性 AEC → NLP → WPE）</strong>：掩码 $\gamma_{0:5}=[1,1,0,1,1,1]$ 引入非交换缺陷 $\Delta_{\mathrm{nlp}}[4]=1/4$、$\Delta_{\mathrm{nlp}}[5]=1/8$，正规方程畸变为</p>
+<p>$$\mathbf R_{\mathrm{nlp}}=\begin{bmatrix}
+    25/16&1\\
+    1&2
+    \end{bmatrix},\qquad
+    \vec r_{\mathrm{nlp}}=\begin{bmatrix}
+    9/8\\
+    5/4
+    \end{bmatrix},$$</p>
+<p>解得失真抽头 $\hat{\vec g}_{\mathrm{nlp}}=[8/17,53/136]^\top$，尾音残差为 $[-15/136,15/136,20/136]^\top$（平方和 $25/544\approx 0.045956$）。</p>
+</li>
+<li>
+<p><strong>颠倒顺序（WPE → 线性 AEC）</strong>：未消除回声 $D_{0:5}$ 直接灌入 WPE：</p>
+<p>$$\mathbf R_{\mathrm{rev}}=\begin{bmatrix}
+    165/16&63/8\\
+    63/8&33/4
+    \end{bmatrix},\qquad
+    \vec r_{\mathrm{rev}}=\begin{bmatrix}
+    31/8\\
+    7/2
+    \end{bmatrix},$$</p>
+<p>解得跑偏抽头 $\hat{\vec g}_{\mathrm{rev}}=[47/246,119/492]^\top$，尾音残差升至 $[54/41,-9/41,-18/41]^\top$（平方和 $81/41\approx 1.975610$），同时破坏后级回声路径模型。</p>
+</li>
+</ol>
+<p><strong>第二部分（分频带阶数 $K(f)$ 预算）</strong>：记 $D(f)=MK(f)$，全频带自相关内存 $M_{\mathrm{corr}}$ 与 $O(D^3)$ 分解代理 $C_{\mathrm{chol}}$ 为：</p>
+<p>$$\begin{aligned}
+M_{\mathrm{corr}}&=B_c\sum_{f=0}^{F-1}D(f)^2,\\
+C_{\mathrm{chol}}&=\sum_{f=0}^{F-1}D(f)^3.
+\end{aligned}\tag{S7-9}$$</p>
+<ul>
+<li><strong>全频带常数 $K=12$</strong>（$D=96$）：总内存 $37\,896\,192\ \mathrm{B}$（精确 $36.140625\ \mathrm{MiB}$），分解代理 $227\,377\,152$；</li>
+<li><strong>三频带阶梯阶数</strong>（$65$ 低频 $D=96$、$64$ 中频 $D=64$、$128$ 高频 $D=32$）：总内存降至 $15\,876\,096\ \mathrm{B}$（精确 $15.140625\ \mathrm{MiB}$，省 $58.11\%$），分解代理降至 $78\,479\,360$（省 $65.48\%$）。</li>
+</ul><div class="pn"><span><a href="ch06.html" title="第 6 章 · 回声消除习题全解">← 上一篇</a></span><span><a href="ch08.html" title="第 8 章 · 语音分离习题全解">下一篇 →</a></span></div>
+<footer class="foot"><a href="../../index.html">首页</a> · <a href="../../index.html#course-labs">7 大互动实验室</a> · <a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e07-01","e07-01"],["e07-02","e07-02"],["e07-03","e07-03"],["e07-04","e07-04"],["e07-05","e07-05"],["e07-06","e07-06"],["e07-07","e07-07"],["e07-08","e07-08"],["e07-09","e07-09"],["e07-10","e07-10"],["e07-11","e07-11"],["e07-12","e07-12"],["e07-13","e07-13"],["e07-14","e07-14"],["e07-15","e07-15"],["e07-16","e07-16"],["e07-17","e07-17"],["e07-18","e07-18"],["e07-19","e07-19"],["e07-20","e07-20"],["e07-21","e07-21"],["sec-u-0392440900","sec-u-7f70b5ec5a"],["sec-u-0405cb3c8f","sec-u-78ecb3bac3"],["sec-u-1492c82876","sec-u-a7928bf897"],["sec-u-22574494a9","sec-u-eb8a1370d4"],["sec-u-27308919d7","sec-u-a24d764352"],["sec-u-35446fa80c","sec-u-2c82aedf10"],["sec-u-36aa8556d6","sec-u-088932925f"],["sec-u-48ea05a403","sec-u-d43628886f"],["sec-u-5381100e6e","sec-u-00f26e79e5"],["sec-u-7c28a64b17","sec-u-2af3a1117c"],["sec-u-7f3c84d386","sec-u-05b742d202"],["sec-u-8689e7cd82","sec-u-03cb414ff6"],["sec-u-8d4954f97d","sec-u-a6b32476c9"],["sec-u-8ee075e8c2","sec-u-4f40680dc6"],["sec-u-9134240666","sec-u-300a5d3b40"],["sec-u-a07890c1cc","sec-u-1e02f8bd8e"],["sec-u-a8ed0e0134","sec-u-7691323e62"],["sec-u-b2865c35cc","sec-u-186b628769"],["sec-u-c5ba7e25e2","sec-u-98a212c323"],["sec-u-cdf74e576c","sec-u-445433f937"],["sec-u-d3be987d6c","sec-u-5a00b6657c"],["sec-u-dd96602ac2","sec-u-e2ced204da"],["sec-u-e977ef7d36","sec-u-f36b27316b"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_zh.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

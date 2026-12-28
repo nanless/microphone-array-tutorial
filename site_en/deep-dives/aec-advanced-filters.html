@@ -1,0 +1,972 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="deep-dives/aec-advanced-filters" data-asset-prefix="../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Advanced AEC &amp; PBFDKF: The table below traces how six linear adaptive filter families address successive bottlenecks in acoustic echo cancellation:">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Advanced AEC & PBFDKF · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="deep-dives/aec-advanced-filters" data-asset-prefix="../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Advanced AEC & PBFDKF</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/deep-dives/aec-advanced-filters.html" data-lang-peer="../../site/deep-dives/aec-advanced-filters.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="index.html">Advanced Deep Dives & Math Toolbox Index</a></div>
+<div class="chap"><a href="math-toolbox.html">Unified Mathematical Toolbox</a></div>
+<div class="chap cur" aria-current="page">Advanced AEC & PBFDKF</div>
+<ul>
+<li><a href="aec-advanced-filters.html#sec-u-0e2bace9d4">1. Six Generations of Linear Adaptive Filters</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-b3b455b924">2. Overlap-Save Adjoint Projection Proof in the Frequency Domain</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-1">2.1 Complementary Masks and Adjoint Gradient Derivation</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-2">2.2 A Posteriori Residual, Single-Block Overshoot Counterexample, and Cross-Band Coupling</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-a228b79aa6">3. Subband Adaptive Filtering (SAF): Cross-Band Aliasing and Oversampling</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-1">3.1 Critically Sampled Two-Band Haar Analysis and Cross-Band Matrix</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-2">3.2 Full Cross-Band Adaptation, Oversampled Banks, and NSAF</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-2f277fc9a6">4. Proportionate Adaptation (PNLMS / IPNLMS) and Affine Projection (APA)</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-1">4.1 IPNLMS: Weighted Minimum-Disturbance Adaptation</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-2">4.2 Affine Projection (APA): Push-Through Reduction and AR(1) Noise Amplification</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-a2806b9c94">5. Recursive Least Squares (RLS): Full-History Whitening and Four Hard Limits</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-1">5.1 Exponentially Weighted Least Squares and Woodbury Recursion</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-2">5.2 Effective Memory Length and Four Practical Barriers</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-4e78716a50">6. Partitioned-Block Frequency-Domain Kalman Filter (PBFDKF)</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-1">6.1 Time-Domain State Space and Scalar Per-Bin Diagonal Recursion</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-2">6.2 Full Time-Domain Joseph Form and Exact Bridge to RLS</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-3">6.3 Four-Step Reduction from Dense PBFDKF Mother Equations to Practical Recursion</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-f1b558e12d">7. Algorithm Selection Matrix and Industrial Engine Comparison</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-1">7.1 Selection Matrix Across Seven Linear Adaptive Architectures</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-2">7.2 Industrial Variants: WebRTC AEC3 vs SpeexDSP</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-eb1a60d5bc">Primary References</a></li>
+</ul>
+<div class="chap"><a href="doa-bf-advanced.html">Coarrays, Wideband/Sparse DOA, CRLB & Robust BF</a></div>
+<div class="chap"><a href="separation-tracking-advanced.html">Advanced Dereverberation, Separation & Tracking</a></div>
+<div class="chap"><a href="../solutions/index.html">Standalone Solutions & Cheatsheet</a></div>
+<div class="chap"><a href="../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="aec-advanced-filters.html#sec-u-0e2bace9d4">1. Six Generations of Linear Adaptive Filters</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-b3b455b924">2. Overlap-Save Adjoint Projection Proof in the Frequency Domain</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-1">2.1 Complementary Masks and Adjoint Gradient Derivation</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-2">2.2 A Posteriori Residual, Single-Block Overshoot Counterexample, and Cross-Band Coupling</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-a228b79aa6">3. Subband Adaptive Filtering (SAF): Cross-Band Aliasing and Oversampling</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-1">3.1 Critically Sampled Two-Band Haar Analysis and Cross-Band Matrix</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-2">3.2 Full Cross-Band Adaptation, Oversampled Banks, and NSAF</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-2f277fc9a6">4. Proportionate Adaptation (PNLMS / IPNLMS) and Affine Projection (APA)</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-1">4.1 IPNLMS: Weighted Minimum-Disturbance Adaptation</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-2">4.2 Affine Projection (APA): Push-Through Reduction and AR(1) Noise Amplification</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-a2806b9c94">5. Recursive Least Squares (RLS): Full-History Whitening and Four Hard Limits</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-1">5.1 Exponentially Weighted Least Squares and Woodbury Recursion</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-2">5.2 Effective Memory Length and Four Practical Barriers</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-4e78716a50">6. Partitioned-Block Frequency-Domain Kalman Filter (PBFDKF)</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-1">6.1 Time-Domain State Space and Scalar Per-Bin Diagonal Recursion</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-2">6.2 Full Time-Domain Joseph Form and Exact Bridge to RLS</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-3">6.3 Four-Step Reduction from Dense PBFDKF Mother Equations to Practical Recursion</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-f1b558e12d">7. Algorithm Selection Matrix and Industrial Engine Comparison</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-1">7.1 Selection Matrix Across Seven Linear Adaptive Architectures</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-2">7.2 Industrial Variants: WebRTC AEC3 vs SpeexDSP</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-eb1a60d5bc">Primary References</a></li>
+</ul></nav></details>
+<blockquote>
+<p><strong>Layer 2 Advanced Deep Dive</strong> | <a href="index.html">Deep-Dives Overview</a> | <a href="math-toolbox.html">Unified Mathematical Toolbox</a></p>
+</blockquote>
+<hr />
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="advanced-acoustic-echo-cancellation-matrix-projections-adaptive-filter-families-and-pbfdkf" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-068cb52a21">Advanced Acoustic Echo Cancellation: Matrix Projections, Adaptive Filter Families, and PBFDKF</h1>
+<blockquote>
+<p><strong>Prerequisite Notice</strong>: This manual provides the mathematical and engineering extensions for Chapter 6 (Acoustic Echo Cancellation). It covers overlap-save frequency-domain adjoint proofs, subband adaptive filtering (SAF), proportionate adaptation (PNLMS/IPNLMS), affine projection (APA), recursive least squares (RLS), partitioned-block frequency-domain Kalman filtering (PBFDKF), and industrial engine comparisons (SpeexDSP and WebRTC AEC3). <strong>Section 6 (PBFDKF) explicitly requires the Chapter 9 linear Kalman state-space framework and <a href="math-toolbox.html#card-m11">Math Card M-11</a> (Joseph-stabilized covariance updates)</strong>; read the Chapter 9 predict-innovate-update cycle before studying the PBFDKF derivation.</p>
+</blockquote>
+<hr />
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="1-six-generations-of-linear-adaptive-filters" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-0e2bace9d4">1. Six Generations of Linear Adaptive Filters</h2>
+<p>The table below traces how six linear adaptive filter families address successive bottlenecks in acoustic echo cancellation:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Transition / Bottleneck Addressed)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Transition</th>
+<th scope="col">Bottleneck Addressed</th>
+<th scope="col">Mathematical Modification</th>
+<th scope="col">Practical Outcome</th>
+<th scope="col">Intuitive Picture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NLMS → IPNLMS</strong></td>
+<td>Uniform steps waste budget on near-zero taps in sparse rooms</td>
+<td>Insert diagonal gain matrix $\mathbf G$ weighted by $\lvert\hat w_l\rvert$</td>
+<td>Faster sparse startup and peak reconvergence</td>
+<td>Allocate adaptation budget to active reflection peaks</td>
+</tr>
+<tr>
+<td><strong>NLMS → APA</strong></td>
+<td>Colored speech produces nearly collinear successive frames</td>
+<td>Solve $K$ recent equations jointly via $(\mathbf G_n+\delta\mathbf I)^{-1}$</td>
+<td>Flattens short-term spectral tilt</td>
+<td>Subtract old directions first, then step orthogonally</td>
+</tr>
+<tr>
+<td><strong>APA → RLS</strong></td>
+<td>Short $K$-sample window leaves long-range correlation</td>
+<td>Track exponentially weighted inverse correlation $\mathbf P_n$ via Woodbury</td>
+<td>Fully whitens input spectrum in few steps</td>
+<td>Keep a full history ledger at $O(L^2)$ compute and memory</td>
+</tr>
+<tr>
+<td><strong>NLMS → PBFDAF</strong></td>
+<td>Long $L$-tap rooms overwhelm $2L$ time-domain MACs</td>
+<td>Partition into $P$ blocks of length $N$ with $2N$-point overlap-save</td>
+<td>Drops compute by an order of magnitude and whitens per bin</td>
+<td>Split a long ruler into short blocks scaled per frequency</td>
+</tr>
+<tr>
+<td><strong>PBFDAF → PBFDKF</strong></td>
+<td>Fixed step size and 0/1 hard freeze clash on path change vs double-talk</td>
+<td>Track state variance $P_{p,m}^-$ and disturbance variance $\Psi_m^{\mathrm{DFT}}$</td>
+<td>Continuous per-bin soft gating</td>
+<td>Two gauges per bin: boost gain on path shift, brake on double-talk</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="2-overlap-save-adjoint-projection-proof-in-the-frequency-domain" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-b3b455b924">2. Overlap-Save Adjoint Projection Proof in the Frequency Domain</h2>
+<p>Every overlap-save matrix projection follows one rule: discard the first $N$ time-domain samples forward to drop circular wrap-around, and zero the last $N$ samples backward to prevent partition overlap.</p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="21-complementary-masks-and-adjoint-gradient-derivation" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 Complementary Masks and Adjoint Gradient Derivation</h3>
+<p>At bin $k$, stack the current and past $P-1$ reference spectra into $\vec X_m(k)=[X_m(k),\ldots,X_{m-P+1}(k)]^\top$ and partition weights into $\vec W_m(k)=[W_{0,m}(k),\ldots,W_{P-1,m}(k)]^\top$. The unconstrained per-bin multi-tap candidate update is:</p>
+<p>$$\Delta\vec W_m(k)=\mu\frac{\vec X_m^*(k)E_m(k)}{\|\vec X_m(k)\|_2^2+\delta},\qquad \widetilde{\vec W}_{m+1}(k)=\vec W_m(k)+\Delta\vec W_m(k).$$</p>
+<p>Define two complementary real time-domain mask matrices (using $\mathbf J_{\mathrm{os}}$ for overlap-save selection to avoid colliding with innovation covariance $\mathbf S_m$):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Operator &amp; Transpose / Matrix Definition &amp; Shape)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Operator &amp; Transpose</th>
+<th scope="col">Matrix Definition &amp; Shape</th>
+<th scope="col">Time-Domain Role</th>
+<th scope="col">Frequency-Domain Projector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Weight mask</strong> $\mathbf U,\ \mathbf U^\top$</td>
+<td>$\mathbf U=[\mathbf I_N\ \mathbf 0_{N\times N}]^\top\in\mathbb{R}^{2N\times N}$</td>
+<td>$\mathbf U$ right-pads taps; $\mathbf U^\top$ extracts first $N$ valid taps</td>
+<td>$\mathbf G=\mathbf F\mathbf U\mathbf U^\top\mathbf F^{-1}$ (zeros last $N$)</td>
+</tr>
+<tr>
+<td><strong>Residual mask</strong> $\mathbf J_{\mathrm{os}},\ \mathbf J_{\mathrm{os}}^\top$</td>
+<td>$\mathbf J_{\mathrm{os}}=[\mathbf 0_{N\times N}\ \mathbf I_N]\in\mathbb{R}^{N\times 2N}$</td>
+<td>$\mathbf J_{\mathrm{os}}$ extracts last $N$ valid outputs; $\mathbf J_{\mathrm{os}}^\top$ left-pads error</td>
+<td>$\mathbf C=\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^{-1}$ (zeros first $N$)</td>
+</tr>
+<tr>
+<td><strong>Complementarity</strong></td>
+<td>$\mathbf U\mathbf U^\top+\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}=\mathbf I_{2N}$</td>
+<td>Disjoint halves; $\mathbf U^\top\mathbf U=\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$</td>
+<td>$\mathbf G+\mathbf C=\mathbf I_{2N}$ and $\mathbf G\mathbf C=\mathbf 0$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Let $\mathbf F\in\mathbb{C}^{2N\times 2N}$ denote the forward DFT matrix ($F_{kr}=e^{-\mathrm{j}2\pi kr/(2N)}$). From $\mathbf F^H\mathbf F=2N\,\mathbf I_{2N}$, we have $\mathbf F^{-1}=\frac{1}{2N}\mathbf F^H$, $\mathbf F^H=2N\,\mathbf F^{-1}$, and $(\mathbf F^{-1})^H=\frac{1}{2N}\mathbf F$. Forming total prediction $\vec Q_m=\sum_{p=0}^{P-1}\vec W_{p,m}\odot\vec X_{m-p}\in\mathbb{C}^{2N}$, extracting valid error $\vec e_m=\vec d_m-\mathbf J_{\mathrm{os}}\mathbf F^{-1}\vec Q_m\in\mathbb{R}^N$, and left-padding gives:</p>
+<p>$$\begin{aligned}
+\vec D_m&=\mathbf F\mathbf J_{\mathrm{os}}^\top\vec d_m,\qquad
+\mathbf C=\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^{-1},\\
+\vec E_m&=\mathbf F\mathbf J_{\mathrm{os}}^\top(\vec d_m-\mathbf J_{\mathrm{os}}\mathbf F^{-1}\vec Q_m)=\vec D_m-\mathbf C\vec Q_m.
+\end{aligned}\tag{A-1}$$</p>
+<p>Because $\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\neq\mathbf I_{2N}$, $\mathbf C$ couples all frequency bins, so $\vec E_m\neq\vec D_m-\vec Q_m$ in general. Omitting $\mathbf C$ injects discarded circular-convolution samples as false gradients even at exact convergence.</p>
+<p>Writing the $p$-th partition linear convolution operator as $\mathbf A_{p,m}=\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\mathbf F\mathbf U$, the negative gradient of block residual energy $J_m=\frac{1}{2}\|\vec e_m\|_2^2$ with respect to real taps $\vec w_p\in\mathbb{R}^N$ is $-\nabla_{\vec w_p}J_m=\mathbf A_{p,m}^H\vec e_m$:</p>
+<p>$$\begin{aligned}
+\mathbf A_{p,m}^H\vec e_m
+&=\mathbf U^\top\mathbf F^H\operatorname{diag}(\vec X_{m-p}^*)\,(\mathbf F^{-1})^H\mathbf J_{\mathrm{os}}^\top\vec e_m\\
+&=\mathbf U^\top\bigl(2N\,\mathbf F^{-1}\bigr)\operatorname{diag}(\vec X_{m-p}^*)\left(\frac{1}{2N}\mathbf F\right)\mathbf J_{\mathrm{os}}^\top\vec e_m\\
+&=\mathbf U^\top\operatorname{IFFT}_{2N}(\vec X_{m-p}^*\odot\vec E_m).
+\end{aligned}\tag{A-2}$$</p>
+<p>Factors $2N$ and $1/(2N)$ cancel identically. The rightmost factor produces the left-padded error spectrum $\vec E_m$, the middle computes cross-correlation, and $\mathbf U^\top\operatorname{IFFT}_{2N}(\cdot)$ retains only the first $N$ valid taps. Mapping back via $\mathbf F\mathbf U$ applies the exact frequency-domain constraint projector $\mathbf G=\mathbf F\mathbf U\mathbf U^\top\mathbf F^{-1}$.</p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="22-a-posteriori-residual-single-block-overshoot-counterexample-and-cross-band-coupling" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 A Posteriori Residual, Single-Block Overshoot Counterexample, and Cross-Band Coupling</h3>
+<p>From $\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$, we verify $\mathbf C\vec E_m=\vec E_m$. Without gradient projection and when $\delta\ll\sum_q\lvert X_{m-q}\rvert^2$, the a posteriori error shrinks as $\vec E_m^+\approx(1-\mu)\vec E_m$, requiring $0\lt \mu\lt 2$.</p>
+<p>Once projection $\mathbf G$ is applied, per-bin preconditioning $\operatorname{diag}(\vec R_m)^{-1}$ does not commute with $\mathbf G$, so individual blocks can overshoot slightly. Verify with $P=1, N=1$ ($2N=2$), $\mu=\delta=1$, stored reference $2$, zero weights, and input $x[1]=1, d[1]=1$. The window $u=[2,1]$ has DFT $X=(3,1)$, error $[0,1]$ has DFT $E=(1,-1)$, denominators are $(10,2)$, and candidate update is $\Delta\widetilde W=(3/10,-1/2)$. Taking the 2-point IFFT yields valid tap $\Delta w_0=\frac{1}{2}(3/10-1/2)=-0.1$ while $\mathbf G$ discards $+0.4$. Recomputing the residual gives $e^+=1-(-0.1)(1)=1.1>1$. Constrained PBFDAF still converges reliably in expectation under moderate step sizes and broadband excitation.</p>
+<p><strong>Why per-bin normalization differs from time-domain NLMS</strong>: For $N=2, P=1, \mu=\delta=1$, zero weights, $u=[0,0,1,2]$, and $d=[1,0]$, per-bin normalization yields $\Delta W=[3/10, (1+2\mathrm{j})/6, -1/2, (1-2\mathrm{j})/6]$ whose projected IFFT is $[1/30, 1/30]^\top$. Removing per-bin division yields projected $\operatorname{IFFT}(X^*\odot E)=[1, 0]^\top$, leaving tap 1 identically zero. Per-bin scaling rotates the update direction to whiten colored spectra.</p>
+<p><strong>STFT cross-band coupling (CTF)</strong>: Even for a 1-sample delay $y[n]=x[n-1]$ under a 2-point non-overlapping rectangular DFT ($X_{0,m}=x[2m]+x[2m+1]$, $X_{1,m}=x[2m]-x[2m+1]$), the output DC bin satisfies:</p>
+<p>$$Y_{0,m}=\frac{1}{2}(X_{0,m-1}-X_{1,m-1})+\frac{1}{2}(X_{0,m}+X_{1,m}).$$</p>
+<p>Half of $Y_{0,m}$ leaks from the Nyquist bin $X_1$, proving that same-bin STFT filtering omits cross-band coupling (<a href="https://webee.technion.ac.il/Sites/People/IsraelCohen/Publications/TASL_May2007.pdf">Avargel &amp; Cohen, 2007</a>).</p>
+<p><strong>Holdout warning</strong>: Training PBFDAF ($N=16, L=9, \mu=0.3, \delta=0.05$) on a period-8 pure tone for 4096 samples drives training MSE to $1.11\times 10^{-8}$, yet leaves $86.8\%$ relative tap error and $0.382$ broadband holdout MSE (versus $7.52\times 10^{-32}$ after white-noise training). Always validate identification with broadband holdout signals.</p>
+<hr />
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="3-subband-adaptive-filtering-saf-cross-band-aliasing-and-oversampling" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-a228b79aa6">3. Subband Adaptive Filtering (SAF): Cross-Band Aliasing and Oversampling</h2>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="31-critically-sampled-two-band-haar-analysis-and-cross-band-matrix" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1">3.1 Critically Sampled Two-Band Haar Analysis and Cross-Band Matrix</h3>
+<p>Perfect-reconstruction (PR) filter banks do not guarantee alias-free diagonal subband echo cancellation under critical sampling. Consider the orthogonal 2-band Haar transform (decimation factor 2):</p>
+<p>$$u_0[m]=\frac{x[2m]+x[2m+1]}{\sqrt{2}},\qquad u_1[m]=\frac{x[2m]-x[2m+1]}{\sqrt{2}},\qquad \mathbf H=\frac{1}{\sqrt{2}}\begin{bmatrix}1&1\\1&-1\end{bmatrix}.\tag{A-3}$$</p>
+<p>Splitting a fullband FIR into even taps $h[2r]$ and odd taps $h[2r+1]$ shows that even taps commute with $\mathbf H$, whereas odd taps swap parity across block boundaries. For a single-sample delay $d[n]=x[n-1]$, the block polyphase matrices $\mathbf P_0=\begin{bmatrix}0&0\\1&0\end{bmatrix}$ and $\mathbf P_1=\begin{bmatrix}0&1\\0&0\end{bmatrix}$ transform via $\mathbf G_k=\mathbf H\mathbf P_k\mathbf H^\top$ into the subband $z$-domain matrix ($z_b^{-1}=z_{\mathrm{full}}^{-2}$):</p>
+<p>$$\mathbf G(z_b)=\mathbf G_0+z_b^{-1}\mathbf G_1=\frac{1}{2}\begin{bmatrix}1+z_b^{-1}&1-z_b^{-1}\\z_b^{-1}-1&-(1+z_b^{-1})\end{bmatrix}.\tag{A-4}$$</p>
+<p>Both off-diagonal cross-terms $G_{01}=(1-z_b^{-1})/2$ and $G_{10}=(z_b^{-1}-1)/2$ are non-zero (<a href="https://doi.org/10.1109/78.149989">Gilloire &amp; Vetterli, 1992</a>). Feeding $x=[1,1\mid 0,0]$ sets highband input $u_1[m]\equiv 0$, yet the delayed output $d=[0,1\mid 1,0]$ has non-zero highband energy $[-1/\sqrt{2}, +1/\sqrt{2}]$. A diagonal subband model outputs zero in the highband, whereas the full cross-band matrix reconstructs it exactly.</p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="32-full-cross-band-adaptation-oversampled-banks-and-nsaf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2">3.2 Full Cross-Band Adaptation, Oversampled Banks, and NSAF</h3>
+<p>For an unknown $L$-tap FIR, the full 2-band adaptive update uses $2\times 2\times K$ weights ($K=\lfloor L/2\rfloor+1$) normalized by joint input energy across both subbands:</p>
+<p>$$\hat d_{\mathrm{sb},i}=\sum_{j=0}^{1}\sum_{k=0}^{K-1}W_{i,j,k}U_{j,k},\qquad D=\varepsilon+\sum_{j=0}^{1}\sum_{k=0}^{K-1}U_{j,k}^2,\qquad W_{i,j,k}^{+}=W_{i,j,k}+\mu\frac{(d_{\mathrm{sb},i}-\hat d_{\mathrm{sb},i})U_{j,k}}{D}.\tag{A-5}$$</p>
+<p>Because $4K$ cross-band parameters exceed the original $L$ taps, industrial systems adopt two alternatives:</p>
+<ol>
+<li><strong>Oversampled filter banks</strong>: Decimate by fewer than the number of subbands with high stopband attenuation, suppressing inter-band aliasing below the noise floor so diagonal updates suffice.</li>
+<li><strong>Normalized Subband Adaptive Filtering (NSAF)</strong> (<a href="https://doi.org/10.1109/LSP.2004.833445">Lee &amp; Gan, 2004</a>): Use whitened subband errors to update a single fullband time-domain weight vector directly, eliminating synthesis aliasing and parameter inflation.</li>
+</ol>
+<hr />
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="4-proportionate-adaptation-pnlms--ipnlms-and-affine-projection-apa" class="anchor-alias" aria-hidden="true"></span><span id="4-proportionate-adaptation-pnlms-ipnlms-and-affine-projection-apa" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2f277fc9a6">4. Proportionate Adaptation (PNLMS / IPNLMS) and Affine Projection (APA)</h2>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="41-ipnlms-weighted-minimum-disturbance-adaptation" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 IPNLMS: Weighted Minimum-Disturbance Adaptation</h3>
+<p>For sparse echo paths, PNLMS (<a href="https://doi.org/10.1109/89.861368">Duttweiler, 2000</a>) and IPNLMS (<a href="https://cris.technion.ac.il/en/publications/an-improved-pnlms-algorithm/">Benesty &amp; Gay, 2002</a>; <a href="https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1026.pdf">Benesty et al., 2004</a>) blend uniform and proportionate steps via $\kappa\in[-1,1]$:</p>
+<p>$$g_l=\frac{1-\kappa}{2L}+\frac{(1+\kappa)\lvert\hat w_l\rvert}{2\|\hat{\vec w}\|_1+\varepsilon_g},\qquad \hat{\vec w}^{+}=\hat{\vec w}+\mu\frac{e\,\mathbf G\vec x}{\vec x^\top\mathbf G\vec x+\delta}\quad\bigl(\mathbf G=\operatorname{diag}(g_0,\ldots,g_{L-1})\bigr).\tag{A-6}$$</p>
+<p>When $\delta\to 0$ and $\mu=1$, Eq. (A-6) uniquely minimizes $\frac{1}{2}\Delta\vec w^\top\mathbf G^{-1}\Delta\vec w$ subject to $\vec x^\top\Delta\vec w=e$, granting larger taps lower penalty $g_l^{-1}$ and larger steps. Stability requires $0\lt \mu\lt 2$. Setting $\kappa=-1$ recovers standard NLMS with $\varepsilon_{\mathrm{NLMS}}=L\delta_{\mathrm{IPNLMS}}$, while $\kappa=+1$ stalls at zero initialization; practical designs use $\kappa\in[-0.5,0]$.</p>
+<p><strong>Two-tap check</strong> ($\hat{\vec w}=[0.8,0.2]^\top, \vec x=[1,1]^\top, d=1.2, \mu=1, e=0.2$): Neglecting regularization, $\kappa=0$ yields $g=[0.65, 0.35]$ and step $[0.13, 0.07]^\top$ versus uniform $[0.10, 0.10]^\top$. With explicit $\varepsilon_g=2, \delta=0.25$ at $\kappa=0$, we obtain $g=[0.45, 0.30]$ ($g_0+g_1=0.75\neq 1$), denominator $1.0$, and step $[0.09, 0.06]^\top$.</p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="42-affine-projection-apa-push-through-reduction-and-ar1-noise-amplification" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 Affine Projection (APA): Push-Through Reduction and AR(1) Noise Amplification</h3>
+<p><strong>1. Regularized Projection and Push-Through Identity</strong>
+Stack the $K_n\le K$ most recent regressors into $\mathbf U_n=[\vec x_n,\ldots,\vec x_{n-K_n+1}]\in\mathbb{R}^{L\times K_n}$, recompute the entire window error with the current old weights $\vec e_n^-=\vec d_n-\mathbf U_n^\top\vec w_{n-1}$, and form $\mathbf G_n=\mathbf U_n^\top\mathbf U_n$ (<a href="https://doi.org/10.1002/ecja.4400670503">Ozeki &amp; Umeda, 1984</a>; <a href="https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1033.pdf">Rey et al., 2004</a>). Minimizing $\|\mathbf U_n^\top\Delta\vec w-\vec e_n^-\|_2^2+\delta\|\Delta\vec w\|_2^2$ gives $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)\Delta\vec w_\delta=\mathbf U_n\vec e_n^-$. Applying the push-through identity $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)^{-1}\mathbf U_n=\mathbf U_n(\mathbf G_n+\delta\mathbf I_{K_n})^{-1}$ reduces per-sample complexity from $O(L^3)$ to $O(LK_n^2+K_n^3)$:</p>
+<p>$$(\mathbf G_n+\delta\mathbf I_{K_n})\vec\alpha_{\delta,n}=\vec e_n^-,\qquad \vec w_n=\vec w_{n-1}+\mu\mathbf U_n\vec\alpha_{\delta,n},\qquad \vec e_n^+=\bigl[\mathbf I_{K_n}-\mu\mathbf G_n(\mathbf G_n+\delta\mathbf I_{K_n})^{-1}\bigr]\vec e_n^-.\tag{A-7}$$</p>
+<p>Setting $K_n=1$ recovers NLMS. After double-talk freezing, flush the $K$-sample projection observation buffer (while keeping filter weights) so lingering near-end speech does not corrupt weights upon resuming.</p>
+<p><strong>2. Gram–Schmidt Pre-Whitening and $1/(1-\rho^2)$ Noise Amplification for $K=2$</strong>
+Define empirical projection $\hat\rho_n=(\vec x_n^\top\vec x_{n-1})/\|\vec x_{n-1}\|_2^2$ and orthogonal innovation $\vec\phi_n=\vec x_n-\hat\rho_n\vec x_{n-1}$. Writing $\mathbf U_n=[\vec\phi_n,\vec x_{n-1}]\mathbf T_n$ with $\mathbf T_n=\begin{bmatrix}1&0\\\hat\rho_n&1\end{bmatrix}$ diagonalizes $\mathbf G_n$, giving:</p>
+<p>$$\Delta\vec w_n=\mu\frac{e_0^--\hat\rho_n e_1^-}{\|\vec\phi_n\|_2^2}\,\vec\phi_n+\mu\frac{e_1^-}{\|\vec x_{n-1}\|_2^2}\,\vec x_{n-1}.\tag{A-8}$$</p>
+<p>Under an AR(1) input $x[n]=\rho x[n-1]+u_{\mathrm{in}}[n]$ ($\lvert\rho\rvert\lt 1$), $\vec\phi_n\approx\vec u_{\mathrm{in},n}$ acts as a first-order pre-whitening filter, accelerating convergence. However, its squared norm shrinks to $\|\vec\phi_n\|_2^2\approx(1-\rho^2)L\sigma_x^2$. Under independent white observation noise of variance $\sigma_v^2$, steady-state weight perturbation scales up sharply:</p>
+<p>$$\mathbb{E}\!\left[\|\Delta\vec w_{\perp}^{(2)}\|_2^2\;\middle|\;\mathbf U_n\right]\approx\frac{1}{1-\rho^2}\cdot\frac{\mu^2\sigma_v^2}{L\sigma_x^2},\qquad \mathbb{E}\!\left[\|\Delta\vec w_n^{(2)}\|_2^2\;\middle|\;\mathbf U_n\right]=\mu^2\sigma_v^2\operatorname{tr}(\mathbf G_n^{-1})\approx\frac{2}{1-\rho^2}\cdot\frac{\mu^2\sigma_v^2}{L\sigma_x^2}.$$</p>
+<p>At $\rho=0.98$ ($1-\rho^2=0.0396$), orthogonal noise variance is amplified by $25.25\times$ ($+14.0\ \mathrm{dB}$), and two-step total injection by $50.5\times$. Raising projection order $K$ in noisy environments therefore requires reducing $\mu$ or raising $\delta$.</p>
+<hr />
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="5-recursive-least-squares-rls-full-history-whitening-and-four-hard-limits" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-a2806b9c94">5. Recursive Least Squares (RLS): Full-History Whitening and Four Hard Limits</h2>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="51-exponentially-weighted-least-squares-and-woodbury-recursion" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 Exponentially Weighted Least Squares and Woodbury Recursion</h3>
+<p>For an aligned real $L$-tap FIR, RLS minimizes the exponentially weighted cost with forgetting factor $0\lt \lambda\le 1$ and initial regularization $\delta>0$ (matching <a href="https://www.mathworks.com/help/dsp/ref/dsp.rlsfilter-system-object.html">MathWorks <code>dsp.RLSFilter</code></a>):</p>
+<p>$$J_n(\vec w)=\sum_{i=0}^{n}\lambda^{n-i}(d[i]-\vec w^\top\vec x_i)^2+\lambda^{n+1}\delta\|\vec w-\vec w_{-1}\|_2^2.$$</p>
+<p>The normal equations $\mathbf R_n\vec w_n=\vec p_n$ evolve via rank-one updates $\mathbf R_n=\lambda\mathbf R_{n-1}+\vec x_n\vec x_n^\top$ ($\mathbf R_{-1}=\delta\mathbf I_L$) and $\vec p_n=\lambda\vec p_{n-1}+\vec x_n d[n]$. Applying the Sherman–Morrison identity (<a href="math-toolbox.html#card-m04">Math Card M-04</a>) to $\mathbf P_n=\mathbf R_n^{-1}$ with $\vec q_n=\mathbf P_{n-1}\vec x_n$ verifies $\mathbf P_n\vec x_n=\vec K_n$ and yields the $O(L^2)$ RLS recursion:</p>
+<p>$$\vec q_n=\mathbf P_{n-1}\vec x_n,\qquad \vec K_n=\frac{\vec q_n}{\lambda+\vec x_n^\top\vec q_n},\qquad \vec w_n=\vec w_{n-1}+\vec K_n(d[n]-\vec w_{n-1}^\top\vec x_n),\qquad \mathbf P_n=\lambda^{-1}(\mathbf P_{n-1}-\vec K_n\vec q_n^\top).\tag{A-9}$$</p>
+<p><strong>Two-tap cross-check</strong> ($L=2, \lambda=1/2, \delta=1, \vec w_{-1}=\vec 0$, $\mathbf P_{-1}=\mathbf I_2$): Feeding $(\vec x_0=[1,0]^\top, d[0]=1)$ gives $\vec K_0=[2/3, 0]^\top$, $\vec w_0=[2/3, 0]^\top$, and $\mathbf P_0=\operatorname{diag}(2/3, 2)$. Next, $(\vec x_1=[1,1]^\top, d[1]=2)$ gives $\vec K_1=[4/19, 12/19]^\top$, $\vec w_1=[18/19, 16/19]^\top$, and $\mathbf P_1=\frac{1}{19}\begin{bmatrix}20&-16\\-16&28\end{bmatrix}$, matching the batch normal matrix $\mathbf R_1=\begin{bmatrix}7/4&1\\1&5/4\end{bmatrix}$ identically.</p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="52-effective-memory-length-and-four-practical-barriers" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-2">5.2 Effective Memory Length and Four Practical Barriers</h3>
+<p>For weights $a_j=\lambda^j$, the steady-state weight sum and effective sample count are (<a href="https://www.mathworks.com/help/ident/ref/recursiveleastsquaresestimator.html">MathWorks Recursive Estimation Docs</a>):</p>
+<p>$$A_\infty=\frac{1}{1-\lambda},\qquad N_{\mathrm{eff},\infty}=\frac{1+\lambda}{1-\lambda}\qquad(0\lt \lambda\lt 1).$$</p>
+<p>At $\lambda=0.99$, $A_\infty=100$ and $N_{\mathrm{eff},\infty}=199$. Standard full-matrix RLS faces four engineering barriers in AEC: extreme vulnerability to double-talk, exponential covariance windup $\mathbf P_n=\lambda^{-1}\mathbf P_{n-1}$ during far-end silence, loss of positive definiteness under finite-precision subtraction (requiring QR/Householder square-root updates), and quadratic $O(L^2)$ memory ($128\ \mathrm{MiB}$ in float64 at $L=4096$).</p>
+<hr />
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="6-partitioned-block-frequency-domain-kalman-filter-pbfdkf" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-4e78716a50">6. Partitioned-Block Frequency-Domain Kalman Filter (PBFDKF)</h2>
+<blockquote>
+<p><strong>Prerequisite</strong>: This section builds directly on the Chapter 9 Kalman state-space framework and <a href="math-toolbox.html#card-m11">Math Card M-11</a>. By decoupling path-change uncertainty $P_{p,m}^-$ from observation disturbance variance $\Psi_m^{\mathrm{DFT}}$, PBFDKF achieves automatic per-bin soft gating during double-talk and rapid reconvergence during path shifts (<a href="https://doi.org/10.1016/j.sigpro.2005.09.013">Enzner &amp; Vary, 2006</a>; <a href="https://homepages.ruhr-uni-bochum.de/gerald.enzner/StateSpaceFDAF.html">Enzner State-Space FDAF Overview</a>; <a href="https://doi.org/10.1109/ICASSP.2014.6853806">Kuech, Mabande &amp; Enzner, 2014</a>).</p>
+</blockquote>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="61-time-domain-state-space-and-scalar-per-bin-diagonal-recursion" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-1">6.1 Time-Domain State Space and Scalar Per-Bin Diagonal Recursion</h3>
+<p>Model the time-varying $L$-tap echo path $\vec h_n$ as a first-order Markov process observed under near-end speech $s[n]$ and background noise $v[n]$:</p>
+<p>$$\vec h_n=a\vec h_{n-1}+\Delta\vec h_n,\qquad d[n]=\vec x_n^\top\vec h_n+s[n]+v[n].\tag{A-10}$$</p>
+<p>Process covariance $\mathbf Q=\operatorname{Cov}(\Delta\vec h_n)$ tracks echo-path drift, whereas $\Psi=\operatorname{Var}(s[n]+v[n])$ tracks near-end speech and noise. Dropping bin index $k$, the scalar diagonal per-bin complex Kalman recursion is (widely linear non-circular boundary in <a href="https://www.commsp.ee.ic.ac.uk/~mandic/research/WL_Complex_Stuff/Dini_Mandic_Augmented_Kalman_Filter_Analysis_SSPD_2010.pdf">Dini &amp; Mandic, 2010</a>):</p>
+<p>$$\begin{aligned}
+\hat W_m^-&=aW_{m-1},\qquad P_m^-=\lvert a\rvert^2 P_{m-1}+\Phi_m,\\
+E_m&=D_m-X_m\hat W_m^-,\qquad K_m=\frac{P_m^- X_m^*}{\lvert X_m\rvert^2 P_m^-+\Psi_m},\\
+W_m&=\hat W_m^-+K_m E_m,\qquad P_m=(1-K_m X_m)P_m^-.
+\end{aligned}\tag{A-11}$$</p>
+<p><strong>Wirtinger derivation</strong>: Writing posterior error $\widetilde W_m=(1-K_m X_m)\widetilde W_m^--K_m U_m$ yields posterior MSE $P_m(K_m)=\lvert 1-K_m X_m\rvert^2 P_m^-+\lvert K_m\rvert^2\Psi_m$. Setting $\partial P_m/\partial K_m^*=-(1-K_m X_m)X_m^* P_m^-+K_m\Psi_m=0$ solves $K_m=P_m^- X_m^*/S_m$ ($S_m=\lvert X_m\rvert^2 P_m^-+\Psi_m$). Substituting back cancels $-K_m^* X_m^* P_m^-$ against $\lvert K_m\rvert^2 S_m$, leaving $P_m=(1-K_m X_m)P_m^-$.</p>
+<p><strong>Variance estimation boundaries</strong>: Steady-state Markov energy yields $\hat\Phi_m(k)\approx(1-\lvert a\rvert^2)\lvert W_m(k)\rvert^2$ ($a\in[0.99,0.9999]$). Because total innovation variance $S_m=\lvert X_m\rvert^2 P_m^-+\Psi_m$ mixes path mismatch and double-talk, raw $\lvert E_m\rvert^2$ should not replace $\Psi_m$ during startup or path changes; constrained single-frame MLE is $\hat\Psi_m=\max(0,\lvert E_m\rvert^2-\lvert X_m\rvert^2 P_m^-)$ followed by smoothing.</p>
+<p><strong>Scalar and complex check</strong>: With $W_{m-1}=0.2, P_{m-1}=0.5, a=1, \Phi_m=0.1, X_m=2, D_m=1.4, \Psi_m=0.4$, we obtain $P_m^-=0.6$, $E_m=1.0$, $S_m=2.8$, $K_m=3/7\approx 0.4286$, $W_m=22/35\approx 0.6286$, and $P_m=3/35\approx 0.0857$. Raising $\Psi_m$ to $4$ during double-talk shrinks $K_m$ to $3/16$. For pure imaginary $X=\mathrm{j}$ with $P^-=\Psi=1$, conjugation gives $K=-\mathrm{j}/2$ ($KX=+1/2>0$); dropping conjugation flips the sign and diverges.</p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="62-full-time-domain-joseph-form-and-exact-bridge-to-rls" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-2">6.2 Full Time-Domain Joseph Form and Exact Bridge to RLS</h3>
+<p>In the real time-domain matrix state space ($\mathbf A, \mathbf Q, \Psi$), the Joseph-stabilized Kalman recursion is:</p>
+<p>$$\begin{aligned}
+\hat{\vec h}_n^-&=\mathbf A\hat{\vec h}_{n-1},\qquad \mathbf P_n^-=\mathbf A\mathbf P_{n-1}\mathbf A^\top+\mathbf Q,\qquad S_n=\vec x_n^\top\mathbf P_n^-\vec x_n+\Psi,\\
+\vec K_n&=\mathbf P_n^-\vec x_n/S_n,\qquad \hat{\vec h}_n=\hat{\vec h}_n^-+\vec K_n(d[n]-\vec x_n^\top\hat{\vec h}_n^-),\\
+\mathbf P_n&=(\mathbf I_L-\vec K_n\vec x_n^\top)\mathbf P_n^-(\mathbf I_L-\vec K_n\vec x_n^\top)^\top+\vec K_n\Psi\vec K_n^\top.
+\end{aligned}\tag{A-12}$$</p>
+<p>Setting $\mathbf A=\mathbf I_L$, $\Psi=1$, and $\mathbf P_n^-=\lambda^{-1}\mathbf P_{n-1}$ (equivalently $\mathbf Q_n=(\lambda^{-1}-1)\mathbf P_{n-1}$) collapses the gain to $\vec K_n=\mathbf P_{n-1}\vec x_n/(\lambda+\vec x_n^\top\mathbf P_{n-1}\vec x_n)$, uniting Eq. (A-12) identically with RLS Eq. (A-9).</p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="63-four-step-reduction-from-dense-pbfdkf-mother-equations-to-practical-recursion" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-3">6.3 Four-Step Reduction from Dense PBFDKF Mother Equations to Practical Recursion</h3>
+<p>Stack all $P$ partition weight spectra into $\vec w_m=[\vec W_{0,m}^\top,\ldots,\vec W_{P-1,m}^\top]^\top\in\mathbb{C}^{2NP}$. Define partition observation blocks $\mathbf H_{p,m}=\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\in\mathbb{C}^{N\times 2N}$ and $\mathbf H_m=[\mathbf H_{0,m},\ldots,\mathbf H_{P-1,m}]\in\mathbb{C}^{N\times 2NP}$. With disturbance covariance $\mathbf\Psi_m\succ\mathbf 0$, the dense mother equations are:</p>
+<p>$$\begin{aligned}
+\hat{\vec w}_m^-&=\mathbf A\hat{\vec w}_{m-1},\qquad \mathbf P_m^-=\mathbf A\mathbf P_{m-1}\mathbf A^H+\mathbf Q,\\
+\vec e_m^-&=\vec d_m-\mathbf H_m\hat{\vec w}_m^-,\qquad \mathbf S_m=\mathbf H_m\mathbf P_m^-\mathbf H_m^H+\mathbf\Psi_m,\\
+\mathbf K_m&=\mathbf P_m^-\mathbf H_m^H\mathbf S_m^{-1},\qquad \hat{\vec w}_m=\hat{\vec w}_m^-+\mathbf K_m\vec e_m^-,\\
+\mathbf P_m&=(\mathbf I_{2NP}-\mathbf K_m\mathbf H_m)\mathbf P_m^-.
+\end{aligned}\tag{A-13}$$</p>
+<p>To avoid $O((2NP)^2)$ covariance storage, approximate $\mathbf P_m^-$ as block-diagonal with per-partition per-bin scalar priors $P_{p,m}^-(k)=\lvert a\rvert^2 P_{p,m-1}(k)+\Phi_{p,m}(k)$ and left-padded error spectrum $\vec E_m^-=\mathbf F\mathbf J_{\mathrm{os}}^\top\vec e_m^-$. Four algebraic steps complete the reduction:</p>
+<p><strong>Step 1: Projector Idempotence and Adjoint Operators</strong>
+From $\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$, $(\mathbf F^{-1})^H=\frac{1}{2N}\mathbf F$, and $\mathbf F^H=2N\,\mathbf F^{-1}$, the overlap-save projector $\mathbf C=\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^{-1}$ satisfies $\mathbf C^2=\mathbf C=\mathbf C^H$ with constant diagonal $C_{kk}=\frac{N}{2N}$ (or $R_{\mathrm{hop}}/M_{\mathrm{DFT}}$ for general hop size):</p>
+<p>$$\mathbf H_{p,m}^H=\frac{1}{2N}\operatorname{diag}(\vec X_{m-p}^*)\mathbf F\mathbf J_{\mathrm{os}}^\top,\qquad \mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf H_{p,m}=\mathbf C\operatorname{diag}(\vec X_{m-p}),\qquad \mathbf H_{p,m}^H\mathbf J_{\mathrm{os}}\mathbf F^H=\operatorname{diag}(\vec X_{m-p}^*)\mathbf C.$$</p>
+<p><strong>Step 2: Prove $\mathbf C\mathbf D\mathbf C\approx\mathbf D\mathbf C$ for DFT Innovation Covariance</strong>
+Define $\mathbf S_m^{\mathrm{DFT}}\triangleq\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf S_m\mathbf J_{\mathrm{os}}\mathbf F^H$ and $\mathbf D\triangleq\operatorname{diag}(d_0,\ldots,d_{2N-1})$ with $d_k=\sum_{q=0}^{P-1}\lvert X_{m-q}(k)\rvert^2 P_{q,m}^-(k)$. Under diagonal prior covariance, $\mathbf S_m^{\mathrm{DFT}}=\mathbf C\mathbf D\mathbf C+\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf\Psi_m\mathbf J_{\mathrm{os}}\mathbf F^H$. Assuming smooth $d_j\approx d_k$ over the mainlobe of $\mathbf C$, diagonal entries simplify via idempotence:</p>
+<p>$$(\mathbf C\mathbf D\mathbf C)_{kk}=\sum_{j=0}^{2N-1}\lvert C_{kj}\rvert^2 d_j\approx d_k\sum_{j=0}^{2N-1}\lvert C_{kj}\rvert^2=d_k(\mathbf C^2)_{kk}=d_k C_{kk}=\frac{N}{2N}\,d_k.$$</p>
+<p>Thus the scaling factor is $\frac{N}{2N}$, not $(\frac{N}{2N})^2$, giving $S_m^{\mathrm{DFT}}(k)\approx\frac{N}{2N}d_k+\Psi_m^{\mathrm{DFT}}(k)$.</p>
+<p><strong>Step 3: Parseval Scaling Factor $N$ and Partition Gain</strong>
+For white noise $\mathbf S_m=\sigma_S^2\mathbf I_N$, $\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^H=2N\,\mathbf C$ gives $S_m^{\mathrm{DFT}}(k)=N\sigma_S^2$. Inverting in the DFT domain therefore introduces factor $N$: $\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf S_m^{-1}\vec e_m^-\approx N\operatorname{diag}(\vec S_m^{\mathrm{DFT}})^{-1}\vec E_m^-$. Substituting $\mathbf H_{p,m}^H$ combines $\frac{1}{2N}$ and $N$ into $\frac{N}{2N}$:</p>
+<p>$$\mathbf K_{p,m}\vec e_m^-\approx\operatorname{diag}\!\left(\frac{\frac{N}{2N}\,\vec P_{p,m}^-\odot\vec X_{m-p}^*}{\vec S_m^{\mathrm{DFT}}}\right)\vec E_m^-=\operatorname{diag}(\vec K_{p,m})\vec E_m^-.$$</p>
+<p><strong>Step 4: Posterior Variance Contraction and Six-Step Block Loop</strong>
+Approximating the diagonal of $\mathbf K_{p,m}\mathbf H_{p,m}\approx\operatorname{diag}(\vec K_{p,m})\mathbf C\operatorname{diag}(\vec X_{m-p})$ by $C_{kk}=\frac{N}{2N}$ yields the practical per-partition per-bin PBFDKF update (retaining $\frac{N}{2N}$ to represent general $R_{\mathrm{hop}}/M_{\mathrm{DFT}}$):</p>
+<p>$$\begin{aligned}
+S_m^{\mathrm{DFT}}&=\frac{N}{2N}\sum_{q=0}^{P-1}\lvert X_{m-q}\rvert^2 P_{q,m}^- + \Psi_m^{\mathrm{DFT}},\qquad
+K_{p,m}=\frac{\frac{N}{2N}\,P_{p,m}^- X_{m-p}^*}{S_m^{\mathrm{DFT}}},\\
+\widetilde W_{p,m}&=\hat W_{p,m}^-+K_{p,m}E_m^-,\qquad
+P_{p,m}=\left(1-\frac{N}{2N}\,K_{p,m}X_{m-p}\right)P_{p,m}^-.
+\end{aligned}\tag{A-14}$$</p>
+<p>Each block $m$ executes six steps: (1) time prediction for $\hat W_{p,m}^-$ and $P_{p,m}^-$; (2) overlap-save prior residual $\vec e_m^-$ and padded spectrum $\vec E_m^-$; (3) variance updates for $\Psi_m^{\mathrm{DFT}}$ and $\Phi_{p,m}$; (4) state and variance updates via Eq. (A-14); (5) constraint projection $\vec W_{p,m}=\mathbf G\widetilde{\vec W}_{p,m}$; and (6) reference delay-line shift.</p>
+<p><strong>Minimal two-block hand check</strong> ($N=2, P=1$, $\frac{N}{2N}=\frac{1}{2}$, true $h=[1,0]$, $a=1, \Phi_m=0$, $W_{0,-1}=0, P_{0,-1}=2$):</p>
+<ol>
+<li><strong>Block $m=0$ (far-end single-talk, $\Psi_0^{\mathrm{DFT}}=1/2$)</strong>: $u_0=[0,0,1,0]$ gives $\vec X_0=\vec E_0^-=[1,-1,1,-1]^\top$. Eq. (A-14) yields $S_0^{\mathrm{DFT}}=3/2$, $K_{0,0}=\frac{2}{3}X_0^*$, $\vec w_{0,0}=[2/3, 0]^\top$, and $P_{0,0}=4/3$.</li>
+<li><strong>Block $m=1$ (double-talk burst, near-end $\vec s_1=[2,0]^\top$)</strong>: $u_1=[1,0,1,0]$ gives $\vec X_1=[2,0,2,0]^\top$ and $\vec e_1^-=[7/3,0]^\top$. At active bins $k\in\{0,2\}$:<ul>
+<li><strong>Missed double-talk ($\Psi_1^{\mathrm{DFT}}=1/2$)</strong>: $K_{0,1}=8/19$, pushing tap 0 past true value $1$ to $22/19\approx 1.158$ ($P_{0,1}=44/57$).</li>
+<li><strong>Elevated variance ($\Psi_1^{\mathrm{DFT}}=10$)</strong>: $K_{0,1}=2/19$, moving tap 0 gently to $15/19\approx 0.789$ ($P_{0,1}=68/57\approx 1.193$), absorbing the burst via soft gating.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Boundary</strong>: Eq. (A-14) neglects cross-bin and cross-partition correlations; correlated stereophonic playback requires keeping $2\times 2$ cross-channel blocks per partition (such as SD-PBFDKF in <a href="https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf">Zhu et al., 2021</a>).</p>
+<hr />
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="7-algorithm-selection-matrix-and-industrial-engine-comparison" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-f1b558e12d">7. Algorithm Selection Matrix and Industrial Engine Comparison</h2>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="71-selection-matrix-across-seven-linear-adaptive-architectures" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-7-1">7.1 Selection Matrix Across Seven Linear Adaptive Architectures</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Algorithm / Primary Per-Sample Cost)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Algorithm</th>
+<th scope="col">Primary Per-Sample Cost</th>
+<th scope="col">Convergence Drivers</th>
+<th scope="col">Double-Talk Control</th>
+<th scope="col">Target Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time-domain NLMS</td>
+<td>$O(L)$; about $2L$ with energy recursion</td>
+<td>Input spectral spread, step size, path drift</td>
+<td>External freeze or continuous step control</td>
+<td>Short paths or minimal baselines</td>
+</tr>
+<tr>
+<td>Proportionate IPNLMS</td>
+<td>$O(L)$ plus proportionate weights</td>
+<td>Faster on sparse peaks; modest gain on dense tails</td>
+<td>External double-talk control required</td>
+<td>Sparse acoustic impulse responses</td>
+</tr>
+<tr>
+<td>Affine Projection APA</td>
+<td>Direct $O(LK^2+K^3)$</td>
+<td>Order $K$, column correlation, $\delta$, noise</td>
+<td>Must flush $K$-frame buffer after freeze</td>
+<td>Low orders ($K=2$–$4$) for colored speech</td>
+</tr>
+<tr>
+<td>Partitioned PBFDAF</td>
+<td>Unconstrained $O(\log N+L/N)$; constrained adds $O((L/N)\log N)$</td>
+<td>Per-bin power scaling, block $N$, constraint rate</td>
+<td>External freeze or continuous control</td>
+<td>Mainstream real-time medium/long rooms</td>
+</tr>
+<tr>
+<td>Subband SAF</td>
+<td>Filter bank plus low-rate short filters</td>
+<td>Subband flatness, oversampling, cross-band terms</td>
+<td>External double-talk control required</td>
+<td>Pipelines with existing oversampled banks</td>
+</tr>
+<tr>
+<td>Full-Matrix RLS</td>
+<td>$O(L^2)$ compute and memory</td>
+<td>Forgetting $\lambda$, init loading, silence guard</td>
+<td>Highly fragile under double-talk and silence</td>
+<td>Very low-order blocks or offline benchmarks</td>
+</tr>
+<tr>
+<td>Frequency Kalman PBFDKF</td>
+<td>PBFDAF plus state and noise variances</td>
+<td>Accuracy of $\mathbf Q$ and $\mathbf\Psi$ estimates</td>
+<td>Intrinsic per-bin soft gating via $\mathbf\Psi$</td>
+<td>Time-varying paths requiring smooth double-talk</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="72-industrial-variants-webrtc-aec3-vs-speexdsp" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-7-2">7.2 Industrial Variants: WebRTC AEC3 vs SpeexDSP</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Engineering Axis / WebRTC AEC3)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Engineering Axis</th>
+<th scope="col">WebRTC AEC3</th>
+<th scope="col">SpeexDSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core Frequency Engine</strong></td>
+<td>Reblocks $10\ \mathrm{ms}$ host frames into 64-sample blocks ($2N=128$ radix-2 FFT, $4\ \mathrm{ms}$ at $16\ \mathrm{kHz}$ low band)</td>
+<td>Alternate unconstrained MDF (AUMDF); for $P>1$, projects partition $p=0$ every block and rotates tail partitions once per block, cutting constraint transforms to $2/P$</td>
+</tr>
+<tr>
+<td><strong>Dual-Filter / Learning Rate</strong></td>
+<td><strong>Main and shadow filters</strong>: conservative main filter guards double-talk; aggressive NLMS-like shadow tracks path changes; cross-faded selection plus 5-block reset copying main back to shadow</td>
+<td>Linear regression of output versus estimated echo power spectrum estimates echo leakage and continuously adapts learning rate (<a href="https://jmvalin.ca/papers/valin_tasl2007.pdf">Valin, 2007</a>)</td>
+</tr>
+<tr>
+<td><strong>Delay &amp; Timing Traps</strong></td>
+<td>Ring buffer with two-stage delay tracking (downsampled matched filter histogram plus main-filter peak block alignment); clamps host-reported delay to $0$–$500\ \mathrm{ms}$</td>
+<td>Async play/capture wrapper bypasses raw mic frames on reference underrun or early capture startup; queues mono frame lengths and does not handle interleaved multichannel streams</td>
+</tr>
+<tr>
+<td><strong>Post-Processing &amp; Debug</strong></td>
+<td>Linear ERLE drives residual spectrum estimation (linear scale, exponential tail, saturation margin) into RES/CNG; always log both linear residual and post-RES output</td>
+<td>Separate preprocessor handles residual suppression; inspect underrun counters and inject staggered impulses across channels before tuning</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="primary-references" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-eb1a60d5bc">Primary References</h2>
+<ul>
+<li>Avargel, Y. &amp; Cohen, I. (2007), <em>System Identification in the Short-Time Fourier Transform Domain With Crossband Filtering</em>, <em>IEEE TASLP</em> 15(4), 1305–1319. <a href="https://webee.technion.ac.il/Sites/People/IsraelCohen/Publications/TASL_May2007.pdf">PDF</a></li>
+<li>Gilloire, A. &amp; Vetterli, M. (1992), <em>Adaptive Filtering in Subbands with Critical Sampling: Analysis, Experiments, and Application to Acoustic Echo Cancellation</em>, <em>IEEE TSP</em> 40(8), 1862–1875. <a href="https://doi.org/10.1109/78.149989">DOI</a></li>
+<li>Lee, K. A. &amp; Gan, W. S. (2004), <em>Improving Convergence of the NLMS Algorithm Using Constrained Subband Updates</em>, <em>IEEE SPL</em> 11(9), 736–739. <a href="https://doi.org/10.1109/LSP.2004.833445">DOI</a></li>
+<li>Duttweiler, D. L. (2000), <em>Proportionate Normalized Least-Mean-Squares Adaptation in Echo Cancelers</em>, <em>IEEE TSAP</em> 8(5), 508–518. <a href="https://doi.org/10.1109/89.861368">DOI</a>; Benesty, J. &amp; Gay, S. L. (2002), <em>An Improved PNLMS Algorithm</em>, <em>ICASSP 2002</em>. <a href="https://cris.technion.ac.il/en/publications/an-improved-pnlms-algorithm/">Link</a></li>
+<li>Ozeki, K. &amp; Umeda, T. (1984), <em>An Adaptive Filtering Algorithm Using an Orthogonal Projection to an Affine Subspace</em>, <em>IEICE</em> 67-A(5), 19–27. <a href="https://doi.org/10.1002/ecja.4400670503">DOI</a></li>
+<li>Enzner, G. &amp; Vary, P. (2006), <em>Frequency-Domain Adaptive Kalman Filter for Acoustic Echo Control in Hands-Free Telephones</em>, <em>Signal Processing</em> 86(6), 1140–1156. <a href="https://doi.org/10.1016/j.sigpro.2005.09.013">DOI</a></li>
+<li>Kuech, F., Mabande, E. &amp; Enzner, G. (2014), <em>State-Space Architecture of the Partitioned-Block-Based Acoustic Echo Controller</em>, <em>ICASSP 2014</em>, 1295–1299. <a href="https://doi.org/10.1109/ICASSP.2014.6853806">DOI</a></li>
+<li>Valin, J.-M. (2007), <em>On Adjusting the Learning Rate in Frequency Domain Echo Cancellation with Double-Talk</em>, <em>IEEE TASLP</em> 15(3), 1030–1034. <a href="https://jmvalin.ca/papers/valin_tasl2007.pdf">PDF</a></li>
+<li>Zhu, Z. et al. (2021), <em>Stereophonic Acoustic Echo Cancellation Using State-Space Partitioned-Block Frequency-Domain Kalman Filter</em>, <em>Interspeech 2021</em>. <a href="https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf">PDF</a></li>
+</ul><div class="pn"><span><a href="math-toolbox.html" title="Unified Mathematical Toolbox">← Previous</a></span><span><a href="doa-bf-advanced.html" title="Coarrays, Wideband/Sparse DOA, CRLB &amp; Robust BF">Next →</a></span></div>
+<footer class="foot"><a href="../index.html">Home</a> · <a href="../index.html#course-labs">7 Interactive Labs</a> · <a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-0e2bace9d4">1. Six Generations of Linear Adaptive Filters</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b3b455b924">2. Overlap-Save Adjoint Projection Proof in the Frequency Domain</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 Complementary Masks and Adjoint Gradient Derivation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 A Posteriori Residual, Single-Block Overshoot Counterexample, and Cross-Band Coupling</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-a228b79aa6">3. Subband Adaptive Filtering (SAF): Cross-Band Aliasing and Oversampling</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 Critically Sampled Two-Band Haar Analysis and Cross-Band Matrix</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 Full Cross-Band Adaptation, Oversampled Banks, and NSAF</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-2f277fc9a6">4. Proportionate Adaptation (PNLMS / IPNLMS) and Affine Projection (APA)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 IPNLMS: Weighted Minimum-Disturbance Adaptation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 Affine Projection (APA): Push-Through Reduction and AR(1) Noise Amplification</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-a2806b9c94">5. Recursive Least Squares (RLS): Full-History Whitening and Four Hard Limits</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-1">5.1 Exponentially Weighted Least Squares and Woodbury Recursion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-2">5.2 Effective Memory Length and Four Practical Barriers</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-4e78716a50">6. Partitioned-Block Frequency-Domain Kalman Filter (PBFDKF)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-1">6.1 Time-Domain State Space and Scalar Per-Bin Diagonal Recursion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-2">6.2 Full Time-Domain Joseph Form and Exact Bridge to RLS</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-3">6.3 Four-Step Reduction from Dense PBFDKF Mother Equations to Practical Recursion</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-f1b558e12d">7. Algorithm Selection Matrix and Industrial Engine Comparison</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-7-1">7.1 Selection Matrix Across Seven Linear Adaptive Architectures</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-7-2">7.2 Industrial Variants: WebRTC AEC3 vs SpeexDSP</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-eb1a60d5bc">Primary References</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-6-1","sec-6-1"],["sec-6-2","sec-6-2"],["sec-6-3","sec-6-3"],["sec-7-1","sec-7-1"],["sec-7-2","sec-7-2"],["sec-u-068cb52a21","sec-u-77f43993b6"],["sec-u-0e2bace9d4","sec-u-af845bd4c6"],["sec-u-2f277fc9a6","sec-u-4790f3f4df"],["sec-u-4e78716a50","sec-u-d1157f5c84"],["sec-u-a228b79aa6","sec-u-2e21e348eb"],["sec-u-a2806b9c94","sec-u-d2479230bf"],["sec-u-b3b455b924","sec-u-68a55e4fdd"],["sec-u-eb1a60d5bc","sec-u-033a03a708"],["sec-u-f1b558e12d","sec-u-307c9700e4"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../assets/i18n_en.js"></script>
+<script defer src="../assets/app.js"></script>
+<script defer src="../assets/search.js"></script>
+<script defer src="../assets/glossary.js"></script>
+<script defer src="../assets/audio_compare.js"></script>
+</body></html>

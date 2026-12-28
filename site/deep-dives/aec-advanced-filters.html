@@ -1,0 +1,1082 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="deep-dives/aec-advanced-filters" data-asset-prefix="../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="声学回声消除进阶：在进入逐项数学推导之前，先用一张演进对照表将 NLMS → IPNLMS → APA → RLS → PBFDAF → PBFDKF 六代线性自适应算法串成一条清晰脉络：">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>声学回声消除进阶 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="deep-dives/aec-advanced-filters" data-asset-prefix="../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 声学回声消除进阶</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/deep-dives/aec-advanced-filters.html" data-lang-peer="../../site_en/deep-dives/aec-advanced-filters.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="index.html">进阶深度与数学急救手册总览</a></div>
+<div class="chap"><a href="math-toolbox.html">统一数学急救工具箱</a></div>
+<div class="chap cur" aria-current="page">声学回声消除进阶</div>
+<ul>
+<li><a href="aec-advanced-filters.html#sec-u-af845bd4c6">一、六代线性自适应滤波演进全景</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-68a55e4fdd">二、频域重叠保存矩阵伴随投影完整证明</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-1">2.1 互补掩膜算子与伴随梯度导出</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-2">2.2 同块后验误差、单步过冲反例与跨频耦合边界</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-2e21e348eb">三、子带自适应滤波（SAF）：跨带混叠与过采样解法</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-1">3.1 临界采样两带 Haar 多相分解与跨带传递矩阵</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-2">3.2 全交叉更新与工业过采样 / NSAF 路线</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-4790f3f4df">四、比例步长（PNLMS / IPNLMS）与仿射投影（APA）</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-1">4.1 IPNLMS：稀疏路径的加权最小扰动解</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-2">4.2 仿射投影（APA）：核推入降维与 AR(1) 噪声放大证明</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-d2479230bf">五、递推最小二乘（RLS）：全历史白化与四道硬门槛</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-1">5.1 指数加权最小二乘与 Woodbury 递推</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-2">5.2 有效记忆长度与四道工程门槛</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-d1157f5c84">六、频域分块卡尔曼滤波（PBFDKF）完整推导</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-1">6.1 时域状态空间模型与逐频标量对角推导</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-2">6.2 时域全矩阵 Joseph 形式与 RLS 的精确代数桥梁</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-3">6.3 PBFDKF 密集母式到实用递推的四步完整拆解</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-307c9700e4">七、七类线性自适应算法总选型与工业引擎对照</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-1">7.1 七类线性自适应结构选型坐标系</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-2">7.2 工业引擎变体对照：WebRTC AEC3 vs SpeexDSP</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-033a03a708">核心参考文献</a></li>
+</ul>
+<div class="chap"><a href="doa-bf-advanced.html">协同阵、宽带/稀疏 DOA、CRLB 与鲁棒波束</a></div>
+<div class="chap"><a href="separation-tracking-advanced.html">去混响、分离与声源追踪进阶</a></div>
+<div class="chap"><a href="../solutions/index.html">独立题解与排错库</a></div>
+<div class="chap"><a href="../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="aec-advanced-filters.html#sec-u-af845bd4c6">一、六代线性自适应滤波演进全景</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-68a55e4fdd">二、频域重叠保存矩阵伴随投影完整证明</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-1">2.1 互补掩膜算子与伴随梯度导出</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-2-2">2.2 同块后验误差、单步过冲反例与跨频耦合边界</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-2e21e348eb">三、子带自适应滤波（SAF）：跨带混叠与过采样解法</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-1">3.1 临界采样两带 Haar 多相分解与跨带传递矩阵</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-3-2">3.2 全交叉更新与工业过采样 / NSAF 路线</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-4790f3f4df">四、比例步长（PNLMS / IPNLMS）与仿射投影（APA）</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-1">4.1 IPNLMS：稀疏路径的加权最小扰动解</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-4-2">4.2 仿射投影（APA）：核推入降维与 AR(1) 噪声放大证明</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-d2479230bf">五、递推最小二乘（RLS）：全历史白化与四道硬门槛</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-1">5.1 指数加权最小二乘与 Woodbury 递推</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-5-2">5.2 有效记忆长度与四道工程门槛</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-d1157f5c84">六、频域分块卡尔曼滤波（PBFDKF）完整推导</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-1">6.1 时域状态空间模型与逐频标量对角推导</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-2">6.2 时域全矩阵 Joseph 形式与 RLS 的精确代数桥梁</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-6-3">6.3 PBFDKF 密集母式到实用递推的四步完整拆解</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-307c9700e4">七、七类线性自适应算法总选型与工业引擎对照</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-1">7.1 七类线性自适应结构选型坐标系</a></li>
+<li>&nbsp;&nbsp;<a href="aec-advanced-filters.html#sec-7-2">7.2 工业引擎变体对照：WebRTC AEC3 vs SpeexDSP</a></li>
+<li><a href="aec-advanced-filters.html#sec-u-033a03a708">核心参考文献</a></li>
+</ul></nav></details>
+<blockquote>
+<p><strong>Layer 2 进阶深度手册</strong> ｜ <a href="index.html">进阶深度手册总览</a> ｜ <a href="math-toolbox.html">统一数学急救工具箱</a></p>
+</blockquote>
+<hr />
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="声学回声消除进阶频域矩阵投影高阶自适应滤波器与-pbfdkf" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-77f43993b6">声学回声消除进阶：频域矩阵投影、高阶自适应滤波器与 PBFDKF</h1>
+<blockquote>
+<p><strong>前置知识声明</strong>：本手册作为第 6 章声学回声消除（AEC）的进阶数学与工程深度延伸，涵盖频域重叠保存矩阵伴随证明、子带自适应滤波（SAF）、比例步长（PNLMS / IPNLMS）、仿射投影（APA）、递推最小二乘（RLS）、分区块频域卡尔曼滤波（PBFDKF）以及 SpeexDSP / WebRTC AEC3 工程变体对照。其中<strong>第 6 节频域分块卡尔曼滤波（PBFDKF）显式以第 9 章线性卡尔曼滤波状态空间框架及 <a href="math-toolbox.html#card-m11">数学急救卡 M-11</a>（Joseph 稳定化协方差更新）为前置基础</strong>；建议先完成第 9 章单目标卡尔曼预测—新息—更新闭环，再研读 PBFDKF 矩阵拆解。</p>
+</blockquote>
+<hr />
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="一六代线性自适应滤波演进全景" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-af845bd4c6">一、六代线性自适应滤波演进全景</h2>
+<p>在进入逐项数学推导之前，先用一张演进对照表将 <code>NLMS → IPNLMS → APA → RLS → PBFDAF → PBFDKF</code> 六代线性自适应算法串成一条清晰脉络：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（演进步骤 / 处理前痛点）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">演进步骤</th>
+<th scope="col">处理前痛点</th>
+<th scope="col">数学改动</th>
+<th scope="col">处理后效果</th>
+<th scope="col">直观解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NLMS → IPNLMS</strong></td>
+<td>稀疏主峰路径上所有抽头平分步长，强抽头慢吞吞</td>
+<td>乘以按权重绝对值分配的对角加权阵 $\mathbf G$</td>
+<td>稀疏路径冷启动与主峰重收敛明显加速</td>
+<td>把有限更新预算优先投给已经显形的大抽头</td>
+</tr>
+<tr>
+<td><strong>NLMS → APA</strong></td>
+<td>有色语音相邻帧夹角极小，单方向投影来回折返</td>
+<td>联立最近 $K$ 拍方程，用 $(\mathbf G_n+\delta\mathbf I)^{-1}$ 局部正交化</td>
+<td>削平短期频谱斜坡，加快有色语音收敛</td>
+<td>先扣掉与上一拍重复的成分，再沿真正的新方向迈步</td>
+</tr>
+<tr>
+<td><strong>APA → RLS</strong></td>
+<td>只看 $K$ 拍短窗，长程相关性仍残留</td>
+<td>对全部指数加权历史用 Woodbury 维护逆相关阵 $\mathbf P_n$</td>
+<td>彻底白化输入谱条件数，几拍即逼近最优解</td>
+<td>记住从开头到现在的全部方向账本，代价是 $O(L^2)$ 算力与内存</td>
+</tr>
+<tr>
+<td><strong>NLMS → PBFDAF</strong></td>
+<td>长混响 $L$ 达数千抽头，时域 $2L$ 乘加爆表</td>
+<td>切分为 $P$ 个 $N$ 点分区，做 $2N$ 点重叠保存逐频归一</td>
+<td>算力直降约一个数量级且天然逐频预白化</td>
+<td>把一条长卷尺拆成几段短尺，在频域逐格独立缩放</td>
+</tr>
+<tr>
+<td><strong>PBFDAF → PBFDKF</strong></td>
+<td>固定步长与 0/1 硬冻结难兼顾路径突变与双讲</td>
+<td>引入路径误差方差 $P_{p,m}^-$ 与双讲观测方差 $\Psi_m^{\mathrm{DFT}}$</td>
+<td>自动实现逐频连续软门控，突变放大、双讲收缩</td>
+<td>给每个频点配两把尺子：不信旧路径就加速，不信当前麦克风就刹车</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="二频域重叠保存矩阵伴随投影完整证明" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-68a55e4fdd">二、频域重叠保存矩阵伴随投影完整证明</h2>
+<p>记忆重叠保存全部矩阵投影的一句口诀是：<strong>前向丢前 $N$ 点滤循环，反向清后 $N$ 点防分区重叠</strong>。</p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="21-互补掩膜算子与伴随梯度导出" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 互补掩膜算子与伴随梯度导出</h3>
+<p>固定频点 $k$，把当前至过去 $P-1$ 块的参考谱排成 $P\times 1$ 复列向量 $\vec X_m(k)=[X_m(k),X_{m-1}(k),\ldots,X_{m-P+1}(k)]^\top$，把 $P$ 个分区的频域权重排成 $\vec W_m(k)=[W_{0,m}(k),\ldots,W_{P-1,m}(k)]^\top$。单频点频域多抽头候选增量为：</p>
+<p>$$\Delta\vec W_m(k)=\mu\frac{\vec X_m^*(k)E_m(k)}{\|\vec X_m(k)\|_2^2+\delta},\qquad \widetilde{\vec W}_{m+1}(k)=\vec W_m(k)+\Delta\vec W_m(k).$$</p>
+<p>为证明它为何能优化时域有效残差且不能省去时域投影，定义两张位置严格互补的实数掩膜矩阵（为避开新息协方差 $\mathbf S_m$，后半块选择矩阵记作 $\mathbf J_{\mathrm{os}}$）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（算子与转置 / 矩阵定义与维度）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">算子与转置</th>
+<th scope="col">矩阵定义与维度</th>
+<th scope="col">物理职责（补零 / 截取位置）</th>
+<th scope="col">对应频域投影阵</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>权重掩膜</strong> $\mathbf U,\ \mathbf U^\top$</td>
+<td>$\mathbf U=[\mathbf I_N\ \mathbf 0_{N\times N}]^\top\in\mathbb{R}^{2N\times N}$</td>
+<td>$\mathbf U$ 将合法抽头<strong>右补零</strong>；$\mathbf U^\top$ 截前 $N$ 个合法抽头</td>
+<td>$\mathbf G=\mathbf F\mathbf U\mathbf U^\top\mathbf F^{-1}$（清零后 $N$ 位）</td>
+</tr>
+<tr>
+<td><strong>残差掩膜</strong> $\mathbf J_{\mathrm{os}},\ \mathbf J_{\mathrm{os}}^\top$</td>
+<td>$\mathbf J_{\mathrm{os}}=[\mathbf 0_{N\times N}\ \mathbf I_N]\in\mathbb{R}^{N\times 2N}$</td>
+<td>$\mathbf J_{\mathrm{os}}$ 截后 $N$ 个有效预测；$\mathbf J_{\mathrm{os}}^\top$ 将残差<strong>左补零</strong></td>
+<td>$\mathbf C=\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^{-1}$（清零前 $N$ 位）</td>
+</tr>
+<tr>
+<td><strong>互补正交性</strong></td>
+<td>$\mathbf U\mathbf U^\top+\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}=\mathbf I_{2N}$</td>
+<td>两段时域区间互斥互补，$\mathbf U^\top\mathbf U=\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$</td>
+<td>$\mathbf G+\mathbf C=\mathbf I_{2N}$，且 $\mathbf G\mathbf C=\mathbf 0$</td>
+</tr>
+</tbody>
+</table></div>
+<p>记 $\mathbf F\in\mathbb{C}^{2N\times 2N}$ 为正向 DFT 矩阵（第 $(k,r)$ 元为 $e^{-\mathrm{j}2\pi kr/(2N)}$），由 $\mathbf F^H\mathbf F=2N\,\mathbf I_{2N}$ 得到 $\mathbf F^{-1}=\frac{1}{2N}\mathbf F^H$、$\mathbf F^H=2N\,\mathbf F^{-1}$ 以及 $(\mathbf F^{-1})^H=\frac{1}{2N}\mathbf F$。</p>
+<p>令总频域预测为 $\vec Q_m=\sum_{p=0}^{P-1}\vec W_{p,m}\odot\vec X_{m-p}\in\mathbb{C}^{2N}$，经 $\mathbf J_{\mathrm{os}}\mathbf F^{-1}$ 取后半块有效预测并求有效残差 $\vec e_m=\vec d_m-\mathbf J_{\mathrm{os}}\mathbf F^{-1}\vec Q_m\in\mathbb{R}^N$，左补零变到频域得：</p>
+<p>$$\begin{aligned}
+\vec D_m&=\mathbf F\mathbf J_{\mathrm{os}}^\top\vec d_m,\qquad
+\mathbf C=\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^{-1},\\
+\vec E_m&=\mathbf F\mathbf J_{\mathrm{os}}^\top(\vec d_m-\mathbf J_{\mathrm{os}}\mathbf F^{-1}\vec Q_m)=\vec D_m-\mathbf C\vec Q_m.
+\end{aligned}\tag{A-1}$$</p>
+<p>因为 $\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}=\operatorname{diag}(\mathbf 0_N,\mathbf I_N)\neq\mathbf I_{2N}$，$\mathbf C$ 是耦合全部频点的非对角循环阵，故 $\vec E_m$ 一般不等于 $\vec D_m-\vec Q_m$。若漏掉 $\mathbf C$ 直接算 $\vec D_m-\vec Q_m$，即便权重已完美收敛，前半块循环混叠残值仍会制造假梯度把抽头推偏。</p>
+<p>将第 $p$ 分区合法时域抽头 $\vec w_p\in\mathbb{R}^N$ 的线性卷积算子写为 $\mathbf A_{p,m}=\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\mathbf F\mathbf U$。</p>
+<p>对块残差能量 $J_m=\frac{1}{2}\|\vec e_m\|_2^2$ 求负梯度 $-\nabla_{\vec w_p}J_m=\mathbf A_{p,m}^H\vec e_m$（实矩阵满足 $\mathbf A_{p,m}^\top=\mathbf A_{p,m}^H$），再逐项应用共轭转置反转律与 $\mathbf F^H=2N\,\mathbf F^{-1}$、$(\mathbf F^{-1})^H=\frac{1}{2N}\mathbf F$：</p>
+<p>$$\begin{aligned}
+\mathbf A_{p,m}^H\vec e_m
+&=\bigl(\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\mathbf F\mathbf U\bigr)^H\vec e_m\\
+&=\mathbf U^\top\mathbf F^H\operatorname{diag}(\vec X_{m-p}^*)\,(\mathbf F^{-1})^H\mathbf J_{\mathrm{os}}^\top\vec e_m\\
+&=\mathbf U^\top\bigl(2N\,\mathbf F^{-1}\bigr)\operatorname{diag}(\vec X_{m-p}^*)\left(\frac{1}{2N}\mathbf F\right)\mathbf J_{\mathrm{os}}^\top\vec e_m\\
+&=\mathbf U^\top\mathbf F^{-1}\bigl(\vec X_{m-p}^*\odot(\mathbf F\mathbf J_{\mathrm{os}}^\top\vec e_m)\bigr)\\
+&=\mathbf U^\top\operatorname{IFFT}_{2N}(\vec X_{m-p}^*\odot\vec E_m).
+\end{aligned}\tag{A-2}$$</p>
+<p>因子 $2N$ 与 $\frac{1}{2N}$ 精确抵消：最右端 $\mathbf F\mathbf J_{\mathrm{os}}^\top\vec e_m$ 生成左补零误差谱 $\vec E_m$，中间完成频域互相关 $\vec X_{m-p}^*\odot\vec E_m$，最左端 $\mathbf U^\top\operatorname{IFFT}_{2N}(\cdot)$ 只保留前 $N$ 个合法抽头位置；再左乘 $\mathbf F\mathbf U$ 变回频域，即等价于施加频域合法投影阵 $\mathbf G=\mathbf F\mathbf U\mathbf U^\top\mathbf F^{-1}$。</p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="22-同块后验误差单步过冲反例与跨频耦合边界" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 同块后验误差、单步过冲反例与跨频耦合边界</h3>
+<p>由 $\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$ 验证 $\mathbf C\vec E_m=\vec E_m$。暂不施加时域投影且当 $\delta\ll\sum_{q=0}^{P-1}\lvert X_{m-q}\rvert^2$ 时，$\Delta\vec Q_m\approx\mu\vec E_m$，同块后验误差谱收缩为 $\vec E_m^+=\vec E_m-\mathbf C\Delta\vec Q_m\approx(1-\mu)\vec E_m$，要求 $0\lt \mu\lt 2$。</p>
+<p>加入合法抽头投影 $\mathbf G$ 后，逐频预条件 $\operatorname{diag}(\vec R_m)^{-1}$ 与 $\mathbf G$ 一般不可交换，个别单块可能出现后验残差略高于先验残差的过冲。以最小受约束反例验算：取 $P=1, N=1$（$2N=2$）、$\mu=\delta=1$，缓存历史 $2$ 与零权重，收到 $x[1]=1, d[1]=1$。</p>
+<ol>
+<li>拼接输入 $u=[2,1]$，两点 DFT 为 $X=(3,1)$；先验残差 $e=1$，左补零 $[0,1]$ 的 DFT 为 $E=(1,-1)$；</li>
+<li>分母 $\lvert X(k)\rvert^2+1$ 为 $(10,2)$，候选增量 $\Delta\widetilde W=(3/10,-1/2)$；</li>
+<li>两点 IFFT 得合法首抽头 $\Delta w_0=\frac{1}{2}(3/10-1/2)=-0.1$，非法后半位 $+0.4$ 被 $\mathbf G$ 裁掉；</li>
+<li>后验残差 $e^+=1-(-0.1)\times 1=1.1>1$。这提醒我们加投影后不再保证每块严格单调收缩，而是依靠适中步长与持续宽带激励在统计平均意义下收敛。</li>
+</ol>
+<p><strong>逐频预条件为何不同于时域 NLMS？</strong> 取 $N=2, P=1, \mu=\delta=1$、零初值、$u=[0,0,1,2]$、有效块 $d=[1,0]$（$e=[1,0]$）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（候选更新量）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">$k$</th>
+<th scope="col" style="text-align: right;">$X(k)$</th>
+<th scope="col" style="text-align: right;">$E(k)$</th>
+<th scope="col" style="text-align: right;">$\lvert X(k)\rvert^2+1$</th>
+<th scope="col" style="text-align: right;">候选更新量 $\Delta W(k)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$3$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$10$</td>
+<td style="text-align: right;">$3/10$</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">$-1+2\mathrm{j}$</td>
+<td style="text-align: right;">$-1$</td>
+<td style="text-align: right;">$6$</td>
+<td style="text-align: right;">$(1+2\mathrm{j})/6$</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">$-1$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$-1/2$</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">$-1-2\mathrm{j}$</td>
+<td style="text-align: right;">$-1$</td>
+<td style="text-align: right;">$6$</td>
+<td style="text-align: right;">$(1-2\mathrm{j})/6$</td>
+</tr>
+</tbody>
+</table></div>
+<p>对末列作四点 IFFT 并清零后两点得合法更新 $[1/30, 1/30]^\top$；而去掉逐频除法直接算 $\operatorname{IFFT}(X^*\odot E)$ 截取前两点得 $[1, 0]^\top$，第 $1$ 号抽头增量恒为零。逐频功率预条件压低强频点、抬高弱频点，经时域投影耦合旋转了更新方向，这正是频域白化加速有色信号收敛的代数本质。</p>
+<p><strong>普通加窗 STFT 域同频滤波（CTF）的跨频项缺失</strong>：以两点无重叠矩形窗 DFT 与一拍延迟 $y[n]=x[n-1]$ 验算：帧 $m$ 的两频点为 $X_{0,m}=x[2m]+x[2m+1]$ 与 $X_{1,m}=x[2m]-x[2m+1]$，反解样本后得输出零频点：</p>
+<p>$$Y_{0,m}=x[2m-1]+x[2m]=\frac{1}{2}(X_{0,m-1}-X_{1,m-1})+\frac{1}{2}(X_{0,m}+X_{1,m}).$$</p>
+<p>输出零频点一半来自高频输入 $X_1$，仅靠同频跨帧历史必然漏掉跨带耦合（<a href="https://webee.technion.ac.il/Sites/People/IsraelCohen/Publications/TASL_May2007.pdf">Avargel &amp; Cohen, 2007</a>）。</p>
+<p><strong>留出检验警示</strong>：对九抽头稀疏路径 $h=[0,0,0.7,-0.2,0.08,0,0,0,0.05]$（$N=16, L=9, \mu=0.3, \delta=0.05$），用周期 $8$ 点纯音训练 $4096$ 点后，训练末先验残差均方低至 $1.11\times 10^{-8}$，看似收敛充分，但相对路径误差高达 $86.8\%$，冻结换宽带测试时留出残差均方骤升至 $0.382$；同配置宽带白噪声训练的留出残差均方则为 $7.52\times 10^{-32}$。单音仅激励二维频率子空间，验收自适应滤波须纳入宽带留出检验。</p>
+<hr />
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="三子带自适应滤波saf跨带混叠与过采样解法" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2e21e348eb">三、子带自适应滤波（SAF）：跨带混叠与过采样解法</h2>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="31-临界采样两带-haar-多相分解与跨带传递矩阵" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1">3.1 临界采样两带 Haar 多相分解与跨带传递矩阵</h3>
+<p>初学者常以为完美重建（PR）滤波器组配独立对角子带滤波器就能无损抵消全带回声。以两点正交 Haar 分析变换（抽取倍数 $2$，等于子带数）即可严格证伪：</p>
+<p>$$u_0[m]=\frac{x[2m]+x[2m+1]}{\sqrt{2}},\qquad u_1[m]=\frac{x[2m]-x[2m+1]}{\sqrt{2}}.\tag{A-3}$$</p>
+<p>二阶 Haar 阵 $\mathbf H=\frac{1}{\sqrt{2}}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$ 满足 $\mathbf H^\top=\mathbf H$ 且 $\mathbf H^2=\mathbf I_2$。把全带 FIR $d[n]=\sum_{\ell=0}^{L-1}h[\ell]x[n-\ell]$ 按偶抽头 $2r$ 与奇抽头 $2r+1$ 拆为两路多相分解：所有偶抽头在两点块上呈标量单位阵 $h[2r]\mathbf I_2$，经 $\mathbf H(h[2r]\mathbf I_2)\mathbf H^\top=h[2r]\mathbf I_2$ 不产生泄漏；而奇抽头颠倒奇偶相位并跨越块边界。</p>
+<p>取最简一拍延迟 $d[n]=x[n-1]$（仅 $h[1]=1$），多相块方程为：</p>
+<p>$$\begin{bmatrix}d[2m]\\d[2m+1]\end{bmatrix}=\underbrace{\begin{bmatrix}0&0\\1&0\end{bmatrix}}_{\mathbf P_0}\begin{bmatrix}x[2m]\\x[2m+1]\end{bmatrix}+\underbrace{\begin{bmatrix}0&1\\0&0\end{bmatrix}}_{\mathbf P_1}\begin{bmatrix}x[2m-2]\\x[2m-1]\end{bmatrix}.$$</p>
+<p>记子带输出 $\vec d_{\mathrm{sb},m}=\mathbf H[d[2m],d[2m+1]]^\top$，左乘 $\mathbf H$ 并插入 $\mathbf H^\top\mathbf H=\mathbf I_2$，算得子带传递矩阵 $\mathbf G_0=\frac{1}{2}\begin{bmatrix}1&1\\-1&-1\end{bmatrix}$ 与 $\mathbf G_1=\frac{1}{2}\begin{bmatrix}1&-1\\1&-1\end{bmatrix}$。</p>
+<p>以子带块延迟 $z_b^{-1}=z_{\mathrm{full}}^{-2}$ 写出子带 $z$ 域传递矩阵：</p>
+<p>$$\mathbf G(z_b)=\mathbf G_0+z_b^{-1}\mathbf G_1=\frac{1}{2}\begin{bmatrix}1+z_b^{-1}&1-z_b^{-1}\\z_b^{-1}-1&-(1+z_b^{-1})\end{bmatrix}.\tag{A-4}$$</p>
+<p>两条非对角跨带项 $G_{01}(z_b)=(1-z_b^{-1})/2$ 与 $G_{10}(z_b)=(z_b^{-1}-1)/2$ 非零（<a href="https://doi.org/10.1109/78.149989">Gilloire &amp; Vetterli, 1992</a>）。用四点输入 $x=[1,1\mid 0,0]$ 验算：高带输入 $u_1[m]\equiv 0$，而一拍延迟输出 $d=[0,1\mid 1,0]$ 的高带输出为 $[-1/\sqrt{2}, +1/\sqrt{2}]$。对角模型面对全零高带输入只能输出全零，漏掉全部高带回声；全交叉模型经由 $u_0\to d_{\mathrm{sb},1}$ 精确重构全部高带回声。</p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="32-全交叉更新与工业过采样--nsaf-路线" class="anchor-alias" aria-hidden="true"></span><span id="32-全交叉更新与工业过采样-nsaf-路线" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2">3.2 全交叉更新与工业过采样 / NSAF 路线</h3>
+<p>未知路径下，设 $2\times 2\times K$ 实权重张量 $W_{i,j,k}$（$K=\lfloor L/2\rfloor+1$），每块以汇集全部输入带能量的公共分母更新：</p>
+<p>$$\begin{aligned}
+\hat d_{\mathrm{sb},i}&=\sum_{j=0}^{1}\sum_{k=0}^{K-1}W_{i,j,k}U_{j,k},\qquad
+e_i=d_{\mathrm{sb},i}-\hat d_{\mathrm{sb},i},\\
+D&=\varepsilon+\sum_{j=0}^{1}\sum_{k=0}^{K-1}U_{j,k}^2,\qquad
+W_{i,j,k}^{+}=W_{i,j,k}+\mu\frac{e_iU_{j,k}}{D}.
+\end{aligned}\tag{A-5}$$</p>
+<p>然而无约束全交叉矩阵含 $4K$ 个实参数，反超原时域 $L$ 个抽头。因此现代工业子带 AEC 普遍走两条路线：</p>
+<ol>
+<li><strong>过采样滤波器组（Oversampled Filter Bank）</strong>：令抽取倍数小于子带数并设计高阻带衰减原型滤波器，将相邻通带混叠压至噪声底以下，从而安全退回对角逐带更新；</li>
+<li><strong>归一化子带自适应滤波（NSAF）</strong>（<a href="https://doi.org/10.1109/LSP.2004.833445">Lee &amp; Gan, 2004</a>）：仅用子带白化误差更新单一一条<strong>全带时域抽头向量</strong>，从根源避开合成混叠与参数膨胀。</li>
+</ol>
+<hr />
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="四比例步长pnlms--ipnlms与仿射投影apa" class="anchor-alias" aria-hidden="true"></span><span id="四比例步长pnlms-ipnlms与仿射投影apa" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-4790f3f4df">四、比例步长（PNLMS / IPNLMS）与仿射投影（APA）</h2>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="41-ipnlms稀疏路径的加权最小扰动解" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 IPNLMS：稀疏路径的加权最小扰动解</h3>
+<p>对于主峰稀疏的回声路径，PNLMS（<a href="https://doi.org/10.1109/89.861368">Duttweiler, 2000</a>）与 IPNLMS（<a href="https://cris.technion.ac.il/en/publications/an-improved-pnlms-algorithm/">Benesty &amp; Gay, 2002</a>；<a href="https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1026.pdf">Benesty 等, 2004</a>）通过参数 $\kappa\in[-1,1]$ 线性混合均匀探索与比例更新：</p>
+<p>$$\begin{aligned}
+g_l&=\frac{1-\kappa}{2L}+\frac{(1+\kappa)\lvert\hat w_l\rvert}{2\|\hat{\vec w}\|_1+\varepsilon_g},\\
+\hat{\vec w}^{+}&=\hat{\vec w}+\mu\frac{e\,\mathbf G\vec x}{\vec x^\top\mathbf G\vec x+\delta}\qquad\bigl(\mathbf G=\operatorname{diag}(g_0,\ldots,g_{L-1})\bigr).
+\end{aligned}\tag{A-6}$$</p>
+<p>在忽略极小正则 $\delta$ 且 $\mu=1$ 时，式(A-6)正是加权最小扰动优化 $\min_{\Delta\vec w}\frac{1}{2}\Delta\vec w^\top\mathbf G^{-1}\Delta\vec w$（约束 $\vec x^\top\Delta\vec w=e$）的拉格朗日唯一解：幅值大的抽头惩罚 $g_l^{-1}$ 更小，允许迈出更大步幅；后验残差满足 $e^+=\bigl(1-\mu\frac{\vec x^\top\mathbf G\vec x}{\vec x^\top\mathbf G\vec x+\delta}\bigr)e$，要求 $0\lt \mu\lt 2$。</p>
+<p>边界核查：$\kappa=-1$ 退化为 $\varepsilon_{\mathrm{NLMS}}=L\delta_{\mathrm{IPNLMS}}$ 的标准 NLMS；$\kappa=+1$ 为纯比例项，全零初值起步会因 $\lvert\hat w_l\rvert=0$ 卡死在零点，工程常取 $\kappa\in[-0.5,0]$。</p>
+<p>以两抽头手算验算，取 $\hat{\vec w}=[0.8,0.2]^\top, \vec x=[1,1]^\top, d=1.2, \mu=1$，先验残差 $e=0.2$：</p>
+<ul>
+<li><strong>忽略正则（$\varepsilon_g\to 0,\delta\to 0$）</strong>：$\kappa=0$ 得 $g=[0.65, 0.35]$，增量为 $[0.13, 0.07]^\top$；$\kappa=-1$ 得均分 $[0.10, 0.10]^\top$；</li>
+<li><strong>显式正则（$\varepsilon_g=2, \delta=0.25$）</strong>：$\kappa=0$ 时 $g_0=0.25+0.8/4=0.45, g_1=0.25+0.2/4=0.30$（注意 $g_0+g_1=0.75\neq 1$），分母 $1.0$，增量为 $[0.09, 0.06]^\top$。</li>
+</ul>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="42-仿射投影apa核推入降维与-ar1-噪声放大证明" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 仿射投影（APA）：核推入降维与 AR(1) 噪声放大证明</h3>
+<p><strong>1. 约束投影与核推入降维</strong>
+记最近 $K_n\le K$ 拍回归矩阵 $\mathbf U_n=[\vec x_n,\ldots,\vec x_{n-K_n+1}]\in\mathbb{R}^{L\times K_n}$、观测向量 $\vec d_n$、用同一旧权重 $\vec w_{n-1}$ 重算的整窗误差 $\vec e_n^-=\vec d_n-\mathbf U_n^\top\vec w_{n-1}$（切忌拼接过去输出过的历史残差）以及 Gram 矩阵 $\mathbf G_n=\mathbf U_n^\top\mathbf U_n$（<a href="https://doi.org/10.1002/ecja.4400670503">Ozeki &amp; Umeda, 1984</a>；<a href="https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1033.pdf">Rey et al., 2004</a>）。</p>
+<p>最小化带对角加载的岭回归目标 $J_\delta(\Delta\vec w)=\|\mathbf U_n^\top\Delta\vec w-\vec e_n^-\|_2^2+\delta\|\Delta\vec w\|_2^2$，得 $L\times L$ 方程 $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)\Delta\vec w_\delta=\mathbf U_n\vec e_n^-$。</p>
+<p>利用结合律 $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)\mathbf U_n=\mathbf U_n(\mathbf G_n+\delta\mathbf I_{K_n})$ 推出<strong>核推入恒等式</strong> $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)^{-1}\mathbf U_n=\mathbf U_n(\mathbf G_n+\delta\mathbf I_{K_n})^{-1}$，将复杂度从 $O(L^3)$ 降至 $O(LK_n^2+K_n^3)$：</p>
+<p>$$\begin{aligned}
+(\mathbf G_n+\delta\mathbf I_{K_n})\vec\alpha_{\delta,n}&=\vec e_n^-,\qquad
+\vec w_n=\vec w_{n-1}+\mu\mathbf U_n\vec\alpha_{\delta,n},\\
+\vec e_n^+&=\bigl[\mathbf I_{K_n}-\mu\mathbf G_n(\mathbf G_n+\delta\mathbf I_{K_n})^{-1}\bigr]\vec e_n^-.
+\end{aligned}\tag{A-7}$$</p>
+<p>当 $K_n=1$ 时式(A-7)精确退化为 NLMS。需注意高阶 APA 的<strong>双讲窗口记忆效应</strong>：双讲冻结结束恢复时，若未清空最近 $K$ 拍含近端语音的观测窗，残留双讲样本会通过 $\vec e_n^-$ 立刻拉偏权重。</p>
+<p><strong>2. $K=2$ 的 Gram–Schmidt 预白化与 $1/(1-\rho^2)$ 噪声放大证明</strong></p>
+<p>对两列窗口 $\mathbf U_n=[\vec x_n,\vec x_{n-1}]$，令经验投影系数 $\hat\rho_n=(\vec x_n^\top\vec x_{n-1})/\|\vec x_{n-1}\|_2^2$ 与正交新息方向 $\vec\phi_n=\vec x_n-\hat\rho_n\vec x_{n-1}$（$\vec\phi_n\perp\vec x_{n-1}$）。</p>
+<p>记 $\mathbf T_n=\begin{bmatrix}1&0\\\hat\rho_n&1\end{bmatrix}$，则 $\mathbf U_n=[\vec\phi_n,\vec x_{n-1}]\mathbf T_n$ 且 $\mathbf G_n=\mathbf T_n^\top\operatorname{diag}(\|\vec\phi_n\|_2^2,\|\vec x_{n-1}\|_2^2)\mathbf T_n$。代入无正则 APA 更新并约去 $\mathbf T_n\mathbf T_n^{-1}=\mathbf I_2$：</p>
+<p>$$\Delta\vec w_n=\mu\frac{e_0^--\hat\rho_n e_1^-}{\|\vec\phi_n\|_2^2}\,\vec\phi_n+\mu\frac{e_1^-}{\|\vec x_{n-1}\|_2^2}\,\vec x_{n-1}.\tag{A-8}$$</p>
+<p>在 AR(1) 强有色激励 $x[n]=\rho x[n-1]+u_{\mathrm{in}}[n]$（$\lvert\rho\rvert\lt 1$）下，$\hat\rho_n\approx\rho$，故 $\vec\phi_n\approx\vec u_{\mathrm{in},n}$ 充当一阶预白化滤波器加速收敛；然而其能量骤缩为 $\|\vec\phi_n\|_2^2\approx(1-\rho^2)L\sigma_x^2$。因此当权重逼近真值、受独立白底噪 $v[n]$（方差 $\sigma_v^2$）冲击时，单步均方扰动对比为：</p>
+<p>$$\begin{aligned}
+\mathbb{E}\!\left[\|\Delta\vec w_n^{(1)}\|_2^2\;\middle|\;\mathbf U_n\right]&\approx\frac{\mu^2\sigma_v^2}{L\sigma_x^2}\quad(\text{NLMS}),\\
+\mathbb{E}\!\left[\|\Delta\vec w_{\perp}^{(2)}\|_2^2\;\middle|\;\mathbf U_n\right]&\approx\frac{1}{1-\rho^2}\cdot\frac{\mu^2\sigma_v^2}{L\sigma_x^2}\quad(\text{单点正交方向}),\\
+\mathbb{E}\!\left[\|\Delta\vec w_n^{(2)}\|_2^2\;\middle|\;\mathbf U_n\right]&=\mu^2\sigma_v^2\operatorname{tr}(\mathbf G_n^{-1})\approx\frac{2}{1-\rho^2}\cdot\frac{\mu^2\sigma_v^2}{L\sigma_x^2}\quad(\text{两拍白噪声}).
+\end{aligned}$$</p>
+<p>代入 $\rho=0.98$（$1-\rho^2=0.0396$），仅正交方向单点噪声方差放大即达 $25.25$ 倍（$+14.0\ \mathrm{dB}$），两拍总注入达 $50.5$ 倍。工程提高投影阶数 $K$ 时，必须同步减小稳态步长 $\mu$ 或抬高正则 $\delta$，否则含噪稳态失调地板反劣于 NLMS。</p>
+<hr />
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="五递推最小二乘rls全历史白化与四道硬门槛" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-d2479230bf">五、递推最小二乘（RLS）：全历史白化与四道硬门槛</h2>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="51-指数加权最小二乘与-woodbury-递推" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 指数加权最小二乘与 Woodbury 递推</h3>
+<p>对已对齐实数 $L$ 抽头 FIR，设遗忘因子 $0\lt \lambda\le 1$、初始正则 $\delta>0$，最小化与 <a href="https://www.mathworks.com/help/dsp/ref/dsp.rlsfilter-system-object.html">MathWorks <code>dsp.RLSFilter</code></a> 一致的指数加权目标：</p>
+<p>$$J_n(\vec w)=\sum_{i=0}^{n}\lambda^{n-i}(d[i]-\vec w^\top\vec x_i)^2+\lambda^{n+1}\delta\|\vec w-\vec w_{-1}\|_2^2.$$</p>
+<p>正规方程 $\mathbf R_n\vec w_n=\vec p_n$ 满足秩一递推 $\mathbf R_n=\lambda\mathbf R_{n-1}+\vec x_n\vec x_n^\top$（初值 $\mathbf R_{-1}=\delta\mathbf I_L$）与 $\vec p_n=\lambda\vec p_{n-1}+\vec x_n d[n]$。</p>
+<p>对 $\mathbf P_n=\mathbf R_n^{-1}$ 套用 <a href="math-toolbox.html#card-m04">数学急救卡 M-04</a> Sherman–Morrison 引理并记 $\vec q_n=\mathbf P_{n-1}\vec x_n$，先导出 $\mathbf P_n=\lambda^{-1}(\mathbf P_{n-1}-\vec K_n\vec q_n^\top)$ 并右乘 $\vec x_n$ 验证 $\mathbf P_n\vec x_n=\vec K_n$，再代入 $\vec w_n=\mathbf P_n(\lambda\vec p_{n-1}+\vec x_n d[n])$ 导出 $O(L^2)$ 标准 RLS 递推：</p>
+<p>$$\begin{aligned}
+\vec q_n&=\mathbf P_{n-1}\vec x_n,\qquad
+\vec K_n=\frac{\vec q_n}{\lambda+\vec x_n^\top\vec q_n},\\
+e_n^-&=d[n]-\vec w_{n-1}^\top\vec x_n,\qquad
+\vec w_n=\vec w_{n-1}+\vec K_n e_n^-,\\
+\mathbf P_n&=\lambda^{-1}(\mathbf P_{n-1}-\vec K_n\vec q_n^\top).
+\end{aligned}\tag{A-9}$$</p>
+<p><strong>两抽头双路互验手算</strong>：取 $L=2, \lambda=1/2, \delta=1, \vec w_{-1}=\vec 0$（$\mathbf P_{-1}=\mathbf I_2$），依次送入 $(\vec x_0=[1,0]^\top, d[0]=1)$ 与 $(\vec x_1=[1,1]^\top, d[1]=2)$：</p>
+<ul>
+<li><strong>$n=0$</strong>：$\vec K_0=[2/3, 0]^\top, \vec w_0=[2/3, 0]^\top, \mathbf P_0=\operatorname{diag}(2/3, 2)$（第 $1$ 抽头未被激励，经 $\lambda^{-1}=2$ 膨胀为 $2$）；</li>
+<li><strong>$n=1$</strong>：$\vec q_1=[2/3, 2]^\top, \vec K_1=[4/19, 12/19]^\top, e_1^-=4/3$，得 $\vec w_1=[18/19, 16/19]^\top$ 与 $\mathbf P_1=\frac{1}{19}\begin{bmatrix}20&-16\\-16&28\end{bmatrix}$；</li>
+<li><strong>独立批量复核</strong>：$\mathbf R_1=\frac{1}{4}\mathbf I_2+\frac{1}{2}\begin{bmatrix}1&0\\0&0\end{bmatrix}+\begin{bmatrix}1&1\\1&1\end{bmatrix}=\begin{bmatrix}7/4&1\\1&5/4\end{bmatrix}$，$\mathbf R_1^{-1}=\mathbf P_1$ 且 $\mathbf R_1^{-1}[5/2,2]^\top=\vec w_1$，精确吻合。</li>
+</ul>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="52-有效记忆长度与四道工程门槛" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-2">5.2 有效记忆长度与四道工程门槛</h3>
+<p>对最近 $J$ 次更新权重 $a_j=\lambda^j$，总权重 $A_J=\sum_{j=0}^{J-1}a_j$ 与有效记忆样本数 $N_{\mathrm{eff},J}=A_J^2/\sum_{j=0}^{J-1}a_j^2$ 的稳态极限为（<a href="https://www.mathworks.com/help/ident/ref/recursiveleastsquaresestimator.html">MathWorks 在线递归估计文档</a>）：</p>
+<p>$$A_\infty=\frac{1}{1-\lambda},\qquad N_{\mathrm{eff},\infty}=\frac{1+\lambda}{1-\lambda}\qquad(0\lt \lambda\lt 1).$$</p>
+<p>例如 $\lambda=0.99$ 时 $A_\infty=100, N_{\mathrm{eff},\infty}=199$。标准全矩阵 RLS 部署至实时 AEC 面临四道硬门槛：（1）双讲极度脆弱，需严密冻结；（2）远端静音 $\vec x_n=\vec 0$ 时 $\mathbf P_n=\lambda^{-1}\mathbf P_{n-1}$ 呈指数膨胀（协方差 windup），须暂停遗忘或限幅；（3）减法更新在有限精度下易丧失正定性，须用 QR/Householder 平方根形式；（4）$L=4096$ 时双精度 $\mathbf P_n$ 独占 $128\ \mathrm{MiB}$ 且每拍需上千万次乘加。</p>
+<hr />
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="六频域分块卡尔曼滤波pbfdkf完整推导" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-d1157f5c84">六、频域分块卡尔曼滤波（PBFDKF）完整推导</h2>
+<blockquote>
+<p><strong>前置框架</strong>：本节直接建立在第 9 章线性卡尔曼滤波状态空间模型与 <a href="math-toolbox.html#card-m11">数学急救卡 M-11</a> 之上。核心思想是给每个频点配备两把独立不确定度仪表盘——<strong>路径漂移不确定度 $P_{p,m}^-$</strong> 与<strong>双讲观测干扰方差 $\Psi_m^{\mathrm{DFT}}$</strong>——用二者的连续比值自动实现路径突变加速与双讲软冻结；原始推导参见 <a href="https://doi.org/10.1016/j.sigpro.2005.09.013">Enzner &amp; Vary (2006)</a>、<a href="https://homepages.ruhr-uni-bochum.de/gerald.enzner/StateSpaceFDAF.html">Enzner 状态空间综述</a> 与 <a href="https://doi.org/10.1109/ICASSP.2014.6853806">Kuech, Mabande &amp; Enzner (2014)</a>。</p>
+</blockquote>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="61-时域状态空间模型与逐频标量对角推导" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-1">6.1 时域状态空间模型与逐频标量对角推导</h3>
+<p>将长度 $L$ 的时变回声路径 $\vec h_n\in\mathbb{R}^L$ 建模为一阶马尔可夫随机过程，麦克风观测混入近端语音 $s[n]$ 与底噪 $v[n]$：</p>
+<p>$$\vec h_n=a\vec h_{n-1}+\Delta\vec h_n,\qquad d[n]=\vec x_n^\top\vec h_n+s[n]+v[n].\tag{A-10}$$</p>
+<p>过程协方差 $\mathbf Q=\operatorname{Cov}(\Delta\vec h_n)$ 刻画路径漂移速率，观测方差 $\Psi=\operatorname{Var}(s[n]+v[n])$ 刻画近端双讲与环境噪声。省略频点下标 $k$，记复路径估计 $W_m$、误差方差 $P_m\ge 0$、过程方差 $\Phi_m\ge 0$、观测方差 $\Psi_m>0$，逐频标量对角近似递推如下（非圆对称增强滤波边界见 <a href="https://www.commsp.ee.ic.ac.uk/~mandic/research/WL_Complex_Stuff/Dini_Mandic_Augmented_Kalman_Filter_Analysis_SSPD_2010.pdf">Dini &amp; Mandic, 2010</a>）：</p>
+<p>$$\begin{aligned}
+\hat W_m^-&=aW_{m-1},\qquad P_m^-=\lvert a\rvert^2 P_{m-1}+\Phi_m,\\
+E_m&=D_m-X_m\hat W_m^-,\qquad K_m=\frac{P_m^- X_m^*}{\lvert X_m\rvert^2 P_m^-+\Psi_m},\\
+W_m&=\hat W_m^-+K_m E_m,\qquad P_m=(1-K_m X_m)P_m^-.
+\end{aligned}\tag{A-11}$$</p>
+<p><strong>Wirtinger 推导最优标量增益</strong>：记先验误差 $\widetilde W_m^-=W_{\mathrm{true}}-\hat W_m^-$、总观测干扰 $U_m=S_m^{\mathrm{near}}+V_m$，则后验误差 $\widetilde W_m=(1-K_m X_m)\widetilde W_m^--K_m U_m$，后验均方误差为 $P_m(K_m)=\lvert 1-K_m X_m\rvert^2 P_m^-+\lvert K_m\rvert^2\Psi_m$。对共轭变量 $K_m^*$ 求偏导令零：</p>
+<p>$$\frac{\partial P_m}{\partial K_m^*}=-(1-K_m X_m)X_m^* P_m^-+K_m\Psi_m=0\;\Longrightarrow\; K_m=\frac{P_m^- X_m^*}{S_m}\quad\bigl(S_m=\lvert X_m\rvert^2 P_m^-+\Psi_m\bigr).$$</p>
+<p>将 $K_m S_m=P_m^- X_m^*$ 代回 $P_m(K_m)$，可见 $\lvert K_m\rvert^2 S_m$ 精确抵消交叉项 $-K_m^* X_m^* P_m^-$，留下 $P_m=(1-K_m X_m)P_m^-$，且 $K_m X_m=\lvert X_m\rvert^2 P_m^-/S_m\in[0,1)$ 恰为路径误差方差占总新息方差的份额。</p>
+<p><strong>过程与观测方差估计的边界</strong>：由一阶马尔可夫稳态方差恒等式得 $\hat\Phi_m(k)=(1-\lvert a\rvert^2)\mathbb{E}[\lvert W_m(k)\rvert^2]\approx(1-\lvert a\rvert^2)\lvert W_m(k)\rvert^2$（$a\in[0.99,0.9999]$）。</p>
+<p>对观测方差 $\Psi_m$，不能在冷启动或路径突变时直接拿 $\lvert E_m\rvert^2$ 替代，因为总新息方差 $S_m=\lvert X_m\rvert^2 P_m^-+\Psi_m$ 混入了路径失配；单帧受限极大似然估计为 $\hat\Psi_m=\max(0,\lvert E_m\rvert^2-\lvert X_m\rvert^2 P_m^-)$，需先扣减路径不确定度底项并配跨帧平滑。</p>
+<p><strong>标量与复数共轭手算核对</strong>：取 $W_{m-1}=0.2, P_{m-1}=0.5, a=1, \Phi_m=0.1, X_m=2, D_m=1.4, \Psi_m=0.4$，算得 $P_m^-=0.6, E_m=1.0, S_m=2.8, K_m=3/7\approx 0.4286, W_m=22/35\approx 0.6286, P_m=3/35\approx 0.0857$。</p>
+<p>若双讲使 $\Psi_m$ 升至 $4$，增益收缩至 $3/16$。在复频点取纯虚参考 $X=\mathrm{j}, P^-=\Psi=1$ 时，分子共轭 $X^*=-\mathrm{j}$ 给出 $K=-\mathrm{j}/2$（确保 $KX=+1/2>0$），漏写共轭会令符号翻反而发散。</p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="62-时域全矩阵-joseph-形式与-rls-的精确代数桥梁" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-2">6.2 时域全矩阵 Joseph 形式与 RLS 的精确代数桥梁</h3>
+<p>在时域全矩阵模型（状态转移 $\mathbf A$、过程协方差 $\mathbf Q$、标量观测方差 $\Psi$）中，完整实数卡尔曼递推（含 Joseph 稳定化后验协方差）写为：</p>
+<p>$$\begin{aligned}
+\hat{\vec h}_n^-&=\mathbf A\hat{\vec h}_{n-1},\qquad \mathbf P_n^-=\mathbf A\mathbf P_{n-1}\mathbf A^\top+\mathbf Q,\\
+S_n&=\vec x_n^\top\mathbf P_n^-\vec x_n+\Psi,\qquad \vec K_n=\mathbf P_n^-\vec x_n/S_n,\\
+\hat{\vec h}_n&=\hat{\vec h}_n^-+\vec K_n(d[n]-\vec x_n^\top\hat{\vec h}_n^-),\qquad \mathbf B_n=\mathbf I_L-\vec K_n\vec x_n^\top,\\
+\mathbf P_n&=\mathbf B_n\mathbf P_n^-\mathbf B_n^\top+\vec K_n\Psi\vec K_n^\top.
+\end{aligned}\tag{A-12}$$</p>
+<p>当 $\mathbf A=\mathbf I_L, \Psi=1$ 且按 $\mathbf P_n^-=\lambda^{-1}\mathbf P_{n-1}$（等价于自适应过程噪声 $\mathbf Q_n=(\lambda^{-1}-1)\mathbf P_{n-1}$）膨胀先验协方差时，式(A-12)卡尔曼增益化为：</p>
+<p>$$\vec K_n=\frac{\lambda^{-1}\mathbf P_{n-1}\vec x_n}{1+\lambda^{-1}\vec x_n^\top\mathbf P_{n-1}\vec x_n}=\frac{\mathbf P_{n-1}\vec x_n}{\lambda+\vec x_n^\top\mathbf P_{n-1}\vec x_n},$$</p>
+<p>与式(A-9) RLS 增益严格合一。</p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="63-pbfdkf-密集母式到实用递推的四步完整拆解" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-3">6.3 PBFDKF 密集母式到实用递推的四步完整拆解</h3>
+<p>将各分区频域权重拼成总状态向量 $\vec w_m=[\vec W_{0,m}^\top,\ldots,\vec W_{P-1,m}^\top]^\top\in\mathbb{C}^{2NP}$。</p>
+<p>定义第 $p$ 分块观测算子 $\mathbf H_{p,m}=\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\in\mathbb{C}^{N\times 2N}$ 及总观测阵 $\mathbf H_m=[\mathbf H_{0,m},\ldots,\mathbf H_{P-1,m}]\in\mathbb{C}^{N\times 2NP}$。设时域干扰协方差 $\mathbf\Psi_m\succ\mathbf 0$，密集矩阵母式为：</p>
+<p>$$\begin{aligned}
+\hat{\vec w}_m^-&=\mathbf A\hat{\vec w}_{m-1},\qquad \mathbf P_m^-=\mathbf A\mathbf P_{m-1}\mathbf A^H+\mathbf Q,\\
+\vec e_m^-&=\vec d_m-\mathbf H_m\hat{\vec w}_m^-,\qquad \mathbf S_m=\mathbf H_m\mathbf P_m^-\mathbf H_m^H+\mathbf\Psi_m,\\
+\mathbf K_m&=\mathbf P_m^-\mathbf H_m^H\mathbf S_m^{-1},\qquad \hat{\vec w}_m=\hat{\vec w}_m^-+\mathbf K_m\vec e_m^-,\\
+\mathbf P_m&=(\mathbf I_{2NP}-\mathbf K_m\mathbf H_m)\mathbf P_m^-.
+\end{aligned}\tag{A-13}$$</p>
+<p>全阵维护需要 $O((2NP)^2)$ 存储与高维求逆。令先验协方差取分块对角近似，只保留第 $p$ 分区第 $k$ 频点的标量先验方差 $P_{p,m}^-(k)=\lvert a\rvert^2 P_{p,m-1}(k)+\Phi_{p,m}(k)$，并将有效残差左补零变到频域 $\vec E_m^-=\mathbf F\mathbf J_{\mathrm{os}}^\top\vec e_m^-$，分四步完成无跳步化简：</p>
+<p><strong>第一步：投影阵 $\mathbf C$ 幂等性与伴随观测算子</strong></p>
+<p>由 $\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$、$(\mathbf F^{-1})^H=\frac{1}{2N}\mathbf F$ 与 $\mathbf F^H=2N\,\mathbf F^{-1}$ 可知，频域有效区投影阵 $\mathbf C=\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^{-1}$ 满足 $\mathbf C^2=\mathbf C=\mathbf C^H$。</p>
+<p>其主对角元恒为 $C_{kk}=\frac{N}{2N}$（一般帧移下为 $R_{\mathrm{hop}}/M_{\mathrm{DFT}}$），伴随观测算子展开为：</p>
+<p>$$\begin{aligned}
+\mathbf H_{p,m}^H&=\operatorname{diag}(\vec X_{m-p}^*)\,(\mathbf F^{-1})^H\mathbf J_{\mathrm{os}}^\top=\frac{1}{2N}\operatorname{diag}(\vec X_{m-p}^*)\mathbf F\mathbf J_{\mathrm{os}}^\top,\\
+\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf H_{p,m}&=\mathbf C\operatorname{diag}(\vec X_{m-p}),\qquad \mathbf H_{p,m}^H\mathbf J_{\mathrm{os}}\mathbf F^H=\operatorname{diag}(\vec X_{m-p}^*)\mathbf C.
+\end{aligned}$$</p>
+<p><strong>第二步：证明 $\mathbf C\mathbf D\mathbf C\approx\mathbf D\mathbf C$ 并导出 DFT 域新息协方差</strong></p>
+<p>定义 DFT 域新息协方差 $\mathbf S_m^{\mathrm{DFT}}\triangleq\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf S_m\mathbf J_{\mathrm{os}}\mathbf F^H$，并记对角阵 $\mathbf D\triangleq\operatorname{diag}(d_0,\ldots,d_{2N-1})$，其中 $d_k=\sum_{q=0}^{P-1}\lvert X_{m-q}(k)\rvert^2 P_{q,m}^-(k)$。</p>
+<p>在分块对角近似下，对 $\mathbf S_m$ 两端夹乘 $\mathbf F\mathbf J_{\mathrm{os}}^\top$ 与 $\mathbf J_{\mathrm{os}}\mathbf F^H$ 得到：</p>
+<p>$$\mathbf S_m^{\mathrm{DFT}}=\mathbf C\mathbf D\mathbf C+\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf\Psi_m\mathbf J_{\mathrm{os}}\mathbf F^H.$$</p>
+<p>因 $\mathbf C=\mathbf C^H$ 能量集中于主对角邻域，在主瓣内作缓变谱近似 $d_j\approx d_k$，严格写出第 $(k,k)$ 对角元：</p>
+<p>$$(\mathbf C\mathbf D\mathbf C)_{kk}=\sum_{j=0}^{2N-1}\lvert C_{kj}\rvert^2 d_j\approx d_k\sum_{j=0}^{2N-1}\lvert C_{kj}\rvert^2=d_k(\mathbf C^2)_{kk}=d_k C_{kk}=\frac{N}{2N}\,d_k.$$</p>
+<p>这一步阐明了为何比例系数是 $\frac{N}{2N}$ 而非 $(\frac{N}{2N})^2$：幂等性 $\mathbf C^2=\mathbf C$ 将两个 $\mathbf C$ 合并成了一次 $\frac{N}{2N}$。于是主对角元为 $S_m^{\mathrm{DFT}}(k)\approx\frac{N}{2N}d_k+\Psi_m^{\mathrm{DFT}}(k)$。</p>
+<p><strong>第三步：证明 DFT 帕塞瓦尔缩放因子 $N$ 与分区卡尔曼增益</strong></p>
+<p>在白噪声基准 $\mathbf S_m=\sigma_S^2\mathbf I_N$ 下，由 $\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^H=2N\,\mathbf C$ 得 $S_m^{\mathrm{DFT}}(k)=2N\sigma_S^2 C_{kk}=N\sigma_S^2$（未归一化 DFT 对 $N$ 个独立采样求和使方差放大 $N$ 倍）。</p>
+<p>反求 $\mathbf S_m^{-1}$ 须乘回因子 $N$ 以抵消该放大：对平稳缓变谱有 $\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf S_m^{-1}\vec e_m^-\approx N\operatorname{diag}(\vec S_m^{\mathrm{DFT}})^{-1}\vec E_m^-$。代入第 $p$ 分区增益 $\mathbf K_{p,m}=\operatorname{diag}(\vec P_{p,m}^-)\mathbf H_{p,m}^H\mathbf S_m^{-1}$ 后，$\frac{1}{2N}$ 与 $N$ 合成 $\frac{N}{2N}$：</p>
+<p>$$\mathbf K_{p,m}\vec e_m^-=\frac{1}{2N}\operatorname{diag}(\vec P_{p,m}^-\odot\vec X_{m-p}^*)\bigl(\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf S_m^{-1}\vec e_m^-\bigr)\approx\operatorname{diag}\!\left(\frac{\frac{N}{2N}\,\vec P_{p,m}^-\odot\vec X_{m-p}^*}{\vec S_m^{\mathrm{DFT}}}\right)\vec E_m^-=\operatorname{diag}(\vec K_{p,m})\vec E_m^-.$$</p>
+<p><strong>第四步：后验方差收缩与实用六步闭环</strong></p>
+<p>取式(A-13)末行第 $p$ 对角块，并将 $\mathbf K_{p,m}\mathbf H_{p,m}\approx\operatorname{diag}(\vec K_{p,m})\mathbf C\operatorname{diag}(\vec X_{m-p})$ 的 $\mathbf C$ 取主对角近似 $C_{kk}=\frac{N}{2N}$，导出逐分区、逐频点实用 PBFDKF 核心更新（省略 $k$，保留 $\frac{N}{2N}$ 以表征通用帧移比）：</p>
+<p>$$\begin{aligned}
+S_m^{\mathrm{DFT}}&=\frac{N}{2N}\sum_{q=0}^{P-1}\lvert X_{m-q}\rvert^2 P_{q,m}^- + \Psi_m^{\mathrm{DFT}},\\
+K_{p,m}&=\frac{\frac{N}{2N}\,P_{p,m}^- X_{m-p}^*}{S_m^{\mathrm{DFT}}},\\
+\widetilde W_{p,m}&=\hat W_{p,m}^-+K_{p,m}E_m^-,\\
+P_{p,m}&=\left(1-\frac{N}{2N}\,K_{p,m}X_{m-p}\right)P_{p,m}^-.
+\end{aligned}\tag{A-14}$$</p>
+<p>第 $m$ 块按六步闭环执行：（1）时间预测 $\hat W_{p,m}^-=aW_{p,m-1}, P_{p,m}^-=\lvert a\rvert^2 P_{p,m-1}+\Phi_{p,m}$；（2）重叠保存求先验残差 $\vec e_m^-$ 与左补零谱 $\vec E_m^-$；（3）更新 $\Psi_m^{\mathrm{DFT}}$ 与 $\Phi_{p,m}$；（4）按式(A-14)更新候选权重 $\widetilde W_{p,m}$ 与后验方差 $P_{p,m}$；（5）施加时域清零投影 $\vec W_{p,m}=\mathbf G\widetilde{\vec W}_{p,m}$ 提交正式权重；（6）推进参考谱延迟线。</p>
+<p><strong>无噪单分区极限与最小两块闭环手算</strong>
+当 $P=1, \Psi_m^{\mathrm{DFT}}\to 0$ 时，分子分母的 $\frac{N}{2N}$ 约去，得 $K_{0,m}\to 1/X_m$（对应步长 $1$），后验方差收缩因子为 $1-\frac{N}{2N}=\frac{1}{2}$，如实反映 $N$ 个有效观测约束了 $2N$ 维未投影频谱的一半自由度。</p>
+<p>取 $N=2, P=1$（$\frac{N}{2N}=\frac{1}{2}$）、真路径 $h=[1,0]$、$a=1, \Phi_m=0$、初值 $W_{0,-1}=0, P_{0,-1}=2$：</p>
+<ol>
+<li><strong>第 $m=0$ 块（远端单讲，$\Psi_0^{\mathrm{DFT}}=1/2$）</strong>：$u_0=[0,0,1,0]\Rightarrow\vec X_0=[1,-1,1,-1]^\top$，$\vec d_0=[1,0]^\top\Rightarrow\vec E_0^-=\vec X_0$。式(A-14)得 $S_0^{\mathrm{DFT}}=3/2, K_{0,0}=\frac{2}{3}X_0^*, \widetilde W_{0,0}=2/3$；投影 $\mathbf G$ 保持 $\vec w_{0,0}=[2/3, 0]^\top$，后验方差收缩至 $P_{0,0}=(1-\frac{1}{2}\cdot\frac{2}{3})\cdot 2=4/3$。</li>
+<li><strong>第 $m=1$ 块（双讲突发，近端 $\vec s_1=[2,0]^\top$）</strong>：$u_1=[1,0,1,0]\Rightarrow\vec X_1=[2,0,2,0]^\top$，$\vec d_1=[3,0]^\top$ 得 $\vec e_1^-=[7/3,0]^\top$。活跃频点 $k\in\{0,2\}$ 上 $\frac{1}{2}\lvert X_1\rvert^2 P_{0,1}^-=8/3$：<ul>
+<li><strong>漏检双讲（沿用 $\Psi_1^{\mathrm{DFT}}=1/2$）</strong>：$S_1^{\mathrm{DFT}}=19/6, K_{0,1}=8/19$，经 $\mathbf G$ 投影后首抽头冲过真值 $1$ 偏至 $22/19\approx 1.158$（$P_{0,1}=44/57$）；</li>
+<li><strong>抬升观测方差（$\Psi_1^{\mathrm{DFT}}=10$）</strong>：$S_1^{\mathrm{DFT}}=38/3, K_{0,1}=2/19$，首抽头仅微调至 $15/19\approx 0.789$（$P_{0,1}=68/57\approx 1.193$），自动借软门控挡住双讲冲击。</li>
+</ul>
+</li>
+</ol>
+<p><strong>边界提示</strong>：式(A-14)舍弃了跨频点与跨分区相关性；立体声多路高度相关播放需保留同分区内 $2\times 2$ 跨声道协方差块（如 <a href="https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf">Zhu et al., 2021</a> 的 SD-PBFDKF）。</p>
+<hr />
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="七七类线性自适应算法总选型与工业引擎对照" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-307c9700e4">七、七类线性自适应算法总选型与工业引擎对照</h2>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="71-七类线性自适应结构选型坐标系" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-7-1">7.1 七类线性自适应结构选型坐标系</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（算法 / 每样本主要计算）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">算法</th>
+<th scope="col">每样本主要计算</th>
+<th scope="col">收敛受什么影响</th>
+<th scope="col">双讲更新控制</th>
+<th scope="col">适用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时域 NLMS</td>
+<td>$O(L)$；能量递推约 $2L$</td>
+<td>输入谱条件数、步长、路径变化</td>
+<td>需外部冻结或连续步长控制</td>
+<td>路径很短，或教学/极简验证</td>
+</tr>
+<tr>
+<td>比例更新 IPNLMS</td>
+<td>$O(L)$，另加比例权重计算</td>
+<td>稀疏路径初期更快；稠密尾声收益有限</td>
+<td>仍需外部双讲控制</td>
+<td>冲激响应具有显著稀疏主峰</td>
+</tr>
+<tr>
+<td>仿射投影 APA</td>
+<td>直接实现约 $O(LK^2+K^3)$</td>
+<td>投影阶数 $K$、列相关性、正则 $\delta$ 与噪声</td>
+<td>冻结后窗口留双讲历史，须清窗</td>
+<td>小阶数（$K=2$～$4$）加速有色语音</td>
+</tr>
+<tr>
+<td>分区频域 PBFDAF</td>
+<td>无约束约 $O(\log N+L/N)$；约束另加 $O((L/N)\log N)$</td>
+<td>逐频功率归一化、块长 $N$ 与约束周期</td>
+<td>需外部冻结或连续步长调节</td>
+<td>中长混响路径实时设备主流</td>
+</tr>
+<tr>
+<td>子带自适应 SAF</td>
+<td>滤波器组加低速短滤波</td>
+<td>子带谱平坦度、过采样率或跨带耦合</td>
+<td>仍需外部双讲控制</td>
+<td>前端已有过采样分析—合成组</td>
+</tr>
+<tr>
+<td>递推最小二乘 RLS</td>
+<td>全矩阵 $O(L^2)$（存储亦 $O(L^2)$）</td>
+<td>遗忘因子 $\lambda$、初始正则与静音保护</td>
+<td>对双讲和静音极敏感，须严密门控</td>
+<td>极低阶模块或离线基准</td>
+</tr>
+<tr>
+<td>频域卡尔曼 PBFDKF</td>
+<td>频域分区外另维护误差与噪声方差</td>
+<td>过程方差 $\mathbf Q$ 与观测方差 $\mathbf\Psi$ 估计精度</td>
+<td>抬升 $\mathbf\Psi$ 天然实现逐频软门控</td>
+<td>路径时变频繁、需精细平衡双讲的终端</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="72-工业引擎变体对照webrtc-aec3-vs-speexdsp" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-7-2">7.2 工业引擎变体对照：WebRTC AEC3 vs SpeexDSP</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（工程维度 / WebRTC AEC3）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">工程维度</th>
+<th scope="col">WebRTC AEC3</th>
+<th scope="col">SpeexDSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>核心频域架构</strong></td>
+<td>外部 $10\ \mathrm{ms}$ 帧内部重组为 $64$ 点块（$2N=128$ 基-2 FFT，$16\ \mathrm{kHz}$ 最低子带每块 $4\ \mathrm{ms}$）</td>
+<td>交替无约束多延迟块频域滤波（AUMDF）；$P>1$ 时每块固定投影首分区 $p=0$，尾部其余分区轮流投影一个，约束变换对数压缩至全投影的 $2/P$</td>
+</tr>
+<tr>
+<td><strong>双滤波器 / 学习率机制</strong></td>
+<td><strong>主/阴影双滤波器</strong>：主滤波器保守步长抗双讲，阴影滤波器激进类 NLMS 探路径突变；动态择优交叉淡化输出；阴影残差连续 $5$ 块劣于主滤波器时将主系数拷回阴影复位</td>
+<td>通过输出与估计回声功率谱变化的线性回归估计回声泄漏，按估计残余回声功率与总误差功率之比连续调节学习率（<a href="https://jmvalin.ca/papers/valin_tasl2007.pdf">Valin, 2007</a>）</td>
+</tr>
+<tr>
+<td><strong>延迟对齐与时序陷阱</strong></td>
+<td>环形参考缓冲配两级延迟跟踪（降采样匹配滤波直方图 + 主滤波器主峰对齐至 $64$ 点块索引）；宿主报告总缓冲延迟超 $0$～$500\ \mathrm{ms}$ 截断告警</td>
+<td>异步播放/采集接口遇采集早于播放或参考欠载（underrun）时会直接原样旁路原始麦克风帧，且单声道排队不适用交织多通道流</td>
+</tr>
+<tr>
+<td><strong>残余抑制与调试建议</strong></td>
+<td>线性抵消深度联动残余谱估计（线性缩放 + 晚期指数尾 + 饱和裕量）驱动 RES/CNG；联调须双取点导出线性残差与最终输出</td>
+<td>由独立预处理器承接残余抑制；上机联调前须先查欠载计数并用错开时刻单脉冲验证声道映射</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="核心参考文献" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-033a03a708">核心参考文献</h2>
+<ul>
+<li>Avargel, Y. &amp; Cohen, I. (2007), <em>System Identification in the Short-Time Fourier Transform Domain With Crossband Filtering</em>, <em>IEEE TASLP</em> 15(4), 1305–1319. <a href="https://webee.technion.ac.il/Sites/People/IsraelCohen/Publications/TASL_May2007.pdf">PDF</a></li>
+<li>Gilloire, A. &amp; Vetterli, M. (1992), <em>Adaptive Filtering in Subbands with Critical Sampling: Analysis, Experiments, and Application to Acoustic Echo Cancellation</em>, <em>IEEE TSP</em> 40(8), 1862–1875. <a href="https://doi.org/10.1109/78.149989">DOI</a></li>
+<li>Lee, K. A. &amp; Gan, W. S. (2004), <em>Improving Convergence of the NLMS Algorithm Using Constrained Subband Updates</em>, <em>IEEE SPL</em> 11(9), 736–739. <a href="https://doi.org/10.1109/LSP.2004.833445">DOI</a></li>
+<li>Duttweiler, D. L. (2000), <em>Proportionate Normalized Least-Mean-Squares Adaptation in Echo Cancelers</em>, <em>IEEE TSAP</em> 8(5), 508–518. <a href="https://doi.org/10.1109/89.861368">DOI</a>; Benesty, J. &amp; Gay, S. L. (2002), <em>An Improved PNLMS Algorithm</em>, <em>ICASSP 2002</em>. <a href="https://cris.technion.ac.il/en/publications/an-improved-pnlms-algorithm/">Link</a></li>
+<li>Ozeki, K. &amp; Umeda, T. (1984), <em>An Adaptive Filtering Algorithm Using an Orthogonal Projection to an Affine Subspace</em>, <em>IEICE</em> 67-A(5), 19–27. <a href="https://doi.org/10.1002/ecja.4400670503">DOI</a></li>
+<li>Enzner, G. &amp; Vary, P. (2006), <em>Frequency-Domain Adaptive Kalman Filter for Acoustic Echo Control in Hands-Free Telephones</em>, <em>Signal Processing</em> 86(6), 1140–1156. <a href="https://doi.org/10.1016/j.sigpro.2005.09.013">DOI</a></li>
+<li>Kuech, F., Mabande, E. &amp; Enzner, G. (2014), <em>State-Space Architecture of the Partitioned-Block-Based Acoustic Echo Controller</em>, <em>ICASSP 2014</em>, 1295–1299. <a href="https://doi.org/10.1109/ICASSP.2014.6853806">DOI</a></li>
+<li>Valin, J.-M. (2007), <em>On Adjusting the Learning Rate in Frequency Domain Echo Cancellation with Double-Talk</em>, <em>IEEE TASLP</em> 15(3), 1030–1034. <a href="https://jmvalin.ca/papers/valin_tasl2007.pdf">PDF</a></li>
+<li>Zhu, Z. et al. (2021), <em>Stereophonic Acoustic Echo Cancellation Using State-Space Partitioned-Block Frequency-Domain Kalman Filter</em>, <em>Interspeech 2021</em>. <a href="https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf">PDF</a></li>
+</ul><div class="pn"><span><a href="math-toolbox.html" title="统一数学急救工具箱">← 上一篇</a></span><span><a href="doa-bf-advanced.html" title="协同阵、宽带/稀疏 DOA、CRLB 与鲁棒波束">下一篇 →</a></span></div>
+<footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">7 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-af845bd4c6">一、六代线性自适应滤波演进全景</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-68a55e4fdd">二、频域重叠保存矩阵伴随投影完整证明</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 互补掩膜算子与伴随梯度导出</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 同块后验误差、单步过冲反例与跨频耦合边界</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-2e21e348eb">三、子带自适应滤波（SAF）：跨带混叠与过采样解法</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 临界采样两带 Haar 多相分解与跨带传递矩阵</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 全交叉更新与工业过采样 / NSAF 路线</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-4790f3f4df">四、比例步长（PNLMS / IPNLMS）与仿射投影（APA）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 IPNLMS：稀疏路径的加权最小扰动解</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 仿射投影（APA）：核推入降维与 AR(1) 噪声放大证明</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-d2479230bf">五、递推最小二乘（RLS）：全历史白化与四道硬门槛</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-1">5.1 指数加权最小二乘与 Woodbury 递推</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-2">5.2 有效记忆长度与四道工程门槛</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-d1157f5c84">六、频域分块卡尔曼滤波（PBFDKF）完整推导</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-1">6.1 时域状态空间模型与逐频标量对角推导</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-2">6.2 时域全矩阵 Joseph 形式与 RLS 的精确代数桥梁</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-3">6.3 PBFDKF 密集母式到实用递推的四步完整拆解</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-307c9700e4">七、七类线性自适应算法总选型与工业引擎对照</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-7-1">7.1 七类线性自适应结构选型坐标系</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-7-2">7.2 工业引擎变体对照：WebRTC AEC3 vs SpeexDSP</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-033a03a708">核心参考文献</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-6-1","sec-6-1"],["sec-6-2","sec-6-2"],["sec-6-3","sec-6-3"],["sec-7-1","sec-7-1"],["sec-7-2","sec-7-2"],["sec-u-033a03a708","sec-u-eb1a60d5bc"],["sec-u-2e21e348eb","sec-u-a228b79aa6"],["sec-u-307c9700e4","sec-u-f1b558e12d"],["sec-u-4790f3f4df","sec-u-2f277fc9a6"],["sec-u-68a55e4fdd","sec-u-b3b455b924"],["sec-u-77f43993b6","sec-u-068cb52a21"],["sec-u-af845bd4c6","sec-u-0e2bace9d4"],["sec-u-d1157f5c84","sec-u-4e78716a50"],["sec-u-d2479230bf","sec-u-a2806b9c94"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../assets/i18n_zh.js"></script>
+<script defer src="../assets/app.js"></script>
+<script defer src="../assets/search.js"></script>
+<script defer src="../assets/glossary.js"></script>
+<script defer src="../assets/audio_compare.js"></script>
+</body></html>

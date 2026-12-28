@@ -1,0 +1,1103 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="solutions/exercises/ch14" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chapter 14 · Spatial &amp; Wearable Solutions: Solution. Each column of mathbf U has two +1/sqrt3 and two -1/sqrt3 entries (sum 0, squared norm 4/3, cross-column…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Chapter 14 · Spatial & Wearable Solutions · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="solutions/exercises/ch14" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 14 · Spatial & Wearable Solutions</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/solutions/exercises/ch14.html" data-lang-peer="../../../site/solutions/exercises/ch14.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="../index.html">Standalone Solutions & Troubleshooting Library</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a></div>
+<div class="chap"><a href="ch00.html">Chapter 0 · Math Foundations Solutions</a></div>
+<div class="chap"><a href="ch01.html">Chapter 1 · Problem Definition Solutions</a></div>
+<div class="chap"><a href="ch02.html">Chapter 2 · Signal Model Solutions</a></div>
+<div class="chap"><a href="ch03.html">Chapter 3 · Array Geometry Solutions</a></div>
+<div class="chap"><a href="ch04.html">Chapter 4 · DOA Estimation Solutions</a></div>
+<div class="chap"><a href="ch05.html">Chapter 5 · Beamforming Solutions</a></div>
+<div class="chap"><a href="ch06.html">Chapter 6 · AEC Solutions</a></div>
+<div class="chap"><a href="ch07.html">Chapter 7 · WPE Dereverberation Solutions</a></div>
+<div class="chap"><a href="ch08.html">Chapter 8 · Speech Separation Solutions</a></div>
+<div class="chap"><a href="ch09.html">Chapter 9 · Source Tracking Solutions</a></div>
+<div class="chap"><a href="ch10.html">Chapter 10 · Engineering Practice Solutions</a></div>
+<div class="chap"><a href="ch11.html">Chapter 11 · Selection Guide Solutions</a></div>
+<div class="chap"><a href="ch12.html">Chapter 12 · Acoustic Imaging Solutions</a></div>
+<div class="chap"><a href="ch13.html">Chapter 13 · Distributed Arrays Solutions</a></div>
+<div class="chap cur" aria-current="page">Chapter 14 · Spatial & Wearable Solutions</div>
+<ul>
+<li><a href="ch14.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-f9ab6b5d81">E14-01: Tetrahedral A-Format to SN3D B-Format Encoding and Channel Ordering</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-9cb1575955">E14-02: Open-Sphere Modal Null $\kappa R = \pi$ and Spatial Aliasing Ceiling</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-fa102aaf74">E14-03: Active 3D Scene Rotation Versus Head-Tracked Counter-Rotation</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-d6950dc14c">E14-04: Endpoint Verification of Active Intensity, Reactive Intensity, and Diffuseness $\psi \in [0, 1]$</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-f755717e44">E14-05: DirAC Direct/Diffuse Energy Split and Opposing-Talker Failure Mode</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-9f747497ac">E14-06: One-Step BSM-MagLS Exact Recovery and Monotonicity Verification</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-601982ae30">E14-07: Directional Quadrature Weighting vs. Tikhonov Regularization in BSM</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-1c3cc93bba">E14-08: Fine Trade-Off Between Interaural Coherence and Noise Reduction via Reference Mixing $\beta$</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-82600e0c8e">E14-09: Corcos Wind Coherence vs. Acoustic Diffuse Coherence Across Frequency</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-4f5f0ee873">E14-10: Cross-Modal MVDR and Wiener Post-Filtered MMSE Weights</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-bc819b47ac">E14-11: Hear-Through Comb-Notch Enumeration and Phase-Lag Ceiling</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-fd69ed1590">E14-12: Ultra-Low-Power Compute, SRAM, and Frame-Cadence Budgets</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-714c5a7b78">E14-13: Three-Tier Reconciliation Across All Six Wearable Synthetic WAVs</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-3652b73e43">E14-14: First-Order Ambisonic Energy-Vector ($\max\text{-}r_E$) Decoding and Sidelobe Suppression</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-57d2001b55">E14-15: SOFA Binaural Coordinate Conventions and Head-Tracking Latency Bounds</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-6f6d671449">E14-16: Rigid-Sphere Higher-Order Ambisonics ($N_{\mathrm{sh}}=2$, 9-Channel vs. $N_{\mathrm{sh}}=1$, 4-Channel) Radial Mode Boost and Low-Frequency WNG Amplification</a></li>
+</ul>
+<div class="chap"><a href="ch15.html">Chapter 15 · Target Extraction & Diarization Solutions</a></div>
+<div class="chap"><a href="ch16.html">Chapter 16 · Appendix A Solutions</a></div>
+<div class="chap"><a href="ch17.html">Chapter 17 · Appendix B Solutions</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">Advanced Deep Dives & Math Toolbox</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="ch14.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-f9ab6b5d81">E14-01: Tetrahedral A-Format to SN3D B-Format Encoding and Channel Ordering</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-9cb1575955">E14-02: Open-Sphere Modal Null $\kappa R = \pi$ and Spatial Aliasing Ceiling</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-fa102aaf74">E14-03: Active 3D Scene Rotation Versus Head-Tracked Counter-Rotation</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-d6950dc14c">E14-04: Endpoint Verification of Active Intensity, Reactive Intensity, and Diffuseness $\psi \in [0, 1]$</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-f755717e44">E14-05: DirAC Direct/Diffuse Energy Split and Opposing-Talker Failure Mode</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-9f747497ac">E14-06: One-Step BSM-MagLS Exact Recovery and Monotonicity Verification</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-601982ae30">E14-07: Directional Quadrature Weighting vs. Tikhonov Regularization in BSM</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-1c3cc93bba">E14-08: Fine Trade-Off Between Interaural Coherence and Noise Reduction via Reference Mixing $\beta$</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-82600e0c8e">E14-09: Corcos Wind Coherence vs. Acoustic Diffuse Coherence Across Frequency</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-4f5f0ee873">E14-10: Cross-Modal MVDR and Wiener Post-Filtered MMSE Weights</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-bc819b47ac">E14-11: Hear-Through Comb-Notch Enumeration and Phase-Lag Ceiling</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-fd69ed1590">E14-12: Ultra-Low-Power Compute, SRAM, and Frame-Cadence Budgets</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-714c5a7b78">E14-13: Three-Tier Reconciliation Across All Six Wearable Synthetic WAVs</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-3652b73e43">E14-14: First-Order Ambisonic Energy-Vector ($\max\text{-}r_E$) Decoding and Sidelobe Suppression</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-57d2001b55">E14-15: SOFA Binaural Coordinate Conventions and Head-Tracking Latency Bounds</a></li>
+<li>&nbsp;&nbsp;<a href="ch14.html#sec-u-6f6d671449">E14-16: Rigid-Sphere Higher-Order Ambisonics ($N_{\mathrm{sh}}=2$, 9-Channel vs. $N_{\mathrm{sh}}=1$, 4-Channel) Radial Mode Boost and Low-Frequency WNG Amplification</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="chapter-14-spatial-sound-field-capture-and-wearable-arrays--exercise-solutions-e14-01e14-16" class="anchor-alias" aria-hidden="true"></span><span id="chapter-14-spatial-sound-field-capture-and-wearable-arrays-exercise-solutions-e14-01e14-16" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-80b9c5da6e">Chapter 14: Spatial Sound Field Capture and Wearable Arrays — Exercise Solutions (E14-01–E14-16)</h1>
+<blockquote>
+<p>This file collects complete derivations, numerical checks, and failure-boundary notes for all <strong>16 exercises</strong> in <a href="../../14_spatial-wearable-arrays.html">Chapter 14: Spatial Sound Field Capture and Wearable Arrays</a>. Back to <a href="../index.html">Solutions Volume Index</a> | Open <a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="quick-exercise-index" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2c82aedf10">Quick Exercise Index</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (ID / Topic)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Topic</th>
+<th scope="col">Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E14-01</code></td>
+<td>Tetrahedral A-Format to SN3D B-Format Encoding and Channel Ordering</td>
+<td><a href="#e14-01">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-01">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-02</code></td>
+<td>Open-Sphere Modal Null $\kappa R = \pi$ and Spatial Aliasing Ceiling</td>
+<td><a href="#e14-02">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-02">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-03</code></td>
+<td>Active 3D Scene Rotation Versus Head-Tracked Counter-Rotation</td>
+<td><a href="#e14-03">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-03">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-04</code></td>
+<td>Endpoint Verification of Active Intensity, Reactive Intensity, and Diffuseness $\psi \in [0, 1]$</td>
+<td><a href="#e14-04">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-04">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-05</code></td>
+<td>DirAC Direct/Diffuse Energy Split and Opposing-Talker Failure Mode</td>
+<td><a href="#e14-05">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-05">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-06</code></td>
+<td>One-Step BSM-MagLS Exact Recovery and Monotonicity Verification</td>
+<td><a href="#e14-06">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-06">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-07</code></td>
+<td>Directional Quadrature Weighting vs. Tikhonov Regularization in BSM</td>
+<td><a href="#e14-07">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-07">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-08</code></td>
+<td>Fine Trade-Off Between Interaural Coherence and Noise Reduction via Reference Mixing $\beta$</td>
+<td><a href="#e14-08">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-08">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-09</code></td>
+<td>Corcos Wind Coherence vs. Acoustic Diffuse Coherence Across Frequency</td>
+<td><a href="#e14-09">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-09">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-10</code></td>
+<td>Cross-Modal MVDR and Wiener Post-Filtered MMSE Weights</td>
+<td><a href="#e14-10">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-10">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-11</code></td>
+<td>Hear-Through Comb-Notch Enumeration and Phase-Lag Ceiling</td>
+<td><a href="#e14-11">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-11">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-12</code></td>
+<td>Ultra-Low-Power Compute, SRAM, and Frame-Cadence Budgets</td>
+<td><a href="#e14-12">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-12">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-13</code></td>
+<td>Three-Tier Reconciliation Across All Six Wearable Synthetic WAVs</td>
+<td><a href="#e14-13">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-13">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-14</code></td>
+<td>First-Order Ambisonic Energy-Vector ($\max\text{-}r_E$) Decoding and Sidelobe Suppression</td>
+<td><a href="#e14-14">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-14">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-15</code></td>
+<td>SOFA Binaural Coordinate Conventions and Head-Tracking Latency Bounds</td>
+<td><a href="#e14-15">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-15">Problem</a></td>
+</tr>
+<tr>
+<td><code>E14-16</code></td>
+<td>Rigid-Sphere Higher-Order Ambisonics ($N_{\mathrm{sh}}=2$, 9-Channel vs. $N_{\mathrm{sh}}=1$, 4-Channel) Radial Mode Boost and Low-Frequency WNG Amplification</td>
+<td><a href="#e14-16">Solution</a> | <a href="../../14_spatial-wearable-arrays.html#e14-16">Problem</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e14-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e14-01-tetrahedral-a-format-to-sn3d-b-format-encoding-and-channel-ordering" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f9ab6b5d81">E14-01: Tetrahedral A-Format to SN3D B-Format Encoding and Channel Ordering</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-01">Back to E14-01</a></li>
+</ul>
+<p><strong>Solution.</strong> Each column of $\mathbf U$ has two $+1/\sqrt{3}$ and two $-1/\sqrt{3}$ entries (sum $0$, squared norm $4/3$, cross-column inner product $(1 - 1 - 1 + 1)/3 = 0$). At $\theta = 45^\circ, \phi = 0^\circ$, $\vec n_{\mathrm{src}} = [1/\sqrt{2}, 1/\sqrt{2}, 0]^\top$ gives via Eq. (14-4) ($\alpha = 0.5$):</p>
+<ul>
+<li>Capsules 1 (FLU) &amp; 4 (BRU) ($u_{q,x} + u_{q,y} = \pm 2/\sqrt{3}$): $a_1 = \frac{1}{2} + \frac{1}{\sqrt{6}} \approx 0.908248$, $a_4 = \frac{1}{2} - \frac{1}{\sqrt{6}} \approx 0.091752$;</li>
+<li>Capsules 2 (FRD) &amp; 3 (BLD): $+1/\sqrt{3} - 1/\sqrt{3} = 0 \implies a_2 = a_3 = 0.5$.</li>
+</ul>
+<p>Left-multiplying Eq. (14-5) ($g_W = 1/2, g_1 = \sqrt{3}/2$) yields $W = 1, X = 1/\sqrt{2}, Y = 1/\sqrt{2}, Z = 0$, i.e., <code>WXYZ</code> $= [1, 1/\sqrt{2}, 1/\sqrt{2}, 0]^\top$ and <code>ACN</code> ($[W, Y, Z, X]^\top$) $= [1, 1/\sqrt{2}, 0, 1/\sqrt{2}]^\top$.</p>
+<p><a id="e14-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e14-02-open-sphere-modal-null-kappa-r--pi-and-spatial-aliasing-ceiling" class="anchor-alias" aria-hidden="true"></span><span id="e14-02-open-sphere-modal-null-kappa-r-pi-and-spatial-aliasing-ceiling" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9cb1575955">E14-02: Open-Sphere Modal Null $\kappa R = \pi$ and Spatial Aliasing Ceiling</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-02">Back to E14-02</a></li>
+</ul>
+<p><strong>Solution.</strong> Evaluating each part in turn:</p>
+<ul>
+<li><strong>(1) First omnidirectional null</strong>: $\kappa R = \pi \implies f_{\mathrm{null}} = c / (2R) = 343 / 0.03 \approx 11433.33\ \mathrm{Hz}$, where $b_0(\pi) = 0$ and the omnidirectional sum loses zeroth-order pressure completely.</li>
+<li><strong>(2) Estimated first-order aliasing scale</strong>: $\kappa R = 1 \implies f_{\mathrm{alias}} = c / (2\pi R) \approx 3639.34\ \mathrm{Hz}$, a design scale for significant contamination. The four-capsule geometry can already leak higher orders below it.</li>
+<li><strong>(3) Low-frequency EQ &amp; 2-design leakage</strong>: At $100\ \mathrm{Hz}$, $\kappa R = 3\pi / 343 \approx 0.0274775$ gives $|b_1| \approx 0.0091585$ via Eq. (14-6), needing $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$ boost—mandating WNG gain limiting. From §14.2's spherical 2-design ratio $|Z|/|X| = \left|\tan(\kappa R/\sqrt{6})\right|$, a horizontal $\theta = 45^\circ$ wave leaks $20.70\%$ at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$.</li>
+</ul>
+<p><a id="e14-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e14-03-active-3d-scene-rotation-versus-head-tracked-counter-rotation" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fa102aaf74">E14-03: Active 3D Scene Rotation Versus Head-Tracked Counter-Rotation</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-03">Back to E14-03</a></li>
+</ul>
+<p><strong>Solution.</strong> $\mathbf R_z(\pi/2)$ maps $+x \to +y$ and $+y \to -x$:</p>
+<ul>
+<li><strong>(1) Active scene rotation</strong>: Left-multiplying by $\mathbf R_z(\pi/2)$ maps Source A to $[1, 0, 1, 0]^\top$ ($+y$).</li>
+<li><strong>(2) Wearer head yaw $+90^\circ$</strong>: Applying $\mathbf R_z^\top(\pi/2)$ via Eq. (14-9) maps world-$+x$ Source A to $[1, 0, -1, 0]^\top$ (due right $-y_{\mathrm{head}}$) and world-$+y$ Source B to $[1, 1, 0, 0]^\top$ (straight ahead $+x_{\mathrm{head}}$).</li>
+<li><strong>(3) Non-commutativity</strong>: $\mathbf R_z(\pi/2)\mathbf R_y(\pi/2) - \mathbf R_y(\pi/2)\mathbf R_z(\pi/2)$ has $6$ entries of $\pm 1$ with Frobenius norm $\sqrt{6} \approx 2.4495 > 0$.</li>
+</ul>
+<p><a id="e14-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e14-04-endpoint-verification-of-active-intensity-reactive-intensity-and-diffuseness-psi-in-0-1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d6950dc14c">E14-04: Endpoint Verification of Active Intensity, Reactive Intensity, and Diffuseness $\psi \in [0, 1]$</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-04">Back to E14-04</a></li>
+</ul>
+<p><strong>Solution.</strong> Substituting into Eqs. (14-11)–(14-12):</p>
+<ul>
+<li><strong>(1) Traveling wave</strong>: $\vec I_a = [0.5, 0, 0]^\top, \vec I_r = \vec 0, E = 0.5, \psi = 0$.</li>
+<li><strong>(2) Standing-wave pressure antinode</strong>: $\vec I_a = \vec 0, \vec I_r = \vec 0, E = 1.0, \psi = 1.0$; because net active flux vanishes, dominant DOA is undefined and code should flag an invalid direction and skip normalization.</li>
+<li><strong>(3) Pure quadrature reactive field</strong>: $p^*\vec v_{\mathrm{p}} = [\mathrm{j}, 0, 0]^\top \implies \vec I_a = \vec 0, \vec I_r = [0.5, 0, 0]^\top, E = 0.5, \psi = 1.0$.</li>
+</ul>
+<p><a id="e14-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e14-05-dirac-directdiffuse-energy-split-and-opposing-talker-failure-mode" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f755717e44">E14-05: DirAC Direct/Diffuse Energy Split and Opposing-Talker Failure Mode</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-05">Back to E14-05</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ul>
+<li>(1) Direct $(1 - \psi)E = \frac{1}{\sqrt{2}} \approx 0.707107$, diffuse $\psi E = 1 - \frac{1}{\sqrt{2}} \approx 0.292893$ (sum $= 1.0$).</li>
+<li>(2) Snapshot $k$ has $p_k = 1 + e^{\mathrm{j}\phi_k}, u_{x,k} = 1 - e^{\mathrm{j}\phi_k}$: four-snapshot averages give $\mathbb{E}[|p|^2] = \mathbb{E}[|u_x|^2] = 2 \implies \mathbb{E}[E] = 1.0$, whereas $p_k^* u_{x,k} = -2\mathrm{j}\sin\phi_k$ is purely imaginary so $\mathbb{E}[\vec I_a] = \vec 0$ and $\psi = 1.0$—routing $100\%$ of two opposing talkers into diffuse decorrelators. Co-channel multi-source scenes require HOA or subspace parametric methods (spatial reassignment or COMEDIE covariance-eigenvalue diffuseness estimation, Epain &amp; Jin, 2016).</li>
+</ul>
+<p><a id="e14-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e14-06-one-step-bsm-magls-exact-recovery-and-monotonicity-verification" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9f747497ac">E14-06: One-Step BSM-MagLS Exact Recovery and Monotonicity Verification</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-06">Back to E14-06</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ul>
+<li><strong>(1) Exact one-step recovery</strong>: Matching the two-mic three-direction example in §14.6, zero-phase initialization gives $\vec w^{(1)} = [1, 0]^\top$ and $|\hat{\vec p}| = [1, 1, 1]^\top$, driving magnitude MSE to $0.0$ in one step (eliminating BSM-LS's broadside null and $(4 - 2\sqrt{2})/3 \approx 0.390524$ error).</li>
+<li><strong>(2) Coarse $Q = 12$ monotonicity check</strong>: Running <code>E14-06</code> in <code>chapter14_exercises</code> yields BSM-LS magnitude MSE $\approx 0.2441$, whereas $25$ BSM-MagLS iterations cut it to $\approx 0.00049$ (exact $0.000485$, $\le 0.34\ \mathrm{dB}$ peak deviation) while strictly satisfying $J^{(t+1)} - J^{(t)} \le 0$ at every step.</li>
+</ul>
+<p><a id="e14-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e14-07-directional-quadrature-weighting-vs-tikhonov-regularization-in-bsm" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-601982ae30">E14-07: Directional Quadrature Weighting vs. Tikhonov Regularization in BSM</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-07">Back to E14-07</a></li>
+</ul>
+<p><strong>Solution.</strong> Using array manifold $\mathbf A$ and normal matrix $\mathbf M_{\mathrm{reg}} = \mathbf A\mathbf W_\Omega\mathbf A^H + \varepsilon\mathbf I_M$:</p>
+<p>$$\begin{aligned}
+\mathbf A\mathbf W_\Omega\mathbf A^H
+&=\begin{bmatrix}6 & 4\\4 & 6\end{bmatrix},\\
+\mathbf A\mathbf W_\Omega\vec p_e^*
+&=\begin{bmatrix}-2 & -4\end{bmatrix}^\top.
+\end{aligned}$$</p>
+<p>(1) $\varepsilon = 0$ ($\det\mathbf M_{\mathrm{reg}} = 20$): $\vec w = [0.2, -0.8]^\top$, $\hat p_2 = -0.6$ ($|\hat p_2| = 0.6$, eliminating the null), $\|\vec w\|_2^2 = 0.68$. (2) $\varepsilon = 2.0$ ($\mathbf M_{\mathrm{reg}}$ diagonals $8, \det = 48$): $\vec w = [0, -0.5]^\top$, cutting $\|\vec w\|_2^2$ to $0.25$ ($4.35\ \mathrm{dB}$ less WNG amplification) with $|\hat p_2| = 0.5$.</p>
+<p><a id="e14-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e14-08-fine-trade-off-between-interaural-coherence-and-noise-reduction-via-reference-mixing-beta" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1c3cc93bba">E14-08: Fine Trade-Off Between Interaural Coherence and Noise Reduction via Reference Mixing $\beta$</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-08">Back to E14-08</a></li>
+</ul>
+<p><strong>Solution.</strong> From the symmetric binaural example in §14.7, pure BMVDR ($\beta = 0$) achieves $\sigma_{\mathrm{out}}^2 = 0.6$ ($+2.22\ \mathrm{dB}$ SNR gain) while collapsing background coherence to $\mathrm{IC}_{\mathrm{out}}(0) = 1.00000$.</p>
+<p>Imposing $(3 - 2\beta^2)/(3 + 2\beta^2) \le 1/2$ gives $6 - 4\beta^2 \le 3 + 2\beta^2$, i.e., $6\beta^2 \ge 3$ and $\beta \ge 1/\sqrt{2} \approx 0.707107$. At $\beta_{\min} = 1/\sqrt{2}$, $\sigma_{\mathrm{out}}^2 = 0.6 + 0.4(0.5) = 0.8$, holding $\mathrm{IC}_{\mathrm{out}} = 0.50000$ with distortionless target cues and $+0.9691\ \mathrm{dB}$ collaborative SNR gain.</p>
+<p><a id="e14-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e14-09-corcos-wind-coherence-vs-acoustic-diffuse-coherence-across-frequency" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-82600e0c8e">E14-09: Corcos Wind Coherence vs. Acoustic Diffuse Coherence Across Frequency</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-09">Back to E14-09</a></li>
+</ul>
+<p><strong>Solution.</strong> Substituting $\frac{2\pi d}{U_c} = 0.01\pi\ \mathrm{s}$ into Eq. (14-23):</p>
+<ul>
+<li>$100\ \mathrm{Hz}$: $\gamma_{\mathrm{wind}} = e^{-0.14\pi} \approx 0.64415$, $\gamma_{\mathrm{acoustic}} \approx 0.99987$;</li>
+<li>$250\ \mathrm{Hz}$: $\gamma_{\mathrm{wind}} = e^{-0.35\pi} \approx 0.33302$, $\gamma_{\mathrm{acoustic}} \approx 0.99921$;</li>
+<li>$500\ \mathrm{Hz}$: $\gamma_{\mathrm{wind}} = e^{-0.70\pi} \approx 0.11090$, $\gamma_{\mathrm{acoustic}} \approx 0.99686$;</li>
+<li>$1000\ \mathrm{Hz}$: $\gamma_{\mathrm{wind}} = e^{-1.40\pi} \approx 0.01230$, $\gamma_{\mathrm{acoustic}} \approx 0.98746$;</li>
+<li>$2000\ \mathrm{Hz}$: $\gamma_{\mathrm{wind}} = e^{-2.80\pi} \approx 0.00015$, $\gamma_{\mathrm{acoustic}} \approx 0.95042$.</li>
+</ul>
+<p>Above $500\ \mathrm{Hz}$, wind degenerates nearly to spatially white diagonal noise while ambient sound stays above $0.95$ up to $2\ \mathrm{kHz}$, making the cross-mic coherence gap a reliable physical discriminator between wind buffeting and far-field sound.</p>
+<p><a id="e14-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e14-10-cross-modal-mvdr-and-wiener-post-filtered-mmse-weights" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4f5f0ee873">E14-10: Cross-Modal MVDR and Wiener Post-Filtered MMSE Weights</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-10">Back to E14-10</a></li>
+</ul>
+<p><strong>Solution.</strong> Evaluating each frequency:</p>
+<ul>
+<li><strong>(1) $250\ \mathrm{Hz}$</strong>: Given $\mathrm{SINR}_{\mathrm{out}} = 100.25 = 401/4$, the scalar Wiener gain is $401/405 \approx 0.990123$, $\vec g_{\mathrm{MMSE}} = [1/405, 200/405]^\top$, and $\mathrm{MSE}_{\mathrm{MMSE}} = 4/405 \approx 0.009877$.</li>
+<li><strong>(2) $4000\ \mathrm{Hz}$</strong>: Given $\mathrm{SINR}_{\mathrm{out}} = 20.25 = 81/4$, the scalar Wiener gain is $81/85 \approx 0.952941$, $\vec g_{\mathrm{MMSE}} = [80/85, 10/85]^\top$, and $\mathrm{MSE}_{\mathrm{MMSE}} = 4/85 \approx 0.047059$.</li>
+<li><strong>(3) Naive inverse-EQ comparison</strong>: Multiplying a single in-ear mic by $1/0.1 = 10$ at $4000\ \mathrm{Hz}$ inflates self-noise variance from $0.04$ to $10^2 \times 0.04 = 4.0$ ($+20.00\ \mathrm{dB}$), which is $81\times$ higher than fused cross-modal MVDR residual noise variance ($4/81 \approx 0.04938$).</li>
+</ul>
+<p><a id="e14-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e14-11-hear-through-comb-notch-enumeration-and-phase-lag-ceiling" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bc819b47ac">E14-11: Hear-Through Comb-Notch Enumeration and Phase-Lag Ceiling</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-11">Back to E14-11</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ul>
+<li><strong>(1) Notch enumeration</strong>: From Eq. (14-27), $f_m = 250(2m + 1)\ \mathrm{Hz}$ for $m = 0..8$ gives $9$ notches: $250, 750, 1250, 1750, 2250, 2750, 3250, 3750, 4250\ \mathrm{Hz}$.</li>
+<li><strong>(2) Phase-lag limit</strong>: Enforcing $2\pi(2000)\tau_{\max} \le \pi/6$ yields $\tau_{\max} = 1/24000\ \mathrm{s} \approx 41.67\ \mu\mathrm{s}$, where combined amplitude stays at $2\cos 15^\circ \approx 1.9319$ with no destructive dip.</li>
+</ul>
+<p><a id="e14-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e14-12-ultra-low-power-compute-sram-and-frame-cadence-budgets" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fd69ed1590">E14-12: Ultra-Low-Power Compute, SRAM, and Frame-Cadence Budgets</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-12">Back to E14-12</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ul>
+<li>(1) Uplink analysis window is $256 / 16000 = 16.0\ \mathrm{ms}$ and steady frame hop cadence is $H / f_s = 128 / 16000 = 8.0\ \mathrm{ms}$. Per <a href="../../10_engineering-practice.html#sec-10-4-2">Chapter 10, §10.4.2 Eq. (10-18)</a>, the RTF denominator uses the $8.0\ \mathrm{ms}$ new-audio hop rather than the $16.0\ \mathrm{ms}$ window. Non-negative bins equal $256/2 + 1 = 129$; storing one $3 \times 3$ <code>complex64</code> ($8$-byte) covariance per bin takes $129 \times 9 \times 8 = 9288$ bytes ($18576$ bytes in <code>complex128</code>).</li>
+<li>(2) Single-sample period at $96\ \mathrm{kHz}$ is $10^6 / 96000 \approx 10.417\ \mu\mathrm{s}$, requiring $96000 \times 16 = 1.536 \times 10^6\ \mathrm{MAC/s}$ ($\approx 1.54\ \mathrm{MMAC/s}$) per ear—easily sustained by a milliwatt-class hardware filter coprocessor.</li>
+</ul>
+<p><a id="e14-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e14-13-three-tier-reconciliation-across-all-six-wearable-synthetic-wavs" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-714c5a7b78">E14-13: Three-Tier Reconciliation Across All Six Wearable Synthetic WAVs</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-13">Back to E14-13</a></li>
+</ul>
+<p><strong>Solution.</strong> Over the $28800$-sample integer-cycle steady window:</p>
+<ul>
+<li>Outer wind Ch 0: analytical &amp; float $= 0.020 + 0.00025 = 0.020250$, 16-bit PCM $\approx 0.020250$ ($\mathrm{NMSE} \approx 2.025$);</li>
+<li>Naive inverse-EQ in-ear: zero target distortion, $100\times$ high-frequency noise boost gives analytical &amp; float $= 0.00005 + 0.020 = 0.020050$, 16-bit PCM $\approx 0.020049$ ($\mathrm{NMSE} \approx 2.005$);</li>
+<li>Cross-modal MVDR fused: analytical &amp; float $= 0.005/100.25 + 0.005/20.25 \approx 0.00029679$, 16-bit PCM $\approx 0.00029680$ ($\mathrm{NMSE} \approx 0.02968$, $> 67\times$ lower than single-modality);</li>
+<li>Hear-Through $2\ \mathrm{ms}$ comb: infinite steady-state analytical $= 0.005 + 0.005 = 0.010000$, causal finite-window <code>float64</code> sits $\approx 7.83 \times 10^{-9}$ lower, and 16-bit PCM reads $\approx 0.010001$ ($\mathrm{NMSE} \approx 1.00011$). That tiny delta arises because the causal delayed copy at $n \in [1600, 1632)$ reads $n - 32 \in [1568, 1600)$ at the top of the raised-cosine fade-in ramp ($0.999013 \to 1.0$), clearly separating infinite steady-state formulas from finite causal boundaries.</li>
+</ul>
+<p><a id="e14-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e14-14-first-order-ambisonic-energy-vector-maxtext-r_e-decoding-and-sidelobe-suppression" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3652b73e43">E14-14: First-Order Ambisonic Energy-Vector ($\max\text{-}r_E$) Decoding and Sidelobe Suppression</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-14">Back to E14-14</a></li>
+</ul>
+<p><strong>Solution.</strong> (1) On a $D \in \{2, 3\}$ spherical 3-design, $\vec n_s$ satisfies $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s) = 0$, $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 = L / D$, and $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$.</p>
+<p>Squaring $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ and summing cancels the linear cross-term, leaving $\sum_\ell d_\ell^2 = (1 + D g_1^2)/L$ independent of $\vec n_s$. Likewise $\sum_\ell d_\ell^2\vec u_\ell$ cancels zeroth- and second-order odd terms to leave $\frac{2g_1}{L}\vec n_s$; dividing and canceling $1/L$ yields:</p>
+<p>$$\begin{aligned}
+d_\ell(\vec n_s)
+&=\frac{1}{L}\bigl(1+D\,g_1\,\vec u_\ell^\top\vec n_s\bigr),\\
+\vec r_E
+&=\frac{\sum_{\ell=1}^L d_\ell^2\vec u_\ell}
+{\sum_{\ell=1}^L d_\ell^2}
+=\frac{2g_1}{1+D\,g_1^2}\,\vec n_s.
+\end{aligned}\tag{14-29}$$</p>
+<p>Differentiating $f(g_1) = 2g_1 / (1 + Dg_1^2)$ sets $2(1 - D g_1^2) = 0$, giving $g_1^{\star} = 1 / \sqrt{D}$. Thus 2D rings ($D = 2$) follow the positive root of Chebyshev polynomial $T_2(g_1) = 2g_1^2 - 1 = 0$ ($1/\sqrt{2} \approx 0.707107$), while 3D spheres ($D = 3$) follow the positive root of Legendre polynomial $P_2(g_1) = \frac{1}{2}(3g_1^2 - 1) = 0$ ($1/\sqrt{3} \approx 0.577350$); do not interchange the two.</p>
+<p>(2) Evaluating at $\vec n_s = [1, 0, 0]^\top$ (matching the companion Ambisonic decoding kernel and <code>E14-14</code>):</p>
+<ul>
+<li><strong>2D Regular Hexagon ($D = 2, L = 6$)</strong>: Basic ($g_1 = 1$) gives $\|\vec r_E\|_2 = 2/3 \approx 0.666667$ and rear gain $-1/6 \approx -0.166667$; $\max\text{-}r_E$ ($g_1 = 1/\sqrt{2}$) raises $\|\vec r_E\|_2$ to $1/\sqrt{2} \approx 0.707107$ (energy spread $2\arccos\|\vec r_E\|_2 = 90.00^\circ$), lowers rear gain to $(1 - \sqrt{2})/6 \approx -0.069036$, and yields rear feed power $7.66\ \mathrm{dB}$ below Basic; in-phase ($g_1 = 0.5$) zeroes rear gain while keeping $\|\vec r_E\|_2 = 2/3$.</li>
+<li><strong>3D Regular Octahedron ($D = 3, L = 6$)</strong>: Basic ($g_1 = 1$) gives $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$, $\|\vec r_E\|_2 = 0.500000$, and a $-1/3$ rear lobe; 3D $\max\text{-}r_E$ ($g_1 = 1/\sqrt{3}$) lifts $\|\vec r_E\|_2$ to $1/\sqrt{3} \approx 0.577350$, cuts rear gain to $(1 - \sqrt{3})/6 \approx -0.122008$, with rear feed power $8.73\ \mathrm{dB}$ below Basic; 3D in-phase ($g_1 = 1/3$) gives non-negative $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$, with zero rear feed and $\|\vec r_E\|_2=0.5$.</li>
+</ul>
+<p><a id="e14-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e14-15-sofa-binaural-coordinate-conventions-and-head-tracking-latency-bounds" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-57d2001b55">E14-15: SOFA Binaural Coordinate Conventions and Head-Tracking Latency Bounds</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-15">Back to E14-15</a></li>
+</ul>
+<p><strong>Solution.</strong> (1) Substituting $\theta = 30^\circ$ ($\cos 30^\circ = \sqrt{3}/2$), $\phi = 45^\circ$ ($\cos 45^\circ = \sin 45^\circ = \sqrt{2}/2$), and $r = 3/2\ \mathrm{m}$ yields exact Cartesian coordinates $[3\sqrt{6}/8, 3\sqrt{2}/8, 3\sqrt{2}/4]^\top \approx [0.918559, 0.530330, 1.060660]^\top\ \mathrm{m}$ (norm $= 1.5\ \mathrm{m}$).</p>
+<p>Under default pose, left-ear axis $\vec v_{\mathrm{up}} \times \vec v_{\mathrm{view}}$ points along $+y$, mapping valid spherical ears to Left $[0, +0.09, 0]^\top\ \mathrm{m}$ and Right $[0, -0.09, 0]^\top\ \mathrm{m}$ (a head yaw does not re-project local ear coordinates onto the global left axis). Omitting <code>Type = "spherical"</code> misreads $90^\circ$ as $x = +90\ \mathrm{m}$, whereas $y_{\mathrm{L}} = -0.09\ \mathrm{m} \lt  0$ mirror-swaps left/right ITD &amp; ILD (detected by <code>audit_sofa_simple_freefield_geometry</code> via local ear-sign, symmetry, and head-radius heuristics).</p>
+<p>(2) Let lag $\tau_{\mathrm{lag}}$ induce azimuth offset $\delta = \Delta\theta_{\mathrm{lag}} \in [0, \pi]$. Under pure yaw, $W$ and $Z$ stay invariant while the squared horizontal dipole difference expands as:</p>
+<p>$$\begin{aligned}
+\|\vec b_{\mathrm{lag}}-\vec b_{\mathrm{ideal}}\|_2^2
+&=|p|^2\cos^2\phi\bigl[(\cos(\theta-\delta)-\cos\theta)^2\\
+&\quad+(\sin(\theta-\delta)-\sin\theta)^2\bigr]\\
+&=|p|^2\cos^2\phi\,(2-2\cos\delta)\\
+&=4|p|^2\cos^2\phi\,\sin^2(\delta/2).
+\end{aligned}$$</p>
+<p>Taking the square root gives:</p>
+<p>$$\begin{aligned}
+\Delta\theta_{\mathrm{lag}}
+&=|\dot\theta_{\mathrm{yaw}}|\,\tau_{\mathrm{lag}},\\
+\|\vec b_{\mathrm{lag}}-\vec b_{\mathrm{ideal}}\|_2
+&=2|p|\cos\phi\,\sin(\Delta\theta_{\mathrm{lag}}/2).
+\end{aligned}\tag{14-30}$$</p>
+<p>At $\dot\theta_{\mathrm{yaw}} = 180^\circ/\mathrm{s}$ ($\lvert p\rvert = 1, \phi = 0^\circ$):</p>
+<ul>
+<li><strong>Low-latency link ($\tau_{\mathrm{lag}} = 20\ \mathrm{ms}$)</strong>: $\Delta\theta_{\mathrm{lag}} = 3.60^\circ$ (chord $2\sin 1.80^\circ \approx 0.062822$), slightly above static frontal MAA ($\approx 1^\circ$–$2^\circ$) yet safely inside dynamic MAMA ($\approx 4^\circ$–$6^\circ$) during rapid turns;</li>
+<li><strong>Buffered wireless link ($\tau_{\mathrm{lag}} = 80\ \mathrm{ms}$)</strong>: $\Delta\theta_{\mathrm{lag}} = 14.40^\circ$ (chord $\approx 0.250666$), exceeding static MAA sevenfold and visibly dragging world-locked images;</li>
+<li><strong>Linear lookahead ($\hat\tau = 65\ \mathrm{ms}$)</strong>: cuts steady-turn lag to $\lvert 80 - 65\rvert = 15\ \mathrm{ms}$ ($2.70^\circ$, chord $\approx 0.047120$), but a sudden stop incurs $\lvert\dot\theta_{\mathrm{yaw}}\rvert\hat\tau = 11.70^\circ$ reverse overshoot—motivating $20$–$40\ \mathrm{ms}$ horizons with angular-acceleration damping.</li>
+</ul>
+<p><a id="e14-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e14-16-rigid-sphere-higher-order-ambisonics-n_mathrmsh2-9-channel-vs-n_mathrmsh1-4-channel-radial-mode-boost-and-low-frequency-wng-amplification" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6f6d671449">E14-16: Rigid-Sphere Higher-Order Ambisonics ($N_{\mathrm{sh}}=2$, 9-Channel vs. $N_{\mathrm{sh}}=1$, 4-Channel) Radial Mode Boost and Low-Frequency WNG Amplification</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../14_spatial-wearable-arrays.html#e14-16">Back to E14-16</a></li>
+</ul>
+<p><strong>Solution.</strong> (1) From $f = \kappa R \cdot c / (2\pi R)$, $\kappa R \in \{0.2, 0.5, 1.0\}$ map to $f \approx 259.95, 649.88, 1299.77\ \mathrm{Hz}$. Expanding the derivatives of $h_l^{(2)}(x)$ yields exact rational identities ($x = \kappa R$):</p>
+<p>$$\begin{aligned}
+\frac{1}{\lvert b_0^{\mathrm{rigid}}(x)\rvert^2}
+&=1+x^2,\qquad
+\frac{1}{\lvert b_1^{\mathrm{rigid}}(x)\rvert^2}
+=\frac{4}{x^2}+x^2,\\
+\frac{1}{\lvert b_2^{\mathrm{rigid}}(x)\rvert^2}
+&=\frac{81}{x^4}+\frac{9}{x^2}-2+x^2.
+\end{aligned}$$</p>
+<p>Retaining leading terms for $x \ll 1$ gives $\lvert b_1^{\mathrm{rigid}}(x)\rvert \approx x/2$ ($+20\ \mathrm{dB/dec}$ inverse boost) and $\lvert b_2^{\mathrm{rigid}}(x)\rvert \approx x^2/9$ ($+40\ \mathrm{dB/dec}$). By AM–GM, the Tikhonov filter obeys $\lvert d_l\rvert \le \frac{1}{2\varepsilon_{\mathrm{reg}}} = 10$ ($+20.00\ \mathrm{dB}$, attained at $\lvert b_l\rvert = \varepsilon_{\mathrm{reg}}$). Evaluating all operating points (<code>E14-16</code>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (() / Order (Channels))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">$\kappa R$ ($f$)</th>
+<th scope="col">Order $l$ (Channels)</th>
+<th scope="col" style="text-align: right;">$\lvert b_l^{\mathrm{rigid}}\rvert$</th>
+<th scope="col" style="text-align: right;">Unreg Boost (dB)</th>
+<th scope="col" style="text-align: right;">Reg Gain $\lvert d_l\rvert$ (dB)</th>
+<th scope="col" style="text-align: right;">Retained Response $h_l^{\mathrm{reg}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0.2$ ($259.95\ \mathrm{Hz}$)</td>
+<td>$l=0$ ($1$)</td>
+<td style="text-align: right;">$0.980581$</td>
+<td style="text-align: right;">$+0.17$</td>
+<td style="text-align: right;">$+0.15$</td>
+<td style="text-align: right;">$0.9974$</td>
+</tr>
+<tr>
+<td>$0.2$ ($259.95\ \mathrm{Hz}$)</td>
+<td>$l=1$ ($3$)</td>
+<td style="text-align: right;">$0.099980$</td>
+<td style="text-align: right;">$+20.00$</td>
+<td style="text-align: right;">$+18.06$</td>
+<td style="text-align: right;">$0.7999$</td>
+</tr>
+<tr>
+<td>$0.2$ ($259.95\ \mathrm{Hz}$)</td>
+<td>$l=2$ ($5$)</td>
+<td style="text-align: right;">$0.004435$</td>
+<td style="text-align: right;">$+47.06$</td>
+<td style="text-align: right;">$+4.91$</td>
+<td style="text-align: right;">$0.0078$</td>
+</tr>
+<tr>
+<td>$0.5$ ($649.88\ \mathrm{Hz}$)</td>
+<td>$l=0$ ($1$)</td>
+<td style="text-align: right;">$0.894427$</td>
+<td style="text-align: right;">$+0.97$</td>
+<td style="text-align: right;">$+0.94$</td>
+<td style="text-align: right;">$0.9969$</td>
+</tr>
+<tr>
+<td>$0.5$ ($649.88\ \mathrm{Hz}$)</td>
+<td>$l=1$ ($3$)</td>
+<td style="text-align: right;">$0.248069$</td>
+<td style="text-align: right;">$+12.11$</td>
+<td style="text-align: right;">$+11.76$</td>
+<td style="text-align: right;">$0.9610$</td>
+</tr>
+<tr>
+<td>$0.5$ ($649.88\ \mathrm{Hz}$)</td>
+<td>$l=2$ ($5$)</td>
+<td style="text-align: right;">$0.027418$</td>
+<td style="text-align: right;">$+31.24$</td>
+<td style="text-align: right;">$+18.52$</td>
+<td style="text-align: right;">$0.2312$</td>
+</tr>
+<tr>
+<td>$1.0$ ($1299.77\ \mathrm{Hz}$)</td>
+<td>$l=0$ ($1$)</td>
+<td style="text-align: right;">$0.707107$</td>
+<td style="text-align: right;">$+3.01$</td>
+<td style="text-align: right;">$+2.97$</td>
+<td style="text-align: right;">$0.9950$</td>
+</tr>
+<tr>
+<td>$1.0$ ($1299.77\ \mathrm{Hz}$)</td>
+<td>$l=1$ ($3$)</td>
+<td style="text-align: right;">$0.447214$</td>
+<td style="text-align: right;">$+6.99$</td>
+<td style="text-align: right;">$+6.88$</td>
+<td style="text-align: right;">$0.9877$</td>
+</tr>
+<tr>
+<td>$1.0$ ($1299.77\ \mathrm{Hz}$)</td>
+<td>$l=2$ ($5$)</td>
+<td style="text-align: right;">$0.106000$</td>
+<td style="text-align: right;">$+19.49$</td>
+<td style="text-align: right;">$+17.75$</td>
+<td style="text-align: right;">$0.8180$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Stepping from $\kappa R = 0.5$ down to $0.2$ ($0.3979\ \mathrm{dec}$), unregularized boost climbs by $7.89\ \mathrm{dB}$ ($19.84\ \mathrm{dB/dec}$) for $l = 1$ and $15.82\ \mathrm{dB}$ ($39.76\ \mathrm{dB/dec}$) for $l = 2$. At $\kappa R = 1.0$, $\lvert b_0\rvert = 1/\sqrt{2}$, $\lvert b_1\rvert = 1/\sqrt{5}$, and $\lvert b_2\rvert = 1/\sqrt{89}$; at $260\ \mathrm{Hz}$, unregularized $l = 2$ gain explodes to $225.50\times$ ($+47.06\ \mathrm{dB}$).</p>
+<p>(2) Across $Q$ uniform spherical capsules forming a spherical $2N_{\mathrm{sh}}$-design, mean N3D channel white-noise gain and $N_{\mathrm{sh}}$-th-order PWD beamformer WNG satisfy:</p>
+<p>$$\begin{aligned}
+\bar{G}_{\mathrm{noise}}^{(N_{\mathrm{sh}})}
+&=\frac{1}{(N_{\mathrm{sh}}+1)^2}\sum_{l=0}^{N_{\mathrm{sh}}}(2l+1)\,\lvert d_l\rvert^2,\\
+\frac{\mathrm{WNG}^{(N_{\mathrm{sh}})}}{Q}
+&=\frac{\bigl(\sum_{l=0}^{N_{\mathrm{sh}}}(2l+1)\,d_l b_l^{\mathrm{rigid}}\bigr)^2}
+{\sum_{l=0}^{N_{\mathrm{sh}}}(2l+1)\,\lvert d_l\rvert^2}.
+\end{aligned}$$</p>
+<p>Comparing $N_{\mathrm{sh}} = 1$ ($4$ ch) vs. $N_{\mathrm{sh}} = 2$ ($9$ ch) without regularization and at $\varepsilon_{\mathrm{reg}} = 0.05$ ($Q = 32$ in parentheses):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Order (Ch) / Unreg () (dB))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">$\kappa R$</th>
+<th scope="col">Order (Ch)</th>
+<th scope="col" style="text-align: right;">Unreg $\mathrm{WNG}/Q$ ($Q=32$) (dB)</th>
+<th scope="col" style="text-align: right;">Reg $\mathrm{WNG}/Q$ ($Q=32$) (dB)</th>
+<th scope="col" style="text-align: right;">Unreg Mean Ch Noise $\bar{G}_{\mathrm{noise}}$ (dB)</th>
+<th scope="col" style="text-align: right;">Reg Mean Ch Noise $\bar{G}_{\mathrm{noise}}$ (dB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0.2$</td>
+<td>$N_{\mathrm{sh}}=1$ ($4$)</td>
+<td style="text-align: right;">$-12.75$ ($+2.30$)</td>
+<td style="text-align: right;">$-12.23$ ($+2.82$)</td>
+<td style="text-align: right;">$+18.77$</td>
+<td style="text-align: right;">$+16.84$</td>
+</tr>
+<tr>
+<td>$0.2$</td>
+<td>$N_{\mathrm{sh}}=2$ ($9$)</td>
+<td style="text-align: right;">$-34.97$ ($-19.92$)</td>
+<td style="text-align: right;">$-12.47$ ($+2.58$)</td>
+<td style="text-align: right;">$+44.52$</td>
+<td style="text-align: right;">$+13.65$</td>
+</tr>
+<tr>
+<td>$0.5$</td>
+<td>$N_{\mathrm{sh}}=1$ ($4$)</td>
+<td style="text-align: right;">$-4.95$ ($+10.10$)</td>
+<td style="text-align: right;">$-4.88$ ($+10.18$)</td>
+<td style="text-align: right;">$+10.97$</td>
+<td style="text-align: right;">$+10.63$</td>
+</tr>
+<tr>
+<td>$0.5$</td>
+<td>$N_{\mathrm{sh}}=2$ ($9$)</td>
+<td style="text-align: right;">$-19.18$ ($-4.13$)</td>
+<td style="text-align: right;">$-12.00$ ($+3.05$)</td>
+<td style="text-align: right;">$+28.72$</td>
+<td style="text-align: right;">$+16.50$</td>
+</tr>
+<tr>
+<td>$1.0$</td>
+<td>$N_{\mathrm{sh}}=1$ ($4$)</td>
+<td style="text-align: right;">$-0.26$ ($+14.79$)</td>
+<td style="text-align: right;">$-0.25$ ($+14.80$)</td>
+<td style="text-align: right;">$+6.28$</td>
+<td style="text-align: right;">$+6.18$</td>
+</tr>
+<tr>
+<td>$1.0$</td>
+<td>$N_{\mathrm{sh}}=2$ ($9$)</td>
+<td style="text-align: right;">$-7.56$ ($+7.49$)</td>
+<td style="text-align: right;">$-6.86$ ($+8.19$)</td>
+<td style="text-align: right;">$+17.10$</td>
+<td style="text-align: right;">$+15.43$</td>
+</tr>
+</tbody>
+</table></div>
+<p>At $\kappa R = 0.2$ ($260\ \mathrm{Hz}$), unregularized $N_{\mathrm{sh}} = 2$ drops $32$-capsule WNG by $22.22\ \mathrm{dB}$ from $+2.30\ \mathrm{dB}$ ($N_{\mathrm{sh}} = 1$) down to $-19.92\ \mathrm{dB}$ (mean channel noise $+44.52\ \mathrm{dB}$).</p>
+<p>Applying $\varepsilon_{\mathrm{reg}} = 0.05$ automatically folds $l = 2$ gain back to $+4.91\ \mathrm{dB}$ ($h_2^{\mathrm{reg}} = 0.0078$), recovering $+22.50\ \mathrm{dB}$ of WNG to $+2.58\ \mathrm{dB}$ (mean channel noise $+13.65\ \mathrm{dB}$) so the encoder smoothly behaves like $N_{\mathrm{sh}} = 1$. Moving upward through $\kappa R = 0.5$ ($650\ \mathrm{Hz}$, $h_2^{\mathrm{reg}} = 0.2312$, $+7.18\ \mathrm{dB}$ recovery) to $\kappa R = 1.0$ ($1300\ \mathrm{Hz}$) cleanly unlocks full second-order resolution ($h_2^{\mathrm{reg}} = 0.8180$, $\mathrm{WNG}_{Q=32} = +8.19\ \mathrm{dB}$).</p><div class="pn"><span><a href="ch13.html" title="Chapter 13 · Distributed Arrays Solutions">← Previous</a></span><span><a href="ch15.html" title="Chapter 15 · Target Extraction &amp; Diarization Solutions">Next →</a></span></div>
+<footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e14-01","e14-01"],["e14-02","e14-02"],["e14-03","e14-03"],["e14-04","e14-04"],["e14-05","e14-05"],["e14-06","e14-06"],["e14-07","e14-07"],["e14-08","e14-08"],["e14-09","e14-09"],["e14-10","e14-10"],["e14-11","e14-11"],["e14-12","e14-12"],["e14-13","e14-13"],["e14-14","e14-14"],["e14-15","e14-15"],["e14-16","e14-16"],["sec-u-1c3cc93bba","sec-u-bfb7be7dca"],["sec-u-2c82aedf10","sec-u-35446fa80c"],["sec-u-3652b73e43","sec-u-52f6b499cb"],["sec-u-4f5f0ee873","sec-u-b498770aad"],["sec-u-57d2001b55","sec-u-66209d9215"],["sec-u-601982ae30","sec-u-b6d6b23c09"],["sec-u-6f6d671449","sec-u-2f9264472d"],["sec-u-714c5a7b78","sec-u-4ed81e38ff"],["sec-u-80b9c5da6e","sec-u-4c5978313a"],["sec-u-82600e0c8e","sec-u-e47db953e2"],["sec-u-9cb1575955","sec-u-922936cd4d"],["sec-u-9f747497ac","sec-u-c5f9a35654"],["sec-u-bc819b47ac","sec-u-40f9972c5d"],["sec-u-d6950dc14c","sec-u-aaed61c801"],["sec-u-f755717e44","sec-u-6b1501756c"],["sec-u-f9ab6b5d81","sec-u-a6c1c68b18"],["sec-u-fa102aaf74","sec-u-327e074871"],["sec-u-fd69ed1590","sec-u-8463384ecc"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_en.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

@@ -1,0 +1,1319 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="solutions/exercises/ch09" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chapter 9 · Source Tracking Solutions: Solution. With F=beginbmatrix1&amp;0.1\\0&amp;1endbmatrix, angle advances 5× 0.1=0.5° per step to [30.5, 5]top and [31.0, 5]top…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Chapter 9 · Source Tracking Solutions · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="solutions/exercises/ch09" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 9 · Source Tracking Solutions</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/solutions/exercises/ch09.html" data-lang-peer="../../../site/solutions/exercises/ch09.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="../index.html">Standalone Solutions & Troubleshooting Library</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a></div>
+<div class="chap"><a href="ch00.html">Chapter 0 · Math Foundations Solutions</a></div>
+<div class="chap"><a href="ch01.html">Chapter 1 · Problem Definition Solutions</a></div>
+<div class="chap"><a href="ch02.html">Chapter 2 · Signal Model Solutions</a></div>
+<div class="chap"><a href="ch03.html">Chapter 3 · Array Geometry Solutions</a></div>
+<div class="chap"><a href="ch04.html">Chapter 4 · DOA Estimation Solutions</a></div>
+<div class="chap"><a href="ch05.html">Chapter 5 · Beamforming Solutions</a></div>
+<div class="chap"><a href="ch06.html">Chapter 6 · AEC Solutions</a></div>
+<div class="chap"><a href="ch07.html">Chapter 7 · WPE Dereverberation Solutions</a></div>
+<div class="chap"><a href="ch08.html">Chapter 8 · Speech Separation Solutions</a></div>
+<div class="chap cur" aria-current="page">Chapter 9 · Source Tracking Solutions</div>
+<ul>
+<li><a href="ch09.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-fa4505e1df">E09-01: Switching Units from "Per Frame" to "Per Second"</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-0162035ce2">E09-02: Which Way Should the State Update Across ±180°?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-ae3f85ebc1">E09-03: Effective Sample Size and Systematic Resampling CDF Indices</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-b2f5362ac8">E09-04: Both Are Called "White Noise"—Why Do Their $Q$ Matrices Differ?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-3cf0c9a58d">E09-05: How Does Circular Innovation Wrapping Affect NIS Gating?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-8e78e7e92c">E09-06: At a Crossing, Why Can Set Positions Be Exact While Track Identities Swap?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-59b600d6fa">E09-07: Why Must Sequential Particle Updates Multiply by Previous Weights?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-7857ea7460">E09-08: publishtime Is Not statetime</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-26740268b7">E09-09: Why Can't IMM Just Average the Variances of Its Two Models?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-cfc2ed57b7">E09-10: Single-Step EKF Update Under Bearings-Only Azimuth</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-1229aecde6">E09-11: What the Unscented Transform Can—and Cannot—Recover</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-2e201cc774">E09-12: Circular Mean, Antipodal Ambiguity, and Positive Prior Support</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-375113447a">E09-13: PHD Cardinality Variance and Single-Bernoulli Empty-Measurement Existence Updating</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-745876ac2d">E09-14: Normalization Differences and Metric Boundaries Between OSPA and GOSPA</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-7d137d9d8d">E09-15: Fixed-Lag RTS Smoothing and Out-of-Sequence Measurement Fusion on a Random Walk</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-4c4d1f2bd3">E09-16: Timestamps and Scoring Denominators on the Disk Two-Mic PCM Waveform Pipeline</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-1959e024fe">E09-17: Two Information Boundaries of Figure 56—Correlated Measurements and Bearings-Only Scale Ambiguity</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-64223b3ef7">E09-18: Complete Log-Likelihood and Consecutive-Dropout IMM Recursion</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-f7bf729da4">E09-19: Half-Sample Integer Tick Clock and 2-Frame Retirement Shift on Two-Mic PCM</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-0de40a765f">E09-20: 3-D Pose Transformation, Tangent-Plane Projection, and Spherical vMF Updating</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-a999d42fe6">E09-21: On-Device Loudspeaker Residual-Echo Clutter Sector Gating</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-1c0e2232b7">E09-22: Audio-Visual Lag Retrodiction, Camera FOV Blind Spots, and Identity Metrics</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-0aa2ddfa14">E09-23: JPDA Marginal Association Probabilities vs. Hard GNN Assignment on Symmetric Crossing Tracks</a></li>
+</ul>
+<div class="chap"><a href="ch10.html">Chapter 10 · Engineering Practice Solutions</a></div>
+<div class="chap"><a href="ch11.html">Chapter 11 · Selection Guide Solutions</a></div>
+<div class="chap"><a href="ch12.html">Chapter 12 · Acoustic Imaging Solutions</a></div>
+<div class="chap"><a href="ch13.html">Chapter 13 · Distributed Arrays Solutions</a></div>
+<div class="chap"><a href="ch14.html">Chapter 14 · Spatial & Wearable Solutions</a></div>
+<div class="chap"><a href="ch15.html">Chapter 15 · Target Extraction & Diarization Solutions</a></div>
+<div class="chap"><a href="ch16.html">Chapter 16 · Appendix A Solutions</a></div>
+<div class="chap"><a href="ch17.html">Chapter 17 · Appendix B Solutions</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">Advanced Deep Dives & Math Toolbox</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="ch09.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-fa4505e1df">E09-01: Switching Units from "Per Frame" to "Per Second"</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-0162035ce2">E09-02: Which Way Should the State Update Across ±180°?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-ae3f85ebc1">E09-03: Effective Sample Size and Systematic Resampling CDF Indices</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-b2f5362ac8">E09-04: Both Are Called "White Noise"—Why Do Their $Q$ Matrices Differ?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-3cf0c9a58d">E09-05: How Does Circular Innovation Wrapping Affect NIS Gating?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-8e78e7e92c">E09-06: At a Crossing, Why Can Set Positions Be Exact While Track Identities Swap?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-59b600d6fa">E09-07: Why Must Sequential Particle Updates Multiply by Previous Weights?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-7857ea7460">E09-08: publishtime Is Not statetime</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-26740268b7">E09-09: Why Can't IMM Just Average the Variances of Its Two Models?</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-cfc2ed57b7">E09-10: Single-Step EKF Update Under Bearings-Only Azimuth</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-1229aecde6">E09-11: What the Unscented Transform Can—and Cannot—Recover</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-2e201cc774">E09-12: Circular Mean, Antipodal Ambiguity, and Positive Prior Support</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-375113447a">E09-13: PHD Cardinality Variance and Single-Bernoulli Empty-Measurement Existence Updating</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-745876ac2d">E09-14: Normalization Differences and Metric Boundaries Between OSPA and GOSPA</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-7d137d9d8d">E09-15: Fixed-Lag RTS Smoothing and Out-of-Sequence Measurement Fusion on a Random Walk</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-4c4d1f2bd3">E09-16: Timestamps and Scoring Denominators on the Disk Two-Mic PCM Waveform Pipeline</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-1959e024fe">E09-17: Two Information Boundaries of Figure 56—Correlated Measurements and Bearings-Only Scale Ambiguity</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-64223b3ef7">E09-18: Complete Log-Likelihood and Consecutive-Dropout IMM Recursion</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-f7bf729da4">E09-19: Half-Sample Integer Tick Clock and 2-Frame Retirement Shift on Two-Mic PCM</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-0de40a765f">E09-20: 3-D Pose Transformation, Tangent-Plane Projection, and Spherical vMF Updating</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-a999d42fe6">E09-21: On-Device Loudspeaker Residual-Echo Clutter Sector Gating</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-1c0e2232b7">E09-22: Audio-Visual Lag Retrodiction, Camera FOV Blind Spots, and Identity Metrics</a></li>
+<li>&nbsp;&nbsp;<a href="ch09.html#sec-u-0aa2ddfa14">E09-23: JPDA Marginal Association Probabilities vs. Hard GNN Assignment on Symmetric Crossing Tracks</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="chapter-9-source-tracking--exercise-solutions-e09-01e09-23" class="anchor-alias" aria-hidden="true"></span><span id="chapter-9-source-tracking-exercise-solutions-e09-01e09-23" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-23373d6f7d">Chapter 9: Source Tracking — Exercise Solutions (E09-01–E09-23)</h1>
+<blockquote>
+<p>This file collects complete derivations, numerical checks, and failure-boundary notes for all <strong>23 exercises</strong> in <a href="../../09_source-tracking.html">Chapter 9: Source Tracking</a>. Back to <a href="../index.html">Solutions Volume Index</a> | Open <a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="quick-exercise-index" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2c82aedf10">Quick Exercise Index</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (ID / Topic)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Topic</th>
+<th scope="col">Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E09-01</code></td>
+<td>Switching Units from "Per Frame" to "Per Second"</td>
+<td><a href="#e09-01">Solution</a> | <a href="../../09_source-tracking.html#e09-01">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-02</code></td>
+<td>Which Way Should the State Update Across ±180°?</td>
+<td><a href="#e09-02">Solution</a> | <a href="../../09_source-tracking.html#e09-02">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-03</code></td>
+<td>Effective Sample Size and Systematic Resampling CDF Indices</td>
+<td><a href="#e09-03">Solution</a> | <a href="../../09_source-tracking.html#e09-03">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-04</code></td>
+<td>Both Are Called "White Noise"—Why Do Their $Q$ Matrices Differ?</td>
+<td><a href="#e09-04">Solution</a> | <a href="../../09_source-tracking.html#e09-04">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-05</code></td>
+<td>How Does Circular Innovation Wrapping Affect NIS Gating?</td>
+<td><a href="#e09-05">Solution</a> | <a href="../../09_source-tracking.html#e09-05">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-06</code></td>
+<td>At a Crossing, Why Can Set Positions Be Exact While Track Identities Swap?</td>
+<td><a href="#e09-06">Solution</a> | <a href="../../09_source-tracking.html#e09-06">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-07</code></td>
+<td>Why Must Sequential Particle Updates Multiply by Previous Weights?</td>
+<td><a href="#e09-07">Solution</a> | <a href="../../09_source-tracking.html#e09-07">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-08</code></td>
+<td><code>publish_time</code> Is Not <code>state_time</code></td>
+<td><a href="#e09-08">Solution</a> | <a href="../../09_source-tracking.html#e09-08">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-09</code></td>
+<td>Why Can't IMM Just Average the Variances of Its Two Models?</td>
+<td><a href="#e09-09">Solution</a> | <a href="../../09_source-tracking.html#e09-09">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-10</code></td>
+<td>Single-Step EKF Update Under Bearings-Only Azimuth</td>
+<td><a href="#e09-10">Solution</a> | <a href="../../09_source-tracking.html#e09-10">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-11</code></td>
+<td>What the Unscented Transform Can—and Cannot—Recover</td>
+<td><a href="#e09-11">Solution</a> | <a href="../../09_source-tracking.html#e09-11">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-12</code></td>
+<td>Circular Mean, Antipodal Ambiguity, and Positive Prior Support</td>
+<td><a href="#e09-12">Solution</a> | <a href="../../09_source-tracking.html#e09-12">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-13</code></td>
+<td>PHD Cardinality Variance and Single-Bernoulli Empty-Measurement Existence Updating</td>
+<td><a href="#e09-13">Solution</a> | <a href="../../09_source-tracking.html#e09-13">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-14</code></td>
+<td>Normalization Differences and Metric Boundaries Between OSPA and GOSPA</td>
+<td><a href="#e09-14">Solution</a> | <a href="../../09_source-tracking.html#e09-14">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-15</code></td>
+<td>Fixed-Lag RTS Smoothing and Out-of-Sequence Measurement Fusion on a Random Walk</td>
+<td><a href="#e09-15">Solution</a> | <a href="../../09_source-tracking.html#e09-15">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-16</code></td>
+<td>Timestamps and Scoring Denominators on the Disk Two-Mic PCM Waveform Pipeline</td>
+<td><a href="#e09-16">Solution</a> | <a href="../../09_source-tracking.html#e09-16">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-17</code></td>
+<td>Two Information Boundaries of Figure 56—Correlated Measurements and Bearings-Only Scale Ambiguity</td>
+<td><a href="#e09-17">Solution</a> | <a href="../../09_source-tracking.html#e09-17">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-18</code></td>
+<td>Complete Log-Likelihood and Consecutive-Dropout IMM Recursion</td>
+<td><a href="#e09-18">Solution</a> | <a href="../../09_source-tracking.html#e09-18">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-19</code></td>
+<td>Half-Sample Integer Tick Clock and 2-Frame Retirement Shift on Two-Mic PCM</td>
+<td><a href="#e09-19">Solution</a> | <a href="../../09_source-tracking.html#e09-19">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-20</code></td>
+<td>3-D Pose Transformation, Tangent-Plane Projection, and Spherical vMF Updating</td>
+<td><a href="#e09-20">Solution</a> | <a href="../../09_source-tracking.html#e09-20">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-21</code></td>
+<td>On-Device Loudspeaker Residual-Echo Clutter Sector Gating</td>
+<td><a href="#e09-21">Solution</a> | <a href="../../09_source-tracking.html#e09-21">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-22</code></td>
+<td>Audio-Visual Lag Retrodiction, Camera FOV Blind Spots, and Identity Metrics</td>
+<td><a href="#e09-22">Solution</a> | <a href="../../09_source-tracking.html#e09-22">Problem</a></td>
+</tr>
+<tr>
+<td><code>E09-23</code></td>
+<td>JPDA Marginal Association Probabilities vs. Hard GNN Assignment on Symmetric Crossing Tracks</td>
+<td><a href="#e09-23">Solution</a> | <a href="../../09_source-tracking.html#e09-23">Problem</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e09-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e09-01-switching-units-from-per-frame-to-per-second" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fa4505e1df">E09-01: Switching Units from "Per Frame" to "Per Second"</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-01">Back to E09-01</a></li>
+</ul>
+<p><strong>Solution.</strong> With $\mathbf{F}=\begin{bmatrix}1&0.1\\0&1\end{bmatrix}$, angle advances $5\times 0.1=0.5^\circ$ per step to $[30.5,\ 5]^\top$ and $[31.0,\ 5]^\top$ (forgetting $\Delta t=0.1$ would mis-extrapolate to $40^\circ$). Equation (9-4) yields:</p>
+<p>$$\begin{aligned}
+\mathbf{P}_1^-&=\begin{bmatrix}4.11&0.1\\0.1&1.01\end{bmatrix},\\
+\mathbf{P}_2^-
+&=\begin{bmatrix}4.2401&0.201\\0.201&1.02\end{bmatrix}.
+\end{aligned}$$</p>
+<p>Whenever hop duration changes, re-integrate $\mathbf{Q}$ from the continuous-time model (Exercise <a href="#e09-04">E09-04</a>).</p>
+<p><a id="e09-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e09-02-which-way-should-the-state-update-across-180" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0162035ce2">E09-02: Which Way Should the State Update Across ±180°?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-02">Back to E09-02</a></li>
+</ul>
+<p><strong>Solution.</strong> Raw difference $-358^\circ$ wraps via Eq. (9-9) to shortest innovation $\nu=+2^\circ$. Scalar gain $K_1=1/(1+1)=0.5$ advances $+179^\circ+0.5\times 2^\circ=+180^\circ$, normalizing into $[-180^\circ,180^\circ)$ as $-180^\circ$, with posterior variance $(1-0.5)\times 1=0.5\ \mathrm{deg}^2$. Note this circular wrap applies to $360^\circ$ arrays, not bounded endfire sectors.</p>
+<p><a id="e09-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e09-03-effective-sample-size-and-systematic-resampling-cdf-indices" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ae3f85ebc1">E09-03: Effective Sample Size and Systematic Resampling CDF Indices</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-03">Back to E09-03</a></li>
+</ul>
+<p><strong>Solution.</strong> Sum of squared weights $0.01+0.04+0.36+0.01=0.42$ gives $N_{\mathrm{eff}}=1/0.42\approx 2.381>2$ via Eq. (9-12), skipping resampling under threshold gating.</p>
+<p>Cumulative sums $[0.1,\ 0.3,\ 0.9,\ 1.0]$ met by comb teeth $0.15924,0.40924,0.65924,0.90924$ (<code>numpy.random.default_rng(0)</code> draw divided by $4$) pick zero-based ancestors <code>[1, 2, 2, 3]</code>, resetting weights to $0.25$ (compare <a href="https://stonesoup.readthedocs.io/en/v1.5/auto_tutorials/sampling/ResamplingTutorial.html">Stone Soup's resampling tutorial</a>).</p>
+<p><a id="e09-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e09-04-both-are-called-white-noisewhy-do-their-q-matrices-differ" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b2f5362ac8">E09-04: Both Are Called "White Noise"—Why Do Their $Q$ Matrices Differ?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-04">Back to E09-04</a></li>
+</ul>
+<p><strong>Solution.</strong> Under continuous white acceleration, an impulse at remaining time $u\in[0,\Delta t]$ propagates via $[u,\ 1]^\top$; integrating the outer product yields Eq. (9-15) (see <a href="../../deep-dives/separation-tracking-advanced.html#sec-3-1">Advanced Dereverberation, Separation &amp; Tracking §3.1 Eq. (C-9)</a>):</p>
+<p>$$\begin{aligned}
+\mathbf{Q}_c
+&=q\int_0^{\Delta t}
+\begin{bmatrix}u^2&u\\u&1\end{bmatrix}\mathrm{d}u
+=q\begin{bmatrix}
+\Delta t^3/3&\Delta t^2/2\\
+\Delta t^2/2&\Delta t
+\end{bmatrix}
+\approx\begin{bmatrix}0.000667&0.01\\0.01&0.2\end{bmatrix}.
+\end{aligned}$$</p>
+<p>Under piecewise-constant acceleration $a$, angle shifts by $\frac{1}{2}a\Delta t^2$ and velocity by $a\Delta t$ along $\vec{G}=[\Delta t^2/2,\ \Delta t]^\top=[0.005,\ 0.1]^\top$, giving $\mathbf{Q}_d=\sigma_a^2\vec{G}\vec{G}^\top=[0.0001,0.002;\ 0.002,0.04]$ with units $\mathrm{deg}^2$, $\mathrm{deg}^2/\mathrm{s}$, and $\mathrm{deg}^2/\mathrm{s}^2$.</p>
+<p>Notice $q$ and $\sigma_a^2$ have different dimensions ($\mathbf{Q}_c$ is rank $2$, single-step $\mathbf{Q}_d$ is rank $1$); distinguish <code>Q_continuous_white_noise()</code> from <code>Q_discrete_white_noise()</code> in libraries such as <a href="https://filterpy.readthedocs.io/en/latest/_modules/filterpy/common/discretization.html">FilterPy's discretization module</a>.</p>
+<p><a id="e09-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e09-05-how-does-circular-innovation-wrapping-affect-nis-gating" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3cf0c9a58d">E09-05: How Does Circular Innovation Wrapping Affect NIS Gating?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-05">Back to E09-05</a></li>
+</ul>
+<p><strong>Solution.</strong> Naive subtraction gives $-358^\circ$ and Eq. (9-10) gives $\varepsilon_\nu=(-358)^2/4=32{,}041\gg 9$, falsely rejecting a valid reading; Eq. (9-9) wraps to $+2^\circ$ and $\varepsilon_\nu=2^2/4=1\le 9$, passing cleanly. Ensure denominator $S=\mathbf{H}\mathbf{P}^-\mathbf{H}^\top+R$ sums both prediction and measurement variances.</p>
+<p><a id="e09-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e09-06-at-a-crossing-why-can-set-positions-be-exact-while-track-identities-swap" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8e78e7e92c">E09-06: At a Crossing, Why Can Set Positions Be Exact While Track Identities Swap?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-06">Back to E09-06</a></li>
+</ul>
+<p><strong>Solution.</strong> Both pairings tie at $1^2+1^2=2\ \mathrm{deg}^2$, so tie-breaking assigns $39^\circ\to$ A and $41^\circ\to$ B ($2$ ID mismatches), while unlabeled sets coincide at $\{39^\circ,41^\circ\}$ for raw $\mathrm{OSPA}=0^\circ$ via Eq. (9-22) and <a href="../../deep-dives/separation-tracking-advanced.html#sec-3-3">Advanced Tracking §3.3 Eq. (C-13)</a>. Two-step coasting predicts $30^\circ,40^\circ$ with angle variances $2.10\ \mathrm{deg}^2, 5.21\ \mathrm{deg}^2$, whereas the $5^\circ/\mathrm{s}$-limited beam reaches only $25^\circ$ and $30^\circ$.</p>
+<p><a id="e09-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e09-07-why-must-sequential-particle-updates-multiply-by-previous-weights" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-59b600d6fa">E09-07: Why Must Sequential Particle Updates Multiply by Previous Weights?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-07">Back to E09-07</a></li>
+</ul>
+<p><strong>Solution.</strong> By Eq. (9-12), dropping common Gaussian prefactors leaves relative likelihood $[1,\ e^{-10^2/(2\times 10^2)}]=[1,\ e^{-0.5}]$. Frame 1 normalizes to $[1,\ e^{-0.5}]/(1+e^{-0.5})\approx [0.6225,\ 0.3775]$; multiplying again on Frame 2 gives $[1,\ e^{-1}]/(1+e^{-1})\approx [0.7311,\ 0.2689]$, properly accumulating both independent observations.</p>
+<p>Overwriting old weights stalls Frame 2 at $[0.6225,\ 0.3775]$, discarding Frame 1. This assumes two genuinely independent frames rather than feeding the same audio frame twice (see the <a href="https://stonesoup.readthedocs.io/en/v1.9.1/auto_tutorials/04_ParticleFilter.html">Stone Soup Particle Filter tutorial</a>).</p>
+<p><a id="e09-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e09-08-publishtime-is-not-statetime" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7857ea7460">E09-08: <code>publish_time</code> Is Not <code>state_time</code></h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-08">Back to E09-08</a></li>
+</ul>
+<p><strong>Solution.</strong> Extrapolate across $h=t_{\mathrm{apply}}-t_{\mathrm{state}}=0.08\ \mathrm{s}$ (valid since $0.08\ \mathrm{s}\le 0.10\ \mathrm{s}$) rather than bus transit delay $0.03\ \mathrm{s}$. Azimuth reaches $30^\circ+30(0.08)=32.4^\circ$, and covariance propagates to angle $4+2(0.08)(1)+0.08^2(9)+2(0.08^3)/3\approx 4.2179$, off-diagonal $1+0.08(9)+2(0.08^2)/2=1.7264$, and velocity $9+2(0.08)=9.16$:</p>
+<p>$$\begin{aligned}
+\mathbf{P}_{1.08}
+&\approx\begin{bmatrix}4.2179&1.7264\\1.7264&9.16\end{bmatrix}.
+\end{aligned}$$</p>
+<p>If upstream pre-predicts to $1.08\ \mathrm{s}$, it must stamp <code>state_time = 1.08</code> to prevent double extrapolation; if consumption slips to $1.20\ \mathrm{s}$ ($>0.10\ \mathrm{s}$), reject and trigger fallback search. Recomputation code for E09-07–E09-08 lives in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py">tracking-timing exercise module</a> (compare <a href="https://stonesoup.readthedocs.io/en/v1.9.1/auto_examples/oosm/KalmanFilterOOSMExample.html">Stone Soup's OOSM example</a>).</p>
+<p><a id="e09-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e09-09-why-cant-imm-just-average-the-variances-of-its-two-models" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-26740268b7">E09-09: Why Can't IMM Just Average the Variances of Its Two Models?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-09">Back to E09-09</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Mode prediction probabilities $c_j$</strong>: Entering Mode 1 gives $(3/4)(9/10)+(1/4)(1/5)=29/40$; entering Mode 2 gives $3/40+8/40=11/40$, summing to $1$.</li>
+<li><strong>Backward mixing weights, mixed means, and total variances</strong>: Evaluating $\mu_{i|j}=\mu_iT_{ij}/c_j$ (column-normalized) in Eq. (9-17):</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Statistic / Target Mode 1)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Statistic</th>
+<th scope="col" style="text-align: right;">Target Mode 1</th>
+<th scope="col" style="text-align: right;">Target Mode 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backward mixing weights from old modes 1, 2</td>
+<td style="text-align: right;">$27/29,\ 2/29$</td>
+<td style="text-align: right;">$3/11,\ 8/11$</td>
+</tr>
+<tr>
+<td>Mixed mean ($\mathrm{deg}$)</td>
+<td style="text-align: right;">$20/29\approx 0.6897$</td>
+<td style="text-align: right;">$80/11\approx 7.2727$</td>
+</tr>
+<tr>
+<td>Within-mode variance sum ($\mathrm{deg}^2$)</td>
+<td style="text-align: right;">$35/29\approx 1.2069$</td>
+<td style="text-align: right;">$35/11\approx 3.1818$</td>
+</tr>
+<tr>
+<td>Spread-of-means term ($\mathrm{deg}^2$)</td>
+<td style="text-align: right;">$5400/841\approx 6.4209$</td>
+<td style="text-align: right;">$2400/121\approx 19.8347$</td>
+</tr>
+<tr>
+<td>Total mixed variance ($\mathrm{deg}^2$)</td>
+<td style="text-align: right;">$6415/841\approx 7.6278$</td>
+<td style="text-align: right;">$2785/121\approx 23.0165$</td>
+</tr>
+</tbody>
+</table></div>
+<p>For Target Mode 1, spread of means $(27/29)(0-20/29)^2+(2/29)(10-20/29)^2=5400/841$ matches second-moment minus squared mean identically. Total variance $7.63\ \mathrm{deg}^2$ exceeding both $1$ and $4$ is expected because the $10^\circ$ mean gap carries most of the uncertainty; omitting it leaves just $1.21\ \mathrm{deg}^2$ and underestimates switch risk.</p>
+<ol start="3">
+<li><strong>Mode likelihood update and upstream check</strong>: Given $L_1=0.2, L_2=0.8$, the Bayesian mode posterior update (§9.2.5) gives $\vec{\mu}^+=[29/73,\ 44/73]\approx [0.3973,\ 0.6027]$. Boundary checks: $\mathbf{T}=\mathbf{I}$ prevents mixing; skip division if $c_j=0$; unwrap locally across $\pm 180^\circ$. In <a href="https://github.com/rlabbe/filterpy">FilterPy</a>'s IMM implementation, check asymmetric $\mathbf{T}$ numerically because its docstring orientation differs from <code>mu @ M</code> (script in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py">enhancement-structure exercise module</a>; upstream notes in <a href="../../research/01_spatial_and_tracking.html#tracking-upstream-audit">Spatial &amp; Tracking Research Notes</a>).</li>
+</ol>
+<p><a id="e09-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e09-10-single-step-ekf-update-under-bearings-only-azimuth" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cfc2ed57b7">E09-10: Single-Step EKF Update Under Bearings-Only Azimuth</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-10">Back to E09-10</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Jacobian and innovation</strong>: $r^2=5\ \mathrm{m}^2$ gives $\mathbf{H}=[2/5,\ -1/5]=[0.4,\ -0.2]\ \mathrm{rad/m}$ via Eq. (9-16), prior bearing $\operatorname{atan2}(1,2)\approx 0.4636\ \mathrm{rad}$, and $\nu=0.1\ \mathrm{rad}$.</li>
+<li><strong>Innovation variance and Kalman gain</strong>:</li>
+</ol>
+<p>$$\begin{aligned}
+S&=\mathbf{H}\mathbf{P}^-\mathbf{H}^\top+R
+=\frac{1}{4}\bigl[(2/5)^2+(-1/5)^2\bigr]+0.01
+=0.06\ \mathrm{rad}^2,\\
+\mathbf{K}&=\frac{1}{0.06}\begin{bmatrix}0.1\\-0.05\end{bmatrix}
+=\begin{bmatrix}5/3\\-5/6\end{bmatrix}\ \mathrm{m/rad}.
+\end{aligned}$$</p>
+<ol start="3">
+<li><strong>Posterior and radial check</strong>: $\vec{m}^+=\vec{m}^-+0.1\mathbf{K}=[7/6,\ 23/12]^\top\approx [1.1667,\ 1.9167]^\top\ \mathrm{m}$, and with $\mathbf{H}\mathbf{P}^-=[0.1,\ -0.05]$:</li>
+</ol>
+<p>$$\begin{aligned}
+\mathbf{P}^+&=\mathbf{P}^--\mathbf{K}\mathbf{H}\mathbf{P}^-
+=\begin{bmatrix}1/12&1/12\\1/12&5/24\end{bmatrix}\ \mathrm{m}^2,
+\end{aligned}$$</p>
+<p>matching Joseph Eq. (9-8). Along radial $\vec{r}=[1,\ 2]^\top$, $\mathbf{H}\vec{r}=0$, so radial variance $\vec{r}^\top\mathbf{P}^+\vec{r}/\|\vec{r}\|^2$ stays frozen at $1/4\ \mathrm{m}^2$: one bearing narrows tangential spread only.</p>
+<p><a id="e09-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e09-11-what-the-unscented-transform-canand-cannotrecover" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1229aecde6">E09-11: What the Unscented Transform Can—and Cannot—Recover</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-11">Back to E09-11</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Sigma points and predicted mean</strong>: At $L=1$, $\lambda=0$ places $3$ sigma points via <a href="../../deep-dives/separation-tracking-advanced.html#sec-3-2">Advanced Tracking §3.2</a> at $0,+1,-1$ with mean weights $[0,\ 1/2,\ 1/2]$ and covariance weights $[2,\ 1/2,\ 1/2]$. Propagating $y_i=\chi_i^2$ yields $0,1,1$ and $\bar{y}=1$.</li>
+<li>
+<p><strong>Propagated variance</strong>: Central covariance weight $W_0^{(c)}=2$ supplies curvature compensation via <a href="../../deep-dives/separation-tracking-advanced.html#sec-3-2">Advanced Tracking §3.2 Eq. (C-11)</a>:</p>
+<p>$$S_y=2(0-1)^2+\frac{1}{2}(1-1)^2+\frac{1}{2}(1-1)^2=2,$$</p>
+<p>matching exact normal moments $\operatorname{Var}(x^2)=3-1^2=2$; EKF sees $h'(0)=0$ and outputs mean $0$ and variance $0$.</p>
+</li>
+<li>
+<p><strong>Sign unidentifiability</strong>: Both $\chi_{1,2}=\pm 1$ give $y_i-\bar{y}=0$ while $\chi_0-0=0$, so $P_{xy}=0$ and $K=0$. Because $z=x^2$ erases sign, the true posterior is symmetric bimodal at $\pm\sqrt{z}$ and no unimodal linear update can pick left versus right.</p>
+</li>
+</ol>
+<p><a id="e09-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e09-12-circular-mean-antipodal-ambiguity-and-positive-prior-support" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2e201cc774">E09-12: Circular Mean, Antipodal Ambiguity, and Positive Prior Support</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-12">Back to E09-12</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Circular statistics and antipodal ambiguity</strong>: On $\pm 179^\circ$, arithmetic averaging yields $0^\circ$, whereas Eq. (9-13) cancels sines and sums cosines to $-\cos 1^\circ$, giving $-180^\circ$ and $\rho=\cos 1^\circ\approx 0.9998$. On $\pm 90^\circ$, both cancel ($\rho=0$), leaving circular mean undefined. Both pairs yield $N_{\mathrm{eff}}=2$ via Eq. (9-12), showing high $N_{\mathrm{eff}}$ does not imply unimodality.</li>
+<li><strong>Log-weight protection vs. true zero prior</strong>: Frame 1 creates a log-likelihood gap of $-500{,}000$; internal finite log-weights $[-500{,}000,\ 0]$ print in linear float as <code>[0.0, 1.0]</code>, yet Frame 2 swings back $+500{,}000$ to restore $[0.5,\ 0.5]$. Saving linear <code>0.0</code> back into state permanently kills $0^\circ$; conversely, explicit zero prior (log-weight $-\infty$) locks posteriors strictly at $[0,\ 1]$.</li>
+</ol>
+<p><a id="e09-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e09-13-phd-cardinality-variance-and-single-bernoulli-empty-measurement-existence-updating" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-375113447a">E09-13: PHD Cardinality Variance and Single-Bernoulli Empty-Measurement Existence Updating</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-13">Back to E09-13</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Identical PHD intensity with different cardinality laws</strong>: Both models share PHD intensity $\vec{D}=[0.5,\ 0.5]$ and mean count $1$, yet Model A has cardinality variance $0$ while Model B has variance $1$—motivating CPHD. At $Z_t=\varnothing$ and $p_D=0.8$, Eq. (9-20) and <a href="../../deep-dives/separation-tracking-advanced.html#sec-3-3">Advanced Tracking §3.3 Eq. (C-12)</a> retain $\vec{D}^+=(1-0.8)\vec{D}^-=[0.1,\ 0.1]$ ($\hat{N}^+=0.2$).</li>
+<li><strong>Single-Bernoulli vs. Poisson PHD empty update</strong>: Eq. (9-21) gives:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (&quot;Present &amp; Missed&quot; Prob. / Total)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">$p_D$</th>
+<th scope="col" style="text-align: right;">"Present &amp; Missed" Prob.</th>
+<th scope="col" style="text-align: right;">Total $\Pr(Z=\varnothing)=1-rp_D$</th>
+<th scope="col" style="text-align: right;">Bernoulli Posterior $r^+$</th>
+<th scope="col" style="text-align: right;">Poisson PHD Expected Count $(1-p_D)\cdot 0.8$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">$2/25$</td>
+<td style="text-align: right;">$7/25$</td>
+<td style="text-align: right;">$2/7\approx 0.2857$</td>
+<td style="text-align: right;">$2/25=0.08$</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">$18/25$</td>
+<td style="text-align: right;">$23/25$</td>
+<td style="text-align: right;">$18/23\approx 0.7826$</td>
+<td style="text-align: right;">$18/25=0.72$</td>
+</tr>
+</tbody>
+</table></div>
+<p>High detectability ($p_D=0.9$) drops existence sharply to $\approx 0.286$, whereas pause-regime detectability ($p_D=0.1$) barely shifts presence ($0.783$). Poisson PHD omits denominator $1-rp_D$ because it tracks unbounded expected count rather than binary existence.</p>
+<p><a id="e09-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e09-14-normalization-differences-and-metric-boundaries-between-ospa-and-gospa" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-745876ac2d">E09-14: Normalization Differences and Metric Boundaries Between OSPA and GOSPA</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-14">Back to E09-14</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Initial sets and dilution</strong>: Matching $30^\circ\leftrightarrow 32^\circ$ ($2^\circ$) leaves $70^\circ$ as a false alarm: via Eq. (9-22) and <a href="../../deep-dives/separation-tracking-advanced.html#sec-3-3">Advanced Tracking §3.3 Eq. (C-13)</a>, OSPA gives $(2^\circ+10^\circ)/2=6^\circ$, while GOSPA adds $c/2=5^\circ$ without dividing by $n$, giving $7^\circ$. Inserting shared $100^\circ$ dilutes OSPA to $(2^\circ+10^\circ)/3=4^\circ$ whereas GOSPA stays invariant at $7^\circ$ (for one empty set vs. $k$ targets, OSPA is constant $c=10^\circ$ while GOSPA is $5k^\circ$).</li>
+<li><strong>Necessity of $p\ge 1$</strong>: Invalid $p=0.5$ gives $d(A,B)=d(B,C)=0.25^\circ$ yet $d(A,C)=1^\circ>0.25^\circ+0.25^\circ$, violating the triangle inequality.</li>
+</ol>
+<p><a id="e09-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e09-15-fixed-lag-rts-smoothing-and-out-of-sequence-measurement-fusion-on-a-random-walk" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7d137d9d8d">E09-15: Fixed-Lag RTS Smoothing and Out-of-Sequence Measurement Fusion on a Random Walk</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-15">Back to E09-15</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Forward KF and one-step RTS</strong>: Step 1 yields $P_{1|0}=2, K_1=2/3, m_{1|1}=P_{1|1}=2/3$; Step 2 yields $P_{2|1}=5/3, K_2=5/8, m_{2|2}=1/4, P_{2|2}=5/8$. Smoother gain $C_1=(2/3)/(5/3)=2/5$ in Eq. (9-23) gives:</li>
+</ol>
+<p>$$\begin{aligned}
+m_{1|2}&=\frac{2}{3}+\frac{2}{5}\left(\frac{1}{4}-\frac{2}{3}\right)=\frac{1}{2},\\
+P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\right)=\frac{1}{2}.
+\end{aligned}$$</p>
+<p>One future reading narrows epoch-$1$ variance to $1/2$, yet the estimate still belongs strictly to epoch $1$.</p>
+<ol start="2">
+<li><strong>Three OOSM policies</strong>: In-order replay of $z_1=2, z_2=-1$ yields $m_2=-1/8, P_2=5/8$. Checking joint linear-Gaussian conditioning (§9.4): $\mathbf{S}_Z=[3,2;\ 2,4]$, $\mathbf{C}=[2,\ 3]$, and $\mathbf{K}_Z=[1/4,\ 5/8]$ reproduce $(-1/8,\ 5/8)$ identically. Predicting two steps on $z_2=-1$ yields $(-3/4,\ 3/4)$ and stays unbiased if late $z_1$ is dropped; naively updating with $z_1=2$ as a $t=2$ reading flips the mean to $+3/7$ with overconfident variance $3/7$:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Policy / Final State Epoch)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Policy</th>
+<th scope="col" style="text-align: right;">Final State Epoch</th>
+<th scope="col" style="text-align: right;">Mean</th>
+<th scope="col" style="text-align: right;">Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-order replay / joint conditioning</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">$-1/8$</td>
+<td style="text-align: right;">$5/8$</td>
+</tr>
+<tr>
+<td>Drop delayed measurement</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">$-3/4$</td>
+<td style="text-align: right;">$3/4$</td>
+</tr>
+<tr>
+<td>Naively apply as current independent measurement</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">$3/7$</td>
+<td style="text-align: right;">$3/7$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whenever replay or retrodiction is unavailable, drop expired measurements instead of stamping them onto the current frame.</p>
+<p><a id="e09-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e09-16-timestamps-and-scoring-denominators-on-the-disk-two-mic-pcm-waveform-pipeline" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4c4d1f2bd3">E09-16: Timestamps and Scoring Denominators on the Disk Two-Mic PCM Waveform Pipeline</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-16">Back to E09-16</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Exact frame count and dual timestamps</strong>: With $32{,}000$ samples, window $512$, hop $160$, and no tail padding, the final frame $196$ covers $[31{,}360,\ 31{,}872)$, yielding $197$ complete frames. By §9.5 and Eq. (9-27), frame $0$ sits at $0.01596875\ \mathrm{s}$ (state) and $0.032\ \mathrm{s}$ (available, gap $16.03125\ \mathrm{ms}$); frame $196$ sits at $1.97596875\ \mathrm{s}$ and $1.992\ \mathrm{s}$.</li>
+<li><strong>Denominators and aggregation</strong>: RMS gating and physical TDOA bounds yield $173$ active frames and $24$ dropout frames (do not slice reception frames by emission-axis $0.82$–$1.08\ \mathrm{s}$ silence because propagation delay, window length, and noise intervene). Under §9.5's scoring convention, active-frame PCM RMSE is $2.8226^\circ$ raw vs. $1.1505^\circ$ KF, and dropout coasting is $0.3526^\circ$. Combine overall RMSE by summing unrooted squared errors across subsets, dividing by $197$, and taking one square root.</li>
+</ol>
+<p><a id="e09-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e09-17-two-information-boundaries-of-figure-56correlated-measurements-and-bearings-only-scale-ambiguity" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1959e024fe">E09-17: Two Information Boundaries of Figure 56—Correlated Measurements and Bearings-Only Scale Ambiguity</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-17">Back to E09-17</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Correlated innovation covariance and overconfidence</strong>: With $\mathbf{H}=[1,\ 1]^\top$, $\mathbf{S}=[2,1+\rho;\ 1+\rho,2]$ yields Eq. (9-11). At $\rho=0.9$, $\det(\mathbf{S})=0.39$ gives exact $m^+=20/39\approx 0.5128$ and $P^+=19/39\approx 0.4872$; the naive $\rho=0$ estimator gives $m^+=2/3$ and nominal variance $1/3\approx 0.3333$, while its true MSE via Joseph Eq. (9-8) is $(3+2\rho)/9=8/15\approx 0.5333$ (as $\rho\to 1$, exact $P^+\to 0.5$ while naive MSE degrades to $5/9\approx 0.5556$).</li>
+<li><strong>Bearings-only scale null space</strong>: By Eq. (9-1), bearings match identically while ranges double:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (() / Baseline Position ())" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">$t$ ($\mathrm{s}$)</th>
+<th scope="col">Baseline Position ($\mathrm{m}$)</th>
+<th scope="col" style="text-align: right;">Shared Azimuth ($\mathrm{deg}$)</th>
+<th scope="col" style="text-align: right;">Baseline Range ($\mathrm{m}$)</th>
+<th scope="col" style="text-align: right;">$2\times$-Scaled Range ($\mathrm{m}$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td>$(1,2)$</td>
+<td style="text-align: right;">26.5651</td>
+<td style="text-align: right;">2.2361</td>
+<td style="text-align: right;">4.4721</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>$(2,2)$</td>
+<td style="text-align: right;">45.0000</td>
+<td style="text-align: right;">2.8284</td>
+<td style="text-align: right;">5.6569</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>$(3,2)$</td>
+<td style="text-align: right;">56.3099</td>
+<td style="text-align: right;">3.6056</td>
+<td style="text-align: right;">7.2111</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multiplying Eq. (9-16)'s gradient $[b/r^2,\ -a/r^2]$ by $[\mathbf{I},\ t\mathbf{I}]$ and removing positive factors $1/r(t)^2$ produces the stacked Jacobian:</p>
+<p>$$\begin{aligned}
+\mathbf{J}_0
+&=\begin{bmatrix}
+2&-1&0&0\\
+2&-2&2&-2\\
+2&-3&4&-6
+\end{bmatrix}.
+\end{aligned}$$</p>
+<p>Row reduction gives $\operatorname{rank}(\mathbf{J}_0)=3$, and multiplying by scaling vector $\vec{u}=[1,\ 2,\ 1,\ 0]^\top$ gives $\mathbf{J}_0\vec{u}=\vec{0}$, proving radial scale stays in the null space.</p>
+<p><a id="e09-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e09-18-complete-log-likelihood-and-consecutive-dropout-imm-recursion" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-64223b3ef7">E09-18: Complete Log-Likelihood and Consecutive-Dropout IMM Recursion</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-18">Back to E09-18</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Update at $t=1$</strong>: Predicted weights $(0.8,\ 0.2)\mathbf{T}=(0.76,\ 0.24)$, predicted variances $1, 5\ \mathrm{deg}^2$, shared innovation $3^\circ$, and $S_1=2, S_2=6\ \mathrm{deg}^2$. Complete Gaussian innovation densities (§9.2.5) give $L_1\approx 0.029733\ \mathrm{deg}^{-1}$ and $L_2\approx 0.076933\ \mathrm{deg}^{-1}$, normalizing to $\vec{\mu}^+\approx (0.5503,\ 0.4497)$ (at $\nu=0^\circ$, tighter Mode 1 wins by peak ratio $\sqrt{3}$). Updated means $1.5^\circ, 2.5^\circ$ and variances $1/2, 5/6\ \mathrm{deg}^2$ fuse via Eq. (9-17) into mean $1.9497^\circ$ and variance $0.8974\ \mathrm{deg}^2$.</li>
+<li><strong>Dropouts at $t=2,3$</strong>: Without likelihoods, propagate $\vec{\mu}\mathbf{T}$, apply Eq. (9-17) mixing, and add $Q_2=4\ \mathrm{deg}^2$ on Mode 2:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (State Epoch () / Mode 1 Prob.)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">State Epoch ($\mathrm{s}$)</th>
+<th scope="col" style="text-align: right;">Mode 1 Prob.</th>
+<th scope="col" style="text-align: right;">Mode 2 Prob.</th>
+<th scope="col" style="text-align: right;">Overall Mean ($\mathrm{deg}$)</th>
+<th scope="col" style="text-align: right;">Overall Variance ($\mathrm{deg}^2$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (post-update)</td>
+<td style="text-align: right;">0.5503</td>
+<td style="text-align: right;">0.4497</td>
+<td style="text-align: right;">1.9497</td>
+<td style="text-align: right;">0.8974</td>
+</tr>
+<tr>
+<td>2 (prediction only)</td>
+<td style="text-align: right;">0.5852</td>
+<td style="text-align: right;">0.4148</td>
+<td style="text-align: right;">1.9497</td>
+<td style="text-align: right;">2.5564</td>
+</tr>
+<tr>
+<td>3 (prediction only)</td>
+<td style="text-align: right;">0.6097</td>
+<td style="text-align: right;">0.3903</td>
+<td style="text-align: right;">1.9497</td>
+<td style="text-align: right;">4.1178</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because lossless mixing at $F=1$ preserves overall moments, each dropout step adds exactly $Q_2$ times Mode 2's predicted probability (code in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/core/imm_teaching.py">IMM teaching module</a>).</p>
+<p><a id="e09-19"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="e09-19-half-sample-integer-tick-clock-and-2-frame-retirement-shift-on-two-mic-pcm" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f7bf729da4">E09-19: Half-Sample Integer Tick Clock and 2-Frame Retirement Shift on Two-Mic PCM</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-19">Back to E09-19</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Last valid tick</strong>: Frame $81$ starts at $n_\ell=81\times 160=12{,}960$, giving $k_{\mathrm{last}}=2(12{,}960)+511=26{,}431$ ($0.82596875\ \mathrm{s}$) via Eq. (9-27).</li>
+<li><strong>Causal availability clock</strong>: Frame $99$ has $k_{\mathrm{avail}}=32{,}704$ and age $a_{99}=6273\le 6400$ ($0.1960\ \mathrm{s}$, retained); frame $100$ reaches $k_{\mathrm{avail}}=33{,}024$ and $a_{100}=6593>6400$ ($0.2060\ \mathrm{s}$), retiring <code>ID 1</code> immediately (frame $106$ spawns <code>ID 2</code>, frame $108$ confirms; $187$ confirmed published frames).</li>
+<li><strong>Offline window-center clock</strong>: $k_{\mathrm{state}}-k_{\mathrm{last}}$ equals $6400$ at frame $101$ (retained on equality) and retires at frame $102$ ($6720>6400$; $189$ confirmed frames)—exactly $2$ frames later.</li>
+</ol>
+<p><a id="e09-20"></a></p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e09-20-3-d-pose-transformation-tangent-plane-projection-and-spherical-vmf-updating" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0de40a765f">E09-20: 3-D Pose Transformation, Tangent-Plane Projection, and Spherical vMF Updating</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-20">Back to E09-20</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Pose rotation</strong>: Eq. (9-18) and <a href="../../deep-dives/math-toolbox.html#card-m13">Math Card M-13</a> give $\vec{u}_{\mathrm{A}}=[1/2,\ \sqrt{3}/2,\ 0]^\top$; multiplying by $\mathbf{R}_{\mathrm{WA}}$ gives $\vec{u}_{\mathrm{W}}=[-\sqrt{3}/2,\ 1/2,\ 0]^\top$, i.e., world azimuth $\theta_{\mathrm{W}}=-60^\circ$, elevation $0^\circ$ ($\mathbf{R}_{\mathrm{WA}}^\top$ inverts it; clockwise $\theta$ minus counterclockwise yaw gives $\operatorname{wrap}_{180}(30^\circ-90^\circ)=-60^\circ$).</li>
+<li><strong>Tangent-plane projection</strong>: $r=2, \vec{u}=[0,\ 1,\ 0]^\top$ gives $\mathbf{J}=\operatorname{diag}(0.5,\ 0,\ 0.5)$ and $\mathbf{C}_u\approx\operatorname{diag}(0.01,\ 0,\ 0.01)$ via Eq. (9-18), stripping radial perturbations.</li>
+<li><strong>Polar singularity and solid angle</strong>: At $\phi_{\mathrm{el}}=90^\circ$, azimuth is undefined. By Eq. (9-18), equal lat–lon grid weights inflate density at $80^\circ$ by $1/\cos 80^\circ\approx 5.7588\times$, and a $10^\circ$ zenith cap covers only $(1-\cos 10^\circ)/2\approx 0.007596$ of the sphere.</li>
+<li><strong>Conjugate vMF update</strong>: The conjugate vMF update (§9.2.5) yields $\vec{\eta}^+=[4,\ 3,\ 0]^\top$, $k_+=5$, $\vec{m}_+=[0.8,\ 0.6,\ 0]^\top$, and $\theta_+\approx 53.1301^\circ$ (distinct from $3:4$ linear average $51.43^\circ$). Since $A(5)=\coth 5-1/5\approx 0.8001\lt 1$, $\mathbb{E}[\vec{u}]=A(5)\vec{m}_+$ lies inside the unit ball (code in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/core/spherical_tracking.py">spherical tracking module</a>).</li>
+</ol>
+<p><a id="e09-21"></a></p>
+<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="e09-21-on-device-loudspeaker-residual-echo-clutter-sector-gating" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a999d42fe6">E09-21: On-Device Loudspeaker Residual-Echo Clutter Sector Gating</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-21">Back to E09-21</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Two-step hijacking without gating</strong>: Step 1 predicts $[20,\ 0]^\top$, $\mathbf{P}_1^-=[6,1;\ 1,1]$, $S_1=10$, $\mathbf{K}_1=[0.6,\ 0.1]^\top$; ingesting $-45^\circ$ pulls state to $\hat{\vec{s}}_1=[-19,\ -6.5]^\top$ and $\mathbf{P}_1=[2.4,0.4;\ 0.4,0.9]$. Step 2 predicts $[-25.5,\ -6.5]^\top$, $S_2=9.1$, $\mathbf{K}_2=[51/91,\ 13/91]^\top$; ingesting $-45^\circ$ again yields:</li>
+</ol>
+<p>$$\begin{aligned}
+\hat{\vec{s}}_2
+&=\begin{bmatrix}-255/7\\-65/7\end{bmatrix}
+\approx\begin{bmatrix}-36.4286\\-9.2857\end{bmatrix},
+\end{aligned}$$</p>
+<p>dragging the track over $56^\circ$ off course in two steps.</p>
+<ol start="2">
+<li><strong>Why NIS alone cannot block ghost birth</strong>: Eq. (9-10) gives $\varepsilon_{\nu,1}=422.5>9$, shielding the $+20^\circ$ track, yet unclaimed detections flow into track birth where $3$ consecutive $-45^\circ$ echo peaks confirm a ghost track <code>ID_echo</code>.</li>
+<li><strong>Sector gating Eq. (9-24) and double-talk unblocking</strong>: During far-end-only playback, $-45^\circ$ is stripped before association and birth, coasting $[20^\circ,\ 0^\circ/\mathrm{s}]^\top$ cleanly (variance $4\to 6\to 10\ \mathrm{deg}^2$) with zero ghost births; during double-talk, unblocking lets $+22^\circ$ update the track ($\nu=2^\circ, \varepsilon_\nu=0.4\le 9$) to $[21.2^\circ,\ +0.2^\circ/\mathrm{s}]^\top$ (code in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/core/echo_av_fusion.py">echo-gating and AV-fusion module</a>).</li>
+</ol>
+<p><a id="e09-22"></a></p>
+<span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="e09-22-audio-visual-lag-retrodiction-camera-fov-blind-spots-and-identity-metrics" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1c0e2232b7">E09-22: Audio-Visual Lag Retrodiction, Camera FOV Blind Spots, and Identity Metrics</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-22">Back to E09-22</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Unbiased lag retrodiction</strong>: Naive $\mathbf{H}=[1,\ 0]$ pulls the state backward to $[10.3^\circ,\ 94^\circ/\mathrm{s}]^\top$. Applying Eq. (9-25) with $\mathbf{H}_{\mathrm{retro}}=[1,\ -0.03]$ predicts $10^\circ$ ($\nu_{\mathrm{retro}}=0^\circ$), keeping unbiased mean $[13^\circ,\ 100^\circ/\mathrm{s}]^\top$; $S_{\mathrm{retro}}=8.89$ and $\mathbf{K}_{\mathrm{retro}}=[840/889,\ 1700/889]^\top$ tighten covariance to:</li>
+</ol>
+<p>$$\begin{aligned}
+\mathbf{P}_4^{\mathrm{retro}}
+&=\begin{bmatrix}135/127&500/127\\500/127&60000/889\end{bmatrix}
+\approx\begin{bmatrix}1.0630&3.9370\\3.9370&67.4916\end{bmatrix},
+\end{aligned}$$</p>
+<p>matching backward-replay-and-forward-propagation entry for entry.</p>
+<ol start="2">
+<li><strong>FOV blind-spot protection</strong>: Since $+60^\circ$ lies outside FOV, $p_{D,v}(60^\circ)=0$ leaves $r^+=0.8$ intact via Eq. (9-21); naively applying $0.95$ drops $r^+$ to $1/6\approx 0.1667$, falsely killing off-camera talkers.</li>
+<li><strong>Orthogonal roles of <code>OSPA</code> and <code>MOTA</code></strong>:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Evaluated Sequence / Frame 1 / Frame 2 OSPA)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Evaluated Sequence</th>
+<th scope="col">Frame 1 / Frame 2 <code>OSPA</code></th>
+<th scope="col">$\mathrm{FN}$</th>
+<th scope="col">$\mathrm{FP}$</th>
+<th scope="col">$\mathrm{IDSW}$</th>
+<th scope="col">Sequence <code>MOTA</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame 2 ID swap only</td>
+<td>$0^\circ$ / $0^\circ$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$2$</td>
+<td>$1-2/4=0.50$</td>
+</tr>
+<tr>
+<td>ID swap + Frame 2 $-45^\circ$ false track</td>
+<td>$0^\circ$ / $10/3^\circ$ ($\approx 3.33^\circ$)</td>
+<td>$0$</td>
+<td>$1$</td>
+<td>$2$</td>
+<td>$1-3/4=0.25$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Unlabeled <code>OSPA</code> misses pure ID swaps while <code>MOTA</code> catches $\mathrm{IDSW}=2$ (code in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/core/echo_av_fusion.py">echo-gating and AV-fusion module</a>).</p>
+<p><a id="e09-23"></a></p>
+<span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="e09-23-jpda-marginal-association-probabilities-vs-hard-gnn-assignment-on-symmetric-crossing-tracks" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0aa2ddfa14">E09-23: JPDA Marginal Association Probabilities vs. Hard GNN Assignment on Symmetric Crossing Tracks</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../09_source-tracking.html#e09-23">Back to E09-23</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Separated approach (straight event dominates)</strong>: Innovations are $\nu_{11}=+0.5^\circ, \nu_{22}=-0.5^\circ$ and $\nu_{21}=+3.5^\circ, \nu_{12}=-3.5^\circ$. Dropping common prefactors gives relative kernels:</li>
+</ol>
+<p>$$\begin{aligned}
+   w(\Theta_1)&\propto e^{-1/16}\approx 0.939413,\qquad
+   w(\Theta_2)\propto e^{-49/16}\approx 0.046771.
+   \end{aligned}$$</p>
+<p>Since $w(\Theta_2)/w(\Theta_1)=e^{-3}$, exact JPDA marginals are:</p>
+<p>$$\beta_{11}=\beta_{22}=\frac{1}{1+e^{-3}}\approx 0.952574,\qquad
+   \beta_{21}=\beta_{12}=\frac{1}{1+e^{3}}\approx 0.047426.$$</p>
+<p>Hard GNN gives $\hat\theta_{1,\mathrm{GNN}}^+=-1.75^\circ$ and $P_{\mathrm{GNN}}=1.0\ \mathrm{deg}^2$; JPDA gives $\bar\nu_1\approx +0.642278^\circ$, $\hat\theta_{1,\mathrm{JPDA}}^+\approx -1.678861^\circ$, and via Eqs. (9-17) and (9-19) adds spread inflation $\tilde P_1\approx 0.101647\ \mathrm{deg}^2$ for total variance $1.101647\ \mathrm{deg}^2$.</p>
+<ol start="2">
+<li><strong>Ambiguous crossing (honest variance inflation and coalescence)</strong>: Innovations shrink to $\pm 0.1^\circ$ and $\pm 0.9^\circ$ with weight ratio $e^{-0.2}$, yielding:</li>
+</ol>
+<p>$$\beta_{11}=\beta_{22}=\frac{1}{1+e^{-0.2}}\approx 0.549834,\qquad
+   \beta_{21}=\beta_{12}=\frac{1}{1+e^{0.2}}\approx 0.450166.$$</p>
+<p>At $45.02\%$ swap chance, Track 1 compares as follows (Track 2 is antisymmetric):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Quantity / Hard GNN (assumes ))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Quantity</th>
+<th scope="col" style="text-align: right;">Hard GNN (assumes $\beta_{11}=1$)</th>
+<th scope="col" style="text-align: right;">Soft JPDA ($\beta_{11}\approx 0.5498,\;\beta_{21}\approx 0.4502$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Effective innovation ($\mathrm{deg}$)</td>
+<td style="text-align: right;">$+0.100000$</td>
+<td style="text-align: right;">$\bar\nu_1=+0.460133$</td>
+</tr>
+<tr>
+<td>Track 1 posterior mean ($\mathrm{deg}$)</td>
+<td style="text-align: right;">$-0.450000$</td>
+<td style="text-align: right;">$-0.269934$</td>
+</tr>
+<tr>
+<td>Posterior track separation ($\mathrm{deg}$)</td>
+<td style="text-align: right;">$0.900000$</td>
+<td style="text-align: right;">$0.539867$ (pulled inward)</td>
+</tr>
+<tr>
+<td>Spread-of-means inflation $\tilde P_1$ ($\mathrm{deg}^2$)</td>
+<td style="text-align: right;">$0.000000$</td>
+<td style="text-align: right;">$+0.039603$</td>
+</tr>
+<tr>
+<td>Total posterior variance $P_1^+$ ($\mathrm{deg}^2$)</td>
+<td style="text-align: right;">$1.000000$ (overconfident)</td>
+<td style="text-align: right;">$1.039603$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Since both conditioned posteriors share variance $P_c=1.0\ \mathrm{deg}^2$, Eq. (9-19) equals $\tilde P_1=K^2\beta_{11}\beta_{21}(\nu_{21}-\nu_{11})^2\approx 0.039603\ \mathrm{deg}^2>0$. JPDA avoids hard GNN's overconfidence at the cost of pulling track separation inward from $0.90^\circ$ to $0.54^\circ$ (track coalescence; verified in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/chapter09_experiments.py">Chapter 9 experiment runner</a>).</p><div class="pn"><span><a href="ch08.html" title="Chapter 8 · Speech Separation Solutions">← Previous</a></span><span><a href="ch10.html" title="Chapter 10 · Engineering Practice Solutions">Next →</a></span></div>
+<footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e09-01","e09-01"],["e09-02","e09-02"],["e09-03","e09-03"],["e09-04","e09-04"],["e09-05","e09-05"],["e09-06","e09-06"],["e09-07","e09-07"],["e09-08","e09-08"],["e09-09","e09-09"],["e09-10","e09-10"],["e09-11","e09-11"],["e09-12","e09-12"],["e09-13","e09-13"],["e09-14","e09-14"],["e09-15","e09-15"],["e09-16","e09-16"],["e09-17","e09-17"],["e09-18","e09-18"],["e09-19","e09-19"],["e09-20","e09-20"],["e09-21","e09-21"],["e09-22","e09-22"],["e09-23","e09-23"],["sec-u-0162035ce2","sec-u-2f2ad30a53"],["sec-u-0aa2ddfa14","sec-u-4125ba21cf"],["sec-u-0de40a765f","sec-u-8544f6e60c"],["sec-u-1229aecde6","sec-u-54f4d57776"],["sec-u-1959e024fe","sec-u-df0655edf8"],["sec-u-1c0e2232b7","sec-u-a419cffd2b"],["sec-u-23373d6f7d","sec-u-f5cf6ad446"],["sec-u-26740268b7","sec-u-e45700d293"],["sec-u-2c82aedf10","sec-u-35446fa80c"],["sec-u-2e201cc774","sec-u-d42521e451"],["sec-u-375113447a","sec-u-498a388ca6"],["sec-u-3cf0c9a58d","sec-u-cf84a7cb3c"],["sec-u-4c4d1f2bd3","sec-u-4eac91651a"],["sec-u-59b600d6fa","sec-u-e007faae85"],["sec-u-64223b3ef7","sec-u-773d5afb0b"],["sec-u-745876ac2d","sec-u-a7c0af57e7"],["sec-u-7857ea7460","sec-u-a202b27fd4"],["sec-u-7d137d9d8d","sec-u-4ab7048272"],["sec-u-8e78e7e92c","sec-u-f90dd825f2"],["sec-u-a999d42fe6","sec-u-544a827dbe"],["sec-u-ae3f85ebc1","sec-u-17c21f0cd2"],["sec-u-b2f5362ac8","sec-u-be7139a79f"],["sec-u-cfc2ed57b7","sec-u-d81726d5ac"],["sec-u-f7bf729da4","sec-u-456bbb7bea"],["sec-u-fa4505e1df","sec-u-87e2fb92df"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_en.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

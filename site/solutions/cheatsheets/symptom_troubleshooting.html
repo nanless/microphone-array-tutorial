@@ -1,0 +1,727 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="solutions/cheatsheets/symptom_troubleshooting" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="听感排错速查卡：遇到复合故障（例如既有回声又发闷）时，建议严格按物理因果上游到下游逐段旁路隔离，避免在下游调参掩盖上游缺陷：">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>听感排错速查卡 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="solutions/cheatsheets/symptom_troubleshooting" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../../index.html">🏠 首页</a> &nbsp;/&nbsp; 听感排错速查卡</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/solutions/cheatsheets/symptom_troubleshooting.html" data-lang-peer="../../../site_en/solutions/cheatsheets/symptom_troubleshooting.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="../index.html">独立题解卷与听感排错速查库</a></div>
+<div class="chap cur" aria-current="page">听感排错速查卡</div>
+<ul>
+<li><a href="symptom_troubleshooting.html#sec-u-27e4e64ddf">一、核心听感坏现象一键反查总表</a></li>
+<li><a href="symptom_troubleshooting.html#sec-u-c4bcf2aee1">二、现场三步快速分诊顺序</a></li>
+</ul>
+<div class="chap"><a href="../exercises/ch00.html">第 0 章 · 数学基础习题全解</a></div>
+<div class="chap"><a href="../exercises/ch01.html">第 1 章 · 问题定义习题全解</a></div>
+<div class="chap"><a href="../exercises/ch02.html">第 2 章 · 信号模型习题全解</a></div>
+<div class="chap"><a href="../exercises/ch03.html">第 3 章 · 阵列几何习题全解</a></div>
+<div class="chap"><a href="../exercises/ch04.html">第 4 章 · 声源定位习题全解</a></div>
+<div class="chap"><a href="../exercises/ch05.html">第 5 章 · 波束形成习题全解</a></div>
+<div class="chap"><a href="../exercises/ch06.html">第 6 章 · 回声消除习题全解</a></div>
+<div class="chap"><a href="../exercises/ch07.html">第 7 章 · 去混响习题全解</a></div>
+<div class="chap"><a href="../exercises/ch08.html">第 8 章 · 语音分离习题全解</a></div>
+<div class="chap"><a href="../exercises/ch09.html">第 9 章 · 声源追踪习题全解</a></div>
+<div class="chap"><a href="../exercises/ch10.html">第 10 章 · 工程实践习题全解</a></div>
+<div class="chap"><a href="../exercises/ch11.html">第 11 章 · 系统选型习题全解</a></div>
+<div class="chap"><a href="../exercises/ch12.html">第 12 章 · 声学成像习题全解</a></div>
+<div class="chap"><a href="../exercises/ch13.html">第 13 章 · 分布式阵列习题全解</a></div>
+<div class="chap"><a href="../exercises/ch14.html">第 14 章 · 空间可穿戴习题全解</a></div>
+<div class="chap"><a href="../exercises/ch15.html">第 15 章 · 目标提取与日志习题全解</a></div>
+<div class="chap"><a href="../exercises/ch16.html">第 16 章 · 附录 A 习题全解</a></div>
+<div class="chap"><a href="../exercises/ch17.html">第 17 章 · 附录 B 习题全解</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="symptom_troubleshooting.html#sec-u-27e4e64ddf">一、核心听感坏现象一键反查总表</a></li>
+<li><a href="symptom_troubleshooting.html#sec-u-c4bcf2aee1">二、现场三步快速分诊顺序</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="听感排错速查卡从坏声音直达物理根因" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-703b40f173">听感排错速查卡：从坏声音直达物理根因</h1>
+<blockquote>
+<p>当麦克风阵列或语音前端输出出现异常听感时，可直接按<strong>耳朵听到的症状</strong>在本表反向定位最可能根因，并用对应的真实音频听诊室、纯 NumPy 微玩具、浏览器交互实验室与章节推导完成复核。返回<a href="../index.html">独立题解卷总目录</a>。</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="一核心听感坏现象一键反查总表" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-27e4e64ddf">一、核心听感坏现象一键反查总表</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（听感坏现象 / 典型听觉与波形特征）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">听感坏现象</th>
+<th scope="col">典型听觉与波形特征</th>
+<th scope="col">最可能根因（按排查顺位）</th>
+<th scope="col">对应听诊室 / 微玩具 / 交互实验室</th>
+<th scope="col">对应章节与习题直达</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>声音发闷、齿音消失</strong></td>
+<td>高频（$>3\ \mathrm{kHz}$）明显滚降，像隔着厚布说话；低频基本正常</td>
+<td>1. 通道时延未对齐或差 1 采样点叠加（$\cos(\pi f \Delta t)$ 梳状滚降）<br>2. 两点线性分数延迟插值引起高频 $\cos(\Omega_{\mathrm{d}}/2)$ 衰减<br>3. 导向矢量错用转置 $\vec w^\top \vec a$ 漏写复共轭或符号取反</td>
+<td>听诊室 01（对齐降噪 vs 未对齐高频发闷）、听诊室 03（半采样插值失真）<br>微玩具 <a href="../../../micro_toys/toy01_two_mic_align.py"><code>toy01_two_mic_align.py</code></a>（<code>--break wrong_sign</code>）、<a href="../../../micro_toys/toy02_steering_conjugate.py"><code>toy02_steering_conjugate.py</code></a>（<code>--break drop_conj</code>）<br>实验室 <a href="../../../assets/readme/lab/array-lab.html"><code>array-lab.html</code></a></td>
+<td><a href="../../01_problem-definition.html#sec-1-2">§1.2</a>、<a href="../../02_basics-signal-model.html#sec-2-1">§2.1</a>、<a href="../../02_basics-signal-model.html#sec-2-3">§2.3</a><br><a href="../exercises/ch01.html#e01-05">E01-05</a>、<a href="../exercises/ch02.html#e02-20">E02-20</a>、<a href="../exercises/ch17.html#e17-02">E17-02</a></td>
+</tr>
+<tr>
+<td><strong>回声返啸、残留拖尾或收敛后突然漏回声</strong></td>
+<td>远端听到自己延时回声，或音量/说话人变化后回声骤然漏出</td>
+<td>1. 参考通路与麦克风存在未知宏观延迟（超出滤波器抽头覆盖）或参考取点过早（音量/DRC/Smart PA 之前）<br>2. 自适应波束放在 AEC 之前（<code>BF→AEC</code>），波束切向引起等效路径 $H_{\mathrm{eff}}$ 突变<br>3. 功放削顶非线性超出线性滤波子空间，或 PBFDAF 未做后半块权重清零约束</td>
+<td>听诊室 05（AEC 双讲冻结、发散啃字、功放削顶与 RES+CNG）<br>微玩具 <a href="../../../micro_toys/toy07_aec_pbfdaf_doubletalk.py"><code>toy07_aec_pbfdaf_doubletalk.py</code></a>（<code>--break keep_first_half</code>）、<a href="../../../micro_toys/toy11_realtime_three_killers.py"><code>toy11_realtime_three_killers.py</code></a>（<code>--break bf_before_aec</code>）<br>实验室 <a href="../../../assets/readme/lab/aec-lab.html"><code>aec-lab.html</code></a></td>
+<td><a href="../../06_aec.html#sec-6-2">§6.2</a>、<a href="../../06_aec.html#sec-6-3">§6.3</a>、<a href="../../06_aec.html#sec-6-7">§6.7</a>、<a href="../../06_aec.html#sec-6-8">§6.8</a><br><a href="../exercises/ch06.html#e06-06">E06-06</a>、<a href="../exercises/ch06.html#e06-28">E06-28</a></td>
+</tr>
+<tr>
+<td><strong>元音发瘪、人声发干变薄或莫名变轻</strong></td>
+<td>说话人正对阵列却像被挖空，音色发扁、响度突降</td>
+<td>1. 含目标高 SNR 协方差的 MPDR 发生几度导向失配（或阵元幅相/极性反相），触发<strong>目标自相消</strong><br>2. WPE 保护延迟 $\Delta$ 设得过小（如 $\Delta=1$ 仅 8 ms），把直达声元音相关性和早期反射一并白化削掉</td>
+<td>听诊室 03（极性反相灾难）、听诊室 04（12° 导向失配目标自消）、听诊室 06（WPE 保护延迟对照）<br>微玩具 <a href="../../../micro_toys/toy06_mvdr_self_cancel.py"><code>toy06_mvdr_self_cancel.py</code></a>（<code>--break mpdr_3deg</code>）、<a href="../../../micro_toys/toy08_wpe_irls_guard.py"><code>toy08_wpe_irls_guard.py</code></a>（<code>--break delta1</code>）<br>实验室 <a href="../../../assets/readme/lab/array-lab.html"><code>array-lab.html</code></a>、<a href="../../../assets/readme/lab/wpe-lab.html"><code>wpe-lab.html</code></a></td>
+<td><a href="../../05_beamforming.html#sec-5-3">§5.3</a>、<a href="../../07_wpe-dereverberation.html#sec-7-2">§7.2</a><br><a href="../exercises/ch05.html#e05-08">E05-08</a>、<a href="../exercises/ch07.html#e07-13">E07-13</a></td>
+</tr>
+<tr>
+<td><strong>男女声错拼、串音怪声（高低频各说各话）</strong></td>
+<td>同一输出通道中低频是男声、高频突然变成女声，或句中身份互换</td>
+<td>1. 频域盲源分离（FD-ICA / 逐频聚类）发生<strong>跨频带排列模糊（Permutation Swap）</strong><br>2. 连续滑窗分离（CSS）块间输出槽位未对齐，或双讲掩码将两说话人混入同一协方差</td>
+<td>听诊室 07（双人重叠语音分离：频带排列反转与 CSS 块边界）<br>微玩具 <a href="../../../micro_toys/toy09_ica_kurtosis_perm.py"><code>toy09_ica_kurtosis_perm.py</code></a>（<code>--break perm_swap</code>）<br>实验室 <a href="../../../assets/readme/lab/separation-lab.html"><code>separation-lab.html</code></a></td>
+<td><a href="../../08_speech-separation.html#sec-8-3">§8.3</a>、<a href="../../08_speech-separation.html#sec-8-4">§8.4</a>、<a href="../../08_speech-separation.html#sec-8-5">§8.5</a><br><a href="../exercises/ch08.html#e08-05">E08-05</a>、<a href="../exercises/ch08.html#e08-25">E08-25</a></td>
+</tr>
+<tr>
+<td><strong>底噪爆炸、呼呼白噪或低频隆隆声剧增</strong></td>
+<td>输出信噪比不升反降，背景嘶嘶声或风噪骤增 10～30 dB</td>
+<td>1. 超指向 / 未加载 MVDR 在低频 $\kappa d \ll 1$ 处强行求逆病态相干矩阵，导致白噪声增益（WNG）跌入负分贝深谷<br>2. 差分阵低频自噪声放大或未做对角加载正则化<br>3. 耳塞在强风下未融合骨导传感器，气导麦被低频湍流淹没</td>
+<td>听诊室 10（分布式单节点受困机械噪声）、听诊室 11（强风气骨融合）<br>微玩具 <a href="../../../micro_toys/toy06_mvdr_self_cancel.py"><code>toy06_mvdr_self_cancel.py</code></a>（<code>--break zero_loading</code>）<br>实验室 <a href="../../../assets/readme/lab/array-lab.html"><code>array-lab.html</code></a></td>
+<td><a href="../../05_beamforming.html#sec-5-4">§5.4</a>、<a href="../../05_beamforming.html#sec-5-5">§5.5</a>、<a href="../../14_spatial-wearable-arrays.html#sec-14-8">§14.8</a>、<a href="../../14_spatial-wearable-arrays.html#sec-14-9">§14.9</a><br><a href="../exercises/ch01.html#e01-11">E01-11</a>、<a href="../exercises/ch05.html#e05-12">E05-12</a>、<a href="../exercises/ch16.html#e16-05">E16-05</a></td>
+</tr>
+<tr>
+<td><strong>1.25 秒周期变哑（或规律性呼吸起伏）</strong></td>
+<td>声音每隔约 1.25 s 周期性变轻、发闷甚至短暂消声，随后恢复并循环</td>
+<td>跨设备或独立晶振之间存在<strong>采样率偏移（SRO）</strong>：例如 100 ppm 偏移在 4 kHz 频点（周期 0.25 ms）上，约 $1.25\ \mathrm{s}$ 累计半波长反相漂移（$100\times 10^{-6}\times 4000\times 1.25 = 0.5$ 周），导致多麦叠加周期性相长/相消或 AEC 持续失锁</td>
+<td>听诊室 09（实时工程典型故障：100 ppm SRO 漂移）<br>微玩具 <a href="../../../micro_toys/toy11_realtime_three_killers.py"><code>toy11_realtime_three_killers.py</code></a>（<code>--break sro_100ppm</code>）<br>实验室 <a href="../../../assets/readme/lab/pipeline-lab.html"><code>pipeline-lab.html</code></a></td>
+<td><a href="../../10_engineering-practice.html#sec-10-2">§10.2</a>、<a href="../../13_distributed-enhancement.html#sec-13-15">§13.15</a><br><a href="../exercises/ch10.html#e10-08">E10-08</a>、<a href="../exercises/ch13.html#e13-11">E13-11</a>、<a href="../exercises/ch13.html#e13-19">E13-19</a>、<a href="../exercises/ch13.html#e13-21">E13-21</a></td>
+</tr>
+<tr>
+<td><strong>声音糊成一团、像在空浴室里说话</strong></td>
+<td>尾音拖长、辅音被涂抹、语音清晰度骤降、远讲像隔墙回荡</td>
+<td>1. 拾音距离远超临界距离 $d_c$（$\mathrm{DRR}\lt 0\ \mathrm{dB}$），房间晚期混响能量占优<br>2. 未启用 WPE 去混响，或预测阶数 $K$ 太小覆盖不了 $T_{60}$ 拖尾；在多人分离前未先去混响导致空间协方差秩一结构被漫射场涂抹</td>
+<td>听诊室 06（真实大会议室 $T_{60}=0.75\ \mathrm{s}$ WPE 去混响对照）<br>微玩具 <a href="../../../micro_toys/toy08_wpe_irls_guard.py"><code>toy08_wpe_irls_guard.py</code></a>（<code>--break no_weighting</code>）<br>实验室 <a href="../../../assets/readme/lab/wpe-lab.html"><code>wpe-lab.html</code></a></td>
+<td><a href="../../02_basics-signal-model.html#sec-2-4">§2.4</a>、<a href="../../07_wpe-dereverberation.html#sec-7-3">§7.3</a>、<a href="../../07_wpe-dereverberation.html#sec-7-5">§7.5</a><br><a href="../exercises/ch07.html#e07-08">E07-08</a>、<a href="../exercises/ch07.html#e07-21">E07-21</a></td>
+</tr>
+<tr>
+<td><strong>声源位置跳变 180°（或左右镜像乱跳）</strong></td>
+<td>定位角突然从 $+179^\circ$ 跳到 $0^\circ$，或正前方声源被判到正后方/另一侧</td>
+<td>1. 角度滤波直接对 $\pm 179^\circ$ 做<strong>线性算术平均</strong>而非单位圆复相量圆周平均<br>2. 均匀线阵固有的<strong>前后镜像混淆（锥面模糊）</strong>或间距 $d>\lambda/2$ 诱发高频<strong>空间混叠栅瓣</strong><br>3. 粒子滤波未重采样导致粒子退化，或单帧定位遇强反射/杂波无追踪门控</td>
+<td>听诊室 02（双耳 ITD/ILD 与前后混淆）、听诊室 08（移动声源追踪锁定）<br>微玩具 <a href="../../../micro_toys/toy03_spatial_aliasing.py"><code>toy03_spatial_aliasing.py</code></a>（<code>--break wide_spacing</code>）、<a href="../../../micro_toys/toy10_kf_pf_circular.py"><code>toy10_kf_pf_circular.py</code></a>（<code>--break linear_mean_179</code>）<br>实验室 <a href="../../../assets/readme/lab/doa-lab.html"><code>doa-lab.html</code></a>、<a href="../../../assets/readme/lab/tracking-lab.html"><code>tracking-lab.html</code></a></td>
+<td><a href="../../03_array-geometry.html#sec-3-1">§3.1</a>、<a href="../../04_doa-estimation.html#sec-4-2">§4.2</a>、<a href="../../09_source-tracking.html#sec-9-3">§9.3</a><br><a href="../exercises/ch03.html#e03-04">E03-04</a>、<a href="../exercises/ch09.html#e09-12">E09-12</a></td>
+</tr>
+<tr>
+<td><strong>双讲吞字、近端人声被啃碎或发散</strong></td>
+<td>双方同时开口时近端声音被切得支离破碎，随后爆出刺耳残余回声</td>
+<td>1. 双讲检测（DTD）漏检，自适应滤波器在近端人声驱动下权重迅速<strong>发散</strong><br>2. 频域残余回声抑制（RES）过减因子 $\alpha$ 过高或最小增益地板 $G_{\min}$ 过低，直接把近端人声当作残余回声压掉</td>
+<td>听诊室 05（AEC 双讲冻结 vs 发散啃字）<br>微玩具 <a href="../../../micro_toys/toy07_aec_pbfdaf_doubletalk.py"><code>toy07_aec_pbfdaf_doubletalk.py</code></a>（<code>--break no_dtd</code>）<br>实验室 <a href="../../../assets/readme/lab/aec-lab.html"><code>aec-lab.html</code></a></td>
+<td><a href="../../06_aec.html#sec-6-4">§6.4</a>、<a href="../../06_aec.html#sec-6-5">§6.5</a><br><a href="../exercises/ch06.html#e06-03">E06-03</a>、<a href="../exercises/ch06.html#e06-29">E06-29</a></td>
+</tr>
+<tr>
+<td><strong>像扣着铁桶说话（金属梳状声）</strong></td>
+<td>佩戴通透模式耳塞时自己声音发空、带明显金属共振感</td>
+<td>电声通透通路延迟 $\tau_{\mathrm{proc}}$ 与耳道直达声学泄漏叠加，在 $f=(2m+1)/(2\tau_{\mathrm{proc}})$ 处形成周期性深度<strong>梳状滤波凹陷</strong></td>
+<td>听诊室 11（空间可穿戴耳塞：通透铁桶梳状）<br>相关推导与代码见 <code>ch14</code></td>
+<td><a href="../../14_spatial-wearable-arrays.html#sec-14-10">§14.10</a><br><a href="../exercises/ch14.html#e14-11">E14-11</a></td>
+</tr>
+<tr>
+<td><strong>块边界咔哒声 / 周期爆音</strong></td>
+<td>语音每隔几百毫秒出现清脆“咔哒”跳变声</td>
+<td>1. 连续流式分离（CSS）相邻块之间出现相位极性翻转或增益跳变未平滑拼接<br>2. 实时调度超期丢帧、DMA 缓冲欠载，或 WOLA 窗函数不满足 COLA 条件</td>
+<td>听诊室 07（CSS 块边界咔哒声）、听诊室 09（工程故障）<br>微玩具 <a href="../../../micro_toys/toy11_realtime_three_killers.py"><code>toy11_realtime_three_killers.py</code></a><br>实验室 <a href="../../../assets/readme/lab/separation-lab.html"><code>separation-lab.html</code></a>、<a href="../../../assets/readme/lab/pipeline-lab.html"><code>pipeline-lab.html</code></a></td>
+<td><a href="../../08_speech-separation.html#sec-8-5">§8.5</a>、<a href="../../10_engineering-practice.html#sec-10-1">§10.1</a><br><a href="../exercises/ch00.html#e00-05">E00-05</a>、<a href="../exercises/ch08.html#e08-26">E08-26</a></td>
+</tr>
+<tr>
+<td><strong>水泡声（音乐噪声）或撕裂失真</strong></td>
+<td>背景出现随机闪烁的“叮咚/水泡”孤立音调，或大声时波形发劈发破</td>
+<td>1. 谱减或过激单通道后滤波造成孤立窄带残余峰随机起落（音乐噪声）<br>2. 麦克风前级增益过高导致 <strong>ADC 削波</strong>，产生强奇次谐波与互调失真</td>
+<td>听诊室 09（音乐噪声、ADC 削波）<br>实验室 <a href="../../../assets/readme/lab/pipeline-lab.html"><code>pipeline-lab.html</code></a></td>
+<td><a href="../../05_beamforming.html#sec-5-7">§5.7</a>、<a href="../../10_engineering-practice.html#sec-10-2">§10.2</a>、<a href="../../10_engineering-practice.html#sec-10-3">§10.3</a>、<a href="../../10_engineering-practice.html#sec-10-5">§10.5</a><br><a href="../exercises/ch10.html#e10-13">E10-13</a></td>
+</tr>
+<tr>
+<td><strong>每句话第一个字被切掉（词首缺失）</strong></td>
+<td>说话人刚开口的辅音或首音节丢失，后半句清晰正常</td>
+<td>1. 视听条件目标提取（AV-TSE）摄像头管线存在正滞后（如 160 ms），视觉门控晚到切掉词首<br>2. 声源追踪/VAD 起振滞后，首帧波束尚未转到位或被静默门控拦截</td>
+<td>听诊室 12（条件 TSE：前 1.5 s 沉默防漏与 160 ms 视觉滞后切词首）<br>微玩具 <a href="../../../micro_toys/toy12_spatial_tse_bubble.py"><code>toy12_spatial_tse_bubble.py</code></a></td>
+<td><a href="../../15_target-extraction-diarization.html#sec-15-2">§15.2</a>、<a href="../../15_target-extraction-diarization.html#sec-15-6">§15.6</a><br><a href="../exercises/ch15.html#e15-11">E15-11</a></td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="二现场三步快速分诊顺序" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c4bcf2aee1">二、现场三步快速分诊顺序</h2>
+<p>遇到复合故障（例如既有回声又发闷）时，建议严格按物理因果上游到下游逐段旁路隔离，避免在下游调参掩盖上游缺陷：</p>
+<ol>
+<li><strong>先查原始多通道采集（硬件与同步）</strong>：检查单麦波形是否削波、两两通道极性是否一致、参考通路与麦克风的宏观延迟与 SRO 漂移是否稳定（对应第 1～3、10 章与 <code>toy01</code>、<code>toy11</code>）。</li>
+<li><strong>再查线性空间与回声/混响前置（AEC → WPE → DOA/BF）</strong>：确认单讲 AEC 在远端单独播放时能稳定收敛、双讲时有冻结/双滤波器保护，WPE 保护延迟 $\Delta$ 未伤及直达声，且波束形成具备足够对角加载防止目标自消（对应第 4～7 章与 <code>toy04</code>～<code>toy08</code>）。</li>
+<li><strong>最后查非线性分离、追踪门控与后滤波（BSS/TSE/Tracking/RES）</strong>：核查块间排列与极性拼接、圆周角度平滑、目标沉默期地板门控以及 RES+CNG 底噪连续性（对应第 8～9、14～15 章与 <code>toy09</code>、<code>toy10</code>、<code>toy12</code>）。</li>
+</ol><div class="pn"><span><a href="../index.html" title="独立题解卷与听感排错速查库">← 上一篇</a></span><span><a href="../exercises/ch00.html" title="第 0 章 · 数学基础习题全解">下一篇 →</a></span></div>
+<footer class="foot"><a href="../../index.html">首页</a> · <a href="../../index.html#course-labs">7 大互动实验室</a> · <a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-27e4e64ddf">一、核心听感坏现象一键反查总表</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-c4bcf2aee1">二、现场三步快速分诊顺序</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["sec-u-27e4e64ddf","sec-u-7049d46178"],["sec-u-703b40f173","sec-u-059096e780"],["sec-u-c4bcf2aee1","sec-u-d7a51db921"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_zh.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

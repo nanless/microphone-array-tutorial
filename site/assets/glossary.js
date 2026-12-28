@@ -29,12 +29,29 @@
   var drawerFilterEl = null;
   var drawerTab = "polarity";
 
+  function fallbackAssetBase() {
+    var rootEl = document.documentElement;
+    var raw = (rootEl && typeof rootEl.getAttribute === "function" && rootEl.getAttribute("data-asset-prefix")) ||
+      (document.body && typeof document.body.getAttribute === "function" && document.body.getAttribute("data-asset-prefix")) || "";
+    raw = String(raw || "").trim();
+    if (raw) return raw.charAt(raw.length - 1) === "/" ? raw : (raw + "/");
+    return /\/research\//i.test(location.pathname) ? "../assets/" : "assets/";
+  }
+
   function site() {
-    return window.MaspSite || {
+    if (window.MaspSite) return window.MaspSite;
+    var ab = fallbackAssetBase();
+    var srp = ab.replace(/assets\/$/, "");
+    return {
       lang: /^en/i.test(document.documentElement.lang || "") ? "en" : "zh",
-      assetBase: /\/research\//i.test(location.pathname) ? "../assets/" : "assets/",
+      assetBase: ab,
+      siteRootPrefix: srp,
       t: function (k) { return k; },
-      resolveSiteHref: function (u) { return u; },
+      resolveSiteHref: function (u) {
+        if (!u) return "#";
+        if (/^(?:https?:|mailto:|data:|#|\/)/i.test(u)) return u;
+        return srp + String(u).replace(/^\.\//, "");
+      },
       onMathReady: function (cb) { setTimeout(cb, 300); },
       loadScriptOnce: function (src) {
         return new Promise(function (resolve, reject) {

@@ -14,59 +14,80 @@
     {
       "id": "N1",
       "title": "N1 阵元索引",
-      "rule": "全书默认 1-based（$m=1,\\ldots,M$，麦 1 为参考原点）",
-      "note": "仅几何级数、DFT、均匀圆阵及第 3 章坐标、格点与协同阵采用 0-based（$m=0,\\ldots,M-1$），并在所在公式前显式声明",
+      "rule": "全书默认 1-based（$m=1,\\ldots,M$，麦 1 为参考原点）；局部 0-based 显式改用 $i=0,\\ldots,M-1$",
+      "note": "DFT、几何级数、UCA 与第 3 章协同阵若用 0-based，须改记 $i$ 并在公式前显式声明，不与 $m$ 混用",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "id": "N2",
       "title": "N2 噪声与协方差",
-      "rule": "时域传感器噪声恒记 $v_m[n]$；协方差区分底噪 $\\mathbf R_{vv}$ 与总干扰加噪声 $\\mathbf R_{nn}$",
-      "note": "避免与采样下标 $n$ 碰撞；第 5 章源/噪通用类别下标统一记 $c\\in\\{s,n\\}$（$\\hat{\\mathbf R}_{cc}$）",
+      "rule": "时域传感器噪声恒记 $v_m[n]$；阵列空间协方差统一记 $\\mathbf R$ 族：底噪 $\\mathbf R_{vv}$、干扰加噪 $\\mathbf R_{nn}$、观测 $\\mathbf R_{xx}$",
+      "note": "$\\mathbf C$ 在波束中专指 LCMV 约束矩阵（$\\mathbf C^H\\vec w=\\vec f$）；中心化样本协方差记 $\\hat{\\mathbf C}_L$，通用线性模型（§0.5.3、E16-14/15）噪声协方差另注为 $\\mathbf C_v$ 或局部声明，消除 $\\mathbf C$ 撞符",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "id": "N3",
       "title": "N3 乘积算符",
       "rule": "$\\odot$ 全局唯一表示 Hadamard 逐元素积；$\\diamond$ 全局唯一表示按列 Khatri–Rao 积",
-      "note": "$\\otimes$ 表示 Kronecker 积；协方差向量化统一写为 $(\\mathbf A^*\\diamond\\mathbf A)\\vec q$（[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)、[§12.7](12_acoustic-imaging.md#sec-12-7)）",
+      "note": "$\\otimes$ 表示 Kronecker 直积；协方差向量化统一写为 $(\\mathbf A^*\\diamond\\mathbf A)\\vec q$（[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)、[§12.7](12_acoustic-imaging.md#sec-12-7)）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "id": "N4",
-      "title": "N4 残余噪声谱",
-      "rule": "残余噪声功率谱估计统一记 $\\hat{\\lambda}_d$",
-      "note": "适用于波束输出端（[§5.7](05_beamforming.md#sec-5-7)、图 51）。[§5.4](05_beamforming.md#sec-5-4) 的输入空间白噪声方差记 $\\sigma_n^2$",
+      "title": "N4 残余噪声谱与时变方差",
+      "rule": "波束输出残余噪声谱估计统一记 $\\hat{\\lambda}_d$；STFT 局部语音时变方差统一记 $\\sigma^2_{k,\\ell}$",
+      "note": "$\\hat{\\lambda}_d$ 覆盖第 5 章后滤波（图 51）；$\\sigma^2_{k,\\ell}$ 覆盖 WPE 与时变高斯模型，与频点—帧下标 $[k,\\ell]$ 对齐",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "id": "N5",
-      "title": "N5 STFT 与张量",
-      "rule": "数学公式默认频点在前、帧在后，统一写作 $[k,\\ell]$ 或 $(k,\\ell)$",
-      "note": "全书通用记号（含第 5 章与第 15 章）采用频点在前、帧在后；各章代码的数组维序与转换约定见下表",
+      "title": "N5 STFT 唯一下标与张量",
+      "rule": "全书 STFT 时频下标**唯一记为 $[k,\\ell]$**（频点 $k$ 在前、帧 $\\ell$ 在后）",
+      "note": "历史文献偶见帧前频后或 $(f,t)$ 写法，本教材统一归口 $[k,\\ell]$；代码默认维序 `(C, F, T)`，跨模块转换见下表",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "id": "N6",
-      "title": "N6 对角加载",
-      "rule": "绝对加载统一记 $\\varepsilon$（$\\mathbf R+\\varepsilon\\mathbf I$），第 7 章 MINT 正则逆记 $\\varepsilon_{\\mathrm{MINT}}$；相对加载统一记 $\\alpha_{\\mathrm{dl}}$（$\\mathbf R+\\alpha_{\\mathrm{dl}}\\bar\\sigma^2\\mathbf I$）",
-      "note": "前者与协方差同量纲，后者无量纲；与裸 $\\alpha$（如吸声系数、球谐方位角）明确区分",
+      "title": "N6 禁用裸 ε，五类小量分治",
+      "rule": "全书禁用裸 ε（一律使用带语义下标的五符）：$\\varepsilon_{\\mathrm{dl}}$、$\\alpha_{\\mathrm{dl}}$、$\\varepsilon_{\\mathrm{nlms}}$、$\\rho_{\\mathrm{sro}}$、$\\delta_{\\mathrm{err}}$",
+      "note": "绝对加载 $\\varepsilon_{\\mathrm{dl}}$（简记 $\\varepsilon$，MINT 记 $\\varepsilon_{\\mathrm{MINT}}$）；相对加载 $\\alpha_{\\mathrm{dl}}$（无量纲）；NLMS 保护常数 $\\varepsilon_{\\mathrm{nlms}}$；SRO 相对偏移 $\\rho_{\\mathrm{sro}}$；稳健波束导向误差球半径 $\\delta_{\\mathrm{err}}$",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "id": "N7",
-      "title": "N7 角频率与相干",
-      "rule": "模拟角频率记 $\\omega=2\\pi f$（$\\mathrm{rad/s}$）；数字角频率记 $\\Omega_{\\mathrm{d}}=2\\pi f/f_s$（$\\mathrm{rad/sample}$）",
-      "note": "双耳噪声幅度平方相干度统一记 $\\mathrm{MSC}_{v_{\\mathrm{L}}v_{\\mathrm{R}}}$（§5.1、§14.7）",
+      "title": "N7 角频率、相干与质点振速",
+      "rule": "模拟角频率 $\\omega=2\\pi f$（$\\mathrm{rad/s}$）；数字角频率 $\\Omega_{\\mathrm{d}}=2\\pi f/f_s$（$\\mathrm{rad/sample}$）；声学质点振速相量统一记 $\\vec v_{\\mathrm{p}}$",
+      "note": "双耳噪声幅度平方相干度统一记 $\\mathrm{MSC}_{v_{\\mathrm{L}}v_{\\mathrm{R}}}$（§5.1、§14.7）；$\\vec v_{\\mathrm{p}}$ 与单位方向向量 $\\vec u$ 彻底解耦",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "id": "N8",
+      "title": "N8 球谐阶数与目标函数",
+      "rule": "球谐展开最高阶数全书统一记 $N_{\\mathrm{sh}}$（共 $(N_{\\mathrm{sh}}+1)^2$ 通道；第 5、14 章简记 $N$）；优化代价函数统一记 $\\mathcal J$",
+      "note": "$L$ 专留给扬声器数、滤波器抽头长或快拍数（不记球谐最高阶）；花体 $\\mathcal J$ 与第一类柱贝塞尔函数 $J_n$ 彻底解耦",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "id": "N9",
+      "title": "N9 流形矩阵与 RTF 消歧",
+      "rule": "阵列导向流形矩阵统一记 $\\mathbf A$；实时因子统一记 $\\mathrm{RTF}_{\\mathrm{cpu}}$，相对传递函数向量统一记 $\\vec h_{\\mathrm{rtf}}$",
+      "note": "$\\mathrm{RTF}_{\\mathrm{cpu}}$ 严格按处理耗时除以新增帧移时长 $H/f_s$ 计算，避免与相对传递函数 $\\vec h_{\\mathrm{rtf}}$ 双义混淆",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "id": "N10",
+      "title": "N10 排版与复算约定",
+      "rule": "虚数单位正体 $\\mathrm{j}$、实转置 $^\\top$、共轭转置 $^H$、期望 $\\mathbb E[\\cdot]$、列向量 $\\vec a$、矩阵 $\\mathbf R$、文字下标 $\\mathrm{...}$",
+      "note": "行内公式与独立公式各只用一种定界符，章内公式编号严格单调递增；复矩阵厄米转置在 NumPy 中恒写 `A.conj().T`",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     }
   ],
   "symbols": [
     {
-      "symbol": "$M$, $d$, $D$",
-      "plain": "M , d , D",
-      "meaning": "麦克风数量、相邻阵元间距、阵列总孔径（标量）；索引默认 1-based（$m=1,\\ldots,M$），DFT 与第 3 章协同阵等局部用 0-based（规范 N1）；注意区分孔径 $D$ 与 PHD 强度函数 $D(\\vec x)$",
-      "summary": "麦克风数量、相邻阵元间距、阵列总孔径（标量）；索引默认 1-based（m=1,…,M），DFT 与第 3 章协同阵等局部用 0-based（规范 N1）；注意区分孔径 D 与 PHD 强度函数 D(x)",
+      "symbol": "$M$, $m$, $i$, $d$, $D$",
+      "plain": "M , m , i , d , D",
+      "meaning": "麦克风数量、1-based 阵元索引（$m=1,\\ldots,M$）、局部 0-based 索引（$i=0,\\ldots,M-1$，规范 N1）、相邻间距与阵列总孔径；注意区分孔径 $D$ 与 PHD 强度函数 $D(\\vec x)$",
+      "summary": "麦克风数量、1-based 阵元索引（m=1,…,M）、局部 0-based 索引（i=0,…,M-1，规范 N1）、相邻间距与阵列总孔径；注意区分孔径 D 与 PHD 强度函数 D(x)",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -191,8 +212,8 @@
     {
       "symbol": "$\\mathbf{R}_{xx}$, $\\hat{\\mathbf{R}}_{xx}$，$\\mathbf{R}_{vv}$, $\\mathbf{R}_{nn}$, $\\mathbf{R}_{ss}$, $\\hat{\\mathbf{R}}_{cc}$",
       "plain": "R xx , R xx ， R vv , R nn , R ss , R cc",
-      "meaning": "总体与样本观测空间协方差矩阵（简记 $\\mathbf{R},\\hat{\\mathbf{R}}$，代码 shape `(F, C, C)`，§2.5）；规范 N2 区分底噪 $\\mathbf{R}_{vv}$、总干扰加噪声 $\\mathbf{R}_{nn}$ 与目标 $\\mathbf{R}_{ss}$；第 5 章源/噪通用类别记 $\\hat{\\mathbf{R}}_{cc}$，$c\\in\\{s,n\\}$；注意与卡尔曼观测噪声协方差 $\\mathbf R$ 区分",
-      "summary": "总体与样本观测空间协方差矩阵（简记 R,R̂，代码 shape (F, C, C)，§2.5）；规范 N2 区分底噪 R_vv、总干扰加噪声 R_nn 与目标 R_ss；第 5 章源/噪通用类别记 R̂_cc，c∈s,n；注意与卡尔曼观测噪声协方差 R 区分",
+      "meaning": "总体与样本观测空间协方差矩阵（简记 $\\mathbf{R},\\hat{\\mathbf{R}}$，代码 shape `(F, C, C)`，§2.5）；规范 N2 区分底噪 $\\mathbf{R}_{vv}$、总干扰加噪声 $\\mathbf{R}_{nn}$ 与目标 $\\mathbf{R}_{ss}$；第 5 章源/噪通用类别记 $\\hat{\\mathbf{R}}_{cc}$，$c\\in\\{s,n\\}$；卡尔曼观测噪声协方差另记 $\\mathbf R_{\\mathrm{obs}}$ 以免碰撞",
+      "summary": "总体与样本观测空间协方差矩阵（简记 R,R̂，代码 shape (F, C, C)，§2.5）；规范 N2 区分底噪 R_vv、总干扰加噪声 R_nn 与目标 R_ss；第 5 章源/噪通用类别记 R̂_cc，c∈s,n；卡尔曼观测噪声协方差另记 R_obs 以免碰撞",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -203,10 +224,17 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\sigma^2$",
-      "plain": "sigma 2",
-      "meaning": "噪声方差，零均值时等于平均功率；通道互不相关且同功率时空间噪声协方差为 $\\sigma^2\\mathbf{I}$",
-      "summary": "噪声方差，零均值时等于平均功率；通道互不相关且同功率时空间噪声协方差为 σ²I",
+      "symbol": "$\\sigma^2$, $\\sigma^2_{k,\\ell}$",
+      "plain": "sigma 2 , sigma 2 k,",
+      "meaning": "稳态噪声方差（白噪声协方差 $\\sigma^2\\mathbf I$）与时频格点 $[k,\\ell]$ 处的语音时变方差 $\\sigma^2_{k,\\ell}$（规范 N4，用于 WPE 与时变复高斯模型）",
+      "summary": "稳态噪声方差（白噪声协方差 σ²I）与时频格点 [k,ℓ] 处的语音时变方差 σ²_k,ℓ（规范 N4，用于 WPE 与时变复高斯模型）",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\mathcal J$（优化代价函数）",
+      "plain": "J （优化代价函数）",
+      "meaning": "全书统一的优化目标/代价函数花体记号（规范 N8），与第一类柱贝塞尔函数 $J_n$ 及场景总数 $J$ 彻底区分",
+      "summary": "全书统一的优化目标/代价函数花体记号（规范 N8），与第一类柱贝塞尔函数 J_n 及场景总数 J 彻底区分",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -301,10 +329,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\vec{a}(\\theta)$, $\\vec{w}$",
-      "plain": "a( theta ) , w",
-      "meaning": "阵列导向矢量与窄带复数波束权重向量（单频 shape `(M,)`，多频 `(F, C)`）；输出定义为 $y=\\vec w^H\\vec x$，代码须对 $\\vec w$ 取共轭",
-      "summary": "阵列导向矢量与窄带复数波束权重向量（单频 shape (M,)，多频 (F, C)）；输出定义为 y=wᴴx，代码须对 w 取共轭",
+      "symbol": "$\\vec{a}(\\theta)$, $\\mathbf{A}$, $\\vec{w}$",
+      "plain": "a( theta ) , A , w",
+      "meaning": "阵列导向矢量（单频 shape `(M,)`）、多源/格点导向流形矩阵 $\\mathbf A$（shape `(M, K)` 或 `(M, N_grid)`，规范 N9）与窄带复波束权重 $\\vec w$；输出 $y=\\vec w^H\\vec x$，代码须对 $\\vec w$ 取共轭",
+      "summary": "阵列导向矢量（单频 shape (M,)）、多源/格点导向流形矩阵 A（shape (M, K) 或 (M, N_grid)，规范 N9）与窄带复波束权重 w；输出 y=wᴴx，代码须对 w 取共轭",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -315,10 +343,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\mathbf{C}$, $\\vec{f}$",
-      "plain": "C , f",
-      "meaning": "LCMV 波束线性约束矩阵（shape `(M, K_c)`）与期望响应向量（shape `(K_c,)`），满足 $\\mathbf{C}^H\\vec{w}=\\vec{f}$（§5.5）；易混：若指定响应 $g_k=\\vec w^H\\vec c_k$，填入 $\\vec f$ 时须取共轭 $f_k=g_k^*$",
-      "summary": "LCMV 波束线性约束矩阵（shape (M, K_c)）与期望响应向量（shape (K_c,)），满足 Cᴴw=f（§5.5）；易混：若指定响应 g_k=wᴴc_k，填入 f 时须取共轭 f_k=g_k*",
+      "symbol": "$\\mathbf{C}$, $\\vec{f}$（LCMV 约束）",
+      "plain": "C , f （LCMV 约束）",
+      "meaning": "LCMV 波束线性约束矩阵（shape `(M, K_c)`）与期望响应向量（shape `(K_c,)`），满足 $\\mathbf{C}^H\\vec{w}=\\vec{f}$（§5.5）；易混：指定响应 $g_k=\\vec w^H\\vec c_k$ 须取共轭 $f_k=g_k^*$，注意与中心化样本协方差 $\\hat{\\mathbf C}_L$ 或通用线性模型噪声协方差（§0.5.3、E16-14/15，规范 N2）区分",
+      "summary": "LCMV 波束线性约束矩阵（shape (M, K_c)）与期望响应向量（shape (K_c,)），满足 Cᴴw=f（§5.5）；易混：指定响应 g_k=wᴴc_k 须取共轭 f_k=g_k*，注意与中心化样本协方差 Ĉ_L 或通用线性模型噪声协方差（§0.5.3、E16-…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -331,8 +359,8 @@
     {
       "symbol": "$\\mathbf{B}$",
       "plain": "B",
-      "meaning": "广义旁瓣相消器（GSC）的阻塞矩阵（shape `(M, M-1)`），满足正交阻塞条件 $\\mathbf{B}^H\\vec{a}(\\theta_0)=\\vec{0}$（§5.6）；与第 8 章 NMF 谱基模板 $\\mathbf T_n$ 区分",
-      "summary": "广义旁瓣相消器（GSC）的阻塞矩阵（shape (M, M-1)），满足正交阻塞条件 Bᴴa(θ_0)=0（§5.6）；与第 8 章 NMF 谱基模板 T_n 区分",
+      "meaning": "广义旁瓣相消器（GSC）的阻塞矩阵（shape `(M, M-1)`），满足正交阻塞条件 $\\mathbf{B}^H\\vec{a}(\\theta_0)=\\vec{0}$（§5.6）；与第 8 章 NMF 谱基模板 $\\mathbf T_c$ 区分",
+      "summary": "广义旁瓣相消器（GSC）的阻塞矩阵（shape (M, M-1)），满足正交阻塞条件 Bᴴa(θ_0)=0（§5.6）；与第 8 章 NMF 谱基模板 T_c 区分",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -350,38 +378,38 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\varepsilon$, $\\varepsilon_{\\mathrm{MINT}}$（绝对加载与 MINT 正则）",
-      "plain": "varepsilon , varepsilon MINT （绝对加载与 MINT 正则）",
-      "meaning": "规范 N6 规定的绝对对角加载 $\\mathbf{R}+\\varepsilon\\mathbf{I}$（与 $\\mathbf{R}$ 同量纲，覆盖第 5/14 章协方差求逆与 BSM 岭正则）；第 7 章 MINT 受限正则逆记 $\\varepsilon_{\\mathrm{MINT}}=\\sigma^2/P_s$（[§5.4](05_beamforming.md#sec-5-4)、[§7.6](07_wpe-dereverberation.md#sec-7-6)、[E16-09](#e16-09)）",
-      "summary": "规范 N6 规定的绝对对角加载 R+ε I（与 R 同量纲，覆盖第 5/14 章协方差求逆与 BSM 岭正则）；第 7 章 MINT 受限正则逆记 ε_MINT=σ²/P_s（§5.4、§7.6、E16-09）",
+      "symbol": "$\\varepsilon_{\\mathrm{dl}}$, $\\varepsilon_{\\mathrm{MINT}}$（绝对加载与 MINT 正则）",
+      "plain": "varepsilon dl , varepsilon MINT （绝对加载与 MINT 正则）",
+      "meaning": "规范 N6 规定的绝对对角加载 $\\mathbf{R}+\\varepsilon_{\\mathrm{dl}}\\mathbf{I}$，无歧义时简记 $\\varepsilon$，与 $\\mathbf{R}$ 同量纲，覆盖第 5/14 章求逆与 BSM 岭正则；第 7 章 MINT 正则逆记 $\\varepsilon_{\\mathrm{MINT}}=\\sigma^2/P_s$（[§5.3](05_beamforming.md#sec-5-3)、[§7.6](07_wpe-dereverberation.md#sec-7-6)、[E16-09](#e16-09)）",
+      "summary": "规范 N6 规定的绝对对角加载 R+ε_dlI，无歧义时简记 ε，与 R 同量纲，覆盖第 5/14 章求逆与 BSM 岭正则；第 7 章 MINT 正则逆记 ε_MINT=σ²/P_s（§5.3、§7.6、E16-09）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "symbol": "$\\alpha_{\\mathrm{dl}}$（相对对角加载）",
       "plain": "alpha dl （相对对角加载）",
-      "meaning": "规范 N6 规定的无量纲迹相对对角加载 $\\mathbf{R}+\\alpha_{\\mathrm{dl}}\\bar{\\sigma}^2\\mathbf{I}$，其中 $\\bar{\\sigma}^2=\\operatorname{tr}(\\mathbf{R})/M$（[E16-09](#e16-09) 局部亦记 $\\eta$）；整体缩放时保持条件数与权重不变，静音帧须配正底限（[§5.4](05_beamforming.md#sec-5-4)、[§16.3.3](#sec-16-3-3)）",
-      "summary": "规范 N6 规定的无量纲迹相对对角加载 R+α_dlσ̄²I，其中 σ̄²=tr(R)/M（E16-09 局部亦记 η）；整体缩放时保持条件数与权重不变，静音帧须配正底限（§5.4、§16.3.3）",
+      "meaning": "规范 N6 规定的无量纲迹相对对角加载 $\\mathbf{R}+\\alpha_{\\mathrm{dl}}\\bar{\\sigma}^2\\mathbf{I}$，其中 $\\bar{\\sigma}^2=\\operatorname{tr}(\\mathbf{R})/M$（[E16-09](#e16-09) 局部亦记 $\\eta$）；整体缩放时保持条件数与权重不变，静音帧须配正底限（[§5.3](05_beamforming.md#sec-5-3)、[§16.3.3](#sec-16-3-3)）",
+      "summary": "规范 N6 规定的无量纲迹相对对角加载 R+α_dlσ̄²I，其中 σ̄²=tr(R)/M（E16-09 局部亦记 η）；整体缩放时保持条件数与权重不变，静音帧须配正底限（§5.3、§16.3.3）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "symbol": "$\\delta$（权重二范数平方上界）",
       "plain": "delta （权重二范数平方上界）",
-      "meaning": "目标响应为 1 时，约束 $\\|\\vec{w}\\|_2^2\\le\\delta=1/G_{\\min}$ 保证线性白噪声增益不低于 $G_{\\min}$；在岭正则式(16-3)与本附录算例中局部记惩罚参数（[§5.4](05_beamforming.md#sec-5-4)、[§16.3.3](#sec-16-3-3)）",
-      "summary": "目标响应为 1 时，约束 ‖w‖_2²≤δ=1/G_min 保证线性白噪声增益不低于 G_min；在岭正则式(16-3)与本附录算例中局部记惩罚参数（§5.4、§16.3.3）",
+      "meaning": "目标响应为 1 时，约束 $\\|\\vec{w}\\|_2^2\\le\\delta=1/G_{\\min}$ 保证线性白噪声增益不低于 $G_{\\min}$；在岭正则式(16-3)与本附录算例中局部记惩罚参数（[§5.3](05_beamforming.md#sec-5-3)、[§16.3.3](#sec-16-3-3)）",
+      "summary": "目标响应为 1 时，约束 ‖w‖_2²≤δ=1/G_min 保证线性白噪声增益不低于 G_min；在岭正则式(16-3)与本附录算例中局部记惩罚参数（§5.3、§16.3.3）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\epsilon$（导向误差球半径）",
-      "plain": "epsilon （导向误差球半径）",
-      "meaning": "最坏情况稳健波束（SOCP）中真实与名义导向偏差的欧氏球半径 $\\|\\vec{e}\\|_2\\le\\epsilon$，与绝对加载 $\\varepsilon$ 明确区分（[§5.4.1](05_beamforming.md#sec-5-4-1)）",
-      "summary": "最坏情况稳健波束（SOCP）中真实与名义导向偏差的欧氏球半径 ‖e‖_2≤ε，与绝对加载 ε 明确区分（§5.4.1）",
+      "symbol": "$\\delta_{\\mathrm{err}}$（导向误差球半径）",
+      "plain": "delta err （导向误差球半径）",
+      "meaning": "规范 N6 规定的最坏情况稳健波束（SOCP）导向误差球半径 $\\|\\vec{e}\\|_2\\le\\delta_{\\mathrm{err}}$，不使用裸 ε，与绝对加载 $\\varepsilon_{\\mathrm{dl}}$ 彻底区分（[§5.3.1](05_beamforming.md#sec-5-3-1)、[§18.4.2](18_appendix-advanced-math.md#sec-18-4-2)）",
+      "summary": "规范 N6 规定的最坏情况稳健波束（SOCP）导向误差球半径 ‖e‖_2≤δ_err，不使用裸 ε，与绝对加载 ε_dl 彻底区分（§5.3.1、§18.4.2）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "RTF",
-      "plain": "RTF",
-      "meaning": "波束建模中指相对传递函数（Relative Transfer Function，shape `(F, C)`）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 $H/f_s$（不重复计入重叠样本，第 10 章单帧比值另记 `frame_service_rtf`）",
-      "summary": "波束建模中指相对传递函数（Relative Transfer Function，shape (F, C)）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 H/f_s（不重复计入重叠样本，第 10 章单帧比值另记 frame_serv…",
+      "symbol": "$\\vec h_{\\mathrm{rtf}}$ vs $\\mathrm{RTF}_{\\mathrm{cpu}}$",
+      "plain": "vec h rtf vs RTF cpu",
+      "meaning": "规范 N9 消歧：波束建模中的相对传递函数向量统一记 $\\vec h_{\\mathrm{rtf}}$（shape `(F, C)`）；系统评测中的实时因子统一记 $\\mathrm{RTF}_{\\mathrm{cpu}}$，按处理耗时除以新增帧移时长 $H/f_s$ 核算",
+      "summary": "规范 N9 消歧：波束建模中的相对传递函数向量统一记 h_rtf（shape (F, C)）；系统评测中的实时因子统一记 RTF_cpu，按处理耗时除以新增帧移时长 H/f_s 核算",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -406,17 +434,17 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\mu_{\\mathrm{NLMS}}$, $\\varepsilon_{\\mathrm{NLMS}}$",
-      "plain": "mu NLMS , varepsilon NLMS",
-      "meaning": "归一化最小均方（NLMS）步长（理想无噪单步收缩条件 $0<\\mu_{\\mathrm{NLMS}}<2$）与分母正定保护常数（与输入能量同量纲，防静音除零，§6.1）；区别于 SDW-MWF 的 $\\mu_{\\mathrm{SDW}}$",
-      "summary": "归一化最小均方（NLMS）步长（理想无噪单步收缩条件 0<μ_NLMS<2）与分母正定保护常数（与输入能量同量纲，防静音除零，§6.1）；区别于 SDW-MWF 的 μ_SDW",
+      "symbol": "$\\mu_{\\mathrm{NLMS}}$, $\\varepsilon_{\\mathrm{nlms}}$",
+      "plain": "mu NLMS , varepsilon nlms",
+      "meaning": "归一化最小均方（NLMS）步长（理想无噪单步收缩条件 $0<\\mu_{\\mathrm{NLMS}}<2$）与分母正定保护常数 $\\varepsilon_{\\mathrm{nlms}}$（规范 N6，与输入能量同量纲，防静音除零，§6.1）；区别于 SDW-MWF 的 $\\mu_{\\mathrm{SDW}}$",
+      "summary": "归一化最小均方（NLMS）步长（理想无噪单步收缩条件 0<μ_NLMS<2）与分母正定保护常数 ε_nlms（规范 N6，与输入能量同量纲，防静音除零，§6.1）；区别于 SDW-MWF 的 μ_SDW",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$G(k,f)$, $\\lambda_{nf}$, $\\Delta$, $K$",
-      "plain": "G(k,f) , lambda nf , Delta , K",
-      "meaning": "WPE 线性预测系数（代码 shape `(F, M*K, M)`）、早期语音时变方差 $\\lambda_{nf}=\\lambda(n,f)$（shape `(F, T)`，与第 7 章 `(n,f)` 帧前频后下标对齐）、保护延迟帧数 $\\Delta$ 与预测阶数 $K$；第 7 章局部用 $k$ 记滞后帧号、$f$ 记离散频点索引（§7.1）",
-      "summary": "WPE 线性预测系数（代码 shape (F, MK, M)）、早期语音时变方差 λ_nf=λ(n,f)（shape (F, T)，与第 7 章 (n,f) 帧前频后下标对齐）、保护延迟帧数 Δ 与预测阶数 K；第 7 章局部用 k 记滞后帧号、f 记离散频点索引（§7.1）",
+      "symbol": "$\\mathbf G_k$, $\\sigma^2_{k,\\ell}$, $\\Delta$, $K$",
+      "plain": "G k , sigma 2 k, , Delta , K",
+      "meaning": "WPE 线性预测系数（代码 shape `(F, M*K, M)`）、早期语音时变方差 $\\sigma^2_{k,\\ell}$（shape `(F, T)`，规范 N4/N5，与唯一下标 $[k,\\ell]$ 对齐）、保护延迟帧数 $\\Delta$ 与预测阶数 $K$（§7.1）",
+      "summary": "WPE 线性预测系数（代码 shape (F, MK, M)）、早期语音时变方差 σ²_k,ℓ（shape (F, T)，规范 N4/N5，与唯一下标 [k,ℓ] 对齐）、保护延迟帧数 Δ 与预测阶数 K（§7.1）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -448,10 +476,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\mathbf{T}_n$, $\\mathbf{H}_n$（第 8 章 ILRMA / NMF）",
-      "plain": "T n , H n （第 8 章 ILRMA / NMF）",
-      "meaning": "第 $n$ 位说话人的非负谱基模板矩阵 $\\mathbf{T}_n\\in\\mathbb{R}_+^{F\\times K}$ 与时间激活矩阵 $\\mathbf{H}_n\\in\\mathbb{R}_+^{K\\times T}$，合成预测功率谱 $\\mathbf\\Lambda_n=\\mathbf T_n\\mathbf H_n$（§8.3）；部分文献将谱基记为 $\\mathbf B_n$，全书统一用 $\\mathbf T_n$ 以避开 GSC 阻塞矩阵 $\\mathbf B$",
-      "summary": "第 n 位说话人的非负谱基模板矩阵 T_n∈ ℝ_(+)^(F×K) 与时间激活矩阵 H_n∈ ℝ_(+)^(K×T)，合成预测功率谱 Λ_n=T_nH_n（§8.3）；部分文献将谱基记为 B_n，全书统一用 T_n 以避开 GSC 阻塞矩阵 B",
+      "symbol": "$\\mathbf{T}_c$, $\\mathbf{H}_c$（第 8 章 ILRMA / NMF）",
+      "plain": "T c , H c （第 8 章 ILRMA / NMF）",
+      "meaning": "第 $c$ 位说话人的非负谱基模板矩阵 $\\mathbf{T}_c\\in\\mathbb{R}_+^{F\\times R}$ 与时间激活矩阵 $\\mathbf{H}_c\\in\\mathbb{R}_+^{R\\times T}$（$R$ 为 NMF 秩），合成预测功率谱 $\\mathbf\\Lambda_c=\\mathbf T_c\\mathbf H_c$（§8.3）；用 $\\mathbf T_c$ 避开 GSC 阻塞矩阵 $\\mathbf B$，用 $R$ 避开声源数/WPE 阶数 $K$",
+      "summary": "第 c 位说话人的非负谱基模板矩阵 T_c∈ ℝ_(+)^(F×R) 与时间激活矩阵 H_c∈ ℝ_(+)^(R×T)（R 为 NMF 秩），合成预测功率谱 Λ_c=T_cH_c（§8.3）；用 T_c 避开 GSC 阻塞矩阵 B，用 R 避开声源数/WPE 阶数 K",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -497,10 +525,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\mathbf{P}$, $\\mathbf{K}$, $\\mathbf{Q}$, $\\mathbf{R}$, $\\mathbf{F}$, $\\mathbf{H}$",
-      "plain": "P , K , Q , R , F , H",
-      "meaning": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 $\\mathbf{P}$、卡尔曼增益 $\\mathbf{K}$、过程噪声协方差 $\\mathbf{Q}$、观测噪声协方差 $\\mathbf{R}$、状态转移矩阵 $\\mathbf{F}$ 与观测矩阵 $\\mathbf{H}$（§9.2）；按状态维 $d_x$ 与观测维 $d_z$ 对应 shape `(d_x, d_x)`、`(d_x, d_z)` 与 `(d_z, d_z)`，注意区分 $\\mathbf R$ 与阵列空间协方差 $\\mathbf R_{xx}$",
-      "summary": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 P、卡尔曼增益 K、过程噪声协方差 Q、观测噪声协方差 R、状态转移矩阵 F 与观测矩阵 H（§9.2）；按状态维 d_x 与观测维 d_z 对应 shape (d_x, d_x)、(d_x, d_z) 与 (d_z, d_z)，注意…",
+      "symbol": "$\\mathbf{P}$, $\\mathbf{K}$, $\\mathbf{Q}$, $\\mathbf{R}_{\\mathrm{obs}}$, $\\mathbf{F}$, $\\mathbf{H}$",
+      "plain": "P , K , Q , R obs , F , H",
+      "meaning": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 $\\mathbf{P}$、卡尔曼增益 $\\mathbf{K}$、过程噪声协方差 $\\mathbf{Q}$、观测噪声协方差 $\\mathbf{R}_{\\mathrm{obs}}$、状态转移矩阵 $\\mathbf{F}$ 与观测矩阵 $\\mathbf{H}$（§9.2）；按状态维 $d_x$ 与观测维 $d_z$ 对应 shape `(d_x, d_x)`、`(d_x, d_z)` 与 `(d_z, d_z)`，下标 $\\mathrm{obs}$ 彻底消歧于阵列空间协方差 $\\mathbf R_{xx}$",
+      "summary": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 P、卡尔曼增益 K、过程噪声协方差 Q、观测噪声协方差 R_obs、状态转移矩阵 F 与观测矩阵 H（§9.2）；按状态维 d_x 与观测维 d_z 对应 shape (d_x, d_x)、(d_x, d_z) 与 (d_z, d_z…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -560,10 +588,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\varepsilon, f_d, \\hat{G}_{12}$（SRO 与跨节点互谱）",
-      "plain": "varepsilon , f d, G 12 （SRO 与跨节点互谱）",
-      "meaning": "异步设备相对采样率偏移 $\\varepsilon=(f_d-f_s)/f_s$（常以 ppm 计），实际采样率 $f_d=f_s(1+\\varepsilon)$、累积漂移 $\\Delta t(T)\\approx\\varepsilon T$；跨节点样本互功率谱统一记 $\\hat G_{12}$（shape `(F,)`），以区别弥散相干矩阵 $\\mathbf\\Gamma$ 与对角加载 $\\varepsilon$（§10.2、§13.15）",
-      "summary": "异步设备相对采样率偏移 ε=(f_d-f_s)/f_s（常以 ppm 计），实际采样率 f_d=f_s(1+ε)、累积漂移 Δ t(T)≈ε T；跨节点样本互功率谱统一记 Ĝ_12（shape (F,)），以区别弥散相干矩阵 Γ 与对角加载 ε（§10.2、§13.15）",
+      "symbol": "$\\rho_{\\mathrm{sro}}, f_d, \\hat{G}_{12}$（SRO 与跨节点互谱）",
+      "plain": "rho sro , f d, G 12 （SRO 与跨节点互谱）",
+      "meaning": "异步设备相对采样率偏移 $\\rho_{\\mathrm{sro}}=(f_d-f_s)/f_s$（常以 ppm 计，规范 N6），实际采样率 $f_d=f_s(1+\\rho_{\\mathrm{sro}})$、累积漂移 $\\Delta t(T)\\approx\\rho_{\\mathrm{sro}} T$；跨节点样本互谱统一记 $\\hat G_{12}$（shape `(F,)`），与弥散相干阵 $\\mathbf\\Gamma$ 及绝对加载 $\\varepsilon_{\\mathrm{dl}}$ 彻底区分（§10.2、§13.15）",
+      "summary": "异步设备相对采样率偏移 ρ_sro=(f_d-f_s)/f_s（常以 ppm 计，规范 N6），实际采样率 f_d=f_s(1+ρ_sro)、累积漂移 Δ t(T)≈ρ_sro T；跨节点样本互谱统一记 Ĝ_12（shape (F,)），与弥散相干阵 Γ 及绝对加载 ε_dl…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -574,10 +602,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$l$, $m$（球谐阶次与度数）",
-      "plain": "l , m （球谐阶次与度数）",
-      "meaning": "球谐函数 $Y_{l,m}$ 与球贝塞尔/汉克尔函数 $j_l,y_l,h_l^{(2)}$ 的全局统一阶次 $l\\ge 0$ 与度数 $-l\\le m\\le l$；第 14 章将 HOA 最高阶数记为 $N$（共 $(N+1)^2$ 通道），并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$（共 $(L+1)^2$ 模态）；统一用 $l$ 记球谐阶次，与离散采样下标 $n$ 明确区分（[§18.6.2](18_appendix-advanced-math.md#sec-18-6-2)、[§5.8](05_beamforming.md#sec-5-8)、[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
-      "summary": "球谐函数 Y_l,m 与球贝塞尔/汉克尔函数 j_l,y_l,h_l⁽²⁾ 的全局统一阶次 l≥ 0 与度数 -l≤ m≤ l；第 14 章将 HOA 最高阶数记为 N（共 (N+1)² 通道），并将 L 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 L（共 (L+1)²…",
+      "symbol": "$N_{\\mathrm{sh}}$, $l$, $m$（球谐阶数、阶次与度数）",
+      "plain": "N sh , l , m （球谐阶数、阶次与度数）",
+      "meaning": "球谐展开最高阶数全书统一记 $N_{\\mathrm{sh}}$，共 $(N_{\\mathrm{sh}}+1)^2$ 通道，第 5、14 章简记为 $N$（规范 N8，扬声器数保留为 $L$）；球谐函数 $Y_{l,m}$ 与球贝塞尔/汉克尔函数 $j_l,y_l,h_l^{(2)}$ 的阶次 $l\\ge 0$ 与度数 $-l\\le m\\le l$（[§18.6.2](18_appendix-advanced-math.md#sec-18-6-2)、[§5.8](05_beamforming.md#sec-5-8)、[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
+      "summary": "球谐展开最高阶数全书统一记 N_sh，共 (N_sh+1)² 通道，第 5、14 章简记为 N（规范 N8，扬声器数保留为 L）；球谐函数 Y_l,m 与球贝塞尔/汉克尔函数 j_l,y_l,h_l⁽²⁾ 的阶次 l≥ 0 与度数 -l≤ m≤ l（§18.6.2、§5.8、§…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -588,24 +616,24 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$b_l(\\kappa R)$，$\\lambda_{\\mathrm{reg}}$（专题Ⅲ球阵模态）",
-      "plain": "b l( kappa R) ， lambda reg （专题Ⅲ球阵模态）",
-      "meaning": "半径 $R$ 球面阵列在 SN3D 口径下的第 $l$ 阶径向模态权重（shape `(N+1, F)`，第 14 章将 HOA 最高阶数记为 $N$ 并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$）；开球全向阵在 $\\kappa R=\\pi$ 处出现 $b_0^{\\mathrm{open}}(\\pi)=0$ 零陷，刚性球由 $h_l^{(2)\\prime}(\\kappa R)$ 消除正实轴零点；$\\lambda_{\\mathrm{reg}}$ 为 Tikhonov 径向均衡正则参数，代码记 $\\beta$（[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
-      "summary": "半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重（shape (N+1, F)，第 14 章将 HOA 最高阶数记为 N 并将 L 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 L）；开球全向阵在 κ R=π 处出现 b_0^(open)(π)=0 零陷，刚…",
+      "symbol": "$b_l(\\kappa R)$，$\\varepsilon_{\\mathrm{reg}}$（专题Ⅲ球阵模态）",
+      "plain": "b l( kappa R) ， varepsilon reg （专题Ⅲ球阵模态）",
+      "meaning": "半径 $R$ 球面阵列在 SN3D 口径下的第 $l$ 阶径向模态权重，代码 shape `(N_sh+1, F)`；开球全向阵在 $\\kappa R=\\pi$ 处出现 $b_0^{\\mathrm{open}}(\\pi)=0$ 零陷，刚性球由 $h_l^{(2)\\prime}(\\kappa R)$ 消除正实轴零点；$\\varepsilon_{\\mathrm{reg}}$ 为 Tikhonov 径向均衡正则参数（[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
+      "summary": "半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重，代码 shape (N_sh+1, F)；开球全向阵在 κ R=π 处出现 b_0^(open)(π)=0 零陷，刚性球由 h_l^((2)prime)(κ R) 消除正实轴零点；ε_reg 为 Tikhonov…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\vec{n}_{\\mathrm{src}}, \\vec{u}$；$\\vec{I}_a, \\vec{I}_r$，$E, \\psi$；$\\vec{r}_E$（专题Ⅲ DirAC / HOA）",
-      "plain": "n src , u ； I a, I r ， E, psi ； r E （专题Ⅲ DirAC / HOA）",
-      "meaning": "声源入射方向单位向量 $\\vec{n}_{\\mathrm{src}}$、三维声学质点振速相量 $\\vec{u}$（shape `(3,)`），以及有功/无功声强、声能密度与扩散度；平均能量满足 $0<\\bar E<\\infty$ 时，$\\psi=1-\\|\\bar{\\vec I}_a\\|_2/(c\\bar E)\\in[0,1]$；$\\vec{r}_E$ 为 Gerzon 能量矢量，用于 HOA $\\max\\text{-}r_E$ 解码加权（[§14.4](14_spatial-wearable-arrays.md#sec-14-4)）",
-      "summary": "声源入射方向单位向量 n_src、三维声学质点振速相量 u（shape (3,)），以及有功/无功声强、声能密度与扩散度；平均能量满足 0<Ē<∞ 时，ψ=1-‖Ī_a‖_2/(cĒ)∈[0,1]；r_E 为 Gerzon 能量矢量，用于 HOA max-r_E 解码加权…",
+      "symbol": "$\\vec{n}_{\\mathrm{src}}, \\vec{v}_{\\mathrm{p}}$；$\\vec{I}_a, \\vec{I}_r$，$E, \\psi$；$\\vec{r}_E$（专题Ⅲ DirAC / HOA）",
+      "plain": "n src , v p ； I a, I r ， E, psi ； r E （专题Ⅲ DirAC / HOA）",
+      "meaning": "声源入射方向单位向量 $\\vec{n}_{\\mathrm{src}}$、三维声学质点振速相量 $\\vec{v}_{\\mathrm{p}}$（shape `(3,)`，规范 N7，与单位方向 $\\vec u$ 区分），以及有功/无功声强、声能密度与扩散度；$0<\\bar E<\\infty$ 时 $\\psi=1-\\|\\bar{\\vec I}_a\\|_2/(c\\bar E)\\in[0,1]$；$\\vec{r}_E$ 为 Gerzon 能量矢量，用于 HOA $\\max\\text{-}r_E$ 解码加权（[§14.4](14_spatial-wearable-arrays.md#sec-14-4)）",
+      "summary": "声源入射方向单位向量 n_src、三维声学质点振速相量 v_p（shape (3,)，规范 N7，与单位方向 u 区分），以及有功/无功声强、声能密度与扩散度；0<Ē<∞ 时 ψ=1-‖Ī_a‖_2/(cĒ)∈[0,1]；r_E 为 Gerzon 能量矢量，用于 HOA…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\mathbf{H}, \\vec{p}_e, \\vec{\\phi}$；$\\mathrm{IC}, \\beta$（专题Ⅲ BSM / 双耳）",
-      "plain": "H, p e, phi ； IC, beta （专题Ⅲ BSM / 双耳）",
-      "meaning": "可穿戴阵列 $Q$ 方向流形矩阵（shape `(M, Q)`）、目标耳 HRTF 向量（shape `(Q,)`）与 MagLS 辅助自由相位向量，满足 $\\mathbf{H}^H\\vec{w}_e$ 拟合 $\\vec{p}_e^*$，岭正则用规范 N6 记号 $\\varepsilon$（[§14.5](14_spatial-wearable-arrays.md#sec-14-5)～[§14.6](14_spatial-wearable-arrays.md#sec-14-6)）；双耳相干度与参考麦混合系数 $\\beta\\in[0,1]$（[§14.7](14_spatial-wearable-arrays.md#sec-14-7)）",
-      "summary": "可穿戴阵列 Q 方向流形矩阵（shape (M, Q)）、目标耳 HRTF 向量（shape (Q,)）与 MagLS 辅助自由相位向量，满足 Hᴴw_e 拟合 p_e*，岭正则用规范 N6 记号 ε（§14.5～§14.6）；双耳相干度与参考麦混合系数 β∈[0,1]（§14…",
+      "symbol": "$\\mathbf{A}, \\mathbf{M}_{\\mathrm{reg}}, \\vec{p}_e, \\vec{\\phi}$；$\\mathrm{IC}, \\beta$（专题Ⅲ BSM / 双耳）",
+      "plain": "A, M reg , p e, phi ； IC, beta （专题Ⅲ BSM / 双耳）",
+      "meaning": "可穿戴阵列 $Q$ 方向流形矩阵 $\\mathbf A$（shape `(M, Q)`，遵循规范 N9）、正则化正规阵 $\\mathbf{M}_{\\mathrm{reg}}=\\mathbf{A}\\mathbf{W}_\\Omega\\mathbf{A}^H+\\varepsilon\\mathbf{I}_M$、目标耳 HRTF 向量 $\\vec{p}_e$（shape `(Q,)`）与 MagLS 辅助自由相位向量 $\\vec{\\phi}$，满足 $\\mathbf{A}^H\\vec{w}_e$ 拟合 $\\vec{p}_e^*$，岭正则用规范 N6 记号 $\\varepsilon$（[§14.5](14_spatial-wearable-arrays.md#sec-14-5)～[§14.6](14_spatial-wearable-arrays.md#sec-14-6)）；双耳相干度与参考麦混合系数 $\\beta\\in[0,1]$（[§14.7](14_spatial-wearable-arrays.md#sec-14-7)）",
+      "summary": "可穿戴阵列 Q 方向流形矩阵 A（shape (M, Q)，遵循规范 N9）、正则化正规阵 M_reg=AW_Ω Aᴴ+ε I_M、目标耳 HRTF 向量 p_e（shape (Q,)）与 MagLS 辅助自由相位向量 φ，满足 Aᴴw_e 拟合 p_e*，岭正则用规范 N6…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -884,8 +912,8 @@
         "拉格朗日乘子法"
       ],
       "category": "信号与数学基础",
-      "summary": "求解等式约束极值问题的经典解析方法：通过引入拉格朗日乘子将线性约束并入目标函数，构造实值拉格朗日函数并对复权重共轭求驻点，即可导出 MVDR 与 LCMV 的闭式解（§0.4.2、§5.4、§16.3.2）",
-      "full": "求解等式约束极值问题的经典解析方法：通过引入拉格朗日乘子将线性约束并入目标函数，构造实值拉格朗日函数并对复权重共轭求驻点，即可导出 MVDR 与 LCMV 的闭式解（[§0.4.2](00_math-foundations.md#sec-0-4-2)、§5.4、§16.3.2）",
+      "summary": "求解等式约束极值问题的经典解析方法：通过引入拉格朗日乘子将线性约束并入目标函数，构造实值拉格朗日函数并对复权重共轭求驻点，即可导出 MVDR 与 LCMV 的闭式解（§0.4.2、§5.3、§16.3.2）",
+      "full": "求解等式约束极值问题的经典解析方法：通过引入拉格朗日乘子将线性约束并入目标函数，构造实值拉格朗日函数并对复权重共轭求驻点，即可导出 MVDR 与 LCMV 的闭式解（[§0.4.2](00_math-foundations.md#sec-0-4-2)、§5.3、§16.3.2）",
       "links": [
         {
           "label": "§0.4.2",
@@ -1155,8 +1183,8 @@
         "NLMS"
       ],
       "category": "自适应滤波、增强与分离",
-      "summary": "Normalized LMS，用当前输入帧能量 ‖x[n]‖_2²+ε_NLMS 对步长做动态归一化，使步长选择摆脱输入电平剧烈波动的影响，是实时 AEC 与 GSC 旁瓣相消的基础内核（§5.6、§6.1）",
-      "full": "Normalized LMS，用当前输入帧能量 $\\|\\vec x[n]\\|_2^2+\\varepsilon_{\\mathrm{NLMS}}$ 对步长做动态归一化，使步长选择摆脱输入电平剧烈波动的影响，是实时 AEC 与 GSC 旁瓣相消的基础内核（[§5.6](05_beamforming.md#sec-5-6)、[§6.1](06_aec.md#sec-6-1)）",
+      "summary": "Normalized LMS，用当前输入帧能量 ‖x[n]‖_2²+ε_nlms 对步长做动态归一化，使步长选择摆脱输入电平剧烈波动的影响，是实时 AEC 与 GSC 旁瓣相消的基础内核（§5.6、§6.1）",
+      "full": "Normalized LMS，用当前输入帧能量 $\\|\\vec x[n]\\|_2^2+\\varepsilon_{\\mathrm{nlms}}$ 对步长做动态归一化，使步长选择摆脱输入电平剧烈波动的影响，是实时 AEC 与 GSC 旁瓣相消的基础内核（[§5.6](05_beamforming.md#sec-5-6)、[§6.1](06_aec.md#sec-6-1)）",
       "links": [
         {
           "label": "§5.6",
@@ -1802,8 +1830,8 @@
         "空间零陷"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "波束方向图上响应幅度趋近于零的空间抑制凹槽；自适应波束（如 MVDR、LCMV）主动将零陷对准点干扰方向以压低输出干扰功率（图 7a、§5.4）",
-      "full": "波束方向图上响应幅度趋近于零的空间抑制凹槽；自适应波束（如 MVDR、LCMV）主动将零陷对准点干扰方向以压低输出干扰功率（图 7a、§5.4）",
+      "summary": "波束方向图上响应幅度趋近于零的空间抑制凹槽；自适应波束（如 MVDR、LCMV）主动将零陷对准点干扰方向以压低输出干扰功率（图 7a、§5.3）",
+      "full": "波束方向图上响应幅度趋近于零的空间抑制凹槽；自适应波束（如 MVDR、LCMV）主动将零陷对准点干扰方向以压低输出干扰功率（图 7a、§5.3）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -1931,8 +1959,8 @@
         "MVDR"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "在目标方向线性无失真约束 wᴴa=1 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.4）",
-      "full": "在目标方向线性无失真约束 $\\vec{w}^H\\vec{a}=1$ 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.4）",
+      "summary": "在目标方向线性无失真约束 wᴴa=1 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.3）",
+      "full": "在目标方向线性无失真约束 $\\vec{w}^H\\vec{a}=1$ 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.3）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -1945,12 +1973,12 @@
         "MPDR"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "在无失真约束 wᴴa=1 下直接最小化总观测功率 wᴴR_xxw 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、R_nn≻0 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（§5.4、E05-08）",
-      "full": "在无失真约束 $\\vec{w}^H\\vec{a}=1$ 下直接最小化总观测功率 $\\vec{w}^H\\mathbf{R}_{xx}\\vec{w}$ 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、$\\mathbf R_{nn}\\succ\\mathbf 0$ 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（[§5.4](05_beamforming.md#sec-5-4)、[E05-08](05_beamforming.md#e05-08)）",
+      "summary": "在无失真约束 wᴴa=1 下直接最小化总观测功率 wᴴR_xxw 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、R_nn≻0 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（§5.3、E05-08）",
+      "full": "在无失真约束 $\\vec{w}^H\\vec{a}=1$ 下直接最小化总观测功率 $\\vec{w}^H\\mathbf{R}_{xx}\\vec{w}$ 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、$\\mathbf R_{nn}\\succ\\mathbf 0$ 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（[§5.3](05_beamforming.md#sec-5-3)、[E05-08](05_beamforming.md#e05-08)）",
       "links": [
         {
-          "label": "§5.4",
-          "href": "05_beamforming.html#sec-5-4"
+          "label": "§5.3",
+          "href": "05_beamforming.html#sec-5-3"
         },
         {
           "label": "E05-08",
@@ -2056,8 +2084,8 @@
         "相对传递函数"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.4）",
-      "full": "各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.4）",
+      "summary": "各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.3、§5.9）",
+      "full": "各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.3、§5.9）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -2070,8 +2098,8 @@
         "对角加载"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 R+ε I（与协方差同量纲），相对加载记为 R+α_dlσ̄²I，其中 α_dl 无量纲、σ̄²=tr(R)/M，整体缩放时条件数与权重不变（§5.4、§16.3.3）",
-      "full": "在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 $\\mathbf{R}+\\varepsilon\\mathbf{I}$（与协方差同量纲），相对加载记为 $\\mathbf{R}+\\alpha_{\\mathrm{dl}}\\bar{\\sigma}^2\\mathbf{I}$，其中 $\\alpha_{\\mathrm{dl}}$ 无量纲、$\\bar{\\sigma}^2=\\operatorname{tr}(\\mathbf{R})/M$，整体缩放时条件数与权重不变（§5.4、§16.3.3）",
+      "summary": "在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 R+ε I（与协方差同量纲），相对加载记为 R+α_dlσ̄²I，其中 α_dl 无量纲、σ̄²=tr(R)/M，整体缩放时条件数与权重不变（§5.3、§16.3.3）",
+      "full": "在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 $\\mathbf{R}+\\varepsilon\\mathbf{I}$（与协方差同量纲），相对加载记为 $\\mathbf{R}+\\alpha_{\\mathrm{dl}}\\bar{\\sigma}^2\\mathbf{I}$，其中 $\\alpha_{\\mathrm{dl}}$ 无量纲、$\\bar{\\sigma}^2=\\operatorname{tr}(\\mathbf{R})/M$，整体缩放时条件数与权重不变（§5.3、§16.3.3）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -2204,9 +2232,13 @@
         "HOA"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 W 与三个一阶正交偶极分量 X,Y,Z（ACN 序 [W,Y,Z,X]），高阶全景声（HOA）扩展至更高阶数以提升空间分辨率——第 14 章将 HOA 最高阶数记为 N（共 (N+1)² 通道），并将 L 保留给扬声器数量，单节推导或第 5 章亦…",
-      "full": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$（ACN 序 $[W,Y,Z,X]$），高阶全景声（HOA）扩展至更高阶数以提升空间分辨率——第 14 章将 HOA 最高阶数记为 $N$（共 $(N+1)^2$ 通道），并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$（[专题Ⅲ §14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
+      "summary": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 W 与三个一阶正交偶极分量 X,Y,Z（ACN 序 [W,Y,Z,X]），高阶全景声（HOA）扩展至更高阶数 N_sh（共 (N_sh+1)² 通道，第 5、14 章简记为 N，扬声器数记 L）以提升空间分辨率（§5.8、专题Ⅲ §14.2）",
+      "full": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$（ACN 序 $[W,Y,Z,X]$），高阶全景声（HOA）扩展至更高阶数 $N_{\\mathrm{sh}}$（共 $(N_{\\mathrm{sh}}+1)^2$ 通道，第 5、14 章简记为 $N$，扬声器数记 $L$）以提升空间分辨率（[§5.8](05_beamforming.md#sec-5-8)、[专题Ⅲ §14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
       "links": [
+        {
+          "label": "§5.8",
+          "href": "05_beamforming.html#sec-5-8"
+        },
         {
           "label": "专题Ⅲ §14.2",
           "href": "14_spatial-wearable-arrays.html#sec-14-2"
@@ -2242,8 +2274,8 @@
         "BSM"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "Binaural Signal Matching，直接用非规则可穿戴微阵列（如智能眼镜）的线性复权重逼近目标耳 HRTF 向量 Hᴴw_e≈ p_e*（专题Ⅲ §14.5）",
-      "full": "Binaural Signal Matching，直接用非规则可穿戴微阵列（如智能眼镜）的线性复权重逼近目标耳 HRTF 向量 $\\mathbf H^H\\vec w_e\\approx\\vec p_e^*$（[专题Ⅲ §14.5](14_spatial-wearable-arrays.md#sec-14-5)）",
+      "summary": "Binaural Signal Matching，直接用非规则可穿戴微阵列（如智能眼镜）的线性复权重逼近目标耳 HRTF 向量 Aᴴw_e≈ p_e*（专题Ⅲ §14.5）",
+      "full": "Binaural Signal Matching，直接用非规则可穿戴微阵列（如智能眼镜）的线性复权重逼近目标耳 HRTF 向量 $\\mathbf A^H\\vec w_e\\approx\\vec p_e^*$（[专题Ⅲ §14.5](14_spatial-wearable-arrays.md#sec-14-5)）",
       "links": [
         {
           "label": "专题Ⅲ §14.5",
@@ -2811,12 +2843,12 @@
         "重采样"
       ],
       "category": "定位与追踪",
-      "summary": "当有效粒子数 N_eff 过低、少数粒子垄断权重时，按归一化权重分布有放回地随机抽取新粒子集并将权重重置为 1/N_p；高权重粒子被多次复制的概率更大，但这是随机抽样而非硬阈值截断（§9.2.4 算例 9-2）",
-      "full": "当有效粒子数 $N_{\\mathrm{eff}}$ 过低、少数粒子垄断权重时，按归一化权重分布有放回地随机抽取新粒子集并将权重重置为 $1/N_p$；高权重粒子被多次复制的概率更大，但这是随机抽样而非硬阈值截断（[§9.2.4 算例 9-2](09_source-tracking.md#sec-9-2-4)）",
+      "summary": "当有效粒子数 N_eff 过低、少数粒子垄断权重时，按归一化权重分布有放回地随机抽取新粒子集并将权重重置为 1/N_p；高权重粒子被多次复制的概率更大，但这是随机抽样而非硬阈值截断（§9.2.3）",
+      "full": "当有效粒子数 $N_{\\mathrm{eff}}$ 过低、少数粒子垄断权重时，按归一化权重分布有放回地随机抽取新粒子集并将权重重置为 $1/N_p$；高权重粒子被多次复制的概率更大，但这是随机抽样而非硬阈值截断（[§9.2.3](09_source-tracking.md#sec-9-2-3)）",
       "links": [
         {
-          "label": "§9.2.4 算例 9-2",
-          "href": "09_source-tracking.html#sec-9-2-4"
+          "label": "§9.2.3",
+          "href": "09_source-tracking.html#sec-9-2-3"
         }
       ],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
@@ -2911,8 +2943,8 @@
         "WPE"
       ],
       "category": "系统与硬件",
-      "summary": "在 STFT 域跳过早期反射保护延迟 Δ，用过去多帧观测线性预测并减去晚期混响拖尾，同时交替更新目标早期语音的时变方差 λ_nf（§7.1）",
-      "full": "在 STFT 域跳过早期反射保护延迟 $\\Delta$，用过去多帧观测线性预测并减去晚期混响拖尾，同时交替更新目标早期语音的时变方差 $\\lambda_{nf}$（§7.1）",
+      "summary": "在 STFT 域跳过早期反射保护延迟 Δ，用过去多帧观测线性预测并减去晚期混响拖尾，同时交替更新目标早期语音的时变方差 σ²_k,ℓ（§7.1）",
+      "full": "在 STFT 域跳过早期反射保护延迟 $\\Delta$，用过去多帧观测线性预测并减去晚期混响拖尾，同时交替更新目标早期语音的时变方差 $\\sigma^2_{k,\\ell}$（§7.1）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
@@ -3055,13 +3087,60 @@
         "SRO"
       ],
       "category": "系统与硬件",
-      "summary": "Sampling Rate Offset，跨独立晶振设备间的实际采样率相对偏差 ε=(f_d-f_s)/f_s（常以 ppm 计），会随时间引起线性增长的时延漂移与频域相位旋转，破坏跨设备互谱相干性与波束零陷，须通过硬件主时钟同步或连续分数延迟重采样消除（§10.2、§13.15）",
-      "full": "Sampling Rate Offset，跨独立晶振设备间的实际采样率相对偏差 $\\varepsilon=(f_d-f_s)/f_s$（常以 ppm 计），会随时间引起线性增长的时延漂移与频域相位旋转，破坏跨设备互谱相干性与波束零陷，须通过硬件主时钟同步或连续分数延迟重采样消除（§10.2、§13.15）",
+      "summary": "Sampling Rate Offset，跨独立晶振设备间的实际采样率相对偏差 ρ_sro=(f_d-f_s)/f_s（常以 ppm 计，规范 N6），会随时间引起线性增长的时延漂移与频域相位旋转，破坏跨设备互谱相干性与波束零陷，须通过硬件主时钟同步或连续分数延迟重采样消除（§10.2、§13.15）",
+      "full": "Sampling Rate Offset，跨独立晶振设备间的实际采样率相对偏差 $\\rho_{\\mathrm{sro}}=(f_d-f_s)/f_s$（常以 ppm 计，规范 N6），会随时间引起线性增长的时延漂移与频域相位旋转，破坏跨设备互谱相干性与波束零陷，须通过硬件主时钟同步或连续分数延迟重采样消除（§10.2、§13.15）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
       "id": "term-148",
+      "term": "PGA（可编程增益放大器）",
+      "raw_term": "PGA（可编程增益放大器）",
+      "aliases": [
+        "可编程增益放大器",
+        "PGA"
+      ],
+      "category": "系统与硬件",
+      "summary": "Programmable Gain Amplifier，位于模拟麦克风输出与模数转换器（ADC）之间的前置增益级，用于将毫伏级微弱声电信号抬升至 ADC 有效动态范围；增益过高会导致 ADC 满幅削波（产生不可逆奇次谐波），多麦阵列各通道 PGA 增益须严格锁定同步以防破坏幅相标定（§10.2、附录 B §17.4）",
+      "full": "Programmable Gain Amplifier，位于模拟麦克风输出与模数转换器（ADC）之间的前置增益级，用于将毫伏级微弱声电信号抬升至 ADC 有效动态范围；增益过高会导致 ADC 满幅削波（产生不可逆奇次谐波），多麦阵列各通道 PGA 增益须严格锁定同步以防破坏幅相标定（[§10.2](10_engineering-practice.md#sec-10-2)、[附录 B §17.4](17_appendix-guide.md#sec-17-4)）",
+      "links": [
+        {
+          "label": "§10.2",
+          "href": "10_engineering-practice.html#sec-10-2"
+        },
+        {
+          "label": "附录 B §17.4",
+          "href": "17_appendix-guide.html#sec-17-4"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-149",
+      "term": "xrun（音频缓冲区欠载 / 溢出）",
+      "raw_term": "xrun（音频缓冲区欠载 / 溢出）",
+      "aliases": [
+        "音频缓冲区欠载",
+        "溢出",
+        "xrun"
+      ],
+      "category": "系统与硬件",
+      "summary": "实时音频驱动中的缓冲区断流事件，统称采集溢出（overrun，应用层取数过慢导致新 DMA 帧覆写旧数据）与播放欠载（underrun，送数过慢导致 DAC 断流插零）；任一侧发生 xrun 都会引起参考与采集相对时延跳变一个块长，诱发 AEC 骤然失锁与多麦爆音（§10.2.1、附录 B §17.4）",
+      "full": "实时音频驱动中的缓冲区断流事件，统称采集溢出（overrun，应用层取数过慢导致新 DMA 帧覆写旧数据）与播放欠载（underrun，送数过慢导致 DAC 断流插零）；任一侧发生 `xrun` 都会引起参考与采集相对时延跳变一个块长，诱发 AEC 骤然失锁与多麦爆音（[§10.2.1](10_engineering-practice.md#sec-10-2-1)、[附录 B §17.4](17_appendix-guide.md#sec-17-4)）",
+      "links": [
+        {
+          "label": "§10.2.1",
+          "href": "10_engineering-practice.html#sec-10-2-1"
+        },
+        {
+          "label": "附录 B §17.4",
+          "href": "17_appendix-guide.html#sec-17-4"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-150",
       "term": "AGC（自动增益控制）",
       "raw_term": "AGC（自动增益控制）",
       "aliases": [
@@ -3084,7 +3163,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-149",
+      "id": "term-151",
       "term": "Q1.15（16 位有符号定点格式）",
       "raw_term": "Q1.15（16 位有符号定点格式）",
       "aliases": [
@@ -3107,7 +3186,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-150",
+      "id": "term-152",
       "term": "MEMS 麦克风",
       "raw_term": "MEMS 麦克风",
       "aliases": [
@@ -3121,7 +3200,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-151",
+      "id": "term-153",
       "term": "PDM（脉冲密度调制）",
       "raw_term": "PDM（脉冲密度调制）",
       "aliases": [
@@ -3135,7 +3214,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-152",
+      "id": "term-154",
       "term": "I2S（集成电路内置音频总线）",
       "raw_term": "I2S（集成电路内置音频总线）",
       "aliases": [
@@ -3149,7 +3228,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-153",
+      "id": "term-155",
       "term": "TDM（时分复用音频总线）",
       "raw_term": "TDM（时分复用音频总线）",
       "aliases": [
@@ -3163,7 +3242,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-154",
+      "id": "term-156",
       "term": "dBA",
       "raw_term": "dBA",
       "aliases": [
@@ -3176,7 +3255,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-155",
+      "id": "term-157",
       "term": "AOP（声学过载点）",
       "raw_term": "AOP（声学过载点）",
       "aliases": [
@@ -3190,7 +3269,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-156",
+      "id": "term-158",
       "term": "孔径（aperture）",
       "raw_term": "孔径（aperture）",
       "aliases": [
@@ -3213,7 +3292,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-157",
+      "id": "term-159",
       "term": "阵列流形（array manifold）",
       "raw_term": "阵列流形（array manifold）",
       "aliases": [
@@ -3227,7 +3306,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-158",
+      "id": "term-160",
       "term": "AFE（音频前端）",
       "raw_term": "AFE（音频前端）",
       "aliases": [
@@ -3241,7 +3320,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-159",
+      "id": "term-161",
       "term": "双讲（double-talk）",
       "raw_term": "双讲（double-talk）",
       "aliases": [
@@ -3260,7 +3339,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-160",
+      "id": "term-162",
       "term": "MOS（平均意见分）",
       "raw_term": "MOS（平均意见分）",
       "aliases": [
@@ -3274,7 +3353,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-161",
+      "id": "term-163",
       "term": "CHiME",
       "raw_term": "CHiME",
       "aliases": [
@@ -3287,7 +3366,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-162",
+      "id": "term-164",
       "term": "KWS（关键词唤醒）",
       "raw_term": "KWS（关键词唤醒）",
       "aliases": [
@@ -3314,7 +3393,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-163",
+      "id": "term-165",
       "term": "BOM（物料清单）",
       "raw_term": "BOM（物料清单）",
       "aliases": [
@@ -3328,7 +3407,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-164",
+      "id": "term-166",
       "term": "HATS（人工头与躯干模拟器）",
       "raw_term": "HATS（人工头与躯干模拟器）",
       "aliases": [
@@ -3343,7 +3422,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-165",
+      "id": "term-167",
       "term": "NLP / RES（非线性残余抑制）",
       "raw_term": "NLP / RES（非线性残余抑制）",
       "aliases": [
@@ -3367,7 +3446,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-166",
+      "id": "term-168",
       "term": "PBFDAF",
       "raw_term": "PBFDAF",
       "aliases": [
@@ -3380,20 +3459,20 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-167",
+      "id": "term-169",
       "term": "IPNLMS",
       "raw_term": "IPNLMS",
       "aliases": [
         "IPNLMS"
       ],
       "category": "系统与硬件",
-      "summary": "改进比例归一化最小均方算法：按当前滤波器各抽头幅值大小按比例分配更新步长，加速稀疏回声路径收敛。原文献常用 α 记比例混合因子，本书第 6 章改记为 κ∈[-1,1]：取 κ=-1 且匹配 ε_NLMS=Lδ_IPNLMS 时退化为标准 NLMS，取 κ=1 为纯比例端点（全零初值会停滞），取 κ=0 则均衡兼顾均匀…",
-      "full": "改进比例归一化最小均方算法：按当前滤波器各抽头幅值大小按比例分配更新步长，加速稀疏回声路径收敛。原文献常用 $\\alpha$ 记比例混合因子，本书第 6 章改记为 $\\kappa\\in[-1,1]$：取 $\\kappa=-1$ 且匹配 $\\varepsilon_{\\mathrm{NLMS}}=L\\delta_{\\mathrm{IPNLMS}}$ 时退化为标准 NLMS，取 $\\kappa=1$ 为纯比例端点（全零初值会停滞），取 $\\kappa=0$ 则均衡兼顾均匀底与稀疏大抽头（§6.6）",
+      "summary": "改进比例归一化最小均方算法：按当前滤波器各抽头幅值大小按比例分配更新步长，加速稀疏回声路径收敛。原文献常用 α 记比例混合因子，本书第 6 章改记为 κ∈[-1,1]：取 κ=-1 且匹配 ε_nlms=Lδ_IPNLMS 时退化为标准 NLMS，取 κ=1 为纯比例端点（全零初值会停滞），取 κ=0 则均衡兼顾均匀…",
+      "full": "改进比例归一化最小均方算法：按当前滤波器各抽头幅值大小按比例分配更新步长，加速稀疏回声路径收敛。原文献常用 $\\alpha$ 记比例混合因子，本书第 6 章改记为 $\\kappa\\in[-1,1]$：取 $\\kappa=-1$ 且匹配 $\\varepsilon_{\\mathrm{nlms}}=L\\delta_{\\mathrm{IPNLMS}}$ 时退化为标准 NLMS，取 $\\kappa=1$ 为纯比例端点（全零初值会停滞），取 $\\kappa=0$ 则均衡兼顾均匀底与稀疏大抽头（§6.6）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-168",
+      "id": "term-170",
       "term": "CNG（舒适噪声生成）",
       "raw_term": "CNG（舒适噪声生成）",
       "aliases": [
@@ -3412,7 +3491,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-169",
+      "id": "term-171",
       "term": "pAEC（个性化回声消除）",
       "raw_term": "pAEC（个性化回声消除）",
       "aliases": [
@@ -3431,7 +3510,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-170",
+      "id": "term-172",
       "term": "barge-in（语音打断）",
       "raw_term": "barge-in（语音打断）",
       "aliases": [
@@ -3445,7 +3524,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-171",
+      "id": "term-173",
       "term": "TCLw（加权终端耦合损耗）",
       "raw_term": "TCLw（加权终端耦合损耗）",
       "aliases": [
@@ -3464,7 +3543,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-172",
+      "id": "term-174",
       "term": "OE（耳道闭塞效应）",
       "raw_term": "OE（耳道闭塞效应）",
       "aliases": [
@@ -3483,7 +3562,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-173",
+      "id": "term-175",
       "term": "主动通透（Hear-Through）",
       "raw_term": "主动通透（Hear-Through）",
       "aliases": [
@@ -3539,81 +3618,102 @@
       {
         "id": "N1",
         "title": "N1 阵元索引",
-        "rule": "全书默认 1-based（$m=1,\\ldots,M$，麦 1 为参考原点）",
-        "note": "仅几何级数、DFT、均匀圆阵及第 3 章坐标、格点与协同阵采用 0-based（$m=0,\\ldots,M-1$），并在所在公式前显式声明",
+        "rule": "全书默认 1-based（$m=1,\\ldots,M$，麦 1 为参考原点）；局部 0-based 显式改用 $i=0,\\ldots,M-1$",
+        "note": "DFT、几何级数、UCA 与第 3 章协同阵若用 0-based，须改记 $i$ 并在公式前显式声明，不与 $m$ 混用",
         "anchor": "16_appendix-symbols-math.html#sec-16-1"
       },
       {
         "id": "N2",
         "title": "N2 噪声与协方差",
-        "rule": "时域传感器噪声恒记 $v_m[n]$；协方差区分底噪 $\\mathbf R_{vv}$ 与总干扰加噪声 $\\mathbf R_{nn}$",
-        "note": "避免与采样下标 $n$ 碰撞；第 5 章源/噪通用类别下标统一记 $c\\in\\{s,n\\}$（$\\hat{\\mathbf R}_{cc}$）",
+        "rule": "时域传感器噪声恒记 $v_m[n]$；阵列空间协方差统一记 $\\mathbf R$ 族：底噪 $\\mathbf R_{vv}$、干扰加噪 $\\mathbf R_{nn}$、观测 $\\mathbf R_{xx}$",
+        "note": "$\\mathbf C$ 在波束中专指 LCMV 约束矩阵（$\\mathbf C^H\\vec w=\\vec f$）；中心化样本协方差记 $\\hat{\\mathbf C}_L$，通用线性模型（§0.5.3、E16-14/15）噪声协方差另注为 $\\mathbf C_v$ 或局部声明，消除 $\\mathbf C$ 撞符",
         "anchor": "16_appendix-symbols-math.html#sec-16-1"
       },
       {
         "id": "N3",
         "title": "N3 乘积算符",
         "rule": "$\\odot$ 全局唯一表示 Hadamard 逐元素积；$\\diamond$ 全局唯一表示按列 Khatri–Rao 积",
-        "note": "$\\otimes$ 表示 Kronecker 积；协方差向量化统一写为 $(\\mathbf A^*\\diamond\\mathbf A)\\vec q$（[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)、[§12.7](12_acoustic-imaging.md#sec-12-7)）",
+        "note": "$\\otimes$ 表示 Kronecker 直积；协方差向量化统一写为 $(\\mathbf A^*\\diamond\\mathbf A)\\vec q$（[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)、[§12.7](12_acoustic-imaging.md#sec-12-7)）",
         "anchor": "16_appendix-symbols-math.html#sec-16-1"
       },
       {
         "id": "N4",
-        "title": "N4 残余噪声谱",
-        "rule": "残余噪声功率谱估计统一记 $\\hat{\\lambda}_d$",
-        "note": "适用于波束输出端（[§5.7](05_beamforming.md#sec-5-7)、图 51）。[§5.4](05_beamforming.md#sec-5-4) 的输入空间白噪声方差记 $\\sigma_n^2$",
+        "title": "N4 残余噪声谱与时变方差",
+        "rule": "波束输出残余噪声谱估计统一记 $\\hat{\\lambda}_d$；STFT 局部语音时变方差统一记 $\\sigma^2_{k,\\ell}$",
+        "note": "$\\hat{\\lambda}_d$ 覆盖第 5 章后滤波（图 51）；$\\sigma^2_{k,\\ell}$ 覆盖 WPE 与时变高斯模型，与频点—帧下标 $[k,\\ell]$ 对齐",
         "anchor": "16_appendix-symbols-math.html#sec-16-1"
       },
       {
         "id": "N5",
-        "title": "N5 STFT 与张量",
-        "rule": "数学公式默认频点在前、帧在后，统一写作 $[k,\\ell]$ 或 $(k,\\ell)$",
-        "note": "全书通用记号（含第 5 章与第 15 章）采用频点在前、帧在后；各章代码的数组维序与转换约定见下表",
+        "title": "N5 STFT 唯一下标与张量",
+        "rule": "全书 STFT 时频下标**唯一记为 $[k,\\ell]$**（频点 $k$ 在前、帧 $\\ell$ 在后）",
+        "note": "历史文献偶见帧前频后或 $(f,t)$ 写法，本教材统一归口 $[k,\\ell]$；代码默认维序 `(C, F, T)`，跨模块转换见下表",
         "anchor": "16_appendix-symbols-math.html#sec-16-1"
       },
       {
         "id": "N6",
-        "title": "N6 对角加载",
-        "rule": "绝对加载统一记 $\\varepsilon$（$\\mathbf R+\\varepsilon\\mathbf I$），第 7 章 MINT 正则逆记 $\\varepsilon_{\\mathrm{MINT}}$；相对加载统一记 $\\alpha_{\\mathrm{dl}}$（$\\mathbf R+\\alpha_{\\mathrm{dl}}\\bar\\sigma^2\\mathbf I$）",
-        "note": "前者与协方差同量纲，后者无量纲；与裸 $\\alpha$（如吸声系数、球谐方位角）明确区分",
+        "title": "N6 禁用裸 ε，五类小量分治",
+        "rule": "全书禁用裸 ε（一律使用带语义下标的五符）：$\\varepsilon_{\\mathrm{dl}}$、$\\alpha_{\\mathrm{dl}}$、$\\varepsilon_{\\mathrm{nlms}}$、$\\rho_{\\mathrm{sro}}$、$\\delta_{\\mathrm{err}}$",
+        "note": "绝对加载 $\\varepsilon_{\\mathrm{dl}}$（简记 $\\varepsilon$，MINT 记 $\\varepsilon_{\\mathrm{MINT}}$）；相对加载 $\\alpha_{\\mathrm{dl}}$（无量纲）；NLMS 保护常数 $\\varepsilon_{\\mathrm{nlms}}$；SRO 相对偏移 $\\rho_{\\mathrm{sro}}$；稳健波束导向误差球半径 $\\delta_{\\mathrm{err}}$",
         "anchor": "16_appendix-symbols-math.html#sec-16-1"
       },
       {
         "id": "N7",
-        "title": "N7 角频率与相干",
-        "rule": "模拟角频率记 $\\omega=2\\pi f$（$\\mathrm{rad/s}$）；数字角频率记 $\\Omega_{\\mathrm{d}}=2\\pi f/f_s$（$\\mathrm{rad/sample}$）",
-        "note": "双耳噪声幅度平方相干度统一记 $\\mathrm{MSC}_{v_{\\mathrm{L}}v_{\\mathrm{R}}}$（§5.1、§14.7）",
+        "title": "N7 角频率、相干与质点振速",
+        "rule": "模拟角频率 $\\omega=2\\pi f$（$\\mathrm{rad/s}$）；数字角频率 $\\Omega_{\\mathrm{d}}=2\\pi f/f_s$（$\\mathrm{rad/sample}$）；声学质点振速相量统一记 $\\vec v_{\\mathrm{p}}$",
+        "note": "双耳噪声幅度平方相干度统一记 $\\mathrm{MSC}_{v_{\\mathrm{L}}v_{\\mathrm{R}}}$（§5.1、§14.7）；$\\vec v_{\\mathrm{p}}$ 与单位方向向量 $\\vec u$ 彻底解耦",
+        "anchor": "16_appendix-symbols-math.html#sec-16-1"
+      },
+      {
+        "id": "N8",
+        "title": "N8 球谐阶数与目标函数",
+        "rule": "球谐展开最高阶数全书统一记 $N_{\\mathrm{sh}}$（共 $(N_{\\mathrm{sh}}+1)^2$ 通道；第 5、14 章简记 $N$）；优化代价函数统一记 $\\mathcal J$",
+        "note": "$L$ 专留给扬声器数、滤波器抽头长或快拍数（不记球谐最高阶）；花体 $\\mathcal J$ 与第一类柱贝塞尔函数 $J_n$ 彻底解耦",
+        "anchor": "16_appendix-symbols-math.html#sec-16-1"
+      },
+      {
+        "id": "N9",
+        "title": "N9 流形矩阵与 RTF 消歧",
+        "rule": "阵列导向流形矩阵统一记 $\\mathbf A$；实时因子统一记 $\\mathrm{RTF}_{\\mathrm{cpu}}$，相对传递函数向量统一记 $\\vec h_{\\mathrm{rtf}}$",
+        "note": "$\\mathrm{RTF}_{\\mathrm{cpu}}$ 严格按处理耗时除以新增帧移时长 $H/f_s$ 计算，避免与相对传递函数 $\\vec h_{\\mathrm{rtf}}$ 双义混淆",
+        "anchor": "16_appendix-symbols-math.html#sec-16-1"
+      },
+      {
+        "id": "N10",
+        "title": "N10 排版与复算约定",
+        "rule": "虚数单位正体 $\\mathrm{j}$、实转置 $^\\top$、共轭转置 $^H$、期望 $\\mathbb E[\\cdot]$、列向量 $\\vec a$、矩阵 $\\mathbf R$、文字下标 $\\mathrm{...}$",
+        "note": "行内公式与独立公式各只用一种定界符，章内公式编号严格单调递增；复矩阵厄米转置在 NumPy 中恒写 `A.conj().T`",
         "anchor": "16_appendix-symbols-math.html#sec-16-1"
       }
     ],
     "tensors": [
       {
-        "notation": "$X_m[k,\\ell]$、$X(f_k,\\ell)$、$\\vec{x}(k,\\ell)$",
+        "notation": "$X_m[k,\\ell]$、$\\vec x[k,\\ell]$",
         "math_order": "（频点 $k$，帧 $\\ell$）",
         "code_shape": "`(C, F, T)`（全书默认 STFT 接口）",
-        "scope": "全书主记号，覆盖第 0、2～5、15 章；第 15 章 STFT 统一记 $[k,\\ell]$，说话人索引记 $c$ 或 $s$ 以区别频点 $k$"
+        "scope": "全书唯一数学下标；单通道谱图或可视化直接取 `X[m]`"
       },
       {
-        "notation": "$X_m(f,t)$、$\\vec x_f(t)$、$\\vec{x}_{ft}$",
-        "math_order": "（频点 $f$，帧 $t$）",
-        "code_shape": "`(F, C, T)`（经 `swapaxes(0, 1)` 转换）",
-        "scope": "第 8 章盲源分离与掩码波束（频点在前、帧在后）"
+        "notation": "逐频批处理视图 $\\mathbf X_k$",
+        "math_order": "（频点 $k$，通道 $m$，帧 $\\ell$）",
+        "code_shape": "`(F, C, T)`（经 `np.swapaxes(X, 0, 1)`）",
+        "scope": "第 7 章 WPE 与第 8 章盲源分离/掩码波束逐频批解线性方程"
       },
       {
-        "notation": "$X(n,f)$",
-        "math_order": "（帧 $n$，离散频点 $f$）",
-        "code_shape": "`(F, C, T)`（经 `swapaxes(0, 1)` 转换）",
-        "scope": "第 7 章 WPE 与附录 B 速查（公式中帧在前、频点在后）"
+        "notation": "逐格快拍视图 $\\vec x[k,\\ell]$",
+        "math_order": "（频点 $k$，帧 $\\ell$，通道 $m$）",
+        "code_shape": "`(F, T, C)`（经 `np.transpose(X, (1, 2, 0))`）",
+        "scope": "逐时频格点直接取出 $C$ 维空间快拍向量（见图 177a）"
       },
       {
-        "notation": "导向矢量 $\\vec a(f_k,\\theta)$ / 权重 $\\vec w(f_k)$",
-        "math_order": "单频列向量 $\\in\\mathbb{C}^M$",
-        "code_shape": "`(F, C)`",
-        "scope": "多频波束形成与 DOA 扫描代码接口"
+        "notation": "流形矩阵 $\\mathbf A(f_k)$ / 权重 $\\vec w[k]$",
+        "math_order": "$\\mathbf A\\in\\mathbb C^{M\\times K}$ / $\\vec w\\in\\mathbb C^M$",
+        "code_shape": "`(F, C, K)` / `(F, C)`",
+        "scope": "导向流形、DOA 扫描与多频波束形成接口（规范 N9）"
       },
       {
-        "notation": "空间协方差矩阵 $\\mathbf R_{xx}(f_k)$",
-        "math_order": "单频厄米方阵 $\\in\\mathbb{C}^{M\\times M}$",
+        "notation": "空间协方差矩阵 $\\mathbf R_{xx}[k]$",
+        "math_order": "单频厄米方阵 $\\in\\mathbb C^{M\\times M}$",
         "code_shape": "`(F, C, C)`",
         "scope": "样本协方差、MVDR、MUSIC 与声学成像 CSM"
       }
@@ -3687,7 +3787,7 @@
       },
       {
         "api": "BSM / MagLS 与球谐库（AmbiX / `SOFA` / `sph_harm_y`）",
-        "trap": "AmbiX 与 `SOFA` 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN `[W,Y,Z,X]` 而非 `[W,X,Y,Z]`；SciPy 新接口 `sph_harm_y(n, m, theta, phi)` 依次接收全书阶次 $l$（SciPy 称 degree `n`）、次数 $m$（SciPy 称 order `m`）、余纬角 `theta`、方位角 `phi`（旧版 `sph_harm(m, n, theta, phi)` 已弃用且把阶次/次数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\\sqrt{2l+1}$ 与 $\\sqrt{4\\pi}$；BSM 线性方程 $\\mathbf H^H\\vec w_e\\approx\\vec p_e^*$ 右端须取共轭",
+        "trap": "AmbiX 与 `SOFA` 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN `[W,Y,Z,X]` 而非 `[W,X,Y,Z]`；SciPy 新接口 `sph_harm_y(n, m, theta, phi)` 依次接收全书阶次 $l$（SciPy 称 degree `n`）、次数 $m$（SciPy 称 order `m`）、余纬角 `theta`、方位角 `phi`（旧版 `sph_harm(m, n, theta, phi)` 已弃用且把阶次/次数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\\sqrt{2l+1}$ 与 $\\sqrt{4\\pi}$；BSM 线性方程 $\\mathbf A^H\\vec w_e\\approx\\vec p_e^*$ 右端须取共轭",
         "fix": "入库前先按 $\\alpha=\\pi/2-\\theta$、$\\vartheta=\\pi/2-\\phi_{\\mathrm{el}}$ 换算角度，调用 `sph_harm_y` 核验 `(n, m, theta, phi)` 顺序、ACN 序与球谐归一化；BSM 高频出现幅度凹坑时切换 MagLS 释放绝对相位，岭加载遵循规范 N6（$\\varepsilon/\\alpha_{\\mathrm{dl}}$）",
         "ref": "[§14.2](14_spatial-wearable-arrays.md#sec-14-2)、[§14.5～§14.6](14_spatial-wearable-arrays.md#sec-14-5)"
       }

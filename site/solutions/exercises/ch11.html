@@ -1,0 +1,1609 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="solutions/exercises/ch11" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 11 章 · 系统选型习题全解：运行 .venv/bin/python -m codes.chapters.ch00.crosschapter.exercisesengineering 可逐项核对 E11-01 的 aliasboun…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>第 11 章 · 系统选型习题全解 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="solutions/exercises/ch11" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../../index.html">🏠 首页</a> &nbsp;/&nbsp; 第 11 章 · 系统选型习题全解</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/solutions/exercises/ch11.html" data-lang-peer="../../../site_en/solutions/exercises/ch11.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="../index.html">独立题解卷与听感排错速查库</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a></div>
+<div class="chap"><a href="ch00.html">第 0 章 · 数学基础习题全解</a></div>
+<div class="chap"><a href="ch01.html">第 1 章 · 问题定义习题全解</a></div>
+<div class="chap"><a href="ch02.html">第 2 章 · 信号模型习题全解</a></div>
+<div class="chap"><a href="ch03.html">第 3 章 · 阵列几何习题全解</a></div>
+<div class="chap"><a href="ch04.html">第 4 章 · 声源定位习题全解</a></div>
+<div class="chap"><a href="ch05.html">第 5 章 · 波束形成习题全解</a></div>
+<div class="chap"><a href="ch06.html">第 6 章 · 回声消除习题全解</a></div>
+<div class="chap"><a href="ch07.html">第 7 章 · 去混响习题全解</a></div>
+<div class="chap"><a href="ch08.html">第 8 章 · 语音分离习题全解</a></div>
+<div class="chap"><a href="ch09.html">第 9 章 · 声源追踪习题全解</a></div>
+<div class="chap"><a href="ch10.html">第 10 章 · 工程实践习题全解</a></div>
+<div class="chap cur" aria-current="page">第 11 章 · 系统选型习题全解</div>
+<ul>
+<li><a href="ch11.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-a08378b898">E11-01：把空间带宽、同步与延迟放进同一张选型表</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-9348337294">E11-02：评分覆盖与电池预算</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-c1060fa0f9">E11-03：平均文件分数与合并计数</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-2499dabbff">E11-04：p99 为什么还需要注明计算方法</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-4284a6861e">E11-05：带播放的周向语音终端</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-901b881949">E11-06：多人会议</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-0ac305697e">E11-07：跨时钟车载阵列</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-26206a93ee">E11-08：零次失败能证明多低的风险</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-6cd357badc">E11-09：平均错误减少，配对证据足够吗</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-298a222629">E11-10：硬约束之后，哪个候选更好</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-88ccced27e">E11-11：三个场景分别通过，能否同时作出同样声明</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-708a9082b9">E11-12：单模块都变差，组合为何可能变好</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-4e9eb39d03">E11-13：噪声压得更多，为何总误差反而更大</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-05b031a1b4">E11-14：区间内确定支配与跨硬阈值是两个判断</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-1f79302273">E11-15：两小时零误触发能支持多低的小时率</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-f5ba31cd87">E11-16：同样两个词，参考话段切分为何改变ORC</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-c38eb92fe9">E11-17：同一个词在错误时刻出现，词错误还能为零吗</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-edd61a1d27">E11-18：场景组成变化后，哪种FIR才是合适候选</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-9a9e847f8b">E11-19：空输出、漏会话与评分失败是否都能填零</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-b11c3808bc">E11-20：最低噪声的波束为何不能直接通过选型</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-8b058725f6">E11-21：车载多音区总线同步、头枕波束与双讲保护</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-09e5b0bade">E11-22：车载 ICC 强化延迟、啸叫稳定裕度与产品预算</a></li>
+</ul>
+<div class="chap"><a href="ch12.html">第 12 章 · 声学成像习题全解</a></div>
+<div class="chap"><a href="ch13.html">第 13 章 · 分布式阵列习题全解</a></div>
+<div class="chap"><a href="ch14.html">第 14 章 · 空间可穿戴习题全解</a></div>
+<div class="chap"><a href="ch15.html">第 15 章 · 目标提取与日志习题全解</a></div>
+<div class="chap"><a href="ch16.html">第 16 章 · 附录 A 习题全解</a></div>
+<div class="chap"><a href="ch17.html">第 17 章 · 附录 B 习题全解</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="ch11.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-a08378b898">E11-01：把空间带宽、同步与延迟放进同一张选型表</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-9348337294">E11-02：评分覆盖与电池预算</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-c1060fa0f9">E11-03：平均文件分数与合并计数</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-2499dabbff">E11-04：p99 为什么还需要注明计算方法</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-4284a6861e">E11-05：带播放的周向语音终端</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-901b881949">E11-06：多人会议</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-0ac305697e">E11-07：跨时钟车载阵列</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-26206a93ee">E11-08：零次失败能证明多低的风险</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-6cd357badc">E11-09：平均错误减少，配对证据足够吗</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-298a222629">E11-10：硬约束之后，哪个候选更好</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-88ccced27e">E11-11：三个场景分别通过，能否同时作出同样声明</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-708a9082b9">E11-12：单模块都变差，组合为何可能变好</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-4e9eb39d03">E11-13：噪声压得更多，为何总误差反而更大</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-05b031a1b4">E11-14：区间内确定支配与跨硬阈值是两个判断</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-1f79302273">E11-15：两小时零误触发能支持多低的小时率</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-f5ba31cd87">E11-16：同样两个词，参考话段切分为何改变ORC</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-c38eb92fe9">E11-17：同一个词在错误时刻出现，词错误还能为零吗</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-edd61a1d27">E11-18：场景组成变化后，哪种FIR才是合适候选</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-9a9e847f8b">E11-19：空输出、漏会话与评分失败是否都能填零</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-b11c3808bc">E11-20：最低噪声的波束为何不能直接通过选型</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-8b058725f6">E11-21：车载多音区总线同步、头枕波束与双讲保护</a></li>
+<li>&nbsp;&nbsp;<a href="ch11.html#sec-u-09e5b0bade">E11-22：车载 ICC 强化延迟、啸叫稳定裕度与产品预算</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="第-11-章总结与选型指南--习题全解e11-01e11-22" class="anchor-alias" aria-hidden="true"></span><span id="第-11-章总结与选型指南-习题全解e11-01e11-22" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-074dafbcc0">第 11 章：总结与选型指南 · 习题全解（E11-01～E11-22）</h1>
+<blockquote>
+<p>本文件收录 <a href="../../11_selection-guide.html">第 11 章：总结与选型指南</a> 全部 <strong>22 道</strong>练习题的完整推导、数值复算与边界讨论。返回<a href="../index.html">独立题解卷总目录</a> ｜ 查看<a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>。</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="本章题解速览" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-35446fa80c">本章题解速览</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（题号 / 题目）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">题号</th>
+<th scope="col">题目</th>
+<th scope="col">快速跳转</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E11-01</code></td>
+<td>把空间带宽、同步与延迟放进同一张选型表</td>
+<td><a href="#e11-01">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-01">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-02</code></td>
+<td>评分覆盖与电池预算</td>
+<td><a href="#e11-02">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-02">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-03</code></td>
+<td>平均文件分数与合并计数</td>
+<td><a href="#e11-03">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-03">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-04</code></td>
+<td>p99 为什么还需要注明计算方法</td>
+<td><a href="#e11-04">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-04">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-05</code></td>
+<td>带播放的周向语音终端</td>
+<td><a href="#e11-05">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-05">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-06</code></td>
+<td>多人会议</td>
+<td><a href="#e11-06">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-06">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-07</code></td>
+<td>跨时钟车载阵列</td>
+<td><a href="#e11-07">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-07">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-08</code></td>
+<td>零次失败能证明多低的风险</td>
+<td><a href="#e11-08">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-08">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-09</code></td>
+<td>平均错误减少，配对证据足够吗</td>
+<td><a href="#e11-09">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-09">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-10</code></td>
+<td>硬约束之后，哪个候选更好</td>
+<td><a href="#e11-10">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-10">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-11</code></td>
+<td>三个场景分别通过，能否同时作出同样声明</td>
+<td><a href="#e11-11">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-11">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-12</code></td>
+<td>单模块都变差，组合为何可能变好</td>
+<td><a href="#e11-12">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-12">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-13</code></td>
+<td>噪声压得更多，为何总误差反而更大</td>
+<td><a href="#e11-13">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-13">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-14</code></td>
+<td>区间内确定支配与跨硬阈值是两个判断</td>
+<td><a href="#e11-14">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-14">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-15</code></td>
+<td>两小时零误触发能支持多低的小时率</td>
+<td><a href="#e11-15">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-15">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-16</code></td>
+<td>同样两个词，参考话段切分为何改变ORC</td>
+<td><a href="#e11-16">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-16">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-17</code></td>
+<td>同一个词在错误时刻出现，词错误还能为零吗</td>
+<td><a href="#e11-17">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-17">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-18</code></td>
+<td>场景组成变化后，哪种FIR才是合适候选</td>
+<td><a href="#e11-18">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-18">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-19</code></td>
+<td>空输出、漏会话与评分失败是否都能填零</td>
+<td><a href="#e11-19">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-19">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-20</code></td>
+<td>最低噪声的波束为何不能直接通过选型</td>
+<td><a href="#e11-20">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-20">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-21</code></td>
+<td>车载多音区总线同步、头枕波束与双讲保护</td>
+<td><a href="#e11-21">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-21">原题</a></td>
+</tr>
+<tr>
+<td><code>E11-22</code></td>
+<td>车载 ICC 强化延迟、啸叫稳定裕度与产品预算</td>
+<td><a href="#e11-22">查看解答</a> ｜ <a href="../../11_selection-guide.html#e11-22">原题</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e11-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e11-01把空间带宽同步与延迟放进同一张选型表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a08378b898">E11-01：把空间带宽、同步与延迟放进同一张选型表</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-01">返回正文 E11-01</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li><strong>阵元间距与空间混叠</strong>：理想端射无混叠上限频率 $f_{\mathrm{alias}} = c/(2d)$ 为 $343/0.08 = 4287.5\ \mathrm{Hz}$（高于 $4\ \mathrm{kHz}$ 硬边界），但高频安全裕量仅剩 $287.5\ \mathrm{Hz}$，需留意装配公差与抗混叠过渡带。</li>
+<li><strong>跨设备同步周期</strong>：$80\ \mathrm{ppm}$ 历经 $300\ \mathrm{s}$ 累积漂移达 $80\times 10^{-6}\times 300 = 0.024\ \mathrm{s}$（即 $24\ \mathrm{ms}$，超出 $0.1\ \mathrm{ms}$ 限值整整 240 倍）；周期重对齐间隔不得超过 $10^{-4}/(8\times 10^{-5}) = 1.25\ \mathrm{s}$，或改用连续异步重采样。</li>
+<li><strong>基础处理链路延迟</strong>：关键路径串行累加为 $16 + 8 + 22 + 5 + 70 = 121\ \mathrm{ms}$（低于 $150\ \mathrm{ms}$ 上限），合格且留有 $29\ \mathrm{ms}$ 抖动裕量。</li>
+<li><strong>串联分离器链路延迟</strong>：总延迟升至 $121 + 48 + 18 = 187\ \mathrm{ms} > 150\ \mathrm{ms}$，违反硬约束；多块流水线并行只能提升吞吐率，无法免除单帧音频在串行前瞻与计算环节必经的等待时间，故未缩减前瞻或重构后端前不得启用该分离器。</li>
+</ol>
+<p>运行 <code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_engineering</code> 可逐项核对 <code>E11-01</code> 的 <code>alias_boundary_hz=4287.5</code>、<code>drift_300s_ms=24</code>、<code>maximum_alignment_interval_s=1.25</code> 及两条关键路径延迟：多项硬约束实行硬性否决机制，不能拿阵元间距合格去抵消同步或延迟超限。</p>
+<p><a id="e11-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e11-02评分覆盖与电池预算" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9348337294">E11-02：评分覆盖与电池预算</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-02">返回正文 E11-02</a></li>
+</ul>
+<p><strong>参考解答</strong>：成功评分覆盖率为 $8/10 = 80\%$，$3.8$ 仅代表成功子集的条件均值，不应冠以“完整测试集得分”。报告须完整列明计划总数 10、成功数 8、失败数 2、异常类别及失败样本的场景分布，既不给失败项填 $0$ 分，也不将其踢出分母；若量表具有严格上下界 $[1, 5]$，其完整集均值包络 $[3.24, 4.04]$ 见 §11.5.5。</p>
+<p>在续航核算中，先将电池容量换算为 $2\ \mathrm{Ah}$，标称总能量为 $3.7\times 2 = 7.4\ \mathrm{Wh}$；乘以综合系数 $0.8$ 后，转换电路输出端有效能量为 $7.4\times 0.8 = 5.92\ \mathrm{Wh}$（若功率表直接串在电池引出端测量，转换损耗已含在实测功率内，不应重复乘入）。</p>
+<p>按占空比加权得平均负载功率为 $0.2\times 0.1 + 1.2\times 0.9 = 1.10\ \mathrm{W}$，理论续航约为 $5.92 / 1.10 \approx 5.38\ \mathrm{h}$；低温内阻上升与切换瞬态功耗还须在实机高低温箱复核（可运行跨章工程练习模块核对 <code>E11-02</code>）。</p>
+<p><a id="e11-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e11-03平均文件分数与合并计数" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c1060fa0f9">E11-03：平均文件分数与合并计数</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-03">返回正文 E11-03</a></li>
+</ul>
+<p><strong>参考解答</strong>：两段音频各自的单文件 WER 分别为 $1/10 = 10\%$ 与 $45/90 = 50\%$。按文件等权的宏平均为 $(10\% + 50\%)/2 = 30\%$，赋予每次交互会话相同的权重；先汇总错词数再除以总参考词数的合并计数 WER 为 $(1 + 45)/(10 + 90) = 46\%$，等价于按参考词数加权（$0.1\times 10\% + 0.9\times 50\% = 46\%$），赋予每个参考词相同的权重。</p>
+<p>两种口径服务于不同业务关切（短唤醒指令关注按次成败，长篇讲座转写关注总错字比例），立项时须预先锁定其一，跨模型对比时不应混用分母（可运行跨章工程练习模块核对 <code>E11-03</code>）。</p>
+<p><a id="e11-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e11-04p99-为什么还需要注明计算方法" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2499dabbff">E11-04：p99 为什么还需要注明计算方法</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-04">返回正文 E11-04</a></li>
+</ul>
+<p><strong>参考解答</strong>：按最近秩定义，序号依次为 $\lceil 20\times 0.50 \rceil = 10$、$\lceil 20\times 0.95 \rceil = 19$ 与 $\lceil 20\times 0.99 \rceil = 20$，读出 $\mathrm{p50} = 10\ \mathrm{ms}$、$\mathrm{p95} = 19\ \mathrm{ms}$、$\mathrm{p99} = 100\ \mathrm{ms}$。</p>
+<p>按 <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html">NumPy 分位数文档 Notes 小节</a>定义的零基线性插值位置 $q(n-1)$ 计算：p50 落在下标 $9.5$，插值得 $10.5\ \mathrm{ms}$；p95 落在下标 $18.05$（介于 $19\ \mathrm{ms}$ 与 $100\ \mathrm{ms}$ 之间），插值得 $19 + 0.05\times 81 = 23.05\ \mathrm{ms}$；p99 落在下标 $18.81$，插值得 $19 + 0.81\times 81 = 84.61\ \mathrm{ms}$。</p>
+<p>同一组样本仅因分位数约定不同，p99 就相差逾 $15\ \mathrm{ms}$。此外，20 个样本远不足以刻画真实的 $99\%$ 尾部，报告分位数时须同时注明计算公式、样本量与超时样本计入规则（可运行跨章工程练习模块核对 <code>E11-04</code>）。</p>
+<p><a id="e11-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e11-05带播放的周向语音终端" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4284a6861e">E11-05：带播放的周向语音终端</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-05">返回正文 E11-05</a></li>
+</ul>
+<p><strong>参考解答</strong>：4 麦圆阵相邻弦长为 $0.08\sin 45^\circ \approx 0.05657\ \mathrm{m}$，对应单对无混叠上限约为 $343/(2\times 0.05657) \approx 3032\ \mathrm{Hz}$（低于 $4\ \mathrm{kHz}$）；6 麦圆阵相邻弦长为 $0.08\sin 30^\circ = 0.04\ \mathrm{m}$，对应上限为 $4287.5\ \mathrm{Hz} > 4\ \mathrm{kHz}$。因此初筛淘汰 4 麦方案、保留 6 麦候选，后续仍须结合整阵三维流形与机械开孔核验宽带波束性能。</p>
+<p><strong>整阵流形复核 4 麦在 $4\ \mathrm{kHz}$ 下的精确方向歧义</strong>：将 4 只麦克风置于水平面 $(\pm r, 0)$ 与 $(0, \pm r)$，构造一对单位方向向量 $\vec u_\pm = (v \pm h/2,\,-v \pm h/2)^\top$，其中 $h = c/(2fr) = 343/(2\times 4000\times 0.04) = 1.071875$，$v = \sqrt{(1 - h^2/2)/2} \approx 0.461271$。</p>
+<p>展开平方和可得 $\|\vec u_\pm\|_2^2 = (v\pm h/2)^2 + (-v\pm h/2)^2 = 2v^2 + h^2/2 = 1$，且差向量为 $\vec u_+ - \vec u_- = (h, h)^\top$。将该差向量点乘任意阵元坐标均得 $\pm rh$，再乘波数 $2\pi f/c$ 后相位差恰好为 $\pm\pi$，即两方向在每只麦克风上的复导向元素之比恒为 $e^{\pm\mathrm{j}\pi} = -1$；以第 1 麦归一化后，两个不同方位的整阵导向矢量完全重合。</p>
+<p>在链路配置上，因外放音乐期间须持续待机唤醒，必须启用覆盖完整混音与音效链路的 AEC，并配合周向 DOA 或多波束择优增强；近距离家居环境下无须默认串联 WPE 或多流分离。关键实测对照至少应包含“静音待机与外放音乐下的唤醒率—误触发率曲线”以及“开启与旁路 AEC 时的近端语音失真与残余回声对比”（可运行<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_engineering.py">跨章工程练习脚本</a>中的 <code>E11-05</code> 核对数值）。</p>
+<p><a id="e11-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e11-06多人会议" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-901b881949">E11-06：多人会议</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-06">返回正文 E11-06</a></li>
+</ul>
+<p><strong>参考解答</strong>：双路分离器既违反“单路输出”接口要求，又超出 $150\ \mathrm{ms}$ 延迟上限（$180\ \mathrm{ms} > 150\ \mathrm{ms}$），在第一轮硬约束筛查中即告出局，不应为凑齐表格强行编造未定义协议的单路 WER。通过硬约束的两条单路方案在同口径下 WER 分别为 $25/100 = 25\%$ 与 $20/100 = 20\%$，串联 WPE 使词错误率下降了 5 个百分点（相对降幅 $20\%$）；要最终拍板启用 WPE，还须在多场独立真实会议录音上核验配对统计稳定性、直达声听感损伤及新增的 $25\ \mathrm{ms}$ 延迟与算力代价。</p>
+<p>只有当产品需求变更为“必须完整保留抢话双方的全部发言内容”，并同步放宽输出路数与延迟预算、按<a href="../../10_engineering-practice.html#sec-10-5">第 10 章 §10.5</a> 式(10-21)统一敲定 ORC-WER 或 cpWER 多人评分协议后，双路分离器才重新进入候选集（可运行跨章工程练习模块核对 <code>E11-06</code>）。</p>
+<p><a id="e11-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e11-07跨时钟车载阵列" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0ac305697e">E11-07：跨时钟车载阵列</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-07">返回正文 E11-07</a></li>
+</ul>
+<p><strong>参考解答</strong>：每 $10\ \mathrm{s}$ 重对齐一次时，新增漂移达 $80\times 10^{-6}\times 10 = 0.8\ \mathrm{ms}$，超出 $0.1\ \mathrm{ms}$ 硬边界；每 $1\ \mathrm{s}$ 重对齐一次时，新增漂移为 $0.08\ \mathrm{ms} \le 0.1\ \mathrm{ms}$，满足漂移预算，最大允许周期为 $10^{-4} / (8\times 10^{-5}) = 1.25\ \mathrm{s}$。</p>
+<p>若按精确物理时差 $\Delta t = \varepsilon T/(1+\varepsilon)$ 并计入 $20\ \mu\mathrm{s}$ 重对齐残差与 $90\ \mathrm{ppm}$ 温漂上界，稳健周期进一步收紧至约 $0.89\ \mathrm{s}$（见 §11.4）。</p>
+<p>更关键的是工程联调顺序：初始 $2\ \mathrm{ms}$ 偏置属于固定缓冲时差，必须先通过起始帧对齐消除，不能混入 SRO 斜率估计；总线丢帧造成的瞬时相位阶跃也无法靠连续斜率补偿抹平。若跨时钟域尚未同步就调节波束权重，通道间相对相位每秒都在旋转，几秒内零陷与主瓣就会溃散。因此须遵循“先测初始偏置、漂移斜率、丢样阶跃与时间戳抖动 → 跑通在线重采样同步 → 再做阵元幅相标定与波束优化”的顺序（可运行跨章工程练习模块核对 <code>E11-07</code>）。</p>
+<p><a id="e11-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e11-08零次失败能证明多低的风险" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-26206a93ee">E11-08：零次失败能证明多低的风险</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-08">返回正文 E11-08</a></li>
+</ul>
+<p><strong>参考解答</strong>：单侧 $95\%$ 置信水平取 $\alpha = 0.05$（而非双侧的 $\alpha/2 = 0.025$），双侧背景参看 <a href="https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm">NIST 精确二项区间说明</a>。将其代入式(11-3) 第一行 $p_{\mathrm{U}} = 1 - \alpha^{1/n}$：</p>
+<ul>
+<li>$n = 20$ 时，$p_{\mathrm{U}} = 1 - 0.05^{1/20} \approx 13.9108\%$；</li>
+<li>$n = 100$ 时，$p_{\mathrm{U}} = 1 - 0.05^{1/100} \approx 2.9513\%$；</li>
+<li>$n = 1000$ 时，$p_{\mathrm{U}} = 1 - 0.05^{1/1000} \approx 0.2991\%$。</li>
+</ul>
+<p>三组试验的表面故障率虽然都是 $0\%$，所能背书的真实风险上限却相差逾 46 倍。将 $p_0 = 0.01$ 代入式(11-3) 第二行得 $n \ge \lceil \ln(0.05)/\ln(0.99) \rceil = \lceil 298.073 \rceil = 299$：当 $n = 298$ 时精确上界约为 $1.00024\% > 1\%$，$n = 299$ 时降至约 $0.99691\% \le 1\%$。</p>
+<p>注意“$95\%$ 置信”刻画的是预先固定样本量 $n$ 的统计程序在长期重复下的覆盖频率——若一边跑测试一边盯结果，直到凑出连续 299 次零失败才停表，真实失覆盖风险就会远超 $5\%$。运行 <code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.tracking_time_exercises</code> 可核对<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py">跨章练习脚本</a>中 <code>E11-08</code> 的计算结果。</p>
+<p><a id="e11-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e11-09平均错误减少配对证据足够吗" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6cd357badc">E11-09：平均错误减少，配对证据足够吗</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-09">返回正文 E11-09</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p><strong>合并错误率与降幅</strong>：A 总错词数为 $12+8+20+5+15+10 = 70$，B 总错词数为 $10+9+14+5+12+9 = 59$；除以总参考词数 $6\times 100 = 600$，得 $\mathrm{WER}_A = 70/600 \approx 11.6667\%$，$\mathrm{WER}_B = 59/600 \approx 9.8333\%$。绝对降幅为 $(70 - 59)/600\times 100 \approx 1.8333$ 个百分点，相对降幅为 $(70 - 59)/70 \approx 15.7143\%$（先用精确整数求比再舍入）。</p>
+</li>
+<li>
+<p><strong>配对符号检验</strong>：逐场求错词差 $e_A - e_B$ 得 $[2, -1, 6, 0, 3, 1]$，正号代表 B 错词更少，共呈现 <strong>4 胜、1 负、1 平</strong>。按 <a href="https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/signtest.htm">NIST 符号检验规范</a>，平局场次保留在总记录中但退出二项方向计数；设非平局场次数为 $n$、B 获胜场次数为 $w$，零假设下出现至少 $w$ 次获胜的单侧上尾 $p$ 值为：</p>
+<p>$$
+    p_{\mathrm{sign}} = \sum_{k=w}^{n} \binom{n}{k} 2^{-n}. \tag{S11-1}
+    $$</p>
+<p>代入 $n = 5$、$w = 4$，共有 $2^5 = 32$ 种等可能正负号组合，其中恰 4 胜有 $\binom{5}{4} = 5$ 种、5 全胜有 $\binom{5}{5} = 1$ 种，由式(S11-1) 得 $p_{\mathrm{sign}} = (5 + 1)/32 = 0.1875 > 0.05$。尽管 B 累计少错 11 个词，仅凭 5 个非平局样本尚不足以在 $0.05$ 水平下排除随机涨落；由于符号检验不区分每场少错多少词，报告应并列呈现合并降幅与配对检验。</p>
+<p>运行 <code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.engineering_boundary_exercises</code> 可核对 <code>E11-09</code> 的精确结果。</p>
+</li>
+</ol>
+<p><a id="e11-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e11-10硬约束之后哪个候选更好" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-298a222629">E11-10：硬约束之后，哪个候选更好</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-10">返回正文 E11-10</a></li>
+</ul>
+<p><strong>参考解答</strong>：候选 D 虽然 WER（$8\%$）和功率（$0.7\ \mathrm{W}$）均为全场最优，但因延迟 $160\ \mathrm{ms} > 150\ \mathrm{ms}$ 违反硬约束率先淘汰。在可行集 $\{A, B, C\}$ 中，将三项指标代入 §11.5.4 式(11-6)：A 的延迟（$80 \lt  90$）、WER（$12\% \lt  14\%$）和功率（$0.8 \lt  1.0$）全面严格优于 C，故 C 被 A 支配出局；A 比 B 快 $20\ \mathrm{ms}$ 而 B 比 A 低 $2$ 个百分点 WER（功率同为 $0.8\ \mathrm{W}$），故 $\{A, B\}$ 构成给定候选集的非支配前沿（对应正文图 41(a)）。</p>
+<p>再将 A、B 代入 §11.5.4 式(11-7) 第二行（因两者功率均合格且相等，无须重复计入软目标）：</p>
+<p>$$
+\begin{aligned}
+J_w(A) &= w\,\frac{0.12}{0.20} + (1 - w)\,\frac{80}{150} \\
+&= \frac{3}{5}w + \frac{8}{15}(1 - w), \\
+J_w(B) &= w\,\frac{0.10}{0.20} + (1 - w)\,\frac{100}{150} \\
+&= \frac{1}{2}w + \frac{2}{3}(1 - w).
+\end{aligned}
+$$</p>
+<p>令 $J_w(A) = J_w(B)$，先化简为 $\frac{1}{15}w + \frac{8}{15} = -\frac{1}{6}w + \frac{2}{3}$，移项通分得 $(\frac{1}{15}+\frac{1}{6})w = \frac{2}{3}-\frac{8}{15}$，即 $\frac{7}{30}w = \frac{2}{15}$，解得等代价交点 $w = 4/7 \approx 0.5714$（对应正文图 41(a) 中同时切过 A、B 的橙色点划线）。</p>
+<p>当 $w = 0.5 \lt  4/7$ 时，$J_{0.5}(A) = 17/30 \approx 0.5667$ 低于 $J_{0.5}(B) = 7/12 \approx 0.5833$，选 A；当 $w = 0.8 > 4/7$ 时，$J_{0.8}(A) = 44/75 \approx 0.5867$ 高于 $J_{0.8}(B) = 8/15 \approx 0.5333$，选 B。</p>
+<p><a id="e11-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e11-11三个场景分别通过能否同时作出同样声明" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-88ccced27e">E11-11：三个场景分别通过，能否同时作出同样声明</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-11">返回正文 E11-11</a></li>
+</ul>
+<p><strong>参考解答</strong>：记事件 $A_j$ 表示第 $j$ 个场景的置信上界成功覆盖该场景真实违约率，单项失覆盖概率满足 $P(A_j^{\mathrm{c}}) \le \alpha_j$。不论各场景试验是否相互独立，由布尔并集上界（即 <a href="https://www.itl.nist.gov/div898/handbook/prc/section4/prc473.htm">NIST Bonferroni 多重比较不等式</a>）恒有：</p>
+<p>$$
+\begin{aligned}
+P\!\left(\bigcap_{j=1}^{J} A_j\right)
+&= 1 - P\!\left(\bigcup_{j=1}^{J} A_j^{\mathrm{c}}\right) \\
+&\ge 1 - \sum_{j=1}^{J} P(A_j^{\mathrm{c}}) \\
+&\ge 1 - \sum_{j=1}^{J} \alpha_j.
+\end{aligned}\tag{S11-2}
+$$</p>
+<p>若三个场景各自按 $\alpha_j = 0.05$ 套用 §11.5.3 式(11-3)，虽然单项上界均为 $1 - 0.05^{1/100} \approx 2.9513\%$，但式(S11-2) 保证的三场景同时覆盖率下限只有 $1 - 3\times 0.05 = 85\%$。要确保整体同时覆盖率至少达到 $1 - \alpha = 95\%$，预先将总尾概率等分给 $J$ 个场景，联立式(11-3) 与式(S11-2) 得：</p>
+<p>$$
+\begin{aligned}
+\alpha_j &= \frac{\alpha}{J}, \\
+p_{\mathrm{U},j} &= 1 - \left(\frac{\alpha}{J}\right)^{1/n_j}.
+\end{aligned}\tag{S11-3}
+$$</p>
+<p>代入 $J = 3$、$\alpha = 0.05$、$n_j = 100$，每个场景的联合上界拓宽至 $1 - (0.05/3)^{1/100} \approx 4.0117\%$。若进一步要求三个联合上界同时不超过 $1\%$，令 $1 - (0.05/3)^{1/n_j} \le 0.01$，解得 $n_j \ge \ln(0.05/3)/\ln(0.99) \approx 407.38$，向上取整得每场景至少需要 <strong>408 次</strong>零失败试验（407 次时上界约 $1.00094\% > 1\%$，408 次时降至约 $0.99850\% \le 1\%$）。</p>
+<p><strong>整链联合验收复算（把超时未交付应答放回分母）</strong>：设每次会话包含 1 次计划应答，超过 $150\ \mathrm{ms}$ 返回或在观测窗口结束仍未交付有效音频均计为违约（恰在 $150\ \mathrm{ms}$ 返回算按时），硬约束要求“常态”与“外放高负载压力”两个场景各自的真实违约率均不超过 $1\%$。下表给出候选 A、B 的测试记录：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（候选与场景 / 计划应答）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">候选与场景</th>
+<th scope="col" style="text-align: right;">计划应答</th>
+<th scope="col" style="text-align: right;">按时</th>
+<th scope="col" style="text-align: right;">迟到</th>
+<th scope="col" style="text-align: right;">未交付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A，常态</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">600（100 ms）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>A，压力</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">17（100 ms）</td>
+<td style="text-align: right;">1（180 ms）</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>B，常态</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">600（125 ms）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>B，压力</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20（含一个 150 ms）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>先看两种常见的错误汇报方式：若剔除未交付样本、仅对已返回样本按最近秩算全池 p99，A 为 $100\ \mathrm{ms}$、B 为 $125\ \mathrm{ms}$，掩盖了 A 在压力下两次未返回；即便把未交付放回分母算全池混合违约率，A 也只有 $3/620 \approx 0.484\% \lt  1\%$，因为 600 次常态样本稀释了 20 次压力测试中高达 $3/20 = 15\%$ 的违约率（即 §11.5.5 的跨场景池化稀释效应）。</p>
+<p>正确的做法是逐场景、同时为两候选两场景的上下双方向共 8 条单侧检验分配 $\alpha_b = 0.05 / 8 = 0.00625$（由式(S11-2) 保证整体至少 $95\%$ 同时覆盖，允许两候选在同一会话输入上相关）：常态下 A、B 均为 600 次零违约，代入式(11-3) 得上界 $1 - 0.00625^{1/600} \approx 0.8423\% \le 1\%$，常态双双通过。</p>
+<p>压力场景下 B 虽为 20 次零违约，但上界达 $1 - 0.00625^{1/20} \approx 22.4121\% > 1\%$，按 §11.5.3 式(11-2) 判为<strong>证据不足</strong>（需扩充压力样本量）；而 A 在压力场景出现 3 次违约（1 次迟到加 2 次未交付），若真实违约率 $p \le 0.01$，20 次独立试验出现至少 3 次违约的精确二项上尾概率（参看 <a href="https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbici.htm">NIST 精确二项置信限</a>）至多为：</p>
+<p>$$\begin{aligned}
+\Pr(K \ge 3 \mid p = 0.01)
+&= 1 - \binom{20}{0}0.99^{20} - \binom{20}{1}(0.01)0.99^{19}
+  - \binom{20}{2}(0.01)^2 0.99^{18} \\
+&= 1 - 0.99^{20} - 20(0.01)0.99^{19} - 190(0.01)^2 0.99^{18} \\
+&\approx 0.001004 \lt  \alpha_b = 0.00625.
+\end{aligned}$$</p>
+<p>由于二项上尾概率 $\Pr(K \ge 3 \mid p)$ 关于 $p \in (0, 1)$ 严格单调递增，$\Pr(K \ge 3 \mid p = 0.01) \lt  \alpha_b$ 直接意味着与 §11.5.3 式(11-4) 对偶的精确 Clopper–Pearson 置信下界满足 $p_{\mathrm{L,CP}} > 0.01$。因此 A 在压力场景的真实违约率下界已严格越过 $1\%$ 红线，直接判为<strong>失败</strong>淘汰；完整程序输出可在第 11 章实验脚本的 <code>E11-11</code> <code>deadline_acceptance</code> 字段核对。</p>
+<p><a id="e11-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e11-12单模块都变差组合为何可能变好" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-708a9082b9">E11-12：单模块都变差，组合为何可能变好</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-12">返回正文 E11-12</a></li>
+</ul>
+<p><strong>参考解答</strong>：因参考总词数恒为 100，错词数直接对应百分数 WER。单开 A 比基线恶化 $+2$ 个百分点，单开 B 比基线恶化 $+3$ 个百分点；若两模块作用彼此线性可加，同开预测值本应恶化至 $20\% + 2\% + 3\% = 25\%$，而实际同开却大幅改善至 $10\%$。记开关状态 $a, b \in \{0, 1\}$ 对应的错误率为 $e_{ab}$，采用统计学“差中之差（difference-in-differences）”定义两模块交互项：</p>
+<p>$$
+\begin{aligned}
+I &= (e_{11} - e_{01}) - (e_{10} - e_{00}) \\
+&= e_{11} - e_{10} - e_{01} + e_{00}.
+\end{aligned}\tag{S11-4}
+$$</p>
+<p>代入式(S11-4) 得 $I = 10 - 22 - 23 + 20 = -15$ 个百分点：关闭 B 时开启 A 令 WER 升高 $2$ 个百分点，而开启 B 后再开启 A 却令 WER 骤降 $13$ 个百分点（例如模块 B 先抑制了强混响或对齐了时延，使原本因失配而发生目标自相消的自适应模块 A 恢复正常工作）。因此对物理机理上存在上下游依赖的模块对，选型消融实验必须覆盖完整的 $2\times 2$ 组合网格。</p>
+<p><a id="e11-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e11-13噪声压得更多为何总误差反而更大" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4e9eb39d03">E11-13：噪声压得更多，为何总误差反而更大</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-13">返回正文 E11-13</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：从有限等比级数推导因果频率响应。</strong> 记数字角频率 $\Omega_{\mathrm{d}} = 2\pi f / f_s$。长度为 $L$ 的未缩放滑动平均频率响应满足等比级数求和 $\frac{1}{L}\sum_{k=0}^{L-1}e^{-\mathrm{j}\Omega_{\mathrm{d}}k} = \frac{1 - e^{-\mathrm{j}L\Omega_{\mathrm{d}}}}{L(1 - e^{-\mathrm{j}\Omega_{\mathrm{d}}})}$。</p>
+<p>从分子与分母同时提取半角中心线性相位因子 $e^{-\mathrm{j}\Omega_{\mathrm{d}} d_L}$（群延迟 $d_L = (L - 1)/2$ 点），记实数有符号 Dirichlet 核为 $D_L(f)$，再除以 $500\ \mathrm{Hz}$ 处幅度 $b_L$ 完成归一化：</p>
+<p>$$
+\begin{aligned}
+D_L(f) &= \frac{\sin(L\Omega_{\mathrm{d}} / 2)}
+  {L\sin(\Omega_{\mathrm{d}} / 2)}, \\
+H_L^{(0)}(f) &= e^{-\mathrm{j}\Omega_{\mathrm{d}} d_L} D_L(f), \\
+b_L &= |D_L(500)|, \\
+h_L[k] &= \frac{1}{L b_L}, \qquad k = 0, \dots, L - 1.
+\end{aligned}\tag{S11-5}
+$$</p>
+<p>可去奇点 $f = 0$ 处按连续极限取 $D_L(0) = 1$，归一化后的完整复频率响应为 $H_L(f)=e^{-\mathrm{j}\Omega_{\mathrm{d}}d_L}D_L(f)/b_L$。注意 $D_L(f)$ 带正负号：当频率越过零点进入旁瓣区时 $D_L(f) \lt  0$，对应 $\pi$ 相位翻转，计算波形误差时不可用无符号幅度 $|D_L(f)|$ 代替。</p>
+<p>代入 $f_s = 16000\ \mathrm{Hz}$、$f = 500\ \mathrm{Hz}$（$\Omega_{\mathrm{d}} = \pi/16$）：对 $L = 3$，$D_3(f) = [1 + 2\cos(\Omega_{\mathrm{d}})]/3$，每抽头系数为 $1/[1 + 2\cos(\pi/16)] \approx 0.33765868$，群延迟 $d_3 = 1$ 点（$0.0625\ \mathrm{ms}$）；对 $L = 9$，每抽头系数约为 $0.12679924$，群延迟 $d_9 = 4$ 点（$0.25\ \mathrm{ms}$）。</p>
+<p><strong>第二步：计算稳态区解析误差与抑噪量。</strong> 记去除群延迟后的带符号实增益为 $A_L(f) = D_L(f)/b_L$。代入 $1500\ \mathrm{Hz}$ 与 $3500\ \mathrm{Hz}$：3 抽头的 $|A_3|$ 分别约为 $0.89916454$ 与 $0.46940656$；9 抽头的 $|A_9|$ 分别约为 $0.20591080$ 与 $0.01959116$（其中 $A_9(3500) \approx -0.01959116$ 发生反相）。可见 9 抽头在大幅压低干扰的同时，把 $1500\ \mathrm{Hz}$ 目标谐波削减了近八成。</p>
+<p>为避开首尾 $20\ \mathrm{ms}$ 淡变区与卷积启动瞬态，固定在包络恒为 $1$ 的稳态区间 $\mathcal{I} = [1600, 30400)$ 内评分——该窗共 $28800$ 点（$1.8\ \mathrm{s}$），恰好容纳三个频点的整数周期，跨频交叉内积严格为零。补偿已知群延迟 $d_L$ 后定义逐点误差 $e_L[n] = y[n + d_L] - s[n]$（3 抽头取 $[1601, 30401)$，9 抽头取 $[1604, 30404)$），简记 $a_v = A_L(3500)$，对齐 NMSE 与干扰衰减量定义为：</p>
+<p>$$
+\begin{aligned}
+\mathcal{E}_L &= \frac{\sum_{n\in\mathcal{I}} |e_L[n]|^2}
+  {\sum_{n\in\mathcal{I}} |s[n]|^2}, \\
+\mathcal{E}_{L,\mathrm{dB}} &= 10\log_{10} \mathcal{E}_L, \\
+R_{v,L} &= -20\log_{10} |a_v|.
+\end{aligned}\tag{S11-6}
+$$</p>
+<p>因 $500\ \mathrm{Hz}$ 精确无失真（$A_L(500) = 1$），且目标由两个等功率正交余弦组成（总目标功率是单个单音功率的 $2$ 倍），稳态解析误差比分子为目标谐波失真 $[A_L(1500)-1]^2$ 加残余干扰 $A_L(3500)^2$，除以分母因子 $2$ 化简为 $2\mathcal{E}_L = [A_L(1500) - 1]^2 + A_L(3500)^2$。</p>
+<p>代入数值拆看两项贡献：3 抽头失真项约 $0.00508$、残余噪声项约 $0.11017$，合计 $\mathcal{E}_3 \approx 0.11525515$（$-9.38340\ \mathrm{dB}$），干扰衰减 $R_{v,3} \approx 6.56902\ \mathrm{dB}$。</p>
+<p>反观 9 抽头，残余噪声项虽压到约 $0.00019$（衰减 $R_{v,9} \approx 34.15880\ \mathrm{dB}$），但目标谐波失真项暴增至约 $0.31529$，合计 $\mathcal{E}_9 \approx 0.31548074$（$-5.01027\ \mathrm{dB}$）——多压了逾 $27.5\ \mathrm{dB}$ 噪声，总波形误差反而高出 $4.37\ \mathrm{dB}$。</p>
+<p><strong>第三步：核对 16 位 PCM 文件读回评分。</strong> 将干净参考、混合输入及两路滤波输出统一乘以导出增益 $0.8$ 编码为 16 位 PCM WAV，再直接从整数域读回：频点保留比由直流加三频正余弦基最小二乘投影测得，对齐 NMSE 按稳态窗精确整数能量比 $E/D$ 核算：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（候选 / 1500 Hz目标幅度保留）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col">1500 Hz目标幅度保留</th>
+<th scope="col">3500 Hz噪声衰减（dB）</th>
+<th scope="col">对齐NMSE（dB）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3抽头</td>
+<td>0.89923</td>
+<td>6.56914</td>
+<td>−9.38396</td>
+</tr>
+<tr>
+<td>9抽头</td>
+<td>0.20593</td>
+<td>34.15796</td>
+<td>−5.01061</td>
+</tr>
+</tbody>
+</table></div>
+<p>读回数字与解析值仅在末两位存在 16 位量化舍入差，物理结论完全一致。两款滤波器的逐频幅度响应与抑噪—保真二维权衡图参见正文 <a href="../../11_selection-guide.html#sec-11-2">§11.2</a> 图 42。</p>
+<p><strong>试听与复现</strong>：试听前请先调低播放音量，按“干净目标 → 混合输入 → 3 抽头输出 → 9 抽头输出”顺序对比——可以清楚听见 9 抽头虽然消除了刺耳的 $3500\ \mathrm{Hz}$ 哨音，但目标明亮的双音音色也变闷发暗（详细生成参数见<a href="../../research/05_exercises_and_audio.html#141-干扰衰减-vs-目标高频失真主清单-4-wav关联-e11-13">音频研究手册</a> §14.1）：</p>
+<p id="audio-selection-tradeoff" data-audio-group="selection_tradeoff"><a href="../../audio/selection_clean.wav">干净目标</a><audio class="audio-sample" controls preload="none" data-audio-group="selection_tradeoff" aria-label="干净目标" src="../../audio/selection_clean.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../audio/selection_mixture.wav">混合输入</a><audio class="audio-sample" controls preload="none" data-audio-group="selection_tradeoff" aria-label="混合输入" src="../../audio/selection_mixture.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../audio/selection_fir3.wav">3抽头输出</a><audio class="audio-sample" controls preload="none" data-audio-group="selection_tradeoff" aria-label="3抽头输出" src="../../audio/selection_fir3.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../audio/selection_fir9.wav">9抽头输出</a><audio class="audio-sample" controls preload="none" data-audio-group="selection_tradeoff" aria-label="9抽头输出" src="../../audio/selection_fir9.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a id="e11-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e11-14区间内确定支配与跨硬阈值是两个判断" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-05b031a1b4">E11-14：区间内确定支配与跨硬阈值是两个判断</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-14">返回正文 E11-14</a></li>
+</ul>
+<p><strong>参考解答</strong>：记候选 A 在第 $j$ 项指标上的闭区间包络为 $[\ell_{A,j}, u_{A,j}]$，候选 B 为 $[\ell_{B,j}, u_{B,j}]$。要保证无论真实点落在各自矩形框内何处都满足 §11.5.4 式(11-6)，A 的最坏上界必须处处不高于 B 的最好下界，且至少有一项严格小于：</p>
+<p>$$
+\begin{aligned}
+u_{A,j} &\le \ell_{B,j}, \qquad \forall\, j, \\
+u_{A,k} &\lt  \ell_{B,k}, \qquad \exists\, k.
+\end{aligned}\tag{S11-7}
+$$</p>
+<p>因为对任意框内真实值恒有 $f_j(A) \le u_{A,j} \le \ell_{B,j} \le f_j(B)$，且第 $k$ 项严格不等号传递。核对表中 A 与 B：最坏延迟 $90 \lt  100$，最坏 WER $0.12 \lt  0.14$，满足式(S11-7)，故 <strong>A 确定支配 B</strong>。</p>
+<p>反观 A 与 C，两者的矩形框发生交叠，不满足式(S11-7)：若真实值取 $A = (90, 0.12)$、$C = (85, 0.11)$ 则 C 支配 A；若取 $A = (80, 0.10)$、$C = (95, 0.13)$ 则 A 支配 C，因此单凭当前误差界不能给 A、C 强排优劣。若再施加硬约束“延迟 $\le 92\ \mathrm{ms}$”，代入 §11.5.3 式(11-2) 得 A（$u = 90 \le 92$）<strong>通过</strong>、B（$\ell = 100 > 92$）<strong>失败</strong>、C（$[85, 95]$ 跨越 $92$）<strong>证据不足</strong>——可见“与固定硬阈值比大小”和“两候选之间比支配”是两个彼此独立的数学判断。</p>
+<p><a id="e11-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e11-15两小时零误触发能支持多低的小时率" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1f79302273">E11-15：两小时零误触发能支持多低的小时率</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-15">返回正文 E11-15</a></li>
+</ul>
+<p><strong>参考解答</strong>：由 <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366j.htm">NIST 泊松分布概率质量函数</a>，时长 $T$ 内恰好出现零次事件的概率为 $P(N = 0) = e^{-\lambda T}$。令临界尾概率等于 $\alpha$ 并取自然对数反解（与 <a href="https://www.itl.nist.gov/div898/handbook/apr/section4/apr451.htm">NIST 齐次泊松过程零故障置信界</a>的平均无故障间隔下界 $T/(-\ln\alpha)$ 互为倒数）：</p>
+<p>$$
+\begin{aligned}
+e^{-\lambda_{\mathrm{U}} T} &= \alpha, \\
+\lambda_{\mathrm{U}} &= \frac{-\ln\alpha}{T}, \\
+\lambda_{\mathrm{U}} \le \lambda_0 &\Longleftrightarrow
+  T \ge \frac{-\ln\alpha}{\lambda_0}.
+\end{aligned}\tag{S11-8}
+$$</p>
+<p>式中 $-\ln\alpha$ 无量纲，$T$ 以小时计，故 $\lambda_{\mathrm{U}}$ 量纲为“次/小时”。代入 $-\ln 0.05 \approx 2.99573227355$ 与 $T = 2\ \mathrm{h}$，得 $\lambda_{\mathrm{U}} \approx 1.49786613678$ 次/小时——尽管表面统计为 $0$ 次/小时，区区 $2\ \mathrm{h}$ 静音通过远不足以支撑“每十小时不到一次误唤醒（$\le 0.1$ 次/小时）”的量产承诺。</p>
+<p>再由式(S11-8) 第三行代入 $\lambda_0 = 0.1$，至少须预先固定连续跑满 $T \ge 2.99573227355 / 0.1 \approx 29.96\ \mathrm{h}$ 且全程零误触发。同时留意模型边界：电视对话等非平稳强干扰常引起成簇误触发，而引擎的触发后冷却抑制（cooldown）又会在短时间内破坏独立增量假设，实测验收须同步固定去重冷却窗与暴露声学构成。</p>
+<p><a id="e11-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e11-16同样两个词参考话段切分为何改变orc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f5ba31cd87">E11-16：同样两个词，参考话段切分为何改变ORC</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-16">返回正文 E11-16</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ul>
+<li><strong>完整单条话段下的 ORC-WER</strong>：按 <a href="https://www.isca-archive.org/chime_2023/neumann23_chime.pdf">MeetEval 2023 原论文 §3.3～3.4（式(4)～(5)，印刷第 29 页）</a>，ORC-WER 要求每条参考话段作为不可分割的整体指派给某一条槽位。若将整句 <code>a b</code> 指派给槽 1，重组参考为槽 1 <code>a b</code>、槽 2 空串 $\varnothing$：槽 1 漏掉 <code>b</code> 计 1 次删除，槽 2 多出 <code>b</code> 计 1 次插入，总编辑错误为 $2$；若整句指派给槽 2，同理槽 2 缺 <code>a</code>、槽 1 多 <code>a</code>，总编辑错误仍为 $2$。故 $\mathrm{ORC\text{-}WER} = 2/2 = 100\%$。</li>
+<li><strong>拆成两条话段后的 ORC-WER</strong>：可选分配空间从 $2^1 = 2$ 种扩大到 $2^2 = 4$ 种；将第一段 <code>a</code> 分给槽 1、第二段 <code>b</code> 分给槽 2，重组参考与系统双槽输出完全重合，总编辑数骤降为 $0$，$\mathrm{ORC\text{-}WER} = 0\%$。系统输出未改分毫，仅因参考切碎就掩盖了句中跳槽故障。</li>
+<li><strong>cpWER 的不变性</strong>：按说话人全局拼接后，无论参考原先切成一段还是两段，该说话人的完整参考流始终是 <code>a b</code>（另一条补空流 $\varnothing$），任意全局排列下总有一槽少一词、另一槽多一词，故 $\mathrm{cpWER}$ 恒定保持 $2/2 = 100\%$。</li>
+</ul>
+<p><a id="e11-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e11-17同一个词在错误时刻出现词错误还能为零吗" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c38eb92fe9">E11-17：同一个词在错误时刻出现，词错误还能为零吗</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-17">返回正文 E11-17</a></li>
+</ul>
+<p><strong>参考解答</strong>：记参考词序列为 $r_1, \dots, r_m$，假设词序列为 $h_1, \dots, h_n$，$D_{ij}$ 表示前缀 $r_{1:i}$ 与 $h_{1:j}$ 的最小时间约束编辑代价，边界初值为 $D_{i0} = i$、$D_{0j} = j$。记指示变量 $\chi_{ij} \in \{0, 1\}$ 表示第 $i$ 个参考词与第 $j$ 个假设词在容差 $c$ 下满足时间重叠条件，词形相异指示量为 $u_{ij} = \mathbf{1}[r_i \ne h_j]$，动态规划递推关系为：</p>
+<p>$$
+\begin{aligned}
+c_{ij} &= \begin{cases}
+u_{ij}, & \chi_{ij} = 1, \\
+2, & \chi_{ij} = 0,
+\end{cases} \\
+A_{ij} &= D_{i-1,j} + 1, \\
+B_{ij} &= D_{i,j-1} + 1, \\
+T_{ij} &= D_{i-1,j-1} + c_{ij}, \\
+D_{ij} &= \min\{A_{ij},\, B_{ij},\, T_{ij}\}.
+\end{aligned}\tag{S11-9}
+$$</p>
+<p>式(S11-9) 中，$A_{ij}$、$B_{ij}$、$T_{ij}$ 分别对应删除 $r_i$、插入 $h_j$ 与对角线词对匹配的候选累计代价：当时间区间重叠（$\chi_{ij} = 1$）时，同词匹配代价为 $0$、异词替换代价为 $1$；当时间不相交（$\chi_{ij} = 0$）时，对角转移代价设为 $2$（等同于 1 次删除加 1 次插入，阻止跨时段廉价替换）。</p>
+<p>代入本题数据：普通编辑距离无视 $9\ \mathrm{s}$ 错位，直接把两个 <code>"a"</code> 配对得 $0$ 错；而在式(S11-9) 零容差（$c = 0$）下，$[0, 1]\ \mathrm{s}$ 与 $[10, 11]\ \mathrm{s}$ 不相交（$\chi_{11} = 0$），故 $D_{11} = \min\{1+1,\, 1+1,\, 0+2\} = 2$，时间约束词错误率为 $2/1 = 200\%$（含插入错误时 WER 可以超过 $100\%$，不应人为截断）。若假设词落在 $[0.2, 0.8]\ \mathrm{s}$，则 $\chi_{11} = 1$、$u_{11} = 0$，错误率立即回到 $0\%$。</p>
+<p>在区间重叠判定上，对正持续时间参考区间 $[a, b]$ 与假设区间 $[u, v]$ 先将参考双侧扩展为 $[a - c, b + c]$，再检验严格不等式 $a - c \lt  v$ 且 $b + c > u$（仅端点相接不算重叠；零长度点时间戳边界见<a href="../../research/03_industrial_deployment.html#meeting-kernel-contracts">评分接口研究</a>）。</p>
+<p>此外，若系统将每个输出词的时间戳都拉宽成整段录音首尾，就会绕过重叠检查。为此，<a href="https://www.isca-archive.org/chime_2023/neumann23_chime.pdf">MeetEval 2023 原论文 §4.1 及图 2（印刷第 29～30 页）</a>在仅有话段级边界时，建议参考端按去空格字符数比例切分词区间、假设端缩为各词区间中心点——例如 $6\ \mathrm{s}$ 话段含词元 <code>a</code>（1 字符）和 <code>bbb</code>（3 字符，共 4 字符）时：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（词元 / 字符数）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">词元</th>
+<th scope="col">字符数</th>
+<th scope="col">按字符比例分配的区间（s）</th>
+<th scope="col">中心点（s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>1</td>
+<td>[0, 1.5]</td>
+<td>0.75</td>
+</tr>
+<tr>
+<td>bbb</td>
+<td>3</td>
+<td>[1.5, 6]</td>
+<td>3.75</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e11-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e11-18场景组成变化后哪种fir才是合适候选" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-edd61a1d27">E11-18：场景组成变化后，哪种FIR才是合适候选</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-18">返回正文 E11-18</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：核查输入信噪比与文件对齐口径。</strong> 在包络恒为 $1$ 的整数周期稳态窗内，导出缩放前场景 S 的目标功率为 $0.2^2/2 = 0.02$，场景 D 的目标总功率为 $2\times 0.2^2/2 = 0.04$，两场景干扰功率同为 $0.02$，故 S 与 D 的输入信噪比分别为 $0\ \mathrm{dB}$ 与 $10\log_{10} 2 \approx 3.0103\ \mathrm{dB}$。</p>
+<p>八份音频统一乘以导出增益 $0.8$ 并保留完整卷积尾部至 $32008$ 点（参考与混合补 8 个零，3 抽头留 2 点真尾后补 6 个零，9 抽头留完整 8 点真尾）。评分固定在源稳态窗 $[1600, 30400)$（$28800$ 点），3 抽头与 9 抽头输出分别取 $[1601, 30401)$ 与 $[1604, 30404)$ 精确补偿群延迟。</p>
+<p><strong>第二步：逐场景解析 NMSE。</strong> 直接引用 <a href="#e11-13">E11-13</a> 式(S11-5) 的带符号实响应 $A_L(f) = D_L(f)/b_L$：在场景 S 中，$500\ \mathrm{Hz}$ 目标完全保留，仅剩 $3500\ \mathrm{Hz}$ 残余干扰且其输入功率与单音目标相等，故线性 NMSE 直接等于 $A_L(3500)^2$；在场景 D 中，线性 NMSE 与 <a href="#e11-13">E11-13</a> 相同，为 $\bigl\{[A_L(1500) - 1]^2 + A_L(3500)^2\bigr\}/2$。代入数值得到：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（候选 / 单音场景 S 线性 NMSE）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col" style="text-align: right;">单音场景 S 线性 NMSE</th>
+<th scope="col" style="text-align: right;">双音场景 D 线性 NMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3抽头</td>
+<td style="text-align: right;">0.2203425170</td>
+<td style="text-align: right;">0.1152551537</td>
+</tr>
+<tr>
+<td>9抽头</td>
+<td style="text-align: right;">0.0003838135</td>
+<td style="text-align: right;">0.3154807375</td>
+</tr>
+</tbody>
+</table></div>
+<p>两列对比立见反转：在不含高频目标谐波的 S 场景中，9 抽头凭借强抑噪将误差压到 3 抽头的约 $1/574$；一旦进入含 $1500\ \mathrm{Hz}$ 谐波的 D 场景，9 抽头因严重误伤目标反而比 3 抽头差近三倍。</p>
+<p><strong>第三步：固定共同组成、区间最坏组成与逐场景 minimax。</strong> 设部署环境中单音场景 S 的共同占比权重为 $q$，双音场景 D 的权重为 $1 - q\ (0 \le q \le 1)$。先按 §11.5.5 式(11-9) 对各场景无量纲线性 NMSE 作分层加权，再按 §11.5.6 式(11-10) 写出未知组成区间 $q \in [q_-, q_+] = [0.25, 0.75]$ 内的最坏组成损失 $R_L$ 与全区间逐场景最大损失 $S_L$：</p>
+<p>$$
+\begin{aligned}
+J_L(q) &= q\,\mathcal{E}_{L,S} + (1 - q)\,\mathcal{E}_{L,D}, \\
+R_L &= \max_{q \in [q_-, q_+]} J_L(q) \\
+&= \max\!\left\{J_L(q_-),\, J_L(q_+)\right\}, \\
+S_L &= \max\!\left\{\mathcal{E}_{L,S},\, \mathcal{E}_{L,D}\right\}.
+\end{aligned}
+$$</p>
+<p>令 $J_3(q) = J_9(q)$，解关于单音权重 $q$ 的一次方程：</p>
+<p>$$
+\begin{aligned}
+&(0.1152551537 - 0.3154807375) \\
+&\quad + q\bigl[(0.2203425170 - 0.1152551537) \\
+&\qquad - (0.0003838135 - 0.3154807375)\bigr] = 0, \\
+&-0.2002255838 + 0.4201842873\,q = 0,
+\end{aligned}
+$$</p>
+<p>解得等分临界权重 $q^* = 0.2002255838 / 0.4201842873 \approx 0.4765184941$：</p>
+<ul>
+<li>当已知 $q = 0.25 \lt  q^*$（双音为主）时，$J_3 \approx 0.1415269945 \lt  J_9 \approx 0.2367065065$，选 <strong>3 抽头</strong>；</li>
+<li>当已知 $q = 0.75 > q^*$（单音为主）时，$J_3 \approx 0.1940706761 > J_9 \approx 0.0791580445$，选 <strong>9 抽头</strong>；</li>
+<li>当仅知组成落在 $q \in [0.25, 0.75]$ 时，比较两端点得 $R_3 = J_3(0.75) \approx 0.1940706761$ 低于 $R_9 = J_9(0.25) \approx 0.2367065065$，稳健准则选 <strong>3 抽头</strong>；</li>
+<li>当采用逐场景最坏准则时，$S_3 \approx 0.2203425170 \lt  S_9 \approx 0.3154807375$，同样选 <strong>3 抽头</strong>，但风险数值高于已收窄占比区间的 $R_L$。</li>
+</ul>
+<p>逐场景对齐 NMSE 柱图与单音权重敏感性直线参见正文 <a href="../../11_selection-guide.html#sec-11-5-6">§11.5.6</a> 图 59（解析交点与 PCM 交点分别约为 $0.4765184941$ 与 $0.4765204439$）。</p>
+<p><strong>第四步：核对八个 16 位 PCM 文件的读回评分与两种常见聚合陷阱。</strong> 记对齐窗口内目标与输出的 16 位有符号整数样本分别为 $r_n$ 与 $o_n$，由精确整数平方和比 $E/D = \sum_n (o_n - r_n)^2 / \sum_n r_n^2$ 直接求得实际 PCM 线性 NMSE：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（场景与候选 / 解析线性 NMSE）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">场景与候选</th>
+<th scope="col" style="text-align: right;">解析线性 NMSE</th>
+<th scope="col" style="text-align: right;">实际 PCM 线性 NMSE</th>
+<th scope="col" style="text-align: right;">实际 PCM NMSE（dB）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S，3抽头</td>
+<td style="text-align: right;">0.2203425170</td>
+<td style="text-align: right;">0.2203318211</td>
+<td style="text-align: right;">−6.5692</td>
+</tr>
+<tr>
+<td>S，9抽头</td>
+<td style="text-align: right;">0.0003838135</td>
+<td style="text-align: right;">0.0003852689</td>
+<td style="text-align: right;">−34.1424</td>
+</tr>
+<tr>
+<td>D，3抽头</td>
+<td style="text-align: right;">0.1152551537</td>
+<td style="text-align: right;">0.1152401155</td>
+<td style="text-align: right;">−9.3840</td>
+</tr>
+<tr>
+<td>D，9抽头</td>
+<td style="text-align: right;">0.3154807375</td>
+<td style="text-align: right;">0.3154562032</td>
+<td style="text-align: right;">−5.0106</td>
+</tr>
+</tbody>
+</table></div>
+<p>代入上表实际 PCM 比值：$q = 0.25$ 时总分约为 $0.1415130419$ 与 $0.2366884696$；$q = 0.75$ 时约为 $0.1940588947$ 与 $0.0791530025$；区间最坏值 $R_L$ 为 $0.1940588947$ 与 $0.2366884696$，逐场景最坏值 $S_L$ 为 $0.2203318211$ 与 $0.3154562032$。</p>
+<p>利用上表真实读回结果还能识别两类隐蔽的<strong>事后换口径陷阱</strong>：</p>
+<ol>
+<li><strong>先归一化再加权 vs 先合并能量再相除</strong>：固定同一权重 $q = 0.55$。按式(11-9) 先算各场景无量纲 NMSE 再加权，3 抽头与 9 抽头分别约为 $0.173041$ 与 $0.142167$，选 <strong>9 抽头</strong>；若改成把分子分母能量分别加权合并 $(q E_{L,S} + (1-q)E_{L,D})/(q D_S + (1-q)D_D)$，结果变成 $0.155103$ 与 $0.195944$，反选 <strong>3 抽头</strong>。原因是双音场景的目标能量 $D_D$ 约为单音 $D_S$ 的两倍，合并分母无形中把双音场景的有效权重放大了一倍。</li>
+<li><strong>先在线性域平均再取 dB vs 先逐场景取 dB 再算术平均</strong>：固定 $q = 0.25$。先算线性加权均值 $J_L(0.25)$ 再取 $10\log_{10} J_L$，3 抽头与 9 抽头分别约为 $-8.4920\ \mathrm{dB}$ 与 $-6.2582\ \mathrm{dB}$，选 <strong>3 抽头</strong>；若先把各场景 NMSE 换成 dB 再按 $q = 0.25$ 算术平均，结果变为 $-8.6803\ \mathrm{dB}$ 与 $-12.2935\ \mathrm{dB}$，反选 <strong>9 抽头</strong>。这是因为对 dB 做算术平均等价于对线性误差取加权<strong>几何平均</strong> $\mathcal{E}_{L,S}^{q}\mathcal{E}_{L,D}^{1-q}$，使得 9 抽头在 S 场景的极小值 $-34.14\ \mathrm{dB}$ 拉低了整体均值（几何均值证明见<a href="../../00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a>，块 ERLE 对照见<a href="../../06_aec.html#e06-18">第 6 章 E06-18</a>）。</li>
+</ol>
+<p><strong>试听与校验</strong>：试听前请先调低音量，分别在单音 S 与双音 D 两组音频内按“目标 → 混合 → 3 抽头 → 9 抽头”对比。完整整数能量记录见<a href="../../scenario_audio/MANIFEST.json">两场景音频清单</a>，生成与只读校验入口见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch11/examples/generate_selection_audio.py">两场景音频校验脚本</a>：</p>
+<p id="audio-scenario" data-audio-group="scenario"><a href="../../scenario_audio/selection_single_target.wav">S单音目标</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="S单音目标" src="../../scenario_audio/selection_single_target.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../scenario_audio/selection_single_mixture.wav">S混合输入</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="S混合输入" src="../../scenario_audio/selection_single_mixture.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../scenario_audio/selection_single_fir3.wav">S三抽头输出</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="S三抽头输出" src="../../scenario_audio/selection_single_fir3.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../scenario_audio/selection_single_fir9.wav">S九抽头输出</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="S九抽头输出" src="../../scenario_audio/selection_single_fir9.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../scenario_audio/selection_dual_target.wav">D双音目标</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="D双音目标" src="../../scenario_audio/selection_dual_target.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../scenario_audio/selection_dual_mixture.wav">D混合输入</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="D混合输入" src="../../scenario_audio/selection_dual_mixture.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../scenario_audio/selection_dual_fir3.wav">D三抽头输出</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="D三抽头输出" src="../../scenario_audio/selection_dual_fir3.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a href="../../scenario_audio/selection_dual_fir9.wav">D九抽头输出</a><audio class="audio-sample" controls preload="none" data-audio-group="scenario" aria-label="D九抽头输出" src="../../scenario_audio/selection_dual_fir9.wav">请使用上方 WAV 链接下载。</audio></p>
+<p><a id="e11-19"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="e11-19空输出漏会话与评分失败是否都能填零" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9a9e847f8b">E11-19：空输出、漏会话与评分失败是否都能填零</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-19">返回正文 E11-19</a></li>
+</ul>
+<p><strong>参考解答</strong>：逐场核查有效编辑距离：会话 <code>s0</code> 将 <code>b</code> 误识为 <code>c</code>，发生 1 次替换，错误数为 $1$（参考词数 $2$）；会话 <code>s1</code> 正常返回了合法的空词元列表 <code>[]</code>，需将参考中的 <code>d</code>、<code>e</code> 全部删除，错误数为 $2$（参考词数 $2$，合法空输出并非零错误）；而 <code>s2</code>（缺失输出字段）、<code>s3</code>（类型格式违约触发 <code>ValueError</code>）与 <code>s4</code>（评分器回调抛出 <code>RuntimeError</code>）均未产生有效编辑距离，必须如实记为未定义（<code>None</code>），不应填 $0$。</p>
+<p>记计划总会话数与总参考词数为 $N_p, W_p$，成功获得有效错误数的子集会话数、参考词数与累计错词数为 $N_s, W_s, E_s$，则会话覆盖率、参考词覆盖率与成功子集条件 WER 分别为：</p>
+<p>$$
+\begin{aligned}
+C_s &= \frac{N_s}{N_p}, \qquad C_w = \frac{W_s}{W_p}, \\
+\mathrm{WER}_{\mathrm{subset}} &= \frac{E_s}{W_s}.
+\end{aligned}
+$$</p>
+<p>汇总各项分子分母如下表所示：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（汇总量 / 分子与分母）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">汇总量</th>
+<th scope="col">分子与分母</th>
+<th scope="col">结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计划参考词数</td>
+<td>2+2+3+1+2</td>
+<td>10</td>
+</tr>
+<tr>
+<td>成功子集参考词数</td>
+<td>2+2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>成功子集错误数</td>
+<td>1+2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>会话评分覆盖</td>
+<td>2/5</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>参考词评分覆盖</td>
+<td>4/10</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>成功子集WER</td>
+<td>3/4</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>完整测试集WER</td>
+<td>三次会话没有错误数</td>
+<td>未定义</td>
+</tr>
+</tbody>
+</table></div>
+<p>本题中 $C_s = 2/5$ 与 $C_w = 4/10$ 碰巧同为 $40\%$；一旦各会话长短不一，两个覆盖率就会分离。哪怕评测规则预先声明“缺失输出字段按空词表罚分”，也只能让 <code>s2</code> 计入 3 次删除，此时子集变为 $C_s = 3/5$、$C_w = 7/10$、$\mathrm{WER}_{\mathrm{subset}} = 6/7$，<code>s3</code> 与 <code>s4</code> 依然无法计分。</p>
+<p>因此只要存在未评分会话，既不能拿 $3/10 = 30\%$ 冒充完整集 WER（等于把 6 个未测词全算对），也不能把子集的 $75\%$ 贴上完整集标签；在要求 $100\%$ 计划会话完赛的榜单上，该次提交不具备完整排名资格（更多评分接口边界见<a href="../../research/03_industrial_deployment.html#meeting-kernel-contracts">评分接口研究</a>）。</p>
+<p><a id="e11-20"></a></p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e11-20最低噪声的波束为何不能直接通过选型" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b11c3808bc">E11-20：最低噪声的波束为何不能直接通过选型</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-20">返回正文 E11-20</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：建立含指向偏差的窄带统计模型与加载口径。</strong> 记第 $m$ 麦横坐标为 $p_m$，远场平面波导向元素为 $a_m(\theta) = \exp(\mathrm{j}2\pi f p_m \sin\theta / c)$。名义设计导向矢量为 $\vec a_0 = \vec a(0^\circ) = [1, 1, 1]^\top$，实际目标导向矢量为 $\vec a_5 = \vec a(5^\circ)$，干扰导向矢量为 $\vec b = \vec a(20^\circ)$。</p>
+<p>设目标信号 $s$ 与干扰信号 $v$ 的归一化功率均为 $1$，各通道独立同分布传感器自噪声 $\vec e$ 的每通道功率为 $0.01$，三者互不相关；真实噪声空间协方差矩阵记为 $\mathbf{R}_{nn}$，按迹均值比例施加的绝对对角加载量为 $\varepsilon$：</p>
+<p>$$
+\begin{aligned}
+\vec x &= \vec a_5 s + \vec b v + \vec e, \\
+\mathbf{R}_{nn} &= \vec b\vec b^H + 0.01\mathbf{I}, \\
+\varepsilon &= \frac{\alpha_{\mathrm{dl}}}{3}\operatorname{tr}(\mathbf{R}_{nn})
+  = 1.01\alpha_{\mathrm{dl}}.
+\end{aligned}\tag{S11-10}
+$$</p>
+<p>式(S11-10) 的核心评测原则是<strong>设计与评分分离</strong>：求解 MVDR 权重时算法只知道名义导向 $\vec a_0$ 并对加载矩阵 $\mathbf{R}_{nn} + \varepsilon\mathbf{I}$ 求逆；而评估真实性能时，信号来自 $\vec a_5$，噪声功率则必须在<strong>未加人工加载项</strong>的真实物理协方差 $\mathbf{R}_{nn}$ 上计算。</p>
+<p><strong>第二步：利用秩一矩阵消元手算闭式权重。</strong> 固定 DS 权重为 $\vec w_{\mathrm{DS}} = \vec a_0 / 3$。对于 MVDR，令对角标量 $q = 0.01 + 1.01\alpha_{\mathrm{dl}} > 0$，待求逆正定矩阵为 $q\mathbf{I} + \vec b\vec b^H$（注意 $\|\vec b\|_2^2 = \vec b^H\vec b = 3$）。</p>
+<p>设中间向量 $\vec z = (q\mathbf{I} + \vec b\vec b^H)^{-1}\vec a_0$，即 $q\vec z + \vec b(\vec b^H\vec z) = \vec a_0$。两侧同左乘 $\vec b^H$，合并标量内积得 $(q + 3)(\vec b^H\vec z) = \vec b^H\vec a_0$，直接消元即可解出 $\vec z$ 与归一化 MVDR 权重（与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch05/core/beamforming.py">第 5 章共享波束核</a>一致）：</p>
+<p>$$
+\begin{aligned}
+\beta &= \vec b^H \vec a_0, \\
+\vec z &= \frac{1}{q}\Bigl(\vec a_0
+  - \frac{\beta\vec b}{q + 3}\Bigr), \\
+\vec w &= \frac{\vec z}{\vec a_0^H \vec z}.
+\end{aligned}\tag{S11-11}
+$$</p>
+<p>左右两支麦各距中心 $0.04\ \mathrm{m}$，两支外侧麦相距 $0.08\ \mathrm{m}$。$20^\circ$ 干扰的导向相位幅值 $\phi_{20}=80\pi\sin 20^\circ / 343 \approx 0.250609\ \mathrm{rad}$，故实标量 $\beta = 1 + 2\cos(0.250609)$。</p>
+<p>以 $\alpha_{\mathrm{dl}} = 1$（$\varepsilon = 1.01$、$q = 1.02$）为例，代入式(S11-11) 得共轭对称权重 $w_1 \approx 0.342249 + 0.212328\mathrm{j}$、$w_2 \approx 0.315503$、$w_3 \approx 0.342249 - 0.212328\mathrm{j}$，三项之和精确等于 $1$（满足名义无失真约束 $\vec w^H\vec a_0 = 1$）。</p>
+<p><strong>第三步：严格区分三种空间噪声指标。</strong> 因四个候选均满足 $\vec w^H\vec a_0 = 1$，名义方向分子功率恒为 $1$。记权重范数平方 $\nu_w = \vec w^H\vec w$；令无量纲间距 $d_{mn}=2f|p_m - p_n|/c$，按三维球面各向同性弥散噪声场构造相干矩阵 $\Gamma_{mn} = \operatorname{sinc}(d_{mn})$（$\operatorname{sinc}(x) = \sin(\pi x)/(\pi x)$），记 $\gamma_w = \vec w^H\mathbf{\Gamma}\vec w$。名义白噪声增益、各向同性指向性指数与真实噪声场输出功率分别为：</p>
+<p>$$
+\begin{aligned}
+\mathrm{WNG}_{\mathrm{dB}} &= -10\log_{10} \nu_w, \\
+\mathrm{DI} &= -10\log_{10} \gamma_w, \\
+P_{n,\mathrm{out}} &= \vec w^H \mathbf{R}_{nn} \vec w.
+\end{aligned}\tag{S11-12}
+$$</p>
+<p>式(S11-12) 把三类噪声协方差彻底分开：第一行对应 $\mathbf{I}$（传感器独立自噪声），第二行对应 $\mathbf{\Gamma}$（理想球面弥散场参考，即下表中的“另模型 DI”），只有第三行才对应本题真实混合场 $\mathbf{R}_{nn}$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（候选 / WNG（dB））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col">WNG（dB）</th>
+<th scope="col">另模型DI（dB）</th>
+<th scope="col">实际输出噪声功率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DS</td>
+<td>4.771213</td>
+<td>0.506780</td>
+<td>0.962116</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0$</td>
+<td>−8.432492</td>
+<td>−4.754189</td>
+<td>0.075070</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0.1$</td>
+<td>−3.955840</td>
+<td>−1.944528</td>
+<td>0.239407</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=1$</td>
+<td>3.726580</td>
+<td>0.380762</td>
+<td>0.766901</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第四步：计入 $5^\circ$ 目标指向偏差后的实际总误差。</strong> 记波束在真实目标方向 $5^\circ$ 处的复响应为 $H = \vec w^H\vec a_5$。以中心参考麦的干净目标信号 $s$ 为基准，波束输出与参考之差为 $(H - 1)s + \vec w^H(\vec b v + \vec e)$。因目标与干扰、自噪声均正交且目标功率为 $1$，复响应误差模值、目标失真功率与实际总 NMSE 分别为：</p>
+<p>$$
+\begin{aligned}
+\varepsilon_H &= |H - 1|, \qquad
+P_{\mathrm{err,s}} = \varepsilon_H^2, \\
+\mathrm{NMSE}_{\mathrm{act}} &=
+  \varepsilon_H^2 + P_{n,\mathrm{out}}.
+\end{aligned}\tag{S11-13}
+$$</p>
+<p>注意式(S11-13) 必须取<strong>复数差</strong> $H - 1$ 的模而非幅度差 $||H| - 1|$：例如当相位偏转 $90^\circ$ 使 $H = \mathrm{j}$ 时，幅度 $|H| = 1$ 看似无损，逐点波形误差模值却高达 $|\mathrm{j} - 1| = \sqrt{2}$。本题由于阵列相对中心麦对称、权重 $\vec w$ 与导向矢量 $\vec a_5$ 均共轭对称，内积虚部精确抵消，故下表中的“实际 H”恰好均为实数：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（候选 / 实际H）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col">实际H</th>
+<th scope="col">复响应误差 $\varepsilon_H$</th>
+<th scope="col">目标误差功率</th>
+<th scope="col">实际总NMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DS</td>
+<td>0.998641</td>
+<td>0.001359</td>
+<td>0.000001847</td>
+<td>0.962118</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0$</td>
+<td>0.766431</td>
+<td>0.233569</td>
+<td>0.054555</td>
+<td>0.129625</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0.1$</td>
+<td>0.866379</td>
+<td>0.133621</td>
+<td>0.017855</td>
+<td>0.257262</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=1$</td>
+<td>0.971504</td>
+<td>0.028496</td>
+<td>0.000812</td>
+<td>0.767713</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第五步：联合声学硬约束与整机延迟证据作三态验收。</strong> 设产品规格书同时规定三条硬约束：（1）白噪声增益 $\mathrm{WNG}_{\mathrm{dB}} \ge 0\ \mathrm{dB}$；（2）$5^\circ$ 偏角下目标复响应误差 $\varepsilon_H \le 0.03$；（3）目标硬件端到端延迟不超过 $150\ \mathrm{ms}$（当前仅完成单频权重计算，尚未实测延迟）。按 §11.5.3 式(11-2) 汇总判定如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（候选 / 声学两条件）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col">声学两条件</th>
+<th scope="col">设备延迟证据</th>
+<th scope="col">完整规格状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DS</td>
+<td>通过</td>
+<td>未测</td>
+<td>证据不足</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0$</td>
+<td>失败</td>
+<td>未测</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0.1$</td>
+<td>失败</td>
+<td>未测</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=1$</td>
+<td>通过</td>
+<td>未测</td>
+<td>证据不足</td>
+</tr>
+</tbody>
+</table></div>
+<p>尽管未加载 MVDR（$\alpha_{\mathrm{dl}} = 0$）表面拥有最低的总 NMSE（$0.129625$），但它把传感器自噪声放大了 $8.43\ \mathrm{dB}$ 且在 $5^\circ$ 偏角下削损逾 $23\%$ 目标幅度，在第一轮即告淘汰。在通过声学硬约束的 $\{\mathrm{DS},\,\mathrm{MVDR}(\alpha_{\mathrm{dl}}=1)\}$ 中，$\alpha_{\mathrm{dl}} = 1$ 的总 NMSE（$0.767713$）低于 DS（$0.962118$），可优先进入宽带复核；在补齐硬件延迟证据前，整机状态均保持为“证据不足”。四个候选的对比图与摘要表参见正文 <a href="../../11_selection-guide.html#sec-11-5-8">§11.5.8</a> 图 74。</p>
+<p><a id="e11-20-wideband"></a></p>
+<p><strong>把单频结论放到宽带再算一遍。</strong> 保持三支麦的坐标、两个方向和每个频点的归一化信号功率，在 $16\ \mathrm{kHz}$ 采样下逐频求权重。因频域波束输出为 $\vec w^H\vec x = \sum_m w_m^* x_m$，作用于第 $m$ 麦的线性滤波频响正是复共轭 $w_m^*$。</p>
+<p>对零相位频响直接作 4096 点实数逆变换时，冲激响应主瓣对称落在 $0$ 点两侧（负时间侧卷绕至数组末尾，属非因果），因此将零时刻右移 64 点使主瓣居中后再截取 $0$～$128$ 共 129 点并乘汉明窗，即可转为延迟 64 点（$4\ \mathrm{ms}$）的因果线性相位 FIR。评分时先去除公共 64 点数字延迟，再在 $300$～$3400\ \mathrm{Hz}$ 内的 794 个频点逐点核查两条门槛：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（候选 / 最低 WNG（dB））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col" style="text-align: right;">最低 WNG（dB）</th>
+<th scope="col" style="text-align: right;">最大目标复响应误差 $\varepsilon_H$</th>
+<th scope="col" style="text-align: right;">频点等权平均 NMSE</th>
+<th scope="col">声学判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DS</td>
+<td style="text-align: right;">4.771</td>
+<td style="text-align: right;">0.01564</td>
+<td style="text-align: right;">0.84468</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0$</td>
+<td style="text-align: right;">−13.660</td>
+<td style="text-align: right;">0.24141</td>
+<td style="text-align: right;">0.11553</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=0.1$</td>
+<td style="text-align: right;">−3.955</td>
+<td style="text-align: right;">0.21014</td>
+<td style="text-align: right;">0.19056</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>MVDR，$\alpha_{\mathrm{dl}}=1$</td>
+<td style="text-align: right;">2.874</td>
+<td style="text-align: right;">0.12971</td>
+<td style="text-align: right;">0.50137</td>
+<td>失败</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么在 $1\ \mathrm{kHz}$ 顺利通过的 $\alpha_{\mathrm{dl}} = 1$ MVDR，到了 $3398\ \mathrm{Hz}$ 却严重超限（$\varepsilon_H = 0.12971 > 0.03$）？物理原因在于电孔径 $d/\lambda$ 随频率成正比增大：相邻间距 $d = 0.04\ \mathrm{m}$ 在 $5^\circ$ 指向偏差下引入的阵元间相位错配为 $\Delta\phi(f) = \frac{2\pi f d}{c}\sin 5^\circ$。</p>
+<p>在 $1\ \mathrm{kHz}$ 时电孔径 $d/\lambda \approx 0.117$、相位错配 $\Delta\phi \approx 0.064\ \mathrm{rad}$；升至 $3398\ \mathrm{Hz}$ 后，两者同步放大到 $d/\lambda \approx 0.396$ 与 $\Delta\phi \approx 0.217\ \mathrm{rad}$，阵列主瓣宽度收窄约 $3.4$ 倍，把原本温和的 $5^\circ$ 偏差推近了 $20^\circ$ 干扰零陷的陡坡。</p>
+<p>在此物理缩放基础上，将 4096 点理想频域权重截断为 129 抽头汉明窗因果 FIR 还会引入频域平滑与纹波，进一步推高高频段目标复响应误差，最终在这组模型与门槛下仅剩 DS 进入下一步验收。</p>
+<p>向三路同时输入数字脉冲时，四个波束的输出峰值均在第 64 点（$4\ \mathrm{ms}$）。整机 $150\ \mathrm{ms}$ 门槛仍须在目标三麦设备上按同一时钟实测（涵盖采集、缓冲与播放输出，测点与抖动记录方法见<a href="../../10_engineering-practice.html#sec-10-1">第 10 章 §10.1</a>）：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch11.examples.wideband_selection
+</code></pre>
+<p><a id="e11-21"></a></p>
+<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="e11-21车载多音区总线同步头枕波束与双讲保护" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8b058725f6">E11-21：车载多音区总线同步、头枕波束与双讲保护</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-21">返回正文 E11-21</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：跨节点总线时钟硬边界筛查。</strong> 在 $4\ \mathrm{kHz}$ 下相位偏差不超过 $5^\circ$，等价于最大允许物理时差 $|\Delta t|\le 1/288\,000\ \mathrm{s}$（即 $5/(360\times 4000) \approx 3.472222\ \mu\mathrm{s}$）。</p>
+<p>若跨独立 ECU 或蓝牙异步链路未经 ASRC 补偿（相对频偏 $\varepsilon=50\ \mathrm{ppm}$），$60\ \mathrm{s}$ 同索引精确时差 $60\varepsilon/(1+\varepsilon)$ 高达 <strong>$2999.850007\ \mu\mathrm{s}$</strong>（相位旋转 $4319.784^\circ$），判为<strong>失败</strong>；采用单主时钟锁相的 <strong>A²B 同步音频总线</strong>（$\varepsilon=0\ \mathrm{ppm}$）时相对漂移恒为 $0$，顺利<strong>通过</strong>。</p>
+<p><strong>第二步：单阵列几何与头枕零陷的物理瓶颈剖析。</strong> 在已通过同步审查的 A²B 总线上，依次核算三种纯本区双麦延迟求和波束（DSB）与 LCMV 方案（各候选的 WNG 均相对各自参考阵元 0 定义）：</p>
+<ul>
+<li><strong>候选 1（顶棚中央双麦 DSB）</strong>：阵元置于 $(-0.03,0.40)$ 与 $(0.03,0.40)\ \mathrm{m}$，距主驾距离为 $[\sqrt{0.2624},\sqrt{0.3044}]\ \mathrm{m} \approx [0.512250,0.551725]\ \mathrm{m}$。由相对幅值平方 $|a_1|^2 = 0.2624/0.3044 = 656/761$ 得 $\|\vec a_{\mathrm{D}}\|_2^2 = 1 + 656/761 = 1417/761\approx 1.862024$，从而 $\|\vec w\|_2^2=761/1417\approx 0.537050$，相对距嘴 $0.51\ \mathrm{m}$（信号比头枕弱 $8.17\ \mathrm{dB}$）的顶棚参考麦 0 得 $\mathrm{WNG}=+2.699852\ \mathrm{dB}$；主驾输出功率 $|h_0|^2 = 0.20^2/0.2624 = 25/164\approx 0.152439$，副驾漏入功率为 $0.085220$，隔离度 $\mathrm{LCR}_{1,2}$ 仅为 <strong>$2.525559\ \mathrm{dB}$</strong>（远低于 $25\ \mathrm{dB}$），<strong>失败</strong>。</li>
+<li><strong>候选 2a（主驾头枕双麦 DSB）</strong>：阵元置于主驾脑后 $(-0.35,-0.20)$ 与 $(-0.35,-0.24)\ \mathrm{m}$（间距 $4\ \mathrm{cm}$），距主驾精确为 $[0.20,0.24]\ \mathrm{m}$，距副驾为 $[\sqrt{0.53},0.74]\ \mathrm{m} \approx [0.728011,0.74]\ \mathrm{m}$。由幅度比 $0.20/0.24 = 5/6$ 得 $\|\vec a_{\mathrm{D}}\|_2^2 = 1 + (5/6)^2 = 61/36$、$\|\vec w\|_2^2=36/61\approx 0.590164$ 与 $\mathrm{WNG}=10\log_{10}(61/36)\approx$ <strong>$+2.290273\ \mathrm{dB}$</strong>。主驾输出功率为 $1.000000$，副驾串扰幅度 $|y_{\mathrm{P,pri}}|\approx 0.285489$（功率 $0.081504$），单靠近场衰减与 DSB 仅得 $\mathrm{LCR}_{1,2}=$ <strong>$10.888202\ \mathrm{dB}$</strong>（低于 $25\ \mathrm{dB}$），<strong>失败</strong>。</li>
+<li><strong>候选 2b（主驾头枕双麦零陷 LCMV）</strong>：以 $\mathbf C=[\vec a_{\mathrm{D}},\vec a_{\mathrm{P}}]$ 强置副驾方向零陷；即便副驾声源到主驾头枕第 2 支麦的传递系数受座舱散射扰动增大 $5\%$（$h_{\mathrm{P},1}\to 1.05\,h_{\mathrm{P},1}$），串扰功率仍压至 $7.810873\times 10^{-4}$、隔离度达 <strong>$31.073004\ \mathrm{dB}$</strong>（$\ge 25\ \mathrm{dB}$）。但在 $4\ \mathrm{cm}$ 小孔径上分离两个同侧近场点源，使 $\|\vec w\|_2^2$ 暴涨至 $8.416997$，白噪声增益跌至 <strong>$-9.251572\ \mathrm{dB}$</strong>（低于 $-3.0\ \mathrm{dB}$），<strong>失败</strong>。</li>
+</ul>
+<p><strong>第三步：A²B 跨音区参考抵消与双讲自相消保护核验。</strong> 补偿固定节点延迟后，借助 A²B 引入副驾头枕第 0 麦 $(+0.35,-0.20)\ \mathrm{m}$ 作为跨区参考 $x_{\mathrm{ref}}$，其中对副驾传递模值为 $|h_{\mathrm{P,ref}}|=1.0$，对主驾反向泄漏为 $|h_{\mathrm{D,ref}}|=\sqrt{4/53}\approx 0.274721$。构造 $y_1=y_{\mathrm{DSB},1}-g_{12}x_{\mathrm{ref}}$：</p>
+<ul>
+<li><strong>候选 2c（未加双讲保护的在线自适应抵消）</strong>：双讲期间不冻结标量维纳权重 $g_{12}$ 时，主驾目标信号被反向泄漏扣减，隔离度跌至 <strong>$11.240916\ \mathrm{dB}$</strong>，自相消损失达 <strong>$1.312311\ \mathrm{dB}$</strong>，超出 $1.0\ \mathrm{dB}$ 上限；主驾单讲 $P_{\mathrm{P}}=0$ 时更会把自身语音衰减 <strong>$37.670015\ \mathrm{dB}$</strong>，判为<strong>失败</strong>。</li>
+<li><strong>候选 2d（带音区功率比冻结保护的标定跨区抵消）</strong>：仅在副驾单讲标定段锁定系数 $g_{12,\mathrm{cal}} = 0.95\,y_{\mathrm{P,pri}}/h_{\mathrm{P,ref}}$（模值 $|g_{12,\mathrm{cal}}|\approx 0.271215$，预留 $5\%$ 散射余量），主驾与副驾功率比越阈即冻结。此时三通道等效权重范数平方为 $\|\vec w\|_2^2 = 36/61+|g_{12,\mathrm{cal}}|^2\approx 0.663721$；因跨区反向泄漏使主驾有效输出功率变为 $P_{D,\mathrm{out}} \approx 0.861713 \ne 1$，不再满足单位无失真约束，故不能套用简化式 $-10\log_{10}\|\vec w\|_2^2 \approx +1.7801\ \mathrm{dB}$，须按广义白噪声增益定义计算：</li>
+</ul>
+<p>$$\mathrm{WNG}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{P_{D,\mathrm{out}}}{\|\vec w\|_2^2}\right) = 10\log_{10}\!\left(\frac{0.861713}{0.663721}\right) \approx +1.1338\ \mathrm{dB}.$$</p>
+<p>同时副驾残余串扰功率降至 $2.037604\times 10^{-4}$，汇总五种方案如下表所示：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（座舱阵列候选方案 / （dB））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">座舱阵列候选方案</th>
+<th scope="col" style="text-align: right;">$\mathrm{LCR}_{1,2}$（dB）</th>
+<th scope="col" style="text-align: right;">WNG（dB）</th>
+<th scope="col" style="text-align: right;">双讲目标损失（dB）</th>
+<th scope="col">规格判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顶棚中央双麦 DSB</td>
+<td style="text-align: right;">2.5256</td>
+<td style="text-align: right;">+2.6999</td>
+<td style="text-align: right;">0.0000</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>主驾头枕双麦 DSB</td>
+<td style="text-align: right;">10.8882</td>
+<td style="text-align: right;">+2.2903</td>
+<td style="text-align: right;">0.0000</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>主驾头枕双麦 LCMV</td>
+<td style="text-align: right;">31.0730</td>
+<td style="text-align: right;">−9.2516</td>
+<td style="text-align: right;">0.0000</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>跨区抵消（无双讲保护）</td>
+<td style="text-align: right;">11.2409</td>
+<td style="text-align: right;">−0.6385</td>
+<td style="text-align: right;">1.3123</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>跨区抵消（功率比保护）</td>
+<td style="text-align: right;">36.2624</td>
+<td style="text-align: right;">+1.1338</td>
+<td style="text-align: right;">0.6464</td>
+<td>通过</td>
+</tr>
+</tbody>
+</table></div>
+<p>末行方案的隔离度达 <strong>$36.262429\ \mathrm{dB}$</strong>、白噪声增益 <strong>$+1.133769\ \mathrm{dB}$</strong>、双讲目标损失 <strong>$0.646372\ \mathrm{dB}$</strong>（最坏反相界亦仅为 $0.672551\ \mathrm{dB}\le 1.0\ \mathrm{dB}$），是唯一通过全部四项硬约束的架构。</p>
+<p><a id="e11-22"></a></p>
+<span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="e11-22车载-icc-强化延迟啸叫稳定裕度与产品预算" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-09e5b0bade">E11-22：车载 ICC 强化延迟、啸叫稳定裕度与产品预算</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../11_selection-guide.html#e11-22">返回正文 E11-22</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：附加强化延迟与 $[300,3400]\ \mathrm{Hz}$ 梳状凹陷精确计数。</strong> 扩声总到达时延为 $t_{\mathrm{arr}} = t_{\mathrm{DSP}}+t_{\mathrm{spk\to ear}}$，净附加延迟为 $\Delta_{\mathrm{Rx}}=t_{\mathrm{arr}}-t_{\mathrm{dir}}$；由式(11-1)，相消凹陷位于 $f_m=(2m+1)/(2\Delta_{\mathrm{Rx}})$：</p>
+<ul>
+<li><strong>链路 A（短 FIR，$t_{\mathrm{DSP,A}}=12.0\ \mathrm{ms}$）</strong>：扩声总到达 $t_{\mathrm{arr}}=13.0\ \mathrm{ms}$，净附加延迟 $\Delta_{\mathrm{Rx,A}}=13.0-5.0=$ <strong>$8.0\ \mathrm{ms}$</strong>（$\lt 15\ \mathrm{ms}$，<strong>通过</strong> P.1150 红线）。凹陷间隔 $\Delta f_{\mathrm{A}}=1/0.008$ 为 <strong>$125.0\ \mathrm{Hz}$</strong>，$f_m=62.5(2m+1)\ \mathrm{Hz}$；由 $300\le 62.5(2m+1)\le 3400$ 解得 $4.8\le 2m+1\le 54.4$，即 $m\in\{2,3,\dots,26\}$，带内恰有 <strong>25 个凹陷</strong>（首末落在 $312.5\ \mathrm{Hz}$ 与 $3312.5\ \mathrm{Hz}$）。</li>
+<li><strong>链路 B（前瞻神经增强，$t_{\mathrm{DSP,B}}=26.0\ \mathrm{ms}$）</strong>：扩声总到达 $t_{\mathrm{arr}}=27.0\ \mathrm{ms}$，净附加延迟 $\Delta_{\mathrm{Rx,B}}=$ <strong>$22.0\ \mathrm{ms}$</strong>（$\ge 15\ \mathrm{ms}$，<strong>违反</strong> P.1150 淘汰）。凹陷间隔 $\Delta f_{\mathrm{B}}=500/11 \approx$ <strong>$45.454545\ \mathrm{Hz}$</strong>；由 $300\le \frac{250}{11}(2m+1)\le 3400$ 解得 $13.2\le 2m+1\le 149.6$，即 $m\in\{7,8,\dots,74\}$，带内分布 <strong>68 个凹陷</strong>，首末约 $340.909\ \mathrm{Hz}$ 与 $3386.364\ \mathrm{Hz}$，密度增至链路 A 的 $2.72$ 倍。</li>
+<li><strong>双径干涉峰谷比</strong>：在 $g=0.8$ 下，相长峰值功率增益 $(1+0.8)^2=3.24$，相消谷值功率增益 $(1-0.8)^2=0.04$，峰谷纹波跨度 $20\log_{10}(1.8/0.2)=20\log_{10}9$ 达 <strong>$19.084850\ \mathrm{dB}$</strong>。</li>
+</ul>
+<p><strong>第二步：闭环声反馈啸叫稳定裕度与增益上限。</strong> 记前排拾音至后排扩声的电子通路宽带增益为 $G_{\mathrm{ICC,dB}}$。注意区分前向扩声总到达时延（$t_{\mathrm{arr}}=13.0\ \mathrm{ms}$）与闭环声反馈延迟 $\tau_{\mathrm{loop}} = t_{\mathrm{elec}} + t_{\mathrm{spk\to mic}}$。</p>
+<p>由题设，链路 A 的纯电子延迟为 $t_{\mathrm{elec}} = t_{\mathrm{DSP,A}} - t_{\mathrm{mouth\to mic}} = 12.0 - 1.0 = 11.0\ \mathrm{ms}$；加上车厢回传时延 $t_{\mathrm{spk\to mic}} = 5.0\ \mathrm{ms}$，得闭环总延迟 $\tau_{\mathrm{loop}} = 16.0\ \mathrm{ms}$。</p>
+<p>在纯延迟近似下，闭环相位每隔 $1/0.016=62.5\ \mathrm{Hz}$ 转一周，同相频点 $f_k = 62.5k$ 在 $[300,3400]\ \mathrm{Hz}$ 内对应整数 $k\in\{5,\dots,54\}$，共 $54 - 5 + 1 = 50$ 个。对稳定的电子通路与声学回传路径，全频带开环幅值上界 $\mathrm{LG}_{\mathrm{dB}}$ 严格低于 $0\ \mathrm{dB}$ 即可保证闭环稳定，按最坏上界核算增益裕度：</p>
+<p>$$
+\begin{aligned}
+\mathrm{LG}_{\mathrm{dB}}
+&= G_{\mathrm{ICC,dB}} + 20\log_{10}|\beta_{\mathrm{fb}}|
+  \lt  0\ \mathrm{dB}, \\
+G_{\mathrm{ICC,dB}}
+&\le -20\log_{10}|\beta_{\mathrm{fb}}| - \mathrm{GM}_{\min}.
+\end{aligned}\tag{S11-14}
+$$</p>
+<p>代入 $20\log_{10}|\beta_{\mathrm{fb}}|=-18.0\ \mathrm{dB}$ 与 $\mathrm{GM}_{\min}=6.0\ \mathrm{dB}$，由式(S11-14)得最大安全扩声增益 $G_{\mathrm{ICC,\max}}=18.0-6.0=$ <strong>$12.0\ \mathrm{dB}$</strong>（线性幅度放大 $10^{12/20} \approx$ <strong>$3.981072$</strong> 倍）。</p>
+<p>若设计指定的最小裕度为零，式(S11-14)第一行仍要求开环幅值严格低于 $0\ \mathrm{dB}$，扩声增益必须小于 $18.0\ \mathrm{dB}$。在原定 $6.0\ \mathrm{dB}$ 裕度下，若将增益提高至 $15.0\ \mathrm{dB}$，按上界算出的裕度仅剩 $3.0\ \mathrm{dB}$，低于题设要求；提高至 $18.0\ \mathrm{dB}$ 时开环幅值上界到达 $0\ \mathrm{dB}$，须进一步核查实际回路幅相与闭环极点。</p>
+<p><strong>第三步：构造的产品预算区间核验。</strong> 本题构造的教学产品预算规定：<code>3QUEST</code> 的 <code>S-MOS</code> / <code>N-MOS</code> / <code>G-MOS</code> 均不低于 $3.8$，标称与最大音量 $\mathrm{TCL}_w$ 分别不低于 $55\ \mathrm{dB}$ 与 $46\ \mathrm{dB}$（均属式(11-2) 下限约束 $\mathcal{V}_{\ge}$），上行 DSP 延迟不超过 $40\ \mathrm{ms}$（上限约束 $\mathcal{V}_{\le}$）；注意这些为教学练习输入，不替代 Microsoft Teams v5 正式条款。</p>
+<p>给定实测 <code>S/N/G</code> 为 $4.1/4.3/4.0$、标称 $\mathrm{TCL}_w = 58\ \mathrm{dB}$、最大音量 $\mathrm{TCL}_w \in [44.5, 47.0]\ \mathrm{dB}$、DSP 延迟 $\in [28, 32]\ \mathrm{ms}$：其余五项全部通过，但最大音量 $\mathrm{TCL}_w$ 区间横跨 $46\ \mathrm{dB}$ 下限，因此结论为<strong>未定 / 待实测判定</strong>（即式(11-2) 的“证据不足”），暂不签字放行。</p><div class="pn"><span><a href="ch10.html" title="第 10 章 · 工程实践习题全解">← 上一篇</a></span><span><a href="ch12.html" title="第 12 章 · 声学成像习题全解">下一篇 →</a></span></div>
+<footer class="foot"><a href="../../index.html">首页</a> · <a href="../../index.html#course-labs">7 大互动实验室</a> · <a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e11-01","e11-01"],["e11-02","e11-02"],["e11-03","e11-03"],["e11-04","e11-04"],["e11-05","e11-05"],["e11-06","e11-06"],["e11-07","e11-07"],["e11-08","e11-08"],["e11-09","e11-09"],["e11-10","e11-10"],["e11-11","e11-11"],["e11-12","e11-12"],["e11-13","e11-13"],["e11-14","e11-14"],["e11-15","e11-15"],["e11-16","e11-16"],["e11-17","e11-17"],["e11-18","e11-18"],["e11-19","e11-19"],["e11-20","e11-20"],["e11-20-wideband","e11-20-wideband"],["e11-21","e11-21"],["e11-22","e11-22"],["sec-u-05b031a1b4","sec-u-3583a5b9a7"],["sec-u-074dafbcc0","sec-u-4a43746d59"],["sec-u-09e5b0bade","sec-u-167fc33f99"],["sec-u-0ac305697e","sec-u-8fc70ce822"],["sec-u-1f79302273","sec-u-498dbbdd1a"],["sec-u-2499dabbff","sec-u-3d346cf351"],["sec-u-26206a93ee","sec-u-19e21d6cde"],["sec-u-298a222629","sec-u-22de9fa429"],["sec-u-35446fa80c","sec-u-2c82aedf10"],["sec-u-4284a6861e","sec-u-19a9c34176"],["sec-u-4e9eb39d03","sec-u-84e206f6d5"],["sec-u-6cd357badc","sec-u-03c337f430"],["sec-u-708a9082b9","sec-u-a22cf206d2"],["sec-u-88ccced27e","sec-u-48b1bf569b"],["sec-u-8b058725f6","sec-u-9cd9a0c954"],["sec-u-901b881949","sec-u-c946e270d2"],["sec-u-9348337294","sec-u-023dd65924"],["sec-u-9a9e847f8b","sec-u-708279b10d"],["sec-u-a08378b898","sec-u-9b9e8a8dae"],["sec-u-b11c3808bc","sec-u-998647da0d"],["sec-u-c1060fa0f9","sec-u-d6eb84fb8b"],["sec-u-c38eb92fe9","sec-u-93a82a4a38"],["sec-u-edd61a1d27","sec-u-3e7a2242ce"],["sec-u-f5ba31cd87","sec-u-dcb1e50c90"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_zh.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

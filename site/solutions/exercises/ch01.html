@@ -1,0 +1,1269 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="solutions/exercises/ch01" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 1 章 · 问题定义习题全解：参考解答：四路等权平均后的噪声分量为 vout=(v1+v2+v3+v4)/4。展开分子括号里四项之和的平方：共有 4 个自身平方项 vm2；从 4 路任取不同两路有 binom42=6 对，每对在分配律…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>第 1 章 · 问题定义习题全解 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="solutions/exercises/ch01" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../../index.html">🏠 首页</a> &nbsp;/&nbsp; 第 1 章 · 问题定义习题全解</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/solutions/exercises/ch01.html" data-lang-peer="../../../site_en/solutions/exercises/ch01.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="../index.html">独立题解卷与听感排错速查库</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a></div>
+<div class="chap"><a href="ch00.html">第 0 章 · 数学基础习题全解</a></div>
+<div class="chap cur" aria-current="page">第 1 章 · 问题定义习题全解</div>
+<ul>
+<li><a href="ch01.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-13bdf48a99">E01-01：四只麦不一定得到 6 dB</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-f277de1aa7">E01-02：更轻的声音是否一定更干净</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-814afa6804">E01-03：噪声较大的麦应当占多少权重</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-c36045fcae">E01-04：短记录里的交叉项为什么不能丢</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-7c4b67ce5c">E01-05：差一个采样点，为什么高频损失更大</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-759110492b">E01-06：有头部与没有头部，时差能差多少</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-18de151f2c">E01-07：混合总功率能告诉我们多少信噪比</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-d10085615c">E01-08：左右相差一半幅度，ILD 是多少</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-5a8c86a7c7">E01-09：保持目标不变，为什么自噪声还会被放大</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-dcdd7fffd2">E01-10：源谱改变，双耳声级差会怎样改变</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-c3d820fa3f">E01-11：硅麦 dBA 信噪比陷阱与差分低频自噪声预算</a></li>
+</ul>
+<div class="chap"><a href="ch02.html">第 2 章 · 信号模型习题全解</a></div>
+<div class="chap"><a href="ch03.html">第 3 章 · 阵列几何习题全解</a></div>
+<div class="chap"><a href="ch04.html">第 4 章 · 声源定位习题全解</a></div>
+<div class="chap"><a href="ch05.html">第 5 章 · 波束形成习题全解</a></div>
+<div class="chap"><a href="ch06.html">第 6 章 · 回声消除习题全解</a></div>
+<div class="chap"><a href="ch07.html">第 7 章 · 去混响习题全解</a></div>
+<div class="chap"><a href="ch08.html">第 8 章 · 语音分离习题全解</a></div>
+<div class="chap"><a href="ch09.html">第 9 章 · 声源追踪习题全解</a></div>
+<div class="chap"><a href="ch10.html">第 10 章 · 工程实践习题全解</a></div>
+<div class="chap"><a href="ch11.html">第 11 章 · 系统选型习题全解</a></div>
+<div class="chap"><a href="ch12.html">第 12 章 · 声学成像习题全解</a></div>
+<div class="chap"><a href="ch13.html">第 13 章 · 分布式阵列习题全解</a></div>
+<div class="chap"><a href="ch14.html">第 14 章 · 空间可穿戴习题全解</a></div>
+<div class="chap"><a href="ch15.html">第 15 章 · 目标提取与日志习题全解</a></div>
+<div class="chap"><a href="ch16.html">第 16 章 · 附录 A 习题全解</a></div>
+<div class="chap"><a href="ch17.html">第 17 章 · 附录 B 习题全解</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="ch01.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-13bdf48a99">E01-01：四只麦不一定得到 6 dB</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-f277de1aa7">E01-02：更轻的声音是否一定更干净</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-814afa6804">E01-03：噪声较大的麦应当占多少权重</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-c36045fcae">E01-04：短记录里的交叉项为什么不能丢</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-7c4b67ce5c">E01-05：差一个采样点，为什么高频损失更大</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-759110492b">E01-06：有头部与没有头部，时差能差多少</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-18de151f2c">E01-07：混合总功率能告诉我们多少信噪比</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-d10085615c">E01-08：左右相差一半幅度，ILD 是多少</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-5a8c86a7c7">E01-09：保持目标不变，为什么自噪声还会被放大</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-dcdd7fffd2">E01-10：源谱改变，双耳声级差会怎样改变</a></li>
+<li>&nbsp;&nbsp;<a href="ch01.html#sec-u-c3d820fa3f">E01-11：硅麦 dBA 信噪比陷阱与差分低频自噪声预算</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="第-1-章问题定义--习题全解e01-01e01-11" class="anchor-alias" aria-hidden="true"></span><span id="第-1-章问题定义-习题全解e01-01e01-11" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-665f4ed9e2">第 1 章：问题定义 · 习题全解（E01-01～E01-11）</h1>
+<blockquote>
+<p>本文件收录 <a href="../../01_problem-definition.html">第 1 章：问题定义</a> 全部 <strong>11 道</strong>练习题的完整推导、数值复算与边界讨论。返回<a href="../index.html">独立题解卷总目录</a> ｜ 查看<a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>。</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="本章题解速览" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-35446fa80c">本章题解速览</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（题号 / 题目）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">题号</th>
+<th scope="col">题目</th>
+<th scope="col">快速跳转</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E01-01</code></td>
+<td>四只麦不一定得到 6 dB</td>
+<td><a href="#e01-01">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-01">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-02</code></td>
+<td>更轻的声音是否一定更干净</td>
+<td><a href="#e01-02">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-02">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-03</code></td>
+<td>噪声较大的麦应当占多少权重</td>
+<td><a href="#e01-03">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-03">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-04</code></td>
+<td>短记录里的交叉项为什么不能丢</td>
+<td><a href="#e01-04">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-04">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-05</code></td>
+<td>差一个采样点，为什么高频损失更大</td>
+<td><a href="#e01-05">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-05">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-06</code></td>
+<td>有头部与没有头部，时差能差多少</td>
+<td><a href="#e01-06">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-06">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-07</code></td>
+<td>混合总功率能告诉我们多少信噪比</td>
+<td><a href="#e01-07">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-07">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-08</code></td>
+<td>左右相差一半幅度，ILD 是多少</td>
+<td><a href="#e01-08">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-08">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-09</code></td>
+<td>保持目标不变，为什么自噪声还会被放大</td>
+<td><a href="#e01-09">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-09">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-10</code></td>
+<td>源谱改变，双耳声级差会怎样改变</td>
+<td><a href="#e01-10">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-10">原题</a></td>
+</tr>
+<tr>
+<td><code>E01-11</code></td>
+<td>硅麦 dBA 信噪比陷阱与差分低频自噪声预算</td>
+<td><a href="#e01-11">查看解答</a> ｜ <a href="../../01_problem-definition.html#e01-11">原题</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e01-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e01-01四只麦不一定得到-6-db" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-13bdf48a99">E01-01：四只麦不一定得到 6 dB</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-01">返回正文 E01-01</a></li>
+</ul>
+<p><strong>参考解答</strong>：四路等权平均后的噪声分量为 $v_{\mathrm{out}}=(v_1+v_2+v_3+v_4)/4$。展开分子括号里四项之和的平方：共有 $4$ 个自身平方项 $v_m^2$；从 $4$ 路任取不同两路有 $\binom{4}{2}=6$ 对，每对在分配律中出现 $v_m v_\ell$ 与 $v_\ell v_m$ 两次，共 $12$ 个交叉项。取期望并代入每项均方为 $1$、交叉期望为 $\rho$，得到</p>
+<p>$$
+\begin{aligned}
+P_{v,\mathrm{out}}
+&= \mathbb{E}\!\Bigl[
+\bigl((v_1+v_2+v_3+v_4)/4\bigr)^2\Bigr] \\
+&= \frac{4\times 1 + 12\rho}{16}
+= \frac{1+3\rho}{4}.
+\end{aligned} \tag{1-7}
+$$</p>
+<p>由于目标已对齐，平均后目标功率保持 $P_s$ 不变，相对单麦的信噪比改善倍数为 $G = 1/P_{v,\mathrm{out}}$，取 $10\log_{10}G$ 填入下表：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（噪声相关系数 / 输出噪声功率）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">噪声相关系数 $\rho$</th>
+<th scope="col">输出噪声功率 $P_{v,\mathrm{out}}$</th>
+<th scope="col">相对单麦 SNR 改善量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0$</td>
+<td>$0.250$</td>
+<td>$6.02\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$0.5$</td>
+<td>$0.625$</td>
+<td>$2.04\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$1$</td>
+<td>$1.000$</td>
+<td>$0.00\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>当 $\rho=1$ 时，四只麦克风录到的零均值等功率噪声波形完全相同（$v_1=v_2=v_3=v_4$），相加除以 $4$ 得到的仍是同一条波形，功率丝毫不减。可见多麦平均降噪靠的是各通道噪声独立起伏、彼此部分抵消，单纯增加麦克风数量并不会自动压低强相关干扰。</p>
+<p><strong>扩展思考：相关系数 $\rho$ 能随便取负数吗？</strong> 从式(1-7)看似乎 $\rho$ 越小噪声越低，但物理上<strong>任何实信号线性组合的均方功率都必须非负</strong>，这给 $\rho$ 划出了严格的上下界：</p>
+<ol>
+<li>四路噪声直接相加 $(v_1+v_2+v_3+v_4)$ 的均方期望为 $4(1+3\rho)\ge 0$；两边同除以 $4$，得 $1+3\rho \ge 0$，即下界 $\rho \ge -1/3$。若强行代入 $\rho=-0.4$，式(1-7)会算出违背物理的负功率 $P_{v,\mathrm{out}}=-0.05$，说明自然界不存在四路两两相关系数均为 $-0.4$ 的随机噪声。</li>
+<li>
+<p>任意两路噪声相减 $(v_1-v_2)$ 的均方期望展开为</p>
+<p>$$
+    \begin{aligned}
+    \mathbb{E}\bigl[(v_1-v_2)^2\bigr]
+    &= \mathbb{E}[v_1^2] - 2\mathbb{E}[v_1 v_2] + \mathbb{E}[v_2^2] \\
+    &= 1 - 2\rho + 1 = 2(1-\rho) \ge 0,
+    \end{aligned}
+    $$</p>
+<p>两边同除以 $2$，得 $1-\rho \ge 0$，即上界 $\rho \le 1$。</p>
+</li>
+<li>
+<p>反过来，对任意实权重 $w_1,w_2,w_3,w_4$，先把加权和 $\sum_{m=1}^{4}w_m v_m$ 平方拆成对角项与交叉项，再补加并减去 $\rho\sum_{m=1}^{4}w_m^2$ 配出完全平方：</p>
+<p>$$
+    \begin{aligned}
+    \mathbb{E}\!\left[\left(\sum_{m=1}^{4}w_m v_m\right)^2\right]
+    &= \sum_{m=1}^{4}w_m^2 + \rho\sum_{m\ne\ell}w_m w_\ell \\
+    &= \sum_{m=1}^{4}w_m^2 + \rho\!\left[\left(\sum_{m=1}^{4}w_m\right)^2 - \sum_{m=1}^{4}w_m^2\right] \\
+    &= (1-\rho)\sum_{m=1}^{4}w_m^2
+    + \rho\left(\sum_{m=1}^{4}w_m\right)^2.
+    \end{aligned}
+    $$</p>
+<p>记权重和 $S_w = \sum_{m=1}^{4}w_m$。当 $0\le\rho\le 1$ 时两项均非负；当 $-1/3\le\rho\lt 0$ 时，将<a href="../../01_problem-definition.html#sec-1-1-6">§1.1.6</a>证明的不等式 $S_w^2 \le 4\sum_{m=1}^{4}w_m^2$（与 §1.1.6 同法展开 $\sum(w_m - S_w/4)^2 \ge 0$）两边同乘负数 $\rho$ 得 $\rho S_w^2 \ge 4\rho\sum_{m=1}^{4}w_m^2$，代入整理可得</p>
+<p>$$
+    \begin{aligned}
+    (1-\rho)\sum_{m=1}^{4}w_m^2 + \rho S_w^2
+    &\ge (1-\rho+4\rho)\sum_{m=1}^{4}w_m^2 \\
+    &= (1+3\rho)\sum_{m=1}^{4}w_m^2 \ge 0.
+    \end{aligned}
+    $$</p>
+<p>因此只要 $-1/3 \le \rho \le 1$，均方期望对一切实权重均非负（<a href="../../02_basics-signal-model.html#sec-2-5">第 2 章 §2.5</a>与<a href="../../16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>将此总结为空间协方差矩阵的半正定性）。</p>
+</li>
+</ol>
+<p>例如在合法区间内取 $\rho=-0.2$，式(1-7)给出 $P_{v,\mathrm{out}}=0.1$，SNR 改善达 $10\ \mathrm{dB}$；这并不违背四麦 WNG 的 $6.02\ \mathrm{dB}$ 上界，因为负相关噪声不再属于空间白噪声。若取临界点 $\rho=-1/3$，理想四路噪声之和虽恒为零，但实际硬件中只要混入微小独立自噪声或增益失配，这种脆弱抵消就会立刻打破。此外，真实房间弥散场的相关性会随频率与间距变化（<a href="../../02_basics-signal-model.html#sec-2-6">§2.6</a>），不能简化成单一常数 $\rho$。</p>
+<p><a id="e01-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e01-02更轻的声音是否一定更干净" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f277de1aa7">E01-02：更轻的声音是否一定更干净</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-02">返回正文 E01-02</a></li>
+</ul>
+<p><strong>参考解答</strong>：按式(1-1)逐点平方求平均：原序列逐点平方为 $[0,1,0,1]$，均方功率为 $(0+1+0+1)/4 = 0.5$；整体乘以 $0.5$ 后变为 $[0, 0.5, 0, -0.5]$，逐点平方和为 $0.25 + 0.25 = 0.5$，均方功率降为 $0.5 / 4 = 0.125$。</p>
+<p>两者均方功率之比为 $0.125 / 0.5 = 0.25$，数字电平变化为 $10\log_{10}0.25 = 20\log_{10}0.5 \approx -6.02\ \mathrm{dB}$。这里表示数字均方功率下降约 $6\ \mathrm{dB}$，不是物理声压级 $\mathrm{dB\ SPL}$。若目标与噪声同时乘以 $0.5$，分子 $P_s$ 与分母 $P_v$ 双双变为原来的 $0.25$ 倍，相除后约掉，信噪比保持不变。因此试听对比不同算法时应保持统一导出增益，避免单文件峰值归一化掩盖真实的幅度增减。</p>
+<p><a id="e01-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e01-03噪声较大的麦应当占多少权重" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-814afa6804">E01-03：噪声较大的麦应当占多少权重</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-03">返回正文 E01-03</a></li>
+</ul>
+<p><strong>参考解答</strong>：约束 $w_1 + w_2 = 1$ 保证了目标输出仍为 $(w_1+w_2)s = s$。因两路噪声零均值且互不相关，交叉项期望为零，输出噪声功率为 $w_1^2 P_{v_1} + w_2^2 P_{v_2}$：</p>
+<ul>
+<li><strong>等权平均</strong>（$w_1=w_2=0.5$）：输出噪声功率为 $0.5^2\times 1 + 0.5^2\times 4 = 0.25 + 1.00 = 1.25$，反而比只用第一只较干净的麦克风（噪声功率 $1$）更差。</li>
+<li><strong>最优加权</strong>：代入约束 $w_2 = 1 - w_1$，用配方法化简：</li>
+</ul>
+<p>$$
+\begin{aligned}
+P_{v,\mathrm{out}} &= w_1^2 \cdot 1 + (1-w_1)^2 \cdot 4 \\
+&= 5w_1^2 - 8w_1 + 4 \\
+&= 5(w_1 - 0.8)^2 + 0.8.
+\end{aligned}
+$$</p>
+<p>由于 $5(w_1 - 0.8)^2 \ge 0$，当且仅当 $w_1 = 0.8$、$w_2 = 0.2$ 时输出噪声功率达到最小值 $0.8$（代回验算：$0.8^2\times 1 + 0.2^2\times 4 = 0.64 + 0.16 = 0.8$）。</p>
+<p>这一算例说明：<strong>底噪较大的麦克风并非毫无用处</strong>。按噪声方差反比（$1 : 1/4 = 4 : 1$）给第二路分配 $0.2$ 的权重，双麦组合依然能把噪声压到低于单用第一路（$0.8 \lt  1.0$）。</p>
+<p>汇报分贝收益时需写清比较基准：最优加权相对等权平均改善 $10\log_{10}(1.25/0.8)\approx 1.94\ \mathrm{dB}$，相对单用第一路改善 $10\log_{10}(1/0.8)\approx 0.97\ \mathrm{dB}$。第 5 章的最小方差无失真响应（MVDR）波束形成器，正是把“保住目标单位响应、按噪声统计最小化输出方差”推广到了频域复权重与一般空间相关噪声。</p>
+<p><a id="e01-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e01-04短记录里的交叉项为什么不能丢" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c36045fcae">E01-04：短记录里的交叉项为什么不能丢</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-04">返回正文 E01-04</a></li>
+</ul>
+<p><strong>参考解答</strong>：对任意窗长 $N$，将两路平均序列 $\bigl(v_1[n]+v_2[n]\bigr)/2$ 逐点平方求和再除以 $N$，得到精确代数恒等式：</p>
+<p>$$
+\begin{aligned}
+P_{\mathrm{avg}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
+C_{12} &= \frac{1}{N}\sum_{n=0}^{N-1}v_1[n]v_2[n].
+\end{aligned} \tag{1-8}
+$$</p>
+<p>式(1-8)中的 $C_{12}$ 是未去均值的样本交叉二阶矩。截取前 3 点时样本均值 $\bar v_1 = \bar v_2 = 1/3 \ne 0$，因此 $C_{12}$ 不同于中心化样本协方差。将两个窗口逐项代入核对：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（截取窗口 / 逐样本乘积）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">截取窗口</th>
+<th scope="col">逐样本乘积 $v_1[n]v_2[n]$</th>
+<th scope="col">$P_1, P_2$</th>
+<th scope="col">交叉项 $C_{12}$</th>
+<th scope="col">等权平均序列</th>
+<th scope="col">平均输出均方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部四点（$N=4$）</td>
+<td>$[1,-1,-1,1]$</td>
+<td>$1, 1$</td>
+<td>$0$</td>
+<td>$[1,0,0,-1]$</td>
+<td>$2/4=0.5$</td>
+</tr>
+<tr>
+<td>前三点（$N=3$）</td>
+<td>$[1,-1,-1]$</td>
+<td>$1, 1$</td>
+<td>$-1/3$</td>
+<td>$[1,0,0]$</td>
+<td>$1/3$</td>
+</tr>
+</tbody>
+</table></div>
+<p>代回式(1-8)验算：四点窗口给出 $(1+1+0)/4 = 0.5$（比第一路低约 $3.01\ \mathrm{dB}$）；三点窗口因多出一个未抵消的负乘积，给出 $(1+1-2/3)/4 = 1/3$（比第一路低约 $4.77\ \mathrm{dB}$）。在有限观测窗内，手算时不要以“理论不相关”为由略去 $2C_{12}$；截取边界稍有改变，有限样本交叉项就会显著改变单段能量读数。反过来，四点窗算出 $C_{12}=0$ 也只表示正交，不代表随机过程统计独立。</p>
+<p><a id="e01-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e01-05差一个采样点为什么高频损失更大" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7c4b67ce5c">E01-05：差一个采样点，为什么高频损失更大</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-05">返回正文 E01-05</a></li>
+</ul>
+<p><strong>参考解答</strong>：记数字角频率 $\Omega_{\mathrm{d}} = 2\pi f / f_s$（单位：$\mathrm{rad/sample}$），令单频余弦目标为 $s[n] = \cos(\Omega_{\mathrm{d}} n)$。利用余弦和差化积恒等式，代入 $\alpha = \Omega_{\mathrm{d}} n$ 与 $\beta = \Omega_{\mathrm{d}}(n-1)$ 的半角差 $\frac{\pi f}{f_s}$ 和半角和 $\Omega_{\mathrm{d}}(n - 0.5)$，直接平均输出化简为</p>
+<p>$$
+\begin{aligned}
+y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
++ \cos\bigl(\Omega_{\mathrm{d}}(n-1)\bigr)\Bigr] \\
+&= \cos\!\left(\frac{\pi f}{f_s}\right)
+\cos\!\left(\Omega_{\mathrm{d}}\left(n-\frac{1}{2}\right)\right).
+\end{aligned} \tag{1-9}
+$$</p>
+<p>式(1-9)右边第二个余弦因子表示波形相对第一路整体推迟半个采样点；第一个因子 $\cos(\pi f/f_s)$ 是目标幅度保留比例（在 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 均为正），平方后为均方功率保留比例 $\cos^2(\pi f/f_s)$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（目标频率 / 半角差）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">目标频率 $f$</th>
+<th scope="col">半角差 $\pi f/f_s$</th>
+<th scope="col">幅度保留比例</th>
+<th scope="col">功率保留比例</th>
+<th scope="col">目标电平损失</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1\ \mathrm{kHz}$</td>
+<td>$\pi/16$</td>
+<td>$0.9808$</td>
+<td>$0.9619$</td>
+<td>$-0.17\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$4\ \mathrm{kHz}$</td>
+<td>$\pi/4$</td>
+<td>$0.7071$</td>
+<td>$0.5000$</td>
+<td>$-3.01\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>同样是 $62.5\ \mu\mathrm{s}$（1 个采样点）的未对齐误差，在 $1\ \mathrm{kHz}$ 只占十六分之一个周期（仅损 $0.17\ \mathrm{dB}$）；到 $4\ \mathrm{kHz}$ 已占四分之一个周期（正交 $90^\circ$），目标功率直接减半（$-3.01\ \mathrm{dB}$）；若升到 $8\ \mathrm{kHz}$ 奈奎斯特频率则会反相完全抵消。在实时因果系统中，不能把晚到的第二路往前搬，而是把先到的第一路缓存延迟 1 个采样点变成 $s[n-1]$，以 1 个采样点的共同延迟换回完整目标幅度。</p>
+<p><strong>配套音频对比</strong>：随仓 <code>alignment_error</code> 音频组合成了时长 $2\ \mathrm{s}$ 的 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 双音信号（每音峰值幅度 $0.18$）：</p>
+<ul id="audio-alignment-error" data-audio-group="alignment_error">
+<li>两路未对齐输入：<a href="../../audio/alignment_array.wav"><code>alignment_array.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_array.wav" src="../../audio/alignment_array.wav">请使用上方 WAV 链接下载。</audio></li>
+<li>未做补偿直接平均（高频明显变闷）：<a href="../../audio/alignment_unaligned.wav"><code>alignment_unaligned.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_unaligned.wav" src="../../audio/alignment_unaligned.wav">请使用上方 WAV 链接下载。</audio></li>
+<li>延迟先到通道对齐后平均：<a href="../../audio/alignment_aligned.wav"><code>alignment_aligned.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_aligned.wav" src="../../audio/alignment_aligned.wav">请使用上方 WAV 链接下载。</audio></li>
+<li>带相同 1 点共同延迟的干净参考：<a href="../../audio/alignment_reference.wav"><code>alignment_reference.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_reference.wav" src="../../audio/alignment_reference.wav">请使用上方 WAV 链接下载。</audio></li>
+</ul>
+<p>对比第二条与第三条音频可清楚听出未对齐平均里 $4\ \mathrm{kHz}$ 高音明显减弱；导出音频在稳态区间 $[0.1, 1.9)\ \mathrm{s}$ 实测 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 幅度衰减分别为 $-0.17\ \mathrm{dB}$ 与 $-3.01\ \mathrm{dB}$，对齐后与参考逐样本一致，与式(1-9)吻合。</p>
+<p><a id="e01-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e01-06有头部与没有头部时差能差多少" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-759110492b">E01-06：有头部与没有头部，时差能差多少</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-06">返回正文 E01-06</a></li>
+</ul>
+<p><strong>参考解答</strong>：代入前先把角度乘以 $\pi/180$ 化为弧度。例如 $\theta=30^\circ=\pi/6\ \mathrm{rad}$、$\sin 30^\circ=0.5$，球头模型算出 $(0.0875/343)(\pi/6 + 0.5) \approx 261.122\ \mu\mathrm{s}$，自由场双点模型算出 $(0.175/343)\times 0.5 \approx 255.102\ \mu\mathrm{s}$。四个角度汇总如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（声源方位角 / 刚性球头 ITD（式(1-5)））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">声源方位角 $\theta$</th>
+<th scope="col">刚性球头 ITD（式(1-5)）</th>
+<th scope="col">无遮挡双点 ITD（式(1-6)）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0^\circ$</td>
+<td>$0.000\ \mu\mathrm{s}$</td>
+<td>$0.000\ \mu\mathrm{s}$</td>
+</tr>
+<tr>
+<td>$1^\circ$</td>
+<td>$8.905\ \mu\mathrm{s}$</td>
+<td>$8.904\ \mu\mathrm{s}$</td>
+</tr>
+<tr>
+<td>$30^\circ$</td>
+<td>$261.122\ \mu\mathrm{s}$</td>
+<td>$255.102\ \mu\mathrm{s}$</td>
+</tr>
+<tr>
+<td>$90^\circ$</td>
+<td>$655.815\ \mu\mathrm{s}$</td>
+<td>$510.204\ \mu\mathrm{s}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>由于 $\theta$ 与 $\sin\theta$ 均为奇函数，声源移到左侧 $-\theta$ 时，两个公式算出的时差绝对值不变、符号翻负。在 $f_s = 16\ \mathrm{kHz}$ 下，球头 $90^\circ$ 的 $655.815\ \mu\mathrm{s}$ 折合 $0.000655815 \times 16000 \approx 10.493$ 个采样间隔。</p>
+<p>将已知的时差就近取整，最多产生半个采样点的量化误差。真实录音还会有时差估计误差。<a href="../../04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>说明怎样估计非整数时差，<a href="../../02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>演示怎样补偿。</p>
+<p>此外，$90^\circ$ 处两模型相差约 $146\ \mu\mathrm{s}$，提示我们把麦克风嵌在音箱外壳上与悬空架设在支架上时，需要选用匹配的物理阵列流形。</p>
+<p><a id="e01-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e01-07混合总功率能告诉我们多少信噪比" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-18de151f2c">E01-07：混合总功率能告诉我们多少信噪比</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-07">返回正文 E01-07</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：把混合波形的平方完整展开。</strong> 对同一组 $N$ 个实样本按式(1-1)展开平方，得到混合总均方功率恒等式：</p>
+<p>$$
+\begin{aligned}
+P_x &= \frac{1}{N}\sum_{n=0}^{N-1}\bigl(s[n]+v[n]\bigr)^2
+= P_s + P_v + 2C_{sv}, \\
+C_{sv} &= \frac{1}{N}\sum_{n=0}^{N-1}s[n]v[n].
+\end{aligned} \tag{1-10}
+$$</p>
+<p>式(1-10)中的 $C_{sv}$ 是同一通道内目标与干扰的未中心化交叉二阶矩（区别于 E01-04 中两路噪声之间的 $C_{12}$）。只有当 $C_{sv}=0$ 时，混合总功率才恰好等于 $P_s + P_v$。</p>
+<p><strong>第二步：分量 SNR 相同，混合总功率却可以差异极大。</strong> 三种情况的 $s$ 与 $v$ 逐点平方全为 $[1,1,1,1]$，故 $P_s = P_v = 1$、真实分量 SNR 均为 $0\ \mathrm{dB}$，但交叉项 $C_{sv}$ 截然不同：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（干扰分量 / 逐点乘积）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">干扰分量 $v$</th>
+<th scope="col">逐点乘积 $s[n]v[n]$</th>
+<th scope="col">交叉项 $C_{sv}$</th>
+<th scope="col">混合波形 $x=s+v$</th>
+<th scope="col">混合总均方 $P_x$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$[1,1,-1,-1]$</td>
+<td>$[1,-1,-1,1]$</td>
+<td>$0$</td>
+<td>$[2,0,0,-2]$</td>
+<td>$1+1+0=2$</td>
+</tr>
+<tr>
+<td>$v=s$（同相叠加）</td>
+<td>$[1,1,1,1]$</td>
+<td>$1$</td>
+<td>$[2,-2,2,-2]$</td>
+<td>$1+1+2=4$</td>
+</tr>
+<tr>
+<td>$v=-s$（反相抵消）</td>
+<td>$[-1,-1,-1,-1]$</td>
+<td>$-1$</td>
+<td>$[0,0,0,0]$</td>
+<td>$1+1-2=0$</td>
+</tr>
+</tbody>
+</table></div>
+<p>末行显示，当干扰与目标反相时，混合波形抵消成全零（$P_x=0$）；这不是“把噪声滤干净了”，而是目标与干扰同归于尽。</p>
+<p><strong>第三步：只看混合波形，分量分解不唯一。</strong> 观测波形 $x=[2,0,-2,0]$ 的总功率为 $P_x = (4+0+4+0)/4 = 2$：</p>
+<ul>
+<li><strong>甲方案</strong>（$s=v=[1,0,-1,0]$）：$P_s = P_v = 0.5$、$C_{sv} = 0.5$，验算 $0.5 + 0.5 + 2\times 0.5 = 2$，此时 $\mathrm{SNR} = 1$（$0\ \mathrm{dB}$）。</li>
+<li><strong>乙方案</strong>（$s=[1.5,0,-1.5,0]$、$v=[0.5,0,-0.5,0]$）：相加同样等于 $[2,0,-2,0]$，但 $P_s = 1.125$、$P_v = 0.125$、$C_{sv} = 0.375$，总功率仍为 $2$，线性信噪比却高达 $9$（约 $9.54\ \mathrm{dB}$）。</li>
+</ul>
+<p>因此，<strong>仅凭处理前后的混合总能量变化无法唯一算出真实信噪比改善</strong>。仿真评测需要依托单独保存的干净分量（见<a href="../../10_engineering-practice.html#sec-10-5">第 10 章 §10.5</a>），现场测试则应结合有声段/纯噪声段统计与主观听测共同佐证。</p>
+<p><a id="e01-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e01-08左右相差一半幅度ild-是多少" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d10085615c">E01-08：左右相差一半幅度，ILD 是多少</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-08">返回正文 E01-08</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：打通均方根幅度比与均方功率比。</strong> 记左、右通道均方功率为 $P_L, P_R$，均方根（RMS）幅度为 $A_L = \sqrt{P_L}$、$A_R = \sqrt{P_R}$。在共同正参考幅度 $A_0$（且 $A_L, A_R > 0$）下，电平差消去 $A_0$ 得</p>
+<p>$$
+\mathrm{ILD} = L_R - L_L
+= 20\log_{10}\frac{A_R}{A_L}
+= 10\log_{10}\frac{P_R}{P_L}. \tag{1-11}
+$$</p>
+<p>硬件上左右两只麦克风需具备一致的灵敏度标定，算出的数字电平差才真实代表空间声级差。</p>
+<p><strong>第二步：核对 $20\log_{10}$ 与 $10\log_{10}$ 的一致性。</strong> 代入幅度比 $A_R/A_L = 0.4/0.2 = 2$，得 $\mathrm{ILD} = 20\log_{10}2 \approx +6.02\ \mathrm{dB}$；换算成均方功率 $P_R = 0.16$、$P_L = 0.04$，功率比为 $4$，得 $10\log_{10}4 \approx +6.02\ \mathrm{dB}$，两条路径完全一致。初学者容易把幅度比直接代进 $10\log_{10}2 \approx 3.01\ \mathrm{dB}$，漏掉平方带来的系数 $2$。</p>
+<p><strong>第三步：区分共同缩放与单侧增益失配。</strong> 若左右同时乘以 $0.5$，比值仍为 $2$，$\mathrm{ILD}$ 保持 $+6.02\ \mathrm{dB}$ 不变；若只把右通道乘以 $0.5$，两路 RMS 均变为 $0.2$，$\mathrm{ILD}$ 立刻归零。更一般地，左右通道独立的硬件前放或自动增益控制（AGC）若施加了不同的正增益 $g_L, g_R$，会给观测声级差注入 $20\log_{10}(g_R/g_L)$ 的偏差，因此双耳设备和麦克风阵列应采用多通道联动增益，避免各路独立跑单路 AGC。</p>
+<p><strong>第四步：独立操控时间差与声级差并试听验证。</strong> 随仓示例以 $f_s = 16000\ \mathrm{Hz}$ 合成时长 $2\ \mathrm{s}$ 的四正弦源 $s[n]$：包含 $500$、$800$、$1300$、$2400\ \mathrm{Hz}$ 四个频率，每音峰值 $0.08$，首尾加 $20\ \mathrm{ms}$ 淡入淡出。再按纯延迟加固定增益模型生成五条双声道音频：</p>
+<p>$$
+\begin{aligned}
+x_L[n] &= g_L s[n-d_L], &
+x_R[n] &= g_R s[n-d_R], \\
+\tau &= \frac{d_L-d_R}{f_s}, &
+f_s &= 16000\ \mathrm{Hz}.
+\end{aligned} \tag{1-12}
+$$</p>
+<p>固定右路延迟 $d_R = 0$，左路取 $d_L = 0$ 或 $8$ 点（$8/16000 = +500\ \mu\mathrm{s}$），每条保留完整 $32008$ 帧以容纳延迟尾部。请佩戴分清左右的耳机从低音量试听：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（双声道试听样本（左声道在前、右声道在后） / 左路延迟）" aria-description="可横向滚动" id="audio-binaural" data-audio-group="binaural"><table>
+<thead>
+<tr>
+<th scope="col">双声道试听样本（左声道在前、右声道在后）</th>
+<th scope="col">左路延迟 $d_L$</th>
+<th scope="col">增益 $g_L, g_R$</th>
+<th scope="col">解析 ITD</th>
+<th scope="col">解析 ILD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../binaural_audio/reference.wav">参考：同相同幅</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="参考：同相同幅" src="../../binaural_audio/reference.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>$0$</td>
+<td>$1, 1$</td>
+<td>$0\ \mu\mathrm{s}$</td>
+<td>$0.00\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../binaural_audio/itd_only.wav">仅改变时间差</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="仅改变时间差" src="../../binaural_audio/itd_only.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>$8$</td>
+<td>$1, 1$</td>
+<td>$+500\ \mu\mathrm{s}$</td>
+<td>$0.00\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../binaural_audio/ild_only.wav">仅改变声级差</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="仅改变声级差" src="../../binaural_audio/ild_only.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>$0$</td>
+<td>$0.5, 1$</td>
+<td>$0\ \mu\mathrm{s}$</td>
+<td>$+6.02\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../binaural_audio/consistent.wav">两种线索同向</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="两种线索同向" src="../../binaural_audio/consistent.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>$8$</td>
+<td>$0.5, 1$</td>
+<td>$+500\ \mu\mathrm{s}$</td>
+<td>$+6.02\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td><a href="../../binaural_audio/conflicting.wav">两种线索相反</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="两种线索相反" src="../../binaural_audio/conflicting.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>$8$</td>
+<td>$1, 0.5$</td>
+<td>$+500\ \mu\mathrm{s}$</td>
+<td>$-6.02\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中“同向”让右耳既先听到（$+500\ \mu\mathrm{s}$）又更响（$+6.02\ \mathrm{dB}$）；而“相反”让右耳先听到、左耳却更响 $6.02\ \mathrm{dB}$，试听能鲜明体会时间与响度线索相互拉扯的感受。</p>
+<p>这五条导出音频在稳态窗内实测（增益 $1$ 通道理论均方为 $0.0128$、增益 $0.5$ 为 $0.0032$）的 ITD 均为 $0\ \mu\mathrm{s}$ 或 $+500\ \mu\mathrm{s}$，实测 ILD 均为 $0.00\ \mathrm{dB}$ 或 $\pm 6.02\ \mathrm{dB}$，与解析值吻合。参数清单见<a href="../../binaural_audio/MANIFEST.json">双耳线索参数清单</a>，实现代码见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/core/binaural_cues.py">双耳线索核心实现</a>。</p>
+<p><a id="e01-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e01-09保持目标不变为什么自噪声还会被放大" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5a8c86a7c7">E01-09：保持目标不变，为什么自噪声还会被放大</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-09">返回正文 E01-09</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：核对目标无失真条件。</strong> 加权输出为 $y = (w_1+w_2)s + w_1 v_1 + w_2 v_2$。因为 $0.5 + 0.5 = 1$ 且 $2 + (-1) = 1$，两组权重都保持目标分量 $s$ 原样输出，输出目标功率同为 $P_s$。</p>
+<p><strong>第二步：展开平方求输出噪声功率。</strong> 将输出噪声 $(w_1 v_1 + w_2 v_2)$ 平方取期望，由于 $\mathbb{E}[v_1 v_2]=0$，交叉项归零，只剩两项权重平方之和：</p>
+<p>$$
+\begin{aligned}
+P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
+= w_1^2 + w_2^2, \\
+\mathrm{WNG} &= \frac{P_s/(w_1^2+w_2^2)}{P_s/1}
+= \frac{1}{w_1^2+w_2^2}, \\
+\mathrm{WNG}_{\mathrm{dB}} &= 10\log_{10}\mathrm{WNG}.
+\end{aligned} \tag{1-13}
+$$</p>
+<p>将两组权重代入式(1-13)对比：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（权重组合 / 目标幅度响应）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">权重组合 $(w_1, w_2)$</th>
+<th scope="col">目标幅度响应 $w_1+w_2$</th>
+<th scope="col">输出噪声功率 $w_1^2+w_2^2$</th>
+<th scope="col">线性 WNG</th>
+<th scope="col">$\mathrm{WNG}_{\mathrm{dB}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(0.5, 0.5)$</td>
+<td>$0.5+0.5=1$</td>
+<td>$0.5^2+0.5^2=0.5$</td>
+<td>$1/0.5=2$</td>
+<td>$+3.01\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>$(2, -1)$</td>
+<td>$2-1=1$</td>
+<td>$2^2+(-1)^2=5$</td>
+<td>$1/5=0.2$</td>
+<td>$-6.99\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第三步：负号抵消相干信号，却叠加独立噪声。</strong> 在 $(2, -1)$ 中，两路目标波形相同，$2s - 1s = s$ 抵消了多出的一倍目标；但两只麦克风各自的热噪声 $v_1$ 与 $v_2$ 彼此独立，把 $v_2$ 翻成 $-v_2$ 不会与 $v_1$ 反向抵消，算功率时 $(-1)^2 = +1$，再加第一路的 $2^2 = 4$，总自噪声增至单麦的 $5$ 倍。</p>
+<p>这里 $\mathrm{WNG}_{\mathrm{dB}} \approx -6.99\ \mathrm{dB}$ 的负号表示输出信噪比相对单麦恶化了近 $7\ \mathrm{dB}$，而非功率变负。这正是第 5 章小孔径差分与超指向波束形成的核心代价：用大幅值正负权重做空域相减，必然放大传感器独立自噪声。</p>
+<p><a id="e01-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e01-10源谱改变双耳声级差会怎样改变" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dcdd7fffd2">E01-10：源谱改变，双耳声级差会怎样改变</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-10">返回正文 E01-10</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：由欧拉公式与时移性质写出双抽头频率响应。</strong> 记数字角频率 $\Omega_{\mathrm{d}} = 2\pi f / f_s$。按本书前向傅里叶核 $e^{-\mathrm{j}\Omega_{\mathrm{d}} n}$，延迟 1 个采样点 $s[n-1]$ 在频域对应乘以相位因子 $e^{-\mathrm{j}\Omega_{\mathrm{d}}}$。记输入复谱为 $S(f)$、左右输出复谱为 $Y_L(f), Y_R(f)$，得</p>
+<p>$$
+\begin{aligned}
+H_L(f) &= 1 + 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, &
+H_R(f) &= 1 - 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, \\
+Y_L(f) &= S(f)H_L(f), &
+Y_R(f) &= S(f)H_R(f), \\
+|H_L(f)|^2 &= 1.25 + \cos\Omega_{\mathrm{d}}, &
+|H_R(f)|^2 &= 1.25 - \cos\Omega_{\mathrm{d}}.
+\end{aligned} \tag{1-14}
+$$</p>
+<p>将 $H_L(f)$ 乘以自身共轭展开，即可核实末行功率增益：</p>
+<p>$$
+\begin{aligned}
+|H_L(f)|^2
+&= \bigl(1+0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)
+\bigl(1+0.5e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr) \\
+&= 1 + 0.25 + 0.5\bigl(e^{-\mathrm{j}\Omega_{\mathrm{d}}}
++ e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr) \\
+&= 1.25 + \cos\Omega_{\mathrm{d}}.
+\end{aligned}
+$$</p>
+<p>把 $+0.5$ 换成 $-0.5$ 则得 $|H_R(f)|^2 = 1.25 - \cos\Omega_{\mathrm{d}}$。因 $|\cos\Omega_{\mathrm{d}}|\le 1$，两路功率增益在全频带均严格落在 $[0.25, 2.25]$ 之间。</p>
+<p><strong>第二步：在非零频点上约去共同源谱。</strong> 当 $S(f)\ne 0$ 且 $H_L(f), H_R(f)\ne 0$ 时，定义右减左双耳复比 $B_{RL}(f)$，未知源谱 $S(f)$ 在分子分母中自动消去：</p>
+<p>$$
+\begin{aligned}
+B_{RL}(f) &= \frac{Y_R(f)}{Y_L(f)} = \frac{H_R(f)}{H_L(f)}, \\
+\mathrm{ILD}(f) &= 20\log_{10}|B_{RL}(f)|, \quad
+\mathrm{IPD}(f) = \arg B_{RL}(f).
+\end{aligned} \tag{1-15}
+$$</p>
+<p>其中 $\mathrm{ILD}(f)$ 单位为 $\mathrm{dB}$，$\mathrm{IPD}(f) \in [-\pi, \pi)$ 为主值辐角（$Y_R/Y_L$ 与互谱 $Y_R Y_L^*$ 仅差正实因子 $|Y_L|^2$，辐角相同）。将 $B_{RL}(f)$ 分子分母同乘分母共轭 $(1 + 0.5e^{\mathrm{j}\Omega_{\mathrm{d}}})$ 有理化，利用欧拉公式 $e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}} = 2\mathrm{j}\sin\Omega_{\mathrm{d}}$ 化简分子：</p>
+<p>$$
+\begin{aligned}
+B_{RL}(f)
+&= \frac{\bigl(1-0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)\bigl(1+0.5e^{\mathrm{j}\Omega_{\mathrm{d}}}\bigr)}
+{|1+0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}|^2} \\
+&= \frac{1 - 0.25 + 0.5\bigl(e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}}\bigr)}
+{1.25 + \cos\Omega_{\mathrm{d}}} \\
+&= \frac{0.75 + \mathrm{j}\sin\Omega_{\mathrm{d}}}
+{1.25 + \cos\Omega_{\mathrm{d}}}.
+\end{aligned}
+$$</p>
+<p>因为分母 $1.25 + \cos\Omega_{\mathrm{d}} > 0$ 且分子实部恒为 $0.75 > 0$（一般象限应用双参数 <code>atan2</code>），逐频相位差化简为 $\mathrm{IPD}(f) = \arctan(\sin\Omega_{\mathrm{d}} / 0.75)$。</p>
+<p>代入 $f_1 = 1\ \mathrm{kHz}$（$\Omega_{\mathrm{d}}=\pi/8$）与 $f_2 = 7\ \mathrm{kHz}$（$\Omega_{\mathrm{d}}=7\pi/8$）：两者余弦值互为相反数（$\pm 0.9239$），左右功率增益正好对调、逐频 ILD 正负颠倒；正弦值相等（$0.3827$），给出相同相位差 $+27.03^\circ$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（频率 / 左功率增益）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">频率 $f$</th>
+<th scope="col">左功率增益 $\lvert H_L(f)\rvert^2$</th>
+<th scope="col">右功率增益 $\lvert H_R(f)\rvert^2$</th>
+<th scope="col">解析逐频 ILD</th>
+<th scope="col">解析逐频 IPD（右减左）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1\ \mathrm{kHz}$</td>
+<td>$2.1739$</td>
+<td>$0.3261$</td>
+<td>$-8.24\ \mathrm{dB}$</td>
+<td>$+27.03^\circ$</td>
+</tr>
+<tr>
+<td>$7\ \mathrm{kHz}$</td>
+<td>$0.3261$</td>
+<td>$2.1739$</td>
+<td>$+8.24\ \mathrm{dB}$</td>
+<td>$+27.03^\circ$</td>
+</tr>
+</tbody>
+</table></div>
+<p>因为这对滤波器不是纯延迟系统，这里算出的相位差不满足 $2\pi f\tau$，不能直接除以 $2\pi f$ 换算单一几何时差。</p>
+<p><strong>第三步：全频带总声级差受声源频谱加权牵制。</strong> 在整周期稳态窗内，$1\ \mathrm{kHz}$ 与 $7\ \mathrm{kHz}$ 正交。记单频输入均方功率为 $P_{s,k} = A_{f_k}^2/2$，按能量可加性有 $P_L = P_{s,1}|H_L(f_1)|^2 + P_{s,2}|H_L(f_2)|^2$，右路同理：</p>
+<ul>
+<li><strong>等幅源谱 <code>flat</code></strong>：每音输入均方为 $0.1^2/2 = 0.005$，得 $P_L = P_R = 0.005\times(2.1739 + 0.3261) = 0.0125$，全带总声级差为 $0.00\ \mathrm{dB}$。</li>
+<li><strong>倾斜源谱 <code>tilted</code></strong>：两音输入均方变为 $0.12^2/2 = 0.0072$ 与 $0.04^2/2 = 0.0008$；滤波器未变，只因更多能量落在左路占优的 $1\ \mathrm{kHz}$ 上，输出功率变为</li>
+</ul>
+<p>$$
+\begin{aligned}
+P_L &= 0.0072\times 2.1739 + 0.0008\times 0.3261 \approx 0.01591, \\
+P_R &= 0.0072\times 0.3261 + 0.0008\times 2.1739 \approx 0.00409,
+\end{aligned}
+$$</p>
+<p>全带总声级差偏移至 $10\log_{10}(P_R / P_L) \approx \mathbf{-5.90\ \mathrm{dB}}$。可见改变源谱音色时，逐频比 $H_R(f)/H_L(f)$ 不变，全带汇总的声级差却会大幅偏移，也不能把各频点分贝值直接算术平均充当全带声级差。</p>
+<p><strong>配套音频对比</strong>：戴耳机对比第二条与第四条输出，可直观听出同一对滤波器在改变源谱后声像明显左移。稳态实测全带 ILD 分别为 $0.00\ \mathrm{dB}$ 与 $-5.90\ \mathrm{dB}$，逐频 ILD 与 IPD 仍保持在 $\mp 8.24\ \mathrm{dB}$ 与 $+27.03^\circ$，实现见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/core/spectral_cues.py">方向谱线索核心实现</a>：</p>
+<ul id="audio-spectral" data-audio-group="spectral">
+<li>等幅源谱单声道输入：<a href="../../spectral_audio/flat_source.wav"><code>flat_source.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="flat_source.wav" src="../../spectral_audio/flat_source.wav">请使用上方 WAV 链接下载。</audio></li>
+<li>等幅源谱双声道滤波输出（全带 ILD 约 $0\ \mathrm{dB}$）：<a href="../../spectral_audio/flat_stereo.wav"><code>flat_stereo.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="flat_stereo.wav" src="../../spectral_audio/flat_stereo.wav">请使用上方 WAV 链接下载。</audio></li>
+<li>倾斜源谱单声道输入：<a href="../../spectral_audio/tilted_source.wav"><code>tilted_source.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="tilted_source.wav" src="../../spectral_audio/tilted_source.wav">请使用上方 WAV 链接下载。</audio></li>
+<li>倾斜源谱双声道滤波输出（全带 ILD 约 $-5.90\ \mathrm{dB}$）：<a href="../../spectral_audio/tilted_stereo.wav"><code>tilted_stereo.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="tilted_stereo.wav" src="../../spectral_audio/tilted_stereo.wav">请使用上方 WAV 链接下载。</audio></li>
+<li>资产校验清单：<a href="../../spectral_audio/MANIFEST.json">方向谱音频参数清单</a></li>
+</ul>
+<p><strong>第四步：零点失效边界。</strong> 式(1-15)相除约去源谱有两处失效边界。其一是<strong>声源频谱零点（$S(f)=0$）</strong>，两耳谱同为零时退化为无意义的 $0/0$，需先确认该频点显著高于底噪。其二是<strong>通道传输零点（$H_L(f)=0$ 或 $H_R(f)=0$）</strong>，例如把抽头换为 $h_L=[1, 1]$、$h_R=[1, -1]$，则在奈奎斯特频点左响应归零（$\mathrm{ILD}\to+\infty$），在直流右响应归零（$\mathrm{ILD}\to-\infty$），并丧失相位基准。此外，由 $B_{RL}(f)$ 反推空间方向仍离不开预先标定的阵列流形（见<a href="../../03_array-geometry.html#sec-3-4">§3.4</a>）。</p>
+<p><a id="e01-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e01-11硅麦-dba-信噪比陷阱与差分低频自噪声预算" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c3d820fa3f">E01-11：硅麦 dBA 信噪比陷阱与差分低频自噪声预算</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-11">返回正文 E01-11</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<p><strong>第一步：IEC 61672-1 A 计权与端射一阶差分均衡公式。</strong> IEC 61672-1 规定 A 计权由四个极点频率 $f_1 = 20.598997\ \mathrm{Hz}$、$f_2 = 107.65265\ \mathrm{Hz}$、$f_3 = 737.86223\ \mathrm{Hz}$、$f_4 = 12194.217\ \mathrm{Hz}$ 确定，并在 $1000\ \mathrm{Hz}$ 归一化为 $0\ \mathrm{dB}$。在 $1000\ \mathrm{Hz}$ 处 $R_{\mathrm{A}}(1000) \approx 0.7944$，对应分贝补偿常数约为 $+2.000\ \mathrm{dB}$。</p>
+<p>对于间距 $d$ 的端射双麦一阶后向零陷差分器（推导见<a href="../../03_array-geometry.html#sec-3-2-2">第 3 章算例 3-1</a>与<a href="../../05_beamforming.html#sec-5-4-1">第 5 章 §5.4.1</a>），设<strong>麦 1 在前、麦 2 在后</strong>，并记单程电角度 $\phi_{\mathrm{d}} = 2\pi f d / c$。以麦 1 为参考（$a_1=1$），前向目标先到麦 1、晚到麦 2，故 $a_2^{\mathrm{tar}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}$；后向 $180^\circ$ 干扰先到麦 2、早到麦 1，故 $a_2^{\mathrm{rear}} = e^{+\mathrm{j}\phi_{\mathrm{d}}}$。</p>
+<p>将第 2 麦乘以延迟因子 $e^{-\mathrm{j}\phi_{\mathrm{d}}}$ 后与第 1 麦相减（$x_1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}x_2$），后向响应为 $1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}e^{+\mathrm{j}\phi_{\mathrm{d}}} = 0$，精确归零。</p>
+<p>前向目标复增益提出半角因子得 $g_{\mathrm{tar}} = 1 - e^{-\mathrm{j}2\phi_{\mathrm{d}}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}\bigl(e^{\mathrm{j}\phi_{\mathrm{d}}}-e^{-\mathrm{j}\phi_{\mathrm{d}}}\bigr) = 2\mathrm{j}e^{-\mathrm{j}\phi_{\mathrm{d}}}\sin\phi_{\mathrm{d}}$，其模平方为 $|g_{\mathrm{tar}}|^2 = 4\sin^2\phi_{\mathrm{d}}$。</p>
+<p>同时，两路不相关同谱自噪声相减后功率谱翻倍为 $2 S_{vv}(f)$。为恢复前向单位无失真响应，输出须除以 $g_{\mathrm{tar}}$，噪声功率谱便除以 $4\sin^2\phi_{\mathrm{d}}$，约去公因子 $2$ 得</p>
+<p>$$
+\begin{aligned}
+R_{\mathrm{A}}(f)
+&= \frac{f_4^2 f^4}{(f^2+f_1^2)(f^2+f_4^2)} \\
+&\quad \times \frac{1}{\sqrt{(f^2+f_2^2)(f^2+f_3^2)}}, \\
+A(f) &= 20\log_{10}R_{\mathrm{A}}(f)
+- 20\log_{10}R_{\mathrm{A}}(1000), \\
+S_{vv,\mathrm{out}}(f)
+&= \frac{S_{vv}(f)}{2\sin^2(2\pi f d/c)}.
+\end{aligned} \tag{1-16}
+$$</p>
+<p>式(1-16)分母 $2\sin^2(2\pi f d/c)$ 正是该一阶差分器的单频线性白噪声增益 $\mathrm{WNG}(f)$。在空间混叠频点 $f = k c/(2d)$ 处 $\sin(2\pi f d/c)=0$，前向目标与后向零陷重合，均衡发散。</p>
+<p><strong>第二步：核算标称 $\mathrm{dB(A)}$ 胜出而差分实战恶化的反转账本。</strong> 代入 $S_A(f)=S_0$ 与 $S_B(f)=0.5 S_0(1+1000/f)$ 逐项复算：</p>
+<ul>
+<li><strong>$100\ \mathrm{Hz}$ 未计权底噪与差分放大</strong>：在 $100\ \mathrm{Hz}$ 处，$S_B(100)/S_A(100) = 0.5\times(1+10) = 5.5$，乙款底噪比甲款高出 $+7.40\ \mathrm{dB}$。同时 $d = 0.01\ \mathrm{m}$ 差分阵在 $100\ \mathrm{Hz}$ 处的线性 WNG 仅为 $2\sin^2(2\pi/343) \approx 0.000671$（$-31.73\ \mathrm{dB}$，自噪声功率放大约 $1490$ 倍），到 $1000\ \mathrm{Hz}$ 升至 $0.06636$（$-11.78\ \mathrm{dB}$），跨越 1 个十倍频程相差约 $20\ \mathrm{dB}$（$19.95\ \mathrm{dB}$）。</li>
+<li><strong>宽带与全音频带下的 A 计权假象</strong>：在 $[50, 8000]\ \mathrm{Hz}$ 网格（步长 $10\ \mathrm{Hz}$、$796$ 点）上，乙款在权重最高的 $1$～$8\ \mathrm{kHz}$ 趋近 $0.5 S_0$，低频 $1/f$ 峰值则被 A 计权大幅压掉，总计权底噪仅为甲款的 $0.6926$ 倍——乙款标称 A 计权信噪比（$\mathrm{dB(A)}$）反而<strong>高出 $+1.59\ \mathrm{dB}$</strong>。若按 $[20, 20000]\ \mathrm{Hz}$ 全音频带积分，乙款高频优势区更宽，计权底噪比降至 $0.6434$，标称优势扩大到 <strong>$+1.91\ \mathrm{dB}$</strong>（例如甲款标 $65.0\ \mathrm{dB(A)}$ 时乙款可标约 $66.9\ \mathrm{dB(A)}$）。</li>
+<li><strong>$[100, 4000]\ \mathrm{Hz}$ 语音频带差分输出总底噪</strong>：当 $2\pi f d/c \ll 1$ 时，$\sin(2\pi f d/c) \approx 2\pi f d/c$，公共几何系数在比值中约去；利用幂函数原函数 $\int f^{-2}\,\mathrm{d}f = -f^{-1}$ 与 $\int f^{-3}\,\mathrm{d}f = -\frac{1}{2}f^{-2}$（常数 $1000\times\frac{1}{2}=500$），两款连续渐近积分可手算出精确有理数：</li>
+</ul>
+<p>$$
+\begin{aligned}
+I_A &= \int_{100}^{4000} f^{-2}\,\mathrm{d}f
+= \frac{1}{100} - \frac{1}{4000} = \frac{39}{4000}, \\
+I_B &= 0.5\int_{100}^{4000}
+\bigl(f^{-2} + 1000 f^{-3}\bigr)\,\mathrm{d}f \\
+&= 0.5\left[\frac{39}{4000}
++ 500\left(\frac{1}{10^4} - \frac{1}{1.6\times 10^7}\right)\right] \\
+&= \frac{1911}{64000}, \\
+\frac{I_B}{I_A} &= \frac{1911/64000}{39/4000}
+= \frac{1911}{624} \\
+&= \frac{49}{16} = 3.0625.
+\end{aligned}
+$$</p>
+<p>取对数得连续渐近恶化量为 $10\log_{10}(49/16) = 20\log_{10}(7/4) \approx +4.86\ \mathrm{dB}$。若在 $100$～$4000\ \mathrm{Hz}$ 的 $391$ 个 $10\ \mathrm{Hz}$ 离散频点上按式(1-16)精确 $\sin^2$ 分母求和，因左端点 $100\ \mathrm{Hz}$ 处 $f^{-3}$ 更陡峭，实算功率比达 $3.179$，即恶化 <strong>$+5.02\ \mathrm{dB}$</strong>。</p>
+<p>综上，手册标称领先 $1.6$～$1.9\ \mathrm{dB(A)}$ 的乙款硅麦，装入 $1\ \mathrm{cm}$ 差分阵后语音频带输出底噪反而恶化约 $5\ \mathrm{dB}$，里外反转近 $7\ \mathrm{dB}$。</p><div class="pn"><span><a href="ch00.html" title="第 0 章 · 数学基础习题全解">← 上一篇</a></span><span><a href="ch02.html" title="第 2 章 · 信号模型习题全解">下一篇 →</a></span></div>
+<footer class="foot"><a href="../../index.html">首页</a> · <a href="../../index.html#course-labs">7 大互动实验室</a> · <a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e01-01","e01-01"],["e01-02","e01-02"],["e01-03","e01-03"],["e01-04","e01-04"],["e01-05","e01-05"],["e01-06","e01-06"],["e01-07","e01-07"],["e01-08","e01-08"],["e01-09","e01-09"],["e01-10","e01-10"],["e01-11","e01-11"],["sec-u-13bdf48a99","sec-u-a9bd8902f8"],["sec-u-18de151f2c","sec-u-1cff66bd0a"],["sec-u-35446fa80c","sec-u-2c82aedf10"],["sec-u-5a8c86a7c7","sec-u-ec7260361a"],["sec-u-665f4ed9e2","sec-u-82217ce57c"],["sec-u-759110492b","sec-u-1f25bd5c32"],["sec-u-7c4b67ce5c","sec-u-36a9604f4f"],["sec-u-814afa6804","sec-u-a473c02eff"],["sec-u-c36045fcae","sec-u-e69f031d84"],["sec-u-c3d820fa3f","sec-u-25bb72e618"],["sec-u-d10085615c","sec-u-5a48d70925"],["sec-u-dcdd7fffd2","sec-u-5b247422f2"],["sec-u-f277de1aa7","sec-u-3549682306"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_zh.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

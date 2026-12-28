@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="16_appendix-symbols-math" data-asset-prefix="assets/"><head>
 <link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site/16_appendix-symbols-math.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="第 16 章 · 附录 A：符号术语数学：本附录与第 0 章、附录 B和附录 C分工协同：第 0 章（关卡 1A～2）与附录 C（关卡 3）提供系统数学推导与定理验证练习（E00-01～E00-16）；本附录作为全书唯一的全局符号基准与跨…">
+<meta name="description" content="第 16 章 · 附录 A：符号术语数学：本附录与第 0 章、附录 B和附录 C分工协同：第 0 章（关卡 1A～2）与附录 C（关卡 3）提供系统数学推导与急救卡；本附录作为全书唯一的全局符号宪章（N1–N10）、代码张量维序表、中英术…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 16 章 · 附录 A：符号术语数学 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="c3d0d9171217"><style>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -379,6 +379,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </ul>
 <div class="chap"><a href="17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="solutions/index.html">独立题解与排错库</a></div>
+<div class="chap"><a href="deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="micro_toys/index.html">纯 NumPy 微玩具</a></div>
 <div class="chap"><a href="research/index.html">源码研究</a></div>
 <div class="chap"><a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
 <div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
@@ -421,66 +425,82 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </blockquote>
 <hr />
 <span id="sec-u-78b6668a18" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2bfed502b9" class="anchor-alias" aria-hidden="true"></span><span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-1a278edffc">第 16 章 · 附录 A：符号、术语与数学基础</h1>
-<p>本附录与<a href="00_math-foundations.html">第 0 章</a>、<a href="17_appendix-guide.html">附录 B</a>和<a href="18_appendix-advanced-math.html">附录 C</a>分工协同：第 0 章（关卡 1A～2）与附录 C（关卡 3）提供系统数学推导与定理验证练习（<code>E00-01</code>～<code>E00-16</code>）；本附录作为全书唯一的<strong>全局符号基准与跨章消歧规范（<code>N1–N7</code>）、代码张量维序表、中英术语词典和四张高频速查卡</strong>；附录 B 则承接学习路径、领域地图、故障排查与综合实战。</p>
+<p>本附录与<a href="00_math-foundations.html">第 0 章</a>、<a href="17_appendix-guide.html">附录 B</a>和<a href="18_appendix-advanced-math.html">附录 C</a>分工协同：第 0 章（关卡 1A～2）与附录 C（关卡 3）提供系统数学推导与急救卡；本附录作为全书唯一的<strong>全局符号宪章（<code>N1–N10</code>）、代码张量维序表、中英术语词典和四张高频数值速查卡</strong>；附录 B 则承接进阶路径、排错手册与房间仿真。</p>
 <p>阅读正文时若遇到陌生的记号或概念，可先查 §16.1～§16.3 对齐约定；需要完整定理证明时再按<a href="00_math-foundations.html#sec-0-6">第 0 章 §0.6</a>跳转。§16.4 配有 15 道复算练习（<code>E16-01</code>～<code>E16-15</code>），专门检验频点索引、复共轭符号、数值库陷阱与量化读回边界。</p>
 <blockquote>
 <p><strong>适用范围与复现提示</strong>：本附录的练习与合成音频仅用于复核离散信号处理和数值线性代数的边界性质，均可通过纯 NumPy 教学脚本离线复算，包括 <code>exercises_engineering</code>、<code>spatial_model_exercises</code> 与 <code>appendix_a_experiments</code>；配套音频的只读校验与详细参数见 <a href="#sec-16-4">§16.4</a> 及<a href="research/05_exercises_and_audio.html">练习与音频实验手册</a>。</p>
 </blockquote>
 <span id="sec-12-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-1">16.1 符号表</h2>
 <p>本书的排版约定与 §2.3 保持一致：<strong>斜体表示标量，头顶箭头表示列向量，加粗大写表示矩阵</strong>；上标 $^H$ 表示共轭转置（厄米转置），上标 $^\top$ 表示普通转置，顶帽 $\hat{\ }$ 表示估计量。按照语音信号处理惯例，带频点自变量的大写斜体字母 $X(f)$、$X(f_k,\ell)$ 或 $X_m[k,\ell]$ 表示单个时频格点上的复数<strong>标量</strong>。</p>
-<p>为方便初次翻阅公式的读者速查，全书高频出现的<strong>顶饰、上下标运算与矩阵关系符</strong>含义如下：波浪线 $\tilde{\ }$ 表示经变换、白化或归一化的变量（如白化导向 $\tilde{\vec a}$、归一化互谱 $\tilde G_{\mathrm{PHAT}}$），上横线 $\bar{\ }$ 表示算术均值或时间平均（如平均吸声系数 $\bar\alpha$、样本均值 $\bar{\vec x}$）；上标 $(\cdot)^*$ 表示逐元素复共轭（不转置），$(\cdot)^+$ 表示 Moore–Penrose 伪逆，下标 $(\cdot)_+$ 表示将标量负部或厄米矩阵负特征值截断归零（即向非负实轴或半正定锥投影）；矩阵关系符 $\mathbf A\succ\mathbf 0$ 与 $\mathbf A\succeq\mathbf 0$ 分别表示厄米正定与半正定；范数 $\|\vec x\|_2=\sqrt{\vec x^H\vec x}$ 表示向量欧氏二范数，$\|\mathbf A\|_F=\sqrt{\operatorname{tr}(\mathbf A^H\mathbf A)}$ 表示矩阵全部元素模平方和开根的 Frobenius 范数，$\|\mathbf A\|_2$ 则表示矩阵最大奇异值谱范数。</p>
+<p>为方便初次翻阅公式的读者速查，全书高频出现的<strong>顶饰与上下标运算</strong>含义如下：波浪线 $\tilde{\ }$ 表示经变换、白化或归一化的变量（如白化导向 $\tilde{\vec a}$、归一化互谱 $\tilde G_{\mathrm{PHAT}}$），上横线 $\bar{\ }$ 表示算术均值或时间平均（如平均吸声系数 $\bar\alpha$、样本均值 $\bar{\vec x}$）；上标 $(\cdot)^*$ 表示逐元素复共轭（不转置），$(\cdot)^+$ 表示 Moore–Penrose 伪逆，下标 $(\cdot)_+$ 表示将标量负部或厄米矩阵负特征值截断归零。</p>
+<p>矩阵关系与范数记号同样全书统一：$\mathbf A\succ\mathbf 0$ 与 $\mathbf A\succeq\mathbf 0$ 分别表示厄米正定与半正定；$\|\vec x\|_2=\sqrt{\vec x^H\vec x}$ 表示向量欧氏二范数，$\|\mathbf A\|_F=\sqrt{\operatorname{tr}(\mathbf A^H\mathbf A)}$ 表示矩阵 Frobenius 范数，$\|\mathbf A\|_2$ 则表示矩阵最大奇异值谱范数。</p>
 <p>本书统一采用前向傅里叶核 $e^{-\mathrm{j}2\pi ft}$，其中 $\mathrm{j}=\sqrt{-1}$ 为虚数单位。阵列几何默认参考系为：麦 1 位于原点 $x=0$，麦 2 位于 $+x$ 半轴；正横方向（$+y$ 轴）记为 $0^\circ$，正方位角朝麦 2 顺时针旋转度量；单位向量 $\vec{u}$ 从阵列参考点指向声源，声波传播方向为 $-\vec{u}$。</p>
 <p>球谐域公式常改用从 $+x$ 轴逆时针起算的方位角 $\alpha$ 和从 $+z$ 轴向下起算的极角 $\vartheta$。与本书方位角 $\theta$、俯仰角 $\phi_{\mathrm{el}}$ 对接时，先按 $\alpha=\pi/2-\theta$（按 $2\pi$ 周期折叠）和 $\vartheta=\pi/2-\phi_{\mathrm{el}}$ 换算，再代入球谐基函数或开源库接口，详见<a href="05_beamforming.html#sec-5-8">§5.8</a>。</p>
 <p>国际标准 AmbiX 与一阶全景声（FOA）采用 $+x$ 朝正前方、$+y$ 朝正左方、$+z$ 朝正上方的三维右手系，水平方位角从 $+x$ 逆时针转向 $+y$、俯仰角朝 $+z$ 为正。它与上段平面阵列坐标系之间的基底换算对照见<a href="14_spatial-wearable-arrays.html#sec-14-2">专题Ⅲ §14.2</a>。</p>
-<p>为避免跨章阅读时发生记号碰撞，全书统一执行以下七项符号消歧规范（<code>N1–N7</code>）：</p>
+<p>为彻底消除跨章阅读与写代码时的记号碰撞，全书统一执行以下十项符号宪章（<code>N1–N10</code>）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（规范 / 跨章统一约定）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">规范</th>
 <th scope="col">跨章统一约定</th>
-<th scope="col">适用范围与特别说明</th>
+<th scope="col">适用范围与消歧说明</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>N1 阵元索引</strong></td>
-<td>全书默认 1-based（$m=1,\ldots,M$，麦 1 为参考原点）</td>
-<td>仅几何级数、DFT、均匀圆阵及第 3 章坐标、格点与协同阵采用 0-based（$m=0,\ldots,M-1$），并在所在公式前显式声明</td>
+<td>全书默认 1-based（$m=1,\ldots,M$，麦 1 为参考原点）；局部 0-based 显式改用 $i=0,\ldots,M-1$</td>
+<td>DFT、几何级数、UCA 与第 3 章协同阵若用 0-based，须改记 $i$ 并在公式前显式声明，不与 $m$ 混用</td>
 </tr>
 <tr>
 <td><strong>N2 噪声与协方差</strong></td>
-<td>时域传感器噪声恒记 $v_m[n]$；协方差区分底噪 $\mathbf R_{vv}$ 与总干扰加噪声 $\mathbf R_{nn}$</td>
-<td>避免与采样下标 $n$ 碰撞；第 5 章源/噪通用类别下标统一记 $c\in\{s,n\}$（$\hat{\mathbf R}_{cc}$）</td>
+<td>时域传感器噪声恒记 $v_m[n]$；阵列空间协方差统一记 $\mathbf R$ 族：底噪 $\mathbf R_{vv}$、干扰加噪 $\mathbf R_{nn}$、观测 $\mathbf R_{xx}$</td>
+<td>$\mathbf C$ 在波束中专指 LCMV 约束矩阵（$\mathbf C^H\vec w=\vec f$）；中心化样本协方差记 $\hat{\mathbf C}_L$，通用线性模型（§0.5.3、E16-14/15）噪声协方差另注为 $\mathbf C_v$ 或局部声明，消除 $\mathbf C$ 撞符</td>
 </tr>
 <tr>
 <td><strong>N3 乘积算符</strong></td>
 <td>$\odot$ 全局唯一表示 Hadamard 逐元素积；$\diamond$ 全局唯一表示按列 Khatri–Rao 积</td>
-<td>$\otimes$ 表示 Kronecker 积；协方差向量化统一写为 $(\mathbf A^*\diamond\mathbf A)\vec q$（<a href="18_appendix-advanced-math.html#sec-18-3-3">§18.3.3</a>、<a href="12_acoustic-imaging.html#sec-12-7">§12.7</a>）</td>
+<td>$\otimes$ 表示 Kronecker 直积；协方差向量化统一写为 $(\mathbf A^*\diamond\mathbf A)\vec q$（<a href="18_appendix-advanced-math.html#sec-18-3-3">§18.3.3</a>、<a href="12_acoustic-imaging.html#sec-12-7">§12.7</a>）</td>
 </tr>
 <tr>
-<td><strong>N4 残余噪声谱</strong></td>
-<td>残余噪声功率谱估计统一记 $\hat{\lambda}_d$</td>
-<td>适用于波束输出端（<a href="05_beamforming.html#sec-5-7">§5.7</a>、图 51）。<a href="05_beamforming.html#sec-5-4">§5.4</a> 的输入空间白噪声方差记 $\sigma_n^2$</td>
+<td><strong>N4 残余噪声谱与时变方差</strong></td>
+<td>波束输出残余噪声谱估计统一记 $\hat{\lambda}_d$；STFT 局部语音时变方差统一记 $\sigma^2_{k,\ell}$</td>
+<td>$\hat{\lambda}_d$ 覆盖第 5 章后滤波（图 51）；$\sigma^2_{k,\ell}$ 覆盖 WPE 与时变高斯模型，与频点—帧下标 $[k,\ell]$ 对齐</td>
 </tr>
 <tr>
-<td><strong>N5 STFT 与张量</strong></td>
-<td>数学公式默认频点在前、帧在后，统一写作 $[k,\ell]$ 或 $(k,\ell)$</td>
-<td>全书通用记号（含第 5 章与第 15 章）采用频点在前、帧在后；各章代码的数组维序与转换约定见下表</td>
+<td><strong>N5 STFT 唯一下标与张量</strong></td>
+<td>全书 STFT 时频下标<strong>唯一记为 $[k,\ell]$</strong>（频点 $k$ 在前、帧 $\ell$ 在后）</td>
+<td>历史文献偶见帧前频后或 $(f,t)$ 写法，本教材统一归口 $[k,\ell]$；代码默认维序 <code>(C, F, T)</code>，跨模块转换见下表</td>
 </tr>
 <tr>
-<td><strong>N6 对角加载</strong></td>
-<td>绝对加载统一记 $\varepsilon$（$\mathbf R+\varepsilon\mathbf I$），第 7 章 MINT 正则逆记 $\varepsilon_{\mathrm{MINT}}$；相对加载统一记 $\alpha_{\mathrm{dl}}$（$\mathbf R+\alpha_{\mathrm{dl}}\bar\sigma^2\mathbf I$）</td>
-<td>前者与协方差同量纲，后者无量纲；与裸 $\alpha$（如吸声系数、球谐方位角）明确区分</td>
+<td><strong>N6 禁用裸 ε，五类小量分治</strong></td>
+<td>全书禁用裸 ε（一律使用带语义下标的五符）：$\varepsilon_{\mathrm{dl}}$、$\alpha_{\mathrm{dl}}$、$\varepsilon_{\mathrm{nlms}}$、$\rho_{\mathrm{sro}}$、$\delta_{\mathrm{err}}$</td>
+<td>绝对加载 $\varepsilon_{\mathrm{dl}}$（简记 $\varepsilon$，MINT 记 $\varepsilon_{\mathrm{MINT}}$）；相对加载 $\alpha_{\mathrm{dl}}$（无量纲）；NLMS 保护常数 $\varepsilon_{\mathrm{nlms}}$；SRO 相对偏移 $\rho_{\mathrm{sro}}$；稳健波束导向误差球半径 $\delta_{\mathrm{err}}$</td>
 </tr>
 <tr>
-<td><strong>N7 角频率与相干</strong></td>
-<td>模拟角频率记 $\omega=2\pi f$（$\mathrm{rad/s}$）；数字角频率记 $\Omega_{\mathrm{d}}=2\pi f/f_s$（$\mathrm{rad/sample}$）</td>
-<td>双耳噪声幅度平方相干度统一记 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}$（§5.1、§14.7）</td>
+<td><strong>N7 角频率、相干与质点振速</strong></td>
+<td>模拟角频率 $\omega=2\pi f$（$\mathrm{rad/s}$）；数字角频率 $\Omega_{\mathrm{d}}=2\pi f/f_s$（$\mathrm{rad/sample}$）；声学质点振速相量统一记 $\vec v_{\mathrm{p}}$</td>
+<td>双耳噪声幅度平方相干度统一记 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}$（§5.1、§14.7）；$\vec v_{\mathrm{p}}$ 与单位方向向量 $\vec u$ 彻底解耦</td>
+</tr>
+<tr>
+<td><strong>N8 球谐阶数与目标函数</strong></td>
+<td>球谐展开最高阶数全书统一记 $N_{\mathrm{sh}}$（共 $(N_{\mathrm{sh}}+1)^2$ 通道；第 5、14 章简记 $N$）；优化代价函数统一记 $\mathcal J$</td>
+<td>$L$ 专留给扬声器数、滤波器抽头长或快拍数（不记球谐最高阶）；花体 $\mathcal J$ 与第一类柱贝塞尔函数 $J_n$ 彻底解耦</td>
+</tr>
+<tr>
+<td><strong>N9 流形矩阵与 RTF 消歧</strong></td>
+<td>阵列导向流形矩阵统一记 $\mathbf A$；实时因子统一记 $\mathrm{RTF}_{\mathrm{cpu}}$，相对传递函数向量统一记 $\vec h_{\mathrm{rtf}}$</td>
+<td>$\mathrm{RTF}_{\mathrm{cpu}}$ 严格按处理耗时除以新增帧移时长 $H/f_s$ 计算，避免与相对传递函数 $\vec h_{\mathrm{rtf}}$ 双义混淆</td>
+</tr>
+<tr>
+<td><strong>N10 排版与复算约定</strong></td>
+<td>虚数单位正体 $\mathrm{j}$、实转置 $^\top$、共轭转置 $^H$、期望 $\mathbb E[\cdot]$、列向量 $\vec a$、矩阵 $\mathbf R$、文字下标 $\mathrm{...}$</td>
+<td>行内公式与独立公式各只用一种定界符，章内公式编号严格单调递增；复矩阵厄米转置在 NumPy 中恒写 <code>A.conj().T</code></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>字母与算符复用</strong>（与 §2.3 一致）：由于阵列、自适应滤波与多目标追踪分属不同传统，少数基础字母会跨章复用。例如波数记 $\kappa=2\pi f/c$，§6.6 用 $\kappa\in[-1,1]$ 记 IPNLMS 混合系数，第 7 章用 $k$ 记 WPE 滞后帧号；$D$ 可记孔径或 PHD 强度；$\lambda$ 可记波长、遗忘因子、时变方差或特征值；$K$ 可记声源数或预测阶数；$\varepsilon$ 可记绝对对角加载或 SRO。乘积算符则按规范 N3 唯一区分 $\odot$ 与 $\diamond$。具体含义以所在公式的定义为准。</p>
-<p>本表区分 STFT 网格时，默认 $k$ 是频点索引、$\ell$ 是帧索引，$n$ 是离散采样索引，$t$ 是连续时间。各章沿用各自领域的经典记号时会另行声明下标；跨章对照公式或衔接代码实现时，请先按下表对齐每条坐标轴的物理意义与张量维序：</p>
+<p><strong>跨章局部字母提示</strong>：少数经典字母仍会在不同子领域承接各自传统，例如波数 $\kappa=2\pi f/c$ 与 §6.6 IPNLMS 混合系数 $\kappa\in[-1,1]$、孔径 $D$ 与 PHD 强度 $D(\vec x)$、遗忘因子/波长/特征值 $\lambda$、声源数与 WPE 预测阶数 $K$；但上述 <code>N1–N10</code> 十条准则全书保持一致，具体维度与物理单位以所在公式前声明为准。</p>
+<p>跨章对照公式或衔接代码实现时，请按下表对齐 STFT 唯一下标 $[k,\ell]$ 与多维数组维序：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（STFT 与阵列张量记号 / 数学下标顺序）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -492,32 +512,32 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </thead>
 <tbody>
 <tr>
-<td>$X_m[k,\ell]$、$X(f_k,\ell)$、$\vec{x}(k,\ell)$</td>
+<td>$X_m[k,\ell]$、$\vec x[k,\ell]$</td>
 <td>（频点 $k$，帧 $\ell$）</td>
 <td><code>(C, F, T)</code>（全书默认 STFT 接口）</td>
-<td>全书主记号，覆盖第 0、2～5、15 章；第 15 章 STFT 统一记 $[k,\ell]$，说话人索引记 $c$ 或 $s$ 以区别频点 $k$</td>
+<td>全书唯一数学下标；单通道谱图或可视化直接取 <code>X[m]</code></td>
 </tr>
 <tr>
-<td>$X_m(f,t)$、$\vec x_f(t)$、$\vec{x}_{ft}$</td>
-<td>（频点 $f$，帧 $t$）</td>
-<td><code>(F, C, T)</code>（经 <code>swapaxes(0, 1)</code> 转换）</td>
-<td>第 8 章盲源分离与掩码波束（频点在前、帧在后）</td>
+<td>逐频批处理视图 $\mathbf X_k$</td>
+<td>（频点 $k$，通道 $m$，帧 $\ell$）</td>
+<td><code>(F, C, T)</code>（经 <code>np.swapaxes(X, 0, 1)</code>）</td>
+<td>第 7 章 WPE 与第 8 章盲源分离/掩码波束逐频批解线性方程</td>
 </tr>
 <tr>
-<td>$X(n,f)$</td>
-<td>（帧 $n$，离散频点 $f$）</td>
-<td><code>(F, C, T)</code>（经 <code>swapaxes(0, 1)</code> 转换）</td>
-<td>第 7 章 WPE 与附录 B 速查（公式中帧在前、频点在后）</td>
+<td>逐格快拍视图 $\vec x[k,\ell]$</td>
+<td>（频点 $k$，帧 $\ell$，通道 $m$）</td>
+<td><code>(F, T, C)</code>（经 <code>np.transpose(X, (1, 2, 0))</code>）</td>
+<td>逐时频格点直接取出 $C$ 维空间快拍向量（见图 177a）</td>
 </tr>
 <tr>
-<td>导向矢量 $\vec a(f_k,\theta)$ / 权重 $\vec w(f_k)$</td>
-<td>单频列向量 $\in\mathbb{C}^M$</td>
-<td><code>(F, C)</code></td>
-<td>多频波束形成与 DOA 扫描代码接口</td>
+<td>流形矩阵 $\mathbf A(f_k)$ / 权重 $\vec w[k]$</td>
+<td>$\mathbf A\in\mathbb C^{M\times K}$ / $\vec w\in\mathbb C^M$</td>
+<td><code>(F, C, K)</code> / <code>(F, C)</code></td>
+<td>导向流形、DOA 扫描与多频波束形成接口（规范 N9）</td>
 </tr>
 <tr>
-<td>空间协方差矩阵 $\mathbf R_{xx}(f_k)$</td>
-<td>单频厄米方阵 $\in\mathbb{C}^{M\times M}$</td>
+<td>空间协方差矩阵 $\mathbf R_{xx}[k]$</td>
+<td>单频厄米方阵 $\in\mathbb C^{M\times M}$</td>
 <td><code>(F, C, C)</code></td>
 <td>样本协方差、MVDR、MUSIC 与声学成像 CSM</td>
 </tr>
@@ -542,8 +562,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </thead>
 <tbody>
 <tr>
-<td>$M$, $d$, $D$</td>
-<td>麦克风数量、相邻阵元间距、阵列总孔径（标量）；索引默认 1-based（$m=1,\ldots,M$），DFT 与第 3 章协同阵等局部用 0-based（规范 N1）；注意区分孔径 $D$ 与 PHD 强度函数 $D(\vec x)$</td>
+<td>$M$, $m$, $i$, $d$, $D$</td>
+<td>麦克风数量、1-based 阵元索引（$m=1,\ldots,M$）、局部 0-based 索引（$i=0,\ldots,M-1$，规范 N1）、相邻间距与阵列总孔径；注意区分孔径 $D$ 与 PHD 强度函数 $D(\vec x)$</td>
 </tr>
 <tr>
 <td>$c$, $\lambda$, $f$, $f_k$</td>
@@ -626,15 +646,19 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>$\mathbf{R}_{xx}$, $\hat{\mathbf{R}}_{xx}$，$\mathbf{R}_{vv}$, $\mathbf{R}_{nn}$, $\mathbf{R}_{ss}$, $\hat{\mathbf{R}}_{cc}$</td>
-<td>总体与样本观测空间协方差矩阵（简记 $\mathbf{R},\hat{\mathbf{R}}$，代码 shape <code>(F, C, C)</code>，§2.5）；规范 N2 区分底噪 $\mathbf{R}_{vv}$、总干扰加噪声 $\mathbf{R}_{nn}$ 与目标 $\mathbf{R}_{ss}$；第 5 章源/噪通用类别记 $\hat{\mathbf{R}}_{cc}$，$c\in\{s,n\}$；注意与卡尔曼观测噪声协方差 $\mathbf R$ 区分</td>
+<td>总体与样本观测空间协方差矩阵（简记 $\mathbf{R},\hat{\mathbf{R}}$，代码 shape <code>(F, C, C)</code>，§2.5）；规范 N2 区分底噪 $\mathbf{R}_{vv}$、总干扰加噪声 $\mathbf{R}_{nn}$ 与目标 $\mathbf{R}_{ss}$；第 5 章源/噪通用类别记 $\hat{\mathbf{R}}_{cc}$，$c\in\{s,n\}$；卡尔曼观测噪声协方差另记 $\mathbf R_{\mathrm{obs}}$ 以免碰撞</td>
 </tr>
 <tr>
 <td>$\mathbf{\Gamma}$, $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}$</td>
 <td>三维球面各向同性弥散噪声场空间相干矩阵（shape <code>(F, C, C)</code>，二维水平面模型见 §5.1）及双耳噪声幅度平方相干度 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}$（规范 N7，§5.1、§14.7）</td>
 </tr>
 <tr>
-<td>$\sigma^2$</td>
-<td>噪声方差，零均值时等于平均功率；通道互不相关且同功率时空间噪声协方差为 $\sigma^2\mathbf{I}$</td>
+<td>$\sigma^2$, $\sigma^2_{k,\ell}$</td>
+<td>稳态噪声方差（白噪声协方差 $\sigma^2\mathbf I$）与时频格点 $[k,\ell]$ 处的语音时变方差 $\sigma^2_{k,\ell}$（规范 N4，用于 WPE 与时变复高斯模型）</td>
+</tr>
+<tr>
+<td>$\mathcal J$（优化代价函数）</td>
+<td>全书统一的优化目标/代价函数花体记号（规范 N8），与第一类柱贝塞尔函数 $J_n$ 及场景总数 $J$ 彻底区分</td>
 </tr>
 <tr>
 <td>$\mathbf{P}_{\mathcal{R}(\mathbf{A})}$, $\mathbf{P}_{\mathcal{R}(\mathbf{A})}^\perp$（子空间投影）</td>
@@ -700,16 +724,16 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>相邻两麦经指向相位补偿后的残余空间相位差（§2.6、§5.2）；E09-20 局部用 $\psi$ 记绕 $+z$ 轴偏航角，<a href="14_spatial-wearable-arrays.html#sec-14-4">专题Ⅲ §14.4</a> 式(14-12) 另用 $\psi\in[0,1]$ 表示声场扩散度</td>
 </tr>
 <tr>
-<td>$\vec{a}(\theta)$, $\vec{w}$</td>
-<td>阵列导向矢量与窄带复数波束权重向量（单频 shape <code>(M,)</code>，多频 <code>(F, C)</code>）；输出定义为 $y=\vec w^H\vec x$，代码须对 $\vec w$ 取共轭</td>
+<td>$\vec{a}(\theta)$, $\mathbf{A}$, $\vec{w}$</td>
+<td>阵列导向矢量（单频 shape <code>(M,)</code>）、多源/格点导向流形矩阵 $\mathbf A$（shape <code>(M, K)</code> 或 <code>(M, N_grid)</code>，规范 N9）与窄带复波束权重 $\vec w$；输出 $y=\vec w^H\vec x$，代码须对 $\vec w$ 取共轭</td>
 </tr>
 <tr>
 <td>WNG，DI，HPBW，SLL</td>
 <td>白噪声增益（WNG，dB）、指向性指数（DI，dB）、半功率波束宽度（HPBW，deg）与旁瓣电平（SLL，dB）；汇报 DI 时须标明 3D 球面还是 2D 水平面弥散场口径</td>
 </tr>
 <tr>
-<td>$\mathbf{C}$, $\vec{f}$</td>
-<td>LCMV 波束线性约束矩阵（shape <code>(M, K_c)</code>）与期望响应向量（shape <code>(K_c,)</code>），满足 $\mathbf{C}^H\vec{w}=\vec{f}$（§5.5）；易混：若指定响应 $g_k=\vec w^H\vec c_k$，填入 $\vec f$ 时须取共轭 $f_k=g_k^*$</td>
+<td>$\mathbf{C}$, $\vec{f}$（LCMV 约束）</td>
+<td>LCMV 波束线性约束矩阵（shape <code>(M, K_c)</code>）与期望响应向量（shape <code>(K_c,)</code>），满足 $\mathbf{C}^H\vec{w}=\vec{f}$（§5.5）；易混：指定响应 $g_k=\vec w^H\vec c_k$ 须取共轭 $f_k=g_k^*$，注意与中心化样本协方差 $\hat{\mathbf C}_L$ 或通用线性模型噪声协方差（§0.5.3、E16-14/15，规范 N2）区分</td>
 </tr>
 <tr>
 <td>$\vec{e}_r$</td>
@@ -717,7 +741,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>$\mathbf{B}$</td>
-<td>广义旁瓣相消器（GSC）的阻塞矩阵（shape <code>(M, M-1)</code>），满足正交阻塞条件 $\mathbf{B}^H\vec{a}(\theta_0)=\vec{0}$（§5.6）；与第 8 章 NMF 谱基模板 $\mathbf T_n$ 区分</td>
+<td>广义旁瓣相消器（GSC）的阻塞矩阵（shape <code>(M, M-1)</code>），满足正交阻塞条件 $\mathbf{B}^H\vec{a}(\theta_0)=\vec{0}$（§5.6）；与第 8 章 NMF 谱基模板 $\mathbf T_c$ 区分</td>
 </tr>
 <tr>
 <td>$\hat{\lambda}_d$</td>
@@ -728,24 +752,24 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>语音失真加权多通道维纳滤波（SDW-MWF）的失真—降噪折中系数（<a href="05_beamforming.html#sec-5-5-1">§5.5.1</a>）；与 NLMS 步长 $\mu_{\mathrm{NLMS}}$ 无关</td>
 </tr>
 <tr>
-<td>$\varepsilon$, $\varepsilon_{\mathrm{MINT}}$（绝对加载与 MINT 正则）</td>
-<td>规范 N6 规定的绝对对角加载 $\mathbf{R}+\varepsilon\mathbf{I}$（与 $\mathbf{R}$ 同量纲，覆盖第 5/14 章协方差求逆与 BSM 岭正则）；第 7 章 MINT 受限正则逆记 $\varepsilon_{\mathrm{MINT}}=\sigma^2/P_s$（<a href="05_beamforming.html#sec-5-4">§5.4</a>、<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>、<a href="#e16-09">E16-09</a>）</td>
+<td>$\varepsilon_{\mathrm{dl}}$, $\varepsilon_{\mathrm{MINT}}$（绝对加载与 MINT 正则）</td>
+<td>规范 N6 规定的绝对对角加载 $\mathbf{R}+\varepsilon_{\mathrm{dl}}\mathbf{I}$，无歧义时简记 $\varepsilon$，与 $\mathbf{R}$ 同量纲，覆盖第 5/14 章求逆与 BSM 岭正则；第 7 章 MINT 正则逆记 $\varepsilon_{\mathrm{MINT}}=\sigma^2/P_s$（<a href="05_beamforming.html#sec-5-3">§5.3</a>、<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>、<a href="#e16-09">E16-09</a>）</td>
 </tr>
 <tr>
 <td>$\alpha_{\mathrm{dl}}$（相对对角加载）</td>
-<td>规范 N6 规定的无量纲迹相对对角加载 $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$，其中 $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$（<a href="#e16-09">E16-09</a> 局部亦记 $\eta$）；整体缩放时保持条件数与权重不变，静音帧须配正底限（<a href="05_beamforming.html#sec-5-4">§5.4</a>、<a href="#sec-16-3-3">§16.3.3</a>）</td>
+<td>规范 N6 规定的无量纲迹相对对角加载 $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$，其中 $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$（<a href="#e16-09">E16-09</a> 局部亦记 $\eta$）；整体缩放时保持条件数与权重不变，静音帧须配正底限（<a href="05_beamforming.html#sec-5-3">§5.3</a>、<a href="#sec-16-3-3">§16.3.3</a>）</td>
 </tr>
 <tr>
 <td>$\delta$（权重二范数平方上界）</td>
-<td>目标响应为 1 时，约束 $\|\vec{w}\|_2^2\le\delta=1/G_{\min}$ 保证线性白噪声增益不低于 $G_{\min}$；在岭正则式(16-3)与本附录算例中局部记惩罚参数（<a href="05_beamforming.html#sec-5-4">§5.4</a>、<a href="#sec-16-3-3">§16.3.3</a>）</td>
+<td>目标响应为 1 时，约束 $\|\vec{w}\|_2^2\le\delta=1/G_{\min}$ 保证线性白噪声增益不低于 $G_{\min}$；在岭正则式(16-3)与本附录算例中局部记惩罚参数（<a href="05_beamforming.html#sec-5-3">§5.3</a>、<a href="#sec-16-3-3">§16.3.3</a>）</td>
 </tr>
 <tr>
-<td>$\epsilon$（导向误差球半径）</td>
-<td>最坏情况稳健波束（SOCP）中真实与名义导向偏差的欧氏球半径 $\|\vec{e}\|_2\le\epsilon$，与绝对加载 $\varepsilon$ 明确区分（<a href="05_beamforming.html#sec-5-4-1">§5.4.1</a>）</td>
+<td>$\delta_{\mathrm{err}}$（导向误差球半径）</td>
+<td>规范 N6 规定的最坏情况稳健波束（SOCP）导向误差球半径 $\|\vec{e}\|_2\le\delta_{\mathrm{err}}$，不使用裸 ε，与绝对加载 $\varepsilon_{\mathrm{dl}}$ 彻底区分（<a href="05_beamforming.html#sec-5-3-1">§5.3.1</a>、<a href="18_appendix-advanced-math.html#sec-18-4-2">§18.4.2</a>）</td>
 </tr>
 <tr>
-<td>RTF</td>
-<td>波束建模中指相对传递函数（Relative Transfer Function，shape <code>(F, C)</code>）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 $H/f_s$（不重复计入重叠样本，第 10 章单帧比值另记 <code>frame_service_rtf</code>）</td>
+<td>$\vec h_{\mathrm{rtf}}$ vs $\mathrm{RTF}_{\mathrm{cpu}}$</td>
+<td>规范 N9 消歧：波束建模中的相对传递函数向量统一记 $\vec h_{\mathrm{rtf}}$（shape <code>(F, C)</code>）；系统评测中的实时因子统一记 $\mathrm{RTF}_{\mathrm{cpu}}$，按处理耗时除以新增帧移时长 $H/f_s$ 核算</td>
 </tr>
 <tr>
 <td>$\mathbf{A}$, $\mathbf{P}$, $\vec{q}$, $\vec{b}$（专题Ⅰ声学成像）</td>
@@ -771,12 +795,12 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>AEC 远端播放参考、麦克风拾音、<strong>真实回声</strong>、<strong>线性估计回声</strong>与残差（时域 shape <code>(T_s,)</code>），真实路径与滤波器抽头（shape <code>(L_h,)</code>）、RLS 遗忘因子（$0\lt \lambda\leq 1$），及同窗纯回声能量 $E_y$、残余回声能量 $E_e$、ERLE 与 SER（§6.1、§6.6、§6.9）</td>
 </tr>
 <tr>
-<td>$\mu_{\mathrm{NLMS}}$, $\varepsilon_{\mathrm{NLMS}}$</td>
-<td>归一化最小均方（NLMS）步长（理想无噪单步收缩条件 $0\lt \mu_{\mathrm{NLMS}}\lt 2$）与分母正定保护常数（与输入能量同量纲，防静音除零，§6.1）；区别于 SDW-MWF 的 $\mu_{\mathrm{SDW}}$</td>
+<td>$\mu_{\mathrm{NLMS}}$, $\varepsilon_{\mathrm{nlms}}$</td>
+<td>归一化最小均方（NLMS）步长（理想无噪单步收缩条件 $0\lt \mu_{\mathrm{NLMS}}\lt 2$）与分母正定保护常数 $\varepsilon_{\mathrm{nlms}}$（规范 N6，与输入能量同量纲，防静音除零，§6.1）；区别于 SDW-MWF 的 $\mu_{\mathrm{SDW}}$</td>
 </tr>
 <tr>
-<td>$G(k,f)$, $\lambda_{nf}$, $\Delta$, $K$</td>
-<td>WPE 线性预测系数（代码 shape <code>(F, M*K, M)</code>）、早期语音时变方差 $\lambda_{nf}=\lambda(n,f)$（shape <code>(F, T)</code>，与第 7 章 <code>(n,f)</code> 帧前频后下标对齐）、保护延迟帧数 $\Delta$ 与预测阶数 $K$；第 7 章局部用 $k$ 记滞后帧号、$f$ 记离散频点索引（§7.1）</td>
+<td>$\mathbf G_k$, $\sigma^2_{k,\ell}$, $\Delta$, $K$</td>
+<td>WPE 线性预测系数（代码 shape <code>(F, M*K, M)</code>）、早期语音时变方差 $\sigma^2_{k,\ell}$（shape <code>(F, T)</code>，规范 N4/N5，与唯一下标 $[k,\ell]$ 对齐）、保护延迟帧数 $\Delta$ 与预测阶数 $K$（§7.1）</td>
 </tr>
 <tr>
 <td>$L_{\mathrm{e2e}}, L_p$（第 10 章延迟）</td>
@@ -806,8 +830,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>第 $f$ 频点盲源分离解混矩阵 $\mathbf{W}_f$（多频 shape <code>(F, N, M)</code>），满足 $\hat{\vec{s}}_{ft}=\mathbf{W}_f\vec{x}_{ft}$，以及对齐输出声道归属的源排列映射 $\pi$（§8.1、§8.3）；区别于 Chan 定位权阵 $\mathbf W_{\mathrm{Chan}}$</td>
 </tr>
 <tr>
-<td>$\mathbf{T}_n$, $\mathbf{H}_n$（第 8 章 ILRMA / NMF）</td>
-<td>第 $n$ 位说话人的非负谱基模板矩阵 $\mathbf{T}_n\in\mathbb{R}_+^{F\times K}$ 与时间激活矩阵 $\mathbf{H}_n\in\mathbb{R}_+^{K\times T}$，合成预测功率谱 $\mathbf\Lambda_n=\mathbf T_n\mathbf H_n$（§8.3）；部分文献将谱基记为 $\mathbf B_n$，全书统一用 $\mathbf T_n$ 以避开 GSC 阻塞矩阵 $\mathbf B$</td>
+<td>$\mathbf{T}_c$, $\mathbf{H}_c$（第 8 章 ILRMA / NMF）</td>
+<td>第 $c$ 位说话人的非负谱基模板矩阵 $\mathbf{T}_c\in\mathbb{R}_+^{F\times R}$ 与时间激活矩阵 $\mathbf{H}_c\in\mathbb{R}_+^{R\times T}$（$R$ 为 NMF 秩），合成预测功率谱 $\mathbf\Lambda_c=\mathbf T_c\mathbf H_c$（§8.3）；用 $\mathbf T_c$ 避开 GSC 阻塞矩阵 $\mathbf B$，用 $R$ 避开声源数/WPE 阶数 $K$</td>
 </tr>
 <tr>
 <td>$\mathrm{SI\text{-}SDR}$, $\mathrm{CI\text{-}SDR}$</td>
@@ -834,8 +858,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>第 $c$ 位说话人在第 $\ell$ 帧的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape <code>(S, T)</code>，<a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>），单写帧级日志时文献亦用 $k, t$，与 STFT $[k,\ell]$ 同现时改记 $c, \ell$ 或 $s, \ell$；视听管线正滞后与逐帧视觉置信度门控权重（<a href="15_target-extraction-diarization.html#sec-15-6">§15.6</a>）</td>
 </tr>
 <tr>
-<td>$\mathbf{P}$, $\mathbf{K}$, $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{F}$, $\mathbf{H}$</td>
-<td>卡尔曼滤波六大核心矩阵：状态估计误差协方差 $\mathbf{P}$、卡尔曼增益 $\mathbf{K}$、过程噪声协方差 $\mathbf{Q}$、观测噪声协方差 $\mathbf{R}$、状态转移矩阵 $\mathbf{F}$ 与观测矩阵 $\mathbf{H}$（§9.2）；按状态维 $d_x$ 与观测维 $d_z$ 对应 shape <code>(d_x, d_x)</code>、<code>(d_x, d_z)</code> 与 <code>(d_z, d_z)</code>，注意区分 $\mathbf R$ 与阵列空间协方差 $\mathbf R_{xx}$</td>
+<td>$\mathbf{P}$, $\mathbf{K}$, $\mathbf{Q}$, $\mathbf{R}_{\mathrm{obs}}$, $\mathbf{F}$, $\mathbf{H}$</td>
+<td>卡尔曼滤波六大核心矩阵：状态估计误差协方差 $\mathbf{P}$、卡尔曼增益 $\mathbf{K}$、过程噪声协方差 $\mathbf{Q}$、观测噪声协方差 $\mathbf{R}_{\mathrm{obs}}$、状态转移矩阵 $\mathbf{F}$ 与观测矩阵 $\mathbf{H}$（§9.2）；按状态维 $d_x$ 与观测维 $d_z$ 对应 shape <code>(d_x, d_x)</code>、<code>(d_x, d_z)</code> 与 <code>(d_z, d_z)</code>，下标 $\mathrm{obs}$ 彻底消歧于阵列空间协方差 $\mathbf R_{xx}$</td>
 </tr>
 <tr>
 <td>$\vec{\nu}_t$, $\mathbf{S}_t$, $N_{\mathrm{eff}}$（第 9 章追踪）</td>
@@ -881,32 +905,32 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>$\mathbf{T}_u^H$ 将全网观测映射为节点 $u$ 可获取的本地加邻居压缩观测；$\vec{h}_u=[\vec{f}_u^\top,\vec{g}_u^\top]^\top$ 为接收组合权重（单源 shape <code>(M_u + (U-1)*Q,)</code>），$\vec{f}_u$ 作用于本地麦克风、$\vec{g}_u$ 作用于邻居广播</td>
 </tr>
 <tr>
-<td>$\varepsilon, f_d, \hat{G}_{12}$（SRO 与跨节点互谱）</td>
-<td>异步设备相对采样率偏移 $\varepsilon=(f_d-f_s)/f_s$（常以 ppm 计），实际采样率 $f_d=f_s(1+\varepsilon)$、累积漂移 $\Delta t(T)\approx\varepsilon T$；跨节点样本互功率谱统一记 $\hat G_{12}$（shape <code>(F,)</code>），以区别弥散相干矩阵 $\mathbf\Gamma$ 与对角加载 $\varepsilon$（§10.2、§13.15）</td>
+<td>$\rho_{\mathrm{sro}}, f_d, \hat{G}_{12}$（SRO 与跨节点互谱）</td>
+<td>异步设备相对采样率偏移 $\rho_{\mathrm{sro}}=(f_d-f_s)/f_s$（常以 ppm 计，规范 N6），实际采样率 $f_d=f_s(1+\rho_{\mathrm{sro}})$、累积漂移 $\Delta t(T)\approx\rho_{\mathrm{sro}} T$；跨节点样本互谱统一记 $\hat G_{12}$（shape <code>(F,)</code>），与弥散相干阵 $\mathbf\Gamma$ 及绝对加载 $\varepsilon_{\mathrm{dl}}$ 彻底区分（§10.2、§13.15）</td>
 </tr>
 <tr>
 <td>$W, X, Y, Z$，$\vec{b}_{\mathrm{WXYZ}}$，$\vec{b}_{\mathrm{ACN}}$，$\phi_0$（专题Ⅲ FOA）</td>
 <td>一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 $[W,X,Y,Z]^\top$ 与标准 ACN 序 $[W,Y,Z,X]^\top$（shape <code>(4, T_s)</code> 或 <code>(4, F, T)</code>）；$\phi_0$ 为正四面体阵列参考相移角（<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>）</td>
 </tr>
 <tr>
-<td>$l$, $m$（球谐阶次与度数）</td>
-<td>球谐函数 $Y_{l,m}$ 与球贝塞尔/汉克尔函数 $j_l,y_l,h_l^{(2)}$ 的全局统一阶次 $l\ge 0$ 与度数 $-l\le m\le l$；第 14 章将 HOA 最高阶数记为 $N$（共 $(N+1)^2$ 通道），并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$（共 $(L+1)^2$ 模态）；统一用 $l$ 记球谐阶次，与离散采样下标 $n$ 明确区分（<a href="18_appendix-advanced-math.html#sec-18-6-2">§18.6.2</a>、<a href="05_beamforming.html#sec-5-8">§5.8</a>、<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>）</td>
+<td>$N_{\mathrm{sh}}$, $l$, $m$（球谐阶数、阶次与度数）</td>
+<td>球谐展开最高阶数全书统一记 $N_{\mathrm{sh}}$，共 $(N_{\mathrm{sh}}+1)^2$ 通道，第 5、14 章简记为 $N$（规范 N8，扬声器数保留为 $L$）；球谐函数 $Y_{l,m}$ 与球贝塞尔/汉克尔函数 $j_l,y_l,h_l^{(2)}$ 的阶次 $l\ge 0$ 与度数 $-l\le m\le l$（<a href="18_appendix-advanced-math.html#sec-18-6-2">§18.6.2</a>、<a href="05_beamforming.html#sec-5-8">§5.8</a>、<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>）</td>
 </tr>
 <tr>
 <td>$J_n, j_l, y_l, h_l^{(2)}, P_l^m, Y_{l,m}$</td>
 <td>$n$ 阶第一类柱贝塞尔函数 $J_n$，$l$ 阶球贝塞尔函数 $j_l,y_l$、第二类球汉克尔函数 $h_l^{(2)}=j_l-\mathrm{j}y_l$、连带勒让德函数 $P_l^m$ 与球谐函数 $Y_{l,m}$（<a href="18_appendix-advanced-math.html#sec-18-6">§18.6</a>、<a href="05_beamforming.html#sec-5-8">§5.8</a>、<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>）；归一化换算 $Y_{l,m}^{\mathrm{N3D}}=\sqrt{2l+1}\,Y_{l,m}^{\mathrm{SN3D}}=\sqrt{4\pi}\,Y_{l,m}^{\mathrm{ortho}}$，故第 14 章径向权重 $b_l(\kappa R)$ 与标准正交基约定的 $4\pi\mathrm{j}^l j_l(\kappa R)$ 差因子 $4\pi$</td>
 </tr>
 <tr>
-<td>$b_l(\kappa R)$，$\lambda_{\mathrm{reg}}$（专题Ⅲ球阵模态）</td>
-<td>半径 $R$ 球面阵列在 SN3D 口径下的第 $l$ 阶径向模态权重（shape <code>(N+1, F)</code>，第 14 章将 HOA 最高阶数记为 $N$ 并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$）；开球全向阵在 $\kappa R=\pi$ 处出现 $b_0^{\mathrm{open}}(\pi)=0$ 零陷，刚性球由 $h_l^{(2)\prime}(\kappa R)$ 消除正实轴零点；$\lambda_{\mathrm{reg}}$ 为 Tikhonov 径向均衡正则参数，代码记 $\beta$（<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>）</td>
+<td>$b_l(\kappa R)$，$\varepsilon_{\mathrm{reg}}$（专题Ⅲ球阵模态）</td>
+<td>半径 $R$ 球面阵列在 SN3D 口径下的第 $l$ 阶径向模态权重，代码 shape <code>(N_sh+1, F)</code>；开球全向阵在 $\kappa R=\pi$ 处出现 $b_0^{\mathrm{open}}(\pi)=0$ 零陷，刚性球由 $h_l^{(2)\prime}(\kappa R)$ 消除正实轴零点；$\varepsilon_{\mathrm{reg}}$ 为 Tikhonov 径向均衡正则参数（<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>）</td>
 </tr>
 <tr>
-<td>$\vec{n}_{\mathrm{src}}, \vec{u}$；$\vec{I}_a, \vec{I}_r$，$E, \psi$；$\vec{r}_E$（专题Ⅲ DirAC / HOA）</td>
-<td>声源入射方向单位向量 $\vec{n}_{\mathrm{src}}$、三维声学质点振速相量 $\vec{u}$（shape <code>(3,)</code>），以及有功/无功声强、声能密度与扩散度；平均能量满足 $0\lt \bar E\lt \infty$ 时，$\psi=1-\|\bar{\vec I}_a\|_2/(c\bar E)\in[0,1]$；$\vec{r}_E$ 为 Gerzon 能量矢量，用于 HOA $\max\text{-}r_E$ 解码加权（<a href="14_spatial-wearable-arrays.html#sec-14-4">§14.4</a>）</td>
+<td>$\vec{n}_{\mathrm{src}}, \vec{v}_{\mathrm{p}}$；$\vec{I}_a, \vec{I}_r$，$E, \psi$；$\vec{r}_E$（专题Ⅲ DirAC / HOA）</td>
+<td>声源入射方向单位向量 $\vec{n}_{\mathrm{src}}$、三维声学质点振速相量 $\vec{v}_{\mathrm{p}}$（shape <code>(3,)</code>，规范 N7，与单位方向 $\vec u$ 区分），以及有功/无功声强、声能密度与扩散度；$0\lt \bar E\lt \infty$ 时 $\psi=1-\|\bar{\vec I}_a\|_2/(c\bar E)\in[0,1]$；$\vec{r}_E$ 为 Gerzon 能量矢量，用于 HOA $\max\text{-}r_E$ 解码加权（<a href="14_spatial-wearable-arrays.html#sec-14-4">§14.4</a>）</td>
 </tr>
 <tr>
-<td>$\mathbf{H}, \vec{p}_e, \vec{\phi}$；$\mathrm{IC}, \beta$（专题Ⅲ BSM / 双耳）</td>
-<td>可穿戴阵列 $Q$ 方向流形矩阵（shape <code>(M, Q)</code>）、目标耳 HRTF 向量（shape <code>(Q,)</code>）与 MagLS 辅助自由相位向量，满足 $\mathbf{H}^H\vec{w}_e$ 拟合 $\vec{p}_e^*$，岭正则用规范 N6 记号 $\varepsilon$（<a href="14_spatial-wearable-arrays.html#sec-14-5">§14.5</a>～<a href="14_spatial-wearable-arrays.html#sec-14-6">§14.6</a>）；双耳相干度与参考麦混合系数 $\beta\in[0,1]$（<a href="14_spatial-wearable-arrays.html#sec-14-7">§14.7</a>）</td>
+<td>$\mathbf{A}, \mathbf{M}_{\mathrm{reg}}, \vec{p}_e, \vec{\phi}$；$\mathrm{IC}, \beta$（专题Ⅲ BSM / 双耳）</td>
+<td>可穿戴阵列 $Q$ 方向流形矩阵 $\mathbf A$（shape <code>(M, Q)</code>，遵循规范 N9）、正则化正规阵 $\mathbf{M}_{\mathrm{reg}}=\mathbf{A}\mathbf{W}_\Omega\mathbf{A}^H+\varepsilon\mathbf{I}_M$、目标耳 HRTF 向量 $\vec{p}_e$（shape <code>(Q,)</code>）与 MagLS 辅助自由相位向量 $\vec{\phi}$，满足 $\mathbf{A}^H\vec{w}_e$ 拟合 $\vec{p}_e^*$，岭正则用规范 N6 记号 $\varepsilon$（<a href="14_spatial-wearable-arrays.html#sec-14-5">§14.5</a>～<a href="14_spatial-wearable-arrays.html#sec-14-6">§14.6</a>）；双耳相干度与参考麦混合系数 $\beta\in[0,1]$（<a href="14_spatial-wearable-arrays.html#sec-14-7">§14.7</a>）</td>
 </tr>
 <tr>
 <td>$U_c, \gamma_{\mathrm{wind}}(f)$；$H_{\mathrm{occ}}(f)$；$\tau_{\mathrm{proc}}$（专题Ⅲ穿戴）</td>
@@ -926,9 +950,39 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p><strong>符号快验示例</strong>：设 $M=6$ 元阵列满足理想等幅目标导向 $|\vec{a}|=[1,\ldots,1]^\top$，各通道传感器底噪独立同功率，求等权延迟求和波束（DSB）在无失真约束 $\vec{w}^H\vec{a}=1$ 下的白噪声增益（WNG），并检验二阶对角协方差矩阵 $\operatorname{diag}(4,1)$ 的特征值与特征向量。</p>
 <p>等权 DSB 权重为 $\vec{w}=\vec{a}/M$，其范数平方 $\|\vec{w}\|_2^2=M\cdot(1/M)^2=1/M$，因此线性白噪声增益 $\mathrm{WNG}=1/\|\vec{w}\|_2^2=6$，折合分贝 $10\log_{10}6\approx 7.78\ \mathrm{dB}$。对于 $\operatorname{diag}(4,1)$，非对角元为零，特征方程 $(4-\lambda)(1-\lambda)=0$ 给出特征值 $4$ 和 $1$，对应标准正交特征向量 $[1,0]^\top$ 与 $[0,1]^\top$；它们张成观测空间的正交主轴，一般并不直接对应物理空间的声源方向。</p>
 <span id="sec-12-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-2">16.2 术语词典</h2>
-<p>下表按七个知识模块梳理正文中反复出现的核心术语、物理含义与使用边界，保持“一词一条”以便检索和网页悬浮释义抽取。</p>
+<p>下表先提供按<strong>英文字母段与高频符号首字</strong>的快速反查索引，随后按七个知识模块展开“一词一条”完整释义（同步供网页悬浮术语卡片抽取）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（首字 / 字母段 / 高频术语与符号快速定位（括号内为所属分节））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">首字 / 字母段</th>
+<th scope="col">高频术语与符号快速定位（括号内为所属分节）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A – E</strong></td>
+<td><code>ACCDOA</code>（定位）、<code>AEC / AFE / AGC / AOP</code>（系统）、<code>APA / AuxIVA / BSS / cACGMM / CI-SDR / CSS / DANSE / DER / DiCoW / EEND</code>（增强分离）、<code>BAN / BSM / CRLB / DSB / DirAC</code>（波束）、<code>BOM / CHiME / CNG / dBA / DTD / ERLE</code>（系统）、<code>CLEAN-SC / CMF / CSM / DAMAS</code>（成像）、<code>COLA / dB / DNN / DRR</code>（基础/房间）、<code>EKF</code>（定位）</td>
+</tr>
+<tr>
+<td><strong>F – L</strong></td>
+<td><code>FastMNMF / FDKF / FiLM / GEVD / LMS</code>（增强分离）、<code>FFT / FIR</code>（基础）、<code>FOA / HOA / GEV / GSC / GSS / HPBW / IC / LCMV</code>（波束）、<code>GCC-PHAT / GDOP / HRTF / ILD / IPD / ITD / JPDA / LMB</code>（定位）、<code>HATS / I2S / IPNLMS / KWS</code>（系统）</td>
+</tr>
+<tr>
+<td><strong>M – R</strong></td>
+<td><code>MagLS / MPDR / MVDR / MWF / RTF</code>（波束）、<code>MEMS / MOS / NLP / RES / OE / pAEC / PBFDAF / PDM / PESQ / PGA</code>（系统）、<code>MHT / MUSIC / OSPA / PHD</code>（定位）、<code>MINT / MNMF / NLMS / NMF / PIT / RLS</code>（增强分离）、<code>NNLS / PSF</code>（成像）、<code>OLA / OLSave / RIR</code>（基础/房间）、<code>ORC-WER</code>（系统）</td>
+</tr>
+<tr>
+<td><strong>S – Z</strong></td>
+<td><code>sa-WER / SDR / SI-SDR / SRO / STOI / TCLw / TDM / WER / WPE / xrun</code>（系统）、<code>SDW-MWF / SLL / UCA / ULA / WDO / WNG</code>（波束）、<code>SELD / SRP-PHAT / TBD / TDOA / UKF / VAD</code>（定位）、<code>sinc / SNR / STFT / WOLA</code>（基础）、<code>SOT / TAC / TS-VAD / TSE / WPD</code>（增强分离）、<code>barge-in</code>（系统）</td>
+</tr>
+<tr>
+<td><strong>常用符号首字</strong></td>
+<td>$\vec a / \mathbf A$（导向/流形）、$\mathbf C$（LCMV 约束）、$\varepsilon_{\mathrm{dl}} / \alpha_{\mathrm{dl}} / \varepsilon_{\mathrm{nlms}} / \rho_{\mathrm{sro}} / \delta_{\mathrm{err}}$（规范 N6 五小量）、$\vec h_{\mathrm{rtf}}$ vs $\mathrm{RTF}_{\mathrm{cpu}}$（规范 N9）、$\mathcal J$ vs $J_n$（规范 N8）、$N_{\mathrm{sh}}$（球谐最高阶）、$\sigma^2_{k,\ell} / \hat\lambda_d$（规范 N4）、$\vec v_{\mathrm{p}}$（质点振速）、$\odot / \diamond / \otimes$（规范 N3）</td>
+</tr>
+</tbody>
+</table></div>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e2e1cb6329">信号与数学基础</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1006,7 +1060,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">拉格朗日乘子法</td>
-<td>求解等式约束极值问题的经典解析方法：通过引入拉格朗日乘子将线性约束并入目标函数，构造实值拉格朗日函数并对复权重共轭求驻点，即可导出 MVDR 与 LCMV 的闭式解（<a href="00_math-foundations.html#sec-0-4-2">§0.4.2</a>、§5.4、§16.3.2）</td>
+<td>求解等式约束极值问题的经典解析方法：通过引入拉格朗日乘子将线性约束并入目标函数，构造实值拉格朗日函数并对复权重共轭求驻点，即可导出 MVDR 与 LCMV 的闭式解（<a href="00_math-foundations.html#sec-0-4-2">§0.4.2</a>、§5.3、§16.3.2）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">GCC-PHAT 频谱相位加权</td>
@@ -1047,7 +1101,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6c0ad368cf">房间声学</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1086,7 +1140,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e6ba229b05">自适应滤波、增强与分离</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1100,7 +1154,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">NLMS（归一化最小均方算法）</td>
-<td>Normalized LMS，用当前输入帧能量 $\|\vec x[n]\|_2^2+\varepsilon_{\mathrm{NLMS}}$ 对步长做动态归一化，使步长选择摆脱输入电平剧烈波动的影响，是实时 AEC 与 GSC 旁瓣相消的基础内核（<a href="05_beamforming.html#sec-5-6">§5.6</a>、<a href="06_aec.html#sec-6-1">§6.1</a>）</td>
+<td>Normalized LMS，用当前输入帧能量 $\|\vec x[n]\|_2^2+\varepsilon_{\mathrm{nlms}}$ 对步长做动态归一化，使步长选择摆脱输入电平剧烈波动的影响，是实时 AEC 与 GSC 旁瓣相消的基础内核（<a href="05_beamforming.html#sec-5-6">§5.6</a>、<a href="06_aec.html#sec-6-1">§6.1</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">RLS（递归最小二乘算法）</td>
@@ -1221,7 +1275,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-u-c1e472a7cd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1cca3f1d19" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-41074552da">波束形成与阵列度量</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1251,7 +1305,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">空间零陷（Spatial Null）</td>
-<td>波束方向图上响应幅度趋近于零的空间抑制凹槽；自适应波束（如 MVDR、LCMV）主动将零陷对准点干扰方向以压低输出干扰功率（图 7a、§5.4）</td>
+<td>波束方向图上响应幅度趋近于零的空间抑制凹槽；自适应波束（如 MVDR、LCMV）主动将零陷对准点干扰方向以压低输出干扰功率（图 7a、§5.3）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">栅瓣（grating lobe）</td>
@@ -1283,11 +1337,11 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">MVDR（最小方差无失真响应）</td>
-<td>在目标方向线性无失真约束 $\vec{w}^H\vec{a}=1$ 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.4）</td>
+<td>在目标方向线性无失真约束 $\vec{w}^H\vec{a}=1$ 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.3）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">MPDR（最小功率无失真响应）</td>
-<td>在无失真约束 $\vec{w}^H\vec{a}=1$ 下直接最小化总观测功率 $\vec{w}^H\mathbf{R}_{xx}\vec{w}$ 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、$\mathbf R_{nn}\succ\mathbf 0$ 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（<a href="05_beamforming.html#sec-5-4">§5.4</a>、<a href="05_beamforming.html#e05-08">E05-08</a>）</td>
+<td>在无失真约束 $\vec{w}^H\vec{a}=1$ 下直接最小化总观测功率 $\vec{w}^H\mathbf{R}_{xx}\vec{w}$ 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、$\mathbf R_{nn}\succ\mathbf 0$ 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（<a href="05_beamforming.html#sec-5-3">§5.3</a>、<a href="05_beamforming.html#e05-08">E05-08</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">LCMV（线性约束最小方差波束形成器）</td>
@@ -1307,11 +1361,11 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">相对传递函数（RTF）</td>
-<td>各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.4）</td>
+<td>各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.3、§5.9）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">对角加载（diagonal loading）</td>
-<td>在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 $\mathbf{R}+\varepsilon\mathbf{I}$（与协方差同量纲），相对加载记为 $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$，其中 $\alpha_{\mathrm{dl}}$ 无量纲、$\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$，整体缩放时条件数与权重不变（§5.4、§16.3.3）</td>
+<td>在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 $\mathbf{R}+\varepsilon\mathbf{I}$（与协方差同量纲），相对加载记为 $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$，其中 $\alpha_{\mathrm{dl}}$ 无量纲、$\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$，整体缩放时条件数与权重不变（§5.3、§16.3.3）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">相干源（coherent sources）</td>
@@ -1343,7 +1397,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">FOA / HOA（一阶与高阶全景声 / Ambisonics）</td>
-<td>全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$（ACN 序 $[W,Y,Z,X]$），高阶全景声（HOA）扩展至更高阶数以提升空间分辨率——第 14 章将 HOA 最高阶数记为 $N$（共 $(N+1)^2$ 通道），并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$（<a href="14_spatial-wearable-arrays.html#sec-14-2">专题Ⅲ §14.2</a>）</td>
+<td>全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$（ACN 序 $[W,Y,Z,X]$），高阶全景声（HOA）扩展至更高阶数 $N_{\mathrm{sh}}$（共 $(N_{\mathrm{sh}}+1)^2$ 通道，第 5、14 章简记为 $N$，扬声器数记 $L$）以提升空间分辨率（<a href="05_beamforming.html#sec-5-8">§5.8</a>、<a href="14_spatial-wearable-arrays.html#sec-14-2">专题Ⅲ §14.2</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">DirAC（定向音频编码）</td>
@@ -1351,7 +1405,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">BSM（双耳信号匹配）</td>
-<td>Binaural Signal Matching，直接用非规则可穿戴微阵列（如智能眼镜）的线性复权重逼近目标耳 HRTF 向量 $\mathbf H^H\vec w_e\approx\vec p_e^*$（<a href="14_spatial-wearable-arrays.html#sec-14-5">专题Ⅲ §14.5</a>）</td>
+<td>Binaural Signal Matching，直接用非规则可穿戴微阵列（如智能眼镜）的线性复权重逼近目标耳 HRTF 向量 $\mathbf A^H\vec w_e\approx\vec p_e^*$（<a href="14_spatial-wearable-arrays.html#sec-14-5">专题Ⅲ §14.5</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">MagLS（幅度最小二乘）</td>
@@ -1368,7 +1422,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <h3 id="sec-u-96e1b618cb">声学成像与空间分析</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1403,7 +1457,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9dd3091211">定位与追踪</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1513,7 +1567,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">重采样（粒子滤波）</td>
-<td>当有效粒子数 $N_{\mathrm{eff}}$ 过低、少数粒子垄断权重时，按归一化权重分布有放回地随机抽取新粒子集并将权重重置为 $1/N_p$；高权重粒子被多次复制的概率更大，但这是随机抽样而非硬阈值截断（<a href="09_source-tracking.html#sec-9-2-4">§9.2.4 算例 9-2</a>）</td>
+<td>当有效粒子数 $N_{\mathrm{eff}}$ 过低、少数粒子垄断权重时，按归一化权重分布有放回地随机抽取新粒子集并将权重重置为 $1/N_p$；高权重粒子被多次复制的概率更大，但这是随机抽样而非硬阈值截断（<a href="09_source-tracking.html#sec-9-2-3">§9.2.3</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">PHD（概率假设密度）滤波</td>
@@ -1526,7 +1580,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-91410707a4">系统与硬件</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1548,7 +1602,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">WPE（加权预测误差去混响）</td>
-<td>在 STFT 域跳过早期反射保护延迟 $\Delta$，用过去多帧观测线性预测并减去晚期混响拖尾，同时交替更新目标早期语音的时变方差 $\lambda_{nf}$（§7.1）</td>
+<td>在 STFT 域跳过早期反射保护延迟 $\Delta$，用过去多帧观测线性预测并减去晚期混响拖尾，同时交替更新目标早期语音的时变方差 $\sigma^2_{k,\ell}$（§7.1）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">SI-SDR（尺度不变信号失真比）</td>
@@ -1588,7 +1642,15 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">SRO（采样率偏移）</td>
-<td>Sampling Rate Offset，跨独立晶振设备间的实际采样率相对偏差 $\varepsilon=(f_d-f_s)/f_s$（常以 ppm 计），会随时间引起线性增长的时延漂移与频域相位旋转，破坏跨设备互谱相干性与波束零陷，须通过硬件主时钟同步或连续分数延迟重采样消除（§10.2、§13.15）</td>
+<td>Sampling Rate Offset，跨独立晶振设备间的实际采样率相对偏差 $\rho_{\mathrm{sro}}=(f_d-f_s)/f_s$（常以 ppm 计，规范 N6），会随时间引起线性增长的时延漂移与频域相位旋转，破坏跨设备互谱相干性与波束零陷，须通过硬件主时钟同步或连续分数延迟重采样消除（§10.2、§13.15）</td>
+</tr>
+<tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">PGA（可编程增益放大器）</td>
+<td>Programmable Gain Amplifier，位于模拟麦克风输出与模数转换器（ADC）之间的前置增益级，用于将毫伏级微弱声电信号抬升至 ADC 有效动态范围；增益过高会导致 ADC 满幅削波（产生不可逆奇次谐波），多麦阵列各通道 PGA 增益须严格锁定同步以防破坏幅相标定（<a href="10_engineering-practice.html#sec-10-2">§10.2</a>、<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>）</td>
+</tr>
+<tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">xrun（音频缓冲区欠载 / 溢出）</td>
+<td>实时音频驱动中的缓冲区断流事件，统称采集溢出（overrun，应用层取数过慢导致新 DMA 帧覆写旧数据）与播放欠载（underrun，送数过慢导致 DAC 断流插零）；任一侧发生 <code>xrun</code> 都会引起参考与采集相对时延跳变一个块长，诱发 AEC 骤然失锁与多麦爆音（<a href="10_engineering-practice.html#sec-10-2-1">§10.2.1</a>、<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">AGC（自动增益控制）</td>
@@ -1668,7 +1730,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">IPNLMS</td>
-<td>改进比例归一化最小均方算法：按当前滤波器各抽头幅值大小按比例分配更新步长，加速稀疏回声路径收敛。原文献常用 $\alpha$ 记比例混合因子，本书第 6 章改记为 $\kappa\in[-1,1]$：取 $\kappa=-1$ 且匹配 $\varepsilon_{\mathrm{NLMS}}=L\delta_{\mathrm{IPNLMS}}$ 时退化为标准 NLMS，取 $\kappa=1$ 为纯比例端点（全零初值会停滞），取 $\kappa=0$ 则均衡兼顾均匀底与稀疏大抽头（§6.6）</td>
+<td>改进比例归一化最小均方算法：按当前滤波器各抽头幅值大小按比例分配更新步长，加速稀疏回声路径收敛。原文献常用 $\alpha$ 记比例混合因子，本书第 6 章改记为 $\kappa\in[-1,1]$：取 $\kappa=-1$ 且匹配 $\varepsilon_{\mathrm{nlms}}=L\delta_{\mathrm{IPNLMS}}$ 时退化为标准 NLMS，取 $\kappa=1$ 为纯比例端点（全零初值会停滞），取 $\kappa=0$ 则均衡兼顾均匀底与稀疏大抽头（§6.6）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">CNG（舒适噪声生成）</td>
@@ -1701,7 +1763,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <span id="sec-12-3-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-1">16.3.1 分贝与声学量纲速查卡</h3>
 <p>本书统一采用前向傅里叶核 $e^{-\mathrm{j}2\pi ft}$：时域延迟 $x(t-\tau)$ 对应频域相移 $e^{-\mathrm{j}2\pi f\tau}$，远场平面波导向分量为 $a_m=e^{-\mathrm{j}2\pi f\tau_{m1}}=e^{+\mathrm{j}2\pi f(\vec r_m-\vec r_1)^\top\vec u/c}$（推导见<a href="00_math-foundations.html#sec-0-2-2">§0.2.2</a>、§2.3）。同一阻抗下，功率比用 $10\log_{10}(P_2/P_1)$，幅度/声压比用 $20\log_{10}(|A_2|/|A_1|)$，常用分贝刻度速算与均值陷阱详见<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a>。</p>
 <p>带参考基准的工程分贝单位必须显式标注，不可直接跨标度相减或混比：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（参考标度 / 定义基准）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（参考标度 / 定义基准）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">参考标度</th>
@@ -1728,7 +1790,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-16-3-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-2">16.3.2 复矩阵与 Wirtinger 恒等式速查卡</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（类别 / 核心恒等式 / 闭式解）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（类别 / 核心恒等式 / 闭式解）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">类别</th>
@@ -1760,7 +1822,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <tr>
 <td>MVDR / LCMV 闭式解</td>
 <td>$\vec w_{\mathrm{MVDR}}=\frac{\mathbf R^{-1}\vec a}{\vec a^H\mathbf R^{-1}\vec a}$<br>$\vec w_{\mathrm{LCMV}}=\mathbf R^{-1}\mathbf C(\mathbf C^H\mathbf R^{-1}\mathbf C)^{-1}\vec f$</td>
-<td>$\mathbf R\succ\mathbf 0$、$\mathbf C$ 满列秩；$\mathbf C^H\vec w=\vec f$ 中指定响应 $g_k=\vec w^H\vec c_k$ 须取共轭 $f_k=g_k^*$（推导见<a href="00_math-foundations.html#sec-0-4-2">§0.4.2</a>、§5.4～§5.5）</td>
+<td>$\mathbf R\succ\mathbf 0$、$\mathbf C$ 满列秩；$\mathbf C^H\vec w=\vec f$ 中指定响应 $g_k=\vec w^H\vec c_k$ 须取共轭 $f_k=g_k^*$（推导见<a href="00_math-foundations.html#sec-0-4-2">§0.4.2</a>、§5.3、§5.5）</td>
 </tr>
 <tr>
 <td>Woodbury / Sherman–Morrison</td>
@@ -1775,7 +1837,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <tr>
 <td>单位四元数与 SLERP</td>
 <td>$\mathbf R(\mathbf q)=(q_w^2-\lVert\vec q_v\rVert_2^2)\mathbf I_3+2\vec q_v\vec q_v^\top+2q_w[\vec q_v]_\times$<br>$\mathbf R(\mathbf q_2\circ_{\mathrm H}\mathbf q_1)=\mathbf R(\mathbf q_2)\mathbf R(\mathbf q_1)$<br>$\operatorname{SLERP}=\frac{\sin((1-t)\Omega)}{\sin\Omega}\mathbf q_0+\frac{\sin(t\Omega)}{\sin\Omega}\mathbf q_1$</td>
-<td>$\mathbf q=[q_w,\vec q_v^\top]^\top$ 满足单位范数 $\lVert\mathbf q\rVert_2=1$、双覆盖 $\mathbf q\sim-\mathbf q$；$\circ_{\mathrm H}$ 为 Hamilton 乘积，$[\vec q_v]_\times$ 为反对称叉积阵，$t\in[0,1]$，$\cos\Omega=\mathbf q_0^\top\mathbf q_1\ge 0$ 取最短弧，近重合时用归一化线性插值（<a href="18_appendix-advanced-math.html#sec-18-1-3">§18.1.3</a>、§9.2.3、§14.3）</td>
+<td>$\mathbf q=[q_w,\vec q_v^\top]^\top$ 满足单位范数 $\lVert\mathbf q\rVert_2=1$、双覆盖 $\mathbf q\sim-\mathbf q$；$\circ_{\mathrm H}$ 为 Hamilton 乘积，$[\vec q_v]_\times$ 为反对称叉积阵，$t\in[0,1]$，$\cos\Omega=\mathbf q_0^\top\mathbf q_1\ge 0$ 取最短弧，近重合时用归一化线性插值（<a href="18_appendix-advanced-math.html#sec-18-1-3">§18.1.3</a>、§9.2.5、§14.3）</td>
 </tr>
 <tr>
 <td>多相分解与 Noble 恒等式</td>
@@ -1785,7 +1847,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <tr>
 <td>Schur 补 LMI 与 SDP</td>
 <td>$\vec x^H\mathbf A\vec x\le t\;(\mathbf A\succ\mathbf 0)\Longleftrightarrow\begin{bmatrix}\mathbf A^{-1} & \vec x \\ \vec x^H & t\end{bmatrix}\succeq\mathbf 0$</td>
-<td>将凸二次/SOCP 约束转为线性矩阵不等式，支撑稳健波束与无网格 ANM（推导见<a href="18_appendix-advanced-math.html#sec-18-3-2">§18.3.2</a>、<a href="18_appendix-advanced-math.html#sec-18-4-3">§18.4.3</a>、§5.4、§12.11）</td>
+<td>将凸二次/SOCP 约束转为线性矩阵不等式，支撑稳健波束与无网格 ANM（推导见<a href="18_appendix-advanced-math.html#sec-18-3-2">§18.3.2</a>、<a href="18_appendix-advanced-math.html#sec-18-4-3">§18.4.3</a>、§5.3.1、§12.11）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1801,7 +1863,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 \;\Longleftrightarrow\;
 \hat{\vec x}_\delta=\sum_i\frac{\sigma_i}{\sigma_i^2+\delta}(\vec u_i^H\vec b)\vec v_i.
 \end{aligned}\tag{16-3}$$</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（算子 / 策略 / 参数量纲）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（算子 / 策略 / 参数量纲）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">算子 / 策略</th>
@@ -1812,9 +1874,9 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </thead>
 <tbody>
 <tr>
-<td>绝对对角加载 $\mathbf R+\varepsilon\mathbf I$（MINT 记 $\varepsilon_{\mathrm{MINT}}$）</td>
+<td>绝对对角加载 $\mathbf R+\varepsilon_{\mathrm{dl}}\mathbf I$（简记 $\varepsilon$，MINT 记 $\varepsilon_{\mathrm{MINT}}$）</td>
 <td>与 $\mathbf R$ 同量纲（规范 N6）</td>
-<td>全部特征值平移 $+\varepsilon$</td>
+<td>全部特征值平移 $+\varepsilon_{\mathrm{dl}}$</td>
 <td>输入整体缩放时相对正则强度改变（<a href="#e16-09">E16-09</a>）</td>
 </tr>
 <tr>
@@ -1867,7 +1929,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p>读图时可先看左面板 (a)：上方蓝色叠层 <code>(C, F, T)</code> 把每支麦克风的 <code>F×T</code> 语谱图沿通道轴叠放，适合做单通道滤波或可视化；经 <code>np.transpose(X, (1, 2, 0))</code> 转成下方绿色叠层 <code>(F, T, C)</code> 后，每个时频格点直接取出 <code>C</code> 维空间快拍 $\vec x[k,\ell]$。逐频批量解线性方程的模块（如 WPE 与分离）则常经 <code>np.swapaxes(X, 0, 1)</code> 排为 <code>(F, C, T)</code>，跨模块交接前应先断言通道数与频点数。</p>
 <p>右面板 (b) 逐一列出四张红错绿对速查卡：卡片 01 提醒复矩阵共轭转置用 <code>A.conj().T</code> 而非漏共轭的 <code>A.T</code>；卡片 02 提醒 <code>rfft</code> 单边谱求能量时仅直流与偶长奈奎斯特格点乘 $1$、其余频点乘 $2$——因为实信号完整双边 DFT 满足共轭对称 $X[N-k]=X^*[k]$，正负对称频点能量相等，省去负半轴后须给每个有镜像的内部频点补乘 $2$，而直流与偶长奈奎斯特自共轭且唯一故只计 $1$ 次；卡片 03 对比固定绝对加载与随通道均功缩放的迹相对加载；卡片 04 区分默认减均值并除 $L-1$ 的 <code>np.cov</code> 与阵列常用的未中心化样本二阶矩 <code>(X @ X.conj().T) / L</code>。</p>
 <p><strong>全书共轭与第三方库（NumPy / SciPy / Acoular / BSM）防坑速查表</strong>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（常见接口 / 库与约定 / 默认隐含行为与典型陷阱）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（常见接口 / 库与约定 / 默认隐含行为与典型陷阱）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">常见接口 / 库与约定</th>
@@ -1945,7 +2007,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>BSM / MagLS 与球谐库（AmbiX / <code>SOFA</code> / <code>sph_harm_y</code>）</td>
-<td>AmbiX 与 <code>SOFA</code> 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN <code>[W,Y,Z,X]</code> 而非 <code>[W,X,Y,Z]</code>；SciPy 新接口 <code>sph_harm_y(n, m, theta, phi)</code> 依次接收全书阶次 $l$（SciPy 称 degree <code>n</code>）、次数 $m$（SciPy 称 order <code>m</code>）、余纬角 <code>theta</code>、方位角 <code>phi</code>（旧版 <code>sph_harm(m, n, theta, phi)</code> 已弃用且把阶次/次数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\sqrt{2l+1}$ 与 $\sqrt{4\pi}$；BSM 线性方程 $\mathbf H^H\vec w_e\approx\vec p_e^*$ 右端须取共轭</td>
+<td>AmbiX 与 <code>SOFA</code> 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN <code>[W,Y,Z,X]</code> 而非 <code>[W,X,Y,Z]</code>；SciPy 新接口 <code>sph_harm_y(n, m, theta, phi)</code> 依次接收全书阶次 $l$（SciPy 称 degree <code>n</code>）、次数 $m$（SciPy 称 order <code>m</code>）、余纬角 <code>theta</code>、方位角 <code>phi</code>（旧版 <code>sph_harm(m, n, theta, phi)</code> 已弃用且把阶次/次数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\sqrt{2l+1}$ 与 $\sqrt{4\pi}$；BSM 线性方程 $\mathbf A^H\vec w_e\approx\vec p_e^*$ 右端须取共轭</td>
 <td>入库前先按 $\alpha=\pi/2-\theta$、$\vartheta=\pi/2-\phi_{\mathrm{el}}$ 换算角度，调用 <code>sph_harm_y</code> 核验 <code>(n, m, theta, phi)</code> 顺序、ACN 序与球谐归一化；BSM 高频出现幅度凹坑时切换 MagLS 释放绝对相位，岭加载遵循规范 N6（$\varepsilon/\alpha_{\mathrm{dl}}$）</td>
 <td><a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>、<a href="14_spatial-wearable-arrays.html#sec-14-5">§14.5～§14.6</a></td>
 </tr>
@@ -1953,7 +2015,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </table></div>
 <span id="sec-u-6ce2c569c7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e9ca3332f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-723599188d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2443c8742" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e76cc66ab" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-601bb171ef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-84f5f318d2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f444abd308" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7b57cb80a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-26323254d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a43cc286e7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9002f4999c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b24d0eb12a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3440263fc7" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e14-21" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-4">16.4 计算练习</h2>
 <p>本节 15 道练习与<a href="00_math-foundations.html#sec-0-6-3">第 0 章 §0.6.3</a> 互补分工：<code>E00-01</code>～<code>E00-16</code> 侧重数学定理分步验证与基础计算，而本节 <code>E16-01</code>～<code>E16-15</code> 专门检验<strong>工程数值陷阱、科学计算库默认行为与合成音频反例</strong>。建议先在纸上推完短序列或小矩阵，再运行下表入口核对结果：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（难度层级 / 练习编号）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（难度层级 / 练习编号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">难度层级</th>
@@ -1997,54 +2059,46 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p><a id="e16-01"></a></p>
 <span id="sec-u-a894d7ee57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-28b8343a11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b15397190b">E16-01：FFT 乘法为什么需要补零</h3>
 <p>给定两条从下标 $0$ 起算的短序列 $x=[1,2]$、$h=[1,0.5]$，先逐点手算完整线性卷积，再对比直接采用 FFT 长度 $N=2$ 与补零至 $N=3$ 后频域相乘逆变换的结果。</p>
-<p><strong>参考答案</strong>：按离散卷积定义 $y[n]=\sum_k h[k]x[n-k]$ 逐点代入：$y[0]=1\times1=1$，$y[1]=1\times0.5+2\times1=2.5$，$y[2]=2\times0.5=1$，完整线性卷积长度为 $2+2-1=3$ 点，即 $[1,2.5,1]$。</p>
-<p>若直接取 $N=2$，频域相乘再做 2 点逆变换给出的是 2 点循环卷积：原本落在 $n=2$ 的尾项 $1$ 按周期 $2$ 折叠加回 $n=0$，输出变成 $[1+1,2.5]=[2,2.5]$，首样本出现混叠。</p>
-<p>只有把两段序列先补零到长度 $N\geq 3$，频域乘积才与有限长线性卷积严格一致（FFT 长度在数学上不必局限于 $2$ 的整次幂，合数长度只影响蝶形运算速度）。处理长连续音频流时，除单块补足零外，还须借助重叠相加法或重叠保留法衔接跨块拖尾，详见 <a href="#e16-07">E16-07</a>。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-01">
+<summary>查看思路提示与独立解答（卷三 · E16-01）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-01">solutions/exercises/ch16.md#e16-01</a></li>
+</ul>
+</details>
 <p><a id="e16-02"></a></p>
 <span id="sec-u-152b8861e4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b7d691e5ef" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e77b562c1e">E16-02：未中心化二阶矩为什么不总等于协方差</h3>
 <p>在固定频点观测到两路麦克风的两个快拍（$L=2$）：$\vec{x}_1=[1,\mathrm{j}]^\top$、$\vec{x}_2=[1,-\mathrm{j}]^\top$。均以快拍数 $L=2$ 为分母（不采用 $L-1$ 无偏分母），分别计算未中心化样本二阶矩 $\hat{\mathbf{R}}$ 与先减去样本均值后的中心化样本协方差 $\hat{\mathbf{C}}_2$，并说明一般 $L$ 帧快拍减去样本均值对矩阵秩的上界约束。</p>
-<p><strong>参考答案</strong>：逐步代入计算两帧外积，注意第二项须取共轭转置：</p>
-<p>$$\begin{aligned}
-\vec x_1\vec x_1^H&=\begin{bmatrix}
-1&-\mathrm{j}\\\mathrm{j}&1
-\end{bmatrix},\\
-\vec x_2\vec x_2^H&=\begin{bmatrix}
-1&\mathrm{j}\\-\mathrm{j}&1
-\end{bmatrix}.
-\end{aligned}$$</p>
-<p>将两外积相加除以 $2$，非对角虚部正负抵消，得未中心化二阶矩 $\hat{\mathbf{R}}=\mathbf{I}$（满秩，秩为 $2$）。再算样本均值 $\bar{\vec x}=(\vec x_1+\vec x_2)/2=[1,0]^\top$，减去均值后两帧残差为 $[0,\mathrm{j}]^\top$ 与 $[0,-\mathrm{j}]^\top$，外积平均给出中心化协方差 $\hat{\mathbf{C}}_2=\operatorname{diag}(0,1)$（秩降为 $1$），满足精确秩一差 $\hat{\mathbf{R}}-\hat{\mathbf{C}}_2=\bar{\vec x}\bar{\vec x}^H$。</p>
-<p>第一路信号在两帧里恒为 $1$，具备非零功率却无围绕均值的起伏，因此减均值操作直接抹去了该分量并降低矩阵秩。一般地，$L$ 个中心化残差之和恒为零，至多张成 $L-1$ 维子空间，故中心化样本协方差的秩恒不超过 $\min(M, L-1)$。</p>
-<p>例如 $L=2$ 帧中心化后秩必 $\le 1$，不要把有限快拍减均值引发的代数降秩误判为空间中只剩一个物理声源。同时留意共轭细节：第二路能量来自 $\mathrm{j}\cdot\mathrm{j}^*=1$，误用普通转置会算出 $\mathrm{j}^2=-1$ 这一非物理负功率。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-02">
+<summary>查看思路提示与独立解答（卷三 · E16-02）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-02">solutions/exercises/ch16.md#e16-02</a></li>
+</ul>
+</details>
 <p><a id="e16-03"></a></p>
 <span id="sec-u-3899a8c1b7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2e0ba2b3e6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7b35821392">E16-03：零残差是否意味着参数唯一</h3>
 <p>给定秩亏损线性方程组的系数矩阵与右端观测向量：</p>
 <p>$$\mathbf{A}=\begin{bmatrix}1&1\\2&2\end{bmatrix},\qquad
 \vec{b}=\begin{bmatrix}2\\4\end{bmatrix}.$$</p>
 <p>写出复数域内满足 $\mathbf{A}\vec{x}=\vec{b}$ 的通解，求出其中二范数最小的解，并指出 <code>numpy.linalg.lstsq</code> 报告的有效秩。</p>
-<p><strong>参考答案</strong>：第二行恰为第一行的 $2$ 倍，两条方程等价于单一约束 $x_1+x_2=2$，复数域通解为 $\vec{x}(t)=[t,2-t]^\top$（$t\in\mathbb{C}$）。计算复向量二范数平方时须对每项取模平方，例如 $t=\mathrm{j}$ 时平方范数为 $|\mathrm{j}|^2+|2-\mathrm{j}|^2=6$，而不带共轭的 $t^2+(2-t)^2$ 会错成复数 $2-4\mathrm{j}$。</p>
-<p>利用 $|2-t|^2=(2-t)(2-t^*)=4-2(t+t^*)+|t|^2$ 与 $t+t^*=2\operatorname{Re}t$，逐步展开并配方：</p>
-<p>$$\begin{aligned}
-\left\|\begin{bmatrix}t\\2-t\end{bmatrix}\right\|_2^2
-&=|t|^2+|2-t|^2\\
-&=|t|^2+\bigl(4-4\operatorname{Re}t+|t|^2\bigr)\\
-&=2|t|^2-4\operatorname{Re}t+4\\
-&=2\bigl(|t|^2-2\operatorname{Re}t+1\bigr)+2\\
-&=2|t-1|^2+2.
-\end{aligned}$$</p>
-<p>由于 $|t-1|^2\geq 0$ 且仅在 $t=1$ 时取零，最小范数解唯一确定为 $\hat{\vec{x}}_{\min}=[1,1]^\top$，矩阵秩为 $1$。进一步核对奇异值：$\mathbf{A}^H\mathbf{A}=\begin{bmatrix}5&5\\5&5\end{bmatrix}$ 的迹为 $10$、行列式为 $0$，故特征值为 $10$ 与 $0$、精确奇异值为 $\sqrt{10}$ 与 $0$；双精度浮点 SVD 算出的 $10^{-16}$ 尾数经 <code>rcond</code> 截断后正确判秩为 $1$。</p>
-<p>由此可见，“残差为零”只表明观测落在 $\mathbf{A}$ 的列空间内，并不保证参数可唯一辨识。即使沿同一行向量 $[1,1]$ 重复测量一百次，设计矩阵的秩仍为 $1$；唯有补充线性无关的新观测方向（如 $[1,-1]$），才能从数据本身解开参数耦合。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-03">
+<summary>查看思路提示与独立解答（卷三 · E16-03）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-03">solutions/exercises/ch16.md#e16-03</a></li>
+</ul>
+</details>
 <p><a id="e16-04"></a></p>
 <span id="sec-u-9c73a9ff7c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3d25e3aac5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3d79b5e440">E16-04：频谱相位加权能使空间噪声白化吗？</h3>
 <p>在固定频点上，设两通道零均值噪声的空间协方差矩阵为 $\mathbf{R}_{nn}=\operatorname{diag}(4,1)$（两通道量纲一致）。试构造一个对角空间白化矩阵 $\mathbf{W}$ 使白化后噪声协方差变为单位阵；若原坐标系下的目标导向矢量为 $\vec{a}=[1,1]^\top$，白化后应改用哪个导向矢量？再判断对两麦互功率谱做 GCC-PHAT 相位加权能否替代这一空间白化操作。</p>
-<p><strong>参考答案</strong>：第一通道噪声方差是第二通道的 $4$ 倍（标准差为 $2$ 倍），将第一通道幅度乘以 $1/2$、第二通道乘以 $1$ 即可拉平噪声功率：</p>
-<p>$$\mathbf{W}=\begin{bmatrix}1/2&0\\0&1\end{bmatrix},\qquad
-\mathbf{W}\mathbf{R}_{nn}\mathbf{W}^H
-=\begin{bmatrix}(1/2)^2\!\times4&0\\0&1^2\!\times1\end{bmatrix}
-=\mathbf{I},\qquad
-\mathbf{W}\vec{a}=\begin{bmatrix}1/2\\1\end{bmatrix}.$$</p>
-<p>拉平噪声特征值的同时，目标在两通道的相对幅度比也变为 $\tilde{\vec{a}}=\mathbf{W}\vec{a}=[1/2,1]^\top$。若对观测左乘 $\mathbf{W}$ 却沿用旧导向 $[1,1]^\top$，会引入人为模型失配；第 4 章 E04-11 已演示过，漏变导向矢量会使谱峰从 $0^\circ$ 真值偏至 $-4.8^\circ$，同步变换后才回到 $0^\circ$。</p>
-<p>再看 GCC-PHAT 运算 $G_{12}(f)/|G_{12}(f)|$：它作用在<strong>单一频点上一对通道的标量互功率谱</strong>上。只要 $G_{12}(f)\neq 0$，除以其模值只把该复标量归一化到单位圆（例如 $X_1=2,X_2=1$ 的互谱为 $2$，归一化后变为 $1$），并未对快拍施加通道增益矩阵 $\mathbf{W}$。</p>
-<p>更何况本题两路噪声互不相关，理论纯噪声互谱 $G_{n_1 n_2}(f)=0$，更无法反推出通道方差比 $4:1$。因此，GCC-PHAT 均衡的是宽带激励的<strong>频域幅度谱起伏</strong>，不要与消除通道间噪声差异的<strong>空间噪声白化</strong>混为一谈（复算见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_engineering.py">跨章工程练习脚本</a>中的 <code>E16-04</code>）。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-04">
+<summary>查看思路提示与独立解答（卷三 · E16-04）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-04">solutions/exercises/ch16.md#e16-04</a></li>
+</ul>
+</details>
 <p><a id="e16-05"></a></p>
 <span id="sec-u-935c1036ea" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-84ef8c9584" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fc346cf32d">E16-05：奇异协方差中，把逆换成伪逆是否总能得到 MVDR？</h3>
 <p>考察下面这组半正定奇异协方差输入下的 MVDR 优化问题：</p>
@@ -2052,188 +2106,93 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 \vec{a}=\begin{bmatrix}1\\1\end{bmatrix},\qquad
 \min_{\vec{w}\,:\,\vec{w}^H\vec{a}=1}\ \vec{w}^H\mathbf{R}\vec{w}.$$</p>
 <p>在该理想模型中，第一通道噪声功率为 $0$、第二通道为 $1$，目标在两通道的导向响应均为 $1$。此时 $\mathbf{R}$ 奇异，不再满足第 5 章式(5-9)的可逆前提。试分别求原约束真解、机械替换为 Moore–Penrose 伪逆的结果及正对角加载 $\varepsilon\to 0^+$ 的极限，并说明伪逆何时有效。</p>
-<p><strong>参考答案</strong>：</p>
-<p><strong>第一步：直接求原约束真解。</strong> 设 $\vec{w}=[w_1,w_2]^\top$，约束为 $w_1^*+w_2^*=1$，输出噪声功率为 $\vec{w}^H\mathbf{R}\vec{w}=|w_2|^2\geq 0$。取 $w_2=0,w_1=1$ 既满足约束又达到下界 $0$，因此唯一最优解是全靠无噪第一通道拾音的 $\vec{w}_*=[1,0]^\top$，最小噪声功率为 $0$。</p>
-<p><strong>第二步：检验机械替换为 Moore–Penrose 伪逆。</strong> 对角阵 $\mathbf{R}$ 的伪逆为 $\mathbf{R}^+=\operatorname{diag}(0,1)$。直接把式(5-9)中的 $\mathbf{R}^{-1}$ 换成 $\mathbf{R}^+$，算出</p>
-<p>$$\vec{w}_+=\frac{\mathbf{R}^+\vec{a}}{\vec{a}^H\mathbf{R}^+\vec{a}}
-=\begin{bmatrix}0\\1\end{bmatrix}.$$</p>
-<p>此时分母为 $1$，代码既不报错也不出 <code>NaN</code>，且 $\vec{w}_+^H\vec{a}=1$ 成立，但原声场输出噪声功率却高达 $|1|^2=1$。原因在于 $\mathbf{R}^+$ 直接清零了零特征值对应的零空间方向，而恰恰是这个零噪声通道能以零代价承载目标信号。</p>
-<p><strong>第三步：对照正对角加载 $\varepsilon\to 0^+$ 极限。</strong> 按规范 N6 引入绝对加载 $\varepsilon>0$（部分文献亦记 $\delta$），加载矩阵 $\mathbf R_\varepsilon=\mathbf R+\varepsilon\mathbf I=\operatorname{diag}(\varepsilon,1+\varepsilon)$ 严格正定，代入式(5-9)得</p>
-<p>$$\begin{aligned}
-\vec{w}_\varepsilon
-&=\frac{[1/\varepsilon,\ 1/(1+\varepsilon)]^\top}{1/\varepsilon+1/(1+\varepsilon)}\\
-&=\frac{1}{1+2\varepsilon}\begin{bmatrix}1+\varepsilon\\\varepsilon\end{bmatrix}.
-\end{aligned}$$</p>
-<p>将各组权重统一代回原始噪声协方差 $\mathbf R$ 计算真实输出噪声功率 $\vec w_\varepsilon^H\mathbf R\vec w_\varepsilon=\varepsilon^2/(1+2\varepsilon)^2$，结果对照如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（方法或加载量 / 第一权重）" aria-description="可横向滚动"><table>
-<thead>
-<tr>
-<th scope="col">方法或加载量</th>
-<th scope="col" style="text-align: right;">第一权重</th>
-<th scope="col" style="text-align: right;">第二权重</th>
-<th scope="col" style="text-align: right;">原声场输出噪声功率</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>机械替换为伪逆</td>
-<td style="text-align: right;">0.000000</td>
-<td style="text-align: right;">1.000000</td>
-<td style="text-align: right;">1.000000</td>
-</tr>
-<tr>
-<td>$\varepsilon=1$</td>
-<td style="text-align: right;">0.666667</td>
-<td style="text-align: right;">0.333333</td>
-<td style="text-align: right;">0.111111</td>
-</tr>
-<tr>
-<td>$\varepsilon=0.1$</td>
-<td style="text-align: right;">0.916667</td>
-<td style="text-align: right;">0.083333</td>
-<td style="text-align: right;">0.006944</td>
-</tr>
-<tr>
-<td>$\varepsilon=0.01$</td>
-<td style="text-align: right;">0.990196</td>
-<td style="text-align: right;">0.009804</td>
-<td style="text-align: right;">0.000096</td>
-</tr>
-<tr>
-<td>直接解原约束问题</td>
-<td style="text-align: right;">1.000000</td>
-<td style="text-align: right;">0.000000</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-</tbody>
-</table></div>
-<p>顺着上表从上往下读：每行两权重之和均为 $1$，随正加载 $\varepsilon$ 从 $1$ 降至 $0.01$，权重平滑向第一通道集中，在 $\varepsilon\to 0^+$ 时连续收敛到真解 $[1,0]^\top$，与首行伪逆解 $[0,1]^\top$ 截然相反。</p>
-<p><strong>何时伪逆才恰好有效？</strong> 若固定 $\mathbf{R}=\operatorname{diag}(0,1)$ 而把目标导向改为 $\vec{a}=[0,1]^\top$（完全落在 $\mathbf{R}$ 的值域内），无失真约束强制 $w_2=1$、输出噪声功率恒为 $1$，此时归一化伪逆解 $[0,1]^\top$ 才成为最优解之一。</p>
-<p>一般地，设 $\vec{a}_0$ 为目标导向在 $\mathbf{R}$ 零空间上的正交投影：只要 $\vec{a}_0\neq\vec{0}$，取 $\vec{a}_0/\|\vec{a}_0\|_2^2$ 即可零噪声通过目标；唯有 $\vec{a}_0=\vec{0}$ 时归一化伪逆才给出最优解。真实硬件麦克风均含热底噪，工程上应按底噪量级施加对角加载（复算见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/spatial_model_exercises.py">空间模型练习脚本</a>中的 <code>E16-05</code>）。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-05">
+<summary>查看思路提示与独立解答（卷三 · E16-05）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-05">solutions/exercises/ch16.md#e16-05</a></li>
+</ul>
+</details>
 <p><a id="e16-06"></a></p>
 <span id="sec-u-99706c9759" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-53cdc056b8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-338771a699">E16-06：完整 FFT 的末格是接近采样率的正频率吗？</h3>
 <p>设 DFT 点数 $N=8$、采样率 $f_s=8\ \mathrm{kHz}$（前向 DFT 不乘 $1/N$，逆 DFT 乘 $1/N$）。列出完整双边 DFT 从 $k=0$ 到 $k=7$ 的有符号代表频率与实信号单边 FFT 保留的非负频率，再求余弦序列 $x[n]=\cos(2\pi n/8)$ 与交变序列 $z[n]=(-1)^n$（$n=0,\ldots,7$）的非零频谱位置与帕塞瓦尔（Parseval）能量。</p>
-<p><strong>参考答案</strong>：</p>
-<p><strong>频率网格核对。</strong> 频率分辨率间隔为 $f_s/N=1\ \mathrm{kHz}$。按式(16-1)的双边 <code>fftfreq</code> 规则，$k=0,\ldots,7$ 依次对应 $[0,1,2,3,-4,-3,-2,-1]\ \mathrm{kHz}$；按实信号单边 <code>rfftfreq</code> 规则，$k=0,\ldots,4$ 依次对应 $[0,1,2,3,4]\ \mathrm{kHz}$。</p>
-<p>因此，末格 $k=7$ 的有符号物理频率是 $-1\ \mathrm{kHz}$：在整数采样时刻 $e^{+\mathrm{j}2\pi(7)n/8}=e^{-\mathrm{j}2\pi n/8}$ 相差整数倍采样率，两者等价，不要把 $k=7$ 误当成 $7\ \mathrm{kHz}$ 的高频分量。同理，$k=4$ 在双边谱记 $-4\ \mathrm{kHz}$、在单边谱记 $+4\ \mathrm{kHz}$，指代同一个奈奎斯特格点。</p>
-<p><strong>复谱与能量核对。</strong> 由欧拉公式把 $\cos(2\pi n/8)$ 拆为 $0.5(e^{+\mathrm{j}\pi n/4}+e^{-\mathrm{j}\pi n/4})$，8 点完整 DFT 仅在 $X[1]=X[7]=8/2=4$ 处非零；构造导向矢量时，$k=1$ 代入 $+1\ \mathrm{kHz}$，$k=7$ 代入 $-1\ \mathrm{kHz}$。交变序列 $(-1)^n=e^{\pm\mathrm{j}\pi n}$ 仅在奈奎斯特格点 $Z[4]=8$ 处非零。</p>
-<p>按 Parseval 定理 $\sum_{n=0}^7|x[n]|^2=\frac{1}{8}\sum_{k=0}^7|X[k]|^2$ 验算总能量：余弦序列由 $k=1$ 与 $k=7$ 各贡献 $4^2/8=2$，合计 $4$；交变序列的奈奎斯特格点只存在一份 $8^2/8=8$。因此用单边谱算能量或逆变换时，内部频点（$1\leq k\leq N/2-1$）需计入负频共轭的双倍能量，而直流（$k=0$）与偶数长奈奎斯特（$k=N/2$）只计一次且虚部为零。</p>
-<p><a class="figure-original" tabindex="0" href="../figures/fig43_fft_frequencies.png"><img alt="图43 完整八点 DFT 的有符号频率与实谱单边频率" src="../figures/fig43_fft_frequencies.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>对照图 43 的两个子图可以直观记住这一映射：横轴均为索引 $k$，纵轴为物理频率（kHz）。子图 (a) 展示完整 8 点 <code>fftfreq</code> 排列，$k=0$～$3$ 升至 $+3\ \mathrm{kHz}$，在 $k=4$ 处跳至 $-4\ \mathrm{kHz}$ 后回升到 $k=7$ 的 $-1\ \mathrm{kHz}$；子图 (b) 展示实信号 <code>rfftfreq</code> 单边排列，仅保留 $k=0$～$4$ 并将 $k=4$ 标为 $+4\ \mathrm{kHz}$。两幅图均在 $k=4$ 处用紫色空心菱形标出奈奎斯特格点（复算见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py">附录 A 配套实验脚本</a>）。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-06">
+<summary>查看思路提示与独立解答（卷三 · E16-06）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-06">solutions/exercises/ch16.md#e16-06</a></li>
+</ul>
+</details>
 <p><a id="e16-07"></a></p>
 <span id="sec-u-10a0b6ac2d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-af429c1fb4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-058974ea15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a2ed8e6072">E16-07：连续信号分块后，尾部能直接丢弃吗？</h3>
 <p>设离散输入序列为 $x=[1,2,3,4]$、两抽头因果 FIR 滤波器为 $h=[1,0.5]$，按每块新输入 $B=2$ 点分块流式处理。先求整段完整线性卷积，再对比正确的重叠相加法（Overlap-Add）与“每块直接做 2 点 FFT 乘积并拼接输出”的错误做法。</p>
-<p><strong>参考答案</strong>：整段直接做线性卷积的结果为 $[1,2.5,4,5.5,2]$（总长 $4+2-1=5$ 点）。若按块长 $B=2$ 切分，每块与长度 $L_h=2$ 的滤波器做线性卷积都会产生 $B+L_h-1=3$ 点输出，因此单块 FFT 长度至少取 $3$，且跨块重叠点必须累加，如下表所示：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（输入块 / 本块长度 3 的线性卷积）" aria-description="可横向滚动"><table>
-<thead>
-<tr>
-<th scope="col">输入块</th>
-<th scope="col">本块长度 3 的线性卷积</th>
-<th scope="col">放回全局时间轴</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$[1,2]$，从 $n=0$ 起</td>
-<td>$[1,2.5,1]$</td>
-<td>放在 $n=0,1,2$</td>
-</tr>
-<tr>
-<td>$[3,4]$，从 $n=2$ 起</td>
-<td>$[3,5.5,2]$</td>
-<td>放在 $n=2,3,4$</td>
-</tr>
-</tbody>
-</table></div>
-<p>观察全局时刻 $n=2$：第一块的尾项 $1$ 与第二块的首项 $3$ 落在同一采样点，相加得 $1+3=4$，整段还原为 $[1,2.5,4,5.5,2]$。</p>
-<p>对照两种常见失误：第一种不补零直接做 2 点循环卷积，两块算出 $[2,2.5]$ 与 $[5,5.5]$，拼接为 $[2,2.5,5,5.5]$，尾项绕回污染块首且 $n=4$ 丢失；第二种虽补零算出 3 点线性卷积却直接截断第 3 点，拼接成 $[1,2.5,3,5.5]$，漏加了上一块拖尾且同样丢失 $n=4$。可见“单块补足零”与“跨块累加拖尾”缺一不可。</p>
-<p><a class="figure-original" tabindex="0" href="../figures/fig44_fft_block_boundary.png"><img alt="图44 分块线性卷积的重叠尾部与错误循环绕回" src="../figures/fig44_fft_block_boundary.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>图 44 在 $16\ \mathrm{kHz}$ 脉冲音频上直观对比两种做法：横轴为时间（竖直虚线标出第一块右边界 $n=512$ 即 $32\ \mathrm{ms}$），纵轴为归一化波形幅度。两子图共用块长 $B=512$、稀疏 121 抽头滤波器（$h[0]=1, h[120]=0.6$）与位于 $n=500$（$31.25\ \mathrm{ms}$）的干脉冲。</p>
-<p>子图 (a) 展示正确的重叠相加线性卷积：主脉冲落在 $n=500$，延迟 $120$ 点的衰减副脉冲平滑跨过块边界出现在下一块的 $n=620$（$38.75\ \mathrm{ms}$）。子图 (b) 展示未补零的 512 点循环卷积：超出块长的副脉冲按模 $512$ 折回至 $620-512=108$（$6.75\ \mathrm{ms}$），在主脉冲之前凭空造出“超前伪脉冲”。</p>
-<p>下面三段配套<a href="research/05_exercises_and_audio.html">数学合成音频</a>均为 $16\ \mathrm{kHz}$、$2\ \mathrm{s}$ 单声道，共同导出增益 $1$，含 $10$ 记幅度 $0.3$ 的脉冲，便于听辨正确拖尾与循环绕回的差异（试听前请调低音量）：</p>
-<ul id="audio-math-block" data-audio-group="math_block">
-<li><a href="audio/math_block_dry.wav">干脉冲</a><audio class="audio-sample" controls preload="none" data-audio-group="math_block" aria-label="干脉冲" src="audio/math_block_dry.wav">请使用上方 WAV 链接下载。</audio></li>
-<li><a href="audio/math_block_linear.wav">正确线性 FIR</a><audio class="audio-sample" controls preload="none" data-audio-group="math_block" aria-label="正确线性 FIR" src="audio/math_block_linear.wav">请使用上方 WAV 链接下载。</audio></li>
-<li><a href="audio/math_block_circular.wav">错误逐块循环</a><audio class="audio-sample" controls preload="none" data-audio-group="math_block" aria-label="错误逐块循环" src="audio/math_block_circular.wav">请使用上方 WAV 链接下载。</audio></li>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-07">
+<summary>查看思路提示与独立解答（卷三 · E16-07）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-07">solutions/exercises/ch16.md#e16-07</a></li>
 </ul>
-<p>实验脚本只读核验清单后读回 PCM16 样值：主脉冲量化值为 $9830/32768\approx 0.299988$，正确文件 $n=620$ 处的副脉冲与错误文件折回至 $n=108$ 处的伪脉冲均为 $5898/32768\approx 0.179993$（错误文件在真实延迟 $n=620$ 处读数为 $0$）。</p>
+</details>
 <p><a id="e16-08"></a></p>
 <span id="sec-u-058a6268ba" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f2a35d6e39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2a6196d983" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0b918e5d39">E16-08：SDW-MWF 的噪声权重趋大时一定归零吗？</h3>
 <p>固定目标协方差 $\mathbf{R}_{ss}=\operatorname{diag}(1,0)$ 与参考向量 $\vec{e}_r=[1,0]^\top$。分别考察奇异噪声协方差 $\mathbf{R}_{nn}=\operatorname{diag}(0,1)$ 与正定噪声协方差 $\mathbf{R}_{nn}=\mathbf{I}$，记 $\mathbf M_\mu=\mathbf R_{ss}+\mu\mathbf R_{nn}$，代入式(5-13) $\vec w_\mu=\mathbf M_\mu^{-1}\mathbf R_{ss}\vec e_r$，求 $\mu=1,10,10^6$ 时的权重及 $\mu\to\infty$ 极限。</p>
-<p><strong>参考答案</strong>：</p>
-<p><strong>情形一：噪声协方差含零空间（$\mathbf{R}_{nn}=\operatorname{diag}(0,1)$）。</strong> 对任意有限 $\mu>0$，总矩阵 $\mathbf M_\mu=\operatorname{diag}(1,\mu)$ 严格可逆。右端向量 $\mathbf{R}_{ss}\vec{e}_r=[1,0]^\top$ 左乘 $\mathbf M_\mu^{-1}=\operatorname{diag}(1,1/\mu)$ 后，无论 $\mu$ 取 $1$、$10$ 还是 $10^6$，权重恒为 $\vec{w}_\mu=[1,0]^\top$，极限仍为 $[1,0]^\top$。第一通道恰好位于噪声零空间内，调大 $\mu$ 对零噪声通道毫无约束力。</p>
-<p><strong>情形二：噪声协方差严格正定（$\mathbf{R}_{nn}=\mathbf{I}$）。</strong> 此时 $\mathbf M_\mu=\operatorname{diag}(1+\mu,\mu)$，解得 $\vec{w}_\mu=[1/(1+\mu),0]^\top$。当 $\mu=1,10,10^6$ 时，第一权重依次衰减为 $0.5$、约 $0.090909$ 与约 $9.99999\times10^{-7}$，随 $\mu\to\infty$ 严格归零。</p>
-<p>严格正定的噪声协方差足以保证大噪声权重极限归零。每个有限 $\mu>0$ 下的总矩阵可逆，仍可能像情形一那样保留零噪声方向的目标分量（两种情形可用<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py">附录 A 配套实验脚本</a>复算）。对特定目标，即使 $\mathbf R_{nn}$ 奇异，权重也可能归零。例如取 $\mathbf R_{ss}=\mathbf I$、$\mathbf R_{nn}=\operatorname{diag}(1,0)$，参考仍为第一通道，则 $\vec w_\mu=[1/(1+\mu),0]^\top\to\vec 0$。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-08">
+<summary>查看思路提示与独立解答（卷三 · E16-08）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-08">solutions/exercises/ch16.md#e16-08</a></li>
+</ul>
+</details>
 <p><a id="e16-09"></a></p>
 <span id="sec-u-aebef34090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9ad8275b24" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3335e1dd38" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8fee69c59c">E16-09：绝对与相对对角加载在整体缩放后有何不同？</h3>
 <p>设两麦阵列（$M=2$）在某频点的空间协方差为 $\mathbf{R}=\operatorname{diag}(4,1)$，目标导向矢量为 $\vec{a}=[1,1]^\top$。按规范 N6 分别采用绝对加载 $\varepsilon=1$（亦记 $\delta=1$）与相对加载 $\alpha_{\mathrm{dl}}=0.4$（亦记 $\eta=0.4$），按第 5 章式(5-9)求 MVDR 权重与加载后矩阵的二范数条件数；随后将输入整体放大使协方差变为 $10\mathbf{R}=\operatorname{diag}(40,10)$，保持参数不变重新核算。</p>
-<p><strong>参考答案</strong>：</p>
-<p><strong>第一步：初始协方差下的加载量与权重。</strong> 初始通道平均功率为 $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M=(4+1)/2=2.5$，相对加载项 $\alpha_{\mathrm{dl}}\bar{\sigma}^2=0.4\times 2.5=1$，数值上与绝对加载 $\varepsilon=1$ 重合，均给出加载矩阵 $\mathbf{D}=\operatorname{diag}(5,2)$。</p>
-<p>对任意正二阶对角阵 $\mathbf{D}=\operatorname{diag}(d_1,d_2)$，代入式(5-9)有 $\mathbf{D}^{-1}\vec{a}=[1/d_1,1/d_2]^\top$，归一化分母为 $(d_1+d_2)/(d_1 d_2)$，化简得 $\vec{w}=[d_2/(d_1+d_2),\ d_1/(d_1+d_2)]^\top$。代入 $d_1=5,d_2=2$ 得初始权重 $[2/7,5/7]^\top$，条件数 $\kappa_2(\mathbf{D})=5/2=2.5$。</p>
-<p><strong>第二步：协方差整体乘 $10$ 后的分化。</strong> 缩放后 $10\mathbf{R}=\operatorname{diag}(40,10)$ 的平均功率变为 $25$：固定绝对加载 $\varepsilon=1$ 只加常数 $1$，得 $\operatorname{diag}(41,11)$；固定无量纲相对加载 $\alpha_{\mathrm{dl}}=0.4$ 加载量同比放大为 $10$，得 $\operatorname{diag}(50,20)$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（情况 / 加载矩阵）" aria-description="可横向滚动"><table>
-<thead>
-<tr>
-<th scope="col">情况</th>
-<th scope="col">加载矩阵 $\mathbf{D}$</th>
-<th scope="col">MVDR 权重 $\vec{w}$</th>
-<th scope="col" style="text-align: right;">$\kappa_2(\mathbf{D})$</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>初始，两种参数</td>
-<td>$\operatorname{diag}(5,2)$</td>
-<td>$[2/7,5/7]^\top$</td>
-<td style="text-align: right;">$2.5$</td>
-</tr>
-<tr>
-<td>$10\mathbf{R}$，绝对 $\varepsilon=1$</td>
-<td>$\operatorname{diag}(41,11)$</td>
-<td>$[11/52,41/52]^\top$</td>
-<td style="text-align: right;">$41/11\approx3.7273$</td>
-</tr>
-<tr>
-<td>$10\mathbf{R}$，相对 $\alpha_{\mathrm{dl}}=0.4$</td>
-<td>$\operatorname{diag}(50,20)$</td>
-<td>$[2/7,5/7]^\top$</td>
-<td style="text-align: right;">$2.5$</td>
-</tr>
-</tbody>
-</table></div>
-<p>对比第二、三行：当电平放大使 $\mathbf{R}$ 整体乘 $10$ 时，相对加载矩阵整体放大 $10$ 倍，公因子在式(5-9)分子分母约去，权重 $[2/7,5/7]^\top$ 与条件数 $2.5$ 完全不变；而固定绝对加载被大能量稀释，条件数升至约 $3.7273$，权重偏至 $[11/52,41/52]^\top$。</p>
-<p>工程选型上，已完成声压标定、需锚定传感器热底噪的硬件宜用同量纲绝对加载；面对说话人音量大幅起伏的未标定流式音频，则常选无量纲相对加载并配微小正底限，防止静音帧 $\mathbf{R}=\mathbf{0}$ 时失效。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-09">
+<summary>查看思路提示与独立解答（卷三 · E16-09）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-09">solutions/exercises/ch16.md#e16-09</a></li>
+</ul>
+</details>
 <p><span id="e12-14" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e14-14" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e16-10"></a></p>
 <span id="sec-u-7bf1c7588b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9df103a899" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c5006e2461" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1f33bf7dc5">E16-10：复数最小二乘残差正交于谁？</h3>
 <p>给定单列复设计矩阵 $\mathbf{A}=[1,\mathrm{j}]^\top$ 与观测向量 $\vec{b}=[1,1]^\top$，未知参数 $x\in\mathbb{C}$ 为复标量。记残差向量为 $\vec{r}=\mathbf{A}x-\vec{b}$，求普通最小二乘解 $\hat{x}$、残差二范数平方 $\|\hat{\vec{r}}\|_2^2$ 及内积 $\mathbf{A}^H\hat{\vec{r}}$；并检验若把共轭转置 $\mathbf{A}^H$ 误写为普通转置 $\mathbf{A}^\top$ 会发生什么。</p>
-<p><strong>参考答案</strong>：先取共轭转置 $\mathbf{A}^H=[1,-\mathrm{j}]$，算得正规方程左端 $\mathbf{A}^H\mathbf{A}=1+(-\mathrm{j})\mathrm{j}=2$、右端 $\mathbf{A}^H\vec{b}=1-\mathrm{j}$，解出 $\hat{x}=(1-\mathrm{j})/2$。代回拟合值 $\mathbf A\hat x=0.5[1-\mathrm{j},1+\mathrm{j}]^\top$，减去 $\vec b=[1,1]^\top$ 得最优残差与平方范数：</p>
-<p>$$\begin{gathered}
-\hat{\vec r}=\frac{1}{2}\begin{bmatrix}
--1-\mathrm{j}\\-1+\mathrm{j}
-\end{bmatrix},\\
-\|\hat{\vec r}\|_2^2=\frac{1}{2}+\frac{1}{2}=1.
-\end{gathered}$$</p>
-<p>验算复欧氏内积 $\mathbf A^H\hat{\vec r}$：首项 $(-1-\mathrm{j})/2$ 加次项 $(-\mathrm{j})(-1+\mathrm{j})/2=(1+\mathrm{j})/2$，实部与虚部同时抵消为 $0$，残差与设计列严格正交。若代码误用普通转置 $\mathbf{A}^\top$，分母算出 $\mathbf{A}^\top\mathbf{A}=1^2+\mathrm{j}^2=0$，满列秩向量反而触发除零异常（复算见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py">附录 A 配套实验脚本</a>中的 <code>E16-10</code>）。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-10">
+<summary>查看思路提示与独立解答（卷三 · E16-10）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-10">solutions/exercises/ch16.md#e16-10</a></li>
+</ul>
+</details>
 <p><span id="e12-16" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e14-16" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e16-11"></a></p>
 <span id="sec-u-ff8521801e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8b58184472" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-97d3fa9bb1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ee4c3e8f61">E16-11：数值判秩截断与 ridge 是否是同一种操作？</h3>
 <p>给定病态对角矩阵 $\mathbf{A}=\operatorname{diag}(1,10^{-8})$ 与右端观测 $\vec{b}=[1,10^{-8}]^\top$（数学精确解为 $[1,1]^\top$）。先分别传入显式阈值 <code>rcond=1e-10</code> 与 <code>rcond=1e-6</code> 调用 <code>numpy.linalg.lstsq</code>，记录数值秩与真实残差；再按式(16-3)计算 $\delta=10^{-16}$ 时的岭正则（Ridge）解析解并对比。</p>
-<p><strong>参考答案</strong>：</p>
-<p><strong>第一步：对比两种 <code>rcond</code> 门限下的硬截断。</strong> $\mathbf{A}$ 的奇异值为 $\sigma_1=1$ 与 $\sigma_2=10^{-8}$。设 <code>rcond=1e-10</code> 时两奇异值均保留，判秩为 $2$，返回精确解 $[1,1]^\top$ 且残差为零；设 <code>rcond=1e-6</code> 时 $\sigma_2\lt 10^{-6}$ 被硬置零，判秩降为 $1$，返回截断解 $[1,0]^\top$，真实残差为 $[0,-10^{-8}]^\top$（二范数 $10^{-8}$）。</p>
-<p>注意接口行为：因行数 $m=2$ 不大于列数 $p=2$，两次调用返回的 <code>residuals</code> 字段均为空数组，即便第二次存在 $10^{-8}$ 的真实残差也不例外。工程代码须显式计算 $\|\mathbf{A}\hat{\vec{x}}-\vec{b}\|_2$。</p>
-<p><strong>第二步：对比 $\delta=10^{-16}$ 的 Ridge 软收缩。</strong> 代入式(16-3)的两条解耦方程 $(1+\delta)x_1=1$ 与 $(10^{-16}+\delta)x_2=10^{-16}$，精确解为 $\hat{\vec{x}}_\delta=[1/(1+10^{-16}),\ 1/2]^\top$（双精度浮点下首项舍入为 $1.0$）。</p>
-<p>在弱方向上恰有 $\delta=\sigma_2^2=10^{-16}$，软收缩因子 $\frac{\sigma_2^2}{\sigma_2^2+\delta}=\frac{1}{2}$ 将第二分量平滑减半，而非像 TSVD 那样直接清零，其残差满足 $\mathbf A^H\hat{\vec r}_\delta=-\delta\hat{\vec x}_\delta$。无量纲比值 <code>rcond</code> 与同量纲惩罚系数 $\delta$ 求解的是不同的数学问题。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-11">
+<summary>查看思路提示与独立解答（卷三 · E16-11）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-11">solutions/exercises/ch16.md#e16-11</a></li>
+</ul>
+</details>
 <p><span id="e12-17" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e14-17" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e16-12"></a></p>
 <span id="sec-u-7cb5badab0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e9dab8b8b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e05d86e60e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-76145f9ed0">E16-12：复相关漏共轭会把真正的延迟峰抵消吗？</h3>
 <p>设同起点（$n=0$）的两段复数短序列为 $x_2=[1,\mathrm{j},0]$、$x_1=[0,1,\mathrm{j}]$（区间外为零，第 1 路严格等于第 2 路延迟 $1$ 个采样点）。按式(16-2)逐点计算 $q=-2,-1,0,1,2$ 处的正确复互相关 $R_{12}[q]$ 与交换顺序后的 $R_{21}[q]$，再观察若漏掉第二路复共轭会发生什么。</p>
-<p><strong>参考答案</strong>：按式(16-2) $R_{12}[q]=\sum_n x_1[n]x_2^*[n-q]$ 逐点代入：$q=-2,-1$ 无重叠非零项为 $0$；$q=0$ 仅有 $n=1$ 处的 $1\times\mathrm{j}^*=-\mathrm{j}$；$q=1$ 两点对齐给出 $1\times 1^*+\mathrm{j}\times\mathrm{j}^*=2$；$q=2$ 仅有 $n=2$ 处的 $\mathrm{j}\times 1^*=\mathrm{j}$。</p>
-<p>五个滞后点依次为 $[0,0,-\mathrm{j},2,\mathrm{j}]$，模长主峰落在真实延迟 $q=+1$。作下标代换 $m=n-q$ 可证 $R_{21}[q]=R_{12}^*[-q]$，交换输入后五点变为 $[-\mathrm{j},2,\mathrm{j},0,0]$，主峰移至 $q=-1$ 且伴随复共轭翻转。</p>
-<p>若漏掉共轭号、误算成 $\sum_n x_1[n]x_2[n-q]$，在真实对齐点 $q=1$ 处两项乘积变成 $1\times 1+\mathrm{j}\times\mathrm{j}=1-1=0$，五点塌缩为 $[0,0,\mathrm{j},0,\mathrm{j}]$，真正的对齐主峰因实虚部抵消而彻底归零。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-12">
+<summary>查看思路提示与独立解答（卷三 · E16-12）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先回到「复相关漏共轭会把真正的延迟峰抵消吗」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-12">solutions/exercises/ch16.md#e16-12</a></li>
+</ul>
+</details>
 <p><span id="e12-18" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e14-18" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e16-13"></a></p>
 <span id="sec-u-401a933cc4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b849e6d52a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e87d05bc4d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-261df26518">E16-13：eigh 返回有限特征值能证明输入是协方差吗？</h3>
 <p>向 NumPy 的厄米特征分解函数 <code>numpy.linalg.eigh</code> 分别传入二阶上三角非对称实矩阵 $\mathbf A$（首行 $[1,100]$、次行 $[0,2]$，先后指定 <code>UPLO='L'</code> 与 <code>UPLO='U'</code>）以及对角线带虚部的二阶对角阵 $\mathbf D$（对角元为 $1+5\mathrm{j}$ 与 $2-3\mathrm{j}$）。读取返回的特征值对角阵 $\boldsymbol\Lambda$ 与特征向量矩阵 $\mathbf E$，直接用<strong>原始输入矩阵</strong>核算特征方程残差 $\|\mathbf A\mathbf E-\mathbf E\boldsymbol\Lambda\|_F$。</p>
-<p><strong>参考答案</strong>：对 $\mathbf{A}$ 指定默认下三角 <code>UPLO='L'</code> 时，<code>eigh</code> 无视上三角的 $100$，把它当成 $\operatorname{diag}(1,2)$ 返回特征值 $(1,2)$ 与 $\mathbf{E}=\mathbf{I}$，代回原矩阵检验得 $\|\mathbf A-\operatorname{diag}(1,2)\|_F=100$。</p>
-<p>改用上三角 <code>UPLO='U'</code> 时，<code>eigh</code> 把左下角镜像补成 $100$，解特征方程 $(1-\lambda)(2-\lambda)-10000=0$ 返回 $1.5\pm\sqrt{10000.25}$（约 $-98.50125$ 与 $101.50125$），因酉阵右乘保持 Frobenius 范数，相对原输入 $\mathbf A$ 的残差仍高达 $100$。对复对角阵 $\mathbf D$，<code>eigh</code> 抹去对角线虚部返回 $(1,2)$，残差范数为 $\sqrt{5^2+(-3)^2}=\sqrt{34}\approx 5.831$。</p>
-<p>按 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html">NumPy <code>eigh</code> 官方文档</a>，<code>eigh</code> 仅读取 <code>UPLO</code> 选定的三角并忽略主对角线虚部。对估计互谱矩阵求分解前，应先按尺度与容差核验 $\|\hat{\mathbf{R}}-\hat{\mathbf{R}}^H\|_F$，再求谱并检验半正定性。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-13">
+<summary>查看思路提示与独立解答（卷三 · E16-13）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先回到「eigh 返回有限特征值能证明输入是协方差吗」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-13">solutions/exercises/ch16.md#e16-13</a></li>
+</ul>
+</details>
 <p><span id="e12-15" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e14-15" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e12-19" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e14-19" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e16-14"></a></p>
 <span id="sec-u-a87d89ce6d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0cf65b9988" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b4090abdbf" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-333ee075d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a9e3cd8d47" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2870269265" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b7c6ebe600">E16-14：已知对角噪声协方差怎样改变最小二乘与双通道音频输出？</h3>
 <p>（1）<strong>单快拍解析对角加权模型</strong>：本题承接<a href="01_problem-definition.html#e01-03">第 1 章 E01-03</a>，推广到矩阵 GLS 正交性与音频实算验证。在线性模型 $\vec{b}=\mathbf{A}x_*+\vec{n}$ 中，设 $\mathbf{A}=[1,1]^\top$、零均值噪声已知对角协方差 $\mathbf{C}=\operatorname{diag}(1,4)$。在单次读数 $\vec{b}=[0,2]^\top$ 上对比 OLS 与 WLS/GLS 估计值及残差正交性，并用配方证明权重 $(4/5,1/5)$ 在全体无偏线性估计中方差最小。</p>
@@ -2244,76 +2203,7 @@ n_1[n]&=0.03e[n]\cos(2\pi\cdot 3500n/16000),\\
 n_2[n]&=0.06e[n]\cos(2\pi\cdot 4000n/16000).
 \end{aligned}$$</p>
 <p>在稳定内窗 $\mathcal{W}=\{1600,\ldots,30399\}$（长 $N_{\mathcal{W}}=28800$ 点即 $1.8\ \mathrm{s}$）内，对比 OLS $(1/2,1/2)$、GLS $(4/5,1/5)$ 与反权 $(1/5,4/5)$ 的解析均方误差与导出 PCM16 实际读回误差。</p>
-<p><strong>参考答案</strong>：</p>
-<p><strong>第一步：解析 WLS 正交度量与 Gauss–Markov 最小方差证明。</strong> 对 $\vec{b}=[0,2]^\top$，OLS 等权平均给出 $\hat{x}_{\mathrm{OLS}}=1$。在 WLS 中代入 $\mathbf{C}^{-1}=\operatorname{diag}(1,1/4)$，先分别算出标量分母与分子：</p>
-<p>$$\begin{aligned}
-\mathbf{A}^H\mathbf{C}^{-1}\mathbf{A}
-&=[1,1]\begin{bmatrix}1&0\\0&1/4\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}
-=1+\frac{1}{4}=\frac{5}{4},\\
-\mathbf{A}^H\mathbf{C}^{-1}\vec{b}
-&=1\cdot 0+\frac{1}{4}\cdot 2=\frac{1}{2},
-\end{aligned}$$</p>
-<p>两式相除得 $\hat{x}_{\mathrm{WLS}}=(1/2)/(5/4)=2/5$；对一般观测 $\vec{b}=[b_1,b_2]^\top$ 则为 $\hat{x}_{\mathrm{WLS}}=\frac{4}{5}(b_1+\frac{1}{4}b_2)=\frac{4}{5}b_1+\frac{1}{5}b_2$，向更安静的第一通道倾斜。</p>
-<p>此时 WLS 残差为 $\hat{\vec r}_{\mathrm{WLS}}=\mathbf{A}\hat{x}_{\mathrm{WLS}}-\vec{b}=[2/5,-8/5]^\top$，在加权内积下有 $\mathbf{A}^H\mathbf{C}^{-1}\hat{\vec r}_{\mathrm{WLS}}=\frac{2}{5}-\frac{2}{5}=0$，加权代价为 $\frac{4}{25}+\frac{16}{25}=\frac{4}{5}$；而在普通欧氏内积下为 $-6/5$。相比之下，OLS 残差 $[1,-1]^\top$ 的加权代价更高，为 $1+\frac{1}{4}=\frac{5}{4}$。</p>
-<p>任意无偏复线性估计可写为 $\hat{x}(t)=t b_1+(1-t)b_2$（$t\in\mathbb{C}$）。利用 $|1-t|^2=1-2\operatorname{Re}t+|t|^2$ 展开其总体方差并提取公因子 $5$ 完成配方：</p>
-<p>$$\begin{aligned}
-V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
-&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)\\
-&=5|t|^2-8\operatorname{Re}t+4\\
-&=5\!\left(|t|^2-\frac{8}{5}\operatorname{Re}t+\frac{16}{25}\right)+\left(4-\frac{16}{5}\right)\\
-&=5\!\left|t-\frac{4}{5}\right|^2+\frac{4}{5}.
-\end{aligned}$$</p>
-<p>因平方项非负且仅在 $t=4/5$ 时为零，WLS 权重 $(4/5,1/5)$ 唯一取得最小总体方差 $4/5$，而 OLS（$t=1/2$）的方差为 $5/4$。</p>
-<p><strong>第二步：双通道稳态窗解析误差与 PCM16 读回对照。</strong> 在 $N_{\mathcal{W}}=28800$ 点稳态内窗中，$700$、$3500$ 与 $4000\ \mathrm{Hz}$ 恰含整数个周期且两两离散正交：目标功率 $P_s=0.2^2/2=0.02$，两路干扰功率分别为 $P_{n_1}=0.03^2/2=0.00045$ 与 $P_{n_2}=0.06^2/2=0.0018$（功率比 $1:4$）。在线性组合 $y[n]=w_1 x_1[n]+w_2 x_2[n]$（$w_1+w_2=1$）下，定义窗口 MSE 与无量纲 NMSE：</p>
-<p id="eq-16-4" class="equation-anchor">$$\begin{aligned}
-\mathrm{MSE}_{\mathcal{W}}
-&=\frac{1}{N_{\mathcal{W}}}\sum_{n\in\mathcal{W}}|y[n]-s[n]|^2,\\
-\mathrm{NMSE}_{\mathcal{W}}
-&=\frac{\sum_{n\in\mathcal{W}}|y[n]-s[n]|^2}
-{\sum_{n\in\mathcal{W}}|s[n]|^2}.
-\end{aligned}\tag{16-4}$$</p>
-<p>因目标相减抵消且两干扰频正交，解析 MSE 精确等于 $w_1^2 P_{n_1}+w_2^2 P_{n_2}$。五段 $16\ \mathrm{kHz}$ 合成音频（共同导出增益 $1$，完整参数与整数误差账本见<a href="weighted_audio/MANIFEST.json">独立清单</a>）的解析与读回对照如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 24（权重方案 / 误差均方逐项分解）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:66em">
-<thead>
-<tr>
-<th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">权重方案</th>
-<th scope="col" class="tutorial-short-column" style="--tutorial-column-width:18em">误差均方逐项分解</th>
-<th scope="col" style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">解析 MSE</th>
-<th scope="col" style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">实际 PCM MSE</th>
-<th scope="col" style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">解析 NMSE</th>
-<th scope="col" style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">实际 PCM NMSE</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:8em">OLS $(1/2,1/2)$</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:18em">$0.25(0.00045)+0.25(0.0018)$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">$5.6250\times 10^{-4}$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">$5.6250\times 10^{-4}$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">0.028125</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">0.028125</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:8em">GLS $(4/5,1/5)$</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:18em">$0.64(0.00045)+0.04(0.0018)$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">$3.6000\times 10^{-4}$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">$3.5997\times 10^{-4}$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">0.018000</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">0.017998</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:8em">反权 $(1/5,4/5)$</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:18em">$0.04(0.00045)+0.64(0.0018)$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">$1.1700\times 10^{-3}$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">$1.1700\times 10^{-3}$</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">0.058500</td>
-<td style="text-align: right;--tutorial-column-width:10em" class="tutorial-short-column">0.058497</td>
-</tr>
-</tbody>
-</table></div>
-<p>GLS 把高噪第 2 路的平方权重压低至 $0.04$，使 NMSE 从 OLS 的 $0.028125$ 降至 $0.018000$；反权把大权重压在高噪通道上，NMSE 恶化到 $0.058500$。这说明降噪收益源于<strong>权重与真实噪声协方差匹配</strong>，而非“不等权”本身；PCM16 读回的极微尾数差异来自 16 位定点舍入，不改变三者排序。</p>
-<p><a class="figure-original" tabindex="0" href="../figures/fig60_weighted_noise.png"><img alt="图60 不等噪声方差通道下的线性加权对比（OLS vs GLS）" src="../figures/fig60_weighted_noise.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>图 60 将解析计算与实际 PCM16 读回误差并排呈现：左子图 (a) 展示三种无失真方案的通道权重分配（每组两柱之和均为 $1$）；右子图 (b) 以绿色柱绘制稳态解析均方误差 $\mathrm{MSE}\times 10^{-4}$（依次为 $5.63$、$3.60$、$11.7$），叠加的白色菱形标记实际 PCM 读回值，两者高度重合。因参考干声功率 $P_s=0.02=1/50$，绝对 MSE 恰为 NMSE 的 $1/50$。五段试听音频如下（双通道输入左为 $x_1$、右为 $x_2$，试听前请调低音量）：</p>
+<p>配套试听（随仓合成 PCM，按顺序对听）：</p>
 <ul id="audio-weighted" data-audio-group="weighted">
 <li><a href="weighted_audio/weighted_target.wav">目标参考</a><audio class="audio-sample" controls preload="none" data-audio-group="weighted" aria-label="目标参考" src="weighted_audio/weighted_target.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="weighted_audio/weighted_array.wav">双通道输入</a><audio class="audio-sample" controls preload="none" data-audio-group="weighted" aria-label="双通道输入" src="weighted_audio/weighted_array.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -2321,93 +2211,34 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 <li><a href="weighted_audio/weighted_gls.wav">GLS 输出</a><audio class="audio-sample" controls preload="none" data-audio-group="weighted" aria-label="GLS 输出" src="weighted_audio/weighted_gls.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="weighted_audio/weighted_reversed.wav">反权输出</a><audio class="audio-sample" controls preload="none" data-audio-group="weighted" aria-label="反权输出" src="weighted_audio/weighted_reversed.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
-<p>复算与只读资产校验分别运行 <code>appendix_a_experiments</code> 与 <code>.venv/bin/python -m codes.chapters.appendix_a.examples.generate_weighted_audio --check</code>，核心合成逻辑见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/core/weighted_audio.py">加权噪声合成核心模块</a>。遇到通道间噪声相关的场景，则转入下一题的矩阵白化框架。</p>
+<p>各文件的生成参数与校验值见<a href="weighted_audio/MANIFEST.json">音频参数与校验清单</a>。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-14">
+<summary>查看思路提示与独立解答（卷三 · E16-14）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-14">solutions/exercises/ch16.md#e16-14</a></li>
+</ul>
+</details>
 <p><span id="e12-20" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e14-20" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e16-15"></a></p>
 <span id="sec-u-670d7ca59e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-97f33585ea" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-28d6db2836" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6f6ba9c2c8">E16-15：相关噪声为什么会产生负权重，白化后还须改变什么？</h3>
 <p>设两通道观测共享同一个未知确定性标量 $x_*$，线性模型为 $\vec{b}=\vec{a}x_*+\vec{n}$，其中 $\mathbf{A}=\vec{a}=[1,1]^\top$，零均值噪声 $\vec{n}$ 的真实空间协方差矩阵已知为</p>
 <p>$$\mathbf{C}=\begin{bmatrix}1&3/2\\3/2&4\end{bmatrix}.$$</p>
 <p>两通道噪声相关系数高达 $(3/2)/\sqrt{1\times 4}=3/4$；顺序主子式 $1>0$ 且行列式 $4-9/4=7/4>0$，故 $\mathbf{C}$ 严格正定并存在可逆 Cholesky 分解（无需高斯分布假设）。求线性无偏估计 $\hat{x}=\vec{h}^H\vec{b}$ 的最小方差权重，与 OLS 及对角加权对比；再用显式 Cholesky 白化复算，并检验漏变设计矩阵造成的偏差。</p>
-<p><strong>参考答案</strong>：</p>
-<p><strong>第一步：保留非对角相关项，手算完整 GLS 权重。</strong> 无偏条件要求 $\vec{h}^H\vec{a}=1$。记 $q_c=\vec a^H\mathbf C^{-1}\vec a$，由 §16.3.2 的 GLS 闭式解知最优权重为 $\vec h=\mathbf C^{-1}\vec a/q_c$。先由二阶伴随公式写出逆矩阵：</p>
-<p id="eq-16-5" class="equation-anchor">$$\mathbf{C}^{-1}=\frac{4}{7}
-\begin{bmatrix}4&-3/2\\-3/2&1\end{bmatrix}.\tag{16-5}$$</p>
-<p>右乘 $\vec{a}=[1,1]^\top$ 得 $\mathbf{C}^{-1}\vec{a}=[10/7,-2/7]^\top$，归一化分母 $\vec{a}^H\mathbf{C}^{-1}\vec{a}=10/7-2/7=8/7$，两者相除得到最优权重 $\vec{h}=[5/4,-1/4]^\top$。第二通道权重取负值 $-1/4$，而两权重之和 $5/4-1/4=1$ 依然保持目标无失真通过。</p>
-<p>为何负权重反而能降噪？按线性最小均方投影把 $n_2$ 投影到 $n_1$ 上，投影系数为 $\frac{\mathbb{E}[n_2 n_1^*]}{\mathbb{E}[|n_1|^2]}=\frac{C_{21}}{C_{11}}=\frac{3/2}{1}=\frac{3}{2}$，从而将第二路噪声正交分解为 $n_2=(3/2)n_1+\xi$，其中残差 $\xi=n_2-(3/2)n_1$ 满足 $\mathbb{E}[\xi n_1^*]=C_{21}-\frac{3}{2}C_{11}=0$、残差功率 $\mathbb{E}[|\xi|^2]=4-9/4=7/4$。代入输出噪声得 $(5/4)n_1-(1/4)n_2=(7/8)n_1-(1/4)\xi$，部分共模相关噪声被相减抵消，总功率仅剩 $(7/8)^2(1)+(1/4)^2(7/4)=7/8$。这表明线性滤波权重可取负值或大于 $1$，不能套用 $[0,1]$ 掩码直觉。</p>
-<p><strong>第二步：在同一真实协方差 $\mathbf{C}$ 下横向核算方差。</strong> 对任意无偏权重 $\vec{h}$，误差为 $\vec{h}^H\vec{n}$，真实总体方差必须统一用完整 $\vec{h}^H\mathbf{C}\vec{h}$ 评估：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 25（方案 / 原观测的有效权重）" aria-description="可横向滚动"><table>
-<thead>
-<tr>
-<th scope="col">方案</th>
-<th scope="col">原观测的有效权重</th>
-<th scope="col" style="text-align: right;">目标响应</th>
-<th scope="col" style="text-align: right;">真实误差方差</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OLS</td>
-<td>$[1/2,1/2]^\top$</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">$2$</td>
-</tr>
-<tr>
-<td>只使用对角方差</td>
-<td>$[4/5,1/5]^\top$</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">$32/25=1.28$</td>
-</tr>
-<tr>
-<td>完整协方差 GLS</td>
-<td>$[5/4,-1/4]^\top$</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">$7/8=0.875$</td>
-</tr>
-</tbody>
-</table></div>
-<p>逐行核对第四列二次型：OLS 为 $0.25(1)+0.25(4)+2(0.25)(1.5)=2$；只看对角方差为 $(16+4+12)/25=1.28$；完整 GLS 虽使自身功率和升至 $29/16$，但异号权重带来负交叉功率 $-15/16$，总方差降至 $14/16=0.875$。</p>
-<p><strong>第三步：复数域配方证明全局唯一最优。</strong> 令 $\vec{h}=[t,1-t]^\top$（$t\in\mathbb{C}$），代入真实误差方差 $V(t)=|t|^2+4|1-t|^2+3\operatorname{Re}\{t^*(1-t)\}$。将第二项展开为 $4(1-2\operatorname{Re}t+|t|^2)$，并利用 $\operatorname{Re}(t^*)=\operatorname{Re}t$ 把第三项化为 $3(\operatorname{Re}t-|t|^2)$，再合并同类项并提取公因子 $2$ 配方：</p>
-<p id="eq-16-6" class="equation-anchor">$$\begin{aligned}
-V(t)&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)+3\bigl(\operatorname{Re}t-|t|^2\bigr)\\
-&=2|t|^2-5\operatorname{Re}t+4\\
-&=2\!\left(|t|^2-\frac{5}{2}\operatorname{Re}t+\frac{25}{16}\right)+\left(4-\frac{25}{8}\right)\\
-&=2\!\left|t-\frac{5}{4}\right|^2+\frac{7}{8}.
-\end{aligned}\tag{16-6}$$</p>
-<p>由于 $2|t-5/4|^2\geq 0$ 且仅在 $t=5/4$ 时取零，$[5/4,-1/4]^\top$ 唯一达到全体复线性无偏估计器的最低方差 $7/8$。</p>
-<p><strong>第四步：用 Cholesky 白化路线复算。</strong> 设下三角因子 $\mathbf{L}=\begin{bmatrix}l_{11}&0\\l_{21}&l_{22}\end{bmatrix}$（$l_{11},l_{22}>0$），由 $\mathbf{L}\mathbf{L}^H=\mathbf{C}$ 逐元求解：左上角 $l_{11}^2=1$ 得 $l_{11}=1$，左下角 $l_{21}l_{11}=3/2$ 得 $l_{21}=3/2$，右下角 $l_{21}^2+l_{22}^2=4$ 得 $l_{22}=\sqrt{4-9/4}=\sqrt{7}/2$。</p>
-<p>再对二阶下三角阵 $\mathbf{L}$（$\det\mathbf{L}=\sqrt{7}/2$）求逆，得到白化矩阵 $\mathbf{W}=\mathbf{L}^{-1}$：</p>
-<p id="eq-16-7" class="equation-anchor">$$\begin{aligned}
-\mathbf{L}&=\begin{bmatrix}1&0\\3/2&\sqrt{7}/2\end{bmatrix},\\
-\mathbf W&=\frac{2}{\sqrt{7}}\begin{bmatrix}
-\sqrt{7}/2&0\\-3/2&1
-\end{bmatrix}
-=\frac{1}{\sqrt{7}}\begin{bmatrix}
-\sqrt{7}&0\\-3&2
-\end{bmatrix}.
-\end{aligned}\tag{16-7}$$</p>
-<p>下三角阵 $\mathbf{W}$ 虽非厄米阵，但满足 $\mathbf{W}\mathbf{C}\mathbf{W}^H=\mathbf{I}$。将设计列与观测同步左乘 $\mathbf{W}$ 得白化模型 $\vec{b}'=\vec{a}'x_*+\vec{n}'$，其中 $\mathbb{E}[\vec{n}'\vec{n}'^H]=\mathbf{I}$（与 <a href="https://netlib.org/lapack/lug/node28.html">LAPACK 广义线性模型文档</a>一致），白化设计列为 $\vec{a}'=\mathbf{W}\vec{a}=\frac{1}{\sqrt{7}}[\sqrt{7},\,-3+2]^\top=[1,\,-1/\sqrt{7}]^\top$。</p>
-<p>在白化空间解普通最小二乘：算得 $\vec{a}'^H\vec{a}'=1+1/7=8/7$，白化权重 $\vec h'=\vec a'/(8/7)=[7/8,\,-\sqrt{7}/8]^\top$。再由 $\mathbf{W}^H$ 折算回原坐标：</p>
-<p>$$\mathbf{W}^H\vec{h}'
-=\frac{1}{\sqrt{7}}\begin{bmatrix}\sqrt{7}&-3\\0&2\end{bmatrix}
-\begin{bmatrix}7/8\\-\sqrt{7}/8\end{bmatrix}
-=\begin{bmatrix}7/8+3/8\\-2/8\end{bmatrix}
-=\begin{bmatrix}5/4\\-1/4\end{bmatrix},$$</p>
-<p>与第一步的直接 GLS 解完全一致。</p>
-<p><strong>第五步：检验“只白化观测、漏变设计矩阵”的有偏衰减。</strong> 若把观测换成 $\mathbf{W}\vec{b}$ 却沿用旧设计列 $[1,1]^\top$ 做等权平均 $\vec{h}'_{\mathrm{wrong}}=[1/2,1/2]^\top$，折算回原坐标的权重 $\vec h_{\mathrm{wrong}}=\mathbf W^H[1/2,1/2]^\top=[(1-3/\sqrt{7})/2,\ 1/\sqrt{7}]^\top$，真实目标响应跌落为</p>
-<p id="eq-16-8" class="equation-anchor">$$\begin{aligned}
-H_{\mathrm{wrong}}&=\vec{h}_{\mathrm{wrong}}^H\vec{a},\\
-&=\frac{1-1/\sqrt{7}}{2},\\
-&\approx0.3110177635.
-\end{aligned}\tag{16-8}$$</p>
-<p>此时程序无任何报错，噪声确实被白化，但目标幅度被静默衰减近七成。代入单次读数 $\vec{b}=[0,2]^\top$，OLS、对角加权与完整 GLS 分别输出 $1$、$2/5$ 与 $-1/2$（$-1/2$ 为带噪参数估计值），而漏变设计列的错误链路给出 $2/\sqrt{7}\approx 0.7559$。</p>
-<p>完整复算见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py">附录 A 配套实验脚本</a>中的 <code>correlated_gls_demo()</code>。实测阵列中若协方差或通道增益存在误差，过大的正负相消权重会放大失配，这正是第 5 章需配合对角加载约束白噪声增益的物理原因。</p>
+<details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-15">
+<summary>查看思路提示与独立解答（卷三 · E16-15）</summary>
+<ul>
+<li><strong>思考切入点</strong>：先写出加权最小二乘正规方程与噪声协方差白化矩阵，再核对白化后导向矢量的同步变换。</li>
+<li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch16.html#e16-15">solutions/exercises/ch16.md#e16-15</a></li>
+</ul>
+</details>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 4 张（图43、图44、图60、图177） ｜ <a href="index.html">回首页</a></p>
+<p>📄 本篇信息：配图 1 张（图177） ｜ <a href="index.html">回首页</a></p>
 </blockquote><div class="pn"><span><a href="15_target-extraction-diarization.html">← 上一篇</a></span><span><a href="17_appendix-guide.html">下一篇 →</a></span></div>
-<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">6 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-16-1">16.1 符号表</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-16-2">16.2 术语词典</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e2e1cb6329">信号与数学基础</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6c0ad368cf">房间声学</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e6ba229b05">自适应滤波、增强与分离</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-41074552da">波束形成与阵列度量</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-96e1b618cb">声学成像与空间分析</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9dd3091211">定位与追踪</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-91410707a4">系统与硬件</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-16-3">16.3 常用数学与数值速查卡</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-16-3-1">16.3.1 分贝与声学量纲速查卡</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-16-3-2">16.3.2 复矩阵与 Wirtinger 恒等式速查卡</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-16-3-3">16.3.3 正则化、伪逆与条件数量纲速查卡</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-16-3-4">16.3.4 NumPy / SciPy 数值陷阱速查卡</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-16-4">16.4 计算练习</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e16-01","e16-01"],["e16-02","e16-02"],["e16-03","e16-03"],["e16-04","e16-04"],["e16-05","e16-05"],["e16-06","e16-06"],["e16-07","e16-07"],["e16-08","e16-08"],["e16-09","e16-09"],["e16-10","e16-10"],["e16-11","e16-11"],["e16-12","e16-12"],["e16-13","e16-13"],["e16-14","e16-14"],["e16-15","e16-15"],["eq-16-1","eq-16-1"],["eq-16-2","eq-16-2"],["eq-16-3","eq-16-3"],["eq-16-4","eq-16-4"],["eq-16-5","eq-16-5"],["eq-16-6","eq-16-6"],["eq-16-7","eq-16-7"],["eq-16-8","eq-16-8"],["sec-16-1","sec-16-1"],["sec-16-2","sec-16-2"],["sec-16-3","sec-16-3"],["sec-16-3-1","sec-16-3-1"],["sec-16-3-2","sec-16-3-2"],["sec-16-3-3","sec-16-3-3"],["sec-16-3-4","sec-16-3-4"],["sec-16-4","sec-16-4"],["sec-u-0b918e5d39","sec-u-e96fc9c3c3"],["sec-u-1a278edffc","sec-u-f3eb33ebcb"],["sec-u-1f33bf7dc5","sec-u-0fee3d139b"],["sec-u-261df26518","sec-u-1a61d88b48"],["sec-u-338771a699","sec-u-5ebff342ec"],["sec-u-3d79b5e440","sec-u-1ee59e54ab"],["sec-u-41074552da","sec-u-ee34ad8ef1"],["sec-u-6c0ad368cf","sec-u-c257fe894c"],["sec-u-6f6ba9c2c8","sec-u-8c7fefbf12"],["sec-u-76145f9ed0","sec-u-3202181de2"],["sec-u-7b35821392","sec-u-9feae89968"],["sec-u-8fee69c59c","sec-u-bb3c088d3d"],["sec-u-91410707a4","sec-u-ac6c1be44a"],["sec-u-96e1b618cb","sec-u-51360a33cd"],["sec-u-9dd3091211","sec-u-765fc1d910"],["sec-u-a2ed8e6072","sec-u-e73e3064c3"],["sec-u-b15397190b","sec-u-77678bba99"],["sec-u-b7c6ebe600","sec-u-41bb59e1c3"],["sec-u-e2e1cb6329","sec-u-8aca0914bd"],["sec-u-e6ba229b05","sec-u-404612cf08"],["sec-u-e77b562c1e","sec-u-320761876c"],["sec-u-ee4c3e8f61","sec-u-a6676aa782"],["sec-u-fc346cf32d","sec-u-17c601a0fe"]]);
+  const peerFragments = new Map([["e16-01","e16-01"],["e16-02","e16-02"],["e16-03","e16-03"],["e16-04","e16-04"],["e16-05","e16-05"],["e16-06","e16-06"],["e16-07","e16-07"],["e16-08","e16-08"],["e16-09","e16-09"],["e16-10","e16-10"],["e16-11","e16-11"],["e16-12","e16-12"],["e16-13","e16-13"],["e16-14","e16-14"],["e16-15","e16-15"],["eq-16-1","eq-16-1"],["eq-16-2","eq-16-2"],["eq-16-3","eq-16-3"],["sec-16-1","sec-16-1"],["sec-16-2","sec-16-2"],["sec-16-3","sec-16-3"],["sec-16-3-1","sec-16-3-1"],["sec-16-3-2","sec-16-3-2"],["sec-16-3-3","sec-16-3-3"],["sec-16-3-4","sec-16-3-4"],["sec-16-4","sec-16-4"],["sec-u-0b918e5d39","sec-u-95888c40b9"],["sec-u-1a278edffc","sec-u-1301e34e9a"],["sec-u-1f33bf7dc5","sec-u-aa0661a61f"],["sec-u-261df26518","sec-u-f87048cdd2"],["sec-u-338771a699","sec-u-c102362f56"],["sec-u-3d79b5e440","sec-u-9b060e78e5"],["sec-u-41074552da","sec-u-ee34ad8ef1"],["sec-u-6c0ad368cf","sec-u-c257fe894c"],["sec-u-6f6ba9c2c8","sec-u-1bd036709a"],["sec-u-76145f9ed0","sec-u-c46c1467f2"],["sec-u-7b35821392","sec-u-a27cb104b0"],["sec-u-8fee69c59c","sec-u-d3b6c0607d"],["sec-u-91410707a4","sec-u-ac6c1be44a"],["sec-u-96e1b618cb","sec-u-51360a33cd"],["sec-u-9dd3091211","sec-u-765fc1d910"],["sec-u-a2ed8e6072","sec-u-69c7b6fe2d"],["sec-u-b15397190b","sec-u-492f115d63"],["sec-u-b7c6ebe600","sec-u-1dab25e101"],["sec-u-e2e1cb6329","sec-u-0836b099b8"],["sec-u-e6ba229b05","sec-u-404612cf08"],["sec-u-e77b562c1e","sec-u-320761876c"],["sec-u-ee4c3e8f61","sec-u-f2d67337cd"],["sec-u-fc346cf32d","sec-u-f837e2a2fe"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

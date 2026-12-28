@@ -1,0 +1,847 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="deep-dives/doa-bf-advanced" data-asset-prefix="../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Coarrays, Wideband/Sparse DOA, CRLB &amp; Robust BF: This handbook collects the advanced derivations supporting Chapters 3, 4, and 5. It covers nested and coprime…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Coarrays, Wideband/Sparse DOA, CRLB & Robust BF · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="deep-dives/doa-bf-advanced" data-asset-prefix="../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Coarrays, Wideband/Sparse DOA, CRLB & Robust BF</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/deep-dives/doa-bf-advanced.html" data-lang-peer="../../site/deep-dives/doa-bf-advanced.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="index.html">Advanced Deep Dives & Math Toolbox Index</a></div>
+<div class="chap"><a href="math-toolbox.html">Unified Mathematical Toolbox</a></div>
+<div class="chap"><a href="aec-advanced-filters.html">Advanced AEC & PBFDKF</a></div>
+<div class="chap cur" aria-current="page">Coarrays, Wideband/Sparse DOA, CRLB & Robust BF</div>
+<ul>
+<li><a href="doa-bf-advanced.html#sec-u-705353047c">1. Sparse Arrays and Nested/Coprime Difference Coarrays</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-1-1">1.1 Closed-Form Sparse Constructions and Degrees of Freedom</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-1-2">1.2 Khatri–Rao Coarray Model and 3-Mic to 4-Mic Hand Calculation</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-1-3">1.3 Coarray Spatial Smoothing vs Harmonic Nested Subarrays</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-68dbd4456b">2. Wideband Subspace Focusing (CSSM / RSS / WAVES / TOPS) and Direct-Path Screening</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-2-1">2.1 CSSM Focusing and RSS Unitary Procrustes Proof</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-2-2">2.2 WAVES and Initial-Free TOPS Orthogonality Test</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-2-3">2.3 Direct-Path Screening in Reverberation: DPD, DP-RTF, and Blind $\mathrm{CDR}_{\mathrm{nodir}}$</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-db9e0f2d69">3. Sparse Recovery, Gridless Methods (ANM / FRIDA), and Neural SELD</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-3-1">3.1 Overcomplete Dictionaries and Sparse Bayesian Learning (SBL)</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-3-2">3.2 Gridless Continuous Recovery: FRIDA and Atomic Norm Minimization (ANM)</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-3-3">3.3 Neural SELD Milestones and DCASE 2023–2026 Output Contracts</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-2abccc7b0f">4. Narrowband ULA and Wideband Knapp–Carter CRLB Proofs</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-4-1">4.1 Narrowband ULA Deterministic Single-Source CRLB</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-4-2">4.2 Wideband Two-Channel Knapp–Carter CRLB</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-1e9faa1e5b">5. Robust Beamforming: Cox KKT, Worst-Case SOCP / RCB, and Wideband FIB</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-5-1">5.1 Cox KKT Duality: WNG Constraint Equals Diagonally Loaded MVDR</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-5-2">5.2 Worst-Case Norm-Ball SOCP, Robust Capon (RCB), and Covariance Reconstruction</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-5-3">5.3 Wideband Frequency-Invariant Beamforming (FIB) and Low-Frequency Limit</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-eb1a60d5bc">Primary References</a></li>
+</ul>
+<div class="chap"><a href="separation-tracking-advanced.html">Advanced Dereverberation, Separation & Tracking</a></div>
+<div class="chap"><a href="../solutions/index.html">Standalone Solutions & Cheatsheet</a></div>
+<div class="chap"><a href="../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="doa-bf-advanced.html#sec-u-705353047c">1. Sparse Arrays and Nested/Coprime Difference Coarrays</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-1-1">1.1 Closed-Form Sparse Constructions and Degrees of Freedom</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-1-2">1.2 Khatri–Rao Coarray Model and 3-Mic to 4-Mic Hand Calculation</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-1-3">1.3 Coarray Spatial Smoothing vs Harmonic Nested Subarrays</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-68dbd4456b">2. Wideband Subspace Focusing (CSSM / RSS / WAVES / TOPS) and Direct-Path Screening</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-2-1">2.1 CSSM Focusing and RSS Unitary Procrustes Proof</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-2-2">2.2 WAVES and Initial-Free TOPS Orthogonality Test</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-2-3">2.3 Direct-Path Screening in Reverberation: DPD, DP-RTF, and Blind $\mathrm{CDR}_{\mathrm{nodir}}$</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-db9e0f2d69">3. Sparse Recovery, Gridless Methods (ANM / FRIDA), and Neural SELD</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-3-1">3.1 Overcomplete Dictionaries and Sparse Bayesian Learning (SBL)</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-3-2">3.2 Gridless Continuous Recovery: FRIDA and Atomic Norm Minimization (ANM)</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-3-3">3.3 Neural SELD Milestones and DCASE 2023–2026 Output Contracts</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-2abccc7b0f">4. Narrowband ULA and Wideband Knapp–Carter CRLB Proofs</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-4-1">4.1 Narrowband ULA Deterministic Single-Source CRLB</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-4-2">4.2 Wideband Two-Channel Knapp–Carter CRLB</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-1e9faa1e5b">5. Robust Beamforming: Cox KKT, Worst-Case SOCP / RCB, and Wideband FIB</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-5-1">5.1 Cox KKT Duality: WNG Constraint Equals Diagonally Loaded MVDR</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-5-2">5.2 Worst-Case Norm-Ball SOCP, Robust Capon (RCB), and Covariance Reconstruction</a></li>
+<li>&nbsp;&nbsp;<a href="doa-bf-advanced.html#sec-5-3">5.3 Wideband Frequency-Invariant Beamforming (FIB) and Low-Frequency Limit</a></li>
+<li><a href="doa-bf-advanced.html#sec-u-eb1a60d5bc">Primary References</a></li>
+</ul></nav></details>
+<blockquote>
+<p><strong>Layer 2 Advanced Deep Dive</strong> | <a href="index.html">Deep-Dives Overview</a> | <a href="math-toolbox.html">Unified Mathematical Toolbox</a></p>
+</blockquote>
+<hr />
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="advanced-coarrays-widebandsparse-doa-crlb-and-robust-beamforming" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-c599ec4f27">Advanced Coarrays, Wideband/Sparse DOA, CRLB, and Robust Beamforming</h1>
+<p>This handbook collects the advanced derivations supporting Chapters 3, 4, and 5. It covers nested and coprime difference coarrays, wideband subspace focusing (CSSM, RSS, WAVES, and TOPS) plus direct-path screening, sparse and gridless localization (SBL, FRIDA, and ANM) with neural SELD evolution, narrowband ULA and wideband Knapp–Carter Cramér–Rao lower bounds (CRLB), and robust beamforming via Cox KKT duality, worst-case norm-ball SOCP/RCB, and frequency-invariant beamforming (FIB). Supporting lemmas appear in the <a href="math-toolbox.html">Unified Mathematical Toolbox</a>.</p>
+<hr />
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="1-sparse-arrays-and-nestedcoprime-difference-coarrays" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-705353047c">1. Sparse Arrays and Nested/Coprime Difference Coarrays</h2>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="11-closed-form-sparse-constructions-and-degrees-of-freedom" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1">1.1 Closed-Form Sparse Constructions and Degrees of Freedom</h3>
+<p>On a half-wavelength grid $d_0 = \lambda/2$, spatial covariance entries $R_{ij} = \mathbb{E}[X_i X_j^*]$ for uncorrelated far-field sources depend only on pairwise differences $p_i - p_j$. Collecting unique lags yields the <strong>difference coarray</strong>. If a hole-free central segment spans $[-L, L]$ ($2L+1$ lags), spatial smoothing builds an $(L+1)\times(L+1)$ positive-semidefinite virtual covariance capable of resolving up to $L$ uncorrelated sources.</p>
+<p>Unlike minimum-redundancy arrays (MRA, <a href="https://doi.org/10.1109/TAP.1968.1139138">Moffet, 1968</a>), which require combinatorial search, two-level nested arrays (<a href="https://doi.org/10.1109/TSP.2010.2049264">Pal &amp; Vaidyanathan, 2010</a>) and coprime arrays (<a href="https://doi.org/10.1109/TSP.2010.2089682">Vaidyanathan &amp; Pal, 2011</a>) have closed-form constructions (with $N_1, N_2 \ge 1$ for nested subarrays and coprime integers $\gcd(M_1, M_2)=1, 1 \lt  M_1 \lt  M_2$):</p>
+<p>$$\begin{aligned}
+\text{Two-level nested:}\quad & S_1=\{0,\dots,N_1-1\},\quad S_2=\{m(N_1+1)-1\}_{m=1}^{N_2},\\
+& M=N_1+N_2,\qquad L=N_2(N_1+1)-1,\\
+\text{Prototype coprime:}\quad & S_p=\{mM_2\}_{m=0}^{M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\quad M=M_1+M_2-1,\quad L_p=M_1+M_2-1,\\
+\text{Extended coprime:}\quad & S_e=\{mM_2\}_{m=0}^{2M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\quad M_e=2M_1+M_2-1,\quad L_e=M_1M_2+M_1-1.
+\end{aligned}\tag{B-1}$$</p>
+<p><strong>Why nested arrays reach $O(M^2)$ contiguous lags</strong>: Differences between coarse outer ticks $m(N_1+1)-1 \in S_2$ and fine inner ticks $r \in S_1$ fill every residue $\{1,\dots,N_1\}$ modulo $N_1+1$, while outer-outer differences fill every multiple of $N_1+1$. Setting $N_1 = N_2 = M/2$ achieves $L = M^2/4 + M/2 - 1$ (for $M=6$, $\{0,1,2,3,7,11\}$ yields $L=11$ and a $12\times 12$ virtual array).</p>
+<p><strong>First hole in prototype coprime arrays</strong>: By Bézout's identity, unbounded differences $nM_1 - mM_2$ generate all integers. Within $0 \le m \lt  M_1$ and $0 \le n \lt  M_2$, forming $M_1 + M_2$ forces $(n-1)M_1 = (m+1)M_2$, whose smallest coprime solution $n = M_2 + 1$ exceeds the subarray length. Thus holes appear at $\pm(M_1 + M_2)$ (for $(3,4)$, $\{0,3,4,6,8,9\}$ has holes at $\pm 7$). Doubling the first subarray to $2M_1$ sensors fills the gap ($16 - 9 = 7$) and extends the hole-free segment to $L_e = M_1M_2 + M_1 - 1$.</p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="12-khatrirao-coarray-model-and-3-mic-to-4-mic-hand-calculation" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-2">1.2 Khatri–Rao Coarray Model and 3-Mic to 4-Mic Hand Calculation</h3>
+<p>For $K$ uncorrelated sources with powers $P_k > 0$ and white noise $\sigma_v^2$, column-major vectorization (<a href="math-toolbox.html#card-m07">Math Card M-07</a>) gives the virtual coarray observation model and lag averaging:</p>
+<p>$$\operatorname{vec}(\mathbf R_{xx}) = (\mathbf A^* \diamond \mathbf A)\vec p + \sigma_v^2\operatorname{vec}(\mathbf I_M),\qquad
+\hat r[\ell] = \frac{1}{N_\ell}\sum_{(i,j):\,p_i - p_j = \ell}\hat R_{ij}.\tag{B-2}$$</p>
+<p><strong>Hand calculation ($M=3$ sparse array $\{0, 1, 3\}$ resolving $K=3 > M-1=2$ sources)</strong>:
+Take two unit-power uncorrelated sources at $\theta_1=0^\circ$ ($\vec a_1=[1,1,1]^\top$) and $\theta_2=+30^\circ$ ($\vec a_2=[1,\mathrm{j},-\mathrm{j}]^\top$) with $\sigma_v^2=0.1$. The physical covariance is:</p>
+<p>$$\mathbf R_{xx} = \begin{bmatrix}2.1 & 1-\mathrm{j} & 1+\mathrm{j}\\ 1+\mathrm{j} & 2.1 & 0\\ 1-\mathrm{j} & 0 & 2.1\end{bmatrix}.$$</p>
+<p>Indexing strictly by row position minus column position ($\ell = p_i - p_j$, so $\ell=+1$ reads $R_{10}$) yields $r[0]=2.1, r[1]=1+\mathrm{j}, r[2]=0, r[3]=1-\mathrm{j}$, forming the $4\times 4$ virtual Toeplitz matrix $T_{\alpha\beta} = r[\alpha-\beta] = \vec v_1\vec v_1^H + \vec v_2\vec v_2^H + 0.1\mathbf I_4$. Adding a third uncorrelated source at $\theta_3=-30^\circ$ ($\vec a_3=[1,-\mathrm{j},\mathrm{j}]^\top$) exhausts the $3\times 3$ physical noise subspace, yet the $4\times 4$ virtual matrix ($r[0]=3.1, r[\pm 1]=1, r[\pm 2]=-1, r[\pm 3]=1$) cleanly separates three signal eigenvalues $4.1$ from noise eigenvalue $0.1$ (eigenvector $[1,-1,1,-1]^\top$).</p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="13-coarray-spatial-smoothing-vs-harmonic-nested-subarrays" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-3">1.3 Coarray Spatial Smoothing vs Harmonic Nested Subarrays</h3>
+<p>Direct sample-lag Toeplitz matrices need not be positive semidefinite, and single-snapshot outer products $\vec z\vec z^H$ collapse to rank 1. <strong>Coarray spatial smoothing</strong> (<a href="https://doi.org/10.1109/TSP.2010.2049264">Pal &amp; Vaidyanathan, 2010</a>) averages outer products of the $L+1$ columns of $\mathbf T$, restoring both signal rank and Hermitian positive semidefiniteness:</p>
+<p>$$\mathbf R_{\mathrm{ss}} = \frac{1}{L+1}\sum_{q=0}^{L}\vec t_q\vec t_q^H = \frac{1}{L+1}\mathbf T\mathbf T^H \succeq \mathbf 0.$$</p>
+<p><strong>Boundaries</strong>: Strong coherent room reflections violate the equal-lag assumption in Eq. (B-2). Also distinguish narrowband Pal–Vaidyanathan coarrays from wideband <strong>harmonic nested subarrays</strong> (octave-spaced subarrays sharing center sensors, such as $d=2,4,8\ \mathrm{cm}$ with 9 physical mics to preserve beamwidth across octaves).</p>
+<hr />
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="2-wideband-subspace-focusing-cssm--rss--waves--tops-and-direct-path-screening" class="anchor-alias" aria-hidden="true"></span><span id="2-wideband-subspace-focusing-cssm-rss-waves-tops-and-direct-path-screening" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-68dbd4456b">2. Wideband Subspace Focusing (CSSM / RSS / WAVES / TOPS) and Direct-Path Screening</h2>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="21-cssm-focusing-and-rss-unitary-procrustes-proof" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 CSSM Focusing and RSS Unitary Procrustes Proof</h3>
+<p>Speech spans several kilohertz, so steering vectors vary across frequency bins $f_j$. <strong>Coherent Signal-Subspace Method (CSSM)</strong> (<a href="https://doi.org/10.1109/TASSP.1985.1164667">Wang &amp; Kaveh, 1985</a>) aligns manifolds via focusing matrices $\mathbf T_j\mathbf A_j \approx \mathbf A_0$ before averaging covariances across $J$ bins:</p>
+<p>$$\mathbf R_{xx,f} = \frac{1}{J}\sum_{j=1}^J \mathbf T_j\mathbf R_{xx}(f_j)\mathbf T_j^H = \frac{1}{J}\sum_{j=1}^J \widetilde{\mathbf A}_j\mathbf R_{ss,j}\widetilde{\mathbf A}_j^H + \frac{1}{J}\sum_{j=1}^J \sigma_j^2\mathbf T_j\mathbf T_j^H.\tag{B-3}$$</p>
+<p>Non-unitary focusing ($\mathbf T_j\mathbf T_j^H \neq \mathbf I_M$) colors isotropic white noise. For example, taking $\mathbf T_1 = \mathbf I_2$ and $\mathbf T_2 = \begin{bmatrix}2&-1\\-1&2\end{bmatrix}$ amplifies the orthogonal noise axis to power $5$ (above target power $3$), causing standard eigendecomposition to pick the noise axis as the dominant source.</p>
+<p><strong>RSS Unitary Focusing Proof</strong> (<a href="https://doi.org/10.1109/29.1655">Hung &amp; Kaveh, 1988</a>): Minimizing $\|\mathbf A_0 - \mathbf T_j\mathbf A_j\|_F^2$ under $\mathbf T_j\mathbf T_j^H = \mathbf I_M$ eliminates $\|\mathbf T_j\mathbf A_j\|_F^2 = \|\mathbf A_j\|_F^2$ and reduces to maximizing $\operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf A_j\mathbf A_0^H)$. With SVD $\mathbf A(f_j)\mathbf A^H(f_0) = \mathbf U\boldsymbol\Sigma\mathbf V^H$ and unitary $\mathbf Z = \mathbf V^H\mathbf T_j\mathbf U$ ($\operatorname{Re}(Z_{ii}) \le 1$):</p>
+<p>$$\operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf U\boldsymbol\Sigma\mathbf V^H) = \sum_{i=1}^M \sigma_i\operatorname{Re}(Z_{ii}) \le \sum_{i=1}^M \sigma_i.$$</p>
+<p>Equality holds at $\mathbf Z = \mathbf I_M$, giving $\mathbf T_j = \mathbf V\mathbf U^H$ (note the order $\mathbf V\mathbf U^H$). Unitary focusing preserves white noise while using frequency-dependent multipath phase shifts $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ to restore coherent source rank.</p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="22-waves-and-initial-free-tops-orthogonality-test" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 WAVES and Initial-Free TOPS Orthogonality Test</h3>
+<p><strong>WAVES</strong> (<a href="https://doi.org/10.1109/78.950774">Di Claudio &amp; Parisi, 2001</a>) concatenates SNR-weighted focused signal subspaces across bins before a joint SVD.</p>
+<p><strong>TOPS (Test of Orthogonality of Projected Subspaces)</strong> (<a href="https://doi.org/10.1109/TSP.2006.872581">Yoon, Kaplan &amp; McClellan, 2006</a>) avoids preliminary coarse DOA focusing. Using diagonal phase shift $\boldsymbol\Phi(\Delta f_j, \theta) = \operatorname{diag}\bigl(e^{-\mathrm{j}2\pi(f_j-f_0)\tau_{m1}(\theta)}\bigr)$, project the reference signal subspace $\mathbf E_s(f_0)$ to each bin as $\mathbf U_j(\theta) = \boldsymbol\Phi(\Delta f_j, \theta)\mathbf E_s(f_0)$ and stack the $K\times(J-1)(M-K)$ orthogonality test matrix:</p>
+<p>$$\mathbf D(\theta) = \Bigl[\mathbf U_1^H(\theta)\mathbf E_n(f_1),\;\ldots,\;\mathbf U_{J-1}^H(\theta)\mathbf E_n(f_{J-1})\Bigr],\qquad P_{\mathrm{TOPS}}(\theta) = \frac{1}{\sigma_{\min}(\mathbf D(\theta))}.\tag{B-4}$$</p>
+<p><strong>Rank-drop proof</strong>: Because $\mathbf E_s(f_0) = \mathbf A(f_0)\mathbf T$, the frequency-independent vector $\vec v_k = \mathbf T^{-1}\vec e_k$ satisfies $\mathbf E_s(f_0)\vec v_k = \vec a(f_0, \theta_k)$. Multiplying by $\boldsymbol\Phi(\Delta f_j, \theta_k)$ yields $\mathbf U_j(\theta_k)\vec v_k = \vec a(f_j, \theta_k) \perp \mathbf E_n(f_j)$ for all $j$, so $\vec v_k^H\mathbf D(\theta_k) = \vec 0^\top$ and $\sigma_{\min}(\mathbf D(\theta_k)) = 0$. Full row rank requires $(J-1)(M-K) \ge K$, and spacing must stay below half-wavelength at the highest active bin to avoid $2\pi$ aliasing.</p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="23-direct-path-screening-in-reverberation-dpd-dp-rtf-and-blind-mathrmcdr_mathrmnodir" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-3">2.3 Direct-Path Screening in Reverberation: DPD, DP-RTF, and Blind $\mathrm{CDR}_{\mathrm{nodir}}$</h3>
+<p>Single-bin rank 1 does not prove direct-path dominance because a direct wave plus one coherent reflection still forms a rank-1 outer product. Three reverberation-robust screens are widely used:</p>
+<ol>
+<li><strong>Direct-Path Dominance (DPD)</strong> (<a href="https://doi.org/10.1109/TASLP.2014.2337846">Nadiri &amp; Rafaely, 2014</a>; fast variant <a href="https://doi.org/10.1016/j.sigpro.2017.08.010">Rafaely &amp; Alhaiany, 2018</a>): Smooth spherical-harmonic covariances over local time-frequency patches and select bins with high top-two singular-value ratios.</li>
+<li><strong>Direct-Path Relative Transfer Function (DP-RTF)</strong> (<a href="https://www.gipsa-lab.grenoble-inp.fr/~laurent.girin/papers/Li_et_al_TASLP_2016.pdf">Li et al., 2016</a>): Using cross-frame CTF commutativity $(a*y)_p = (b*x)_p$ eliminates unknown source $s_p$; for two taps ($Q=2$), $y_p = [x_p, x_{p-1}, y_{p-1}]\vec g$ yields direct ratio $g_0 = b_0/a_0$.</li>
+<li><strong>Direction-Independent Coherent-to-Diffuse Ratio ($\mathrm{CDR}_{\mathrm{nodir}}$)</strong> (<a href="https://doi.org/10.1109/TASLP.2015.2418571">Schwarz &amp; Kellermann, 2015</a>): For known real diffuse coherence $\Gamma_n(f) = \operatorname{sinc}(2fd/c)$ and unknown unit-modulus direct coherence $\Gamma_s = e^{\mathrm{j}\phi_s}$, substituting $\Gamma_s = \Gamma_x + u(\Gamma_x - \Gamma_n)$ ($u = 1/\gamma$) into $\lvert\Gamma_s\rvert^2 = 1$ eliminates $\phi_s$ and solves a quadratic for $u$:</li>
+</ol>
+<p>$$\begin{aligned}
+a&=\lvert\Gamma_x-\Gamma_n\rvert^2,\qquad b=\lvert\Gamma_x\rvert^2-\Gamma_n\operatorname{Re}\{\Gamma_x\},\qquad c_0=\lvert\Gamma_x\rvert^2-1,\\
+\widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{b+\sqrt{b^2-ac_0}}{1-\lvert\Gamma_x\rvert^2}\qquad\bigl(\lvert\Gamma_n\rvert \lt  1-\varepsilon_{\mathrm{cdr}}\bigr).
+\end{aligned}\tag{B-5}$$</p>
+<p>Rational check: $\Gamma_n = 1/2, \Gamma_s = \mathrm{j}, \gamma = 2$ gives $\Gamma_x = \frac{1}{6} + \frac{2}{3}\mathrm{j}$, from which Eq. (B-5) recovers $\widehat{\mathrm{CDR}}_{\mathrm{nodir}} = 2$ and reliability weight $w_{\mathrm{CDR}} = \hat\gamma/(\hat\gamma+1) = 2/3$.</p>
+<hr />
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="3-sparse-recovery-gridless-methods-anm--frida-and-neural-seld" class="anchor-alias" aria-hidden="true"></span><span id="3-sparse-recovery-gridless-methods-anm-frida-and-neural-seld" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-db9e0f2d69">3. Sparse Recovery, Gridless Methods (ANM / FRIDA), and Neural SELD</h2>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="31-overcomplete-dictionaries-and-sparse-bayesian-learning-sbl" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1">3.1 Overcomplete Dictionaries and Sparse Bayesian Learning (SBL)</h3>
+<p>On a dense steering dictionary $\boldsymbol\Phi = [\vec a(\theta_1),\dots,\vec a(\theta_{N_g})]$, complex LASSO minimizes $\frac{1}{2}\|\vec y - \boldsymbol\Phi\vec s\|_2^2 + \mu\|\vec s\|_1$ via ISTA soft thresholding (<a href="math-toolbox.html#card-m15">Math Card M-15</a>). <a href="https://doi.org/10.1109/TSP.2005.850882">L1-SVD (Malioutov et al., 2005)</a> compresses multiple snapshots with SVD and applies joint row-sparse $\ell_{2,1}$ regularization, while greedy OMP selects atoms sequentially without backtracking.</p>
+<p><strong>Sparse Bayesian Learning (SBL)</strong> (<a href="https://doi.org/10.1109/LSP.2016.2598550">Gerstoft et al., 2016</a>) assigns each grid point an independent prior variance $\gamma_g \ge 0$, forming marginal covariance $\boldsymbol\Sigma_x = \sigma^2\mathbf I_M + \sum_g\gamma_g\vec a_g\vec a_g^H$. Differentiating $\mathcal L(\boldsymbol\gamma) = -\ln\det\boldsymbol\Sigma_x - \operatorname{tr}(\boldsymbol\Sigma_x^{-1}\hat{\mathbf R}_{xx})$ yields the $\mu$-free SBL1 fixed-point update:</p>
+<p>$$\gamma_g^{\mathrm{new}} = \gamma_g\left[\frac{\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2 / L}{\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g}\right]^{1/2}.\tag{B-6}$$</p>
+<p><strong>Off-grid mismatch</strong>: On an 8-mic half-wavelength ULA with a $5^\circ$ dictionary, an on-grid source at $10.0^\circ$ recovers cleanly (weight $0.98$, relative residual $0.020$). Shifting the source to $12.5^\circ$ splits energy between $10^\circ$ ($49.1\%$) and $15^\circ$ ($50.9\%$), leaks spurious sidelobes at $-5^\circ$ and $+30^\circ$, and raises residual error by $1.75\times$.</p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="32-gridless-continuous-recovery-frida-and-atomic-norm-minimization-anm" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2">3.2 Gridless Continuous Recovery: FRIDA and Atomic Norm Minimization (ANM)</h3>
+<ul>
+<li><strong>FRIDA</strong> (<a href="https://doi.org/10.1109/ICASSP.2017.7952744">Pan et al., 2017</a>; <a href="https://dokmanic.ece.illinois.edu/assets/pdf/Pan2016tv.pdf">extended draft</a>): Maps arbitrary planar array covariances onto uniform complex exponentials via Bessel expansion and solves continuous azimuths using annihilating filters.</li>
+<li><strong>Atomic Norm Minimization (ANM)</strong> (<a href="https://doi.org/10.1109/TIT.2013.2277451">Tang et al., 2013</a>; <a href="https://doi.org/10.1109/TSP.2015.2420541">Yang &amp; Xie, 2015</a>): Defines $\|\vec x\|_{\mathcal A} = \inf\{\sum_k\lvert c_k\rvert: \vec x = \sum_k c_k\vec a(\theta_k)\}$ over the continuum of steering vectors. For a full half-wavelength ULA ($d \lt  \lambda/2$ requires <a href="https://arxiv.org/abs/1605.02431">band-limited constraints</a>), Carathéodory–Vandermonde decomposition and the Schur-complement LMI (<a href="math-toolbox.html#card-m15">Math Card M-15</a>) convert ANM into a finite-dimensional SDP:</li>
+</ul>
+<p>$$\min_{t\ge 0,\,\vec u,\,\vec x\in\mathbb C^M}\; \frac{\mu}{2}\!\left(t + \frac{1}{M}\operatorname{tr}\bigl(\mathcal T(\vec u)\bigr)\right) + \frac{1}{2}\|\vec y - \vec x\|_2^2,\qquad \text{s.t.}\;\begin{bmatrix}\mathcal T(\vec u) & \vec x\\ \vec x^H & t\end{bmatrix} \succeq \mathbf 0.\tag{B-7}$$</p>
+<p>Continuous DOAs are extracted from the optimal Hermitian Toeplitz matrix $\mathcal T(\vec u^*)$ via Vandermonde decomposition or root-MUSIC. Sufficient minimum separation bounds are $\Delta u_{\min} \ge 4/(M-1)$ for $f_c \ge 128$ (<a href="https://doi.org/10.1002/cpa.21455">Candès &amp; Fernandez-Granda, 2014</a>) and $2.52/(M-1)$ for $f_c \ge 1000$ (<a href="https://doi.org/10.1093/imaiai/iaw005">Fernandez-Granda, 2016</a>).</p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="33-neural-seld-milestones-and-dcase-20232026-output-contracts" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-3">3.3 Neural SELD Milestones and DCASE 2023–2026 Output Contracts</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Model Family / Input Representation)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Model Family</th>
+<th scope="col">Input Representation</th>
+<th scope="col">Backbone and Output Form</th>
+<th scope="col">Key Deployment Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SELDnet</strong> (<a href="https://doi.org/10.1109/JSTSP.2018.2885636">Adavanne et al., 2019</a>)</td>
+<td>Multichannel mag/phase or FOA intensity</td>
+<td>Dual-branch CRNN (SED + Cartesian DOA)</td>
+<td>Cannot separate overlapping same-class events</td>
+</tr>
+<tr>
+<td><strong>SALSA / SALSA-Lite</strong> (<a href="https://doi.org/10.1109/TASLP.2022.3173054">Nguyen et al., 2022a</a>; <a href="https://doi.org/10.1109/ICASSP43922.2022.9746132">2022b</a>)</td>
+<td>Log-linear spectra + principal eigenvector / normalized IPD</td>
+<td>Pixel-aligned spatial-spectral tensor for CNN/Conformer</td>
+<td>Requires cutoff above spatial aliasing limit</td>
+</tr>
+<tr>
+<td><strong>CST-former</strong> (<a href="https://doi.org/10.1109/ICASSP48485.2024.10447181">Shul &amp; Choi, 2024</a>)</td>
+<td>FOA intensity or SALSA-Lite</td>
+<td>Channel-frequency-time decoupled Transformer</td>
+<td>Strong in overlap, higher compute than CRNN</td>
+</tr>
+<tr>
+<td><strong>Cross3D / Neural-SRP</strong> (<a href="https://doi.org/10.1109/TASLP.2020.3040031">Díaz-Guerra et al., 2021</a>; <a href="https://doi.org/10.1109/OJSP.2023.3340057">Grinstein et al., 2024</a>)</td>
+<td>3D SRP maps or pairwise neural scores</td>
+<td>Causal 3D CNN or geometry-agnostic Neural-SRP</td>
+<td>Cross-array generalization still requires calibration</td>
+</tr>
+<tr>
+<td><strong>icoDOA / IPDnet</strong> (<a href="https://doi.org/10.1109/TASLP.2022.3224282">Díaz-Guerra et al., 2023</a>; <a href="https://doi.org/10.1109/TASLP.2024.3507560">Wang et al., 2024</a>)</td>
+<td>Icosahedral SRP / complex STFT</td>
+<td>Spherical CNN soft-argmax / direct-path IPD</td>
+<td>Verify pair ordering and finite symmetry group</td>
+</tr>
+<tr>
+<td><strong>ACCDOA / mACCDOA</strong> (<a href="https://doi.org/10.1109/ICASSP39728.2021.9413609">Shimada et al., 2021</a>; <a href="https://doi.org/10.1109/ICASSP43922.2022.9746384">2022</a>)</td>
+<td>FOA intensity or SALSA-Lite</td>
+<td>Activity-coupled DOA vector (multi-track ADPIT)</td>
+<td>Vector norm is not physical distance or calibrated probability</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DCASE Task 3 contract evolution</strong>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Edition / Primary Task Scope)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Edition</th>
+<th scope="col">Primary Task Scope</th>
+<th scope="col">Output Contract Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://dcase.community/challenge2023/task-sound-event-localization-and-detection-evaluated-in-real-spatial-sound-scenes">2023 (STARSS23)</a></td>
+<td>Direction-only SELD in real spatial sound scenes</td>
+<td>Predicts active event classes and unit Cartesian DOA vectors</td>
+</tr>
+<tr>
+<td><a href="https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation">2024</a></td>
+<td>Audio and audiovisual SELD with distance</td>
+<td>Adds metric source distance estimation alongside DOA</td>
+</tr>
+<tr>
+<td><a href="https://dcase.community/challenge2025/task-stereo-sound-event-localization-and-detection-in-regular-video-content">2025</a></td>
+<td>Stereo SELD in regular video content</td>
+<td>Third output component represents metric distance rather than vertical cosine $z$</td>
+</tr>
+<tr>
+<td><a href="https://dcase.community/challenge2026/task-semantic-acoustic-imaging-for-sound-event-localization-and-detection-from-spatial-audio-and-audiovisual-scenes">2026</a></td>
+<td>Semantic acoustic imaging from 4-channel input</td>
+<td>Predicts dense spatial energy masks (e.g., <a href="https://arxiv.org/html/2609.31492v1">SAID, 2026 preprint</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="4-narrowband-ula-and-wideband-knappcarter-crlb-proofs" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2abccc7b0f">4. Narrowband ULA and Wideband Knapp–Carter CRLB Proofs</h2>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="41-narrowband-ula-deterministic-single-source-crlb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 Narrowband ULA Deterministic Single-Source CRLB</h3>
+<p>Consider an $M$-sensor ULA with spacing $d$, $L_{\mathrm{snap}}$ independent snapshots, unknown deterministic source amplitudes $s_\ell = s_{R,\ell} + \mathrm{j}s_{I,\ell}$, and white noise $\mathcal{CN}(\vec 0, \sigma^2\mathbf I_M)$ (<a href="https://doi.org/10.1109/29.17564">Stoica &amp; Nehorai, 1989</a>), with $\mathrm{SNR} = \frac{1}{L_{\mathrm{snap}}\sigma^2}\sum_\ell\lvert s_\ell\rvert^2$.</p>
+<p>For a single snapshot with real parameters $[\theta, s_R, s_I]^\top$, mean derivatives are $\vec g_\theta = s\vec a'$, $\vec g_R = \vec a$, and $\vec g_I = \mathrm{j}\vec a$. Substituting into the Slepian–Bangs formula (<a href="math-toolbox.html#card-m10">Math Card M-10</a>) with $c = s\,\vec a^H\vec a'$ gives:</p>
+<p>$$\mathbf J_1 = \frac{2}{\sigma^2}\begin{bmatrix}\lvert s\rvert^2\|\vec a'\|_2^2 & \operatorname{Re}(c) & \operatorname{Im}(c)\\ \operatorname{Re}(c) & M & 0\\ \operatorname{Im}(c) & 0 & M\end{bmatrix}.$$</p>
+<p>Eliminating the $2\times 2$ nuisance block via Schur complement (<a href="math-toolbox.html#card-m04">Math Card M-04</a>) gives effective single-snapshot information $J_{\theta,1} = \frac{2\lvert s\rvert^2}{\sigma^2}\|\vec a'_\perp\|_2^2$, where $\vec a'_\perp = (\mathbf I_M - \frac{\vec a\vec a^H}{M})\vec a'$ removes perturbations absorbed by unknown $s$. Summing over $L_{\mathrm{snap}}$ independent snapshots yields $J_\theta = 2L_{\mathrm{snap}}\,\mathrm{SNR}\,\|\vec a'_\perp\|_2^2$.</p>
+<p>With 0-based indices $x_m = md$, centroid $\bar m = (M-1)/2$, and phase slope $\eta(\theta) = \frac{2\pi d}{\lambda}\cos\theta$, we have $\|\vec a'_\perp\|_2^2 = \eta^2(\theta)\frac{M(M^2-1)}{12}$. Canceling $2/12 = 1/6$ and inverting yields the radian variance bound:</p>
+<p>$$\eta(\theta)=\frac{2\pi d}{\lambda}\cos\theta,\qquad G_\theta=M(M^2-1)\eta^2(\theta),\qquad \mathrm{CRLB}(\theta)=\frac{6}{L_{\mathrm{snap}}\,\mathrm{SNR}\,G_\theta}.\tag{B-8}$$</p>
+<p><strong>Four scaling boundaries</strong>:
+1. <strong>Endfire blowup</strong>: $\cos\theta \to 0$ at $\theta \to \pm 90^\circ$ drives variance to infinity.
+2. <strong>Fixed spacing $1/M^3$ vs fixed aperture $1/M$</strong>: Adding sensors at fixed spacing $d$ scales as $M^3 d^2$, whereas packing sensors into fixed aperture $D=(M-1)d$ scales only as $\frac{M(M+1)}{M-1}D^2 \sim MD^2$.
+3. <strong>Stochastic source correction</strong>: Modeling $s_\ell$ as zero-mean complex Gaussian (<a href="https://doi.org/10.1109/29.60109">Stoica &amp; Nehorai, 1990</a>) multiplies Eq. (B-8) by $(1 + \frac{1}{M\cdot\mathrm{SNR}})$, degrading as $1/\mathrm{SNR}^2$ at very low SNR.
+4. <strong>Local curvature blind spot</strong>: CRLB ignores global grating-lobe aliasing; verify unambiguous manifold visibility before quoting local bounds.</p>
+<p><strong>Numerical check</strong> ($M=6, d=1.4\ \mathrm{cm}, f=1\ \mathrm{kHz}, c=343\ \mathrm{m/s}, \theta=0^\circ, L_{\mathrm{snap}}=100, \mathrm{SNR}=10\ \mathrm{dB}$): Multiplying all five factors yields $1.381\times 10^4$, giving $\mathrm{CRLB}(0^\circ) \approx 4.344\times 10^{-4}\ \mathrm{rad}^2$ ($1.19^\circ$ std). At $60^\circ$, $\cos^2 60^\circ = 1/4$ doubles the std bound to $2.39^\circ$.</p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="42-wideband-two-channel-knappcarter-crlb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 Wideband Two-Channel Knapp–Carter CRLB</h3>
+<p>Differentiating the asymptotic Whittle log-likelihood $\ell(\tau) = \mathrm{const} + 2T\int_0^B \Phi_{\mathrm{ML}}(f)\operatorname{Re}\{\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau}\}\,\mathrm{d}f$ twice with respect to $\tau$ pulls down $-4\pi^2 f^2$. Taking negative expectation at $\tau_0$ and inverting yields the wideband TDOA lower bound:</p>
+<p>$$\sigma_\tau^2 \ge \left[8\pi^2 T\int_0^B f^2\,\frac{\lvert\gamma_{12}(f)\rvert^2}{1 - \lvert\gamma_{12}(f)\rvert^2}\,\mathrm{d}f\right]^{-1}.\tag{B-9}$$</p>
+<hr />
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="5-robust-beamforming-cox-kkt-worst-case-socp--rcb-and-wideband-fib" class="anchor-alias" aria-hidden="true"></span><span id="5-robust-beamforming-cox-kkt-worst-case-socp-rcb-and-wideband-fib" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-1e9faa1e5b">5. Robust Beamforming: Cox KKT, Worst-Case SOCP / RCB, and Wideband FIB</h2>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="51-cox-kkt-duality-wng-constraint-equals-diagonally-loaded-mvdr" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 Cox KKT Duality: WNG Constraint Equals Diagonally Loaded MVDR</h3>
+<p>Enforcing white-noise gain $G_{\mathrm{WNG}} \ge G_{\mathrm{WNG},\min}$ under $\vec w^H\vec a = 1$ bounds weight norm by $\|\vec w\|_2^2 \le \delta = 1/G_{\mathrm{WNG},\min}$ (feasible for $\delta \ge 1/\|\vec a\|_2^2$). The four-step proof of <a href="https://doi.org/10.1109/TASSP.1987.1165054">Cox, Zeskind &amp; Owen (1987)</a> runs as follows:</p>
+<ol>
+<li><strong>Lagrangian stationarity</strong>: Introducing multiplier $\varepsilon \ge 0$ for $\|\vec w\|_2^2 - \delta \le 0$ and setting $\partial\mathcal L/\partial\vec w^* = \vec 0$ yields diagonally loaded MVDR:</li>
+</ol>
+<p>$$\vec w(\varepsilon) = \frac{(\hat{\mathbf R}_{nn} + \varepsilon\mathbf I)^{-1}\vec a}{\vec a^H(\hat{\mathbf R}_{nn} + \varepsilon\mathbf I)^{-1}\vec a}.\tag{B-10}$$</p>
+<ol start="2">
+<li><strong>Complementary slackness</strong>: If $\|\vec w(0)\|_2^2 \le \delta$, take $\varepsilon^\star = 0$; otherwise $\varepsilon^\star > 0$ satisfies $\|\vec w(\varepsilon^\star)\|_2^2 = \delta$.</li>
+<li><strong>Monotonicity</strong>: With $\hat{\mathbf R}_{nn} = \sum_m \lambda_m\vec u_m\vec u_m^H$, $\alpha_m = \lvert\vec u_m^H\vec a\rvert^2$, and $S_k(\varepsilon) = \sum_m \alpha_m(\lambda_m+\varepsilon)^{-k}$, we have $\|\vec w(\varepsilon)\|_2^2 = S_2(\varepsilon)/S_1(\varepsilon)^2$. Differentiating via $S_k' = -kS_{k+1}$ gives:</li>
+</ol>
+<p>$$\frac{\mathrm d}{\mathrm d\varepsilon}\!\left(\frac{S_2}{S_1^2}\right) = \frac{2(S_2^2 - S_1 S_3)}{S_1^3} \le 0,$$</p>
+<p>where $S_2^2 \le S_1 S_3$ follows from Cauchy–Schwarz on $p_m = \sqrt{\alpha_m}(\lambda_m+\varepsilon)^{-1/2}$ and $q_m = \sqrt{\alpha_m}(\lambda_m+\varepsilon)^{-3/2}$.
+4. <strong>Unique finite root</strong>: Whenever $\delta > 1/\|\vec a\|_2^2$ and the constraint is active, a unique finite positive loading $\varepsilon^\star > 0$ exists (scale-invariant engineering form: $\hat{\mathbf R}_{nn} + \alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\hat{\mathbf R}_{nn})}{M}\mathbf I$).</p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="52-worst-case-norm-ball-socp-robust-capon-rcb-and-covariance-reconstruction" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-2">5.2 Worst-Case Norm-Ball SOCP, Robust Capon (RCB), and Covariance Reconstruction</h3>
+<p>When the true steering vector lies in the Euclidean ball $\mathcal U = \{\vec a_0 + \vec e : \|\vec e\|_2 \le \varepsilon_a\}$, requiring worst-case magnitude response $\ge 1$ (<a href="https://doi.org/10.1109/TSP.2002.806865">Vorobyov, Gershman &amp; Luo, 2003</a>) converts into a convex SOCP in three steps:</p>
+<ol>
+<li><strong>Worst-case perturbation</strong>: Since $\vec w^H\vec e$ fills a complex disk of radius $\varepsilon_a\|\vec w\|_2$, the minimum magnitude is $\max(0, \lvert\vec w^H\vec a_0\rvert - \varepsilon_a\|\vec w\|_2) \ge 1$.</li>
+<li><strong>Phase invariance</strong>: Rotating $\vec w$ by any unit phase leaves $\vec w^H\hat{\mathbf R}_{nn}\vec w$ and $\|\vec w\|_2$ unchanged, so we align $\vec w^H\vec a_0$ to the non-negative real axis to obtain a convex SOCP:</li>
+</ol>
+<p>$$\min_{\vec w}\;\vec w^H\hat{\mathbf R}_{nn}\vec w,\qquad \text{s.t.}\;\operatorname{Re}(\vec w^H\vec a_0) \ge 1 + \varepsilon_a\|\vec w\|_2.\tag{B-11}$$</p>
+<ol start="3">
+<li><strong>Equivalence to RCB</strong> (<a href="https://doi.org/10.1109/TSP.2003.812831">Li, Stoica &amp; Wang, 2003</a>): Robust Capon solves $\min_{\|\vec a-\vec a_0\|_2\le\varepsilon_a}\vec a^H\hat{\mathbf R}_{nn}^{-1}\vec a$, whose KKT solution produces adaptive diagonal loading and matches Eq. (B-11) up to a positive scalar (identical SINR).</li>
+</ol>
+<p>Against target leakage into $\hat{\mathbf R}_{nn}$ or low snapshot counts, pair SOCP/RCB with <strong>eigenspace projection</strong> ($\tilde{\vec a} = \mathbf U_s\mathbf U_s^H\vec a_0$, <a href="https://doi.org/10.1109/8.202711">Chang &amp; Yeh, 1992</a>) or <strong>interference-plus-noise covariance reconstruction</strong> over the complement sector $\bar\Theta$ (<a href="https://doi.org/10.1109/TSP.2012.2194289">Gu &amp; Leshem, 2012</a>).</p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="53-wideband-frequency-invariant-beamforming-fib-and-low-frequency-limit" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-3">5.3 Wideband Frequency-Invariant Beamforming (FIB) and Low-Frequency Limit</h3>
+<p>A fixed aperture narrows its beamwidth as $\theta_{\mathrm{HPBW}}(f) \propto c/(fD)$, coloring off-axis sounds like a low-pass filter. Two synthesis paths maintain constant beamwidth:</p>
+<ol>
+<li><strong>Continuous aperture scaling (Ward–Kennedy–Williamson, 1995)</strong>: Keeping electrical aperture $f\cdot D_{\mathrm{eff}}(f) = f_0 D_0$ constant via $w(x,f) = \frac{f}{f_0}g\bigl(\frac{f}{f_0}x\bigr)$ eliminates frequency from the beampattern integral under $u = (f/f_0)x$.</li>
+<li><strong>SOCP beampattern matching with WNG floor</strong>: For arbitrary discrete arrays, introducing epigraph variable $t$ solves the minimax synthesis globally:</li>
+</ol>
+<p>$$\min_{t,\,\vec w(f_k)}\; t,\qquad \text{s.t.}\;\lvert\vec w^H(f_k)\vec a(\theta,f_k) - B_{\mathrm{des}}(\theta)\rvert \le t\ (\forall\theta\in\Theta),\quad \vec w^H(f_k)\vec a(\theta_0,f_k) = 1,\quad \|\vec w(f_k)\|_2 \le \frac{1}{\sqrt{G_{\mathrm{WNG},\min}}}.\tag{B-12}$$</p>
+<p><strong>Low-frequency hard limit</strong>: Effective aperture cannot exceed physical size $D$. Below $D/\lambda \lesssim 0.5$, forcing a narrow target pattern pushes the solver into superdirective subtraction and collapses WNG; designs must explicitly relax low-frequency beamwidth or accept lower WNG.</p>
+<hr />
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="primary-references" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-eb1a60d5bc">Primary References</h2>
+<ul>
+<li>Moffet, A. (1968), <em>Minimum-Redundancy Linear Arrays</em>, <em>IEEE TAP</em> 16(2), 172–175. <a href="https://doi.org/10.1109/TAP.1968.1139138">DOI</a></li>
+<li>Pal, P. &amp; Vaidyanathan, P. P. (2010), <em>Nested Arrays: A Novel Approach to Array Processing with Enhanced Degrees of Freedom</em>, <em>IEEE TSP</em> 58(8), 4167–4181. <a href="https://doi.org/10.1109/TSP.2010.2049264">DOI</a>; Vaidyanathan, P. P. &amp; Pal, P. (2011), <em>Sparse Sensing with Co-Prime Samplers and Arrays</em>, <em>IEEE TSP</em> 59(2), 573–586. <a href="https://doi.org/10.1109/TSP.2010.2089682">DOI</a></li>
+<li>Wang, H. &amp; Kaveh, M. (1985), <em>Coherent Signal-Subspace Processing for the Detection and Estimation of Angles of Arrival of Multiple Wide-Band Sources</em>, <em>IEEE TASSP</em> 33(4), 823–831. <a href="https://doi.org/10.1109/TASSP.1985.1164667">DOI</a>; Hung, H. &amp; Kaveh, M. (1988), <em>Focusing Matrices for Coherent Signal-Subspace Processing</em>, <em>IEEE TASSP</em> 36(8), 1272–1281. <a href="https://doi.org/10.1109/29.1655">DOI</a></li>
+<li>Yoon, Y. S., Kaplan, L. M. &amp; McClellan, J. H. (2006), <em>TOPS: New DOA Estimator for Wideband Signals</em>, <em>IEEE TSP</em> 54(6), 1977–1989. <a href="https://doi.org/10.1109/TSP.2006.872581">DOI</a></li>
+<li>Tang, G. et al. (2013), <em>Compressed Sensing Off the Grid</em>, <em>IEEE TIT</em> 59(11), 7465–7490. <a href="https://doi.org/10.1109/TIT.2013.2277451">DOI</a>; Candès, E. J. &amp; Fernandez-Granda, C. (2014), <em>Towards a Mathematical Theory of Super-Resolution</em>, <em>CPAM</em> 67(6), 906–956. <a href="https://doi.org/10.1002/cpa.21455">DOI</a></li>
+<li>Stoica, P. &amp; Nehorai, A. (1989), <em>MUSIC, Maximum Likelihood, and Cramér–Rao Bound</em>, <em>IEEE TASSP</em> 37(5), 720–741. <a href="https://doi.org/10.1109/29.17564">DOI</a></li>
+<li>Cox, H., Zeskind, R. M. &amp; Owen, M. M. (1987), <em>Robust Adaptive Beamforming</em>, <em>IEEE TASSP</em> 35(10), 1365–1376. <a href="https://doi.org/10.1109/TASSP.1987.1165054">DOI</a>; Vorobyov, S. A., Gershman, A. B. &amp; Luo, Z.-Q. (2003), <em>Robust Adaptive Beamforming Using Worst-Case Performance Optimization</em>, <em>IEEE TSP</em> 51(2), 313–324. <a href="https://doi.org/10.1109/TSP.2002.806865">DOI</a>; Li, J., Stoica, P. &amp; Wang, Z. (2003), <em>On Robust Capon Beamforming and Diagonal Loading</em>, <em>IEEE TSP</em> 51(7), 1702–1715. <a href="https://doi.org/10.1109/TSP.2003.812831">DOI</a></li>
+</ul><div class="pn"><span><a href="aec-advanced-filters.html" title="Advanced AEC &amp; PBFDKF">← Previous</a></span><span><a href="separation-tracking-advanced.html" title="Advanced Dereverberation, Separation &amp; Tracking">Next →</a></span></div>
+<footer class="foot"><a href="../index.html">Home</a> · <a href="../index.html#course-labs">7 Interactive Labs</a> · <a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-705353047c">1. Sparse Arrays and Nested/Coprime Difference Coarrays</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 Closed-Form Sparse Constructions and Degrees of Freedom</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 Khatri–Rao Coarray Model and 3-Mic to 4-Mic Hand Calculation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 Coarray Spatial Smoothing vs Harmonic Nested Subarrays</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-68dbd4456b">2. Wideband Subspace Focusing (CSSM / RSS / WAVES / TOPS) and Direct-Path Screening</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 CSSM Focusing and RSS Unitary Procrustes Proof</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 WAVES and Initial-Free TOPS Orthogonality Test</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-3">2.3 Direct-Path Screening in Reverberation: DPD, DP-RTF, and Blind $\mathrm{CDR}_{\mathrm{nodir}}$</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-db9e0f2d69">3. Sparse Recovery, Gridless Methods (ANM / FRIDA), and Neural SELD</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 Overcomplete Dictionaries and Sparse Bayesian Learning (SBL)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 Gridless Continuous Recovery: FRIDA and Atomic Norm Minimization (ANM)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3">3.3 Neural SELD Milestones and DCASE 2023–2026 Output Contracts</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-2abccc7b0f">4. Narrowband ULA and Wideband Knapp–Carter CRLB Proofs</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 Narrowband ULA Deterministic Single-Source CRLB</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 Wideband Two-Channel Knapp–Carter CRLB</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-1e9faa1e5b">5. Robust Beamforming: Cox KKT, Worst-Case SOCP / RCB, and Wideband FIB</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-1">5.1 Cox KKT Duality: WNG Constraint Equals Diagonally Loaded MVDR</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-2">5.2 Worst-Case Norm-Ball SOCP, Robust Capon (RCB), and Covariance Reconstruction</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-3">5.3 Wideband Frequency-Invariant Beamforming (FIB) and Low-Frequency Limit</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-eb1a60d5bc">Primary References</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-u-1e9faa1e5b","sec-u-bc5c72cbf2"],["sec-u-2abccc7b0f","sec-u-df5b5a7552"],["sec-u-68dbd4456b","sec-u-e7da382c48"],["sec-u-705353047c","sec-u-6f907722d7"],["sec-u-c599ec4f27","sec-u-d4ca178a94"],["sec-u-db9e0f2d69","sec-u-3ed332dd64"],["sec-u-eb1a60d5bc","sec-u-033a03a708"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../assets/i18n_en.js"></script>
+<script defer src="../assets/app.js"></script>
+<script defer src="../assets/search.js"></script>
+<script defer src="../assets/glossary.js"></script>
+<script defer src="../assets/audio_compare.js"></script>
+</body></html>

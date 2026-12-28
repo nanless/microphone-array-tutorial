@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="index" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、去混响（WPE）、语音分离、声源追踪与实时工程实践，含 6 大浏览器互动实验室、340 段配套音频、180 张编号图与纯 NumPy 复算代码。">
+<meta name="description" content="麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、去混响（WPE）、语音分离、声源追踪与实时工程实践，含 7 大浏览器互动实验室、340 段配套音频、220 张编号图与纯 NumPy 复算代码。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>从入门到工业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="c3d0d9171217"><style>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -333,68 +333,80 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
   --paper:#F6F4EF; --stone:#EFEAE0; --card:#FFFFFF;
   --blue:#1F5A92; --blue-deep:#16436E; --red:#B84A2E; --green:#237263; --graphite:#24282E;
   background:var(--paper); color:var(--ink); font-size:17px; line-height:1.7;
+  overflow-x:clip;
 }
-.course-width { width:min(100% - 64px, 1220px); margin-inline:auto; }
+.course * { box-sizing:border-box; }
+.course img, .course svg { max-width:100%; }
+.course-width { width:min(100% - 48px, 1220px); margin-inline:auto; }
 .course a { color:var(--blue); text-underline-offset:.22em; }
 .course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
 
-.course-header { display:flex; align-items:center; justify-content:space-between; gap:12px 16px; padding-block:18px; border-bottom:1px solid var(--line); }
-.course-header nav { display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
-.course-header a { text-decoration:none; color:#2C2F33; font-size:14.5px; font-weight:560; white-space:nowrap; }
+.course-header { display:flex; align-items:center; justify-content:space-between; gap:12px 18px; padding-block:16px; border-bottom:1px solid var(--line); }
+.course-header-right { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px 14px; min-width:0; }
+.course-header nav { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; }
+.course-header a { text-decoration:none; color:#2C2F33; font-size:14.5px; font-weight:580; white-space:nowrap; }
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
-.course-header .course-brand { display:inline-flex; align-items:center; gap:9px; font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; }
-.course-header .course-search-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:#2C2F33; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.course-header .course-brand { display:inline-flex; align-items:center; gap:9px; font-size:17px; font-weight:800; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; flex-shrink:0; }
+.course-header-tools { display:inline-flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.course-header-tools[hidden] { display:none; }
+.course-header .course-search-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:#2C2F33; font:inherit; font-size:13.2px; font-weight:650; cursor:pointer; white-space:nowrap; }
 .course-header .course-search-btn:hover,
 .course-header .course-search-btn.is-active { border-color:var(--blue); color:var(--blue); background:#EEF3F8; }
 .course-header .course-search-btn kbd { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:0 4px; border-radius:3px; background:#EFEAE0; border:1px solid #D5CFC2; color:#4A4640; }
 .course-header .course-search-btn[hidden] { display:none; }
-.course-header .course-lang { padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700; }
+.course-header .course-lang { padding:3px 11px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700; }
 .course-header .course-lang:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
-.course-mark { display:grid; place-items:center; width:30px; height:30px; border-radius:6px; background:var(--graphite); color:#F6F4EF; font-size:20px; line-height:1; }
+.course-mark { display:grid; place-items:center; width:30px; height:30px; border-radius:6px; background:var(--graphite); color:#F6F4EF; font-size:20px; line-height:1; flex-shrink:0; }
 
-.course-hero { display:grid; gap:clamp(28px,4.5vw,56px); padding-block:clamp(38px,5.5vw,74px) clamp(38px,5vw,68px); }
-.course .course-kicker { margin:0 0 10px; font-size:.81rem; letter-spacing:.09em; font-weight:750; color:var(--red); text-transform:uppercase; }
-.course h1 { font-size:clamp(2.65rem,5.3vw,4.45rem); letter-spacing:-.045em; line-height:1.06; margin:0; border:0; padding:0; color:#14171A; }
+.course-hero { display:grid; gap:clamp(24px,3.6vw,40px); padding-block:clamp(30px,4.5vw,56px) clamp(34px,4.5vw,58px); }
+.course-intro { min-width:0; }
+.course .course-kicker { margin:0 0 10px; font-size:.81rem; letter-spacing:.08em; font-weight:750; color:var(--red); text-transform:uppercase; }
+.course h1 { font-size:clamp(2.35rem,4.8vw,4.1rem); letter-spacing:-.04em; line-height:1.08; margin:0; border:0; padding:0; color:#14171A; }
 .course h1 span { color:var(--blue); }
-.course-deck { margin:18px 0 22px; max-width:34rem; font-size:clamp(1.01rem,1.5vw,1.12rem); color:#323539; line-height:1.74; }
-.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px 10px; }
-.course .course-cta { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:8px 16px; background:var(--blue); color:#fff; text-decoration:none; border-radius:6px; font-weight:680; font-size:.94rem; white-space:nowrap; transition:background .15s ease; }
+.course-deck { margin:16px 0 20px; max-width:46rem; font-size:clamp(1rem,1.45vw,1.11rem); color:#323539; line-height:1.74; }
+.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+.course .course-cta { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:9px 18px; background:var(--blue); color:#fff; text-decoration:none; border-radius:7px; font-weight:700; font-size:.95rem; transition:background .15s ease; }
 .course .course-cta:hover { background:var(--blue-deep); }
-.course .course-secondary { display:inline-flex; align-items:center; gap:6px; min-height:42px; padding:7px 13px; background:var(--card); color:var(--ink); border:1px solid var(--line-strong); border-radius:6px; text-decoration:none; font-weight:620; font-size:.91rem; white-space:nowrap; }
+.course .course-cta-alt { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:8px 16px; background:#FFF8F4; color:var(--red); border:1.5px solid #D99B88; border-radius:7px; text-decoration:none; font-weight:700; font-size:.94rem; transition:border-color .15s ease, background .15s ease; }
+.course .course-cta-alt:hover { border-color:var(--red); background:#FDEEE8; }
+.course .course-secondary { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:7px 14px; background:var(--card); color:var(--ink); border:1px solid var(--line-strong); border-radius:6px; text-decoration:none; font-weight:620; font-size:.91rem; }
 .course .course-secondary:hover { border-color:var(--blue); color:var(--blue); background:#FAF8F3; }
-.course-quiet { min-height:42px; display:inline-flex; align-items:center; gap:4px; font-weight:620; font-size:.91rem; padding-inline:4px; color:#3D4147 !important; white-space:nowrap; }
+.course-quiet { min-height:42px; display:inline-flex; align-items:center; gap:4px; font-weight:620; font-size:.91rem; padding-inline:4px; color:#3D4147 !important; }
 .course-quiet:hover { color:var(--blue) !important; }
 
-.course-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px; margin:22px 0 10px; }
-.course-stats > div { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:5px; padding:9px 13px; }
-.course-stats strong { display:block; font-size:.97rem; color:#181B1F; line-height:1.25; }
-.course-stats span { display:block; font-size:.81rem; color:var(--quiet); margin-top:2px; }
-.course .course-note { color:var(--quiet); font-size:.85rem; margin:10px 0 0; }
+/* 3-Column Reader Value Cards */
+.course-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:22px 0 0; }
+.course-value-card { background:var(--card); border:1px solid var(--line); border-top:2.5px solid var(--blue); border-radius:7px; padding:13px 15px; min-width:0; }
+.course-value-card:nth-child(2) { border-top-color:var(--red); }
+.course-value-card:nth-child(3) { border-top-color:var(--green); }
+.course-value-tag { display:block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.76rem; font-weight:700; color:var(--quiet); margin-bottom:3px; }
+.course-value-card strong { display:block; font-size:.98rem; color:#14171A; line-height:1.3; margin-bottom:4px; }
+.course-value-card p { margin:0; font-size:.86rem; line-height:1.58; color:#45474B; }
+.course .course-note { color:var(--quiet); font-size:.85rem; margin:10px 0 0; overflow-wrap:break-word; }
 
-/* Warm Archival Drafting Workbench Figure */
-.course-demo { min-width:0; margin:0; background:var(--card); border:1px solid #D3CDC0; border-radius:12px; padding:14px 14px 13px; box-shadow:0 12px 32px rgba(28,30,33,.06); color:var(--ink); }
-.course-demo-heading { display:flex; justify-content:space-between; flex-wrap:wrap; padding:0 4px 10px; gap:8px; font-size:.82rem; font-weight:700; color:#4A4640; }
+/* Living-Room 4-Mic Intuition Diagram */
+.course-demo { min-width:0; margin:0; background:var(--card); border:1px solid #D3CDC0; border-radius:12px; padding:14px 16px 14px; box-shadow:0 12px 32px rgba(28,30,33,.06); color:var(--ink); }
+.course-demo-heading { display:flex; justify-content:space-between; flex-wrap:wrap; padding:0 2px 8px; gap:6px 12px; font-size:.84rem; font-weight:700; color:#4A4640; }
 .course-demo-heading span:first-child { color:var(--ink); }
-.course-demo-heading span:last-child { color:var(--blue); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:650; }
-.course-plot { display:block; width:100%; min-width:946px; height:auto; border-radius:8px; }
+.course-demo-heading span:last-child { color:var(--blue); font-weight:650; }
+.course-plot { display:block; width:100%; max-width:100%; height:auto; border-radius:8px; }
 .course-plot-scroll,.course-case-scroll { max-width:100%; overflow-x:auto; }
 .course :is(.course-plot-scroll,.course-case-scroll):focus-visible { outline:2.5px solid var(--red); outline-offset:-3px; }
 .course-plot-caption { margin:0 0 10px; font-size:.88rem; color:var(--quiet); }
 .course-case-scroll-hint { display:none; margin:0 0 10px; font-size:.88rem; color:var(--quiet); }
 .course-demo figcaption { padding:11px 2px 0; }
 .course-switch:not([hidden]) { display:flex; flex-wrap:wrap; gap:7px; }
-.course-switch button { min-height:38px; padding:5px 11px; border-radius:5px; border:1px solid var(--line-strong); font:inherit; font-size:.84rem; font-weight:600; color:#2C2F33; background:#F6F4EF; cursor:pointer; }
+.course-switch button { min-height:38px; padding:5px 12px; border-radius:6px; border:1px solid var(--line-strong); font:inherit; font-size:.84rem; font-weight:600; color:#2C2F33; background:#F6F4EF; cursor:pointer; }
 .course-switch button:hover { border-color:var(--blue); color:var(--blue); }
 .course-switch button[aria-pressed=true] { color:#FFFFFF; background:var(--blue); border-color:var(--blue); font-weight:680; }
-.course-arrival { font-size:.85rem; margin:9px 2px 0; color:#4A4640; }
+.course-arrival { font-size:.88rem; margin:9px 2px 0; color:#3D4147; }
 
-/* Interactive 3-mode SVG state rules (mvdr / left / right) */
+/* Interactive 3-mode Living-Room SVG rules (mvdr / left / right) */
 .course-demo[data-source=left] .course-from-right,
-.course-demo[data-source=left] .course-ray-b,
-.course-demo[data-source=left] .course-traces-b { opacity:.18; }
+.course-demo[data-source=left] .course-ray-b { opacity:.42; }
 .course-demo[data-source=right] .course-from-left,
 .course-demo[data-source=right] .course-ray-a,
-.course-demo[data-source=right] .course-traces-a { opacity:.18; }
+.course-demo[data-source=right] .course-echo-path { opacity:.24; }
 
 .course-demo[data-source=mvdr] .course-out-b,
 .course-demo[data-source=left] .course-out-b,
@@ -402,77 +414,76 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 
 .course-demo[data-source=mvdr] .course-out-caption-right,
 .course-demo[data-source=left] .course-out-caption-right,
-.course-demo:not([data-source=mvdr]) :is(.course-out-caption-mvdr,.course-weights-mvdr,.course-out-b-residual) { display:none; }
+.course-demo:not([data-source=mvdr]) :is(.course-out-caption-mvdr,.course-out-b-residual) { display:none; }
 
-.course-demo[data-source=left] :is(.course-out-caption-left,.course-out-b-leak),
-.course-demo:not([data-source=mvdr]) .course-weights-dsb { display:inline; }
+.course-demo[data-source=left] :is(.course-out-caption-left,.course-out-b-leak) { display:inline; }
 
 .course-demo[data-source=mvdr] .course-polar-left,
 .course-demo[data-source=mvdr] .course-polar-right,
-.course-demo[data-source=mvdr] .course-polar-markers-left,
-.course-demo[data-source=mvdr] .course-polar-markers-right { display:none; }
+.course-demo[data-source=mvdr] .course-cards-left,
+.course-demo[data-source=mvdr] .course-cards-right { display:none; }
 
 .course-demo[data-source=left] .course-polar-mvdr,
 .course-demo[data-source=left] .course-polar-right,
-.course-demo[data-source=left] .course-polar-markers-mvdr,
-.course-demo[data-source=left] .course-polar-markers-right { display:none; }
+.course-demo[data-source=left] .course-cards-mvdr,
+.course-demo[data-source=left] .course-cards-right { display:none; }
 
 .course-demo[data-source=right] .course-polar-mvdr,
 .course-demo[data-source=right] .course-polar-left,
-.course-demo[data-source=right] .course-polar-markers-mvdr,
-.course-demo[data-source=right] .course-polar-markers-left { display:none; }
+.course-demo[data-source=right] .course-cards-mvdr,
+.course-demo[data-source=right] .course-cards-left { display:none; }
 
 .course-demo[data-source=right] .course-hits { fill:#B84A2E; }
 .course-wave,.course-hits circle { opacity:0; }
 
 @media (prefers-reduced-motion:no-preference) {
-  .course-demo.course-playing .course-wave-a { animation:course-wave 1.95s linear; transform-origin:104px 108px; }
-  .course-demo.course-playing .course-wave-b { animation:course-wave 1.95s linear; transform-origin:402px 108px; }
+  .course-demo.course-playing .course-wave-a { animation:course-wave 2.1s linear; transform-origin:68px 168px; }
+  .course-demo.course-playing .course-wave-b { animation:course-wave 2.1s linear; transform-origin:224px 162px; }
   .course-demo[data-source=right].course-playing .course-wave-a { animation:none; }
   .course-demo[data-source=left].course-playing .course-wave-b { animation:none; }
-  .course-demo.course-playing .course-hits circle { animation:course-hit .48s ease-out both; }
+  .course-demo.course-playing .course-hits circle { animation:course-hit .52s ease-out both; }
   .course-demo:not([data-source=right]) .course-hits circle:nth-child(1),
-  .course-demo[data-source=right] .course-hits circle:nth-child(4) { animation-delay:.38s; }
+  .course-demo[data-source=right] .course-hits circle:nth-child(4) { animation-delay:.35s; }
   .course-demo:not([data-source=right]) .course-hits circle:nth-child(2),
-  .course-demo[data-source=right] .course-hits circle:nth-child(3) { animation-delay:.72s; }
+  .course-demo[data-source=right] .course-hits circle:nth-child(3) { animation-delay:.68s; }
   .course-demo:not([data-source=right]) .course-hits circle:nth-child(3),
-  .course-demo[data-source=right] .course-hits circle:nth-child(2) { animation-delay:1.06s; }
+  .course-demo[data-source=right] .course-hits circle:nth-child(2) { animation-delay:1.01s; }
   .course-demo:not([data-source=right]) .course-hits circle:nth-child(4),
-  .course-demo[data-source=right] .course-hits circle:nth-child(1) { animation-delay:1.40s; }
-  @keyframes course-wave { from {opacity:0; transform:scale(.35)} 15% {opacity:.92} 75% {opacity:.55} to {opacity:0; transform:scale(2.45)} }
-  @keyframes course-hit { 0%,100% {opacity:0} 28% {opacity:1} }
+  .course-demo[data-source=right] .course-hits circle:nth-child(1) { animation-delay:1.34s; }
+  @keyframes course-wave { from {opacity:0; transform:scale(.4)} 18% {opacity:.9} 76% {opacity:.5} to {opacity:0; transform:scale(2.1)} }
+  @keyframes course-hit { 0%,100% {opacity:0} 30% {opacity:1} }
 }
 
-.course h2 { font-size:clamp(1.75rem,3.3vw,2.55rem); line-height:1.2; letter-spacing:-.03em; border:0; margin:0 0 14px; padding:0; color:#14171A; }
-.course h3 { font-size:1.16rem; line-height:1.36; margin:6px 0; color:#181B1F; }
-.course-section-intro { max-width:52rem; margin:0 0 26px; color:#3B3E42; }
+.course h2 { font-size:clamp(1.65rem,3.1vw,2.45rem); line-height:1.22; letter-spacing:-.03em; border:0; margin:0 0 14px; padding:0; color:#14171A; }
+.course h3 { font-size:1.15rem; line-height:1.36; margin:6px 0; color:#181B1F; }
+.course-section-intro { max-width:52rem; margin:0 0 24px; color:#3B3E42; }
 
-/* 6 Core Tasks + 4 Frontier Topics Matrix — Uniform Architectural Grid */
-.course-tasks { border-top:1px solid var(--line); padding-block:clamp(38px,5.5vw,68px); }
+/* 6 Core Tasks + 4 Frontier Topics Matrix */
+.course-tasks { border-top:1px solid var(--line); padding-block:clamp(36px,5vw,64px); }
 .course-task-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-.course-task-card { display:flex; flex-direction:column; padding:20px 20px 18px; background:var(--card); border:1px solid var(--line); border-top:2.5px solid var(--graphite); border-radius:7px; }
-.course-task-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.79rem; margin-bottom:7px; }
+.course-task-card { display:flex; flex-direction:column; min-width:0; padding:20px 20px 18px; background:var(--card); border:1px solid var(--line); border-top:2.5px solid var(--graphite); border-radius:7px; }
+.course-task-meta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 8px; font-size:.79rem; margin-bottom:7px; }
 .course-task-meta span { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--red); }
 .course-task-meta strong { font-weight:620; color:#45423C; background:#F3F0E8; border:1px solid #E2DDD1; padding:2px 8px; border-radius:4px; }
-.course-task-card h3 { font-size:1.17rem; margin:2px 0 8px; color:#14171A; }
+.course-task-card h3 { font-size:1.15rem; margin:2px 0 8px; color:#14171A; }
 .course-task-card p { margin:0 0 14px; font-size:.94rem; color:#3F4246; flex:1; }
 .course-task-card a { font-size:.91rem; font-weight:680; text-decoration:none; }
 .course-task-card a:hover { text-decoration:underline; }
 
-.course-frontier-bar { margin-top:18px; padding:14px 18px; background:var(--stone); border:1px solid #D6CFC0; border-left:3.5px solid var(--blue); border-radius:6px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; font-size:.91rem; }
+.course-frontier-bar { margin-top:18px; padding:14px 18px; background:var(--stone); border:1px solid #D6CFC0; border-left:3.5px solid var(--blue); border-radius:6px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; font-size:.91rem; overflow-wrap:break-word; }
 .course-frontier-bar > span { font-weight:760; color:#181B1F; }
 .course-frontier-bar a { font-weight:620; }
 
-/* Real LOCATA Case Studies + Browser Lab */
-.course-cases { border-top:1px solid var(--line); padding-block:clamp(38px,5.5vw,70px) 0; }
+/* Real LOCATA Case Studies + Browser Labs + Micro-Toys */
+.course-cases { border-top:1px solid var(--line); padding-block:clamp(36px,5vw,66px) 0; }
 .course-case-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
 .course-case { min-width:0; --case-accent:#1F5A92; --case-bg:#FAF8F3; display:flex; flex-direction:column; gap:12px; padding:clamp(16px,2.8vw,28px); border:1px solid var(--line); border-top:3px solid var(--case-accent); border-radius:8px; background:var(--card); }
 .course-case-beam { --case-accent:#B84A2E; --case-bg:#FAF8F3; }
 .course-case p,.course-case h3 { margin:0; }
 .course-case .course-case-tag { color:var(--case-accent); font-size:.82rem; font-weight:750; letter-spacing:.04em; }
-.course-case h3 { font-size:clamp(1.2rem,2.1vw,1.5rem); color:#14171A; }
+.course-case h3 { font-size:clamp(1.18rem,2vw,1.46rem); color:#14171A; }
 .course-case-diagram { min-width:0; margin:3px 0; border-radius:7px; overflow:hidden; background:var(--case-bg); border:1px solid #DDD7CB; }
-.course-case-diagram svg { display:block; width:100%; height:auto; font:700 21px system-ui,sans-serif; }
+.course-case-diagram svg { display:block; width:100%; max-width:100%; height:auto; font:700 21px system-ui,sans-serif; }
 .course-case-diagram figcaption { padding:6px 14px 13px; font-size:.9rem; color:#3F4246; }
 .course-case-diagram strong { display:block; margin-top:5px; color:var(--case-accent); }
 .course-case-diagram .case-inset { border-top:1px solid #DDD7CB; }
@@ -497,24 +508,25 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 .case-array { fill:none; stroke:#2B3036; stroke-width:9; stroke-linecap:round; }
 .case-array-origin { fill:#2B3036; stroke:#FFFFFF; stroke-width:2; }
 
-.course-case-audio { margin-top:18px; padding:clamp(18px,3vw,28px); border:1px solid var(--line); background:var(--card); border-radius:8px; }
-.course-case-audio h3 { margin-top:0; font-size:1.28rem; }
+.course-case-audio { margin-top:18px; padding:clamp(16px,3vw,28px); border:1px solid var(--line); background:var(--card); border-radius:8px; }
+.course-case-audio h3 { margin-top:0; font-size:1.26rem; }
 .course-online-note { display:none; }
 main.course .course-online-note { display:block; }
-main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.45; }
+main.course .course-intro > .course-online-note { font-size:.94rem; line-height:1.5; margin:12px 0 0; padding:9px 12px; border-radius:6px; background:#EFEAE0; border:1px solid #D9D2C4; color:#3B3E42; }
 .course-case-audio p { margin:7px 0 13px; color:#3B3E42; }
 .course-audio-jumps:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px; }
 .course-audio-jumps button { min-height:40px; padding:5px 12px; color:var(--ink); background:#FAF8F3; border:1px solid var(--line-strong); border-radius:5px; font:inherit; font-size:.87rem; font-weight:600; cursor:pointer; }
 .course-audio-jumps button:hover { border-color:var(--blue); color:var(--blue); }
 .course-seek-status { font-size:.85rem; color:var(--quiet); }
 .course-audio-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.course-audio-grid > div { padding:12px 14px; background:#F7F5F0; border:1px solid #E0DBD0; border-radius:6px; }
+.course-audio-grid > div { min-width:0; padding:12px 14px; background:#F7F5F0; border:1px solid #E0DBD0; border-radius:6px; }
 .course-audio-grid h4 { margin:0 0 7px; font-size:.92rem; color:#1C1E21; }
-.course-audio-grid audio { display:block; width:100%; height:42px; }
+.course-audio-grid audio { display:block; width:100%; max-width:100%; min-width:0; height:42px; }
 .course-audio-grid .course-mvdr-audio { background:#EEF3F7; border-color:#B8CCE0; border-left:3px solid var(--blue); }
 .course-levels { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); align-items:center; gap:14px 25px; margin:22px 0 0; }
-.course-levels img { display:block; width:100%; height:auto; margin:0; border-radius:5px; border:1px solid #E4DFD5; }
-.course-levels figcaption { padding:12px 0; }
+.course-levels > div { min-width:0; }
+.course-levels img { display:block; width:100%; max-width:100%; height:auto; margin:0; border-radius:5px; border:1px solid #E4DFD5; }
+.course-levels figcaption { padding:12px 0; min-width:0; }
 .course-levels figcaption strong { display:block; color:var(--blue); font-size:1.04rem; }
 .course-levels figcaption p { margin:7px 0 0; font-size:.94rem; }
 .course-level-legend { display:flex; flex-wrap:wrap; gap:4px 15px; margin:0 0 7px; color:var(--quiet); font-size:.85rem; }
@@ -524,123 +536,130 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 .course-level-legend span:nth-child(3)::before { border-top:3px solid #234b91; }
 .course-case-links { display:flex; flex-wrap:wrap; gap:4px 17px; margin-top:auto; padding-top:8px; font-size:.91rem; font-weight:650; }
 
-/* Warm Stone Instrument Lab Banner + 6 Interactive Labs Grid + 12 Real-Audio Clinics Band */
-.course-lab-banner { margin-top:18px; padding:22px 26px; border-radius:8px; background:var(--stone); color:var(--ink); border:1px solid #D4CDC0; border-left:4px solid var(--red); display:flex; align-items:center; justify-content:space-between; gap:20px 32px; }
-.course-lab-banner .course-kicker { color:var(--red); margin-bottom:5px; }
-.course-lab-banner h3 { color:#14171A; font-size:1.22rem; margin:0 0 8px; }
-.course-lab-banner p { margin:0; color:#3B3E42; font-size:.95rem; max-width:48rem; }
-.course-lab-banner b { color:var(--red); }
-.course-lab-banner .course-cta { flex-shrink:0; }
-
-.course-labs-section { margin-top:24px; padding:clamp(22px,3vw,30px); border-radius:8px; background:var(--stone); border:1px solid #D4CDC0; border-top:3px solid var(--red); }
+/* Interactive Labs Grid (7 Active Labs) & 12 Micro-Toys Band */
+.course-labs-section { margin-top:24px; padding:clamp(20px,3vw,30px); border-radius:8px; background:var(--stone); border:1px solid #D4CDC0; border-top:3px solid var(--red); }
 .course-labs-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 24px; margin-bottom:16px; }
-.course-labs-head h3 { font-size:clamp(1.24rem,2.2vw,1.58rem); margin:0 0 6px; color:#14171A; }
+.course-labs-head h3 { font-size:clamp(1.22rem,2.1vw,1.55rem); margin:0 0 6px; color:#14171A; }
 .course-labs-head p { margin:0; max-width:52rem; font-size:.95rem; color:#3B3E42; }
 .course-labs-head b { color:var(--red); }
 .course-labs-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-.course-lab-card { display:flex; flex-direction:column; padding:17px 18px 16px; background:var(--card); border:1px solid var(--line); border-top:2.5px solid var(--blue); border-radius:7px; }
+.course-lab-card { display:flex; flex-direction:column; min-width:0; padding:17px 18px 16px; background:var(--card); border:1px solid var(--line); border-top:2.5px solid var(--blue); border-radius:7px; }
 .course-lab-card.is-featured { border-top-color:var(--red); }
-.course-lab-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.78rem; margin-bottom:6px; }
+.course-lab-meta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 8px; font-size:.78rem; margin-bottom:6px; }
 .course-lab-meta span { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--red); }
 .course-lab-meta strong { font-weight:620; color:#45423C; background:#F3F0E8; border:1px solid #E2DDD1; padding:1px 7px; border-radius:4px; }
-.course-lab-card h4 { margin:2px 0 7px; font-size:1.06rem; line-height:1.34; color:#14171A; }
+.course-lab-card h4 { margin:2px 0 7px; font-size:1.05rem; line-height:1.34; color:#14171A; }
 .course-lab-card p { margin:0 0 12px; font-size:.9rem; line-height:1.62; color:#3F4246; flex:1; }
 .course-lab-card a { font-size:.9rem; font-weight:680; text-decoration:none; }
 .course-lab-card a:hover { text-decoration:underline; }
 
-.course-clinic-band { margin-top:18px; padding:clamp(20px,2.8vw,28px); border-radius:8px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--green); }
-.course-clinic-band h3 { font-size:clamp(1.2rem,2.1vw,1.46rem); margin:0 0 8px; color:#14171A; }
+.course-toys-band { margin-top:16px; padding:18px 20px; border-radius:8px; background:var(--card); border:1px solid #C8D5E2; border-left:4px solid var(--blue); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px 24px; }
+.course-toys-copy { min-width:0; flex:1 1 22rem; }
+.course-toys-copy .course-kicker { color:var(--blue); margin-bottom:4px; }
+.course-toys-copy h4 { margin:0 0 6px; font-size:1.1rem; line-height:1.35; color:#14171A; }
+.course-toys-copy p { margin:0; font-size:.92rem; line-height:1.62; color:#3F4246; }
+.course-toys-copy code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em; background:#F1EDE4; padding:1px 5px; border-radius:4px; }
+.course-toys-actions { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; }
+
+.course-clinic-band { margin-top:18px; padding:clamp(18px,2.8vw,28px); border-radius:8px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--green); }
+.course-clinic-band h3 { font-size:clamp(1.18rem,2vw,1.44rem); margin:0 0 8px; color:#14171A; }
 .course-clinic-band > p { margin:0 0 16px; max-width:54rem; font-size:.95rem; color:#3B3E42; }
 .course-clinic-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-.course-clinic-card { display:flex; flex-direction:column; padding:14px 15px; background:#FAF8F3; border:1px solid #DFDAD0; border-radius:6px; }
+.course-clinic-card { display:flex; flex-direction:column; min-width:0; padding:14px 15px; background:#FAF8F3; border:1px solid #DFDAD0; border-radius:6px; }
 .course-clinic-card span { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.77rem; font-weight:700; color:var(--green); margin-bottom:4px; }
 .course-clinic-card h4 { margin:0 0 6px; font-size:.97rem; line-height:1.35; color:#14171A; }
 .course-clinic-card p { margin:0 0 10px; font-size:.87rem; line-height:1.58; color:#45474B; flex:1; }
 .course-clinic-card a { font-size:.87rem; font-weight:680; text-decoration:none; }
 .course-clinic-card a:hover { text-decoration:underline; }
-.course-clinic-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-top:14px; padding-top:12px; border-top:1px solid #E6E1D6; font-size:.89rem; font-weight:620; }
+.course-clinic-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-top:14px; padding-top:12px; border-top:1px solid #E6E1D6; font-size:.89rem; font-weight:620; overflow-wrap:break-word; }
 
 /* Learning Paths */
-.course-path { padding-block:clamp(42px,6.5vw,80px); border-top:1px solid var(--line); margin-top:clamp(38px,5.5vw,68px); }
+.course-path { padding-block:clamp(40px,6vw,74px); border-top:1px solid var(--line); margin-top:clamp(36px,5vw,64px); }
 .course-routes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; list-style:none; margin:0 0 24px; padding:0; }
-.course-routes li { padding:12px 14px; border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:5px; background:var(--card); }
-.course-routes p { font-size:.95rem; margin:4px 0 0; }
+.course-routes li { min-width:0; padding:13px 15px; border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:5px; background:var(--card); }
+.course-routes p { font-size:.94rem; margin:4px 0 0; }
 .course-stops { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; list-style:none; margin:0; padding:0; }
-.course-stops li { border:1px solid var(--line); border-top:2.5px solid var(--blue); border-radius:7px; background:var(--card); padding:20px 22px; }
+.course-stops li { min-width:0; border:1px solid var(--line); border-top:2.5px solid var(--blue); border-radius:7px; background:var(--card); padding:20px 22px; }
 .course-stops li > span { color:var(--red); font:700 .84rem ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.04em; }
-.course-stops h3 { font-size:1.2rem; margin:5px 0 8px; }
-.course-stops p { margin:0 0 13px; font-size:.95rem; color:#3F4246; }
+.course-stops h3 { font-size:1.18rem; margin:5px 0 8px; }
+.course-stops p { margin:0 0 13px; font-size:.94rem; color:#3F4246; }
 .course-stops div,.course-extra { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
 .course-stops a { font-size:.89rem; font-weight:620; padding:3px 10px; background:#F5F2EB; border:1px solid #DFDAD0; border-radius:4px; text-decoration:none; color:#1E4E7E; }
 .course-stops a:hover { background:#EBE6DB; border-color:var(--blue); text-decoration:underline; }
-.course-extra { margin:22px 0 0; font-size:.92rem; gap:8px 16px; }
+.course-extra { margin:22px 0 0; font-size:.92rem; gap:8px 16px; overflow-wrap:break-word; }
 .course-extra > span { font-weight:750; color:#181B1F; }
 
 /* Industrial Practice — Matte Architectural Charcoal */
-.course-engineering { background:#1E2227; color:#F2EFE8; padding-block:clamp(40px,6vw,74px); }
+.course-engineering { background:#1E2227; color:#F2EFE8; padding-block:clamp(38px,5.5vw,70px); }
 .course-engineering .course-kicker { color:#D99B52; }
 .course-engineering h2 { color:#FAF8F3; }
 .course-engineering .course-section-intro { color:#C8C3B8; }
 .course-engineering a { color:#9AC0E6; }
 .course-engineering a:focus-visible { outline-color:#D99B52; }
 .course-engineering-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-.course-engineering-grid article { padding:20px; border:1px solid #353B43; border-top:2.5px solid #C67B1E; border-radius:7px; background:#262B31; display:flex; flex-direction:column; }
+.course-engineering-grid article { min-width:0; padding:20px; border:1px solid #353B43; border-top:2.5px solid #C67B1E; border-radius:7px; background:#262B31; display:flex; flex-direction:column; }
 .course-engineering-grid h3 { margin-top:0; color:#FAF8F3; font-size:1.13rem; }
 .course-engineering-grid p { margin:8px 0 14px; color:#C8C3B8; font-size:.94rem; flex:1; }
 .course-engineering-grid article div { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.9rem; font-weight:620; }
-.course-bridge { margin-top:24px; padding-top:18px; border-top:1px solid #353B43; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px 24px; font-size:.94rem; }
+.course-bridge { margin-top:24px; padding-top:18px; border-top:1px solid #353B43; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px 24px; font-size:.94rem; overflow-wrap:break-word; }
 .course-bridge-down { font-weight:700; color:#E7BA78 !important; }
 
 @media (min-width:861px) {
   .course-case { display:grid; grid-row:span 6; grid-template-rows:subgrid; }
 }
-@media (min-width:1041px) {
-  .course-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(28px,5vw,64px); }
-  .course-intro > * { grid-column:1; }
-  .course-intro .course-actions { grid-column:1 / -1; margin-top:4px; }
-  .course-intro .course-stats { grid-column:2; grid-row:2 / span 2; align-self:end; margin:0; }
-}
 @media (max-width:1040px) {
-  .course-hero { gap:28px; }
+  .course-hero { gap:26px; }
   .course-task-grid,.course-labs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .course-clinic-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:930px) {
   .course-audio-grid { grid-template-columns:1fr; }
-  .course-lab-banner { flex-direction:column; align-items:flex-start; }
+  .course-values { grid-template-columns:1fr; }
 }
 @media (max-width:790px) {
   .course-width { width:calc(100% - 32px); }
-  .course-hero { padding-block:30px 36px; }
-  .course h1 { font-size:clamp(2.4rem,9vw,3.8rem); }
-  .course-case-scroll svg { min-width:500px; }
-  .course-case-scroll-hint { display:block; }
+  .course-header { flex-wrap:wrap; padding-block:12px; }
+  .course-header-right { width:100%; justify-content:flex-start; }
+  .course-hero { padding-block:24px 32px; }
+  .course h1 { font-size:clamp(2.1rem,8.4vw,3.4rem); }
   .course-routes { grid-template-columns:1fr; }
   .course-case-grid,.course-levels,.course-engineering-grid,.course-task-grid,.course-labs-grid,.course-clinic-grid,.course-stops { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:520px) {
-  .course-header { flex-wrap:wrap; padding-block:12px; }
-  .course-header nav { gap:4px 14px; }
-  .course-stats { grid-template-columns:1fr; }
+  .course { font-size:16px; }
+  .course-header .course-brand { white-space:normal; font-size:15.5px; line-height:1.25; }
+  .course-header nav { gap:6px 12px; }
+  .course-actions { flex-direction:column; align-items:stretch; }
+  .course .course-cta,
+  .course .course-cta-alt,
+  .course .course-secondary,
+  .course-quiet { width:100%; max-width:100%; justify-content:center; text-align:center; white-space:normal; }
   .course-demo { padding:10px; }
+  .course-labs-section,
+  .course-clinic-band,
+  .course-case-audio { padding:14px; }
+  .course-toys-band { padding:14px; }
+  .course-toys-actions { width:100%; }
+  .course-toys-actions a { width:100%; }
 }
 </style></head><body id="top" class="course-page" data-lang="zh" data-page-id="index" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#course-title">跳到课程正文</a>
 <div class="course" id="course-home" tabindex="-1">
   <header class="course-header course-width">
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> 麦克风阵列信号处理</a>
-    <nav aria-label="课程入口">
-      <a href="#course-tasks">六大任务</a>
-      <a href="#course-cases">实录与试听</a>
-      <a href="#course-labs">6 大实验室</a>
-      <a href="#course-path">学习路线</a>
-      <a href="#course-engineering">工业落地</a>
-      <a href="#main-content">全书导读</a>
-      <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a>
-      <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
-      <button type="button" class="course-search-btn" data-masp-conv-toggle="1" aria-label="符号约定（Alt+C）" hidden>符号约定 <kbd>Alt+C</kbd></button>
-      <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="全站检索（⌘K）" hidden>检索 <kbd>⌘K</kbd></button>
-      <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
-    </nav>
+    <div class="course-header-right">
+      <nav aria-label="课程入口">
+        <a href="#course-labs">交互实验室</a>
+        <a href="#course-cases">真声试听</a>
+        <a href="#course-tasks">核心任务</a>
+        <a href="#course-path">学习路线</a>
+        <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
+      </nav>
+      <div class="course-header-tools" hidden>
+        <button type="button" class="course-search-btn" data-masp-conv-toggle="1" aria-label="符号约定（Alt+C）" hidden>符号约定 <kbd>Alt+C</kbd></button>
+        <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="全站检索（⌘K）" hidden>检索 <kbd>⌘K</kbd></button>
+      </div>
+    </div>
   </header>
 </div>
 <main id="course-page-main">
@@ -648,210 +667,327 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker">开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 复算</p>
+      <p class="course-kicker">开源双语教材 · 先动手听懂，再逐行推透</p>
       <h1 id="course-title" tabindex="-1">麦克风阵列<br><span>信号处理</span></h1>
-      <p class="course-online-note">快速上手、章节和四麦实验链接需联网。要离线阅读正文和试听，请下载并解压<a tabindex="0" href="https://github.com/nanless/microphone-array-tutorial/releases/latest">网页 ZIP</a>，再打开 <code>site/index.html</code>。</p>
-      <p class="course-deck">同一阵列里，几支麦克风收到同一个声音的时刻略有不同。本教程从这点时差出发，解释怎样判断声音方向、让目标说话人更清楚。先在浏览器试听四麦演示，再跟着 <strong>15 分钟入门前哨</strong>运行两麦示例。后续章节介绍六类处理任务，以及设备选型和验收方法。</p>
+      <p class="course-online-note">本页内置封面示意图交互；点击章节、实验室与真声试听将统一打开在线交互站。离线阅读可下载<a tabindex="0" href="https://github.com/nanless/microphone-array-tutorial/releases/latest">网页 ZIP</a> 后打开 <code>site/index.html</code>。</p>
+      <p class="course-deck">客厅里说话人、电视噪声和墙面回声混在一起，为什么四支麦克风就能把人声单独挑出来？秘密就在声音到达各支麦克风的微小时差里。先用 <strong>15 分钟两麦动手营</strong>和浏览器交互实验室亲耳听出差异，再按需深入完整推导与工程落地。</p>
       <div class="course-actions">
-        <a class="course-cta" href="00a_quickstart.html">15 分钟快速上手 <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="00_math-foundations.html">第 0 章 · 四级数学阶梯</a>
-        <a class="course-secondary" href="#course-labs">▶ 6 大互动实验室</a>
-        <a class="course-quiet" href="#course-cases">听 15 麦实录对比 <span aria-hidden="true">↓</span></a>
+        <a class="course-cta" href="00a_quickstart.html">15 分钟两麦动手营 <span aria-hidden="true">→</span></a>
+        <a class="course-cta-alt" href="#course-labs">▶ 交互声学实验室 &amp; 真声试听</a>
+        <a class="course-quiet" href="#course-cases">听 15 麦真实房间对比 <span aria-hidden="true">↓</span></a>
+        <a class="course-quiet" href="#course-path">按背景选学习路线 <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="course-stats" aria-label="全书规模概览">
-        <div><strong>16 章 + 附录 A/B/C</strong><span>15 分钟入门前哨 + 零跳步推导</span></div>
-        <div><strong>360 道练习</strong><span>手算锚点 + 纯 NumPy 复算</span></div>
-        <div><strong>340 段配套音频</strong><span>61 段真实录音（12 组听诊室+LOCATA/DEMAND）+ 279 段合成对照</span></div>
-        <div><strong>180 张编号图</strong><span>含 39 张概念图解与 54 张教学直觉图</span></div>
+      <div class="course-values" aria-label="你能听懂与做出什么">
+        <article class="course-value-card">
+          <span class="course-value-tag">01 · 听懂原理</span>
+          <strong>告别黑盒，直觉优先</strong>
+          <p>从两支麦克风的微秒级时间差出发，不用先背矩阵公式，就能明白阵列为何像聚光灯一样选方向。</p>
+        </article>
+        <article class="course-value-card">
+          <span class="course-value-tag">02 · 听出差别</span>
+          <strong>真声对比，立见反例</strong>
+          <p>零安装浏览器实验室配真实房间录音，亲耳分辨低频失效、混响拖尾、双讲啃字与时钟漂移。</p>
+        </article>
+        <article class="course-value-card">
+          <span class="course-value-tag">03 · 做出系统</span>
+          <strong>纯 NumPy 复现到硬件选型</strong>
+          <p>亲手写出定位、降噪、回声消除与语音分离代码，贯通延迟预算、坏麦容错与量产验收规格。</p>
+        </article>
       </div>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
       <div class="course-demo-heading">
-        <span>阵列怎样选方向</span>
-        <span>到达时差 → 各路加权 → 方向响应</span>
+        <span>30 秒看懂：客厅 4 麦声波汇聚降噪</span>
+        <span>混杂三路声源 → 4 麦时间差对齐与过滤 → 清晰单人语音</span>
       </div>
-      <p class="course-plot-caption">图中的时差和方向图用于说明原理。图超出边框时，可横向滚动查看波前、时延对齐和方向响应。</p>
-      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="阵列选向示意图">
+      <p class="course-plot-caption">点击下方模式按钮，对比“定向降噪”“基础对齐”与“切换对准电视”三种听音效果。</p>
+      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="客厅四麦声波汇聚降噪直觉图">
       <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
-        <title id="course-plot-title">四麦克风阵列的时延对齐与波束方向响应示意图</title>
-        <desc id="course-plot-desc">图中先看 A、B 的波前依次到达四支麦克风，再看补时差后的合成波形。右侧比较三种选向方式的示意响应。</desc>
+        <title id="course-plot-title">客厅四麦克风阵列声波汇聚降噪直觉图</title>
+        <desc id="course-plot-desc">左侧展示客厅中说话人、电视噪声和墙面回声同时混入单支麦克风；中间展示四支麦克风利用到达时间差对齐目标语音并定向压低电视噪声；右侧展示处理后清晰的单人语音输出与直观效果对比。</desc>
         <defs>
           <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
+            <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".22"/>
           </pattern>
         </defs>
         <rect x="1" y="1" width="858" height="442" rx="10" fill="#FAF8F3" stroke="#D5CFC2" stroke-width="1.5"/>
         <rect x="2" y="2" width="856" height="440" rx="9" fill="url(#course-dots)"/>
 
-        <rect x="16" y="14" width="828" height="32" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
-        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">
-          <text x="28" y="34.5" fill="#1F5A92">01 · 波前传播与麦间时差 Δτ</text>
-          <text x="228" y="34.5" fill="#8A8275">──▶</text>
-          <text x="266" y="34.5" fill="#237263">02 · 时延对齐与空频复加权 wᴴ(f)X(f)</text>
-          <text x="524" y="34.5" fill="#8A8275">──▶</text>
-          <text x="562" y="34.5" fill="#B84A2E">03 · 波束方向响应</text>
+        <rect x="16" y="14" width="828" height="34" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="700">
+          <text x="30" y="35.5" fill="#1F5A92">01 · 客厅里的三路声音</text>
+          <text x="266" y="35.5" fill="#8A8275">──▶</text>
+          <text x="308" y="35.5" fill="#237263">02 · 4 麦对齐时差与定向过滤</text>
+          <text x="562" y="35.5" fill="#8A8275">──▶</text>
+          <text x="604" y="35.5" fill="#B84A2E">03 · 输出清晰单人语音</text>
         </g>
 
-        <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <text x="30" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">声场俯视 · 四麦均匀线阵（法线 0°）</text>
-        <path d="M264 70V226" stroke="#9C9588" stroke-width="1.3" stroke-dasharray="4 4"/>
-        <text x="272" y="81" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">0° 法线</text>
+        <!-- Column 1: Living-room sound field & messy 1-mic mixture -->
+        <rect x="16" y="58" width="260" height="372" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="30" y="79" fill="#3B3E42" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">客厅声场（声音同时混入）</text>
 
-        <path class="course-ray-a" d="M264 212L118 108" stroke="#1F5A92" stroke-width="1.8" stroke-dasharray="5 4" opacity=".82"/>
-        <path class="course-ray-b" d="M264 212L388 108" stroke="#B84A2E" stroke-width="1.8" stroke-dasharray="5 4" opacity=".82"/>
+        <rect x="28" y="90" width="236" height="204" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <path d="M38 110H254" stroke="#9C9588" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="146" y="104" text-anchor="middle" fill="#6E695F" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="600">客厅墙面</text>
 
-        <g class="course-from-left" fill="none" stroke="#1F5A92" stroke-width="2.2" stroke-linecap="round">
-          <path d="M145 98a34 34 0 0 1 -16 42" opacity=".68"/>
-          <path d="M174 94a68 68 0 0 1 -34 78" opacity=".48"/>
-          <path d="M206 90a106 106 0 0 1 -54 114" opacity=".30"/>
-          <path class="course-wave course-wave-a" d="M160 95a52 52 0 0 1 -26 60" stroke-width="2.6"/>
+        <g class="course-echo-path">
+          <path d="M78 154 L146 111 L146 254" fill="none" stroke="#9A6B2F" stroke-width="1.6" stroke-dasharray="4 3" opacity=".82"/>
+          <circle cx="146" cy="111" r="3.6" fill="#FAF8F3" stroke="#9A6B2F" stroke-width="1.8"/>
+          <rect x="97" y="119" width="98" height="17" rx="8.5" fill="#FAF8F3" stroke="#E4D7BE" stroke-width=".9"/>
+          <text x="146" y="131" text-anchor="middle" fill="#8C5E22" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="700">墙面回声（晚到）</text>
         </g>
 
-        <g class="course-from-right" fill="none" stroke="#B84A2E" stroke-width="2.2" stroke-linecap="round">
-          <path d="M377 140a34 34 0 0 1 -16 -42" opacity=".68"/>
-          <path d="M366 172a68 68 0 0 1 -34 -78" opacity=".48"/>
-          <path d="M354 204a106 106 0 0 1 -54 -114" opacity=".30"/>
-          <path class="course-wave course-wave-b" d="M372 155a52 52 0 0 1 -26 -60" stroke-width="2.6"/>
+        <path class="course-ray-a" d="M84 179 L128 253" stroke="#1F5A92" stroke-width="1.7" stroke-dasharray="4 3" opacity=".75"/>
+        <path class="course-ray-b" d="M206 173 L164 253" stroke="#B84A2E" stroke-width="1.7" stroke-dasharray="4 3" opacity=".75"/>
+
+        <g class="course-from-left">
+          <g fill="none" stroke="#1F5A92" stroke-width="2" stroke-linecap="round">
+            <path d="M90 162a26 26 0 0 1 -10 30" opacity=".68"/>
+            <path d="M107 159a46 46 0 0 1 -19 52" opacity=".42"/>
+            <path class="course-wave course-wave-a" d="M98 160a36 36 0 0 1 -15 41" stroke-width="2.5"/>
+          </g>
+          <circle cx="68" cy="168" r="17" fill="#1F5A92" stroke="#FFFFFF" stroke-width="2.2"/>
+          <circle cx="68" cy="162.5" r="4.2" fill="#FFFFFF"/>
+          <path d="M59.5 176.5c1.8-5 15.2-5 17 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="58" y="202" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700">说话人</text>
+          <text x="58" y="216" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10">左边目标</text>
         </g>
 
-        <rect x="146" y="200" width="236" height="24" rx="12" fill="#2A2F35" stroke="#555B64" stroke-width="1.2"/>
+        <g class="course-from-right">
+          <g fill="none" stroke="#B84A2E" stroke-width="2" stroke-linecap="round">
+            <path d="M201 186a26 26 0 0 1 -10 -30" opacity=".68"/>
+            <path d="M190 206a46 46 0 0 1 -19 -52" opacity=".42"/>
+            <path class="course-wave course-wave-b" d="M196 196a36 36 0 0 1 -15 -41" stroke-width="2.5"/>
+          </g>
+          <rect x="206" y="147" width="36" height="27" rx="5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M217 177h14" stroke="#B84A2E" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="224" y="164.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="800">TV</text>
+          <text x="234" y="196" text-anchor="middle" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700">电视声</text>
+          <text x="234" y="210" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10">右边干扰</text>
+        </g>
+
+        <rect x="92" y="254" width="108" height="17" rx="8.5" fill="#2A2F35"/>
+        <g fill="#FAF8F3" stroke="#1F5A92" stroke-width="1.4">
+          <circle cx="110" cy="262.5" r="3.6"/>
+          <circle cx="134" cy="262.5" r="3.6"/>
+          <circle cx="158" cy="262.5" r="3.6"/>
+          <circle cx="182" cy="262.5" r="3.6"/>
+        </g>
+        <text x="146" y="286" text-anchor="middle" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700">客厅 4 麦音箱</text>
+
+        <rect x="28" y="304" width="236" height="114" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <text x="38" y="323" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700">单麦录音：三路声音搅在一起</text>
+        <path d="M38 364H254" stroke="#DED9CE" stroke-width="1"/>
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M40 364l8-5 7 11 9-22 8 36 8-28 8 18 7-10 8 12 9-25 8 34 8-30 8 22 7-15 8 19 9-28 8 35 8-26 8 16 7-11 8 15 8-18 7 12 8-8 7 6 7-4" stroke="#6B665D" stroke-width="1.5" opacity=".48"/>
+          <path d="M40 364h14l7-17 9 32 9-28 8 19 8-6h48" stroke="#1F5A92" stroke-width="1.9"/>
+          <path d="M132 364h12l7-20 8 36 8-33 8 24 7-13 8 10 8-4h54" stroke="#B84A2E" stroke-width="1.8" opacity=".88"/>
+          <path d="M88 364h10l6-8 7 14 7-12 7 9 7-6h18" stroke="#9A6B2F" stroke-width="1.4" stroke-dasharray="3 2"/>
+        </g>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="600">
+          <text x="38" y="408" fill="#1F5A92">━ 蓝:人声</text>
+          <text x="108" y="408" fill="#B84A2E">━ 橙:电视</text>
+          <text x="178" y="408" fill="#8C5E22">┈ 棕:回声</text>
+        </g>
+
+        <!-- Flow arrow 1 -->
+        <g fill="none" stroke="#8A8275" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M279 244h13m-5-5 5 5-5 5"/>
+        </g>
+
+        <!-- Column 2: 4-Mic Time Alignment & Directional Filter -->
+        <rect x="296" y="58" width="280" height="372" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="310" y="79" fill="#3B3E42" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">4 麦阵列：靠时间差对齐并过滤</text>
+
+        <rect x="308" y="90" width="256" height="62" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <rect x="336" y="102" width="200" height="22" rx="11" fill="#2A2F35" stroke="#555B64" stroke-width="1"/>
         <g fill="#FAF8F3" stroke="#1F5A92" stroke-width="2">
-          <circle cx="174" cy="212" r="7"/>
-          <circle cx="234" cy="212" r="7"/>
-          <circle cx="294" cy="212" r="7"/>
-          <circle cx="354" cy="212" r="7"/>
+          <circle cx="364" cy="113" r="6.5"/>
+          <circle cx="412" cy="113" r="6.5"/>
+          <circle cx="460" cy="113" r="6.5"/>
+          <circle cx="508" cy="113" r="6.5"/>
         </g>
         <g class="course-hits" fill="#1F5A92">
-          <circle cx="174" cy="212" r="6"/>
-          <circle cx="234" cy="212" r="6"/>
-          <circle cx="294" cy="212" r="6"/>
-          <circle cx="354" cy="212" r="6"/>
+          <circle cx="364" cy="113" r="5.5"/>
+          <circle cx="412" cy="113" r="5.5"/>
+          <circle cx="460" cy="113" r="5.5"/>
+          <circle cx="508" cy="113" r="5.5"/>
         </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="700" font-size="11.5" text-anchor="middle" fill="#3D4249">
-          <text x="174" y="242">M1</text>
-          <text x="234" y="242">M2</text>
-          <text x="294" y="242">M3</text>
-          <text x="354" y="242">M4</text>
-        </g>
-
-        <g class="course-emitter-a" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
-          <circle cx="104" cy="108" r="16.5" fill="#1F5A92" stroke="#FAF8F3" stroke-width="2.5"/>
-          <text x="104" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">A</text>
-          <text x="30" y="144" font-size="12" font-weight="700" fill="#1F5A92">声源 A（−35°）</text>
-          <text x="30" y="160" font-size="11" fill="#635E56">先到 M1 → 后到 M4</text>
-        </g>
-        <g class="course-emitter-b" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
-          <circle cx="402" cy="108" r="16.5" fill="#B84A2E" stroke="#FAF8F3" stroke-width="2.5"/>
-          <text x="402" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">B</text>
-          <text x="394" y="144" font-size="12" font-weight="700" fill="#B84A2E">声源 B（+30°）</text>
-          <text x="394" y="160" font-size="11" fill="#635E56">先到 M4 → 后到 M1</text>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#3D4249">
+          <text x="364" y="142">M1</text>
+          <text x="412" y="142">M2</text>
+          <text x="460" y="142">M3</text>
+          <text x="508" y="142">M4</text>
         </g>
 
-        <rect x="16" y="264" width="496" height="166" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">四路原始采样（存在波达时差）</text>
-        <text x="292" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">补偿时延并加权合成 y[n]</text>
+        <rect x="308" y="160" width="256" height="112" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <text x="318" y="177" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700">原始到达有先后</text>
+        <text x="460" y="177" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700">补齐时差后对齐</text>
+        <g stroke="#E4DFD4" stroke-width="1">
+          <path d="M336 194H436M336 212H436M336 230H436M336 248H436"/>
+          <path d="M458 194H554M458 212H554M458 230H554M458 248H554"/>
+        </g>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700" fill="#5D5951">
+          <text x="316" y="197">M1</text>
+          <text x="316" y="215">M2</text>
+          <text x="316" y="233">M3</text>
+          <text x="316" y="251">M4</text>
+        </g>
+        <!-- Left staggered waves -->
+        <g fill="none" stroke="#1F5A92" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M338 194h5l3-7 5 14 5-13 3 6h5"/>
+          <path d="M344 212h5l3-7 5 14 5-13 3 6h5"/>
+          <path d="M350 230h5l3-7 5 14 5-13 3 6h5"/>
+          <path d="M356 248h5l3-7 5 14 5-13 3 6h5"/>
+        </g>
+        <g fill="none" stroke="#B84A2E" stroke-width="1.5" stroke-linejoin="round" opacity=".82">
+          <path d="M412 194h3l3-5 4 10 4-10 3 5h3"/>
+          <path d="M406 212h3l3-5 4 10 4-10 3 5h3"/>
+          <path d="M400 230h3l3-5 4 10 4-10 3 5h3"/>
+          <path d="M394 248h3l3-5 4 10 4-10 3 5h3"/>
+        </g>
+        <text x="447" y="224" text-anchor="middle" fill="#237263" font-family="system-ui,sans-serif" font-size="13" font-weight="800">→</text>
+        <!-- Right aligned waves -->
+        <path d="M486 184V256" stroke="#237263" stroke-width="1.2" stroke-dasharray="3 2" opacity=".7"/>
+        <g fill="none" stroke="#237263" stroke-width="1.9" stroke-linejoin="round">
+          <path d="M472 194h5l4-7 5 14 5-13 4 6h6"/>
+          <path d="M472 212h5l4-7 5 14 5-13 4 6h6"/>
+          <path d="M472 230h5l4-7 5 14 5-13 4 6h6"/>
+          <path d="M472 248h5l4-7 5 14 5-13 4 6h6"/>
+        </g>
+        <g fill="none" stroke="#B84A2E" stroke-width="1.4" stroke-linejoin="round" opacity=".68">
+          <path d="M532 194h3l3-4 3 8 3-8 3 4h3"/>
+          <path d="M524 212h3l3-4 3 8 3-8 3 4h3"/>
+          <path d="M516 230h3l3-4 3 8 3-8 3 4h3"/>
+          <path d="M508 248h3l3-4 3 8 3-8 3 4h3"/>
+        </g>
+        <text x="318" y="265" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8">目标对齐叠加变强，旁向干扰错位被过滤</text>
 
-        <g stroke="#E6E1D6" stroke-width="1">
-          <path d="M56 308H236M56 334H236M56 360H236M56 386H236"/>
+        <!-- Intuitive Polar Listening Map (Zero formulas) -->
+        <rect x="308" y="280" width="256" height="138" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <text x="318" y="298" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.8" font-weight="700">阵列“电子耳朵”听音范围</text>
+        <g fill="none" stroke="#D5CFC2" stroke-width="1.15">
+          <path d="M350 396a86 86 0 0 1 172 0"/>
+          <path d="M384 396a52 52 0 0 1 104 0" stroke-dasharray="3 3"/>
+          <path d="M342 396H530M436 396V308"/>
+          <path d="M436 396L385 325" stroke="#1F5A92" stroke-dasharray="4 3" opacity=".6"/>
+          <path d="M436 396L481 323" stroke="#B84A2E" stroke-dasharray="4 3" opacity=".6"/>
         </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#5D5951">
-          <text x="30" y="312">M1</text>
-          <text x="30" y="338">M2</text>
-          <text x="30" y="364">M3</text>
-          <text x="30" y="390">M4</text>
-        </g>
-        <g class="course-traces-a" fill="none" stroke="#1F5A92" stroke-width="1.9" stroke-linejoin="round">
-          <path d="M62 308h18l7-11 9 22 9-20 7 9h124"/>
-          <path d="M62 334h34l7-11 9 22 9-20 7 9h108"/>
-          <path d="M62 360h50l7-11 9 22 9-20 7 9h92"/>
-          <path d="M62 386h66l7-11 9 22 9-20 7 9h76"/>
-          <path d="M87 294v102" stroke="#1F5A92" stroke-width="1.1" stroke-dasharray="3 3" opacity=".55"/>
-        </g>
-        <g class="course-traces-b" fill="none" stroke="#B84A2E" stroke-width="1.65" stroke-linejoin="round" opacity=".86">
-          <path d="M148 308h28l6-8 7 16 7-16 6 8h34"/>
-          <path d="M134 334h28l6-8 7 16 7-16 6 8h48"/>
-          <path d="M120 360h28l6-8 7 16 7-16 6 8h62"/>
-          <path d="M106 386h28l6-8 7 16 7-16 6 8h76"/>
-        </g>
-        <text x="30" y="415" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5">到达格 A:[0,2,4,6] · B:[6,4,2,0]</text>
-
-        <rect x="243" y="330" width="40" height="34" rx="6" fill="#F3EFE6" stroke="#1F5A92" stroke-width="1.3"/>
-        <text x="263" y="351" text-anchor="middle" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">wᴴX</text>
-
-        <rect x="290" y="296" width="208" height="98" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
-        <path d="M300 345H488" stroke="#DED9CE" stroke-width="1"/>
-        <g class="course-out-a" fill="none">
-          <path d="M302 345h26l9-28 12 56 12-52 10 24h115" stroke="#237263" stroke-width="2.6" stroke-linejoin="round"/>
-          <path class="course-out-b-residual" d="M412 345h16l4-3 5 6 5-6 4 3h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
-          <path class="course-out-b-leak" display="none" d="M412 345h16l4-9 5 17 5-17 4 9h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
-        </g>
-        <g class="course-out-b" fill="none">
-          <path d="M302 345h96l8-24 10 48 10-48 8 24h52" stroke="#B84A2E" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M302 345h26l9-9 12 18 12-17 10 8h20" stroke="#1F5A92" stroke-width="1.5" stroke-dasharray="3 2"/>
-        </g>
-        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 方向压低</text>
-        <text class="course-out-caption-left" display="none" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 仍有残余</text>
-        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">B 保持 0 dB · A 仍有残余</text>
-
-        <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">空间波束方向图 |B(θ)| (dB)</text>
-        <text class="course-weights-mvdr" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
-        <text class="course-weights-dsb" display="none" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_DSB = a(θ₀) / 4</text>
-
-        <g fill="none" stroke="#DAD4C8" stroke-width="1.15">
-          <path d="M546 288a138 138 0 0 1 276 0"/>
-          <path d="M590 288a94 94 0 0 1 188 0" stroke-dasharray="3 4"/>
-          <path d="M636 288a48 48 0 0 1 96 0" stroke-dasharray="2 4"/>
-          <path d="M540 288H828M684 288V142"/>
-          <path d="M684 288L605 175" stroke="#1F5A92" stroke-dasharray="4 4" opacity=".62"/>
-          <path d="M684 288L753 168" stroke="#B84A2E" stroke-dasharray="4 4" opacity=".62"/>
-        </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#5E5951" text-anchor="middle">
-          <text x="684" y="135">0°</text>
-          <text x="585" y="158" fill="#1F5A92" font-weight="700">−35° (A)</text>
-          <text x="768" y="161" fill="#B84A2E" font-weight="700">+30° (B)</text>
-          <text x="548" y="305">−90°</text>
-          <text x="820" y="305">+90°</text>
-          <text x="703" y="206" fill="#7D766B" font-size="10">−10 dB</text>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="700">
+          <text x="364" y="319" text-anchor="middle" fill="#1F5A92">说话人</text>
+          <text x="506" y="319" text-anchor="middle" fill="#B84A2E">电视</text>
+          <text x="342" y="411" text-anchor="middle" fill="#6E695F" font-size="9.5">左</text>
+          <text x="530" y="411" text-anchor="middle" fill="#6E695F" font-size="9.5">右</text>
         </g>
 
-        <path class="course-polar-mvdr" d="M592 288 C578 260, 578 212, 605 175 C632 150, 668 186, 682 230 C690 256, 686 282, 686 286 C696 274, 728 240, 742 250 C754 258, 766 274, 760 288 Z" fill="#1F5A92" fill-opacity=".14" stroke="#1F5A92" stroke-width="2.6" stroke-linejoin="round"/>
-        <path class="course-polar-left" d="M572 288 C562 248, 574 200, 605 175 C638 154, 678 188, 696 234 C714 216, 738 212, 748 230 C762 252, 768 272, 758 288 Z" fill="#1F5A92" fill-opacity=".11" stroke="#1F5A92" stroke-width="2.4" stroke-linejoin="round"/>
-        <path class="course-polar-right" d="M608 288 C602 268, 616 242, 636 234 C654 228, 668 246, 676 238 C696 190, 726 156, 753 168 C782 182, 800 240, 790 288 Z" fill="#B84A2E" fill-opacity=".13" stroke="#B84A2E" stroke-width="2.4" stroke-linejoin="round"/>
+        <g class="course-polar-mvdr">
+          <path d="M376 396 C366 374, 368 344, 385 325 C404 310, 428 336, 434 366 C438 382, 438 393, 444 394 C454 388, 468 370, 480 376 C490 381, 496 389, 492 396 Z" fill="#1F5A92" fill-opacity=".16" stroke="#1F5A92" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="385" cy="325" r="4.8" fill="#237263" stroke="#FFFFFF" stroke-width="1.8"/>
+          <circle cx="445" cy="393" r="4.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.8"/>
+          <text x="456" y="365" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="700">静音坑</text>
+        </g>
+        <g class="course-polar-left">
+          <path d="M364 396 C356 368, 366 340, 385 325 C408 312, 432 336, 444 364 C458 352, 474 352, 484 366 C494 378, 496 389, 490 396 Z" fill="#1F5A92" fill-opacity=".14" stroke="#1F5A92" stroke-width="2.3" stroke-linejoin="round"/>
+          <circle cx="385" cy="325" r="4.8" fill="#1F5A92" stroke="#FFFFFF" stroke-width="1.8"/>
+          <text x="488" y="356" text-anchor="middle" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">仍有泄漏</text>
+        </g>
+        <g class="course-polar-right">
+          <path d="M388 396 C384 382, 392 368, 406 364 C418 360, 428 370, 434 364 C446 336, 464 316, 481 323 C500 332, 510 368, 504 396 Z" fill="#B84A2E" fill-opacity=".15" stroke="#B84A2E" stroke-width="2.3" stroke-linejoin="round"/>
+          <circle cx="481" cy="323" r="4.8" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.8"/>
+          <text x="404" y="356" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">转向右侧</text>
+        </g>
 
-        <g class="course-polar-markers-mvdr">
-          <circle cx="605" cy="175" r="5.5" fill="#237263" stroke="#FFFFFF" stroke-width="2"/>
-          <circle cx="686" cy="286" r="5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 无失真约束：wᴴa(−35°) = 1 (0 dB)</text>
-          <text x="554" y="372" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 自适应零陷：+30° 干扰方向能量陡降</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">代价：须核查白噪声增益 WNG 与协方差估计误差</text>
+        <!-- Flow arrow 2 -->
+        <g fill="none" stroke="#8A8275" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M579 244h13m-5-5 5 5-5 5"/>
         </g>
-        <g class="course-polar-markers-left">
-          <circle cx="605" cy="175" r="5.5" fill="#1F5A92" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和（DSB）：四路等权补齐 A 时差</text>
-          <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">白噪声增益最高（WNG = 4 = 6.02 dB）</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 +30° 的 B 仍有响应</text>
+
+        <!-- Column 3: Clean Single-Voice Output -->
+        <rect x="594" y="58" width="250" height="372" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="608" y="79" fill="#3B3E42" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">输出结果：清晰单人语音</text>
+
+        <rect x="606" y="90" width="226" height="130" rx="7" fill="#FAF8F3" stroke="#D8D2C5"/>
+        <path d="M616 154H822" stroke="#DED9CE" stroke-width="1"/>
+        <g class="course-out-a" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M620 154h16l8-28 11 54 11-50 10 34 8-14 8 8h34" stroke="#237263" stroke-width="2.6"/>
+          <path class="course-out-b-residual" d="M726 154h16l5-3 6 6 6-6 5 3h52" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path class="course-out-b-leak" display="none" d="M726 154h14l6-11 7 22 7-20 6 12 6-6h44" stroke="#B84A2E" stroke-width="1.6" stroke-dasharray="3 2"/>
         </g>
-        <g class="course-polar-markers-right">
-          <circle cx="753" cy="168" r="5.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和对准 B（+30°）</text>
-          <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">给最早收到的 M4 补等 6 格，B 同相对齐</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 −35° 的衰减随频率变化</text>
+        <g class="course-out-b" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M620 154h18l8-9 10 18 10-16 8 7h34" stroke="#1F5A92" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path d="M708 154h18l8-26 11 50 11-48 10 30 8-12 8 6h34" stroke="#B84A2E" stroke-width="2.6"/>
         </g>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.4" font-weight="700">
+          <text class="course-out-caption-mvdr" x="616" y="210" fill="#237263">✓ 人声清晰 · 电视与回声大幅压低</text>
+          <text class="course-out-caption-left" display="none" x="616" y="210" fill="#1F5A92">✓ 人声变大 · 电视声仍有残留</text>
+          <text class="course-out-caption-right" x="616" y="210" fill="#B84A2E">● 切听电视 · 左侧人声被减弱</text>
+        </g>
+
+        <!-- Plain-language outcome cards -->
+        <g class="course-cards-mvdr" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+          <rect x="606" y="232" width="226" height="46" rx="6" fill="#F4F8F6" stroke="#CDE0D9"/>
+          <rect x="606" y="232" width="4" height="46" rx="2" fill="#237263"/>
+          <text x="619" y="251" fill="#1C5B4F" font-size="11.2" font-weight="700">✓ 人声完整保留</text>
+          <text x="619" y="268" fill="#4A4D52" font-size="10.2">4 路声波同相对齐，清晰不发闷</text>
+
+          <rect x="606" y="286" width="226" height="46" rx="6" fill="#FCF5F2" stroke="#E8CFC5"/>
+          <rect x="606" y="286" width="4" height="46" rx="2" fill="#B84A2E"/>
+          <text x="619" y="305" fill="#9E3C23" font-size="11.2" font-weight="700">✓ 电视方向挖出“静音坑”</text>
+          <text x="619" y="322" fill="#4A4D52" font-size="10.2">阵列自动压低右侧干扰方向</text>
+
+          <rect x="606" y="340" width="226" height="46" rx="6" fill="#FAF6EE" stroke="#E4D7BE"/>
+          <rect x="606" y="340" width="4" height="46" rx="2" fill="#9A6B2F"/>
+          <text x="619" y="359" fill="#7D541E" font-size="11.2" font-weight="700">✓ 墙面回声一起变轻</text>
+          <text x="619" y="376" fill="#4A4D52" font-size="10.2">其他角度反射波错开，不再叠加</text>
+        </g>
+
+        <g class="course-cards-left" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+          <rect x="606" y="232" width="226" height="46" rx="6" fill="#F2F6FA" stroke="#C8D8E8"/>
+          <rect x="606" y="232" width="4" height="46" rx="2" fill="#1F5A92"/>
+          <text x="619" y="251" fill="#1F5A92" font-size="11.2" font-weight="700">✓ 人声对齐增强</text>
+          <text x="619" y="268" fill="#4A4D52" font-size="10.2">四支麦同时收音，更抗环境底噪</text>
+
+          <rect x="606" y="286" width="226" height="46" rx="6" fill="#FCF5F2" stroke="#E8CFC5"/>
+          <rect x="606" y="286" width="4" height="46" rx="2" fill="#B84A2E"/>
+          <text x="619" y="305" fill="#9E3C23" font-size="11.2" font-weight="700">△ 电视噪声仍有残留</text>
+          <text x="619" y="322" fill="#4A4D52" font-size="10.2">仅补时差相加，未在右侧挖坑</text>
+
+          <rect x="606" y="340" width="226" height="46" rx="6" fill="#F6F4EF" stroke="#DDD7CB"/>
+          <rect x="606" y="340" width="4" height="46" rx="2" fill="#237263"/>
+          <text x="619" y="359" fill="#237263" font-size="11.2" font-weight="700">→ 试试切回“定向降噪”</text>
+          <text x="619" y="376" fill="#4A4D52" font-size="10.2">观察阵列如何在电视方向降噪</text>
+        </g>
+
+        <g class="course-cards-right" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+          <rect x="606" y="232" width="226" height="46" rx="6" fill="#FCF5F2" stroke="#E8CFC5"/>
+          <rect x="606" y="232" width="4" height="46" rx="2" fill="#B84A2E"/>
+          <text x="619" y="251" fill="#9E3C23" font-size="11.2" font-weight="700">● 不用转音箱也能换方向</text>
+          <text x="619" y="268" fill="#4A4D52" font-size="10.2">只改延迟顺序即可对准右侧电视</text>
+
+          <rect x="606" y="286" width="226" height="46" rx="6" fill="#FAF6EE" stroke="#E4D7BE"/>
+          <rect x="606" y="286" width="4" height="46" rx="2" fill="#9A6B2F"/>
+          <text x="619" y="305" fill="#7D541E" font-size="11.2" font-weight="700">✓ 电视声音变清晰</text>
+          <text x="619" y="322" fill="#4A4D52" font-size="10.2">先到 M4 的声波被补齐对齐</text>
+
+          <rect x="606" y="340" width="226" height="46" rx="6" fill="#F2F6FA" stroke="#C8D8E8"/>
+          <rect x="606" y="340" width="4" height="46" rx="2" fill="#1F5A92"/>
+          <text x="619" y="359" fill="#1F5A92" font-size="11.2" font-weight="700">△ 左侧说话人被减弱</text>
+          <text x="619" y="376" fill="#4A4D52" font-size="10.2">同一套硬件靠算法就能“转耳朵”</text>
+        </g>
+
+        <rect x="606" y="396" width="226" height="22" rx="4" fill="#EFEAE0"/>
+        <text x="719" y="410.5" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="700">核心直觉：声音到达的微小时差 = 方向线索</text>
       </svg>
       </div>
       <figcaption>
-        <div class="course-switch" role="group" aria-label="切换阵列工作模式观察时差与波束变化" hidden>
-          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR · 声源 A (−35°)</button>
-          <button type="button" data-course-source="left" aria-pressed="false">延迟求和 · 声源 A (−35°)</button>
-          <button type="button" data-course-source="right" aria-pressed="false">延迟求和 · 声源 B (+30°)</button>
-          <button type="button" data-course-replay aria-label="重播声波传播动画">重播脉冲</button>
+        <div class="course-switch" role="group" aria-label="切换客厅阵列听音模式" hidden>
+          <button type="button" data-course-source="mvdr" data-course-note="客厅定向降噪：4 麦阵列锁定左侧说话人，并在右侧电视方向自动形成静音坑，同时减轻墙面回声。" aria-pressed="true">定向降噪 · 锁定说话人</button>
+          <button type="button" data-course-source="left" data-course-note="基础对齐相加：给先到的麦克风补齐时间差后直接相加，人声更清楚，但右侧电视声仍有明显残留。" aria-pressed="false">基础对齐 · 四麦相加</button>
+          <button type="button" data-course-source="right" data-course-note="切换对准电视：不用转动设备，只需调换延迟顺序，同一套 4 麦阵列就能改听右侧电视声音。" aria-pressed="false">切换指向 · 对准电视</button>
+          <button type="button" data-course-replay aria-label="重播声波传播动画">重播声波</button>
         </div>
-        <p class="course-arrival" aria-live="polite">当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。</p>
+        <p class="course-arrival" aria-live="polite">客厅定向降噪：4 麦阵列锁定左侧说话人，并在右侧电视方向自动形成静音坑，同时减轻墙面回声。</p>
       </figcaption>
     </figure>
   </section>
@@ -876,7 +1012,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
       <article class="course-task-card">
         <div class="course-task-meta"><span>03 · 第 6 章</span><strong>需同步播放参考</strong></div>
         <h3>声学回声消除（AEC · 双轨导览）</h3>
-        <p>利用与录音同步的播放链路参考，估计并减弱扬声器传回麦克风的回声。支持“核心主干 / [★★ 进阶选读]”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
+        <p>利用与录音同步的播放链路参考，估计并减弱扬声器传回麦克风的回声。支持“核心主干 / 进阶选读”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
         <a href="06_aec.html">进入第 6 章 →</a>
       </article>
       <article class="course-task-card">
@@ -911,7 +1047,6 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
     <p class="course-kicker">真实房间录音 × 浏览器实时实验</p>
     <h2 id="course-cases-title">先看真实阵列怎样找方向，再亲手拨动波束试听</h2>
     <p class="course-section-intro">同一个混响房间里，A、B 两个扬声器播放不同语音。用公开基准库 LOCATA 的 15 路 DICIT 阵列实录，比较两段单讲录音的扫描峰值，再听波束对准 A 时的效果。</p>
-    <p class="course-case-scroll-hint">实录图中，同一段录音分别用于定位与试听对照。窄屏可横向滚动查看图中标签。</p>
     <div class="course-case-grid">
       <article class="course-case">
         <p class="course-case-tag">第 4 章实录验证 · 声源定位</p>
@@ -974,7 +1109,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
           </figcaption>
         </figure>
         <p>用实录附带的活动标签选出两个单讲时段，每个扫描窗都完整落在所选时段内。A 用 40 帧，B 用 54 帧。</p>
-        <div class="course-case-links"><a href="04_doa-estimation.html">读第 4 章 · 声源定位 →</a><a href="https://arxiv.org/pdf/1909.01008#page=14">LOCATA 论文</a></div>
+        <div class="course-case-links"><a href="04_doa-estimation.html">读第 4 章 · 声源定位 →</a><a href="https://arxiv.org/pdf/1909.01008#page=14" target="_blank" rel="noopener noreferrer">LOCATA 论文</a></div>
       </article>
       <article class="course-case course-case-beam">
         <p class="course-case-tag">第 5 章实录验证 · 波束形成</p>
@@ -1019,7 +1154,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 
     <section class="course-case-audio" aria-labelledby="course-real-audio-title">
       <h3 id="course-real-audio-title">同步试听同一段 15 麦真实房间录音</h3>
-      <p class="course-online-note">单文件版内置上方的选向示意图和切换功能。下方的房间实录与电平图需要联网。</p>
+      <p class="course-online-note">单文件版内置上方的客厅直觉图与切换功能；下方的真实房间录音与电平图将从在线站加载。</p>
       <p>先调低音量。点任一跳转按钮，三台播放器会暂停并定位到同一时刻。再依次按各路的播放按钮，对比 A 的清晰度（2.65–3.10 秒）、B 还剩多少（4.08–4.68 秒），或两人同时说话的效果（4.90–5.70 秒）。三路音频使用同一时间轴和导出增益。</p>
       <div class="course-audio-jumps" role="group" aria-label="把三个播放器跳到同一时刻" hidden>
         <button type="button" data-course-seek="2.65">跳到目标 A (2.65s)</button>
@@ -1042,15 +1177,15 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
           <p>在 300–3400 Hz 频带内，与延迟求和相比，MVDR 加后滤波的录音总能量在 B 单讲评分段低 <b>12.9 dB</b>，在 A 单讲评分段低 <b>1.5 dB</b>；各段仍含房间反射和背景声。图中电平曲线另按 50 ms 窗由实际 WAV 算出。</p>
         </figcaption>
       </figure>
-      <p class="course-note">数据溯源：<a href="https://zenodo.org/records/3630471">LOCATA 原始数据集</a> · <a href="../assets/readme/cases/locata/NOTICE.txt">署名、许可与复算脚本说明</a> · <a href="../assets/readme/cases/locata/MANIFEST.json">逐窗 PCM 测量清单</a> · <a href="../assets/readme/cases/locata/mvdr.wav">纯线性 MVDR 对照音频</a></p>
+      <p class="course-note">数据溯源：<a href="https://zenodo.org/records/3630471" target="_blank" rel="noopener noreferrer">LOCATA 原始数据集</a> · <a href="../assets/readme/cases/locata/NOTICE.txt">署名、许可与复算脚本说明</a> · <a href="../assets/readme/cases/locata/MANIFEST.json">逐窗 PCM 测量清单</a> · <a href="../assets/readme/cases/locata/mvdr.wav">纯线性 MVDR 对照音频</a></p>
     </section>
 
     <section class="course-labs-section" id="course-labs" aria-labelledby="course-labs-title">
       <div class="course-labs-head">
         <div>
-          <p class="course-kicker">6 大零安装浏览器声学实验室 · 中英双语 · 离线可用</p>
+          <p class="course-kicker">零安装浏览器交互声学实验室 · 中英双语 · 离线可用</p>
           <h3 id="course-labs-title">把关键物理反例搬进浏览器：调滑块、听对比、看实时曲线</h3>
-          <p>全部 6 套实验均为纯前端单文件 HTML。在入门 4 麦实验里把干扰从 3/5 kHz 换到 250 Hz，残余功率会从 <b>&lt;0.01%</b> 跳到 <b>82.1%</b>；继续往后还能动手检验 MUSIC 相干坍缩、AEC 双讲发散、WPE 保护间隔误消、多源追踪交叉跳号与端到端级联延迟。</p>
+          <p>全部 7 套实验均为纯前端单文件 HTML。在入门 4 麦实验里把干扰从 3/5 kHz 换到 250 Hz，残余功率会从 <b>&lt;0.01%</b> 跳到 <b>82.1%</b>；继续往后还能动手检验 MUSIC 相干坍缩、AEC 双讲发散、WPE 保护间隔误消、鸡尾酒会语音分离、多源追踪交叉跳号与端到端级联延迟。</p>
         </div>
       </div>
       <div class="course-labs-grid">
@@ -1090,13 +1225,32 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
           <p>在 TWS 耳机、音箱、会议条与车载预设间核算真实帧移 RTF 与延迟瀑布，试听毫秒级通透延迟造成的梳状滤波失真。</p>
           <a href="../assets/readme/lab/pipeline-lab.html">打开 pipeline-lab →</a>
         </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 07 · 第 8 章</span><strong>ICA 峰度旋转 + AuxIVA · 16-bit WAV</strong></div>
+          <h4>盲源分离与跨频排列对齐</h4>
+          <p>拖动 2×2 ICA 旋转角把混合“胖钟”挤回超高斯尖塔，切换并试听跨频排列错乱（男低+女高串台）与 AuxIVA 包络对齐恢复。</p>
+          <a href="../assets/readme/lab/separation-lab.html">打开 separation-lab →</a>
+        </article>
+      </div>
+
+      <div class="course-toys-band" id="course-micro-toys" aria-labelledby="course-toys-title">
+        <div class="course-toys-copy">
+          <p class="course-kicker">MICRO TOYS · 12 套短平快动手微玩具</p>
+          <h4 id="course-toys-title">12 个 <code>micro_toys/</code> 动手微玩具：5 分钟跑出直观数值与故障反差</h4>
+          <p>把全书最关键的 12 个直觉——两麦对齐、空间混叠、GCC-PHAT、MUSIC 平滑、MVDR 自消、AEC 双讲、WPE 保护间隔、ICA 分离、环形追踪与距离气泡——拆成独立单文件纯 NumPy 微实验，在终端切换正常基线与故障注入即可直观对比数值反差。</p>
+        </div>
+        <div class="course-toys-actions">
+          <a class="course-cta" href="micro_toys/index.html">浏览 12 个 micro_toys/ →</a>
+          <a class="course-secondary" href="00a_quickstart.html">15 分钟两麦动手营</a>
+          <a class="course-secondary" href="../codes/chapters/README.md">全书代码索引</a>
+        </div>
       </div>
     </section>
 
     <section class="course-clinic-band" id="course-clinic" aria-labelledby="course-clinic-title">
-      <p class="course-kicker">12 组 53 段真实音频听诊室 · 真实语音 × 实测 RIR / HRIR</p>
+      <p class="course-kicker">12 组真实音频听诊室 · 真实语音 × 实测房间脉冲响应</p>
       <h3 id="course-clinic-title">直达各章真实音频听诊室：用耳朵核验典型故障与收益</h3>
-      <p>全书穿插 12 组基于公开语音库（AISHELL-3 / LibriSpeech）与真实房间脉冲响应（OpenSLR SLR28 / SADIE II KU100 HRIR）构建的同增益对照听诊室，下方精选 4 组高频直达入口：</p>
+      <p>全书穿插 12 组基于公开语音库（AISHELL-3 / LibriSpeech）与实测房间脉冲响应（OpenSLR SLR28 / SADIE II）构建的同增益对照听诊室，下方精选 4 组高频直达入口：</p>
       <div class="course-clinic-grid">
         <article class="course-clinic-card">
           <span>G01 · 入门前哨</span>
@@ -1124,7 +1278,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
         </article>
       </div>
       <div class="course-clinic-links">
-        <a href="#audio-assets">查看全站 340 段音频总表（12 组听诊室 + 合成对照） →</a>
+        <a href="#audio-assets">查看全站配套音频总表（真实听诊室 + 合成对照） →</a>
         <a href="../assets/real_audio_clinic/NOTICE.txt">真实音频数据来源、署名与许可说明（NOTICE.txt）</a>
       </div>
     </section>
@@ -1135,22 +1289,22 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
     <h2 id="course-path-title">按你的背景选择切入路线</h2>
     <nav aria-label="按背景选读">
       <ul class="course-routes">
-        <li><strong>第一次接触阵列</strong><p>先<a href="00a_quickstart.html">在浏览器试听并运行两麦示例</a>，再读<a href="00_math-foundations.html#sec-0-1">数学关卡 1A</a>和<a href="01_problem-definition.html">第 1 章</a>，弄清到达时差怎样提供方向线索。</p></li>
-        <li><strong>研究或实现算法</strong><p>先核对<a href="02_basics-signal-model.html">第 2 章的信号约定</a>，再从<a href="04_doa-estimation.html">第 4 章定位</a>或<a href="05_beamforming.html">第 5 章波束形成</a>进入。需要推导工具时查<a href="18_appendix-advanced-math.html">附录 C</a>。</p></li>
+        <li><strong>第一次接触阵列</strong><p>先<a href="00a_quickstart.html">在浏览器试听并运行两麦示例</a>，再读<a href="01_problem-definition.html">第 1 章</a>建立物理直觉，遇到数学符号再按需翻查<a href="00_math-foundations.html#sec-0-1">第 0 章数学阶梯</a>。</p></li>
+        <li><strong>研究或实现算法</strong><p>先核对<a href="02_basics-signal-model.html">第 2 章的信号约定</a>，再从<a href="04_doa-estimation.html">第 4 章定位</a>或<a href="05_beamforming.html">第 5 章波束形成</a>进入。需要高阶推导工具时查<a href="18_appendix-advanced-math.html">附录 C</a>。</p></li>
         <li><strong>把算法装进设备</strong><p>用<a href="10_engineering-practice.html">第 10 章</a>梳理参考信号、时钟与延迟，再按<a href="11_selection-guide.html">第 11 章</a>写验收规格。现场排查可直接查<a href="17_appendix-guide.html#sec-17-4">附录 B</a>。</p></li>
       </ul>
     </nav>
     <ol class="course-stops">
       <li>
         <span>阶段一 · 入门前哨 + 第 0～3 章</span>
-        <h3>15 分钟上手与四级渐进数学阶梯</h3>
-        <p>先听懂四麦如何选方向，再顺着第 0 章关卡 1A（实向量与分贝）→ 关卡 1B（复相量与 STFT）→ 关卡 2（协方差、特征分解与最优滤波）解锁主线；吃透双耳线索、导向矢量及线/圆/球/稀疏阵几何极限（高阶关卡 3 独立归档附录 C 按需查阅）。</p>
+        <h3>15 分钟上手与按需补齐的数学阶梯</h3>
+        <p>先听懂四麦如何选方向，再结合第 0 章关卡 1A（实向量与分贝）→ 关卡 1B（复相量与 STFT）→ 关卡 2（协方差、特征分解与最优滤波）按需补齐基础；吃透双耳线索、导向矢量及线/圆/球/稀疏阵几何极限。</p>
         <div><a href="00a_quickstart.html">00a 15 分钟上手</a><a href="00_math-foundations.html">00 四级数学阶梯</a><a href="01_problem-definition.html">01 问题与双耳线索</a><a href="02_basics-signal-model.html">02 传播与信号模型</a><a href="03_array-geometry.html">03 阵列几何形态</a></div>
       </li>
       <li>
         <span>阶段二 · 第 4～9 章</span>
         <h3>六大核心算法推演（含第 6 章双轨导览）</h3>
-        <p>借助 39 张概念图解与 54 张教学直觉图（全书共 180 图）零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
+        <p>配合直观概念图与教学图示零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
         <div><a href="04_doa-estimation.html">04 声源定位</a><a href="05_beamforming.html">05 波束形成</a><a href="06_aec.html">06 回声消除（双轨）</a><a href="07_wpe-dereverberation.html">07 WPE 去混响</a><a href="08_speech-separation.html">08 语音分离</a><a href="09_source-tracking.html">09 声源追踪</a></div>
       </li>
       <li>
@@ -1161,8 +1315,8 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
       </li>
       <li>
         <span>阶段四 · 第 12～15 章 + 附录 A/B/C</span>
-        <h3>四大前沿专题与关卡 3 进阶工具箱</h3>
-        <p>拓展工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与可穿戴微阵列、近场距离气泡与会议多通道日志，并按需配套附录 C 关卡 3 高阶数学工具（SO(3)、Khatri–Rao、凸/MM 优化与球谐函数）。</p>
+        <h3>四大前沿专题与进阶数学工具箱</h3>
+        <p>拓展工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与可穿戴微阵列、近场距离气泡与会议多通道日志，并按需配套附录 C 高阶数学工具（SO(3)、Khatri–Rao、凸/MM 优化与球谐函数）。</p>
         <div><a href="12_acoustic-imaging.html">12 声学成像</a><a href="13_distributed-enhancement.html">13 分布式协同</a><a href="14_spatial-wearable-arrays.html">14 可穿戴阵列</a><a href="15_target-extraction-diarization.html">15 目标提取与日志</a></div>
       </li>
     </ol>
@@ -1172,8 +1326,8 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
       <a href="16_appendix-symbols-math.html">附录 A · 全局符号与公式速查</a>
       <a href="17_appendix-guide.html">附录 B · 领域地图与故障排错</a>
       <a href="18_appendix-advanced-math.html">附录 C · 进阶数学工具箱</a>
-      <a href="research/index.html">源码研究手册（6 篇）</a>
-      <a href="../dist/microphone-array-tutorial.pdf">下载全书合订本 PDF（34.82 MiB · 1,667 页）</a>
+      <a href="research/index.html">源码研究手册</a>
+      <a href="../dist/microphone-array-tutorial.pdf">下载全书合订本 PDF</a>
     </p>
   </section>
 
@@ -1201,7 +1355,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
       </div>
       <div class="course-bridge">
         <a href="research/03_industrial_deployment.html">工业源码手册 · PortAudio / PipeWire / WebRTC AEC3 / SpeexDSP 剖析 →</a>
-        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书详细导读、21 篇分章提要与 180 张插图总表</a>
+        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书详细导读、分章提要与插图总表</a>
       </div>
     </div>
   </section>
@@ -1209,10 +1363,10 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap cur" aria-current="page">🏠 导读与导航（首页）</div>
 <ul>
 <li><a href="index.html#sec-u-9d988aa5ab">1. 这是一份什么样的教程</a></li>
-<li><a href="index.html#sec-u-1ab73f99c1">2. 21 个文件一览</a></li>
+<li><a href="index.html#sec-u-99c98b0016">2. 四层架构、三卷精装与 21 个正文文件一览</a></li>
 <li><a href="index.html#sec-u-a438cc3d02">3. 各篇内容与学习目标</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-7cf4370f22">00a · 入门前哨：15 分钟动手上手与学习路线指南</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-52e35b93a4">00 · 全书数学基础与信号分析预备</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-f13f84c009">00a · 入门前哨：15 分钟两麦动手营</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-8d6f191cd0">00 · 按需数学热身与全书工具索引</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-14154617a8">01 · 问题定义与双耳启示</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-535b10e632">02 · 基础：声音到达阵列时发生了什么</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-c167e03230">03 · 阵列几何形态</a></li>
@@ -1223,7 +1377,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-2aefd39b5f">08 · 语音分离</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-b086da143c">09 · 声源追踪 Source Tracking</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-12c1de60a0">10 · 工程实现、评测与产业实践</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-6b8b888152">11 · 总结与选型指南</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-89a136260a">11 · 总结与选型指南（压轴总选型）</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-3998a41808">12 · 扩展专题Ⅰ：声学成像与噪声源诊断</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-ed573e6015">13 · 扩展专题Ⅱ：分布式麦克风协同增强</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-3e47e38b8d">14 · 扩展专题Ⅲ：空间声场采集、参数化编码与可穿戴阵列</a></li>
@@ -1231,15 +1385,16 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-40bcb86655">16 · 附录 A：符号、术语、数学</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-72b906da5d">17 · 附录 B：路径、地图、前沿、排错、练习、复现</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-a13452f05b">18 · 附录 C：进阶数学工具箱（关卡 3 按需查阅）</a></li>
-<li><a href="index.html#sec-u-d8087d6ad6">4. 阅读顺序</a></li>
-<li><a href="index.html#sec-u-f8c026c402">5. 三条阅读路径</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-3937b1b94e">路径 A：零基础入门（能复现演示）</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-f958564d39">路径 B：工程实现（形成可验证的前端方案）</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-03c61e4770">路径 C：研究复现与公开评测（长期）</a></li>
+<li><a href="index.html#sec-u-8441c9d9ab">4. 阅读顺序与按需补数学节奏</a></li>
+<li><a href="index.html#sec-u-5eb35b2ee5">5. 全书唯一完整学习路径（三条定制路线）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-7bb6b83940">路径 A：周末直觉速通（约 6 小时）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-a21755ca6d">路径 B：核心算法工程师（约 4 周）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-97068d87e3">路径 C：前沿研究与全书精读（长期精读）</a></li>
 <li><a href="index.html#sec-u-ab77fa867d">6. 插图地图：全书编号图总览</a></li>
 <li><a href="index.html#sec-u-e996348528">7. 十处跨文档联系</a></li>
-<li><a href="index.html#sec-u-6d43c0086f">8. 动手复现</a></li>
+<li><a href="index.html#sec-u-1fe89a44bb">8. 动手复现与配套音频试听</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-93676db70e">配套音频与试听总览</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="index.html#sec-u-5307521877">合成音频资产试听示例（图 29）</a></li>
 <li><a href="index.html#sec-u-ccd87eee7f">9. 常见问题</a></li>
 <li><a href="index.html#sec-u-cc2724a31a">附录：下一步清单</a></li>
 </ul>
@@ -1263,16 +1418,20 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <div class="chap"><a href="16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
 <div class="chap"><a href="17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="solutions/index.html">独立题解与排错库</a></div>
+<div class="chap"><a href="deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="micro_toys/index.html">纯 NumPy 微玩具</a></div>
 <div class="chap"><a href="research/index.html">源码研究</a></div>
 <div class="chap"><a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
 <div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
 <div class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="index.html#sec-u-9d988aa5ab">1. 这是一份什么样的教程</a></li>
-<li><a href="index.html#sec-u-1ab73f99c1">2. 21 个文件一览</a></li>
+<li><a href="index.html#sec-u-99c98b0016">2. 四层架构、三卷精装与 21 个正文文件一览</a></li>
 <li><a href="index.html#sec-u-a438cc3d02">3. 各篇内容与学习目标</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-7cf4370f22">00a · 入门前哨：15 分钟动手上手与学习路线指南</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-52e35b93a4">00 · 全书数学基础与信号分析预备</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-f13f84c009">00a · 入门前哨：15 分钟两麦动手营</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-8d6f191cd0">00 · 按需数学热身与全书工具索引</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-14154617a8">01 · 问题定义与双耳启示</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-535b10e632">02 · 基础：声音到达阵列时发生了什么</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-c167e03230">03 · 阵列几何形态</a></li>
@@ -1283,7 +1442,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-2aefd39b5f">08 · 语音分离</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-b086da143c">09 · 声源追踪 Source Tracking</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-12c1de60a0">10 · 工程实现、评测与产业实践</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-6b8b888152">11 · 总结与选型指南</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-89a136260a">11 · 总结与选型指南（压轴总选型）</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-3998a41808">12 · 扩展专题Ⅰ：声学成像与噪声源诊断</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-ed573e6015">13 · 扩展专题Ⅱ：分布式麦克风协同增强</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-3e47e38b8d">14 · 扩展专题Ⅲ：空间声场采集、参数化编码与可穿戴阵列</a></li>
@@ -1291,28 +1450,31 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-40bcb86655">16 · 附录 A：符号、术语、数学</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-72b906da5d">17 · 附录 B：路径、地图、前沿、排错、练习、复现</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-a13452f05b">18 · 附录 C：进阶数学工具箱（关卡 3 按需查阅）</a></li>
-<li><a href="index.html#sec-u-d8087d6ad6">4. 阅读顺序</a></li>
-<li><a href="index.html#sec-u-f8c026c402">5. 三条阅读路径</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-3937b1b94e">路径 A：零基础入门（能复现演示）</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-f958564d39">路径 B：工程实现（形成可验证的前端方案）</a></li>
-<li>&nbsp;&nbsp;<a href="index.html#sec-u-03c61e4770">路径 C：研究复现与公开评测（长期）</a></li>
+<li><a href="index.html#sec-u-8441c9d9ab">4. 阅读顺序与按需补数学节奏</a></li>
+<li><a href="index.html#sec-u-5eb35b2ee5">5. 全书唯一完整学习路径（三条定制路线）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-7bb6b83940">路径 A：周末直觉速通（约 6 小时）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-a21755ca6d">路径 B：核心算法工程师（约 4 周）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-97068d87e3">路径 C：前沿研究与全书精读（长期精读）</a></li>
 <li><a href="index.html#sec-u-ab77fa867d">6. 插图地图：全书编号图总览</a></li>
 <li><a href="index.html#sec-u-e996348528">7. 十处跨文档联系</a></li>
-<li><a href="index.html#sec-u-6d43c0086f">8. 动手复现</a></li>
+<li><a href="index.html#sec-u-1fe89a44bb">8. 动手复现与配套音频试听</a></li>
 <li>&nbsp;&nbsp;<a href="index.html#sec-u-93676db70e">配套音频与试听总览</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="index.html#sec-u-5307521877">合成音频资产试听示例（图 29）</a></li>
 <li><a href="index.html#sec-u-ccd87eee7f">9. 常见问题</a></li>
 <li><a href="index.html#sec-u-cc2724a31a">附录：下一步清单</a></li>
 </ul></nav></details>
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-50ba72ce3a">多麦克风阵列信号处理教程 · 导读与导航</h2>
-<p>两支麦克风听到同一声响时，哪支先收到？测出到达时间差后，既可以判断声源方向，也可以把两路波形对齐相加来压低噪声。本书从这个直觉出发，一路讲到同时讲话、扬声器回声、房间混响，以及实时硬件的时钟、延迟与功耗边界。</p>
+<p>两支麦克风听到同一声响时，哪支先收到？测出到达时间差后，既可以判断声源方向，也可以把两路波形对齐相加来压低噪声。本书从这个日常直觉出发，一路讲到同时讲话、扬声器回声、房间混响，以及实时硬件的时钟、延迟与功耗边界。</p>
 <ul>
-<li><strong>零基础起步</strong>：先在<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">在线四麦实验室</a>（或本地<a href="../assets/readme/lab/array-lab.html">离线实验页</a>）听方向选择的效果，再花 15 分钟做<a href="00a_quickstart.html">入门前哨的两麦实验</a>，接着从<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a>进入<a href="01_problem-definition.html">第 1 章</a>。</li>
-<li><strong>按问题查算法</strong>：对照下表进入<a href="04_doa-estimation.html">定位</a>、<a href="05_beamforming.html">波束形成</a>、<a href="06_aec.html">回声消除</a>、<a href="07_wpe-dereverberation.html">去混响</a>、<a href="08_speech-separation.html">语音分离</a>或<a href="09_source-tracking.html">声源追踪</a>。</li>
-<li><strong>工程落地与排障</strong>：直达<a href="10_engineering-practice.html#sec-10-1">第 10 章链路与预算</a>、<a href="11_selection-guide.html">第 11 章选型验收</a>与<a href="17_appendix-guide.html#sec-17-4">附录 B 工程排错表</a>。</li>
+<li><strong>零基础起步</strong>：先试玩<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">7 大浏览器交互实验室</a>，再花 15 分钟跑通<a href="00a_quickstart.html">入门前哨（<code>00a_quickstart.md</code>）</a>的两麦微代码，随后<strong>直接进入<a href="01_problem-definition.html">第 1 章</a></strong>（第 0 章数学页可按需随查，无需提前硬啃）。</li>
+<li><strong>按问题直达算法</strong>：对照第 1 节分工表进入<a href="04_doa-estimation.html">定位</a>、<a href="05_beamforming.html">波束形成</a>、<a href="06_aec.html">回声消除</a>、<a href="07_wpe-dereverberation.html">去混响</a>、<a href="08_speech-separation.html">语音分离</a>或<a href="09_source-tracking.html">声源追踪</a>。</li>
+<li><strong>工程落地与排错</strong>：直达<a href="10_engineering-practice.html#sec-10-1">第 10 章实时工程</a>、<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与压轴总选型<a href="11_selection-guide.html">第 11 章</a>。</li>
 </ul>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-9d988aa5ab">1. 这是一份什么样的教程</h2>
-<p>全书主线围绕一个日常场景展开：你站在 3 米外对智能音箱说话，房间里同时有空调底噪、墙面反射、电视干扰和音箱自身播放的音乐。多麦前端需要分工协作，下表按职责与输出把六项核心任务区分开来：</p>
+<p>全书主线围绕一个日常场景展开：你站在 3 米外对智能音箱说话，房间里同时存在目标直达人声、墙面反射混响、音箱自身播出的回声，以及旁边电视或他人的定向干扰。先看图 181，一图看懂客厅声场与六大核心模块的职责分工（窄屏可<a href="../figures/fig181_living_room_pipeline_overview.png">查看图 181 原图</a>）：</p>
+<p><img alt="图181：客厅复杂声场与麦克风阵列六大核心处理链路全景" src="../figures/fig181_living_room_pipeline_overview.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>读图 181 时只需记住两点：上半区画出四种同时扑向 4 麦阵列的声波，下半区按教材章节顺序列出六大模块各自对付哪一个难题（实际工程里的级联先后与参考取点，例如必须先做 AEC 再做自适应波束，将在<a href="10_engineering-practice.html#sec-10-1">第 10 章 §10.1</a>统一敲定）。下表把这六项任务的输入前提与交付输出区分开来：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（任务 / 解决什么实际问题）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1345,7 +1507,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <tr>
 <td>语音分离</td>
 <td>把同时开口的多人语音拆成独立音轨</td>
-<td>多路音轨或目标音轨（需处理跨块槽位对齐，避免同一说话人在不同时间块里跳换通道编号）</td>
+<td>多路音轨或目标音轨（需处理跨块槽位对齐，避免说话人跳换通道）</td>
 </tr>
 <tr>
 <td>声源追踪</td>
@@ -1354,218 +1516,220 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 </tr>
 </tbody>
 </table></div>
-<p>留意第三列的分工：定位与追踪输出的是角度和轨迹状态，波束形成、AEC、WPE 和分离输出的才是音频波形。实际产品按场景按需组合模块，权威级联顺序与参考信号取点见<a href="10_engineering-practice.html#sec-10-1">第 10 章 §10.1</a>。</p>
-<p><a id="demo-listening"></a></p>
-<p>在翻开公式前，可以先听一听多麦处理能带来什么变化。首页顶部内嵌了真实房间的 15 麦实录对比（见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">LOCATA 15 麦电平图</a>与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt">数据说明</a>）及免安装浏览器实验室。下方图 29 用三组 16 kHz 受控音频展示三类核心现象（窄屏可<a href="../figures/fig29_audio_examples.png">查看图 29 原图</a>）：</p>
-<p><img alt="图29 合成音频的波形与分段能量" src="../figures/fig29_audio_examples.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>看图 29 先记一句三色口诀：<strong>蓝色实线</strong>是处理前的原始输入，<strong>绿色点线</strong>是理想目标，<strong>橙色虚线</strong>是算法输出——判断效果好不好，只需盯住橙线有没有稳稳贴回绿线。同时留意坐标尺度：图 <code>(a)</code> 是 $8\ \mathrm{ms}$ 放大镜波形，用来逐个波峰核对对齐精度；图 <code>(b)</code> 和 <code>(c)</code> 拉远到 $2\ \mathrm{s}$ 全景响度包络（每 $20\ \mathrm{ms}$ 计算一次均方根响度），方便一眼看清干扰何时压低、说话时有无误伤。</p>
-<ul id="audio-spatial" data-audio-group="spatial">
-<li><strong>（a）两支麦对齐相加（时延补偿与等权平均）</strong>：处理前，单麦蓝色实线上布满随机噪声毛刺；系统补偿两麦 3 个采样点的到达时差后再取平均。处理后，橙色虚线紧贴绿色目标，毛刺明显变细。试听：<a href="audio/spatial_reference.wav">延迟参考</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="延迟参考" src="audio/spatial_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/spatial_mic1.wav">单麦输入</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="单麦输入" src="audio/spatial_mic1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/spatial_aligned.wav">对齐平均输出</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="对齐平均输出" src="audio/spatial_aligned.wav">请使用上方 WAV 链接下载。</audio>。</li>
-<li><strong>（b）回声消除与双讲保护（AEC 权重冻结）</strong>：处理前，前 $1.2\ \mathrm{s}$ 只有设备外放的远端回声，滤波器迅速把蓝色回声压到接近零；进入 $1.2$～$1.8\ \mathrm{s}$ 阴影区后近端人同时开口，系统立即暂停更新滤波器系数。处理后，橙色输出紧贴绿色近端目标，既压低回声又没有误消人声。试听：<a href="audio/aec_near.wav">干净近端参考</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="干净近端参考" src="audio/aec_near.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/aec_microphone.wav">麦克风混合</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="麦克风混合" src="audio/aec_microphone.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/aec_frozen.wav">双讲冻结残差</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="双讲冻结残差" src="audio/aec_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
-<li><strong>（c）自适应定向拾音（门控广义旁瓣抵消，简称 GSC）</strong>：这种结构先把目标语音从一条辅助支路里挡出去，再让滤波器专心学习并抵消旁向干扰。处理前，$0$～$0.5\ \mathrm{s}$ 浅紫色区间里只有旁向干扰，算法趁机学出干扰方向并快速压低它；进入 $0.6$～$2.0\ \mathrm{s}$ 目标说话段后立即暂停更新，避免误消目标。处理后，橙色虚线紧跟绿色目标参考且失真很低（原理见<a href="05_beamforming.html#sec-5-6">第 5 章 §5.6</a>）。试听：<a href="audio/gsc_reference.wav">目标参考</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="目标参考" src="audio/gsc_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_array.wav">含干扰阵元输入</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="含干扰阵元输入" src="audio/gsc_array.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_gate_frozen.wav">门控 GSC 输出</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="门控 GSC 输出" src="audio/gsc_gate_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
-</ul>
-<blockquote>
-<p><strong>适用范围与复现提示</strong>：图 29 配套音频采用确定性模型按统一增益导出，便于单独观察每项机制；真实房间声学效果可试听首页 <a href="https://nanless.github.io/microphone-array-tutorial/site/#course-real-audio-title">LOCATA 15 麦实录</a>与第 8 节的 DEMAND 16 麦自然环境录音，参数见<a href="research/05_exercises_and_audio.html">音频实验手册</a>。</p>
-</blockquote>
-<p><strong>三步看懂波形、语谱图与波束方向图</strong>（零基础读图速览）：</p>
+<p>留意第三列的分工：定位与追踪输出的是角度和轨迹状态，波束形成、AEC、WPE 和分离输出的才是音频波形。</p>
+<p>在翻开正文之前，初学者只需先学会看懂全书反复出现的三张基础图形。图 182 把同一句包含两个音节的人声同时摆进时域、频域和空域三张“透视卡”里，一眼就能看出它们各自回答什么问题（窄屏可<a href="../figures/fig182_beginner_three_views.png">查看图 182 原图</a>）：</p>
+<p><img alt="图182：同一句人声的三张“透视卡”——波形图、语谱图与波束方向图" src="../figures/fig182_beginner_three_views.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><strong>三步看懂全书基础图形</strong>（对照图 182 <code>(a)</code>～<code>(c)</code>）：</p>
 <ol>
-<li><strong>时域波形图</strong>（如上图 <code>(a)</code>）：横轴是时间，纵轴是瞬时声压幅度。上下起伏越宽代表声音越响，轮廓上毛刺越密说明高频随机噪声越多；两个波形的波峰若左右错开，就是到达时间差。</li>
-<li><strong>时频语谱图</strong>（如第 2、7、8 章）：横轴是时间，纵轴是频率（下低音、上高音），颜色深浅或亮暗代表能量强弱。清晰人声呈现一条条横排谐波亮纹（由基频与整数倍泛音构成的平行亮带）；音节结束后亮纹向右拖出模糊尾巴是混响，整片均匀底色是背景宽带噪声。</li>
-<li><strong>波束方向图</strong>（如第 2、3、5 章）：圆周或横轴代表来波角度，径向或纵轴代表增益（单位 dB）。对准目标的突起叫主瓣（通常标为 <code>0 dB</code>），其他方向越低越好；特别深窄的凹槽叫零陷，用来定向压掉旁向干扰；若在非目标方向冒出与主瓣等高的尖峰，则是空间混叠栅瓣（因麦距超过半波长，别的来波方向凑出相同相位差而形成的方向重影）。</li>
+<li><strong>波形图（<code>(a)</code>，回答“何时响、多大声”）</strong>：横轴是时间，纵轴是归一化声压幅值。图里两个隆起的包络就是两个音节；上下越宽代表越响，轮廓毛刺越密说明随机底噪越强，两支麦的波峰若左右错开就是到达时间差。</li>
+<li><strong>语谱图（<code>(b)</code>，回答“有哪些音高与共振峰”）</strong>：横轴是时间，纵轴是频率（下低音、上高音），亮色代表高能量。清晰人声呈现一条条横排谐波亮纹；音节结束后亮纹向右拖出模糊尾巴是房间混响，整片均匀浅底色是宽带背景噪声。</li>
+<li><strong>波束方向图（<code>(c)</code>，回答“从哪边传来”）</strong>：圆周代表来波方位角，半径代表阵列对该方向的增益。图 <code>(c)</code> 中绿线主瓣对准 <code>+30°</code>（归一化幅度 <code>1.0</code>），凹进去的深槽叫零陷，用来压制旁向干扰；注意下方约 <code>+150°</code> 还对称长出一个等大后瓣，这是直线阵列分不清前后镜像的直观表现，将在<a href="03_array-geometry.html">第 3 章</a>详讲。</li>
 </ol>
 <hr />
-<span id="sec-u-142ea3f046" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-461c9549d0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2afd7c6509" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06e6cf7b78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8458c949f" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-1ab73f99c1">2. 21 个文件一览</h2>
-<p>全书共 <strong>21 篇文档</strong>（导读、入门前哨、第 0～15 章与附录 A、B、C），配套 <strong>360 道纯 NumPy 练习</strong>、<strong>283 段教学合成与 DEMAND 环境音频</strong>（279 合成 + 4 DEMAND），另配 LOCATA 4 段真实房间实录与真实音频听诊室 12 组 53 段真实人声对照（全仓共 <strong>340 段 WAV</strong>），配 <strong>180 张编号插图</strong>（含 39 张概念图 <code>图88</code>～<code>图126</code> 与 54 张教学直觉图 <code>图127</code>～<code>图180</code>，另加附录 B 房间仿真图 1 张）及 <strong>7 个<a href="research/index.html">源码研究页</a></strong>。</p>
-<p>全书采用统一的三档阅读制度：<strong>无标小节</strong>为核心主干（首遍必读）；<strong><code>[★★ 进阶选读]</code></strong>为算法变体与扩展推导（首遍可跳过）；<strong><code>[★★★ 专题深化]</code></strong>依赖<a href="18_appendix-advanced-math.html">附录 C</a>高阶数学工具（按需查阅）。下表列出全部 21 篇文档与校准后的难度分级：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（编号 / 文件）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:60em">
+<span id="sec-u-142ea3f046" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-461c9549d0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2afd7c6509" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06e6cf7b78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8458c949f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1ab73f99c1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1517d0bc4d" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-99c98b0016">2. 四层架构、三卷精装与 21 个正文文件一览</h2>
+<p>为了把稳定原理、深度证明、习题答案和易变硬件行情物理隔离，本书采用<strong>四层半衰期知识架构</strong>，并支持在线互动阅读与便携三卷精装 PDF：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（层级与卷册归属 / 仓库路径）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
-<th scope="col" class="tutorial-short-column" style="--tutorial-column-width:3em">编号</th>
-<th scope="col">文件</th>
-<th scope="col">配图</th>
-<th scope="col" class="tutorial-short-column" style="--tutorial-column-width:6em">难度</th>
-<th scope="col">建议学习单元</th>
+<th scope="col">层级与卷册归属</th>
+<th scope="col">仓库路径</th>
+<th scope="col">承载内容与使用方式</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">导读</td>
-<td><code><a href="index.html">00_overview.md</a></code>（本页）</td>
-<td>图29（1 张）</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">入门</td>
-<td>场景分工、图 29 试听、三类图速览与路线选择</td>
+<td><strong>Layer 1 · 核心教材主干（卷一、卷二）</strong></td>
+<td><code>chapters/</code>（21 篇）</td>
+<td><strong>卷一（基础与核心）</strong>：导读、入门前哨、按需数学热身第 0 章与第 1～9 章核心算法。<br><strong>卷二（工程与专题）</strong>：第 10 章实时工程、第 12～15 章四篇扩展专题、压轴总选型第 11 章与附录 A/B/C。</td>
 </tr>
 <tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">入门前哨</td>
-<td><code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
-<td>图127～128（2 张）</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">入门</td>
-<td>浏览器四麦实验、两麦定位与降噪起手代码、环境排错</td>
+<td><strong>Layer 2 · 进阶深度与数学急救</strong></td>
+<td><a href="deep-dives/index.html"><code>../deep-dives/README.md</code></a></td>
+<td>18 张按章反查的数学急救卡（<a href="deep-dives/math-toolbox.html#card-m01"><code>math-toolbox.md</code></a>）与 AEC、DOA/波束、去混响/分离/追踪三份长推导专题手册，按需直查不挡主线。</td>
 </tr>
 <tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 0 章</td>
-<td><code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
-<td>图84～88、图116、图118、图120、图123、图129～133，共 14 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">入门～进阶</td>
-<td>5 站穿插式数学预备（关卡 1A/1B/2A/2B/2C）与 §0.6 检索表</td>
+<td><strong>Layer 3 · 独立题解卷与排错（卷三）</strong></td>
+<td><a href="solutions/index.html"><code>../solutions/README.md</code></a></td>
+<td>全部 <strong>360 道标准题解</strong>（<code>E00-01</code>～<code>E17-13</code>）与按坏声音反查根因的<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>；正文只保留题干与折叠切入提示。</td>
 </tr>
 <tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 1 章</td>
-<td><code><a href="01_problem-definition.html">01_problem-definition.md</a></code></td>
-<td>图1、图90～91、图134～135，共 5 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">入门</td>
-<td>远场任务、分贝与信噪比、四麦 6 dB 收益、双耳定位线索</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 2 章</td>
-<td><code><a href="02_basics-signal-model.html">02_basics-signal-model.md</a></code></td>
-<td>图2～7、图45、图92、图136～137，共 10 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">进阶</td>
-<td>时延与导向矢量；房间混响与 STFT；空间协方差与方向图</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 3 章</td>
-<td><code><a href="03_array-geometry.html">03_array-geometry.md</a></code></td>
-<td>图8～10、图46～47、图93、图138～140，共 9 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">进阶</td>
-<td>六类几何对比；空间混叠栅瓣；稀疏协同阵与阵列标定</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 4 章</td>
-<td><code><a href="04_doa-estimation.html">04_doa-estimation.md</a></code></td>
-<td>图11～14、图28、图48～49、图94～95、图141～144，共 13 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>时差与空间扫描；近场定位；子空间法、宽带聚焦与分辨界</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 5 章</td>
-<td><code><a href="05_beamforming.html">05_beamforming.md</a></code></td>
-<td>图15～17、图50～51、图68、图96～97、图145～146，共 10 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>延迟求和与超指向；MVDR/LCMV 与稳健加载；球谐与掩码波束</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 6 章</td>
-<td><code><a href="06_aec.html">06_aec.md</a></code></td>
-<td>图18～19、图25～27、图31～34、图52～53、图69、图98、图124、图147～148，共 16 张，另引图22</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>核心主干轨（必读）与 <code>[★★ 进阶选读]</code>（子带/APA/FDKF/立体声）</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 7 章</td>
-<td><code><a href="07_wpe-dereverberation.html">07_wpe-dereverberation.md</a></code></td>
-<td>图20、图23、图54、图70、图99～100、图149～150，共 8 张，另引图22</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">进阶</td>
-<td>延迟线性预测直觉；离线与在线递推 WPE；保护窗边界</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 8 章</td>
-<td><code><a href="08_speech-separation.html">08_speech-separation.md</a></code></td>
-<td>图37～38、图55、图71、图101～103、图151～154，共 11 张，另引图22</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>排列模糊与盲源分离；导引源分离（GSS）；深度掩码与流式拼接</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 9 章</td>
-<td><code><a href="09_source-tracking.html">09_source-tracking.md</a></code></td>
-<td>图21、图39、图56、图72、图104～105、图125、图155～157，共 10 张，另引图22</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>卡尔曼与粒子滤波；多目标数据关联与轨迹生命周期</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 10 章</td>
-<td><code><a href="10_engineering-practice.html">10_engineering-practice.md</a></code></td>
-<td>图22、图24、图35、图40、图57～58、图73、图106～107、图158～160，共 12 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">进阶</td>
-<td>全链路级联；时钟同步与定点范围；延迟算力预算与评测</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 11 章</td>
-<td><code><a href="11_selection-guide.html">11_selection-guide.md</a></code></td>
-<td>图41～42、图59、图74、图108、图161～162，共 7 张，另引图22</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">入门</td>
-<td>需求拆解、硬约束筛除、多目标折中与可执行验收规格</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 12 章（扩展专题Ⅰ）</td>
-<td><code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
-<td>图62～64、图75、图109～110、图163～166，共 10 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>互谱矩阵、点扩散函数、反卷积源强成像与声学计量校准</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 13 章（扩展专题Ⅱ）</td>
-<td><code><a href="13_distributed-enhancement.html">13_distributed-enhancement.md</a></code></td>
-<td>图65～67、图111～112、图167～170，共 9 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>节点压缩广播、分布式协同迭代、时钟偏移与丢包容错</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 14 章（扩展专题Ⅲ）</td>
-<td><code><a href="14_spatial-wearable-arrays.html">14_spatial-wearable-arrays.md</a></code></td>
-<td>图76～79、图113～114、图171～174，共 10 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>全景声声场、双耳信号匹配、抗风跨模态融合与通透延迟</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">第 15 章（扩展专题Ⅳ）</td>
-<td><code><a href="15_target-extraction-diarization.html">15_target-extraction-diarization.md</a></code></td>
-<td>图80～83、图115、图126、图175～176，共 8 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">较难</td>
-<td>条件目标提取、近场距离气泡、多人会议日志与视听对齐</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">附录 A</td>
-<td><code><a href="16_appendix-symbols-math.html">16_appendix-symbols-math.md</a></code></td>
-<td>图43～44、图60、图177，共 4 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">查阅</td>
-<td>全书统一符号表、中英术语词典与常见数值陷阱练习</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">附录 B</td>
-<td><code><a href="17_appendix-guide.html">17_appendix-guide.md</a></code></td>
-<td>图30、图36、图61、图178，共 4 张，另有房间仿真图 1 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">查阅</td>
-<td>进阶路线、文献与挑战赛地图、工程排错表与综合实战</td>
-</tr>
-<tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:3em">附录 C</td>
-<td><code><a href="18_appendix-advanced-math.html">18_appendix-advanced-math.md</a></code></td>
-<td>图89、图117、图119、图121～122、图179～180，共 7 张</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:6em">进阶查阅</td>
-<td>关卡 3 进阶数学工具箱（§18.1～§18.6），供扩展专题按需直查</td>
+<td><strong>Layer 4 · 活体生态年鉴（不入印刷卷）</strong></td>
+<td><a href="ecosystem/index.html"><code>../ecosystem/README.md</code></a></td>
+<td>季度滚动更新的学术赛历、芯片料号、七类终端 BOM、2026 标准版次与 129 个开源参考仓治理契约。</td>
 </tr>
 </tbody>
 </table></div>
-<p>篇幅较长的第 0、2、6、10 章适合按单元分次阅读；首遍通读时只看无标核心主干即可顺畅打通全链路，进阶与专题推导留待二遍或按需查阅。</p>
+<p>与文字教材配套的还有<strong>三大互动动手组件</strong>：<strong>7 大零安装浏览器交互实验室</strong>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md"><code>../assets/readme/lab/README.md</code></a>，含盲源语音分离实验室）、<strong>12 个纯 NumPy 可破坏/填坑微玩具</strong>（<a href="micro_toys/index.html"><code>../micro_toys/README.md</code></a>），以及 <strong>12 组 53 段真实人声听诊室</strong>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic"><code>../assets/real_audio_clinic/</code></a>）。</p>
+<p>全书正文采用统一的三档阅读制度：<strong>无标小节</strong>为核心主干（首遍必读）；<strong><code>[★★ 进阶选读]</code></strong>为算法变体与扩展推导（首遍可跳过）；<strong><code>[★★★ 专题深化]</code></strong>依赖<a href="18_appendix-advanced-math.html">附录 C</a>高阶工具（按需查阅）。下表列出全部 21 篇正文文档：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（编号 / 文件）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">编号</th>
+<th scope="col">文件</th>
+<th scope="col">难度与定位</th>
+<th scope="col">建议学习重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>导读</td>
+<td><code><a href="index.html">00_overview.md</a></code>（本页）</td>
+<td>入门</td>
+<td>客厅全景、三张读图透视卡、四层架构与唯一学习路径总表</td>
+</tr>
+<tr>
+<td>入门前哨</td>
+<td><code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
+<td>入门</td>
+<td>15 分钟两麦动手营、尺子心算、15 行纯 NumPy 代码与 <code>toy01</code> 破坏体验</td>
+</tr>
+<tr>
+<td>第 0 章</td>
+<td><code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
+<td>按需查阅</td>
+<td><strong>非拦路墙</strong>：4 张口算热身直觉卡、全书数学工具检索与 16 道基础练习</td>
+</tr>
+<tr>
+<td>第 1 章</td>
+<td><code><a href="01_problem-definition.html">01_problem-definition.md</a></code></td>
+<td>入门</td>
+<td>远场任务、分贝与信噪比、四麦 <code>+6 dB</code> 收益、双耳定位线索</td>
+</tr>
+<tr>
+<td>第 2 章</td>
+<td><code><a href="02_basics-signal-model.html">02_basics-signal-model.md</a></code></td>
+<td>进阶</td>
+<td>时延与导向矢量共轭内积、房间混响与 STFT、空间协方差与方向图</td>
+</tr>
+<tr>
+<td>第 3 章</td>
+<td><code><a href="03_array-geometry.html">03_array-geometry.md</a></code></td>
+<td>进阶</td>
+<td>六类几何对比、空间混叠栅瓣、稀疏协同阵与阵列标定</td>
+</tr>
+<tr>
+<td>第 4 章</td>
+<td><code><a href="04_doa-estimation.html">04_doa-estimation.md</a></code></td>
+<td>较难</td>
+<td>时差与空间扫描、近场定位、子空间法、宽带聚焦与分辨界</td>
+</tr>
+<tr>
+<td>第 5 章</td>
+<td><code><a href="05_beamforming.html">05_beamforming.md</a></code></td>
+<td>较难</td>
+<td>延迟求和与超指向、MVDR/LCMV 与稳健加载、GSC 与掩码波束</td>
+</tr>
+<tr>
+<td>第 6 章</td>
+<td><code><a href="06_aec.html">06_aec.md</a></code></td>
+<td>较难</td>
+<td>核心主干轨（必读）与进阶长推导（深链至 <code>deep-dives/aec-advanced-filters.md</code>）</td>
+</tr>
+<tr>
+<td>第 7 章</td>
+<td><code><a href="07_wpe-dereverberation.html">07_wpe-dereverberation.md</a></code></td>
+<td>进阶</td>
+<td>延迟线性预测直觉、离线与在线递推 WPE、保护窗边界</td>
+</tr>
+<tr>
+<td>第 8 章</td>
+<td><code><a href="08_speech-separation.html">08_speech-separation.md</a></code></td>
+<td>较难</td>
+<td>排列模糊与盲源分离、导引源分离（GSS）、深度掩码与流式拼接</td>
+</tr>
+<tr>
+<td>第 9 章</td>
+<td><code><a href="09_source-tracking.html">09_source-tracking.md</a></code></td>
+<td>较难</td>
+<td>卡尔曼与粒子滤波、多目标数据关联、圆周平均与轨迹生命周期</td>
+</tr>
+<tr>
+<td>第 10 章</td>
+<td><code><a href="10_engineering-practice.html">10_engineering-practice.md</a></code></td>
+<td>进阶</td>
+<td>全链路级联、时钟同步与 SRO、定点范围、延迟算力功耗预算与评测</td>
+</tr>
+<tr>
+<td>第 11 章</td>
+<td><code><a href="11_selection-guide.html">11_selection-guide.md</a></code></td>
+<td>压轴总选型</td>
+<td><strong>推荐学完核心与专题后压轴精读</strong>：硬约束漏斗、帕累托折中与可执行验收规格</td>
+</tr>
+<tr>
+<td>第 12 章</td>
+<td><code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
+<td>扩展专题Ⅰ</td>
+<td>工业声学相机、互谱矩阵、点扩散函数、DAMAS/CLEAN-SC 反卷积与计量校准</td>
+</tr>
+<tr>
+<td>第 13 章</td>
+<td><code><a href="13_distributed-enhancement.html">13_distributed-enhancement.md</a></code></td>
+<td>扩展专题Ⅱ</td>
+<td>低带宽分布式无线协同（DANSE）、节点压缩广播、晶振频偏与丢包容错</td>
+</tr>
+<tr>
+<td>第 14 章</td>
+<td><code><a href="14_spatial-wearable-arrays.html">14_spatial-wearable-arrays.md</a></code></td>
+<td>扩展专题Ⅲ</td>
+<td>全景声声场、可穿戴双耳匹配、抗风跨模态融合与通透延迟梳状边界</td>
+</tr>
+<tr>
+<td>第 15 章</td>
+<td><code><a href="15_target-extraction-diarization.html">15_target-extraction-diarization.md</a></code></td>
+<td>扩展专题Ⅳ</td>
+<td>条件目标提取、近场距离气泡、多人会议日志与视听对齐</td>
+</tr>
+<tr>
+<td>附录 A</td>
+<td><code><a href="16_appendix-symbols-math.html">16_appendix-symbols-math.md</a></code></td>
+<td>速查</td>
+<td>全书统一符号总表、中英术语词典与常见数值陷阱练习</td>
+</tr>
+<tr>
+<td>附录 B</td>
+<td><code><a href="17_appendix-guide.html">17_appendix-guide.md</a></code></td>
+<td>速查</td>
+<td>文献与挑战赛地图、工程排错表、核心公式速查卡与综合实战</td>
+</tr>
+<tr>
+<td>附录 C</td>
+<td><code><a href="18_appendix-advanced-math.html">18_appendix-advanced-math.md</a></code></td>
+<td>进阶速查</td>
+<td>关卡 3 进阶数学工具箱（$\mathrm{SO}(3)$、Z 域多相、凸优化、EM 与球谐）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>为什么推荐把<a href="11_selection-guide.html">第 11 章《总结与选型指南》</a>作为压轴总选型？</strong> 第 11 章横向汇总了核心算法（第 1～9 章）、实时硬件预算（第 10 章）与四类扩展终端专题（第 12～15 章）的指标折中与验收红线。学完核心与专题后再通读第 11 章，能把零散算法一次串成完整的产品规格书；当然，项目负责人与系统架构师也可以先浏览<a href="11_selection-guide.html#sec-11-1">§11.1～§11.2</a>摸清约束红线，再按需回查各章。</p>
+</blockquote>
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-a438cc3d02">3. 各篇内容与学习目标</h2>
-<h3 id="sec-u-7cf4370f22"><a href="00a_quickstart.html">00a · 入门前哨：15 分钟动手上手与学习路线指南</a></h3>
-<p>零门槛体验浏览器四麦实验室并完成本地环境配置，亲手运行两麦 GCC-PHAT 定位与延迟求和降噪实验。读完后，你能用终端实测的数字印证理论时差与 <code>+3 dB</code> 增益，并选定后续路线。</p>
-<h3 id="sec-u-52e35b93a4"><a href="00_math-foundations.html">00 · 全书数学基础与信号分析预备</a></h3>
-<p>按 5 站穿插式节奏（§0.1～§0.5，配 14 张图与 16 道练习）补齐向量、分贝、复相量、STFT、SVD/Woodbury/GEV、Wirtinger 微分与复高斯滤波。每学完一站即可转入对应声学章节，不必一次啃完；需要反查工具时直达<a href="00_math-foundations.html#sec-0-6">§0.6 检索表</a>。</p>
+<span id="sec-u-7cf4370f22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f13f84c009"><a href="00a_quickstart.html">00a · 入门前哨：15 分钟两麦动手营</a></h3>
+<p>零门槛试听 7 大浏览器实验室与真实房间对比，用“$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$”尺子心算和小学生整数例子弄懂两麦 <code>+3.01 dB</code> 降噪，复制 15 行纯 NumPy 代码亲手跑通并体验 <code>toy01</code> 反号相消破坏实验。</p>
+<span id="sec-u-52e35b93a4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8d6f191cd0"><a href="00_math-foundations.html">00 · 按需数学热身与全书工具索引</a></h3>
+<p>不是第 1 章的拦路墙，零基础读者可直接跳过。正文仅保留 4 张口算友好的热身直觉卡（分贝与 <code>+3/+6 dB</code>、复相量与共轭内积、STFT 与空间相干、特征值与对称预白化），把全部长推导收口指向<a href="deep-dives/math-toolbox.html#card-m01">统一数学急救工具箱</a>与<a href="18_appendix-advanced-math.html">附录 C</a>，并保留全部 16 道基础练习。</p>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-14154617a8"><a href="01_problem-definition.html">01 · 问题定义与双耳启示</a></h3>
 <p>从客厅远场语音场景切入，建立功率、分贝、信噪比与麦克风物理特性的直觉，手算四支麦将独立底噪压低 <code>6 dB</code> 的过程。随后对照人类双耳的时间差、声级差与耳廓谱形，衔接多通道空间观测原理。</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-535b10e632"><a href="02_basics-signal-model.html">02 · 基础：声音到达阵列时发生了什么</a></h3>
-<p>搭建全书通用的声学与数学模型：传播时延如何转为频域导向矢量、墙面反射如何形成房间冲激响应（RIR）与混响，以及如何用 STFT 统计空间协方差并读懂波束方向图。</p>
+<p>搭建全书通用的声学与数学模型：传播时延如何转为频域导向矢量（及共轭内积为何不能省）、墙面反射如何形成房间冲激响应（RIR）与混响，以及如何用 STFT 统计空间协方差并读懂波束方向图。</p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c167e03230"><a href="03_array-geometry.html">03 · 阵列几何形态</a></h3>
-<p>对比线阵、圆阵、平面阵、球阵与稀疏协同阵，讲清孔径与波长分辨率、前后镜像模糊、空间混叠栅瓣以及阵元位置与通道时延标定。读完后，你能按产品结构筛选合理布局。</p>
+<p>对比线阵、圆阵、平面阵、球阵与稀疏协同阵，讲清孔径与波长分辨率、前后镜像模糊、空间混叠栅瓣与宽带消歧，以及阵元位置与通道时延标定。读完后，你能按产品结构筛选合理布局。</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1465331363"><a href="04_doa-estimation.html">04 · 声源定位 DOA 估计</a></h3>
-<p>依次展开互相关时差估计、空间网格扫描、高分辨子空间法、宽带聚焦与数据驱动定位，并给出定位精度下界。读完后，你能按混响强度、声源数与算力选型，并解释多径假峰成因。</p>
+<p>依次展开互相关时差估计、空间网格扫描、高分辨子空间法、宽带聚焦与数据驱动定位，并给出定位精度下界。读完后，你能按混响强度、声源数与算力选型，并解释多径假峰与相干坍缩成因。</p>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b926900cde"><a href="05_beamforming.html">05 · 波束形成 Beamforming</a></h3>
-<p>讲解延迟求和、小孔径超指向与差分、自适应零陷（MVDR/LCMV）、对角加载稳健化及掩码混合波束。读完后，你能推导核心波束权重，并定量权衡白噪声增益（WNG）与指向性指数（DI）。</p>
+<p>讲解延迟求和、小孔径超指向与差分、自适应零陷（MVDR/LCMV）、对角加载稳健化及掩码混合波束。读完后，你能推导核心波束权重，避免高信噪比 MPDR 偏角自消，并定量权衡白噪声增益与指向性指数。</p>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-eaccb0e42d"><a href="06_aec.html">06 · 声学回声消除 AEC</a></h3>
-<p>核心主干打通参考取点、分区块频域自适应滤波、双讲冻结、非线性失真上限与阵列级联；<code>[★★ 进阶选读]</code>补充子带、APA 与频域卡尔曼滤波。读完后，你能规划回声路径并制定完整验收指标。</p>
+<p>核心主干打通参考取点、分区块频域自适应滤波、双讲冻结、非线性失真上限与阵列级联；子带、APA 与频域卡尔曼长推导按需深链至<a href="deep-dives/aec-advanced-filters.html#sec-2-1">声学回声消除进阶手册</a>。读完后，你能规划回声路径并制定完整验收指标。</p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-526b37e71a"><a href="07_wpe-dereverberation.html">07 · 去混响 WPE</a></h3>
 <p>讲解无干净参考条件下的加权预测误差（WPE）：跳过保护间隔预测并减去晚期混响拖尾，同时保护直达声与早期反射。读完后，你能掌握离线与在线递推更新及防谐波自抵消的调参边界。</p>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2aefd39b5f"><a href="08_speech-separation.html">08 · 语音分离</a></h3>
 <p>梳理多人重叠语音的三条路线：统计盲源分离、基于活动先验的导引源分离（GSS）与深度掩码流式分离（CSS）。读完后，你能识别输出槽位排列模糊的根源，并处理长录音拼接时的翻转与跳变。</p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b086da143c"><a href="09_source-tracking.html">09 · 声源追踪 Source Tracking</a></h3>
-<p>从卡尔曼滤波的“预测—门控—更新”闭环出发，延伸到粒子滤波、多目标关联与轨迹生命周期状态机。读完后，你能把含噪、间断的单帧方向观测平滑地反馈给自适应波束形成器。</p>
+<p>从卡尔曼滤波的“预测—门控—更新”闭环出发，延伸到粒子滤波、圆周角度平均、多目标关联与轨迹生命周期状态机。读完后，你能把含噪、间断的单帧方向观测平滑地反馈给自适应波束形成器。</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-12c1de60a0"><a href="10_engineering-practice.html">10 · 工程实现、评测与产业实践</a></h3>
 <p>明确全书前端权威级联架构，逐项核算端到端延迟、时钟同步与采样率漂移（SRO）、定点动态范围、坏麦降维重构及算力功耗预算，并给出一致的客观与主观听测方案。</p>
-<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6b8b888152"><a href="11_selection-guide.html">11 · 总结与选型指南</a></h3>
-<p>面向产品落地的决策手册：先用延迟、内存与功耗红线筛除不可行方案，再在抑噪、保真与稳健性前沿权衡。结合音箱、车载、会议室与可穿戴实例，帮助读者起草可量化验收的产品规格书。</p>
+<span id="sec-u-6b8b888152" class="anchor-alias" aria-hidden="true"></span><span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-89a136260a"><a href="11_selection-guide.html">11 · 总结与选型指南（压轴总选型）</a></h3>
+<p>面向产品落地的压轴决策手册：先用延迟、内存与功耗红线筛除不可行方案，再在抑噪、保真与稳健性前沿权衡。结合音箱、车载、会议室与可穿戴实例，帮助读者起草可量化验收的产品规格书。</p>
 <span id="sec-u-58e340bcdc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3998a41808"><a href="12_acoustic-imaging.html">12 · 扩展专题Ⅰ：声学成像与噪声源诊断</a></h3>
 <p>面向工业异响排查与气动声学测试（建议先读第 2、3、5 章），讲解从互谱矩阵到 DAMAS/CLEAN-SC 反卷积源强映射，并辨析传感器标定与声压/声功率计量换算。</p>
 <span id="sec-u-2d4b4b193b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ed573e6015"><a href="13_distributed-enhancement.html">13 · 扩展专题Ⅱ：分布式麦克风协同增强</a></h3>
@@ -1577,193 +1741,191 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <span id="sec-u-01420ec5a6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-69afa9f448" class="anchor-alias" aria-hidden="true"></span><span id="sec-16" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-40bcb86655"><a href="16_appendix-symbols-math.html">16 · 附录 A：符号、术语、数学</a></h3>
 <p>全书统一的符号总表、中英术语词典与常见数值陷阱速查手册（附 15 道复算练习），日常阅读随手翻查即可。</p>
 <span id="sec-u-ec7064739f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-df0df6b6aa" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-72b906da5d"><a href="17_appendix-guide.html">17 · 附录 B：路径、地图、前沿、排错、练习、复现</a></h3>
-<p>汇总进阶实验路线、领域经典教材与挑战赛地图、按“现象—根因—定位—修复”组织的排错表、核心公式速查卡，以及 30 道综合/代码实战题与插图复现说明。</p>
+<p>汇总领域经典教材与挑战赛地图、按“现象—根因—定位—修复”组织的排错表、核心公式速查卡，以及 13 道综合代码实战题与插图复现说明。</p>
 <h3 id="sec-u-a13452f05b"><a href="18_appendix-advanced-math.html">18 · 附录 C：进阶数学工具箱（关卡 3 按需查阅）</a></h3>
-<p>独立收录全书<strong>关卡 3</strong>高阶数学工具（§18.1～§18.6，配 7 张图）：四套三维坐标系与 $\mathrm{SO}(3)$、Z 域多相、张量与舒尔补、凸优化/MM、EM/匈牙利指派及球谐函数，供扩展专题与 <code>[★★★ 专题深化]</code> 节按需直查。</p>
+<p>独立收录全书<strong>关卡 3</strong>高阶数学工具（§18.1～§18.6）：四套三维坐标系与 $\mathrm{SO}(3)$、Z 域多相、张量与舒尔补、凸优化/MM、EM/匈牙利指派及球谐函数，与<a href="deep-dives/math-toolbox.html#card-m13">统一数学急救工具箱</a>互补，供扩展专题按需直查。</p>
 <hr />
-<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-d8087d6ad6">4. 阅读顺序</h2>
-<p>全书采用<strong>5 站穿插式数学地图 + 按需关卡 3</strong>：完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>后，每在<a href="00_math-foundations.html">第 0 章</a>学完一个小站，就立刻切入对应声学章实战，无需提前背诵整章数学：</p>
+<span id="sec-u-d8087d6ad6" class="anchor-alias" aria-hidden="true"></span><span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8441c9d9ab">4. 阅读顺序与按需补数学节奏</h2>
+<p>完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦实验后，<strong>不必先把第 0 章从头啃完</strong>。推荐采用“主线直行、遇阻即查”的四关卡轻快节奏：</p>
 <ol>
-<li><strong>关卡 1A（<a href="00_math-foundations.html#sec-0-1">§0.1</a> 向量、分贝与方差）→ 第 1 章</strong>：完成 15 分钟动手实验与实向量预备后，直通<a href="01_problem-definition.html">第 1 章</a>建立多麦增益与双耳直觉（可顺手浏览<a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.2</a>）。</li>
-<li><strong>关卡 1B（<a href="00_math-foundations.html#sec-0-2">§0.2</a> 复相量、STFT 与厄米分解）→ 第 2～3 章</strong>：补齐复数与时频基础后，攻克<a href="02_basics-signal-model.html">第 2 章信号模型</a>与<a href="03_array-geometry.html">第 3 章阵列几何</a>。</li>
-<li><strong>关卡 2A（<a href="00_math-foundations.html#sec-0-3">§0.3</a> 投影、预白化、SVD、Woodbury 与 GEV）→ 第 4 章</strong>：掌握子空间与矩阵求逆工具后，学习<a href="04_doa-estimation.html">第 4 章声源定位</a>。</li>
-<li><strong>关卡 2B（<a href="00_math-foundations.html#sec-0-4">§0.4</a> Wirtinger 微分、约束优化与 GN–LM）→ 第 5～6 章</strong>：掌握复向量优化后，依次推进<a href="05_beamforming.html">第 5 章波束形成</a>与<a href="06_aec.html">第 6 章 AEC 核心主干</a>。</li>
-<li><strong>关卡 2C（<a href="00_math-foundations.html#sec-0-5">§0.5</a> 复高斯、CRLB、维纳–卡尔曼与弥散场）→ 第 7～11 章</strong>：补齐统计滤波工具后，打通去混响、分离、追踪、实时工程与选型验收。</li>
-<li><strong>关卡 3（<a href="18_appendix-advanced-math.html">附录 C</a> §18.1～§18.6）→ 第 12～15 章与 <code>[★★★ 专题深化]</code></strong>：首遍入门直接跳过；深入扩展专题或高阶小节时，按<a href="00_math-foundations.html#sec-0-6-1">第 0 章 §0.6.1 依赖速查表</a>按需跳转。</li>
+<li><strong>先直入第 1 章（按需扫一眼<a href="00_math-foundations.html#sec-0-1">§0.1</a>）</strong>：用 15 分钟两麦实验与分贝/方向角热身卡，直接通读<a href="01_problem-definition.html">第 1 章</a>建立多麦增益与双耳直觉（想看全局产品约束可顺手翻<a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.2</a>）。</li>
+<li><strong>第 2～3 章（按需翻<a href="00_math-foundations.html#sec-0-2">§0.2</a>）</strong>：遇到复相量、共轭内积、STFT 重建时，回头对照热身卡与图 84，顺畅拿下声学信号模型与阵列几何。</li>
+<li><strong>第 4～10 章核心主干（按需翻<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>与<a href="deep-dives/math-toolbox.html#card-m01">数学急救工具箱</a>）</strong>：只读无标核心主干，每章搭配对应的浏览器实验室与纯 NumPy 微玩具，遇到 SVD、Woodbury、Wirtinger 或卡尔曼证明时直查工具箱卡片 <code>M-01</code>～<code>M-12</code>。</li>
+<li><strong>扩展专题与压轴总选型（第 12～15 章 + 第 11 章）</strong>：按产品方向选读第 12～15 章并按需查<a href="18_appendix-advanced-math.html">附录 C</a>（关卡 3 工具 <code>M-13</code>～<code>M-18</code>），最后通读<a href="11_selection-guide.html">第 11 章</a>完成跨方案帕累托权衡与验收规格收敛。</li>
 </ol>
 <hr />
-<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-f8c026c402">5. 三条阅读路径</h2>
-<p>为照顾不同背景读者，下表先给出<strong>四类读者定制切入路线</strong>，再在下方三个路线小节中展开具体章节与练习清单（其中嵌入式实时工程与系统架构师均沿路径 B 推进）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（读者角色 / 推荐起点与主干顺序）" aria-description="可横向滚动"><table>
+<span id="sec-u-f8c026c402" class="anchor-alias" aria-hidden="true"></span><span id="sec-19" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5eb35b2ee5">5. 全书唯一完整学习路径（三条定制路线）</h2>
+<p>全书的学习路线统一以本节与图 128 为唯一事实源，其余入口均指向此处。先看图 128 总览四道前置关卡与三条定制路线（窄屏可<a href="../figures/fig128_book_roadmap_tracks.png">查看图 128 原图</a>）：</p>
+<p><img alt="图128：全书四道前置关卡与三条定制学习路线" src="../figures/fig128_book_roadmap_tracks.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>读图 128 时上下对照看最省力：上半区四个圆角框从左到右标出四道按需数学关卡，依次为 <code>1A</code> 实数与直觉、<code>1B</code> 波形与时频、<code>02</code> 核心算法底座 2A–2C，以及虚线框标注的按需 <code>03</code> 专题箱；下半区把不同时间预算的读者明确分为以下三条可执行路线：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（学习路线 / 适合读者与时间预算）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
-<th scope="col">读者角色</th>
-<th scope="col">推荐起点与主干顺序</th>
-<th scope="col">跳过与按需查阅策略</th>
+<th scope="col">学习路线</th>
+<th scope="col">适合读者与时间预算</th>
+<th scope="col">精确阅读与动手顺序</th>
+<th scope="col">完成后核心收获</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>零基础入门</strong></td>
-<td>浏览器实验室 → <code>00a</code> → 关卡 1A/1B → 第 1～3 章 → 关卡 2A/2B/2C → 第 4～9 章无标主干</td>
-<td>跳过 <code>[★★]</code>、<code>[★★★]</code> 与附录 C，先跑通实验建立直觉</td>
+<td><strong>路线 1：周末直觉速通</strong></td>
+<td>零基础跨行、产品经理、准备面试<br><strong>约 6 小时</strong></td>
+<td><a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a> ＋ <a href="00_math-foundations.html#sec-0-1">§0.1 热身卡</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.2</a> ＋ 试玩<a href="../assets/readme/lab/array-lab.html">四麦实验室</a>与 <a href="../micro_toys/toy01_two_mic_align.py"><code>toy01</code></a></td>
+<td>跳过大矩阵推导，建立分贝、多麦降噪、双耳线索与产品硬约束的清晰直觉</td>
 </tr>
 <tr>
-<td><strong>算法研读与复现</strong></td>
-<td>第 0 章 §0.6 速查 → 第 2 章统一记号 → 第 4～9 章全轨 → 第 12～15 章</td>
-<td>遇矩阵/球谐推导按需翻附录 C，配源码研究手册对账</td>
+<td><strong>路线 2：核心算法工程师</strong></td>
+<td>在校课程、音频算法与嵌入式前端研发<br><strong>约 4 周</strong></td>
+<td>边读边查<a href="00_math-foundations.html#sec-0-1">§0.1～§0.5</a>：<a href="01_problem-definition.html">第 1～3 章</a> → <a href="04_doa-estimation.html">第 4～9 章无标核心主干</a> → <a href="10_engineering-practice.html">第 10 章实时工程</a> → 压轴精读<a href="11_selection-guide.html">第 11 章</a>；配套 7 大实验室、<code>toy01</code>～<code>toy11</code> 与<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a></td>
+<td>贯通定位、波束、AEC、WPE、分离、追踪、时钟与延迟预算，能独立落地并排障</td>
 </tr>
 <tr>
-<td><strong>嵌入式实时工程</strong></td>
-<td>第 6 章主干轨 → 第 10 章全篇（时钟/DMA/延迟/定点）→ 附录 B §17.4 排错</td>
-<td>按需回查第 3、5 章物理边界与工业部署源码手册</td>
-</tr>
-<tr>
-<td><strong>系统架构与选型</strong></td>
-<td>第 11 章选型验收 → 第 3、5、10 章硬件与级联边界 → 对应终端专题（第 12～15 章）</td>
-<td>重点抓约束表、折中曲线与验收协议，细节公式留待按需核查</td>
+<td><strong>路线 3：前沿研究与全书精读</strong></td>
+<td>科研复现、声学相机/无线/穿戴专攻<br><strong>长期精读</strong></td>
+<td>路线 2 核心主线 ＋ <a href="12_acoustic-imaging.html">第 12～15 章四篇扩展专题</a>（含 <code>toy12</code>）→ 压轴对标<a href="11_selection-guide.html">第 11 章</a> ＋ 按需精读 <a href="deep-dives/index.html"><code>deep-dives/</code></a> 与<a href="18_appendix-advanced-math.html">附录 C</a> ＋ 对照<a href="ecosystem/frontiers.html#sec-1-1">活体生态年鉴</a>与<a href="research/index.html">源码手册</a></td>
+<td>掌握高阶矩阵与球谐工具、四类前沿专题、顶会评测口径与上游开源实现复现</td>
 </tr>
 </tbody>
 </table></div>
-<span id="sec-u-b7a71b077a" class="anchor-alias" aria-hidden="true"></span><span id="sec-20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3937b1b94e">路径 A：零基础入门（能复现演示）</h3>
+<span id="sec-u-b7a71b077a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3937b1b94e" class="anchor-alias" aria-hidden="true"></span><span id="sec-20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7bb6b83940">路径 A：周末直觉速通（约 6 小时）</h3>
 <ol>
-<li>先听本页图 29 和首页实录，花 15 分钟走完<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦实验，再按<strong>关卡 1A（<a href="00_math-foundations.html#sec-0-1">§0.1</a>）→ 第 1 章</strong>起步，复算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>。</li>
-<li>跨过<strong>关卡 1B（<a href="00_math-foundations.html#sec-0-2">§0.2</a>）</strong>学习第 2～3 章；首遍先借助图 2～10 与图 93 建立空间几何直觉，再细推公式。</li>
-<li>按<strong>关卡 2A/2B/2C（<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>）</strong>只读第 4～9 章无标核心主干，并按章配合 6 大浏览器实验室与 12 组真实音频听诊室建立直觉：定位看 <a href="04_doa-estimation.html#sec-4-2">§4.2～§4.3</a>（<a href="04_doa-estimation.html#e04-01">E04-01</a>、<a href="04_doa-estimation.html#e04-07">E04-07</a>），波束看 <a href="05_beamforming.html#sec-5-1">§5.1～§5.4</a>（<a href="05_beamforming.html#e05-04">E05-04</a>），AEC 沿第 6 章主干轨通读，去混响、分离与追踪先掌握各章前两节。</li>
-<li>读完 <a href="10_engineering-practice.html#sec-10-1">§10.1</a>、<a href="10_engineering-practice.html#sec-10-4">§10.4</a> 与第 11 章，运行第 8 节的入门命令核对结果，并选做<a href="17_appendix-guide.html#sec-17-6">附录 B §17.6</a>入门综合题。</li>
+<li>先看本页图 181 与图 182，花 15 分钟跑通<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦微代码与 <code>toy01</code> 反号相消实验，并在浏览器试听<a href="../assets/readme/lab/array-lab.html">四麦波束实验室</a>。</li>
+<li>扫一眼<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1</a>的 <code>+3/+6 dB</code> 口算卡，直读<a href="01_problem-definition.html">第 1 章</a>，手算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>（遇阻可对照<a href="solutions/exercises/ch01.html#e01-01">卷三题解</a>）。</li>
+<li>浏览<a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.2</a>的需求拆解与硬件约束漏斗，并收藏<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>备查。</li>
 </ol>
-<span id="sec-u-efc5552983" class="anchor-alias" aria-hidden="true"></span><span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f958564d39">路径 B：工程实现（形成可验证的前端方案）</h3>
+<span id="sec-u-efc5552983" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f958564d39" class="anchor-alias" aria-hidden="true"></span><span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a21755ca6d">路径 B：核心算法工程师（约 4 周）</h3>
 <ol>
-<li><strong>系统架构与选型切入</strong>：先用<a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.5</a>锁定场景硬约束与验收指标，再用第 3 章和第 5 章确定阵列几何与稳健波束方案（条件数与对角加载回查<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>）。</li>
-<li><strong>嵌入式实时落地</strong>：重点精读第 6 章核心主干（参考取点、双讲冻结与级联）和第 10 章全篇，按章对照 6 大浏览器实验室与 12 组真实音频听诊室核验边界现象，编制延迟、时钟同步与通道标定三张预算表，配合<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>与<a href="research/03_industrial_deployment.html">工业部署源码手册</a>演练排错。</li>
-<li><strong>按终端加读扩展专题</strong>（辅以<a href="18_appendix-advanced-math.html">附录 C</a>）：声学相机看<a href="12_acoustic-imaging.html">第 12 章</a>，多机无线协同看<a href="13_distributed-enhancement.html">第 13 章</a>，眼镜/耳机看<a href="14_spatial-wearable-arrays.html">第 14 章</a>，会议转写与目标提取看<a href="15_target-extraction-diarization.html">第 15 章</a>。</li>
+<li><strong>第 1 周（建模与几何）</strong>：精读<a href="01_problem-definition.html">第 1～3 章</a>，动手跑通 <code>toy01</code>～<code>toy03</code>，重点搞清导向矢量共轭内积、STFT 重建与空间混叠栅瓣。</li>
+<li><strong>第 2 周（定位与波束）</strong>：精读<a href="04_doa-estimation.html">第 4～5 章</a>无标主干，配合 <code>doa-lab</code>、<code>array-lab</code> 与 <code>toy04</code>～<code>toy06</code>，亲手触发相干坍缩与高信噪比 MPDR 偏角自消。</li>
+<li><strong>第 3 周（回声、去混响、分离与追踪）</strong>：精读<a href="06_aec.html">第 6～9 章</a>无标主干，配合 <code>aec-lab</code>、<code>wpe-lab</code>、<code>separation-lab</code>、<code>tracking-lab</code> 与 <code>toy07</code>～<code>toy10</code>，遇到长证明直查 <a href="deep-dives/index.html"><code>deep-dives/</code></a>。</li>
+<li><strong>第 4 周（实时落地与压轴选型）</strong>：精读<a href="10_engineering-practice.html">第 10 章实时工程</a>全篇（跑 <code>toy11</code> 与 <code>pipeline-lab</code>），演练<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>，最后以<a href="11_selection-guide.html">第 11 章</a>压轴完成选型与验收规格书。嵌入式工程师也可先读第 6 章主干、第 10 章与第 11 章，再回补第 3～5 章物理边界。</li>
 </ol>
-<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-03c61e4770">路径 C：研究复现与公开评测（长期）</h3>
+<span id="sec-u-03c61e4770" class="anchor-alias" aria-hidden="true"></span><span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-97068d87e3">路径 C：前沿研究与全书精读（长期精读）</h3>
 <ol>
-<li>围绕目标方向补齐<strong>关卡 2（第 0 章）与关卡 3（<a href="18_appendix-advanced-math.html">附录 C</a>）</strong>数学底座：定位结合第 3～4 章几何界与子空间，波束与去混响结合第 5～7 章约束优化，分离与追踪结合第 8～9 章及第 15 章多模态日志。</li>
-<li>开展神经网络改进前，先固定可复算的解析信号处理基线，并按 <a href="10_engineering-practice.html#sec-10-5">§10.5～§10.6</a> 锁定数据集划分、通道配置与官方评测协议（如 <a href="https://www.chimechallenge.org/challenges/chime8/task1/">CHiME-8 Task 1</a>、<a href="https://github.com/chenzhuo1011/libri_css">LibriCSS</a> 与 <a href="https://zenodo.org/records/7880637">STARSS23</a>）。</li>
-<li>借助<a href="17_appendix-guide.html#sec-17-2">附录 B §17.2～§17.3</a>检索文献与挑战赛，并对照 6 篇<a href="research/index.html">源码研究专题指南</a>核对上游开源实现细节。</li>
+<li>在完成路线 2 基础上，按课题方向精读<a href="12_acoustic-imaging.html">第 12～15 章扩展专题</a>（跑 <code>toy12</code>），并用<a href="deep-dives/math-toolbox.html#card-m13">统一数学急救工具箱</a>与<a href="18_appendix-advanced-math.html">附录 C</a>补全 $\mathrm{SO}(3)$、凸优化、MM/EM、匈牙利指派与球谐推导。</li>
+<li>开展神经网络改进前，先用 <code>codes/chapters/</code> 固定纯 NumPy 解析基线，再按<a href="10_engineering-practice.html#sec-10-5">第 10 章 §10.5～§10.6</a>对齐数据集划分、多麦输入与官方评测协议。</li>
+<li>借助<a href="ecosystem/frontiers.html#sec-1-1">活体生态年鉴（<code>ecosystem/frontiers.md</code>）</a>、<a href="17_appendix-guide.html#sec-17-2">附录 B §17.2～§17.3</a>与 6 篇<a href="research/index.html">源码研究手册</a>，跟进最新挑战赛、开源基线与硬件包络。</li>
 </ol>
 <hr />
 <span id="sec-u-bf0d4d6877" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-45eb1ba17e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d200046a3a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bd5fecaa8e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d12b48e159" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-10c3704f3f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f96924fd43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8838edd879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-55e537d650" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dccee38a3d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e445ebf98d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-726cf32300" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dacd520d2c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9c77d218fe" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ec3f837100" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8657cda209" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0d7a1562fa" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8a5dd76e40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f19f47c7c1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2b17484f3b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb1ede6c60" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5edae53c5f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5c63f4d83e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36fa20efde" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3ebc13ca5a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e72416790" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3a0278b879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6ef8e18126" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d538d6d0a5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0943a9ed3c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e5d8a2bad" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8fd1002de" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-627ed3907e" class="anchor-alias" aria-hidden="true"></span><span id="sec-23" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ab77fa867d">6. 插图地图：全书编号图总览</h2>
-<p>全书共配 <strong>180 张脚本溯源编号图</strong>（含 39 张概念与原理图 <code>图88</code>～<code>图126</code> 及 54 张教学直觉图 <code>图127</code>～<code>图180</code>），外加附录 B 房间仿真补充图 1 张。下表按 21 篇文档汇总插图范围与核心主题：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（所在文档 / 编号图范围与数量）" aria-description="可横向滚动"><table>
+<p>全书共配 <strong>220 张脚本溯源编号插图</strong>，涵盖经典数值与原理图 <code>图1</code>～<code>图126</code> 与原生双语教学直觉图 <code>图127</code>～<code>图220</code>，外加附录 B 房间仿真补充图 1 张。下表按 21 篇文档汇总主要插图范围与读图重点：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（所在文档 / 主要编号图范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">所在文档</th>
-<th scope="col">编号图范围与数量</th>
+<th scope="col">主要编号图范围</th>
 <th scope="col">图形主题与读图重点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>导读 <code><a href="index.html">00_overview.md</a></code></td>
-<td>图29（1 张）</td>
-<td>三组 16 kHz 合成音频波形与分块响度包络（对齐平均、AEC 双讲冻结、门控 GSC）</td>
+<td>图29、图128、图181～182</td>
+<td>客厅六大模块全景、波形/语谱/方向三图透视卡、三条路线总图、合成音频试听对比</td>
 </tr>
 <tr>
 <td>入门前哨 <code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
-<td>图127～128（2 张）</td>
-<td>两麦平面波时差/GCC-PHAT/延迟求和直觉图与全书四关卡路线总览</td>
+<td>图127、图183</td>
+<td>两麦对齐三步漫画、两麦时差几何/GCC-PHAT 搜峰与宽带对齐增益</td>
 </tr>
 <tr>
 <td>第 0 章 <code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
-<td>图84～88、图116、图118、图120、图123、图129～133（14 张）</td>
-<td>3D 球面坐标、欧拉相量、分贝标尺、STFT 窗权衡、预白化与 SVD、瑞利商/GEV、Wirtinger/MVDR、GN–LM、CRLB 与弥散场相干</td>
+<td>图84、图129、图131、图133</td>
+<td>分贝与噪声平均、时延线性相位/补零卷积/COLA、对称预白化三步几何与弥散场空间相干</td>
 </tr>
 <tr>
 <td>第 1 章 <code><a href="01_problem-definition.html">01_problem-definition.md</a></code></td>
-<td>图1、图90～91、图134～135（5 张）</td>
-<td>双耳 ITD 与双工频带、客厅远场全景、语音频带与 A 计权盲区、四麦 +6 dB 机理、混淆锥与耳廓谱凹口</td>
+<td>图1、图90～91、图134～135、图184～185</td>
+<td>双耳 ITD/ILD 与头影、客厅远场全景、语音频带、四麦 <code>+6 dB</code> 机理与混淆锥</td>
 </tr>
 <tr>
 <td>第 2 章 <code><a href="02_basics-signal-model.html">02_basics-signal-model.md</a></code></td>
-<td>图2～7、图45、图92、图136～137（10 张）</td>
-<td>路程差、近远场与球面失配、时延相位、房间混响与 Schroeder/临界距离、STFT 协方差与方向图解剖</td>
+<td>图2～7、图45、图92、图136～137、图186～187</td>
+<td>路程差、近远场失配、导向矢量共轭三联、STFT/WOLA 瓦片与混响临界距离</td>
 </tr>
 <tr>
 <td>第 3 章 <code><a href="03_array-geometry.html">03_array-geometry.md</a></code></td>
-<td>图8～10、图46～47、图93、图138～140（9 张）</td>
-<td>六类几何与三维坐标统一、秩不足镜像/端射放大、多频消歧、空间混叠栅瓣、WNG、稀疏协同阵与硬件失配</td>
+<td>图8～10、图46～47、图93、图138～140、图188～191</td>
+<td>六类几何、ULA 方向图解剖、空间混叠栅瓣与宽带多频投票、一阶差分极坐标、稀疏协同阵与硬件失配</td>
 </tr>
 <tr>
 <td>第 4 章 <code><a href="04_doa-estimation.html">04_doa-estimation.md</a></code></td>
-<td>图11～14、图28、图48～49、图94～95、图141～144（13 张）</td>
-<td>空间谱、GCC-PHAT 混响统计、SRP 网格、TDOA 双曲线、MUSIC/root-MUSIC/ESPRIT、宽带聚焦、DPD/MDL、SELD 与分辨界</td>
+<td>图11～14、图28、图48～49、图94～95、图141～144、图192～195</td>
+<td>DOA 选型决策树、GCC-PHAT 时钟相量白化、Capon 扫描压干扰、MUSIC 空间平滑与分辨界</td>
 </tr>
 <tr>
 <td>第 5 章 <code><a href="05_beamforming.html">05_beamforming.md</a></code></td>
-<td>图15～17、图50～51、图68、图96～97、图145～146（10 张）</td>
-<td>WNG–DI 权衡、差分麦极坐标与均衡代价、同孔径方向图、MVDR 白化、导数约束、SDW-MWF、GSC、OM-LSA 与掩码波束</td>
+<td>图15～17、图50～51、图68、图96～97、图145～146、图196～200</td>
+<td>DSB 表盘对齐、MVDR vs MPDR 偏角自消、WNG–DI 跷跷板、GSC 透视与波束家族路线</td>
 </tr>
 <tr>
 <td>第 6 章 <code><a href="06_aec.html">06_aec.md</a></code></td>
-<td>图18～19、图25～27、图31～34、图52～53、图69、图98、图124、图147～148（16 张，另引图22）</td>
-<td>线性与混合 AEC、自适应算法、功放削波与 Smart PA 取点、参考时序、PBFDAF、PBFDKF 重收敛与立体声非唯一</td>
+<td>图18～19、图25～27、图31～34、图52～53、图69、图98、图124、图147～148、图201～205</td>
+<td>房间四态闭环、PBFDAF 循环蛇、双讲发散、WebRTC 双滤波器与混合级联 RES</td>
 </tr>
 <tr>
 <td>第 7 章 <code><a href="07_wpe-dereverberation.html">07_wpe-dereverberation.md</a></code></td>
-<td>图20、图23、图54、图70、图99～100、图149～150（8 张，另引图22）</td>
-<td>RIR 三段切分与 WPE 抽头映射、语谱对比、离线 IRLS、在线 RLS-WPE、MINT 正则、联合 WPD 与保护窗</td>
+<td>图20、图23、图54、图70、图99～100、图149～150、图206～208</td>
+<td>RIR 三段切分、OLS vs IRLS 跷跷板、MCLP 堆叠、在线 RLS-WPE、保护窗与神经去混响谱系</td>
 </tr>
 <tr>
 <td>第 8 章 <code><a href="08_speech-separation.html">08_speech-separation.md</a></code></td>
-<td>图37～38、图55、图71、图101～103、图151～154（11 张，另引图22）</td>
-<td>排列模糊与 BSS 谱系、AuxIVA/ILRMA/OverIVA、FastMNMF、GSS 与 cACGMM、SI-SDR 几何、掩码与 CSS 拼接</td>
+<td>图37～38、图55、图71、图101～103、图151～154、图209～211</td>
+<td>排列模糊、ICA 尖塔/胖钟与四把锁、CGMM vs cACGMM 球面、GSS、CSS 与神经分离架构</td>
 </tr>
 <tr>
 <td>第 9 章 <code><a href="09_source-tracking.html">09_source-tracking.md</a></code></td>
-<td>图21、图39、图56、图72、图104～105、图125、图155～157（10 张，另引图22）</td>
-<td>卡尔曼精度相加与卡方门控、EKF/UKF/IMM 与粒子滤波、多目标关联、GM-PHD/OSPA、双时钟闭环与轨迹生命周期</td>
+<td>图21、图39、图56、图72、图104～105、图125、图155～157、图212～214</td>
+<td>卡尔曼信任跷跷板、粒子滤波漫画与圆周罗盘、PHD 面积蛋糕、多目标关联与双时钟闭环</td>
 </tr>
 <tr>
 <td>第 10 章 <code><a href="10_engineering-practice.html">10_engineering-practice.md</a></code></td>
-<td>图22、图24、图35、图40、图57～58、图73、图106～107、图158～160（12 张）</td>
-<td>前端总框图（图22）、延迟与 RTF 调度甘特、无锁 DMA、时钟频偏与 ASRC、音乐噪声、AGC、坏麦降维与定点范围</td>
+<td>图22、图24、图35、图40、图57～58、图73、图106～107、图158～160、图215～216、图220</td>
+<td>前端总框图（图22）、四层 WOLA、100 ppm SRO 倒计时、错误级联灾难、RTF 甘特与定点范围</td>
 </tr>
 <tr>
 <td>第 11 章 <code><a href="11_selection-guide.html">11_selection-guide.md</a></code></td>
-<td>图41～42、图59、图74、图108、图161～162（7 张，另引图22）</td>
-<td>选型决策树、多人会议 WER 口径、六类产品硬约束漏斗、帕累托前沿、FIR 阶数权衡、跨场景评分与证据核对</td>
+<td>图41～42、图59、图74、图108、图161～162</td>
+<td>选型决策树、多人会议 WER 口径、七类产品硬约束漏斗、帕累托前沿与证据核对</td>
 </tr>
 <tr>
 <td>第 12 章 <code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
-<td>图62～64、图75、图109～110、图163～166（10 张）</td>
-<td>声学相机流程、CSM Welch 解剖、点扩散函数与失配、DAMAS/CLEAN-SC 与 DR、计量校准、螺旋阵/剪切层与功能波束</td>
+<td>图62～64、图75、图109～110、图163～166、图217</td>
+<td>声学相机流程、CSM 解剖、DAMAS/CLEAN-SC 剥洋葱、近场全息倏逝波与计量校准</td>
 </tr>
 <tr>
 <td>第 13 章 <code><a href="13_distributed-enhancement.html">13_distributed-enhancement.md</a></code></td>
-<td>图65～67、图111～112、图167～170（9 张）</td>
-<td>WASN/DANSE 拓扑、节点压缩广播与维度边界、迭代收敛协议、网状/星形/树形通信时延、时钟补偿与丢包回退</td>
+<td>图65～67、图111～112、图167～170</td>
+<td>WASN/DANSE 拓扑、节点压缩广播、交替收敛、三时钟同步与丢包容错</td>
 </tr>
 <tr>
 <td>第 14 章 <code><a href="14_spatial-wearable-arrays.html">14_spatial-wearable-arrays.md</a></code></td>
-<td>图76～79、图113～114、图171～174（10 张）</td>
-<td>四面体 FOA 与头追逆旋转、扩散度、BSM 相位塌缩与 MagLS、双耳 MVDR 空间塌缩、抗风自语音融合与通透梳状滤波</td>
+<td>图76～79、图113～114、图171～174、图218</td>
+<td>FOA 花瓣与双耳 BRIR、头追逆旋转、BSM-MagLS、抗风自语音融合与通透梳状滤波</td>
 </tr>
 <tr>
 <td>第 15 章 <code><a href="15_target-extraction-diarization.html">15_target-extraction-diarization.md</a></code></td>
-<td>图80～83、图115、图126、图175～176（8 张）</td>
-<td>多说话人架构、Concat/FiLM/Cross-Attention、沉默保护、近场距离气泡、重叠 DER 与 EEND、TS-VAD 日志与视听对齐</td>
+<td>图80～83、图115、图126、图175～176、图219</td>
+<td>多说话人架构、声纹嵌入与日志流水线、沉默保护、近场距离气泡与视听对齐</td>
 </tr>
 <tr>
 <td>附录 A <code><a href="16_appendix-symbols-math.html">16_appendix-symbols-math.md</a></code></td>
-<td>图43～44、图60、图177（4 张）</td>
-<td>多通道 STFT 张量维序与 NumPy 陷阱、8 点 DFT 频点、线性与循环卷积边界、不等方差最优加权（BLUE）</td>
+<td>图43～44、图60、图177</td>
+<td>多通道 STFT 张量维序与 NumPy 陷阱、8 点 DFT 频点、线性与循环卷积边界、BLUE 加权</td>
 </tr>
 <tr>
 <td>附录 B <code><a href="17_appendix-guide.html">17_appendix-guide.md</a></code></td>
-<td>图30、图36、图61、图178（4 张，另配房间图 1 张）</td>
-<td>六阶上游优先排错决策树、典型失效对照、分数延迟滚降、同 DRR 频谱对比与六位置室内定位结果图</td>
+<td>图30、图36、图61、图178 及房间仿真图</td>
+<td>六阶排错决策树、典型失效对照、分数延迟滚降、同 DRR 频谱对比与六位置室内定位图</td>
 </tr>
 <tr>
 <td>附录 C <code><a href="18_appendix-advanced-math.html">18_appendix-advanced-math.md</a></code></td>
-<td>图89、图117、图119、图121～122、图179～180（7 张）</td>
-<td>四元数与万向节死锁、Z 平面与多相恒等、矩阵乘积与舒尔补、NNLS 与软阈值、MM/EM、散度/匈牙利指派及球谐函数</td>
+<td>图85～89、图116～123、图130、图132、图179～180</td>
+<td>进阶数学几何与优化图集（配合 <code>deep-dives/math-toolbox.md</code> 与附录 C 按需查阅）</td>
 </tr>
 </tbody>
 </table></div>
-<p>读图时可配合第 1 节的三步速览：几何图先看坐标轴与正负号，曲线图先看单位与拐点，框图则顺着箭头核对每路信号与参考来源。</p>
 <hr />
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-e996348528">7. 十处跨文档联系</h2>
 <p>阅读各章时，可以用下面十条主线把分散的概念连成整体：</p>
@@ -1777,20 +1939,24 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <li><strong>时频掩码充当桥梁</strong>：第 2 章引出时频稀疏性，第 5、8、15 章用网络或聚类软掩码统计协方差，连接深度学习与统计波束形成。</li>
 <li><strong>波形相减与谱域相乘配合</strong>：第 6 章凭播放参考做复波形相减，第 5 章后滤按功率统计做实增益调幅，第 8 章复掩码同时修正幅度与相位。</li>
 <li><strong>硬件几何决定算法上限</strong>：第 3 章的镜像模糊、孔径分辨率与空间混叠频率上限，直接划定定位、追踪与结构设计的物理边界。</li>
-<li><strong>同步与标定双向核查</strong>：第 10 章从时钟树和产线标定正向设计，<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>从异常现象反向排查时钟漂移与通道失配。</li>
+<li><strong>同步与标定双向核查</strong>：第 10 章从时钟树和产线标定正向设计，<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>从异常现象反向排查时钟漂移与通道失配。</li>
 </ol>
 <hr />
-<span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6d43c0086f">8. 动手复现</h2>
-<p>先按<a href="00a_quickstart.html">入门前哨的环境配置</a>建立虚拟环境：macOS 和 Linux 需 Python 3.12 及以上，Windows PowerShell 将 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>。在仓库根目录运行下面三条命令，即可看到清晰可读的两麦实验表、跨章基线摘要并打开支持音频拖动的本地预览站：</p>
+<span id="sec-u-6d43c0086f" class="anchor-alias" aria-hidden="true"></span><span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-1fe89a44bb">8. 动手复现与配套音频试听</h2>
+<p>入门体验微玩具只需 Python 与 <code>numpy</code>，一行即可运行两麦对齐及破坏实验：</p>
+<pre><code class="language-bash">python3 micro_toys/toy01_two_mic_align.py
+python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
+</code></pre>
+<p>需要跑全书 360 道标准练习、跨章基线或启动本地交互预览站时，按<a href="00a_quickstart.html">入门前哨的环境配置</a>建立 <code>.venv</code> 虚拟环境。在 Windows PowerShell 中只需把 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>。在仓库根目录运行：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_two_mic
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python scripts/serve_site.py --open
 </code></pre>
-<p>跑通后，可继续运行第 0 章练习目录（<code>chapter00_exercises --list</code>）、第 6～9 章跨章基线（<code>ch06_09_baselines</code>）以及第 10 章工程基线（<code>codes.chapters.ch10.examples.ch10_engineering_baselines</code>），或按<a href="09_source-tracking.html#sec-9-4">第 9 章 §9.4</a>观察全链路作用在同一段录音上的变化。全仓 38 个全五模式练习 CLI（连同 <code>quickstart_two_mic</code> 共 39 个支持 <code>--en</code> 的双语入口）统一提供 <code>--list</code>、<code>--exercise &lt;ID&gt;</code>、<code>--en</code> 与 <code>--json</code> 参数，覆盖全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>），索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>；180 张编号插图重建命令见<a href="17_appendix-guide.html#sec-17-7">附录 B §17.7</a>。如需离线整书阅读，可直接打开<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial.pdf">中文合订本 PDF</a>或前往 <a href="https://github.com/nanless/microphone-array-tutorial/releases/latest">GitHub Releases</a> 获取发布包。</p>
+<p>全仓 38 个练习 CLI（连同 <code>quickstart_two_mic</code> 共 39 个支持 <code>--en</code> 的双语入口）统一提供 <code>--list</code>、<code>--exercise &lt;ID&gt;</code>、<code>--en</code> 与 <code>--json</code> 参数，覆盖全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>），索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>。离线阅读支持便携三卷精装 PDF（卷一基础与核心 / 卷二工程与专题 / 卷三独立习题全解与速查），可前往 <a href="https://github.com/nanless/microphone-array-tutorial/releases/latest">GitHub Releases</a> 获取。</p>
 <p><a id="audio-assets"></a></p>
 <h3 id="sec-u-93676db70e">配套音频与试听总览</h3>
 <p>下表汇总全仓试听与互动实验入口。试听前请先调低音量；逐套清单参数见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>与<a href="research/05_exercises_and_audio.html">音频实验手册</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（试听与交互资源 / 规模）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（试听与交互资源 / 规模）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">试听与交互资源</th>
@@ -1800,64 +1966,78 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 </thead>
 <tbody>
 <tr>
-<td>6 大零安装浏览器声学实验室</td>
-<td>6 套独立互动页</td>
-<td><a href="../assets/readme/lab/array-lab.html">四麦波束</a> · <a href="../assets/readme/lab/doa-lab.html">DOA 定位</a> · <a href="../assets/readme/lab/aec-lab.html">AEC 回声</a> · <a href="../assets/readme/lab/wpe-lab.html">WPE 去混响</a> · <a href="../assets/readme/lab/tracking-lab.html">多目标追踪</a> · <a href="../assets/readme/lab/pipeline-lab.html">端到端管线</a></td>
+<td><strong>7 大零安装浏览器实验室</strong></td>
+<td>7 套独立互动页</td>
+<td><a href="../assets/readme/lab/array-lab.html">四麦波束</a> · <a href="../assets/readme/lab/doa-lab.html">DOA 定位</a> · <a href="../assets/readme/lab/aec-lab.html">AEC 回声</a> · <a href="../assets/readme/lab/wpe-lab.html">WPE 去混响</a> · <a href="../assets/readme/lab/separation-lab.html">盲源分离</a> · <a href="../assets/readme/lab/tracking-lab.html">多目标追踪</a> · <a href="../assets/readme/lab/pipeline-lab.html">端到端管线</a></td>
 </tr>
 <tr>
-<td>首页实录与真实音频素材</td>
+<td><strong>12 个纯 NumPy 微玩具</strong></td>
+<td>12 套短脚本</td>
+<td>覆盖全书 12 个核心机理与故障注入，索引见<a href="micro_toys/index.html"><code>micro_toys/README.md</code></a></td>
+</tr>
+<tr>
+<td><strong>真实人声听诊与房间实录</strong></td>
 <td>4 段 LOCATA + 53 段真实人声听诊 WAV</td>
-<td>LOCATA 15 麦真实房间双人讲话延迟求和与 MVDR 对比（见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">LOCATA 电平图</a>）及真实音频听诊室 12 组对照（见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室数据说明</a>与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic">音频目录</a>）</td>
+<td>LOCATA 15 麦双人讲话对比（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">电平图</a>）及真实音频听诊室 12 组对照（<a href="../assets/real_audio_clinic/NOTICE.txt">数据说明</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic">音频目录</a>）</td>
 </tr>
 <tr>
-<td><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">主合成音频清单</a></td>
+<td><strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">主合成音频清单</a></strong></td>
 <td>27 组、109 段 WAV</td>
-<td>覆盖图 29 对齐平均、AEC 双讲冻结、门控 GSC、WPE、极性反相与时钟漂移</td>
+<td>覆盖下方图 29 对齐平均、AEC 双讲冻结、门控 GSC、WPE、极性反相与时钟漂移</td>
 </tr>
 <tr>
-<td>分章专题合成音频</td>
+<td><strong>分章专题合成音频</strong></td>
 <td>30 套、170 段 WAV</td>
 <td>按章覆盖双耳线索、扫频辨识、空间混叠、导数波束、APA、GSS、坏麦重构与四篇扩展专题</td>
 </tr>
 <tr>
-<td><a href="real_audio/MANIFEST.json">DEMAND 真实环境录音</a></td>
+<td><strong><a href="real_audio/MANIFEST.json">DEMAND 真实环境录音</a></strong></td>
 <td>4 段 WAV</td>
 <td>公开数据集 <a href="https://zenodo.org/records/1227121">DEMAND v1.0</a> 16 麦河流场景 10 秒同步摘录及单麦、双麦、16 麦平均对比</td>
 </tr>
 </tbody>
 </table></div>
-<p>需要对照工业开源实现、版本锁表与许可证边界的读者，可查阅<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE.md">算法覆盖表</a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">第三方记录</a>及 6 篇<a href="research/index.html">源码研究专题指南</a>。</p>
+<p><a id="demo-listening"></a></p>
+<h4 id="sec-u-5307521877">合成音频资产试听示例（图 29）</h4>
+<p>如果你想单独隔离一项算法机制，用耳朵直接听出处理前后的区别，可以先对照图 29 试听三组 16 kHz 受控合成音轨（窄屏可<a href="../figures/fig29_audio_examples.png">查看图 29 原图</a>）：</p>
+<p><img alt="图29 合成音频的波形与分段能量" src="../figures/fig29_audio_examples.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>看图 29 只需记住三色分工：<strong>蓝色实线</strong>是原始输入，<strong>绿色点线</strong>是理想目标，<strong>橙色虚线</strong>是算法输出——效果好不好，盯住橙线有没有贴回绿线即可。图 <code>(a)</code> 放大到 $8\ \mathrm{ms}$ 便于核对波峰对齐，图 <code>(b)</code> 与 <code>(c)</code> 拉远到 $2\ \mathrm{s}$ 全景响度包络，方便看清干扰压低与双讲保护：</p>
+<ul id="audio-spatial" data-audio-group="spatial">
+<li><strong>（a）两麦对齐平均</strong>：补偿 3 个采样点到达时差后取平均，橙线紧贴绿线、噪声毛刺变细。试听：<a href="audio/spatial_reference.wav">延迟参考</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="延迟参考" src="audio/spatial_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/spatial_mic1.wav">单麦输入</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="单麦输入" src="audio/spatial_mic1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/spatial_aligned.wav">对齐平均输出</a><audio class="audio-sample" controls preload="none" data-audio-group="spatial" aria-label="对齐平均输出" src="audio/spatial_aligned.wav">请使用上方 WAV 链接下载。</audio>。</li>
+<li><strong>（b）AEC 回声消除与双讲冻结</strong>：前 $1.2\ \mathrm{s}$ 仅远端回声时迅速压低，进入 $1.2$～$1.8\ \mathrm{s}$ 双讲阴影区后立即暂停权重更新以保护近端人声。试听：<a href="audio/aec_near.wav">干净近端参考</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="干净近端参考" src="audio/aec_near.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/aec_microphone.wav">麦克风混合</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="麦克风混合" src="audio/aec_microphone.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/aec_frozen.wav">双讲冻结残差</a><audio class="audio-sample" controls preload="none" data-audio-group="aec" aria-label="双讲冻结残差" src="audio/aec_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
+<li><strong>（c）门控 GSC 自适应波束</strong>：在 $0$～$0.5\ \mathrm{s}$ 仅旁向干扰段学习零陷，进入 $0.6$～$2.0\ \mathrm{s}$ 目标说话段冻结更新避免误消目标（见<a href="05_beamforming.html#sec-5-6">第 5 章 §5.6</a>）。试听：<a href="audio/gsc_reference.wav">目标参考</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="目标参考" src="audio/gsc_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_array.wav">含干扰阵元输入</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="含干扰阵元输入" src="audio/gsc_array.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_gate_frozen.wav">门控 GSC 输出</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="门控 GSC 输出" src="audio/gsc_gate_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
+</ul>
+<blockquote>
+<p><strong>适用范围与复现提示</strong>：图 29 配套音频采用确定性模型按同组统一增益导出，便于单独观察每项机制；真实房间声学效果请对比真实音频听诊室、LOCATA 15 麦实录与 DEMAND 16 麦自然环境录音。</p>
+</blockquote>
 <hr />
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ccd87eee7f">9. 常见问题</h2>
 <p><strong>图片看不到怎么办？</strong></p>
 <p>请保持仓库原有目录结构并在仓库内打开文档；插图使用相对路径，单独复制单个 Markdown 文件到其他目录会导致路径失效。</p>
-<p><strong>先读哪篇最轻松？</strong></p>
-<p>零基础读者先听图 29 并体验四麦实验室，花 15 分钟走完<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>，再按第 4 节的<strong>关卡 1A（§0.1）→ 第 1 章</strong>推进，首遍跳过 <code>[★★]</code>、<code>[★★★]</code> 与<a href="18_appendix-advanced-math.html">附录 C</a>即可。</p>
-<p><strong>公式看不懂怎么办？</strong></p>
-<p>按<a href="00_math-foundations.html#sec-0-6-1">第 0 章 §0.6.1 依赖速查表</a>回到对应数学小节，并对照<a href="16_appendix-symbols-math.html">附录 A</a>核对符号；读推导前先看配图和最小手算算例，把物理画面立起来再看代数步骤。</p>
-<p><strong>想马上跑实验怎么开始？</strong></p>
-<p>配置虚拟环境后直接运行第 8 节的两麦入门命令，终端会打印完整物理对照表；随后可按兴趣进入各章练习区逐题复算，或打开 6 个浏览器实验室实时调参。</p>
+<p><strong>必须先把第 0 章读完才能进第 1 章吗？</strong></p>
+<p>不需要。第 0 章作为按需热身与导航页，零基础读者完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>后可直接进入<a href="01_problem-definition.html">第 1 章</a>，正文遇到陌生数学工具时再按链接回查<a href="00_math-foundations.html">第 0 章</a>或<a href="deep-dives/math-toolbox.html#card-m01">统一数学急救工具箱</a>。</p>
+<p><strong>公式推导卡壳怎么办？</strong></p>
+<p>先看对应配图、打开浏览器实验室或跑一遍该章的纯 NumPy 微玩具，把物理画面立起来再看代数步骤；符号查<a href="16_appendix-symbols-math.html">附录 A</a>，完整证明查<a href="deep-dives/math-toolbox.html#card-m01"><code>deep-dives/math-toolbox.md</code></a>，360 题答案查<a href="solutions/index.html"><code>solutions/</code></a>。</p>
 <p><strong>不同实验的指标数字能直接比高低吗？</strong></p>
 <p>阵列孔径、麦克风数量、混响时间、输入信噪比或评价口径不同时，不能直接比较高低。横向对比算法时，需对齐同一测试集、同一多麦输入、同一预处理与同一打分脚本。</p>
 <hr />
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-cc2724a31a">附录：下一步清单</h2>
 <ul>
-<li>[ ] 听完首页实录与本页图 29，在浏览器试玩四麦实验室并完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>。</li>
-<li>[ ] 完成关卡 1A（<a href="00_math-foundations.html#sec-0-1">§0.1</a>）与第 1 章，手算 <a href="01_problem-definition.html#e01-01">E01-01</a> 和 <a href="01_problem-definition.html#e01-02">E01-02</a>。</li>
-<li>[ ] 完成关卡 1B（<a href="00_math-foundations.html#sec-0-2">§0.2</a>）并精读第 2～3 章，对照图 7 与图 93 掌握波束方向图与空间混叠。</li>
-<li>[ ] 穿插学完关卡 2A/2B/2C（<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>）并通读第 4～9 章无标核心主干。</li>
-<li>[ ] 运行第 8 节的入门命令与本地预览站，结合第 6 节插图地图浏览 180 张编号插图。</li>
-<li>[ ] 读完第 10～11 章并对照<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>演练排错，起草一份贴合自己场景的延迟与标定预算表。</li>
-<li>[ ] 按需配合<a href="18_appendix-advanced-math.html">附录 C</a>选读第 12～15 章四篇扩展专题，或挑战<a href="17_appendix-guide.html#sec-17-6">附录 B §17.6</a>综合实战题。</li>
+<li>[ ] 看懂本页图 181 与图 182，在浏览器试玩<a href="../assets/readme/lab/array-lab.html">四麦波束实验室</a>并完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦实验。</li>
+<li>[ ] 在终端跑通 <code>micro_toys/toy01_two_mic_align.py</code> 与 <code>--break wrong_sign</code>，直观体验对齐提噪与反号相消。</li>
+<li>[ ] 直接进入<a href="01_problem-definition.html">第 1 章</a>，按需对照<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1</a>热身卡，手算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>。</li>
+<li>[ ] 沿第 5 节选定的一条学习路线推进第 2～10 章核心主干，每章搭配对应浏览器实验室与微玩具。</li>
+<li>[ ] 按需选读第 12～15 章四篇扩展专题，并借助<a href="11_selection-guide.html">第 11 章</a>压轴完成系统选型与验收规格书。</li>
+<li>[ ] 收藏<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与<a href="ecosystem/frontiers.html#sec-1-1">活体生态年鉴</a>，在工程调机与调研前沿时随手查阅。</li>
 </ul>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 1 张（图 29） ｜ 下一篇：<a href="00a_quickstart.html">入门前哨：15 分钟动手上手</a> ｜ <a href="00_math-foundations.html">第 0 章：全书数学基础</a> ｜ <a href="18_appendix-advanced-math.html">附录 C：进阶数学工具箱</a></p>
+<p>📄 本篇信息：配图 4 张（图 29、图 128、图 181、图 182） ｜ 下一篇：<a href="00a_quickstart.html">入门前哨：15 分钟两麦动手营</a> ｜ <a href="00_math-foundations.html">按需数学热身（第 0 章）</a> ｜ <a href="01_problem-definition.html">第 1 章：问题定义</a></p>
 </blockquote>
-<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">6 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </div></div></main><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["audio-assets","audio-assets"],["demo-listening","demo-listening"],["sec-u-03c61e4770","sec-u-5ac7daed16"],["sec-u-12c1de60a0","sec-u-e030dd4c94"],["sec-u-14154617a8","sec-u-126b3fda46"],["sec-u-1465331363","sec-u-1aaca39ac2"],["sec-u-1ab73f99c1","sec-u-4217b590f1"],["sec-u-2aefd39b5f","sec-u-4a5fcc971d"],["sec-u-3937b1b94e","sec-u-314ee14bd0"],["sec-u-3998a41808","sec-u-3f1aa1d983"],["sec-u-3e47e38b8d","sec-u-36344cfb5e"],["sec-u-40bcb86655","sec-u-22c63ea97c"],["sec-u-50ba72ce3a","sec-u-3fffce60f7"],["sec-u-526b37e71a","sec-u-4705053810"],["sec-u-52e35b93a4","sec-u-b9548ddb46"],["sec-u-535b10e632","sec-u-8793ad0012"],["sec-u-6b8b888152","sec-u-8f0263779d"],["sec-u-6d43c0086f","sec-u-2b7672aca3"],["sec-u-72b906da5d","sec-u-73eec943a5"],["sec-u-7cf4370f22","sec-u-a45f76e598"],["sec-u-93676db70e","sec-u-d19c314c57"],["sec-u-9d988aa5ab","sec-u-3210cf0d37"],["sec-u-a13452f05b","sec-u-a42b06188a"],["sec-u-a438cc3d02","sec-u-eaa8339606"],["sec-u-ab77fa867d","sec-u-2e45b0adf2"],["sec-u-b086da143c","sec-u-fa510b19b1"],["sec-u-b926900cde","sec-u-63dd24e6a6"],["sec-u-bbb1d49208","sec-u-32770985f4"],["sec-u-c167e03230","sec-u-d252893d69"],["sec-u-cc2724a31a","sec-u-6b44e15d91"],["sec-u-ccd87eee7f","sec-u-a4c41cf636"],["sec-u-d8087d6ad6","sec-u-77369534de"],["sec-u-e996348528","sec-u-75ef563294"],["sec-u-eaccb0e42d","sec-u-930555c394"],["sec-u-ed573e6015","sec-u-9c215dd3a8"],["sec-u-f8c026c402","sec-u-6f47a859e7"],["sec-u-f958564d39","sec-u-c0e72aaf74"]]);
+  const peerFragments = new Map([["audio-assets","audio-assets"],["demo-listening","demo-listening"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
@@ -2086,9 +2266,9 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <script>(() => {
   const FALLBACK_I18N = {
     modeNotes: {
-      mvdr: "In this example, MVDR preserves the amplitude and phase of A at −35° and reduces the response toward B at +30°.",
-      left: "Delay-and-sum aligns the arrivals of A (M1→M4) and averages the four channels. Some of B remains. White noise gain is 6.02 dB.",
-      right: "Delay-and-sum now aligns B at +30° (M4→M3→M2→M1). A remains misaligned, and its attenuation depends on frequency.",
+      mvdr: "Living-room noise suppression: the 4-mic array locks onto the left speaker and carves a quiet null toward the TV on the right.",
+      left: "Basic delay-and-sum: aligning all four mics boosts the left speaker, while the TV sound from the right still leaks through.",
+      right: "Steered toward the TV: simply changing the delay order lets the exact same 4-mic bar focus on the right side instead.",
     },
     scanLabels: {
       a: "A · Est. 35°, Optical Truth 34.4°",
@@ -2128,6 +2308,13 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
     ));
   }
 
+  function revealHeaderToolsContainer(btn) {
+    const container = btn && typeof btn.closest === "function"
+      ? btn.closest(".course-header-tools")
+      : null;
+    if (container) container.hidden = false;
+  }
+
   const i18n = resolveI18n();
 
   const searchBtns = [...document.querySelectorAll("[data-course-search-open]")];
@@ -2139,6 +2326,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
     if (hasSiteSearch) {
       for (const btn of searchBtns) {
         btn.hidden = false;
+        revealHeaderToolsContainer(btn);
         btn.addEventListener("click", () => {
           if (window.MaspSearch && typeof window.MaspSearch.open === "function") {
             window.MaspSearch.open();
@@ -2161,6 +2349,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
     if (hasSiteConventions) {
       for (const btn of convBtns) {
         btn.hidden = false;
+        revealHeaderToolsContainer(btn);
         btn.addEventListener("click", () => {
           if (window.MaspGlossary && typeof window.MaspGlossary.toggleDrawer === "function") {
             window.MaspGlossary.toggleDrawer();
@@ -2220,7 +2409,9 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
         const side = button.dataset.courseSource;
         scene.dataset.source = side;
         for (const option of sources) option.setAttribute("aria-pressed", String(button === option));
-        if (arrival) arrival.textContent = modeNotes[side] || modeNotes.mvdr;
+        if (arrival) {
+          arrival.textContent = button.dataset.courseNote || modeNotes[side] || modeNotes.mvdr;
+        }
         animate();
       });
     }

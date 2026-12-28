@@ -1,0 +1,1019 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="solutions/exercises/ch12" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chapter 12 · Acoustic Imaging Solutions: Solution. Writing x[n] = operatornameRe\0.2 ej2pi n / 12\ gives peak phasor z = 0.2. Since cos2 averages to 1/2 over…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Chapter 12 · Acoustic Imaging Solutions · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="solutions/exercises/ch12" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 12 · Acoustic Imaging Solutions</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/solutions/exercises/ch12.html" data-lang-peer="../../../site/solutions/exercises/ch12.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="../index.html">Standalone Solutions & Troubleshooting Library</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a></div>
+<div class="chap"><a href="ch00.html">Chapter 0 · Math Foundations Solutions</a></div>
+<div class="chap"><a href="ch01.html">Chapter 1 · Problem Definition Solutions</a></div>
+<div class="chap"><a href="ch02.html">Chapter 2 · Signal Model Solutions</a></div>
+<div class="chap"><a href="ch03.html">Chapter 3 · Array Geometry Solutions</a></div>
+<div class="chap"><a href="ch04.html">Chapter 4 · DOA Estimation Solutions</a></div>
+<div class="chap"><a href="ch05.html">Chapter 5 · Beamforming Solutions</a></div>
+<div class="chap"><a href="ch06.html">Chapter 6 · AEC Solutions</a></div>
+<div class="chap"><a href="ch07.html">Chapter 7 · WPE Dereverberation Solutions</a></div>
+<div class="chap"><a href="ch08.html">Chapter 8 · Speech Separation Solutions</a></div>
+<div class="chap"><a href="ch09.html">Chapter 9 · Source Tracking Solutions</a></div>
+<div class="chap"><a href="ch10.html">Chapter 10 · Engineering Practice Solutions</a></div>
+<div class="chap"><a href="ch11.html">Chapter 11 · Selection Guide Solutions</a></div>
+<div class="chap cur" aria-current="page">Chapter 12 · Acoustic Imaging Solutions</div>
+<ul>
+<li><a href="ch12.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-232cb4450c">E12-01: Why Squared Peak Complex Amplitude Must Still Be Divided by 2</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-b9d4c4e427">E12-02: Is One Bidirectional DAMAS Iteration Identical to One Forward Sweep?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-f76afe9f65">E12-03: Does Time-Domain Orthogonality Guarantee Spectral Incoherence?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-30d6fa1b5d">E12-04: Does Zero Scan Residual Prove Accurate Source Powers?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-04b3fc0807">E12-05: Duplicate Columns, Off-Grid Splitting, and the 2D 441-Node Benchmark</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-579ecf474f">E12-06: Can the Original PSF Still Be Used After Diagonal Removal?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-c8ad8a8840">E12-07: How Channel Gain Calibration Restores Absolute Scan Scale</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-fa03d4b558">E12-08: Regional Power Sums, dB Conversion, and Actual PCM Read-Back</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-63dd283420">E12-09: Step-by-Step Full-CSM CLEAN-SC Stripping</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-41472f38bf">E12-10: Exact Frobenius Norm, Unweighted Half-Triangle, and Unphysical Intercepts</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-85266563d3">E12-11: Window Energy, PSD Normalization, and Endpoint Folding Factors</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-30fd80a69c">E12-12: Why Shifting the Reference Point Leaves the Physical CSM Invariant</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-1d8d295ca0">E12-13: Which Quantities Multiply Bandwidth and Cell Area?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-8ef33f8d54">E12-14: Separating Source Power from Spatially White Noise</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-da13a81df8">E12-15: One Scan Map, Two Distinct Minimization Objectives</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-bbbba612d0">E12-16: Why Four Pairwise-Distinct Steering Columns Remain Unidentifiable</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-1ece7d29a3">E12-17: Why Functional Beamforming Preserves Single-Source Peaks and Exponentiates Sidelobes</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-403d186ef8">E12-18: $2 \times 2$ Matrix Square Root, Non-Conservation of Power, and Weak-Source Underestimation</a></li>
+</ul>
+<div class="chap"><a href="ch13.html">Chapter 13 · Distributed Arrays Solutions</a></div>
+<div class="chap"><a href="ch14.html">Chapter 14 · Spatial & Wearable Solutions</a></div>
+<div class="chap"><a href="ch15.html">Chapter 15 · Target Extraction & Diarization Solutions</a></div>
+<div class="chap"><a href="ch16.html">Chapter 16 · Appendix A Solutions</a></div>
+<div class="chap"><a href="ch17.html">Chapter 17 · Appendix B Solutions</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">Advanced Deep Dives & Math Toolbox</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="ch12.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-232cb4450c">E12-01: Why Squared Peak Complex Amplitude Must Still Be Divided by 2</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-b9d4c4e427">E12-02: Is One Bidirectional DAMAS Iteration Identical to One Forward Sweep?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-f76afe9f65">E12-03: Does Time-Domain Orthogonality Guarantee Spectral Incoherence?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-30d6fa1b5d">E12-04: Does Zero Scan Residual Prove Accurate Source Powers?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-04b3fc0807">E12-05: Duplicate Columns, Off-Grid Splitting, and the 2D 441-Node Benchmark</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-579ecf474f">E12-06: Can the Original PSF Still Be Used After Diagonal Removal?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-c8ad8a8840">E12-07: How Channel Gain Calibration Restores Absolute Scan Scale</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-fa03d4b558">E12-08: Regional Power Sums, dB Conversion, and Actual PCM Read-Back</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-63dd283420">E12-09: Step-by-Step Full-CSM CLEAN-SC Stripping</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-41472f38bf">E12-10: Exact Frobenius Norm, Unweighted Half-Triangle, and Unphysical Intercepts</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-85266563d3">E12-11: Window Energy, PSD Normalization, and Endpoint Folding Factors</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-30fd80a69c">E12-12: Why Shifting the Reference Point Leaves the Physical CSM Invariant</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-1d8d295ca0">E12-13: Which Quantities Multiply Bandwidth and Cell Area?</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-8ef33f8d54">E12-14: Separating Source Power from Spatially White Noise</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-da13a81df8">E12-15: One Scan Map, Two Distinct Minimization Objectives</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-bbbba612d0">E12-16: Why Four Pairwise-Distinct Steering Columns Remain Unidentifiable</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-1ece7d29a3">E12-17: Why Functional Beamforming Preserves Single-Source Peaks and Exponentiates Sidelobes</a></li>
+<li>&nbsp;&nbsp;<a href="ch12.html#sec-u-403d186ef8">E12-18: $2 \times 2$ Matrix Square Root, Non-Conservation of Power, and Weak-Source Underestimation</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="chapter-12-acoustic-imaging-and-noise-source-diagnostics--exercise-solutions-e12-01e12-18" class="anchor-alias" aria-hidden="true"></span><span id="chapter-12-acoustic-imaging-and-noise-source-diagnostics-exercise-solutions-e12-01e12-18" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-842329b2c8">Chapter 12: Acoustic Imaging and Noise Source Diagnostics — Exercise Solutions (E12-01–E12-18)</h1>
+<blockquote>
+<p>This file collects complete derivations, numerical checks, and failure-boundary notes for all <strong>18 exercises</strong> in <a href="../../12_acoustic-imaging.html">Chapter 12: Acoustic Imaging and Noise Source Diagnostics</a>. Back to <a href="../index.html">Solutions Volume Index</a> | Open <a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="quick-exercise-index" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2c82aedf10">Quick Exercise Index</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (ID / Topic)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Topic</th>
+<th scope="col">Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E12-01</code></td>
+<td>Why Squared Peak Complex Amplitude Must Still Be Divided by 2</td>
+<td><a href="#e12-01">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-01">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-02</code></td>
+<td>Is One Bidirectional DAMAS Iteration Identical to One Forward Sweep?</td>
+<td><a href="#e12-02">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-02">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-03</code></td>
+<td>Does Time-Domain Orthogonality Guarantee Spectral Incoherence?</td>
+<td><a href="#e12-03">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-03">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-04</code></td>
+<td>Does Zero Scan Residual Prove Accurate Source Powers?</td>
+<td><a href="#e12-04">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-04">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-05</code></td>
+<td>Duplicate Columns, Off-Grid Splitting, and the 2D 441-Node Benchmark</td>
+<td><a href="#e12-05">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-05">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-06</code></td>
+<td>Can the Original PSF Still Be Used After Diagonal Removal?</td>
+<td><a href="#e12-06">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-06">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-07</code></td>
+<td>How Channel Gain Calibration Restores Absolute Scan Scale</td>
+<td><a href="#e12-07">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-07">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-08</code></td>
+<td>Regional Power Sums, dB Conversion, and Actual PCM Read-Back</td>
+<td><a href="#e12-08">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-08">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-09</code></td>
+<td>Step-by-Step Full-CSM CLEAN-SC Stripping</td>
+<td><a href="#e12-09">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-09">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-10</code></td>
+<td>Exact Frobenius Norm, Unweighted Half-Triangle, and Unphysical Intercepts</td>
+<td><a href="#e12-10">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-10">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-11</code></td>
+<td>Window Energy, PSD Normalization, and Endpoint Folding Factors</td>
+<td><a href="#e12-11">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-11">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-12</code></td>
+<td>Why Shifting the Reference Point Leaves the Physical CSM Invariant</td>
+<td><a href="#e12-12">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-12">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-13</code></td>
+<td>Which Quantities Multiply Bandwidth and Cell Area?</td>
+<td><a href="#e12-13">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-13">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-14</code></td>
+<td>Separating Source Power from Spatially White Noise</td>
+<td><a href="#e12-14">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-14">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-15</code></td>
+<td>One Scan Map, Two Distinct Minimization Objectives</td>
+<td><a href="#e12-15">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-15">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-16</code></td>
+<td>Why Four Pairwise-Distinct Steering Columns Remain Unidentifiable</td>
+<td><a href="#e12-16">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-16">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-17</code></td>
+<td>Why Functional Beamforming Preserves Single-Source Peaks and Exponentiates Sidelobes</td>
+<td><a href="#e12-17">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-17">Problem</a></td>
+</tr>
+<tr>
+<td><code>E12-18</code></td>
+<td>$2 \times 2$ Matrix Square Root, Non-Conservation of Power, and Weak-Source Underestimation</td>
+<td><a href="#e12-18">Solution</a> | <a href="../../12_acoustic-imaging.html#e12-18">Problem</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e12-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e12-01-why-squared-peak-complex-amplitude-must-still-be-divided-by-2" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-232cb4450c">E12-01: Why Squared Peak Complex Amplitude Must Still Be Divided by 2</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-01">Back to E12-01</a></li>
+</ul>
+<p><strong>Solution.</strong> Writing $x[n] = \operatorname{Re}\{0.2 e^{\mathrm{j}2\pi n / 12}\}$ gives peak phasor $z = 0.2$. Since $\cos^2$ averages to $1/2$ over full periods, mean-square power is $0.2^2 / 2 = 0.02$ (RMS amplitude $0.2 / \sqrt{2} \approx 0.14142136$).</p>
+<p>Outer product $z z^* = 0.04$ overestimates power by <strong>$2\times$</strong>; dividing by $2$ via Eq. (12-4) (or using $s = z / \sqrt{2}$) restores $0.02$.</p>
+<p>Doubling all channels multiplies both sides of $\vec x\vec x^H$ by $2$, scaling the CSM by <strong>$4\times$</strong> ($+6.0206\,\mathrm{dB}$). Division by $2$ applies strictly to interior tones; see <a href="#e12-11">E12-11</a> for DC/Nyquist and §12.11 for $\mathrm{Pa}$ calibration.</p>
+<p><a id="e12-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e12-02-is-one-bidirectional-damas-iteration-identical-to-one-forward-sweep" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b9d4c4e427">E12-02: Is One Bidirectional DAMAS Iteration Identical to One Forward Sweep?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-02">Back to E12-02</a></li>
+</ul>
+<p><strong>Solution.</strong> Forward sweeps give $[17/16, 15/64]^\top$ and $[257/256, 255/1024]^\top$ (§12.5). Under bidirectional DAMAS, Iteration 1 runs forward to $[17/16, 15/64]^\top$ and reverses: Node 2 re-evaluates to $15/64$ (boundary idempotent), then Node 1 updates to $17/16 - \frac{1}{4}\times\frac{15}{64} = 257/256$, ending at $[257/256, 15/64]^\top$.</p>
+<p>Iteration 2's forward half re-evaluates Node 1 unchanged and updates Node 2 to $255/1024$; its reverse half keeps Node 2 unchanged and advances Node 1 to $4097/4096$, ending at $[4097/4096, 255/1024]^\top$.</p>
+<p>Thus on $J = 2$, aside from Iteration 1's extra $q_1$ step giving a constant $4\times$ lead (error $1/64$ vs. $1/16$), every iteration performs two alternating updates contracting error by $1/16$, making Fig. 63(a)'s log curves parallel. For $J \ge 3$, bidirectional iterations run $2J - 2$ effective updates, nearly twice the work of a forward sweep.</p>
+<p>Scaling $\mathbf P$ and $\vec b$ by $2$ ($P_{ii} = 2$) cancels in Eq. (12-12); hardcoding $P_{ii} \equiv 1$ breaks source scaling.</p>
+<p>At coupling $0.99$, eigenvalues become $1.99$ and $0.01$ (condition number $199$) with contraction $0.99^2 = 0.9801$: after $100$ forward sweeps, estimates sit at $[1.03383325, 0.21650508]^\top$, still short of $[1, 0.25]^\top$.</p>
+<p><a id="e12-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e12-03-does-time-domain-orthogonality-guarantee-spectral-incoherence" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f76afe9f65">E12-03: Does Time-Domain Orthogonality Guarantee Spectral Incoherence?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-03">Back to E12-03</a></li>
+</ul>
+<p><strong>Solution.</strong> <strong>No.</strong> With RMS phasors $s_1 = 1$ and $s_2 = -\mathrm{j}/2$, cross-spectrum $s_1 s_2^* = +\mathrm{j}/2 \ne 0$ has coherence $1$ ($100\%$ coherent). Time-domain orthogonality zeroes only the <strong>real part</strong>, leaving pure imaginary $+\mathrm{j}/2$ to interfere spatially:</p>
+<p>$$\begin{aligned}
+b_1&=\frac{17}{16}-\frac{\sqrt{3}}{4}\approx 0.62948730,\\
+b_2&=\frac{1}{2}-\frac{\sqrt{3}}{4}\approx 0.06698730.
+\end{aligned}$$</p>
+<p>Inverting with incoherent $\mathbf P$ even yields negative power:</p>
+<p>$$\vec q_{\mathrm{wrong}}=\begin{pmatrix}
+1-\sqrt{3}/5\\
+1/4-\sqrt{3}/5
+\end{pmatrix}\approx\begin{pmatrix}
+0.65358984\\
+-0.09641016
+\end{pmatrix}.$$</p>
+<p>Clamping negative values merely inflates residuals without fixing omitted quadrature cross-spectra.</p>
+<p>In our phase-coded WAVs, each individual block remains fully coherent; Eq. (12-6) holds over the $20$-block average solely because Source 2 alternates polarity across blocks (with tiny 16-bit quantization residuals preserved in read-back checks).</p>
+<p><a id="e12-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e12-04-does-zero-scan-residual-prove-accurate-source-powers" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-30d6fa1b5d">E12-04: Does Zero Scan Residual Prove Accurate Source Powers?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-04">Back to E12-04</a></li>
+</ul>
+<p><strong>Solution.</strong> Solving $q_1 + q_2 / 4 = 21/16$ and $q_1 / 4 + q_2 = 3/4$ gives $q_1 = 6/5 = 1.20$ and $q_2 = 9/20 = 0.45$ with <strong>exact zero scan residual</strong>.</p>
+<p>Reconstructing incoherent CSM Eq. (12-6) yields equal diagonals $33/20$ and upper-right entry $39/40 + \mathrm{j}9\sqrt{3}/40$. Subtracting true $\mathbf R_{\mathrm{coh}}$ in Eq. (12-28) leaves diagonal errors $-3/5, +9/10$ and off-diagonal error $-3/20 - \mathrm{j}3\sqrt{3}/20$, totaling via Eq. (12-18):</p>
+<p>$$\begin{aligned}
+\|\mathbf E\|_F^2&=(-0.6)^2+0.9^2+2(9/400+27/400)\\
+&=\frac{9}{25}+\frac{81}{100}+\frac{72}{400}=\frac{27}{20}=1.35.
+\end{aligned}$$</p>
+<p>This large CSM residual exposes coherence mismatch immediately (true marginal powers stay $1$ and $0.25$). Always archive ground-truth source covariances and $\gamma$ when sweeping coherence (Fig. 63(b)) to distinguish deterministic sweeps from random Monte Carlo draws.</p>
+<p><a id="e12-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e12-05-duplicate-columns-off-grid-splitting-and-the-2d-441-node-benchmark" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-04b3fc0807">E12-05: Duplicate Columns, Off-Grid Splitting, and the 2D 441-Node Benchmark</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-05">Back to E12-05</a></li>
+</ul>
+<p><strong>Solution.</strong> Auditing all three discretization effects:</p>
+<ol>
+<li><strong>Duplicate-column non-uniqueness</strong>: Any $q_1 + q_2 = 1.25$ with $q_1, q_2 \ge 0$ solves $\mathbf P\vec q = \vec b$, such as $[1, 0.25]^\top$, $[0.75, 0.5]^\top$, and forward-DAMAS output $[1.25, 0]^\top$.</li>
+<li><strong>Off-grid single-source splitting</strong>: Unit source $\vec a_{\mathrm{true}} = [1, e^{-\mathrm{j}\pi/3}]^\top$ gives $b_1 = b_2 = 3/4$. Inverting Eq. (12-11) yields $\vec q = [3/5, 3/5]^\top$: scan residual is zero, yet total power inflates $20\%$ to $1.2$, and CSM squared residual is $0.4$ (relative error $\sqrt{0.1} \approx 0.31622777$). Do not mistake single-source splitting for twin sources.</li>
+<li><strong>2D $441$-node benchmark</strong>: $8$-mic ring ($r = 0.2\,\mathrm{m}, z = 0$, $c = 343\,\mathrm{m/s}, f = 4\,\mathrm{kHz}$) scanning $21 \times 21$ nodes on $z = 0.6\,\mathrm{m}$ (step $0.03\,\mathrm{m}$) with incoherent sources at $(\mp 0.15, 0, 0.6)\,\mathrm{m}$ ($1.0, 0.25$). Cross-PSF is $\approx 0.25508837$, scan readings are $1.06377209$ and $0.50508837$, the weak peak shifts $0.03\,\mathrm{m}$ to $(0.18, 0, 0.6)\,\mathrm{m}$, and all $441$ raw pixels sum to $72.17393775 \gg 1.25$.</li>
+</ol>
+<p><a id="e12-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e12-06-can-the-original-psf-still-be-used-after-diagonal-removal" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-579ecf474f">E12-06: Can the Original PSF Still Be Used After Diagonal Removal?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-06">Back to E12-06</a></li>
+</ul>
+<p><strong>Solution.</strong> With $\|\vec w_i\|_2^2 = 1/2$ and diagonal $5/4$ in Eq. (12-10) and §12.8, zeroing the diagonal subtracts $5/8$ to give $[7/16, -1/8]^\top$; scaling by $2$ gives $\vec b_{\mathrm{DR}} = [7/8, -1/4]^\top$.</p>
+<p>Applying the same DR operator to each unit template yields negative-off-diagonal DR PSF:</p>
+<p>$$\mathbf P_{\mathrm{DR}}=2\mathbf P-\vec 1\vec 1^\top
+=\begin{pmatrix}1 & -1/2\\-1/2 & 1\end{pmatrix}.$$</p>
+<p>Checking $\mathbf P_{\mathrm{DR}}[1, 1/4]^\top = [7/8, -1/4]^\top = \vec b_{\mathrm{DR}}$ confirms exact consistency; full-CSM $\mathbf P$ fails outright. Off-diagonal modulus is $\sqrt{13}/4$, giving indefinite eigenvalues $\pm\sqrt{13}/4 \approx \pm 0.90138782$; keep signed $-1/4$ unclamped before inversion.</p>
+<p>On unequal near-field $\vec a = [1, 2]^\top$ ($\vec w = [1/5, 2/5]^\top$), DR scan drops to $8/25 = 0.32$; exact Eq. (12-16) requires $\gamma = 25 / (25 - 17) = 25/8$ instead of constant $2$.</p>
+<p><a id="e12-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e12-07-how-channel-gain-calibration-restores-absolute-scan-scale" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c8ad8a8840">E12-07: How Channel Gain Calibration Restores Absolute Scan Scale</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-07">Back to E12-07</a></li>
+</ul>
+<p><strong>Solution.</strong> Uncalibrated $\vec d = [1, g]^\top$ gives beam amplitude $(1 + g)/2$ and scan power $(1 + g)^2 / 4 \in \{0.5625, 1, 2.25\}$.</p>
+<p>Applying $\mathbf R_{xx} = \mathbf K\mathbf R_{dd}\mathbf K^H$ restores $\vec 1\vec 1^\top$ and unit scan power $1$ for all $g$ (omitting right-hand $\mathbf K^H$ breaks Hermitian symmetry). Note that post-amplifier noise variance scales by $1/g^2$ alongside acoustic pressure.</p>
+<p><a id="e12-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e12-08-regional-power-sums-db-conversion-and-actual-pcm-read-back" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fa03d4b558">E12-08: Regional Power Sums, dB Conversion, and Actual PCM Read-Back</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-08">Back to E12-08</a></li>
+</ul>
+<p><strong>Solution.</strong> True sum $1.25$ gives $+0.96910013\,\mathrm{dB\ re}\ 1$, whereas raw scan sum $1.5625$ inflates to $+1.93820026\,\mathrm{dB\ re}\ 1$ ($+0.97\,\mathrm{dB}$ overlap bias).</p>
+<p>Averaging per-source levels ($0$ and $-6.02059991\,\mathrm{dB\ re}\ 1$) yields $-3.01029996\,\mathrm{dB\ re}\ 1$—the geometric mean $0.5$, not total power.</p>
+<p>In companion WAVs, peak amplitudes $0.2, 0.1$ give analytical powers $0.02, 0.005$ (true sum $0.025$, scan sum $0.03125$), matched up to 16-bit quantization in the audio manifest's <code>pcm_measurements</code> record.</p>
+<p><a id="e12-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e12-09-step-by-step-full-csm-clean-sc-stripping" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-63dd283420">E12-09: Step-by-Step Full-CSM CLEAN-SC Stripping</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-09">Back to E12-09</a></li>
+</ul>
+<p><strong>Solution.</strong> Evaluating Eq. (12-25):</p>
+<ol>
+<li><strong>Single-source decay</strong>: Pass 1 logs $\phi B_1 = 1.2$ ($B_1 = 2, \vec h_1 = \vec 1$) and scales residual by $0.4$; Pass 2 logs $0.48$ (total $1.68$); Pass 3 logs $0.192$ (total $1.872$). At Pass 20, total clean power reaches $2(1 - 0.4^{20}) \approx 1.9999999780$ with residual peak $2.1990 \times 10^{-8}$.</li>
+<li><strong>Two-source exact zeroing at $\phi = 1$</strong>: Pass 1 (§12.8) logs $B_1 = 17/16$, leaving $\mathbf D_1 = \frac{3}{17}[1,-1]^\top[1,-1]$. Pass 2 scans $0$ at Node 1 and $B_2 = \frac{3}{68}|1 - e^{-\mathrm{j}2\pi/3}|^2 = 9/68$ at Node 2, driving $\mathbf D_2 = \mathbf 0$ identically. Yet clean-map values $[17/16, 9/68]^\top \approx [1.0625, 0.13235]^\top$ miss $[1, 0.25]^\top$ (even channel-averaged traces $\operatorname{tr}(\mathbf G_{\mathrm{sc},1})/2 = 73/68$ and $\operatorname{tr}(\mathbf G_{\mathrm{sc},2})/2 = 12/68$, while summing to $1.25$, redistribute power via Pass 1 crosstalk).</li>
+</ol>
+<p><a id="e12-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e12-10-exact-frobenius-norm-unweighted-half-triangle-and-unphysical-intercepts" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-41472f38bf">E12-10: Exact Frobenius Norm, Unweighted Half-Triangle, and Unphysical Intercepts</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-10">Back to E12-10</a></li>
+</ul>
+<p><strong>Solution.</strong> Template $\vec a\vec a^H$ has diagonals $1, 4$ and off-diagonals $2$. Exact Frobenius cost Eq. (12-18) is:</p>
+<p>$$\begin{aligned}
+F(q)&=(q-1)^2+(4q-10)^2+2(2q-0)^2\\
+&=25q^2-82q+101,
+\end{aligned}$$</p>
+<p>minimized at $50q - 82 = 0 \Rightarrow q^\star = 41/25 = 1.64$ (minimum $33.76$).</p>
+<p>Dropping $\sqrt{2}$ changes cost to $21q^2 - 82q + 101$, biasing $q$ to $41/21 \approx 1.95238095$.</p>
+<p>Adding an all-ones intercept $[1, 1, 1, 1]^\top$ alongside unweighted $[1, 4, 2, 0]^\top$ against $[1, 10, 0, 0]^\top$ gives $q = 87/35 \approx 2.48571429$ and intercept $-1.6$, injecting $-1.6$ into off-diagonal cross-spectra rather than physical white noise $[1, 1, 0, 0]^\top$ (<a href="#e12-14">E12-14</a>).</p>
+<p><a id="e12-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e12-11-window-energy-psd-normalization-and-endpoint-folding-factors" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-85266563d3">E12-11: Window Energy, PSD Normalization, and Endpoint Folding Factors</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-11">Back to E12-11</a></li>
+</ul>
+<p><strong>Solution.</strong> Bin spacing is $\Delta f = 1000\,\mathrm{Hz}$. Under a rectangular window ($v[n] = 1, U = 24$), bin $k = 2$ ($2000\,\mathrm{Hz}$) has FFT magnitude $2.4$; with $\varepsilon_2 = 2$, Eq. (12-5) gives bin power $\frac{2 \times 2.4^2}{576} = 0.02$ and PSD $2 \times 10^{-5}\ \mathrm{Hz}^{-1}$, zero elsewhere.</p>
+<p>Under periodic Hann $v[n] = \frac{1}{2}(1 - \cos(2\pi n / 24))$ ($U = 9$), product-to-sum splits $x_v[n] = v[n]x[n]$ into three tones:</p>
+<p>$$x_v[n]=0.1\cos\!\left(\frac{2\pi\cdot 2n}{24}\right)
+-0.05\cos\!\left(\frac{2\pi n}{24}\right)
+-0.05\cos\!\left(\frac{2\pi\cdot 3n}{24}\right).$$</p>
+<p>FFT magnitudes at $k = 1, 2, 3$ are $0.6, 1.2, 0.6$, giving bin powers $\frac{1}{300}, \frac{1}{75}, \frac{1}{300}$ via Eq. (12-5) ($NU = 216$). Summing all three bins restores $\frac{1 + 4 + 1}{300} = 0.02$ identically.</p>
+<p>At endpoints under the rectangular window, DC ($k = 0$) and Nyquist ($k = 12$) both have FFT magnitude $4.8$; with $\varepsilon_0 = \varepsilon_{12} = 1$, Eq. (12-5) yields $\frac{1 \times 4.8^2}{576} = 0.04 = 0.2^2$ directly.</p>
+<p><a id="e12-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e12-12-why-shifting-the-reference-point-leaves-the-physical-csm-invariant" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-30fd80a69c">E12-12: Why Shifting the Reference Point Leaves the Physical CSM Invariant</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-12">Back to E12-12</a></li>
+</ul>
+<p><strong>Solution.</strong> Squared reference distances shift from $r_0^2 = 0.3825\,\mathrm{m}^2$ to $r_1^2 = 0.1825\,\mathrm{m}^2$, scaling mean-square reference pressure by $r_0^2 / r_1^2 = 153 / 73$:</p>
+<p>$$\vec q'=\frac{153}{73}\begin{pmatrix}1\\1/4\end{pmatrix}
+=\begin{pmatrix}153/73\\153/292\end{pmatrix}
+\approx\begin{pmatrix}2.09589041\\0.52397260\end{pmatrix}.$$</p>
+<p>With $\delta_r = r_1 - r_0$ and $\eta_0 = (r_1/r_0)e^{\mathrm{j}\kappa\delta_r}$ in Eq. (12-2), $\vec a'_j = \eta_0\vec a_j$ and $s'_j = \eta_0^{-1} s_j$ cancel identically in $\vec a'_j s'_j = \vec a_j s_j$ and $q'_j\vec a'_j(\vec a'_j)^H = q_j\vec a_j\vec a_j^H$.</p>
+<p><a id="e12-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e12-13-which-quantities-multiply-bandwidth-and-cell-area" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1d8d295ca0">E12-13: Which Quantities Multiply Bandwidth and Cell Area?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-13">Back to E12-13</a></li>
+</ul>
+<p><strong>Solution.</strong> Matching integration units:</p>
+<ol>
+<li><strong>Frequency integration</strong>: Multiply PSDs by bandwidths first: $0.01 \times 100 + 0.02 \times 200 = 5$ (summing $0.03$ directly keeps density units).</li>
+<li><strong>Spatial summation and refinement</strong>: Under discrete Eq. (12-29), sum directly to $1.25$; under areal density ($\mathrm{m}^{-2}$), multiply by area to get $(1 + 0.25) \times 0.04 = 0.05$. Splitting a $0.04\,\mathrm{m}^2$ cell of density $1$ (total $0.04$) into four $0.01\,\mathrm{m}^2$ subcells holds density at $1$ while scaling per-subcell discrete power to $0.01$ (summing back to $0.04$).</li>
+</ol>
+<p><a id="e12-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e12-14-separating-source-power-from-spatially-white-noise" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8ef33f8d54">E12-14: Separating Source Power from Spatially White Noise</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-14">Back to E12-14</a></li>
+</ul>
+<p><strong>Solution.</strong> Packing $(1,1), (2,2), \sqrt{2}\operatorname{Re}(1,2), \sqrt{2}\operatorname{Im}(1,2)$ via Eq. (12-18) gives $\vec h_1 = [1, 4, 2\sqrt{2}, 0]^\top$, $\vec h_2 = [1, 1, 0, 0]^\top$, and $\vec c = [2.5, 8.5, 4\sqrt{2}, 0]^\top$:</p>
+<p>$$\begin{aligned}
+\mathbf H^\top\mathbf H
+&=\begin{pmatrix}1+16+8&1+4\\1+4&1+1\end{pmatrix}
+=\begin{pmatrix}25&5\\5&2\end{pmatrix},\\
+\mathbf H^\top\vec c
+&=\begin{pmatrix}2.5+34+16\\2.5+8.5\end{pmatrix}
+=\begin{pmatrix}52.5\\11\end{pmatrix}.
+\end{aligned}$$</p>
+<p>Solving $25q + 5\sigma^2 = 52.5$ and $5q + 2\sigma^2 = 11$ yields $\sigma^2 = 0.5$ and $q = 2$ (reproducing the CSM identically).</p>
+<p>At $M = 1$ ($a = 1$), dictionary $[1, 1]$ has rank $1$ and single equation $q + \sigma^2 = 2.5$ leaves an unidentifiable segment $q, \sigma^2 \ge 0$ (pseudoinverse $[1.25, 1.25]^\top$ is a numerical convention, not $0\,\mathrm{dB}$ SNR).</p>
+<p><a id="e12-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e12-15-one-scan-map-two-distinct-minimization-objectives" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-da13a81df8">E12-15: One Scan Map, Two Distinct Minimization Objectives</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-15">Back to E12-15</a></li>
+</ul>
+<p><strong>Solution.</strong> Full-CSM objective $F(q_1, q_2)$, scan objective $S(q_1, q_2)$, comparison tables, and contour geometry appear in §12.7 Eqs. (12-19)–(12-23) and Fig. 75. Below we verify KKT optimality and work through both extensions:</p>
+<ol>
+<li>
+<p><strong>Full-CSM and scan-domain KKT checks</strong>: Unconstrained $\mathbf P^{-1}\vec b = [16/15, -4/15]^\top$ violates $\vec q \ge 0$. For $F$, DAMAS reaches $[1, 0]^\top$ immediately with half-gradient $\mathbf G\vec q - \vec\beta = [0, 1]^\top \ge 0$ and positive eigenvalues $3, 5 > 0$, certifying unique global optimality ($S = 1/16$).</p>
+<p>For $S$ along $q_2 = 0$, $2(q_1 - 1) + q_1 / 8 = 0$ gives $[16/17, 0]^\top$ with residual $[-1/17, 4/17]^\top$ ($S = 1/17$), half-gradient $\mathbf P^\top(\mathbf P\vec q - \vec b) = [0, 15/68]^\top \ge 0$ satisfying Eq. (12-14), and $F(16/17, 0) = 8128/2601$.</p>
+</li>
+<li>
+<p><strong>Extension 1 (Consistent diagonal-zeroed projection)</strong>: Applying zero-diagonal operator $\mathcal O(\cdot)$ gives $\mathbf T'_i = \mathcal O(\mathbf T_i)$, $\mathbf R' = \mathcal O(\mathbf R)$, and Frobenius inner products $G'_{ij} = \langle\mathbf T'_i, \mathbf T'_j\rangle_F$ and $\beta'_i = \langle\mathbf T'_i, \mathbf R'\rangle_F$:</p>
+<p>$$\begin{gathered}
+    \mathbf G'=\begin{pmatrix}2 & -1\\-1 & 2\end{pmatrix},\qquad
+    \vec\beta'=\begin{pmatrix}4/3\\-8/3\end{pmatrix}.
+    \end{gathered}$$</p>
+<p>Scaling by two-mic factor $2$ (§12.6) gives DR PSF $\mathbf G'/2$ and signed DR scan $\vec\beta'/2 = [2/3, -4/3]^\top$ (retaining $-4/3$ unclamped). Along $q_2 = 0$, DR-CSM fitting solves $2q_1 - 4/3 = 0 \Rightarrow [2/3, 0]^\top$ (second half-gradient $2 > 0$, DR-CSM cost $8/3$), while DR scan-domain NNLS minimizes $(q_1 - 2/3)^2 + (-q_1/2 + 4/3)^2 \Rightarrow [16/15, 0]^\top$ (second half-gradient $3/5 > 0$, scan cost $4/5$), matching §12.7's DR table exactly.</p>
+</li>
+<li>
+<p><strong>Extension 2 (Unequal column norms)</strong>: Scaling Column 2 by $2$ ($\|\vec a_2\|_2^2 = 8, \boldsymbol\Lambda_a = \operatorname{diag}(4, 64)$) makes $\mathbf P$ asymmetric (rows $[1, 1]$ and $[1/16, 1]$), yet $\mathbf G = \boldsymbol\Lambda_a\mathbf P$ (rows $[4, 4]$ and $[4, 64]$) remains symmetric, confirming Eq. (12-19) without equal-norm assumptions.</p>
+</li>
+</ol>
+<p><a id="e12-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e12-16-why-four-pairwise-distinct-steering-columns-remain-unidentifiable" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bbbba612d0">E12-16: Why Four Pairwise-Distinct Steering Columns Remain Unidentifiable</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-16">Back to E12-16</a></li>
+</ul>
+<p><strong>Solution.</strong> Anti-podal templates $\mathbf T_j = \vec a_j\vec a_j^H$ cancel off-diagonals in pairs:</p>
+<p>$$\begin{aligned}
+\mathbf T_1+\mathbf T_3
+&=\begin{pmatrix}1&1\\1&1\end{pmatrix}
++\begin{pmatrix}1&-1\\-1&1\end{pmatrix}=2\mathbf I_2,\\
+\mathbf T_2+\mathbf T_4
+&=\begin{pmatrix}1&-\mathrm{j}\\\mathrm{j}&1\end{pmatrix}
++\mathbf T_2^\top=2\mathbf I_2.
+\end{aligned}\tag{S12-1}$$</p>
+<p>Both $[1, 0, 1, 0]^\top$ and $[0, 1, 0, 1]^\top$ therefore produce identical full CSM $2\mathbf I_2$.</p>
+<p>With $\vec w_i = \vec a_i / 2$, adjacent coupling $1/2$ and opposite coupling $0$ yield:</p>
+<p>$$\mathbf P=\frac{1}{2}\begin{pmatrix}
+2 & 1 & 0 & 1\\
+1 & 2 & 1 & 0\\
+0 & 1 & 2 & 1\\
+1 & 0 & 1 & 2
+\end{pmatrix},\qquad
+\vec b=\begin{pmatrix}1\\1\\1\\1\end{pmatrix}.
+\tag{S12-2}$$</p>
+<p>Packing $\mathbf H$ via Eq. (12-18) gives columns $[1, 1, \sqrt{2}, 0]^\top$, $[1, 1, 0, -\sqrt{2}]^\top$, $[1, 1, -\sqrt{2}, 0]^\top$, $[1, 1, 0, \sqrt{2}]^\top$: identical rows $1, 2$ cap $\operatorname{rank}(\mathbf H) = \operatorname{rank}(\mathbf P) = 3$ (eigenvalues $0, 1, 1, 2$).</p>
+<p>Shared nullspace $\vec n = [1, -1, 1, -1]^\top$ yields the non-negative solution segment:</p>
+<p>$$\begin{gathered}
+\vec q(t)=\frac{1}{2}\begin{pmatrix}1\\1\\1\\1\end{pmatrix}
++t\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix},\\
+-\frac{1}{2}\le t\le\frac{1}{2}.
+\end{gathered}\tag{S12-3}$$</p>
+<p>Endpoints $t = \mp 1/2$ give $[0, 1, 0, 1]^\top$ and $[1, 0, 1, 0]^\top$ with constant $\ell_1$ sum $2$, so even $\ell_1$ sparsity cannot break the tie. Adding $\sigma^2\mathbf I_2$ introduces pure-noise explanation $\vec q = \vec 0, \sigma^2 = 2$.</p>
+<p><a id="e12-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e12-17-why-functional-beamforming-preserves-single-source-peaks-and-exponentiates-sidelobes" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1ece7d29a3">E12-17: Why Functional Beamforming Preserves Single-Source Peaks and Exponentiates Sidelobes</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-17">Back to E12-17</a></li>
+</ul>
+<p><strong>Solution.</strong> Rewriting $\mathbf R = \lambda_1\tilde{\vec a}_1\tilde{\vec a}_1^H$ gives sole nonzero eigenvalue $\lambda_1 = q_1\|\vec a_1\|_2^2$ ($\vec u_1 = \tilde{\vec a}_1$), so $\mathbf R^{1/\nu} = \lambda_1^{1/\nu}\tilde{\vec a}_1\tilde{\vec a}_1^H$. Substituting into §12.11 Eq. (12-38):</p>
+<p>$$\begin{aligned}
+\tilde{\vec a}_i^H\mathbf R^{1/\nu}\tilde{\vec a}_i
+&=(q_1\|\vec a_1\|_2^2)^{1/\nu}
+\bigl|\tilde{\vec a}_i^H\tilde{\vec a}_1\bigr|^2,\\
+b_{\mathrm{FB},i}(\nu)&=q_1\frac{\|\vec a_1\|_2^2}{\|\vec a_i\|_2^2}
+\bigl|\tilde{\vec a}_i^H\tilde{\vec a}_1\bigr|^{2\nu}.
+\end{aligned}\tag{S12-4}$$</p>
+<p>At $i = 1$, $b_{\mathrm{FB},1}(\nu) = q_1$ identically for all $\nu \ge 1$; under equal norms $\|\vec a_i\|_2 = \|\vec a_1\|_2$, $P_{i1} = |\tilde{\vec a}_i^H\tilde{\vec a}_1|^2$ reduces Eq. (S12-4) to $q_1 P_{i1}^\nu$:</p>
+<ul>
+<li>$\nu = 1$ (conventional scan): $[1, 1/4]^\top$ ($-6.0206\,\mathrm{dB}$ sidelobe);</li>
+<li>$\nu = 2$ (square root): $[1, 1/16]^\top$ ($-12.0412\,\mathrm{dB}$ sidelobe);</li>
+<li>$\nu = 4$ (fourth root): $[1, 1/256]^\top$ ($\approx [1, 0.003906]^\top$, $-24.0824\,\mathrm{dB}$ sidelobe).</li>
+</ul>
+<p>Zeroing the diagonal produces eigenvalues $+1$ and $-1 \lt  0$, where real $(-1)^{1/\nu}$ is undefined and the numerical kernel raises an error.</p>
+<p><a id="e12-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e12-18-2-times-2-matrix-square-root-non-conservation-of-power-and-weak-source-underestimation" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-403d186ef8">E12-18: $2 \times 2$ Matrix Square Root, Non-Conservation of Power, and Weak-Source Underestimation</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../12_acoustic-imaging.html#e12-18">Back to E12-18</a></li>
+</ul>
+<p><strong>Solution.</strong> Step by step:</p>
+<p><strong>Step 1: $2 \times 2$ PSD square root and exact FB.</strong> From §12.8, $\mathbf R$ has diagonals $5/4$, $R_{12} = (7 + \mathrm{j}\sqrt{3})/8$, trace $T_R = 5/2$, and $\det(\mathbf R) = 3/4 > 0$ (eigenvalues $(5 \pm \sqrt{13})/4 > 0$). By $2 \times 2$ Cayley–Hamilton ($\mathbf R^2 = T_R\mathbf R - (\det\mathbf R)\mathbf I_2$, so squaring $\mathbf R + D_R\mathbf I_2$ directly yields $\tau_R\mathbf R$, where $D_R = \sqrt{\det\mathbf R}$ and $\tau_R = T_R + 2D_R$):</p>
+<p>$$\begin{aligned}
+\mathbf R^{1/2}&=\frac{\mathbf R+\sqrt{\det\mathbf R}\,\mathbf I_2}
+{\sqrt{\tau_R}},\\
+\sqrt{\det\mathbf R}&=\frac{\sqrt{3}}{2},\qquad
+\tau_R=\frac{5+2\sqrt{3}}{2}.
+\end{aligned}\tag{S12-5}$$</p>
+<p>Since $\|\vec a_i\|_2^2 = 2$, $\tilde{\vec a}_i^H\mathbf R\tilde{\vec a}_i = 2b_i$, and $\tilde{\vec a}_i^H\mathbf I_2\tilde{\vec a}_i = 1$, substituting Eq. (S12-5) into §12.11 Eq. (12-38) at $\nu = 2$ yields:</p>
+<p>$$\begin{aligned}
+\tilde{\vec a}_i^H\mathbf R^{1/2}\tilde{\vec a}_i
+&=\frac{2b_i+\sqrt{3}/2}{\sqrt{(5+2\sqrt{3})/2}},\\
+b_{\mathrm{FB},i}(2)&=\frac{(4b_i+\sqrt{3})^2}{4(5+2\sqrt{3})}.
+\end{aligned}\tag{S12-6}$$</p>
+<p>Plugging $4b_1 = 17/4$ and $4b_2 = 2$ and rationalizing with $(5 + 2\sqrt{3})(5 - 2\sqrt{3}) = 13$:</p>
+<ul>
+<li>Node 1: $b_{\mathrm{FB},1}(2) = (869 + 6\sqrt{3})/832 \approx 1.05696190$ (scan $1.0625$, truth $1.00$);</li>
+<li>Node 2: $b_{\mathrm{FB},2}(2) = (11 + 6\sqrt{3})/52 \approx 0.41139048$ (scan $0.5000$, truth $0.25$).</li>
+</ul>
+<p><strong>Step 2: Non-conservation of integrated power.</strong> At $\nu = 1$, $(25/16) / (5/4) = 1.25$. At $\nu = 2$, non-additivity of matrix roots gives sum $(1045 + 102\sqrt{3})/832 \approx 1.46835238$ ($\ne 1.25$ and $\ne 85/64$).</p>
+<p>Dividing by single-source $\nu = 2$ PSF sum $17/16$ still yields $(1045 + 102\sqrt{3})/884 \approx 1.38197871 \ne 1.25$. By the Loewner–Heinz operator monotonicity theorem (for PSD matrices $\mathbf A \succeq \mathbf B \succeq 0$ and $0 \le r \le 1$, $\mathbf A^r \succeq \mathbf B^r$ holds), $\mathbf R \succeq q_j\vec a_j\vec a_j^H$ implies $b_{\mathrm{FB},j}(\nu) \ge q_j$, so exact on-grid incoherent sources are never underestimated.</p>
+<p><strong>Step 3: Multi-sensor off-grid weak-source underestimation.</strong> For $M = 3$ ($\vec a_1 = [1, 1, 1]^\top, q_1 = 1$; orthogonal $\vec a_{\mathrm{true},2} = [1, z, z^2]^\top, z = e^{-\mathrm{j}2\pi/3}, q_2 = 1/4$), eigenvalues are $\lambda_1 = 3, \lambda_2 = 3/4$, and <strong>nullspace $\lambda_3 = 0$</strong>.</p>
+<p>When Scan Node 2's unit vector $\vec v_{\mathrm{s}} \perp \vec a_1$ has off-grid capture ratio $\eta = |\vec v_{\mathrm{s}}^H\vec v_{\mathrm{t}}|^2 = 4/5 = 0.8$ and spills $1 - \eta = 1/5$ into $\lambda_3 = 0$, Eq. (12-38) yields $b_{\mathrm{FB},\mathrm{scan},2}(\nu) = \eta^\nu q_2$:</p>
+<ul>
+<li>$\nu = 1$: $0.8 \times 0.25 = 0.2000$ ($-0.9691\,\mathrm{dB}$);</li>
+<li>$\nu = 2$: $0.8^2 \times 0.25 = 0.1600$ ($-1.9382\,\mathrm{dB}$);</li>
+<li>$\nu = 8$: $0.8^8 \times 0.25 = 0.04194304$ ($-7.7528\,\mathrm{dB}$ attenuation).</li>
+</ul>
+<p>Destructive coherence (e.g., $\vec x = \vec a_1 - 0.5\,e^{\mathrm{j}\pi/3}\vec a_2$ with $\vec a_2^H\vec x = 0$) can likewise drive even an on-grid source to $0 \lt  0.25$.</p><div class="pn"><span><a href="ch11.html" title="Chapter 11 · Selection Guide Solutions">← Previous</a></span><span><a href="ch13.html" title="Chapter 13 · Distributed Arrays Solutions">Next →</a></span></div>
+<footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e12-01","e12-01"],["e12-02","e12-02"],["e12-03","e12-03"],["e12-04","e12-04"],["e12-05","e12-05"],["e12-06","e12-06"],["e12-07","e12-07"],["e12-08","e12-08"],["e12-09","e12-09"],["e12-10","e12-10"],["e12-11","e12-11"],["e12-12","e12-12"],["e12-13","e12-13"],["e12-14","e12-14"],["e12-15","e12-15"],["e12-16","e12-16"],["e12-17","e12-17"],["e12-18","e12-18"],["sec-u-04b3fc0807","sec-u-0295e9517e"],["sec-u-1d8d295ca0","sec-u-65dbe997d4"],["sec-u-1ece7d29a3","sec-u-d68a801711"],["sec-u-232cb4450c","sec-u-99b7bb34d6"],["sec-u-2c82aedf10","sec-u-35446fa80c"],["sec-u-30d6fa1b5d","sec-u-5f859559c9"],["sec-u-30fd80a69c","sec-u-df2535e30e"],["sec-u-403d186ef8","sec-u-45893ccfa1"],["sec-u-41472f38bf","sec-u-fdc10bae1e"],["sec-u-579ecf474f","sec-u-fc79dc44f2"],["sec-u-63dd283420","sec-u-95831eb566"],["sec-u-842329b2c8","sec-u-5cc0fe8a23"],["sec-u-85266563d3","sec-u-9b2b724fdf"],["sec-u-8ef33f8d54","sec-u-6454fae4c0"],["sec-u-b9d4c4e427","sec-u-6afcc47205"],["sec-u-bbbba612d0","sec-u-25728c151b"],["sec-u-c8ad8a8840","sec-u-25be8b6461"],["sec-u-da13a81df8","sec-u-cd2132f69a"],["sec-u-f76afe9f65","sec-u-10593ce475"],["sec-u-fa03d4b558","sec-u-b9276fe765"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_en.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

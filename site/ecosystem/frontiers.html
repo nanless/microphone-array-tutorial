@@ -1,0 +1,1031 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="ecosystem/frontiers" data-asset-prefix="../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="活体生态年鉴：前沿、硬件 BOM 与标准：本年鉴属于全书 Layer 4 易变生态层（半衰期约 3～18 个月），不进入正式印刷分卷，专门承接随年份快速演化的四大活体资产：（1）2024–2027 学术前沿与挑战赛赛历（CHiME-8 /…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>活体生态年鉴：前沿、硬件 BOM 与标准 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="ecosystem/frontiers" data-asset-prefix="../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 活体生态年鉴：前沿、硬件 BOM 与标准</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/ecosystem/frontiers.html" data-lang-peer="../../site_en/ecosystem/frontiers.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="index.html">活体生态年鉴目录</a></div>
+<div class="chap cur" aria-current="page">活体生态年鉴：前沿、硬件 BOM 与标准</div>
+<ul>
+<li><a href="frontiers.html#sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</a></li>
+<li><a href="frontiers.html#sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</a></li>
+<li><a href="frontiers.html#sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</a></li>
+<li><a href="frontiers.html#sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-4-1">4.1 核心开源音频与阵列工具库速查</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</a></li>
+</ul>
+<div class="chap"><a href="../solutions/index.html">独立题解与排错库</a></div>
+<div class="chap"><a href="../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="frontiers.html#sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</a></li>
+<li><a href="frontiers.html#sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</a></li>
+<li><a href="frontiers.html#sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</a></li>
+<li><a href="frontiers.html#sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-4-1">4.1 核心开源音频与阵列工具库速查</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</a></li>
+</ul></nav></details>
+<blockquote>
+<p><strong>Layer 4 活体生态年鉴（不入印刷卷）</strong> ｜ <a href="index.html">生态年鉴目录</a> ｜ <a href="../deep-dives/index.html">Layer 2 进阶深度手册</a></p>
+<p><strong>核验日期：2026-12-27</strong> ｜ <strong>更新机制：季度滚动更新（每年 Q1 / Q2 / Q3 / Q4 末核验并滚动修订，与印刷卷正文解耦）</strong></p>
+</blockquote>
+<hr />
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="麦克风阵列活体生态年鉴前沿动态硬件-bom标准追踪与开源治理" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-d33574a007">麦克风阵列活体生态年鉴：前沿动态、硬件 BOM、标准追踪与开源治理</h1>
+<p>本年鉴属于全书 <strong>Layer 4 易变生态层（半衰期约 3～18 个月）</strong>，<strong>不进入正式印刷分卷</strong>，专门承接随年份快速演化的四大活体资产：（1）2024–2027 学术前沿与挑战赛赛历（CHiME-8 / 9 / 10、DCASE 2023–2026）；（2）典型硬件料号、七类终端预算与美元 BOM 参考表；（3）ITU-T / ETSI / 行业认证 2026 最新标准版次追踪；（4）主流开源工具链与本仓 129 个 Git 上游仓及 2 个归档源的长期维护契约。</p>
+<hr />
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="一20242027-研究前沿与挑战赛赛历" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</h2>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="11-国际挑战赛最新赛历chime-8--9--10-与-dcase-20232026" class="anchor-alias" aria-hidden="true"></span><span id="11-国际挑战赛最新赛历chime-8-9-10-与-dcase-20232026" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（挑战赛与届次 / 核心赛道与硬件设置）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">挑战赛与届次</th>
+<th scope="col">核心赛道与硬件设置</th>
+<th scope="col">评测指标口径</th>
+<th scope="col">关键时间节点与状态（核验日期：2026-12-27）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CHiME-8（2024）</strong></td>
+<td>Task 1 DASR（异构多设备）；Task 2 <a href="https://www.chimechallenge.org/challenges/chime8/task2/rules">NOTSOFAR-1</a>（单设备单麦 SC 或 7 麦 MC）</td>
+<td><a href="https://www.chimechallenge.org/challenges/chime8/task1/submission">tcpWER</a>：Task 1 按场景合并词数再等权平均；Task 2 逐会话等权平均</td>
+<td>已结项；持续作为阵列无关与会议远场识别核心公开基准</td>
+</tr>
+<tr>
+<td><strong>CHiME-9（2025）</strong></td>
+<td><a href="https://www.chimechallenge.org/challenges/chime9/task1/rules">MCoRec</a>（全景音视频多会话转写与聚类）；<a href="https://www.chimechallenge.org/challenges/chime9/task2/rules">ECHI</a>（头戴多麦 $20\ \mathrm{ms}$ 低延迟助听增强）</td>
+<td>MCoRec 逐人算 $(\mathrm{WER}+1-F_1)/2$ 平均；ECHI 以三路增强语流听测排名</td>
+<td>已结项；两赛道延迟与模态口径截然不同，榜单不可混排</td>
+</tr>
+<tr>
+<td><strong>CHiME-10（2026–2027）</strong></td>
+<td><a href="https://www.chimechallenge.org/challenges/chime10/index">官方任务页</a>设三项任务：ECHI-2、URGENT 通用增强联合赛道、SG-TSE（智能眼镜目标语音提取）</td>
+<td>分任务执行低延迟听测、多退化通用增强与穿戴式目标提取</td>
+<td><a href="https://www.chimechallenge.org/challenges/chime10/dates">官方日程页</a>计划 2027-02-04 开放数据与基线，提交窗口暂定 2027 年 8～9 月</td>
+</tr>
+<tr>
+<td><strong>DCASE Task 3（2023–2026）</strong></td>
+<td>2023 <a href="https://dcase.community/challenge2023/task-sound-event-localization-and-detection-evaluated-in-real-spatial-sound-scenes">STARSS23</a>（方向）；2024 <a href="https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation">SELD+SDE</a>（增距离）；2025 <a href="https://dcase.community/challenge2025/task-stereo-sound-event-localization-and-detection-in-regular-video-content">立体声视频</a>；2026 <a href="https://dcase.community/challenge2026/task-semantic-acoustic-imaging-for-sound-event-localization-and-detection-from-spatial-audio-and-audiovisual-scenes">语义声学成像</a></td>
+<td>2026 要求 4 通道输入输出逐帧类别、置信度与稠密空间能量掩码，按官方图像匹配及相关性打分</td>
+<td><a href="https://dcase.community/challenge2026/">DCASE 2026</a> 已于 2026-06-15 截稿并于 2026-07-01 <a href="https://dcase.community/articles/dcase2026-challenge-results-published">公布结果</a></td>
+</tr>
+<tr>
+<td><strong>SPEAR 2023 / URGENT</strong></td>
+<td><a href="https://signalprocessingsociety.org/publications-resources/data-challenges/speech-enhancement-augmented-reality-spear-challenge-2023">SPEAR 2023</a>（6 麦 AR 头戴增强，已结项）；URGENT（NeurIPS 2024 / Interspeech 2025 / ICASSP 2026 跨退化通用增强）</td>
+<td>SPEAR 绑定特定头戴几何与年份；URGENT 覆盖混响、削波与带宽受限</td>
+<td>SPEAR 属已结项静态基准；URGENT 2027 并入 CHiME-10 联合赛道</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="12-九大前沿研究方向速览20242027" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（前沿方向 / 核心痛点与技术动作）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">前沿方向</th>
+<th scope="col">核心痛点与技术动作</th>
+<th scope="col">代表方法 / 基准</th>
+<th scope="col">关键前提与失效边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 预训练大模型后端</strong></td>
+<td>以 GSS / 统计波束洗净远场混响叠讲，再接 Whisper / WavLM 识别后端（<a href="https://arxiv.org/abs/2507.18161">CHiME-7/8 综述</a>）</td>
+<td>Whisper / WavLM + GSS</td>
+<td>前端与大模型互补而非替代；对比须锁定解码器、日志与文本归一化</td>
+</tr>
+<tr>
+<td><strong>2. 阵列无关系统</strong></td>
+<td>不写死阵元坐标与通道数，统一处理异构多设备会议（<a href="https://www.isca-archive.org/chime_2024/cornell24_chime.pdf">CHiME-8 DASR</a>）</td>
+<td>ESPnet / NeMo 基线、TAC / <a href="https://doi.org/10.1109/ICASSP43922.2022.9746876">VarArray</a></td>
+<td>跨设备泛化仍受时钟同步与训练语料覆盖制约；复制通道会改变 TAC 均值权重</td>
+</tr>
+<tr>
+<td><strong>3. 目标说话人提取（TSE）</strong></td>
+<td>凭声纹、唇动或方向线索提取单一目标，或引入被动声学微结构</td>
+<td><a href="https://doi.org/10.1109/ICASSP43922.2022.9747765">TEA-PSE</a> / <a href="https://arxiv.org/abs/2303.07704">3.0</a>、<a href="https://arxiv.org/abs/2402.17146">CIENet</a>、<a href="https://arxiv.org/abs/2504.10793v3">SonicSieve</a></td>
+<td>物理微结构依赖配套壳体与匹配数据，纯软件无法复现</td>
+</tr>
+<tr>
+<td><strong>4. 生成式语音增强</strong></td>
+<td>用扩散或流匹配在复数 STFT / 隐空间重建自然语音，突破极低 SNR 发闷瓶颈</td>
+<td><a href="https://github.com/sp-uhh/sgmse">SGMSE+</a>、<a href="https://github.com/sp-uhh/storm">StoRM</a>、<a href="https://doi.org/10.1109/ICASSP49660.2025.10890129">FlowSep</a></td>
+<td>极低 SNR 存在“音素幻觉”（DNSMOS 升高但 WER 变差），须同步核验词错率</td>
+</tr>
+<tr>
+<td><strong>5. 复数谱映射骨干</strong></td>
+<td>在多麦复谱上做频—时—全带交替扫描，端到端回归实虚谱</td>
+<td><a href="https://doi.org/10.1109/TASLP.2023.3304482">TF-GridNet</a>、<a href="https://arxiv.org/abs/2408.03440">TF-Locoformer</a></td>
+<td>对比须严格区分单麦无混响版与多麦混响版，并锁定窗移与方差归一化</td>
+</tr>
+<tr>
+<td><strong>6. 几何无关会议前端</strong></td>
+<td>无预设三维坐标下，用局部日志 + 声纹 + TS-VAD 配合 EV/$C_{50}$ 选麦再级联 WPE/GSS</td>
+<td>Kamo 等（<a href="https://arxiv.org/html/2502.09859v2"><em>CSL</em> 2026</a>）</td>
+<td>仅免除三维坐标标定，仍要求参与融合通道的采样时钟同步</td>
+</tr>
+<tr>
+<td><strong>7. 条件大模型转写与助听</strong></td>
+<td>将日志活动掩码直接注入 Whisper 编码器端到端输出目标文本，或冲刺 $20\ \mathrm{ms}$ 头戴助听</td>
+<td><a href="https://doi.org/10.1016/j.csl.2025.101841">DiCoW</a>（<em>CSL</em> 2026）、CHiME-9 ECHI</td>
+<td>DiCoW 属离线转写架构，不能替代 $20\ \mathrm{ms}$ 助听流式前端</td>
+</tr>
+<tr>
+<td><strong>8. 扩散先验无监督盲分离</strong></td>
+<td>无需阵型与成对干净标签，借预训练单说话人扩散先验联合反推 RIR 与源像</td>
+<td><a href="https://proceedings.mlr.press/v267/xu25f.html">ArrayDPS</a>（ICML 2025）</td>
+<td>输出参考麦混响源像，要求已知源数、通道同步，400 步采样仅适离线研究</td>
+</tr>
+<tr>
+<td><strong>9. 全双工与空间大模型前端</strong></td>
+<td>为离散音频词元模型提供干净、低失真且保留空间线索的波形输入</td>
+<td><a href="https://kyutai.org/assets/pdfs/Moshi.pdf">Moshi</a>（Mimi）、<a href="https://qwenlm.github.io/blog/qwen2-audio/">Qwen2-Audio</a>、<a href="https://arxiv.org/abs/2210.13438">EnCodec</a>、<a href="https://arxiv.org/abs/2306.06546">DAC</a></td>
+<td>免提全双工仍需数字播放参考做线性 AEC；谱形改动会改写离散词元，常配观测加回</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>神经网络前端泛化失配四类工程对策</strong>：针对阵列物理失配、混响分布偏移与任务域失配，生产链路普遍组合：（1）多拓扑增广加少量目标整机微调；（2）解耦神经掩码预测与解析 MVDR/GSS 滤波；（3）置换对称结构（TAC）配随机丢通道正则；（4）上机标定与低置信度平滑回退至稳健解析波束。</p>
+<hr />
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="二典型硬件料号总线规格与美元-bom-参考表" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</h2>
+<blockquote>
+<p><strong>价格与料号时效声明（核验日期：2026-12-27）</strong>：下列器件型号与美元 BOM 拆解用于展示结构性成本比例与硬件选型硬约束（按消费电子十万级出货量级估算），不构成实时供应商报价；量产立项前须按当季代理商报价与整机实测复核。</p>
+</blockquote>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="21-代表性电声器件总线与-dsp-生态参考" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（器件 / 生态类别 / 代表料号或参考平台）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">器件 / 生态类别</th>
+<th scope="col">代表料号或参考平台</th>
+<th scope="col">关键工程参数（一手规格书口径）</th>
+<th scope="col">选型边界与常见坑点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>高 AOP MEMS 麦克风</strong></td>
+<td>TDK <a href="https://product.tdk.com/en/search/sw_piezo/mic/mems-mic/info?part_no=MMICT4078-00-908">MMICT4078-00-908</a>；ADI <a href="https://www.analog.com/en/resources/app-notes/an-1328.html">ADMP411（AN-1328）</a></td>
+<td>MMICT4078：$135\ \mathrm{dB\ SPL}$ @ $10\%\ \mathrm{THD}$ / $130\ \mathrm{dB\ SPL}$ @ $1\%\ \mathrm{THD}$；ADMP411：$131\ \mathrm{dB\ SPL}$ @ $10\%\ \mathrm{THD}$</td>
+<td>横向对比必须对齐 THD 门限与 A 计权口径；模拟削波无法靠 24 位数字 DSP 修复</td>
+</tr>
+<tr>
+<td><strong>车载音频同步总线</strong></td>
+<td>ADI <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/ad2426-ad2427-ad2428.pdf#page=4">AD2426 / AD2427 / AD2428W（A²B）</a></td>
+<td>两线双绞线菊花链；上下行各最多 $32$ 路；AD2428W 节点距 $\le 15\ \mathrm{m}$、全链 $\le 40\ \mathrm{m}$；$48\ \mathrm{kHz}$ 接口传输 $\lt  50\ \mu\mathrm{s}$</td>
+<td>同一 A²B 域锁定时无相对 SRO；接入蓝牙/USB/跨 ECU 以太网流仍须前置 ASRC</td>
+</tr>
+<tr>
+<td><strong>板级数字总线</strong></td>
+<td>PDM / I²S / TDM8 / MIPI SoundWire / USB UAC2</td>
+<td>PDM 双麦复用单线（$1.024$～$3.072\ \mathrm{MHz}$）；$48\ \mathrm{kHz}$ TDM8（32-bit）位时钟 $12.288\ \mathrm{MHz}$</td>
+<td>区分物理总线 SoundWire v1.3 与配置规范 DisCo v2.0；PDM 须补偿半周期边沿偏斜</td>
+</tr>
+<tr>
+<td><strong>定点与块浮点 DSP 库</strong></td>
+<td>XMOS <code>lib_xcore_math</code>、ADI SHARC、Cadence HiFi、<a href="https://github.com/ARM-software/CMSIS-DSP">ARM CMSIS-DSP</a></td>
+<td>BFP 块浮点共享指数保弱信号平方精度；CMSIS-DSP 定点 FIR 用 64 位累加器末尾右移截断</td>
+<td>与最近偶数舍入差至多 $1\ \mathrm{LSB}$；<code>Q1.15</code> 直接平方在 $-48.2\ \mathrm{dBFS}$ 即下溢归零</td>
+</tr>
+<tr>
+<td><strong>端侧推理运行时</strong></td>
+<td><a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime</a>、<a href="https://github.com/tensorflow/tflite-micro">TensorFlow Lite Micro</a></td>
+<td>支持动态/静态 PTQ、<code>W8A16</code> 混合精度及显式 <code>intra_op</code>/<code>inter_op</code> 线程控制</td>
+<td><code>.tflite</code> 文件体积远小于真实 SRAM <code>tensor arena</code>；<code>INT8</code> 压缩 $4\times$ 不等于提速 $4\times$</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="22-七类产品形态硬约束包络与消费级美元-bom-参考表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（产品形态 / 阵列与总线）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">产品形态</th>
+<th scope="col">阵列与总线</th>
+<th scope="col">算力、功耗与热预算</th>
+<th scope="col">延迟红线</th>
+<th scope="col">核心合规与认证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>智能音箱</strong></td>
+<td>2～6 麦圆阵/线阵（PDM/I²S/TDM）</td>
+<td>多核 SoC/DSP；$1$～$5\ \mathrm{W}$ 被动散热</td>
+<td>唤醒 $\lt 200$～$300\ \mathrm{ms}$；通话 $\lt 150\ \mathrm{ms}$</td>
+<td>误触发率 $\le 0.05$～$0.1$ 次/h、EMC</td>
+</tr>
+<tr>
+<td><strong>会议条形机与吸顶阵</strong></td>
+<td>4～16 麦线阵/面阵（TDM/Dante/UAC）</td>
+<td>中高端 SoC/DSP+NPU；$5$～$25\ \mathrm{W}$</td>
+<td>上行 DSP $20$～$40\ \mathrm{ms}$；端到端 $\lt 150\ \mathrm{ms}$</td>
+<td>Teams Rooms（<code>TCLw</code>、ETSI TS 103 224、<code>3QUEST</code>）、Zoom Rooms</td>
+</tr>
+<tr>
+<td><strong>智能座舱</strong></td>
+<td>4～16+ 麦顶棚与头枕阵（A²B 同步域）</td>
+<td>车规 DSP/座舱 SoC；音频子系统 $2$～$8\ \mathrm{W}$</td>
+<td>ICC $\Delta_{\mathrm{Rx}} \lt  15\ \mathrm{ms}$（量产 $4$～$10\ \mathrm{ms}$）</td>
+<td>ITU-T P.1100～P.1150、车规芯片 AEC-Q100（可靠性标准，非回声消除）</td>
+</tr>
+<tr>
+<td><strong>智能手机多麦</strong></td>
+<td>3～4 麦分布（底/顶/听筒/相机侧，约 $15\ \mathrm{cm}$ 机身孔径；模拟/PDM/SoundWire）</td>
+<td>复用手机主 SoC 与低功耗音频 DSP/NPU；音频子系统约 $120\ \mathrm{mW}$（$50$～$200\ \mathrm{mW}$）</td>
+<td>通话上行约 $40\ \mathrm{ms}$（$\lt 30$～$50\ \mathrm{ms}$）；录像声画同步 $\lt 20\ \mathrm{ms}$</td>
+<td>3GPP / ITU-T 终端语音规范、运营商 VoLTE/VoNR 认证、SAR</td>
+</tr>
+<tr>
+<td><strong>TWS 与智能眼镜</strong></td>
+<td>2～4 麦气导 + 内麦/骨导 VPU</td>
+<td>超低功耗蓝牙 SoC；单耳 $5$～$15\ \mathrm{mW}$、眼镜 $20$～$60\ \mathrm{mW}$</td>
+<td>通透首陷波 $\ge 5\ \mathrm{kHz}$ 要求 $\le 100\ \mu\mathrm{s}$；通话 $\lt 30$～$60\ \mathrm{ms}$</td>
+<td>蓝牙 HFP / LE Audio、整机温升与 SAR</td>
+</tr>
+<tr>
+<td><strong>医疗与 OTC 助听器</strong></td>
+<td>2～4 麦双耳无线协同（PDM + NFMI/BLE）</td>
+<td>助听专用 ASIC/DSP；$1$～$3\ \mathrm{mW}$、续航 $16$～$24\ \mathrm{h}$</td>
+<td>本地直通预算 $5$～$10\ \mathrm{ms}$</td>
+<td>IEC 60601-2-66、FDA 21 CFR 800.30（2025 版，限 OTC 气导）、ANSI/CTA-2051、OSPL90</td>
+</tr>
+<tr>
+<td><strong>工业 IoT 边缘节点</strong></td>
+<td>1～4 麦或超声 MEMS（模拟/低速 PDM）</td>
+<td>常开 VAD 核（$10$～$200\ \mu\mathrm{W}$）+ 休眠 MCU/NPU（$10$～$100\ \mathrm{mW}$）</td>
+<td>事件唤醒 $50$～$200\ \mathrm{ms}$；续航 $1$～$5$ 年</td>
+<td>工业 EMC（IEC 61000）、化工防爆（ATEX/IECEx）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>四类主流消费/会议终端音频前端美元 BOM 参考拆解</strong>（十万级出货量级教学估算；产线终检 EOL 治具、认证费与 NRE 另计）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（音频前端 BOM 科目 / 6 麦智能音箱）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">音频前端 BOM 科目</th>
+<th scope="col" style="text-align: right;">6 麦智能音箱</th>
+<th scope="col" style="text-align: right;">8 麦会议条形机</th>
+<th scope="col" style="text-align: right;">3～4 麦智能手机</th>
+<th scope="col" style="text-align: right;">单耳 3 麦 TWS 耳机</th>
+<th scope="col">主要成本驱动因素</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MEMS 麦 + 骨导/内麦</td>
+<td style="text-align: right;">\$1.8–\$3.0</td>
+<td style="text-align: right;">\$3.2–\$5.6</td>
+<td style="text-align: right;">\$1.2–\$2.2</td>
+<td style="text-align: right;">\$1.5–\$2.8</td>
+<td>$66$～$69\ \mathrm{dB}$ 高 SNR 模拟/PDM 硅麦与 VPU 单价差</td>
+</tr>
+<tr>
+<td>编解码 / 多路 ADC / TDM</td>
+<td style="text-align: right;">\$1.2–\$2.2</td>
+<td style="text-align: right;">\$2.5–\$4.5</td>
+<td style="text-align: right;">复用手机 SoC / Codec</td>
+<td style="text-align: right;">集成于蓝牙 SoC</td>
+<td>通道数、$105+\ \mathrm{dB}$ 动态范围与同步时钟</td>
+</tr>
+<tr>
+<td>声学结构（FPC / 泡棉 / ePTFE）</td>
+<td style="text-align: right;">\$0.6–\$1.2</td>
+<td style="text-align: right;">\$1.5–\$3.0</td>
+<td style="text-align: right;">\$0.5–\$1.1</td>
+<td style="text-align: right;">\$0.4–\$0.9</td>
+<td>密封防漏、减震隔振与 IP68 防水膜</td>
+</tr>
+<tr>
+<td>音频前端算力分摊（DSP / NPU）</td>
+<td style="text-align: right;">\$1.5–\$3.0</td>
+<td style="text-align: right;">\$5.0–\$12.0</td>
+<td style="text-align: right;">复用手机 SoC / DSP</td>
+<td style="text-align: right;">\$2.0–\$4.0（整颗 SoC）</td>
+<td>是否承载神经分离/WPE 与认证余量</td>
+</tr>
+<tr>
+<td><strong>前端音频子系统 BOM 合计</strong></td>
+<td style="text-align: right;"><strong>\$5.1–\$9.4</strong></td>
+<td style="text-align: right;"><strong>\$12.2–\$25.1</strong></td>
+<td style="text-align: right;"><strong>\$1.7–\$3.3</strong>（不含主 SoC）</td>
+<td style="text-align: right;"><strong>\$3.9–\$7.7</strong></td>
+<td>产线 $5$～$30\ \mathrm{s}$ 声学盒终检与认证费另列</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="三itu-t-与行业声学评测标准-2026-版次追踪" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</h2>
+<blockquote>
+<p><strong>核验日期：2026-12-27</strong>。正式产品合规签收前，务必前往 ITU-T / ETSI 官网核对目标地区的最新生效条款编号与测量条件。</p>
+</blockquote>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（标准编号 / 当前追踪版次 / 状态）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">标准编号</th>
+<th scope="col">当前追踪版次 / 状态</th>
+<th scope="col">核心适用范围与工程要点</th>
+<th scope="col">常见误用警示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ITU-T P.340</strong></td>
+<td><a href="https://www.itu.int/rec/T-REC-P.340-202607-P">07/2026 预发布版</a>（历史常用 <a href="https://www.itu.int/rec/T-REC-P.340-200005-S">05/2000</a>）</td>
+<td>免提终端传输特性与双讲全双工分级（Type 1/2a/2b/2c/3，收发衰减 + $\mathrm{TELR}_{\mathrm{dt}}$）；承接已撤销 <a href="https://www.itu.int/rec/T-REC-G.167">G.167</a></td>
+<td>单讲 ERLE 高不能替代双讲衰减与 $\mathrm{TELR}_{\mathrm{dt}}$ 联合分档</td>
+</tr>
+<tr>
+<td><strong>ITU-T G.168</strong></td>
+<td><a href="https://www.itu.int/rec/T-REC-G.168">现行生效</a></td>
+<td>数字网络回声消除器（电信网混合电路阻抗失配）</td>
+<td>不等同于房间声学回声消除规范</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.835</strong></td>
+<td><a href="https://www.itu.int/rec/T-REC-P.835-202607-I/en">07/2026 现行版</a></td>
+<td>三维主观听测方法（三次独立聆听分别评 <code>SIG</code>、<code>BAK</code>、<code>OVRL</code>）</td>
+<td><code>DNSMOS</code> 等自动化模型不能替代 P.835 真人签收</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.566</strong></td>
+<td><a href="https://www.itu.int/rec/T-REC-P.566/en">07/2026 版</a></td>
+<td>单端无参考客观语音质量预测</td>
+<td>仅适研发回归筛选，不可替代 P.835 / P.808 主观验收</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.862 / P.863</strong></td>
+<td><strong><a href="https://www.itu.int/rec/T-REC-P.862/en">P.862（PESQ）已于 2024-01-05 废止</a></strong>；由 <a href="https://www.itu.int/rec/T-REC-P.863/en">P.863（POLQA）</a> 接替</td>
+<td>全参考客观语音质量评估（窄带至全频带）</td>
+<td>PESQ 仅作旧文献复现；POLQA 内置时间对齐，不能替代硬件延迟实测</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.808 / P.804 / P.831 / P.832</strong></td>
+<td>现行生效（<a href="https://www.itu.int/rec/T-REC-P.804/en">P.804</a>、<a href="https://www.itu.int/rec/T-REC-P.831/en">P.831</a>、<a href="https://www.itu.int/rec/T-REC-P.832/en">P.832</a>）</td>
+<td>P.808 众包听测质控（黄金题与陷阱题）；P.804 支撑 <a href="https://github.com/microsoft/SIG-Challenge/tree/main/ICASSP2024/sigmos">SigMOS</a>；P.832 免提主观评估</td>
+<td>自动化回归须防生成式音素幻觉与单声道下混抹除空间线索</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.1100–P.1150</strong></td>
+<td>车载语音标准族（如 <a href="https://www.itu.int/rec/T-REC-P.1110-201703-S">P.1110</a>）</td>
+<td>P.1100/1110/1120 窄/宽/超宽带免提；P.1130 子系统；P.1140 紧急 eCall；P.1150 车内通信 ICC（$\Delta_{\mathrm{Rx}} \lt  15\ \mathrm{ms}$）</td>
+<td>ICC 闭环啸叫增益裕度（$\ge 6\ \mathrm{dB}$）须与附加强化延迟同步核验</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.501 / P.57 / P.58 &amp; ETSI</strong></td>
+<td>现行生效</td>
+<td>P.501 复合源信号 CSS（$350\ \mathrm{ms}$ 周期）；P.57/P.58 人工耳与 HATS 工装；ETSI TS 103 224 声场复现与 TS 103 106 <code>3QUEST</code></td>
+<td>实验室工装校准与声场复现口径须写入验收规格书</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="四开源工具链与上游-129-仓维护契约" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</h2>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="41-核心开源音频与阵列工具库速查" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 核心开源音频与阵列工具库速查</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（开源库 / 源码许可）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">开源库</th>
+<th scope="col">源码许可</th>
+<th scope="col">核心功能与对应任务</th>
+<th scope="col">版本与维护注意（核验日期：2026-12-27）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pyroomacoustics</code></td>
+<td>MIT</td>
+<td>镜像法/射线追踪房间仿真、STFT、DOA、波束与 BSS</td>
+<td>PyPI <code>v0.10.1</code>；本仓封存房间资产锁定 <code>v0.10.0</code></td>
+</tr>
+<tr>
+<td><code>Acoular</code></td>
+<td>BSD-3-Clause</td>
+<td>声学成像 CSM、DAS、CLEAN-SC、DAMAS 与标定</td>
+<td>PyPI <code>v26.08</code>（按年份编号发布）</td>
+</tr>
+<tr>
+<td><code>doatools</code></td>
+<td>MIT</td>
+<td>阵列流形、差分协同阵、MUSIC/ESPRIT 与稀疏 DOA</td>
+<td>活跃维护；调用前核对轴序与角度零点</td>
+</tr>
+<tr>
+<td><code>nara_wpe</code></td>
+<td>MIT</td>
+<td>NumPy/PyTorch 多通道 WPE 去混响参考实现</td>
+<td><code>v0.0.11</code> 离线与在线同名 <code>delay</code> 实读帧号相差 $1$～$2$ 帧</td>
+</tr>
+<tr>
+<td><code>pyfar</code> / <code>libmysofa</code></td>
+<td>MIT / BSD-3-Clause</td>
+<td>扫频反卷积与 SOFA 生态（<code>pyfar v0.8.1</code>）；轻量 C HRTF 读取（<code>libmysofa v1.3.5</code>）</td>
+<td>接入前核对 AES69 SOFA 坐标系与插值契约</td>
+</tr>
+<tr>
+<td><code>pb_bss</code> / <code>ESPnet</code> / <code>SpeechBrain</code></td>
+<td>MIT / Apache-2.0</td>
+<td>统计空间混合（cACGMM/GSS）、TF-GridNet、CHiME 基线与声纹</td>
+<td>源码许可与预训练权重协议须分开核验</td>
+</tr>
+<tr>
+<td><code>pyannote.audio</code></td>
+<td>MIT（源码）</td>
+<td>神经说话人日志、VAD 与声纹流水线</td>
+<td><code>v4.1.0</code>；Hugging Face 权重多为 CC BY 4.0 或门控条款</td>
+</tr>
+<tr>
+<td>WebRTC AEC3 / SpeexDSP / Silero VAD</td>
+<td>BSD-3-Clause / MIT</td>
+<td>工业实时 AEC3/AUMDF 与轻量 VAD</td>
+<td>勿与已停更旧 <code>py-webrtcvad</code> 混淆；商用须核查专利条款</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="42-上游-129-个-git-仓与-2-个归档源的季度治理策略" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</h3>
+<p>本仓库通过严格只读锁定清单管理外部学术与工业代码参考，截至 <strong>2026-12-27</strong> 涵盖 <strong>129 个 Git 上游仓库</strong>与 <strong>2 个非 Git 归档源</strong>。前者登记于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a>，基线核验日期 <code>2026-11-17</code>，配 32 条稀疏排除规则以剔除 LFS/模型权重/大音频；后者登记于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/ARCHIVE_SOURCES.lock.json"><code>codes/chapters/ch00/ARCHIVE_SOURCES.lock.json</code></a>。</p>
+<p><strong>季度滚动更新策略（Quarterly Rolling Update Policy）</strong>：</p>
+<ol>
+<li><strong>季度核验节奏（Q1 / Q2 / Q3 / Q4 末）</strong>：每季度末仅在 Layer 4 年鉴与锁表范围内执行一次增量巡检——复查 CHiME / DCASE 赛事日程状态、ITU-T / ETSI 预发布标准转正状态、主流开源库破坏性 API 变更（如 <code>nara_wpe</code>、<code>Acoular</code>、<code>pyroomacoustics</code>、<code>pyannote.audio</code>）以及典型硬件停产/替代料号，<strong>不反向改写已冻结的印刷卷核心推导正文</strong>；</li>
+<li><strong>只读核验与不覆写历史报告</strong>：上游仓状态核验坚持离线验证，新审计结果统一写入 <code>*_current.json</code>，保持既有历史审计报告原字节不动，绝不将源码拉取等同于数值复现通过；</li>
+<li><strong>代码、权重与数据三轨分离许可</strong>：新增或升级上游条目时，必须分别核对源码许可证、预训练权重条款与基准数据集协议，并在本年鉴顶部刷新 <code>核验日期</code>。</li>
+</ol><div class="pn"><span><a href="index.html" title="活体生态年鉴目录">← 上一篇</a></span><span><a href="index.html" title="活体生态年鉴目录">返回目录 →</a></span></div>
+<footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">7 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 核心开源音频与阵列工具库速查</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-u-5a938a9eac","sec-u-45913e26a3"],["sec-u-6ac33fa0f8","sec-u-54743f46de"],["sec-u-b4f6102504","sec-u-ada29556af"],["sec-u-c3b0da67ba","sec-u-abc834dc8e"],["sec-u-d33574a007","sec-u-d5f3c577a2"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../assets/i18n_zh.js"></script>
+<script defer src="../assets/app.js"></script>
+<script defer src="../assets/search.js"></script>
+<script defer src="../assets/glossary.js"></script>
+<script defer src="../assets/audio_compare.js"></script>
+</body></html>

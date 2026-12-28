@@ -1,0 +1,1612 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="solutions/exercises/ch06" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chapter 6 · AEC Solutions: Solution. Across the three samples, the regression vector sweeps sequentially through the three orthonormal basis vectors…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Chapter 6 · AEC Solutions · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="solutions/exercises/ch06" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 6 · AEC Solutions</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/solutions/exercises/ch06.html" data-lang-peer="../../../site/solutions/exercises/ch06.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="../index.html">Standalone Solutions & Troubleshooting Library</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a></div>
+<div class="chap"><a href="ch00.html">Chapter 0 · Math Foundations Solutions</a></div>
+<div class="chap"><a href="ch01.html">Chapter 1 · Problem Definition Solutions</a></div>
+<div class="chap"><a href="ch02.html">Chapter 2 · Signal Model Solutions</a></div>
+<div class="chap"><a href="ch03.html">Chapter 3 · Array Geometry Solutions</a></div>
+<div class="chap"><a href="ch04.html">Chapter 4 · DOA Estimation Solutions</a></div>
+<div class="chap"><a href="ch05.html">Chapter 5 · Beamforming Solutions</a></div>
+<div class="chap cur" aria-current="page">Chapter 6 · AEC Solutions</div>
+<ul>
+<li><a href="ch06.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-2bd48cb3cd">E06-01: Can a Single Impulse Make All Taps Converge?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-fbb2468766">E06-02: Can a Two-Sample Delay Be Represented by Two Taps?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-470d1966af">E06-03: What Does Double-Talk Freezing Protect?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-f92d037c29">E06-04: Why Can Subtraction Make the Signal Louder?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-dbeab2f21f">E06-05: Can the Noise Floor Mask Further Echo-Cancellation Gains?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-ae9bab8a63">E06-06: What Remains After Best Linear Projection of a Cubic Nonlinearity on a Pure Tone?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-76719125a2">E06-07: How Does an Inverted-Polarity Echo Fool Maximum Positive Peak Picking?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-1df5dd8eb1">E06-08: Why Can't Pure Proportionate Adaptation Start from All-Zero Weights?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-25a82e40a1">E06-09: How Many Seconds Is RLS's "Memory Length"?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-834774b47e">E06-10: Does a Two-Band Model Always Save Taps and Latency?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-9b3f85cc1e">E06-11: If Reference and Near-End Are Orthogonal, Why Do Online Weights Still Move?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-3dec948b5e">E06-12: Why Does a Shared Residual Also Need Shared Normalization?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-7e8c86c429">E06-13: Why Does Perfect Training Cancellation Fail When the Program Changes?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-b963129216">E06-14: How Much Causal Delay Remains After Reference Alignment?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-2c22b94673">E06-15: Why Does Slow Clock Drift Destroy Waveform Subtraction?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-278f5c1ba2">E06-16: Why Does a Short Residual Persist After the Reference Recovers?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-28b3575391">E06-17: What Fake Improvement Does Scoring with A Posteriori Residuals Produce?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-012b24eced">E06-18: Does the Mean of Blockwise dB ERLE Equal Whole-Window ERLE?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-eec0c1ab04">E06-19: If Reference and Near-End Are Uncorrelated, Why Can NLMS's Expected Direction Still Bias?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-cc9a2527aa">E06-20: Inside the Injected Increment Error, How Much Is Gain Scaling vs. Other Distortion?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-0c1c51b1b0">E06-21: How Does Two-Column Affine Projection Compute Step by Step?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-82a855f096">E06-22: Why Can't Previously Emitted Residuals Be Spliced Into the New Window?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-823428405a">E06-23: Can Regularization Make a Rank-Deficient Window Identifiable?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-d65ea0cf27">E06-24: How Do Path Priors Select Solutions, and Why Is Independent Holdout Still Needed?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-5bc5b8e71e">E06-25: Why Can Higher Projection Order Pay a Noise Penalty Under Colored References?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-4ecb01c7a0">E06-26: Given Current Playback Gain, Why Does Post-Multiplying Echo Prediction Still Fail?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-f98dee47ea">E06-27: When the Current Reference Is Silent, Why Can the Microphone Still Hold Pure Echo?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-76eeec867d">E06-28: Verifying Gain Transitions and Pure Echo Tails on Actual 16-Bit PCM</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-237a0faf15">E06-29: Hammerstein Condition Numbers and Coordinate Decoupling for Odd Power vs. Orthogonal Legendre Bases</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-1bfceb701f">E06-30: Stereo TV-APF Decorrelation, Physical ANC Causality Deadlines, and Dual-Filter Switching</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-eeb8d6a490">E06-31: PBFDKF Double-Talk Variance Inflation $\Psi_e$ and Steady-State Forgetting Factor $A$</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-dcfcef48a5">E06-32: Residual Echo Suppression Wiener Gain Floor $G_{\min}$ and Comfort Noise Level Matching</a></li>
+</ul>
+<div class="chap"><a href="ch07.html">Chapter 7 · WPE Dereverberation Solutions</a></div>
+<div class="chap"><a href="ch08.html">Chapter 8 · Speech Separation Solutions</a></div>
+<div class="chap"><a href="ch09.html">Chapter 9 · Source Tracking Solutions</a></div>
+<div class="chap"><a href="ch10.html">Chapter 10 · Engineering Practice Solutions</a></div>
+<div class="chap"><a href="ch11.html">Chapter 11 · Selection Guide Solutions</a></div>
+<div class="chap"><a href="ch12.html">Chapter 12 · Acoustic Imaging Solutions</a></div>
+<div class="chap"><a href="ch13.html">Chapter 13 · Distributed Arrays Solutions</a></div>
+<div class="chap"><a href="ch14.html">Chapter 14 · Spatial & Wearable Solutions</a></div>
+<div class="chap"><a href="ch15.html">Chapter 15 · Target Extraction & Diarization Solutions</a></div>
+<div class="chap"><a href="ch16.html">Chapter 16 · Appendix A Solutions</a></div>
+<div class="chap"><a href="ch17.html">Chapter 17 · Appendix B Solutions</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">Advanced Deep Dives & Math Toolbox</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="ch06.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-2bd48cb3cd">E06-01: Can a Single Impulse Make All Taps Converge?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-fbb2468766">E06-02: Can a Two-Sample Delay Be Represented by Two Taps?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-470d1966af">E06-03: What Does Double-Talk Freezing Protect?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-f92d037c29">E06-04: Why Can Subtraction Make the Signal Louder?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-dbeab2f21f">E06-05: Can the Noise Floor Mask Further Echo-Cancellation Gains?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-ae9bab8a63">E06-06: What Remains After Best Linear Projection of a Cubic Nonlinearity on a Pure Tone?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-76719125a2">E06-07: How Does an Inverted-Polarity Echo Fool Maximum Positive Peak Picking?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-1df5dd8eb1">E06-08: Why Can't Pure Proportionate Adaptation Start from All-Zero Weights?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-25a82e40a1">E06-09: How Many Seconds Is RLS's "Memory Length"?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-834774b47e">E06-10: Does a Two-Band Model Always Save Taps and Latency?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-9b3f85cc1e">E06-11: If Reference and Near-End Are Orthogonal, Why Do Online Weights Still Move?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-3dec948b5e">E06-12: Why Does a Shared Residual Also Need Shared Normalization?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-7e8c86c429">E06-13: Why Does Perfect Training Cancellation Fail When the Program Changes?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-b963129216">E06-14: How Much Causal Delay Remains After Reference Alignment?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-2c22b94673">E06-15: Why Does Slow Clock Drift Destroy Waveform Subtraction?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-278f5c1ba2">E06-16: Why Does a Short Residual Persist After the Reference Recovers?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-28b3575391">E06-17: What Fake Improvement Does Scoring with A Posteriori Residuals Produce?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-012b24eced">E06-18: Does the Mean of Blockwise dB ERLE Equal Whole-Window ERLE?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-eec0c1ab04">E06-19: If Reference and Near-End Are Uncorrelated, Why Can NLMS's Expected Direction Still Bias?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-cc9a2527aa">E06-20: Inside the Injected Increment Error, How Much Is Gain Scaling vs. Other Distortion?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-0c1c51b1b0">E06-21: How Does Two-Column Affine Projection Compute Step by Step?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-82a855f096">E06-22: Why Can't Previously Emitted Residuals Be Spliced Into the New Window?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-823428405a">E06-23: Can Regularization Make a Rank-Deficient Window Identifiable?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-d65ea0cf27">E06-24: How Do Path Priors Select Solutions, and Why Is Independent Holdout Still Needed?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-5bc5b8e71e">E06-25: Why Can Higher Projection Order Pay a Noise Penalty Under Colored References?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-4ecb01c7a0">E06-26: Given Current Playback Gain, Why Does Post-Multiplying Echo Prediction Still Fail?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-f98dee47ea">E06-27: When the Current Reference Is Silent, Why Can the Microphone Still Hold Pure Echo?</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-76eeec867d">E06-28: Verifying Gain Transitions and Pure Echo Tails on Actual 16-Bit PCM</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-237a0faf15">E06-29: Hammerstein Condition Numbers and Coordinate Decoupling for Odd Power vs. Orthogonal Legendre Bases</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-1bfceb701f">E06-30: Stereo TV-APF Decorrelation, Physical ANC Causality Deadlines, and Dual-Filter Switching</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-eeb8d6a490">E06-31: PBFDKF Double-Talk Variance Inflation $\Psi_e$ and Steady-State Forgetting Factor $A$</a></li>
+<li>&nbsp;&nbsp;<a href="ch06.html#sec-u-dcfcef48a5">E06-32: Residual Echo Suppression Wiener Gain Floor $G_{\min}$ and Comfort Noise Level Matching</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="chapter-6-acoustic-echo-cancellation-aec--exercise-solutions-e06-01e06-32" class="anchor-alias" aria-hidden="true"></span><span id="chapter-6-acoustic-echo-cancellation-aec-exercise-solutions-e06-01e06-32" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-3f99641e17">Chapter 6: Acoustic Echo Cancellation (AEC) — Exercise Solutions (E06-01–E06-32)</h1>
+<blockquote>
+<p>This file collects complete derivations, numerical checks, and failure-boundary notes for all <strong>32 exercises</strong> in <a href="../../06_aec.html">Chapter 6: Acoustic Echo Cancellation (AEC)</a>. Back to <a href="../index.html">Solutions Volume Index</a> | Open <a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="quick-exercise-index" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2c82aedf10">Quick Exercise Index</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (ID / Topic)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Topic</th>
+<th scope="col">Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E06-01</code></td>
+<td>Can a Single Impulse Make All Taps Converge?</td>
+<td><a href="#e06-01">Solution</a> | <a href="../../06_aec.html#e06-01">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-02</code></td>
+<td>Can a Two-Sample Delay Be Represented by Two Taps?</td>
+<td><a href="#e06-02">Solution</a> | <a href="../../06_aec.html#e06-02">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-03</code></td>
+<td>What Does Double-Talk Freezing Protect?</td>
+<td><a href="#e06-03">Solution</a> | <a href="../../06_aec.html#e06-03">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-04</code></td>
+<td>Why Can Subtraction Make the Signal Louder?</td>
+<td><a href="#e06-04">Solution</a> | <a href="../../06_aec.html#e06-04">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-05</code></td>
+<td>Can the Noise Floor Mask Further Echo-Cancellation Gains?</td>
+<td><a href="#e06-05">Solution</a> | <a href="../../06_aec.html#e06-05">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-06</code></td>
+<td>What Remains After Best Linear Projection of a Cubic Nonlinearity on a Pure Tone?</td>
+<td><a href="#e06-06">Solution</a> | <a href="../../06_aec.html#e06-06">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-07</code></td>
+<td>How Does an Inverted-Polarity Echo Fool Maximum Positive Peak Picking?</td>
+<td><a href="#e06-07">Solution</a> | <a href="../../06_aec.html#e06-07">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-08</code></td>
+<td>Why Can't Pure Proportionate Adaptation Start from All-Zero Weights?</td>
+<td><a href="#e06-08">Solution</a> | <a href="../../06_aec.html#e06-08">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-09</code></td>
+<td>How Many Seconds Is RLS's "Memory Length"?</td>
+<td><a href="#e06-09">Solution</a> | <a href="../../06_aec.html#e06-09">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-10</code></td>
+<td>Does a Two-Band Model Always Save Taps and Latency?</td>
+<td><a href="#e06-10">Solution</a> | <a href="../../06_aec.html#e06-10">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-11</code></td>
+<td>If Reference and Near-End Are Orthogonal, Why Do Online Weights Still Move?</td>
+<td><a href="#e06-11">Solution</a> | <a href="../../06_aec.html#e06-11">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-12</code></td>
+<td>Why Does a Shared Residual Also Need Shared Normalization?</td>
+<td><a href="#e06-12">Solution</a> | <a href="../../06_aec.html#e06-12">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-13</code></td>
+<td>Why Does Perfect Training Cancellation Fail When the Program Changes?</td>
+<td><a href="#e06-13">Solution</a> | <a href="../../06_aec.html#e06-13">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-14</code></td>
+<td>How Much Causal Delay Remains After Reference Alignment?</td>
+<td><a href="#e06-14">Solution</a> | <a href="../../06_aec.html#e06-14">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-15</code></td>
+<td>Why Does Slow Clock Drift Destroy Waveform Subtraction?</td>
+<td><a href="#e06-15">Solution</a> | <a href="../../06_aec.html#e06-15">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-16</code></td>
+<td>Why Does a Short Residual Persist After the Reference Recovers?</td>
+<td><a href="#e06-16">Solution</a> | <a href="../../06_aec.html#e06-16">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-17</code></td>
+<td>What Fake Improvement Does Scoring with A Posteriori Residuals Produce?</td>
+<td><a href="#e06-17">Solution</a> | <a href="../../06_aec.html#e06-17">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-18</code></td>
+<td>Does the Mean of Blockwise dB ERLE Equal Whole-Window ERLE?</td>
+<td><a href="#e06-18">Solution</a> | <a href="../../06_aec.html#e06-18">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-19</code></td>
+<td>If Reference and Near-End Are Uncorrelated, Why Can NLMS's Expected Direction Still Bias?</td>
+<td><a href="#e06-19">Solution</a> | <a href="../../06_aec.html#e06-19">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-20</code></td>
+<td>Inside the Injected Increment Error, How Much Is Gain Scaling vs. Other Distortion?</td>
+<td><a href="#e06-20">Solution</a> | <a href="../../06_aec.html#e06-20">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-21</code></td>
+<td>How Does Two-Column Affine Projection Compute Step by Step?</td>
+<td><a href="#e06-21">Solution</a> | <a href="../../06_aec.html#e06-21">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-22</code></td>
+<td>Why Can't Previously Emitted Residuals Be Spliced Into the New Window?</td>
+<td><a href="#e06-22">Solution</a> | <a href="../../06_aec.html#e06-22">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-23</code></td>
+<td>Can Regularization Make a Rank-Deficient Window Identifiable?</td>
+<td><a href="#e06-23">Solution</a> | <a href="../../06_aec.html#e06-23">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-24</code></td>
+<td>How Do Path Priors Select Solutions, and Why Is Independent Holdout Still Needed?</td>
+<td><a href="#e06-24">Solution</a> | <a href="../../06_aec.html#e06-24">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-25</code></td>
+<td>Why Can Higher Projection Order Pay a Noise Penalty Under Colored References?</td>
+<td><a href="#e06-25">Solution</a> | <a href="../../06_aec.html#e06-25">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-26</code></td>
+<td>Given Current Playback Gain, Why Does Post-Multiplying Echo Prediction Still Fail?</td>
+<td><a href="#e06-26">Solution</a> | <a href="../../06_aec.html#e06-26">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-27</code></td>
+<td>When the Current Reference Is Silent, Why Can the Microphone Still Hold Pure Echo?</td>
+<td><a href="#e06-27">Solution</a> | <a href="../../06_aec.html#e06-27">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-28</code></td>
+<td>Verifying Gain Transitions and Pure Echo Tails on Actual 16-Bit PCM</td>
+<td><a href="#e06-28">Solution</a> | <a href="../../06_aec.html#e06-28">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-29</code></td>
+<td>Hammerstein Condition Numbers and Coordinate Decoupling for Odd Power vs. Orthogonal Legendre Bases</td>
+<td><a href="#e06-29">Solution</a> | <a href="../../06_aec.html#e06-29">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-30</code></td>
+<td>Stereo TV-APF Decorrelation, Physical ANC Causality Deadlines, and Dual-Filter Switching</td>
+<td><a href="#e06-30">Solution</a> | <a href="../../06_aec.html#e06-30">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-31</code></td>
+<td>PBFDKF Double-Talk Variance Inflation $\Psi_e$ and Steady-State Forgetting Factor $A$</td>
+<td><a href="#e06-31">Solution</a> | <a href="../../06_aec.html#e06-31">Problem</a></td>
+</tr>
+<tr>
+<td><code>E06-32</code></td>
+<td>Residual Echo Suppression Wiener Gain Floor $G_{\min}$ and Comfort Noise Level Matching</td>
+<td><a href="#e06-32">Solution</a> | <a href="../../06_aec.html#e06-32">Problem</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e06-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e06-01-can-a-single-impulse-make-all-taps-converge" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2bd48cb3cd">E06-01: Can a Single Impulse Make All Taps Converge?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-01">Back to E06-01</a></li>
+</ul>
+<p><strong>Solution.</strong> Across the three samples, the regression vector sweeps sequentially through the three orthonormal basis vectors $[1,0,0]^\top$, $[0,1,0]^\top$, and $[0,0,1]^\top$. Because each update adjusts only the single tap just traversed without affecting the remaining zero-initialized taps, the three a priori residuals stay $0.8, -0.2, 0.1$, and the final weights stop at $[0.4,-0.1,0.05]^\top$—exactly half the true path. Note that at $n=1,2$ the current sample $x[n]$ is zero, yet the history window stays nonzero so updates proceed until the full vector zeroes at $n=3$. Convergence thus requires not only spanning every tap direction, but exciting each direction persistently over time.</p>
+<p><a id="e06-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e06-02-can-a-two-sample-delay-be-represented-by-two-taps" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fbb2468766">E06-02: Can a Two-Sample Delay Be Represented by Two Taps?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-02">Back to E06-02</a></li>
+</ul>
+<p><strong>Solution.</strong> An $L=2$ filter spans only lags $0$ and $1$; when the true echo $d[2]=1$ finally arrives at $n=2$, the two-tap window $[x[2],x[1]]^\top=[0,0]^\top$ has already shifted empty, yielding zero updates and leaking $[0,0,1,0]$ untouched.</p>
+<p>With $L=3$ taps, the regression vector $[0,0,1]^\top$ at $n=2$ catches the delayed impulse and learns the true path $[0,0,1]^\top$ in one step. Because causal filtering emits the a priori residual <em>before</em> updating, the first arrival still produces a priori residual $1$, and subsequent impulses cancel completely (see related troubleshooting in the <a href="https://www.speex.org/docs/manual/speex-manual/node7.html">Speex Official Manual</a>).</p>
+<p><a id="e06-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e06-03-what-does-double-talk-freezing-protect" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-470d1966af">E06-03: What Does Double-Talk Freezing Protect?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-03">Back to E06-03</a></li>
+</ul>
+<p><strong>Solution.</strong> During the first two single-talk samples, weights move from $0.9$ to $0.95$ and $0.975$ (a priori residuals $0.1$ and $0.05$). Freezing updates on the final two samples holds the weight at $0.975$ and emits residuals $[1.025,1.025]$, preserving the unit-amplitude near-end signal intact; continuing updates pulls the weight off to $1.4875$ and $1.74375$, severely corrupting the true path $1$. Evaluating energy strictly over the first two single-talk samples gives echo mean square $1$ and a priori residual mean square $(0.1^2+0.05^2)/2=0.00625$, hence $\mathrm{ERLE}=10\log_{10}(1/0.00625)\approx 22.04\ \mathrm{dB}$.</p>
+<p><a id="e06-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e06-04-why-can-subtraction-make-the-signal-louder" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f92d037c29">E06-04: Why Can Subtraction Make the Signal Louder?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-04">Back to E06-04</a></li>
+</ul>
+<p><strong>Solution.</strong> Expanding the complex squared magnitude yields $|Y-\hat Y|^2/|Y|^2=|1-e^{\mathrm{j}\phi}|^2=(1-\cos\phi)^2+\sin^2\phi=2-2\cos\phi$. Substituting the three angles: at $\phi=0^\circ$, ratio is $0$ (ideal complete cancellation, corresponding to $+\infty\ \mathrm{dB}$, represented as <code>null</code> in companion scripts); at $\phi=60^\circ$, $\cos 60^\circ=0.5$ gives ratio $1$ ($\mathrm{ERLE}=0\ \mathrm{dB}$, the exact geometric threshold requiring $|\phi|\lt 60^\circ$ for any attenuation); at $\phi=180^\circ$, the anti-phase replica $-Y$ turns subtraction into constructive addition $Y-(-Y)=2Y$, quadrupling residual power to $\mathrm{ERLE}=10\log_{10}(1/4)\approx -6.02\ \mathrm{dB}$.</p>
+<p><a id="e06-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e06-05-can-the-noise-floor-mask-further-echo-cancellation-gains" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dbeab2f21f">E06-05: Can the Noise Floor Mask Further Echo-Cancellation Gains?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-05">Back to E06-05</a></li>
+</ul>
+<p><strong>Solution.</strong> Because $\vec y^\top\vec v=0$, total input energy is $\|\vec y\|^2+\|\vec v\|^2=1+0.01=1.01$ and perfectly cancelled output energy is $\|\vec v\|^2=0.01$, giving $10\log_{10}(1.01/0.01)=10\log_{10}(101)\approx 20.04\ \mathrm{dB}$. Even though echo residual is strictly zero (true component $\mathrm{ERLE}=\infty$), a $20\ \mathrm{dB}$ ambient SNR caps external total-power meters at roughly $20.04\ \mathrm{dB}$—never mistake a noisy room's SNR ceiling for an algorithmic cancellation limit.</p>
+<p><a id="e06-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e06-06-what-remains-after-best-linear-projection-of-a-cubic-nonlinearity-on-a-pure-tone" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ae9bab8a63">E06-06: What Remains After Best Linear Projection of a Cubic Nonlinearity on a Pure Tone?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-06">Back to E06-06</a></li>
+</ul>
+<p><strong>Solution.</strong> Applying the triple-angle identity $\sin^3\theta=\frac{3\sin\theta-\sin(3\theta)}{4}$ separates $x^3[n]=0.064\sin^3\theta_n$ into fundamental distortion and a third harmonic:</p>
+<p>$$\begin{aligned}
+d[n]&=0.4\sin\theta_n
+      +2\times 0.064\times\frac{3\sin\theta_n-\sin(3\theta_n)}{4}\\
+&=0.496\sin\theta_n-0.032\sin(3\theta_n).
+\end{aligned}$$</p>
+<p>Because $2\ \mathrm{s}$ spans an exact integer ($1000$) number of $500\ \mathrm{Hz}$ cycles, $\sin\theta_n$ and the $1500\ \mathrm{Hz}$ third harmonic $\sin(3\theta_n)$ are strictly orthogonal over the window. Least-squares projection absorbs the fundamental completely ($g=0.496/0.4=1.24$, $\hat d[n]=0.496\sin\theta_n$), leaving the third harmonic untouched in the residual: $e[n]=-0.032\sin(3\theta_n)$. Mean powers are $P_d=(0.496^2+0.032^2)/2=0.12352$ and $P_e=0.032^2/2=0.000512$, establishing the theoretical ceiling for <em>any</em> LTI filter under this excitation:</p>
+<p>$$\begin{aligned}
+\mathrm{ERLE}&=10\log_{10}\frac{P_d}{P_e}
+=10\log_{10}(241.25)
+\approx 23.8247\ \mathrm{dB}.
+\end{aligned}$$</p>
+<p>See Figure 31 in §6.3 for the local time-domain residual waveform and the isolated $1500\ \mathrm{Hz}$ third-harmonic DFT magnitude peak, visually illustrating why LTI systems cannot cancel nonlinear harmonics across frequency.</p>
+<p><a id="e06-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e06-07-how-does-an-inverted-polarity-echo-fool-maximum-positive-peak-picking" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-76719125a2">E06-07: How Does an Inverted-Polarity Echo Fool Maximum Positive Peak Picking?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-07">Back to E06-07</a></li>
+</ul>
+<p><strong>Solution.</strong> The four-point cross-correlation is $[0,0,-1,0]$. Coding <code>argmax(r_xd)</code> turns the true delay peak $-1$ at $k=2$ into the global minimum, falsely selecting the first tied zero at $k=0$ (off by $2$ samples); switching to <code>argmax(abs(r_xd))</code> correctly identifies the true bulk delay $k=2$.</p>
+<p><a id="e06-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e06-08-why-cant-pure-proportionate-adaptation-start-from-all-zero-weights" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1df5dd8eb1">E06-08: Why Can't Pure Proportionate Adaptation Start from All-Zero Weights?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-08">Back to E06-08</a></li>
+</ul>
+<p><strong>Solution.</strong> Setting $\kappa=1$ zeroes the uniform term $(1-\kappa)/(2L)=0$, while all-zero weights force every proportionate numerator $(1+\kappa)|\hat w_l|=0$ ($\varepsilon_g>0$ prevents division by zero in the denominator, but cannot rescue a zero numerator). Consequently $\mathbf G=\mathbf 0$ and $\mathbf G\vec x=\vec 0$, trapping both taps at zero forever. Practical proportionate rules must keep $\kappa\lt 1$ (or impose a positive floor on $|\hat w_l|$ as in original PNLMS).</p>
+<p><a id="e06-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e06-09-how-many-seconds-is-rlss-memory-length" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-25a82e40a1">E06-09: How Many Seconds Is RLS's "Memory Length"?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-09">Back to E06-09</a></li>
+</ul>
+<p><strong>Solution.</strong> After $100$ updates, relative weight decays to $0.99^{100}\approx 0.3660$ (close to $e^{-1}\approx 0.3679$). At one update per $16\ \mathrm{kHz}$ sample, $100$ steps span only $100/16000=0.00625\ \mathrm{s}$ ($6.25\ \mathrm{ms}$); at one update per $10\ \mathrm{ms}$ frame, $100$ steps span a full $1.0\ \mathrm{s}$. Quoting "$\lambda=0.99$ memory" without stating the update cadence carries no physical meaning.</p>
+<p><a id="e06-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e06-10-does-a-two-band-model-always-save-taps-and-latency" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-834774b47e">E06-10: Does a Two-Band Model Always Save Taps and Latency?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-10">Back to E06-10</a></li>
+</ul>
+<p><strong>Solution.</strong> Expand the $L=4$ fullband FIR at the even sample $2m$ and odd sample $2m+1$ of block $m$, then group by two-sample input blocks $\vec x_{\mathrm{blk}}[m]=[x[2m],x[2m+1]]^\top$:</p>
+<p>$$\begin{aligned}
+d[2m]&=h[0]x[2m]+h[1]x[2m-1]\\
+     &\quad+h[2]x[2m-2]+h[3]x[2m-3],\\
+d[2m+1]&=h[0]x[2m+1]+h[1]x[2m]\\
+       &\quad+h[2]x[2m-1]+h[3]x[2m-2],\\
+\begin{bmatrix}d[2m]\\d[2m+1]\end{bmatrix}
+&=\underbrace{\begin{bmatrix}h[0]&0\\h[1]&h[0]\end{bmatrix}}_{\mathbf P_0}\vec x_{\mathrm{blk}}[m]\\
+&\quad+\underbrace{\begin{bmatrix}h[2]&h[1]\\h[3]&h[2]\end{bmatrix}}_{\mathbf P_1}\vec x_{\mathrm{blk}}[m-1]\\
+&\quad+\underbrace{\begin{bmatrix}0&h[3]\\0&0\end{bmatrix}}_{\mathbf P_2}\vec x_{\mathrm{blk}}[m-2].
+\end{aligned}$$</p>
+<p>Because the odd-lag tap $h[3]$ reads the odd sample $x[2m-3]$ from two blocks earlier ($m-2$), $\mathbf P_2\neq\mathbf 0$, forcing minimum subband block order $K=\lfloor 4/2\rfloor+1=3$. Left-multiplying by $\mathbf H$ and inserting $\mathbf H^\top\mathbf H=\mathbf I_2$ gives three $2\times 2$ subband matrices $\mathbf G_k=\mathbf H\mathbf P_k\mathbf H^\top$ ($k=0,1,2$), tripling unconstrained real parameters to $4K=12$ ($3\times$ the original four time-domain taps).</p>
+<p>Furthermore, after receiving even sample $x[2m]$, the system must wait $1$ sample for odd sample $x[2m+1]$ before applying Eq. (A-3) in <a href="../../deep-dives/aec-advanced-filters.html#sec-3-1">Advanced AEC §3.1</a>. This confirms §6.6.1's takeaway: critically sampled full cross-band models illuminate aliasing physics, while practical compute reduction relies on oversampled diagonal subbands or NSAF.</p>
+<p><a id="e06-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e06-11-if-reference-and-near-end-are-orthogonal-why-do-online-weights-still-move" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9b3f85cc1e">E06-11: If Reference and Near-End Are Orthogonal, Why Do Online Weights Still Move?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-11">Back to E06-11</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>
+<p><strong>Population normal equations</strong>: For a fixed path with invertible $\mathbf R_{xx}=\mathbb{E}[\vec x\vec x^\top]$, substituting $d=\vec x^\top\vec h+s$ into the MMSE normal equation gives</p>
+<p>$$\begin{aligned}
+    \mathbf R_{xx}\vec w_\star&=\mathbb{E}[\vec x d]\\
+    &=\mathbf R_{xx}\vec h+\mathbb{E}[\vec x s],\\
+    \vec w_\star&=\vec h+\mathbf R_{xx}^{-1}\mathbb{E}[\vec x s].
+    \end{aligned}\tag{6-37}$$</p>
+<p>For zero-mean uncorrelated signals, $\mathbb{E}[\vec x s]=\vec 0$ so the population optimum is unbiased ($\vec w_\star=\vec h$);</p>
+</li>
+<li>
+<p><strong>Four-point finite batch solution</strong>: $\vec x^\top\vec s=0.5-0.5-0.5+0.5=0$, $\vec x^\top\vec x=4$, and $\vec d=[1.3,0.3,-0.3,-1.3]^\top$, giving batch least-squares estimate $w_{\mathrm{batch}}=\vec x^\top\vec d/4=3.2/4=0.8=h$ (switching to collinear $\vec s=0.25\vec x$ biases the batch estimate to $1.05$);</p>
+</li>
+<li><strong>Sample-by-sample online recursion</strong>: At each step compute $e[n]=d[n]-w_{n-1}x[n]$ and $w_n=w_{n-1}+0.5x[n]e[n]$:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Sample / A Priori Error)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Sample $n$</th>
+<th scope="col" style="text-align: right;">A Priori Error $e[n]$</th>
+<th scope="col" style="text-align: right;">Weight Change</th>
+<th scope="col" style="text-align: right;">Updated $w_n$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0.50000</td>
+<td style="text-align: right;">0.25000</td>
+<td style="text-align: right;">1.05000</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: right;">−0.75000</td>
+<td style="text-align: right;">−0.37500</td>
+<td style="text-align: right;">0.67500</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">0.37500</td>
+<td style="text-align: right;">−0.18750</td>
+<td style="text-align: right;">0.48750</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">−0.81250</td>
+<td style="text-align: right;">0.40625</td>
+<td style="text-align: right;">0.89375</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whole-window orthogonality $\sum_n x[n]s[n]=0$ does not make instantaneous products $x[n]s[n]$ vanish. Sample $n=0$ knocks the weight off $0.8$ via $x[0]s[0]=+0.5$, coupling into subsequent steps to finish at $0.89375\neq 0.8$—showing why online weights jitter strongly during double-talk unless step size is tightened, even when near-end and far-end are statistically independent.</p>
+<p><a id="e06-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e06-12-why-does-a-shared-residual-also-need-shared-normalization" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3dec948b5e">E06-12: Why Does a Shared Residual Also Need Shared Normalization?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-12">Back to E06-12</a></li>
+</ul>
+<p><strong>Solution.</strong> With the joint denominator, each branch receives increment $\mu e/2$, so total prediction shifts by $\mu e$; with local denominators, each branch takes a full $\mu e$, doubling the total prediction shift to $2\mu e$. Re-evaluating the a posteriori residual on the same observation gives</p>
+<p>$$\begin{aligned}
+e^+_{\mathrm{joint}}&=(1-\mu)e=-\tfrac{1}{2}e,\\
+e^+_{\mathrm{local}}&=(1-2\mu)e=-2e.
+\end{aligned}$$</p>
+<p>Over three consecutive identical observations, joint normalization converges geometrically with ratio $-1/2$ as $[1,-0.5,0.25]$ (first step $w_1=w_2=0.75$), whereas local normalization explodes with ratio $-2$ as $[1,-2,4]$ (first step $w_1=w_2=1.5$). Multi-reference systems must pool total excitation energy across all jointly updated branches.</p>
+<p><a id="e06-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e06-13-why-does-perfect-training-cancellation-fail-when-the-program-changes" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7e8c86c429">E06-13: Why Does Perfect Training Cancellation Fail When the Program Changes?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-13">Back to E06-13</a></li>
+</ul>
+<p><strong>Solution.</strong> During training, both weight vectors share tap sum $1+2=1.5+1.5=3$, yielding identical true and predicted echoes $[3,-3]$ and zero training residual (the two-channel reference matrix has rank $1$, placing the differential mode $[1,-1]^\top$ in its nullspace). On the anti-phase holdout $[1,-1]$, true physical echo becomes $1\times 1+2\times(-1)=-1$ while the spurious weights predict $1.5\times 1+1.5\times(-1)=0$, instantly leaking residual $-1$—illustrating §6.7.2's stereo decorrelation and cross-program holdout mandate.</p>
+<p><a id="e06-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e06-14-how-much-causal-delay-remains-after-reference-alignment" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b963129216">E06-14: How Much Causal Delay Remains After Reference Alignment?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-14">Back to E06-14</a></li>
+</ul>
+<p><strong>Solution.</strong> Writing $x[n-D]=x_a[n-r]=x[n-\delta-r]$ gives remaining relative lag $r=D-\delta$, which must satisfy $0\le r\le L-1=2$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Offset / Remaining Lag)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Offset $\delta$</th>
+<th scope="col" style="text-align: right;">Remaining Lag $r$</th>
+<th scope="col">Three-Tap Representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td>Representable, taps $[0,0,1]$</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td>Representable, taps $[1,0,0]$</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−1</td>
+<td>Not representable by this causal FIR</td>
+</tr>
+</tbody>
+</table></div>
+<p>Over-delaying the reference to $\delta=4$ yields $r=-1$, meaning current microphone echo corresponds to a "future" reference sample $x_a[n+1]$ not yet delivered—extending causal length $L$ reaches only further into the past, so only decreasing reference buffer delay restores causality.</p>
+<p><a id="e06-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e06-15-why-does-slow-clock-drift-destroy-waveform-subtraction" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2c22b94673">E06-15: Why Does Slow Clock Drift Destroy Waveform Subtraction?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-15">Back to E06-15</a></li>
+</ul>
+<p><strong>Solution.</strong> Accumulated slippage reaches $\Delta n(1)=250\times 10^{-6}\times 16000=4$ samples at $t=1\ \mathrm{s}$ and $\Delta n(2)=8$ samples at $t=2\ \mathrm{s}$. Converting to $1\ \mathrm{kHz}$ phase error and normalized residual power ratio:</p>
+<p>$$\begin{aligned}
+|\phi(t)|&=2\pi\frac{1000}{16000}\Delta n(t),\\
+R(t)&=\left|1-e^{-\mathrm{j}\phi(t)}\right|^2
+=2-2\cos\phi(t).
+\end{aligned}$$</p>
+<p>At $t=1\ \mathrm{s}$ and $2\ \mathrm{s}$, phase errors reach $\pi/2$ ($90^\circ$) and $\pi$ ($180^\circ$ anti-phase), driving residual power ratio up to $R(1)=2$ ($+3.01\ \mathrm{dB}$ louder than uncancelled echo) and $R(2)=4$ ($+6.02\ \mathrm{dB}$). Even tiny crystal tolerances destroy high-frequency phase alignment within seconds, proving why cross-clock hardware requires asynchronous resampling tracking (SRC).</p>
+<p><a id="e06-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e06-16-why-does-a-short-residual-persist-after-the-reference-recovers" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-278f5c1ba2">E06-16: Why Does a Short Residual Persist After the Reference Recovers?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-16">Back to E06-16</a></li>
+</ul>
+<p><strong>Solution.</strong> Each sample satisfies "current sample $+ 0.5\times$ previous sample":</p>
+<p>$$\begin{aligned}
+\vec y&=[1,\ 2.5,\ 4,\ 5.5,\ 7,\ 8.5]^\top,\\
+\hat{\vec y}&=[1,\ 2.5,\ 1,\ 0,\ 5,\ 8.5]^\top,\\
+\vec e&=\vec y-\hat{\vec y}=[0,\ 0,\ 3,\ 5.5,\ 2,\ 0]^\top.
+\end{aligned}$$</p>
+<p>Although the reference has already recovered at $n=4$ ($x_a[4]=x[4]=5$), residual $2$ still erupts because the FIR history buffer's lag-$1$ slot still holds the dropout's fake zero (missing $0.5\times x[3]=2$); residual zeroes only at $n=5$ once every nonzero tap slot flushes with valid samples. Generally, dropout residual obeys $h*(x-x_a)$, lasting for "dropout duration $+$ nonzero path tail length."</p>
+<p>This repository provides <a href="../../research/05_exercises_and_audio.html#apa-reference-dropout">four $16\ \mathrm{kHz}$, $2\ \mathrm{s}$ synthetic audio clips</a> demonstrating this dropout flush tail (fixed $256$-tap sparse path taking $[0.7,-0.3,0.15]$ at lags $0,80,240$; algorithm reference zeroed on $[12000,16000)$, requiring $240$ samples until index $16240$ to flush completely):</p>
+<ul id="audio-aec-dropout" data-audio-group="aec_dropout">
+<li><a href="../../../site/audio/aec_dropout_target.wav">Near-end target: scoring reference</a><audio class="audio-sample" controls preload="none" data-audio-group="aec_dropout" aria-label="Near-end target: scoring reference" src="../../../site/audio/aec_dropout_target.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/audio/aec_dropout_microphone.wav">Microphone mixture: near-end plus true echo</a><audio class="audio-sample" controls preload="none" data-audio-group="aec_dropout" aria-label="Microphone mixture: near-end plus true echo" src="../../../site/audio/aec_dropout_microphone.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/audio/aec_dropout_complete_reference_residual.wav">Complete-reference residual: cancelled with frozen true path</a><audio class="audio-sample" controls preload="none" data-audio-group="aec_dropout" aria-label="Complete-reference residual: cancelled with frozen true path" src="../../../site/audio/aec_dropout_complete_reference_residual.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/audio/aec_dropout_missing_reference_residual.wav">Dropped-reference residual: same path with algorithm reference zeroed</a><audio class="audio-sample" controls preload="none" data-audio-group="aec_dropout" aria-label="Dropped-reference residual: same path with algorithm reference zeroed" src="../../../site/audio/aec_dropout_missing_reference_residual.wav">Use the WAV link above to download.</audio></li>
+</ul>
+<p>Sample-by-sample relative squared error of 16-bit PCM against the near-end target reads $0$ across dropout <code>[12000, 16000)</code>, flush tail <code>[16000, 16240)</code>, and recovered region <code>[16240, 30000)</code> for the complete-reference track, versus $\approx 0.7740$, $0.06483$, and $0$ for the dropout track—verifying the $240$-sample flush tail both numerically and aurally.</p>
+<p><a id="e06-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e06-17-what-fake-improvement-does-scoring-with-a-posteriori-residuals-produce" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-28b3575391">E06-17: What Fake Improvement Does Scoring with A Posteriori Residuals Produce?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-17">Back to E06-17</a></li>
+</ul>
+<p><strong>Solution.</strong> Kalman gain is $K=1/(1+1)=1/2$; causal a priori residual is $e^-=2-0=2$, updating weight to $w^+=0+(1/2)\times 2=1$. Illegitimately re-evaluating the same sample with $w^+$ yields $e^+=2-1\times 1=1$, fabricating an artificial gain of</p>
+<p>$$10\log_{10}\frac{(e^-)^2}{(e^+)^2}
+=10\log_{10}4\approx 6.02\ \mathrm{dB}.$$</p>
+<p>This full $6.02\ \mathrm{dB}$ "improvement" comes purely from data leakage (scoring a sample using a weight just fitted to that sample); real-time causal systems cannot know $w^+$ before receiving $d[n]$, so evaluations must strictly log pre-update a priori residuals $e^-$.</p>
+<p><a id="e06-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e06-18-does-the-mean-of-blockwise-db-erle-equal-whole-window-erle" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-012b24eced">E06-18: Does the Mean of Blockwise dB ERLE Equal Whole-Window ERLE?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-18">Back to E06-18</a></li>
+</ul>
+<p><strong>Solution.</strong> Blockwise scores give $10\log_{10}(1/0.01)=20\ \mathrm{dB}$ on quiet Block 1 and $10\log_{10}(100/100)=0\ \mathrm{dB}$ on loud mismatched Block 2, averaging arithmetically to <strong>$10\ \mathrm{dB}$</strong>. Summing window energies first per Eq. (6-15) gives</p>
+<p>$$\begin{aligned}
+\mathrm{ERLE}_{\mathrm{all}}
+&=10\log_{10}\frac{1+100}{0.01+100}
+=10\log_{10}\frac{101}{100.01}
+\approx 0.04278\ \mathrm{dB},
+\end{aligned}$$</p>
+<p>essentially <strong>$0\ \mathrm{dB}$</strong>. Averaging dB values computes a geometric mean of energy ratios that grants tiny trailing blocks the same vote as loud vowels, whereas summed energy faithfully reflects that $99\%$ of echo energy escaped uncancelled. Always confirm aggregation conventions before comparing benchmarks.</p>
+<p><a id="e06-19"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="e06-19-if-reference-and-near-end-are-uncorrelated-why-can-nlmss-expected-direction-still-bias" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-eec0c1ab04">E06-19: If Reference and Near-End Are Uncorrelated, Why Can NLMS's Expected Direction Still Bias?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-19">Back to E06-19</a></li>
+</ul>
+<p><strong>Solution.</strong> Across the four equiprobable states, $\mathbb{E}[x]=\mathbb{E}[s]=0$, $\mathbb{E}[xs]=(1+1-1-1)/4=0$, and $\mathbb{E}[x^2]=(1+1+4+4)/4=5/2$, so the standard OLS normal equation gives unbiased optimum $w_{\mathrm{LS}}=h=0.8$. In single-tap floorless NLMS, however, dividing by $x^2$ reweights each gradient by $s/x$:</p>
+<p>$$\begin{aligned}
+w^+&=w+\mu\frac{(h x+s-w x)x}{x^2}
+    =(1-\mu)w+\mu\left(h+\frac{s}{x}\right),\\
+\mathbb{E}\!\left[\frac{s}{x}\right]
+   &=\frac{1+1-0.25-0.25}{4}
+    =\frac{3}{8}=0.375\neq 0.
+\end{aligned}$$</p>
+<p>Hence $\mathbb{E}[w^+\mid w]=(1-\mu)w+\mu(0.8+0.375)$: starting right at true $w=0.8$ (with $\mu=0.5$), the next step drifts in expectation to $0.9875$, converging in mean to the biased fixed point $47/40=1.175$. Even though $x$ and $s$ are <strong>linearly uncorrelated</strong> ($\mathbb{E}[xs]=0$), they are <strong>not statistically independent</strong> (same sign at $|x|=1$, opposite sign at $|x|=2$, so $\mathbb{E}[s\mid x]\neq 0$); dividing by $x^2$ upweights small-amplitude same-sign samples and breaks orthogonality.</p>
+<p>In real calls, strictly independent talkers will not form such contrived pairs, yet whenever near-end loudness correlates with playback level—such as speaking louder over loud playback or interjecting during quiet pauses—NLMS's $1/\|\vec x\|^2$ normalization amplifies disturbances during quiet reference windows, underscoring why reference-activity gating and double-talk freezing remain essential.</p>
+<p><a id="e06-20"></a></p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e06-20-inside-the-injected-increment-error-how-much-is-gain-scaling-vs-other-distortion" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cc9a2527aa">E06-20: Inside the Injected Increment Error, How Much Is Gain Scaling vs. Other Distortion?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-20">Back to E06-20</a></li>
+</ul>
+<p><strong>Solution.</strong> Since $\vec s^\top\vec r=0$ and $\|\vec s\|^2=4$, projection gain is $g_\Delta=\vec s^\top\vec\Delta/\|\vec s\|^2=0.8$. Rewriting $\vec\Delta-\vec s=(g_\Delta-1)\vec s+\vec r$ separates the two orthogonal squared errors directly:</p>
+<p>$$\begin{aligned}
+E_\Delta
+&=(g_\Delta-1)^2+\frac{\|\vec r\|^2}{\|\vec s\|^2}
+=(-0.2)^2+0.3^2=0.04+0.09=0.13.
+\end{aligned}$$</p>
+<p>This yields the lower bound $E_\Delta\ge(g_\Delta-1)^2$: $g_\Delta=0.8$ captures only the $20\%$ uniform attenuation (error share $0.04$), while the excess $0.09$ exposes orthogonal waveform distortion from nonlinear artifacts or adaptive state divergence.</p>
+<p><a id="e06-21"></a></p>
+<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="e06-21-how-does-two-column-affine-projection-compute-step-by-step" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0c1c51b1b0">E06-21: How Does Two-Column Affine Projection Compute Step by Step?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-21">Back to E06-21</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>
+<p><strong>Assemble data matrix and same-weight error vector</strong>: Regression columns at $n=1$ and $n=0$ are $[2,1]^\top$ and $[1,0]^\top$. Evaluating both constraints at the shared prior weight $\vec w^{(0)}=[0,9/20]^\top$ gives</p>
+<p>$$\mathbf U=\begin{bmatrix}2&1\\1&0\end{bmatrix},\qquad
+    \vec e^-=\vec d-\mathbf U^\top\vec w^{(0)}
+    =\begin{bmatrix}5/4-9/20\\1/2-0\end{bmatrix}
+    =\begin{bmatrix}4/5\\1/2\end{bmatrix}.$$</p>
+</li>
+<li>
+<p><strong>Compute the $2\times 2$ Gram matrix and loaded inverse</strong>:</p>
+<p>$$\begin{aligned}
+    \mathbf G&=\mathbf U^\top\mathbf U
+              =\begin{bmatrix}5&2\\2&1\end{bmatrix},\qquad
+    \mathbf G^{-1}=\begin{bmatrix}1&-2\\-2&5\end{bmatrix},\\
+    \mathbf G+\mathbf I
+             &=\begin{bmatrix}6&2\\2&2\end{bmatrix},\qquad
+    (\mathbf G+\mathbf I)^{-1}
+             =\frac{1}{8}\begin{bmatrix}2&-2\\-2&6\end{bmatrix}.
+    \end{aligned}$$</p>
+</li>
+<li>
+<p><strong>Compare the three trajectories (matching Figure 52)</strong>:</p>
+<ul>
+<li><strong>$1$-step unregularized NLMS ($K=1,\delta=0$)</strong>: Orthogonally projects onto the current line alone along $[2,1]^\top$, with $\Delta\vec w=\frac{4/5}{5}[2,1]^\top=[0.32,0.16]^\top$, landing at $(0.32,0.61)$ at Euclidean residual distance $\sqrt{(-0.18)^2+0.36^2}=\frac{9\sqrt{5}}{50}\approx 0.4025$ from $\vec h^\star=(0.50,0.25)$;</li>
+<li><strong>$1$-step regularized APA ($K=2,\delta=1$)</strong>: Substituting into Eq. (A-7) in <a href="../../deep-dives/aec-advanced-filters.html#sec-4-2">Advanced AEC §4.2</a> gives $\vec\alpha=(\mathbf G+\mathbf I)^{-1}\vec e^-=[3/40,7/40]^\top=[0.075,0.175]^\top$ and $\Delta\vec w=\mathbf U\vec\alpha=[13/40,3/40]^\top=[0.325,0.075]^\top$, landing at $(0.325,0.525)$ (rounded to $(0.33,0.53)$ in Fig. 52's legend) with residual distance $\sqrt{(-0.175)^2+0.275^2}=\frac{\sqrt{170}}{40}\approx 0.3260$;</li>
+<li><strong>$1$-step unregularized APA ($K=2,\delta=0$)</strong>: Computing $\vec\alpha=\mathbf G^{-1}\vec e^-=[-1/5,9/10]^\top$ gives $\Delta\vec w=[0.50,-0.20]^\top$, hitting the exact intersection $\vec w_1=(0.50,0.25)=\vec h^\star$ in one step (zero residual).</li>
+</ul>
+</li>
+<li>
+<p><strong>Zero-initialization control check</strong>: Starting instead from $\vec w^{(0)}=\vec 0$ (default in the companion script) gives $\vec e^-=[5/4,1/2]^\top$; applying the same inverses lands regularized APA ($\delta=1$) at $[7/16,3/16]^\top$ (a posteriori window error $[3/16,1/16]^\top$), unregularized APA ($\delta=0$) directly at $[1/2,1/4]^\top$, and regularized single-column NLMS ($K=1,\delta=1$) at $[5/12,5/24]^\top$.</p>
+</li>
+</ol>
+<p><a id="e06-22"></a></p>
+<span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="e06-22-why-cant-previously-emitted-residuals-be-spliced-into-the-new-window" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-82a855f096">E06-22: Why Can't Previously Emitted Residuals Be Spliced Into the New Window?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-22">Back to E06-22</a></li>
+</ul>
+<p><strong>Solution.</strong> At $n=0$, the single column $[1,0]^\top$ and a priori residual $1/2$ update weights to $\vec w_0=(1/2)/(1+1)[1,0]^\top=[1/4,0]^\top$. At $n=1$, both window observations must be evaluated under the same $\vec w_0=[1/4,0]^\top$: current error is $5/4-2(1/4)=3/4$, while the older observation's discrepancy under $\vec w_0$ has already shrunk to $1/2-1(1/4)=1/4$.</p>
+<p>Multiplying the true same-weight vector $\vec e^-=[3/4,1/4]^\top$ by $(\mathbf G+\mathbf I)^{-1}$ gives $\vec\alpha=[1/8,0]^\top$, $\Delta\vec w=[1/4,1/8]^\top$, and updated weights $\vec w_1=[1/2,1/8]^\top$ (a posteriori error $[1/8,0]^\top$). Wrongly splicing the stale $n=0$ residual $1/2$ to form $[3/4,1/2]^\top$ yields $\vec\alpha=[1/16,3/16]^\top$ and biased weights $[9/16,1/16]^\top$—double-counting an error half-eliminated one step earlier.</p>
+<p><a id="e06-23"></a></p>
+<span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="e06-23-can-regularization-make-a-rank-deficient-window-identifiable" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-823428405a">E06-23: Can Regularization Make a Rank-Deficient Window Identifiable?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-23">Back to E06-23</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Singularity guard vs. ridge selection</strong>: Both columns of $\mathbf U$ coincide (rank $1$), making $\mathbf G=2\mathbf 1\mathbf 1^\top$ singular. At $\delta=0$, no inverse exists and the interface rejects the update; at $\delta=1$, $\mathbf G+\mathbf I$ (diagonal $3$, off-diagonal $2$) is positive definite with inverse entries $3/5$ and $-2/5$, giving $\vec\alpha=[1/5,1/5]^\top$ and $\vec w=[2/5,2/5]^\top$ (a posteriori errors $1/5$). Physical identifiability is <em>not</em> restored: for any $t$, $[t,1-t]^\top$ generates identical observations (differential mode $[1,-1]^\top$ stays in $\ker(\mathbf U^\top)$, and regularization merely selects the minimum-norm damped direction);</li>
+<li><strong>Amplitude-scaling dimensional check</strong>: Multiplying $x$ and $d$ by $10$ multiplies $\mathbf U$ by $10$, $\mathbf G$ by $100$, and $\vec e^-$ by $10$. Only scaling energy-dimensioned $\delta$ by $100\times$ (from $1$ to $100$) cancels scale factors identically to preserve $\vec w=[2/5,2/5]^\top$; leaving $\delta=1$ fixed slashes effective damping $100\times$ and shifts weights to $[200/401,200/401]^\top\approx[0.49875,0.49875]^\top$, confirming §6.1.2's dimensional scaling rule.</li>
+</ol>
+<p><a id="e06-24"></a></p>
+<span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="e06-24-how-do-path-priors-select-solutions-and-why-is-independent-holdout-still-needed" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d65ea0cf27">E06-24: How Do Path Priors Select Solutions, and Why Is Independent Holdout Still Needed?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-24">Back to E06-24</a></li>
+</ul>
+<p><strong>Solution.</strong> During training, both $[1,2]^\top$ and $[2,1]^\top$ share tap sum $3$, giving identically zero training error and zero APA increment—making them indistinguishable from training residuals alone—while zero initialization updates once to $[6/5,6/5]^\top$. Testing on differential holdout $[1,-1]^\top$ (true echo $1-2=-1$) exposes the gap directly:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Training Initial / Prior / Post-Training Weights)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Training Initial / Prior</th>
+<th scope="col">Post-Training Weights</th>
+<th scope="col" style="text-align: right;">Holdout Prediction</th>
+<th scope="col" style="text-align: right;">Holdout A Priori Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct prior</td>
+<td>$[1,2]^\top$</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Wrong prior</td>
+<td>$[2,1]^\top$</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">−2</td>
+</tr>
+<tr>
+<td>Zero prior, one update</td>
+<td>$[6/5,6/5]^\top$</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">−1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Factory priors or neural initializations can fill narrowband nullspaces, yet mismatched priors produce deceptive zero training error until wideband multi-direction holdout tests expose nullspace errors.</p>
+<p><a id="e06-25"></a></p>
+<span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="e06-25-why-can-higher-projection-order-pay-a-noise-penalty-under-colored-references" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5bc5b8e71e">E06-25: Why Can Higher Projection Order Pay a Noise Penalty Under Colored References?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-25">Back to E06-25</a></li>
+</ul>
+<p><strong>Solution.</strong> In the noiseless ($v[n]\equiv 0$) in-memory control, post-training relative path error still sits at $\rho_h\approx 8.14\times 10^{-7}$ for $K=1$ NLMS, whereas $K=2,4$ APA exploit local decorrelation to reach double-precision machine epsilon. Under std-$0.003$ observation noise ($P_v\approx 8.85524\times 10^{-6}$), keeping the same $(\mu=0.2,\delta=0.001)$ reverses the ranking:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Method / Post-Training)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col" style="text-align: right;">Post-Training $\rho_h$</th>
+<th scope="col" style="text-align: right;">Float Clean-Echo Prediction MSE</th>
+<th scope="col" style="text-align: right;">Float Total Residual MSE</th>
+<th scope="col" style="text-align: right;">PCM16 Total Residual MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NLMS, $K=1$</td>
+<td style="text-align: right;">0.059331</td>
+<td style="text-align: right;">$1.84160\times 10^{-6}$</td>
+<td style="text-align: right;">$1.07079\times 10^{-5}$</td>
+<td style="text-align: right;">$1.07073\times 10^{-5}$</td>
+</tr>
+<tr>
+<td>APA, $K=2$</td>
+<td style="text-align: right;">0.130719</td>
+<td style="text-align: right;">$2.94649\times 10^{-6}$</td>
+<td style="text-align: right;">$1.16993\times 10^{-5}$</td>
+<td style="text-align: right;">$1.16991\times 10^{-5}$</td>
+</tr>
+<tr>
+<td>APA, $K=4$</td>
+<td style="text-align: right;">0.210347</td>
+<td style="text-align: right;">$6.13290\times 10^{-6}$</td>
+<td style="text-align: right;">$1.48440\times 10^{-5}$</td>
+<td style="text-align: right;">$1.48440\times 10^{-5}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>See Figure 53 in §6.6.3 for the noiseless/noisy learning trajectories and frozen holdout bars across $K=1,2,4$ (PCM16 microphone-to-residual power ratios are roughly $22.05$, $21.66$, and $20.63\ \mathrm{dB}$). Deploying higher-order APA therefore requires reducing steady-state step size or increasing diagonal loading rather than reusing aggressive $K=1$ tuning. Full PCM16 integer ledgers and read-only verification appear in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/generate_apa_audio.py">APA audio generator</a> and its <a href="../../../site/apa_audio/MANIFEST.json">standalone manifest</a>, with six listening files:</p>
+<ul id="audio-apa" data-audio-group="apa">
+<li><a href="../../../site/apa_audio/apa_reference.wav">Same-source colored reference</a><audio class="audio-sample" controls preload="none" data-audio-group="apa" aria-label="Same-source colored reference" src="../../../site/apa_audio/apa_reference.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/apa_audio/apa_true_echo.wav">Known clean echo</a><audio class="audio-sample" controls preload="none" data-audio-group="apa" aria-label="Known clean echo" src="../../../site/apa_audio/apa_true_echo.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/apa_audio/apa_microphone.wav">Noisy microphone observation</a><audio class="audio-sample" controls preload="none" data-audio-group="apa" aria-label="Noisy microphone observation" src="../../../site/apa_audio/apa_microphone.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/apa_audio/apa_nlms_residual.wav">NLMS a priori residual</a><audio class="audio-sample" controls preload="none" data-audio-group="apa" aria-label="NLMS a priori residual" src="../../../site/apa_audio/apa_nlms_residual.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/apa_audio/apa_apa2_residual.wav">APA2 a priori residual</a><audio class="audio-sample" controls preload="none" data-audio-group="apa" aria-label="APA2 a priori residual" src="../../../site/apa_audio/apa_apa2_residual.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/apa_audio/apa_apa4_residual.wav">APA4 a priori residual</a><audio class="audio-sample" controls preload="none" data-audio-group="apa" aria-label="APA4 a priori residual" src="../../../site/apa_audio/apa_apa4_residual.wav">Use the WAV link above to download.</audio></li>
+</ul>
+<p><a id="e06-26"></a></p>
+<span id="sec-28" class="anchor-alias" aria-hidden="true"></span><span id="e06-26-given-current-playback-gain-why-does-post-multiplying-echo-prediction-still-fail" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4ecb01c7a0">E06-26: Given Current Playback Gain, Why Does Post-Multiplying Echo Prediction Still Fail?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-26">Back to E06-26</a></li>
+</ul>
+<p><strong>Solution.</strong> Tail-inclusive early and late references are $[1,1,1,1,0]$ and $[1,1,2,2,0]$. Evaluating $y[n]=r[n]+\frac{1}{2}r[n-1]$, $\hat y_x[n]=x[n]+\frac{1}{2}x[n-1]$, and $g[n]\hat y_x[n]$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Sample / True Echo)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Sample $n$</th>
+<th scope="col" style="text-align: right;">True Echo</th>
+<th scope="col" style="text-align: right;">Early-Ref Prediction</th>
+<th scope="col" style="text-align: right;">Wrong Post-Mult Prediction</th>
+<th scope="col" style="text-align: right;">Late-Ref Prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">$3/2$</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">$5/2$</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">$5/2$</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>4, full tail</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">$1/2$</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Signed residuals relative to true echo are $[0,0,1,3/2,1/2]$ (early), $[0,0,-1/2,0,0]$ (wrong post-mult), and $[0,0,0,0,0]$ (late). At $n=2$, delayed reflection $\frac{1}{2}r[1]=\frac{1}{2}$ left the speaker at $n=1$ under old gain $g[1]=1$, yet post-multiplication scales it by new gain $g[2]=2$ to $1$, creating exactly Eq. (6-14)'s transition error $\frac{1}{2}(g[1]-g[2])x[1]=-1/2$ (implemented in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/core/reference_timing.py">reference timing module</a>).</p>
+<p><a id="e06-27"></a></p>
+<span id="sec-29" class="anchor-alias" aria-hidden="true"></span><span id="e06-27-when-the-current-reference-is-silent-why-can-the-microphone-still-hold-pure-echo" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f98dee47ea">E06-27: When the Current Reference Is Silent, Why Can the Microphone Still Hold Pure Echo?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-27">Back to E06-27</a></li>
+</ul>
+<p><strong>Solution.</strong> Because $y[n]=\frac{1}{2}x[n-4]$, Frame 0's playback reaches the microphone during Frame 1 $[4,8)$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Frame, Sample Range / Current Ref RMS)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Frame, Sample Range</th>
+<th scope="col" style="text-align: right;">Current Ref RMS</th>
+<th scope="col" style="text-align: right;">Mic RMS</th>
+<th scope="col">Baseline Label</th>
+<th scope="col">True Physical Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, $[0,4)$</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td>Far-end only</td>
+<td>Playback active; echo not yet arrived</td>
+</tr>
+<tr>
+<td>1, $[4,8)$</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$1/2$</td>
+<td>Near-end only</td>
+<td>Pure delayed echo tail from past playback</td>
+</tr>
+<tr>
+<td>2, $[8,12)$</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>Silence</td>
+<td>No echo, near-end, or noise</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every frame has at least one zero-energy stream (Eq. (6-11) denominator vanishes), routing through the amplitude branch: Frame 1 emits the operational label "Near-end only" even with zero local speech. Passing the same sequence through a fully frozen NLMS filter loaded with true $h$ and advancing reference history zeroes all $12$ a priori residuals identically (see the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/core/reference_timing.py">reference timing module</a>), warning engineers never to flush FIR reference history or bypass linear subtraction the moment current reference drops silent.</p>
+<p><a id="e06-28"></a></p>
+<span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="e06-28-verifying-gain-transitions-and-pure-echo-tails-on-actual-16-bit-pcm" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-76eeec867d">E06-28: Verifying Gain Transitions and Pure Echo Tails on Actual 16-Bit PCM</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-28">Back to E06-28</a></li>
+</ul>
+<p><strong>Solution.</strong> Frequencies $500\ \mathrm{Hz}$ and $730\ \mathrm{Hz}$ complete exact integer cycles ($50$ and $73$) over $1600$ samples ($0.1\ \mathrm{s}$) outside the fades, so $x[n-1600]=x[n]$ throughout both steady windows and Parseval's theorem yields</p>
+<p>$$\begin{aligned}
+P_x&=\frac{0.08^2+0.06^2}{2}=0.005,\\
+P_{c x}&=c^2 P_x.
+\end{aligned}\tag{6-40}$$</p>
+<p>In the transition window, equivalent coefficients $c$ are $0.7\times 2+0.35\times 1=1.75$ (true echo), $0.7$ (early residual), and $1.75-2\times 1.05=-0.35$ (wrong post-mult residual); in the doubled steady window they are $2.1$, $1.05$, and $0$. Substituting into Eq. (6-18) gives:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Signal Component / Transition-Window Analytical Mean Square)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Signal Component</th>
+<th scope="col" style="text-align: right;">Transition-Window Analytical Mean Square</th>
+<th scope="col" style="text-align: right;">Steady-Window Analytical Mean Square</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>True echo</td>
+<td style="text-align: right;">0.0153125</td>
+<td style="text-align: right;">0.02205</td>
+</tr>
+<tr>
+<td>Early-reference fixed residual</td>
+<td style="text-align: right;">0.00245</td>
+<td style="text-align: right;">0.0055125</td>
+</tr>
+<tr>
+<td>Wrong post-multiplied residual</td>
+<td style="text-align: right;">0.0006125</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Late-reference fixed residual</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the post-stoppage tail $[32000,33600)$ reading the trailing $320$-sample fade-out, floating-point mean squares of true echo and early residual are roughly $0.002163$ and $0.000541$ (both post-multiplied and late residuals equal $0$). After 16-bit PCM export at shared gain $1$, transition-window wrong-post-mult PCM mean square reads $\approx 0.00061252$, matching analytical $0.0006125$ within 16-bit quantization precision.</p>
+<p>Decoding the $1600$-sample tail into §6.4.1's activity baseline ($160$-sample frames, RMS threshold $0.001$, absolute NCC threshold $0.85$) mislabels all ten $10\ \mathrm{ms}$ frames as "Near-end only", matching Fig. 69(d) centers $5$–$95\ \mathrm{ms}$ and frame ends $32160$–$33600$. This confirms that operational tail labels should not be equated with near-end speech ground truth.</p>
+<p>Full integer PCM energy ledgers and read-only checks live in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/generate_reference_audio.py">reference audio generator</a> and its <a href="../../../site/reference_audio/MANIFEST.json">standalone manifest</a>, with six audio files:</p>
+<ul id="audio-reference" data-audio-group="reference">
+<li><a href="../../../site/reference_audio/reference_early.wav">Pre-gain early reference</a><audio class="audio-sample" controls preload="none" data-audio-group="reference" aria-label="Pre-gain early reference" src="../../../site/reference_audio/reference_early.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/reference_audio/reference_late.wav">Post-gain late reference</a><audio class="audio-sample" controls preload="none" data-audio-group="reference" aria-label="Post-gain late reference" src="../../../site/reference_audio/reference_late.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/reference_audio/reference_echo.wav">True echo with complete tail</a><audio class="audio-sample" controls preload="none" data-audio-group="reference" aria-label="True echo with complete tail" src="../../../site/reference_audio/reference_echo.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/reference_audio/reference_early_residual.wav">Early-reference fixed-prediction residual</a><audio class="audio-sample" controls preload="none" data-audio-group="reference" aria-label="Early-reference fixed-prediction residual" src="../../../site/reference_audio/reference_early_residual.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/reference_audio/reference_wrong_gain_residual.wav">Wrong post-multiplied gain residual</a><audio class="audio-sample" controls preload="none" data-audio-group="reference" aria-label="Wrong post-multiplied gain residual" src="../../../site/reference_audio/reference_wrong_gain_residual.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../../../site/reference_audio/reference_late_residual.wav">Late-reference fixed-prediction residual</a><audio class="audio-sample" controls preload="none" data-audio-group="reference" aria-label="Late-reference fixed-prediction residual" src="../../../site/reference_audio/reference_late_residual.wav">Use the WAV link above to download.</audio></li>
+</ul>
+<p><a id="e06-29"></a></p>
+<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="e06-29-hammerstein-condition-numbers-and-coordinate-decoupling-for-odd-power-vs-orthogonal-legendre-bases" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-237a0faf15">E06-29: Hammerstein Condition Numbers and Coordinate Decoupling for Odd Power vs. Orthogonal Legendre Bases</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-29">Back to E06-29</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>
+<p><strong>Condition numbers of raw and unit-variance odd power bases</strong>: For $p,q\in\{1,3,5\}$, raw Gram entries are $1/(p+q+1)$:</p>
+<p>$$\mathbf R_{\mathrm{pow}}=\begin{bmatrix}
+    1/3&1/5&1/7\\
+    1/5&1/7&1/9\\
+    1/7&1/9&1/11
+    \end{bmatrix},\qquad
+    \det\mathbf R_{\mathrm{pow}}=\frac{256}{22\,920\,975}.$$</p>
+<p>Its characteristic polynomial $\mu^3-\frac{131}{231}\mu^2+\frac{19\,816}{1\,091\,475}\mu-\frac{256}{22\,920\,975}=0$ gives eigenvalues $\approx 0.5330817, 0.0333904, 6.27468\times 10^{-4}$ and condition number $\kappa_2(\mathbf R_{\mathrm{pow}})\approx 849.58$.</p>
+<p>For comparison, the two-branch $\{x,x^3\}$ submatrix has trace $T=\frac{1}{3}+\frac{1}{7}=\frac{10}{21}$ and determinant $D=\frac{1}{21}-\frac{1}{25}=\frac{4}{525}$; solving the quadratic gives $\lambda_\pm=\frac{25\pm\sqrt{541}}{105}$ and condition number $\frac{25+\sqrt{541}}{25-\sqrt{541}}\approx 27.73$.</p>
+<p>Pre- and post-multiplying by $\mathbf D_s=\operatorname{diag}(\sqrt{3},\sqrt{7},\sqrt{11})$ yields unit-variance correlation matrix $\widetilde{\mathbf R}_{\mathrm{pow}}=\mathbf D_s\mathbf R_{\mathrm{pow}}\mathbf D_s$, with off-diagonal entries $\rho_{13}=\frac{\sqrt{21}}{5}\approx 0.9165$, $\rho_{15}=\frac{\sqrt{33}}{7}\approx 0.8207$, and $\rho_{35}=\frac{\sqrt{77}}{9}\approx 0.9750$.</p>
+<p>Its characteristic equation $\lambda^3-3\lambda^2+\frac{53\,176}{99\,225}\lambda-\frac{256}{99\,225}=0$ gives eigenvalues $\approx 2.8095820, 0.1854668, 0.0049512$ and $\kappa_2(\widetilde{\mathbf R}_{\mathrm{pow}})\approx 567.45$ (two branches give $(1+\rho_{13})/(1-\rho_{13})\approx 22.96$);</p>
+</li>
+<li>
+<p><strong>Orthogonal Legendre basis and coordinate decoupling</strong>: Under $\mathcal U(-1,1)$, the unscaled Legendre Gram matrix diagonalizes strictly to $\operatorname{diag}(1/3,1/7,1/11)$ ($\kappa_2=11/3\approx 3.6667$), and scaling by $[\sqrt{3},\sqrt{7},\sqrt{11}]$ brings $\kappa_2$ identically to $1$. Invert Eq. (6-19) order by order to express monomials in the Legendre basis:</p>
+<p>$$\begin{aligned}
+    x&=P_1,\qquad
+    2P_3=5x^3-3x\Longrightarrow x^3=\frac{3}{5}P_1+\frac{2}{5}P_3,\\
+    8P_5&=63x^5-70\left(\frac{3}{5}P_1+\frac{2}{5}P_3\right)+15P_1
+         =63x^5-27P_1-28P_3\\
+    &\Longrightarrow x^5=\frac{27}{63}P_1+\frac{28}{63}P_3+\frac{8}{63}P_5
+                        =\frac{3}{7}P_1+\frac{4}{9}P_3+\frac{8}{63}P_5.
+    \end{aligned}$$</p>
+<p>Left-multiplying $\vec c_{\mathrm{pow}}$ by this upper-triangular change-of-basis matrix gives exact Legendre weights:</p>
+<p>$$\begin{aligned}
+    \vec w_{\mathrm{leg}}
+    &=\begin{bmatrix}
+      1&3/5&3/7\\
+      0&2/5&4/9\\
+      0&0&8/63
+      \end{bmatrix}
+      \begin{bmatrix}1\\-0.5\\0.63\end{bmatrix}
+     =\begin{bmatrix}97/100\\2/25\\2/25\end{bmatrix}
+     =\begin{bmatrix}0.97\\0.08\\0.08\end{bmatrix}.
+    \end{aligned}$$</p>
+<p>Because orders decouple orthogonally ($\mathbb{E}[P_p P_q]=\frac{1}{2q+1}\delta_{pq}$), truncating to a pure linear single branch yields MMSE-optimal linear gain $\mathbb{E}[x y(x)]/\mathbb{E}[x^2]=3(\frac{1}{3}-\frac{0.5}{5}+\frac{0.63}{7})=0.97$, matching $w_{\mathrm{leg},1}$ directly without revising the linear branch when higher orders are added or removed. The total second moment splits cleanly into orthogonal squares without cross-terms:</p>
+<p>$$\begin{aligned}
+    \mathbb{E}[y^2(x)]
+    &=\frac{w_{\mathrm{leg},1}^2}{3}
+      +\frac{w_{\mathrm{leg},3}^2}{7}
+      +\frac{w_{\mathrm{leg},5}^2}{11}\\
+    &=\frac{9409}{30000}+\frac{4}{4375}+\frac{4}{6875}\\
+    &=\frac{9409}{30000}+\frac{72}{48125}
+     =\frac{727\,949}{2\,310\,000}\approx 0.315129,
+    \end{aligned}$$</p>
+<p>comprising linearly explained variance $\approx 0.313633$ plus cubic-and-quintic residual variance $\approx 0.0014961$.</p>
+</li>
+</ol>
+<p><a id="e06-30"></a></p>
+<span id="sec-32" class="anchor-alias" aria-hidden="true"></span><span id="e06-30-stereo-tv-apf-decorrelation-physical-anc-causality-deadlines-and-dual-filter-switching" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1bfceb701f">E06-30: Stereo TV-APF Decorrelation, Physical ANC Causality Deadlines, and Dual-Filter Switching</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-30">Back to E06-30</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>
+<p><strong>LTI rank deficiency vs. TV-APF full rank</strong>: Constant $a_n\equiv a$ enforces $(x_2[n]+ax_2[n-1])-(ax_1[n]+x_1[n-1])=0$, placing nonzero vector $[-a,-1,1,a]^\top$ in the nullspace; at $a\equiv 0.5$, $x_2=[1/2,3/4,-3/8,11/16,21/32]$ gives $\det\mathbf U_{\mathrm{lti}}=0$ (rank $3\lt 4$). The step change in $a=[0,0,0,0.5,0.5]$ yields $x_2=[0,1,0,0.5,0.75]$ and</p>
+<p>$$\mathbf U_{\mathrm{tv}}=\begin{bmatrix}
+    1&0&0&0\\
+    0&1&1&0\\
+    1&0&0.5&0\\
+    0&1&0.75&0.5
+    \end{bmatrix},\qquad
+    \det\mathbf U_{\mathrm{tv}}=0.25\neq 0.$$</p>
+<p>For true stereo path $\vec h_{\mathrm{true}}=[0.8,0.2,0.4,0.1]^\top$ (four-snapshot echoes $[0.8,0.6,1.0,0.55]^\top$), $\mathbf U_{\mathrm{tv}}^{-1}\vec y$ uniquely recovers $\vec h_{\mathrm{true}}$;</p>
+</li>
+<li>
+<p><strong>Sub-millisecond ANC causality deadline</strong>: The primary-minus-secondary acoustic travel time caps allowable electronic processing delay at just $\tau_{\mathrm{elec,max}}=(0.12-0.02)/343\ \mathrm{s}\approx 0.2915\ \mathrm{ms}$ ($\approx 4.66$ samples). An $N=128$ ($8\ \mathrm{ms}$) block PBFDAF exceeds this budget by roughly $27.44\times$ on framing wait alone and cannot serve broadband causal physical ANC, whereas open-loop digital AEC performs waveform subtraction on buffered uplink audio and handles $50\ \mathrm{ms}$ or longer loop delays cleanly via memory alignment;</p>
+</li>
+<li>
+<p><strong>Dual-filter three-state decisions</strong>: Window A (single-talk path jump: $E_{\mathrm{sh}}/E_{\mathrm{fg}}=0.0625\lt 0.25$ and $c_{xd}=0.95\ge 0.8$) triggers forward promotion <code>copy_shadow_to_foreground</code>; Window B (double-talk shadow divergence: ratio $2.5>2.0$) triggers reverse recovery <code>reset_shadow_from_foreground</code>; Window C (double-talk shadow overfitting suppressing near-end so ratio $0.20\lt 0.25$, yet low coherence $c_{xd}=0.30\lt 0.8$) is blocked by the coherence gate, emitting <code>hold</code> to protect the foreground weights.</p>
+</li>
+</ol>
+<p><a id="e06-31"></a></p>
+<span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="e06-31-pbfdkf-double-talk-variance-inflation-psi_e-and-steady-state-forgetting-factor-a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-eeb8d6a490">E06-31: PBFDKF Double-Talk Variance Inflation $\Psi_e$ and Steady-State Forgetting Factor $A$</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-31">Back to E06-31</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>Exact Comparison Across the Three Update Regimes</strong>:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Update Regime / Residual)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Update Regime</th>
+<th scope="col" style="text-align: right;">Residual $e$</th>
+<th scope="col" style="text-align: right;">Variance $\Psi_e$</th>
+<th scope="col" style="text-align: right;">Kalman Gain $K$</th>
+<th scope="col" style="text-align: right;">Posterior Weight $\hat W_1$</th>
+<th scope="col" style="text-align: right;">Posterior Error $\widetilde W_1$</th>
+<th scope="col" style="text-align: right;">Error Change vs. $\lvert\widetilde W_0\rvert$ (dB)</th>
+<th scope="col" style="text-align: right;">Normalized Misalignment (dB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) Clean far-end single-talk</td>
+<td style="text-align: right;">$0.20$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0.800000$</td>
+<td style="text-align: right;">$0.960000$</td>
+<td style="text-align: right;">$+0.040000$</td>
+<td style="text-align: right;">$-13.98$</td>
+<td style="text-align: right;">$-27.96$</td>
+</tr>
+<tr>
+<td>(b) Unguarded double-talk</td>
+<td style="text-align: right;">$2.20$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0.800000$</td>
+<td style="text-align: right;">$2.560000$</td>
+<td style="text-align: right;">$-1.560000$</td>
+<td style="text-align: right;">$+17.84$</td>
+<td style="text-align: right;">$+3.86$</td>
+</tr>
+<tr>
+<td>(c) Adapted PBFDKF ($\hat\Psi_e=\lvert e\rvert^2$)</td>
+<td style="text-align: right;">$2.20$</td>
+<td style="text-align: right;">$4.84$</td>
+<td style="text-align: right;">$0.008197$</td>
+<td style="text-align: right;">$0.818033$</td>
+<td style="text-align: right;">$+0.181967$</td>
+<td style="text-align: right;">$-0.82$</td>
+<td style="text-align: right;">$-14.80$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Analytical verification: (a) In single-talk, $K=0.04/0.05=4/5=0.80$, advancing the weight to $\hat W_1=0.96$ and cutting error from $0.20$ to $0.04$ ($-13.98\ \mathrm{dB}$ error reduction, posterior variance $P_1=0.008$). (b) Failing to inflate $\Psi_e$ during double-talk keeps $K=0.80$, driving $\hat W_1=0.80+0.80\times 2.20=2.56$ and blowing up weight error from $0.20$ to $-1.56$ ($+17.84\ \mathrm{dB}$ divergence).</p>
+<p>(c) Inflating $\hat\Psi_e=4.84$ cuts gain nearly $100\times$ to $K=0.04/4.88=1/122\approx 0.008197$, restricting weight drift to $+11/610\approx +0.018033$ ($|\widetilde W_1|=111/610\approx 0.181967\lt 0.20$, $P_1\approx 0.039672$). Using the path-subtracted ML estimate $\hat\Psi_e^{\mathrm{ML}}=4.80$ yields nearly identical protection ($K=1/121\approx 0.008264$, $\widetilde W_1=2/11\approx 0.181818$); even under an adversarial opposite-polarity burst $s=-2.0$ ($e=-1.8$, $\hat\Psi_e=3.24$), $K=1/82\approx 0.012195$ limits weight drift to $-0.021951$ ($+0.90\ \mathrm{dB}$ vs. $+17.84\ \mathrm{dB}$)—showing quantitatively how continuous online $\hat\Psi_e$ estimation replaces brittle binary double-talk detectors.</p>
+<p>Echoing §6.6.5's boundary rule: raw $|e|^2=4.84$ and path-subtracted $\hat\Psi_e^{\mathrm{ML}}=4.80$ perform nearly identically here only because the filter is already near convergence ($|X|^2P_0^-=0.04$ is tiny) when strong double-talk hits. During cold start or single-talk path jumps, substituting raw $|e|^2$ directly would mistake path mismatch for double-talk and falsely stall adaptation, so subtracting $|X|^2P_m^-$ and tracking path jumps remains necessary.</p>
+<ol start="2">
+<li>
+<p><strong>Steady-State Trade-Off ($A=0.999$ vs. $A=0.99$)</strong>: At $|X|=1$, $K_\infty=P_\infty^-/(P_\infty^-+\Psi_e)$ and $P_\infty=(1-K_\infty)P_\infty^-=\Psi_e P_\infty^-/(P_\infty^-+\Psi_e)$ verify the fixed-point identity $P_\infty=K_\infty\Psi_e$. Substituting $P_\infty$ into $P_\infty^-=A^2 P_\infty+\Psi_\Delta$ and multiplying through by $P_\infty^-+\Psi_e>0$ yields a quadratic equation:</p>
+<p>$$\begin{aligned}
+    P_\infty^-(P_\infty^-+\Psi_e)
+    &=A^2\Psi_e P_\infty^-+\Psi_\Delta(P_\infty^-+\Psi_e),\\
+    (P_\infty^-)^2+b\,P_\infty^--\Psi_\Delta\Psi_e&=0,
+    \qquad b\triangleq\Psi_e(1-A^2)-\Psi_\Delta,\\
+    P_\infty^-&=\frac{-b+\sqrt{b^2+4\Psi_\Delta\Psi_e}}{2}.
+    \end{aligned}$$</p>
+<p>Since the constant term $-\Psi_\Delta\Psi_e\lt 0$, the quadratic formula produces a unique positive fixed point. Taking the natural logarithm of the $e^{-1}$ decay condition $A^\tau=e^{-1}$ gives the effective memory time constant $\tau=-1/\ln A$. Evaluating both forgetting factors:</p>
+<ul>
+<li><strong>$A=0.999$</strong>: process noise $\Psi_\Delta=1-0.999^2=0.001999$, $b=0.01\times 0.001999-0.001999\approx -0.00197901$, memory constant $\tau=-1/\ln(0.999)\approx 999.50$ blocks, giving $P_\infty^-\approx 0.005569$, steady-state gain $K_\infty\approx 0.357686$, and posterior variance floor $P_\infty=K_\infty\Psi_e\approx 0.003577$ ($-24.46\ \mathrm{dB}$);</li>
+<li><strong>$A=0.99$</strong>: process noise rises nearly $10\times$ to $\Psi_\Delta=1-0.99^2=0.019900$, $b=-0.019701$, memory constant shortens $10\times$ to $\tau\approx 99.50$ blocks, lifting steady-state tracking gain $2.04\times$ to $K_\infty\approx 0.730139$ ($P_\infty^-\approx 0.027056$), at the cost of a $+3.10\ \mathrm{dB}$ higher excess-error floor $P_\infty\approx 0.007301$ ($-21.37\ \mathrm{dB}$).</li>
+</ul>
+</li>
+</ol>
+<p><a id="e06-32"></a></p>
+<span id="sec-34" class="anchor-alias" aria-hidden="true"></span><span id="e06-32-residual-echo-suppression-wiener-gain-floor-g_min-and-comfort-noise-level-matching" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dcfcef48a5">E06-32: Residual Echo Suppression Wiener Gain Floor $G_{\min}$ and Comfort Noise Level Matching</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../06_aec.html#e06-32">Back to E06-32</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Frame Type / Unclamped Gain)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Frame Type</th>
+<th scope="col" style="text-align: right;">Unclamped Gain</th>
+<th scope="col" style="text-align: right;">Applied $G_{\mathrm{RES}}$</th>
+<th scope="col" style="text-align: right;">Echo Suppression / Speech Loss</th>
+<th scope="col" style="text-align: right;">Noise Floor w/o CNG (Dip)</th>
+<th scope="col" style="text-align: right;">Injected $\Phi_{\mathrm{CNG}}$ (Amp. Scale)</th>
+<th scope="col" style="text-align: right;">Noise Floor w/ CNG (Ripple)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) Far-end single-talk</td>
+<td style="text-align: right;">$0.000000$</td>
+<td style="text-align: right;">$0.100000$ (clamped)</td>
+<td style="text-align: right;">$20.00\ \mathrm{dB}$ / $-20.00\ \mathrm{dB}$</td>
+<td style="text-align: right;">$1.00\times 10^{-4}$ ($-40.00\ \mathrm{dB}$, dip $-20.00\ \mathrm{dB}$)</td>
+<td style="text-align: right;">$0.009900$ ($0.994987$)</td>
+<td style="text-align: right;">$0.010000$ ($0.00\ \mathrm{dB}$)</td>
+</tr>
+<tr>
+<td>(b) Double-talk</td>
+<td style="text-align: right;">$0.793651$</td>
+<td style="text-align: right;">$0.793651$ (unclamped)</td>
+<td style="text-align: right;">$2.01\ \mathrm{dB}$ / $-2.01\ \mathrm{dB}$</td>
+<td style="text-align: right;">$0.006299$ ($-22.01\ \mathrm{dB}$, dip $-2.01\ \mathrm{dB}$)</td>
+<td style="text-align: right;">$0.003701$ ($0.608374$)</td>
+<td style="text-align: right;">$0.010000$ ($0.00\ \mathrm{dB}$)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Step-by-step check: (a) During far-end single-talk, the unclamped Wiener gain drops to $0$, so the floor clamps $G_{\mathrm{RES}}=G_{\min}=0.1$ ($-20.00\ \mathrm{dB}$), suppressing residual echo by $20.00\ \mathrm{dB}$ from $0.25$ to $0.0025$; without CNG, however, stationary background noise is simultaneously dragged down $20.00\ \mathrm{dB}$ from $0.01$ ($-20.00\ \mathrm{dB}$) to $0.1^2\times 0.01=10^{-4}$ ($-40.00\ \mathrm{dB}$), creating audible "dead-air pumping."</p>
+<p>(b) During double-talk, $G_{\mathrm{RES}}=1.0/(1.0+0.25+0.01)=50/63\approx 0.793651>G_{\min}$, imposing only $20\log_{10}(50/63)\approx -2.01\ \mathrm{dB}$ speech attenuation (and matching $2.01\ \mathrm{dB}$ residual echo attenuation, $0.25\to 0.157470$), while lowering background noise without CNG to $(50/63)^2\times 0.01=25/3969\approx 0.006299$ ($-22.01\ \mathrm{dB}$).</p>
+<p>(c) Injecting uncorrelated comfort noise adds $\Phi_{\mathrm{CNG}}=0.99\times 0.01=0.009900$ (amplitude factor $\sqrt{0.99}\approx 0.994987$) in frame (a) and $\Phi_{\mathrm{CNG}}=(1-(50/63)^2)\times 0.01=1469/396900\approx 0.003701$ (amplitude factor $\approx 0.608374$) in frame (b), restoring exact background noise continuity $G_{\mathrm{RES}}^2\hat\Phi_{vv}+\Phi_{\mathrm{CNG}}=0.010000$ ($-20.00\ \mathrm{dB}$, $0.00\ \mathrm{dB}$ pumping) across both frames.</p>
+<p>Note that this exercise uses the <strong>joint echo-and-noise Wiener gain</strong> from §6.5.1 (suppressing both residual echo $\hat\Phi_{bb}$ and ambient noise $\hat\Phi_{vv}$), which drives the unclamped gain to zero in speech-free frame (a) and highlights why CNG is indispensable in joint-suppression pipelines.</p><div class="pn"><span><a href="ch05.html" title="Chapter 5 · Beamforming Solutions">← Previous</a></span><span><a href="ch07.html" title="Chapter 7 · WPE Dereverberation Solutions">Next →</a></span></div>
+<footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e06-01","e06-01"],["e06-02","e06-02"],["e06-03","e06-03"],["e06-04","e06-04"],["e06-05","e06-05"],["e06-06","e06-06"],["e06-07","e06-07"],["e06-08","e06-08"],["e06-09","e06-09"],["e06-10","e06-10"],["e06-11","e06-11"],["e06-12","e06-12"],["e06-13","e06-13"],["e06-14","e06-14"],["e06-15","e06-15"],["e06-16","e06-16"],["e06-17","e06-17"],["e06-18","e06-18"],["e06-19","e06-19"],["e06-20","e06-20"],["e06-21","e06-21"],["e06-22","e06-22"],["e06-23","e06-23"],["e06-24","e06-24"],["e06-25","e06-25"],["e06-26","e06-26"],["e06-27","e06-27"],["e06-28","e06-28"],["e06-29","e06-29"],["e06-30","e06-30"],["e06-31","e06-31"],["e06-32","e06-32"],["sec-u-012b24eced","sec-u-f54b1871f8"],["sec-u-0c1c51b1b0","sec-u-66d3911b22"],["sec-u-1bfceb701f","sec-u-154beeba17"],["sec-u-1df5dd8eb1","sec-u-f8e8ed540c"],["sec-u-237a0faf15","sec-u-716b51ef19"],["sec-u-25a82e40a1","sec-u-69979bc737"],["sec-u-278f5c1ba2","sec-u-4512621b1f"],["sec-u-28b3575391","sec-u-1628d2ae59"],["sec-u-2bd48cb3cd","sec-u-1964f88839"],["sec-u-2c22b94673","sec-u-703b26f269"],["sec-u-2c82aedf10","sec-u-35446fa80c"],["sec-u-3dec948b5e","sec-u-6e5c50619d"],["sec-u-3f99641e17","sec-u-571110c147"],["sec-u-470d1966af","sec-u-ef8eec5d32"],["sec-u-4ecb01c7a0","sec-u-f398071047"],["sec-u-5bc5b8e71e","sec-u-2b8e73019b"],["sec-u-76719125a2","sec-u-608f870c2c"],["sec-u-76eeec867d","sec-u-72911abeab"],["sec-u-7e8c86c429","sec-u-6829f9c3bf"],["sec-u-823428405a","sec-u-172d990ccc"],["sec-u-82a855f096","sec-u-c2cdd7d8d4"],["sec-u-834774b47e","sec-u-d2d384f53a"],["sec-u-9b3f85cc1e","sec-u-7c0ab081a1"],["sec-u-ae9bab8a63","sec-u-49ee8e7b47"],["sec-u-b963129216","sec-u-b8137dc3cc"],["sec-u-cc9a2527aa","sec-u-3755395776"],["sec-u-d65ea0cf27","sec-u-306e7b30f5"],["sec-u-dbeab2f21f","sec-u-2434bb4bfe"],["sec-u-dcfcef48a5","sec-u-6d7defcea5"],["sec-u-eeb8d6a490","sec-u-4f444b2b4b"],["sec-u-eec0c1ab04","sec-u-73377d094d"],["sec-u-f92d037c29","sec-u-f0ea6cbea7"],["sec-u-f98dee47ea","sec-u-691fbc9a46"],["sec-u-fbb2468766","sec-u-6656e613c5"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_en.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

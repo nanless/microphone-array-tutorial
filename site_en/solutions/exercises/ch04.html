@@ -1,0 +1,1323 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="solutions/exercises/ch04" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chapter 4 · DOA Estimation Solutions: Solution. Mic 1 lagging by 3 samples gives tau12=+3/16000=+187.5 mus, and swapping channels flips it to -187.5 mus (+3…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Chapter 4 · DOA Estimation Solutions · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="solutions/exercises/ch04" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 4 · DOA Estimation Solutions</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/solutions/exercises/ch04.html" data-lang-peer="../../../site/solutions/exercises/ch04.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="../index.html">Standalone Solutions & Troubleshooting Library</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a></div>
+<div class="chap"><a href="ch00.html">Chapter 0 · Math Foundations Solutions</a></div>
+<div class="chap"><a href="ch01.html">Chapter 1 · Problem Definition Solutions</a></div>
+<div class="chap"><a href="ch02.html">Chapter 2 · Signal Model Solutions</a></div>
+<div class="chap"><a href="ch03.html">Chapter 3 · Array Geometry Solutions</a></div>
+<div class="chap cur" aria-current="page">Chapter 4 · DOA Estimation Solutions</div>
+<ul>
+<li><a href="ch04.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-a4c6629522">E04-01: Swapping Two Recordings—How Should the Delay Change?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-d18f5826aa">E04-02: Why Can Two Sources Produce Only One Large Eigenvalue?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-f88834539e">E04-03: Can MUSIC Eliminate Ambiguity Caused by Sensor Spacing?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cd80aee5b7">E04-04: How Does Spatial Smoothing Restore a Two-Dimensional Signal Subspace?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-2681568d5e">E04-05: Recomputing MDL and Testing Invalid Inputs</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cac1b3e4d5">E04-06: How Does MDL Behave When Snapshots Truly Decrease?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-052985a23f">E04-07: Computing 4-Mic Subsample Delays and Separating Ideal Phasors from Actual WAVs</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-4b9466439b">E04-08: Independent Replication and Single-Factor Ablation of Two-Source Resolution</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-0d91a44d87">E04-09: Hand-Calculating Least-Squares ESPRIT on Two-Row Subarrays</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-564ae18da8">E04-10: Do More Microphone Pairs Yield Equally Many Independent Delays?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-3cde5119a4">E04-11: Under Known Colored Noise, Is Whitening the Covariance Alone Enough?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-a50f595f9e">E04-12: Are Direct Spatial Summation and the "Nearest Grid Point" the Same Objective?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-bacaf08838">E04-13: Why Do ESPRIT Directions Remain Invariant Under a Change of Subspace Basis?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-3f8b772ae4">E04-14: Gauss–Newton Update on a Square 4-Mic Array and GLS for Correlated TDOAs</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cf16f93214">E04-15: Computing a Local Delay CRLB Once the Full Model Is Specified</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-a42255427e">E04-16: Can Broadband Resolve Two Identical Pure-Tone Delay Candidates?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-9bf84f53b2">E04-17: If Steering Vectors Align Exactly, Does Focused Noise Stay White?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-e6d0c93e49">E04-18: Can Cross-Frequency Averaging After Unitary Focusing Restore Rank 2 for Coherent Sources?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cff9341881">E04-19: Which Roots of the 3-Mic root-MUSIC Polynomial Represent True Directions?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-9c74018d45">E04-20: Coherence Magnitude Equals 1—Why Does the MUSIC Peak Still Deviate from the Direct Path?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-658a3dd834">E04-21: Recovering the Leading CTF Coefficient Ratio via Cross-Relation</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-b67e7866ba">E04-22: How Circular-Array Phase-Mode Transformation Produces Vandermonde ESPRIT</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-ee03c666a1">E04-23: Closed-Form Reverberation Screening via Dual-Mic Direction-Free CDR</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-e0fdebb878">E04-24: Off-Grid Basis Mismatch in $\ell_1$ Sparse DOA and SELD Location-Dependent $F_{20^\circ}$ Coupling</a></li>
+</ul>
+<div class="chap"><a href="ch05.html">Chapter 5 · Beamforming Solutions</a></div>
+<div class="chap"><a href="ch06.html">Chapter 6 · AEC Solutions</a></div>
+<div class="chap"><a href="ch07.html">Chapter 7 · WPE Dereverberation Solutions</a></div>
+<div class="chap"><a href="ch08.html">Chapter 8 · Speech Separation Solutions</a></div>
+<div class="chap"><a href="ch09.html">Chapter 9 · Source Tracking Solutions</a></div>
+<div class="chap"><a href="ch10.html">Chapter 10 · Engineering Practice Solutions</a></div>
+<div class="chap"><a href="ch11.html">Chapter 11 · Selection Guide Solutions</a></div>
+<div class="chap"><a href="ch12.html">Chapter 12 · Acoustic Imaging Solutions</a></div>
+<div class="chap"><a href="ch13.html">Chapter 13 · Distributed Arrays Solutions</a></div>
+<div class="chap"><a href="ch14.html">Chapter 14 · Spatial & Wearable Solutions</a></div>
+<div class="chap"><a href="ch15.html">Chapter 15 · Target Extraction & Diarization Solutions</a></div>
+<div class="chap"><a href="ch16.html">Chapter 16 · Appendix A Solutions</a></div>
+<div class="chap"><a href="ch17.html">Chapter 17 · Appendix B Solutions</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">Advanced Deep Dives & Math Toolbox</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="ch04.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-a4c6629522">E04-01: Swapping Two Recordings—How Should the Delay Change?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-d18f5826aa">E04-02: Why Can Two Sources Produce Only One Large Eigenvalue?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-f88834539e">E04-03: Can MUSIC Eliminate Ambiguity Caused by Sensor Spacing?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cd80aee5b7">E04-04: How Does Spatial Smoothing Restore a Two-Dimensional Signal Subspace?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-2681568d5e">E04-05: Recomputing MDL and Testing Invalid Inputs</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cac1b3e4d5">E04-06: How Does MDL Behave When Snapshots Truly Decrease?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-052985a23f">E04-07: Computing 4-Mic Subsample Delays and Separating Ideal Phasors from Actual WAVs</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-4b9466439b">E04-08: Independent Replication and Single-Factor Ablation of Two-Source Resolution</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-0d91a44d87">E04-09: Hand-Calculating Least-Squares ESPRIT on Two-Row Subarrays</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-564ae18da8">E04-10: Do More Microphone Pairs Yield Equally Many Independent Delays?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-3cde5119a4">E04-11: Under Known Colored Noise, Is Whitening the Covariance Alone Enough?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-a50f595f9e">E04-12: Are Direct Spatial Summation and the "Nearest Grid Point" the Same Objective?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-bacaf08838">E04-13: Why Do ESPRIT Directions Remain Invariant Under a Change of Subspace Basis?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-3f8b772ae4">E04-14: Gauss–Newton Update on a Square 4-Mic Array and GLS for Correlated TDOAs</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cf16f93214">E04-15: Computing a Local Delay CRLB Once the Full Model Is Specified</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-a42255427e">E04-16: Can Broadband Resolve Two Identical Pure-Tone Delay Candidates?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-9bf84f53b2">E04-17: If Steering Vectors Align Exactly, Does Focused Noise Stay White?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-e6d0c93e49">E04-18: Can Cross-Frequency Averaging After Unitary Focusing Restore Rank 2 for Coherent Sources?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-cff9341881">E04-19: Which Roots of the 3-Mic root-MUSIC Polynomial Represent True Directions?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-9c74018d45">E04-20: Coherence Magnitude Equals 1—Why Does the MUSIC Peak Still Deviate from the Direct Path?</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-658a3dd834">E04-21: Recovering the Leading CTF Coefficient Ratio via Cross-Relation</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-b67e7866ba">E04-22: How Circular-Array Phase-Mode Transformation Produces Vandermonde ESPRIT</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-ee03c666a1">E04-23: Closed-Form Reverberation Screening via Dual-Mic Direction-Free CDR</a></li>
+<li>&nbsp;&nbsp;<a href="ch04.html#sec-u-e0fdebb878">E04-24: Off-Grid Basis Mismatch in $\ell_1$ Sparse DOA and SELD Location-Dependent $F_{20^\circ}$ Coupling</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="chapter-4-sound-source-localization-doa--exercise-solutions-e04-01e04-24" class="anchor-alias" aria-hidden="true"></span><span id="chapter-4-sound-source-localization-doa-exercise-solutions-e04-01e04-24" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-baafccb312">Chapter 4: Sound Source Localization (DOA) — Exercise Solutions (E04-01–E04-24)</h1>
+<blockquote>
+<p>This file collects complete derivations, numerical checks, and failure-boundary notes for all <strong>24 exercises</strong> in <a href="../../04_doa-estimation.html">Chapter 4: Sound Source Localization (DOA)</a>. Back to <a href="../index.html">Solutions Volume Index</a> | Open <a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="quick-exercise-index" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2c82aedf10">Quick Exercise Index</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (ID / Topic)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Topic</th>
+<th scope="col">Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E04-01</code></td>
+<td>Swapping Two Recordings—How Should the Delay Change?</td>
+<td><a href="#e04-01">Solution</a> | <a href="../../04_doa-estimation.html#e04-01">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-02</code></td>
+<td>Why Can Two Sources Produce Only One Large Eigenvalue?</td>
+<td><a href="#e04-02">Solution</a> | <a href="../../04_doa-estimation.html#e04-02">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-03</code></td>
+<td>Can MUSIC Eliminate Ambiguity Caused by Sensor Spacing?</td>
+<td><a href="#e04-03">Solution</a> | <a href="../../04_doa-estimation.html#e04-03">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-04</code></td>
+<td>How Does Spatial Smoothing Restore a Two-Dimensional Signal Subspace?</td>
+<td><a href="#e04-04">Solution</a> | <a href="../../04_doa-estimation.html#e04-04">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-05</code></td>
+<td>Recomputing MDL and Testing Invalid Inputs</td>
+<td><a href="#e04-05">Solution</a> | <a href="../../04_doa-estimation.html#e04-05">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-06</code></td>
+<td>How Does MDL Behave When Snapshots Truly Decrease?</td>
+<td><a href="#e04-06">Solution</a> | <a href="../../04_doa-estimation.html#e04-06">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-07</code></td>
+<td>Computing 4-Mic Subsample Delays and Separating Ideal Phasors from Actual WAVs</td>
+<td><a href="#e04-07">Solution</a> | <a href="../../04_doa-estimation.html#e04-07">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-08</code></td>
+<td>Independent Replication and Single-Factor Ablation of Two-Source Resolution</td>
+<td><a href="#e04-08">Solution</a> | <a href="../../04_doa-estimation.html#e04-08">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-09</code></td>
+<td>Hand-Calculating Least-Squares ESPRIT on Two-Row Subarrays</td>
+<td><a href="#e04-09">Solution</a> | <a href="../../04_doa-estimation.html#e04-09">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-10</code></td>
+<td>Do More Microphone Pairs Yield Equally Many Independent Delays?</td>
+<td><a href="#e04-10">Solution</a> | <a href="../../04_doa-estimation.html#e04-10">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-11</code></td>
+<td>Under Known Colored Noise, Is Whitening the Covariance Alone Enough?</td>
+<td><a href="#e04-11">Solution</a> | <a href="../../04_doa-estimation.html#e04-11">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-12</code></td>
+<td>Are Direct Spatial Summation and the "Nearest Grid Point" the Same Objective?</td>
+<td><a href="#e04-12">Solution</a> | <a href="../../04_doa-estimation.html#e04-12">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-13</code></td>
+<td>Why Do ESPRIT Directions Remain Invariant Under a Change of Subspace Basis?</td>
+<td><a href="#e04-13">Solution</a> | <a href="../../04_doa-estimation.html#e04-13">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-14</code></td>
+<td>Gauss–Newton Update on a Square 4-Mic Array and GLS for Correlated TDOAs</td>
+<td><a href="#e04-14">Solution</a> | <a href="../../04_doa-estimation.html#e04-14">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-15</code></td>
+<td>Computing a Local Delay CRLB Once the Full Model Is Specified</td>
+<td><a href="#e04-15">Solution</a> | <a href="../../04_doa-estimation.html#e04-15">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-16</code></td>
+<td>Can Broadband Resolve Two Identical Pure-Tone Delay Candidates?</td>
+<td><a href="#e04-16">Solution</a> | <a href="../../04_doa-estimation.html#e04-16">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-17</code></td>
+<td>If Steering Vectors Align Exactly, Does Focused Noise Stay White?</td>
+<td><a href="#e04-17">Solution</a> | <a href="../../04_doa-estimation.html#e04-17">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-18</code></td>
+<td>Can Cross-Frequency Averaging After Unitary Focusing Restore Rank 2 for Coherent Sources?</td>
+<td><a href="#e04-18">Solution</a> | <a href="../../04_doa-estimation.html#e04-18">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-19</code></td>
+<td>Which Roots of the 3-Mic root-MUSIC Polynomial Represent True Directions?</td>
+<td><a href="#e04-19">Solution</a> | <a href="../../04_doa-estimation.html#e04-19">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-20</code></td>
+<td>Coherence Magnitude Equals 1—Why Does the MUSIC Peak Still Deviate from the Direct Path?</td>
+<td><a href="#e04-20">Solution</a> | <a href="../../04_doa-estimation.html#e04-20">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-21</code></td>
+<td>Recovering the Leading CTF Coefficient Ratio via Cross-Relation</td>
+<td><a href="#e04-21">Solution</a> | <a href="../../04_doa-estimation.html#e04-21">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-22</code></td>
+<td>How Circular-Array Phase-Mode Transformation Produces Vandermonde ESPRIT</td>
+<td><a href="#e04-22">Solution</a> | <a href="../../04_doa-estimation.html#e04-22">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-23</code></td>
+<td>Closed-Form Reverberation Screening via Dual-Mic Direction-Free CDR</td>
+<td><a href="#e04-23">Solution</a> | <a href="../../04_doa-estimation.html#e04-23">Problem</a></td>
+</tr>
+<tr>
+<td><code>E04-24</code></td>
+<td>Off-Grid Basis Mismatch in $\ell_1$ Sparse DOA and SELD Location-Dependent $F_{20^\circ}$ Coupling</td>
+<td><a href="#e04-24">Solution</a> | <a href="../../04_doa-estimation.html#e04-24">Problem</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e04-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e04-01-swapping-two-recordingshow-should-the-delay-change" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a4c6629522">E04-01: Swapping Two Recordings—How Should the Delay Change?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-01">Back to E04-01</a></li>
+</ul>
+<p><strong>Solution.</strong> Mic $1$ lagging by $3$ samples gives $\tau_{12}=+3/16000=+187.5\ \mu\mathrm{s}$, and swapping channels flips it to $-187.5\ \mu\mathrm{s}$ ($+3$ and $-3$ samples), with identical peak locations for impulse and broadband random inputs. An all-zero input carries no cross-spectral energy, so <code>gcc_phat</code> raises an explicit exception rather than reporting $0^\circ$.</p>
+<p>Visible-region check: $187.5\ \mu\mathrm{s}$ corresponds to a path difference of $343\times 187.5\times 10^{-6}\approx 6.43\ \mathrm{cm}$, exceeding $d=4\ \mathrm{cm}$ ($|c\tau_{12}/d|>1$), so no real plane-wave angle exists. See noisy alignment comparisons in <a href="../../research/05_exercises_and_audio.html#41-delay-alignment-and-equal-weight-averaging-main-manifest-5-wavs-e01-01-e01-05-e04-01">Section 4.1 of the Exercises &amp; Audio Manual</a>.</p>
+<p><a id="e04-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e04-02-why-can-two-sources-produce-only-one-large-eigenvalue" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d18f5826aa">E04-02: Why Can Two Sources Produce Only One Large Eigenvalue?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-02">Back to E04-02</a></li>
+</ul>
+<p><strong>Solution.</strong> At half-wavelength spacing, the two steering vectors at $\mp 30^\circ$ are $\vec a_1=[1,-\mathrm{j},-1,+\mathrm{j}]^\top$ and $\vec a_2=[1,+\mathrm{j},-1,-\mathrm{j}]^\top$, each with squared norm $4$ and mutually orthogonal ($\vec a_1^H\vec a_2=0$).</p>
+<p>For uncorrelated sources, $\mathbf R_{xx}=\mathbf A\mathbf A^H$ supports eigenvalue $4$ along each orthogonal steering direction, giving descending eigenvalues $[4,4,0,0]$ (rank $2$). For completely in-phase coherent sources, the observation collapses to a single composite vector $(\vec a_1+\vec a_2)s=[2,0,-2,0]^\top s$, concentrating all squared norm into one dimension with descending eigenvalues $[8,0,0,0]$—two physical sources remain, yet the second-order covariance rank collapses to $1$.</p>
+<p><a id="e04-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e04-03-can-music-eliminate-ambiguity-caused-by-sensor-spacing" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f88834539e">E04-03: Can MUSIC Eliminate Ambiguity Caused by Sensor Spacing?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-03">Back to E04-03</a></li>
+</ul>
+<p><strong>Solution.</strong> At $d=\lambda$, the adjacent inter-element phase shift is $2\pi\sin(\pm 30^\circ)=\pm\pi$, and since $e^{-\mathrm{j}\pi}=e^{+\mathrm{j}\pi}=-1$, both $-30^\circ$ and $+30^\circ$ produce the <strong>exact same steering vector</strong> $[1,-1,1,-1]^\top$. Their noise-subspace projections vanish identically (the code floors denominators at $10^{-15}$, giving $\approx 10^{15}$ at both angles). Super-resolution improves statistical resolution only and cannot eliminate geometric spatial aliasing; disambiguation requires tighter spacing, broadband frequency fusion, or non-uniform geometry.</p>
+<p><a id="e04-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e04-04-how-does-spatial-smoothing-restore-a-two-dimensional-signal-subspace" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cd80aee5b7">E04-04: How Does Spatial Smoothing Restore a Two-Dimensional Signal Subspace?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-04">Back to E04-04</a></li>
+</ul>
+<p><strong>Solution.</strong> From E04-02 the composite vector is $\vec v=[2,0,-2,0]^\top$, giving subarray vectors $\vec u_1=[2,0,-2]^\top$ and $\vec u_2=[0,-2,0]^\top$. Equal-weight averaging yields</p>
+<p>$$\begin{aligned}
+\mathbf R_{\mathrm{sm}}&=\frac{1}{2}\big(\vec u_1\vec u_1^H+\vec u_2\vec u_2^H\big)\\
+&=\begin{bmatrix}2&0&-2\\0&2&0\\-2&0&2\end{bmatrix}.
+\end{aligned}$$</p>
+<p>Testing orthogonal vectors $[1,0,-1]^\top,[0,1,0]^\top,[1,0,1]^\top$ gives descending eigenvalues $[4,2,0]$, successfully restoring a 2D signal subspace and 1D noise subspace at the cost of shrinking effective aperture from $3d$ to $2d$.</p>
+<p>Under Eq. (4-18) FBSS with no splitting ($L=1,P=4$), the conjugate-reversed vector $\mathbf J\vec v^*=[0,-2,0,2]^\top$ is orthogonal to $\vec v$, so $\mathbf R_{\mathrm{fb}}=\frac{1}{2}(\vec v\vec v^H+(\mathbf J\vec v^*)(\mathbf J\vec v^*)^H)$ directly yields descending eigenvalues $[4,4,0,0]$—restoring rank $2$ while keeping the full $3d$ aperture. Note that if relative source phase happens to be $\pi/2$ so $\mathbf J\vec v^*$ aligns with $\vec v$, subarray shifting is still required.</p>
+<p><a id="e04-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e04-05-recomputing-mdl-and-testing-invalid-inputs" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2681568d5e">E04-05: Recomputing MDL and Testing Invalid Inputs</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-05">Back to E04-05</a></li>
+</ul>
+<p><strong>Solution.</strong> The four MDL scores are $171.355476, 86.437847, \mathbf{28.636055}, 34.538776$, selecting $\hat K=2$; for $[1,1,1,1]$, every mismatch term vanishes and the smallest penalty selects $\hat K=0$.</p>
+<p>Any positive scale factor $c>0$ cancels identically inside $a_k/g_k$, leaving both scores and decision invariant; the reference <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/core/doa.py"><code>mdl_source_count</code> function</a> evaluates $\ln a_k-\ln g_k$ in log-domain with max-shift to prevent product underflow at tiny amplitudes. Zero or negative eigenvalues violate the $\sigma^2>0$ likelihood model, so the function raises an explicit error rather than silently altering the spectrum with diagonal loading.</p>
+<p><a id="e04-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e04-06-how-does-mdl-behave-when-snapshots-truly-decrease" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cac1b3e4d5">E04-06: How Does MDL Behave When Snapshots Truly Decrease?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-06">Back to E04-06</a></li>
+</ul>
+<p><strong>Solution.</strong> At $\pm 30^\circ$ on a half-wavelength $4$-mic ULA, both steering vectors have squared norm $4$ and are orthogonal, so independent dual sources have population eigenvalues $[1+4p,1+4p,1,1]$; in-phase coherent sources collapse to rank $1$ with squared norm $8$, yielding $[9,1,1,1]$. Outcomes over $200$ trials (with two-sided $95\%$ Wilson intervals):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Regime / Population Eigenvalues (descending))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Regime</th>
+<th scope="col" style="text-align: right;">$N$</th>
+<th scope="col">Population Eigenvalues (descending)</th>
+<th scope="col">Counts of Output $[0,1,2,3]$ in 200 Trials</th>
+<th scope="col">Match Rate to Physical Count; 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent dual sources, $p=1$</td>
+<td style="text-align: right;">$100$</td>
+<td>$[5,5,1,1]$</td>
+<td>$[0,0,200,0]$</td>
+<td>100.0%; [98.1%, 100.0%]</td>
+</tr>
+<tr>
+<td>Independent dual sources, $p=1$</td>
+<td style="text-align: right;">$16$</td>
+<td>$[5,5,1,1]$</td>
+<td>$[4,19,163,14]$</td>
+<td>81.5%; [75.5%, 86.3%]</td>
+</tr>
+<tr>
+<td>Independent dual sources, $p=0.1$</td>
+<td style="text-align: right;">$100$</td>
+<td>$[1.4,1.4,1,1]$</td>
+<td>$[199,1,0,0]$</td>
+<td>0.0%; [0.0%, 1.9%]</td>
+</tr>
+<tr>
+<td>Independent dual sources, $p=0.1$</td>
+<td style="text-align: right;">$16$</td>
+<td>$[1.4,1.4,1,1]$</td>
+<td>$[192,7,1,0]$</td>
+<td>0.5%; [0.1%, 2.8%]</td>
+</tr>
+<tr>
+<td>Fully coherent dual sources, $p=1$</td>
+<td style="text-align: right;">$100$</td>
+<td>$[9,1,1,1]$</td>
+<td>$[0,199,1,0]$</td>
+<td>0.5%; [0.1%, 2.8%]</td>
+</tr>
+<tr>
+<td>Sourceless, spatially white noise</td>
+<td style="text-align: right;">$100$</td>
+<td>$[1,1,1,1]$</td>
+<td>$[200,0,0,0]$</td>
+<td>100.0%; [98.1%, 100.0%]</td>
+</tr>
+<tr>
+<td>Sourceless, spatially colored noise</td>
+<td style="text-align: right;">$100$</td>
+<td>$[9,4,1,1]$</td>
+<td>$[0,0,200,0]$</td>
+<td>0.0%; [0.0%, 1.9%]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four distinct mechanisms emerge. (i) Cutting snapshots from $100$ to $16$ increases sample-eigenvalue scatter, causing $23$ misses and $14$ overestimates. (ii) At low power $p=0.1$, likelihood gains fall below the $\ln N$ penalty, so nearly all trials output $0$. (iii) Coherent dual sources genuinely have signal-subspace rank $1$, which MDL reports accurately ($199/200$). (iv) Sourceless colored noise breaks the flat-tail assumption and triggers $200/200$ false detections of $2$ sources.</p>
+<p><a id="e04-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e04-07-computing-4-mic-subsample-delays-and-separating-ideal-phasors-from-actual-wavs" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-052985a23f">E04-07: Computing 4-Mic Subsample Delays and Separating Ideal Phasors from Actual WAVs</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-07">Back to E04-07</a></li>
+</ul>
+<p><strong>Solution.</strong> At $f=2298\ \mathrm{Hz}$, inter-element phase shift is $\Delta\psi=2\pi f\Delta\tau\approx 0.84191\ \mathrm{rad}$. Equal-weight unaligned averaging has phasor magnitude $\frac{1}{4}|\sum_{m=0}^3 e^{\mathrm{j}m\Delta\psi}|\approx 0.607893$, a loss of $20\log_{10}(0.607893)\approx -4.32345\ \mathrm{dB}$, whereas exact alignment restores $1$ ($0\ \mathrm{dB}$).</p>
+<p>On the $31360$-sample steady-state slice (16-bit WAV decoded by dividing by $32768$, with no gain or shift fitting), MSE relative to the noiseless reference drops from $0.004222704806$ (unaligned) to $0.000082220157$ (geometrically aligned)—over an order-of-magnitude error-power reduction. Residual error includes broadband content, linear-interpolation droop, white noise, and quantization; see <a href="../../research/05_exercises_and_audio.html#71-four-mic-fractional-alignment-and-pure-tone-vs-broadband-disambiguation-main-manifest-6-wavs-e04-07-e04-16">Section 7.1 of the Exercises &amp; Audio Manual</a>.</p>
+<p><strong>Steer delay-and-sum with the estimated direction</strong>. Assume that the microphone coordinates are known and the source direction is unknown. Feed the four-channel WAV to the SRP-PHAT scan from §4.3 using complete $256$-sample Hann windows within <code>[320,16000)</code> with a hop of $64$ samples, scanning $-90^\circ$ to $+90^\circ$ in $1^\circ$ steps over $375$–$3000\ \mathrm{Hz}$. Substitute the peak angle into §4.2's propagation formula: for arrival delay $\hat\tau_m$ at microphone $m$ relative to Mic $1$, read $x_m[n+f_s\hat\tau_m]$ by linear interpolation and average all four channels ($\hat\tau_m\lt 0$ means channel $m$ heard the source earlier, so pick an earlier sample from it).</p>
+<p>Score the waveform over the $15360$ later samples in <code>[16320,31680)</code> using the clean reference only for evaluation. The scan covers $242$ frames and peaks at $+30^\circ$, with Mic $4$ arriving about $2.799$ samples ahead of Mic $1$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Output / Mean-square error)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Output</th>
+<th scope="col" style="text-align: right;">Mean-square error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average after aligning for the estimated $+30^\circ$</td>
+<td style="text-align: right;">$8.13\times10^{-5}$</td>
+</tr>
+<tr>
+<td>Mic 1 alone</td>
+<td style="text-align: right;">$4.01\times10^{-4}$</td>
+</tr>
+<tr>
+<td>Average without alignment</td>
+<td style="text-align: right;">$4.30\times10^{-3}$</td>
+</tr>
+<tr>
+<td>Average after aligning for the reversed angle, $-30^\circ$</td>
+<td style="text-align: right;">$9.55\times10^{-3}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run the command below from the repository root and inspect <code>E04-07</code> → <code>scan_then_align</code>; <a href="../../05_beamforming.html#sec-5-2">Chapter 5 §5.2</a> derives the same delay compensation and averaging in the frequency domain:</p>
+<pre><code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_spatial
+</code></pre>
+<p><a id="e04-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e04-08-independent-replication-and-single-factor-ablation-of-two-source-resolution" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4b9466439b">E04-08: Independent Replication and Single-Factor Ablation of Two-Source Resolution</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-08">Back to E04-08</a></li>
+</ul>
+<p><strong>Solution.</strong> Two independent unit-power sources have combined power $1+1=2$, and $20\ \mathrm{dB}$ is linear ratio $100$, giving single-mic noise variance $2/100=0.02$. Scoring $99/200$ yields an observed success rate of $49.5\%$ (keeping all $101$ failures in the denominator), with two-sided $95\%$ Wilson interval $[42.6\%,56.4\%]$. Varying only snapshot count or only SNR isolates whether $8^\circ$ resolution recovery stems from reduced sample-covariance variance or a widened signal-to-noise eigen-gap.</p>
+<p><a id="e04-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e04-09-hand-calculating-least-squares-esprit-on-two-row-subarrays" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0d91a44d87">E04-09: Hand-Calculating Least-Squares ESPRIT on Two-Row Subarrays</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-09">Back to E04-09</a></li>
+</ul>
+<p><strong>Solution.</strong> In both cases $\vec e_1=[1,\mathrm{j}]^\top$, so $\vec e_1^H\vec e_1=2$.</p>
+<ul>
+<li><strong>Ideal unperturbed vector</strong>: $\vec e_1^H\vec e_2=\mathrm{j}+(-\mathrm{j})(-1)=2\mathrm{j}$, yielding $\hat\zeta_1=\hat\Psi=+\mathrm{j}$, zero residual, and by Eq. (4-21) $\hat\theta=\arcsin((\pi/2)/\pi)=30^\circ$;</li>
+<li><strong>Perturbed third entry</strong>: $\vec e_1^H\vec e_2=\mathrm{j}-\mathrm{j}(-0.9+0.1\mathrm{j})=0.1+1.9\mathrm{j}$, so $\hat\zeta_1=\hat\Psi=0.05+0.95\mathrm{j}$. The residual is $\vec r=\vec e_2-\vec e_1\hat\Psi=[-0.05+0.05\mathrm{j},\,0.05+0.05\mathrm{j}]^\top$ with norm $\sqrt{4\times 0.0025}=0.1$; the phase $\operatorname{atan2}(0.95,0.05)\approx 86.987^\circ$ inverts to $\arcsin(86.987^\circ/180^\circ)\approx 28.90^\circ$.</li>
+</ul>
+<p>Under perturbation $|\hat\zeta_1|=|\hat\Psi|\ne 1$; swapping the subarrays to solve $\vec e_2^+\vec e_1$ changes the denominator to $\vec e_2^H\vec e_2=1.82$ (no longer the exact conjugate of $\hat\Psi$), though its argument negates cleanly so flipping the sign in Eq. (4-21) restores consistency.</p>
+<p><a id="e04-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e04-10-do-more-microphone-pairs-yield-equally-many-independent-delays" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-564ae18da8">E04-10: Do More Microphone Pairs Yield Equally Many Independent Delays?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-10">Back to E04-10</a></li>
+</ul>
+<p><strong>Solution.</strong> True single-source delays around the triangle satisfy $(t_1-t_2)+(t_2-t_3)+(t_3-t_1)=0$, whereas the measurements sum to $30+20-40=+10\ \mu\mathrm{s}\ne 0$ (closure residual $10\ \mu\mathrm{s}$). Minimizing $d_1^2+d_2^2+d_3^2$ subject to $d_1+d_2+d_3=-10\ \mu\mathrm{s}$ by Cauchy–Schwarz splits the correction equally as $d_1=d_2=d_3=-10/3\ \mu\mathrm{s}$, projecting to $[26.6667,\,16.6667,\,-43.3333]^\top\ \mu\mathrm{s}$.</p>
+<p>Differencing against common reference Mic $1$ gives $e_{21}=e_2-e_1$ and $e_{31}=e_3-e_1$, each with variance $200\ \mu\mathrm{s}^2$ and cross-covariance $\mathbb{E}[e_{21}e_{31}]=\mathbb{E}[e_1^2]=100\ \mu\mathrm{s}^2$, yielding correlation coefficient $100/200=0.5$. In general, $M$ sensors form $M(M-1)/2$ pairs yet only $M-1$ independent single-source delay DOFs (<a href="https://publications.idiap.ch/downloads/papers/2015/Velasco_IEEE_2015.pdf">Velasco et al., 2015, §IV</a>).</p>
+<p><a id="e04-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e04-11-under-known-colored-noise-is-whitening-the-covariance-alone-enough" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3cde5119a4">E04-11: Under Known Colored Noise, Is Whitening the Covariance Alone Enough?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-11">Back to E04-11</a></li>
+</ul>
+<p><strong>Solution.</strong> $\mathbf R_{nn}$ has eigenvalue $1+9\times 3=28$ along $\vec b$, and $\mathbf R_{xx}$ has descending eigenvalues $\approx[28.369317,\,3.630683,\,1]$, so plain MUSIC is dominated by the $30^\circ$ interferer. Form the Hermitian whitening matrix $\mathbf W=\mathbf R_{nn}^{-1/2}=\mathbf I_3+(1/\sqrt{28}-1)\vec b\vec b^H/3$ (with $q=(1-1/\sqrt{28})/3\approx 0.270339$) and transform both covariance and candidate steering vectors:</p>
+<p>$$\begin{aligned}
+\mathbf W\mathbf R_{nn}\mathbf W^H&=\mathbf I_3,\\
+\mathbf R'_{xx}&=\mathbf W\mathbf R_{xx}\mathbf W^H=(\mathbf W\vec a)(\mathbf W\vec a)^H+\mathbf I_3,\\
+\vec a'(\theta)&=\mathbf W\vec a(\theta),\\
+P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
+\end{aligned}\tag{4-32}$$</p>
+<p>After whitening, the target direction becomes $\mathbf W\vec a=[1+\mathrm{j}q,\,1-q,\,1-\mathrm{j}q]^\top$ (squared norm $75/28$; $\mathbf R'_{xx}$ eigenvalues $[103/28\approx 3.678571,\,1,\,1]$), no longer $[1,1,1]^\top$. Comparing the three pipelines:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Pipeline / Eigendecomposed Matrix)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Pipeline</th>
+<th scope="col">Eigendecomposed Matrix</th>
+<th scope="col">Test Steering Vector</th>
+<th scope="col" style="text-align: right;">Global Peak Angle</th>
+<th scope="col" style="text-align: right;">Unclipped Peak Denominator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chain 1: Plain MUSIC (wrong white-noise assumption)</td>
+<td>$\mathbf R_{xx}$</td>
+<td>$\vec a(\theta)$</td>
+<td style="text-align: right;">$29.1^\circ$</td>
+<td style="text-align: right;">$\approx 0.001054$</td>
+</tr>
+<tr>
+<td>Chain 2: Whiten covariance only, keep raw steering</td>
+<td>$\mathbf R'_{xx}$</td>
+<td>$\vec a(\theta)$</td>
+<td style="text-align: right;">$-4.8^\circ$</td>
+<td style="text-align: right;">$\approx 0.070026$</td>
+</tr>
+<tr>
+<td>Chain 3: Jointly whiten covariance and steering</td>
+<td>$\mathbf R'_{xx}$</td>
+<td>$\mathbf W\vec a(\theta)$</td>
+<td style="text-align: right;"><strong>$0.0^\circ$</strong></td>
+<td style="text-align: right;">Exact $0$ (float $\lt 10^{-24}$)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whitening the covariance while testing unwhitened steering vectors $\vec a(\theta)$ introduces a $-4.8^\circ$ systematic bias; only joint left-multiplication by $\mathbf W$ recovers $0.0^\circ$ (with $\mathbf R_{nn}$ estimated from noise-only segments).</p>
+<p><a id="e04-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e04-12-are-direct-spatial-summation-and-the-nearest-grid-point-the-same-objective" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a50f595f9e">E04-12: Are Direct Spatial Summation and the "Nearest Grid Point" the Same Objective?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-12">Back to E04-12</a></li>
+</ul>
+<p><strong>Solution.</strong> (i) Averaging unit-modulus phase-compensated real parts across the two frequencies gives:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Candidate Angle / Delay Error)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Candidate Angle</th>
+<th scope="col" style="text-align: right;">Delay Error $\tau(\theta)-\tau_{12}$</th>
+<th scope="col" style="text-align: right;">$1000\ \mathrm{Hz}$ Real Part</th>
+<th scope="col" style="text-align: right;">$2000\ \mathrm{Hz}$ Real Part</th>
+<th scope="col" style="text-align: right;">Eq. (4-7) Mean Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$-30^\circ$</td>
+<td style="text-align: right;">$-250\ \mu\mathrm{s}$</td>
+<td style="text-align: right;">$\cos(-\pi/2)=0$</td>
+<td style="text-align: right;">$\cos(-\pi)=-1$</td>
+<td style="text-align: right;">$-0.5$</td>
+</tr>
+<tr>
+<td>$0^\circ$</td>
+<td style="text-align: right;">$-125\ \mu\mathrm{s}$</td>
+<td style="text-align: right;">$\cos(-\pi/4)=\sqrt2/2$</td>
+<td style="text-align: right;">$\cos(-\pi/2)=0$</td>
+<td style="text-align: right;">$\sqrt2/4\approx 0.353553$</td>
+</tr>
+<tr>
+<td>$30^\circ$</td>
+<td style="text-align: right;">$0\ \mu\mathrm{s}$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;"><strong>$1.0$</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>(ii) On Figure 14's grid, the true source lies off-grid: the <strong>highest-scoring SRP node</strong> sits at $(5.56741573,\,3.83880597)\ \mathrm{m}$ (score $0.981787$, Euclidean distance $0.07779\ \mathrm{m}$), whereas the <strong>Euclidean nearest node</strong> sits to its left at $(5.48314607,\,3.83880597)\ \mathrm{m}$ (distance only $0.04231\ \mathrm{m}$, yet score drops to $0.918963$). Because the geometric Jacobian is insensitive radially and sensitive tangentially, shifting outward along range perturbs TDOAs far less than a slight tangential offset—"best TDOA match" and "nearest Euclidean node" are distinct objectives.</p>
+<p><a id="e04-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e04-13-why-do-esprit-directions-remain-invariant-under-a-change-of-subspace-basis" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bacaf08838">E04-13: Why Do ESPRIT Directions Remain Invariant Under a Change of Subspace Basis?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-13">Back to E04-13</a></li>
+</ul>
+<p><strong>Solution.</strong> With $\mathbf T^{-1}=\begin{bmatrix}1&-1\\0&1\end{bmatrix}$, similarity transformation yields the upper-triangular non-unitary operator</p>
+<p>$$\boldsymbol\Psi=\mathbf T^{-1}\mathbf D\mathbf T=\begin{bmatrix}-\mathrm{j}&-2\mathrm{j}\\0&+\mathrm{j}\end{bmatrix}.$$</p>
+<p>Though non-unitary, its diagonal eigenvalues remain exactly $-\mathrm{j},+\mathrm{j}$, inverting via Eq. (4-21) to $-30^\circ,+30^\circ$. Multiplying only the second subarray by an extra phase $\mathrm{j}$ (breaking shared $\mathbf T$) alters the $+30^\circ$ shift factor to $\mathrm{j}^2=-1$, jumping the angle erroneously to $\pm 90^\circ$.</p>
+<p>At $d=\lambda$ and true $40^\circ$, inter-element phase $2\pi\sin 40^\circ>\pi$ wraps modulo $2\pi$, folding Eq. (4-21) onto the aliased angle $\theta_{\mathrm{principal}}=\arcsin(\sin 40^\circ-1)\approx -20.929098^\circ$—a geometric alias invisible to matrix condition numbers that must be prevented at array-design time.</p>
+<p><a id="e04-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e04-14-gaussnewton-update-on-a-square-4-mic-array-and-gls-for-correlated-tdoas" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3f8b772ae4">E04-14: Gauss–Newton Update on a Square 4-Mic Array and GLS for Correlated TDOAs</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-14">Back to E04-14</a></li>
+</ul>
+<p><strong>Solution.</strong> At center $\vec p_0=(0.5,0.5)\ \mathrm{m}$, the four unit line-of-sight vectors are $[\pm 1,\pm 1]^\top/\sqrt 2$, yielding Jacobian $\mathbf J=-\sqrt 2\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix}$ from Eq. (4-11) and normal matrix $\mathbf J^\top\mathbf J=\begin{bmatrix}4&2\\2&4\end{bmatrix}$.</p>
+<ol>
+<li><strong>One-step Gauss–Newton</strong>: True range differences are $\vec z\approx[0.11572867,-0.30622577,-0.13540538]^\top\ \mathrm{m}$ (initial residual norm $0.35426257\ \mathrm{m}$), yielding $\Delta\vec p=(\mathbf J^\top\mathbf J)^{-1}\mathbf J^\top\vec z\approx[-0.09481777,\,0.20354908]^\top\ \mathrm{m}$ and $\vec p_1\approx(0.40518223,0.70354908)\ \mathrm{m}$, reducing the nonlinear residual norm to $0.01392751\ \mathrm{m}$.</li>
+<li><strong>Correlated-error GLS and Gauss–Markov optimality</strong>: Using $\mathbf C^{-1}=\sigma^{-2}(\mathbf I_3-\tfrac{1}{4}\vec 1\vec 1^\top)$ and information matrix $\mathbf H=\mathbf J^\top\mathbf C^{-1}\mathbf J$, the closed-form GLS gain and population covariance are</li>
+</ol>
+<p>$$\begin{aligned}
+\mathbf G&=\mathbf H^{-1}\mathbf J^\top\mathbf C^{-1}\\
+&=\frac{1}{\sqrt 2}\begin{bmatrix}-1/2&1/2&-1/2\\1/2&-1/2&-1/2\end{bmatrix},\\
+\widehat{\Delta\vec p}_{\mathrm{GLS}}&=\mathbf G\vec z,\qquad
+\mathbf V_{\mathrm{GLS}}=\mathbf H^{-1}=\frac{\sigma^2}{2}\mathbf I_2.
+\end{aligned}\tag{4-33}$$</p>
+<p>Comparing against the unweighted gain matrix</p>
+<p>$$\begin{aligned}
+\mathbf L&=(\mathbf J^\top\mathbf J)^{-1}\mathbf J^\top\\
+&=\frac{1}{\sqrt 2}\begin{bmatrix}-2/3&1/3&-1/3\\1/3&-2/3&-1/3\end{bmatrix}
+\end{aligned}$$</p>
+<p>evaluated on $\vec z$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Estimator / Updated Coordinate)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Estimator</th>
+<th scope="col" style="text-align: right;">$\Delta p_x\ (\mathrm{m})$</th>
+<th scope="col" style="text-align: right;">$\Delta p_y\ (\mathrm{m})$</th>
+<th scope="col">Updated Coordinate $(\mathrm{m})$</th>
+<th scope="col" style="text-align: right;">Single-Sample Squared Error $(\mathrm{m}^2)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unweighted LS</td>
+<td style="text-align: right;">$-0.018856181$</td>
+<td style="text-align: right;">$+0.002357023$</td>
+<td>$(0.481143819,\,0.502357023)$</td>
+<td style="text-align: right;">$0.000361111$</td>
+</tr>
+<tr>
+<td>Weighted GLS</td>
+<td style="text-align: right;">$-0.021213203$</td>
+<td style="text-align: right;">$0.000000000$</td>
+<td>$(0.478786797,\,0.500000000)$</td>
+<td style="text-align: right;">$0.000450000$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Although GLS has slightly larger squared error on this particular realization, the population covariance difference satisfies</p>
+<p>$$\operatorname{Cov}_{\mathrm{LS}}-\operatorname{Cov}_{\mathrm{GLS}}
+=\frac{\sigma^2}{18}\begin{bmatrix}1&1\\1&1\end{bmatrix}\succeq\mathbf 0,$$</p>
+<p>proving that GLS achieves strictly smaller long-run variance—do not judge Gauss–Markov statistical optimality from a single draw.</p>
+<p><a id="e04-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e04-15-computing-a-local-delay-crlb-once-the-full-model-is-specified" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cf16f93214">E04-15: Computing a Local Delay CRLB Once the Full Model Is Specified</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-15">Back to E04-15</a></li>
+</ul>
+<p><strong>Solution.</strong> Differentiating the log-likelihood $\ell(\tau)=-\frac{1}{2\sigma^2}\sum_{n=0}^7(y[n]-s[n;\tau])^2$ and taking the squared expectation gives Fisher information and local CRLB:</p>
+<p>$$\begin{aligned}
+\mathcal I(\tau)&=\frac{1}{\sigma^2}\sum_{n=0}^7\big(s'[n;\tau]\big)^2,\\
+\operatorname{var}(\hat\tau)&\ge\mathcal I(\tau)^{-1}.
+\end{aligned}\tag{4-34}$$</p>
+<p>At $\tau_0=0$, $s'[n;0]=2\pi(1000)\sin(\pi n/4)$; since $\sum_{n=0}^7\sin^2(\pi n/4)=4$, we obtain $\mathcal I(0)=4(2000\pi)^2/0.01\approx 1.579136704\times 10^{10}\ \mathrm{s}^{-2}$, local variance lower bound $\approx 6.332574\times 10^{-11}\ \mathrm{s}^2$, and local standard-deviation lower bound $\approx 7.957747\ \mu\mathrm{s}$. Distinguish local from global: a $1000\ \mathrm{Hz}$ cosine repeats identically every $1\ \mathrm{ms}$, so the CRLB characterizes only local curvature at the true peak and does not eliminate global periodic ambiguity.</p>
+<p><a id="e04-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e04-16-can-broadband-resolve-two-identical-pure-tone-delay-candidates" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a42255427e">E04-16: Can Broadband Resolve Two Identical Pure-Tone Delay Candidates?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-16">Back to E04-16</a></li>
+</ul>
+<p><strong>Solution.</strong> At $16\ \mathrm{kHz}$, a $2\ \mathrm{kHz}$ tone has an exact period of $8$ samples, so $l=-6$ differs from true $l=+2$ by one full cycle ($2\pi$ phase) and both candidates score $1$ on the pure tone.</p>
+<p>On the broadband multi-sine, all $365$ bins sum coherently to $+1$ at $l=+2$, whereas at the $8$-sample-shifted candidate $l=-6$ they cancel across $\cos(2\pi k/128)$, dropping consistently to $-0.044266776$ in both float and 16-bit WAV readback and eliminating single-frequency cycle ambiguity. See <a href="../../research/05_exercises_and_audio.html#71-four-mic-fractional-alignment-and-pure-tone-vs-broadband-disambiguation-main-manifest-6-wavs-e04-07-e04-16">Section 7.1 of the Exercises &amp; Audio Manual</a>.</p>
+<p><a id="e04-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e04-17-if-steering-vectors-align-exactly-does-focused-noise-stay-white" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9bf84f53b2">E04-17: If Steering Vectors Align Exactly, Does Focused Noise Stay White?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-17">Back to E04-17</a></li>
+</ul>
+<p><strong>Solution.</strong> Direct check confirms $\mathbf T_2\vec a=[1,1]^\top=\vec a$ (signal steering preserved identically), yet along the orthogonal direction $\vec q=[1,-1]^\top$ we get $\mathbf T_2\vec q=3\vec q$ ($9\times$ noise power gain). Substituting into Eq. (4-24) gives</p>
+<p>$$\begin{aligned}
+\mathbf R_{nn,f}&=\frac{1}{2}(\mathbf I_2+\mathbf T_2\mathbf T_2^H)=\begin{bmatrix}3&-2\\-2&3\end{bmatrix},\\
+\mathbf R_{xx,f}&=\vec a\vec a^H+\mathbf R_{nn,f}=\begin{bmatrix}4&-1\\-1&4\end{bmatrix}.
+\end{aligned}$$</p>
+<p>Checking $\mathbf R_{xx,f}\vec q=5\vec q$ versus $\mathbf R_{xx,f}\vec a=3\vec a$: the largest eigenvalue $5$ comes from the pure-noise orthogonal axis amplified by non-unitary focusing, inverting the signal and noise axes in plain MUSIC.</p>
+<p>Setting orthogonal projectors $\mathbf P_a=\vec a\vec a^H/2$, $\mathbf P_q=\vec q\vec q^H/2$, and joint whitening matrix $\mathbf W=\mathbf P_a+\frac{1}{\sqrt 5}\mathbf P_q$ verifies $\mathbf W\mathbf R_{nn,f}\mathbf W^H=\mathbf I_2$ and $\mathbf W\mathbf R_{xx,f}\mathbf W^H=\vec a\vec a^H+\mathbf I_2$, restoring descending eigenvalues $[3,1]$ along $\vec a,\vec q$ in exact match with Figure 48.</p>
+<p><a id="e04-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e04-18-can-cross-frequency-averaging-after-unitary-focusing-restore-rank-2-for-coherent-sources" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e6d0c93e49">E04-18: Can Cross-Frequency Averaging After Unitary Focusing Restore Rank 2 for Coherent Sources?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-18">Back to E04-18</a></li>
+</ul>
+<p><strong>Solution.</strong> The $4$-sample delay yields complex source ratios $q_1=-\mathrm{j}$ at $1\ \mathrm{kHz}$ and $q_3=+\mathrm{j}$ at $3\ \mathrm{kHz}$. Denoting $1\ \mathrm{kHz}$ steering vectors $\vec a_-=[1,-\mathrm{j},-1,+\mathrm{j}]^\top$ and $\vec a_+=\vec a_-^*$, the two steering vectors swap at $3\ \mathrm{kHz}$, so received phasors obey $\vec v_1=\vec a_--\mathrm{j}\vec a_+$ and $\vec v_3=\vec a_++\mathrm{j}\vec a_-=+\mathrm{j}\vec v_1$.</p>
+<p>Unfocused averaging sums identical rank-$1$ outer products, keeping descending eigenvalues $[8,0,0,0]$ (rank $1$). Applying unitary permutation $\mathbf P$ with $\mathbf P\vec a_\pm=\vec a_\mp$ gives $\vec v_3'=\mathbf P\vec v_3=\vec a_-+\mathrm{j}\vec a_+$ (orthogonal to $\vec v_1$), canceling off-diagonal coherence identically upon cross-frequency averaging:</p>
+<p>$$\begin{aligned}
+\overline{\mathbf R}_{ss}&=\tfrac12(\mathbf R_{ss,1}+\mathbf R_{ss,3})=\mathbf I_2,\\
+\mathbf R_{xx,\mathrm{avg}}&=\tfrac12\big(\vec v_1\vec v_1^H+\vec v_3'(\vec v_3')^H\big)\\
+&=\mathbf A_1\mathbf A_1^H,
+\end{aligned}\tag{4-35}$$</p>
+<p>restoring descending eigenvalues $[4,4,0,0]$ (rank $2$). Least-squares phasor projection on the $27200$-sample steady-state window confirms (full parameters in the <a href="../../../site/focus_audio/MANIFEST.json">dedicated focus-audio manifest</a>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Audio File and Window / Float Waveform Positive Eigenvalues)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Audio File and Window</th>
+<th scope="col">Float Waveform Positive Eigenvalues</th>
+<th scope="col">16-Bit WAV Readback Positive Eigenvalues</th>
+<th scope="col" style="text-align: right;">Numerical Rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw 4-channel, steady-state two-frequency average</td>
+<td>$8.000000000$</td>
+<td>$8.000267686$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<td>Known-component unitary focused 4-channel, same window</td>
+<td>$4.000000000,\ 4.000000000$</td>
+<td>$4.000133843,\ 4.000283980$</td>
+<td style="text-align: right;">$2$</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e04-19"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="e04-19-which-roots-of-the-3-mic-root-music-polynomial-represent-true-directions" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cff9341881">E04-19: Which Roots of the 3-Mic root-MUSIC Polynomial Represent True Directions?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-19">Back to E04-19</a></li>
+</ul>
+<p><strong>Solution.</strong> Diagonal sums give $c_0=2$, $c_{\pm 1}=-2/3$, and $c_{\pm 2}=-1/3$; multiplying through by $z^2$ factors cleanly as</p>
+<p>$$p(z)=\sum_{r=-2}^2 c_r z^{r+2}=-\frac{1}{3}(z-1)^2(z^2+4z+1).\tag{4-36}$$</p>
+<p>The four roots are the unit-circle double root $z_{1,2}=1$ plus the reciprocal real pair $z_{3,4}=-2\pm\sqrt 3$ ($\approx -0.267949$ and $-3.732051$). Given $K=1$, selecting the root in $|z|\le 1$ closest to the unit circle picks $z=1\Rightarrow\hat\theta=\arcsin(0/\pi)=0^\circ$, whereas the interior real root $-2+\sqrt 3\approx -0.268$ lies far off the unit circle and is an extraneous algebraic root from the $M-K=2$ noise DOFs—do not mistake it for a second source (floating-point root finders perturb exact double roots by $\sim 10^{-8}$, so verify residuals by back-substitution).</p>
+<p><a id="e04-20"></a></p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e04-20-coherence-magnitude-equals-1why-does-the-music-peak-still-deviate-from-the-direct-path" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9c74018d45">E04-20: Coherence Magnitude Equals 1—Why Does the MUSIC Peak Still Deviate from the Direct Path?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-20">Back to E04-20</a></li>
+</ul>
+<p><strong>Solution.</strong> The noiseless covariance $\mathbf R_{xx,0}=\vec v\vec v^H=\begin{bmatrix}4&2-2\mathrm{j}\\2+2\mathrm{j}&2\end{bmatrix}$ has strict rank $1$ (eigenvalues $[6,0]$) and unit coherence magnitude $\gamma_{12}=\sqrt 8/\sqrt 8=1$; adding virtual $0.1\mathbf I_2$ white noise gives descending eigenvalues $[6.1,\,0.1]$ with eigenvalue ratio $61$. Writing $\psi=\pi\sin\theta$, the single-source noise projector $\mathbf Q=\mathbf I_2-\vec v\vec v^H/6$ yields denominator and peak pseudospectrum:</p>
+<p>$$\begin{aligned}
+E(\psi)&=\vec a^H(\theta)\mathbf Q\vec a(\theta)=1-\tfrac{2\sqrt 2}{3}\cos(\psi-\pi/4),\\
+E_{\min}&=1-\tfrac{2\sqrt 2}{3}\approx 0.057191,\qquad
+P_{\max}=9+6\sqrt 2\approx 17.485281.
+\end{aligned}\tag{4-37}$$</p>
+<p>The minimum lands at $\psi=\pi/4\Rightarrow\hat\theta=\arcsin(1/4)\approx 14.477512^\circ$ (pseudospectrum $17.49$), while true $0^\circ$ and $30^\circ$ both score just $3.0$. Because two-path interference bends the channel amplitude ratio to $1/\sqrt 2\ne 1$ off the constant-modulus plane-wave manifold, the peak is finite and pulled away from the direct path—proving that single-frequency "rank $1$ and coherence $1$" does not rule out strong early reflections (also distinguish rank-$1$ single-frequency complex phasor covariance from rank-$2$ real time-domain cosine second moments).</p>
+<p><a id="e04-21"></a></p>
+<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="e04-21-recovering-the-leading-ctf-coefficient-ratio-via-cross-relation" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-658a3dd834">E04-21: Recovering the Leading CTF Coefficient Ratio via Cross-Relation</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-21">Back to E04-21</a></li>
+</ul>
+<p><strong>Solution.</strong> Retaining full tail frame $p=4$, the five frames are $x=[1,1/2,0,1,1/2]$ and $y=[1+\mathrm{j},1/4-\mathrm{j}/2,0,1+\mathrm{j},1/4-\mathrm{j}/2]$. Stacking $p=1,2,3$ forms a full-rank linear system ($\det\mathbf Z=-1/4-\mathrm{j}\ne 0$, condition number $\approx 3.340248$):</p>
+<p>$$\begin{aligned}
+\mathbf Z&=\begin{bmatrix}\tfrac12&1&1+\mathrm{j}\\0&\tfrac12&\tfrac14-\tfrac12\mathrm{j}\\1&0&0\end{bmatrix},\\
+\vec y&=\begin{bmatrix}\tfrac14-\tfrac12\mathrm{j}\\0\\1+\mathrm{j}\end{bmatrix},\qquad
+\mathbf Z\vec g=\vec y.
+\end{aligned}\tag{4-38}$$</p>
+<p>Row $3$ directly gives the direct-path ratio $g_0=1+\mathrm{j}$ (exact phase $45^\circ$), and back-substitution recovers $g_2=-1/2$ and $g_1=1/4-\mathrm{j}/2$, cleanly separating the reflection tap. By contrast, the overall two-tap ratio $B(\pi/2)/A(\pi/2)=[(1+\mathrm{j})+(1/4-\mathrm{j}/2)(-\mathrm{j})]/[1-\mathrm{j}/2]=0.1+0.8\mathrm{j}$ shifts phase to $82.875^\circ$.</p>
+<p>If the source degenerates to a stationary constant-envelope exponential $s_p=e^{+\mathrm{j}\omega p}$, adjacent frames are proportional and the design matrix has rank $1$ regardless of frame count—showing that a stationary single exponential lacks sufficient excitation. Full column rank of the observation design, rather than mandatory amplitude-envelope variation, is the required condition.</p>
+<p><a id="e04-22"></a></p>
+<span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="e04-22-how-circular-array-phase-mode-transformation-produces-vandermonde-esprit" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b67e7866ba">E04-22: How Circular-Array Phase-Mode Transformation Produces Vandermonde ESPRIT</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-22">Back to E04-22</a></li>
+</ul>
+<p><strong>Solution.</strong> Power series give $J_0(1)\approx 0.765198$ and $J_1(1)\approx 0.440051$, so $w_0=1/J_0(1)\approx 1.306852$. For $n=\pm 1$, the negative-order Bessel symmetry $J_{-1}(x)=-J_1(x)$ and $\mathrm{j}^{-1}=-\mathrm{j}$ cancel their two minus signs, giving $w_{-1}=w_{+1}=1/(\mathrm{j}J_1(1))\approx -2.272466\mathrm{j}$.</p>
+<p>Checking leading circular wrap-around aliases $|J_7(1)|\approx 1.50\times 10^{-6}$ and $|J_3(1)|\approx 1.956\times 10^{-2}$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (UCA Elements / Leading Coupled Order ())" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">UCA Elements $M$</th>
+<th scope="col" style="text-align: right;">Leading Coupled Order $n-M$ ($n=+1$)</th>
+<th scope="col" style="text-align: right;">Aliasing Ratio $\lvert J_{n-M}/J_1\rvert$</th>
+<th scope="col" style="text-align: right;">Phase-Mode Output $\hat\theta$</th>
+<th scope="col" style="text-align: right;">Absolute Bias $\lvert\hat\theta-30^\circ\rvert$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$8$</td>
+<td style="text-align: right;">$-7$</td>
+<td style="text-align: right;">$3.41\times 10^{-6}$</td>
+<td style="text-align: right;">$29.999830^\circ$</td>
+<td style="text-align: right;">$1.70\times 10^{-4}\,^\circ$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$4$</td>
+<td style="text-align: right;">$-3$</td>
+<td style="text-align: right;">$4.45\times 10^{-2}$</td>
+<td style="text-align: right;">$32.184900^\circ$</td>
+<td style="text-align: right;"><strong>$2.184900^\circ$</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>For $M=8>2\kappa r+2$, error is below $2\times 10^{-4}\,^\circ$; dropping to $M=4$ introduces $+2.18^\circ$ deterministic bias from $\ell=-3$ aliasing even on the noiseless population covariance. The first two open-circle Bessel zeros $z_{0,1}\approx 2.404826$ and $z_{1,1}\approx 3.831706$ occur at $f_{0,1}\approx 3281.99\ \mathrm{Hz}$ and $f_{1,1}\approx 5229.33\ \mathrm{Hz}$, requiring a rigid baffle or frequency avoidance (pure-NumPy core in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/core/uca_cdr.py">circular phase-mode and CDR module</a>).</p>
+<p><a id="e04-23"></a></p>
+<span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="e04-23-closed-form-reverberation-screening-via-dual-mic-direction-free-cdr" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ee03c666a1">E04-23: Closed-Form Reverberation Screening via Dual-Mic Direction-Free CDR</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-23">Back to E04-23</a></li>
+</ul>
+<p><strong>Solution.</strong> Rearranging yields $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$; taking squared moduli with $\Gamma_n\in\mathbb R$ yields quadratic $au^2+2bu+c_0=0$ (coefficients in Eq. (4-27)). When $\Gamma_x\ne\Gamma_n$ and $|\Gamma_x|\lt 1$, we have $a>0$, $c_0\lt 0$, and $b^2-ac_0>b^2$. The unique positive root is $u=(-b+\sqrt{b^2-ac_0})/a$. Taking its reciprocal and rationalizing the denominator gives Eq. (4-27).</p>
+<p>Substituting $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=(2\mathrm{j}+1/2)/3=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, $|\Gamma_x|^2=17/36$, and $\Gamma_x-\Gamma_n=-\frac{1}{3}+\frac{2}{3}\mathrm{j}$, whence</p>
+<p>$$\begin{aligned}
+a&=\frac{20}{36},\qquad b=\frac{14}{36},\qquad c_0=-\frac{19}{36},\\
+\sqrt{b^2-ac_0}&=\frac{24}{36},\\
+\widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{14+24}{19}=\mathbf{2},
+\end{aligned}$$</p>
+<p>with reliability weight $w_{\mathrm{CDR}}=2/3$. Check three boundary cases.</p>
+<ol>
+<li>Pure diffuse noise $\Gamma_x=\Gamma_n=1/2$ gives $a=b=0,c_0=-3/4$ and no finite $u$. The mixture model gives $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$.</li>
+<li>Strong direct sound $\Gamma_x=0.999\mathrm{j}$ yields $\widehat{\mathrm{CDR}}\approx 999.125$. At $|\Gamma_x|=1$ with $|\Gamma_n|\lt 1$, all the observed power is coherent, so CDR tends to infinity and $w_{\mathrm{CDR}}\to1$.</li>
+<li>At DC, $\Gamma_n=\Gamma_s=1$ for every plane-wave direction and the mixing ratio cannot be recovered. <code>cdr_nodir</code> rejects $|\Gamma_n|\ge 1-\varepsilon$.</li>
+</ol>
+<p><a id="e04-24"></a></p>
+<span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="e04-24-off-grid-basis-mismatch-in-ell_1-sparse-doa-and-seld-location-dependent-f_20circ-coupling" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e0fdebb878">E04-24: Off-Grid Basis Mismatch in $\ell_1$ Sparse DOA and SELD Location-Dependent $F_{20^\circ}$ Coupling</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-24">Back to E04-24</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li><strong>On-Grid vs. Off-Grid ISTA Comparison</strong>: The dictionary has squared spectral norm $L=\|\boldsymbol\Phi\|_2^2\approx 4.112507$ and step size $\alpha\approx 0.243161$; after $1500$ iterations, both active and inactive KKT residuals are below $10^{-15}$, certifying the exact global convex optimum:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (True Source Angle / Support Size)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">True Source Angle</th>
+<th scope="col" style="text-align: right;">Support Size</th>
+<th scope="col" style="text-align: right;">Peak Angle &amp; Weight</th>
+<th scope="col" style="text-align: right;">$10^\circ / 15^\circ$ Energy Share</th>
+<th scope="col">Spurious Sidelobe Atoms (Angle &amp; Weight)</th>
+<th scope="col" style="text-align: right;">$\lVert\vec s\rVert_1$</th>
+<th scope="col" style="text-align: right;">Relative Residual $\lVert\vec y-\boldsymbol\Phi\vec s\rVert_2/\lVert\vec y\rVert_2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On-grid $10.0^\circ$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$10^\circ$: $0.980000$ ($100.00\%$)</td>
+<td style="text-align: right;">$100.00\%$ / $0.00\%$</td>
+<td>None ($0$, $0.00\%$)</td>
+<td style="text-align: right;">$0.980000$</td>
+<td style="text-align: right;">$0.020000$</td>
+</tr>
+<tr>
+<td>Off-grid $12.5^\circ$</td>
+<td style="text-align: right;">$4$</td>
+<td style="text-align: right;">$15^\circ$: $0.515831$ ($50.90\%$)</td>
+<td style="text-align: right;">$49.06\%$ / $50.90\%$</td>
+<td>$-5^\circ$ ($0.010330$), $+30^\circ$ ($0.010922$)</td>
+<td style="text-align: right;">$1.043479$</td>
+<td style="text-align: right;">$0.034898$</td>
+</tr>
+</tbody>
+</table></div>
+<p>On-grid, $\vec y=\vec\phi(10^\circ)$ aligns with one dictionary atom, so the analytical KKT optimum puts all weight on $s_{10^\circ}=1-\mu=0.980000$, achieves relative residual $\mu=0.020000$, and produces zero sidelobe leakage.</p>
+<p>Off-grid at $12.5^\circ$, support expands from $1$ to $4$: the main energy splits across adjacent atoms $10^\circ$ ($|s|=0.506397$, $49.06\%$ of $\|\vec s\|_2^2$) and $15^\circ$ ($|s|=0.515831$, $50.90\%$); because $\sin\theta$ is concave, $12.5^\circ$ lies slightly closer to $15^\circ$ in spatial frequency (correlation $0.954101>0.953217$), nearly halving peak weight.</p>
+<p>Meanwhile, $2$ spurious sidelobe atoms emerge at $-5^\circ$ and $+30^\circ$ ($2.04\%$ of $\ell_1$ weight, $0.0432\%$ of $\ell_2^2$ energy), the relative residual jumps to $0.034898$ ($1.745\times$ on-grid), and $\|\vec s\|_1$ inflates to $1.043479>1$. This quantifies directly why §4.7 introduces gridless continuous-parameter estimators (FRIDA and atomic norm).</p>
+<ol start="2">
+<li><strong>SELD Spatial-Threshold Coupling</strong>: Before refinement, $3$ of the errors $[5^\circ,12^\circ,19^\circ,24^\circ]$ satisfy $\le 20^\circ$ while the 4th ($24^\circ>20^\circ$) incurs both $1$ false negative and $1$ false positive, giving $\mathrm{TP}_{20^\circ}=3$, $\mathrm{FP}_{20^\circ}=1$, $\mathrm{FN}_{20^\circ}=1$, and</li>
+</ol>
+<p>$$\begin{aligned}
+F_{20^\circ} &= \frac{2\times 3}{2\times 3+1+1}=\frac{6}{8}=75.0\%,\qquad
+LR_{\mathrm{CD}}=\frac{4}{4}=100.0\%,\\
+LE_{\mathrm{CD}} &= \frac{5^\circ+12^\circ+19^\circ+24^\circ}{4}=15.0^\circ.
+\end{aligned}$$</p>
+<p>Reducing only the 4th event's error by $6^\circ$ from $24^\circ$ to $18^\circ$ brings all $4$ predictions inside the gate ($\mathrm{TP}_{20^\circ}=4$, $\mathrm{FP}_{20^\circ}=0$, $\mathrm{FN}_{20^\circ}=0$).</p>
+<p>Mean error $LE_{\mathrm{CD}}$ improves by just $1.5^\circ$ to $13.5^\circ$ and $LR_{\mathrm{CD}}$ stays $100.0\%$, yet location-dependent $F_{20^\circ}$ jumps by $+25.0$ percentage points to $100.0\%$—showing why a single event crossing the hard $20^\circ$ gate penalizes precision and recall simultaneously, and why SELD evaluations must interpret $F_{20^\circ}$ alongside $LE_{\mathrm{CD}}$ and $LR_{\mathrm{CD}}$.</p><div class="pn"><span><a href="ch03.html" title="Chapter 3 · Array Geometry Solutions">← Previous</a></span><span><a href="ch05.html" title="Chapter 5 · Beamforming Solutions">Next →</a></span></div>
+<footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e04-01","e04-01"],["e04-02","e04-02"],["e04-03","e04-03"],["e04-04","e04-04"],["e04-05","e04-05"],["e04-06","e04-06"],["e04-07","e04-07"],["e04-08","e04-08"],["e04-09","e04-09"],["e04-10","e04-10"],["e04-11","e04-11"],["e04-12","e04-12"],["e04-13","e04-13"],["e04-14","e04-14"],["e04-15","e04-15"],["e04-16","e04-16"],["e04-17","e04-17"],["e04-18","e04-18"],["e04-19","e04-19"],["e04-20","e04-20"],["e04-21","e04-21"],["e04-22","e04-22"],["e04-23","e04-23"],["e04-24","e04-24"],["sec-u-052985a23f","sec-u-89a85afe3e"],["sec-u-0d91a44d87","sec-u-e9a377dc30"],["sec-u-2681568d5e","sec-u-b9933e68d1"],["sec-u-2c82aedf10","sec-u-35446fa80c"],["sec-u-3cde5119a4","sec-u-b0738d4f79"],["sec-u-3f8b772ae4","sec-u-5f6a688613"],["sec-u-4b9466439b","sec-u-f568af8505"],["sec-u-564ae18da8","sec-u-c33328c3e0"],["sec-u-658a3dd834","sec-u-864b262929"],["sec-u-9bf84f53b2","sec-u-8bec69c624"],["sec-u-9c74018d45","sec-u-4fe506c471"],["sec-u-a42255427e","sec-u-1907dfe09b"],["sec-u-a4c6629522","sec-u-10983698db"],["sec-u-a50f595f9e","sec-u-1b10aa26db"],["sec-u-b67e7866ba","sec-u-b5c1c0bb0a"],["sec-u-baafccb312","sec-u-fd1889b922"],["sec-u-bacaf08838","sec-u-f22b315ca1"],["sec-u-cac1b3e4d5","sec-u-66b7bc0761"],["sec-u-cd80aee5b7","sec-u-0d66a87e86"],["sec-u-cf16f93214","sec-u-4b364739e5"],["sec-u-cff9341881","sec-u-4d395de753"],["sec-u-d18f5826aa","sec-u-4e14c96b52"],["sec-u-e0fdebb878","sec-u-81112153bb"],["sec-u-e6d0c93e49","sec-u-43db8bf2e4"],["sec-u-ee03c666a1","sec-u-4cad4c44cd"],["sec-u-f88834539e","sec-u-704192c198"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_en.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

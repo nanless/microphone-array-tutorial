@@ -1,0 +1,1306 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="solutions/exercises/ch05" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 5 章 · 波束形成习题全解：参考解答：因 mathbf C=mathbf I2，式(5-11)直接得 vec w=vec f。若原样传入 [1,+j]top，按 y=vec wHvec x 算出的实际输出响应为 vec wHmath…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>第 5 章 · 波束形成习题全解 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="solutions/exercises/ch05" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../../index.html">🏠 首页</a> &nbsp;/&nbsp; 第 5 章 · 波束形成习题全解</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/solutions/exercises/ch05.html" data-lang-peer="../../../site_en/solutions/exercises/ch05.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="../index.html">独立题解卷与听感排错速查库</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a></div>
+<div class="chap"><a href="ch00.html">第 0 章 · 数学基础习题全解</a></div>
+<div class="chap"><a href="ch01.html">第 1 章 · 问题定义习题全解</a></div>
+<div class="chap"><a href="ch02.html">第 2 章 · 信号模型习题全解</a></div>
+<div class="chap"><a href="ch03.html">第 3 章 · 阵列几何习题全解</a></div>
+<div class="chap"><a href="ch04.html">第 4 章 · 声源定位习题全解</a></div>
+<div class="chap cur" aria-current="page">第 5 章 · 波束形成习题全解</div>
+<ul>
+<li><a href="ch05.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-1471c3c5fb">E05-01：复数约束为何要先取共轭？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-6b8228a582">E05-02：干扰方向的抑制为何不等于精确零陷？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-ca7bfce26a">E05-03：白噪声增益如何限制最坏导向误差？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-f6f4e999d8">E05-04：给定白噪声增益要求，加载量至少应取多少？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-096c2cd939">E05-05：GSC 零空间等价 LCMV 与单快拍／相干相消边界</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-01315e48d3">E05-06：Frost 的一次投影究竟修正了什么？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-4924cea5c3">E05-07：Zelinski 非负恒等式、McCowan 相干边界与 OM-LSA 概率增益组合</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-08690c7716">E05-08：MPDR 协方差混入目标为何在导向失配时触发自消？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-233e781826">E05-09：四支麦克风为何未必能采样四个一阶球谐模式？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-36c3d134ab">E05-10：逐样本更新的 GSC 为什么需要冻结目标泄漏？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-d345e46c98">E05-11：GEV、Souden MVDR 与 MWF 的参考声像、尺度失真与满秩边界</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-443a2d5280">E05-12：掩码非负性、有效样本量与逐通道预滤波导致的秩跳变</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-1053dad59f">E05-13：最坏范数球约束为什么不保持名义单位响应？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3cdf49e736">E05-14：导数约束局部复响应与双音合成总波形误差权衡</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-84e0ac3b57">E05-15：逐频信噪比相同，为何跨频相位旋转仍会破坏波形？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-91f5802886">E05-16：一阶差分阵低频白噪声放大与 $5^\circ$ 密封垫圈漏气量化</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-63637c7674">E05-17：平面阵克罗内克分解何时精确最优、何时“十字连坐”误伤旁向？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-4257667b13">E05-18：两耳都保留了目标，干扰的位置线索还在吗？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3169f1dc7a">E05-19：一个方向的复比保住了，背景也保住了吗？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-a2a30874bf">E05-20：把干扰完全消掉，还能评估干扰相位吗？</a></li>
+</ul>
+<div class="chap"><a href="ch06.html">第 6 章 · 回声消除习题全解</a></div>
+<div class="chap"><a href="ch07.html">第 7 章 · 去混响习题全解</a></div>
+<div class="chap"><a href="ch08.html">第 8 章 · 语音分离习题全解</a></div>
+<div class="chap"><a href="ch09.html">第 9 章 · 声源追踪习题全解</a></div>
+<div class="chap"><a href="ch10.html">第 10 章 · 工程实践习题全解</a></div>
+<div class="chap"><a href="ch11.html">第 11 章 · 系统选型习题全解</a></div>
+<div class="chap"><a href="ch12.html">第 12 章 · 声学成像习题全解</a></div>
+<div class="chap"><a href="ch13.html">第 13 章 · 分布式阵列习题全解</a></div>
+<div class="chap"><a href="ch14.html">第 14 章 · 空间可穿戴习题全解</a></div>
+<div class="chap"><a href="ch15.html">第 15 章 · 目标提取与日志习题全解</a></div>
+<div class="chap"><a href="ch16.html">第 16 章 · 附录 A 习题全解</a></div>
+<div class="chap"><a href="ch17.html">第 17 章 · 附录 B 习题全解</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="ch05.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-1471c3c5fb">E05-01：复数约束为何要先取共轭？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-6b8228a582">E05-02：干扰方向的抑制为何不等于精确零陷？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-ca7bfce26a">E05-03：白噪声增益如何限制最坏导向误差？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-f6f4e999d8">E05-04：给定白噪声增益要求，加载量至少应取多少？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-096c2cd939">E05-05：GSC 零空间等价 LCMV 与单快拍／相干相消边界</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-01315e48d3">E05-06：Frost 的一次投影究竟修正了什么？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-4924cea5c3">E05-07：Zelinski 非负恒等式、McCowan 相干边界与 OM-LSA 概率增益组合</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-08690c7716">E05-08：MPDR 协方差混入目标为何在导向失配时触发自消？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-233e781826">E05-09：四支麦克风为何未必能采样四个一阶球谐模式？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-36c3d134ab">E05-10：逐样本更新的 GSC 为什么需要冻结目标泄漏？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-d345e46c98">E05-11：GEV、Souden MVDR 与 MWF 的参考声像、尺度失真与满秩边界</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-443a2d5280">E05-12：掩码非负性、有效样本量与逐通道预滤波导致的秩跳变</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-1053dad59f">E05-13：最坏范数球约束为什么不保持名义单位响应？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3cdf49e736">E05-14：导数约束局部复响应与双音合成总波形误差权衡</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-84e0ac3b57">E05-15：逐频信噪比相同，为何跨频相位旋转仍会破坏波形？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-91f5802886">E05-16：一阶差分阵低频白噪声放大与 $5^\circ$ 密封垫圈漏气量化</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-63637c7674">E05-17：平面阵克罗内克分解何时精确最优、何时“十字连坐”误伤旁向？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-4257667b13">E05-18：两耳都保留了目标，干扰的位置线索还在吗？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3169f1dc7a">E05-19：一个方向的复比保住了，背景也保住了吗？</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-a2a30874bf">E05-20：把干扰完全消掉，还能评估干扰相位吗？</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="第-5-章波束形成--习题全解e05-01e05-20" class="anchor-alias" aria-hidden="true"></span><span id="第-5-章波束形成-习题全解e05-01e05-20" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-b183b2e5ce">第 5 章：波束形成 · 习题全解（E05-01～E05-20）</h1>
+<blockquote>
+<p>本文件收录 <a href="../../05_beamforming.html">第 5 章：波束形成</a> 全部 <strong>20 道</strong>练习题的完整推导、数值复算与边界讨论。返回<a href="../index.html">独立题解卷总目录</a> ｜ 查看<a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>。</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="本章题解速览" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-35446fa80c">本章题解速览</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（题号 / 题目）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">题号</th>
+<th scope="col">题目</th>
+<th scope="col">快速跳转</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E05-01</code></td>
+<td>复数约束为何要先取共轭？</td>
+<td><a href="#e05-01">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-01">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-02</code></td>
+<td>干扰方向的抑制为何不等于精确零陷？</td>
+<td><a href="#e05-02">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-02">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-03</code></td>
+<td>白噪声增益如何限制最坏导向误差？</td>
+<td><a href="#e05-03">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-03">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-04</code></td>
+<td>给定白噪声增益要求，加载量至少应取多少？</td>
+<td><a href="#e05-04">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-04">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-05</code></td>
+<td>GSC 零空间等价 LCMV 与单快拍／相干相消边界</td>
+<td><a href="#e05-05">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-05">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-06</code></td>
+<td>Frost 的一次投影究竟修正了什么？</td>
+<td><a href="#e05-06">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-06">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-07</code></td>
+<td>Zelinski 非负恒等式、McCowan 相干边界与 OM-LSA 概率增益组合</td>
+<td><a href="#e05-07">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-07">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-08</code></td>
+<td>MPDR 协方差混入目标为何在导向失配时触发自消？</td>
+<td><a href="#e05-08">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-08">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-09</code></td>
+<td>四支麦克风为何未必能采样四个一阶球谐模式？</td>
+<td><a href="#e05-09">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-09">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-10</code></td>
+<td>逐样本更新的 GSC 为什么需要冻结目标泄漏？</td>
+<td><a href="#e05-10">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-10">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-11</code></td>
+<td>GEV、Souden MVDR 与 MWF 的参考声像、尺度失真与满秩边界</td>
+<td><a href="#e05-11">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-11">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-12</code></td>
+<td>掩码非负性、有效样本量与逐通道预滤波导致的秩跳变</td>
+<td><a href="#e05-12">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-12">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-13</code></td>
+<td>最坏范数球约束为什么不保持名义单位响应？</td>
+<td><a href="#e05-13">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-13">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-14</code></td>
+<td>导数约束局部复响应与双音合成总波形误差权衡</td>
+<td><a href="#e05-14">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-14">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-15</code></td>
+<td>逐频信噪比相同，为何跨频相位旋转仍会破坏波形？</td>
+<td><a href="#e05-15">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-15">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-16</code></td>
+<td>一阶差分阵低频白噪声放大与 $5^\circ$ 密封垫圈漏气量化</td>
+<td><a href="#e05-16">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-16">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-17</code></td>
+<td>平面阵克罗内克分解何时精确最优、何时“十字连坐”误伤旁向？</td>
+<td><a href="#e05-17">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-17">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-18</code></td>
+<td>两耳都保留了目标，干扰的位置线索还在吗？</td>
+<td><a href="#e05-18">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-18">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-19</code></td>
+<td>一个方向的复比保住了，背景也保住了吗？</td>
+<td><a href="#e05-19">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-19">原题</a></td>
+</tr>
+<tr>
+<td><code>E05-20</code></td>
+<td>把干扰完全消掉，还能评估干扰相位吗？</td>
+<td><a href="#e05-20">查看解答</a> ｜ <a href="../../05_beamforming.html#e05-20">原题</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e05-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e05-01复数约束为何要先取共轭" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1471c3c5fb">E05-01：复数约束为何要先取共轭？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-01">返回正文 E05-01</a></li>
+</ul>
+<p><strong>参考解答</strong>：因 $\mathbf C=\mathbf I_2$，式(5-11)直接得 $\vec w=\vec f$。若原样传入 $[1,+\mathrm{j}]^\top$，按 $y=\vec w^H\vec x$ 算出的实际输出响应为 $\vec w^H\mathbf C=[1,-\mathrm{j}]$，虚部反号；唯有先取共轭传入 $\vec f=[1,-\mathrm{j}]^\top$，实际输出响应才准确等于 $[1,+\mathrm{j}]$。编写双耳 BLCMV 或复 RTF 约束单元测试时应包含非实数约束值以防漏写共轭。</p>
+<p><a id="e05-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e05-02干扰方向的抑制为何不等于精确零陷" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6b8228a582">E05-02：干扰方向的抑制为何不等于精确零陷？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-02">返回正文 E05-02</a></li>
+</ul>
+<p><strong>参考解答</strong>：展开协方差 $\mathbf R_{nn}=\begin{bmatrix}1+\beta&-\mathrm j\beta\\+\mathrm j\beta&1+\beta\end{bmatrix}$，行列式 $\det\mathbf R_{nn}=1+2\beta$，故 $\mathbf R_{nn}^{-1}\vec a_0=\frac{1}{1+2\beta}[1+\beta+\mathrm j\beta,\,1+\beta-\mathrm j\beta]^\top$、$q=\frac{2(1+\beta)}{1+2\beta}$。</p>
+<p>两式相除约去 $1+2\beta$，记 $\gamma_\beta=\frac{\beta}{2(\beta+1)}$ 得 $\vec w(\beta)=[1/2+\mathrm{j}\gamma_\beta,\ 1/2-\mathrm{j}\gamma_\beta]^\top$，干扰响应 $B(30^\circ)=w_1^*+\mathrm j w_2^*=\frac{1+\mathrm{j}}{2(\beta+1)}\ne 0$。</p>
+<p>令 $w_1^*+w_2^*e^{\mathrm{j}\pi\sin\theta}=0$ 得 $e^{\mathrm j\pi\sin\theta}=-w_1^*/w_2^*=e^{\mathrm j(\pi-2\arctan 2\gamma_\beta)}$，即精确零点 $\theta_{\mathrm{null}}=\arcsin\!\big(1-\frac{2}{\pi}\arctan\frac{\beta}{\beta+1}\big)$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（线性干噪比 / 干扰幅度响应（dB））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">线性干噪比 $\beta$</th>
+<th scope="col" style="text-align: right;">$30^\circ$ 干扰幅度响应（dB）</th>
+<th scope="col" style="text-align: right;">真实精确零点位置 $\theta_{\mathrm{null}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$-9.03$</td>
+<td style="text-align: right;">$44.82^\circ$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$10$</td>
+<td style="text-align: right;">$-23.84$</td>
+<td style="text-align: right;">$32.03^\circ$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$100$</td>
+<td style="text-align: right;">$-43.10$</td>
+<td style="text-align: right;">$30.21^\circ$</td>
+</tr>
+</tbody>
+</table></div>
+<p>低干噪比时 MVDR 优先保白噪声余量，零点偏在 $44.82^\circ$；随 $\beta\to\infty$ 零点渐近移向 $30^\circ$ 并收敛为 LCMV 硬零陷。</p>
+<p><a id="e05-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e05-03白噪声增益如何限制最坏导向误差" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ca7bfce26a">E05-03：白噪声增益如何限制最坏导向误差？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-03">返回正文 E05-03</a></li>
+</ul>
+<p><strong>参考解答</strong>：由 $\vec w^H\vec a_0=1$ 与柯西—施瓦茨不等式得 $|\vec w^H\vec e|\le\varepsilon_a\|\vec w\|_2=\varepsilon_a/\sqrt{G_{\mathrm{WNG}}}$，最坏幅度下界为 $\max(0,1-\varepsilon_a/\sqrt{G_{\mathrm{WNG}}})$，且当且仅当取反共线扰动 $\vec e_{\mathrm{worst}}=-\varepsilon_a\vec w/\|\vec w\|_2$ 时取等号：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（权重 / 线性 WNG）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">权重</th>
+<th scope="col" style="text-align: right;">线性 WNG</th>
+<th scope="col" style="text-align: right;">WNG（dB）</th>
+<th scope="col" style="text-align: right;">复响应误差上界</th>
+<th scope="col" style="text-align: right;">响应幅度下界</th>
+<th scope="col">最坏扰动 $\vec e_{\mathrm{worst}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\vec w_A=[0.5,0.5]^\top$</td>
+<td style="text-align: right;">$2.0$</td>
+<td style="text-align: right;">$3.0103$</td>
+<td style="text-align: right;">$0.014142$</td>
+<td style="text-align: right;">$0.985858$</td>
+<td>$[-0.014142,$ $-0.014142]^\top$</td>
+</tr>
+<tr>
+<td>$\vec w_B=[2,-1]^\top$</td>
+<td style="text-align: right;">$0.2$</td>
+<td style="text-align: right;">$-6.9897$</td>
+<td style="text-align: right;">$0.044721$</td>
+<td style="text-align: right;">$0.955279$</td>
+<td>$[-0.017889,$ $+0.008944]^\top$</td>
+</tr>
+</tbody>
+</table></div>
+<p>$G_{\mathrm{WNG}}$ 不仅是抗电子底噪的指标，更是波束对流形失配敏感度的精确几何标尺。</p>
+<p><a id="e05-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e05-04给定白噪声增益要求加载量至少应取多少" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f6f4e999d8">E05-04：给定白噪声增益要求，加载量至少应取多少？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-04">返回正文 E05-04</a></li>
+</ul>
+<p><strong>参考解答</strong>：记 $h=11+\varepsilon$，有 $\mathbf R_\varepsilon=\begin{bmatrix}h&-10\mathrm j\\+10\mathrm j&h\end{bmatrix}$、$\det\mathbf R_\varepsilon=h^2-100$，得 $\mathbf R_\varepsilon^{-1}\vec a=\frac{1}{h^2-100}[h+10\mathrm j,\,h-10\mathrm j]^\top$ 与 $q=\frac{2h}{h^2-100}$。代入式(5-9)约去行列式并算 $\|\vec w_\varepsilon\|_2^2=1/2+50/h^2$，得闭式解：</p>
+<p>$$\begin{aligned}
+\vec w_\varepsilon&=\big[\tfrac12+5\mathrm{j}/h,\ \tfrac12-5\mathrm{j}/h\big]^\top,\\
+G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
+\end{aligned}\tag{5-30}$$</p>
+<p>要求 $\|\vec w_\varepsilon\|_2^2\le 1/1.6=5/8\iff 50/h^2\le 1/8\iff h^2\ge 400\iff h\ge 20$，故最小绝对加载量 $\varepsilon^\star=20-11=9$。因 $\operatorname{tr}(\mathbf R_{nn})/2=11$，相对加载 $\alpha_{\mathrm{dl}}^\star=9/11\approx 0.818182$，下表四组加载均代回未加载 $\mathbf R_{nn}$ 核算：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（绝对加载 / 相对加载）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">绝对加载 $\varepsilon$</th>
+<th scope="col" style="text-align: right;">相对加载 $\alpha_{\mathrm{dl}}=\varepsilon/11$</th>
+<th scope="col" style="text-align: right;">线性 WNG</th>
+<th scope="col" style="text-align: right;">干扰功率增益 $\lvert\vec w^H\vec b\rvert^2$</th>
+<th scope="col" style="text-align: right;">原协方差输出噪声功率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0.000000$</td>
+<td style="text-align: right;">$1.095023$</td>
+<td style="text-align: right;">$0.004132$</td>
+<td style="text-align: right;">$0.954545$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$9$</td>
+<td style="text-align: right;">$0.818182$</td>
+<td style="text-align: right;">$1.600000$</td>
+<td style="text-align: right;">$0.125000$</td>
+<td style="text-align: right;">$1.875000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$11$</td>
+<td style="text-align: right;">$1.000000$</td>
+<td style="text-align: right;">$1.657534$</td>
+<td style="text-align: right;">$0.148760$</td>
+<td style="text-align: right;">$2.090909$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$20$</td>
+<td style="text-align: right;">$1.818182$</td>
+<td style="text-align: right;">$1.811499$</td>
+<td style="text-align: right;">$0.229448$</td>
+<td style="text-align: right;">$2.846514$</td>
+</tr>
+</tbody>
+</table></div>
+<p>当 $\varepsilon\to\infty$ 时 $G_{\mathrm{WNG}}\to 2$，若误设指标 $G_{\mathrm{WNG}}\ge 2.1$ 则严格无解。</p>
+<p><a id="e05-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e05-05gsc-零空间等价-lcmv-与单快拍相干相消边界" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-096c2cd939">E05-05：GSC 零空间等价 LCMV 与单快拍／相干相消边界</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-05">返回正文 E05-05</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>$\mathbf B^H\vec a=\vec 0$ 保证对任意 $\vec h$（含 $[1+2\mathrm{j},-3\mathrm{j}]^\top$）恒有 $\vec w^H\vec a=1$。直接乘出 $\mathbf R_{uu}=\mathbf B^H\mathbf R_{nn}\mathbf B=\begin{bmatrix}3&1\\1&5\end{bmatrix}$（$\det=14$）与 $\vec r_{ud}=\mathbf B^H\mathbf R_{nn}\vec w_q=[-1/3,-1]^\top$，求逆解得 $\vec h_{\mathrm{opt}}=\frac{1}{14}\begin{bmatrix}5&-1\\-1&3\end{bmatrix}\begin{bmatrix}-1/3\\-1\end{bmatrix}=[-1/21,\,-4/21]^\top$，合成权重 $\vec w=\vec w_q-\mathbf B\vec h_{\mathrm{opt}}=[4/7,\,2/7,\,1/7]^\top$（输出噪声 $4/7$），与式(5-9)完全一致，可见 $\mathbf B$ 只需满列秩张满零空间而不必正交。</li>
+<li>算例 5-3 单帧强令 $e=0$ 得 $h_{\mathrm{single}}\approx 0.5-0.213610\mathrm{j}$，利用该帧偶发相位把目标与干扰同归于尽；在相关干扰模型下，$d=s,\ u=2i$，得 $\mathbb E[|u|^2]=4$、$\mathbb E[ud^*]=2\mathbb E[is^*]=2\rho$，式(5-17)给出 $h_{\mathrm{opt}}=2\rho/4=\rho/2$、$e=s-\rho i$、$\mathbb{E}[|e|^2]=1-2\rho^2+\rho^2=1-\rho^2$。当 $\rho=1$（完全相干早反射 $i=s$）时，虽仍满足 $\vec w^H\vec a=1$，但等效权重在镜像方向打出 $-1$ 响应使输出归零，证实无门控 GSC 会把相干早反射与直达声一起抵消。</li>
+</ol>
+<p><a id="e05-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e05-06frost-的一次投影究竟修正了什么" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-01315e48d3">E05-06：Frost 的一次投影究竟修正了什么？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-06">返回正文 E05-06</a></li>
+</ul>
+<p><strong>参考解答</strong>：实数情形当前输出 $y=2$，无约束 LMS 得 $\vec v=[0.3,-0.1,-0.4,0]^\top$（两抽头和分别为 $0.2,-0.4$，破坏约束）；经 $\mathbf P=\mathbf I_4-\frac{1}{2}\mathbf C\mathbf C^\top$ 投影并加回 $\vec w_q=\vec w_0$ 得 $\vec w_1=[0.7,\,0.3,\,-0.2,\,0.2]^\top$，精确恢复 $\mathbf C^\top\vec w_1=[1,0]^\top$。</p>
+<p>复数情形输出 $y=1.5$，无约束中间向量 $\vec v=[0.35,0.2\mathrm{j},-0.15+0.15\mathrm{j}]^\top$（$\mathbf C^H\vec v=0.55$），投影加回得 $\vec w_1=[0.575,\,0.425\mathrm{j},\,-0.15+0.15\mathrm{j}]^\top$，精确满足 $\mathbf C^H\vec w_1=1$。</p>
+<p><a id="e05-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e05-07zelinski-非负恒等式mccowan-相干边界与-om-lsa-概率增益组合" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4924cea5c3">E05-07：Zelinski 非负恒等式、McCowan 相干边界与 OM-LSA 概率增益组合</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-07">返回正文 E05-07</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p>自谱均值 $A=(2+5/3+2)/3=17/9$，互谱实部均值 $C=(0-1/3+2/3)/3=1/9$，得 $\hat\phi_{n,\mathrm{in}}=16/9$。将全部 $M(M-1)/2$ 对差分均方展开求和（每支麦的自谱 $\Phi_{ii}$ 恰好与其余 $M-1$ 支麦各配对一次）：</p>
+<p>$$\begin{aligned}
+    &\sum_{1\le i\lt j\le M}\hat{\mathbb E}[|x_i-x_j|^2]\\
+    &\quad=\sum_{1\le i\lt j\le M}\bigl(\Phi_{ii}+\Phi_{jj}-2\operatorname{Re}\Phi_{ij}\bigr)\\
+    &\quad=(M-1)\sum_{i=1}^M\Phi_{ii}
+      -2\sum_{1\le i\lt j\le M}\operatorname{Re}\Phi_{ij}\\
+    &\quad=M(M-1)(A-C).
+    \end{aligned}$$</p>
+<p>两边除以 $M(M-1)$ 得 $A-C=\frac{1}{M(M-1)}\sum_{i\lt j}\hat{\mathbb{E}}[\lvert x_i-x_j\rvert^2]\ge 0$（本题三对差分均方为 $11/3,14/3,7/3$，除以 $6$ 恰为 $16/9$），保证同权平滑下非负；但无噪失配 $[1,0.8]^\top$ 与未对齐 $[1,+\mathrm{j}]^\top$ 分别产生虚假噪声估计 $0.02$ 与 $1$。</p>
+</li>
+<li>
+<p>联立消元得 $\sigma_n^2=\frac{A-C}{1-\rho}$、$\phi_s=\frac{C-\rho A}{1-\rho}$。代入 $\rho=0.3$（$A=4,C=3.3$）精准还原 $\sigma_n^2=1,\phi_s=3$，等权输出噪声 $(1+0.3)/2=0.65$，输出 Wiener 增益 $3/3.65=60/73\approx 0.8219$。互谱扰动 $+0.01$ 造成 $\Delta\widehat{\sigma_n^2}=-0.01/(1-\rho)$：$\rho=0.3$ 时仅 $-0.0143$，而 $\rho=0.99$ 时放大 $100$ 倍达 $-1.0$（噪声估计直接归零）；$\rho=1$ 时方程退化不可辨识。</p>
+</li>
+<li>组合变量 $\nu=\gamma\xi/(1+\xi)=3$，似然比 $\Lambda=(1+\xi)e^{-\nu}=4e^{-3}\approx 0.199148$。代回式(5-23)得下表结果，可由本章实验脚本的概率组合核验函数复算（直接给定 $G_{H_1}=0.8$ 以隔离概率组合，不含完整 LSA 积分或 MCRA 递推）：</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（先验无语音概率 / 语音存在后验）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">先验无语音概率 $q_0$</th>
+<th scope="col" style="text-align: right;">语音存在后验 $p_s$</th>
+<th scope="col" style="text-align: right;">OM-LSA 几何增益 $G_{\mathrm{geo}}$</th>
+<th scope="col" style="text-align: right;">同权重算术混合 $G_{\mathrm{arith}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$0.5$</td>
+<td style="text-align: right;">$0.833925$</td>
+<td style="text-align: right;">$0.566382$</td>
+<td style="text-align: right;">$0.683748$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$0.2$</td>
+<td style="text-align: right;">$0.952574$</td>
+<td style="text-align: right;">$0.724870$</td>
+<td style="text-align: right;">$0.766802$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$1.000000$</td>
+<td style="text-align: right;">$0.800000$</td>
+<td style="text-align: right;">$0.800000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0.000000$</td>
+<td style="text-align: right;">$0.100000$</td>
+<td style="text-align: right;">$0.100000$</td>
+</tr>
+</tbody>
+</table></div>
+<p>由加权 AM–GM 不等式，在内部区间 $0\lt p_s\lt 1$（如 $q_0=0.5,0.2$）恒有严格不等式 $G_{\mathrm{geo}}\lt G_{\mathrm{arith}}$，使过渡区增益更柔和地向地板 $G_{\min}$ 收拢以抑制音乐噪声；仅在退化先验端点 $q_0=0$（$p_s=1$）与 $q_0=1$（$p_s=0$）处两者相等，分别锁死为 $G_{H_1}=0.8$ 与 $G_{\min}=0.1$。</p>
+<p><a id="e05-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e05-08mpdr-协方差混入目标为何在导向失配时触发自消" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-08690c7716">E05-08：MPDR 协方差混入目标为何在导向失配时触发自消？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-08">返回正文 E05-08</a></li>
+</ul>
+<p><strong>参考解答</strong>：匹配时目标功率对可行权重仅平移常数 $\eta$，权重恒为 DSB $[0.5,0.5]^\top$，白噪声功率恒为 $0.5$。失配时矩阵变为 $\mathbf I_2+\eta\vec b\vec b^H$，与 E05-02 干扰模型代数完全同构：$\vec w(\eta)=[1/2+\mathrm{j}\frac{\eta}{2(\eta+1)},\ 1/2-\mathrm{j}\frac{\eta}{2(\eta+1)}]^\top$，真实目标复响应 $\vec w^H\vec b=\frac{1+\mathrm{j}}{2(\eta+1)}$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（目标信噪比 / 真实目标复响应）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">目标信噪比 $\eta$</th>
+<th scope="col" style="text-align: right;">真实目标复响应 $\vec w^H\vec b$</th>
+<th scope="col" style="text-align: right;">真实白噪声输出功率 $\lVert\vec w\rVert_2^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0.5+0.5\mathrm{j}$</td>
+<td style="text-align: right;">$0.500000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0.25+0.25\mathrm{j}$</td>
+<td style="text-align: right;">$0.625000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$10$</td>
+<td style="text-align: right;">$(1+\mathrm{j})/22$</td>
+<td style="text-align: right;">$0.913223$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$100$</td>
+<td style="text-align: right;">$(1+\mathrm{j})/202$</td>
+<td style="text-align: right;">$0.990148$</td>
+</tr>
+</tbody>
+</table></div>
+<p>输入信噪比越高（$\eta=100$），MPDR 导致的失配目标自消越严重（衰减超 $43\ \mathrm{dB}$），同时白噪声反升近一倍。</p>
+<p><a id="e05-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e05-09四支麦克风为何未必能采样四个一阶球谐模式" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-233e781826">E05-09：四支麦克风为何未必能采样四个一阶球谐模式？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-09">返回正文 E05-09</a></li>
+</ul>
+<p><strong>参考解答</strong>：赤道四点全部 $z=0$，第 $4$ 列全零，$\mathbf A_{\mathrm{eq}}^\top\mathbf A_{\mathrm{eq}}=\operatorname{diag}(4,2,2,0)$，奇异值 $[2,\sqrt 2,\sqrt 2,0]$，秩仅 $3$（条件数无穷大），存在彻底的垂直偶极盲区。</p>
+<p>正四面体四顶点满秩 $4$，$\mathbf A_{\mathrm{tet}}^\top\mathbf A_{\mathrm{tet}}=\operatorname{diag}(4,4/3,4/3,4/3)$，奇异值 $[2,2/\sqrt 3,2/\sqrt 3,2/\sqrt 3]$，在此实基尺度下条件数为 $\sqrt 3$；若按式(5-24)标准正交球谐基缩放则条件数达最优值 $1$。这正是 FOA 胶囊阵列普遍采用正四面体布局的几何原因（衔接<a href="../../14_spatial-wearable-arrays.html#sec-14-2">第 14 章 §14.2</a>）。</p>
+<p><a id="e05-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e05-10逐样本更新的-gsc-为什么需要冻结目标泄漏" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-36c3d134ab">E05-10：逐样本更新的 GSC 为什么需要冻结目标泄漏？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-10">返回正文 E05-10</a></li>
+</ul>
+<p><strong>参考解答</strong>：前 $0.5\ \mathrm{s}$ 仅干扰时 $h$ 收敛至 $0.75/0.25=3$ 消除干扰；进入 $0.6\ \mathrm{s}$ 目标段后，冻结链保留 $0.98s-3(0.02s)=0.92s$，而始终更新链向 $0.98/0.02=49$ 迅速增至高增益并将目标几乎完全抵消。稳态窗 <code>PCM16</code> 实测结果（详见<a href="../../research/05_exercises_and_audio.html#81-相关噪声平均与-gsc-目标泄漏冻结主清单-8-wav关联-e01-03e05-10">练习与音频手册</a> §8.1）：始终更新链 $g_p=0.0000$、归一化误差 $1.0000$；门控冻结链 $g_p=0.9200$、归一化误差 $0.0800$。</p>
+<p><a id="e05-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e05-11gevsouden-mvdr-与-mwf-的参考声像尺度失真与满秩边界" class="anchor-alias" aria-hidden="true"></span><span id="e05-11gev-souden-mvdr-与-mwf-的参考声像尺度失真与满秩边界" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d345e46c98">E05-11：GEV、Souden MVDR 与 MWF 的参考声像、尺度失真与满秩边界</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-11">返回正文 E05-11</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>先算 $\mathbf R_{nn}^{-1}\vec a=[1/2,1]^\top$、$q=\vec a^H\mathbf R_{nn}^{-1}\vec a=3/2$，故最大广义特征值（最大线性输出 SNR）均为 $\lambda_{\max}=\phi_s q=3\times\frac{3}{2}=4.5$；MVDR 权重为 $\frac{2}{3}[1/2,1]^\top=[1/3,2/3]^\top$，普通 MWF（$\mu=1$）再乘标量 $G_1=\frac{4.5}{1+4.5}=9/11$ 得 $[3/11,6/11]^\top$，不同尺度的总均方误差 $J_s+J_n$ 悬殊：</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（权重方案 / 目标响应）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">权重方案</th>
+<th scope="col" style="text-align: right;">目标响应 $g$</th>
+<th scope="col" style="text-align: right;">输出噪声 $J_n$</th>
+<th scope="col" style="text-align: right;">目标失真 $J_s$</th>
+<th scope="col" style="text-align: right;">总 MSE $J_s+J_n$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GEV $\vec v=[1/2,1]^\top$</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">$3/4$</td>
+<td style="text-align: right;">$9/4\ (2.25)$</td>
+</tr>
+<tr>
+<td>$2\vec v=[1,2]^\top$</td>
+<td style="text-align: right;">$3$</td>
+<td style="text-align: right;">$6$</td>
+<td style="text-align: right;">$12$</td>
+<td style="text-align: right;">$18$</td>
+</tr>
+<tr>
+<td>MVDR $[1/3,2/3]^\top$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$2/3$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$2/3\ (\approx 0.6667)$</td>
+</tr>
+<tr>
+<td>MWF $[3/11,6/11]^\top$</td>
+<td style="text-align: right;">$9/11$</td>
+<td style="text-align: right;">$54/121$</td>
+<td style="text-align: right;">$12/121$</td>
+<td style="text-align: right;">$6/11\ (\approx 0.5455)$</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2">
+<li>在 $\vec b=[2,1+\mathrm{j}]^\top$ 下，$\mathbf R_{nn}^{-1}\vec b=[1,\,1+\mathrm j]^\top$，故 $q_b=2\cdot 1+|1+\mathrm j|^2=4$、$\operatorname{tr}(\mathbf R_{nn}^{-1}\mathbf R_{ss})=\phi_s q_b=12$，代入 $\vec w_{S,r}=b_r^*\mathbf R_{nn}^{-1}\vec b/4$：选第 $1$ 麦得 $\vec w_{S,1}=[1/2,(1+\mathrm{j})/2]^\top$（目标响应 $2$，输出噪声 $1$）；选第 $2$ 麦得 $\vec w_{S,2}=[(1-\mathrm{j})/4,1/2]^\top$（目标响应精确保住复声像 $1+\mathrm{j}$，输出噪声 $1/2$），同参考 MWF 乘以 $12/13$ 得总 MSE $6/13\lt 1/2$。改用满秩目标 $\mathbf R_{ss}=\operatorname{diag}(2,1),\ \mathbf R_{nn}=\mathbf I_2$ 时，式(5-13)直接算得 $\operatorname{diag}(3,2)^{-1}[2,0]^\top=[2/3,0]^\top$，而误套秩一迹分母 $1+\operatorname{tr}\mathbf R_{ss}=4$ 会错算出 $[1/2,0]^\top$；同时 Souden 迹归一算出 $[2,0]^\top/3=[2/3,0]^\top$，带来 $(2/3-1)^2\cdot 2=2/9$ 的参考麦失真，失去无失真性。</li>
+</ol>
+<p><a id="e05-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e05-12掩码非负性有效样本量与逐通道预滤波导致的秩跳变" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-443a2d5280">E05-12：掩码非负性、有效样本量与逐通道预滤波导致的秩跳变</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-12">返回正文 E05-12</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>负掩码 $[2,-1]$ 产生不定矩阵 $\operatorname{diag}(2,-1)$，违背功率非负公理导致求解崩溃；三组非负掩码对比中，$[1,0]$ 秩亏为 $\operatorname{diag}(1,0)$，而极小等权掩码 $[c,c]$ 虽然非零帧数与 $N_{\mathrm{eff}}$ 均为 $2$，但权重和 $W=2c\ll\varepsilon$ 触发分母地板 $D=\varepsilon$，使输出协方差由 $\frac{1}{2}\mathbf I_2$ 缩为 $(c/\varepsilon)\mathbf I_2$（固定分母地板破坏了标量尺度不变性）。统一正缩放本应保持归一化协方差与 Kish 有效样本量不变，因此 $W$ 小不能单独解释为缺乏统计证据，活动证据须结合掩码标定与 $N_{\mathrm{eff}}$ 判断。</li>
+<li>固定不等通道掩码给出伪 RTF $\widetilde{\vec a}=[1,1/2]^\top$；若据此设计 MVDR $[4/5,2/5]^\top$ 作用回原始观测 $[1,1]^\top$，会带来 $6/5=1.2$ 的 $20\%$ 增益失真。随帧交替掩码得出 $\mathbf R_{\mathrm{alt}}=\begin{bmatrix}5/8&1/2\\1/2&5/8\end{bmatrix}$，降序特征值为 $[9/8,1/8]$，<strong>矩阵秩由 $1$ 增至 $2$</strong>；而共享标量掩码（均值 $5/8$）始终保持秩 $1$ 并忠实还原原 RTF $[1,1]^\top$。</li>
+</ol>
+<p><a id="e05-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e05-13最坏范数球约束为什么不保持名义单位响应" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1053dad59f">E05-13：最坏范数球约束为什么不保持名义单位响应？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-13">返回正文 E05-13</a></li>
+</ul>
+<p><strong>参考解答</strong>：球内最坏幅度响应为 $\max(0,|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2)$，原问题化为</p>
+<p>$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2\ge 1.\tag{5-31}$$</p>
+<p>由柯西—施瓦茨不等式 $|\vec w^H\vec a_0|\le\sqrt 2\|\vec w\|_2$，约束要求 $(\sqrt 2-\varepsilon_a)\|\vec w\|_2\ge 1$，故 $\varepsilon_a\lt \sqrt 2$ 时范数下界为 $\|\vec w\|_2\ge 1/(\sqrt 2-\varepsilon_a)$。取共线实权重 $\vec w=[t,t]^\top$（$\|\vec w\|_2=\sqrt 2 t$）使不等式取等，解得 $t=1/(2-\sqrt 2\varepsilon_a)\approx 0.582358$。</p>
+<p>此时名义响应 $2t\approx 1.164716>1$，因为必须先把名义响应垫高，扣掉误差圆盘半径 $\varepsilon_a\|\vec w\|_2\approx 0.164716$ 后最坏点才卡在 $1$。</p>
+<p>当 $\varepsilon_a\ge\sqrt 2$ 时误差球包含零向量而无解。计算名义 WNG 须回到式(5-3)完整定义 $G_{\mathrm{WNG}}=(2t)^2/(2t^2)=2$，不应误套 $1/\|\vec w\|_2^2\approx 1.4743$。</p>
+<p><a id="e05-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e05-14导数约束局部复响应与双音合成总波形误差权衡" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3cdf49e736">E05-14：导数约束局部复响应与双音合成总波形误差权衡</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-14">返回正文 E05-14</a></li>
+</ul>
+<p><strong>参考解答</strong>：在 $\phi=0.2\ \mathrm{rad}$ 处，$B_V(0.2)\approx 0.985762-0.085144\mathrm{j}$（带显著虚部相位偏置），而 $B_D(0.2)\approx 0.987733$（纯实数）。按每频稳态功率 $0.0032$ 计算干净失真 $P_{\mathrm{err},s}=0.0032(|B(0.1)-1|^2+|B(0.3)-1|^2)$ 并加期望噪声功率，与单次浮点及 <code>PCM16</code> 读回总 MSE 对比如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（固定权重方案 / 期望目标失真均方）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">固定权重方案</th>
+<th scope="col" style="text-align: right;">期望目标失真均方</th>
+<th scope="col" style="text-align: right;">期望输出噪声功率</th>
+<th scope="col" style="text-align: right;">期望总 MSE</th>
+<th scope="col" style="text-align: right;">浮点实际总 MSE</th>
+<th scope="col" style="text-align: right;">实际 <code>PCM16</code> 总 MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单约束 MVDR $[4,2,1]^\top/7$</td>
+<td style="text-align: right;">$6.0486\times 10^{-5}$</td>
+<td style="text-align: right;">$2.2857\times 10^{-4}$</td>
+<td style="text-align: right;">$2.8906\times 10^{-4}$</td>
+<td style="text-align: right;">$2.8562\times 10^{-4}$</td>
+<td style="text-align: right;">$2.8563\times 10^{-4}$</td>
+</tr>
+<tr>
+<td>零导数 LCMV $[4,5,4]^\top/13$</td>
+<td style="text-align: right;">$2.4476\times 10^{-6}$</td>
+<td style="text-align: right;">$3.0769\times 10^{-4}$</td>
+<td style="text-align: right;">$3.1014\times 10^{-4}$</td>
+<td style="text-align: right;">$3.0708\times 10^{-4}$</td>
+<td style="text-align: right;">$3.0709\times 10^{-4}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>零导数约束将目标复失真压低近 $25$ 倍，但因放进更多第 $3$ 麦高方差噪声，在此噪声强度下总 MSE 反略高约 $7.3\%$（浮点与期望的微差来自有限 $27200$ 点样本噪声实现及非零样本交叉项）。</p>
+<p><a id="e05-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e05-15逐频信噪比相同为何跨频相位旋转仍会破坏波形" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-84e0ac3b57">E05-15：逐频信噪比相同，为何跨频相位旋转仍会破坏波形？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-15">返回正文 E05-15</a></li>
+</ul>
+<p><strong>参考解答</strong>：因输出取共轭 $\widetilde Y=c^*Y$，乘 $c=-1$ 得 $y_F=0.1(C_{500}-C_{1500})$，乘 $c=+\mathrm{j}$ 得输出乘 $-\mathrm{j}$ 使余弦变正弦 $y_Q=0.1(C_{500}+S_{1500})$。三条波形解析稳态功率同为 $0.01$，但误差均方与 <code>PCM16</code> 实测 NMSE 如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（合成信号 / 解析稳态功率）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">合成信号</th>
+<th scope="col" style="text-align: right;">解析稳态功率</th>
+<th scope="col" style="text-align: right;">解析误差均方 $P_e$</th>
+<th scope="col" style="text-align: right;">解析 NMSE</th>
+<th scope="col" style="text-align: right;">实际 <code>PCM16</code> NMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原相位参考 $s$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td>高频反号 $y_F$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0.02$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$2.000030$</td>
+</tr>
+<tr>
+<td>高频正交相位 $y_Q$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$1.000036$</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>不可全局延迟补偿证明</strong>：若存在常数时延 $\tau$ 使 $y(t)=s(t-\tau)$，保持 $500\ \mathrm{Hz}$ 零相移要求 $500\tau=l\in\mathbb Z$，从而 $1500\tau=3l$ 必为整数，绝不可能等于反号所需的半整数 $m+1/2$ 或正交所需的 $m+1/4$，证毕。</p>
+<p><a id="e05-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e05-16一阶差分阵低频白噪声放大与-5circ-密封垫圈漏气量化" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-91f5802886">E05-16：一阶差分阵低频白噪声放大与 $5^\circ$ 密封垫圈漏气量化</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-16">返回正文 E05-16</a></li>
+</ul>
+<p><strong>参考解答</strong>：心形（$\alpha=1$）未均衡前向响应为 $B_{\mathrm{raw}}(f,0^\circ)=1-e^{-\mathrm j 2\kappa d}=2\mathrm j e^{-\mathrm j\kappa d}\sin(\kappa d)$，幅度 $2|\sin(\kappa d)|$、$\|\vec w_{\mathrm{raw}}\|_2^2=2$，除以名义前向响应后得精确白噪声增益；当麦 2 叠加漏气相移 $e^{+\mathrm j\delta\phi}$ 时，后向 $180^\circ$ 未均衡响应为 $1-e^{+\mathrm j\delta\phi}$（幅度 $2\sin(\delta\phi/2)$），两者相除得</p>
+<p>$$\begin{aligned}
+G_{\mathrm{WNG}}(f)&=2\sin^2(\kappa d),\\
+|B_{\mathrm{leak}}(f,180^\circ)|&=\frac{\sin(\delta\phi/2)}{\sin(\kappa d)}.
+\end{aligned}\tag{5-32}$$</p>
+<ul>
+<li><strong>$200\ \mathrm{Hz}$</strong>（$\kappa_1 d\approx 0.036637\ \mathrm{rad}\approx 2.10^\circ$）：$G_{\mathrm{WNG}}\approx 2.6833\times 10^{-3}\implies\mathrm{WNG}_{\mathrm{dB}}\approx -25.71\ \mathrm{dB}$；</li>
+<li><strong>$100\ \mathrm{Hz}$</strong>（$\kappa_2 d\approx 0.018318\ \mathrm{rad}$）：$G_{\mathrm{WNG}}\approx 6.7105\times 10^{-4}\implies\mathrm{WNG}_{\mathrm{dB}}\approx -31.73\ \mathrm{dB}$（频率减半再跌 $6.02\ \mathrm{dB}$）；</li>
+<li><strong>$5^\circ$ 垫圈漏气（$200\ \mathrm{Hz}$）</strong>：$|B_{\mathrm{leak}}|=\sin(2.5^\circ)/\sin(0.036637)\approx\mathbf{1.1909}$（相对名义前向单位响应为 $+1.52\ \mathrm{dB}$）；同一失配下前向未均衡响应变为 $1-e^{\mathrm j(\delta\phi-2\kappa d)}$，实际前向幅度为 $|B_{\mathrm{mis}}(0^\circ)|=|\sin(\delta\phi/2-\kappa d)|/\sin(\kappa d)\approx 0.191$，故实际后向/前向比达 $20\log_{10}(1.1909/0.1910)\approx 15.90\ \mathrm{dB}$，因为 $5^\circ$ 寄生相移已是真实声程差 $2.10^\circ$ 的两倍多（纯 NumPy 核见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch05/core/dma_kronecker.py">差分阵与克罗内克模块</a>）。</li>
+</ul>
+<p><a id="e05-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e05-17平面阵克罗内克分解何时精确最优何时十字连坐误伤旁向" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-63637c7674">E05-17：平面阵克罗内克分解何时精确最优、何时“十字连坐”误伤旁向？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-17">返回正文 E05-17</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>
+<p>利用 $(\mathbf A\otimes\mathbf B)^{-1}=\mathbf A^{-1}\otimes\mathbf B^{-1}$ 与混合乘积律，在可分离噪声下联合 MVDR 严格分解为两个一维 MVDR 之张量积。对 $8\times 8$ 阵这一分解把 $O(M^3)$ 求逆量压低 $256$ 倍，详见 <a href="https://doi.org/10.1109/ICASSP.2019.8683768">Yang 等, <em>ICASSP</em>, 2019</a>、<a href="https://doi.org/10.1109/TASLP.2019.2895241">Cohen、Benesty 与 Chen, <em>IEEE/ACM TASLP</em>, 2019</a> 与专著 J. Benesty、I. Cohen 与 J. Chen 的 <em>Array Processing: Kronecker Product Beamforming</em>（Springer, 2019）：</p>
+<p>$$\begin{aligned}
+    \vec w_{\mathrm{joint}}
+    &=\frac{(\mathbf R_x^{-1}\vec a_x)\otimes(\mathbf R_y^{-1}\vec a_y)}{q_x q_y}\\
+    &=\vec w_x\otimes\vec w_y=\vec w_{\mathrm{kron}}.
+    \end{aligned}\tag{5-33}$$</p>
+<p>手算两维逆矩阵：$\mathbf R_x^{-1}=\frac{1}{3}\begin{bmatrix}2&\mathrm j\\-\mathrm j&2\end{bmatrix}$ 与 $q_x=4/3$ 得 $\vec w_x=\frac{1}{4}[2+\mathrm{j},2-\mathrm{j}]^\top$；$\mathbf R_y^{-1}=\operatorname{diag}(1,1/3)$ 与 $q_y=4/3$ 得 $\vec w_y=\frac{1}{4}[3,1]^\top$。</p>
+<p>两者张量积给出 $\vec w_{\mathrm{kron}}=\frac{1}{16}[6+3\mathrm{j},\,2+\mathrm{j},\,6-3\mathrm{j},\,2-\mathrm{j}]^\top$，最小输出噪声同为 $1/(q_x q_y)=9/16$。</p>
+</li>
+<li>
+<p>面对单个斜向点干扰 $\vec a_i=[1,\mathrm{j},\mathrm{j},-1]^\top$，协方差不再可分离。可分离波束因 $B(\psi_x,\psi_y)=B_x(\psi_x)B_y(\psi_y)$ 只能形成贯穿整行或整列的“十字零陷槽”；联合 $4\times 4$ LCMV 记 $\mathbf C=[\vec a_0,\vec a_i]$，写出 $2\times 2$ Gram 矩阵 $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}4&2\mathrm j\\-2\mathrm j&4\end{bmatrix}$，行列式为 $12$、逆为 $\mathbf G^{-1}=\frac{1}{12}\begin{bmatrix}4&-2\mathrm j\\2\mathrm j&4\end{bmatrix}$，解得 $\vec w_{\mathrm{joint}}=\mathbf C\mathbf G^{-1}[1,0]^\top=\frac{1}{6}(2\vec a_0+\mathrm j\vec a_i)=\frac{1}{6}[2+\mathrm{j},1,1,2-\mathrm{j}]^\top$ 精准定点打零陷。检验旁观方向 $(\pi/2,0)$ 的导向 $\vec a_{\mathrm{by}}=[1,\mathrm j]^\top\otimes[1,1]^\top=[1,1,\mathrm j,\mathrm j]^\top$，联合响应为 $\vec w_{\mathrm{joint}}^H\vec a_{\mathrm{by}}=\frac{1}{6}[(2-\mathrm j)+1+\mathrm j+(2+\mathrm j)\mathrm j]=\frac{1+\mathrm j}{3}$，保留功率为 $|\frac{1+\mathrm j}{3}|^2=2/9\approx 0.222$：</p>
+</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（波束设计方案 / 目标）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">波束设计方案</th>
+<th scope="col" style="text-align: right;">$(0,0)$ 目标</th>
+<th scope="col" style="text-align: right;">$(\pi/2,\pi/2)$ 干扰</th>
+<th scope="col" style="text-align: right;">线性 $G_{\mathrm{WNG}}$</th>
+<th scope="col" style="text-align: right;">旁观角 $(\pi/2,0)$ 保留功率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>双子阵置零克罗内克</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$1.00$（$0.00\ \mathrm{dB}$）</td>
+<td style="text-align: right;"><strong>$0$（完全衰减）</strong></td>
+</tr>
+<tr>
+<td>仅 $x$ 子阵置零克罗内克</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$2.00$（$3.01\ \mathrm{dB}$）</td>
+<td style="text-align: right;"><strong>$0$（整列连带衰减）</strong></td>
+</tr>
+<tr>
+<td><strong>联合 $4\times 4$ LCMV</strong></td>
+<td style="text-align: right;"><strong>$1$</strong></td>
+<td style="text-align: right;"><strong>$0$</strong></td>
+<td style="text-align: right;"><strong>$3.00$（$4.77\ \mathrm{dB}$）</strong></td>
+<td style="text-align: right;">$2/9\approx 0.222$（非零透射，约衰减 $6.53\ \mathrm{dB}$）</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e05-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e05-18两耳都保留了目标干扰的位置线索还在吗" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4257667b13">E05-18：两耳都保留了目标，干扰的位置线索还在吗？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-18">返回正文 E05-18</a></li>
+</ul>
+<p><strong>参考解答</strong>：BMVDR 左右耳解重合为 $[1,1,1]^\top/3$，两耳干扰输出同为 $+1/3$，右/左复比从 $-1$ 坍缩为 $+1$（干扰缩至正中与目标叠合）。</p>
+<p>BLCMV 记 $\mathbf C=[\vec a,\vec b]$，先求 $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}3&1\\1&3\end{bmatrix}$ 与 $\mathbf G^{-1}=\frac{1}{8}\begin{bmatrix}3&-1\\-1&3\end{bmatrix}$。</p>
+<p>代回 $\vec w_e=\mathbf C\mathbf G^{-1}[1,\eta b_e^*]^\top$：左耳（$b_{\mathrm L}=1$）得 $\mathbf G^{-1}[1,1/3]^\top=[1/3,0]^\top\implies\vec w_{\mathrm L}=[1,1,1]^\top/3$，右耳（$b_{\mathrm R}=-1$）得 $\mathbf G^{-1}[1,-1/3]^\top=[5/12,-1/4]^\top\implies\vec w_{\mathrm R}=[1,4,1]^\top/6$：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（双耳方案 / 左耳权重）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">双耳方案</th>
+<th scope="col">左耳权重 $\vec w_{\mathrm{L}}$</th>
+<th scope="col">右耳权重 $\vec w_{\mathrm{R}}$</th>
+<th scope="col">干扰输出 $(Y_{\mathrm{L}},Y_{\mathrm{R}})$</th>
+<th scope="col">干扰右/左复比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始参考麦直通</td>
+<td>$[1,0,0]^\top$</td>
+<td>$[0,1,0]^\top$</td>
+<td>$(1,\ -1)$</td>
+<td>$-1$（反相）</td>
+</tr>
+<tr>
+<td>双耳 BMVDR</td>
+<td>$[1,1,1]^\top/3$</td>
+<td>$[1,1,1]^\top/3$</td>
+<td>$(1/3,\ +1/3)$</td>
+<td>$+1$（坍缩至目标同相）</td>
+</tr>
+<tr>
+<td>双耳 BLCMV（$\eta=1/3$）</td>
+<td>$[1,1,1]^\top/3$</td>
+<td>$[1,4,1]^\top/6$</td>
+<td>$(1/3,\ -1/3)$</td>
+<td>$-1$（精确保留反相）</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e05-19"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="e05-19一个方向的复比保住了背景也保住了吗" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3169f1dc7a">E05-19：一个方向的复比保住了，背景也保住了吗？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-19">返回正文 E05-19</a></li>
+</ul>
+<p><strong>参考解答</strong>：参考直通给出 $P_{\mathrm{L}}=P_{\mathrm{R}}=1,C_{\mathrm{LR}}=0$，相干模为 $0$，保留了本例参考背景的零相干结构（自然感仍须听测）；BMVDR 给出 $P_{\mathrm{L}}=P_{\mathrm{R}}=C_{\mathrm{LR}}=1/3$，相干模坍缩为 $1$。</p>
+<p>BLCMV 左耳 $P_{\mathrm{L}}=1/3$、右耳 $P_{\mathrm{R}}=1/2$、互功率 $C_{\mathrm{LR}}=1/3$，相干模为 $(1/3)/\sqrt{(1/3)(1/2)}=\sqrt{2/3}\approx 0.8165$（$\mathrm{MSC}=2/3$）。三麦阵加上干扰约束后自由度仅剩 $1$，保住点干扰线索的同时仍付出了一定右耳底噪与背景相关性代价。</p>
+<p><a id="e05-20"></a></p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e05-20把干扰完全消掉还能评估干扰相位吗" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a2a30874bf">E05-20：把干扰完全消掉，还能评估干扰相位吗？</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-20">返回正文 E05-20</a></li>
+</ul>
+<p><strong>参考解答</strong>：</p>
+<ol>
+<li>$\eta=0$ 时复用 E05-18 的 $\mathbf G=\begin{bmatrix}3&1\\1&3\end{bmatrix}$，解 $\mathbf G^{-1}[1,0]^\top=[3/8,-1/8]^\top$ 得两耳同解 $[1,2,1]^\top/4$，两耳干扰输出归零使复比呈 $0/0$ 无定义，评估 IPD 前应设残留能量门限。</li>
+<li>当 $b_{\mathrm{R}}=+\mathrm{j}$ 时，期望右耳输出 $\vec w_{\mathrm{R}}^H\vec b=+\mathrm{j}/3$，传入式(5-11)须取共轭 $f_{2,\mathrm{R}}=-\mathrm{j}/3$。</li>
+<li>稳态窗 <code>PCM16</code> 实测 $1500\ \mathrm{Hz}$ 有符号余弦幅度：BMVDR 左右耳同为约 $+0.04000$（同相缩中），BLCMV 为 $+0.04000$ 与 $-0.04000$（精准反相），置零样本仅剩约 $2.8\times 10^{-7}$ 量化底噪。</li>
+</ol><div class="pn"><span><a href="ch04.html" title="第 4 章 · 声源定位习题全解">← 上一篇</a></span><span><a href="ch06.html" title="第 6 章 · 回声消除习题全解">下一篇 →</a></span></div>
+<footer class="foot"><a href="../../index.html">首页</a> · <a href="../../index.html#course-labs">7 大互动实验室</a> · <a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e05-01","e05-01"],["e05-02","e05-02"],["e05-03","e05-03"],["e05-04","e05-04"],["e05-05","e05-05"],["e05-06","e05-06"],["e05-07","e05-07"],["e05-08","e05-08"],["e05-09","e05-09"],["e05-10","e05-10"],["e05-11","e05-11"],["e05-12","e05-12"],["e05-13","e05-13"],["e05-14","e05-14"],["e05-15","e05-15"],["e05-16","e05-16"],["e05-17","e05-17"],["e05-18","e05-18"],["e05-19","e05-19"],["e05-20","e05-20"],["sec-u-01315e48d3","sec-u-c07accf255"],["sec-u-08690c7716","sec-u-cd4e0ac557"],["sec-u-096c2cd939","sec-u-37daa3cad3"],["sec-u-1053dad59f","sec-u-475181a5f1"],["sec-u-1471c3c5fb","sec-u-941d2d0268"],["sec-u-233e781826","sec-u-48e2e8e15c"],["sec-u-3169f1dc7a","sec-u-b811ef7fba"],["sec-u-35446fa80c","sec-u-2c82aedf10"],["sec-u-36c3d134ab","sec-u-521c2e710d"],["sec-u-3cdf49e736","sec-u-45916e5bc5"],["sec-u-4257667b13","sec-u-822a0eaaa9"],["sec-u-443a2d5280","sec-u-a09208cf7f"],["sec-u-4924cea5c3","sec-u-3b727f9e79"],["sec-u-63637c7674","sec-u-2f37b250b7"],["sec-u-6b8228a582","sec-u-7a2d9d76b6"],["sec-u-84e0ac3b57","sec-u-43b0ae6658"],["sec-u-91f5802886","sec-u-3cf7dda802"],["sec-u-a2a30874bf","sec-u-e9259f4c1b"],["sec-u-b183b2e5ce","sec-u-0843cf6d92"],["sec-u-ca7bfce26a","sec-u-0511b71234"],["sec-u-d345e46c98","sec-u-bd5bfe50e2"],["sec-u-f6f4e999d8","sec-u-3725ef7db1"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_zh.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

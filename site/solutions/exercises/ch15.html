@@ -1,0 +1,889 @@
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="solutions/exercises/ch15" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 15 章 · 目标提取与日志习题全解：参考解答：承接正文 §15.2 双态地板损失算例。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>第 15 章 · 目标提取与日志习题全解 · 麦克风阵列信号处理教程</title>
+<meta name="source-digest" content="bbe3337e3ff2"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="solutions/exercises/ch15" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../../index.html">🏠 首页</a> &nbsp;/&nbsp; 第 15 章 · 目标提取与日志习题全解</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/solutions/exercises/ch15.html" data-lang-peer="../../../site_en/solutions/exercises/ch15.html" lang="en" hreflang="en">English</a></div></header>
+<div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../../index.html">🏠 导读与导航（首页）</a></div>
+<div class="chap"><a href="../index.html">独立题解卷与听感排错速查库</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a></div>
+<div class="chap"><a href="ch00.html">第 0 章 · 数学基础习题全解</a></div>
+<div class="chap"><a href="ch01.html">第 1 章 · 问题定义习题全解</a></div>
+<div class="chap"><a href="ch02.html">第 2 章 · 信号模型习题全解</a></div>
+<div class="chap"><a href="ch03.html">第 3 章 · 阵列几何习题全解</a></div>
+<div class="chap"><a href="ch04.html">第 4 章 · 声源定位习题全解</a></div>
+<div class="chap"><a href="ch05.html">第 5 章 · 波束形成习题全解</a></div>
+<div class="chap"><a href="ch06.html">第 6 章 · 回声消除习题全解</a></div>
+<div class="chap"><a href="ch07.html">第 7 章 · 去混响习题全解</a></div>
+<div class="chap"><a href="ch08.html">第 8 章 · 语音分离习题全解</a></div>
+<div class="chap"><a href="ch09.html">第 9 章 · 声源追踪习题全解</a></div>
+<div class="chap"><a href="ch10.html">第 10 章 · 工程实践习题全解</a></div>
+<div class="chap"><a href="ch11.html">第 11 章 · 系统选型习题全解</a></div>
+<div class="chap"><a href="ch12.html">第 12 章 · 声学成像习题全解</a></div>
+<div class="chap"><a href="ch13.html">第 13 章 · 分布式阵列习题全解</a></div>
+<div class="chap"><a href="ch14.html">第 14 章 · 空间可穿戴习题全解</a></div>
+<div class="chap cur" aria-current="page">第 15 章 · 目标提取与日志习题全解</div>
+<ul>
+<li><a href="ch15.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-ad12f37af4">E15-01：目标沉默段标准 SI-SDR 奇异性与双态地板损失手算</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-2d3d839fde">E15-02：单人语音零重叠旁路门限与清擦音过切分恢复</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-c8721eee93">E15-03：三麦正横距离气泡闭式权重、WNG 与同向远场抑制比</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-3f00ade651">E15-04：纯相位导向模型与球面扩散衰减模型下的距离气泡失配分析</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-81ff5862ba">E15-05：小孔径病态距离气泡的 Tikhonov 正则化权衡</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-7fc253decf">E15-06：六帧重叠会议的 DER 分解与标签置换不变性核验</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-7492136e0e">E15-07：硬单标签聚类在多人重叠帧上的最低 DER 下界算例</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-555b43ef15">E15-08：虚警与漏检叠加导致合法 DER 超过 100% 的构造算例</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-a724bb1ad5">E15-09：空间相位差与声纹相似度的 TS-VAD 对数几率贝叶斯融合</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-5cd392eb9e">E15-10：由 TS-VAD 软后验构造 GSS 排他掩码并驱动 MVDR 波束</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-9e65f470a2">E15-11：摄像头管线正滞后对词首辅音段的能量截断定量计算</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-3e004b09fa">E15-12：二抽头因果实滤波器实现正横距离气泡及三层误差核验</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-a6a7f14956">E15-13：EEND-EDA 吸引子存在性门控与固定槽位误差下界</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-a423afa58c">E15-14：条件目标提取中的注册声纹串音污染与排他门控</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-783c26cf8e">E15-15：FiLM 仿射条件调制与唇部遮挡下的视觉置信度门控回退</a></li>
+</ul>
+<div class="chap"><a href="ch16.html">第 16 章 · 附录 A 习题全解</a></div>
+<div class="chap"><a href="ch17.html">第 17 章 · 附录 B 习题全解</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">进阶深度与数学急救手册</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">活体生态年鉴</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">纯 NumPy 微玩具</a></div>
+<div class="chap"><a href="../../research/index.html">源码研究</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">第 1 章 · 问题定义与双耳启示</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">第 2 章 · 声音到达阵列时发生了什么</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">第 3 章 · 阵列几何形态</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">第 4 章 · 声源定位（DOA 估计）</a></div>
+<div class="chap"><a href="../../05_beamforming.html">第 5 章 · 波束形成</a></div>
+<div class="chap"><a href="../../06_aec.html">第 6 章 · 声学回声消除（AEC）</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">第 8 章 · 语音分离</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">第 9 章 · 声源追踪</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">第 10 章 · 工程实现、评测与产业实践</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">第 11 章 · 总结与选型指南</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">第 12 章 · 声学成像与噪声源诊断</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">第 13 章 · 分布式麦克风协同增强</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">第 14 章 · 空间声场与可穿戴阵列</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
+<li><a href="ch15.html#sec-u-35446fa80c">本章题解速览</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-ad12f37af4">E15-01：目标沉默段标准 SI-SDR 奇异性与双态地板损失手算</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-2d3d839fde">E15-02：单人语音零重叠旁路门限与清擦音过切分恢复</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-c8721eee93">E15-03：三麦正横距离气泡闭式权重、WNG 与同向远场抑制比</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-3f00ade651">E15-04：纯相位导向模型与球面扩散衰减模型下的距离气泡失配分析</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-81ff5862ba">E15-05：小孔径病态距离气泡的 Tikhonov 正则化权衡</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-7fc253decf">E15-06：六帧重叠会议的 DER 分解与标签置换不变性核验</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-7492136e0e">E15-07：硬单标签聚类在多人重叠帧上的最低 DER 下界算例</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-555b43ef15">E15-08：虚警与漏检叠加导致合法 DER 超过 100% 的构造算例</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-a724bb1ad5">E15-09：空间相位差与声纹相似度的 TS-VAD 对数几率贝叶斯融合</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-5cd392eb9e">E15-10：由 TS-VAD 软后验构造 GSS 排他掩码并驱动 MVDR 波束</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-9e65f470a2">E15-11：摄像头管线正滞后对词首辅音段的能量截断定量计算</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-3e004b09fa">E15-12：二抽头因果实滤波器实现正横距离气泡及三层误差核验</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-a6a7f14956">E15-13：EEND-EDA 吸引子存在性门控与固定槽位误差下界</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-a423afa58c">E15-14：条件目标提取中的注册声纹串音污染与排他门控</a></li>
+<li>&nbsp;&nbsp;<a href="ch15.html#sec-u-783c26cf8e">E15-15：FiLM 仿射条件调制与唇部遮挡下的视觉置信度门控回退</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="第-15-章条件目标提取与多通道日志--习题全解e15-01e15-15" class="anchor-alias" aria-hidden="true"></span><span id="第-15-章条件目标提取与多通道日志-习题全解e15-01e15-15" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-b1ac8ea186">第 15 章：条件目标提取与多通道日志 · 习题全解（E15-01～E15-15）</h1>
+<blockquote>
+<p>本文件收录 <a href="../../15_target-extraction-diarization.html">第 15 章：条件目标提取与多通道日志</a> 全部 <strong>15 道</strong>练习题的完整推导、数值复算与边界讨论。返回<a href="../index.html">独立题解卷总目录</a> ｜ 查看<a href="../cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>。</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="本章题解速览" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-35446fa80c">本章题解速览</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（题号 / 题目）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">题号</th>
+<th scope="col">题目</th>
+<th scope="col">快速跳转</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E15-01</code></td>
+<td>目标沉默段标准 SI-SDR 奇异性与双态地板损失手算</td>
+<td><a href="#e15-01">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-01">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-02</code></td>
+<td>单人语音零重叠旁路门限与清擦音过切分恢复</td>
+<td><a href="#e15-02">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-02">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-03</code></td>
+<td>三麦正横距离气泡闭式权重、WNG 与同向远场抑制比</td>
+<td><a href="#e15-03">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-03">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-04</code></td>
+<td>纯相位导向模型与球面扩散衰减模型下的距离气泡失配分析</td>
+<td><a href="#e15-04">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-04">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-05</code></td>
+<td>小孔径病态距离气泡的 Tikhonov 正则化权衡</td>
+<td><a href="#e15-05">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-05">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-06</code></td>
+<td>六帧重叠会议的 DER 分解与标签置换不变性核验</td>
+<td><a href="#e15-06">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-06">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-07</code></td>
+<td>硬单标签聚类在多人重叠帧上的最低 DER 下界算例</td>
+<td><a href="#e15-07">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-07">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-08</code></td>
+<td>虚警与漏检叠加导致合法 DER 超过 100% 的构造算例</td>
+<td><a href="#e15-08">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-08">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-09</code></td>
+<td>空间相位差与声纹相似度的 TS-VAD 对数几率贝叶斯融合</td>
+<td><a href="#e15-09">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-09">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-10</code></td>
+<td>由 TS-VAD 软后验构造 GSS 排他掩码并驱动 MVDR 波束</td>
+<td><a href="#e15-10">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-10">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-11</code></td>
+<td>摄像头管线正滞后对词首辅音段的能量截断定量计算</td>
+<td><a href="#e15-11">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-11">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-12</code></td>
+<td>二抽头因果实滤波器实现正横距离气泡及三层误差核验</td>
+<td><a href="#e15-12">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-12">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-13</code></td>
+<td>EEND-EDA 吸引子存在性门控与固定槽位误差下界</td>
+<td><a href="#e15-13">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-13">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-14</code></td>
+<td>条件目标提取中的注册声纹串音污染与排他门控</td>
+<td><a href="#e15-14">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-14">原题</a></td>
+</tr>
+<tr>
+<td><code>E15-15</code></td>
+<td>FiLM 仿射条件调制与唇部遮挡下的视觉置信度门控回退</td>
+<td><a href="#e15-15">查看解答</a> ｜ <a href="../../15_target-extraction-diarization.html#e15-15">原题</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e15-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e15-01目标沉默段标准-si-sdr-奇异性与双态地板损失手算" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ad12f37af4">E15-01：目标沉默段标准 SI-SDR 奇异性与双态地板损失手算</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-01">返回正文 E15-01</a></li>
+</ul>
+<p><strong>参考解答</strong>：承接正文 §15.2 双态地板损失算例。</p>
+<ol>
+<li>目标在场时 $\|\vec s_{\mathrm{ref}}\|_2^2 = 4 > 10^{-8}$，正交投影得 $\alpha = 0.5$、$\|\vec s_{\mathrm{proj}}\|_2^2 = 1.0$、$\|\vec e_{\mathrm{noise}}\|_2^2 = 0.01$，故 $\mathrm{SI\text{-}SDR} = 20.0\ \mathrm{dB}$、双态损失为 $-20.0\ \mathrm{dB}$。</li>
+<li>当 $\vec s_{\mathrm{ref}} = \vec 0$ 时，式(15-4) 投影系数遭遇 $0/0$ 奇异。切入式(15-7) 沉默分支后地板能量为 $E_{\mathrm{floor}} = 0.004$，三种输出（能量 $0, 0.396, 4.0$）对应损失依次为 $0.0\ \mathrm{dB}$、$+20.0\ \mathrm{dB}$ 与 $10\log_{10}(1001) \approx +30.004\ \mathrm{dB}$。</li>
+</ol>
+<p><a id="e15-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e15-02单人语音零重叠旁路门限与清擦音过切分恢复" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2d3d839fde">E15-02：单人语音零重叠旁路门限与清擦音过切分恢复</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-02">返回正文 E15-02</a></li>
+</ul>
+<p><strong>参考解答</strong>：主槽能量为 $\|\vec y_1\|_2^2 = 2.0$。情形 (a) 次槽能量 $0.02$，$R_{21,\mathrm{dB}} = 10\log_{10}(0.02 / 2.0) = -20.0\ \mathrm{dB} \lt  -18.0\ \mathrm{dB}$，触发合并 $\vec y_{\mathrm{out}} = \vec y_1 + \vec y_2^{(a)} = [1.0, 0.1, -1.0, -0.1]^\top$，总输出能量恢复为 $2.02$。</p>
+<p>情形 (b) 次槽能量 $0.5$，$R_{21,\mathrm{dB}} = 10\log_{10}(0.25) \approx -6.02\ \mathrm{dB} \ge -18.0\ \mathrm{dB}$，保持双流分离，$\vec y_{\mathrm{out}} = \vec y_1$（能量 $2.0$）。</p>
+<p><a id="e15-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e15-03三麦正横距离气泡闭式权重wng-与同向远场抑制比" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c8721eee93">E15-03：三麦正横距离气泡闭式权重、WNG 与同向远场抑制比</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-03">返回正文 E15-03</a></li>
+</ul>
+<p><strong>参考解答</strong>：对照正文 §15.3 三麦正横距离气泡算例：当 $d = 0.10\ \mathrm{m}$ 时，$\phi_1 \approx -44.32^\circ$、$\mathrm{WNG} \approx 0.37937$（$-4.21\ \mathrm{dB}$），在 $r_2 = 4.00\ \mathrm{m}$（$\phi_2 \approx -4.499^\circ$）处功率比为 $0.01083$（抑制 $19.65\ \mathrm{dB}$）。</p>
+<p>当孔径缩至 $d = 0.02\ \mathrm{m}$ 时，$\phi_1 \approx -1.799^\circ$、$\mathrm{WNG} \approx 6.571 \times 10^{-4}$（$-31.82\ \mathrm{dB}$，较桌面阵恶化 $27.61\ \mathrm{dB}$）。尽管无噪理想条件下对 $4\ \mathrm{m}$ 干扰抑制达 $19.99\ \mathrm{dB}$，但传感器热噪声功率被放大 $1522$ 倍，实际不可用。</p>
+<p><a id="e15-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e15-04纯相位导向模型与球面扩散衰减模型下的距离气泡失配分析" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3f00ade651">E15-04：纯相位导向模型与球面扩散衰减模型下的距离气泡失配分析</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-04">返回正文 E15-04</a></li>
+</ul>
+<p><strong>参考解答</strong>：（1）外侧幅度比为 $\rho = 4 / \sqrt{17} \approx 0.97014$（仅比中心低 $0.26\ \mathrm{dB}$）。</p>
+<p>（2）含衰减目标导向矢量为 $[\rho u_1, 1, \rho u_1]^\top$（$u_1 = e^{\mathrm{j}\phi_1}$），代入式(15-15) 得复响应 $(\rho u_1 - 1)/(u_1 - 1)$，模平方为 $0.9717$，仅偏离 $-0.125\ \mathrm{dB}$。</p>
+<p>由于纯相位权重仍满足 $w_{-1} + w_0 + w_{+1} = 0$，它对无穷远平面波 $[1, 1, 1]^\top$ 的零陷依然精确为零；若按含衰减模型重解式(15-14)，匹配 $\mathrm{WNG}$ 为 $-4.33\ \mathrm{dB}$，$4\ \mathrm{m}$ 抑制比为 $19.53\ \mathrm{dB}$。</p>
+<p><a id="e15-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e15-05小孔径病态距离气泡的-tikhonov-正则化权衡" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-81ff5862ba">E15-05：小孔径病态距离气泡的 Tikhonov 正则化权衡</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-05">返回正文 E15-05</a></li>
+</ul>
+<p><strong>参考解答</strong>：$\delta = 0$ 时，$\|\vec w\|_2 \approx 39.01$，$|B(r_1)|^2 = 1.000$，$|B(r_2)|^2 \approx 0.0100$；$\delta$ 增至 $10^{-4}, 5\times 10^{-4}, 2\times 10^{-3}$ 时，权重范数回落至 $29.91, 15.47, 5.51$，但目标功率增益跌至 $0.780, 0.488, 0.325$，干扰残留功率同步升至 $0.037, 0.117, 0.197$。</p>
+<p>当外侧曲率相位滞后仅约 $1.80^\circ$ 时，$\vec a_1$ 与 $\vec a_\infty$ 之间的埃尔米特夹角 $\theta_H = \arccos(|\vec a_\infty^H\vec a_1|/3) = \arcsin\!\bigl(\frac{2\sqrt{2}}{3}|\sin(\phi_1/2)|\bigr)$ 缩窄至约 $0.85^\circ$（精确 $0.8480^\circ$），线性正则化只能在底噪放大与“目标衰减加干扰漏入”之间折中。</p>
+<p><a id="e15-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e15-06六帧重叠会议的-der-分解与标签置换不变性核验" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7fc253decf">E15-06：六帧重叠会议的 DER 分解与标签置换不变性核验</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-06">返回正文 E15-06</a></li>
+</ul>
+<p><strong>参考解答</strong>：共现矩阵 $\mathbf M = \mathbf R\mathbf H^\top$ 第 1 行为 $[3, 1]$、第 2 行为 $[2, 1]$（第 2 行第 1 列来自帧 $t = 2, 4$）。恒等排列 $\pi = (0, 1)$ 命中 $3 + 1 = 4$ 帧，交换排列 $\pi = (1, 0)$ 命中 $1 + 2 = 3$ 帧，故最优排列为 $\pi^\star = (0, 1)$。</p>
+<p>逐帧核对 $t = 0\ldots 5$：帧 $2, 3$ 各漏检 $1$ 人（$1.0\ \mathrm{s}$），帧 $5$ 虚警 $1$ 人（$0.5\ \mathrm{s}$），帧 $4$ 混淆 $1$ 人（$0.5\ \mathrm{s}$）。分母 $T_{\mathrm{ref}} = 3.5\ \mathrm{s}$，故 $\mathrm{DER} = 2.0 / 3.5 = 4/7 \approx 57.14\%$；对调 $\mathbf H$ 两行后 $\pi^\star$ 翻转为 $(1, 0)$，各项输出不变。</p>
+<p><a id="e15-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e15-07硬单标签聚类在多人重叠帧上的最低-der-下界算例" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7492136e0e">E15-07：硬单标签聚类在多人重叠帧上的最低 DER 下界算例</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-07">返回正文 E15-07</a></li>
+</ul>
+<p><strong>参考解答</strong>：参考总说话人时长为 $T_{\mathrm{ref}} = 5 + 6 + 6 = 17\ \mathrm{s}$。硬单标签系统每刻至多输出 $1$ 个标签，因此在 $3\ \mathrm{s}$ 双讲段必漏 $3\ \mathrm{s}$、在 $2\ \mathrm{s}$ 三人重叠段必漏 $4\ \mathrm{s}$，合计至少漏检 $7\ \mathrm{s}$，理论最低误差率为 $\mathrm{DER}_{\min}^{\mathrm{single}} = 7 / 17 \approx 41.18\%$。</p>
+<p>在 §15.5 六帧算例上，代码求得重叠帧数 $2$、最少漏检 $1.0\ \mathrm{s}$、下界 $2/7 \approx 28.57\%$，与理想单标签输出一致。</p>
+<p><a id="e15-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e15-08虚警与漏检叠加导致合法-der-超过-100-的构造算例" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-555b43ef15">E15-08：虚警与漏检叠加导致合法 DER 超过 100% 的构造算例</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-08">返回正文 E15-08</a></li>
+</ul>
+<p><strong>参考解答</strong>：将 $\mathbf R$ 补第 3 行全零后算 $3 \times 3$ 共现矩阵 $\mathbf M_3 = \mathbf R_3\mathbf H_3^\top$，三行依次为 $[0, 1, 2]$、$[1, 2, 1]$ 与 $[0, 0, 0]$，最优排列 $\pi^\star = (2, 1, 0)$ 共命中 $4$ 帧。</p>
+<p>对比 $N_{\mathrm{ref}}(t) = [1, 1, 2, 2, 1, 0]$ 与 $N_{\mathrm{hyp}}(t) = [1, 1, 1, 0, 3, 3]$：帧 $2, 3$ 漏检 $3$ 帧（$1.5\ \mathrm{s}$），帧 $4, 5$ 虚警 $5$ 帧（$2.5\ \mathrm{s}$），混淆 $0\ \mathrm{s}$。总误差时长 $4.0\ \mathrm{s}$，$\mathrm{DER} = 4.0 / 3.5 = 8/7 \approx 114.29\%$；若截断为 $100\%$，将掩盖多生成一条全静音虚警轨道与两条轨道间的真实差距。</p>
+<p><a id="e15-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e15-09空间相位差与声纹相似度的-ts-vad-对数几率贝叶斯融合" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a724bb1ad5">E15-09：空间相位差与声纹相似度的 TS-VAD 对数几率贝叶斯融合</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-09">返回正文 E15-09</a></li>
+</ul>
+<p><strong>参考解答</strong>：先验项 $\ln(0.5 / 0.5) = 0$。仅用声纹时：$\eta_1 = 4.0 \times (0.47 - 0.45) = 0.08$（$\gamma_1 \approx 0.520$），$\eta_2 = 4.0 \times (0.49 - 0.45) = 0.16$（$\gamma_2 \approx 0.540$），均接近随机猜测。</p>
+<p>引入空间相位差后：$\eta_1 = 3.0 \times 0.55 + 0.08 = 1.73$，得 $\gamma_1 = (1 + e^{-1.73})^{-1} \approx 0.849$；$\eta_2 = 3.0 \times 0.56 + 0.16 = 1.84$，得 $\gamma_2 = (1 + e^{-1.84})^{-1} \approx 0.863$。$\gamma_1 + \gamma_2 \approx 1.712 > 1$ 是给定这一帧的观测后，活动人数的条件期望。只有两位候选说话人时，这个和大于 $1$，说明模型给同时发声分配了非零概率。这一帧实际有谁在说话，仍需核对录音或标注。</p>
+<p><a id="e15-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e15-10由-ts-vad-软后验构造-gss-排他掩码并驱动-mvdr-波束" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5cd392eb9e">E15-10：由 TS-VAD 软后验构造 GSS 排他掩码并驱动 MVDR 波束</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-10">返回正文 E15-10</a></li>
+</ul>
+<p><strong>参考解答</strong>：在双讲重叠帧上，原始 $\gamma_1 = 0.849$ 会把说话人 2 能量以 $0.849$ 的高权重掺入 $\hat{\mathbf R}_{ss}^{(1)}$，误将干扰方向纳入目标子空间；式(15-27) 排他权重降至 $m_1^{\mathrm{tar}} = 0.849 \times 0.137 \approx 0.116$，显著减轻重叠污染。</p>
+<p>在配套 60 子帧双麦窄带仿真中，排他掩码 GSS-MVDR 将说话人 2 方向增益压至约 $-30.5\ \mathrm{dB}$，相比朴素掩码的 $-19.2\ \mathrm{dB}$ 多抑约 $11.3\ \mathrm{dB}$。</p>
+<p>本算例底噪幅值 $0.05$（相对目标 $1.0$ 对应 $+26\ \mathrm{dB}$ 环境信噪比，$\rho = 400$），未扣底噪的收缩因子 $(M\rho + 1)/(M\rho + M) = 801/802 \approx 0.9988$（仅 $-0.01\ \mathrm{dB}$）；但在 $0\ \mathrm{dB}$ 强噪房间中须按式(15-28) 扣除静默背景噪声 $\hat{\mathbf R}_{vv}$ 并投影回半正定锥，否则会出现约 $-3$～$-4\ \mathrm{dB}$ 目标衰减。</p>
+<p><a id="e15-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e15-11摄像头管线正滞后对词首辅音段的能量截断定量计算" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9e65f470a2">E15-11：摄像头管线正滞后对词首辅音段的能量截断定量计算</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-11">返回正文 E15-11</a></li>
+</ul>
+<p><strong>参考解答</strong>：词首辅音覆盖 $\ell = 10, \ldots, 17$，中心时刻依次为 $168, 184, 200, 216, 232, 248, 264, 280\ \mathrm{ms}$。闭嘴旧视频帧为 $m \le 3$（曝光中心不高于 $140\ \mathrm{ms}$），首个张嘴视频中心为 $180\ \mathrm{ms}$，故在线策略下凡 $t_{\mathrm{a}}[\ell] \lt  180\ \mathrm{ms} + \Delta t_{\mathrm{av}}$ 的帧均被截断。</p>
+<p>逐项枚举得 $0, 40, 80, 120\ \mathrm{ms}$ 滞后分别截断 $1, 4, 6, 8$ 帧（$12.5\%, 50\%, 75\%, 100\%$）。首帧到达前 <code>valid_video_mask=False</code>，不可用索引 $-1$ 读取数组末帧。</p>
+<p><a id="e15-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e15-12二抽头因果实滤波器实现正横距离气泡及三层误差核验" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3e004b09fa">E15-12：二抽头因果实滤波器实现正横距离气泡及三层误差核验</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-12">返回正文 E15-12</a></li>
+</ul>
+<p><strong>参考解答</strong>：（1）正横平面波零陷约束 $\vec w^H [1, 1, 1]^\top = 0$ 给出 $\sum_{m=0}^2 w_m = 0$，即 $\sum_{m=0}^2 \operatorname{Re}(w_m) = 0$ 且 $\sum_{m=0}^2 \operatorname{Im}(w_m) = 0$。</p>
+<p>对式(15-19) 第一式关于 $m$ 求和得 $\sum_{m=0}^2 h_m[1] = \frac{1}{\sin\Omega_{\mathrm{tar}}}\sum_{m=0}^2\operatorname{Im}(w_m) = 0$；再对第二式求和得 $\sum_{m=0}^2 h_m[0] = 0$。代入式(15-20) 可见任意频率正横平面波 $x_m[n] = p[n]$ 恒满足 $y[n] \equiv 0$。</p>
+<p>（2）三层稳窗 NMSE 高度吻合：远场 DSB 为 $1.2227$（解析/浮点）与 $1.2226$（PCM16）；$10\ \mathrm{cm}$ 距离气泡在三层均降至 $0.0246$（$4\ \mathrm{m}$ 干扰压低 $21.72\ \mathrm{dB}$，残差以底噪为主）；$2\ \mathrm{cm}$ 正则气泡升至 $2.2762$（解析/浮点）与 $2.2760$（PCM16），约 $1$～$2 \times 10^{-4}$ 尾差来自 16 位量化舍入。</p>
+<p><a id="e15-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e15-13eend-eda-吸引子存在性门控与固定槽位误差下界" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a6a7f14956">E15-13：EEND-EDA 吸引子存在性门控与固定槽位误差下界</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-13">返回正文 E15-13</a></li>
+</ul>
+<p><strong>参考解答</strong>：（1）三个候选的存在对数几率依次为 $+1.0, +1.0, -0.8$，故 $p_1 = p_2 = \sigma(1.0) \approx 0.731059 \ge 0.5$，$p_3 = \sigma(-0.8) \approx 0.310026 \lt  0.5$，准确停在 $\hat S = 2$。</p>
+<p>（2）三人场景总参考帧数为 $3 + 2 + 2 = 7$（$T_{\mathrm{ref}} = 3.5\ \mathrm{s}$，帧 $t = 2$ 为三人重叠）。EEND-EDA 在第 4 个候选处得 $p_4 = \sigma(-0.7) \approx 0.331812 \lt  0.5$，自动停在 $\hat S = 3$；内积 $\mathbf A^\top\mathbf E$ 发声处全为 $+4$、沉默处全为 $-4$，门限化后 $\mathrm{DER}_{\mathrm{EDA}} = 0.00\%$。</p>
+<p>反之，任何固定双槽（$K_{\mathrm{fixed}} = 2$）模型在一对一匹配下至多覆盖两人，至少产生 $2$ 帧错误（$1.0\ \mathrm{s}$，可为漏检或混淆），理论最低误差率仍卡在 $2 / 7 \approx 28.57\%$（对应配套吸引子与注册稳健性验证核）。</p>
+<p><a id="e15-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e15-14条件目标提取中的注册声纹串音污染与排他门控" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a423afa58c">E15-14：条件目标提取中的注册声纹串音污染与排他门控</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-14">返回正文 E15-14</a></li>
+</ul>
+<p><strong>参考解答</strong>：（1）记 $Z = \sqrt{1 + 2\alpha\rho_{12} + \alpha^2}$，干扰余弦为 $(\rho_{12} + \alpha)/Z$。当 $\alpha = 0.5, \rho_{12} = 0$ 时，$Z = \sqrt{5}/2$：目标余弦降至 $2/\sqrt{5} \approx 0.894427$（漂移 $26.57^\circ$），干扰余弦升至 $1/\sqrt{5} \approx 0.447214$。</p>
+<p>此时正交干扰门控从 $\sigma(-3.2) \approx 0.039166$ 飙升至 $0.593320$，膨胀约 $15.15$ 倍。当 $\rho_{12} = 0.3$ 时，$Z = \sqrt{1.55}$，目标余弦 $0.923702$，干扰余弦升至 $0.642575$。</p>
+<p>（2）全部 $6$ 帧均满足 $\mathrm{SNR}_t \ge 10\ \mathrm{dB}$，纯能量池化均值归一化得 $[2/\sqrt{5}, 1/\sqrt{5}, 0]^\top$（重现 $\alpha = 0.5$ 污染）。叠加式(15-27) 排他概率后，前 $4$ 帧 $m_{1,t}^{\mathrm{tar}} = 0.912 \ge 0.60$ 保留，后 $2$ 帧 $0.004 \lt  0.60$ 剔除，精确还原纯净模板 $[1, 0, 0]^\top$（见 <code>gated_enrollment_pooling</code>）。</p>
+<p><a id="e15-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e15-15film-仿射条件调制与唇部遮挡下的视觉置信度门控回退" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-783c26cf8e">E15-15：FiLM 仿射条件调制与唇部遮挡下的视觉置信度门控回退</h3>
+<ul>
+<li><strong>原题题干</strong>：<a href="../../15_target-extraction-diarization.html#e15-15">返回正文 E15-15</a></li>
+</ul>
+<p><strong>参考解答</strong>：（1）代入式(15-2) 计算（见 <code>chapter15_exercises</code> 的 <code>E15-15</code> 条目）：</p>
+<ul>
+<li><strong>目标 A</strong>：$\vec h'_A = [3.1, -0.2]^\top$，通道能量比 $240.25$（$+23.81\ \mathrm{dB}$）；</li>
+<li><strong>目标 B</strong>：$\vec h'_B = [0.4, -1.4]^\top$，通道能量比 $4/49 \approx 0.081633$（$-10.88\ \mathrm{dB}$）。</li>
+</ul>
+<p>从 A 切到 B 实现 $34.69\ \mathrm{dB}$ 对比度摆幅；纯加性偏置仅得 $+6.44\ \mathrm{dB}$ 对 $+6.94\ \mathrm{dB}$（摆幅 $-0.49\ \mathrm{dB}$），无法翻转主导关系。</p>
+<p>当输入放大 $10$ 倍至 $10\vec h$ 时，FiLM 仍保持 $34.97\ \mathrm{dB}$ 摆幅（逼近乘性极限 $40\log_{10}(1.5/0.2) \approx 35.00\ \mathrm{dB}$），而加性偏置摆幅萎缩至 $-0.04\ \mathrm{dB}$，说明乘性缩放 $\vec\gamma$ 不可或缺。</p>
+<p>（2）单模态后验为 $p_A = \sigma(2.0) \approx 0.880797$、$p_V = \sigma(-4.0) \approx 0.017986$，三种工况如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（门控工况 / 视觉置信度）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">门控工况</th>
+<th scope="col" style="text-align: right;">视觉置信度 $c_v$</th>
+<th scope="col" style="text-align: right;">视觉权重 $w_v$</th>
+<th scope="col" style="text-align: right;">融合对数几率 $\ell_{\mathrm{AV}}$</th>
+<th scope="col" style="text-align: right;">融合后验 $p_{\mathrm{AV}}$</th>
+<th scope="col">判决结果（$p_{\mathrm{AV}} \ge 0.5$）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未门控固定融合</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">$1.00$</td>
+<td style="text-align: right;">$-2.00$</td>
+<td style="text-align: right;">$0.119203$</td>
+<td>误判静音（目标语音断流）</td>
+</tr>
+<tr>
+<td>重度遮挡回退</td>
+<td style="text-align: right;">$0.25$</td>
+<td style="text-align: right;">$0.00$</td>
+<td style="text-align: right;">$+2.00$</td>
+<td style="text-align: right;">$0.880797$</td>
+<td>检出（平滑退回纯音频）</td>
+</tr>
+<tr>
+<td>部分遮挡降权</td>
+<td style="text-align: right;">$0.45$</td>
+<td style="text-align: right;">$0.30$</td>
+<td style="text-align: right;">$+0.80$</td>
+<td style="text-align: right;">$0.689974$</td>
+<td>检出（抑制假阴性下拉）</td>
+</tr>
+</tbody>
+</table></div>
+<p>令 $\ell_{\mathrm{AV}} = 2.0 - 4.0\,w_v = 0$ 得临界权重 $w_v^\star = 0.50$，代回斜坡解得 $c_v^\star = 0.55$。重度遮挡（$c_v = 0.25$）令 $w_v = 0$ 精确退回纯音频基线 $0.880797$；部分遮挡（$c_v = 0.45$）保持 $p_{\mathrm{AV}} \approx 0.689974 > 0.5$，但仍低于纯音频后验，不构成普遍不劣于音频的保证。</p><div class="pn"><span><a href="ch14.html" title="第 14 章 · 空间可穿戴习题全解">← 上一篇</a></span><span><a href="ch16.html" title="第 16 章 · 附录 A 习题全解">下一篇 →</a></span></div>
+<footer class="foot"><a href="../../index.html">首页</a> · <a href="../../index.html#course-labs">7 大互动实验室</a> · <a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e15-01","e15-01"],["e15-02","e15-02"],["e15-03","e15-03"],["e15-04","e15-04"],["e15-05","e15-05"],["e15-06","e15-06"],["e15-07","e15-07"],["e15-08","e15-08"],["e15-09","e15-09"],["e15-10","e15-10"],["e15-11","e15-11"],["e15-12","e15-12"],["e15-13","e15-13"],["e15-14","e15-14"],["e15-15","e15-15"],["sec-u-2d3d839fde","sec-u-98a40c419d"],["sec-u-35446fa80c","sec-u-2c82aedf10"],["sec-u-3e004b09fa","sec-u-531ee81e02"],["sec-u-3f00ade651","sec-u-23c739cb35"],["sec-u-555b43ef15","sec-u-8b7417b2cc"],["sec-u-5cd392eb9e","sec-u-dcc74947aa"],["sec-u-7492136e0e","sec-u-dd06402fa0"],["sec-u-783c26cf8e","sec-u-ce9bad1bd5"],["sec-u-7fc253decf","sec-u-80429e05c6"],["sec-u-81ff5862ba","sec-u-21df321980"],["sec-u-9e65f470a2","sec-u-cbad01f421"],["sec-u-a423afa58c","sec-u-5ae6582766"],["sec-u-a6a7f14956","sec-u-dae5b51e65"],["sec-u-a724bb1ad5","sec-u-9f587ac73e"],["sec-u-ad12f37af4","sec-u-0cf3c382d5"],["sec-u-b1ac8ea186","sec-u-bed2a9427a"],["sec-u-c8721eee93","sec-u-95caf9f1c2"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_zh.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

@@ -3,7 +3,7 @@
 <meta name="description" content="Upstream Source Manuals: This manual picks up immediately after the mathematical derivations in the main chapters, dissecting the engineering interface…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Upstream Source Manuals · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="2ad8c2e768e6"><style>
+<meta name="source-digest" content="84afcc73312c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -338,6 +338,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap"><a href="04_source_reproduction.html">Upstream Acquisition & Reproduction</a></div>
 <div class="chap"><a href="05_exercises_and_audio.html">Chapter Code Exercises & Audio Suites</a></div>
 <div class="chap"><a href="06_frontier_and_verification.html">Ch. 0 Verification & Ch. 12–15 Frontier Sources</a></div>
+<div class="chap"><a href="../solutions/index.html">Standalone Solutions &amp; Cheatsheet</a></div>
+<div class="chap"><a href="../deep-dives/index.html">Advanced Deep Dives &amp; Math Toolbox</a></div>
+<div class="chap"><a href="../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
 <div class="chap"><a href="../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
 <div class="chap"><a href="../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
@@ -479,7 +483,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>Fetching pinned upstream sources</strong>: On-demand fetch usage appears in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/upstream/README_EN.md">Upstream Fetching Guide</a>; fetching checks out pinned source subsets and licenses only without installing dependencies or running third-party code.</li>
 <li><strong>Licensing and report boundaries</strong>: Upstream source code, weights, and datasets remain governed by their own licenses and are never merged into a relicensed bundle; fresh audit runs write to stdout or designated current paths without overwriting historical logs.</li>
 </ul><div class="pn"><span><a href="../index.html">← Course Home</a></span><span><a href="01_spatial_and_tracking.html" title="Spatial Processing &amp; Tracking Sources">Next Manual →</a></span></div>
-<footer class="foot"><a href="../index.html">Home</a> · <a href="../index.html#course-labs">6 Interactive Labs</a> · <a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+<footer class="foot"><a href="../index.html">Home</a> · <a href="../index.html#course-labs">7 Interactive Labs</a> · <a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-7ae5c9bd09">Evidence-Tier Badge Legend</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-9f0d386e31">Starting from a Concrete Problem</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-24b24c525d">Common Order for Reading Upstream Source Code</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-4c1e5c6e08">Quick-Start Commands and Documentation Map</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
   const peerFragments = new Map([["sec-u-24b24c525d","sec-u-517ca81f96"],["sec-u-4c1e5c6e08","sec-u-d01413d846"],["sec-u-519a7f1eee","sec-u-ec01d12fa1"],["sec-u-7ae5c9bd09","sec-u-36d7d8d487"],["sec-u-9f0d386e31","sec-u-32dc3845c0"]]);

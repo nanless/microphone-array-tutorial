@@ -2,7 +2,7 @@
  * Exports:
  *   window.MaspSafe = { escHtml, fmtRich }
  *   window.MaspSite = {
- *     lang, isResearch, assetBase, repoRootBase, t, onMathReady,
+ *     lang, isResearch, assetBase, siteRootPrefix, repoRootBase, t, onMathReady, typesetSerial,
  *     ensureVisibleForTarget, loadScriptOnce, toast, openSourceDrawer,
  *     resolveSiteHref, getTrackMode, setTrackMode
  *   }
@@ -54,8 +54,26 @@
   /* ==================== 2. Environment, i18n & Script Loader ==================== */
   var lang = /^en(?:-|$)/i.test(document.documentElement.lang || "") ? "en" : "zh";
   var isResearch = /\/research\/(?:[^/]*\.html)?$/i.test(location.pathname);
-  var assetBase = isResearch ? "../assets/" : "assets/";
-  var repoRootBase = isResearch ? "../../" : "../";
+
+  function resolveAssetBase() {
+    var raw = "";
+    var rootEl = document.documentElement;
+    if (rootEl && typeof rootEl.getAttribute === "function") {
+      raw = rootEl.getAttribute("data-asset-prefix") || "";
+    }
+    if (!raw && document.body && typeof document.body.getAttribute === "function") {
+      raw = document.body.getAttribute("data-asset-prefix") || "";
+    }
+    raw = String(raw || "").trim();
+    if (raw) {
+      return raw.charAt(raw.length - 1) === "/" ? raw : (raw + "/");
+    }
+    return isResearch ? "../assets/" : "assets/";
+  }
+
+  var assetBase = resolveAssetBase();
+  var siteRootPrefix = assetBase.replace(/assets\/$/, "");
+  var repoRootBase = siteRootPrefix + "../";
 
   var FALLBACK_I18N = {
     zh: {
@@ -63,25 +81,30 @@
       "toc.title": "本页目录",
       "toc.progress": "阅读进度 {pct}%",
       "track.label": "阅读轨道",
-      "track.core": "精读",
-      "track.standard": "标准",
-      "track.full": "完整",
-      "track.stub.advanced": "进阶推导与工程细节已折叠（{tier}）· 点击展开",
-      "track.stub.deep": "深度数学与边界专题已折叠（{tier}）· 点击展开",
+      "track.core": "速览主干",
+      "track.standard": "标准完整",
+      "track.full": "深度研究",
+      "track.stub.advanced": "进阶推导与工程细节已收起（{tier}）· 点击展开",
+      "track.stub.deep": "深度数学与边界专题已收起（{tier}）· 点击展开",
       "conv.btn": "符号约定",
       "sidebar.hide": "收起侧栏",
       "sidebar.show": "展开侧栏",
+      "sidebar.vol.foundations": "第一卷 · 入门与基础",
+      "sidebar.vol.core": "第二卷 · 核心算法",
+      "sidebar.vol.engineering": "第三卷 · 工程与专题",
+      "sidebar.vol.appendices": "附录与速查",
+      "sidebar.vol.resources": "配套资源与题解",
       "ex.show_solution": "展开参考答案",
       "ex.hide_solution": "收起参考答案",
       "ex.expand_all": "全部展开解答",
-      "ex.collapse_all": "全部折叠解答",
-      "ex.progress": "本章练习打卡：{done} / {total}",
+      "ex.collapse_all": "全部收起解答",
+      "ex.progress": "本章练习进度：{done} / {total}",
       "ex.mark_done": "标记已掌握",
       "ex.marked_done": "已掌握 ✓",
       "code.copy": "复制",
       "code.copied": "已复制",
       "code.copy_fail": "复制受限，请手动选中复制",
-      "code.view_source": "原地查看",
+      "code.view_source": "查看源码",
       "source.title": "仓库源码查看器",
       "source.loading": "正在读取仓库源码…",
       "source.open_github": "在 GitHub 打开 ↗",
@@ -92,8 +115,8 @@
       "lightbox.next": "下一张",
       "lightbox.zoom_in": "放大",
       "lightbox.zoom_out": "缩小",
-      "lightbox.reset": "重置",
-      "lightbox.open_raw": "原图 ↗",
+      "lightbox.reset": "重置缩放",
+      "lightbox.open_raw": "新窗口原图 ↗",
       "lab.expand": "在本页展开 4 麦交互实验室",
       "lab.collapse": "收起交互实验室",
       "lab.open_tab": "新窗口打开实验室 ↗"
@@ -102,15 +125,20 @@
       "search.open": "Search",
       "toc.title": "On this page",
       "toc.progress": "Progress {pct}%",
-      "track.label": "Track",
-      "track.core": "Core",
+      "track.label": "Reading Track",
+      "track.core": "Quick Core",
       "track.standard": "Standard",
-      "track.full": "Full",
+      "track.full": "Deep Dive",
       "track.stub.advanced": "Advanced derivation collapsed ({tier}) · Click to expand",
-      "track.stub.deep": "Deep math & boundary topic collapsed ({tier}) · Click to expand",
+      "track.stub.deep": "Deep-dive math & boundary topic collapsed ({tier}) · Click to expand",
       "conv.btn": "Conventions",
       "sidebar.hide": "Hide Sidebar",
       "sidebar.show": "Show Sidebar",
+      "sidebar.vol.foundations": "Vol. I · Foundations",
+      "sidebar.vol.core": "Vol. II · Core Algorithms",
+      "sidebar.vol.engineering": "Vol. III · Engineering & Topics",
+      "sidebar.vol.appendices": "Appendices & Reference",
+      "sidebar.vol.resources": "Resources & Solutions",
       "ex.show_solution": "Show Solution",
       "ex.hide_solution": "Hide Solution",
       "ex.expand_all": "Expand All Solutions",
@@ -121,20 +149,20 @@
       "code.copy": "Copy",
       "code.copied": "Copied",
       "code.copy_fail": "Copy unavailable; select text manually",
-      "code.view_source": "View code",
+      "code.view_source": "View Source",
       "source.title": "Repository Source Viewer",
       "source.loading": "Loading repository source…",
       "source.open_github": "Open on GitHub ↗",
       "source.file_fallback": "Opened over file://; local source fetch is blocked. Run python3 scripts/serve_site.py or open on GitHub.",
       "source.fetch_fail": "Could not load local source ({status}); open on GitHub instead.",
       "lightbox.close": "Close",
-      "lightbox.prev": "Prev",
+      "lightbox.prev": "Previous",
       "lightbox.next": "Next",
       "lightbox.zoom_in": "Zoom in",
       "lightbox.zoom_out": "Zoom out",
-      "lightbox.reset": "Reset",
-      "lightbox.open_raw": "Full PNG ↗",
-      "lab.expand": "Open 4-Mic Interactive Lab Inline",
+      "lightbox.reset": "Reset zoom",
+      "lightbox.open_raw": "Open full PNG ↗",
+      "lab.expand": "Open 4-Mic Interactive Lab",
       "lab.collapse": "Collapse Interactive Lab",
       "lab.open_tab": "Open Lab in New Tab ↗"
     }
@@ -170,13 +198,13 @@
 
   function resolveSiteHref(siteRelUrl) {
     if (!siteRelUrl) return "#";
-    if (/^(?:https?:|mailto:|#)/i.test(siteRelUrl)) return siteRelUrl;
-    if (isResearch) {
-      if (siteRelUrl.indexOf("research/") === 0) return siteRelUrl.slice("research/".length);
-      if (siteRelUrl.indexOf("../") === 0) return "../" + siteRelUrl;
-      return "../" + siteRelUrl;
+    if (/^(?:https?:|mailto:|data:|#|\/)/i.test(siteRelUrl)) return siteRelUrl;
+    var clean = String(siteRelUrl).replace(/^\.\//, "");
+    if (!siteRootPrefix) return clean;
+    if (isResearch && siteRootPrefix === "../" && clean.indexOf("research/") === 0) {
+      return clean.slice("research/".length);
     }
-    return siteRelUrl;
+    return siteRootPrefix + clean;
   }
 
   var loadedScripts = Object.create(null);
@@ -287,6 +315,60 @@
     }
   }
 
+  /* Module-level single-chain MathJax serial typeset queue: never invokes
+   * MathJax.typesetPromise concurrently, preventing MathJax v3 race crashes. */
+  var mathTypesetQueue = Promise.resolve();
+
+  function normalizeTypesetTargets(elements) {
+    if (elements == null) return null;
+    var raw = (Array.isArray(elements) || (typeof elements.length === "number" && typeof elements !== "string" && !elements.nodeType))
+      ? Array.prototype.slice.call(elements)
+      : [elements];
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var node = raw[i];
+      if (node && node.nodeType === 1 && node.isConnected !== false && out.indexOf(node) === -1) {
+        out.push(node);
+      }
+    }
+    return out;
+  }
+
+  function typesetSerial(elements) {
+    var hasExplicit = arguments.length > 0 && elements != null;
+    var targets = hasExplicit ? normalizeTypesetTargets(elements) : null;
+    if (hasExplicit && (!targets || !targets.length)) {
+      return mathTypesetQueue;
+    }
+    mathTypesetQueue = mathTypesetQueue.then(function () {
+      var mj = window.MathJax;
+      if (!mj || typeof mj.typesetPromise !== "function") return;
+      var ready = (mj.startup && mj.startup.promise && typeof mj.startup.promise.then === "function")
+        ? mj.startup.promise.catch(function () {})
+        : Promise.resolve();
+      return ready.then(function () {
+        if (!window.MathJax || typeof window.MathJax.typesetPromise !== "function") return;
+        return targets ? window.MathJax.typesetPromise(targets) : window.MathJax.typesetPromise();
+      });
+    }).catch(function (err) {
+      if (window.console) console.error(err);
+    });
+    return mathTypesetQueue;
+  }
+
+  var detailsToggleBound = false;
+  function bindDetailsMathTypeset() {
+    if (detailsToggleBound) return;
+    detailsToggleBound = true;
+    // Note: native <details> toggle does not bubble, so capture phase is required.
+    document.addEventListener("toggle", function (ev) {
+      var det = ev.target;
+      if (!det || det.tagName !== "DETAILS" || !det.open) return;
+      if (det.classList && det.classList.contains("masp-side-vol")) return;
+      typesetSerial([det]);
+    }, true);
+  }
+
   /* ==================== 5. Storage Helpers ==================== */
   function readStorage(key, fallback) {
     try {
@@ -302,10 +384,25 @@
 
   /* ==================== 6. Dual-Track Three-State System ==================== */
   var TRACK_KEY = "masp_track_mode_v1";
-  var currentTrackMode = readStorage(TRACK_KEY, "full");
-  if (currentTrackMode !== "core" && currentTrackMode !== "standard" && currentTrackMode !== "full") {
-    currentTrackMode = "full";
+  var DEFAULT_TRACK_MODE = "standard";
+
+  function normalizeTrackMode(value) {
+    var m = String(value == null ? "" : value).trim().toLowerCase();
+    return (m === "core" || m === "standard" || m === "full") ? m : "";
   }
+
+  function resolveInitialTrackMode() {
+    try {
+      var sp = new URLSearchParams(window.location.search || "");
+      var fromUrl = normalizeTrackMode(sp.get("track"));
+      if (fromUrl) return fromUrl;
+    } catch (_) {}
+    var fromStorage = normalizeTrackMode(readStorage(TRACK_KEY, ""));
+    if (fromStorage) return fromStorage;
+    return DEFAULT_TRACK_MODE;
+  }
+
+  var currentTrackMode = resolveInitialTrackMode();
   var trackRegions = []; // { tier, nodes, stub, manuallyOpen }
 
   var TRACK_BADGE_STRIP_RE = /^\s*\[★{1,3}[^\]]*\]\s*/;
@@ -649,6 +746,7 @@
         stub.addEventListener("click", function () {
           reg.manuallyOpen = true;
           applyTrackRegion(reg);
+          typesetSerial(reg.nodes);
         });
       })(region);
       trackRegions.push(region);
@@ -694,11 +792,15 @@
   }
 
   function ensureVisibleForTarget(el) {
-    if (!el) return;
-    // 1. Expand any enclosing <details>
+    if (!el) return Promise.resolve();
+    var revealed = [];
+    // 1. Expand self (if <details>) and all enclosing <details> ancestors
     var cur = el;
     while (cur && cur !== document.body) {
-      if (cur.tagName === "DETAILS" && !cur.open) cur.open = true;
+      if (cur.tagName === "DETAILS" && !cur.open) {
+        cur.open = true;
+        revealed.push(cur);
+      }
       cur = cur.parentElement;
     }
     // 2. Expand any enclosing dual-track region
@@ -706,8 +808,12 @@
       var reg = trackRegions[i];
       for (var j = 0; j < reg.nodes.length; j++) {
         if (reg.nodes[j] === el || reg.nodes[j].contains(el)) {
+          var wasHidden = shouldCollapseTier(reg.tier, currentTrackMode) && !reg.manuallyOpen;
           reg.manuallyOpen = true;
           applyTrackRegion(reg);
+          if (wasHidden) {
+            for (var k = 0; k < reg.nodes.length; k++) revealed.push(reg.nodes[k]);
+          }
           break;
         }
       }
@@ -720,15 +826,63 @@
     flashTarget.classList.remove("masp-target-flash");
     void flashTarget.offsetWidth;
     flashTarget.classList.add("masp-target-flash");
+
+    if (revealed.length > 0) {
+      return typesetSerial(revealed);
+    }
+    return Promise.resolve();
   }
 
-  function checkHashVisibility() {
-    var raw = location.hash.slice(1);
-    if (!raw) return;
+  function locateHashTarget(rawHash) {
+    var raw = String(rawHash || "").replace(/^#/, "");
+    if (!raw) return null;
     var id = raw;
     try { id = decodeURIComponent(raw); } catch (_) {}
-    var target = document.getElementById(id) || document.getElementsByName(id)[0];
-    if (target) ensureVisibleForTarget(target);
+    return document.getElementById(id) || document.getElementsByName(id)[0] || null;
+  }
+
+  function hasClosedAncestorDetails(el) {
+    var cur = el;
+    while (cur && cur !== document.body) {
+      if (cur.tagName === "DETAILS" && !cur.open) return true;
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function checkHashVisibility(smoothScroll) {
+    var target = locateHashTarget(location.hash);
+    if (!target) return;
+    var needsRelayout = hasClosedAncestorDetails(target) || Boolean(target.closest && target.closest(".masp-track-hidden"));
+    ensureVisibleForTarget(target).then(function () {
+      if ((needsRelayout || smoothScroll) && typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  function bindInPageHashNavigation() {
+    document.addEventListener("click", function (ev) {
+      if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+      var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      var href = link.getAttribute("href") || "";
+      if (href.length < 2) return;
+      var target = locateHashTarget(href);
+      if (!target) return;
+      if (!hasClosedAncestorDetails(target) && !(target.closest && target.closest(".masp-track-hidden"))) return;
+      ev.preventDefault();
+      ensureVisibleForTarget(target).then(function () {
+        try {
+          if (location.hash !== href) history.pushState(null, "", href);
+        } catch (_) {
+          location.hash = href.slice(1);
+        }
+        if (typeof target.scrollIntoView === "function") {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
   }
 
   /* ==================== 7. Topbar Tools, Progress Bar & Right ScrollSpy TOC ==================== */
@@ -738,6 +892,196 @@
   var tocHeadings = [];
 
   var SIDEBAR_KEY = "masp_sidebar_collapsed_v1";
+  var SIDEBAR_VOL_KEY = "masp_sidebar_volumes_v1";
+
+  function classifySidebarChap(chapEl) {
+    var link = chapEl.querySelector("a[href]");
+    var href = link ? (link.getAttribute("href") || "").trim() : "";
+    var text = (chapEl.textContent || "").trim();
+    var cleanHref = href.split("#")[0].split("?")[0].replace(/^\.\//, "");
+    var siteDepth = siteRootPrefix ? (siteRootPrefix.match(/\.\.\//g) || []).length : 0;
+
+    // Exact site-root homepage detection: avoid matching deep-dives/index.html or solutions/index.html as site home
+    if (link) {
+      if (cleanHref === siteRootPrefix + "index.html") {
+        return "home";
+      }
+      if (!siteRootPrefix && /^(?:\.\.\/)*index\.html$/i.test(cleanHref) && /导读与导航|Course Overview/i.test(text)) {
+        return "home";
+      }
+    } else if (siteDepth === 0 && /导读与导航|Course Overview/i.test(text)) {
+      return "home";
+    }
+
+    if (link) {
+      if (/^(?:https?:|mailto:)/i.test(cleanHref) || /(?:^|\/)dist\//i.test(cleanHref)) {
+        return "resources";
+      }
+      var relFromSiteRoot = cleanHref;
+      if (siteDepth > 0) {
+        if (cleanHref.indexOf(siteRootPrefix) !== 0) {
+          // Link stays inside current resource subtree (solutions/, deep-dives/, ecosystem/, micro_toys/, research/)
+          return "resources";
+        }
+        relFromSiteRoot = cleanHref.slice(siteRootPrefix.length);
+      }
+      // Any path inside a subdirectory (solutions/, deep-dives/, ecosystem/, micro_toys/, research/, ../dist/)
+      if (relFromSiteRoot.indexOf("/") !== -1) {
+        return "resources";
+      }
+      var rootFileMatch = relFromSiteRoot.match(/^(00a|0[0-9]|1[0-8])_/i);
+      if (rootFileMatch) {
+        var num = rootFileMatch[1].toLowerCase() === "00a" ? 0 : parseInt(rootFileMatch[1], 10);
+        if (num <= 3) return "foundations";
+        if (num <= 9) return "core";
+        if (num <= 15) return "engineering";
+        if (num <= 18) return "appendices";
+      }
+      return "resources";
+    }
+
+    // Current page (.chap.cur without <a>): any page hosted in a subdirectory belongs to resources
+    if (siteDepth > 0 || isResearch) {
+      return "resources";
+    }
+
+    var pageId = "";
+    if (document.body && document.body.dataset && document.body.dataset.pageId) {
+      pageId = document.body.dataset.pageId;
+    } else if (document.documentElement && typeof document.documentElement.getAttribute === "function") {
+      pageId = document.documentElement.getAttribute("data-page-id") || "";
+    }
+    var curMatch = (pageId || location.pathname || "").match(/(?:^|\/)(00a|0[0-9]|1[0-8])_/i);
+    var chNum = null;
+    if (curMatch) {
+      chNum = curMatch[1].toLowerCase() === "00a" ? 0 : parseInt(curMatch[1], 10);
+    } else if (/入门前哨|Quick-Start/i.test(text)) {
+      chNum = 0;
+    } else {
+      var textMatch = text.match(/(?:第\s*(\d{1,2})\s*章|Chapter\s*(\d{1,2}))/i);
+      if (textMatch) {
+        chNum = parseInt(textMatch[1] || textMatch[2], 10);
+      }
+    }
+
+    if (chNum !== null && !isNaN(chNum)) {
+      if (chNum <= 3) return "foundations";
+      if (chNum <= 9) return "core";
+      if (chNum <= 15) return "engineering";
+      if (chNum <= 18) return "appendices";
+    }
+    return "resources";
+  }
+
+  function readSidebarVolState() {
+    try {
+      var raw = readStorage(SIDEBAR_VOL_KEY, "");
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === "object") ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveSidebarVolState(state) {
+    try { writeStorage(SIDEBAR_VOL_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function initSidebarAccordion() {
+    var sideNav = document.querySelector(".wrap > nav.side");
+    if (!sideNav || sideNav.dataset.maspVolInit === "1") return;
+    var children = Array.prototype.slice.call(sideNav.children);
+    var entries = [];
+    for (var i = 0; i < children.length; i++) {
+      var child = children[i];
+      if (!child.classList || !child.classList.contains("chap")) continue;
+      var subList = (children[i + 1] && children[i + 1].tagName === "UL") ? children[i + 1] : null;
+      entries.push({
+        chap: child,
+        subList: subList,
+        vol: classifySidebarChap(child),
+        isCurrent: child.classList.contains("cur") || child.getAttribute("aria-current") === "page"
+      });
+    }
+
+    var volOrder = ["foundations", "core", "engineering", "appendices", "resources"];
+    var buckets = Object.create(null);
+    for (var v = 0; v < volOrder.length; v++) buckets[volOrder[v]] = [];
+    var homeEntries = [];
+    for (var e = 0; e < entries.length; e++) {
+      if (entries[e].vol === "home") homeEntries.push(entries[e]);
+      else buckets[entries[e].vol].push(entries[e]);
+    }
+
+    var nonEmptyVols = volOrder.filter(function (id) { return buckets[id].length > 0; });
+    if (nonEmptyVols.length < 2) return;
+
+    sideNav.dataset.maspVolInit = "1";
+    var saved = readSidebarVolState();
+    var state = saved ? Object.assign({}, saved) : {};
+    var currentVol = "";
+    for (var k = 0; k < nonEmptyVols.length; k++) {
+      var vid = nonEmptyVols[k];
+      for (var m = 0; m < buckets[vid].length; m++) {
+        if (buckets[vid][m].isCurrent) {
+          currentVol = vid;
+          break;
+        }
+      }
+      if (currentVol) break;
+    }
+
+    var frag = document.createDocumentFragment();
+    for (var h = 0; h < homeEntries.length; h++) {
+      frag.appendChild(homeEntries[h].chap);
+      if (homeEntries[h].subList) frag.appendChild(homeEntries[h].subList);
+    }
+
+    for (var idx = 0; idx < nonEmptyVols.length; idx++) {
+      var volId = nonEmptyVols[idx];
+      var list = buckets[volId];
+      var details = document.createElement("details");
+      details.className = "masp-side-vol";
+      details.dataset.volId = volId;
+      var hasCur = (volId === currentVol);
+      var shouldOpen = hasCur || (saved ? Boolean(saved[volId]) : (!currentVol && idx === 0));
+      if (shouldOpen) details.open = true;
+      if (hasCur) details.classList.add("has-current");
+
+      var summary = document.createElement("summary");
+      summary.className = "masp-side-vol-summary";
+      var titleSpan = document.createElement("span");
+      titleSpan.className = "masp-side-vol-title";
+      titleSpan.textContent = t("sidebar.vol." + volId);
+      var countSpan = document.createElement("span");
+      countSpan.className = "masp-side-vol-count";
+      countSpan.textContent = String(list.length);
+      summary.appendChild(titleSpan);
+      summary.appendChild(countSpan);
+
+      var body = document.createElement("div");
+      body.className = "masp-side-vol-body";
+      for (var itemIdx = 0; itemIdx < list.length; itemIdx++) {
+        body.appendChild(list[itemIdx].chap);
+        if (list[itemIdx].subList) body.appendChild(list[itemIdx].subList);
+      }
+
+      (function (id, det) {
+        det.addEventListener("toggle", function () {
+          state[id] = det.open;
+          saveSidebarVolState(state);
+        });
+      })(volId, details);
+
+      details.appendChild(summary);
+      details.appendChild(body);
+      frag.appendChild(details);
+    }
+
+    sideNav.innerHTML = "";
+    sideNav.appendChild(frag);
+  }
 
   function initTopbarAndProgress() {
     // Reading progress bar
@@ -1378,10 +1722,10 @@
       var relPath = "";
       if (href.indexOf(ghPrefix) === 0 && /\.py(?:#|$)/i.test(href)) {
         relPath = decodeURIComponent(href.slice(ghPrefix.length).split("#")[0]);
-      } else if (/^(?:\.\.\/)+(?:codes|scripts)\/[^\s#?]+\.py$/i.test(href)) {
+      } else if (/^(?:\.\.\/)+(?:codes|scripts|micro_toys)\/[^\s#?]+\.py$/i.test(href)) {
         relPath = href.replace(/^(?:\.\.\/)+/, "");
       }
-      if (!relPath || !/^(?:codes|scripts)\//.test(relPath)) continue;
+      if (!relPath || !/^(?:codes|scripts|micro_toys)\//.test(relPath)) continue;
       if (a.nextElementSibling && a.nextElementSibling.classList.contains("masp-src-trigger")) continue;
 
       var btn = document.createElement("button");
@@ -1397,6 +1741,7 @@
 
   /* ==================== 11. Dynamic Figure Lightbox ==================== */
   var lbEl = null;
+  var lbPrevFocus = null;
   var lbImg = null;
   var lbCaption = null;
   var lbRawLink = null;
@@ -1437,7 +1782,7 @@
     lbEl = document.createElement("div");
     lbEl.className = "masp-lightbox";
     lbEl.setAttribute("role", "dialog");
-    lbEl.setAttribute("aria-modal", "true");
+    lbEl.setAttribute("aria-hidden", "true");
     lbEl.setAttribute("aria-label", "Figure preview");
 
     var bar = document.createElement("div");
@@ -1518,7 +1863,14 @@
   }
 
   function closeLightbox() {
-    if (lbEl) lbEl.classList.remove("is-open");
+    if (!lbEl) return;
+    lbEl.classList.remove("is-open");
+    lbEl.removeAttribute("aria-modal");
+    lbEl.setAttribute("aria-hidden", "true");
+    if (lbPrevFocus && typeof lbPrevFocus.focus === "function") {
+      try { lbPrevFocus.focus(); } catch (_) {}
+    }
+    lbPrevFocus = null;
   }
 
   function initLightbox(main) {
@@ -1536,8 +1888,11 @@
         anchor.addEventListener("click", function (ev) {
           if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
           ev.preventDefault();
+          lbPrevFocus = document.activeElement || anchor;
           ensureLightbox();
           showLbItem(idx);
+          lbEl.setAttribute("aria-modal", "true");
+          lbEl.removeAttribute("aria-hidden");
           lbEl.classList.add("is-open");
         });
       })(i, anchors[i]);
@@ -1574,6 +1929,10 @@
       zh: "盲去混响（WPE）实验室",
       en: "Blind Dereverberation (WPE) Lab"
     },
+    separation: {
+      zh: "盲源语音分离（ICA / AuxIVA）实验室",
+      en: "Blind Speech Separation (ICA / AuxIVA) Lab"
+    },
     tracking: {
       zh: "多目标声源追踪实验室",
       en: "Multi-Target Source Tracking Lab"
@@ -1585,7 +1944,7 @@
   };
 
   function detectLabId(href) {
-    var m = String(href || "").match(/(array|doa|aec|wpe|tracking|pipeline)-lab\.html(?:[?#]|$)/i);
+    var m = String(href || "").match(/(array|doa|aec|wpe|separation|tracking|pipeline)-lab\.html(?:[?#]|$)/i);
     return m ? m[1].toLowerCase() : "";
   }
 
@@ -1780,9 +2139,11 @@
     lang: lang,
     isResearch: isResearch,
     assetBase: assetBase,
+    siteRootPrefix: siteRootPrefix,
     repoRootBase: repoRootBase,
     t: t,
     onMathReady: onMathReady,
+    typesetSerial: typesetSerial,
     ensureVisibleForTarget: ensureVisibleForTarget,
     loadScriptOnce: loadScriptOnce,
     toast: toast,
@@ -1795,6 +2156,9 @@
   };
 
   function boot() {
+    bindDetailsMathTypeset();
+    bindInPageHashNavigation();
+    initSidebarAccordion();
     var main = document.querySelector(".main");
     if (main) {
       initTrackRegions(main);
@@ -1807,11 +2171,11 @@
     }
     initTopbarAndProgress();
     updateScrollProgressAndSpy();
-    checkHashVisibility();
+    checkHashVisibility(false);
 
     window.addEventListener("scroll", updateScrollProgressAndSpy, { passive: true });
     window.addEventListener("resize", updateScrollProgressAndSpy, { passive: true });
-    window.addEventListener("hashchange", checkHashVisibility);
+    window.addEventListener("hashchange", function () { checkHashVisibility(true); });
     window.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && srcDrawerEl && srcDrawerEl.classList.contains("is-open")) {
         srcDrawerEl.classList.remove("is-open");

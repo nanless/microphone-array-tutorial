@@ -1,0 +1,1304 @@
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="solutions/exercises/ch05" data-asset-prefix="../../assets/"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chapter 5 · Beamforming Solutions: Solution. With mathbf C=mathbf I2, Eq. (5-11) gives vec w=vec f directly. Passing [1,+j]top verbatim produces actual output…">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
+<title>Chapter 5 · Beamforming Solutions · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="84afcc73312c"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="../../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="solutions/exercises/ch05" data-asset-prefix="../../assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 5 · Beamforming Solutions</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/solutions/exercises/ch05.html" data-lang-peer="../../../site/solutions/exercises/ch05.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="../index.html">Standalone Solutions & Troubleshooting Library</a></div>
+<div class="chap"><a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a></div>
+<div class="chap"><a href="ch00.html">Chapter 0 · Math Foundations Solutions</a></div>
+<div class="chap"><a href="ch01.html">Chapter 1 · Problem Definition Solutions</a></div>
+<div class="chap"><a href="ch02.html">Chapter 2 · Signal Model Solutions</a></div>
+<div class="chap"><a href="ch03.html">Chapter 3 · Array Geometry Solutions</a></div>
+<div class="chap"><a href="ch04.html">Chapter 4 · DOA Estimation Solutions</a></div>
+<div class="chap cur" aria-current="page">Chapter 5 · Beamforming Solutions</div>
+<ul>
+<li><a href="ch05.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-941d2d0268">E05-01: Why Must Complex Constraints Be Conjugated First?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-7a2d9d76b6">E05-02: Why Is MVDR Interference Attenuation Not an Exact Null?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-0511b71234">E05-03: How Does White Noise Gain Bound Worst-Case Steering Error?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3725ef7db1">E05-04: Minimum Diagonal Loading Required for a Target White Noise Gain</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-37daa3cad3">E05-05: GSC Nullspace Equivalence to LCMV and Single-Snapshot / Coherent Cancellation Boundaries</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-c07accf255">E05-06: What Does One Frost Projection Step Actually Correct?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3b727f9e79">E05-07: Zelinski's Nonnegativity Identity, McCowan's Boundary, and OM-LSA Gain Combination</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-cd4e0ac557">E05-08: Why Does Target Leakage in MPDR Trigger Self-Cancellation Under Steering Mismatch?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-48e2e8e15c">E05-09: Why Might Four Microphones Fail to Sample Four First-Order Spherical Harmonics?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-521c2e710d">E05-10: Why Does Sample-by-Sample GSC Require Freezing Target Leakage?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-bd5bfe50e2">E05-11: Reference Image, Scale Distortion, and Full-Rank Breakdown Across GEV, Souden MVDR, and MWF</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-a09208cf7f">E05-12: Mask Nonnegativity, Effective Sample Size, and Rank Jumps from Per-Channel Pre-Filtering</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-475181a5f1">E05-13: Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-45916e5bc5">E05-14: Local Complex-Response Flatness vs. Total Noisy Dual-Tone MSE Under Derivative Constraints</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-43b0ae6658">E05-15: Identical Per-Bin SNR—Why Does Cross-Frequency Phase Rotation Still Corrupt the Waveform?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3cf7dda802">E05-16: Low-Frequency White-Noise Amplification and $5^\circ$ Gasket Leakage in a First-Order DMA</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-2f37b250b7">E05-17: When Is Planar Kronecker Decomposition Exact—and When Does It Collaterally Wipe Out Bystanders?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-822a0eaaa9">E05-18: Both Ears Preserve the Target—Does the Interferer's Spatial Cue Survive?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-b811ef7fba">E05-19: Preserving One Directional Ratio—Is Ambient Background Spatiality Preserved Too?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-e9259f4c1b">E05-20: If the Interferer Is Nulled Completely, Can Its Interaural Phase Still Be Evaluated?</a></li>
+</ul>
+<div class="chap"><a href="ch06.html">Chapter 6 · AEC Solutions</a></div>
+<div class="chap"><a href="ch07.html">Chapter 7 · WPE Dereverberation Solutions</a></div>
+<div class="chap"><a href="ch08.html">Chapter 8 · Speech Separation Solutions</a></div>
+<div class="chap"><a href="ch09.html">Chapter 9 · Source Tracking Solutions</a></div>
+<div class="chap"><a href="ch10.html">Chapter 10 · Engineering Practice Solutions</a></div>
+<div class="chap"><a href="ch11.html">Chapter 11 · Selection Guide Solutions</a></div>
+<div class="chap"><a href="ch12.html">Chapter 12 · Acoustic Imaging Solutions</a></div>
+<div class="chap"><a href="ch13.html">Chapter 13 · Distributed Arrays Solutions</a></div>
+<div class="chap"><a href="ch14.html">Chapter 14 · Spatial & Wearable Solutions</a></div>
+<div class="chap"><a href="ch15.html">Chapter 15 · Target Extraction & Diarization Solutions</a></div>
+<div class="chap"><a href="ch16.html">Chapter 16 · Appendix A Solutions</a></div>
+<div class="chap"><a href="ch17.html">Chapter 17 · Appendix B Solutions</a></div>
+<div class="chap"><a href="../../deep-dives/index.html">Advanced Deep Dives & Math Toolbox</a></div>
+<div class="chap"><a href="../../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>
+<div class="chap"><a href="../../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>
+<div class="chap"><a href="../../research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
+<main class="main" id="main-content" tabindex="-1">
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="ch05.html#sec-u-2c82aedf10">Quick Exercise Index</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-941d2d0268">E05-01: Why Must Complex Constraints Be Conjugated First?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-7a2d9d76b6">E05-02: Why Is MVDR Interference Attenuation Not an Exact Null?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-0511b71234">E05-03: How Does White Noise Gain Bound Worst-Case Steering Error?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3725ef7db1">E05-04: Minimum Diagonal Loading Required for a Target White Noise Gain</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-37daa3cad3">E05-05: GSC Nullspace Equivalence to LCMV and Single-Snapshot / Coherent Cancellation Boundaries</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-c07accf255">E05-06: What Does One Frost Projection Step Actually Correct?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3b727f9e79">E05-07: Zelinski's Nonnegativity Identity, McCowan's Boundary, and OM-LSA Gain Combination</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-cd4e0ac557">E05-08: Why Does Target Leakage in MPDR Trigger Self-Cancellation Under Steering Mismatch?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-48e2e8e15c">E05-09: Why Might Four Microphones Fail to Sample Four First-Order Spherical Harmonics?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-521c2e710d">E05-10: Why Does Sample-by-Sample GSC Require Freezing Target Leakage?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-bd5bfe50e2">E05-11: Reference Image, Scale Distortion, and Full-Rank Breakdown Across GEV, Souden MVDR, and MWF</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-a09208cf7f">E05-12: Mask Nonnegativity, Effective Sample Size, and Rank Jumps from Per-Channel Pre-Filtering</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-475181a5f1">E05-13: Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-45916e5bc5">E05-14: Local Complex-Response Flatness vs. Total Noisy Dual-Tone MSE Under Derivative Constraints</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-43b0ae6658">E05-15: Identical Per-Bin SNR—Why Does Cross-Frequency Phase Rotation Still Corrupt the Waveform?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-3cf7dda802">E05-16: Low-Frequency White-Noise Amplification and $5^\circ$ Gasket Leakage in a First-Order DMA</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-2f37b250b7">E05-17: When Is Planar Kronecker Decomposition Exact—and When Does It Collaterally Wipe Out Bystanders?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-822a0eaaa9">E05-18: Both Ears Preserve the Target—Does the Interferer's Spatial Cue Survive?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-b811ef7fba">E05-19: Preserving One Directional Ratio—Is Ambient Background Spatiality Preserved Too?</a></li>
+<li>&nbsp;&nbsp;<a href="ch05.html#sec-u-e9259f4c1b">E05-20: If the Interferer Is Nulled Completely, Can Its Interaural Phase Still Be Evaluated?</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="chapter-5-beamforming--exercise-solutions-e05-01e05-20" class="anchor-alias" aria-hidden="true"></span><span id="chapter-5-beamforming-exercise-solutions-e05-01e05-20" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-0843cf6d92">Chapter 5: Beamforming — Exercise Solutions (E05-01–E05-20)</h1>
+<blockquote>
+<p>This file collects complete derivations, numerical checks, and failure-boundary notes for all <strong>20 exercises</strong> in <a href="../../05_beamforming.html">Chapter 5: Beamforming</a>. Back to <a href="../index.html">Solutions Volume Index</a> | Open <a href="../cheatsheets/symptom_troubleshooting.html">Audio Symptom Troubleshooting Cheatsheet</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="quick-exercise-index" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2c82aedf10">Quick Exercise Index</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (ID / Topic)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Topic</th>
+<th scope="col">Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E05-01</code></td>
+<td>Why Must Complex Constraints Be Conjugated First?</td>
+<td><a href="#e05-01">Solution</a> | <a href="../../05_beamforming.html#e05-01">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-02</code></td>
+<td>Why Is MVDR Interference Attenuation Not an Exact Null?</td>
+<td><a href="#e05-02">Solution</a> | <a href="../../05_beamforming.html#e05-02">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-03</code></td>
+<td>How Does White Noise Gain Bound Worst-Case Steering Error?</td>
+<td><a href="#e05-03">Solution</a> | <a href="../../05_beamforming.html#e05-03">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-04</code></td>
+<td>Minimum Diagonal Loading Required for a Target White Noise Gain</td>
+<td><a href="#e05-04">Solution</a> | <a href="../../05_beamforming.html#e05-04">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-05</code></td>
+<td>GSC Nullspace Equivalence to LCMV and Single-Snapshot / Coherent Cancellation Boundaries</td>
+<td><a href="#e05-05">Solution</a> | <a href="../../05_beamforming.html#e05-05">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-06</code></td>
+<td>What Does One Frost Projection Step Actually Correct?</td>
+<td><a href="#e05-06">Solution</a> | <a href="../../05_beamforming.html#e05-06">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-07</code></td>
+<td>Zelinski's Nonnegativity Identity, McCowan's Boundary, and OM-LSA Gain Combination</td>
+<td><a href="#e05-07">Solution</a> | <a href="../../05_beamforming.html#e05-07">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-08</code></td>
+<td>Why Does Target Leakage in MPDR Trigger Self-Cancellation Under Steering Mismatch?</td>
+<td><a href="#e05-08">Solution</a> | <a href="../../05_beamforming.html#e05-08">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-09</code></td>
+<td>Why Might Four Microphones Fail to Sample Four First-Order Spherical Harmonics?</td>
+<td><a href="#e05-09">Solution</a> | <a href="../../05_beamforming.html#e05-09">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-10</code></td>
+<td>Why Does Sample-by-Sample GSC Require Freezing Target Leakage?</td>
+<td><a href="#e05-10">Solution</a> | <a href="../../05_beamforming.html#e05-10">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-11</code></td>
+<td>Reference Image, Scale Distortion, and Full-Rank Breakdown Across GEV, Souden MVDR, and MWF</td>
+<td><a href="#e05-11">Solution</a> | <a href="../../05_beamforming.html#e05-11">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-12</code></td>
+<td>Mask Nonnegativity, Effective Sample Size, and Rank Jumps from Per-Channel Pre-Filtering</td>
+<td><a href="#e05-12">Solution</a> | <a href="../../05_beamforming.html#e05-12">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-13</code></td>
+<td>Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?</td>
+<td><a href="#e05-13">Solution</a> | <a href="../../05_beamforming.html#e05-13">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-14</code></td>
+<td>Local Complex-Response Flatness vs. Total Noisy Dual-Tone MSE Under Derivative Constraints</td>
+<td><a href="#e05-14">Solution</a> | <a href="../../05_beamforming.html#e05-14">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-15</code></td>
+<td>Identical Per-Bin SNR—Why Does Cross-Frequency Phase Rotation Still Corrupt the Waveform?</td>
+<td><a href="#e05-15">Solution</a> | <a href="../../05_beamforming.html#e05-15">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-16</code></td>
+<td>Low-Frequency White-Noise Amplification and $5^\circ$ Gasket Leakage in a First-Order DMA</td>
+<td><a href="#e05-16">Solution</a> | <a href="../../05_beamforming.html#e05-16">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-17</code></td>
+<td>When Is Planar Kronecker Decomposition Exact—and When Does It Collaterally Wipe Out Bystanders?</td>
+<td><a href="#e05-17">Solution</a> | <a href="../../05_beamforming.html#e05-17">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-18</code></td>
+<td>Both Ears Preserve the Target—Does the Interferer's Spatial Cue Survive?</td>
+<td><a href="#e05-18">Solution</a> | <a href="../../05_beamforming.html#e05-18">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-19</code></td>
+<td>Preserving One Directional Ratio—Is Ambient Background Spatiality Preserved Too?</td>
+<td><a href="#e05-19">Solution</a> | <a href="../../05_beamforming.html#e05-19">Problem</a></td>
+</tr>
+<tr>
+<td><code>E05-20</code></td>
+<td>If the Interferer Is Nulled Completely, Can Its Interaural Phase Still Be Evaluated?</td>
+<td><a href="#e05-20">Solution</a> | <a href="../../05_beamforming.html#e05-20">Problem</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e05-01"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="e05-01-why-must-complex-constraints-be-conjugated-first" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-941d2d0268">E05-01: Why Must Complex Constraints Be Conjugated First?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-01">Back to E05-01</a></li>
+</ul>
+<p><strong>Solution.</strong> With $\mathbf C=\mathbf I_2$, Eq. (5-11) gives $\vec w=\vec f$ directly. Passing $[1,+\mathrm{j}]^\top$ verbatim produces actual output $\vec w^H\mathbf C=[1,-\mathrm{j}]$ with flipped imaginary sign; only conjugating first to $\vec f=[1,-\mathrm{j}]^\top$ produces exact output $[1,+\mathrm{j}]$. Unit tests for binaural BLCMV or complex RTF constraints should include non-real targets to catch missing conjugations.</p>
+<p><a id="e05-02"></a></p>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e05-02-why-is-mvdr-interference-attenuation-not-an-exact-null" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7a2d9d76b6">E05-02: Why Is MVDR Interference Attenuation Not an Exact Null?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-02">Back to E05-02</a></li>
+</ul>
+<p><strong>Solution.</strong> Expanding $\mathbf R_{nn}=\begin{bmatrix}1+\beta&-\mathrm j\beta\\+\mathrm j\beta&1+\beta\end{bmatrix}$ gives $\det\mathbf R_{nn}=1+2\beta$, $\mathbf R_{nn}^{-1}\vec a_0=\frac{1}{1+2\beta}[1+\beta+\mathrm j\beta,\,1+\beta-\mathrm j\beta]^\top$, and $q=\frac{2(1+\beta)}{1+2\beta}$.</p>
+<p>Dividing cancels $1+2\beta$ and, with $\gamma_\beta=\frac{\beta}{2(\beta+1)}$, gives $\vec w(\beta)=[1/2+\mathrm{j}\gamma_\beta,\ 1/2-\mathrm{j}\gamma_\beta]^\top$ and $B(30^\circ)=w_1^*+\mathrm j w_2^*=\frac{1+\mathrm{j}}{2(\beta+1)}\ne 0$. Solving $w_1^*+w_2^*e^{\mathrm{j}\pi\sin\theta}=0$ yields $e^{\mathrm j\pi\sin\theta}=-w_1^*/w_2^*=e^{\mathrm j(\pi-2\arctan 2\gamma_\beta)}$, locating the exact null at $\theta_{\mathrm{null}}=\arcsin\!\big(1-\frac{2}{\pi}\arctan\frac{\beta}{\beta+1}\big)$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Linear INR / Interferer Magnitude (dB))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Linear INR $\beta$</th>
+<th scope="col" style="text-align: right;">$30^\circ$ Interferer Magnitude (dB)</th>
+<th scope="col" style="text-align: right;">Exact Null Angle $\theta_{\mathrm{null}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$-9.03$</td>
+<td style="text-align: right;">$44.82^\circ$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$10$</td>
+<td style="text-align: right;">$-23.84$</td>
+<td style="text-align: right;">$32.03^\circ$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$100$</td>
+<td style="text-align: right;">$-43.10$</td>
+<td style="text-align: right;">$30.21^\circ$</td>
+</tr>
+</tbody>
+</table></div>
+<p>At low INR, MVDR protects white-noise headroom and places the null off at $44.82^\circ$; as $\beta\to\infty$, the null migrates toward $30^\circ$ and converges to the hard-null LCMV filter.</p>
+<p><a id="e05-03"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="e05-03-how-does-white-noise-gain-bound-worst-case-steering-error" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0511b71234">E05-03: How Does White Noise Gain Bound Worst-Case Steering Error?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-03">Back to E05-03</a></li>
+</ul>
+<p><strong>Solution.</strong> From $\vec w^H\vec a_0=1$ and Cauchy–Schwarz, $|\vec w^H\vec e|\le\varepsilon_a\|\vec w\|_2=\varepsilon_a/\sqrt{G_{\mathrm{WNG}}}$, giving worst-case gain lower bound $\max(0,1-\varepsilon_a/\sqrt{G_{\mathrm{WNG}}})$, attained identically by the anti-collinear perturbation $\vec e_{\mathrm{worst}}=-\varepsilon_a\vec w/\|\vec w\|_2$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Weight Vector / Linear WNG)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Weight Vector</th>
+<th scope="col" style="text-align: right;">Linear WNG</th>
+<th scope="col" style="text-align: right;">WNG (dB)</th>
+<th scope="col" style="text-align: right;">Complex Error Bound</th>
+<th scope="col" style="text-align: right;">Gain Lower Bound</th>
+<th scope="col">Worst-Case Perturbation $\vec e_{\mathrm{worst}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\vec w_A=[0.5,0.5]^\top$</td>
+<td style="text-align: right;">$2.0$</td>
+<td style="text-align: right;">$3.0103$</td>
+<td style="text-align: right;">$0.014142$</td>
+<td style="text-align: right;">$0.985858$</td>
+<td>$[-0.014142,$ $-0.014142]^\top$</td>
+</tr>
+<tr>
+<td>$\vec w_B=[2,-1]^\top$</td>
+<td style="text-align: right;">$0.2$</td>
+<td style="text-align: right;">$-6.9897$</td>
+<td style="text-align: right;">$0.044721$</td>
+<td style="text-align: right;">$0.955279$</td>
+<td>$[-0.017889,$ $+0.008944]^\top$</td>
+</tr>
+</tbody>
+</table></div>
+<p>$G_{\mathrm{WNG}}$ is not merely an electronic self-noise metric—it is the exact geometric ruler of sensitivity to steering mismatch.</p>
+<p><a id="e05-04"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="e05-04-minimum-diagonal-loading-required-for-a-target-white-noise-gain" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3725ef7db1">E05-04: Minimum Diagonal Loading Required for a Target White Noise Gain</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-04">Back to E05-04</a></li>
+</ul>
+<p><strong>Solution.</strong> Setting $h=11+\varepsilon$ gives $\mathbf R_\varepsilon=\begin{bmatrix}h&-10\mathrm j\\+10\mathrm j&h\end{bmatrix}$ with $\det\mathbf R_\varepsilon=h^2-100$, $\mathbf R_\varepsilon^{-1}\vec a=\frac{1}{h^2-100}[h+10\mathrm j,\,h-10\mathrm j]^\top$, and $q=\frac{2h}{h^2-100}$. Dividing in Eq. (5-9) and evaluating $\|\vec w_\varepsilon\|_2^2=1/2+50/h^2$ yields closed-form weights and WNG:</p>
+<p>$$\begin{aligned}
+\vec w_\varepsilon&=\big[\tfrac12+5\mathrm{j}/h,\ \tfrac12-5\mathrm{j}/h\big]^\top,\\
+G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
+\end{aligned}\tag{5-30}$$</p>
+<p>Enforcing $\|\vec w_\varepsilon\|_2^2\le 1/1.6=5/8\iff 50/h^2\le 1/8\iff h^2\ge 400\iff h\ge 20$ yields minimum absolute loading $\varepsilon^\star=20-11=9$; since $\operatorname{tr}(\mathbf R_{nn})/2=11$, $\alpha_{\mathrm{dl}}^\star=9/11\approx 0.818182$ (all four cases $\alpha_{\mathrm{dl}}=0, 9/11, 1, 20/11$ below are scored against unloaded $\mathbf R_{nn}$):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Absolute Loading / Relative Loading)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Absolute Loading $\varepsilon$</th>
+<th scope="col" style="text-align: right;">Relative Loading $\alpha_{\mathrm{dl}}=\varepsilon/11$</th>
+<th scope="col" style="text-align: right;">Linear WNG</th>
+<th scope="col" style="text-align: right;">Interferer Power Gain $\lvert\vec w^H\vec b\rvert^2$</th>
+<th scope="col" style="text-align: right;">Unloaded Output Noise Power</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0.000000$</td>
+<td style="text-align: right;">$1.095023$</td>
+<td style="text-align: right;">$0.004132$</td>
+<td style="text-align: right;">$0.954545$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$9$</td>
+<td style="text-align: right;">$0.818182$</td>
+<td style="text-align: right;">$1.600000$</td>
+<td style="text-align: right;">$0.125000$</td>
+<td style="text-align: right;">$1.875000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$11$</td>
+<td style="text-align: right;">$1.000000$</td>
+<td style="text-align: right;">$1.657534$</td>
+<td style="text-align: right;">$0.148760$</td>
+<td style="text-align: right;">$2.090909$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$20$</td>
+<td style="text-align: right;">$1.818182$</td>
+<td style="text-align: right;">$1.811499$</td>
+<td style="text-align: right;">$0.229448$</td>
+<td style="text-align: right;">$2.846514$</td>
+</tr>
+</tbody>
+</table></div>
+<p>As $\varepsilon\to\infty$, $G_{\mathrm{WNG}}\to 2$; requesting $G_{\mathrm{WNG}}\ge 2.1$ is strictly infeasible.</p>
+<p><a id="e05-05"></a></p>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e05-05-gsc-nullspace-equivalence-to-lcmv-and-single-snapshot--coherent-cancellation-boundaries" class="anchor-alias" aria-hidden="true"></span><span id="e05-05-gsc-nullspace-equivalence-to-lcmv-and-single-snapshot-coherent-cancellation-boundaries" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-37daa3cad3">E05-05: GSC Nullspace Equivalence to LCMV and Single-Snapshot / Coherent Cancellation Boundaries</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-05">Back to E05-05</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>$\mathbf B^H\vec a=\vec 0$ guarantees $\vec w^H\vec a=1$ for every $\vec h$ (including $[1+2\mathrm{j},-3\mathrm{j}]^\top$). Direct multiplication gives $\mathbf R_{uu}=\mathbf B^H\mathbf R_{nn}\mathbf B=\begin{bmatrix}3&1\\1&5\end{bmatrix}$ ($\det=14$) and $\vec r_{ud}=\mathbf B^H\mathbf R_{nn}\vec w_q=[-1/3,-1]^\top$, solving to $\vec h_{\mathrm{opt}}=\frac{1}{14}\begin{bmatrix}5&-1\\-1&3\end{bmatrix}\begin{bmatrix}-1/3\\-1\end{bmatrix}=[-1/21,\,-4/21]^\top$ and composite weight $\vec w=\vec w_q-\mathbf B\vec h_{\mathrm{opt}}=[4/7,\,2/7,\,1/7]^\top$ (output noise $4/7$), matching Eq. (5-9) identically—$\mathbf B$ need only be full column rank spanning the nullspace, not orthogonal.</li>
+<li>Forcing $e=0$ on one frame of Worked Example 5-3 yields $h_{\mathrm{single}}\approx 0.5-0.213610\mathrm{j}$, exploiting accidental frame phase to annihilate target and interferer alike. Under correlated interference, $d=s$ and $u=2i$, giving $\mathbb E[|u|^2]=4$ and $\mathbb E[ud^*]=2\mathbb E[is^*]=2\rho$; Eq. (5-17) then gives $h_{\mathrm{opt}}=2\rho/4=\rho/2$, $e=s-\rho i$, and $\mathbb{E}[|e|^2]=1-2\rho^2+\rho^2=1-\rho^2$. At $\rho=1$ (fully coherent early reflection $i=s$), even though $\vec w^H\vec a=1$ still holds, the composite filter places response $-1$ on the reflection so output power vanishes identically—proving that ungated GSC cancels coherent direct sound along with its reflection.</li>
+</ol>
+<p><a id="e05-06"></a></p>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e05-06-what-does-one-frost-projection-step-actually-correct" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c07accf255">E05-06: What Does One Frost Projection Step Actually Correct?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-06">Back to E05-06</a></li>
+</ul>
+<p><strong>Solution.</strong> In the real case, $y=2$ and unconstrained LMS yields $\vec v=[0.3,-0.1,-0.4,0]^\top$ (tap sums $0.2,-0.4$, violating constraints); projecting with $\mathbf P=\mathbf I_4-\frac{1}{2}\mathbf C\mathbf C^\top$ and adding $\vec w_q=\vec w_0$ gives $\vec w_1=[0.7,\,0.3,\,-0.2,\,0.2]^\top$, restoring $\mathbf C^\top\vec w_1=[1,0]^\top$ exactly.</p>
+<p>In the complex case, $y=1.5$, $\vec v=[0.35,0.2\mathrm{j},-0.15+0.15\mathrm{j}]^\top$ ($\mathbf C^H\vec v=0.55$), and projection restores $\vec w_1=[0.575,\,0.425\mathrm{j},\,-0.15+0.15\mathrm{j}]^\top$ with $\mathbf C^H\vec w_1=1$.</p>
+<p><a id="e05-07"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="e05-07-zelinskis-nonnegativity-identity-mccowans-boundary-and-om-lsa-gain-combination" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3b727f9e79">E05-07: Zelinski's Nonnegativity Identity, McCowan's Boundary, and OM-LSA Gain Combination</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-07">Back to E05-07</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>
+<p>$A=(2+5/3+2)/3=17/9$ and $C=(0-1/3+2/3)/3=1/9$, giving $\hat\phi_{n,\mathrm{in}}=16/9$. Expanding the sum over all $M(M-1)/2$ pairs (each sensor's auto-spectrum $\Phi_{ii}$ pairs once with the other $M-1$ sensors) gives</p>
+<p>$$\begin{aligned}
+    &\sum_{1\le i\lt j\le M}\hat{\mathbb E}[|x_i-x_j|^2]\\
+    &\quad=\sum_{1\le i\lt j\le M}\bigl(\Phi_{ii}+\Phi_{jj}-2\operatorname{Re}\Phi_{ij}\bigr)\\
+    &\quad=(M-1)\sum_{i=1}^M\Phi_{ii}
+      -2\sum_{1\le i\lt j\le M}\operatorname{Re}\Phi_{ij}\\
+    &\quad=M(M-1)(A-C).
+    \end{aligned}$$</p>
+<p>Dividing by $M(M-1)$ proves $A-C=\frac{1}{M(M-1)}\sum_{i\lt j}\hat{\mathbb{E}}[\lvert x_i-x_j\rvert^2]\ge 0$ (here pairwise mean-square differences are $11/3,14/3,7/3$, divided by $6$ equals $16/9$), guaranteeing nonnegativity under uniform averaging; yet noiseless gain mismatch $[1,0.8]^\top$ and phase misalignment $[1,+\mathrm{j}]^\top$ fabricate false noise estimates of $0.02$ and $1$, respectively.</p>
+</li>
+<li>
+<p>Eliminating yields $\sigma_n^2=\frac{A-C}{1-\rho}$ and $\phi_s=\frac{C-\rho A}{1-\rho}$. At $\rho=0.3$ ($A=4,C=3.3$), this recovers $\sigma_n^2=1,\phi_s=3$ exactly, with equal-weight output noise $(1+0.3)/2=0.65$ and Wiener gain $3/3.65=60/73\approx 0.8219$. A $+0.01$ cross-spectrum perturbation incurs $\Delta\widehat{\sigma_n^2}=-0.01/(1-\rho)$: only $-0.0143$ at $\rho=0.3$, yet amplified $100\times$ to $-1.0$ at $\rho=0.99$ (wiping out the noise estimate completely), and singular at $\rho=1$.</p>
+</li>
+<li>Here $\nu=\gamma\xi/(1+\xi)=3$ and likelihood ratio $\Lambda=(1+\xi)e^{-\nu}=4e^{-3}\approx 0.199148$. Substituting into Eq. (5-23) gives the four cases below (reproduced by the probability-combination check in the chapter's experiment runner, fixing $G_{H_1}=0.8$ to isolate Bayes blending without running the full LSA integral or MCRA recursion):</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Prior Absence / Speech-Presence Posterior)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Prior Absence $q_0$</th>
+<th scope="col" style="text-align: right;">Speech-Presence Posterior $p_s$</th>
+<th scope="col" style="text-align: right;">OM-LSA Geometric Gain $G_{\mathrm{geo}}$</th>
+<th scope="col" style="text-align: right;">Arithmetic Mix $G_{\mathrm{arith}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$0.5$</td>
+<td style="text-align: right;">$0.833925$</td>
+<td style="text-align: right;">$0.566382$</td>
+<td style="text-align: right;">$0.683748$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$0.2$</td>
+<td style="text-align: right;">$0.952574$</td>
+<td style="text-align: right;">$0.724870$</td>
+<td style="text-align: right;">$0.766802$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$1.000000$</td>
+<td style="text-align: right;">$0.800000$</td>
+<td style="text-align: right;">$0.800000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0.000000$</td>
+<td style="text-align: right;">$0.100000$</td>
+<td style="text-align: right;">$0.100000$</td>
+</tr>
+</tbody>
+</table></div>
+<p>By the weighted AM–GM inequality, strict inequality $G_{\mathrm{geo}}\lt G_{\mathrm{arith}}$ holds throughout the interior $0\lt p_s\lt 1$ ($q_0=0.5,0.2$), pulling transition-region gains more smoothly toward floor $G_{\min}$ to curb musical noise; equality holds only at the degenerate prior endpoints $q_0=0$ ($p_s=1$, locking at $G_{H_1}=0.8$) and $q_0=1$ ($p_s=0$, locking at $G_{\min}=0.1$).</p>
+<p><a id="e05-08"></a></p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="e05-08-why-does-target-leakage-in-mpdr-trigger-self-cancellation-under-steering-mismatch" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cd4e0ac557">E05-08: Why Does Target Leakage in MPDR Trigger Self-Cancellation Under Steering Mismatch?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-08">Back to E05-08</a></li>
+</ul>
+<p><strong>Solution.</strong> Under exact match, target power merely shifts feasible objectives by constant $\eta$, holding weights at DSB $[0.5,0.5]^\top$ and white noise at $0.5$. Under mismatch, $\mathbf I_2+\eta\vec b\vec b^H$ is algebraically identical to E05-02's interferer model: $\vec w(\eta)=[1/2+\mathrm{j}\frac{\eta}{2(\eta+1)},\ 1/2-\mathrm{j}\frac{\eta}{2(\eta+1)}]^\top$, giving true target response $\vec w^H\vec b=\frac{1+\mathrm{j}}{2(\eta+1)}$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Target SNR / True Target Response)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Target SNR $\eta$</th>
+<th scope="col" style="text-align: right;">True Target Response $\vec w^H\vec b$</th>
+<th scope="col" style="text-align: right;">Output White-Noise Power $\lVert\vec w\rVert_2^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0.5+0.5\mathrm{j}$</td>
+<td style="text-align: right;">$0.500000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0.25+0.25\mathrm{j}$</td>
+<td style="text-align: right;">$0.625000$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$10$</td>
+<td style="text-align: right;">$(1+\mathrm{j})/22$</td>
+<td style="text-align: right;">$0.913223$</td>
+</tr>
+<tr>
+<td style="text-align: right;">$100$</td>
+<td style="text-align: right;">$(1+\mathrm{j})/202$</td>
+<td style="text-align: right;">$0.990148$</td>
+</tr>
+</tbody>
+</table></div>
+<p>The higher the input SNR ($\eta=100$), the more severely MPDR self-cancels the mismatched target (over $43\ \mathrm{dB}$ attenuation) while nearly doubling output white noise.</p>
+<p><a id="e05-09"></a></p>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e05-09-why-might-four-microphones-fail-to-sample-four-first-order-spherical-harmonics" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-48e2e8e15c">E05-09: Why Might Four Microphones Fail to Sample Four First-Order Spherical Harmonics?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-09">Back to E05-09</a></li>
+</ul>
+<p><strong>Solution.</strong> All four equatorial points have $z=0$, making column $4$ identically zero: $\mathbf A_{\mathrm{eq}}^\top\mathbf A_{\mathrm{eq}}=\operatorname{diag}(4,2,2,0)$, singular values $[2,\sqrt 2,\sqrt 2,0]$, rank $3$ (infinite condition number), and a complete vertical dipole blind spot.</p>
+<p>Regular-tetrahedron vertices achieve full rank $4$ with $\mathbf A_{\mathrm{tet}}^\top\mathbf A_{\mathrm{tet}}=\operatorname{diag}(4,4/3,4/3,4/3)$, singular values $[2,2/\sqrt 3,2/\sqrt 3,2/\sqrt 3]$, and condition number $\sqrt 3$ in this real basis (reaching the optimal $1$ under Eq. (5-24)'s orthonormal spherical harmonics)—explaining why FOA capsule arrays universally adopt regular tetrahedra (connecting to <a href="../../14_spatial-wearable-arrays.html#sec-14-2">Chapter 14 §14.2</a>).</p>
+<p><a id="e05-10"></a></p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e05-10-why-does-sample-by-sample-gsc-require-freezing-target-leakage" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-521c2e710d">E05-10: Why Does Sample-by-Sample GSC Require Freezing Target Leakage?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-10">Back to E05-10</a></li>
+</ul>
+<p><strong>Solution.</strong> During $[0,0.5)\ \mathrm{s}$, $h$ converges to $0.75/0.25=3$ to cancel the interferer; once target speech starts at $0.6\ \mathrm{s}$, the frozen chain preserves $0.98s-3(0.02s)=0.92s$, whereas the always-adapt chain grows rapidly toward $0.98/0.02=49$ and cancels the target speech. Steady-state <code>PCM16</code> measurements (see <a href="../../research/05_exercises_and_audio.html#81-correlated-noise-averaging-and-gsc-target-leakage-freezing-main-manifest-8-wavs-e01-03-e05-10">Section 8.1 of the Exercises &amp; Audio Manual</a>): always-adapt gives $g_p=0.0000$, normalized error $1.0000$; gate-frozen gives $g_p=0.9200$, normalized error $0.0800$.</p>
+<p><a id="e05-11"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e05-11-reference-image-scale-distortion-and-full-rank-breakdown-across-gev-souden-mvdr-and-mwf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bd5bfe50e2">E05-11: Reference Image, Scale Distortion, and Full-Rank Breakdown Across GEV, Souden MVDR, and MWF</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-11">Back to E05-11</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>First compute $\mathbf R_{nn}^{-1}\vec a=[1/2,1]^\top$ and $q=\vec a^H\mathbf R_{nn}^{-1}\vec a=3/2$, giving identical peak output SNR $\lambda_{\max}=\phi_s q=3\times\frac{3}{2}=4.5$, MVDR weights $\frac{2}{3}[1/2,1]^\top=[1/3,2/3]^\top$, and standard MWF ($\mu=1$) scaled by $G_1=\frac{4.5}{1+4.5}=9/11$ to $[3/11,6/11]^\top$; total MSE $J_s+J_n$ varies dramatically across scales:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Weight Scheme / Target Response)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Weight Scheme</th>
+<th scope="col" style="text-align: right;">Target Response $g$</th>
+<th scope="col" style="text-align: right;">Output Noise $J_n$</th>
+<th scope="col" style="text-align: right;">Target Distortion $J_s$</th>
+<th scope="col" style="text-align: right;">Total MSE $J_s+J_n$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GEV $\vec v=[1/2,1]^\top$</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">$3/2$</td>
+<td style="text-align: right;">$3/4$</td>
+<td style="text-align: right;">$9/4\ (2.25)$</td>
+</tr>
+<tr>
+<td>$2\vec v=[1,2]^\top$</td>
+<td style="text-align: right;">$3$</td>
+<td style="text-align: right;">$6$</td>
+<td style="text-align: right;">$12$</td>
+<td style="text-align: right;">$18$</td>
+</tr>
+<tr>
+<td>MVDR $[1/3,2/3]^\top$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$2/3$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$2/3\ (\approx 0.6667)$</td>
+</tr>
+<tr>
+<td>MWF $[3/11,6/11]^\top$</td>
+<td style="text-align: right;">$9/11$</td>
+<td style="text-align: right;">$54/121$</td>
+<td style="text-align: right;">$12/121$</td>
+<td style="text-align: right;">$6/11\ (\approx 0.5455)$</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2">
+<li>For $\vec b=[2,1+\mathrm{j}]^\top$, $\mathbf R_{nn}^{-1}\vec b=[1,\,1+\mathrm j]^\top$ gives $q_b=2\cdot 1+|1+\mathrm j|^2=4$, $\operatorname{tr}(\mathbf R_{nn}^{-1}\mathbf R_{ss})=\phi_s q_b=12$, and $\vec w_{S,r}=b_r^*\mathbf R_{nn}^{-1}\vec b/4$: reference Mic $1$ yields $\vec w_{S,1}=[1/2,(1+\mathrm{j})/2]^\top$ (target response $2$, noise $1$); reference Mic $2$ yields $\vec w_{S,2}=[(1-\mathrm{j})/4,1/2]^\top$ (preserving complex reference image $1+\mathrm{j}$ exactly, noise $1/2$), while Mic-$2$ MWF scales it by $12/13$ to total MSE $6/13\lt 1/2$. Under full-rank $\mathbf R_{ss}=\operatorname{diag}(2,1),\ \mathbf R_{nn}=\mathbf I_2$: general Eq. (5-13) gives $\operatorname{diag}(3,2)^{-1}[2,0]^\top=[2/3,0]^\top$, whereas misapplying rank-$1$ trace denominator $1+\operatorname{tr}\mathbf R_{ss}=4$ wrongly produces $[1/2,0]^\top$; meanwhile Souden trace normalization yields $[2,0]^\top/3=[2/3,0]^\top$ with reference distortion $(2/3-1)^2\cdot 2=2/9$, losing distortionlessness.</li>
+</ol>
+<p><a id="e05-12"></a></p>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="e05-12-mask-nonnegativity-effective-sample-size-and-rank-jumps-from-per-channel-pre-filtering" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a09208cf7f">E05-12: Mask Nonnegativity, Effective Sample Size, and Rank Jumps from Per-Channel Pre-Filtering</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-12">Back to E05-12</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>Negative mask $[2,-1]$ produces indefinite $\operatorname{diag}(2,-1)$, violating power nonnegativity and breaking solvers; among nonnegative masks, $[1,0]$ is rank-deficient $\operatorname{diag}(1,0)$, while tiny equal masks $[c,c]$ have $2$ nonzero frames and $N_{\mathrm{eff}}=2$ yet weight sum $W=2c\ll\varepsilon$ triggers denominator floor $D=\varepsilon$, rescaling the output from $\frac{1}{2}\mathbf I_2$ down to $(c/\varepsilon)\mathbf I_2$ and breaking scalar scale invariance. Uniform positive rescaling should preserve the normalized covariance and Kish count, so a small $W$ alone is not evidence of insufficient observations; activity evidence requires mask calibration and effective-sample assessment.</li>
+<li>Constant unequal masks fabricate pseudo-RTF $\widetilde{\vec a}=[1,1/2]^\top$; designing MVDR $[4/5,2/5]^\top$ on it and applying it to raw $[1,1]^\top$ creates $6/5=1.2$ ($20\%$ gain distortion). Alternating masks yield $\mathbf R_{\mathrm{alt}}=\begin{bmatrix}5/8&1/2\\1/2&5/8\end{bmatrix}$ with eigenvalues $[9/8,1/8]$, <strong>increasing matrix rank from $1$ to $2$</strong>, whereas a shared scalar mask (mean $5/8$) strictly preserves rank $1$ and true RTF $[1,1]^\top$.</li>
+</ol>
+<p><a id="e05-13"></a></p>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="e05-13-why-does-a-worst-case-norm-ball-constraint-not-hold-unit-nominal-gain" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-475181a5f1">E05-13: Why Does a Worst-Case Norm-Ball Constraint Not Hold Unit Nominal Gain?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-13">Back to E05-13</a></li>
+</ul>
+<p><strong>Solution.</strong> Worst-case gain over the ball is $\max(0,|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2)$, converting the problem to</p>
+<p>$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2\ge 1.\tag{5-31}$$</p>
+<p>By Cauchy–Schwarz $|\vec w^H\vec a_0|\le\sqrt 2\|\vec w\|_2$, the constraint requires $(\sqrt 2-\varepsilon_a)\|\vec w\|_2\ge 1$, giving norm lower bound $\|\vec w\|_2\ge 1/(\sqrt 2-\varepsilon_a)$ for $\varepsilon_a\lt \sqrt 2$. Choosing collinear real weights $\vec w=[t,t]^\top$ ($\|\vec w\|_2=\sqrt 2 t$) attains equality at $\sqrt 2 t=1/(\sqrt 2-\varepsilon_a)$, i.e., $t=1/(2-\sqrt 2\varepsilon_a)\approx 0.582358$.</p>
+<p>Nominal gain is $2t\approx 1.164716>1$ because nominal gain must sit above $1$ so that subtracting the uncertainty disk $\varepsilon_a\|\vec w\|_2\approx 0.164716$ lands worst-case gain exactly on $1$.</p>
+<p>At $\varepsilon_a\ge\sqrt 2$, the ball contains zero and the problem is infeasible. Evaluate nominal WNG from full Eq. (5-3), $G_{\mathrm{WNG}}=(2t)^2/(2t^2)=2$, rather than $1/\|\vec w\|_2^2\approx 1.4743$.</p>
+<p><a id="e05-14"></a></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="e05-14-local-complex-response-flatness-vs-total-noisy-dual-tone-mse-under-derivative-constraints" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-45916e5bc5">E05-14: Local Complex-Response Flatness vs. Total Noisy Dual-Tone MSE Under Derivative Constraints</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-14">Back to E05-14</a></li>
+</ul>
+<p><strong>Solution.</strong> At $\phi=0.2\ \mathrm{rad}$, $B_V(0.2)\approx 0.985762-0.085144\mathrm{j}$ (noticeable imaginary phase bias) whereas $B_D(0.2)\approx 0.987733$ (purely real). With per-tone steady-state power $0.0032$, clean target distortion $P_{\mathrm{err},s}=0.0032(|B(0.1)-1|^2+|B(0.3)-1|^2)$ plus expected noise compares against measured total MSE as follows:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Fixed Weight Scheme / Expected Target Distortion)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Fixed Weight Scheme</th>
+<th scope="col" style="text-align: right;">Expected Target Distortion</th>
+<th scope="col" style="text-align: right;">Expected Output Noise</th>
+<th scope="col" style="text-align: right;">Expected Total MSE</th>
+<th scope="col" style="text-align: right;">Actual Float Total MSE</th>
+<th scope="col" style="text-align: right;">Actual <code>PCM16</code> Total MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single-Constraint MVDR $[4,2,1]^\top/7$</td>
+<td style="text-align: right;">$6.0486\times 10^{-5}$</td>
+<td style="text-align: right;">$2.2857\times 10^{-4}$</td>
+<td style="text-align: right;">$2.8906\times 10^{-4}$</td>
+<td style="text-align: right;">$2.8562\times 10^{-4}$</td>
+<td style="text-align: right;">$2.8563\times 10^{-4}$</td>
+</tr>
+<tr>
+<td>Zero-Derivative LCMV $[4,5,4]^\top/13$</td>
+<td style="text-align: right;">$2.4476\times 10^{-6}$</td>
+<td style="text-align: right;">$3.0769\times 10^{-4}$</td>
+<td style="text-align: right;">$3.1014\times 10^{-4}$</td>
+<td style="text-align: right;">$3.0708\times 10^{-4}$</td>
+<td style="text-align: right;">$3.0709\times 10^{-4}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Zero-derivative constraints slash complex target distortion by nearly $25\times$, yet admitting more noisy Mic-$3$ variance raises total MSE slightly by $\approx 7.3\%$ at this noise level (tiny float-vs.-expected differences come from finite $27200$-sample noise realization and sample cross-terms).</p>
+<p><a id="e05-15"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e05-15-identical-per-bin-snrwhy-does-cross-frequency-phase-rotation-still-corrupt-the-waveform" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-43b0ae6658">E05-15: Identical Per-Bin SNR—Why Does Cross-Frequency Phase Rotation Still Corrupt the Waveform?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-15">Back to E05-15</a></li>
+</ul>
+<p><strong>Solution.</strong> Because $\widetilde Y=c^*Y$, $c=-1$ produces $y_F=0.1(C_{500}-C_{1500})$ while $c=+\mathrm{j}$ multiplies output by $-\mathrm{j}$ to convert cosine into sine, $y_Q=0.1(C_{500}+S_{1500})$. All three share exact analytical steady-state power $0.01$, while error power and <code>PCM16</code> NMSE diverge:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Synthetic Signal / Analytical Steady-State Power)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Synthetic Signal</th>
+<th scope="col" style="text-align: right;">Analytical Steady-State Power</th>
+<th scope="col" style="text-align: right;">Analytical Error Power $P_e$</th>
+<th scope="col" style="text-align: right;">Analytical NMSE</th>
+<th scope="col" style="text-align: right;">Actual <code>PCM16</code> NMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original phase reference $s$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<td>High-frequency sign flip $y_F$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0.02$</td>
+<td style="text-align: right;">$2$</td>
+<td style="text-align: right;">$2.000030$</td>
+</tr>
+<tr>
+<td>High-frequency quadrature $y_Q$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$0.01$</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$1.000036$</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Proof of non-compensability by constant delay</strong>: Suppose $y(t)=s(t-\tau)$ for some constant $\tau$. Zero phase shift at $500\ \mathrm{Hz}$ forces $500\tau=l\in\mathbb Z$, implying $1500\tau=3l\in\mathbb Z$, which can never equal the half-integer $m+1/2$ needed for sign flip or quarter-integer $m+1/4$ needed for quadrature. Q.E.D.</p>
+<p><a id="e05-16"></a></p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e05-16-low-frequency-white-noise-amplification-and-5circ-gasket-leakage-in-a-first-order-dma" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3cf7dda802">E05-16: Low-Frequency White-Noise Amplification and $5^\circ$ Gasket Leakage in a First-Order DMA</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-16">Back to E05-16</a></li>
+</ul>
+<p><strong>Solution.</strong> Raw cardioid ($\alpha=1$) on-axis response is $B_{\mathrm{raw}}(f,0^\circ)=1-e^{-\mathrm j 2\kappa d}=2\mathrm j e^{-\mathrm j\kappa d}\sin(\kappa d)$ with magnitude $2|\sin(\kappa d)|$ and $\|\vec w_{\mathrm{raw}}\|_2^2=2$; under a Mic-$2$ leakage phase shift $e^{+\mathrm j\delta\phi}$, raw rear response at $180^\circ$ is $1-e^{+\mathrm j\delta\phi}$ (magnitude $2\sin(\delta\phi/2)$). Normalizing by nominal on-axis gain gives exact equalized WNG and $180^\circ$ leakage magnitude:</p>
+<p>$$\begin{aligned}
+G_{\mathrm{WNG}}(f)&=2\sin^2(\kappa d),\\
+|B_{\mathrm{leak}}(f,180^\circ)|&=\frac{\sin(\delta\phi/2)}{\sin(\kappa d)}.
+\end{aligned}\tag{5-32}$$</p>
+<ul>
+<li><strong>$200\ \mathrm{Hz}$</strong> ($\kappa_1 d\approx 0.036637\ \mathrm{rad}\approx 2.10^\circ$): $G_{\mathrm{WNG}}\approx 2.6833\times 10^{-3}\implies\mathrm{WNG}_{\mathrm{dB}}\approx -25.71\ \mathrm{dB}$;</li>
+<li><strong>$100\ \mathrm{Hz}$</strong> ($\kappa_2 d\approx 0.018318\ \mathrm{rad}$): $G_{\mathrm{WNG}}\approx 6.7105\times 10^{-4}\implies\mathrm{WNG}_{\mathrm{dB}}\approx -31.73\ \mathrm{dB}$ (dropping another $6.02\ \mathrm{dB}$ per descending octave);</li>
+<li><strong>$5^\circ$ gasket leak ($200\ \mathrm{Hz}$)</strong>: $|B_{\mathrm{leak}}|=\sin(2.5^\circ)/\sin(0.036637)\approx\mathbf{1.1909}$ ($+1.52\ \mathrm{dB}$ relative to the nominal unit front response). Under that same mismatch, raw front response becomes $1-e^{\mathrm j(\delta\phi-2\kappa d)}$, giving actual front magnitude $|B_{\mathrm{mis}}(0^\circ)|=|\sin(\delta\phi/2-\kappa d)|/\sin(\kappa d)\approx 0.191$ and an actual rear/front ratio of $20\log_{10}(1.1909/0.1910)\approx 15.90\ \mathrm{dB}$ because $5^\circ$ parasitic phase shift is over twice the $2.10^\circ$ true acoustic phase difference (pure-NumPy implementation in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch05/core/dma_kronecker.py">DMA &amp; Kronecker module</a>).</li>
+</ul>
+<p><a id="e05-17"></a></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="e05-17-when-is-planar-kronecker-decomposition-exactand-when-does-it-collaterally-wipe-out-bystanders" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2f37b250b7">E05-17: When Is Planar Kronecker Decomposition Exact—and When Does It Collaterally Wipe Out Bystanders?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-17">Back to E05-17</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>
+<p>By $(\mathbf A\otimes\mathbf B)^{-1}=\mathbf A^{-1}\otimes\mathbf B^{-1}$ and the mixed-product property, separable noise factors joint MVDR identically into the Kronecker product of two 1D MVDRs. On an $8\times 8$ array this factorization cuts $O(M^3)$ solves by $256\times$ (see <a href="https://doi.org/10.1109/ICASSP.2019.8683768">Yang et al., <em>ICASSP</em>, 2019</a>, <a href="https://doi.org/10.1109/TASLP.2019.2895241">Cohen, Benesty, and Chen, <em>IEEE/ACM TASLP</em>, 2019</a>, and J. Benesty, I. Cohen, and J. Chen, <em>Array Processing: Kronecker Product Beamforming</em>, Springer, 2019):</p>
+<p>$$\begin{aligned}
+    \vec w_{\mathrm{joint}}
+    &=\frac{(\mathbf R_x^{-1}\vec a_x)\otimes(\mathbf R_y^{-1}\vec a_y)}{q_x q_y}\\
+    &=\vec w_x\otimes\vec w_y=\vec w_{\mathrm{kron}}.
+    \end{aligned}\tag{5-33}$$</p>
+<p>Inverting each 1D factor gives $\mathbf R_x^{-1}=\frac{1}{3}\begin{bmatrix}2&\mathrm j\\-\mathrm j&2\end{bmatrix}$, $q_x=4/3\implies\vec w_x=\frac{1}{4}[2+\mathrm{j},2-\mathrm{j}]^\top$, and $\mathbf R_y^{-1}=\operatorname{diag}(1,1/3)$, $q_y=4/3\implies\vec w_y=\frac{1}{4}[3,1]^\top$.</p>
+<p>Their Kronecker product yields $\vec w_{\mathrm{kron}}=\frac{1}{16}[6+3\mathrm{j},\,2+\mathrm{j},\,6-3\mathrm{j},\,2-\mathrm{j}]^\top$, achieving minimum output noise $1/(q_x q_y)=9/16$.</p>
+</li>
+<li>
+<p>A single oblique point interferer $\vec a_i=[1,\mathrm{j},\mathrm{j},-1]^\top$ breaks covariance separability. Separable patterns $B(\psi_x,\psi_y)=B_x(\psi_x)B_y(\psi_y)$ can only carve full-row or full-column "cross-hair troughs"; for joint $4\times 4$ LCMV with $\mathbf C=[\vec a_0,\vec a_i]$, forming the $2\times 2$ Gram matrix $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}4&2\mathrm j\\-2\mathrm j&4\end{bmatrix}$ ($\det\mathbf G=12$, $\mathbf G^{-1}=\frac{1}{12}\begin{bmatrix}4&-2\mathrm j\\2\mathrm j&4\end{bmatrix}$) gives $\vec w_{\mathrm{joint}}=\mathbf C\mathbf G^{-1}[1,0]^\top=\frac{1}{6}(2\vec a_0+\mathrm j\vec a_i)=\frac{1}{6}[2+\mathrm{j},1,1,2-\mathrm{j}]^\top$ with a localized point null. Evaluating the bystander direction $(\pi/2,0)$ with steering $\vec a_{\mathrm{by}}=[1,\mathrm j]^\top\otimes[1,1]^\top=[1,1,\mathrm j,\mathrm j]^\top$ gives $\vec w_{\mathrm{joint}}^H\vec a_{\mathrm{by}}=\frac{1}{6}[(2-\mathrm j)+1+\mathrm j+(2+\mathrm j)\mathrm j]=\frac{1+\mathrm j}{3}$ and preserved power $|\frac{1+\mathrm j}{3}|^2=2/9\approx 0.222$:</p>
+</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Beamforming Design / Target)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Beamforming Design</th>
+<th scope="col" style="text-align: right;">$(0,0)$ Target</th>
+<th scope="col" style="text-align: right;">$(\pi/2,\pi/2)$ Interferer</th>
+<th scope="col" style="text-align: right;">Linear $G_{\mathrm{WNG}}$</th>
+<th scope="col" style="text-align: right;">Bystander $(\pi/2,0)$ Preserved Power</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dual-subarray nulling Kronecker</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$1.00$ ($0.00\ \mathrm{dB}$)</td>
+<td style="text-align: right;"><strong>$0$ (completely attenuated)</strong></td>
+</tr>
+<tr>
+<td>$x$-only nulling Kronecker</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$2.00$ ($3.01\ \mathrm{dB}$)</td>
+<td style="text-align: right;"><strong>$0$ (entire column attenuated)</strong></td>
+</tr>
+<tr>
+<td><strong>Joint $4\times 4$ LCMV</strong></td>
+<td style="text-align: right;"><strong>$1$</strong></td>
+<td style="text-align: right;"><strong>$0$</strong></td>
+<td style="text-align: right;"><strong>$3.00$ ($4.77\ \mathrm{dB}$)</strong></td>
+<td style="text-align: right;">$2/9\approx 0.222$ (nonzero transmission; approximately $6.53\ \mathrm{dB}$ attenuation)</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e05-18"></a></p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="e05-18-both-ears-preserve-the-targetdoes-the-interferers-spatial-cue-survive" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-822a0eaaa9">E05-18: Both Ears Preserve the Target—Does the Interferer's Spatial Cue Survive?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-18">Back to E05-18</a></li>
+</ul>
+<p><strong>Solution.</strong> BMVDR collapses both ears to $[1,1,1]^\top/3$, giving identical interferer outputs $+1/3$ and collapsing the right/left ratio from $-1$ to $+1$ (pulling the interferer straight onto the target center).</p>
+<p>For BLCMV with $\mathbf C=[\vec a,\vec b]$, compute $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}3&1\\1&3\end{bmatrix}$ and $\mathbf G^{-1}=\frac{1}{8}\begin{bmatrix}3&-1\\-1&3\end{bmatrix}$. Substituting into $\vec w_e=\mathbf C\mathbf G^{-1}[1,\eta b_e^*]^\top$ gives left ($b_{\mathrm L}=1$) $\mathbf G^{-1}[1,1/3]^\top=[1/3,0]^\top\implies\vec w_{\mathrm L}=[1,1,1]^\top/3$ and right ($b_{\mathrm R}=-1$) $\mathbf G^{-1}[1,-1/3]^\top=[5/12,-1/4]^\top\implies\vec w_{\mathrm R}=[1,4,1]^\top/6$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Binaural Scheme / Left Weight)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Binaural Scheme</th>
+<th scope="col">Left Weight $\vec w_{\mathrm{L}}$</th>
+<th scope="col">Right Weight $\vec w_{\mathrm{R}}$</th>
+<th scope="col">Interferer Output $(Y_{\mathrm{L}},Y_{\mathrm{R}})$</th>
+<th scope="col">Interferer Right/Left Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw reference passthrough</td>
+<td>$[1,0,0]^\top$</td>
+<td>$[0,1,0]^\top$</td>
+<td>$(1,\ -1)$</td>
+<td>$-1$ (out of phase)</td>
+</tr>
+<tr>
+<td>Binaural BMVDR</td>
+<td>$[1,1,1]^\top/3$</td>
+<td>$[1,1,1]^\top/3$</td>
+<td>$(1/3,\ +1/3)$</td>
+<td>$+1$ (collapsed onto target)</td>
+</tr>
+<tr>
+<td>Binaural BLCMV ($\eta=1/3$)</td>
+<td>$[1,1,1]^\top/3$</td>
+<td>$[1,4,1]^\top/6$</td>
+<td>$(1/3,\ -1/3)$</td>
+<td>$-1$ (anti-phase preserved)</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e05-19"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="e05-19-preserving-one-directional-ratiois-ambient-background-spatiality-preserved-too" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b811ef7fba">E05-19: Preserving One Directional Ratio—Is Ambient Background Spatiality Preserved Too?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-19">Back to E05-19</a></li>
+</ul>
+<p><strong>Solution.</strong> Raw passthrough gives $P_{\mathrm{L}}=P_{\mathrm{R}}=1, C_{\mathrm{LR}}=0$ (zero coherence, retaining this example's zero-coherence reference background; naturalness still requires listening evaluation), while BMVDR gives $P_{\mathrm{L}}=P_{\mathrm{R}}=C_{\mathrm{LR}}=1/3$ (coherence collapses to $1$).</p>
+<p>BLCMV gives $P_{\mathrm{L}}=1/3$, $P_{\mathrm{R}}=1/2$, and $C_{\mathrm{LR}}=1/3$, yielding coherence magnitude $\frac{1/3}{\sqrt{(1/3)(1/2)}}=\sqrt{2/3}\approx 0.8165$ ($\mathrm{MSC}=2/3$). On a $3$-mic array, adding the interferer constraint leaves only $1$ DOF, so preserving the point interferer cue still incurs modest right-ear noise and partial background correlation.</p>
+<p><a id="e05-20"></a></p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e05-20-if-the-interferer-is-nulled-completely-can-its-interaural-phase-still-be-evaluated" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e9259f4c1b">E05-20: If the Interferer Is Nulled Completely, Can Its Interaural Phase Still Be Evaluated?</h3>
+<ul>
+<li><strong>Problem statement</strong>: <a href="../../05_beamforming.html#e05-20">Back to E05-20</a></li>
+</ul>
+<p><strong>Solution.</strong></p>
+<ol>
+<li>At $\eta=0$, reusing E05-18's $\mathbf G=\begin{bmatrix}3&1\\1&3\end{bmatrix}$ yields $\mathbf G^{-1}[1,0]^\top=[3/8,-1/8]^\top\implies[1,2,1]^\top/4$ at both ears, zeroing the interferer into a $0/0$ ratio—IPD benchmarks should enforce a residual-energy threshold.</li>
+<li>For $b_{\mathrm{R}}=+\mathrm{j}$, desired right-ear response $\vec w_{\mathrm{R}}^H\vec b=+\mathrm{j}/3$ requires passing conjugate $f_{2,\mathrm{R}}=-\mathrm{j}/3$ into Eq. (5-11).</li>
+<li>Steady-state <code>PCM16</code> signed $1500\ \mathrm{Hz}$ cosine amplitudes measure $\approx +0.04000$ in both ears for BMVDR (collapsed in phase), $+0.04000$ and $-0.04000$ for BLCMV (exact anti-phase), and just $\approx 2.8\times 10^{-7}$ quantization floor for the hard-null clip.</li>
+</ol><div class="pn"><span><a href="ch04.html" title="Chapter 4 · DOA Estimation Solutions">← Previous</a></span><span><a href="ch06.html" title="Chapter 6 · AEC Solutions">Next →</a></span></div>
+<footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>(() => {
+  const peerFragments = new Map([["e05-01","e05-01"],["e05-02","e05-02"],["e05-03","e05-03"],["e05-04","e05-04"],["e05-05","e05-05"],["e05-06","e05-06"],["e05-07","e05-07"],["e05-08","e05-08"],["e05-09","e05-09"],["e05-10","e05-10"],["e05-11","e05-11"],["e05-12","e05-12"],["e05-13","e05-13"],["e05-14","e05-14"],["e05-15","e05-15"],["e05-16","e05-16"],["e05-17","e05-17"],["e05-18","e05-18"],["e05-19","e05-19"],["e05-20","e05-20"],["sec-u-0511b71234","sec-u-ca7bfce26a"],["sec-u-0843cf6d92","sec-u-b183b2e5ce"],["sec-u-2c82aedf10","sec-u-35446fa80c"],["sec-u-2f37b250b7","sec-u-63637c7674"],["sec-u-3725ef7db1","sec-u-f6f4e999d8"],["sec-u-37daa3cad3","sec-u-096c2cd939"],["sec-u-3b727f9e79","sec-u-4924cea5c3"],["sec-u-3cf7dda802","sec-u-91f5802886"],["sec-u-43b0ae6658","sec-u-84e0ac3b57"],["sec-u-45916e5bc5","sec-u-3cdf49e736"],["sec-u-475181a5f1","sec-u-1053dad59f"],["sec-u-48e2e8e15c","sec-u-233e781826"],["sec-u-521c2e710d","sec-u-36c3d134ab"],["sec-u-7a2d9d76b6","sec-u-6b8228a582"],["sec-u-822a0eaaa9","sec-u-4257667b13"],["sec-u-941d2d0268","sec-u-1471c3c5fb"],["sec-u-a09208cf7f","sec-u-443a2d5280"],["sec-u-b811ef7fba","sec-u-3169f1dc7a"],["sec-u-bd5bfe50e2","sec-u-d345e46c98"],["sec-u-c07accf255","sec-u-01315e48d3"],["sec-u-cd4e0ac557","sec-u-08690c7716"],["sec-u-e9259f4c1b","sec-u-a2a30874bf"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script defer src="../../assets/i18n_en.js"></script>
+<script defer src="../../assets/app.js"></script>
+<script defer src="../../assets/search.js"></script>
+<script defer src="../../assets/glossary.js"></script>
+<script defer src="../../assets/audio_compare.js"></script>
+</body></html>

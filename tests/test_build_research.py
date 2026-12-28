@@ -245,7 +245,7 @@ class ResearchBuildTest(unittest.TestCase):
 
     def test_explicit_page_map_has_21_tutorial_8_legacy_and_7_research_pages(self):
         paths = list(build_site.source_outputs().values())
-        self.assertEqual(len(paths), 64)
+        self.assertEqual(len(paths), 36)
         self.assertEqual(sum(path.startswith("research/") for path in paths), 7)
         self.assertTrue({"00a_quickstart.html", "00_math-foundations.html", "14_acoustic-imaging.html",
                          "15_distributed-enhancement.html", "12_appendix-symbols-math.html",
@@ -420,6 +420,12 @@ class ResearchBuildTest(unittest.TestCase):
                 (figure_root / figure.name).write_bytes(figure.read_bytes())
             assets_root = Path(temporary) / "assets"
             assets_root.symlink_to(ROOT / "assets", target_is_directory=True)
+            micro_toys_root = Path(temporary) / "micro_toys"
+            micro_toys_root.symlink_to(ROOT / "micro_toys", target_is_directory=True)
+            codes_root = Path(temporary) / "codes"
+            codes_root.symlink_to(ROOT / "codes", target_is_directory=True)
+            site_en_root = Path(temporary) / "site_en"
+            site_en_root.symlink_to(ROOT / "site_en", target_is_directory=True)
             case_source = ROOT / "assets/readme/cases/locata"
             case_root = assets_root / "readme/cases/locata"
             lab_source = ROOT / "assets/readme/lab"
@@ -428,7 +434,8 @@ class ResearchBuildTest(unittest.TestCase):
             clinic_root = assets_root / "real_audio_clinic"
             lab_pages = {
                 "array-lab.html", "doa-lab.html", "aec-lab.html",
-                "wpe-lab.html", "tracking-lab.html", "pipeline-lab.html",
+                "wpe-lab.html", "separation-lab.html", "tracking-lab.html",
+                "pipeline-lab.html",
             }
             pdf_source = ROOT / "dist/microphone-array-tutorial.pdf"
             pdf = Path(temporary) / "dist" / pdf_source.name
@@ -540,10 +547,13 @@ class ResearchBuildTest(unittest.TestCase):
             mint_links = set()
             imaging_links = set()
             for path, parsed in pages.items():
+                rel_dir = path.parent.relative_to(output.resolve())
+                depth = 0 if rel_dir == Path(".") else len(rel_dir.parts)
+                prefix = "../" * depth
                 if path.parent.name == "research":
                     self.assertIn("../index.html", parsed.hrefs)
                 else:
-                    self.assertIn("research/index.html", parsed.hrefs)
+                    self.assertIn(f"{prefix}research/index.html", parsed.hrefs)
                 for href in parsed.hrefs:
                     uri = urlsplit(href)
                     if uri.scheme or uri.netloc:
@@ -657,6 +667,9 @@ class ResearchBuildTest(unittest.TestCase):
                             self.assertTrue(target.is_file())
                             self.assertFalse(uri.fragment)
                             continue
+                        if micro_toys_root.resolve() in target.parents or codes_root.resolve() in target.parents or site_en_root.resolve() in target.parents:
+                            self.assertTrue(target.is_file())
+                            continue
                         self.assertIn(target, pages)
                         if uri.fragment:
                             self.assertIn(unquote(uri.fragment), pages[target].ids)
@@ -669,15 +682,14 @@ class ResearchBuildTest(unittest.TestCase):
                         self.assertEqual(target.name, "levels.svg")
                         self.assertTrue(alt and alt.strip())
                         self.assertEqual(target.read_bytes(), (case_source / target.name).read_bytes())
-                    if target.parent == (output / "room_audio").resolve():
+                    if target.parent == figure_root.resolve() and target.name == "fig_room_results_zh.png":
                         with self.subTest(page=path.name, image=src):
-                            self.assertEqual(target.name, "ROOM_RESULTS.png")
                             self.assertTrue(alt and alt.strip())
                             self.assertEqual(target.read_bytes(),
-                                             (room_source / "ROOM_RESULTS.png").read_bytes())
+                                             (ROOT / "figures" / "fig_room_results_zh.png").read_bytes())
                             room_images.add(target.name)
             self.assertEqual(room_links, room_names)
-            self.assertEqual(room_images, {"ROOM_RESULTS.png"})
+            self.assertEqual(room_images, {"fig_room_results_zh.png"})
             self.assertEqual(apa_links, apa_names)
             self.assertEqual(mint_links, mint_names)
             self.assertEqual(imaging_links, imaging_names)

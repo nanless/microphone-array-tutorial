@@ -1,10 +1,10 @@
-# Scripts：插图生成、课程站点与合订本 PDF 构建工具链
+# Scripts：插图生成、课程站点与便携三卷/合订本 PDF 构建工具链
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-**[← 返回项目主页](../README.md)** · **[全书导读目录](../chapters/00_overview.md)** · **[教学代码与音频索引](../codes/chapters/README.md)** · **[合订本 PDF](../dist/microphone-array-tutorial.pdf)**
+**[← 返回项目主页](../README.md)** · **[全书导读目录](../chapters/00_overview.md)** · **[教学代码与音频索引](../codes/chapters/README.md)** · **[12 个教学微玩具](../micro_toys/README.md)** · **[便携三卷与合订本 PDF](../dist/microphone-array-tutorial.pdf)**
 
-本目录集中存放全书 **180 张编号插图绘图器**（14 个制图入口，含原生双语教学图编排器 `make_pedagogy_figures.py`、共享视觉库 `plot_style.py` 与图 1～126 英文插图流水线 `make_figures_en.py`）、**中英文交互式课程站点与数据构建器（`build_site.py`、`build_site_en.py`、`build_site_data.py`、`serve_site.py`）**、**浏览器交互声学实验室与真实音频听诊室流水线（`labs/build_labs.py`、`fetch_real_audio_sources.py`、`make_real_audio_clinic.py`）**、**中英文标签化 A4 合订本 PDF 构建器（`build_pdf.py`、`build_pdf_en.py`）**，以及**全仓自动化质量门禁（`quality_check.py`、`quality_check_en.py`、`frontend_check.py`、`style_lint.py`、`run_portable_ci.py`）**。算法与工程教学代码位于 `codes/`；两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行。
+本目录集中存放全书 **220 张编号插图绘图器**（15 个制图入口，含原生双语教学图编排器 `make_pedagogy_figures.py`、2.0 原生双语直觉与机制图编排器 `make_v2_intuition_figures.py`、共享视觉库与 Gate A–E 视觉门禁 `plot_style.py`、双语房间图重绘器 `redraw_room_results.py` 与图 1～126 英文插图流水线 `make_figures_en.py`，另配双语房间图 `fig_room_results_{zh,en}.png` 共 221+221 张 PNG）、**中英文交互式课程站点与数据构建器（`build_site.py`、`build_site_en.py`、`build_site_data.py`、`serve_site.py`）**、**7 个浏览器交互声学实验室与真实音频听诊室流水线（`labs/build_labs.py`、`fetch_real_audio_sources.py`、`make_real_audio_clinic.py`）**、**中英文标签化 A4 便携三卷精装与单册合订本 PDF 构建器（`build_pdf.py`、`build_pdf_en.py`）**，以及**全仓自动化质量门禁（`quality_check.py`、`quality_check_en.py`、`frontend_check.py`、`style_lint.py`、`run_portable_ci.py`）**。算法与工程教学代码位于 `codes/`，12 个纯 NumPy 入门微玩具位于根目录 `micro_toys/`；所有 Python 脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行。
 
 单章实验的真实实现按[第 0～15 章及第 16、17 章附录 A/B](../codes/chapters/README.md)分目录存放；共享目录 `codes/chapters/ch00/` 同时承载第 0 章数学基础数值核与 16 道练习、跨章练习、上游锁表与主音频总清单（旧 `codes.examples`、`codes.array_tutorial` 路径已移除）。音频生成器、房间仿真器与上游探针均绑定源路径与 SHA-256 摘要，修改源文件后须按各自清单规范重新生成并核验。运行耗时随 CPU、操作系统、Python/依赖版本与负载变化，记录耗时时应附运行环境与统计口径。
 
@@ -42,7 +42,7 @@
 
 修改编号标题后，从仓库根目录运行 `.venv/bin/python scripts/chapter_anchors.py --write`，用 `--check` 可只读检查。GitHub 用 Markdown 里的显式锚点定位同页及跨章链接；自建站和合订本把目标挂在对应标题上。英文段落审校按可见词数计算，单个公式或代码段计一个阅读单位。超过 100 个阅读单位的段落，或超过 75 个单位的单句段落，会列入人工复核。
 
-已有发布资产可直接核验和构建。若需从源码全量重生成，先运行主清单与 29 套独立数学合成音频生成器，再通过 14 个制图入口绘制 180 张编号图、打包 5 个专题交互实验室，随后构建双语站点（建站过程会自动调用 `build_site_data.py` 生成检索、术语、音频与词典包）与合订本 PDF，最后运行全套质量门禁。（第 30 套附录 B 房间仿真、DEMAND 真实录音及 12 组真实音频听诊室采用下文独立隔离流程，避免覆盖已验房间资产或在离线环境下触发外部下载。）
+已有发布资产可直接核验和构建。若需从源码全量重生成，先运行主清单与 29 套独立数学合成音频生成器，再通过 15 个制图入口绘制 220 张编号图并导出双语房间图 `fig_room_results_{zh,en}.png`、打包 6 个专题交互实验室（连同 4 麦入门 `array-lab.html` 共 7 个实验室），随后构建双语站点（每语种 64 个静态 HTML，建站过程会自动调用 `build_site_data.py` 生成检索、术语、音频与 320 键 `i18n` SSOT 词典包）与便携三卷精装/单册合订本 PDF，最后运行全套质量门禁。（第 30 套附录 B 房间仿真、DEMAND 真实录音及 12 组真实音频听诊室采用下文独立隔离流程，避免覆盖已验房间资产或在离线环境下触发外部下载。）
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.examples.generate_audio_samples  # 主 27 组，109 WAV
@@ -89,20 +89,25 @@
 .venv/bin/python scripts/make_math_figures.py  # 图 84～87
 .venv/bin/python scripts/make_concept_figures.py  # 图 88～126（委托 concept_figures_part1/2/3.py）
 .venv/bin/python scripts/make_pedagogy_figures.py --lang both  # 图 127～180（原生双语，委托 pedagogy_figures_part1..4.py）
-.venv/bin/python scripts/labs/build_labs.py  # 打包 5 个专题交互实验室 HTML 到 assets/readme/lab/
-.venv/bin/python scripts/build_site.py  # 中文静态站 site/（36 HTML + site/assets/ 交互数据）
-.venv/bin/python scripts/build_pdf.py --build-date 2026-10-05
-.venv/bin/python scripts/make_figures_en.py  # 图 1～126 英文插图 figures_en/（与图 127～180 共 180 张）
-.venv/bin/python scripts/build_site_en.py  # 英文静态站 site_en/（36 HTML + site_en/assets/ 交互数据）
-.venv/bin/python scripts/build_pdf_en.py --build-date 2026-10-05
+.venv/bin/python scripts/make_v2_intuition_figures.py --lang both  # 图 181～220（2.0 原生双语，委托 v2_intuition_figures_part1..2.py）
+.venv/bin/python scripts/redraw_room_results.py --export-bilingual  # 双语房间图 fig_room_results_{zh,en}.png
+.venv/bin/python scripts/labs/build_labs.py  # 打包 6 个专题交互实验室 HTML（含 separation-lab.html）到 assets/readme/lab/
+.venv/bin/python scripts/build_site.py  # 中文静态站 site/（64 HTML + site/assets/ 交互数据）
+.venv/bin/python scripts/build_pdf.py --volumes --build-date 2026-10-05  # 中文便携三卷精装（vol1/vol2/vol3）
+.venv/bin/python scripts/build_pdf.py --build-date 2026-10-05  # 中文单册合订本
+.venv/bin/python scripts/make_figures_en.py  # 图 1～126 英文插图 figures_en/（与图 127～180、181～220 共 220 张编号图）
+.venv/bin/python scripts/build_site_en.py  # 英文静态站 site_en/（64 HTML + site_en/assets/ 交互数据）
+.venv/bin/python scripts/build_pdf_en.py --volumes --build-date 2026-10-05  # 英文便携三卷精装（vol1/vol2/vol3）
+.venv/bin/python scripts/build_pdf_en.py --build-date 2026-10-05  # 英文单册合订本
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/language_bars.py --check
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
-.venv/bin/python scripts/frontend_check.py --ci  # 5 项前端、词典与 HTTP 206 质量门禁
+.venv/bin/python scripts/frontend_check.py --ci --require-all  # 5 项前端、320 键词典与 HTTP 206 质量门禁
 .venv/bin/python scripts/labs/build_labs.py --check
 .venv/bin/python scripts/make_real_audio_clinic.py --check
-.venv/bin/python scripts/style_lint.py  # 正文教学文风与管道泄漏只读检查
+.venv/bin/python scripts/style_lint.py --strict  # 正文教学文风与默认 4 项严格审计（中文）
+.venv/bin/python scripts/style_lint.py --en --strict  # 正文教学文风与默认 4 项严格审计（英文）
 ```
 
 上述 `--build-date` 为显式封面日期示例，正式发布可按出版日指定或使用 `SOURCE_DATE_EPOCH`（跨环境字体与 Chrome 版本差异仍可能影响 PDF 字节）；Windows 平台将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`。使用 `--pdf-only` 时，构建器按现有合订 HTML 中的日期重建内存规范全文并逐字节校验后再打印；PDF 写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate`，跨日 CI 均按 PDF 自身日期复算，构建期间若检测到源变化会立即终止发布。
@@ -123,9 +128,9 @@
 .venv/bin/python scripts/make_real_audio_clinic.py            # 生成 12 组 53 段 WAV + WebP 波形语谱图
 ```
 
-### 14 个制图脚本入口与 180 张编号图完整映射表
+### 15 个制图脚本入口与 220 张编号图完整映射表
 
-全书 180 张编号图由以下 14 个制图入口生成（共享 `plot_style.py` 暖纸背景与六色语义色盘、`150 dpi`、固定随机种子并内嵌 `SourceScript` / `SourceScriptDigest` 溯源元数据；其中 35 张图同步写出 `codes/chapters/**/reports/figure*.json` 数值核验报告）：
+全书 220 张编号图由以下 15 个制图入口生成（共享 `plot_style.py` 暖纸背景、六色语义色盘与 Gate A–E 渲染级视觉门禁、`150 dpi`、固定随机种子并内嵌 `SourceScript` / `SourceScriptDigest` 溯源元数据；另由 `redraw_room_results.py --export-bilingual` 从封存 `RESULTS.json` 导出双语房间图 `fig_room_results_{zh,en}.png`，中英各 221 张 PNG；其中 35 张图同步写出 `codes/chapters/**/reports/figure*.json` 数值核验报告）：
 
 | 制图脚本 | 负责图号（张数） | 对应章节 | 依赖前置音频资产 | 输出 PNG 与数值报告 |
 |---|---|---|---|---|
@@ -143,11 +148,12 @@
 | `make_math_figures.py` | 图 84～87（4 张） | 第 0 章（数学与信号基础）、附录 C | 无外部 WAV（调用 `ch00/core/chapter00_math.py`） | `figures/fig84`～`fig87_*.png`、`ch00/reports/figure84`～`figure87_*.json`（4 份） |
 | `make_concept_figures.py`（委托 `concept_figures_part1.py`、`concept_figures_part2.py`、`concept_figures_part3.py`） | 图 88～126（39 张） | 第 0～15 章、附录 C（概念、几何与难题可视化证明） | 无外部 WAV（纯几何/解析绘图，零导入 `make_figures.py`） | `figures/fig88`～`fig126_*.png`（PNG 内嵌四份脚本完整 `GeneratorInputs` 摘要） |
 | `make_pedagogy_figures.py`（委托 `pedagogy_figures_part1.py`、`pedagogy_figures_part2.py`、`pedagogy_figures_part3.py`、`pedagogy_figures_part4.py`） | 图 127～180（54 张：part1 图 127～140，part2 图 141～154，part3 图 155～168，part4 图 169～180） | 入门前哨、第 0～15 章、附录 A～C（教学直觉、机制拆解与排错图） | 无外部 WAV（解析模型与纯 NumPy 仿真；支持 `--part`、`--only`、`--lang zh\|en\|both`、`--check`、`--list`、`--no-collision-check`、`--no-strict`） | `figures/fig127`～`fig180_*.png` 与 `figures_en/fig127`～`fig180_*.png`（原生双语 256 色索引 PNG，强制文本碰撞/越界自检与英文零 CJK/全角门禁） |
+| `make_v2_intuition_figures.py`（委托 `v2_intuition_figures_part1.py`、`v2_intuition_figures_part2.py`） | 图 181～220（40 张：part1 图 181～200，part2 图 201～220） | 导读、入门前哨、第 1～15 章、附录 B（2.0 直觉、物理机制与故障反例图） | 无外部 WAV（解析模型与纯 NumPy 仿真；支持 `--part`、`--only`、`--lang zh\|en\|both`、`--check`、`--list`、`--no-strict`） | `figures/fig181`～`fig220_*.png` 与 `figures_en/fig181`～`fig220_*.png`（原生双语 256 色索引 PNG，强制通过 Gate A–E 视觉门禁与英文零 CJK/全角门禁） |
 
 另有两份共享绘图基础与专题重绘脚本位于本目录：
 
-- `plot_style.py`：全书制图共享视觉规范与落盘模块，统一暖纸背景（`#FAF9F6`）、六色语义色盘、灰度安全线型/标记、标题前缀清理、标注框/步骤徽章、`save_book_figure`（原子 256 色索引 PNG 导出与 `PngInfo` 溯源元数据）以及 `check_figure_text_collisions`（渲染级文本碰撞与越界自检）。
-- `redraw_room_results.py`：仅读取已封存的 `codes/chapters/appendix_b/room_audio/RESULTS.json` 重绘附录 B 房间仿真 2×2 教学图（不触碰 18 段封存 WAV，也不依赖 `pyroomacoustics`）；默认输出至调用方指定的 `--output` 路径（支持 `--lang zh|en` 与 `--check`），仅显式传入 `--apply-sealed` 时才替换 `room_audio/ROOM_RESULTS.png` 并仅更新 `RESULTS.json` 中的 `assets.figure.sha256`。
+- `plot_style.py`：全书制图共享视觉规范与落盘模块，统一暖纸背景（`#FAF9F6`）、六色语义色盘、灰度安全线型/标记、标题前缀清理、标注框/步骤徽章、`save_book_figure`（原子 256 色索引 PNG 导出与 `PngInfo` 溯源元数据）以及 `check_figure_text_collisions` 承载的 **Gate A–E 渲染级视觉门禁**：**Gate A**（文本与色块边界溢出 `> 1.5 px`）、**Gate B**（非白底标注/图例与曲线、箭头、柱体、边框碰撞）、**Gate C**（轴区 `clip_on=True` 裁切 `> 2 px` 与图例-标题碰撞）、**Gate D**（字号层级与 A4 正文宽下限 $\ge 7.0\,\mathrm{pt}$ / 原始 $\ge 8.5\,\mathrm{pt}$）、**Gate E**（双语排版卫生：禁用裸 ASCII `->` 与多余双空格）。
+- `redraw_room_results.py`：仅读取已封存的 `codes/chapters/appendix_b/room_audio/RESULTS.json` 重绘附录 B 房间仿真 2×2 教学图（不触碰 18 段封存 WAV，也不依赖 `pyroomacoustics`）；支持 `--export-bilingual` 只读输出双语成品图 `figures/fig_room_results_zh.png` 与 `figures_en/fig_room_results_en.png`（配合 `--check` 只读核验），常规调用输出至 `--output`（支持 `--lang zh|en`），仅显式传入 `--apply-sealed` 时才替换 `room_audio/ROOM_RESULTS.png` 并仅更新 `RESULTS.json` 中的 `assets.figure.sha256`。
 
 ### 站点、合订本、交互实验室与辅助核验脚本说明
 
@@ -159,29 +165,29 @@
 | `../codes/chapters/ch02/examples/prepare_real_recordings.py` | 默认及 `--check` 离线只读；`--prepare` 从本地缓存重建；`--download` 显式下载约 99 MB 归档并重建 | `ch02/real_audio/`（4 WAV、清单、CC BY-SA 3.0 署名与许可） |
 | `fetch_real_audio_sources.py` | 按精确 URL 与 HTTP Range 从 AISHELL-3（Apache-2.0）、LibriSpeech `test-clean`（CC-BY-4.0）、OpenSLR SLR28 `RIRS_NOISES`（Apache-2.0）与 SADIE II D2/KU100（Apache-2.0）抓取 20 个原始真实语音/RIR/噪声/HRIR 到外部缓存目录（其中 17 项直接用于当前 12 组 53 段听诊音频，其余 3 项 `hrir_060`、`hrir_330`、`rir_medium_8ch` 为同批次缓存预留；默认 `/tmp/masp_real_audio_cache`，支持 `--cache-dir`、`--check`） | 外部缓存目录原始文件与摘要清单（不写入 Git 仓库） |
 | `make_real_audio_clinic.py` | 12 组 53 段真实音频听诊室构建与核验流水线（`--check` 只读核验；`--refresh-manifest` 仅在重算并校验全部 53 段既有 WAV 的 SHA-256 字节完全不变，且确认 53 张既有 WebP 存在后刷新 `MANIFEST.json` 与 `NOTICE.txt`，复用既有 `plot_meta` 而不重绘 WebP；支持 `--cache-dir`、`--out-dir`），复用各章纯 NumPy 核心核生成双站共享演示素材 | `assets/real_audio_clinic/`（53 段 16 kHz / 16-bit WAV、53 张 `1200×510` 双栏波形语谱图 WebP、`MANIFEST.json`、`NOTICE.txt` 与双份许可全文） |
-| `labs/build_labs.py`、`labs/core/`、`labs/{doa,aec,wpe,tracking,pipeline}_lab.js` | 将 `labs/core/{lab_dsp.js,lab_style.css,lab_ui.js}` 与 5 个专题实验脚本（`doa`、`aec`、`wpe`、`tracking`、`pipeline`）打包为零依赖单文件双语 HTML（支持 `--check` 只读逐字节核验与 `--lab <id>`）；与同目录 4 麦入门实验 `array-lab.html`（配套 `export-lab.mjs`）共同组成全书 6 个浏览器交互声学实验室 | `assets/readme/lab/{doa,aec,wpe,tracking,pipeline}-lab.html` |
-| `build_site.py` | 构建中文静态站：21 篇当前教程（导读 + 入门前哨 + 16 章正文 + 3 篇附录）+ 8 个旧路径兼容页 + 7 篇研究页（1 篇导读 + 6 篇专题手册，共 36 HTML），按独立清单核验并复制媒体，同步导出 `site/assets/` 运行时与交互索引，使用随仓内置离线 MathJax 3.2.2（`../scripts/vendor/mathjax-3.2.2/tex-svg.js`）渲染公式 | `site/` 网页、媒体副本与 `site/assets/` |
-| `build_site_en.py` | 构建英文静态站：从 `chapters_en/` 与 `research_en/` 生成 36 个英文 HTML（21 篇当前教程 + 8 个旧路径兼容页 + 7 篇研究页），引用 `../figures_en/`、使用随仓内置离线 MathJax 3.2.2、导出 `site_en/assets/` 并复用 `../site/` 与 `../assets/real_audio_clinic/` 音频 | `site_en/` 英文网页与 `site_en/assets/` |
-| `build_site_data.py` | 纯标准库站点交互数据生成器（由 `build_site*.py` 自动调用，也可单独运行；支持 `--dry-run`、`--check`、`--root`、`--out-zh`、`--out-en`），导出兼容 `http://` 与零 CORS `file://` 的 JSON 及 `.js` 双格式索引；每语产出 3,039 条检索条目（6 类实体：`sec` 1,283 / `eq` 594 / `ex` 360 / `aud` 359 / `term` 259 / `fig` 184）、173 条术语与 79 个符号（7 大分类、7 条 `N1–N7` 规则）、34 份清单 340 条音频（32 套教程清单 283 段 + LOCATA 4 段 + 真实音频听诊室 53 段）及每语 93 个 `i18n` 顶层键（89 条扁平兜底 UI 键 + 4 个嵌套命名空间） | `site/assets/` 与 `site_en/assets/` 下的 `search_index_{zh,en}`、`glossary_{zh,en}`、`audio_index` 与 `i18n_{zh,en}.js`（双站共 14 份 JSON/`.js`） |
+| `labs/build_labs.py`、`labs/core/`、`labs/{doa,aec,wpe,separation,tracking,pipeline}_lab.js` | 将 `labs/core/{lab_dsp.js,lab_style.css,lab_ui.js}` 与 6 个专题实验脚本（`doa`、`aec`、`wpe`、`separation`、`tracking`、`pipeline`；其中 `separation_lab.js` 实现 ICA 峰度旋转与 AuxIVA 跨频排列对齐）打包为零依赖单文件双语 HTML（支持 `--check` 只读逐字节核验与 `--lab <id>`）；与同目录 4 麦入门实验 `array-lab.html`（配套 `export-lab.mjs`）共同组成全书 **7 个浏览器交互声学实验室** | `assets/readme/lab/{doa,aec,wpe,separation,tracking,pipeline}-lab.html` |
+| `build_site.py` | 构建中文静态站（**64 个 HTML**）：21 篇 Layer 1 主干教程（导读 + 入门前哨 + 第 0～15 章 + 附录 A～C）+ 8 个旧路径兼容页 + 7 篇研究页 + 5 篇 `deep-dives/`（Layer 2 数学急救卡与长推导手册）+ 20 篇 `solutions/`（Layer 3 导读、18 份分章题解与听感排错速查卡）+ 1 篇 `micro_toys/` + 2 篇 `ecosystem/`（Layer 4 生态年鉴），按独立清单核验并复制媒体，导出 `site/assets/` 运行时与交互索引，使用随仓内置离线 MathJax 3.2.2 渲染公式 | `site/` 64 个网页、媒体副本与 `site/assets/` |
+| `build_site_en.py` | 构建英文静态站（**64 个英文 HTML**，结构与中文站严格对称）：从 `chapters_en/`、`research_en/`、`deep-dives_en/`、`solutions_en/`、`micro_toys/` 与 `ecosystem/` 生成 64 页，引用 `../figures_en/`、使用随仓内置离线 MathJax 3.2.2、导出 `site_en/assets/` 并复用 `../site/` 与 `../assets/real_audio_clinic/` 音频 | `site_en/` 64 个英文网页与 `site_en/assets/` |
+| `build_site_data.py` | 纯标准库站点交互数据生成器（由 `build_site*.py` 自动调用，也可单独运行；支持 `--dry-run`、`--check`、`--root`、`--out-zh`、`--out-en`），导出兼容 `http://` 与零 CORS `file://` 的 JSON 及 `.js` 双格式索引；每语产出 2,732 条检索条目（6 类实体：`sec` 1,134 / `eq` 413 / `ex` 360 / `aud` 351 / `term` 265 / `fig` 209）、175 条术语与 80 个符号（7 大分类、10 条 `N1–N10` 符号宪章规则）、34 份清单 340 条音频（32 套教程清单 283 段 + LOCATA 4 段 + 真实音频听诊室 53 段）及源自 **320 键 `i18n` SSOT** 的每语 98 个顶层键（94 条扁平兜底 UI 键 + 4 个嵌套命名空间） | `site/assets/` 与 `site_en/assets/` 下的 `search_index_{zh,en}`、`glossary_{zh,en}`、`audio_index` 与 `i18n_{zh,en}.js`（双站共 14 份 JSON/`.js`） |
 | `serve_site.py` | 零第三方依赖的本地多线程静态预览服务器，完整支持 RFC 9110 §14.2 HTTP `206 Partial Content`、`416 Range Not Satisfiable` 与路径穿越 `403` 防护；默认从仓库根目录监听 `127.0.0.1:8000` 并跳转 `/site/`（支持 `--lang en`、`--bind`、`--port`、`--root`、`--open`、`--allow-dir-listing`、`--quiet`） | 本地 HTTP 预览服务 |
 | `site_assets/` | 静态站共享前端运行时源码：`style.css`（暖纸三栏样式）、`app.js`（`MaspSafe`/`MaspSite` 核心运行时与阅读轨道/折叠/Lightbox）、`search.js`（`Cmd+K` 全站检索：全部 + 6 类实体共 7 个过滤标签）、`glossary.js`（术语悬浮卡片与 `Alt+C` 防撞抽屉）、`audio_compare.js`（Web Audio 同步 A/B 对比台、波形语谱图与单活互斥） | 建站时复制到 `site/assets/` 与 `site_en/assets/` |
-| `i18n/zh.json`、`i18n/en.json` | 中英文界面文案单一词典源（涵盖 `courseHome`、`siteUi`、`conventions`、`labs` 4 大分区、245 条叶子键） | 供课程首页、静态站点与交互组件读取 |
+| `i18n/zh.json`、`i18n/en.json` | 中英文界面文案单一事实源（SSOT，涵盖 `courseHome`、`siteUi`、`conventions`、`labs` 4 大分区、**320 条叶子键**） | 供课程首页、静态站点与交互组件读取 |
 | `course_home/index.html`、`course_home_en/index.html`、`course_home/shared/`、`course_home/prepare_locata.py`、`course_home/export_portable.py`、`course_home_en/export_portable.py` | 中英文课程首页模板位于 `course_home/index.html` 与 `course_home_en/index.html`，共享样式与交互脚本统一存放于 `course_home/shared/{home.css,home.js}`；`course_home/prepare_locata.py` 生成 LOCATA 试听与电平图；两份导出脚本生成单文件课程简介（内嵌示意图、样式与脚本，LOCATA 音频与电平图在线加载；`--check` 只读逐字节比对） | `assets/readme/course-intro{,-en}.html`、`assets/readme/course-cover{,-still}.svg`（及 `assets/readme/cases/locata/`） |
-| `build_pdf.py` | 构建中文标签化 A4 合订本：合并 21 篇文档与封面/三级目录，Chrome 无头打印并写入保留结构树的三级书签（支持 `--html-only`、`--pdf-only`、`--no-bookmarks`、`--build-date`） | `dist/combined.html` 与 `dist/microphone-array-tutorial.pdf` |
-| `build_pdf_en.py` | 构建英文标签化 A4 合订本：合并 `chapters_en/` 21 篇与 `figures_en/` 180 图，写入三级书签、`en-US` 元数据与无损对象流压缩 | `dist/combined_en.html` 与 `dist/microphone-array-tutorial-en.pdf` |
-| `make_figures_en.py` | 无损英文插图流水线：基于 `figure_en_translations.json` 重绘前 13 个入口的 126 张英文图（图 1～126），`--scripts` 与全量运行样式一致并检查零残留中文/全角字符；与 `make_pedagogy_figures.py --lang both` 生成的图 127～180 共同构成全部 180 张英文图 | `figures_en/fig01`～`fig126_*.png`（126 张英文插图） |
-| `plot_style.py`、`redraw_room_results.py` | 共享暖纸学术制图基础库（色盘、原子 256 色索引 PNG 与文本碰撞自检），以及仅读 `RESULTS.json` 重绘附录 B 房间图的隔离工具 | 供制图脚本导入；`redraw_room_results.py` 默认输出至 `--output` |
+| `build_pdf.py` | 构建中文标签化 A4 便携三卷精装与单册合订本：`--volumes`（或 `--volume {1,2,3,all}`）按三卷精装分别编译卷一（基础与核心）、卷二（实时工程、前沿专题与选型）、卷三（附录 A～C 与 360 题独立题解/速查，单卷硬上限 `< 25 MiB`）；默认编译单册合订本（21 篇，`< 50 MiB`）；均通过 Chrome 无头打印并写入保留结构树的三级书签（另支持 `--html-only`、`--pdf-only`、`--no-bookmarks`、`--min-pages`、`--build-date`、`--out-dir`） | `dist/combined*.html` 与 `dist/microphone-array-tutorial{,-vol1,-vol2,-vol3}.pdf` |
+| `build_pdf_en.py` | 构建英文标签化 A4 便携三卷精装与单册合订本：合并 `chapters_en/`（及卷三 `solutions_en/`）与 `figures_en/` 220 张编号图 + 英文房间图，支持 `--volumes`、`--volume {1,2,3,all}`、`--out-dir` 及与中文构建器对称的选项，写入三级书签、`en-US` 元数据与无损对象流压缩（单卷 `< 25 MiB`，合订本 `< 50 MiB`） | `dist/combined*-en.html`、`dist/combined_en.html` 与 `dist/microphone-array-tutorial{,-vol1,-vol2,-vol3}-en.pdf` |
+| `make_figures_en.py` | 无损英文插图流水线：基于 `figure_en_translations.json` 重绘前 13 个入口的 126 张英文图（图 1～126），`--scripts` 与全量运行样式一致并检查零残留中文/全角字符；与 `make_pedagogy_figures.py --lang both`（图 127～180）及 `make_v2_intuition_figures.py --lang both`（图 181～220）共同构成全部 **220 张英文编号图**（另由 `redraw_room_results.py --export-bilingual` 生成 `fig_room_results_en.png`） | `figures_en/fig01`～`fig126_*.png`（126 张英文插图） |
+| `plot_style.py`、`redraw_room_results.py` | 共享暖纸学术制图基础库（色盘、原子 256 色索引 PNG 与 Gate A–E 渲染级视觉门禁），以及仅读 `RESULTS.json` 重绘/导出双语房间图 `fig_room_results_{zh,en}.png` 的隔离工具 | 供制图脚本导入；`redraw_room_results.py --export-bilingual` 导出双语房间图 |
 | `chapter_anchors.py` | 为编号标题同步显式 Markdown 锚点（`--write` 写入、`--check` 只读核验） | 正文标题锚点 |
 | `build_markdown_helpers.py` | 共享 Markdown 数学与代码边界处理器，保护代码、HTML 与转义美元符并剔除顶栏 `🌐` 行 | 供构建器导入，无独立产物 |
 | `publication_dependencies_en.py`、`pdf_input_identity.py` | 英文发布显式依赖策略，以及两语 PDF 共用的构建日期、源摘要与规范 HTML 字节校验 | 供构建器与门禁导入 |
 | `figure_report_contracts.py`、`portable_figure_report_checks.py` | 固定 35 组图表报告身份，核报告字节与双语 PNG 绑定，并独立校验公式、PCM 整型与事件统计 | 只读错误清单 |
 | `code_layout.py`、`heading_aliases.py`、`chapter_identity.py` | 主音频分章布局、语义节锚兼容别名（`legacy_sequential_anchors.json`）及稳定 PDF 主题身份（`chapter_numbering.json`） | 路径查询与兼容锚点 |
 | `../codes/chapters/ch00/io_contracts.py` | 路径父链、精确成员、严格 JSON 与原子写盘公共原语 | 摘要绑定到各清单与报告 |
-| `pdf_math.js`、`inline_layout.js` | 合订本公式 MathML→SRE 语义校验与双端共享的轻量行内排版保护脚本 | 嵌入 HTML 并计入源摘要 |
-| `quality_check.py` | 中文与核心发布门禁：独立核对 21 篇教程、180 张图、公式 `\tag`、语义链接、PNG 摘要、网页导航与三级 PDF 书签 | 通过/失败与复核提示 |
-| `quality_check_en.py` | 英文版与双许可门禁：核验 `LICENSE`/`LICENSE-DOCS`、74 份双语顶栏（37 对）、中英标题与 `\tag` 一致性、180 张英文图、36 页 `site_en/` 与两份 `<50 MiB` PDF | 英文与双许可门禁报告 |
-| `frontend_check.py` | 5 项前端与本地服务质量门禁（`--ci` 默认运行，支持 `--require-all`、`--browser`、`--json`）：核验 `i18n/{zh,en}.json` 键集/占位符对称与英文零 CJK、`node --check` 全部前端与实验室 JS 语法、`site_assets/*.js` 离线与无裸 `onclick=` 卫生、`site{,_en}/assets/` 索引对称，以及拉起 `serve_site.py` 临时端口验证 HTTP `206`/`416`/`403`（加 `--browser` 可选运行 Playwright 零 JS 报错冒烟） | 分项 PASS/FAIL/SKIP 报告 |
-| `style_lint.py` | 正文教学文风与管道泄漏只读审计：硬阻断 40 位 SHA、`#sec-u-` 哈希链、裸 Python 矩阵、内部研究编号、`PCG64`/`STATE.npz`/`test_codes_` 与机翻词，软提醒超长段、嵌套括号与跳步词（支持 `--strict`、`--verbose`、`--en`、`--layer1-audit`、`--figures-audit`、`--max-no-fig-gap N`） | 终端逐章检查清单 |
+| `pdf_math.js`、`inline_layout.js` | 合订本/分卷公式 MathML→SRE 语义校验与双端共享的轻量行内排版保护脚本 | 嵌入 HTML 并计入源摘要 |
+| `quality_check.py` | 中文与核心发布门禁：独立核对 21 篇教程、220 张编号图（图 1～220）+ 双语房间图、公式 `\tag`、语义链接、PNG 摘要、64 页静态站导航与 905 项三级 PDF 书签 | 通过/失败与复核提示 |
+| `quality_check_en.py` | 英文版与双许可门禁：核验 `LICENSE`/`LICENSE-DOCS`、74 份双语顶栏（37 对）、中英标题与 `\tag` 一致性、220 张英文编号图 + 英文房间图、64 页 `site_en/` 与便携三卷（`< 25 MiB`/卷）及合订本（`< 50 MiB`）PDF 门禁 | 英文与双许可门禁报告 |
+| `frontend_check.py` | 5 项前端与本地服务质量门禁（`--ci` 默认运行，支持 `--require-all`、`--browser`、`--json`）：核验 `i18n/{zh,en}.json` 320 键对称与英文零 CJK、`node --check` 全部前端与 6 个专题实验室 JS 语法、`site_assets/*.js` 离线与无裸 `onclick=` 卫生、`site{,_en}/assets/` 索引对称，以及拉起 `serve_site.py` 临时端口验证 HTTP `206`/`416`/`403`（加 `--browser` 可选运行 Playwright 零 JS 报错冒烟） | 分项 PASS/FAIL/SKIP 报告 |
+| `style_lint.py` | 正文教学文风与管道泄漏只读审计：硬阻断 40 位 SHA、`#sec-u-` 哈希链、裸 Python 矩阵、内部研究编号、`PCG64`/`STATE.npz`/`test_codes_` 与机翻词，软提醒超长段、嵌套括号与跳步词；**默认自动开启 4 项严格审计**（`--layer1-audit` 防 Layer 2/3 文件名泄漏、`--symbol-audit` 核查 `N1–N10` 符号宪章与禁硬编码 PDF 页数、`--link-audit` 核查跨层深链锚点、`--citation-audit` 英文态默认开启外部引用只读审计），提供对应 `--no-layer1-audit`、`--no-symbol-audit`、`--no-link-audit`、`--no-citation-audit` 及一键 `--no-strict-audits` 排障开关；加 `--strict` 在任一软提醒或审计违规非零时返回非零退出码（另支持 `--verbose`、`--en`、`--figures-audit`、`--max-no-fig-gap N`） | 终端逐章检查清单 |
 | `language_bars.py` | 同步全部 74 份中英配对文档（37 对）顶部 `🌐` 切换行（`--check` 只读漂移核验） | 74 份配对文档顶栏 |
 | `run_portable_ci.py` | 跨平台 CI 入口：运行双语发布门禁、32 套音频成员摘要、35 份图表数值检查、360 题索引、基线与按环境筛选的单元测试 | 分层门禁与筛选测试结果 |
 
@@ -193,9 +199,9 @@
 - **离线 MathJax SVG 与公式无障碍标注**：合订本使用本地固定 MathJax 3.2.2 SVG 与 SRE 4.0.6 英文规则（[资源说明](vendor/mathjax-3.2.2/README.md)），为每个公式实例绑定 TeX 摘要、验证真实连接 SVG、生成非空结构说明并将结构节点从 `Figure` 提升为 `Formula`（未知宏、缺失公式、重复身份或无绘制均阻断发布）。本地 SRE 使用英文规则。中文公式里的自然语言标签在英文朗读说明中译出；未登记的汉字会阻断打印。共轭等符号的具体语义与整页朗读顺序仍需用辅助技术人工核查。
 - **字号标定与防缩页门禁**：PDF 正文为 `16 px`、公式 `100%`（网页公式 `110%` 且宽公式独立横向滚动）。打印前先加载 `MathJax_Math-Regular.woff` 标定 `ex`（`0.442em`）并禁用合成粗斜体；打印后核查正文变换矩阵（CSS 像素到 PDF 点正常比例 `0.75`，低于 `0.74` 阻断发布以捕获宽表/宽式引发的整书缩小），竖图高度上限 `225 mm`。
 - **PDF 可访问性边界**：Chrome 以 `--export-tagged-pdf` 导出结构树后，`pypdf` 完整克隆页面并补齐书签、`LBody`、标准角色映射、链接说明、页内焦点顺序与 XMP。仅在 `fontTools` 严格证明为无轮廓水平推进空格（`CID 0003`、`U+0020`）时才加 `Layout` 标记；少字页检查（120 字符启发阈值）仅计入经核验的 `Formula` `ActualText`。结构标签不替代屏幕阅读器实测或正式 PDF/UA 认证。
-- **独立结构基线与双端研究页链接**：`quality_check.py` 独立核对 21 篇级、178 节级与 861 子节级书签（共 1060 项）、图 1～180、PNG 绘图脚本摘要与页内导航；`build_site*.py` 与 `build_pdf*.py` 先在临时路径通过全套检查再替换正式产物，捕获异常时自动回滚（`--html-only` 后须继续打 PDF 再发布）。网站研究页位于 `site/research/index.html` 与 `site_en/research/index.html`，指向 `.py` 或非站点 `.md` 的链接统一解析为仓库原文件 URL，全部 7 篇研究页（1 篇导读 + 6 篇专题手册）均纳入站点与 PDF 源摘要。
-- **前端交互与本地 HTTP 206 验收**：站点交互功能（`Cmd+K` 全站检索、术语悬浮卡片与 `Alt+C` 防撞抽屉、Web Audio 同步 A/B 对比台、6 个浏览器实验室）由 `frontend_check.py --ci` 执行 5 项静态、索引对称与本地 HTTP `206`/`416`/`403` 门禁；人工浏览器验收推荐通过 `serve_site.py` 启动本地服务，确保 WAV 拖动定位与 Web Audio 解码路径与线上一致。
-- **高频构建避坑提示**：修改 `figure_en_translations.json` 后须全量重跑 `make_figures_en.py` 刷新图 1～126 共 126 张英文图的 `TranslationTableSHA256`（图 127～180 由 `make_pedagogy_figures.py --lang both` 原生双语生成，不依赖该翻译表）；合订本末篇 `18_appendix-advanced-math.md`（中英）末尾须保留普通 `<p>` 段落供挂接“全书完 / End of Monograph”；正文交叉引用不得指向旧顺序 `<span class="anchor-alias">` 别名以免 Chrome PDF 命名目标报坐标偏差；5 份 SHA 锁定上游审计脚本的 `ROOT / 'reviews'` 禁写根校验须保持原字节不动。
+- **独立结构基线与双端研究页链接**：`quality_check.py` 独立核对 **21 篇级、184 节级与 700 子节级书签（共 905 项）**、**图 1～220**（+ 双语房间图 `fig_room_results_{zh,en}.png`）、PNG 绘图脚本摘要与页内导航；`build_site*.py` 与 `build_pdf*.py` 先在临时路径通过全套检查再替换正式产物，捕获异常时自动回滚（`--html-only` 后须继续打 PDF 再发布）。便携三卷精装单卷硬上限 `< 25 MiB`（单册合订本 `< 50 MiB`），正文与说明文档不硬编码易变的 PDF 精确页数或体积。网站研究页位于 `site/research/index.html` 与 `site_en/research/index.html`，指向 `.py` 或非站点 `.md` 的链接统一解析为仓库原文件 URL，全部 7 篇研究页（1 篇导读 + 6 篇专题手册）及 Layer 2～4 页面均纳入静态站点构建与核验。
+- **前端交互与本地 HTTP 206 验收**：站点交互功能（`Cmd+K` 全站检索、术语悬浮卡片与 `Alt+C` 防撞抽屉、Web Audio 同步 A/B 对比台、**7 个浏览器交互实验室**）由 `frontend_check.py --ci --require-all` 执行 5 项静态、320 键 `i18n` 对称与本地 HTTP `206`/`416`/`403` 门禁；人工浏览器验收推荐通过 `serve_site.py` 启动本地服务，确保 WAV 拖动定位与 Web Audio 解码路径与线上一致。
+- **高频构建避坑提示**：修改 `figure_en_translations.json` 后须全量重跑 `make_figures_en.py` 刷新图 1～126 共 126 张英文图的 `TranslationTableSHA256`（图 127～180 由 `make_pedagogy_figures.py --lang both` 生成、图 181～220 由 `make_v2_intuition_figures.py --lang both` 生成，双语房间图由 `redraw_room_results.py --export-bilingual` 生成，均不依赖该翻译表）；合订本末篇 `18_appendix-advanced-math.md`（中英）末尾须保留普通 `<p>` 段落供挂接“全书完 / End of Monograph”；正文交叉引用不得指向旧顺序 `<span class="anchor-alias">` 别名以免 Chrome PDF 命名目标报坐标偏差；5 份 SHA 锁定上游审计脚本的 `ROOT / 'reviews'` 禁写根校验须保持原字节不动。
 
 ## 分章实验、音频与上游复算命令（按章顺序）
 
@@ -364,7 +370,7 @@
 
 `appendix_b_experiments` 只读复算 `E17-03`～`E17-13`；`generate_response_audio --check` 核对 5 段同 DRR 音频与图 61 报告（见[同直达混响比音频](../codes/chapters/ch00/research/05_exercises_and_audio.md#equal-drr-audio)）；`check_room_assets` 核验 `room_audio/` 21 个普通成员与 18 段 PCM；`audit_tac_contracts` 检查 4 份固定 TAC 原文件的 10 项 AST 接口约束，零 PyTorch 执行。
 
-若仅需基于已封存的 `RESULTS.json` 重绘 2×2 房间教学图（不触碰 18 段封存 WAV，也无需安装 `pyroomacoustics`），可运行 `.venv/bin/python scripts/redraw_room_results.py --lang zh --output /tmp/room_results_preview.png`（英文版传 `--lang en`，核验传 `--check`）。若需从头重算综合第 16 题的 6 位置房间仿真（需要 `pyroomacoustics==0.10.0`，版本见[官方 PyPI 页面](https://pypi.org/project/pyroomacoustics/0.10.0/)），请在临时隔离虚拟环境中输出到全新目录，不污染主 `.venv` 或覆盖随仓样本：
+若仅需基于已封存的 `RESULTS.json` 重绘或导出双语 2×2 房间教学图（不触碰 18 段封存 WAV，也无需安装 `pyroomacoustics`），可运行 `.venv/bin/python scripts/redraw_room_results.py --export-bilingual`（导出 `figures/fig_room_results_zh.png` 与 `figures_en/fig_room_results_en.png`，加 `--check` 只读核验；单图预览用 `--lang zh --output /tmp/room_results_preview.png`）。若需从头重算综合第 16 题的 6 位置房间仿真（需要 `pyroomacoustics==0.10.0`，版本见[官方 PyPI 页面](https://pypi.org/project/pyroomacoustics/0.10.0/)），请在临时隔离虚拟环境中输出到全新目录，不污染主 `.venv` 或覆盖随仓样本：
 
 ```bash
 python3.13 -m venv /tmp/masp-room-pra

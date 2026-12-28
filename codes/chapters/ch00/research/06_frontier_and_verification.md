@@ -249,12 +249,12 @@ $$
 
 | 约定维度 | AmbiX（现代主流） | FuMa（传统 B-Format） | 跨库转换必须核对的陷阱 |
 |---|---|---|---|
-| **通道排列** | ACN：$\mathrm{ACN} = n^2 + n + m$（一阶为 `W, Y, Z, X`） | `W, X, Y, Z`; `R, S, T, U, V`; `...` | **FuMa 仅定义至 3 阶**（0–15 通道），4 阶及以上不可用 FuMa |
+| **通道排列** | ACN：$\mathrm{ACN} = n^2 + n + m$（一阶为 `W, Y, Z, X`） | `W, X, Y, Z`; `R, S, T, U, V`; `...` | **FuMa 仅定义至 3 阶**（0–15 通道），$N_{\mathrm{sh}} \ge 4$ 不可用 FuMa |
 | **归一化** | SN3D（施密特半归一）或 N3D（全归一） | `maxN`（$W$ 通道额外带 $1/\sqrt{2}$ 因子） | `spharpy` `spherical_harmonic_basis` 默认 **`N3D`** 而非 `SN3D` |
 | **俯仰 / 极角** | SOFA 常用俯仰角 $\delta \in [-90^\circ, 90^\circ]$ | 球谐函数公式常取余纬角 $\vartheta = 90^\circ - \delta \in [0, \pi]$ | `spaudiopy` `sph.sh_matrix(N_sph, azi, zen)` 接收**余纬角 `zen`** |
 | **Condon–Shortley 相位** | 实球谐通常消去 $(-1)^m$ | 复球谐含 $(-1)^m$ | 混用实/复球谐旋转矩阵前须统一 `condon_shortley` 开关 |
 
-以最常见的一阶全景声（FOA，$N=1$）为例，ACN/SN3D、ACN/N3D 与 FuMa/maxN 之间的四通道映射与缩放因子如下：
+以最常见的一阶全景声（FOA，$N_{\mathrm{sh}}=1$）为例，ACN/SN3D、ACN/N3D 与 FuMa/maxN 之间的四通道映射与缩放因子如下：
 
 | 球谐阶次 $(n, m)$ | 物理空间基 | ACN 下标 | FuMa 下标 | SN3D $\to$ N3D 系数 | SN3D $\to$ FuMa (`maxN`) 系数 |
 |---|---|---:|---:|---:|---:|
@@ -342,7 +342,7 @@ $$
 | 自动分段依赖 | `pyannote/speaker-diarization-3.1` 与 `segmentation-3.0` | MIT，但需在 Hugging Face 显式接受门控访问条款并提供令牌 |
 | 后续替代分段器 | 后续演示采用的 `DiariZen` 权重 | CC BY-NC 4.0（非商用限制，非固定 v1 路径必需） |
 
-**MeetEval 评分接口与口径对照表**（来自 `meeteval/der/api.py` 与 `meeteval/wer/api.py`）：
+**MeetEval 评分接口与口径对照表**（来自 `meeteval/der/api.py` 与 `meeteval/wer/api.py`，全书多人 WER 规范定义统一见[第 10 章 §10.5 式 (10-21)](../../../../chapters/10_engineering-practice.md#sec-10-5)）：
 
 | 指标 | MeetEval 入口函数 | 必须对齐的输入与超参 | 适用诊断问题 |
 |---|---|---|---|

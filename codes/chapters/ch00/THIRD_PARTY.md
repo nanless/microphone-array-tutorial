@@ -172,12 +172,12 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 
 ## 随仓分发的离线公式渲染依赖（站点与 PDF）
 
-静态网页站点构建器（`scripts/build_site.py`、`scripts/build_site_en.py` 与 GitHub Pages 发布）和合订本 PDF 构建器（`scripts/build_pdf.py`、`scripts/build_pdf_en.py`）共同随仓分发以下两个 Apache-2.0 离线组件：MathJax 3.2.2 同时供中英文静态站与双语 PDF 执行离线 TeX→SVG 渲染，SRE 4.0.6 专供合订本 PDF 生成公式无障碍英文结构描述 `ActualText`。目录保留上游原始字节并附带完整许可原文，详见 [`scripts/vendor/mathjax-3.2.2/README.md`](../../../scripts/vendor/mathjax-3.2.2/README.md)：
+静态网页站点构建器（`scripts/build_site.py`、`scripts/build_site_en.py` 与 GitHub Pages 发布）和便携三卷精装/单册合订本 PDF 构建器（`scripts/build_pdf.py`、`scripts/build_pdf_en.py`）共同随仓分发以下两个 Apache-2.0 离线组件：MathJax 3.2.2 同时供中英文静态站（每语 64 页）与双语三卷/合订本 PDF 执行离线 TeX→SVG 渲染，SRE 4.0.6 专供 PDF 构建器生成公式无障碍英文结构描述 `ActualText`。目录保留上游原始字节并附带完整许可原文，详见 [`scripts/vendor/mathjax-3.2.2/README.md`](../../../scripts/vendor/mathjax-3.2.2/README.md)：
 
 | 随仓依赖 | 官方上游来源与归档 SHA-256 | 许可证与随仓许可原文（SHA-256） | 本仓库用途与保留范围 |
 |---|---|---|---|
-| **MathJax 3.2.2** | 官方 npm 归档 [`mathjax-3.2.2.tgz`](https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz)（`1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09`） | Apache-2.0；原文见 [`scripts/vendor/mathjax-3.2.2/LICENSE`](../../../scripts/vendor/mathjax-3.2.2/LICENSE)（`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`） | 供静态网页站点（`scripts/build_site{,_en}.py` 与 GitHub Pages）及合订本 PDF（`scripts/build_pdf{,_en}.py`）共同执行离线 TeX→SVG 公式渲染（同时保留历史 `tex-mml-chtml.js` 及 23 个 `output/chtml/fonts/woff-v2/MathJax_*.woff` 字体原字节） |
-| **Speech Rule Engine (SRE) 4.0.6** | 官方 npm 归档 [`speech-rule-engine-4.0.6.tgz`](https://registry.npmjs.org/speech-rule-engine/-/speech-rule-engine-4.0.6.tgz)（`a8ca04e68178cd934ac57866c30af78c246fcba448ef590071398ac6486e0846`；内嵌于 `a11y/sre.js` 并配 `sre/mathmaps/{base,en}.json`） | Apache-2.0；原文见 [`scripts/vendor/mathjax-3.2.2/SRE-LICENSE`](../../../scripts/vendor/mathjax-3.2.2/SRE-LICENSE)（`0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594`） | 专供合订本 PDF 构建器（`scripts/build_pdf{,_en}.py`）生成公式无障碍英文结构描述 `ActualText`；详见 [`scripts/vendor/mathjax-3.2.2/README.md`](../../../scripts/vendor/mathjax-3.2.2/README.md) |
+| **MathJax 3.2.2** | 官方 npm 归档 [`mathjax-3.2.2.tgz`](https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz)（`1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09`） | Apache-2.0；原文见 [`scripts/vendor/mathjax-3.2.2/LICENSE`](../../../scripts/vendor/mathjax-3.2.2/LICENSE)（`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`） | 供静态网页站点（`scripts/build_site{,_en}.py` 与 GitHub Pages）及便携三卷/单册合订本 PDF（`scripts/build_pdf{,_en}.py`）共同执行离线 TeX→SVG 公式渲染（同时保留历史 `tex-mml-chtml.js` 及 23 个 `output/chtml/fonts/woff-v2/MathJax_*.woff` 字体原字节） |
+| **Speech Rule Engine (SRE) 4.0.6** | 官方 npm 归档 [`speech-rule-engine-4.0.6.tgz`](https://registry.npmjs.org/speech-rule-engine/-/speech-rule-engine-4.0.6.tgz)（`a8ca04e68178cd934ac57866c30af78c246fcba448ef590071398ac6486e0846`；内嵌于 `a11y/sre.js` 并配 `sre/mathmaps/{base,en}.json`） | Apache-2.0；原文见 [`scripts/vendor/mathjax-3.2.2/SRE-LICENSE`](../../../scripts/vendor/mathjax-3.2.2/SRE-LICENSE)（`0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594`） | 专供便携三卷/单册合订本 PDF 构建器（`scripts/build_pdf{,_en}.py`）生成公式无障碍英文结构描述 `ActualText`；详见 [`scripts/vendor/mathjax-3.2.2/README.md`](../../../scripts/vendor/mathjax-3.2.2/README.md) |
 
 ## 不能混同的许可范围
 
@@ -192,7 +192,7 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 - **S4M、AudioSep、SGMSE、StoRM、ArrayDPS**：取得模型定义或推理代码，不等于取得完整训练配方、检查点与训练语料。是否因果及运行速度也必须绑定配置再测。
 - **ArrayDPS 实际调用**：核对固定 `separate.py`→`src/sampler_spatial_v1_reverb_iva_8kHz.py`→FCP/IVA/STFT；通用 `src/sampler.py` 不是这条分离入口。原驱动脚本用干净源 SDR 决定试验停止，部署时不可照搬；研究和接口审计明确与原文仅用混合重构的 ML 选择分开。此次仅静态审计，未运行 Torch、权重或采样，代码 MIT 与各类模型/语料权利仍分别记录。
 
-上述判断绑定表中提交。若要重新分发或用于产品，应读取相应提交的 LICENSE、COPYING、NOTICE、文件头及依赖许可；本表不是法律意见。本仓库原创代码采用 MIT 许可证（见根目录 [`LICENSE`](../../../LICENSE)），原创教材正文、研究手册与教学插图采用 CC BY-NC-SA 4.0 许可证（见根目录 [`LICENSE-DOCS`](../../../LICENSE-DOCS)）；该双许可证仅覆盖本仓库原创内容，绝不改变上表任何第三方项目或公开声学数据集原有的许可条件，也不能据此替任何外部来源授予新的权利。
+上述判断绑定表中提交。若要重新分发或用于产品，应读取相应提交的 LICENSE、COPYING、NOTICE、文件头及依赖许可；本表不是法律意见。本仓库原创代码（含 `codes/`、`micro_toys/`、`scripts/`、7 个浏览器实验室与 `tests/`）采用 MIT 许可证（见根目录 [`LICENSE`](../../../LICENSE)），原创教材正文与四层文档（`chapters{,_en}/`、`deep-dives{,_en}/`、`solutions{,_en}/`、`ecosystem/`）、研究手册与 220+220 张教学插图（含双语房间图）采用 CC BY-NC-SA 4.0 许可证（见根目录 [`LICENSE-DOCS`](../../../LICENSE-DOCS)）；该双许可证仅覆盖本仓库原创内容，绝不改变上表任何第三方项目或公开声学数据集原有的许可条件，也不能据此替任何外部来源授予新的权利。
 
 ## 本地源码怎样保存
 

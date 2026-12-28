@@ -249,12 +249,12 @@ Corresponding to [Chapter 14 (Extended Topic III)](../../../../chapters_en/14_sp
 
 | Convention Axis | AmbiX (Modern Standard) | FuMa (Legacy B-Format) | Cross-Library Pitfall to Verify |
 |---|---|---|---|
-| **Channel ordering** | ACN: $\mathrm{ACN} = n^2 + n + m$ (1st order `W, Y, Z, X`) | `W, X, Y, Z`; `R, S, T, U, V`; `...` | **FuMa is defined only up to 3rd order** (ch 0–15); invalid for $N \ge 4$ |
+| **Channel ordering** | ACN: $\mathrm{ACN} = n^2 + n + m$ (1st order `W, Y, Z, X`) | `W, X, Y, Z`; `R, S, T, U, V`; `...` | **FuMa is defined only up to 3rd order** (ch 0–15); invalid for $N_{\mathrm{sh}} \ge 4$ |
 | **Normalization** | SN3D (Schmidt semi-norm) or N3D (full norm) | `maxN` ($W$ carries an extra $1/\sqrt{2}$ factor) | `spharpy` `spherical_harmonic_basis` defaults to **`N3D`**, not `SN3D` |
 | **Elevation / Zenith** | SOFA typically stores elevation $\delta \in [-90^\circ, 90^\circ]$ | SH formulas often take colatitude $\vartheta = 90^\circ - \delta \in [0, \pi]$ | `spaudiopy` `sph.sh_matrix(N_sph, azi, zen)` expects **zenith `zen`** |
 | **Condon–Shortley phase** | Real SH typically cancels $(-1)^m$ | Complex SH retains $(-1)^m$ | Align `condon_shortley` before multiplying SH rotation matrices |
 
-First-Order Ambisonics (FOA, $N=1$) channel mapping and exact scaling factors across ACN/SN3D, ACN/N3D, and FuMa/`maxN`:
+First-Order Ambisonics (FOA, $N_{\mathrm{sh}}=1$) channel mapping and exact scaling factors across ACN/SN3D, ACN/N3D, and FuMa/`maxN`:
 
 | SH Degree $(n, m)$ | Physical Spatial Basis | ACN Index | FuMa Index | SN3D $\to$ N3D Scale | SN3D $\to$ FuMa (`maxN`) Scale |
 |---|---|---:|---:|---:|---:|
@@ -342,7 +342,7 @@ Corresponding to [Chapter 15 (Extended Topic IV)](../../../../chapters_en/15_tar
 | Automatic diarization pipeline | `pyannote/speaker-diarization-3.1`, `segmentation-3.0` | MIT, gated behind mandatory Hugging Face terms acceptance & token |
 | Newer alternate diarizer | `DiariZen` checkpoints used in newer demos | CC BY-NC 4.0 (non-commercial; not required by pinned v1 path) |
 
-**MeetEval metric and protocol contract table** (verified from `meeteval/der/api.py` and `meeteval/wer/api.py`):
+**MeetEval metric and protocol contract table** (verified from `meeteval/der/api.py` and `meeteval/wer/api.py`; canonical multi-talker WER definitions live in [Chapter 10 §10.5 Eq. (10-21)](../../../../chapters_en/10_engineering-practice.md#sec-10-5)):
 
 | Metric | MeetEval Function | Parameters That Must Match | Diagnostic Question Answered |
 |---|---|---|---|

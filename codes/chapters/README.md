@@ -2,15 +2,15 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-**[← 返回项目主页](../../README.md)** · **[全书导读目录](../../chapters/00_overview.md)** · **[正文—代码—单测覆盖总表 COVERAGE.md](ch00/COVERAGE.md)** · **[6 篇源码研究手册](ch00/research/README.md)** · **[跳到 283 段音频清单 ↓](#audio-inventory)**
+**[← 返回项目主页](../../README.md)** · **[全书导读目录](../../chapters/00_overview.md)** · **[正文—代码—单测覆盖总表 COVERAGE.md](ch00/COVERAGE.md)** · **[12 个教学微玩具](../../micro_toys/README.md)** · **[360 题独立题解卷](../../solutions/README.md)** · **[6 篇源码研究手册](ch00/research/README.md)** · **[跳到 283 段音频清单 ↓](#audio-inventory)**
 
-本页专注“**怎么跑代码、去哪找脚本、怎么验音频**”。全书算法—源码—习题—测试的逐项对应关系见 [`ch00/COVERAGE.md`](ch00/COVERAGE.md)，上游仓库逐行分析见 [`ch00/research/README.md`](ch00/research/README.md)。
+本页专注“**怎么跑代码、去哪找脚本、怎么验音频**”。全书算法—源码—习题—测试的逐项对应关系见 [`ch00/COVERAGE.md`](ch00/COVERAGE.md)，上游仓库逐行分析见 [`ch00/research/README.md`](ch00/research/README.md)。按全书 2.0 四层物理架构，根目录 [`micro_toys/`](../../micro_toys/README.md) 承载 **12 个自包含纯 NumPy 教学微玩具**（面向初学者先听先破坏，`--mode` / `--break` / `--student` / `--verify` / `--en`），[`solutions/`](../../solutions/README.md) 承载 360 道标准习题的独立完整题解与听感排错速查卡，[`deep-dives/`](../../deep-dives/README.md) 承载 18 张按章数学急救卡与进阶长推导；本目录 `codes/chapters/` 专注全书可复现参考核与严格契约验收。
 
 每章下的 `core/` 存放无黑箱封装的纯 NumPy 算法核，`examples/` 存放受控音频生成器与上游接口探针。同一数值核只在首次讲授的章节实现一次，后续章节直接导入复用（例如第 4 章 Capon 与第 5 章 MVDR/LCMV 共用的协方差校验与相对对角加载统一归档于 [`ch04/core/covariance.py`](ch04/core/covariance.py)）。共享目录 `ch00/` 集中承载入门演示、双轨 CLI 辅助模块、第 0 章 16 道数学基础练习、跨章基线、主音频总清单与上游锁表。
 
 ## 新手第一步与统一双轨 CLI
 
-首次克隆仓库后，按[导读中的动手复现](../../chapters/00_overview.md#8-动手复现)建好根目录 `.venv`，第一步先运行零配置两麦入门实验 [`ch00/quickstart_two_mic.py`](ch00/quickstart_two_mic.py)（对应[15 分钟入门前哨](../../chapters/00a_quickstart.md)）：
+首次克隆仓库后，按[导读中的动手复现](../../chapters/00_overview.md#8-动手复现与配套音频试听)建好根目录 `.venv`，第一步先运行零配置两麦入门实验 [`ch00/quickstart_two_mic.py`](ch00/quickstart_two_mic.py)（对应[15 分钟入门前哨](../../chapters/00a_quickstart.md)）：
 
 ```bash
 # 第一步：默认打印中文对比表与一句话物理结论（默认不写磁盘文件）
@@ -37,7 +37,7 @@
 | **机器严格 JSON** | `.venv/bin/python -m codes.chapters.ch04.chapter04_experiments --json` | 输出严格有限 UTF-8 JSON（`allow_nan=False`，保留完整原始数组），供单元测试与脚本回归 |
 | **英文摘要视图** | `.venv/bin/python -m codes.chapters.ch04.chapter04_experiments --en` | 在人类摘要或 `--list` / `--exercise` 模式下切换为英文表头与提示 |
 
-> 说明：全仓共 **38 个**章节/练习双轨 CLI（35 个直接调用 `run_chapter_cli` + 3 个扩展参数入口 `ch00.chapter00_exercises`、`ch04.doa_resolution_trials`、`ch15.chapter15_exercises` 复用 `cli_summary` 格式化器）支持以上全部五种模式；连同入门脚本 `ch00.quickstart_two_mic`，全仓共 **39 个** `--en` 双语 CLI 保证英文视图零 CJK 泄漏。其余独立脚本（如 `ch02_05_baselines`、`ch06_09_baselines`）以只读严格有限 JSON 或文本摘要运行，同样在仓库根目录通过 `.venv/bin/python -m codes.chapters.<模块>` 调用。读输出前请先核对单位与符号约定（例如 `GCC-PHAT tau12 (samples): 3.0` 表示第 1 路比第 2 路晚到 3 个采样点；匹配无噪 AEC 的高 ERLE 属于算术收敛检查，不代表真机指标）。本地静态站预览与浏览器六大交互实验室见 [`scripts/serve_site.py`](../../scripts/serve_site.py) 与 [`assets/readme/lab/`](../../assets/readme/lab/README.md)。
+> 说明：全仓共 **38 个**章节/练习双轨 CLI（35 个直接调用 `run_chapter_cli` + 3 个扩展参数入口 `ch00.chapter00_exercises`、`ch04.doa_resolution_trials`、`ch15.chapter15_exercises` 复用 `cli_summary` 格式化器）支持以上全部五种模式；连同入门脚本 `ch00.quickstart_two_mic`，全仓共 **39 个** `--en` 双语 CLI 保证英文视图零 CJK 泄漏。其余独立脚本（如 `ch02_05_baselines`、`ch06_09_baselines`）以只读严格有限 JSON 或文本摘要运行，同样在仓库根目录通过 `.venv/bin/python -m codes.chapters.<模块>` 调用。读输出前请先核对单位与符号约定（例如 `GCC-PHAT tau12 (samples): 3.0` 表示第 1 路比第 2 路晚到 3 个采样点；匹配无噪 AEC 的高 ERLE 属于算术收敛检查，不代表真机指标）。本地静态站预览与浏览器七大交互实验室见 [`scripts/serve_site.py`](../../scripts/serve_site.py) 与 [`assets/readme/lab/`](../../assets/readme/lab/README.md)。
 
 ## 按章共享核与实验入口导航
 

@@ -245,6 +245,9 @@ class PublishedResearchQualityTests(unittest.TestCase):
             (temporary / "figures").symlink_to(quality.ROOT / "figures", target_is_directory=True)
             (temporary / "dist").symlink_to(quality.ROOT / "dist", target_is_directory=True)
             (temporary / "assets").symlink_to(quality.ROOT / "assets", target_is_directory=True)
+            (temporary / "micro_toys").symlink_to(quality.ROOT / "micro_toys", target_is_directory=True)
+            (temporary / "codes").symlink_to(quality.ROOT / "codes", target_is_directory=True)
+            (temporary / "site_en").symlink_to(quality.ROOT / "site_en", target_is_directory=True)
             with patch.object(build_site, "OUT", site), redirect_stdout(io.StringIO()):
                 build_site.main()
             errors = []

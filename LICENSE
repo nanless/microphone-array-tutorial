@@ -5,22 +5,27 @@ Original materials in this repository are made available under a dual-license
 model according to content type:
 
 1. Original Software, Numerical Cores, Scripts, and Tests
-   - Scope: Original Python, JavaScript, CSS, HTML templates, and CI scripts
-     under `codes/`, `scripts/`, `tests/`, `.github/`, and `assets/readme/lab/`
-     (excluding repository documentation such as `assets/readme/lab/README*.md`
-     covered under Section 2, and third-party files and datasets listed in
-     Section 3 below).
+   - Scope: Original Python, JavaScript, CSS, HTML templates, CI scripts, and
+     same-kernel synthetic lab demo clips (`single.wav`, `left.wav`, `right.wav`)
+     under `codes/`, `micro_toys/`, `scripts/`, `tests/`, `.github/`, and
+     `assets/readme/lab/` (excluding repository documentation such as
+     `micro_toys/README*.md` and `assets/readme/lab/README*.md` covered under
+     Section 2, and third-party files and datasets listed in Section 3 below).
    - License: MIT License (full text below).
 
 2. Original Textbook Prose, Research Manuals, and Pedagogical Figures
    - Scope: Original Chinese and English chapters (`chapters/`, `chapters_en/`),
-     upstream research & engineering manuals (`codes/chapters/ch00/research/`,
-     `codes/chapters/ch00/research_en/`), generated pedagogical figures and
-     diagrams (`figures/`, `figures_en/`, `assets/readme/**/*.svg`), compiled
-     HTML course editions (`site/`, `site_en/`,
-     `assets/readme/course-intro*.html`), compiled A4 monograph PDFs
-     (`dist/*.pdf`), and repository documentation (`README*.md`,
-     `**/README*.md` including `assets/readme/lab/README*.md`, `AGENTS*.md`,
+     Layer 2 deep-dive manuals and math toolboxes (`deep-dives/`,
+     `deep-dives_en/`), Layer 3 standalone exercise solutions and troubleshooting
+     cheatsheets (`solutions/`, `solutions_en/`), Layer 4 living ecosystem
+     guides (`ecosystem/`), upstream research & engineering manuals
+     (`codes/chapters/ch00/research/`, `codes/chapters/ch00/research_en/`),
+     generated pedagogical figures and diagrams (`figures/`, `figures_en/`,
+     `assets/readme/**/*.svg`), compiled HTML course editions (`site/`,
+     `site_en/`, `assets/readme/course-intro*.html`), compiled A4 monograph and
+     three-volume paperback PDFs (`dist/*.pdf`), and repository documentation
+     (`README*.md`, `**/README*.md` including `micro_toys/README*.md` and
+     `assets/readme/lab/README*.md`, `AGENTS*.md`,
      `codes/chapters/ch00/COVERAGE*.md`, `codes/chapters/ch00/THIRD_PARTY*.md`).
    - License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
      International (CC BY-NC-SA 4.0). See `LICENSE-DOCS` for the full legal

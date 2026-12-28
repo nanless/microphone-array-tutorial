@@ -2,156 +2,89 @@
 
 🌐 [简体中文](README.md) ｜ **English**
 
-An open bilingual textbook and runnable laboratory for beginners, algorithm researchers, and audio systems engineers. Starting from a hands-on two-microphone warm-up and interleaved math stations (Chapter 0), it builds up **DOA localization, beamforming, acoustic echo cancellation (AEC), WPE dereverberation, speech separation, and source tracking**, then extends to real-time systems engineering, product selection, and four frontier chapters on **acoustic imaging, distributed wireless arrays, spatial/wearable arrays, and conditioned target extraction**.
+An open bilingual textbook and hands-on laboratory for beginners, algorithm researchers, and audio systems engineers. Starting from a two-microphone listening exercise, the book builds through **DOA localization, beamforming, acoustic echo cancellation (AEC), blind dereverberation (WPE), speech separation, and source tracking**. It then covers real-time engineering, system selection, and four frontier topics: **acoustic imaging, distributed wireless arrays, spatial wearable arrays, and conditioned target extraction**.
 
-**[🌐 Interactive Online Course](https://nanless.github.io/microphone-array-tutorial/site_en/)** | **[🎧 6 Zero-Install Interactive Labs](https://nanless.github.io/microphone-array-tutorial/site_en/#course-labs)** | **[🚀 15-Minute Quick-Start](https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html)** ([Markdown](chapters_en/00a_quickstart.md)) | **[📄 Read PDF Online (35.30 MiB · 1,889 pages)](https://nanless.github.io/microphone-array-tutorial/dist/microphone-array-tutorial-en.pdf)**
+**[🌐 Interactive Online Course (With Audio)](https://nanless.github.io/microphone-array-tutorial/site_en/)** | **[🚀 15-Minute Two-Mic Boot Camp](chapters_en/00a_quickstart.md)** | **[🧪 7 Interactive Browser Labs](assets/readme/lab/README_EN.md)** | **[📄 Offline Bundles & 3-Volume PDFs (Releases)](https://github.com/nanless/microphone-array-tutorial/releases/latest)**
 
-**16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures** · **340 listenable audio tracks (including a 12-group real-voice clinic) · 6 browser labs · 129 open-source reference links**
+The course supports interactive web reading and a portable three-volume PDF set (Vol. 1: Foundations & Core; Vol. 2: Engineering & Special Topics; Vol. 3: Solutions & Cheatsheets). The repository holds **16 chapters, 3 appendices, 220 numbered figures, 360 standalone exercise solutions, 340 listenable audio clips, 7 browser labs, and 12 pure-NumPy micro-toys**.
 
-License: [MIT (code)](LICENSE) · [CC BY-NC-SA 4.0 (text & figures)](LICENSE-DOCS) | Offline: [Latest Release ZIP & PDFs](https://github.com/nanless/microphone-array-tutorial/releases/latest) · [Portable Intro Page](assets/readme/course-intro-en.html)
+License: [MIT (code)](LICENSE) · [CC BY-NC-SA 4.0 (text & figures)](LICENSE-DOCS) | Offline summary: [Portable Intro Page](assets/readme/course-intro-en.html)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/course-cover-still-en.svg">
-  <img alt="Three-stage mechanism of microphone array signal processing: top-left shows wavefront arrival time differences across a 4-mic linear array from target speaker A (−35°) and interferer B (+30°); bottom-left compares staggered raw channels against phase-aligned weighted output; right shows the polar MVDR beampattern maintaining 0 dB distortionless gain toward A while carving a deep spatial null toward B." src="assets/readme/course-cover-en.svg">
+  <img alt="Three-stage mechanism of microphone array signal processing: top-left shows arrival-time differences across a 4-mic linear array M1 to M4 for target speaker A (−35°) and interferer B (+30°); bottom-left shows delay-compensated waveforms summed with spatial-frequency weights; right shows a polar beampattern keeping 0 dB gain toward A while placing an adaptive null toward B." src="assets/readme/course-cover-en.svg">
 </picture>
 
-### First Visit? Try It in 3 Steps (10 Minutes)
-
-1. **Listen First (2 min, zero install)**: Open the [4-Mic Beamforming Lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en), switch between single mic, source A, and source B, then switch the interferer to a 250 Hz tone to hear why small apertures lose suppression at low frequencies.
-2. **Audition Real Speech & Room Recordings (3 min, zero install)**: Switch A/B tracks in the [Real-Audio Listening Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html#audio-real-audio-clinic) and the [LOCATA 15-Mic Real Room Demo](https://nanless.github.io/microphone-array-tutorial/site_en/#course-cases) to build perceptual intuition for localization, beamforming, AEC, and dereverberation.
-3. **Run the Two-Mic Starter Code (5 min, CPU-only)**: Run the three commands below to reproduce the two-mic localization and SNR gain experiment, or follow the [15-Minute Quick-Start](https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html) step by step.
-
 ---
 
-## 3-Line Local Quick-Start (CPU-Only)
+## Four Zero-Barrier Entry Points
 
-Check that `python3 --version` reports 3.12 or newer (otherwise substitute a newer installed interpreter such as `python3.13` in line 1; Windows PowerShell commands are in the [Quick-Start](chapters_en/00a_quickstart.md)). Run from the repository root:
+You do not need to finish math prerequisites first. Listen, experiment, and run code through any of these four doors:
+
+| Entry Point | Best First Activity | Prerequisites | Direct Links |
+|---|---|---|---|
+| **1. 15-Minute Two-Mic Boot Camp** | Run 15 lines of pure NumPy for `+3 dB` denoising and estimate delays with a ruler shortcut | Python and `numpy` only | [Quick-Start (Markdown)](chapters_en/00a_quickstart.md) \| [Read Online](https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html) |
+| **2. 7 Interactive Browser Labs** | Audition beamforming, DOA, AEC, WPE, separation, tracking, and full chains; trigger failure modes live | Zero install, no mic permission | [Lab Index](assets/readme/lab/README_EN.md) \| [4-Mic Lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) |
+| **3. 12 Pure-NumPy Micro-Toys** | Short scripts covering core mechanisms with `--break` fault injection, `--student` fill-in, and `--verify` checks | Python and `numpy` only | [Micro-Toy Catalog (`micro_toys/`)](micro_toys/README_EN.md) |
+| **4. Real-Audio Clinic + Triage Card** | 12 groups of 53 real-speech A/B clips paired with an ear-first symptom-to-cause lookup sheet | Zero install online listening | [Clinic Directory](assets/real_audio_clinic/) \| [Symptom Triage Card](solutions_en/cheatsheets/symptom_troubleshooting.md) |
+
+### 3-Line Local Launch (NumPy Only, No GPU)
+
+Running the two-mic boot camp and all 12 micro-toys requires only `numpy`. You can skip the plotting and site-build dependencies and run directly from the repository root:
 
 ```bash
-python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m codes.chapters.ch00.quickstart_two_mic --en
-.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
+python3 -m pip install numpy
+python3 micro_toys/toy01_two_mic_align.py --en
+python3 micro_toys/toy01_two_mic_align.py --en --break wrong_sign
 ```
 
-Line 2 prints a two-mic comparison table where GCC-PHAT estimates an arrival angle of `+30.16°` (truth `+30.00°`) and delay of `+58.59 μs` (truth `+58.31 μs`), while aligned averaging delivers `+3.02 dB` net SNR gain (matching the `+3.01 dB` two-mic limit); line 3 prints concise Chapter 2–5 STFT, localization, and beamforming baseline metrics.
-
-- **Explore Further (Exercises, Advanced Baselines & Local Preview)**: List Chapter 0 exercises, run Chapter 6–9 baselines, or launch the local preview server with full audio seeking:
-
-```bash
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --list --en
-.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines
-.venv/bin/python scripts/serve_site.py --lang en --open
-```
-
-- **Unified CLI Options**: Chapter exercise CLIs share `--list`, `--exercise <ID>`, `--en`, and `--json`; the two-mic starter also accepts `--angle`, `--spacing-cm`, `--snr-db`, and `--save-dir <dir>` to export WAVs (see [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md) for the complete entrypoint index).
-- **Interactive Website (Online & Local)**: Bundles offline MathJax 3.2.2 math rendering, `⌘K` / `Ctrl+K` full-site search, Core/Full reading-track toggles, inline symbol tooltips, and synchronized A/B playback across 340 audio tracks.
+Line 2 verifies aligned two-mic averaging: target power stays `1.0000`, independent white noise drops to `0.4972`, and SNR rises by `+3.03 dB`. Line 3 intentionally flips the delay sign to a half-cycle inversion, collapsing target power to `0.0000`. When you are ready for all 360 exercises, cross-chapter baselines, or the local preview server, configure `.venv` via `requirements.txt` as shown in the [Quick-Start](chapters_en/00a_quickstart.md).
 
 ---
 
-## Listen First: 6 Zero-Install Browser Labs
+## Zero-Install Listening: 7 Interactive Browser Labs
 
-Every lab runs directly in the browser with no Python install and no microphone permission required. After cloning, you can double-click the local HTML files to run offline and switch languages in-page or via `?lang=en` (parameter details in [`assets/readme/lab/README_EN.md`](assets/readme/lab/README_EN.md)):
+Each lab is a standalone HTML file that runs online or offline after cloning. Every page supports in-page language switching and `?lang=en` (details in [`assets/readme/lab/README_EN.md`](assets/readme/lab/README_EN.md)):
 
-| Browser Lab | What You Can Experiment With Live | Online | Local Offline (Clone & Open) |
-| --- | --- | --- | --- |
-| **4-Mic Beamforming Lab** | Switch between single mic, source A, and source B, then flip B to a 250 Hz tone to hear low-frequency breakdown (`< 0.01%` vs. `82.1%` residual energy) | [Launch](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) | `assets/readme/lab/array-lab.html` |
-| **DOA Spectrum Sandbox** | Compare GCC-PHAT, Bartlett/SRP, and MUSIC spatial spectra, and observe multipath false peaks and coherent-source collapse | [Launch](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en) | `assets/readme/lab/doa-lab.html` |
-| **AEC Interactive Lab** | Toggle double-talk weight freeze and loudspeaker clipping to hear echo leakage, double-talk speech clipping, and residual tails | [Launch](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) | `assets/readme/lab/aec-lab.html` |
-| **WPE Dereverberation Lab** | Sweep room $T_{60}$, guard delay $\Delta$, and prediction order $K$ to see how setting $\Delta$ too small cancels target speech | [Launch](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) | `assets/readme/lab/wpe-lab.html` |
-| **Multi-Source Tracking Sandbox** | Switch between CV Kalman, Langevin, and IMM motion models plus GNN and JPDA data association, click the canvas to inject reflection outliers, and observe Mahalanobis gating and crossing identity swaps | [Launch](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en) | `assets/readme/lab/tracking-lab.html` |
-| **End-to-End Pipeline Lab** | Budget cascade latency and real-time factor (RTF), and audition the 2 ms hear-through comb-filtering coloration | [Launch](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en) | `assets/readme/lab/pipeline-lab.html` |
-
----
-
-## Real-Audio Listening Clinic & Real Recordings
-
-### Real-Audio Listening Clinic (12 Groups · 53 Real-Voice & Acoustic Clips)
-
-Built from four public corpora—AISHELL-3, LibriSpeech, OpenSLR SLR28, and SADIE II—so you can directly compare before/after audio in the browser (local files and licenses in [`assets/real_audio_clinic/`](assets/real_audio_clinic/) and [`NOTICE.txt`](assets/real_audio_clinic/NOTICE.txt)):
-
-- **Direct Online Listening**: [Quick-Start Localization & Denoising Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html#audio-real-audio-clinic) · [AEC Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/06_aec.html#audio-real-audio-clinic) · [WPE Dereverberation Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/07_wpe-dereverberation.html#audio-real-audio-clinic) · [Engineering Pipeline Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/10_engineering-practice.html#audio-real-audio-clinic) · [All 340 Site Audio Tracks](https://nanless.github.io/microphone-array-tutorial/site_en/#audio-assets)
-
-### Real Multi-Mic Recording Comparisons
-
-- **[LOCATA 15-Mic Real Room Demo](https://nanless.github.io/microphone-array-tutorial/site_en/#course-cases)** (level chart in [`levels-en.svg`](assets/readme/cases/locata/levels-en.svg)): On real reverberant room recordings of two talkers, SRP-PHAT estimates `35°` for speaker A (optical truth `34.4°`) and `16°` for speaker B (truth `18.5°`). Over 300–3400 Hz, total recorded energy with MVDR plus postfiltering is **12.9 dB** lower than delay-and-sum during the B-only segment and **1.5 dB** lower during the A-only segment.
-- **[DEMAND 16-Mic Real Outdoor Recording](https://nanless.github.io/microphone-array-tutorial/site_en/02_basics-signal-model.html#audio-real-demand)** (notes in [`codes/chapters/ch02/real_audio/README.md`](codes/chapters/ch02/real_audio/README.md)): A 10-second 16-channel synchronized river recording comparing 1-mic, 2-mic, and 16-mic averaging to show how spatial correlation caps averaging gain.
-- **Controlled Failure-Mode Synthetic Suite**: An additional 279 reproducible synthetic WAV clips isolate exact failure boundaries—including grating lobes, polarity inversion, double-talk divergence, and `100 ppm` clock drift—all playable in the [Site Audio Index](https://nanless.github.io/microphone-array-tutorial/site_en/#audio-assets) and cataloged by chapter in [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md).
+| Browser Lab | What You Can Test Live | Online | Local Offline File |
+|---|---|---|---|
+| **4-Mic Beamforming Lab** | Toggle single mic, target A, and target B; switch B to 250 Hz to hear low-frequency breakdown and $d > \lambda/2$ grating lobes | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) | [`array-lab.html`](assets/readme/lab/array-lab.html?lang=en) |
+| **DOA Localization Sandbox** | Compare GCC-PHAT, Bartlett/SRP, and MUSIC spectra; trigger coherent-reflection collapse and aliasing ghost peaks | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en) | [`doa-lab.html`](assets/readme/lab/doa-lab.html?lang=en) |
+| **AEC Interactive Lab** | Observe NLMS/IPNLMS convergence, double-talk freeze, amplifier clipping, and circular aliasing in PBFDAF | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) | [`aec-lab.html`](assets/readme/lab/aec-lab.html?lang=en) |
+| **WPE Dereverberation Lab** | Sweep reverberation time and guard delay $\Delta$; hear target vowel self-cancellation at $\Delta = 0$ | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) | [`wpe-lab.html`](assets/readme/lab/wpe-lab.html?lang=en) |
+| **Blind Speech Separation Lab** | Rotate mixtures from Gaussian bell curves back to sparse peaks; compare frequency permutation chaos with AuxIVA alignment | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/separation-lab.html?lang=en) | [`separation-lab.html`](assets/readme/lab/separation-lab.html?lang=en) |
+| **Multi-Source Tracking Sandbox** | Switch CV/Langevin/IMM models and GNN/JPDA association; test particle resampling and $\pm 179^\circ$ seam-averaging bugs | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en) | [`tracking-lab.html`](assets/readme/lab/tracking-lab.html?lang=en) |
+| **End-to-End Pipeline Lab** | Inspect cascade latency and true RTF, watch 4 kHz clock-drift inversion countdowns, and audition hear-through comb filtering | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en) | [`pipeline-lab.html`](assets/readme/lab/pipeline-lab.html?lang=en) |
 
 ---
 
-## Why Multiple Microphones? Six Core Problems at a Glance
+## Real-Audio Listening Clinic & Room Recordings
 
-A single microphone collapses target speech, competing talkers, room reflections, and loudspeaker playback onto one waveform. Synchronized microphones capture inter-channel time and phase differences for localization and directional pickup; acoustic echo cancellation additionally requires a synchronized reference tapped from the playback chain.
-
-| Core Module | Practical Question Solved | Physical Clues & Representative Algorithms | Output & Direct Chapter |
-| --- | --- | --- | --- |
-| **DOA Localization** | Where is the talker, and why do reflections mislead estimates? | Inter-mic delays & subspace orthogonality: GCC-PHAT, SRP-PHAT, MUSIC, ESPRIT | Bearing or spatial coordinates (no audio output) · [Chapter 4](chapters_en/04_doa-estimation.md) |
-| **Beamforming** | How can we preserve target speech while attenuating off-axis interference? | Delay alignment (DSB), noise-optimal weights (MVDR/LCMV), distortion–noise trade-off (MWF) | Enhanced mono or binaural audio · [Chapter 5](chapters_en/05_beamforming.md) |
-| **Acoustic Echo Cancellation (AEC)** | How do we suppress playback echo during full-duplex calls? | Synchronized playback loopback & partitioned frequency-domain filters: NLMS, PBFDAF, APA, FDKF, DTD | Near-end speech with reduced echo · [Chapter 6](chapters_en/06_aec.md) |
-| **Blind Dereverberation (WPE)** | How do we shorten late room tails without a clean reference? | Multi-channel delayed linear prediction past guard interval $\Delta$: batch & online WPE | Dereverberated speech · [Chapter 7](chapters_en/07_wpe-dereverberation.md) |
-| **Speech Separation** | How do we unmix simultaneous talkers into separate streams? | Cross-frequency source priors, activity guidance & masks: IVA, ILRMA, GSS, PIT, CSS | Separated speaker audio tracks · [Chapter 8](chapters_en/08_speech-separation.md) |
-| **Source Tracking** | How do we hold a steady beam when talkers move or pause? | Bayesian state-space filtering & data association: Kalman, Particle Filter, IMM, track lifecycle | Smooth angle trajectories & uncertainty · [Chapter 9](chapters_en/09_source-tracking.md) |
+- **Real-Audio Listening Clinic (12 groups, 53 real-speech clips)**: Built from AISHELL-3, LibriSpeech, OpenSLR SLR28, and SADIE II for synchronized A/B comparisons. Browse local files in [`assets/real_audio_clinic/`](assets/real_audio_clinic/) and licenses in [`NOTICE.txt`](assets/real_audio_clinic/NOTICE.txt). Online clips: [Quick-Start Alignment](https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html#audio-real-audio-clinic) · [AEC Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/06_aec.html#audio-real-audio-clinic) · [WPE Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/07_wpe-dereverberation.html#audio-real-audio-clinic) · [Real-Time Clinic](https://nanless.github.io/microphone-array-tutorial/site_en/10_engineering-practice.html#audio-real-audio-clinic).
+- **Ear-First Symptom Triage Card**: Hearing muffled voice, echo howl, thinned vowels, talker swaps, periodic dropouts, or $180^\circ$ jumps? Open the [Symptom Troubleshooting Cheatsheet](solutions_en/cheatsheets/symptom_troubleshooting.md) to trace each audible defect straight to its physical cause and micro-toy.
+- **Real Multichannel & Controlled Synthetic Suites**: Includes the [LOCATA 15-mic real-room demo](https://nanless.github.io/microphone-array-tutorial/site_en/#course-cases) (level chart in [`levels-en.svg`](assets/readme/cases/locata/levels-en.svg)), the [DEMAND 16-mic outdoor recording](https://nanless.github.io/microphone-array-tutorial/site_en/02_basics-signal-model.html#audio-real-demand), and 279 controlled boundary clips indexed in the [Overview Audio Catalog](chapters_en/00_overview.md#audio-assets).
 
 ---
 
-## Curriculum, Three-Tier Reading System & Four Reader Routes
+## Four-Layer Knowledge Architecture
 
-Chapters follow one consistent three-tier marking system so first-time readers stay on the main track: **unmarked sections** form the essential core backbone; **`[★★ Advanced]`** marks algorithmic variants and deeper derivations you can skip on a first pass; **`[★★★ Specialized]`** marks derivations relying on the Gate 3 toolbox in [Appendix C](chapters_en/18_appendix-advanced-math.md).
+To keep long proofs, exercise answers, and fast-changing hardware specs from blocking newcomers, the book separates content into **four half-life layers** aligned with the three-volume PDF set:
 
-| Stage | Scope | Topics Covered | Direct Links |
-| --- | --- | --- | --- |
-| **Warm-Up & Math Foundations** | Overview, Quick-Start, Ch 0–3 | 15-minute two-mic starter, five interleaved math stations (Gates 1A/1B/2A/2B/2C), SNR & binaural cues, propagation & STFT covariance, six geometry families & aliasing | [Overview](chapters_en/00_overview.md) · [Quick-Start](chapters_en/00a_quickstart.md) · [Ch 0 Math](chapters_en/00_math-foundations.md) · [01 Problem](chapters_en/01_problem-definition.md) · [02 Signal Model](chapters_en/02_basics-signal-model.md) · [03 Geometry](chapters_en/03_array-geometry.md) |
-| **Six Core Algorithms** | Ch 4–9 | DOA estimation, fixed/adaptive/mask beamforming, dual-track AEC, WPE dereverberation, blind/guided/streaming separation, Bayesian multi-source tracking | [04 DOA](chapters_en/04_doa-estimation.md) · [05 Beamforming](chapters_en/05_beamforming.md) · [06 AEC](chapters_en/06_aec.md) · [07 WPE](chapters_en/07_wpe-dereverberation.md) · [08 Separation](chapters_en/08_speech-separation.md) · [09 Tracking](chapters_en/09_source-tracking.md) |
-| **Real-Time Systems & Selection** | Ch 10–11 | Master cascade & loopback taps, SRO clock sync & fixed-point range, dead-mic fallback, latency/compute/power budgets, Pareto selection & testable specs | [10 Engineering](chapters_en/10_engineering-practice.md) · [11 Selection](chapters_en/11_selection-guide.md) |
-| **Four Frontier Chapters** | Ch 12–15 | Acoustic camera deconvolution, bandwidth-limited distributed arrays (DANSE), Ambisonics & wearable micro-arrays, conditioned target extraction & diarization | [12 Imaging](chapters_en/12_acoustic-imaging.md) · [13 Distributed](chapters_en/13_distributed-enhancement.md) · [14 Wearable](chapters_en/14_spatial-wearable-arrays.md) · [15 Target Extraction](chapters_en/15_target-extraction-diarization.md) |
-| **Reference & Toolbox** | Appendices A / B / C (Ch 16–18) | Master notation & bilingual glossary, literature/challenge map & troubleshooting tree, Gate 3 advanced math toolbox ($\mathrm{SO}(3)$ / Khatri–Rao / convex opt / spherical harmonics) | [Appendix A: Symbols](chapters_en/16_appendix-symbols-math.md) · [Appendix B: Guide](chapters_en/17_appendix-guide.md) · [Appendix C: Advanced Math](chapters_en/18_appendix-advanced-math.md) |
+| Knowledge Layer | Entry Point | Contents | Reading Strategy |
+|---|---|---|---|
+| **Layer 1 · Core Textbook Backbone** | [`chapters_en/`](chapters_en/00_overview.md) | Overview, Quick-Start, on-demand Math Warm-Up (Ch. 0), Chapters 1–15, and Appendices A–C (Vol. 1 Foundations & Core; Vol. 2 Engineering & Special Topics) | Beginners jump from [Quick-Start](chapters_en/00a_quickstart.md) into [Chapter 1](chapters_en/01_problem-definition.md); read [Chapter 11](chapters_en/11_selection-guide.md) as the capstone |
+| **Layer 2 · Deep Dives & Math First-Aid** | [`deep-dives_en/README.md`](deep-dives_en/README.md) | 18 chapter-indexed math cards (`math-toolbox.md`) plus long-form manuals for AEC, DOA/beamforming, and separation/tracking | Skip on pass one; click through whenever you need a complete proof or advanced variant |
+| **Layer 3 · Standalone Solutions & Triage** | [`solutions/README_EN.md`](solutions/README_EN.md) | All 360 full exercise solutions (Vol. 3) and the [Symptom Troubleshooting Cheatsheet](solutions_en/cheatsheets/symptom_troubleshooting.md) | Chapters keep only problem statements and collapsible hints; attempt problems before checking solutions |
+| **Layer 4 · Living Ecosystem Yearbook** | [`ecosystem/README_EN.md`](ecosystem/README_EN.md) | Quarterly updates on benchmark challenges, audio chips, seven device BOMs, 2026 standards, and 129 upstream repos (kept outside print PDFs) | Consult on demand when surveying active benchmarks, hardware parts, or open-source versions |
 
-- **Beginners**: Try the [4-Mic Beamforming Lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) and [Quick-Start](chapters_en/00a_quickstart.md), then progress through [Gate 1A (§0.1)](chapters_en/00_math-foundations.md#sec-0-1) → [Chapter 1](chapters_en/01_problem-definition.md) → [Gate 1B (§0.2)](chapters_en/00_math-foundations.md#sec-0-2) → [Chapters 2–3](chapters_en/02_basics-signal-model.md) → [Gate 2 (§0.3–§0.5)](chapters_en/00_math-foundations.md#sec-0-3) → the core backbone of [Chapters 4–9](chapters_en/04_doa-estimation.md).
-- **Algorithm & ML Researchers**: Start from [Ch 0 §0.6 Math Lookup](chapters_en/00_math-foundations.md#sec-0-6) and [Chapter 2](chapters_en/02_basics-signal-model.md), study Chapters 4–9 in full plus Chapters 12–15, and pull [Appendix C](chapters_en/18_appendix-advanced-math.md) and [Appendix B's Field Map](chapters_en/17_appendix-guide.md#sec-17-2) on demand.
-- **Embedded & Audio Systems Engineers**: Start with the [Online Engineering Overview](https://nanless.github.io/microphone-array-tutorial/site_en/#course-engineering), then jump to the [Chapter 6 Core Track](chapters_en/06_aec.md), [Chapter 10 Engineering](chapters_en/10_engineering-practice.md), the [Appendix B Troubleshooting Table](chapters_en/17_appendix-guide.md#sec-17-4), and the [Industrial Deployment Manual](codes/chapters/ch00/research_en/03_industrial_deployment.md).
-- **System Architects & Product Leads**: Begin with [Chapter 11 Selection & Specs](chapters_en/11_selection-guide.md) to set latency, aperture, compute, and certification bounds, then cross-check [Chapter 3](chapters_en/03_array-geometry.md), [Chapter 5](chapters_en/05_beamforming.md), and form-factor chapters (Ch 12–15).
+The book's **single authoritative set of three study routes** (Weekend Intuition Sprint ~6 h, Core Algorithm Engineer ~4 weeks, and Frontier Research & Full Mastery), the 21-document directory, and the 220-figure map live together in the [Course Overview (`chapters_en/00_overview.md`)](chapters_en/00_overview.md).
 
 ---
 
-## Repository Map & Dual License
+## Extended Resources & Maintainer Guide
 
-- **Lightweight Course Overview & Figure Map**: [`chapters_en/00_overview.md`](chapters_en/00_overview.md)
-- **Runnable Code & Companion Audio Inventory by Chapter**: [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md)
-- **Real-Audio Listening Clinic (12 groups / 53 real-audio clips)**: [`assets/real_audio_clinic/`](assets/real_audio_clinic/) ([`MANIFEST.json`](assets/real_audio_clinic/MANIFEST.json) · [`NOTICE.txt`](assets/real_audio_clinic/NOTICE.txt))
-- **Algorithm Coverage Matrix (Equations ↔ Code ↔ Tests ↔ Upstream)**: [`codes/chapters/ch00/COVERAGE_EN.md`](codes/chapters/ch00/COVERAGE_EN.md)
-- **Upstream Source & Industrial Deployment Manuals (6 Guides)**: [`codes/chapters/ch00/research_en/README.md`](codes/chapters/ch00/research_en/README.md)
-- **Upstream Lockfile & Offline Acquisition Guide**: [`codes/chapters/ch00/upstream/README_EN.md`](codes/chapters/ch00/upstream/README_EN.md)
-- **Figure Generation, Static Site & Tagged A4 PDF Build Guide**: [`scripts/README_EN.md`](scripts/README_EN.md)
-- **Third-Party Attributions & Dataset Terms**: [`codes/chapters/ch00/THIRD_PARTY_EN.md`](codes/chapters/ch00/THIRD_PARTY_EN.md)
-- **Collaboration Guide & Chinese Edition**: [`AGENTS_EN.md`](AGENTS_EN.md) · [`README.md`](README.md) · [`chapters/`](chapters/00_overview.md) · [`dist/microphone-array-tutorial.pdf`](dist/microphone-array-tutorial.pdf)
+- **Code, Micro-Toys & Audio Index**: [`micro_toys/README_EN.md`](micro_toys/README_EN.md) · [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md) · [`codes/chapters/ch00/COVERAGE_EN.md`](codes/chapters/ch00/COVERAGE_EN.md)
+- **Source Manuals, Frontiers & Licenses**: [`deep-dives_en/README.md`](deep-dives_en/README.md) · [`solutions/README_EN.md`](solutions/README_EN.md) · [`ecosystem/README_EN.md`](ecosystem/README_EN.md) · [`codes/chapters/ch00/research_en/README.md`](codes/chapters/ch00/research_en/README.md) · [`codes/chapters/ch00/THIRD_PARTY_EN.md`](codes/chapters/ch00/THIRD_PARTY_EN.md)
+- **Build Toolchain, Quality Gates & Chinese Edition**: See [`scripts/README_EN.md`](scripts/README_EN.md) for site/PDF builds, [`AGENTS_EN.md`](AGENTS_EN.md) for editorial rules, and [`README.md`](README.md) / [`chapters/00_overview.md`](chapters/00_overview.md) for the Chinese edition.
 
-Original software and scripts in this repository are licensed under the [MIT License](LICENSE); original textbook prose, research manuals, and pedagogical figures are licensed under [CC BY-NC-SA 4.0](LICENSE-DOCS). Third-party code adaptations and public acoustic datasets retain their respective original licenses.
-
----
-
-<details>
-<summary><strong>Developer Verification & Builds (Unit Tests, Quality Gates, Site & PDF)</strong></summary>
-
-Run these commands from the repository root with `.venv` (see [`scripts/README_EN.md`](scripts/README_EN.md#optional-verification) for cross-platform and optional verification requirements):
-
-```bash
-# 1. Run Chapter 0 and full repository unit tests
-.venv/bin/python -m unittest discover -s tests -p 'test_codes_ch00*.py' -v
-.venv/bin/python -m unittest discover -s tests -p 'test_codes*.py' -v
-
-# 2. Verify bilingual top bars, frontend/lab/clinic checks, editorial lint, and release quality gates
-.venv/bin/python scripts/language_bars.py --check
-.venv/bin/python scripts/frontend_check.py --ci --require-all
-.venv/bin/python scripts/labs/build_labs.py --check
-.venv/bin/python scripts/make_real_audio_clinic.py --check
-.venv/bin/python scripts/style_lint.py --strict --layer1-audit
-.venv/bin/python scripts/style_lint.py --en --strict --layer1-audit
-.venv/bin/python scripts/quality_check.py
-.venv/bin/python scripts/quality_check_en.py
-
-# 3. Rebuild Chinese/English static websites and tagged A4 monograph PDFs
-.venv/bin/python scripts/build_site.py && .venv/bin/python scripts/build_site_en.py
-.venv/bin/python scripts/build_pdf.py && .venv/bin/python scripts/build_pdf_en.py
-```
-
-</details>
+Original software and scripts in this repository are released under the [MIT License](LICENSE). Original textbook prose, deep-dive manuals, solutions, and pedagogical figures are released under [CC BY-NC-SA 4.0](LICENSE-DOCS). Cited third-party code snippets and public acoustic datasets retain their respective original licenses.

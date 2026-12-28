@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.0.0; defaults to exact tag on HEAD or v0.0.0-<short-sha>)'
+        description: 'Release tag (e.g. v2.0.0; defaults to exact tag on HEAD or v0.0.0-<short-sha>)'
         required: false
         type: string
 
@@ -57,7 +57,7 @@ jobs:
             fi
           fi
           if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.+-]+)?$ ]]; then
-            echo "Error: Invalid release tag '${TAG}'. Expected semantic tag like v1.0.0 or v1.0.0-rc.1." >&2
+            echo "Error: Invalid release tag '${TAG}'. Expected semantic tag like v2.0.0 or v2.0.0-rc.1." >&2
             exit 1
           fi
           echo "Resolved release tag: ${TAG}"
@@ -76,23 +76,49 @@ jobs:
           python scripts/course_home_en/export_portable.py --check
           python scripts/make_real_audio_clinic.py --check
           python scripts/frontend_check.py --ci --require-all
-          python scripts/style_lint.py --strict --layer1-audit
-          python scripts/style_lint.py --en --strict --layer1-audit
+          python scripts/style_lint.py --strict
+          python scripts/style_lint.py --en --strict
           python - <<'PY'
           import pathlib, sys
-          for pdf_name in ("dist/microphone-array-tutorial.pdf", "dist/microphone-array-tutorial-en.pdf"):
+          volume_pdfs = (
+              "dist/microphone-array-tutorial-vol1.pdf",
+              "dist/microphone-array-tutorial-vol2.pdf",
+              "dist/microphone-array-tutorial-vol3.pdf",
+              "dist/microphone-array-tutorial-vol1-en.pdf",
+              "dist/microphone-array-tutorial-vol2-en.pdf",
+              "dist/microphone-array-tutorial-vol3-en.pdf",
+          )
+          monograph_pdfs = (
+              "dist/microphone-array-tutorial.pdf",
+              "dist/microphone-array-tutorial-en.pdf",
+          )
+          for pdf_name in volume_pdfs:
+              pdf = pathlib.Path(pdf_name)
+              if not pdf.is_file() or pdf.stat().st_size == 0 or pdf.stat().st_size >= 25 * 1024 * 1024:
+                  sys.exit(f"Invalid or oversized volume PDF (>=25 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
+          for pdf_name in monograph_pdfs:
               pdf = pathlib.Path(pdf_name)
               if not pdf.is_file() or pdf.stat().st_size == 0 or pdf.stat().st_size >= 50 * 1024 * 1024:
-                  sys.exit(f"Invalid or oversized PDF (>=50 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
+                  sys.exit(f"Invalid or oversized monograph PDF (>=50 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
+          print("Verified all 8 PDFs (6 portable volumes <25 MiB + 2 monographs <50 MiB)")
           for site_dir in ("site", "site_en"):
               html_pages = sorted(pathlib.Path(site_dir).rglob("*.html"))
-              if len(html_pages) < 36:
-                  sys.exit(f"Expected at least 36 HTML pages in {site_dir}/, got {len(html_pages)}")
-              if not (pathlib.Path(site_dir) / "index.html").is_file():
-                  sys.exit(f"Missing {site_dir}/index.html")
-              if not (pathlib.Path(site_dir) / "assets" / "style.css").is_file():
-                  sys.exit(f"Missing {site_dir}/assets/style.css")
+              if len(html_pages) < 64:
+                  sys.exit(f"Expected at least 64 HTML pages in {site_dir}/, got {len(html_pages)}")
+              for required in (
+                  "index.html",
+                  "assets/style.css",
+                  "deep-dives/index.html",
+                  "solutions/index.html",
+                  "micro_toys/index.html",
+                  "ecosystem/index.html",
+              ):
+                  if not (pathlib.Path(site_dir) / required).is_file():
+                      sys.exit(f"Missing {site_dir}/{required}")
               print(f"Verified {len(html_pages)} HTML pages in {site_dir}/")
+          micro_toys = sorted(pathlib.Path("micro_toys").glob("toy*.py"))
+          if len(micro_toys) != 12:
+              sys.exit(f"Expected 12 micro_toys/toy*.py scripts, got {len(micro_toys)}")
           if not pathlib.Path("scripts/vendor/mathjax-3.2.2/tex-svg.js").is_file():
               sys.exit("Missing offline MathJax bundle: scripts/vendor/mathjax-3.2.2/tex-svg.js")
           if not pathlib.Path("assets/real_audio_clinic").is_dir():
@@ -108,9 +134,37 @@ jobs:
           rm -rf _release
           mkdir -p _release/web/assets _release/web/scripts/vendor _release/web/en _release/artifacts
 
-          cp -R site site_en figures figures_en _release/web/
+          cp -R site site_en figures figures_en micro_toys _release/web/
+          rm -rf _release/web/micro_toys/__pycache__
           cp -R assets/readme assets/real_audio_clinic _release/web/assets/
           cp -R scripts/vendor/mathjax-3.2.2 _release/web/scripts/vendor/
+          python - <<'PY'
+          import pathlib, re, shutil
+          root = pathlib.Path(".")
+          dest = pathlib.Path("_release/web")
+          gh_prefix = "https://github.com/nanless/microphone-array-tutorial/blob/main/"
+          referenced = set()
+          for site_dir in ("site", "site_en"):
+              for html_file in sorted((root / site_dir).rglob("*.html")):
+                  txt = html_file.read_text("utf-8")
+                  for href in re.findall(r'href="([^"]+)"', txt):
+                      rel = ""
+                      if href.startswith(gh_prefix) and re.search(r'\.py(?:#|$)', href, re.I):
+                          rel = href[len(gh_prefix):].split("#")[0]
+                      elif re.match(r'^(?:\.\./)+(?:codes|scripts|micro_toys)/[^\s#?]+\.py$', href, re.I):
+                          rel = re.sub(r'^(?:\.\./)+', '', href)
+                      if rel and rel.startswith(("codes/", "scripts/")):
+                          referenced.add(rel)
+          copied = 0
+          for rel in sorted(referenced):
+              src = root / rel
+              if src.is_file():
+                  out = dest / rel
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src, out)
+                  copied += 1
+          print(f"Bundled {copied} referenced Python source files into offline web package")
+          PY
 
           cat > _release/web/index.html <<'HTML'
           <!doctype html>
@@ -119,8 +173,8 @@ jobs:
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <meta http-equiv="refresh" content="0; url=./site/index.html">
-            <title>麦克风阵列信号处理 · 从入门到工业实践</title>
-            <meta name="description" content="中英双语开源教材《麦克风阵列信号处理：从入门到工业实践》离线网页版，涵盖数学基础、声源定位、波束形成、回声消除、去混响、语音分离、追踪、实时工程、交互实验与真实音频听诊室。">
+            <title>麦克风阵列信号处理 2.0 · 从入门到工业实践</title>
+            <meta name="description" content="中英双语开源教材《麦克风阵列信号处理：从入门到工业实践》2.0 离线网页版，涵盖四层架构正文、220+220 双语插图、360 题独立题解卷、7 个浏览器交互声学实验室、12 个纯 NumPy 微玩具与真实音频听诊室。">
             <style>
               :root { color-scheme: light dark; }
               body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
@@ -137,7 +191,7 @@ jobs:
           </head>
           <body>
             <main>
-              <p>正在跳转至中文课程站……</p>
+              <p>正在跳转至中文课程站（2.0 四层架构 · 7 交互实验室 · 12 微玩具）……</p>
               <nav class="links" aria-label="Course edition links">
                 <a href="./site/index.html">进入中文课程站</a>
                 <a href="./site_en/index.html" lang="en">Enter English Course</a>
@@ -154,8 +208,8 @@ jobs:
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <meta http-equiv="refresh" content="0; url=../site_en/index.html">
-            <title>Microphone Array Signal Processing · English Edition</title>
-            <meta name="description" content="Offline bilingual edition of Microphone Array Signal Processing: From Foundations to Industrial Practice, including full derivations, verifiable examples, interactive browser labs, and real-audio listening clinic.">
+            <title>Microphone Array Signal Processing 2.0 · English Edition</title>
+            <meta name="description" content="Offline bilingual 2.0 edition of Microphone Array Signal Processing: four-layer architecture with 220+220 bilingual figures, 360 standalone exercise solutions, 7 interactive browser labs, 12 pure-NumPy micro-toys, and real-audio listening clinic.">
             <style>
               :root { color-scheme: light dark; }
               body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
@@ -172,7 +226,7 @@ jobs:
           </head>
           <body>
             <main>
-              <p>Redirecting to the English course edition…</p>
+              <p>Redirecting to the English course edition (2.0 four-layer architecture · 7 interactive labs · 12 micro-toys)…</p>
               <nav class="links" aria-label="Course edition links">
                 <a href="../site_en/index.html">Enter English Course Website</a>
                 <a href="../site/index.html" lang="zh-CN">进入中文课程站</a>
@@ -188,8 +242,8 @@ jobs:
           <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
-            <title>404 · 页面未找到 / Page Not Found — 麦克风阵列信号处理</title>
-            <meta name="description" content="您访问的页面不存在。请选择中文课程站、英文课程站、交互声学实验室或 GitHub 仓库入口。">
+            <title>404 · 页面未找到 / Page Not Found — 麦克风阵列信号处理 2.0</title>
+            <meta name="description" content="您访问的页面不存在。请选择中文课程站、英文课程站、7 个交互声学实验室、12 个纯 NumPy 微玩具或 GitHub 仓库入口。">
             <style>
               :root { color-scheme: light dark; }
               body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
@@ -212,24 +266,28 @@ jobs:
           <body>
             <main>
               <h1>404 · 页面未找到 / Page Not Found</h1>
-              <p>您请求的课程页面可能已移动或链接有误，请从以下入口继续浏览。</p>
-              <p lang="en">The requested page could not be found. Choose a destination below to continue reading.</p>
+              <p>您请求的课程页面可能已移动或链接有误，请从以下 2.0 课程入口继续浏览。</p>
+              <p lang="en">The requested page could not be found. Choose a 2.0 destination below to continue reading.</p>
               <nav class="grid" aria-label="Navigation links">
                 <a class="card" href="./site/index.html">
                   中文课程站
-                  <span>进入完整中文在线教材与目录</span>
+                  <span>四层架构正文、360 题独立题解与目录</span>
                 </a>
                 <a class="card" href="./site_en/index.html" lang="en">
                   English Edition
-                  <span>Open the full English online textbook</span>
+                  <span>Four-layer textbook &amp; 360 standalone solutions</span>
                 </a>
                 <a class="card" href="./site/index.html#course-labs">
-                  交互声学实验室
-                  <span lang="en">Interactive Acoustic Labs</span>
+                  7 个交互声学实验室
+                  <span lang="en">7 Interactive Acoustic Labs</span>
+                </a>
+                <a class="card" href="./site/micro_toys/index.html">
+                  12 个纯 NumPy 微玩具
+                  <span lang="en">12 Pure-NumPy Micro-Toys</span>
                 </a>
                 <a class="card" href="https://github.com/nanless/microphone-array-tutorial">
                   GitHub 仓库
-                  <span lang="en">Source code, PDFs &amp; issue tracker</span>
+                  <span lang="en">Source code, 3-volume PDFs &amp; issue tracker</span>
                 </a>
               </nav>
             </main>
@@ -241,14 +299,29 @@ jobs:
           (
             cd _release/web
             zip -rq "../artifacts/${ZIP_NAME}" \
-              index.html en 404.html site site_en figures figures_en assets scripts
+              index.html en 404.html site site_en figures figures_en micro_toys codes assets scripts
           )
           unzip -tq "_release/artifacts/${ZIP_NAME}"
 
-          cp dist/microphone-array-tutorial.pdf dist/microphone-array-tutorial-en.pdf _release/artifacts/
+          cp \
+            dist/microphone-array-tutorial-vol1.pdf \
+            dist/microphone-array-tutorial-vol2.pdf \
+            dist/microphone-array-tutorial-vol3.pdf \
+            dist/microphone-array-tutorial-vol1-en.pdf \
+            dist/microphone-array-tutorial-vol2-en.pdf \
+            dist/microphone-array-tutorial-vol3-en.pdf \
+            dist/microphone-array-tutorial.pdf \
+            dist/microphone-array-tutorial-en.pdf \
+            _release/artifacts/
           (
             cd _release/artifacts
             sha256sum \
+              microphone-array-tutorial-vol1.pdf \
+              microphone-array-tutorial-vol2.pdf \
+              microphone-array-tutorial-vol3.pdf \
+              microphone-array-tutorial-vol1-en.pdf \
+              microphone-array-tutorial-vol2-en.pdf \
+              microphone-array-tutorial-vol3-en.pdf \
               microphone-array-tutorial.pdf \
               microphone-array-tutorial-en.pdf \
               "${ZIP_NAME}" > SHA256SUMS.txt
@@ -273,18 +346,40 @@ jobs:
           CHECKSUMS="$(cat _release/artifacts/SHA256SUMS.txt)"
           NOTES="$(cat <<EOF
           ## 麦克风阵列信号处理：从入门到工业实践 (${TAG})
+          ## Microphone Array Signal Processing: From Foundations to Industrial Practice (${TAG})
 
-          本草稿发布包含经自动化 CI 门禁核验后的完整双语合订本与离线网页发布包（提交 \`${GITHUB_SHA}\`）：
+          本草稿发布包含经自动化 CI 门禁核验后的 2.0 完整双语便携三卷精装 PDF、双语单册合订本 PDF 与离线交互课程站发布包（提交 \`${GITHUB_SHA}\`）。
+          This draft release provides the CI-verified 2.0 bilingual 3-volume portable print PDFs, bilingual single-file monograph PDFs, and the offline interactive course website bundle (commit \`${GITHUB_SHA}\`).
 
-          ### 附件清单
-          - \`microphone-array-tutorial.pdf\`：中文标签化 A4 PDF 合订本
-          - \`microphone-array-tutorial-en.pdf\`：英文标签化 A4 PDF 合订本
-          - \`${ZIP_NAME}\`：完整离线双语网页发布包（含 \`site/\`、\`site_en/\`、\`figures/\`、\`figures_en/\`、\`assets/readme/\`、\`assets/real_audio_clinic/\`、内置离线 MathJax 3.2.2 及顶层 \`index.html\` / \`en/index.html\` / \`404.html\`）
-          - \`SHA256SUMS.txt\`：上述 3 份产物的 SHA-256 校验清单
+          ### 2.0 核心内容亮点 / 2.0 Highlights
+          - **四层物理分层架构 / Four-Layer Architecture**：
+            - **Layer 1 主干正文**：导读、入门前哨、16 章正文（第 0～15 章，含 4 篇扩展专题）与 3 篇附录（中英各 21 篇）。
+            - **Layer 2 进阶深度与急救**：18 张按章数学急救卡（\`deep-dives/math-toolbox.md\`）与 AEC、DOA/波束、去混响/分离/追踪 3 份长推导手册。
+            - **Layer 3 题解与微玩具**：**360 道标准习题独立全解卷**（\`solutions/\`）、听感排错速查卡，以及 **12 个自包含纯 NumPy 教学微玩具**（\`micro_toys/\`，支持 \`--mode\` / \`--break\` / \`--student\` / \`--verify\` / \`--en\`）。
+            - **Layer 4 活体生态年鉴**：\`ecosystem/\` 季度更新挑战赛历、芯片料号、BOM 与开源库生态（不入印刷卷）。
+          - **220 + 220 双语编号插图 / 220 + 220 Bilingual Numbered Figures**：含概念图解、教学直觉图与 2.0 机制图，中英图面独立纯净。
+          - **7 个浏览器交互声学实验室 & 真实音频听诊室 / 7 Interactive Browser Acoustic Labs & Real-Audio Clinic**：涵盖阵列、DOA、WPE、AEC、语音分离、声源追踪与端到端链路 7 个离线实验室，以及 12 组 53 段真实录音听诊室。
 
-          ### 离线使用与完整性校验
-          1. 解压 \`${ZIP_NAME}\` 后，直接双击顶层 \`index.html\`（中文）或 \`en/index.html\`（英文）即可离线完整渲染公式并试听全部示例音频；如需带 HTTP \`206\` 拖动与 Web Audio A/B 同步对比，可在解压目录执行 \`python3 -m http.server 8000\`。
-          2. 校验附件完整性：
+          ### 附件清单 / Release Assets
+          #### 便携三卷精装 A4 PDF（推荐日常阅读与分册打印，单卷均 < 25 MiB）
+          #### Portable 3-Volume Print A4 PDFs (Recommended, each < 25 MiB)
+          - \`microphone-array-tutorial-vol1.pdf\` / \`microphone-array-tutorial-vol1-en.pdf\`：卷一 · 基础与核心（导读、入门前哨、第 0～9 章）/ Vol. 1: Foundations & Core Algorithms
+          - \`microphone-array-tutorial-vol2.pdf\` / \`microphone-array-tutorial-vol2-en.pdf\`：卷二 · 工程与专题（第 10～15 章）/ Vol. 2: Engineering & Advanced Topics
+          - \`microphone-array-tutorial-vol3.pdf\` / \`microphone-array-tutorial-vol3-en.pdf\`：卷三 · 独立习题全解与速查（附录 A/B/C、360 题全解与排错速查）/ Vol. 3: Standalone Solutions & Reference
+
+          #### 单册全集 A4 PDF 合订本（适合整书检索，单册 < 50 MiB）
+          #### Single-Volume Monograph A4 PDFs (< 50 MiB)
+          - \`microphone-array-tutorial.pdf\`：中文标签化 A4 PDF 单册合订本
+          - \`microphone-array-tutorial-en.pdf\`：英文标签化 A4 PDF 单册合订本
+
+          #### 离线双语交互课程站与校验文件 / Offline Web Bundle & Checksums
+          - \`${ZIP_NAME}\`：完整离线双语课程站（中英各 64 个静态页、\`figures/\`、\`figures_en/\`、\`micro_toys/\`、站内引用的教学与脚本源码、\`assets/readme/\` 7 个交互实验室、\`assets/real_audio_clinic/\` 真实音频听诊室、离线 MathJax 3.2.2，不含 PDF 以保持轻量）
+          - \`SHA256SUMS.txt\`：上述 9 份产物的 SHA-256 校验清单
+
+          ### 离线使用与完整性校验 / Offline Usage & Verification
+          1. 解压 \`${ZIP_NAME}\` 后，直接打开顶层 \`index.html\`（中文）或 \`en/index.html\`（英文）即可离线浏览与渲染公式；如需启用站内 \`[查看源码]\` 抽屉、HTTP \`206\` 音频拖动与 Web Audio A/B 同步对比，在解压目录执行 \`python3 -m http.server 8000\` 后访问 \`http://127.0.0.1:8000/\`。
+             Unzip \`${ZIP_NAME}\` and open \`index.html\` (ZH) or \`en/index.html\` (EN). For inline \`[View Source]\`, HTTP \`206\` audio seeking, and Web Audio A/B playback, run \`python3 -m http.server 8000\` in the extracted directory.
+          2. 校验附件完整性 / Verify checksums:
              \`\`\`bash
              sha256sum -c SHA256SUMS.txt
              # macOS: shasum -a 256 -c SHA256SUMS.txt
@@ -307,6 +402,12 @@ jobs:
             --title "Microphone Array Signal Processing ${TAG}" \
             --notes "${NOTES}" \
             ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
+            "_release/artifacts/microphone-array-tutorial-vol1.pdf" \
+            "_release/artifacts/microphone-array-tutorial-vol2.pdf" \
+            "_release/artifacts/microphone-array-tutorial-vol3.pdf" \
+            "_release/artifacts/microphone-array-tutorial-vol1-en.pdf" \
+            "_release/artifacts/microphone-array-tutorial-vol2-en.pdf" \
+            "_release/artifacts/microphone-array-tutorial-vol3-en.pdf" \
             "_release/artifacts/microphone-array-tutorial.pdf" \
             "_release/artifacts/microphone-array-tutorial-en.pdf" \
             "_release/artifacts/${ZIP_NAME}" \

@@ -33,6 +33,34 @@ if str(ROOT) not in sys.path:
 from scripts import build_pdf, build_pdf_en, quality_check, quality_check_en
 from codes.chapters.ch00.io_contracts import strict_json_loads, validate_parent_chain
 
+# These 2.0 core test suites are mandatory on every OS and portable runner.
+V2_CORE_TEST_MODULES = (
+    "test_micro_toys_part1",
+    "test_micro_toys_part2",
+    "test_v2_frontend_details",
+    "test_v2_style_lint",
+    "test_v2_pdf_volumes",
+)
+
+EXPECTED_VOLUME_PDFS = (
+    "dist/microphone-array-tutorial-vol1.pdf",
+    "dist/microphone-array-tutorial-vol2.pdf",
+    "dist/microphone-array-tutorial-vol3.pdf",
+    "dist/microphone-array-tutorial-vol1-en.pdf",
+    "dist/microphone-array-tutorial-vol2-en.pdf",
+    "dist/microphone-array-tutorial-vol3-en.pdf",
+)
+
+EXPECTED_MONOGRAPH_PDFS = (
+    "dist/microphone-array-tutorial.pdf",
+    "dist/microphone-array-tutorial-en.pdf",
+)
+
+MIN_SITE_HTML_PAGES = 64
+EXPECTED_MICRO_TOY_COUNT = 12
+EXPECTED_INTERACTIVE_LAB_COUNT = 7
+EXPECTED_NUMBERED_FIGURES = 220
+
 # These reviewed fixtures use capability flags, private HTML/PDF examples or
 # independent report/PCM arithmetic, without upstream imports or full waveform
 # replay. Their source intentionally names capabilities and asset constants.
@@ -312,6 +340,70 @@ def verify_layout_and_bilingual_exercise_catalog(errors: list[str]) -> None:
     print(f"Verified chapter-only code layout (41 entry points) and 360-exercise ZH/EN catalog parity")
 
 
+def verify_v2_publications_and_assets(errors: list[str]) -> None:
+    """Verify v2.0 publication counts: 8 PDFs, 64+ HTML/lang, 220 figs/lang, 7 labs, 12 micro-toys."""
+    for pdf_rel in EXPECTED_VOLUME_PDFS:
+        pdf_path = ROOT / pdf_rel
+        if not pdf_path.is_file():
+            errors.append(f"Missing portable volume PDF: {pdf_rel}")
+        else:
+            size = pdf_path.stat().st_size
+            if size == 0 or size >= 25 * 1024 * 1024:
+                errors.append(f"Invalid or oversized volume PDF (>=25 MiB): {pdf_rel} ({size} bytes)")
+    for pdf_rel in EXPECTED_MONOGRAPH_PDFS:
+        pdf_path = ROOT / pdf_rel
+        if not pdf_path.is_file():
+            errors.append(f"Missing monograph PDF: {pdf_rel}")
+        else:
+            size = pdf_path.stat().st_size
+            if size == 0 or size >= 50 * 1024 * 1024:
+                errors.append(f"Invalid or oversized monograph PDF (>=50 MiB): {pdf_rel} ({size} bytes)")
+
+    for site_dir in ("site", "site_en"):
+        base = ROOT / site_dir
+        html_pages = sorted(base.rglob("*.html")) if base.is_dir() else []
+        if len(html_pages) < MIN_SITE_HTML_PAGES:
+            errors.append(
+                f"Expected at least {MIN_SITE_HTML_PAGES} HTML pages in {site_dir}/, got {len(html_pages)}"
+            )
+        for required in (
+            "index.html",
+            "assets/style.css",
+            "deep-dives/index.html",
+            "solutions/index.html",
+            "micro_toys/index.html",
+            "ecosystem/index.html",
+        ):
+            if not (base / required).is_file():
+                errors.append(f"Missing required v2.0 site page/asset: {site_dir}/{required}")
+
+    for fig_dir in ("figures", "figures_en"):
+        figs = sorted((ROOT / fig_dir).glob("fig[0-9]*.png"))
+        if len(figs) != EXPECTED_NUMBERED_FIGURES:
+            errors.append(
+                f"Expected {EXPECTED_NUMBERED_FIGURES} numbered figures in {fig_dir}/, got {len(figs)}"
+            )
+
+    labs = sorted((ROOT / "assets" / "readme" / "lab").glob("*.html"))
+    if len(labs) != EXPECTED_INTERACTIVE_LAB_COUNT:
+        errors.append(
+            f"Expected {EXPECTED_INTERACTIVE_LAB_COUNT} interactive browser labs in assets/readme/lab/, got {len(labs)}"
+        )
+
+    toys = sorted((ROOT / "micro_toys").glob("toy*.py"))
+    if len(toys) != EXPECTED_MICRO_TOY_COUNT:
+        errors.append(f"Expected {EXPECTED_MICRO_TOY_COUNT} micro-toys in micro_toys/, got {len(toys)}")
+    for readme_name in ("README.md", "README_EN.md"):
+        if not (ROOT / "micro_toys" / readme_name).is_file():
+            errors.append(f"Missing micro_toys/{readme_name}")
+
+    print(
+        f"Verified v2.0 publication gates: 8 PDFs (6 volumes <25 MiB + 2 monographs <50 MiB), "
+        f">={MIN_SITE_HTML_PAGES} HTML/lang, {EXPECTED_NUMBERED_FIGURES} figs/lang, "
+        f"{EXPECTED_INTERACTIVE_LAB_COUNT} labs, {EXPECTED_MICRO_TOY_COUNT} micro-toys"
+    )
+
+
 def run_portable_quality_gates() -> None:
     build_pdf.main(["--html-only"])
     build_pdf_en.main(["--html-only"])
@@ -331,6 +423,7 @@ def run_portable_quality_gates() -> None:
     from scripts.portable_figure_report_checks import check_figure_reports
     check_figure_reports(errors)
     verify_layout_and_bilingual_exercise_catalog(errors)
+    verify_v2_publications_and_assets(errors)
     if errors:
         print("PORTABLE CHINESE QUALITY CHECK FAILED", file=sys.stderr)
         for item in errors:
@@ -402,6 +495,7 @@ def run_portable_tests(simulate_portable: bool = False) -> None:
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
     included = 0
+    included_stems: set[str] = set()
     skipped_count = 0
     for test_file in sorted((ROOT / "tests").glob("test_*.py")):
         stem = test_file.stem
@@ -414,8 +508,18 @@ def run_portable_tests(simulate_portable: bool = False) -> None:
             print(f"Excluded tests.{stem}: {'; '.join(reasons)}")
             continue
         suite.addTests(loader.loadTestsFromName(f"tests.{stem}"))
+        included_stems.add(stem)
         included += 1
 
+    missing_v2 = [mod for mod in V2_CORE_TEST_MODULES if mod not in included_stems]
+    if missing_v2:
+        print(
+            f"MANDATORY V2.0 CORE TEST MODULES MISSING OR EXCLUDED: {', '.join(missing_v2)}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    print(f"Verified {len(V2_CORE_TEST_MODULES)} mandatory v2.0 core test modules included: "
+          f"{', '.join(V2_CORE_TEST_MODULES)}")
     print(f"Loaded {included} test modules; excluded {skipped_count} modules by the reasons above")
     runner = unittest.TextTestRunner(verbosity=1)
     result = runner.run(suite)

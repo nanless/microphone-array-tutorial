@@ -7,12 +7,19 @@ on:
       - '.github/workflows/pages.yml'
       - 'chapters/**'
       - 'chapters_en/**'
+      - 'solutions/**'
+      - 'solutions_en/**'
+      - 'deep-dives/**'
+      - 'deep-dives_en/**'
+      - 'micro_toys/**'
+      - 'ecosystem/**'
       - 'site/**'
       - 'site_en/**'
       - 'figures/**'
       - 'figures_en/**'
       - 'dist/microphone-array-tutorial.pdf'
       - 'dist/microphone-array-tutorial-en.pdf'
+      - 'dist/microphone-array-tutorial-vol*.pdf'
       - 'assets/readme/**'
       - 'assets/readme/lab/**'
       - 'assets/readme/cases/**'
@@ -26,6 +33,8 @@ on:
       - 'scripts/course_home_en/**'
       - 'scripts/build_*.py'
       - 'scripts/build_site_data.py'
+      - 'scripts/make_v2_intuition_figures.py'
+      - 'scripts/v2_intuition_figures_part*.py'
       - 'scripts/quality_check*.py'
       - 'scripts/run_portable_ci.py'
       - 'scripts/frontend_check.py'
@@ -34,10 +43,14 @@ on:
       - 'scripts/figure_report_contracts.py'
       - 'scripts/portable_figure_report_checks.py'
       - 'scripts/pdf_input_identity.py'
+      - 'codes/chapters/**/*.py'
       - 'codes/chapters/**/reports/figure*.json'
       - 'requirements.txt'
       - 'tests/test_cli_and_lint_upgrades.py'
   workflow_dispatch:
+
+env:
+  PYTHONUTF8: "1"
 
 permissions:
   contents: read
@@ -72,23 +85,49 @@ jobs:
           python3 scripts/course_home_en/export_portable.py --check
           python3 scripts/make_real_audio_clinic.py --check
           python3 scripts/frontend_check.py --ci --require-all
-          python3 scripts/style_lint.py --strict --layer1-audit
-          python3 scripts/style_lint.py --en --strict --layer1-audit
+          python3 scripts/style_lint.py --strict
+          python3 scripts/style_lint.py --en --strict
           python3 - <<'PY'
           import pathlib, sys
-          for pdf_name in ("dist/microphone-array-tutorial.pdf", "dist/microphone-array-tutorial-en.pdf"):
+          volume_pdfs = (
+              "dist/microphone-array-tutorial-vol1.pdf",
+              "dist/microphone-array-tutorial-vol2.pdf",
+              "dist/microphone-array-tutorial-vol3.pdf",
+              "dist/microphone-array-tutorial-vol1-en.pdf",
+              "dist/microphone-array-tutorial-vol2-en.pdf",
+              "dist/microphone-array-tutorial-vol3-en.pdf",
+          )
+          monograph_pdfs = (
+              "dist/microphone-array-tutorial.pdf",
+              "dist/microphone-array-tutorial-en.pdf",
+          )
+          for pdf_name in volume_pdfs:
+              pdf = pathlib.Path(pdf_name)
+              if not pdf.is_file() or pdf.stat().st_size == 0 or pdf.stat().st_size >= 25 * 1024 * 1024:
+                  sys.exit(f"Invalid or oversized volume PDF (>=25 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
+          for pdf_name in monograph_pdfs:
               pdf = pathlib.Path(pdf_name)
               if not pdf.is_file() or pdf.stat().st_size == 0 or pdf.stat().st_size >= 50 * 1024 * 1024:
-                  sys.exit(f"Invalid or oversized PDF (>=50 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
+                  sys.exit(f"Invalid or oversized monograph PDF (>=50 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
+          print(f"Verified all 8 PDFs (6 portable volumes <25 MiB + 2 monographs <50 MiB)")
           for site_dir in ("site", "site_en"):
               html_pages = sorted(pathlib.Path(site_dir).rglob("*.html"))
-              if len(html_pages) < 36:
-                  sys.exit(f"Expected at least 36 HTML pages in {site_dir}/, got {len(html_pages)}")
-              if not (pathlib.Path(site_dir) / "index.html").is_file():
-                  sys.exit(f"Missing {site_dir}/index.html")
-              if not (pathlib.Path(site_dir) / "assets" / "style.css").is_file():
-                  sys.exit(f"Missing {site_dir}/assets/style.css")
+              if len(html_pages) < 64:
+                  sys.exit(f"Expected at least 64 HTML pages in {site_dir}/, got {len(html_pages)}")
+              for required in (
+                  "index.html",
+                  "assets/style.css",
+                  "deep-dives/index.html",
+                  "solutions/index.html",
+                  "micro_toys/index.html",
+                  "ecosystem/index.html",
+              ):
+                  if not (pathlib.Path(site_dir) / required).is_file():
+                      sys.exit(f"Missing {site_dir}/{required}")
               print(f"Verified {len(html_pages)} HTML pages in {site_dir}/")
+          micro_toys = sorted(pathlib.Path("micro_toys").glob("toy*.py"))
+          if len(micro_toys) != 12:
+              sys.exit(f"Expected 12 micro_toys/toy*.py scripts, got {len(micro_toys)}")
           if not pathlib.Path("scripts/vendor/mathjax-3.2.2/tex-svg.js").is_file():
               sys.exit("Missing offline MathJax bundle: scripts/vendor/mathjax-3.2.2/tex-svg.js")
           PY
@@ -98,13 +137,50 @@ jobs:
         run: |
           mkdir -p _pages/assets _pages/scripts/vendor _pages/dist _pages/en
           touch _pages/.nojekyll
-          cp -R site site_en figures figures_en _pages/
+          cp -R site site_en figures figures_en micro_toys _pages/
+          rm -rf _pages/micro_toys/__pycache__
           cp -R assets/readme _pages/assets/
           if [ -d assets/real_audio_clinic ]; then
             cp -R assets/real_audio_clinic _pages/assets/
           fi
           cp -R scripts/vendor/mathjax-3.2.2 _pages/scripts/vendor/
-          cp dist/microphone-array-tutorial.pdf dist/microphone-array-tutorial-en.pdf _pages/dist/
+          cp \
+            dist/microphone-array-tutorial-vol1.pdf \
+            dist/microphone-array-tutorial-vol2.pdf \
+            dist/microphone-array-tutorial-vol3.pdf \
+            dist/microphone-array-tutorial-vol1-en.pdf \
+            dist/microphone-array-tutorial-vol2-en.pdf \
+            dist/microphone-array-tutorial-vol3-en.pdf \
+            dist/microphone-array-tutorial.pdf \
+            dist/microphone-array-tutorial-en.pdf \
+            _pages/dist/
+          python3 - <<'PY'
+          import pathlib, re, shutil
+          root = pathlib.Path(".")
+          dest = pathlib.Path("_pages")
+          gh_prefix = "https://github.com/nanless/microphone-array-tutorial/blob/main/"
+          referenced = set()
+          for site_dir in ("site", "site_en"):
+              for html_file in sorted((root / site_dir).rglob("*.html")):
+                  txt = html_file.read_text("utf-8")
+                  for href in re.findall(r'href="([^"]+)"', txt):
+                      rel = ""
+                      if href.startswith(gh_prefix) and re.search(r'\.py(?:#|$)', href, re.I):
+                          rel = href[len(gh_prefix):].split("#")[0]
+                      elif re.match(r'^(?:\.\./)+(?:codes|scripts|micro_toys)/[^\s#?]+\.py$', href, re.I):
+                          rel = re.sub(r'^(?:\.\./)+', '', href)
+                      if rel and rel.startswith(("codes/", "scripts/")):
+                          referenced.add(rel)
+          copied = 0
+          for rel in sorted(referenced):
+              src = root / rel
+              if src.is_file():
+                  out = dest / rel
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src, out)
+                  copied += 1
+          print(f"Staged {copied} referenced Python source files for inline [View Source] drawer")
+          PY
           cat > _pages/index.html <<'HTML'
           <!doctype html>
           <html lang="zh-CN">
@@ -113,10 +189,10 @@ jobs:
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <meta http-equiv="refresh" content="0; url=./site/">
             <link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site/">
-            <title>麦克风阵列信号处理 · 从入门到工业实践</title>
-            <meta name="description" content="中英双语开源教材《麦克风阵列信号处理：从入门到工业实践》，涵盖数学基础、声源定位、波束形成、回声消除、去混响、语音分离、追踪、实时工程、交互实验与真实音频听诊室。">
-            <meta property="og:title" content="麦克风阵列信号处理 · 从入门到工业实践">
-            <meta property="og:description" content="中英双语开源教材与在线交互课程站：完整推导、可复算算例、浏览器声学实验室与真实音频听诊室。">
+            <title>麦克风阵列信号处理 2.0 · 从入门到工业实践</title>
+            <meta name="description" content="中英双语开源教材《麦克风阵列信号处理：从入门到工业实践》（2.0 四层架构），含 16 章正文与 3 篇附录、220+220 双语插图、360 题独立题解卷、7 个浏览器交互声学实验室、12 个纯 NumPy 微玩具、真实音频听诊室及便携三卷精装 PDF。">
+            <meta property="og:title" content="麦克风阵列信号处理 2.0 · 从入门到工业实践">
+            <meta property="og:description" content="中英双语开源教材 2.0：四层架构、7 个交互声学实验室、12 个纯 NumPy 微玩具、360 题独立题解卷与便携三卷精装 PDF。">
             <meta property="og:url" content="https://nanless.github.io/microphone-array-tutorial/site/">
             <meta property="og:type" content="website">
             <style>
@@ -135,7 +211,7 @@ jobs:
           </head>
           <body>
             <main>
-              <p>正在跳转至中文课程站……</p>
+              <p>正在跳转至中文课程站（2.0 四层架构 · 7 交互实验室 · 12 微玩具 · 三卷精装）……</p>
               <nav class="links" aria-label="Course edition links">
                 <a href="./site/">进入中文课程站</a>
                 <a href="./site_en/" lang="en">Enter English Course</a>
@@ -152,10 +228,10 @@ jobs:
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <meta http-equiv="refresh" content="0; url=../site_en/">
             <link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site_en/">
-            <title>Microphone Array Signal Processing · English Edition</title>
-            <meta name="description" content="Bilingual open-source textbook Microphone Array Signal Processing: From Foundations to Industrial Practice, covering DOA, beamforming, AEC, WPE dereverberation, speech separation, tracking, real-time systems, interactive labs, and real-audio listening clinic.">
-            <meta property="og:title" content="Microphone Array Signal Processing · English Edition">
-            <meta property="og:description" content="Open-source bilingual textbook and interactive course website with full derivations, verifiable examples, browser acoustic labs, and real-audio listening clinic.">
+            <title>Microphone Array Signal Processing 2.0 · English Edition</title>
+            <meta name="description" content="Bilingual open-source textbook Microphone Array Signal Processing 2.0: four-layer architecture with 16 chapters, 3 appendices, 220+220 bilingual figures, 360 standalone exercise solutions, 7 interactive browser acoustic labs, 12 pure-NumPy micro-toys, real-audio clinic, and 3-volume portable print PDFs.">
+            <meta property="og:title" content="Microphone Array Signal Processing 2.0 · English Edition">
+            <meta property="og:description" content="Open-source bilingual textbook 2.0: four-layer architecture, 7 interactive acoustic labs, 12 pure-NumPy micro-toys, 360 exercise solutions, and 3-volume portable PDFs.">
             <meta property="og:url" content="https://nanless.github.io/microphone-array-tutorial/site_en/">
             <meta property="og:type" content="website">
             <style>
@@ -174,7 +250,7 @@ jobs:
           </head>
           <body>
             <main>
-              <p>Redirecting to the English course edition…</p>
+              <p>Redirecting to the English course edition (2.0 four-layer architecture · 7 interactive labs · 12 micro-toys · 3-volume PDFs)…</p>
               <nav class="links" aria-label="Course edition links">
                 <a href="../site_en/">Enter English Course Website</a>
                 <a href="../site/" lang="zh-CN">进入中文课程站</a>
@@ -189,8 +265,8 @@ jobs:
           <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
-            <title>404 · 页面未找到 / Page Not Found — 麦克风阵列信号处理</title>
-            <meta name="description" content="您访问的页面不存在。请选择中文课程站、英文课程站、交互声学实验室或 GitHub 仓库入口。">
+            <title>404 · 页面未找到 / Page Not Found — 麦克风阵列信号处理 2.0</title>
+            <meta name="description" content="您访问的页面不存在。请选择中文课程站、英文课程站、7 个交互声学实验室、12 个纯 NumPy 微玩具或三卷精装 PDF 下载入口。">
             <style>
               :root { color-scheme: light dark; }
               body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
@@ -213,24 +289,28 @@ jobs:
           <body>
             <main>
               <h1>404 · 页面未找到 / Page Not Found</h1>
-              <p>您请求的课程页面可能已移动或链接有误，请从以下入口继续浏览。</p>
-              <p lang="en">The requested page could not be found. Choose a destination below to continue reading.</p>
+              <p>您请求的课程页面可能已移动或链接有误，请从以下 2.0 课程入口继续浏览。</p>
+              <p lang="en">The requested page could not be found. Choose a 2.0 destination below to continue reading.</p>
               <nav class="grid" aria-label="Navigation links">
                 <a class="card" href="/microphone-array-tutorial/site/">
                   中文课程站
-                  <span>进入完整中文在线教材与目录</span>
+                  <span>四层架构正文、360 题独立题解与三卷精装 PDF</span>
                 </a>
                 <a class="card" href="/microphone-array-tutorial/site_en/" lang="en">
                   English Edition
-                  <span>Open the full English online textbook</span>
+                  <span>Four-layer textbook, 360 solutions &amp; 3-volume PDFs</span>
                 </a>
                 <a class="card" href="/microphone-array-tutorial/site/#course-labs">
-                  交互声学实验室
-                  <span lang="en">Interactive Acoustic Labs</span>
+                  7 个交互声学实验室
+                  <span lang="en">7 Interactive Acoustic Labs</span>
+                </a>
+                <a class="card" href="/microphone-array-tutorial/site/micro_toys/index.html">
+                  12 个纯 NumPy 微玩具
+                  <span lang="en">12 Pure-NumPy Micro-Toys</span>
                 </a>
                 <a class="card" href="https://github.com/nanless/microphone-array-tutorial">
                   GitHub 仓库
-                  <span lang="en">Source code, PDFs &amp; issue tracker</span>
+                  <span lang="en">Source code, 3-volume PDFs &amp; issue tracker</span>
                 </a>
               </nav>
             </main>

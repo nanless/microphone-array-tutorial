@@ -47,7 +47,7 @@ jobs:
           python scripts/course_home_en/export_portable.py --check
           python scripts/make_real_audio_clinic.py --check
           python scripts/frontend_check.py --ci --require-all
-          python scripts/style_lint.py --strict --layer1-audit
-          python scripts/style_lint.py --en --strict --layer1-audit
-      - name: Check bilingual publications, 35 numeric reports, asset identities, and selected tests
+          python scripts/style_lint.py --strict
+          python scripts/style_lint.py --en --strict
+      - name: Check bilingual v2.0 publications, 8 PDFs, 35 numeric reports, asset identities, and mandatory v2.0 + portable tests
         run: python scripts/run_portable_ci.py

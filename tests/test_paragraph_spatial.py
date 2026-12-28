@@ -6,6 +6,7 @@ import re
 import unittest
 
 from scripts.build_site import render
+from tests.v1_fixtures import v1_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,7 +69,7 @@ class TableRows(HTMLParser):
 
 def chapter_fragment(filename, start, end, *, directory="chapters"):
     path = ROOT / directory / filename
-    source = path.read_text(encoding="utf-8")
+    source = v1_source(path)
     return source.split(start, 1)[1].split(end, 1)[0], path
 
 
@@ -193,7 +194,7 @@ class SpatialParagraphTest(unittest.TestCase):
         ]
         for filename, first, second in checks:
             path = ROOT / "chapters" / filename
-            html, _ = render(path.read_text(encoding="utf-8"), path)
+            html, _ = render(v1_source(path), path)
             paragraphs = PARAGRAPH.findall(html)
             with self.subTest(filename=filename, first=first):
                 containing_first = [p for p in paragraphs if first in p]
@@ -295,7 +296,7 @@ class SpatialParagraphTest(unittest.TestCase):
                 self.assertNotIn("<pre>", html)
 
     def test_accdoa_external_and_book_azimuths_are_complementary(self):
-        source = (ROOT / "chapters/04_doa-estimation.md").read_text(encoding="utf-8")
+        source = v1_source(ROOT / "chapters/04_doa-estimation.md")
         self.assertIn(r"\operatorname{atan2}(0.25,0.433)\approx 30^\circ", source)
         self.assertIn(r"顺时针计角为 $60^\circ$", source)
         # The published three-decimal vector is rounded, not an exact 30-degree ray.

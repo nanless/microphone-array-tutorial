@@ -245,7 +245,7 @@ class ResearchBuildTest(unittest.TestCase):
 
     def test_explicit_page_map_has_21_tutorial_8_legacy_and_7_research_pages(self):
         paths = list(build_site.source_outputs().values())
-        self.assertEqual(len(paths), 36)
+        self.assertEqual(len(paths), 64)
         self.assertEqual(sum(path.startswith("research/") for path in paths), 7)
         self.assertTrue({"00a_quickstart.html", "00_math-foundations.html", "14_acoustic-imaging.html",
                          "15_distributed-enhancement.html", "12_appendix-symbols-math.html",
@@ -526,7 +526,7 @@ class ResearchBuildTest(unittest.TestCase):
                 parser = Links()
                 parser.feed(path.read_text(encoding="utf-8"))
                 pages[path.resolve()] = parser
-            self.assertEqual(len(pages), 36)
+            self.assertEqual(len(pages), 64)
             home = pages[(output / "index.html").resolve()]
             case_audio = {src for src in home.audio if src.startswith("../assets/readme/cases/locata/")}
             self.assertEqual(case_audio, {f"../assets/readme/cases/locata/{name}" for name in

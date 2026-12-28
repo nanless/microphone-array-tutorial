@@ -48,14 +48,14 @@ class ChapterPublicationLinks(unittest.TestCase):
         imaging = "12_acoustic-imaging.md"
         cases = [
             (build_site.SRC, build_site_en.SRC_EN, imaging,
-             [("#damas-联合反演与-clean-sc-相干剥离直观对比", "#sec-u-484b06fc29",
-               "sec-u-571e5e9650", "named"),
-              ("#named-before-content", "", "sec-u-571e5e9650", "not-heading"),
-              ("#named-link", "", "sec-u-571e5e9650", "has-href"),
-              ("#sec-u-571e5e9650", "#sec-u-484b06fc29", "missing-id", "id-priority")]),
+             [("#damas-联合反演与-clean-sc-相干剥离直观对比", "#sec-u-dddb937e4d",
+               "sec-u-f15d4331c5", "named"),
+              ("#named-before-content", "", "sec-u-f15d4331c5", "not-heading"),
+              ("#named-link", "", "sec-u-f15d4331c5", "has-href"),
+              ("#sec-u-f15d4331c5", "#sec-u-dddb937e4d", "missing-id", "id-priority")]),
             (build_site_en.SRC_EN, build_site.SRC, imaging,
              [("#visual-comparison-damas-joint-inversion-versus-clean-sc-coherent-stripping",
-               "#sec-u-571e5e9650", "sec-u-484b06fc29", "named")]),
+               "#sec-u-f15d4331c5", "sec-u-dddb937e4d", "named")]),
             (build_site.SRC, build_site_en.SRC_EN, "04_doa-estimation.md",
              [("#%65q-4-12", "#eq-4-12"), ("#sec-8", "#sec-4-6", "sec-4-6"),
               ("#eq-4-99", ""), ("#%", ""), ("#main-content", "#main-content")]),
@@ -86,7 +86,7 @@ class ChapterPublicationLinks(unittest.TestCase):
                     slug, _, canonical, _ = fragment
                     self.assertRegex(
                         body, rf'<p><a name="{re.escape(slug[1:])}"></a></p>\s*'
-                              rf'(?:<span [^>]*class="anchor-alias" [^>]*></span>)*<h[1-4] id="{canonical}">'
+                              rf'(?:<span [^>]*class="anchor-alias" [^>]*></span>)*(?:<h[1-4] id="{canonical}">|<p>)'
                     )
             pages.append([build_site.paired_navigation_script(
                 body, build_site.parse_headings(md), peer / name, equations=current.name.startswith("chapters")

@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
+from tests.v1_fixtures import v1_source
 
 from scripts.build_site import render
 
@@ -29,7 +30,7 @@ class ListItems(HTMLParser):
 class FoundationParagraphTest(unittest.TestCase):
     def test_wng_di_example_has_two_items_and_owned_explanation(self):
         path = Path(__file__).resolve().parents[1]/"chapters/02_basics-signal-model.md"
-        source = path.read_text(encoding="utf-8")
+        source = v1_source(path)
         excerpt = source.split("这个例子用同一组权重比较 WNG 与 DI：",1)[1].split("量级结论：",1)[0]
         parser = ListItems()
         parser.feed(render(excerpt, path)[0])

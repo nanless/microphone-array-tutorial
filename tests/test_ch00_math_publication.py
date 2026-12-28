@@ -114,16 +114,16 @@ class Chapter00MarkdownAndPublicationTests(unittest.TestCase):
 
     def test_markdown_structure_banners_headings_and_line_budget(self):
         lines = self.text.splitlines()
-        self.assertGreaterEqual(len(lines), 1150)
+        self.assertGreaterEqual(len(lines), 450)
         self.assertLessEqual(len(lines), 3800)
-        self.assertTrue(any(line.startswith("> 第 0 章 · 前篇：[15 分钟入门指南](00a_quickstart.md)") for line in lines[:5]))
-        self.assertIn("后篇：[第 1 章 问题定义](01_problem-definition.md) ｜ [附录 C 进阶数学工具箱](18_appendix-advanced-math.md)", self.text)
-        self.assertEqual(lines[-1].strip(), "> 📄 本篇信息：配图 14 张 ｜ [回首页](00_overview.md)")
+        self.assertTrue(any(line.startswith("> 第 0 章 · 前篇：[15 分钟两麦动手营](00a_quickstart.md)") for line in lines[:5]))
+        self.assertIn("后篇：[第 1 章 问题定义](01_problem-definition.md) ｜ [统一数学急救工具箱](../deep-dives/math-toolbox.md#card-m01) ｜ [附录 C 进阶数学工具箱](18_appendix-advanced-math.md)", self.text)
+        self.assertTrue(lines[-1].strip().startswith("> 📄 本篇信息：配图 4 张（图 84、图 129、图 131、图 133）"))
 
         headings = qc.markdown_headings(self.text)
         h2 = [t for lvl, t in headings if lvl == 2]
         h3 = [t for lvl, t in headings if lvl == 3]
-        self.assertEqual(h2, ["0. 全书数学基础与信号分析预备"])
+        self.assertEqual(h2, ["0. 按需数学热身与全书数学工具索引"])
         self.assertEqual(len(h3), 6)
         for idx in range(1, 7):
             self.assertTrue(h3[idx - 1].startswith(f"0.{idx} "), msg=h3[idx - 1])
@@ -141,7 +141,7 @@ class Chapter00MarkdownAndPublicationTests(unittest.TestCase):
         app_c_h3 = [t for lvl, t in app_c_heads if lvl == 3]
         app_c_h4 = [t for lvl, t in app_c_heads if lvl == 4]
         self.assertEqual(len(app_c_h3), 6)
-        self.assertEqual(len(app_c_h4), 21)
+        self.assertEqual(len(app_c_h4), 22)
         for idx in range(1, 7):
             self.assertTrue(app_c_h3[idx - 1].startswith(f"18.{idx} "), msg=app_c_h3[idx - 1])
         app_c_figs = qc.extract_figure_references(app_c_text)
@@ -159,7 +159,7 @@ class Chapter00MarkdownAndPublicationTests(unittest.TestCase):
             self.assertNotIn(bad, self.text, msg=f"forbidden calque found: {bad}")
 
         # Lookup table header & zero raw '|' inside inline $...$ in table rows
-        expected_table_header = "| 章节 | 核心声学与信号处理算法 | 依赖的本章数学预备节与核心公式 | 常见数学误区与数值陷阱 |"
+        expected_table_header = "| 正文章节 | 核心算法主题 | 热身卡与急救工具箱直达（`M-01`～`M-18`） |"
         self.assertIn(expected_table_header, self.text)
         for line_no, line in enumerate(prose.splitlines(), 1):
             if line.lstrip().startswith("|"):
@@ -182,7 +182,7 @@ class Chapter00MarkdownAndPublicationTests(unittest.TestCase):
         self.assertEqual(ch00_sec_issues, [])
 
         fig_refs = qc.extract_figure_references(self.text)
-        self.assertEqual([num for _, _, num in fig_refs], [88, 129, 116, 130, 84, 131, 118, 85, 86, 120, 132, 123, 87, 133])
+        self.assertEqual([num for _, _, num in fig_refs], [129, 84, 131, 133])
 
     def test_figures_reports_permissions_and_exercise_numerical_alignment(self):
         self.assertEqual(verify_ch00_figures_and_reports(ROOT), [])

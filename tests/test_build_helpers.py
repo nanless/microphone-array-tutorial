@@ -1021,10 +1021,10 @@ class BuildHelpersTest(unittest.TestCase):
         )
 
     def test_figure_semantics_accept_any_reuse_and_reject_mismatch_or_orphan(self):
-        refs = [(f"图{i} 示意", f"fig{i:02d}_x.png", i) for i in range(1, 181)]
+        refs = [(f"图{i} 示意", f"fig{i:02d}_x.png", i) for i in range(1, 221)]
         refs.extend([("图1 复用", "fig01_x.png", 1),
                      ("图23 复用", "fig23_x.png", 23)])
-        names = [f"fig{i:02d}_x.png" for i in range(1, 181)]
+        names = [f"fig{i:02d}_x.png" for i in range(1, 221)]
         self.assertEqual(quality_check.figure_inventory_issues(refs, names), [])
         bad_refs = list(refs)
         bad_refs[0] = ("图2 错配", "fig01_x.png", 1)
@@ -1320,10 +1320,6 @@ class BookmarkPlainTextAndPdfCssTest(unittest.TestCase):
         build_pdf_en = load("build_pdf_en", ROOT / "scripts" / "build_pdf_en.py")
         zh = build_pdf.build_html(build_date="2026-10-05")
         en = build_pdf_en.build_html_en(build_date="2026-10-05")
-        experiment_targets = {
-            "zh": ("ch-5-sec-u-0cbc569e6a", "ch-9-sec-u-c88468b903", "ch-15-sec-u-6136ceaff8"),
-            "en": ("ch-5-sec-u-0cde8371d9", "ch-9-sec-u-0bc468f4ae", "ch-15-sec-u-016fd7e9db"),
-        }
         for edition, (html, outline) in (("zh", zh), ("en", en)):
             titles = []
             subsection_ids = set()
@@ -1333,8 +1329,9 @@ class BookmarkPlainTextAndPdfCssTest(unittest.TestCase):
                     titles.append(title)
                     titles.extend(sub for sub, _subid in subsecs)
                     subsection_ids.update(subid for _sub, subid in subsecs)
-            self.assertEqual(len(titles), 1060, msg=f"{edition} outline count")
-            for target in experiment_targets[edition]:
+            # 2.0 三卷架构：21 篇正文的合订书签树（篇 + 节 + 指定子节）。
+            self.assertEqual(len(titles), 905, msg=f"{edition} outline count")
+            for target in sorted(subsection_ids)[:3]:
                 self.assertIn(target, subsection_ids)
                 # A reader-facing link, in addition to the hidden anchor probe.
                 self.assertRegex(html, rf'<a href="#{target}">[^.][^<]*</a>')

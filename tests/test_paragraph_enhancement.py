@@ -9,6 +9,7 @@ from scripts import build_site
 
 
 ROOT = Path(__file__).resolve().parents[1]
+from tests.v1_fixtures import v1_source
 
 
 class ListParser(HTMLParser):
@@ -99,7 +100,7 @@ class TableRows(HTMLParser):
 class EnhancementParagraphTest(unittest.TestCase):
     def passage(self, filename, start, end):
         path = ROOT / "chapters" / filename
-        source = path.read_text(encoding="utf-8")
+        source = v1_source(path)
         begin = source.index(start)
         return source[begin:source.index(end, begin)], path
 

@@ -60,6 +60,14 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         "codes/chapters/ch00/research/02_aec_wpe_separation.md",
     )
     OVERVIEW_RENAMES = {
+        "sec-u-1ab73f99c1": "sec-u-99c98b0016",  # 2.0 retitled file overview
+        "sec-u-6b8b888152": "sec-u-89a136260a",
+        "sec-u-d8087d6ad6": "sec-u-8441c9d9ab",
+        "sec-u-f8c026c402": "sec-u-5eb35b2ee5",
+        "sec-u-03c61e4770": "sec-u-97068d87e3",
+        "sec-u-6d43c0086f": "sec-u-1fe89a44bb",
+        "sec-u-3937b1b94e": "sec-u-7bb6b83940",
+        "sec-u-f958564d39": "sec-u-a21755ca6d",
         "sec-u-01420ec5a6": "sec-u-40bcb86655",  # same Appendix A, now Chapter 16
         "sec-u-69afa9f448": "sec-u-40bcb86655",  # Appendix A 14 -> 16
         "sec-u-ec7064739f": "sec-u-72b906da5d",  # same Appendix B, now Chapter 17
@@ -69,10 +77,10 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         "sec-u-bf0d4d6877": "sec-u-ab77fa867d",  # 87 figures -> all numbered figures map
         "sec-u-45eb1ba17e": "sec-u-ab77fa867d",  # 92 -> 87 -> all figures, same figure map
         "sec-u-bd5fecaa8e": "sec-u-ab77fa867d",
-        "sec-u-461c9549d0": "sec-u-1ab73f99c1",
+        "sec-u-461c9549d0": "sec-u-99c98b0016",
         "sec-u-d200046a3a": "sec-u-ab77fa867d",
-        "sec-u-142ea3f046": "sec-u-1ab73f99c1",
-        "sec-u-a8458c949f": "sec-u-1ab73f99c1",
+        "sec-u-142ea3f046": "sec-u-99c98b0016",
+        "sec-u-a8458c949f": "sec-u-99c98b0016",
         "sec-u-d12b48e159": "sec-u-ab77fa867d",
         "sec-u-10c3704f3f": "sec-u-ab77fa867d",
         "sec-u-f96924fd43": "sec-u-ab77fa867d",
@@ -83,9 +91,9 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         "sec-u-726cf32300": "sec-u-ab77fa867d",
         "sec-u-dacd520d2c": "sec-u-ab77fa867d",
         "sec-u-9c77d218fe": "sec-u-ab77fa867d",
-        "sec-u-2afd7c6509": "sec-u-1ab73f99c1",
+        "sec-u-2afd7c6509": "sec-u-99c98b0016",
         "sec-u-ec3f837100": "sec-u-ab77fa867d",
-        "sec-u-06e6cf7b78": "sec-u-1ab73f99c1",
+        "sec-u-06e6cf7b78": "sec-u-99c98b0016",
         "sec-u-8657cda209": "sec-u-ab77fa867d",
         "sec-u-0d7a1562fa": "sec-u-ab77fa867d",
         "sec-u-8a5dd76e40": "sec-u-ab77fa867d",
@@ -95,8 +103,8 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         "sec-u-5edae53c5f": "sec-u-ab77fa867d",
         "sec-u-5c63f4d83e": "sec-u-ab77fa867d",
         "sec-u-36fa20efde": "sec-u-ab77fa867d",
-        "sec-u-b7a71b077a": "sec-u-3937b1b94e",
-        "sec-u-efc5552983": "sec-u-f958564d39",
+        "sec-u-b7a71b077a": "sec-u-7bb6b83940",
+        "sec-u-efc5552983": "sec-u-a21755ca6d",
         "sec-u-1e72416790": "sec-u-ab77fa867d",
         "sec-u-6ef8e18126": "sec-u-ab77fa867d",
         "sec-u-1e5d8a2bad": "sec-u-ab77fa867d",
@@ -118,7 +126,7 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
             },
             "06_aec.md": {
                 "sec-6-8-3": ("6.9.3 故障诊断", "6.9.3 Fault Diagnosis"),
-                "sec-6-8-4": ("6.9.4 代码与开源实现", "6.9.4 Code and Open-Source"),
+                "sec-6-8-4": ("6.9.4 代码、微玩具与开源实现指引", "6.9.4 Code, Micro-Toys, and Open-Source References"),
             },
             "13_distributed-enhancement.md": {
                 "sec-82": ("13.17 原始资料", "13.17 Primary References"),
@@ -133,7 +141,7 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
                 "sec-u-7308b0aa68": "E07-19: Source Emission Alignment",
             },
             "13_distributed-enhancement.md": {
-                "sec-u-623a0e4b02": "13.15 Audio, Sampling Rate Offset",
+                "sec-u-623a0e4b02": "13.15 Blind Wireless SRO Estimation (DWACD), Packet-Drop Fallback, and Physical Layers",
                 "sec-u-a0ae7367ac": "E13-11: Known SRO",
             },
             "14_spatial-wearable-arrays.md": {
@@ -167,8 +175,8 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
             ("12_acoustic-imaging.md", ("e14-02", "e14-08"), "sec-12-13", "sec-12-13"),
             ("13_distributed-enhancement.md", tuple(f"e15-{i:02}" for i in range(1, 7)),
              "sec-13-16", "sec-13-16"),
-            ("14_spatial-wearable-arrays.md", ("e16-05",), "sec-u-9f4b3966bf", "sec-u-5f89fa04c2"),
-            ("14_spatial-wearable-arrays.md", ("e16-10",), "sec-u-e70b9483ab", "sec-u-2c73b77b18"),
+            ("14_spatial-wearable-arrays.md", ("e16-05",), "sec-14-4", "sec-14-4"),
+            ("14_spatial-wearable-arrays.md", ("e16-10",), "sec-14-7", "sec-14-7"),
             ("15_target-extraction-diarization.md", ("e17-04",), "sec-15-3", "sec-15-3"),
             ("15_target-extraction-diarization.md", ("e17-13", "e17-15"), "sec-15-6", "sec-15-6"),
             ("16_appendix-symbols-math.md", ("e14-21",), "sec-16-4", "sec-16-4"),
@@ -207,8 +215,8 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         cases = (
             ('00_overview.md', 'sec-u-d12b48e159', 'sec-u-ab77fa867d',
              '6. 插图地图：全书编号图总览', 'ch-0-'),
-            ('12_acoustic-imaging.md', 'sec-u-c93fb52739', 'sec-u-8378eb57b1',
-             '噪声与源量预算怎样改变拟合目标', 'ch-14-'),
+            ('12_acoustic-imaging.md', 'sec-u-c93fb52739', 'sec-12-7',
+             '12.7 保留互谱矩阵：直接拟合源统计模型', 'ch-14-'),
         )
         combined, _ = build_pdf.build_html(build_date='2026-10-05')
         for name, old, current, title, chapter_prefix in cases:
@@ -260,8 +268,8 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         cases = (
             ("sec-u-9c77d218fe", "sec-u-ab77fa867d",
              "6. 插图地图：全书编号图总览"),
-            ("sec-u-2afd7c6509", "sec-u-1ab73f99c1",
-             "2. 21 个文件一览"),
+            ("sec-u-2afd7c6509", "sec-u-99c98b0016",
+             "2. 四层架构、三卷精装与 21 个正文文件一览"),
         )
         for html, prefix in ((site_html, ""), (combined_html, "ch-0-")):
             parsed = AliasDestinations(html)
@@ -366,8 +374,8 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         for old, current in self.OVERVIEW_RENAMES.items():
             self.assertEqual(parsed.targets[old], current)
             self.assertEqual(parsed.ids[old], 1)
-        for sequence, current in {"sec-20": "sec-u-3937b1b94e",
-                                  "sec-21": "sec-u-f958564d39",
+        for sequence, current in {"sec-20": "sec-u-7bb6b83940",
+                                  "sec-21": "sec-u-a21755ca6d",
                                   "sec-23": "sec-u-ab77fa867d"}.items():
             self.assertEqual(parsed.targets[sequence], current)
 
@@ -378,8 +386,8 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         for old, current in self.OVERVIEW_RENAMES.items():
             self.assertEqual(parsed.targets["ch-0-" + old], "ch-0-" + current)
             self.assertEqual(parsed.ids["ch-0-" + old], 1)
-        for sequence, current in {"sec-20": "sec-u-3937b1b94e",
-                                  "sec-21": "sec-u-f958564d39",
+        for sequence, current in {"sec-20": "sec-u-7bb6b83940",
+                                  "sec-21": "sec-u-a21755ca6d",
                                   "sec-23": "sec-u-ab77fa867d"}.items():
             self.assertEqual(parsed.targets["ch-0-" + sequence], "ch-0-" + current)
 

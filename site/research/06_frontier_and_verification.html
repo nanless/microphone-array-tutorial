@@ -3,7 +3,7 @@
 <meta name="description" content="第 0 章核验与第 12–15 章前沿源码：本手册集中收录教程两端最容易引发跨库偏差的工程契约：第一部分梳理第 0 章与附录 A 的底层数值核验陷阱（复共轭、厄米强制、rfft 能量缩放、对数域防下溢、条件数与角卷绕），第二至五部分完整覆…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 0 章核验与第 12–15 章前沿源码 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="bbe3337e3ff2"><style>
+<meta name="source-digest" content="881463d6953f"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -918,7 +918,7 @@ $$</p>
 <td><strong>通道排列</strong></td>
 <td>ACN：$\mathrm{ACN} = n^2 + n + m$（一阶为 <code>W, Y, Z, X</code>）</td>
 <td><code>W, X, Y, Z</code>; <code>R, S, T, U, V</code>; <code>...</code></td>
-<td><strong>FuMa 仅定义至 3 阶</strong>（0–15 通道），4 阶及以上不可用 FuMa</td>
+<td><strong>FuMa 仅定义至 3 阶</strong>（0–15 通道），$N_{\mathrm{sh}} \ge 4$ 不可用 FuMa</td>
 </tr>
 <tr>
 <td><strong>归一化</strong></td>
@@ -940,7 +940,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>以最常见的一阶全景声（FOA，$N=1$）为例，ACN/SN3D、ACN/N3D 与 FuMa/maxN 之间的四通道映射与缩放因子如下：</p>
+<p>以最常见的一阶全景声（FOA，$N_{\mathrm{sh}}=1$）为例，ACN/SN3D、ACN/N3D 与 FuMa/maxN 之间的四通道映射与缩放因子如下：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（球谐阶次 / 物理空间基）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1187,7 +1187,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>MeetEval 评分接口与口径对照表</strong>（来自 <code>meeteval/der/api.py</code> 与 <code>meeteval/wer/api.py</code>）：</p>
+<p><strong>MeetEval 评分接口与口径对照表</strong>（来自 <code>meeteval/der/api.py</code> 与 <code>meeteval/wer/api.py</code>，全书多人 WER 规范定义统一见<a href="../10_engineering-practice.html#sec-10-5">第 10 章 §10.5 式 (10-21)</a>）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（指标 / MeetEval 入口函数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>

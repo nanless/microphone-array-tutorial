@@ -3,7 +3,7 @@
 <meta name="description" content="Ch. 0 Verification &amp; Ch. 12–15 Frontier Sources: This manual brings together the two ends of the book where silent cross-library discrepancies cause the most…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Ch. 0 Verification & Ch. 12–15 Frontier Sources · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="84afcc73312c"><style>
+<meta name="source-digest" content="9f228151165e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -918,7 +918,7 @@ $$</p>
 <td><strong>Channel ordering</strong></td>
 <td>ACN: $\mathrm{ACN} = n^2 + n + m$ (1st order <code>W, Y, Z, X</code>)</td>
 <td><code>W, X, Y, Z</code>; <code>R, S, T, U, V</code>; <code>...</code></td>
-<td><strong>FuMa is defined only up to 3rd order</strong> (ch 0–15); invalid for $N \ge 4$</td>
+<td><strong>FuMa is defined only up to 3rd order</strong> (ch 0–15); invalid for $N_{\mathrm{sh}} \ge 4$</td>
 </tr>
 <tr>
 <td><strong>Normalization</strong></td>
@@ -940,7 +940,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>First-Order Ambisonics (FOA, $N=1$) channel mapping and exact scaling factors across ACN/SN3D, ACN/N3D, and FuMa/<code>maxN</code>:</p>
+<p>First-Order Ambisonics (FOA, $N_{\mathrm{sh}}=1$) channel mapping and exact scaling factors across ACN/SN3D, ACN/N3D, and FuMa/<code>maxN</code>:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (SH Degree / Physical Spatial Basis)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1187,7 +1187,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>MeetEval metric and protocol contract table</strong> (verified from <code>meeteval/der/api.py</code> and <code>meeteval/wer/api.py</code>):</p>
+<p><strong>MeetEval metric and protocol contract table</strong> (verified from <code>meeteval/der/api.py</code> and <code>meeteval/wer/api.py</code>; canonical multi-talker WER definitions live in <a href="../10_engineering-practice.html#sec-10-5">Chapter 10 §10.5 Eq. (10-21)</a>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Metric / MeetEval Function)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>

@@ -232,6 +232,12 @@ SITE_ASSET_FILES = ("style.css", "app.js", "search.js", "glossary.js", "audio_co
 LAB_ROOT = ROOT / "assets" / "readme" / "lab"
 LOCATA_AUDIO_ROOT = ROOT / "assets" / "readme" / "cases" / "locata"
 CLINIC_AUDIO_ROOT = ROOT / "assets" / "real_audio_clinic"
+SOLUTIONS_ROOT = ROOT / "solutions"
+SOLUTIONS_EN_ROOT = ROOT / "solutions_en"
+DEEP_DIVES_ROOT = ROOT / "deep-dives"
+DEEP_DIVES_EN_ROOT = ROOT / "deep-dives_en"
+ECOSYSTEM_ROOT = ROOT / "ecosystem"
+MICRO_TOYS_ROOT = ROOT / "micro_toys"
 RESEARCH = [
     ("README.md", "源码研究导读"),
     ("01_spatial_and_tracking.md", "空间处理与追踪源码研究"),
@@ -241,6 +247,86 @@ RESEARCH = [
     ("05_exercises_and_audio.md", "章节代码练习与音频实验"),
     ("06_frontier_and_verification.md", "第 0 章核验与第 12–15 章前沿源码"),
 ]
+SOLUTIONS_EXERCISE_LABELS_ZH = [
+    ("ch00", "第 0 章 · 数学基础习题全解"),
+    ("ch01", "第 1 章 · 问题定义习题全解"),
+    ("ch02", "第 2 章 · 信号模型习题全解"),
+    ("ch03", "第 3 章 · 阵列几何习题全解"),
+    ("ch04", "第 4 章 · 声源定位习题全解"),
+    ("ch05", "第 5 章 · 波束形成习题全解"),
+    ("ch06", "第 6 章 · 回声消除习题全解"),
+    ("ch07", "第 7 章 · 去混响习题全解"),
+    ("ch08", "第 8 章 · 语音分离习题全解"),
+    ("ch09", "第 9 章 · 声源追踪习题全解"),
+    ("ch10", "第 10 章 · 工程实践习题全解"),
+    ("ch11", "第 11 章 · 系统选型习题全解"),
+    ("ch12", "第 12 章 · 声学成像习题全解"),
+    ("ch13", "第 13 章 · 分布式阵列习题全解"),
+    ("ch14", "第 14 章 · 空间可穿戴习题全解"),
+    ("ch15", "第 15 章 · 目标提取与日志习题全解"),
+    ("ch16", "第 16 章 · 附录 A 习题全解"),
+    ("ch17", "第 17 章 · 附录 B 习题全解"),
+]
+SOLUTIONS_EXERCISE_LABELS_EN = [
+    ("ch00", "Chapter 0 · Math Foundations Solutions"),
+    ("ch01", "Chapter 1 · Problem Definition Solutions"),
+    ("ch02", "Chapter 2 · Signal Model Solutions"),
+    ("ch03", "Chapter 3 · Array Geometry Solutions"),
+    ("ch04", "Chapter 4 · DOA Estimation Solutions"),
+    ("ch05", "Chapter 5 · Beamforming Solutions"),
+    ("ch06", "Chapter 6 · AEC Solutions"),
+    ("ch07", "Chapter 7 · WPE Dereverberation Solutions"),
+    ("ch08", "Chapter 8 · Speech Separation Solutions"),
+    ("ch09", "Chapter 9 · Source Tracking Solutions"),
+    ("ch10", "Chapter 10 · Engineering Practice Solutions"),
+    ("ch11", "Chapter 11 · Selection Guide Solutions"),
+    ("ch12", "Chapter 12 · Acoustic Imaging Solutions"),
+    ("ch13", "Chapter 13 · Distributed Arrays Solutions"),
+    ("ch14", "Chapter 14 · Spatial & Wearable Solutions"),
+    ("ch15", "Chapter 15 · Target Extraction & Diarization Solutions"),
+    ("ch16", "Chapter 16 · Appendix A Solutions"),
+    ("ch17", "Chapter 17 · Appendix B Solutions"),
+]
+COMPANION_PAGES_ZH = [
+    (SOLUTIONS_ROOT / "README.md", "solutions/index.html", "独立题解卷与听感排错速查库", "solutions", SOLUTIONS_ROOT / "README_EN.md"),
+    (SOLUTIONS_ROOT / "cheatsheets" / "symptom_troubleshooting.md", "solutions/cheatsheets/symptom_troubleshooting.html", "听感排错速查卡", "solutions", SOLUTIONS_EN_ROOT / "cheatsheets" / "symptom_troubleshooting.md"),
+    *[
+        (SOLUTIONS_ROOT / "exercises" / f"{code}.md", f"solutions/exercises/{code}.html", label, "solutions", SOLUTIONS_EN_ROOT / "exercises" / f"{code}.md")
+        for code, label in SOLUTIONS_EXERCISE_LABELS_ZH
+    ],
+    (DEEP_DIVES_ROOT / "README.md", "deep-dives/index.html", "进阶深度与数学急救手册总览", "deep-dives", DEEP_DIVES_EN_ROOT / "README.md"),
+    (DEEP_DIVES_ROOT / "math-toolbox.md", "deep-dives/math-toolbox.html", "统一数学急救工具箱", "deep-dives", DEEP_DIVES_EN_ROOT / "math-toolbox.md"),
+    (DEEP_DIVES_ROOT / "aec-advanced-filters.md", "deep-dives/aec-advanced-filters.html", "声学回声消除进阶", "deep-dives", DEEP_DIVES_EN_ROOT / "aec-advanced-filters.md"),
+    (DEEP_DIVES_ROOT / "doa-bf-advanced.md", "deep-dives/doa-bf-advanced.html", "协同阵、宽带/稀疏 DOA、CRLB 与鲁棒波束", "deep-dives", DEEP_DIVES_EN_ROOT / "doa-bf-advanced.md"),
+    (DEEP_DIVES_ROOT / "separation-tracking-advanced.md", "deep-dives/separation-tracking-advanced.html", "去混响、分离与声源追踪进阶", "deep-dives", DEEP_DIVES_EN_ROOT / "separation-tracking-advanced.md"),
+    (ECOSYSTEM_ROOT / "README.md", "ecosystem/index.html", "活体生态年鉴目录", "ecosystem", ECOSYSTEM_ROOT / "README_EN.md"),
+    (ECOSYSTEM_ROOT / "frontiers.md", "ecosystem/frontiers.html", "活体生态年鉴：前沿、硬件 BOM 与标准", "ecosystem", ECOSYSTEM_ROOT / "frontiers_EN.md"),
+    (MICRO_TOYS_ROOT / "README.md", "micro_toys/index.html", "麦克风阵列微玩具（Micro-Toys）", "micro_toys", MICRO_TOYS_ROOT / "README_EN.md"),
+]
+COMPANION_PAGES_EN = [
+    (SOLUTIONS_ROOT / "README_EN.md", "solutions/index.html", "Standalone Solutions & Troubleshooting Library", "solutions", SOLUTIONS_ROOT / "README.md"),
+    (SOLUTIONS_EN_ROOT / "cheatsheets" / "symptom_troubleshooting.md", "solutions/cheatsheets/symptom_troubleshooting.html", "Audio Symptom Troubleshooting Cheatsheet", "solutions", SOLUTIONS_ROOT / "cheatsheets" / "symptom_troubleshooting.md"),
+    *[
+        (SOLUTIONS_EN_ROOT / "exercises" / f"{code}.md", f"solutions/exercises/{code}.html", label, "solutions", SOLUTIONS_ROOT / "exercises" / f"{code}.md")
+        for code, label in SOLUTIONS_EXERCISE_LABELS_EN
+    ],
+    (DEEP_DIVES_EN_ROOT / "README.md", "deep-dives/index.html", "Advanced Deep Dives & Math Toolbox Index", "deep-dives", DEEP_DIVES_ROOT / "README.md"),
+    (DEEP_DIVES_EN_ROOT / "math-toolbox.md", "deep-dives/math-toolbox.html", "Unified Mathematical Toolbox", "deep-dives", DEEP_DIVES_ROOT / "math-toolbox.md"),
+    (DEEP_DIVES_EN_ROOT / "aec-advanced-filters.md", "deep-dives/aec-advanced-filters.html", "Advanced AEC & PBFDKF", "deep-dives", DEEP_DIVES_ROOT / "aec-advanced-filters.md"),
+    (DEEP_DIVES_EN_ROOT / "doa-bf-advanced.md", "deep-dives/doa-bf-advanced.html", "Coarrays, Wideband/Sparse DOA, CRLB & Robust BF", "deep-dives", DEEP_DIVES_ROOT / "doa-bf-advanced.md"),
+    (DEEP_DIVES_EN_ROOT / "separation-tracking-advanced.md", "deep-dives/separation-tracking-advanced.html", "Advanced Dereverberation, Separation & Tracking", "deep-dives", DEEP_DIVES_ROOT / "separation-tracking-advanced.md"),
+    (ECOSYSTEM_ROOT / "README_EN.md", "ecosystem/index.html", "Living Ecosystem Yearbook Index", "ecosystem", ECOSYSTEM_ROOT / "README.md"),
+    (ECOSYSTEM_ROOT / "frontiers_EN.md", "ecosystem/frontiers.html", "Living Ecosystem Yearbook: Frontiers, BOM & Standards", "ecosystem", ECOSYSTEM_ROOT / "frontiers.md"),
+    (MICRO_TOYS_ROOT / "README_EN.md", "micro_toys/index.html", "Microphone Array Micro-Toys", "micro_toys", MICRO_TOYS_ROOT / "README.md"),
+]
+COMPANION_SUBDIRS = (
+    "solutions",
+    "solutions/exercises",
+    "solutions/cheatsheets",
+    "deep-dives",
+    "ecosystem",
+    "micro_toys",
+)
 REPOSITORY_BLOB_BASE = "https://github.com/nanless/microphone-array-tutorial/blob/main/"
 LABEL_BY_FNAME = {f: l for f, l in CHAPTERS}
 LABEL_BY_FNAME[HOME_FNAME] = "🏠 导读与导航（首页）"
@@ -294,6 +380,8 @@ NARROW_TABLE_POLICIES = {
         ("路线", "代表方案", "可检查的内部量", "主要风险", "资源验证"): (52, {1: 8, 2: 11, 3: 13, 4: 11, 5: 9}),
         ("模型", "结构", "可辨识性", "资源关系", "适用条件"): (50, {1: 9, 2: 15, 3: 10, 4: 8, 5: 8}),
         ("抽头点", "位置", "抽头之后的变换", "主要风险", "检查方法"): (48, {1: 7, 2: 8, 3: 13, 4: 9, 5: 11}),
+        ("抽头点", "位置", "后续未包含变换", "主要风险与检查"): (48, {1: 9, 2: 8, 3: 15, 4: 16}),
+        ("#", "测试项", "核心条件与记录", "阈值来源"): (54, {1: 5, 2: 14, 3: 24, 4: 11}),
         ("#", "测试项", "条件", "记录结果", "阈值来源"): (54, {1: 3, 2: 12, 3: 13, 4: 12, 5: 14}),
         ("处理输出", "脉冲测得固定延迟", "[2,3) s 回声功率／对齐后总输出功率", r"[3,4) s $g_\Delta$", r"[3,4) s $E_\Delta$"): (54, {1: 10, 2: 10, 3: 16, 4: 9, 5: 9}),
         ("文件分量", "切换窗 $E$", "稳定窗 $E$", "尾窗 $E$"): (52, {1: 8, 2: 15, 3: 15, 4: 14}),
@@ -728,7 +816,7 @@ window.MathJax = {{loader: {{load: ['[tex]/boldsymbol']}}, tex: {{inlineMath: [[
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录">{toc}</nav></details>
 {body}{pn}
-<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">6 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
+<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><!--MASP_TOC_RAIL--></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>{site_navigation_script}</script>
 <script defer src="assets/i18n_zh.js"></script>
@@ -1548,6 +1636,9 @@ def source_digest():
     paths += [RESEARCH_ROOT / name for name, _ in RESEARCH]
     paths += [SRC_EN / HOME_FNAME] + [SRC_EN / name for name, _ in CHAPTERS]
     paths += [RESEARCH_EN_ROOT / name for name, _ in RESEARCH]
+    paths += [src for src, *_ in COMPANION_PAGES_ZH if src.is_file()]
+    paths += [src for src, *_ in COMPANION_PAGES_EN if src.is_file()]
+    paths += sorted((p for p in MICRO_TOYS_ROOT.glob("toy*.py") if p.is_file()), key=path_order)
     paths += [main_audio_manifest_path(CODE_CHAPTERS)]
     paths += sorted(main_audio_sources(), key=path_order)
     for asset_root in (REAL_AUDIO_ROOT, ROOM_AUDIO_ROOT, MOVING_AUDIO_ROOT,
@@ -1595,6 +1686,9 @@ def source_digest():
               ROOT / "scripts" / "make_selection_figures.py",
               ROOT / "scripts" / "make_wearable_figures.py",
               ROOT / "scripts" / "make_tse_figures.py",
+              ROOT / "scripts" / "make_v2_intuition_figures.py",
+              *sorted((ROOT / "scripts").glob("v2_intuition_figures_part*.py"), key=path_order),
+              ROOT / "scripts" / "redraw_room_results.py",
               ROOT / "requirements.txt"]
     paths.append(ROOT / "codes/chapters/ch00/io_contracts.py")
     paths += [ROOT / entry.report_relative for entry in FIGURE_REPORTS]
@@ -1720,6 +1814,61 @@ def source_outputs():
            "research/" + ("index.html" if name == "README.md" else name.replace(".md", ".html"))
            for name, _ in RESEARCH},
     }
+
+
+def companion_outputs():
+    """2.0 配套层（独立题解、排错速查卡、进阶深度手册、活体生态年鉴与微玩具说明）发布清单。"""
+    return {
+        source.resolve(): rel_html
+        for source, rel_html, *_ in COMPANION_PAGES_ZH
+        if source.is_file()
+    }
+
+
+def companion_outputs_en():
+    """英文版 2.0 配套层发布清单，供跨语言顶栏与英文站点复用。"""
+    return {
+        source.resolve(): rel_html
+        for source, rel_html, *_ in COMPANION_PAGES_EN
+        if source.is_file()
+    }
+
+
+def all_site_outputs():
+    """完整中文站点 HTML 产物映射（既有 36 页 + 2.0 配套页面）。"""
+    return {**source_outputs(), **companion_outputs()}
+
+
+def companion_heading_slugs(text: str) -> list[str]:
+    """为 2.0 配套页生成 GitHub 兼容标题锚点（含双连字符、压缩空白与顿号拉丁词变体）。"""
+    lower = text.lower()
+    raw = re.sub(r"[^\w\s-]", "", lower).strip()
+    candidates = [
+        re.sub(r" ", "-", raw),
+        re.sub(r"\s+", "-", raw),
+        re.sub(
+            r" ",
+            "-",
+            re.sub(r"[^\w\s-]", "", re.sub(r"(?<=[a-z0-9])[、，](?=[a-z0-9])", "-", lower)).strip(),
+        ),
+    ]
+    result: list[str] = []
+    for slug in candidates:
+        if slug and slug not in result:
+            result.append(slug)
+    return result
+
+
+def promote_named_anchors(html: str, used_ids: set[str]) -> str:
+    """将配套页中的 `<a name="card-m01"></a>` 同步补全 `id="..."` 以便 HTML5 与门禁识别。"""
+    def repl(match: re.Match[str]) -> str:
+        name = unescape(match.group(2))
+        if not name or name in used_ids:
+            return match.group(0)
+        used_ids.add(name)
+        return f'<a id="{escape(name, quote=True)}" name="{escape(name, quote=True)}"></a>'
+
+    return re.sub(r'<a\s+name=(["\'])([^"\']+)\1\s*>\s*</a>', repl, html)
 
 
 def local_link_target(href, source_path):
@@ -2125,13 +2274,13 @@ def build_meta_description(
             return (
                 "Open bilingual textbook on Microphone Array Signal Processing: "
                 "DOA localization, beamforming, AEC, WPE dereverberation, speech separation, "
-                "source tracking, and real-time deployment, with 6 interactive browser labs, "
-                "340 audio clips, 180 figures, and pure-NumPy code."
+                "source tracking, and real-time deployment, with 7 interactive browser labs, "
+                "340 audio clips, 220 figures, and pure-NumPy code."
             )
         return (
             "麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、"
-            "去混响（WPE）、语音分离、声源追踪与实时工程实践，含 6 大浏览器互动实验室、"
-            "340 段配套音频、180 张编号图与纯 NumPy 复算代码。"
+            "去混响（WPE）、语音分离、声源追踪与实时工程实践，含 7 大浏览器互动实验室、"
+            "340 段配套音频、220 张编号图与纯 NumPy 复算代码。"
         )
 
     in_fence = False
@@ -2236,6 +2385,7 @@ def apply_page_chrome(
     *,
     page_id: str,
     is_research: bool = False,
+    depth: int | None = None,
     toc_rail: str = "",
     meta_description: str = "",
 ) -> str:
@@ -2247,32 +2397,37 @@ def apply_page_chrome(
             f'<meta name="description" content="{escape(meta_description, quote=True)}">',
             1,
         )
-    if is_research:
-        out = out.replace('data-asset-prefix="assets/"', 'data-asset-prefix="../assets/"')
-        out = out.replace('href="assets/style.css"', 'href="../assets/style.css"', 1)
-        out = out.replace('src="assets/', 'src="../assets/')
+    effective_depth = depth if depth is not None else (1 if is_research else 0)
+    if effective_depth > 0:
+        up = "../" * effective_depth
+        out = out.replace('data-asset-prefix="assets/"', f'data-asset-prefix="{up}assets/"')
+        out = out.replace('href="assets/style.css"', f'href="{up}assets/style.css"', 1)
+        out = out.replace('src="assets/', f'src="{up}assets/')
         out = out.replace(
             'src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"',
-            'src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"',
+            f'src="{up}../scripts/vendor/mathjax-3.2.2/tex-svg.js"',
             1,
         )
 
-        def _rewrite_research_footer(match: re.Match[str]) -> str:
+        def _rewrite_nested_footer(match: re.Match[str]) -> str:
             footer = match.group(0)
-            footer = footer.replace('href="index.html#course-labs"', 'href="../index.html#course-labs"')
-            footer = footer.replace('href="index.html"', 'href="../index.html"')
+            footer = footer.replace('href="index.html#course-labs"', f'href="{up}index.html#course-labs"')
+            footer = footer.replace('href="index.html"', f'href="{up}index.html"')
             footer = footer.replace(
                 'href="../dist/microphone-array-tutorial.pdf"',
-                'href="../../dist/microphone-array-tutorial.pdf"',
+                f'href="{up}../dist/microphone-array-tutorial.pdf"',
             )
             footer = footer.replace(
                 'href="../dist/microphone-array-tutorial-en.pdf"',
-                'href="../../dist/microphone-array-tutorial-en.pdf"',
+                f'href="{up}../dist/microphone-array-tutorial-en.pdf"',
             )
-            footer = footer.replace('href="research/index.html"', 'href="index.html"')
+            if is_research:
+                footer = footer.replace('href="research/index.html"', 'href="index.html"')
+            else:
+                footer = footer.replace('href="research/index.html"', f'href="{up}research/index.html"')
             return footer
 
-        out = re.sub(r'<footer class="foot">.*?</footer>', _rewrite_research_footer, out, count=1, flags=re.S)
+        out = re.sub(r'<footer class="foot">.*?</footer>', _rewrite_nested_footer, out, count=1, flags=re.S)
     return out.replace("<!--MASP_TOC_RAIL-->", toc_rail, 1)
 
 
@@ -2352,7 +2507,7 @@ def link_numbered_figures(html, label):
         if parsed.scheme or parsed.netloc:
             return None
         path = posixpath.normpath(unquote(parsed.path))
-        if re.fullmatch(r"(?:\.\./)*figures(?:_en)?/fig[0-9]+(?:_[^/]+)?\.png", path):
+        if re.fullmatch(r"(?:\.\./)*figures(?:_en)?/fig(?:[0-9]+|_room_results_(?:zh|en))(?:_[^/]+)?\.png", path):
             return path
         return None
 
@@ -2402,7 +2557,15 @@ def link_numbered_figures(html, label):
 
 
 def rewrite_site_links(html, source_path):
-    outputs = source_outputs()
+    outputs = all_site_outputs()
+    en_companions = companion_outputs_en()
+    en_chapters = {
+        (SRC_EN / HOME_FNAME).resolve(): "index.html",
+        **{(SRC_EN / name).resolve(): name.replace(".md", ".html") for name, _ in CHAPTERS},
+        **{(RESEARCH_EN_ROOT / name).resolve():
+           "research/" + ("index.html" if name == "README.md" else name.replace(".md", ".html"))
+           for name, _ in RESEARCH},
+    }
     current = outputs.get(Path(source_path).resolve(), "index.html")
 
     def transform(href):
@@ -2414,6 +2577,16 @@ def rewrite_site_links(html, source_path):
             return lab
         if target in outputs:
             relative = os.path.relpath(outputs[target], Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if target in en_companions:
+            relative = os.path.relpath("../site_en/" + en_companions[target], Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if target in en_chapters:
+            relative = os.path.relpath("../site_en/" + en_chapters[target], Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if (target.parent == MICRO_TOYS_ROOT.resolve()
+                and target.suffix.lower() == ".py" and target.is_file()):
+            relative = os.path.relpath("../micro_toys/" + target.name, Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         if target.parent == (ROOT / "figures").resolve() and target.suffix.lower() == ".png" and target.is_file():
             relative = os.path.relpath("../figures/" + target.name, Path(current).parent).replace(os.sep, "/")
@@ -2541,7 +2714,7 @@ def rewrite_site_links(html, source_path):
             return match.group(0)
         allowed_wav = bool(
             re.fullmatch(
-                r"(?:\.\./)?(?:audio|real_audio|room_audio|moving_audio|tracking_audio|gss_audio|binaural_audio|spectral_audio|stft_audio|sweep_audio|baseline_audio|reflection_audio|phase_audio|binaural_beamforming_audio|geometry_audio|focus_audio|derivative_audio|apa_audio|reference_audio|delay_audio|css_audio|mint_audio|mask_audio|noise_audio|channel_audio|scenario_audio|weighted_audio|response_audio|imaging_audio|distributed_audio|wearable_audio|tse_audio)/[a-z0-9_]+\.wav",
+                r"(?:\.\./)*(?:audio|real_audio|room_audio|moving_audio|tracking_audio|gss_audio|binaural_audio|spectral_audio|stft_audio|sweep_audio|baseline_audio|reflection_audio|phase_audio|binaural_beamforming_audio|geometry_audio|focus_audio|derivative_audio|apa_audio|reference_audio|delay_audio|css_audio|mint_audio|mask_audio|noise_audio|channel_audio|scenario_audio|weighted_audio|response_audio|imaging_audio|distributed_audio|wearable_audio|tse_audio)/[a-z0-9_]+\.wav",
                 parsed.path,
             )
             or re.fullmatch(r"(?:\.\./)+assets/readme/cases/locata/[a-z0-9_]+\.wav", parsed.path)
@@ -2620,36 +2793,56 @@ def render(md_text, source_path=None):
     except ModuleNotFoundError:
         from heading_aliases import has_historical_sequential_aliases, site_heading_aliases
     is_research = source_path.resolve().parent == RESEARCH_ROOT.resolve()
+    is_companion = source_path.resolve() in companion_outputs()
+    current_rel = all_site_outputs().get(source_path.resolve(), "index.html")
+    current_depth = len(Path(current_rel).parent.parts) if Path(current_rel).parent != Path(".") else 0
     records = heading_records(parse_headings(md_text))
     html = render_markdown(md_text)
-    if not is_research:
+    if not is_research and not is_companion:
         html = anchor_numbered_equations(html)
     validate_url_schemes(html)
     counter = [0]
     research_slugs = Counter()
+    used_ids: set[str] = set(re.findall(r'\bid=["\']([^"\']+)["\']', html)) | {
+        primary for _l, _t, primary, _leg in records
+    }
 
     def repl(m):
         counter[0] += 1
         tag, inner = m.group(1), m.group(2)
         _level, _text, primary, legacy = records[counter[0] - 1]
-        alias = ("" if primary == legacy or has_historical_sequential_aliases(source_path.name) else
-                 f'<span id="{legacy}" class="anchor-alias" aria-hidden="true"></span>')
-        alias += "".join(
-            f'<span id="{old}" class="anchor-alias" aria-hidden="true"></span>'
-            for old in site_heading_aliases(source_path.name, primary)
-            if old != primary
-        )
+        alias_ids: list[str] = []
+        if primary != legacy and not has_historical_sequential_aliases(source_path.name):
+            alias_ids.append(legacy)
+        for old in site_heading_aliases(source_path.name, primary):
+            if old != primary:
+                alias_ids.append(old)
         if is_research:
             # 保留 Markdown/GitHub 风格的研究页深链，同时沿用站点目录标识。
             slug = re.sub(r"\s+", "-", re.sub(r"[^\w\s-]", "", _text.lower()))
             research_slugs[slug] += 1
             if research_slugs[slug] > 1:
                 slug += f"-{research_slugs[slug] - 1}"
-            alias += f'<span id="{escape(slug, quote=True)}" class="anchor-alias" aria-hidden="true"></span>'
-        return f'{alias}<{tag} id="{primary}">{inner}</{tag}>'
+            if slug and slug != primary:
+                alias_ids.append(slug)
+        elif is_companion:
+            for slug in companion_heading_slugs(_text):
+                research_slugs[slug] += 1
+                cand = slug if research_slugs[slug] == 1 else f"{slug}-{research_slugs[slug] - 1}"
+                if cand and cand != primary:
+                    alias_ids.append(cand)
+        alias_parts = []
+        for aid in alias_ids:
+            if aid and aid not in used_ids:
+                used_ids.add(aid)
+                alias_parts.append(f'<span id="{escape(aid, quote=True)}" class="anchor-alias" aria-hidden="true"></span>')
+        return f'{"".join(alias_parts)}<{tag} id="{primary}">{inner}</{tag}>'
 
     html = re.sub(r"<(h[1-4])>(.*?)</\1>", repl, html, flags=re.S)
-    html = inject_exercise_aliases(html, source_path.name)
+    if is_companion:
+        html = promote_named_anchors(html, used_ids)
+    if not is_companion:
+        html = inject_exercise_aliases(html, source_path.name)
     html = re.sub(r'<th(?=[\s>])(?![^>]*\bscope=)([^>]*)>',
                   r'<th scope="col"\1>', html, flags=re.S)
     # These engineering tables need phrases rather than single-character
@@ -2814,7 +3007,7 @@ def render(md_text, source_path=None):
     def nav_text(m):
         href, text = m.group(1), m.group(2).strip()
         base = href.split("#")[0].split("/")[-1]
-        if base == "index.html" and text.endswith(".md"):
+        if base == "index.html" and text == HOME_FNAME:
             return f'<a href="{href}">🏠 导读与导航</a>'
         for fname, label in LABEL_BY_FNAME.items():
             if base == fname.replace(".md", ".html") and text == fname:
@@ -2829,7 +3022,7 @@ def render(md_text, source_path=None):
     # 表格里的裸文件名（01_xxx.md）也改成可点链接
     def bare_link(m):
         pre, fname = m.group(1), m.group(2)
-        prefix = "../" if is_research else ""
+        prefix = "../" * current_depth
         if fname == HOME_FNAME:
             return f'{pre}<a href="{prefix}index.html">{fname}</a>'
         if fname in LABEL_BY_FNAME:
@@ -2839,7 +3032,7 @@ def render(md_text, source_path=None):
     html = map_table_cell_text(html, lambda text: re.sub(
         r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text))
     html = link_numbered_figures(html, "查看原尺寸图")
-    if not is_research:
+    if not is_research and not is_companion:
         html = tag_track_tiers(html)
     return html, counter[0]
 
@@ -2885,6 +3078,10 @@ def sidebar_with_anchors(current, heads):
             parts.append(lst)
         else:
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
+    parts.append('<div class="chap"><a href="solutions/index.html">独立题解与排错库</a></div>')
+    parts.append('<div class="chap"><a href="deep-dives/index.html">进阶深度与数学急救手册</a></div>')
+    parts.append('<div class="chap"><a href="ecosystem/frontiers.html">活体生态年鉴</a></div>')
+    parts.append('<div class="chap"><a href="micro_toys/index.html">纯 NumPy 微玩具</a></div>')
     parts.append('<div class="chap"><a href="research/index.html">源码研究</a></div>')
     parts.append('<div class="chap"><a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>')
     parts.append('<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div>')
@@ -2900,10 +3097,68 @@ def research_sidebar(current, heads):
             parts.append(sub_list(html_name, heads)[0])
         else:
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
+    parts.append('<div class="chap"><a href="../solutions/index.html">独立题解与排错库</a></div>')
+    parts.append('<div class="chap"><a href="../deep-dives/index.html">进阶深度与数学急救手册</a></div>')
+    parts.append('<div class="chap"><a href="../ecosystem/frontiers.html">活体生态年鉴</a></div>')
+    parts.append('<div class="chap"><a href="../micro_toys/index.html">纯 NumPy 微玩具</a></div>')
     for fname, label in CHAPTERS:
         parts.append(f'<div class="chap"><a href="../{fname.replace(".md", ".html")}">{label}</a></div>')
     parts.append('<div class="chap"><a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>')
     parts.append('<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div>')
+    return "\n".join(parts)
+
+
+def companion_sidebar(current_rel: str, current_group: str, heads, *, english: bool = False) -> str:
+    """Build sidebar for 2.0 companion pages (solutions, deep-dives, ecosystem, micro_toys)."""
+    cur_parent = Path(current_rel).parent
+    def rel(target: str) -> str:
+        return os.path.relpath(target, cur_parent).replace(os.sep, "/")
+
+    pages = COMPANION_PAGES_EN if english else COMPANION_PAGES_ZH
+    home_label = "🏠 Course Overview (Home)" if english else "🏠 导读与导航（首页）"
+    parts = [f'<div class="chap"><a href="{rel("index.html")}">{home_label}</a></div>']
+    for _src, target_rel, label, group, _peer in pages:
+        if group != current_group:
+            continue
+        if target_rel == current_rel:
+            parts.append(f'<div class="chap cur" aria-current="page">{label}</div>')
+            parts.append(sub_list(Path(current_rel).name, heads)[0])
+        else:
+            parts.append(f'<div class="chap"><a href="{rel(target_rel)}">{label}</a></div>')
+
+    hubs = (
+        [
+            ("solutions", "solutions/index.html", "Standalone Solutions & Cheatsheet"),
+            ("deep-dives", "deep-dives/index.html", "Advanced Deep Dives & Math Toolbox"),
+            ("ecosystem", "ecosystem/frontiers.html", "Living Ecosystem Yearbook"),
+            ("micro_toys", "micro_toys/index.html", "Pure-NumPy Micro-Toys"),
+            ("research", "research/index.html", "Upstream Source Manuals"),
+        ]
+        if english
+        else [
+            ("solutions", "solutions/index.html", "独立题解与排错库"),
+            ("deep-dives", "deep-dives/index.html", "进阶深度与数学急救手册"),
+            ("ecosystem", "ecosystem/frontiers.html", "活体生态年鉴"),
+            ("micro_toys", "micro_toys/index.html", "纯 NumPy 微玩具"),
+            ("research", "research/index.html", "源码研究"),
+        ]
+    )
+    for grp, target_rel, label in hubs:
+        if grp != current_group:
+            parts.append(f'<div class="chap"><a href="{rel(target_rel)}">{label}</a></div>')
+
+    ch_list = (
+        [(f, l) for f, l in __import__("scripts.build_site_en", fromlist=["CHAPTERS_EN"]).CHAPTERS_EN]
+        if english
+        else CHAPTERS
+    )
+    for fname, label in ch_list:
+        parts.append(f'<div class="chap"><a href="{rel(fname.replace(".md", ".html"))}">{label}</a></div>')
+    pdf_target = "../dist/microphone-array-tutorial-en.pdf" if english else "../dist/microphone-array-tutorial.pdf"
+    pdf_label = "Monograph PDF" if english else "合订本 PDF"
+    gh_label = "GitHub" if english else "GitHub 仓库"
+    parts.append(f'<div class="chap"><a href="{rel(pdf_target)}">{pdf_label}</a></div>')
+    parts.append(f'<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">{gh_label}</a></div>')
     return "\n".join(parts)
 
 
@@ -2949,7 +3204,7 @@ def _validate_site_output(directory):
     validate_imaging(directory / 'reference_audio', REFERENCE_AUDIO_WAVS | {'MANIFEST.json'}, check=False)
     validate_imaging(directory / 'delay_audio', DELAY_AUDIO_WAVS | {'MANIFEST.json'}, check=False)
     validate_imaging(directory / 'css_audio', CSS_AUDIO_WAVS | {'MANIFEST.json'}, check=False)
-    subdirectories = ('assets', 'research', 'audio', 'real_audio', 'room_audio', 'moving_audio',
+    subdirectories = ('assets', 'research', *COMPANION_SUBDIRS, 'audio', 'real_audio', 'room_audio', 'moving_audio',
                       'tracking_audio', 'gss_audio', 'binaural_audio', 'spectral_audio', 'stft_audio', 'sweep_audio', 'baseline_audio', 'reflection_audio', 'phase_audio', 'binaural_beamforming_audio',
                       'geometry_audio', 'focus_audio', 'derivative_audio', 'apa_audio', 'reference_audio', 'delay_audio', 'css_audio',
                       'mint_audio', 'mask_audio', 'noise_audio', 'channel_audio', 'scenario_audio', 'weighted_audio', 'response_audio', 'imaging_audio', 'distributed_audio', 'wearable_audio', 'tse_audio')
@@ -3035,7 +3290,7 @@ def with_course_landing(page):
 
 def main():
     names = [f for f, _ in CHAPTERS]
-    expected = set(source_outputs().values())
+    expected = set(all_site_outputs().values())
     _validate_site_output(OUT)
     with tempfile.TemporaryDirectory(prefix=".site-build-", dir=ROOT) as tmp:
         temp_out = Path(tmp)
@@ -3139,14 +3394,82 @@ def main():
                 meta_description=build_meta_description(md, label, english=False),
             )
             (temp_out / "research" / html_name).write_text(research_page, encoding="utf-8")
+        # Render 2.0 companion pages (solutions, deep-dives, ecosystem, micro_toys).
+        companion_entries = [(s, r, l, g, p) for s, r, l, g, p in COMPANION_PAGES_ZH if s.is_file()]
+        by_group: dict[str, list[tuple[Path, str, str, str, Path]]] = {}
+        for entry in companion_entries:
+            by_group.setdefault(entry[3], []).append(entry)
+        for group_entries in by_group.values():
+            for idx, (src_path, rel_html, label, group, peer_path) in enumerate(group_entries):
+                md = src_path.read_text(encoding="utf-8")
+                heads = parse_headings(md)
+                body, n = render(md, src_path)
+                assert n == len(heads), f"{rel_html}: 锚点 {n} vs 标题 {len(heads)}"
+                cur_parent = Path(rel_html).parent
+                depth = len(cur_parent.parts)
+                home_href = os.path.relpath("index.html", cur_parent).replace(os.sep, "/")
+                en_peer = os.path.relpath("../site_en/" + rel_html, cur_parent).replace(os.sep, "/")
+                prev_href = (
+                    os.path.relpath(group_entries[idx - 1][1], cur_parent).replace(os.sep, "/")
+                    if idx > 0
+                    else home_href
+                )
+                prev_text = (
+                    f'<a href="{prev_href}" title="{escape(group_entries[idx - 1][2], quote=True)}">← 上一篇</a>'
+                    if idx > 0
+                    else f'<a href="{home_href}">← 教程首页</a>'
+                )
+                nxt_href = (
+                    os.path.relpath(group_entries[idx + 1][1], cur_parent).replace(os.sep, "/")
+                    if idx < len(group_entries) - 1
+                    else os.path.relpath(group_entries[0][1], cur_parent).replace(os.sep, "/")
+                )
+                nxt_text = (
+                    f'<a href="{nxt_href}" title="{escape(group_entries[idx + 1][2], quote=True)}">下一篇 →</a>'
+                    if idx < len(group_entries) - 1
+                    else f'<a href="{nxt_href}" title="{escape(group_entries[0][2], quote=True)}">返回目录 →</a>'
+                )
+                pn = f'<div class="pn"><span>{prev_text}</span><span>{nxt_text}</span></div>'
+                nav_js = (
+                    paired_navigation_script(body, heads, peer_path)
+                    if peer_path.is_file()
+                    else SITE_NAVIGATION_SCRIPT
+                )
+                comp_page = apply_page_chrome(
+                    PAGE.format(
+                        title=label, css=CSS, crumb=label, home_href=home_href,
+                        en_url=pages_en_base + rel_html,
+                        en_peer=en_peer,
+                        source_digest=build_digest,
+                        sidebar=companion_sidebar(rel_html, group, heads, english=False),
+                        inline_layout_script=inline_layout_script,
+                        site_navigation_script=nav_js,
+                        toc=sub_list(Path(rel_html).name, heads)[0],
+                        body=body, pn=pn,
+                    ),
+                    page_id=rel_html.removesuffix(".html"),
+                    depth=depth,
+                    toc_rail=build_toc_rail(heads, english=False),
+                    meta_description=build_meta_description(md, label, english=False),
+                )
+                out_file = temp_out / rel_html
+                out_file.parent.mkdir(parents=True, exist_ok=True)
+                out_file.write_text(comp_page, encoding="utf-8")
         built = {path.relative_to(temp_out).as_posix() for path in temp_out.rglob("*.html")}
         if built != expected:
             raise SystemExit(f"站点产物集合异常：期望 {sorted(expected)}，实际 {sorted(built)}")
         OUT.mkdir(exist_ok=True)
         (OUT / "research").mkdir(exist_ok=True)
+        for subdir in COMPANION_SUBDIRS:
+            (OUT / subdir).mkdir(parents=True, exist_ok=True)
         stale = [path for path in OUT.glob("*.html") if path.name not in expected]
         stale += [path for path in (OUT / "research").glob("*.html")
                   if "research/" + path.name not in expected]
+        for subdir in COMPANION_SUBDIRS:
+            stale += [
+                path for path in (OUT / subdir).glob("*.html")
+                if f"{subdir}/{path.name}" not in expected
+            ]
         manifest = json.loads(main_audio_manifest_path(CODE_CHAPTERS).read_text(encoding="utf-8"))
         audio_names = [record["file"] for record in manifest["files"]]
         if len(audio_names) != len(set(audio_names)) or any(not re.fullmatch(r"[a-z0-9_]+\.wav", name) for name in audio_names):

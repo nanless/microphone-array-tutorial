@@ -1,227 +1,345 @@
 <div class="course" id="course-home" tabindex="-1">
   <header class="course-header course-width">
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> 麦克风阵列信号处理</a>
-    <nav aria-label="课程入口">
-      <a href="#course-tasks">六大任务</a>
-      <a href="#course-cases">实录与试听</a>
-      <a href="#course-labs">6 大实验室</a>
-      <a href="#course-path">学习路线</a>
-      <a href="#course-engineering">工业落地</a>
-      <a href="#main-content">全书导读</a>
-      <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a>
-      <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
-      <button type="button" class="course-search-btn" data-masp-conv-toggle="1" aria-label="符号约定（Alt+C）" hidden>符号约定 <kbd>Alt+C</kbd></button>
-      <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="全站检索（⌘K）" hidden>检索 <kbd>⌘K</kbd></button>
-      <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
-    </nav>
+    <div class="course-header-right">
+      <nav aria-label="课程入口">
+        <a href="#course-labs">交互实验室</a>
+        <a href="#course-cases">真声试听</a>
+        <a href="#course-tasks">核心任务</a>
+        <a href="#course-path">学习路线</a>
+        <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
+      </nav>
+      <div class="course-header-tools" hidden>
+        <button type="button" class="course-search-btn" data-masp-conv-toggle="1" aria-label="符号约定（Alt+C）" hidden>符号约定 <kbd>Alt+C</kbd></button>
+        <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="全站检索（⌘K）" hidden>检索 <kbd>⌘K</kbd></button>
+      </div>
+    </div>
   </header>
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker">开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 复算</p>
+      <p class="course-kicker">开源双语教材 · 先动手听懂，再逐行推透</p>
       <h1 id="course-title" tabindex="-1">麦克风阵列<br><span>信号处理</span></h1>
-      <p class="course-online-note">快速上手、章节和四麦实验链接需联网。要离线阅读正文和试听，请下载并解压<a tabindex="0" href="https://github.com/nanless/microphone-array-tutorial/releases/latest">网页 ZIP</a>，再打开 <code>site/index.html</code>。</p>
-      <p class="course-deck">同一阵列里，几支麦克风收到同一个声音的时刻略有不同。本教程从这点时差出发，解释怎样判断声音方向、让目标说话人更清楚。先在浏览器试听四麦演示，再跟着 <strong>15 分钟入门前哨</strong>运行两麦示例。后续章节介绍六类处理任务，以及设备选型和验收方法。</p>
+      <p class="course-online-note">本页内置封面示意图交互；点击章节、实验室与真声试听将统一打开在线交互站。离线阅读可下载<a tabindex="0" href="https://github.com/nanless/microphone-array-tutorial/releases/latest">网页 ZIP</a> 后打开 <code>site/index.html</code>。</p>
+      <p class="course-deck">客厅里说话人、电视噪声和墙面回声混在一起，为什么四支麦克风就能把人声单独挑出来？秘密就在声音到达各支麦克风的微小时差里。先用 <strong>15 分钟两麦动手营</strong>和浏览器交互实验室亲耳听出差异，再按需深入完整推导与工程落地。</p>
       <div class="course-actions">
-        <a class="course-cta" href="00a_quickstart.html">15 分钟快速上手 <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="00_math-foundations.html">第 0 章 · 四级数学阶梯</a>
-        <a class="course-secondary" href="#course-labs">▶ 6 大互动实验室</a>
-        <a class="course-quiet" href="#course-cases">听 15 麦实录对比 <span aria-hidden="true">↓</span></a>
+        <a class="course-cta" href="00a_quickstart.html">15 分钟两麦动手营 <span aria-hidden="true">→</span></a>
+        <a class="course-cta-alt" href="#course-labs">▶ 交互声学实验室 &amp; 真声试听</a>
+        <a class="course-quiet" href="#course-cases">听 15 麦真实房间对比 <span aria-hidden="true">↓</span></a>
+        <a class="course-quiet" href="#course-path">按背景选学习路线 <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="course-stats" aria-label="全书规模概览">
-        <div><strong>16 章 + 附录 A/B/C</strong><span>15 分钟入门前哨 + 零跳步推导</span></div>
-        <div><strong>360 道练习</strong><span>手算锚点 + 纯 NumPy 复算</span></div>
-        <div><strong>340 段配套音频</strong><span>61 段真实录音（12 组听诊室+LOCATA/DEMAND）+ 279 段合成对照</span></div>
-        <div><strong>180 张编号图</strong><span>含 39 张概念图解与 54 张教学直觉图</span></div>
+      <div class="course-values" aria-label="你能听懂与做出什么">
+        <article class="course-value-card">
+          <span class="course-value-tag">01 · 听懂原理</span>
+          <strong>告别黑盒，直觉优先</strong>
+          <p>从两支麦克风的微秒级时间差出发，不用先背矩阵公式，就能明白阵列为何像聚光灯一样选方向。</p>
+        </article>
+        <article class="course-value-card">
+          <span class="course-value-tag">02 · 听出差别</span>
+          <strong>真声对比，立见反例</strong>
+          <p>零安装浏览器实验室配真实房间录音，亲耳分辨低频失效、混响拖尾、双讲啃字与时钟漂移。</p>
+        </article>
+        <article class="course-value-card">
+          <span class="course-value-tag">03 · 做出系统</span>
+          <strong>纯 NumPy 复现到硬件选型</strong>
+          <p>亲手写出定位、降噪、回声消除与语音分离代码，贯通延迟预算、坏麦容错与量产验收规格。</p>
+        </article>
       </div>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
       <div class="course-demo-heading">
-        <span>阵列怎样选方向</span>
-        <span>到达时差 → 各路加权 → 方向响应</span>
+        <span>30 秒看懂：客厅 4 麦声波汇聚降噪</span>
+        <span>混杂三路声源 → 4 麦时间差对齐与过滤 → 清晰单人语音</span>
       </div>
-      <p class="course-plot-caption">图中的时差和方向图用于说明原理。图超出边框时，可横向滚动查看波前、时延对齐和方向响应。</p>
-      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="阵列选向示意图">
+      <p class="course-plot-caption">点击下方模式按钮，对比“定向降噪”“基础对齐”与“切换对准电视”三种听音效果。</p>
+      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="客厅四麦声波汇聚降噪直觉图">
       <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
-        <title id="course-plot-title">四麦克风阵列的时延对齐与波束方向响应示意图</title>
-        <desc id="course-plot-desc">图中先看 A、B 的波前依次到达四支麦克风，再看补时差后的合成波形。右侧比较三种选向方式的示意响应。</desc>
+        <title id="course-plot-title">客厅四麦克风阵列声波汇聚降噪直觉图</title>
+        <desc id="course-plot-desc">左侧展示客厅中说话人、电视噪声和墙面回声同时混入单支麦克风；中间展示四支麦克风利用到达时间差对齐目标语音并定向压低电视噪声；右侧展示处理后清晰的单人语音输出与直观效果对比。</desc>
         <defs>
           <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
+            <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".22"/>
           </pattern>
         </defs>
         <rect x="1" y="1" width="858" height="442" rx="10" fill="#FAF8F3" stroke="#D5CFC2" stroke-width="1.5"/>
         <rect x="2" y="2" width="856" height="440" rx="9" fill="url(#course-dots)"/>
 
-        <rect x="16" y="14" width="828" height="32" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
-        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">
-          <text x="28" y="34.5" fill="#1F5A92">01 · 波前传播与麦间时差 Δτ</text>
-          <text x="228" y="34.5" fill="#8A8275">──▶</text>
-          <text x="266" y="34.5" fill="#237263">02 · 时延对齐与空频复加权 wᴴ(f)X(f)</text>
-          <text x="524" y="34.5" fill="#8A8275">──▶</text>
-          <text x="562" y="34.5" fill="#B84A2E">03 · 波束方向响应</text>
+        <rect x="16" y="14" width="828" height="34" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="700">
+          <text x="30" y="35.5" fill="#1F5A92">01 · 客厅里的三路声音</text>
+          <text x="266" y="35.5" fill="#8A8275">──▶</text>
+          <text x="308" y="35.5" fill="#237263">02 · 4 麦对齐时差与定向过滤</text>
+          <text x="562" y="35.5" fill="#8A8275">──▶</text>
+          <text x="604" y="35.5" fill="#B84A2E">03 · 输出清晰单人语音</text>
         </g>
 
-        <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <text x="30" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">声场俯视 · 四麦均匀线阵（法线 0°）</text>
-        <path d="M264 70V226" stroke="#9C9588" stroke-width="1.3" stroke-dasharray="4 4"/>
-        <text x="272" y="81" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">0° 法线</text>
+        <!-- Column 1: Living-room sound field & messy 1-mic mixture -->
+        <rect x="16" y="58" width="260" height="372" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="30" y="79" fill="#3B3E42" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">客厅声场（声音同时混入）</text>
 
-        <path class="course-ray-a" d="M264 212L118 108" stroke="#1F5A92" stroke-width="1.8" stroke-dasharray="5 4" opacity=".82"/>
-        <path class="course-ray-b" d="M264 212L388 108" stroke="#B84A2E" stroke-width="1.8" stroke-dasharray="5 4" opacity=".82"/>
+        <rect x="28" y="90" width="236" height="204" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <path d="M38 110H254" stroke="#9C9588" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="146" y="104" text-anchor="middle" fill="#6E695F" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="600">客厅墙面</text>
 
-        <g class="course-from-left" fill="none" stroke="#1F5A92" stroke-width="2.2" stroke-linecap="round">
-          <path d="M145 98a34 34 0 0 1 -16 42" opacity=".68"/>
-          <path d="M174 94a68 68 0 0 1 -34 78" opacity=".48"/>
-          <path d="M206 90a106 106 0 0 1 -54 114" opacity=".30"/>
-          <path class="course-wave course-wave-a" d="M160 95a52 52 0 0 1 -26 60" stroke-width="2.6"/>
+        <g class="course-echo-path">
+          <path d="M78 154 L146 111 L146 254" fill="none" stroke="#9A6B2F" stroke-width="1.6" stroke-dasharray="4 3" opacity=".82"/>
+          <circle cx="146" cy="111" r="3.6" fill="#FAF8F3" stroke="#9A6B2F" stroke-width="1.8"/>
+          <rect x="97" y="119" width="98" height="17" rx="8.5" fill="#FAF8F3" stroke="#E4D7BE" stroke-width=".9"/>
+          <text x="146" y="131" text-anchor="middle" fill="#8C5E22" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="700">墙面回声（晚到）</text>
         </g>
 
-        <g class="course-from-right" fill="none" stroke="#B84A2E" stroke-width="2.2" stroke-linecap="round">
-          <path d="M377 140a34 34 0 0 1 -16 -42" opacity=".68"/>
-          <path d="M366 172a68 68 0 0 1 -34 -78" opacity=".48"/>
-          <path d="M354 204a106 106 0 0 1 -54 -114" opacity=".30"/>
-          <path class="course-wave course-wave-b" d="M372 155a52 52 0 0 1 -26 -60" stroke-width="2.6"/>
+        <path class="course-ray-a" d="M84 179 L128 253" stroke="#1F5A92" stroke-width="1.7" stroke-dasharray="4 3" opacity=".75"/>
+        <path class="course-ray-b" d="M206 173 L164 253" stroke="#B84A2E" stroke-width="1.7" stroke-dasharray="4 3" opacity=".75"/>
+
+        <g class="course-from-left">
+          <g fill="none" stroke="#1F5A92" stroke-width="2" stroke-linecap="round">
+            <path d="M90 162a26 26 0 0 1 -10 30" opacity=".68"/>
+            <path d="M107 159a46 46 0 0 1 -19 52" opacity=".42"/>
+            <path class="course-wave course-wave-a" d="M98 160a36 36 0 0 1 -15 41" stroke-width="2.5"/>
+          </g>
+          <circle cx="68" cy="168" r="17" fill="#1F5A92" stroke="#FFFFFF" stroke-width="2.2"/>
+          <circle cx="68" cy="162.5" r="4.2" fill="#FFFFFF"/>
+          <path d="M59.5 176.5c1.8-5 15.2-5 17 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="58" y="202" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700">说话人</text>
+          <text x="58" y="216" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10">左边目标</text>
         </g>
 
-        <rect x="146" y="200" width="236" height="24" rx="12" fill="#2A2F35" stroke="#555B64" stroke-width="1.2"/>
+        <g class="course-from-right">
+          <g fill="none" stroke="#B84A2E" stroke-width="2" stroke-linecap="round">
+            <path d="M201 186a26 26 0 0 1 -10 -30" opacity=".68"/>
+            <path d="M190 206a46 46 0 0 1 -19 -52" opacity=".42"/>
+            <path class="course-wave course-wave-b" d="M196 196a36 36 0 0 1 -15 -41" stroke-width="2.5"/>
+          </g>
+          <rect x="206" y="147" width="36" height="27" rx="5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M217 177h14" stroke="#B84A2E" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="224" y="164.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="800">TV</text>
+          <text x="234" y="196" text-anchor="middle" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700">电视声</text>
+          <text x="234" y="210" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10">右边干扰</text>
+        </g>
+
+        <rect x="92" y="254" width="108" height="17" rx="8.5" fill="#2A2F35"/>
+        <g fill="#FAF8F3" stroke="#1F5A92" stroke-width="1.4">
+          <circle cx="110" cy="262.5" r="3.6"/>
+          <circle cx="134" cy="262.5" r="3.6"/>
+          <circle cx="158" cy="262.5" r="3.6"/>
+          <circle cx="182" cy="262.5" r="3.6"/>
+        </g>
+        <text x="146" y="286" text-anchor="middle" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700">客厅 4 麦音箱</text>
+
+        <rect x="28" y="304" width="236" height="114" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <text x="38" y="323" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700">单麦录音：三路声音搅在一起</text>
+        <path d="M38 364H254" stroke="#DED9CE" stroke-width="1"/>
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M40 364l8-5 7 11 9-22 8 36 8-28 8 18 7-10 8 12 9-25 8 34 8-30 8 22 7-15 8 19 9-28 8 35 8-26 8 16 7-11 8 15 8-18 7 12 8-8 7 6 7-4" stroke="#6B665D" stroke-width="1.5" opacity=".48"/>
+          <path d="M40 364h14l7-17 9 32 9-28 8 19 8-6h48" stroke="#1F5A92" stroke-width="1.9"/>
+          <path d="M132 364h12l7-20 8 36 8-33 8 24 7-13 8 10 8-4h54" stroke="#B84A2E" stroke-width="1.8" opacity=".88"/>
+          <path d="M88 364h10l6-8 7 14 7-12 7 9 7-6h18" stroke="#9A6B2F" stroke-width="1.4" stroke-dasharray="3 2"/>
+        </g>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="600">
+          <text x="38" y="408" fill="#1F5A92">━ 蓝:人声</text>
+          <text x="108" y="408" fill="#B84A2E">━ 橙:电视</text>
+          <text x="178" y="408" fill="#8C5E22">┈ 棕:回声</text>
+        </g>
+
+        <!-- Flow arrow 1 -->
+        <g fill="none" stroke="#8A8275" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M279 244h13m-5-5 5 5-5 5"/>
+        </g>
+
+        <!-- Column 2: 4-Mic Time Alignment & Directional Filter -->
+        <rect x="296" y="58" width="280" height="372" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="310" y="79" fill="#3B3E42" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">4 麦阵列：靠时间差对齐并过滤</text>
+
+        <rect x="308" y="90" width="256" height="62" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <rect x="336" y="102" width="200" height="22" rx="11" fill="#2A2F35" stroke="#555B64" stroke-width="1"/>
         <g fill="#FAF8F3" stroke="#1F5A92" stroke-width="2">
-          <circle cx="174" cy="212" r="7"/>
-          <circle cx="234" cy="212" r="7"/>
-          <circle cx="294" cy="212" r="7"/>
-          <circle cx="354" cy="212" r="7"/>
+          <circle cx="364" cy="113" r="6.5"/>
+          <circle cx="412" cy="113" r="6.5"/>
+          <circle cx="460" cy="113" r="6.5"/>
+          <circle cx="508" cy="113" r="6.5"/>
         </g>
         <g class="course-hits" fill="#1F5A92">
-          <circle cx="174" cy="212" r="6"/>
-          <circle cx="234" cy="212" r="6"/>
-          <circle cx="294" cy="212" r="6"/>
-          <circle cx="354" cy="212" r="6"/>
+          <circle cx="364" cy="113" r="5.5"/>
+          <circle cx="412" cy="113" r="5.5"/>
+          <circle cx="460" cy="113" r="5.5"/>
+          <circle cx="508" cy="113" r="5.5"/>
         </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="700" font-size="11.5" text-anchor="middle" fill="#3D4249">
-          <text x="174" y="242">M1</text>
-          <text x="234" y="242">M2</text>
-          <text x="294" y="242">M3</text>
-          <text x="354" y="242">M4</text>
-        </g>
-
-        <g class="course-emitter-a" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
-          <circle cx="104" cy="108" r="16.5" fill="#1F5A92" stroke="#FAF8F3" stroke-width="2.5"/>
-          <text x="104" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">A</text>
-          <text x="30" y="144" font-size="12" font-weight="700" fill="#1F5A92">声源 A（−35°）</text>
-          <text x="30" y="160" font-size="11" fill="#635E56">先到 M1 → 后到 M4</text>
-        </g>
-        <g class="course-emitter-b" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
-          <circle cx="402" cy="108" r="16.5" fill="#B84A2E" stroke="#FAF8F3" stroke-width="2.5"/>
-          <text x="402" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">B</text>
-          <text x="394" y="144" font-size="12" font-weight="700" fill="#B84A2E">声源 B（+30°）</text>
-          <text x="394" y="160" font-size="11" fill="#635E56">先到 M4 → 后到 M1</text>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#3D4249">
+          <text x="364" y="142">M1</text>
+          <text x="412" y="142">M2</text>
+          <text x="460" y="142">M3</text>
+          <text x="508" y="142">M4</text>
         </g>
 
-        <rect x="16" y="264" width="496" height="166" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">四路原始采样（存在波达时差）</text>
-        <text x="292" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">补偿时延并加权合成 y[n]</text>
+        <rect x="308" y="160" width="256" height="112" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <text x="318" y="177" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700">原始到达有先后</text>
+        <text x="460" y="177" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700">补齐时差后对齐</text>
+        <g stroke="#E4DFD4" stroke-width="1">
+          <path d="M336 194H436M336 212H436M336 230H436M336 248H436"/>
+          <path d="M458 194H554M458 212H554M458 230H554M458 248H554"/>
+        </g>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700" fill="#5D5951">
+          <text x="316" y="197">M1</text>
+          <text x="316" y="215">M2</text>
+          <text x="316" y="233">M3</text>
+          <text x="316" y="251">M4</text>
+        </g>
+        <!-- Left staggered waves -->
+        <g fill="none" stroke="#1F5A92" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M338 194h5l3-7 5 14 5-13 3 6h5"/>
+          <path d="M344 212h5l3-7 5 14 5-13 3 6h5"/>
+          <path d="M350 230h5l3-7 5 14 5-13 3 6h5"/>
+          <path d="M356 248h5l3-7 5 14 5-13 3 6h5"/>
+        </g>
+        <g fill="none" stroke="#B84A2E" stroke-width="1.5" stroke-linejoin="round" opacity=".82">
+          <path d="M412 194h3l3-5 4 10 4-10 3 5h3"/>
+          <path d="M406 212h3l3-5 4 10 4-10 3 5h3"/>
+          <path d="M400 230h3l3-5 4 10 4-10 3 5h3"/>
+          <path d="M394 248h3l3-5 4 10 4-10 3 5h3"/>
+        </g>
+        <text x="447" y="224" text-anchor="middle" fill="#237263" font-family="system-ui,sans-serif" font-size="13" font-weight="800">→</text>
+        <!-- Right aligned waves -->
+        <path d="M486 184V256" stroke="#237263" stroke-width="1.2" stroke-dasharray="3 2" opacity=".7"/>
+        <g fill="none" stroke="#237263" stroke-width="1.9" stroke-linejoin="round">
+          <path d="M472 194h5l4-7 5 14 5-13 4 6h6"/>
+          <path d="M472 212h5l4-7 5 14 5-13 4 6h6"/>
+          <path d="M472 230h5l4-7 5 14 5-13 4 6h6"/>
+          <path d="M472 248h5l4-7 5 14 5-13 4 6h6"/>
+        </g>
+        <g fill="none" stroke="#B84A2E" stroke-width="1.4" stroke-linejoin="round" opacity=".68">
+          <path d="M532 194h3l3-4 3 8 3-8 3 4h3"/>
+          <path d="M524 212h3l3-4 3 8 3-8 3 4h3"/>
+          <path d="M516 230h3l3-4 3 8 3-8 3 4h3"/>
+          <path d="M508 248h3l3-4 3 8 3-8 3 4h3"/>
+        </g>
+        <text x="318" y="265" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8">目标对齐叠加变强，旁向干扰错位被过滤</text>
 
-        <g stroke="#E6E1D6" stroke-width="1">
-          <path d="M56 308H236M56 334H236M56 360H236M56 386H236"/>
+        <!-- Intuitive Polar Listening Map (Zero formulas) -->
+        <rect x="308" y="280" width="256" height="138" rx="7" fill="#FAF8F3" stroke="#E2DDD1"/>
+        <text x="318" y="298" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.8" font-weight="700">阵列“电子耳朵”听音范围</text>
+        <g fill="none" stroke="#D5CFC2" stroke-width="1.15">
+          <path d="M350 396a86 86 0 0 1 172 0"/>
+          <path d="M384 396a52 52 0 0 1 104 0" stroke-dasharray="3 3"/>
+          <path d="M342 396H530M436 396V308"/>
+          <path d="M436 396L385 325" stroke="#1F5A92" stroke-dasharray="4 3" opacity=".6"/>
+          <path d="M436 396L481 323" stroke="#B84A2E" stroke-dasharray="4 3" opacity=".6"/>
         </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#5D5951">
-          <text x="30" y="312">M1</text>
-          <text x="30" y="338">M2</text>
-          <text x="30" y="364">M3</text>
-          <text x="30" y="390">M4</text>
-        </g>
-        <g class="course-traces-a" fill="none" stroke="#1F5A92" stroke-width="1.9" stroke-linejoin="round">
-          <path d="M62 308h18l7-11 9 22 9-20 7 9h124"/>
-          <path d="M62 334h34l7-11 9 22 9-20 7 9h108"/>
-          <path d="M62 360h50l7-11 9 22 9-20 7 9h92"/>
-          <path d="M62 386h66l7-11 9 22 9-20 7 9h76"/>
-          <path d="M87 294v102" stroke="#1F5A92" stroke-width="1.1" stroke-dasharray="3 3" opacity=".55"/>
-        </g>
-        <g class="course-traces-b" fill="none" stroke="#B84A2E" stroke-width="1.65" stroke-linejoin="round" opacity=".86">
-          <path d="M148 308h28l6-8 7 16 7-16 6 8h34"/>
-          <path d="M134 334h28l6-8 7 16 7-16 6 8h48"/>
-          <path d="M120 360h28l6-8 7 16 7-16 6 8h62"/>
-          <path d="M106 386h28l6-8 7 16 7-16 6 8h76"/>
-        </g>
-        <text x="30" y="415" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5">到达格 A:[0,2,4,6] · B:[6,4,2,0]</text>
-
-        <rect x="243" y="330" width="40" height="34" rx="6" fill="#F3EFE6" stroke="#1F5A92" stroke-width="1.3"/>
-        <text x="263" y="351" text-anchor="middle" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">wᴴX</text>
-
-        <rect x="290" y="296" width="208" height="98" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
-        <path d="M300 345H488" stroke="#DED9CE" stroke-width="1"/>
-        <g class="course-out-a" fill="none">
-          <path d="M302 345h26l9-28 12 56 12-52 10 24h115" stroke="#237263" stroke-width="2.6" stroke-linejoin="round"/>
-          <path class="course-out-b-residual" d="M412 345h16l4-3 5 6 5-6 4 3h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
-          <path class="course-out-b-leak" display="none" d="M412 345h16l4-9 5 17 5-17 4 9h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
-        </g>
-        <g class="course-out-b" fill="none">
-          <path d="M302 345h96l8-24 10 48 10-48 8 24h52" stroke="#B84A2E" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M302 345h26l9-9 12 18 12-17 10 8h20" stroke="#1F5A92" stroke-width="1.5" stroke-dasharray="3 2"/>
-        </g>
-        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 方向压低</text>
-        <text class="course-out-caption-left" display="none" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 仍有残余</text>
-        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">B 保持 0 dB · A 仍有残余</text>
-
-        <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">空间波束方向图 |B(θ)| (dB)</text>
-        <text class="course-weights-mvdr" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
-        <text class="course-weights-dsb" display="none" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_DSB = a(θ₀) / 4</text>
-
-        <g fill="none" stroke="#DAD4C8" stroke-width="1.15">
-          <path d="M546 288a138 138 0 0 1 276 0"/>
-          <path d="M590 288a94 94 0 0 1 188 0" stroke-dasharray="3 4"/>
-          <path d="M636 288a48 48 0 0 1 96 0" stroke-dasharray="2 4"/>
-          <path d="M540 288H828M684 288V142"/>
-          <path d="M684 288L605 175" stroke="#1F5A92" stroke-dasharray="4 4" opacity=".62"/>
-          <path d="M684 288L753 168" stroke="#B84A2E" stroke-dasharray="4 4" opacity=".62"/>
-        </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#5E5951" text-anchor="middle">
-          <text x="684" y="135">0°</text>
-          <text x="585" y="158" fill="#1F5A92" font-weight="700">−35° (A)</text>
-          <text x="768" y="161" fill="#B84A2E" font-weight="700">+30° (B)</text>
-          <text x="548" y="305">−90°</text>
-          <text x="820" y="305">+90°</text>
-          <text x="703" y="206" fill="#7D766B" font-size="10">−10 dB</text>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="700">
+          <text x="364" y="319" text-anchor="middle" fill="#1F5A92">说话人</text>
+          <text x="506" y="319" text-anchor="middle" fill="#B84A2E">电视</text>
+          <text x="342" y="411" text-anchor="middle" fill="#6E695F" font-size="9.5">左</text>
+          <text x="530" y="411" text-anchor="middle" fill="#6E695F" font-size="9.5">右</text>
         </g>
 
-        <path class="course-polar-mvdr" d="M592 288 C578 260, 578 212, 605 175 C632 150, 668 186, 682 230 C690 256, 686 282, 686 286 C696 274, 728 240, 742 250 C754 258, 766 274, 760 288 Z" fill="#1F5A92" fill-opacity=".14" stroke="#1F5A92" stroke-width="2.6" stroke-linejoin="round"/>
-        <path class="course-polar-left" d="M572 288 C562 248, 574 200, 605 175 C638 154, 678 188, 696 234 C714 216, 738 212, 748 230 C762 252, 768 272, 758 288 Z" fill="#1F5A92" fill-opacity=".11" stroke="#1F5A92" stroke-width="2.4" stroke-linejoin="round"/>
-        <path class="course-polar-right" d="M608 288 C602 268, 616 242, 636 234 C654 228, 668 246, 676 238 C696 190, 726 156, 753 168 C782 182, 800 240, 790 288 Z" fill="#B84A2E" fill-opacity=".13" stroke="#B84A2E" stroke-width="2.4" stroke-linejoin="round"/>
+        <g class="course-polar-mvdr">
+          <path d="M376 396 C366 374, 368 344, 385 325 C404 310, 428 336, 434 366 C438 382, 438 393, 444 394 C454 388, 468 370, 480 376 C490 381, 496 389, 492 396 Z" fill="#1F5A92" fill-opacity=".16" stroke="#1F5A92" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="385" cy="325" r="4.8" fill="#237263" stroke="#FFFFFF" stroke-width="1.8"/>
+          <circle cx="445" cy="393" r="4.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.8"/>
+          <text x="456" y="365" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="700">静音坑</text>
+        </g>
+        <g class="course-polar-left">
+          <path d="M364 396 C356 368, 366 340, 385 325 C408 312, 432 336, 444 364 C458 352, 474 352, 484 366 C494 378, 496 389, 490 396 Z" fill="#1F5A92" fill-opacity=".14" stroke="#1F5A92" stroke-width="2.3" stroke-linejoin="round"/>
+          <circle cx="385" cy="325" r="4.8" fill="#1F5A92" stroke="#FFFFFF" stroke-width="1.8"/>
+          <text x="488" y="356" text-anchor="middle" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">仍有泄漏</text>
+        </g>
+        <g class="course-polar-right">
+          <path d="M388 396 C384 382, 392 368, 406 364 C418 360, 428 370, 434 364 C446 336, 464 316, 481 323 C500 332, 510 368, 504 396 Z" fill="#B84A2E" fill-opacity=".15" stroke="#B84A2E" stroke-width="2.3" stroke-linejoin="round"/>
+          <circle cx="481" cy="323" r="4.8" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.8"/>
+          <text x="404" y="356" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">转向右侧</text>
+        </g>
 
-        <g class="course-polar-markers-mvdr">
-          <circle cx="605" cy="175" r="5.5" fill="#237263" stroke="#FFFFFF" stroke-width="2"/>
-          <circle cx="686" cy="286" r="5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 无失真约束：wᴴa(−35°) = 1 (0 dB)</text>
-          <text x="554" y="372" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 自适应零陷：+30° 干扰方向能量陡降</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">代价：须核查白噪声增益 WNG 与协方差估计误差</text>
+        <!-- Flow arrow 2 -->
+        <g fill="none" stroke="#8A8275" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M579 244h13m-5-5 5 5-5 5"/>
         </g>
-        <g class="course-polar-markers-left">
-          <circle cx="605" cy="175" r="5.5" fill="#1F5A92" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和（DSB）：四路等权补齐 A 时差</text>
-          <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">白噪声增益最高（WNG = 4 = 6.02 dB）</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 +30° 的 B 仍有响应</text>
+
+        <!-- Column 3: Clean Single-Voice Output -->
+        <rect x="594" y="58" width="250" height="372" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="608" y="79" fill="#3B3E42" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="700">输出结果：清晰单人语音</text>
+
+        <rect x="606" y="90" width="226" height="130" rx="7" fill="#FAF8F3" stroke="#D8D2C5"/>
+        <path d="M616 154H822" stroke="#DED9CE" stroke-width="1"/>
+        <g class="course-out-a" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M620 154h16l8-28 11 54 11-50 10 34 8-14 8 8h34" stroke="#237263" stroke-width="2.6"/>
+          <path class="course-out-b-residual" d="M726 154h16l5-3 6 6 6-6 5 3h52" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path class="course-out-b-leak" display="none" d="M726 154h14l6-11 7 22 7-20 6 12 6-6h44" stroke="#B84A2E" stroke-width="1.6" stroke-dasharray="3 2"/>
         </g>
-        <g class="course-polar-markers-right">
-          <circle cx="753" cy="168" r="5.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和对准 B（+30°）</text>
-          <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">给最早收到的 M4 补等 6 格，B 同相对齐</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 −35° 的衰减随频率变化</text>
+        <g class="course-out-b" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M620 154h18l8-9 10 18 10-16 8 7h34" stroke="#1F5A92" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path d="M708 154h18l8-26 11 50 11-48 10 30 8-12 8 6h34" stroke="#B84A2E" stroke-width="2.6"/>
         </g>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.4" font-weight="700">
+          <text class="course-out-caption-mvdr" x="616" y="210" fill="#237263">✓ 人声清晰 · 电视与回声大幅压低</text>
+          <text class="course-out-caption-left" display="none" x="616" y="210" fill="#1F5A92">✓ 人声变大 · 电视声仍有残留</text>
+          <text class="course-out-caption-right" x="616" y="210" fill="#B84A2E">● 切听电视 · 左侧人声被减弱</text>
+        </g>
+
+        <!-- Plain-language outcome cards -->
+        <g class="course-cards-mvdr" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+          <rect x="606" y="232" width="226" height="46" rx="6" fill="#F4F8F6" stroke="#CDE0D9"/>
+          <rect x="606" y="232" width="4" height="46" rx="2" fill="#237263"/>
+          <text x="619" y="251" fill="#1C5B4F" font-size="11.2" font-weight="700">✓ 人声完整保留</text>
+          <text x="619" y="268" fill="#4A4D52" font-size="10.2">4 路声波同相对齐，清晰不发闷</text>
+
+          <rect x="606" y="286" width="226" height="46" rx="6" fill="#FCF5F2" stroke="#E8CFC5"/>
+          <rect x="606" y="286" width="4" height="46" rx="2" fill="#B84A2E"/>
+          <text x="619" y="305" fill="#9E3C23" font-size="11.2" font-weight="700">✓ 电视方向挖出“静音坑”</text>
+          <text x="619" y="322" fill="#4A4D52" font-size="10.2">阵列自动压低右侧干扰方向</text>
+
+          <rect x="606" y="340" width="226" height="46" rx="6" fill="#FAF6EE" stroke="#E4D7BE"/>
+          <rect x="606" y="340" width="4" height="46" rx="2" fill="#9A6B2F"/>
+          <text x="619" y="359" fill="#7D541E" font-size="11.2" font-weight="700">✓ 墙面回声一起变轻</text>
+          <text x="619" y="376" fill="#4A4D52" font-size="10.2">其他角度反射波错开，不再叠加</text>
+        </g>
+
+        <g class="course-cards-left" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+          <rect x="606" y="232" width="226" height="46" rx="6" fill="#F2F6FA" stroke="#C8D8E8"/>
+          <rect x="606" y="232" width="4" height="46" rx="2" fill="#1F5A92"/>
+          <text x="619" y="251" fill="#1F5A92" font-size="11.2" font-weight="700">✓ 人声对齐增强</text>
+          <text x="619" y="268" fill="#4A4D52" font-size="10.2">四支麦同时收音，更抗环境底噪</text>
+
+          <rect x="606" y="286" width="226" height="46" rx="6" fill="#FCF5F2" stroke="#E8CFC5"/>
+          <rect x="606" y="286" width="4" height="46" rx="2" fill="#B84A2E"/>
+          <text x="619" y="305" fill="#9E3C23" font-size="11.2" font-weight="700">△ 电视噪声仍有残留</text>
+          <text x="619" y="322" fill="#4A4D52" font-size="10.2">仅补时差相加，未在右侧挖坑</text>
+
+          <rect x="606" y="340" width="226" height="46" rx="6" fill="#F6F4EF" stroke="#DDD7CB"/>
+          <rect x="606" y="340" width="4" height="46" rx="2" fill="#237263"/>
+          <text x="619" y="359" fill="#237263" font-size="11.2" font-weight="700">→ 试试切回“定向降噪”</text>
+          <text x="619" y="376" fill="#4A4D52" font-size="10.2">观察阵列如何在电视方向降噪</text>
+        </g>
+
+        <g class="course-cards-right" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+          <rect x="606" y="232" width="226" height="46" rx="6" fill="#FCF5F2" stroke="#E8CFC5"/>
+          <rect x="606" y="232" width="4" height="46" rx="2" fill="#B84A2E"/>
+          <text x="619" y="251" fill="#9E3C23" font-size="11.2" font-weight="700">● 不用转音箱也能换方向</text>
+          <text x="619" y="268" fill="#4A4D52" font-size="10.2">只改延迟顺序即可对准右侧电视</text>
+
+          <rect x="606" y="286" width="226" height="46" rx="6" fill="#FAF6EE" stroke="#E4D7BE"/>
+          <rect x="606" y="286" width="4" height="46" rx="2" fill="#9A6B2F"/>
+          <text x="619" y="305" fill="#7D541E" font-size="11.2" font-weight="700">✓ 电视声音变清晰</text>
+          <text x="619" y="322" fill="#4A4D52" font-size="10.2">先到 M4 的声波被补齐对齐</text>
+
+          <rect x="606" y="340" width="226" height="46" rx="6" fill="#F2F6FA" stroke="#C8D8E8"/>
+          <rect x="606" y="340" width="4" height="46" rx="2" fill="#1F5A92"/>
+          <text x="619" y="359" fill="#1F5A92" font-size="11.2" font-weight="700">△ 左侧说话人被减弱</text>
+          <text x="619" y="376" fill="#4A4D52" font-size="10.2">同一套硬件靠算法就能“转耳朵”</text>
+        </g>
+
+        <rect x="606" y="396" width="226" height="22" rx="4" fill="#EFEAE0"/>
+        <text x="719" y="410.5" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="700">核心直觉：声音到达的微小时差 = 方向线索</text>
       </svg>
       </div>
       <figcaption>
-        <div class="course-switch" role="group" aria-label="切换阵列工作模式观察时差与波束变化" hidden>
-          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR · 声源 A (−35°)</button>
-          <button type="button" data-course-source="left" aria-pressed="false">延迟求和 · 声源 A (−35°)</button>
-          <button type="button" data-course-source="right" aria-pressed="false">延迟求和 · 声源 B (+30°)</button>
-          <button type="button" data-course-replay aria-label="重播声波传播动画">重播脉冲</button>
+        <div class="course-switch" role="group" aria-label="切换客厅阵列听音模式" hidden>
+          <button type="button" data-course-source="mvdr" data-course-note="客厅定向降噪：4 麦阵列锁定左侧说话人，并在右侧电视方向自动形成静音坑，同时减轻墙面回声。" aria-pressed="true">定向降噪 · 锁定说话人</button>
+          <button type="button" data-course-source="left" data-course-note="基础对齐相加：给先到的麦克风补齐时间差后直接相加，人声更清楚，但右侧电视声仍有明显残留。" aria-pressed="false">基础对齐 · 四麦相加</button>
+          <button type="button" data-course-source="right" data-course-note="切换对准电视：不用转动设备，只需调换延迟顺序，同一套 4 麦阵列就能改听右侧电视声音。" aria-pressed="false">切换指向 · 对准电视</button>
+          <button type="button" data-course-replay aria-label="重播声波传播动画">重播声波</button>
         </div>
-        <p class="course-arrival" aria-live="polite">当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。</p>
+        <p class="course-arrival" aria-live="polite">客厅定向降噪：4 麦阵列锁定左侧说话人，并在右侧电视方向自动形成静音坑，同时减轻墙面回声。</p>
       </figcaption>
     </figure>
   </section>
@@ -246,7 +364,7 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>03 · 第 6 章</span><strong>需同步播放参考</strong></div>
         <h3>声学回声消除（AEC · 双轨导览）</h3>
-        <p>利用与录音同步的播放链路参考，估计并减弱扬声器传回麦克风的回声。支持“核心主干 / [★★ 进阶选读]”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
+        <p>利用与录音同步的播放链路参考，估计并减弱扬声器传回麦克风的回声。支持“核心主干 / 进阶选读”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
         <a href="06_aec.html">进入第 6 章 →</a>
       </article>
       <article class="course-task-card">
@@ -281,7 +399,6 @@
     <p class="course-kicker">真实房间录音 × 浏览器实时实验</p>
     <h2 id="course-cases-title">先看真实阵列怎样找方向，再亲手拨动波束试听</h2>
     <p class="course-section-intro">同一个混响房间里，A、B 两个扬声器播放不同语音。用公开基准库 LOCATA 的 15 路 DICIT 阵列实录，比较两段单讲录音的扫描峰值，再听波束对准 A 时的效果。</p>
-    <p class="course-case-scroll-hint">实录图中，同一段录音分别用于定位与试听对照。窄屏可横向滚动查看图中标签。</p>
     <div class="course-case-grid">
       <article class="course-case">
         <p class="course-case-tag">第 4 章实录验证 · 声源定位</p>
@@ -344,7 +461,7 @@
           </figcaption>
         </figure>
         <p>用实录附带的活动标签选出两个单讲时段，每个扫描窗都完整落在所选时段内。A 用 40 帧，B 用 54 帧。</p>
-        <div class="course-case-links"><a href="04_doa-estimation.html">读第 4 章 · 声源定位 →</a><a href="https://arxiv.org/pdf/1909.01008#page=14">LOCATA 论文</a></div>
+        <div class="course-case-links"><a href="04_doa-estimation.html">读第 4 章 · 声源定位 →</a><a href="https://arxiv.org/pdf/1909.01008#page=14" target="_blank" rel="noopener noreferrer">LOCATA 论文</a></div>
       </article>
       <article class="course-case course-case-beam">
         <p class="course-case-tag">第 5 章实录验证 · 波束形成</p>
@@ -389,7 +506,7 @@
 
     <section class="course-case-audio" aria-labelledby="course-real-audio-title">
       <h3 id="course-real-audio-title">同步试听同一段 15 麦真实房间录音</h3>
-      <p class="course-online-note">单文件版内置上方的选向示意图和切换功能。下方的房间实录与电平图需要联网。</p>
+      <p class="course-online-note">单文件版内置上方的客厅直觉图与切换功能；下方的真实房间录音与电平图将从在线站加载。</p>
       <p>先调低音量。点任一跳转按钮，三台播放器会暂停并定位到同一时刻。再依次按各路的播放按钮，对比 A 的清晰度（2.65–3.10 秒）、B 还剩多少（4.08–4.68 秒），或两人同时说话的效果（4.90–5.70 秒）。三路音频使用同一时间轴和导出增益。</p>
       <div class="course-audio-jumps" role="group" aria-label="把三个播放器跳到同一时刻" hidden>
         <button type="button" data-course-seek="2.65">跳到目标 A (2.65s)</button>
@@ -412,15 +529,15 @@
           <p>在 300–3400 Hz 频带内，与延迟求和相比，MVDR 加后滤波的录音总能量在 B 单讲评分段低 <b>12.9 dB</b>，在 A 单讲评分段低 <b>1.5 dB</b>；各段仍含房间反射和背景声。图中电平曲线另按 50 ms 窗由实际 WAV 算出。</p>
         </figcaption>
       </figure>
-      <p class="course-note">数据溯源：<a href="https://zenodo.org/records/3630471">LOCATA 原始数据集</a> · <a href="../assets/readme/cases/locata/NOTICE.txt">署名、许可与复算脚本说明</a> · <a href="../assets/readme/cases/locata/MANIFEST.json">逐窗 PCM 测量清单</a> · <a href="../assets/readme/cases/locata/mvdr.wav">纯线性 MVDR 对照音频</a></p>
+      <p class="course-note">数据溯源：<a href="https://zenodo.org/records/3630471" target="_blank" rel="noopener noreferrer">LOCATA 原始数据集</a> · <a href="../assets/readme/cases/locata/NOTICE.txt">署名、许可与复算脚本说明</a> · <a href="../assets/readme/cases/locata/MANIFEST.json">逐窗 PCM 测量清单</a> · <a href="../assets/readme/cases/locata/mvdr.wav">纯线性 MVDR 对照音频</a></p>
     </section>
 
     <section class="course-labs-section" id="course-labs" aria-labelledby="course-labs-title">
       <div class="course-labs-head">
         <div>
-          <p class="course-kicker">6 大零安装浏览器声学实验室 · 中英双语 · 离线可用</p>
+          <p class="course-kicker">零安装浏览器交互声学实验室 · 中英双语 · 离线可用</p>
           <h3 id="course-labs-title">把关键物理反例搬进浏览器：调滑块、听对比、看实时曲线</h3>
-          <p>全部 6 套实验均为纯前端单文件 HTML。在入门 4 麦实验里把干扰从 3/5 kHz 换到 250 Hz，残余功率会从 <b>&lt;0.01%</b> 跳到 <b>82.1%</b>；继续往后还能动手检验 MUSIC 相干坍缩、AEC 双讲发散、WPE 保护间隔误消、多源追踪交叉跳号与端到端级联延迟。</p>
+          <p>全部 7 套实验均为纯前端单文件 HTML。在入门 4 麦实验里把干扰从 3/5 kHz 换到 250 Hz，残余功率会从 <b>&lt;0.01%</b> 跳到 <b>82.1%</b>；继续往后还能动手检验 MUSIC 相干坍缩、AEC 双讲发散、WPE 保护间隔误消、鸡尾酒会语音分离、多源追踪交叉跳号与端到端级联延迟。</p>
         </div>
       </div>
       <div class="course-labs-grid">
@@ -460,13 +577,32 @@
           <p>在 TWS 耳机、音箱、会议条与车载预设间核算真实帧移 RTF 与延迟瀑布，试听毫秒级通透延迟造成的梳状滤波失真。</p>
           <a href="../assets/readme/lab/pipeline-lab.html">打开 pipeline-lab →</a>
         </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 07 · 第 8 章</span><strong>ICA 峰度旋转 + AuxIVA · 16-bit WAV</strong></div>
+          <h4>盲源分离与跨频排列对齐</h4>
+          <p>拖动 2×2 ICA 旋转角把混合“胖钟”挤回超高斯尖塔，切换并试听跨频排列错乱（男低+女高串台）与 AuxIVA 包络对齐恢复。</p>
+          <a href="../assets/readme/lab/separation-lab.html">打开 separation-lab →</a>
+        </article>
+      </div>
+
+      <div class="course-toys-band" id="course-micro-toys" aria-labelledby="course-toys-title">
+        <div class="course-toys-copy">
+          <p class="course-kicker">MICRO TOYS · 12 套短平快动手微玩具</p>
+          <h4 id="course-toys-title">12 个 <code>micro_toys/</code> 动手微玩具：5 分钟跑出直观数值与故障反差</h4>
+          <p>把全书最关键的 12 个直觉——两麦对齐、空间混叠、GCC-PHAT、MUSIC 平滑、MVDR 自消、AEC 双讲、WPE 保护间隔、ICA 分离、环形追踪与距离气泡——拆成独立单文件纯 NumPy 微实验，在终端切换正常基线与故障注入即可直观对比数值反差。</p>
+        </div>
+        <div class="course-toys-actions">
+          <a class="course-cta" href="micro_toys/index.html">浏览 12 个 micro_toys/ →</a>
+          <a class="course-secondary" href="00a_quickstart.html">15 分钟两麦动手营</a>
+          <a class="course-secondary" href="../codes/chapters/README.md">全书代码索引</a>
+        </div>
       </div>
     </section>
 
     <section class="course-clinic-band" id="course-clinic" aria-labelledby="course-clinic-title">
-      <p class="course-kicker">12 组 53 段真实音频听诊室 · 真实语音 × 实测 RIR / HRIR</p>
+      <p class="course-kicker">12 组真实音频听诊室 · 真实语音 × 实测房间脉冲响应</p>
       <h3 id="course-clinic-title">直达各章真实音频听诊室：用耳朵核验典型故障与收益</h3>
-      <p>全书穿插 12 组基于公开语音库（AISHELL-3 / LibriSpeech）与真实房间脉冲响应（OpenSLR SLR28 / SADIE II KU100 HRIR）构建的同增益对照听诊室，下方精选 4 组高频直达入口：</p>
+      <p>全书穿插 12 组基于公开语音库（AISHELL-3 / LibriSpeech）与实测房间脉冲响应（OpenSLR SLR28 / SADIE II）构建的同增益对照听诊室，下方精选 4 组高频直达入口：</p>
       <div class="course-clinic-grid">
         <article class="course-clinic-card">
           <span>G01 · 入门前哨</span>
@@ -494,7 +630,7 @@
         </article>
       </div>
       <div class="course-clinic-links">
-        <a href="#audio-assets">查看全站 340 段音频总表（12 组听诊室 + 合成对照） →</a>
+        <a href="#audio-assets">查看全站配套音频总表（真实听诊室 + 合成对照） →</a>
         <a href="../assets/real_audio_clinic/NOTICE.txt">真实音频数据来源、署名与许可说明（NOTICE.txt）</a>
       </div>
     </section>
@@ -505,22 +641,22 @@
     <h2 id="course-path-title">按你的背景选择切入路线</h2>
     <nav aria-label="按背景选读">
       <ul class="course-routes">
-        <li><strong>第一次接触阵列</strong><p>先<a href="00a_quickstart.html">在浏览器试听并运行两麦示例</a>，再读<a href="00_math-foundations.html#sec-0-1">数学关卡 1A</a>和<a href="01_problem-definition.html">第 1 章</a>，弄清到达时差怎样提供方向线索。</p></li>
-        <li><strong>研究或实现算法</strong><p>先核对<a href="02_basics-signal-model.html">第 2 章的信号约定</a>，再从<a href="04_doa-estimation.html">第 4 章定位</a>或<a href="05_beamforming.html">第 5 章波束形成</a>进入。需要推导工具时查<a href="18_appendix-advanced-math.html">附录 C</a>。</p></li>
+        <li><strong>第一次接触阵列</strong><p>先<a href="00a_quickstart.html">在浏览器试听并运行两麦示例</a>，再读<a href="01_problem-definition.html">第 1 章</a>建立物理直觉，遇到数学符号再按需翻查<a href="00_math-foundations.html#sec-0-1">第 0 章数学阶梯</a>。</p></li>
+        <li><strong>研究或实现算法</strong><p>先核对<a href="02_basics-signal-model.html">第 2 章的信号约定</a>，再从<a href="04_doa-estimation.html">第 4 章定位</a>或<a href="05_beamforming.html">第 5 章波束形成</a>进入。需要高阶推导工具时查<a href="18_appendix-advanced-math.html">附录 C</a>。</p></li>
         <li><strong>把算法装进设备</strong><p>用<a href="10_engineering-practice.html">第 10 章</a>梳理参考信号、时钟与延迟，再按<a href="11_selection-guide.html">第 11 章</a>写验收规格。现场排查可直接查<a href="17_appendix-guide.html#sec-17-4">附录 B</a>。</p></li>
       </ul>
     </nav>
     <ol class="course-stops">
       <li>
         <span>阶段一 · 入门前哨 + 第 0～3 章</span>
-        <h3>15 分钟上手与四级渐进数学阶梯</h3>
-        <p>先听懂四麦如何选方向，再顺着第 0 章关卡 1A（实向量与分贝）→ 关卡 1B（复相量与 STFT）→ 关卡 2（协方差、特征分解与最优滤波）解锁主线；吃透双耳线索、导向矢量及线/圆/球/稀疏阵几何极限（高阶关卡 3 独立归档附录 C 按需查阅）。</p>
+        <h3>15 分钟上手与按需补齐的数学阶梯</h3>
+        <p>先听懂四麦如何选方向，再结合第 0 章关卡 1A（实向量与分贝）→ 关卡 1B（复相量与 STFT）→ 关卡 2（协方差、特征分解与最优滤波）按需补齐基础；吃透双耳线索、导向矢量及线/圆/球/稀疏阵几何极限。</p>
         <div><a href="00a_quickstart.html">00a 15 分钟上手</a><a href="00_math-foundations.html">00 四级数学阶梯</a><a href="01_problem-definition.html">01 问题与双耳线索</a><a href="02_basics-signal-model.html">02 传播与信号模型</a><a href="03_array-geometry.html">03 阵列几何形态</a></div>
       </li>
       <li>
         <span>阶段二 · 第 4～9 章</span>
         <h3>六大核心算法推演（含第 6 章双轨导览）</h3>
-        <p>借助 39 张概念图解与 54 张教学直觉图（全书共 180 图）零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
+        <p>配合直观概念图与教学图示零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
         <div><a href="04_doa-estimation.html">04 声源定位</a><a href="05_beamforming.html">05 波束形成</a><a href="06_aec.html">06 回声消除（双轨）</a><a href="07_wpe-dereverberation.html">07 WPE 去混响</a><a href="08_speech-separation.html">08 语音分离</a><a href="09_source-tracking.html">09 声源追踪</a></div>
       </li>
       <li>
@@ -531,8 +667,8 @@
       </li>
       <li>
         <span>阶段四 · 第 12～15 章 + 附录 A/B/C</span>
-        <h3>四大前沿专题与关卡 3 进阶工具箱</h3>
-        <p>拓展工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与可穿戴微阵列、近场距离气泡与会议多通道日志，并按需配套附录 C 关卡 3 高阶数学工具（SO(3)、Khatri–Rao、凸/MM 优化与球谐函数）。</p>
+        <h3>四大前沿专题与进阶数学工具箱</h3>
+        <p>拓展工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与可穿戴微阵列、近场距离气泡与会议多通道日志，并按需配套附录 C 高阶数学工具（SO(3)、Khatri–Rao、凸/MM 优化与球谐函数）。</p>
         <div><a href="12_acoustic-imaging.html">12 声学成像</a><a href="13_distributed-enhancement.html">13 分布式协同</a><a href="14_spatial-wearable-arrays.html">14 可穿戴阵列</a><a href="15_target-extraction-diarization.html">15 目标提取与日志</a></div>
       </li>
     </ol>
@@ -542,8 +678,8 @@
       <a href="16_appendix-symbols-math.html">附录 A · 全局符号与公式速查</a>
       <a href="17_appendix-guide.html">附录 B · 领域地图与故障排错</a>
       <a href="18_appendix-advanced-math.html">附录 C · 进阶数学工具箱</a>
-      <a href="research/index.html">源码研究手册（6 篇）</a>
-      <a href="../dist/microphone-array-tutorial.pdf">下载全书合订本 PDF（34.82 MiB · 1,667 页）</a>
+      <a href="research/index.html">源码研究手册</a>
+      <a href="../dist/microphone-array-tutorial.pdf">下载全书合订本 PDF</a>
     </p>
   </section>
 
@@ -571,7 +707,7 @@
       </div>
       <div class="course-bridge">
         <a href="research/03_industrial_deployment.html">工业源码手册 · PortAudio / PipeWire / WebRTC AEC3 / SpeexDSP 剖析 →</a>
-        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书详细导读、21 篇分章提要与 180 张插图总表</a>
+        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书详细导读、分章提要与插图总表</a>
       </div>
     </div>
   </section>

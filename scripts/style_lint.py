@@ -9,11 +9,15 @@ Usage (from repository root):
     .venv/bin/python scripts/style_lint.py --layer1-audit      # audit Layer 2/3 leaks in visible prose
     .venv/bin/python scripts/style_lint.py --max-no-fig-gap 400 # report long figure-free spans
     .venv/bin/python scripts/style_lint.py --figures-audit     # audit figure generator scripts
+    .venv/bin/python scripts/style_lint.py --symbol-audit      # audit N1-N10 symbol charter & hardcoded PDF pages
+    .venv/bin/python scripts/style_lint.py --citation-audit    # read-only arXiv/DOI/URL-parity citation audit
+    .venv/bin/python scripts/style_lint.py --link-audit        # audit bare cross-layer deep links missing #anchor
     .venv/bin/python scripts/style_lint.py chapters/06_aec.md  # scan specific files
 """
 from __future__ import annotations
 
 import argparse
+import ast
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
@@ -49,6 +53,11 @@ CALQUE_CONTROL_RE = re.compile(
     r"(?:该|本|双窗|零平滑)控制(?![系器路环率制])"
 )
 GIT_HISTORY_HEADING_RE = re.compile(r"新练习的实现边界")
+EN_CIRCLED_NUM_RE = re.compile(
+    r"[\u2460-\u2473\u2474-\u2487\u2488-\u249b\u2776-\u277f\u3220-\u3229]"
+)
+EN_RESIDUAL_CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+")
+EN_LANGUAGE_BAR_SKIP_LINES = 5
 
 
 # ---------------------------------------------------------------------------
@@ -69,8 +78,43 @@ EN_ALARMIST_PROHIBITION_RE = re.compile(
     r"\b(?:strictly\s+forbidden|never\s+ever|must\s+never)\b",
     re.IGNORECASE,
 )
+EN_CHINGLISH_CLICHE_RE = re.compile(
+    r"\b(?:"
+    r"it\s+is\s+worth\s+noting\s+that"
+    r"|it\s+should\s+be\s+noted\s+that"
+    r"|as\s+shown\s+in\s+the\s+(?:figure\s+above|above\s+figure|table\s+above)"
+    r"|plays?\s+an?\s+(?:important|crucial|vital|key)\s+role"
+    r"|with\s+the\s+(?:rapid|continuous)\s+development"
+    r"|concretely"
+    r"|correspondingly"
+    r"|note\s+specifically\s+that"
+    r"|aforementioned"
+    r")\b",
+    re.IGNORECASE,
+)
+EN_TERM_DRIFT_RE = re.compile(
+    r"\b(?:"
+    r"protection\s+delay"
+    r"|key\s+answer\s+points"
+    r"|worked\s+calculation"
+    r"|sub-bands?"
+    r"|sample\s+rate\s+offsets?"
+    r"|cancelers?"
+    r")\b",
+    re.IGNORECASE,
+)
+EN_ANSWER_LABEL_RE = re.compile(
+    r"(?:^|\n)[ \t]*(?:(?:[-*+]|[0-9]+[.)]|>)[ \t]+)*"
+    r"(?:\*\*[ \t]*(Answer|Solution|Key Answer Points|Reference Answer|Key Points|"
+    r"Answer Outline|Solution Outline|Model Answer|Worked Calculation|"
+    r"Suggested Answer|Sample Answer|Answer Key)[ \t]*[:.]?[ \t]*\*\*"
+    r"|<summary>[ \t]*(Answer|Solution|Key Answer Points|Reference Answer|Key Points|"
+    r"Answer Outline|Solution Outline|Model Answer|Worked Calculation|"
+    r"Suggested Answer|Sample Answer|Answer Key)[ \t]*[:.]?[ \t]*</summary>)",
+    re.IGNORECASE,
+)
 EN_SAFE_INNER_PAREN_RE = re.compile(
-    r"(?:Eqs?\.|Figs?\.|Figures?|Tables?|Secs?\.)\s*[A-Za-z0-9._-]*\s*\([A-Za-z0-9._-]+\)"
+    r"(?:Eqs?\.|Figs?\.|Figures?|Tables?|Tabs?\.|Secs?\.|Apps?\.|Chs?\.)\s*[A-Za-z0-9._-]*\s*\([A-Za-z0-9._-]+\)"
     r"|\b(?:SO|SE|SU|GL|SL|O|U)\(\d+\)"
     r"|\b\d+\(\d+[A-Za-z]?\)"
     r"|\b[A-Za-z_][A-Za-z0-9_]*\([^()\n]{1,20}\)"
@@ -79,9 +123,11 @@ EN_SAFE_INNER_PAREN_RE = re.compile(
 )
 EN_NESTED_PAREN_RE = re.compile(r"\([^()\n]*\([^()\n]*\)[^()\n]*\)")
 EN_ABBR_RE = re.compile(
-    r"\b(?:e\.g\.|i\.e\.|et al\.|Fig\.|Figs\.|Eq\.|Eqs\.|Sec\.|Secs\.|Dr\.|Mr\.|vs\.|No\.|Vol\.)",
+    r"\b(?:e\.g\.|i\.e\.|et\s+al\.|Eqs?\.|Figs?\.|Secs?\.|Tabs?\.|Apps?\.|Chs?\.|"
+    r"approx\.|resp\.|cf\.|vs\.|Dr\.|Mr\.|Ms\.|Prof\.|No\.|Vol\.|pp\.)",
     re.IGNORECASE,
 )
+EN_DECIMAL_RE = re.compile(r"\b\d+(?:\.\d+)+\b")
 FOUR_DIGIT_YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 
 # ---------------------------------------------------------------------------
@@ -116,10 +162,70 @@ FIG_AUDIT_PCM_RE = re.compile(
 )
 FIG_AUDIT_EXERCISE_RE = re.compile(r"\bE\d{2}-\d{2}\b")
 FIG_AUDIT_TITLE_PREFIX_RE = re.compile(r"图\s*\d+")
+FIG_AUDIT_MIN_FONTSIZE = 8.5
+FIG_AUDIT_PURE_ARROWSTYLE_RE = re.compile(r"^(?:<\|?|-|\[|\])?-+>?\|?$")
+FIG_AUDIT_FONTSIZE_FALLBACK_RE = re.compile(r"\bfontsize\s*=\s*(\d+(?:\.\d+)?)")
+FIG_AUDIT_POS_EXP_RE = re.compile(
+    r"\b(?:np\.|numpy\.|c?math\.)?exp\(\s*(?:\+\s*)?(?:1j\s*\*|(?![-\s])[^)\n]*\*\s*1j\b)"
+    r"|e\^\{\s*\+\s*(?:\\mathrm\{j\}|j)\b"
+    r"|e\^\{\s*(?:\\mathrm\{j\}|j)\s*(?:\\omega|2\\pi|k|\\phi|\\theta|\\tau)"
+)
+FIG_AUDIT_NEG_EXP_RE = re.compile(
+    r"\b(?:np\.|numpy\.|c?math\.)?exp\(\s*-\s*(?:1j\s*\*|[^)\n]*\*\s*1j\b)"
+    r"|e\^\{\s*-\s*(?:\\mathrm\{j\}|j)\b"
+)
+
+# ---------------------------------------------------------------------------
+# N1-N10 Symbol charter audit patterns (--symbol-audit)
+# ---------------------------------------------------------------------------
+SYMBOL_BARE_EPSILON_RE = re.compile(r"\\epsilon(?![A-Za-z])")
+SYMBOL_MATH_COLOR_RE = re.compile(r"\\(?:text)?color\s*\{[^}\n]*\}")
+SYMBOL_MATH_SPAN_RE = re.compile(r"(?<!\\)\$\$(.+?)(?<!\\)\$\$|(?<!\\)\$(?!\$)([^\n$]+?)(?<!\\)\$", re.S)
+SYMBOL_STFT_SPLIT_RE = re.compile(
+    r"(?<![A-Za-z0-9_\\])"
+    r"(?:\\(?:hat|tilde|bar|vec|mathbf|boldsymbol|lambda|Lambda|phi|Phi|psi|Psi)\s*(?:\{[^}\n]+\})?|"
+    r"[A-Za-z](?:_[A-Za-z0-9{}]+)?)"
+    r"\s*[\(\[]\s*(?:n\s*,\s*f|k\s*,\s*m)\s*[\)\]]"
+)
+SYMBOL_HARDCODED_PDF_PAGES_RE = re.compile(
+    r"(?<!\d)(?:1,?667|1,?889)\s*(?:页|pages?\b)"
+    r"|(?<!\d)\d{1,2},\d{3}\s*(?:页|pages?\b)"
+    r"|(?:PDF|合订本|全书|monograph)[^。\n.!?]{0,30}\b\d{3,4}\s*(?:页|pages?\b)"
+    r"|\b\d{3,4}[-\s]*(?:页|pages?)\s*(?:PDF|合订本|monograph)",
+    re.IGNORECASE,
+)
+
+# ---------------------------------------------------------------------------
+# Read-only external citation audit patterns (--citation-audit)
+# ---------------------------------------------------------------------------
+ARXIV_URL_RE = re.compile(
+    r"https?://(?:www\.)?arxiv\.org/(?:abs|pdf|html)/([^\s)\]>\"'`]+)",
+    re.IGNORECASE,
+)
+DOI_URL_OR_TAG_RE = re.compile(
+    r"(?:https?://(?:dx\.)?doi\.org/|(?<![A-Za-z0-9_])doi:\s*)([^\s)\]>\"'`]+)",
+    re.IGNORECASE,
+)
+DOI_VALID_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9<>+]+$")
+CJK_OR_FULLWIDTH_RE = re.compile(r"[\u3000-\u303f\uff00-\uffef\u4e00-\u9fff]")
+
+# ---------------------------------------------------------------------------
+# Cross-layer bare deep-link audit patterns (--link-audit)
+# ---------------------------------------------------------------------------
+INLINE_CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
+MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+CROSS_LAYER_DEEP_LINK_RE = re.compile(
+    r"(?:^|/)(?:"
+    r"deep-dives(?:_en)?/(?:math-toolbox\.md|[^/#?\s]*-advanced[^/#?\s]*\.md)"
+    r"|solutions(?:_en)?/exercises/ch\d{2}\.md"
+    r")$",
+    re.IGNORECASE,
+)
 
 PROSE_CHAR_LIMIT = 350
 EN_PROSE_WORD_LIMIT = 100
-EN_SINGLE_SENTENCE_WORD_LIMIT = 75
+EN_SINGLE_SENTENCE_PARA_WORD_LIMIT = 75
+EN_SINGLE_SENTENCE_WORD_LIMIT = 60
 EN_INLINE_ATOM = re.compile(r"(?<!\\)\$(\$?)(?!\$).*?(?<!\\)\$\1(?!\$)|(`+).*?\2", re.S)
 EN_WORD = re.compile(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*")
 PAREN_CHAR_LIMIT = 60
@@ -159,6 +265,10 @@ class FileReport:
             "speedrun": 0,
             "alarmist": 0,
             "survey_wall": 0,
+            "en_long_sentence": 0,
+            "en_cliche": 0,
+            "en_term_drift": 0,
+            "en_answer_label_mix": 0,
         }
     )
 
@@ -179,6 +289,9 @@ class FigureAuditReport:
     pcm_findings: list[Finding] = field(default_factory=list)
     exercise_findings: list[Finding] = field(default_factory=list)
     title_prefix_findings: list[Finding] = field(default_factory=list)
+    small_fontsize_findings: list[Finding] = field(default_factory=list)
+    ascii_arrow_findings: list[Finding] = field(default_factory=list)
+    mixed_exp_findings: list[Finding] = field(default_factory=list)
 
 
 def _fallback_fence_ranges(text: str) -> list[tuple[int, int]]:
@@ -328,25 +441,117 @@ def english_paragraph_length(visible: str) -> tuple[int, int]:
     """Count a formula or code span as one reading unit; ignore dots in common abbreviations."""
     prose = EN_INLINE_ATOM.sub(" item ", visible)
     words = len(EN_WORD.findall(prose))
-    prose = re.sub(r"\b(?:e\.g\.|i\.e\.|et al\.|Fig\.|Eq\.|Dr\.|Mr\.|vs\.)", "abbr", prose,
-                   flags=re.IGNORECASE)
-    sentences = sum(bool(part.strip()) for part in re.split(r'[.!?]+(?=\s|$)', prose))
+    prose = EN_DECIMAL_RE.sub("num", prose)
+    prose = EN_ABBR_RE.sub(lambda m: m.group(0).replace(".", ""), prose)
+    sentences = sum(bool(part.strip()) for part in re.split(r"[.!?]+(?=\s|$)", prose))
     return words, sentences
 
 
-def english_max_sentence_words(visible: str) -> int:
-    """Return the maximum word count of any single sentence in an English paragraph."""
+def _split_en_sentences(visible: str) -> list[tuple[int, str]]:
+    """Split English visible text into (word_count, raw_sentence) pairs, protecting abbreviations and decimals."""
+    # Remove standalone display math and replace inline math/code spans with one neutral word
     prose = EN_INLINE_ATOM.sub(" item ", visible)
-    prose = EN_ABBR_RE.sub("abbr", prose)
-    max_words = 0
+    # Protect decimal numbers (e.g., 3.14, 1.2.3) and academic abbreviations from sentence splitting
+    prose = EN_DECIMAL_RE.sub("num", prose)
+    prose = EN_ABBR_RE.sub(lambda m: m.group(0).replace(".", ""), prose)
+    results: list[tuple[int, str]] = []
     for part in re.split(r"[.!?]+(?=\s|$)", prose):
         part = part.strip()
         if not part:
             continue
         count = len(EN_WORD.findall(part))
-        if count > max_words:
-            max_words = count
-    return max_words
+        if count > 0:
+            results.append((count, part))
+    return results
+
+
+def english_max_sentence_words(visible: str) -> int:
+    """Return the maximum word count of any single sentence in an English text unit."""
+    sents = _split_en_sentences(visible)
+    return max((cnt for cnt, _ in sents), default=0)
+
+
+_LIST_ITEM_START_RE = re.compile(r"^[ \t]*(?:[-*+][ \t]+|\d+[.)][ \t]+)")
+_BLOCKQUOTE_PREFIX_RE = re.compile(r"^[ \t]*>[ \t]?")
+_NON_SENTENCE_BLOCK_RE = re.compile(
+    r"^(?:#{1,6}\s|\||```|~~~|\$\$|<|!\[|🌐|---+$|\*\*\*+$)"
+)
+
+
+def _iter_en_sentence_units(block: str, block_line: int) -> list[tuple[int, str]]:
+    """Yield (line_no, visible_text) units for English sentence-length checks.
+
+    Covers plain prose paragraphs, list items (bulleted & numbered), and blockquotes,
+    while skipping headings, tables, standalone block math, HTML tags, and image-only lines.
+    """
+    raw_lines = block.splitlines()
+    non_empty = [(idx, ln) for idx, ln in enumerate(raw_lines) if ln.strip()]
+    if not non_empty:
+        return []
+
+    first_stripped = non_empty[0][1].strip()
+    if _NON_SENTENCE_BLOCK_RE.match(first_stripped):
+        return []
+    if all(ln.strip().startswith("|") for _, ln in non_empty):
+        return []
+    if len(non_empty) >= 2 and re.match(
+        r"^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?$", non_empty[1][1].strip()
+    ):
+        return []
+
+    # Strip blockquote markers if this is a blockquote block
+    is_quote = first_stripped.startswith(">")
+    if is_quote:
+        unquoted_lines: list[tuple[int, str]] = []
+        for idx, ln in enumerate(raw_lines):
+            cleaned = _BLOCKQUOTE_PREFIX_RE.sub("", ln)
+            unquoted_lines.append((idx, cleaned))
+        # Filter out pure table/heading/math inside blockquote
+        quote_non_empty = [(idx, ln) for idx, ln in unquoted_lines if ln.strip()]
+        if not quote_non_empty:
+            return []
+        q_first = quote_non_empty[0][1].strip()
+        if _NON_SENTENCE_BLOCK_RE.match(q_first):
+            return []
+        lines_to_parse = unquoted_lines
+    else:
+        lines_to_parse = list(enumerate(raw_lines))
+
+    # Split into individual list items if any line starts a list item
+    has_list = any(_LIST_ITEM_START_RE.match(ln) for _, ln in lines_to_parse if ln.strip())
+    if has_list:
+        units: list[tuple[int, str]] = []
+        cur_line: int | None = None
+        cur_parts: list[str] = []
+        for idx, ln in lines_to_parse:
+            if not ln.strip():
+                continue
+            m = _LIST_ITEM_START_RE.match(ln)
+            if m:
+                if cur_parts and cur_line is not None:
+                    vis = re.sub(r"\s+", " ", _strip_link_targets(" ".join(cur_parts))).strip()
+                    if vis and not (vis.startswith("$$") and vis.endswith("$$")):
+                        units.append((cur_line, vis))
+                cur_line = block_line + idx
+                cur_parts = [ln[m.end():].strip()]
+            else:
+                if cur_line is None:
+                    cur_line = block_line + idx
+                cur_parts.append(ln.strip())
+        if cur_parts and cur_line is not None:
+            vis = re.sub(r"\s+", " ", _strip_link_targets(" ".join(cur_parts))).strip()
+            if vis and not (vis.startswith("$$") and vis.endswith("$$")):
+                units.append((cur_line, vis))
+        return units
+
+    joined = " ".join(ln.strip() for _, ln in lines_to_parse if ln.strip())
+    if joined.startswith("$$") and joined.endswith("$$"):
+        return []
+    vis = re.sub(r"\s+", " ", _strip_link_targets(joined)).strip()
+    if not vis:
+        return []
+    start_offset = next((idx for idx, ln in lines_to_parse if ln.strip()), 0)
+    return [(block_line + start_offset, vis)]
 
 
 def lint_text(text: str, display_path: str, *, english: bool = False) -> FileReport:
@@ -378,6 +583,22 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                 Finding(display_path, line_no, rule_name, _compact_snippet(m.group(0)))
             )
 
+    # English hard-fail gates (run across all non-fenced text, closing false-green blind spots)
+    if english:
+        raw_lines = text.splitlines()
+        for line_no, line in enumerate(no_fences.splitlines(), start=1):
+            ctx = _compact_snippet(raw_lines[line_no - 1], 72) if line_no <= len(raw_lines) else ""
+            for m in EN_CIRCLED_NUM_RE.finditer(line):
+                report.hard_fails.append(
+                    Finding(display_path, line_no, "en_circled_num", f"{m.group(0)} | {ctx}")
+                )
+            if line_no > EN_LANGUAGE_BAR_SKIP_LINES:
+                line_no_urls = URL_RE.sub(lambda u: " " * len(u.group(0)), line)
+                for m in EN_RESIDUAL_CJK_RE.finditer(line_no_urls):
+                    report.hard_fails.append(
+                        Finding(display_path, line_no, "en_residual_cjk", f"{m.group(0)} | {ctx}")
+                    )
+
     # ------------------------------------------------------------------
     # Soft-warning metrics (run on non-fenced, non-reference content)
     # ------------------------------------------------------------------
@@ -389,8 +610,10 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
         if is_prose:
             if english:
                 words, sentences = english_paragraph_length(visible)
-                long_paragraph = (words > EN_PROSE_WORD_LIMIT or
-                                  (words > EN_SINGLE_SENTENCE_WORD_LIMIT and sentences == 1))
+                long_paragraph = (
+                    words > EN_PROSE_WORD_LIMIT
+                    or (words > EN_SINGLE_SENTENCE_PARA_WORD_LIMIT and sentences == 1)
+                )
                 length_detail = f"{words} words, {sentences} sentence(s)"
             else:
                 long_paragraph = len(visible) > PROSE_CHAR_LIMIT
@@ -405,17 +628,6 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                         f"{length_detail}: {_compact_snippet(visible, 56)}",
                     )
                 )
-            elif english:
-                max_sent_words = english_max_sentence_words(visible)
-                if max_sent_words > EN_SINGLE_SENTENCE_WORD_LIMIT:
-                    report.soft_warnings.append(
-                        Finding(
-                            display_path,
-                            block_line,
-                            "en_long_sentence",
-                            f"{max_sent_words} words in a single sentence: {_compact_snippet(visible, 56)}",
-                        )
-                    )
             years = FOUR_DIGIT_YEAR_RE.findall(visible)
             if len(visible) > SURVEY_WALL_CHAR_LIMIT and len(years) >= SURVEY_WALL_MIN_YEARS:
                 report.soft_counts["survey_wall"] += 1
@@ -427,6 +639,22 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                         f"{len(visible)} chars, {len(years)} years ({', '.join(years[:5])})",
                     )
                 )
+
+        # Independent English single-sentence length gate (> 60 words), covering prose, lists & quotes
+        if english:
+            for unit_line, unit_vis in _iter_en_sentence_units(block, block_line):
+                for sent_words, sent_text in _split_en_sentences(unit_vis):
+                    if sent_words > EN_SINGLE_SENTENCE_WORD_LIMIT:
+                        report.soft_counts["en_long_sentence"] += 1
+                        report.soft_warnings.append(
+                            Finding(
+                                display_path,
+                                unit_line,
+                                "en_long_sentence",
+                                f"{sent_words} words (>{EN_SINGLE_SENTENCE_WORD_LIMIT}): "
+                                f"{_compact_snippet(sent_text, 56)}",
+                            )
+                        )
 
         # Balanced fullwidth parentheticals > 60 chars
         for rel_start, inner in _iter_fullwidth_parentheticals(block):
@@ -477,7 +705,7 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
             )
         )
 
-    # English-specific soft warnings (pedagogical jumps, harsh prohibitions, nested ASCII parens)
+    # English-specific soft warnings (jumps, prohibitions, cliches, term drift, answer label mix, nested parens)
     if english:
         body_en_prose = _mask_preserving_newlines(body_no_urls, EN_INLINE_ATOM)
         for m in EN_SPEEDRUN_JUMP_RE.finditer(body_en_prose):
@@ -500,6 +728,51 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                     _compact_snippet(m.group(0), 40),
                 )
             )
+        for m in EN_CHINGLISH_CLICHE_RE.finditer(body_en_prose):
+            report.soft_counts["en_cliche"] += 1
+            report.soft_warnings.append(
+                Finding(
+                    display_path,
+                    _line_number_at(body, m.start()),
+                    "en_chinglish_cliche",
+                    _compact_snippet(m.group(0), 48),
+                )
+            )
+        for m in EN_TERM_DRIFT_RE.finditer(body_en_prose):
+            report.soft_counts["en_term_drift"] += 1
+            report.soft_warnings.append(
+                Finding(
+                    display_path,
+                    _line_number_at(body, m.start()),
+                    "en_term_drift",
+                    _compact_snippet(m.group(0), 48),
+                )
+            )
+
+        # Single-file mixed answer/solution label detection
+        answer_label_counts: dict[str, tuple[str, int, int]] = {}
+        for m in EN_ANSWER_LABEL_RE.finditer(body):
+            raw_label = (m.group(1) or m.group(2) or "").strip()
+            norm_key = re.sub(r"\s+", " ", raw_label).lower()
+            line_no = _line_number_at(body, m.start() + (1 if m.group(0).startswith("\n") else 0))
+            if norm_key not in answer_label_counts:
+                answer_label_counts[norm_key] = (raw_label, 1, line_no)
+            else:
+                disp, cnt, first_ln = answer_label_counts[norm_key]
+                answer_label_counts[norm_key] = (disp, cnt + 1, first_ln)
+        if len(answer_label_counts) >= 2:
+            sorted_labels = sorted(answer_label_counts.values(), key=lambda x: x[2])
+            summary_str = ", ".join(f"{lbl} ({cnt})" for lbl, cnt, _ in sorted_labels)
+            report.soft_counts["en_answer_label_mix"] += 1
+            report.soft_warnings.append(
+                Finding(
+                    display_path,
+                    sorted_labels[1][2],
+                    "en_answer_label_mix",
+                    f"Mixed answer labels in one file: {summary_str}",
+                )
+            )
+
         body_en_parens = _mask_preserving_newlines(
             body_en_prose, re.compile(r"!?\[[^\]]*\]\([^)]*\)")
         )
@@ -612,20 +885,38 @@ def discover_figure_scripts(root: Path | None = None) -> list[Path]:
     """Return all figure generator scripts audited by --figures-audit."""
     base = (root or ROOT) / "scripts"
     found: dict[Path, None] = {}
-    main_fig = base / "make_figures.py"
-    if main_fig.is_file():
-        found[main_fig] = None
-    for pattern in ("make_*_figures.py", "concept_figures_part*.py"):
+    for exact_name in ("make_figures.py", "redraw_room_results.py"):
+        exact_path = base / exact_name
+        if exact_path.is_file():
+            found[exact_path] = None
+    for pattern in ("make_*_figures.py", "concept_figures_part*.py", "pedagogy_figures_part*.py"):
         for path in sorted(base.glob(pattern)):
             if path.is_file():
                 found[path] = None
     return sorted(found.keys())
 
 
+def _ast_numeric_value(node: ast.AST) -> float | None:
+    """Return float value if AST node is a numeric literal (optionally unary +/-)."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        inner = _ast_numeric_value(node.operand)
+        if inner is not None:
+            return inner if isinstance(node.op, ast.UAdd) else -inner
+    return None
+
+
+def _collect_ast_subtree_ids(node: ast.AST) -> set[int]:
+    return {id(sub) for sub in ast.walk(node)}
+
+
 def audit_figure_script_text(text: str, display_path: str) -> FigureAuditReport:
-    """Audit a single figure generator script for PCM audit terms, exercise IDs, and 图N prefixes."""
+    """Audit a single figure generator script for PCM audit terms, exercise IDs, 图N prefixes,
+    small font sizes (<8.5), bare ASCII arrows '->' in plot text, and mixed +/-j exp conventions."""
     report = FigureAuditReport(path=display_path)
-    for line_no, line in enumerate(text.splitlines(), start=1):
+    lines = text.splitlines()
+    for line_no, line in enumerate(lines, start=1):
         snippet = _compact_snippet(line, 76)
         for m in FIG_AUDIT_PCM_RE.finditer(line):
             report.pcm_findings.append(
@@ -639,6 +930,191 @@ def audit_figure_script_text(text: str, display_path: str) -> FigureAuditReport:
             report.title_prefix_findings.append(
                 Finding(display_path, line_no, "fig_title_prefix", f"{m.group(0)} | {snippet}")
             )
+
+    def _line_snippet(ln: int) -> str:
+        return _compact_snippet(lines[ln - 1], 76) if 1 <= ln <= len(lines) else ""
+
+    try:
+        tree = ast.parse(text, filename=display_path)
+    except SyntaxError:
+        # Fallback regex scan for small font sizes if the file has syntax issues
+        for line_no, line in enumerate(lines, start=1):
+            stripped = line.lstrip()
+            if stripped.startswith("#"):
+                continue
+            for m in FIG_AUDIT_FONTSIZE_FALLBACK_RE.finditer(line):
+                val = float(m.group(1))
+                if val < FIG_AUDIT_MIN_FONTSIZE:
+                    report.small_fontsize_findings.append(
+                        Finding(
+                            display_path,
+                            line_no,
+                            "small_fontsize",
+                            f"fontsize={val:g} (<{FIG_AUDIT_MIN_FONTSIZE}) | {_line_snippet(line_no)}",
+                        )
+                    )
+        return report
+
+    # Collect AST node IDs to ignore for plot-text ASCII arrow checks
+    ignored_str_ids: set[int] = set()
+    for node in ast.walk(tree):
+        # Module / Class / Function docstrings
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if (
+                node.body
+                and isinstance(node.body[0], ast.Expr)
+                and isinstance(node.body[0].value, ast.Constant)
+                and isinstance(node.body[0].value.value, str)
+            ):
+                ignored_str_ids.add(id(node.body[0].value))
+        # Keyword arguments that are styling/format specs rather than plot prose
+        if isinstance(node, ast.keyword) and node.arg in (
+            "arrowstyle",
+            "connectionstyle",
+            "fmt",
+            "format",
+        ):
+            ignored_str_ids.update(_collect_ast_subtree_ids(node.value))
+        # Dict styling entries such as {"arrowstyle": "->"}
+        if isinstance(node, ast.Dict):
+            for k, v in zip(node.keys, node.values):
+                if (
+                    isinstance(k, ast.Constant)
+                    and isinstance(k.value, str)
+                    and k.value in ("arrowstyle", "connectionstyle", "fmt", "format")
+                    and v is not None
+                ):
+                    ignored_str_ids.update(_collect_ast_subtree_ids(v))
+        # einsum("ij,jk->ik", ...) and re.compile(...) first argument
+        if isinstance(node, ast.Call) and node.args:
+            func_name = (
+                node.func.id
+                if isinstance(node.func, ast.Name)
+                else (node.func.attr if isinstance(node.func, ast.Attribute) else "")
+            )
+            if func_name in ("einsum", "compile"):
+                ignored_str_ids.update(_collect_ast_subtree_ids(node.args[0]))
+
+    # 1. Hardcoded fontsize < 8.5 & 2. Bare ASCII '->' in plot text
+    seen_fs: set[tuple[int, float]] = set()
+    seen_arrow: set[tuple[int, str]] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.keyword) and node.arg == "fontsize":
+            val = _ast_numeric_value(node.value)
+            if val is not None and val < FIG_AUDIT_MIN_FONTSIZE:
+                ln = getattr(node.value, "lineno", getattr(node, "lineno", 1))
+                key = (ln, val)
+                if key not in seen_fs:
+                    seen_fs.add(key)
+                    report.small_fontsize_findings.append(
+                        Finding(
+                            display_path,
+                            ln,
+                            "small_fontsize",
+                            f"fontsize={val:g} (<{FIG_AUDIT_MIN_FONTSIZE}) | {_line_snippet(ln)}",
+                        )
+                    )
+        elif isinstance(node, ast.Dict):
+            for k, v in zip(node.keys, node.values):
+                if (
+                    isinstance(k, ast.Constant)
+                    and k.value == "fontsize"
+                    and v is not None
+                ):
+                    val = _ast_numeric_value(v)
+                    if val is not None and val < FIG_AUDIT_MIN_FONTSIZE:
+                        ln = getattr(v, "lineno", 1)
+                        key = (ln, val)
+                        if key not in seen_fs:
+                            seen_fs.add(key)
+                            report.small_fontsize_findings.append(
+                                Finding(
+                                    display_path,
+                                    ln,
+                                    "small_fontsize",
+                                    f'"fontsize": {val:g} (<{FIG_AUDIT_MIN_FONTSIZE}) | {_line_snippet(ln)}',
+                                )
+                            )
+        elif isinstance(node, ast.Assign):
+            val = _ast_numeric_value(node.value)
+            if val is not None and val < FIG_AUDIT_MIN_FONTSIZE:
+                for tgt in node.targets:
+                    if (
+                        isinstance(tgt, ast.Subscript)
+                        and isinstance(tgt.slice, ast.Constant)
+                        and tgt.slice.value == "font.size"
+                    ):
+                        ln = getattr(node, "lineno", 1)
+                        key = (ln, val)
+                        if key not in seen_fs:
+                            seen_fs.add(key)
+                            report.small_fontsize_findings.append(
+                                Finding(
+                                    display_path,
+                                    ln,
+                                    "small_fontsize",
+                                    f'font.size={val:g} (<{FIG_AUDIT_MIN_FONTSIZE}) | {_line_snippet(ln)}',
+                                )
+                            )
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if id(node) in ignored_str_ids:
+                continue
+            s_val = node.value
+            if "->" in s_val and not FIG_AUDIT_PURE_ARROWSTYLE_RE.fullmatch(s_val.strip()):
+                ln = getattr(node, "lineno", 1)
+                compact = _compact_snippet(s_val, 48)
+                key = (ln, compact)
+                if key not in seen_arrow:
+                    seen_arrow.add(key)
+                    report.ascii_arrow_findings.append(
+                        Finding(
+                            display_path,
+                            ln,
+                            "ascii_arrow",
+                            f"{compact!r} | {_line_snippet(ln)}",
+                        )
+                    )
+
+    # 3. Same-function mixed +j / -j complex exponential convention hint
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        start_ln = node.lineno
+        end_ln = getattr(node, "end_lineno", start_ln)
+        nested_ranges: list[tuple[int, int]] = []
+        for child in ast.walk(node):
+            if child is node:
+                continue
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                nested_ranges.append((child.lineno, getattr(child, "end_lineno", child.lineno)))
+
+        pos_line: int | None = None
+        neg_line: int | None = None
+        for ln in range(start_ln, min(end_ln, len(lines)) + 1):
+            if any(ns <= ln <= ne for ns, ne in nested_ranges):
+                continue
+            raw_line = lines[ln - 1]
+            if raw_line.lstrip().startswith("#"):
+                continue
+            if pos_line is None and FIG_AUDIT_POS_EXP_RE.search(raw_line):
+                pos_line = ln
+            if neg_line is None and FIG_AUDIT_NEG_EXP_RE.search(raw_line):
+                neg_line = ln
+            if pos_line is not None and neg_line is not None:
+                break
+        if pos_line is not None and neg_line is not None:
+            report.mixed_exp_findings.append(
+                Finding(
+                    display_path,
+                    start_ln,
+                    "mixed_exp_convention",
+                    f"func `{node.name}` mixes +j (L{pos_line}) and -j (L{neg_line}) complex exponentials",
+                )
+            )
+
+    report.small_fontsize_findings.sort(key=lambda item: (item.line, item.detail))
+    report.ascii_arrow_findings.sort(key=lambda item: (item.line, item.detail))
+    report.mixed_exp_findings.sort(key=lambda item: (item.line, item.detail))
     return report
 
 
@@ -653,6 +1129,276 @@ def audit_figure_scripts(root: Path | None = None) -> list[FigureAuditReport]:
             rel = str(path)
         reports.append(audit_figure_script_text(path.read_text(encoding="utf-8"), rel))
     return reports
+
+
+# ---------------------------------------------------------------------------
+# N1-N10 Symbol charter audit (--symbol-audit)
+# ---------------------------------------------------------------------------
+def audit_symbol_charter(text: str, display_path: str) -> list[Finding]:
+    """Audit Markdown text against N1-N10 symbol charter & hardcoded PDF page rules.
+
+    Checks (outside fenced code blocks):
+    - bare_epsilon: bare \\epsilon (N6 forbids \\epsilon in favor of \\varepsilon)
+    - hardcoded_math_color: \\color{...} or \\textcolor{...} (N9 forbids hardcoded colors)
+    - stft_subscript_split: cross-chapter split STFT subscripts like (n,f) or (k,m) inside math
+    - hardcoded_pdf_pages: hardcoded compiled PDF page counts like '1,667 页' or '1,889 pages'
+    """
+    no_fences = mask_fenced_code(text)
+    body = mask_reference_sections(no_fences)
+    raw_lines = text.splitlines()
+    findings: list[Finding] = []
+
+    def _ctx(ln: int) -> str:
+        return _compact_snippet(raw_lines[ln - 1], 72) if 1 <= ln <= len(raw_lines) else ""
+
+    for m in SYMBOL_BARE_EPSILON_RE.finditer(no_fences):
+        ln = _line_number_at(no_fences, m.start())
+        findings.append(
+            Finding(display_path, ln, "bare_epsilon", f"{m.group(0)} | {_ctx(ln)}")
+        )
+
+    for m in SYMBOL_MATH_COLOR_RE.finditer(no_fences):
+        ln = _line_number_at(no_fences, m.start())
+        findings.append(
+            Finding(display_path, ln, "hardcoded_math_color", f"{m.group(0)} | {_ctx(ln)}")
+        )
+
+    for math_m in SYMBOL_MATH_SPAN_RE.finditer(body):
+        span_text = math_m.group(0)
+        span_start = math_m.start()
+        for sub_m in SYMBOL_STFT_SPLIT_RE.finditer(span_text):
+            ln = _line_number_at(body, span_start + sub_m.start())
+            findings.append(
+                Finding(
+                    display_path,
+                    ln,
+                    "stft_subscript_split",
+                    f"{sub_m.group(0)} | {_ctx(ln)}",
+                )
+            )
+
+    for m in SYMBOL_HARDCODED_PDF_PAGES_RE.finditer(body):
+        ln = _line_number_at(body, m.start())
+        findings.append(
+            Finding(
+                display_path,
+                ln,
+                "hardcoded_pdf_pages",
+                f"{m.group(0)} | {_ctx(ln)}",
+            )
+        )
+
+    findings.sort(key=lambda item: (item.line, item.rule, item.detail))
+    return findings
+
+
+# ---------------------------------------------------------------------------
+# Read-only external citation audit (--citation-audit)
+# ---------------------------------------------------------------------------
+def validate_arxiv_identifier(raw_id: str) -> tuple[bool, str]:
+    """Validate an arXiv identifier extracted from an arxiv.org URL."""
+    if CJK_OR_FULLWIDTH_RE.search(raw_id):
+        return False, "CJK/fullwidth character attached"
+    # Strip URL fragment (#...) and query (?...)
+    cleaned = re.split(r"[#?]", raw_id, maxsplit=1)[0]
+    cleaned = cleaned.rstrip(".,;:!?")
+    cleaned = re.sub(r"\.pdf$", "", cleaned, flags=re.IGNORECASE)
+    cleaned_no_ver = re.sub(r"v\d+$", "", cleaned)
+
+    modern = re.fullmatch(r"(\d{2})(\d{2})\.(\d+)", cleaned_no_ver)
+    if modern:
+        yy = int(modern.group(1))
+        mm = int(modern.group(2))
+        seq = modern.group(3)
+        if not (1 <= mm <= 12):
+            return False, f"invalid month {mm:02d} (must be 01..12)"
+        if yy < 7 or (yy == 7 and mm < 4):
+            return False, f"modern ID precedes 0704 ({yy:02d}{mm:02d})"
+        if yy >= 15 and len(seq) != 5:
+            return False, f"YY={yy:02d}>=15 requires 5-digit sequence, got {len(seq)} ({seq})"
+        if yy < 15 and len(seq) != 4:
+            return False, f"YY={yy:02d}<15 requires 4-digit sequence, got {len(seq)} ({seq})"
+        return True, "ok"
+
+    legacy = re.fullmatch(r"[a-z-]+(?:\.[A-Z]{2})?/(\d{2})(\d{2})\d{3}", cleaned_no_ver)
+    if legacy:
+        mm = int(legacy.group(2))
+        if not (1 <= mm <= 12):
+            return False, f"legacy ID invalid month {mm:02d} (must be 01..12)"
+        return True, "ok"
+
+    return False, f"malformed arXiv ID '{cleaned}'"
+
+
+def validate_doi_token(raw_doi: str) -> tuple[bool, str]:
+    """Validate a DOI token (must match standard 10.xxxx/... with no CJK punctuation attached)."""
+    if CJK_OR_FULLWIDTH_RE.search(raw_doi):
+        return False, "CJK punctuation or fullwidth character attached"
+    trimmed = raw_doi.rstrip(".,;:!?")
+    if not trimmed:
+        return False, "empty DOI"
+    if not DOI_VALID_RE.fullmatch(trimmed):
+        return False, f"malformed DOI '{trimmed}'"
+    return True, "ok"
+
+
+def _normalize_parity_url(url: str) -> str:
+    """Normalize an external URL for bilingual parity checks (strip ?lang=en and site_en)."""
+    u = url.rstrip(".,;:!?")
+    # Remove lang=en query parameter cleanly
+    u = re.sub(r"\?lang=en&", "?", u, flags=re.IGNORECASE)
+    u = re.sub(r"[?&]lang=en(?=#|$)", "", u, flags=re.IGNORECASE)
+    u = re.sub(r"&lang=en(?=&)", "", u, flags=re.IGNORECASE)
+    # Normalize site_en path segment to site
+    u = re.sub(r"(?<=/)site_en(?=/|$|\?|#)", "site", u)
+    return u
+
+
+def audit_citations_text(text: str, display_path: str) -> list[Finding]:
+    """Validate arXiv URLs and DOI links/tags in a single Markdown file (read-only)."""
+    no_fences = mask_fenced_code(text)
+    findings: list[Finding] = []
+
+    for m in ARXIV_URL_RE.finditer(no_fences):
+        raw_id = m.group(1)
+        ok, reason = validate_arxiv_identifier(raw_id)
+        if not ok:
+            ln = _line_number_at(no_fences, m.start())
+            findings.append(
+                Finding(
+                    display_path,
+                    ln,
+                    "invalid_arxiv",
+                    f"{m.group(0)} ({reason})",
+                )
+            )
+
+    for m in DOI_URL_OR_TAG_RE.finditer(no_fences):
+        raw_doi = m.group(1)
+        ok, reason = validate_doi_token(raw_doi)
+        if not ok:
+            ln = _line_number_at(no_fences, m.start())
+            findings.append(
+                Finding(
+                    display_path,
+                    ln,
+                    "invalid_doi",
+                    f"{m.group(0)} ({reason})",
+                )
+            )
+
+    findings.sort(key=lambda item: (item.line, item.rule, item.detail))
+    return findings
+
+
+def audit_url_parity(
+    zh_text: str,
+    en_text: str,
+    display_path: str,
+    *,
+    zh_label: str = "chapters",
+    en_label: str = "chapters_en",
+) -> list[Finding]:
+    """Compare normalized external URL sets between paired Chinese and English chapters."""
+    zh_clean = mask_fenced_code(zh_text)
+    en_clean = mask_fenced_code(en_text)
+
+    zh_urls: dict[str, int] = {}
+    for m in URL_RE.finditer(zh_clean):
+        norm = _normalize_parity_url(m.group(0))
+        if norm and norm not in zh_urls:
+            zh_urls[norm] = _line_number_at(zh_clean, m.start())
+
+    en_urls: dict[str, int] = {}
+    for m in URL_RE.finditer(en_clean):
+        norm = _normalize_parity_url(m.group(0))
+        if norm and norm not in en_urls:
+            en_urls[norm] = _line_number_at(en_clean, m.start())
+
+    findings: list[Finding] = []
+    for url in sorted(set(zh_urls) - set(en_urls)):
+        findings.append(
+            Finding(
+                display_path,
+                zh_urls[url],
+                "url_parity_mismatch",
+                f"only in {zh_label}: {url}",
+            )
+        )
+    for url in sorted(set(en_urls) - set(zh_urls)):
+        findings.append(
+            Finding(
+                display_path,
+                en_urls[url],
+                "url_parity_mismatch",
+                f"only in {en_label}: {url}",
+            )
+        )
+    findings.sort(key=lambda item: (item.line, item.detail))
+    return findings
+
+
+def audit_cross_layer_links(text: str, display_path: str) -> list[Finding]:
+    """Flag bare cross-layer file links missing an explicit #anchor.
+
+    Targets links pointing to:
+    - deep-dives{,_en}/math-toolbox.md
+    - deep-dives{,_en}/*-advanced*.md
+    - solutions{,_en}/exercises/chXX.md
+    """
+    no_fences = mask_fenced_code(text)
+    masked = _mask_preserving_newlines(no_fences, INLINE_CODE_SPAN_RE)
+    findings: list[Finding] = []
+
+    lines = masked.splitlines()
+    for m in MD_LINK_RE.finditer(masked):
+        ln = _line_number_at(masked, m.start())
+        if 1 <= ln <= len(lines) and lines[ln - 1].lstrip().startswith("🌐"):
+            continue
+        label = m.group(1)
+        raw_href = m.group(2).strip()
+        if raw_href.startswith("<") and raw_href.endswith(">"):
+            raw_href = raw_href[1:-1]
+        lower_href = raw_href.lower()
+        if lower_href.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        path_part, sep, frag = raw_href.partition("#")
+        path_no_query = path_part.split("?", 1)[0]
+        if CROSS_LAYER_DEEP_LINK_RE.search(path_no_query):
+            if not sep or not frag.strip():
+                ln = _line_number_at(masked, m.start())
+                findings.append(
+                    Finding(
+                        display_path,
+                        ln,
+                        "bare_deep_link",
+                        f"[{_compact_snippet(label, 36)}]({raw_href}) — missing #anchor",
+                    )
+                )
+
+    findings.sort(key=lambda item: (item.line, item.detail))
+    return findings
+
+
+def _is_layer1_chapter_path(path: Path) -> bool:
+    """Return True if `path` belongs directly to Layer 1 (`chapters/` or `chapters_en/`)."""
+    return path.resolve().parent.name in ("chapters", "chapters_en")
+
+
+def _find_bilingual_pair(path: Path) -> tuple[Path, Path] | None:
+    """Return (zh_path, en_path) if `path` belongs to chapters/ or chapters_en/ with an existing twin."""
+    resolved = path.resolve()
+    parent_name = resolved.parent.name
+    root_dir = resolved.parent.parent
+    if parent_name == "chapters":
+        twin = root_dir / "chapters_en" / resolved.name
+        if twin.is_file():
+            return resolved, twin
+    elif parent_name == "chapters_en":
+        twin = root_dir / "chapters" / resolved.name
+        if twin.is_file():
+            return twin, resolved
+    return None
 
 
 def resolve_input_files(raw_paths: list[str], use_en: bool = False) -> list[Path]:
@@ -702,7 +1448,8 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
 
     # 3. Clean per-file summary table
     header = (
-        f"{'File':<44} | {'HARD':>4} | {'LongP':>5} | {'>60()':>5} | "
+        f"{'File':<44} | {'HARD':>4} | {'LongP':>5} | {'Sent>60':>7} | "
+        f"{'Cliche':>6} | {'Term':>4} | {'Mix':>3} | {'>60()':>5} | "
         f"{'Nest()':>6} | {'Jump':>4} | {'Alarm':>5} | {'Wall':>4}"
     )
     sep = "-" * len(header)
@@ -713,6 +1460,10 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
     totals = {
         "hard": 0,
         "long_para": 0,
+        "en_long_sentence": 0,
+        "en_cliche": 0,
+        "en_term_drift": 0,
+        "en_answer_label_mix": 0,
         "long_paren": 0,
         "nested_paren": 0,
         "speedrun": 0,
@@ -723,11 +1474,14 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
         h = len(rep.hard_fails)
         sc = rep.soft_counts
         totals["hard"] += h
-        for key in sc:
-            totals[key] += sc[key]
+        for key in totals:
+            if key != "hard":
+                totals[key] += sc.get(key, 0)
         name = rep.path if len(rep.path) <= 44 else "…" + rep.path[-43:]
         print(
-            f"{name:<44} | {h:>4} | {sc['long_para']:>5} | {sc['long_paren']:>5} | "
+            f"{name:<44} | {h:>4} | {sc['long_para']:>5} | {sc.get('en_long_sentence', 0):>7} | "
+            f"{sc.get('en_cliche', 0):>6} | {sc.get('en_term_drift', 0):>4} | "
+            f"{sc.get('en_answer_label_mix', 0):>3} | {sc['long_paren']:>5} | "
             f"{sc['nested_paren']:>6} | {sc['speedrun']:>4} | {sc['alarmist']:>5} | "
             f"{sc['survey_wall']:>4}"
         )
@@ -735,7 +1489,9 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
     print(sep)
     print(
         f"{'TOTAL (' + str(len(reports)) + ' files)':<44} | {totals['hard']:>4} | "
-        f"{totals['long_para']:>5} | {totals['long_paren']:>5} | "
+        f"{totals['long_para']:>5} | {totals['en_long_sentence']:>7} | "
+        f"{totals['en_cliche']:>6} | {totals['en_term_drift']:>4} | "
+        f"{totals['en_answer_label_mix']:>3} | {totals['long_paren']:>5} | "
         f"{totals['nested_paren']:>6} | {totals['speedrun']:>4} | "
         f"{totals['alarmist']:>5} | {totals['survey_wall']:>4}"
     )
@@ -806,8 +1562,14 @@ def print_figures_audit(reports: list[FigureAuditReport], *, verbose: bool = Fal
     total_pcm = sum(len(r.pcm_findings) for r in reports)
     total_ex = sum(len(r.exercise_findings) for r in reports)
     total_prefix = sum(len(r.title_prefix_findings) for r in reports)
+    total_fs = sum(len(r.small_fontsize_findings) for r in reports)
+    total_arrow = sum(len(r.ascii_arrow_findings) for r in reports)
+    total_exp = sum(len(r.mixed_exp_findings) for r in reports)
 
-    header = f"{'Figure Script':<44} | {'PCM':>5} | {'ExID':>5} | {'FigNo':>6}"
+    header = (
+        f"{'Figure Script':<44} | {'PCM':>5} | {'ExID':>5} | {'FigNo':>6} | "
+        f"{'FS<8.5':>6} | {'ASCII->':>7} | {'MixExp':>6}"
+    )
     sep = "-" * len(header)
     print(f"=== FIGURE SCRIPTS AUDIT ({len(reports)} scripts) ===")
     print(header)
@@ -816,12 +1578,15 @@ def print_figures_audit(reports: list[FigureAuditReport], *, verbose: bool = Fal
         name = rep.path if len(rep.path) <= 44 else "…" + rep.path[-43:]
         print(
             f"{name:<44} | {len(rep.pcm_findings):>5} | "
-            f"{len(rep.exercise_findings):>5} | {len(rep.title_prefix_findings):>6}"
+            f"{len(rep.exercise_findings):>5} | {len(rep.title_prefix_findings):>6} | "
+            f"{len(rep.small_fontsize_findings):>6} | {len(rep.ascii_arrow_findings):>7} | "
+            f"{len(rep.mixed_exp_findings):>6}"
         )
     print(sep)
     print(
         f"{'TOTAL (' + str(len(reports)) + ' scripts)':<44} | {total_pcm:>5} | "
-        f"{total_ex:>5} | {total_prefix:>6}"
+        f"{total_ex:>5} | {total_prefix:>6} | "
+        f"{total_fs:>6} | {total_arrow:>7} | {total_exp:>6}"
     )
 
     if total_pcm:
@@ -834,11 +1599,96 @@ def print_figures_audit(reports: list[FigureAuditReport], *, verbose: bool = Fal
         for rep in reports:
             for item in rep.exercise_findings:
                 print(f"  [EX ] {item.path}:{item.line}: {item.detail}")
+    if total_arrow:
+        print(f"\n--- Bare ASCII '->' in Plot Text ({total_arrow}) ---")
+        for rep in reports:
+            for item in rep.ascii_arrow_findings:
+                print(f"  [ARR] {item.path}:{item.line}: {item.detail}")
+    if total_exp:
+        print(f"\n--- Mixed +j/-j Complex Exponential Convention Hints ({total_exp}) ---")
+        for rep in reports:
+            for item in rep.mixed_exp_findings:
+                print(f"  [EXP] {item.path}:{item.line}: {item.detail}")
+    if verbose and total_fs:
+        print(f"\n--- Hardcoded fontsize < {FIG_AUDIT_MIN_FONTSIZE} ({total_fs}) ---")
+        for rep in reports:
+            for item in rep.small_fontsize_findings:
+                print(f"  [FS ] {item.path}:{item.line}: {item.detail}")
     if verbose and total_prefix:
         print(f"\n--- Figure Title Prefixes 图N ({total_prefix}) ---")
         for rep in reports:
             for item in rep.title_prefix_findings:
                 print(f"  [FIG] {item.path}:{item.line}: {item.detail}")
+
+
+def print_symbol_audit(all_findings: list[Finding], file_count: int, *, verbose: bool = False) -> None:
+    print(f"=== SYMBOL CHARTER AUDIT (N1-N10) ({len(all_findings)} findings across {file_count} files) ===")
+    by_rule: dict[str, int] = {}
+    by_file: dict[str, int] = {}
+    for item in all_findings:
+        by_rule[item.rule] = by_rule.get(item.rule, 0) + 1
+        by_file[item.path] = by_file.get(item.path, 0) + 1
+        if verbose:
+            print(f"  [SYM] {item.path}:{item.line}: ({item.rule}) {item.detail}")
+    if verbose and all_findings:
+        print()
+    print("--- Rule Breakdown ---")
+    if by_rule:
+        for rule, cnt in sorted(by_rule.items()):
+            print(f"  {rule:<24}: {cnt}")
+    else:
+        print("  (none)")
+    print("--- File Breakdown ---")
+    if by_file:
+        for path, cnt in sorted(by_file.items()):
+            print(f"  {path:<44}: {cnt}")
+    else:
+        print("  (none)")
+
+
+def print_citation_audit(
+    all_findings: list[Finding], file_count: int, pair_count: int, *, verbose: bool = False
+) -> None:
+    print(
+        f"=== EXTERNAL CITATION AUDIT ({len(all_findings)} findings across "
+        f"{file_count} files, {pair_count} bilingual pairs) ==="
+    )
+    by_rule: dict[str, int] = {}
+    by_file: dict[str, int] = {}
+    for item in all_findings:
+        by_rule[item.rule] = by_rule.get(item.rule, 0) + 1
+        by_file[item.path] = by_file.get(item.path, 0) + 1
+        print(f"  [CIT] {item.path}:{item.line}: ({item.rule}) {item.detail}")
+    if all_findings:
+        print()
+    print("--- Rule Breakdown ---")
+    if by_rule:
+        for rule, cnt in sorted(by_rule.items()):
+            print(f"  {rule:<24}: {cnt}")
+    else:
+        print("  (none)")
+    if verbose and by_file:
+        print("--- File Breakdown ---")
+        for path, cnt in sorted(by_file.items()):
+            print(f"  {path:<44}: {cnt}")
+
+
+def print_link_audit(all_findings: list[Finding], file_count: int, *, verbose: bool = False) -> None:
+    print(
+        f"=== CROSS-LAYER DEEP-LINK AUDIT ({len(all_findings)} findings across {file_count} files) ==="
+    )
+    by_file: dict[str, int] = {}
+    for item in all_findings:
+        by_file[item.path] = by_file.get(item.path, 0) + 1
+        print(f"  [LINK] {item.path}:{item.line}: ({item.rule}) {item.detail}")
+    if all_findings:
+        print()
+    print("--- File Breakdown ---")
+    if by_file:
+        for path, cnt in sorted(by_file.items()):
+            print(f"  {path:<44}: {cnt}")
+    else:
+        print("  (none)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -868,8 +1718,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--layer1-audit",
+        dest="layer1_audit",
         action="store_true",
-        help="Audit visible chapter text for Layer 2/3 filename, manifest, and script leaks.",
+        default=None,
+        help="Audit visible Layer 1 chapter text for Layer 2/3 filename, manifest, and script leaks (enabled by default).",
+    )
+    parser.add_argument(
+        "--no-layer1-audit",
+        dest="layer1_audit",
+        action="store_false",
+        help="Disable the default Layer 1 leak audit.",
     )
     parser.add_argument(
         "--max-no-fig-gap",
@@ -881,69 +1739,186 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--figures-audit",
         action="store_true",
-        help="Audit scripts/make_*_figures.py and concept_figures_part*.py for PCM terms, E##-##, and 图N.",
+        help=(
+            "Audit all figure generator scripts (including pedagogy_figures_part*.py and "
+            "redraw_room_results.py) for PCM terms, E##-##, 图N, fontsize<8.5, ASCII '->', and mixed +/-j exp."
+        ),
+    )
+    parser.add_argument(
+        "--symbol-audit",
+        dest="symbol_audit",
+        action="store_true",
+        default=None,
+        help="Audit N1-N10 symbol charter (bare \\epsilon, \\color, STFT subscripts, hardcoded PDF pages; enabled by default).",
+    )
+    parser.add_argument(
+        "--no-symbol-audit",
+        dest="symbol_audit",
+        action="store_false",
+        help="Disable the default N1-N10 symbol charter audit.",
+    )
+    parser.add_argument(
+        "--citation-audit",
+        dest="citation_audit",
+        action="store_true",
+        default=None,
+        help="Read-only external citation audit (enabled by default under --en, or when passed explicitly).",
+    )
+    parser.add_argument(
+        "--no-citation-audit",
+        dest="citation_audit",
+        action="store_false",
+        help="Disable the external citation audit.",
+    )
+    parser.add_argument(
+        "--link-audit",
+        dest="link_audit",
+        action="store_true",
+        default=None,
+        help=(
+            "Audit bare cross-layer file links (deep-dives{,_en}/math-toolbox.md, "
+            "deep-dives{,_en}/*-advanced*.md, solutions{,_en}/exercises/chXX.md) missing #anchor (enabled by default)."
+        ),
+    )
+    parser.add_argument(
+        "--no-link-audit",
+        dest="link_audit",
+        action="store_false",
+        help="Disable the default cross-layer deep-link audit.",
+    )
+    parser.add_argument(
+        "--no-strict-audits",
+        action="store_true",
+        help="Disable all default strict audits (layer1, symbol, citation, link).",
     )
     args = parser.parse_args(argv)
 
-    audit_mode = bool(args.layer1_audit or args.max_no_fig_gap is not None or args.figures_audit)
-    if audit_mode:
-        strict_failed = False
-        if args.layer1_audit or args.max_no_fig_gap is not None:
-            try:
-                targets = resolve_input_files(args.files, use_en=args.en)
-            except FileNotFoundError as exc:
-                print(f"style_lint error: {exc}", file=sys.stderr)
-                return 2
-            if not targets:
-                print("style_lint error: no Markdown files found to scan.", file=sys.stderr)
-                return 2
-            if args.layer1_audit:
+    default_on = not args.no_strict_audits
+    run_layer1 = default_on if args.layer1_audit is None else args.layer1_audit
+    run_symbol = default_on if args.symbol_audit is None else args.symbol_audit
+    run_link = default_on if args.link_audit is None else args.link_audit
+    if args.citation_audit is not None:
+        run_citation = args.citation_audit
+    else:
+        run_citation = bool(default_on and args.en)
+
+    explicit_md_audit = bool(
+        args.layer1_audit is True
+        or args.symbol_audit is True
+        or args.citation_audit is True
+        or args.link_audit is True
+        or args.max_no_fig_gap is not None
+    )
+    figures_only = bool(args.figures_audit and not args.files and not explicit_md_audit)
+
+    hard_total = 0
+    soft_total = 0
+    strict_failed = False
+
+    if not figures_only:
+        try:
+            targets = resolve_input_files(args.files, use_en=args.en)
+        except FileNotFoundError as exc:
+            print(f"style_lint error: {exc}", file=sys.stderr)
+            return 2
+
+        if not targets:
+            print("style_lint error: no Markdown files found to scan.", file=sys.stderr)
+            return 2
+
+        reports = [
+            lint_text(
+                path.read_text(encoding="utf-8"),
+                format_rel(path),
+                english=args.en or path.resolve().parent == ROOT / "chapters_en",
+            )
+            for path in targets
+        ]
+        print_summary(reports, verbose=args.verbose)
+        hard_total = sum(len(r.hard_fails) for r in reports)
+        soft_total = sum(len(r.soft_warnings) for r in reports)
+
+        if run_layer1:
+            layer1_targets = [p for p in targets if _is_layer1_chapter_path(p)]
+            if layer1_targets or args.layer1_audit is True:
                 leaks: list[Finding] = []
-                for path in targets:
+                for path in layer1_targets:
                     leaks.extend(audit_layer1_leaks(path.read_text(encoding="utf-8"), format_rel(path)))
-                print_layer1_audit(leaks, len(targets))
+                print_layer1_audit(leaks, len(layer1_targets))
                 if args.strict and leaks:
                     strict_failed = True
-            if args.max_no_fig_gap is not None:
-                if args.max_no_fig_gap < 0:
-                    print("style_lint error: --max-no-fig-gap must be >= 0.", file=sys.stderr)
-                    return 2
-                gap_reports = [
-                    measure_no_fig_gap(path.read_text(encoding="utf-8"), format_rel(path))
-                    for path in targets
-                ]
-                exceeded = print_no_fig_gap_report(gap_reports, args.max_no_fig_gap)
-                if args.strict and exceeded:
-                    strict_failed = True
-        if args.figures_audit:
-            fig_reports = audit_figure_scripts(ROOT)
-            print_figures_audit(fig_reports, verbose=args.verbose)
-            if args.strict and any(r.pcm_findings or r.exercise_findings for r in fig_reports):
+
+        if args.max_no_fig_gap is not None:
+            if args.max_no_fig_gap < 0:
+                print("style_lint error: --max-no-fig-gap must be >= 0.", file=sys.stderr)
+                return 2
+            gap_reports = [
+                measure_no_fig_gap(path.read_text(encoding="utf-8"), format_rel(path))
+                for path in targets
+            ]
+            exceeded = print_no_fig_gap_report(gap_reports, args.max_no_fig_gap)
+            if args.strict and exceeded:
                 strict_failed = True
-        return 1 if strict_failed else 0
 
-    try:
-        targets = resolve_input_files(args.files, use_en=args.en)
-    except FileNotFoundError as exc:
-        print(f"style_lint error: {exc}", file=sys.stderr)
-        return 2
+        if run_symbol:
+            sym_findings: list[Finding] = []
+            for path in targets:
+                sym_findings.extend(
+                    audit_symbol_charter(path.read_text(encoding="utf-8"), format_rel(path))
+                )
+            print_symbol_audit(sym_findings, len(targets), verbose=args.verbose)
+            if args.strict and sym_findings:
+                strict_failed = True
 
-    if not targets:
-        print("style_lint error: no Markdown files found to scan.", file=sys.stderr)
-        return 2
+        if run_citation:
+            cit_findings: list[Finding] = []
+            seen_pairs: set[tuple[Path, Path]] = set()
+            for path in targets:
+                cit_findings.extend(
+                    audit_citations_text(path.read_text(encoding="utf-8"), format_rel(path))
+                )
+                pair = _find_bilingual_pair(path)
+                if pair is not None and pair not in seen_pairs:
+                    seen_pairs.add(pair)
+                    zh_p, en_p = pair
+                    cit_findings.extend(
+                        audit_url_parity(
+                            zh_p.read_text(encoding="utf-8"),
+                            en_p.read_text(encoding="utf-8"),
+                            f"chapters{{,_en}}/{zh_p.name}",
+                        )
+                    )
+            print_citation_audit(
+                cit_findings, len(targets), len(seen_pairs), verbose=args.verbose
+            )
+            if args.strict and cit_findings:
+                strict_failed = True
 
-    reports = [
-        lint_text(path.read_text(encoding="utf-8"), format_rel(path),
-                  english=args.en or path.resolve().parent == ROOT / "chapters_en")
-        for path in targets
-    ]
-    print_summary(reports, verbose=args.verbose)
+        if run_link:
+            link_findings: list[Finding] = []
+            for path in targets:
+                link_findings.extend(
+                    audit_cross_layer_links(path.read_text(encoding="utf-8"), format_rel(path))
+                )
+            print_link_audit(link_findings, len(targets), verbose=args.verbose)
+            if args.strict and link_findings:
+                strict_failed = True
 
-    hard_total = sum(len(r.hard_fails) for r in reports)
-    soft_total = sum(len(r.soft_warnings) for r in reports)
+    if args.figures_audit:
+        fig_reports = audit_figure_scripts(ROOT)
+        print_figures_audit(fig_reports, verbose=args.verbose)
+        if args.strict and any(
+            r.pcm_findings
+            or r.exercise_findings
+            or r.small_fontsize_findings
+            or r.ascii_arrow_findings
+            for r in fig_reports
+        ):
+            strict_failed = True
+
     if hard_total > 0:
         return 1
-    if args.strict and soft_total > 0:
+    if args.strict and (soft_total > 0 or strict_failed):
         return 1
     return 0
 

@@ -65,6 +65,8 @@ from scripts.plot_style import (
     TINT_RED,
     add_callout_box,
     apply_book_style,
+    check_figure_text_collisions,
+    place_top_legend,
     save_book_figure,
     set_clean_suptitle,
 )
@@ -120,6 +122,12 @@ def _save_report_and_png(
 
     if fig.get_constrained_layout():
         fig.get_layout_engine().set(w_pad=0.07, h_pad=0.09, wspace=0.05, hspace=0.08)
+    issues = check_figure_text_collisions(fig, min_margin_px=2.0, min_overlap_ratio=0.10)
+    if issues:
+        summary = "; ".join(item["detail"] for item in issues[:5])
+        raise RuntimeError(
+            f"Text collision / bounds check failed for {fig_name} ({len(issues)} issue(s)): {summary}"
+        )
     metadata = {
         "FigureFilename": destination.name,
         "SourceScript": "scripts/make_tse_figures.py",
@@ -530,7 +538,7 @@ def _build_fig86(manifest: dict, sources: dict[str, str], manifest_sha: str) -> 
     ax.legend(
         ncol=2,
         loc="upper right",
-        fontsize=8.2,
+        fontsize=8.6,
         handlelength=1.3,
         handletextpad=0.35,
         columnspacing=0.6,
@@ -746,24 +754,24 @@ def _build_fig87(sources: dict[str, str], manifest_sha: str) -> None:
     # Panel (c): TS-VAD posterior recovery
     ax = axes[1, 0]
     frames = np.arange(6)
-    ax.plot(frames, post_spec[0], "o--", color=RED, linewidth=1.7, label="仅声纹 Spk1")
-    ax.plot(frames, post_joint[0], "s-", color=BLUE, linewidth=2.0, label="空谱联合 Spk1")
-    ax.plot(frames, post_joint[1], "^-.", color=GREEN, linewidth=1.9, label="空谱联合 Spk2")
+    ax.plot(frames, post_spec[0], "o--", color=RED, linewidth=1.7, label="仅声纹（说话人 1）")
+    ax.plot(frames, post_joint[0], "s-", color=BLUE, linewidth=2.0, label="空谱联合（说话人 1）")
+    ax.plot(frames, post_joint[1], "^-.", color=GREEN, linewidth=1.9, label="空谱联合（说话人 2）")
     ax.axhline(0.5, color=MUTED, linestyle=":", linewidth=1.0)
-    ax.set_title("(c) 重叠帧上 TS-VAD 后验概率恢复", pad=48)
+    ax.set_title("(c) 重叠帧上 TS-VAD 后验概率恢复")
     ax.set(
-        xlabel="帧索引 $t$",
+        xlabel=r"帧索引 $\ell$",
         ylabel=r"活动后验概率 $\gamma$",
         xticks=frames,
         yticks=[0.0, 0.25, 0.5, 0.75, 1.0],
         xlim=(-0.25, 5.25),
         ylim=(-0.05, 1.06),
     )
-    ax.legend(
+    place_top_legend(
+        ax,
         ncol=2,
-        loc="lower center",
-        bbox_to_anchor=(0.5, 1.02),
-        fontsize=9.0,
+        pad_title=1.24,
+        fontsize=9.2,
         handlelength=1.6,
         columnspacing=0.9,
     )
@@ -773,20 +781,20 @@ def _build_fig87(sources: dict[str, str], manifest_sha: str) -> None:
     ax.plot(frames, m_tar_excl, "s-", color=BLUE, linewidth=2.0, label=r"目标独占 $m_{\mathrm{tar}}$")
     ax.plot(frames, m_interf, "o--", color=RED, linewidth=1.8, label=r"干扰加噪 $m_{\mathrm{int}}$")
     ax.plot(frames, post_joint[0], "^:", color=PURPLE, linewidth=1.6, label=r"未排他 $\gamma_1$")
-    ax.set_title("(d) GSS 协方差门控权重（提取说话人 1）", pad=48)
+    ax.set_title("(d) GSS 协方差门控权重（提取说话人 1）")
     ax.set(
-        xlabel="帧索引 $t$",
+        xlabel=r"帧索引 $\ell$",
         ylabel="协方差累加帧权重",
         xticks=frames,
         yticks=[0.0, 0.25, 0.5, 0.75, 1.0],
         xlim=(-0.25, 5.25),
         ylim=(-0.05, 1.06),
     )
-    ax.legend(
+    place_top_legend(
+        ax,
         ncol=2,
-        loc="lower center",
-        bbox_to_anchor=(0.5, 1.02),
-        fontsize=9.0,
+        pad_title=1.24,
+        fontsize=9.2,
         handlelength=1.6,
         columnspacing=0.9,
     )
@@ -902,19 +910,20 @@ def _build_fig88(sources: dict[str, str], manifest_sha: str) -> None:
 
     ax_c.plot(t_frames, alpha_traj, "^:", color=PURPLE, linewidth=1.7, label=r"视觉置信度 $\alpha_\ell$")
     ax_c.plot(t_frames, m_av_traj, "o--", color=RED, linewidth=1.8, label=r"未门控 $M_{\mathrm{av}}$")
+    ax_c.plot(t_frames, m_aud_traj, "-.", color=GREEN, linewidth=1.8, label=r"纯音频基线 $M_{\mathrm{audio}}$")
     ax_c.plot(t_frames, m_fused_traj, "s-", color=BLUE, linewidth=2.1, label=r"门控融合 $M_{\mathrm{fused}}$")
     ax_c.axvspan(6.0, 9.0, color=TINT_AMBER, alpha=0.85, zorder=0, label="手部遮挡嘴唇区")
-    ax_c.set_title("(c) 唇部遮挡下的置信度门控平滑回退", pad=32)
+    ax_c.set_title("(c) 唇部遮挡下的置信度门控平滑回退")
     ax_c.set(
         xlabel=r"时间块索引 $\ell$",
         ylabel="掩码增益或置信度",
         yticks=[0.0, 0.25, 0.5, 0.75, 1.0],
         ylim=(-0.04, 1.08),
     )
-    ax_c.legend(
-        ncol=4,
-        loc="lower center",
-        bbox_to_anchor=(0.5, 1.02),
+    place_top_legend(
+        ax_c,
+        ncol=3,
+        pad_title=1.28,
         fontsize=9.2,
         handlelength=1.5,
         handletextpad=0.4,

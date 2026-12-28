@@ -916,7 +916,7 @@
     function onWindowMessage(ev) {
       const data = ev && ev.data;
       if (!data || typeof data !== "object") return;
-      if (data.type === "masp:audio:pause") {
+      if (data.type === "masp:audio:pause" || data.type === "masp-audio-pause") {
         if (!data.labId || data.labId !== labId) {
           pause();
         }

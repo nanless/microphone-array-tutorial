@@ -102,7 +102,7 @@ window.MathJax = {{loader: {{load: ['[tex]/boldsymbol']}}, tex: {{inlineMath: [[
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page">{toc}</nav></details>
 {body}{pn}
-<footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">6 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
+<footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">7 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
 </main><!--MASP_TOC_RAIL--></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>{site_navigation_script}</script>
 <script defer src="assets/i18n_en.js"></script>
@@ -126,6 +126,10 @@ def source_outputs_en() -> dict[Path, str]:
     return outputs
 
 
+def all_site_outputs_en() -> dict[Path, str]:
+    return {**source_outputs_en(), **build_site.companion_outputs_en()}
+
+
 def expected_html_set_en() -> set[str]:
     result = {"index.html"}
     result.update(fname.replace(".md", ".html") for fname, _ in CHAPTERS_EN)
@@ -133,6 +137,7 @@ def expected_html_set_en() -> set[str]:
     for fname, _ in RESEARCH_EN_PAGES:
         html_name = "index.html" if fname == "README.md" else fname.replace(".md", ".html")
         result.add(f"research/{html_name}")
+    result.update(build_site.companion_outputs_en().values())
     return result
 
 
@@ -141,12 +146,26 @@ def source_digest_en() -> str:
 
     paths = dependencies.site_sources(
         ROOT, SRC_EN, RESEARCH_EN, [name for name, _ in RESEARCH_EN_PAGES])
+    paths += [src for src, *_ in build_site.COMPANION_PAGES_EN if src.is_file()]
+    paths += [src for src, *_ in build_site.COMPANION_PAGES_ZH if src.is_file()]
+    paths += sorted(p for p in build_site.MICRO_TOYS_ROOT.glob("toy*.py") if p.is_file())
+    paths += [
+        p for p in (
+            ROOT / "scripts" / "make_v2_intuition_figures.py",
+            *sorted((ROOT / "scripts").glob("v2_intuition_figures_part*.py")),
+            ROOT / "scripts" / "redraw_room_results.py",
+        )
+        if p.is_file()
+    ]
     return dependencies.source_digest(ROOT, paths)
 
 
 def paired_zh_heading_aliases(source_path: Path) -> list[list[str]]:
     """Return per-heading-index Chinese primary IDs and slugs so all `#sec-u-*` & `#slug` links work."""
-    is_research = source_path.resolve().parent == RESEARCH_EN.resolve()
+    resolved = source_path.resolve()
+    if resolved in build_site.companion_outputs_en():
+        return []
+    is_research = resolved.parent == RESEARCH_EN.resolve()
     zh_path = (RESEARCH_ZH if is_research else SRC_ZH) / source_path.name
     if not zh_path.is_file():
         return []
@@ -177,7 +196,8 @@ def rewrite_images_en(html: str, source_path: Path, current: str) -> str:
             and target.parent in {(FIGURES_EN).resolve(), (ROOT / "figures").resolve()}
             and target.suffix.lower() == ".png"
         ):
-            output = "../figures_en/" + target.name
+            en_name = "fig_room_results_en.png" if target.name == "fig_room_results_zh.png" else target.name
+            output = "../figures_en/" + en_name
         elif (
             target is not None
             and build_site.CLINIC_AUDIO_ROOT.is_dir()
@@ -231,7 +251,8 @@ AUDIO_DIR_MAP = [
 
 
 def rewrite_site_links_en(html: str, source_path: Path) -> str:
-    outputs = source_outputs_en()
+    outputs = all_site_outputs_en()
+    zh_companions = build_site.companion_outputs()
     # Map accidental links targeting Chinese chapters/ or research/ to their English equivalents
     zh_to_en = {(SRC_ZH / fname).resolve(): outputs[(SRC_EN / fname).resolve()]
                 for fname in [HOME_FNAME, *(f for f, _ in CHAPTERS_EN)]}
@@ -258,11 +279,22 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
         if target in outputs:
             relative = os.path.relpath(outputs[target], Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if target in zh_companions:
+            relative = os.path.relpath("../site/" + zh_companions[target], Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         if target in zh_to_en:
             relative = os.path.relpath(zh_to_en[target], Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if (
+            target.parent == build_site.MICRO_TOYS_ROOT.resolve()
+            and target.suffix.lower() == ".py"
+            and target.is_file()
+        ):
+            relative = os.path.relpath("../micro_toys/" + target.name, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         if target.parent in {FIGURES_EN.resolve(), (ROOT / "figures").resolve()} and target.suffix.lower() == ".png":
-            relative = os.path.relpath("../figures_en/" + target.name, Path(current).parent).replace(os.sep, "/")
+            en_name = "fig_room_results_en.png" if target.name == "fig_room_results_zh.png" else target.name
+            relative = os.path.relpath("../figures_en/" + en_name, Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         if target in main_audio:
             relative = os.path.relpath("../site/audio/" + main_audio[target], Path(current).parent).replace(os.sep, "/")
@@ -322,15 +354,20 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
 
 def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
     is_research = source_path.resolve().parent == RESEARCH_EN.resolve()
+    is_companion = source_path.resolve() in build_site.companion_outputs_en()
+    current_rel = all_site_outputs_en().get(source_path.resolve(), "index.html")
+    current_depth = len(Path(current_rel).parent.parts) if Path(current_rel).parent != Path(".") else 0
     records = build_site.heading_records(build_site.parse_headings(md_text))
     zh_aliases = paired_zh_heading_aliases(source_path)
     html = render_markdown(md_text)
-    if not is_research:
+    if not is_research and not is_companion:
         html = build_site.anchor_numbered_equations(html)
     validate_url_schemes(html)
     counter = [0]
     research_slugs: Counter[str] = Counter()
-    used_ids: set[str] = {primary for _l, _t, primary, _leg in records}
+    used_ids: set[str] = set(re.findall(r'\bid=["\']([^"\']+)["\']', html)) | {
+        primary for _l, _t, primary, _leg in records
+    }
 
     def repl(m):
         idx = counter[0]
@@ -358,6 +395,12 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
                 slug += f"-{research_slugs[slug] - 1}"
             if slug and slug != primary:
                 alias_ids.append(slug)
+        elif is_companion:
+            for slug in build_site.companion_heading_slugs(text):
+                research_slugs[slug] += 1
+                cand = slug if research_slugs[slug] == 1 else f"{slug}-{research_slugs[slug] - 1}"
+                if cand and cand != primary:
+                    alias_ids.append(cand)
 
         alias_spans = []
         for aid in alias_ids:
@@ -367,7 +410,10 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
         return f'{"".join(alias_spans)}<{tag} id="{primary}">{inner}</{tag}>'
 
     html = re.sub(r"<(h[1-4])>(.*?)</\1>", repl, html, flags=re.S)
-    html = inject_exercise_aliases(html, source_path.name)
+    if is_companion:
+        html = build_site.promote_named_anchors(html, used_ids)
+    if not is_companion:
+        html = inject_exercise_aliases(html, source_path.name)
     html = re.sub(r'<th(?=[\s>])(?![^>]*\bscope=)([^>]*)>', r'<th scope="col"\1>', html, flags=re.S)
     if source_path.resolve() == (RESEARCH_EN / "02_aec_wpe_separation.md").resolve():
         html = re.sub(
@@ -387,7 +433,7 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
     def nav_text(m):
         href, text = m.group(1), m.group(2).strip()
         base = href.split("#")[0].split("/")[-1]
-        if base == "index.html" and text.endswith(".md"):
+        if base == "index.html" and text == HOME_FNAME:
             return f'<a href="{href}">🏠 Course Overview</a>'
         for fname, label in LABEL_BY_FNAME_EN.items():
             if base == fname.replace(".md", ".html") and text == fname:
@@ -404,7 +450,7 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
 
     def bare_link(m):
         pre, fname = m.group(1), m.group(2)
-        prefix = "../" if is_research else ""
+        prefix = "../" * current_depth
         if fname == HOME_FNAME:
             return f'{pre}<a href="{prefix}index.html">{fname}</a>'
         if fname in LABEL_BY_FNAME_EN:
@@ -415,7 +461,7 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
         html, lambda text: re.sub(r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text)
     )
     html = build_site.link_numbered_figures(html, "View full-size figure")
-    if not is_research:
+    if not is_research and not is_companion:
         html = build_site.tag_track_tiers(html)
     return html, counter[0]
 
@@ -436,6 +482,10 @@ def sidebar_en(current: str | None, heads) -> str:
             parts.append(lst)
         else:
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
+    parts.append('<div class="chap"><a href="solutions/index.html">Standalone Solutions &amp; Cheatsheet</a></div>')
+    parts.append('<div class="chap"><a href="deep-dives/index.html">Advanced Deep Dives &amp; Math Toolbox</a></div>')
+    parts.append('<div class="chap"><a href="ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>')
+    parts.append('<div class="chap"><a href="micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>')
     parts.append('<div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div>')
     parts.append('<div class="chap"><a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>')
     parts.append('<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div>')
@@ -451,6 +501,10 @@ def research_sidebar_en(current: str, heads) -> str:
             parts.append(build_site.sub_list(html_name, heads)[0])
         else:
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
+    parts.append('<div class="chap"><a href="../solutions/index.html">Standalone Solutions &amp; Cheatsheet</a></div>')
+    parts.append('<div class="chap"><a href="../deep-dives/index.html">Advanced Deep Dives &amp; Math Toolbox</a></div>')
+    parts.append('<div class="chap"><a href="../ecosystem/frontiers.html">Living Ecosystem Yearbook</a></div>')
+    parts.append('<div class="chap"><a href="../micro_toys/index.html">Pure-NumPy Micro-Toys</a></div>')
     for fname, label in CHAPTERS_EN:
         parts.append(f'<div class="chap"><a href="../{fname.replace(".md", ".html")}">{label}</a></div>')
     parts.append('<div class="chap"><a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>')
@@ -615,6 +669,76 @@ def main() -> None:
             )
             (temp_out / "research" / html_name).write_text(research_page, encoding="utf-8")
 
+        # Render 2.0 companion pages (solutions, deep-dives, ecosystem, micro_toys).
+        companion_entries = [
+            (s, r, l, g, p)
+            for s, r, l, g, p in build_site.COMPANION_PAGES_EN
+            if s.is_file()
+        ]
+        by_group: dict[str, list[tuple[Path, str, str, str, Path]]] = {}
+        for entry in companion_entries:
+            by_group.setdefault(entry[3], []).append(entry)
+        for group_entries in by_group.values():
+            for idx, (src_path, rel_html, label, group, peer_path) in enumerate(group_entries):
+                md = src_path.read_text(encoding="utf-8")
+                heads = build_site.parse_headings(md)
+                body, n = render_en(md, src_path)
+                assert n == len(heads), f"en/{rel_html}: anchors {n} vs headings {len(heads)}"
+                cur_parent = Path(rel_html).parent
+                depth = len(cur_parent.parts)
+                home_href = os.path.relpath("index.html", cur_parent).replace(os.sep, "/")
+                zh_peer = os.path.relpath("../site/" + rel_html, cur_parent).replace(os.sep, "/")
+                prev_href = (
+                    os.path.relpath(group_entries[idx - 1][1], cur_parent).replace(os.sep, "/")
+                    if idx > 0
+                    else home_href
+                )
+                prev_text = (
+                    f'<a href="{prev_href}" title="{escape(group_entries[idx - 1][2], quote=True)}">← Previous</a>'
+                    if idx > 0
+                    else f'<a href="{home_href}">← Course Home</a>'
+                )
+                nxt_href = (
+                    os.path.relpath(group_entries[idx + 1][1], cur_parent).replace(os.sep, "/")
+                    if idx < len(group_entries) - 1
+                    else os.path.relpath(group_entries[0][1], cur_parent).replace(os.sep, "/")
+                )
+                nxt_text = (
+                    f'<a href="{nxt_href}" title="{escape(group_entries[idx + 1][2], quote=True)}">Next →</a>'
+                    if idx < len(group_entries) - 1
+                    else f'<a href="{nxt_href}" title="{escape(group_entries[0][2], quote=True)}">Section Index →</a>'
+                )
+                pn = f'<div class="pn"><span>{prev_text}</span><span>{nxt_text}</span></div>'
+                nav_js = (
+                    build_site.paired_navigation_script(body, heads, peer_path)
+                    if peer_path.is_file()
+                    else build_site.SITE_NAVIGATION_SCRIPT
+                )
+                comp_page = build_site.apply_page_chrome(
+                    PAGE_EN.format(
+                        title=label,
+                        css=CSS_EN,
+                        crumb=label,
+                        home_href=home_href,
+                        zh_url=pages_zh_base + rel_html,
+                        zh_peer=zh_peer,
+                        source_digest=build_digest,
+                        sidebar=build_site.companion_sidebar(rel_html, group, heads, english=True),
+                        inline_layout_script=inline_layout_script,
+                        site_navigation_script=nav_js,
+                        toc=build_site.sub_list(Path(rel_html).name, heads)[0],
+                        body=body,
+                        pn=pn,
+                    ),
+                    page_id=rel_html.removesuffix(".html"),
+                    depth=depth,
+                    toc_rail=build_site.build_toc_rail(heads, english=True),
+                    meta_description=build_site.build_meta_description(md, label, english=True),
+                )
+                out_file = temp_out / rel_html
+                out_file.parent.mkdir(parents=True, exist_ok=True)
+                out_file.write_text(comp_page, encoding="utf-8")
+
         built = {path.relative_to(temp_out).as_posix() for path in temp_out.rglob("*.html")}
         if built != expected:
             raise SystemExit(f"English site page set mismatch: expected {sorted(expected)}, got {sorted(built)}")
@@ -623,12 +747,20 @@ def main() -> None:
         OUT_EN.mkdir(exist_ok=True)
         (OUT_EN / "research").mkdir(exist_ok=True)
         (OUT_EN / "assets").mkdir(exist_ok=True)
+        for subdir in build_site.COMPANION_SUBDIRS:
+            (OUT_EN / subdir).mkdir(parents=True, exist_ok=True)
         stale = [path for path in OUT_EN.glob("*.html") if path.name not in expected]
         stale += [
             path
             for path in (OUT_EN / "research").glob("*.html")
             if "research/" + path.name not in expected
         ]
+        for subdir in build_site.COMPANION_SUBDIRS:
+            stale += [
+                path
+                for path in (OUT_EN / subdir).glob("*.html")
+                if f"{subdir}/{path.name}" not in expected
+            ]
         stale += [
             path
             for path in (OUT_EN / "assets").iterdir()

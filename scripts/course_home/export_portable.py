@@ -47,10 +47,9 @@ def portable(template, css, script, course_home_i18n=None):
 
     def link(match):
         path = match[1]
-        if path == "#main-content":
-            path = BLOB + "chapters/00_overview.md"
-        elif path == "#audio-assets":
-            path = PAGES + "site/index.html#audio-assets"
+        if path in ("#main-content", "#audio-assets"):
+            # Overview sections hosted on the interactive Pages homepage.
+            path = PAGES + "site/index.html" + path
         elif re.fullmatch(r"\.\./assets/readme/lab/[a-z0-9-]+\.html(?:[?#].*)?", path):
             path = PAGES + path[3:]
         elif re.fullmatch(r"\.\./dist/microphone-array-tutorial(?:-en)?\.pdf", path):
@@ -58,15 +57,17 @@ def portable(template, css, script, course_home_i18n=None):
         elif re.fullmatch(r"\.\./assets/readme/cases/.+\.(?:svg|wav)", path):
             path = PAGES + path[3:]
         elif path.startswith("../"):
+            # Repository source/catalog/license files stay on GitHub blob view.
             path = BLOB + path[3:]
-        elif path == "research/index.html":
-            path = BLOB + "codes/chapters/ch00/research/README.md"
-        elif path == "research/03_industrial_deployment.html" or re.fullmatch(
-            r"\d{2}[a-z]?_[a-z-]+\.html#[a-z0-9-]+", path
-        ):
+        elif path == "micro_toys/index.html":
+            # Portable single-file course intro links to the GitHub micro_toys guide.
+            path = BLOB + "micro_toys/README.md"
+        elif re.fullmatch(r"research/[a-z0-9_-]+\.html(?:#[a-z0-9-]+)?", path):
+            # All research manuals resolve consistently to the interactive Pages site.
             path = PAGES + "site/" + path
-        elif re.fullmatch(r"\d{2}[a-z]?_[a-z-]+\.html", path):
-            path = BLOB + "chapters/" + path.removesuffix(".html") + ".md"
+        elif re.fullmatch(r"\d{2}[a-z]?_[a-z-]+\.html(?:#[a-z0-9-]+)?", path):
+            # All chapter links (with or without anchor) resolve consistently to Pages.
+            path = PAGES + "site/" + path
         elif path.startswith(PAGES + "site_en/") or path.startswith(PAGES + "site/"):
             pass
         elif path not in (REPOSITORY, RELEASES) and path not in CASE_SOURCES and not path.startswith("#"):
@@ -111,18 +112,18 @@ def cover(template, still):
     svg = re.search(r"<svg\b[\s\S]*?</svg>", template).group()
     svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
     style = """
-.course-out-b,.course-out-caption-right,.course-polar-left,.course-polar-right,.course-polar-markers-left,.course-polar-markers-right,.course-wave,.course-hits circle{display:none}
+.course-out-b,.course-out-caption-left,.course-out-caption-right,.course-out-b-leak,.course-polar-left,.course-polar-right,.course-cards-left,.course-cards-right,.course-wave,.course-hits circle{display:none}
 """
     if not still:
         style += """
 @media (prefers-reduced-motion:no-preference) {
-.course-wave-a{display:block;opacity:0;transform-origin:104px 108px;animation:spread 2.8s linear 3}
+.course-wave-a{display:block;opacity:0;transform-origin:68px 168px;animation:spread 2.8s linear 3}
 .course-hits circle{display:block;opacity:0;animation:hit 2.8s ease-out 3}
-.course-hits circle:nth-child(1){animation-delay:.40s}
-.course-hits circle:nth-child(2){animation-delay:.76s}
-.course-hits circle:nth-child(3){animation-delay:1.12s}
-.course-hits circle:nth-child(4){animation-delay:1.48s}
-@keyframes spread{0%{opacity:0;transform:scale(.35)}14%{opacity:.92}70%{opacity:.58}84%,100%{opacity:0;transform:scale(2.45)}}
+.course-hits circle:nth-child(1){animation-delay:.38s}
+.course-hits circle:nth-child(2){animation-delay:.72s}
+.course-hits circle:nth-child(3){animation-delay:1.06s}
+.course-hits circle:nth-child(4){animation-delay:1.40s}
+@keyframes spread{0%{opacity:0;transform:scale(.4)}16%{opacity:.9}72%{opacity:.54}86%,100%{opacity:0;transform:scale(2.1)}}
 @keyframes hit{0%,20%,100%{opacity:0}6%{opacity:1}}
 }
 """

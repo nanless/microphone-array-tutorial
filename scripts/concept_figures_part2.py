@@ -410,11 +410,11 @@ def fig102_bss_hierarchy() -> plt.Figure:
 
     # --- Node 2 (Row 2, Col 2 left): ILRMA ---
     def _icon_ilrma(cx: float, cy: float) -> None:
-        _card(ax, cx - 1.14, cy, 0.40, 0.48, "$\\mathbf{B}$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
-        ax.text(cx - 0.78, cy, "×", ha="center", va="center", fontsize=10.0, color=C_MAIN, zorder=5)
-        _card(ax, cx - 0.38, cy, 0.52, 0.36, "$\\mathbf{H}$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
-        ax.text(cx + 0.70, cy + 0.13, "低秩 NMF 谱", ha="center", va="center", fontsize=9.5, color=C_ORANGE, fontweight="semibold", zorder=5)
-        ax.text(cx + 0.70, cy - 0.15, "+ 秩一空间", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
+        _card(ax, cx - 1.14, cy, 0.44, 0.48, "$\\mathbf{T}_n$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
+        ax.text(cx - 0.76, cy, "×", ha="center", va="center", fontsize=10.0, color=C_MAIN, zorder=5)
+        _card(ax, cx - 0.36, cy, 0.54, 0.38, "$\\mathbf{H}_n$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
+        ax.text(cx + 0.72, cy + 0.13, "低秩 NMF 谱", ha="center", va="center", fontsize=9.5, color=C_ORANGE, fontweight="semibold", zorder=5)
+        ax.text(cx + 0.72, cy - 0.15, "+ 秩一空间", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     _method_node(
         6.98, 4.30, 3.04, 1.44,
@@ -437,7 +437,7 @@ def fig102_bss_hierarchy() -> plt.Figure:
                         zorder=4,
                     )
                 )
-        ax.text(cx + 0.45, cy + 0.13, "满秩 $\\mathbf{H}_{nf}$ + NMF", ha="center", va="center", fontsize=9.5, color=C_PURPLE, fontweight="semibold", zorder=5)
+        ax.text(cx + 0.45, cy + 0.13, "满秩 $\\mathbf{G}_{nf}$ + NMF", ha="center", va="center", fontsize=9.5, color=C_PURPLE, fontweight="semibold", zorder=5)
         ax.text(cx + 0.45, cy - 0.15, "适配混响与欠定", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     _method_node(
@@ -813,64 +813,95 @@ def fig105_multitarget_gating_jpda() -> plt.Figure:
 
 
 def fig106_realtime_lockfree_dma() -> plt.Figure:
-    fig, ax = plt.subplots(figsize=(9.4, 4.30))
+    fig, ax = plt.subplots(figsize=(9.5, 5.15))
     plot_style.set_clean_suptitle(
         fig,
-        "实时音频无锁管线与 DMA 乒乓双缓冲架构",
-        y=0.975,
+        "实时音频无锁管线与全双工 DMA 乒乓双缓冲架构",
+        y=0.978,
     )
-    ax.set_xlim(0.0, 16.2)
-    ax.set_ylim(0.0, 7.9)
+    ax.set_xlim(0.0, 16.4)
+    ax.set_ylim(0.0, 9.4)
     ax.axis("off")
 
     # Three execution-domain background regions
-    _card(ax, 3.08, 4.40, 5.82, 5.72, "", fc=TINT_ORANGE, ec=C_ORANGE, lw=1.15, ls="--", radius=0.16, alpha=0.65, zorder=0)
-    ax.text(3.08, 6.94, "硬件 DMA 与高优先级中断域", ha="center", va="center", fontsize=9.8, color=C_ORANGE, fontweight="semibold")
+    _card(ax, 3.12, 5.12, 5.92, 7.22, "", fc=TINT_ORANGE, ec=C_ORANGE, lw=1.15, ls="--", radius=0.16, alpha=0.62, zorder=0)
+    ax.text(3.12, 8.40, "硬件 DMA 与高优先级中断域", ha="center", va="center", fontsize=9.8, color=C_ORANGE, fontweight="semibold")
 
-    _card(ax, 8.22, 4.40, 3.92, 5.72, "", fc=TINT_BLUE, ec=C_BLUE, lw=1.15, ls="--", radius=0.16, alpha=0.65, zorder=0)
-    ax.text(8.22, 6.94, "无锁跨线程边界", ha="center", va="center", fontsize=9.8, color=C_BLUE, fontweight="semibold")
+    _card(ax, 8.32, 5.12, 4.02, 7.22, "", fc=TINT_BLUE, ec=C_BLUE, lw=1.15, ls="--", radius=0.16, alpha=0.62, zorder=0)
+    ax.text(8.32, 8.40, "无锁跨线程边界（SPSC）", ha="center", va="center", fontsize=9.8, color=C_BLUE, fontweight="semibold")
 
-    _card(ax, 13.24, 4.40, 5.56, 5.72, "", fc=TINT_GREEN, ec=C_GREEN, lw=1.15, ls="--", radius=0.16, alpha=0.65, zorder=0)
-    ax.text(13.24, 6.94, "用户态实时处理与异步观测", ha="center", va="center", fontsize=9.8, color=C_GREEN, fontweight="semibold")
+    _card(ax, 13.38, 5.12, 5.64, 7.22, "", fc=TINT_GREEN, ec=C_GREEN, lw=1.15, ls="--", radius=0.16, alpha=0.62, zorder=0)
+    ax.text(13.38, 8.40, "用户态实时处理与异步观测", ha="center", va="center", fontsize=9.8, color=C_GREEN, fontweight="semibold")
 
-    # Hardware / DMA ping-pong
-    _card(ax, 1.38, 5.02, 1.98, 1.60, "多麦 ADC\nTDM 总线", fc="white", ec=C_MAIN, tc=C_MAIN, fontsize=9.6, fontweight="semibold", lw=1.25, radius=0.10, zorder=3)
+    # ================= RX (Capture) Upper Path =================
+    _card(ax, 1.18, 7.04, 1.76, 1.48, "多麦 ADC\nTDM 输入", fc="white", ec=C_MAIN, tc=C_MAIN, fontsize=9.3, fontweight="semibold", lw=1.25, radius=0.10, zorder=3)
+    _card(ax, 4.20, 7.42, 2.98, 0.66, "RX Ping（DMA 写入中）", fc="white", ec=C_ORANGE, tc=C_ORANGE, fontsize=9.1, fontweight="semibold", lw=1.2, radius=0.08, zorder=3)
+    _card(ax, 4.20, 6.62, 2.98, 0.66, "RX Pong（就绪待读）", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.1, fontweight="semibold", lw=1.2, radius=0.08, zorder=3)
+    ax.plot([2.58, 5.82], [6.14, 6.14], color=C_RED, lw=1.25, ls=":", zorder=3)
+    ax.text(3.72, 5.88, "RX: Cache Invalidate（读前失效）", ha="center", va="center", fontsize=8.7, color=C_RED, fontweight="semibold")
+    _card(ax, 3.12, 5.14, 5.42, 0.94, "高优先级 RX/TX ISR 回调\n零锁 · 零 malloc · 仅搬指针", fc=TINT_RED, ec=C_RED, tc=C_RED, fontsize=8.9, fontweight="semibold", lw=1.3, radius=0.09, linespacing=1.20, zorder=3)
 
-    _card(ax, 4.38, 5.48, 2.58, 0.80, "Ping 缓冲（写入中）", fc="white", ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.25, radius=0.08, zorder=3)
-    _card(ax, 4.38, 4.50, 2.58, 0.80, "Pong 缓冲（已就绪）", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.25, radius=0.08, zorder=3)
-    ax.plot([3.06, 5.66], [3.88, 3.88], color=C_RED, lw=1.15, ls=":", zorder=3)
-    ax.text(3.78, 3.56, "Cache 一致性边界", ha="center", va="center", fontsize=9.5, color=C_RED, fontweight="semibold")
+    _arrow(ax, (2.08, 7.22), (2.69, 7.38), color=C_MAIN, lw=1.4, ms=9.5)
+    _arrow(ax, (5.58, 6.28), (5.58, 5.63), color=C_GREEN, lw=1.45, ms=9.5)
 
-    _card(ax, 3.16, 2.40, 5.10, 1.24, "高优先级 ISR 音频回调\n零互斥锁 · 零 malloc · 仅搬运指针", fc=TINT_RED, ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.4, radius=0.11, zorder=3)
-
-    _arrow(ax, (2.40, 5.24), (3.06, 5.44), color=C_MAIN, lw=1.4, ms=10.5)
-    _arrow(ax, (5.26, 4.08), (5.26, 3.04), color=C_GREEN, lw=1.45, ms=10.5)
-
-    # SPSC lock-free ring buffer
-    _card(ax, 8.22, 5.00, 3.35, 1.70, "", fc="white", ec=C_BLUE, lw=1.35, radius=0.12, zorder=3)
-    ax.text(8.22, 5.54, "SPSC 无锁环形队列", ha="center", va="center", fontsize=9.7, color=C_BLUE, fontweight="semibold", zorder=4)
+    # RX SPSC ring buffer (left -> right FIFO: W advances on right edge, R chases from left)
+    _card(ax, 8.32, 6.86, 3.52, 1.98, "", fc="white", ec=C_BLUE, lw=1.35, radius=0.12, zorder=3)
+    ax.text(8.32, 7.56, "RX SPSC 环形队列（FIFO →）", ha="center", va="center", fontsize=9.1, color=C_BLUE, fontweight="semibold", zorder=4)
     for k in range(5):
         cell_fc = TINT_BLUE if k in (1, 2, 3) else TINT_GRAY
-        ax.add_patch(Rectangle((6.84 + k * 0.56, 4.42), 0.49, 0.58, facecolor=cell_fc, edgecolor=C_BLUE, lw=0.9, zorder=4))
-    ax.text(7.08, 3.74, "读指针 R", ha="center", va="center", fontsize=9.5, color=C_GREEN, fontweight="semibold")
-    ax.text(9.26, 3.74, "写指针 W", ha="center", va="center", fontsize=9.5, color=C_RED, fontweight="semibold")
-    _arrow(ax, (7.08, 3.98), (7.60, 4.38), color=C_GREEN, lw=1.15, ms=8.5)
-    _arrow(ax, (9.26, 3.98), (8.76, 4.38), color=C_RED, lw=1.15, ms=8.5)
-    ax.text(8.22, 2.66, "原子读写索引\n单写者 / 单读者", ha="center", va="center", fontsize=9.5, color=C_BLUE)
+        ax.add_patch(Rectangle((6.88 + k * 0.58, 6.54), 0.50, 0.56, facecolor=cell_fc, edgecolor=C_BLUE, lw=0.9, zorder=4))
+    # Clear pointer semantics: R reads oldest filled (slot 1), W writes next free (slot 4)
+    ax.text(7.72, 6.12, "读 R →", ha="center", va="center", fontsize=8.9, color=C_GREEN, fontweight="semibold", zorder=5)
+    ax.text(9.46, 6.12, "写 W →", ha="center", va="center", fontsize=8.9, color=C_RED, fontweight="semibold", zorder=5)
+    _arrow(ax, (7.72, 6.28), (7.72, 6.53), color=C_GREEN, lw=1.2, ms=8.0, zorder=5)
+    _arrow(ax, (9.46, 6.28), (9.46, 6.53), color=C_RED, lw=1.2, ms=8.0, zorder=5)
 
-    _arrow(ax, (5.74, 2.78), (6.54, 4.60), color=C_RED, lw=1.55, rad=0.14, ms=11.0)
+    # ISR -> RX SPSC write side
+    _arrow(ax, (5.82, 5.44), (6.54, 6.66), color=C_RED, lw=1.55, rad=-0.12, ms=10.5)
 
-    # DSP worker thread + output + async telemetry
-    _card(ax, 12.34, 5.00, 3.30, 1.76, "DSP 实时工作线程\nAEC → WPE → 波束\n固定内存 · < $T_{\\mathrm{hop}}$", fc="white", ec=C_GREEN, tc=C_MAIN, fontsize=9.5, lw=1.4, radius=0.12, zorder=3)
-    _card(ax, 15.22, 5.00, 1.22, 1.18, "DAC /\nASR", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.25, radius=0.10, zorder=3)
-    _card(ax, 13.24, 2.40, 4.65, 1.18, "异步遥测 / 日志线程\n非阻塞丢弃 · 不反压实时核", fc="white", ec=C_MUTED, tc=C_MUTED, fontsize=9.5, ls="--", lw=1.15, radius=0.10, zorder=3)
+    # ================= TX (Playback) Lower Path =================
+    _card(ax, 1.18, 2.72, 1.76, 1.48, "DAC / 功放\n外放输出", fc="white", ec=C_MAIN, tc=C_MAIN, fontsize=9.3, fontweight="semibold", lw=1.25, radius=0.10, zorder=3)
+    _card(ax, 4.20, 3.12, 2.98, 0.66, "TX Ping（DMA 播放中）", fc="white", ec=C_ORANGE, tc=C_ORANGE, fontsize=9.1, fontweight="semibold", lw=1.2, radius=0.08, zorder=3)
+    _card(ax, 4.20, 2.32, 2.98, 0.66, "TX Pong（待刷回主存）", fc="white", ec=C_BLUE, tc=C_BLUE, fontsize=9.1, fontweight="semibold", lw=1.2, radius=0.08, zorder=3)
+    ax.plot([2.58, 5.82], [4.10, 4.10], color=C_RED, lw=1.25, ls=":", zorder=3)
+    ax.text(3.72, 4.38, "TX: Cache Clean（放前回写）", ha="center", va="center", fontsize=8.7, color=C_RED, fontweight="semibold")
 
-    _arrow(ax, (9.92, 5.00), (10.66, 5.00), color=C_BLUE, lw=1.55, ms=11.0)
-    _arrow(ax, (14.02, 5.00), (14.58, 5.00), color=C_GREEN, lw=1.55, ms=10.5)
-    _arrow(ax, (12.34, 4.09), (12.34, 3.02), color=C_MUTED, lw=1.3, ls="--", ms=10.0)
+    _arrow(ax, (5.58, 4.65), (5.58, 3.47), color=C_BLUE, lw=1.45, ms=9.5)
+    _arrow(ax, (2.69, 3.04), (2.08, 2.86), color=C_MAIN, lw=1.4, ms=9.5)
 
-    _card(ax, 8.10, 0.78, 15.65, 0.82, "硬实时主链（实线）：有界微秒/毫秒确定性执行     ｜     观测旁路（虚线）：低优先级异步记录", fc="white", ec=C_BORDER, tc=C_MAIN, fontsize=9.6, lw=1.0, radius=0.10)
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.905, bottom=0.025)
+    # TX SPSC ring buffer (right -> left FIFO: DSP writes W advancing left, ISR reads R chasing left)
+    _card(ax, 8.32, 2.96, 3.52, 1.98, "", fc="white", ec=C_BLUE, lw=1.35, radius=0.12, zorder=3)
+    ax.text(8.32, 3.66, "TX SPSC 环形队列（← FIFO）", ha="center", va="center", fontsize=9.1, color=C_BLUE, fontweight="semibold", zorder=4)
+    for k in range(5):
+        cell_fc = TINT_GREEN if k in (1, 2, 3) else TINT_GRAY
+        ax.add_patch(Rectangle((6.88 + k * 0.58, 2.64), 0.50, 0.56, facecolor=cell_fc, edgecolor=C_GREEN, lw=0.9, zorder=4))
+    ax.text(7.13, 2.22, "← 写 W", ha="center", va="center", fontsize=8.9, color=C_RED, fontweight="semibold", zorder=5)
+    ax.text(8.88, 2.22, "← 读 R", ha="center", va="center", fontsize=8.9, color=C_GREEN, fontweight="semibold", zorder=5)
+    _arrow(ax, (7.13, 2.38), (7.13, 2.63), color=C_RED, lw=1.2, ms=8.0, zorder=5)
+    _arrow(ax, (8.88, 2.38), (8.88, 2.63), color=C_GREEN, lw=1.2, ms=8.0, zorder=5)
+
+    ax.text(8.32, 5.08, "原子读写索引\n单写者 / 单读者", ha="center", va="center", fontsize=9.1, color=C_BLUE, fontweight="semibold")
+
+    # TX SPSC -> ISR
+    _arrow(ax, (6.54, 3.30), (5.82, 4.82), color=C_BLUE, lw=1.55, rad=-0.12, ms=10.5)
+
+    # ================= User-Space DSP + ASR + Async Telemetry =================
+    _card(ax, 12.66, 6.20, 3.58, 2.34, "DSP 实时工作线程\nAEC → WPE → 波束\n固定内存 · < $T_{\\mathrm{hop}}$", fc="white", ec=C_GREEN, tc=C_MAIN, fontsize=9.4, lw=1.4, radius=0.12, zorder=3)
+    _card(ax, 15.42, 6.86, 1.24, 1.18, "ASR /\n上行", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.3, fontweight="semibold", lw=1.25, radius=0.10, zorder=3)
+    _card(ax, 13.38, 2.52, 4.96, 1.38, "异步遥测 / 日志线程\n非阻塞丢弃 · 不反压实时核", fc="white", ec=C_MUTED, tc=C_MUTED, fontsize=9.3, ls="--", lw=1.15, radius=0.10, zorder=3)
+
+    # RX SPSC -> DSP -> ASR & DSP -> TX SPSC
+    _arrow(ax, (10.10, 6.86), (10.85, 6.86), color=C_BLUE, lw=1.55, ms=10.5)
+    _arrow(ax, (14.47, 6.86), (14.78, 6.86), color=C_GREEN, lw=1.55, ms=10.0)
+    # DSP -> TX SPSC playback return path
+    ax.plot([11.72, 11.72], [5.02, 3.68], color=C_GREEN, lw=1.55, zorder=3)
+    _arrow(ax, (11.72, 3.68), (10.10, 3.68), color=C_GREEN, lw=1.55, ms=10.5)
+    ax.text(11.54, 4.35, "回放帧", ha="right", va="center", fontsize=8.8, color=C_GREEN, fontweight="semibold")
+    # DSP -> Async telemetry
+    _arrow(ax, (13.38, 5.02), (13.38, 3.23), color=C_MUTED, lw=1.3, ls="--", ms=9.5)
+
+    _card(ax, 8.20, 0.72, 15.85, 0.80, "硬实时主链（实线）：RX 缓存失效与 TX 缓存回写保障一致   ｜   观测旁路（虚线）：低优先级异步记录", fc="white", ec=C_BORDER, tc=C_MAIN, fontsize=9.3, lw=1.0, radius=0.10)
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.91, bottom=0.02)
     return _finalize(fig)
 
 
@@ -880,16 +911,17 @@ def fig106_realtime_lockfree_dma() -> plt.Figure:
 
 
 def fig107_clock_sync_fixedpoint() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.30), gridspec_kw={"width_ratios": [1.10, 1.00]})
+    fig = plt.figure(figsize=(9.5, 4.50))
     plot_style.set_clean_suptitle(
         fig,
-        "多麦硬件时钟同步拓扑与定点 Q 格式动态范围",
+        "多麦硬件时钟同步拓扑与定点 / 浮点动态范围",
         y=0.98,
     )
+    outer = fig.add_gridspec(1, 2, width_ratios=[1.05, 1.15], left=0.02, right=0.98, top=0.84, bottom=0.15, wspace=0.28)
+    ax = fig.add_subplot(outer[0])
 
     # --- Panel (a): Shared MCLK/TDM vs Async USB/BT ---
-    ax = axes[0]
-    ax.set_title("(a) 硬件同步时钟 vs 异步独立晶振", fontsize=FS_TITLE, pad=6)
+    ax.set_title("(a) 硬件同步时钟 vs 异步独立晶振", fontsize=FS_TITLE, pad=8)
     ax.set_xlim(0.0, 10.8)
     ax.set_ylim(0.0, 8.3)
     ax.axis("off")
@@ -902,71 +934,102 @@ def fig107_clock_sync_fixedpoint() -> plt.Figure:
         _card(ax, 5.42, y_m, 1.56, 0.56, lbl, fc="white", ec=C_BLUE, tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=1.1, radius=0.07)
         _arrow(ax, (3.60, 5.80), (4.62, y_m), color=C_GREEN, lw=1.25, ms=9.5)
         _arrow(ax, (6.22, y_m), (7.22, 5.80), color=C_BLUE, lw=1.2, ms=9.0)
-    _card(ax, 8.80, 5.80, 3.08, 1.44, "同步采样帧\n零频偏 $\\varepsilon = 0$", fc="white", ec=C_GREEN, tc=C_MAIN, fontsize=9.5, fontweight="semibold", lw=1.2, radius=0.09)
+    _card(ax, 8.80, 5.80, 3.08, 1.44, "同步采样帧\n零频偏 $\\rho_{\\mathrm{sro}} = 0$", fc="white", ec=C_GREEN, tc=C_MAIN, fontsize=9.5, fontweight="semibold", lw=1.2, radius=0.09)
 
     _card(ax, 5.40, 2.08, 10.40, 3.72, "", fc=TINT_RED, ec=C_RED, lw=1.35, radius=0.14, zorder=1)
     ax.text(5.40, 3.54, "异步拓扑：独立晶振（USB / 蓝牙 / 多设备）", ha="center", va="center", fontsize=9.9, color=C_RED, fontweight="semibold")
     _card(ax, 2.20, 2.56, 3.48, 0.74, "晶振 A ($f_s$)", fc="white", ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.15, radius=0.08)
-    _card(ax, 2.20, 1.30, 3.48, 0.74, "晶振 B ($f_s(1+\\varepsilon)$)", fc="white", ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.15, radius=0.08)
+    _card(ax, 2.20, 1.30, 3.48, 0.74, "晶振 B ($f_s(1+\\rho_{\\mathrm{sro}})$)", fc="white", ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.15, radius=0.08)
     _card(ax, 5.50, 2.56, 1.56, 0.70, "设备 A", fc="white", ec=C_ORANGE, tc=C_MAIN, fontsize=9.5, lw=1.1, radius=0.08)
     _card(ax, 5.50, 1.30, 1.56, 0.70, "设备 B", fc="white", ec=C_RED, tc=C_MAIN, fontsize=9.5, lw=1.1, radius=0.08)
     _arrow(ax, (3.96, 2.56), (4.70, 2.56), color=C_ORANGE, lw=1.25, ms=9.5)
     _arrow(ax, (3.96, 1.30), (4.70, 1.30), color=C_RED, lw=1.25, ms=9.5)
     _arrow(ax, (6.30, 2.56), (7.22, 2.08), color=C_ORANGE, lw=1.25, ms=9.5)
     _arrow(ax, (6.30, 1.30), (7.22, 1.78), color=C_RED, lw=1.25, ms=9.5)
-    _card(ax, 8.80, 1.93, 3.08, 1.56, "采样率频偏 $\\varepsilon$\n滑帧与相位漂移\n需 ASRC 补偿", fc="white", ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.2, radius=0.09)
+    _card(ax, 8.80, 1.93, 3.08, 1.56, "采样率频偏 $\\rho_{\\mathrm{sro}}$\n滑帧与相位漂移\n需 ASRC 补偿", fc="white", ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.2, radius=0.09)
 
-    # --- Panel (b): Fixed-point & FP32 dynamic-range ladder ---
-    ax = axes[1]
-    ax.set_title("(b) 定点 Q 格式与浮点动态范围", fontsize=FS_TITLE, pad=6)
+    # --- Panel (b): True broken-axis dynamic-range scale (FP32 ~1528 dB >> Q1.31 186.6 dB >> Q1.15 90.3 dB) ---
+    b_gs = outer[1].subgridspec(1, 2, width_ratios=[2.35, 1.0], wspace=0.07)
+    ax_l = fig.add_subplot(b_gs[0])
+    ax_r = fig.add_subplot(b_gs[1], sharey=ax_l)
 
-    labels = ["声学场景\n(典型范围)", "Q1.15\n(16 位定点)", "Q1.31\n(32 位定点)", "FP32 尾数\n(32 位浮点)"]
+    labels = ["声学场景\n(典型范围)", "Q1.15\n(16 位定点)", "Q1.31\n(32 位定点)", "FP32\n(32 位浮点)"]
     y_pos = np.arange(len(labels))
-    vals = [100.0, 90.3, 186.6, 144.5]
-    bar_cols = ["#9AA3AD", C_ORANGE, C_BLUE, C_GREEN]
 
-    ax.barh(y_pos, vals, height=0.52, color=bar_cols, edgecolor="white", lw=1.0, zorder=3)
-    ax.text(104.5, 0.0, "~100 dB", va="center", ha="left", fontsize=9.6, color=C_MUTED, fontweight="semibold")
-    ax.text(94.8, 1.0, "90.3 dB\n（易溢出/平方下溢）", va="center", ha="left", fontsize=9.5, color=C_ORANGE, fontweight="semibold", linespacing=1.18)
-    ax.text(191.0, 2.0, "186.6 dB", va="center", ha="left", fontsize=9.6, color=C_BLUE, fontweight="semibold")
-    ax.text(149.0, 3.0, "144.5 dB\n（指数范围 >1500 dB）", va="center", ha="left", fontsize=9.5, color=C_GREEN, fontweight="semibold", linespacing=1.18)
+    # Left panel: 0..235 dB
+    ax_l.barh(0, 100.0, height=0.50, color="#9AA3AD", edgecolor="white", lw=1.0, zorder=3)
+    ax_l.barh(1, 90.3, height=0.50, color=C_ORANGE, edgecolor="white", lw=1.0, zorder=3)
+    ax_l.barh(2, 186.6, height=0.50, color=C_BLUE, edgecolor="white", lw=1.0, zorder=3)
+    # FP32 bar crosses the axis break: light green total dynamic range + dark green 24-bit mantissa window
+    ax_l.barh(3, 240.0, height=0.50, color="#73B3A4", edgecolor="white", lw=1.0, zorder=3)
+    ax_l.barh(3, 144.5, height=0.50, color=C_GREEN, edgecolor="white", lw=1.0, zorder=4)
 
-    ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=9.6)
-    ax.set_xlim(0.0, 310.0)
-    ax.set_xticks([0, 50, 100, 150, 200, 250])
-    ax.set_ylim(-0.55, 3.65)
-    ax.set_xlabel("满幅 / 最小步阶动态范围 (dB)")
-    ax.grid(True, axis="x")
+    # Right panel: 1470..1620 dB (only FP32 reaches ~1528 dB)
+    ax_r.barh(3, 1528.0, height=0.50, color="#73B3A4", edgecolor="white", lw=1.0, zorder=3)
 
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.85, bottom=0.14, wspace=0.30)
+    # Value labels on left panel
+    ax_l.text(105.0, 0.0, "~100 dB", va="center", ha="left", fontsize=9.2, color=C_MUTED, fontweight="semibold")
+    ax_l.text(95.0, 1.0, "90.3 dB（易溢出/下溢）", va="center", ha="left", fontsize=8.9, color=C_ORANGE, fontweight="semibold")
+    ax_l.text(191.0, 2.0, "186.6 dB", va="center", ha="left", fontsize=9.2, color=C_BLUE, fontweight="semibold")
+    ax_l.text(72.0, 3.0, "24-bit 尾数\n144.5 dB", va="center", ha="center", fontsize=8.7, color="white", fontweight="semibold", linespacing=1.12, zorder=6)
+
+    # Right panel FP32 total range label
+    ax_r.text(1532.0, 3.0, "~1528 dB\n(8-bit 指数)", va="center", ha="left", fontsize=8.9, color=C_GREEN, fontweight="semibold", linespacing=1.15)
+
+    ax_l.set_yticks(y_pos)
+    ax_l.set_yticklabels(labels, fontsize=9.3)
+    ax_l.set_xlim(0.0, 238.0)
+    ax_l.set_xticks([0, 50, 100, 150, 200])
+    ax_l.set_ylim(-0.58, 3.62)
+    ax_l.grid(True, axis="x")
+    ax_l.spines["right"].set_visible(False)
+
+    ax_r.set_xlim(1475.0, 1635.0)
+    ax_r.set_xticks([1528])
+    ax_r.set_xticklabels(["1528"])
+    ax_r.grid(True, axis="x")
+    ax_r.spines["left"].set_visible(False)
+    ax_r.tick_params(axis="y", left=False, labelleft=False)
+
+    # Diagonal axis-break marks on bottom spine between ax_l and ax_r
+    d_brk = 0.022
+    kw_l = dict(transform=ax_l.transAxes, color=C_CHARCOAL, clip_on=False, lw=1.2)
+    ax_l.plot((1 - d_brk, 1 + d_brk), (-d_brk, +d_brk), **kw_l)
+    kw_r = dict(transform=ax_r.transAxes, color=C_CHARCOAL, clip_on=False, lw=1.2)
+    ax_r.plot((-d_brk * 2.2, +d_brk * 2.2), (-d_brk, +d_brk), **kw_r)
+
+    # Shared panel (b) title and x-label centered across left + right sub-axes
+    pos_l = ax_l.get_position()
+    pos_r = ax_r.get_position()
+    mid_b = 0.5 * (pos_l.x0 + pos_r.x1)
+    fig.text(mid_b, 0.875, "(b) 定点与浮点真实动态范围（含 24-bit 尾数精度）", ha="center", va="bottom", fontsize=FS_TITLE, fontweight="semibold", color=C_MAIN)
+    fig.text(mid_b, 0.04, "满幅 / 最小步阶动态范围 (dB)（横轴含 238 // 1475 dB 断轴）", ha="center", va="center", fontsize=plot_style.FS_LABEL, color=C_MAIN)
+
     return _finalize(fig)
 
 
 # ---------------------------------------------------------------------------
-# fig108: True Branching Frontend Architecture Decision Tree (Ch 11 §11.2–11.4)
+# fig108: Independent Module Checks & Four Hardware Starting Points (Ch 11 §11.2/11.4)
 # ---------------------------------------------------------------------------
 
 
 def fig108_architecture_decision_tree() -> plt.Figure:
-    """True engineering decision tree with diamond gates, Y/N branches, and 6 device array schematics."""
-    fig, ax = plt.subplots(figsize=(9.5, 6.45))
+    """Three independent module checks aligned with Ch 11 §11.2/11.4 + 4 hardware starting points."""
+    fig, ax = plt.subplots(figsize=(9.5, 6.20))
     plot_style.set_clean_suptitle(
         fig,
-        "麦克风阵列前端架构选型决策树与六类硬件几何",
+        "按物理条件分模块选型与四类硬件起点",
         y=0.978,
     )
     ax.set_xlim(0.0, 16.0)
-    ax.set_ylim(0.0, 10.8)
+    ax.set_ylim(0.0, 10.6)
     ax.axis("off")
 
-    # Helper for Y/N branch pills
     def _yn_pill(x: float, y: float, text: str, yes: bool) -> None:
         ec = C_GREEN if yes else C_RED
         fc = TINT_GREEN if yes else TINT_RED
-        _card(ax, x, y, 0.88, 0.36, text, fc=fc, ec=ec, tc=ec, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.08, zorder=6)
+        _card(ax, x, y, 0.96, 0.38, text, fc=fc, ec=ec, tc=ec, fontsize=9.1, fontweight="semibold", lw=1.0, radius=0.08, zorder=6)
 
-    # Helper for orthogonal routed arrow (start -> mid -> end)
     def _ortho_branch(pts: list[tuple[float, float]], color: str, lw: float = 1.45) -> None:
         xs = [p[0] for p in pts[:-1]]
         ys = [p[1] for p in pts[:-1]]
@@ -974,165 +1037,151 @@ def fig108_architecture_decision_tree() -> plt.Figure:
             ax.plot(xs, ys, color=color, lw=lw, solid_capstyle="round", zorder=3)
         _arrow(ax, pts[-2], pts[-1], color=color, lw=lw, ms=10.0, zorder=3)
 
-    # Root entry capsule
+    # Top entry banner
     _card(
-        ax, 8.0, 10.30, 8.80, 0.64,
-        "明确输出任务 · 覆盖范围 · 算力与延迟预算",
-        fc=C_CHARCOAL, ec=C_CHARCOAL, tc="white", fontsize=9.8, fontweight="semibold", radius=0.14, zorder=4,
+        ax, 8.0, 10.10, 15.30, 0.64,
+        "第一步：先定覆盖范围、功耗与延迟红线 → 逐项独立核查下列三道物理条件（可叠加组合）",
+        fc=C_CHARCOAL, ec=C_CHARCOAL, tc="white", fontsize=9.5, fontweight="semibold", radius=0.14, zorder=4,
     )
-    _arrow(ax, (8.0, 9.96), (8.0, 9.56), color=C_CHARCOAL, lw=1.45, ms=10.0, zorder=4)
 
-    # === Level 1 Diamond D1: Full-duplex playback (AEC)? ===
-    _diamond(ax, 8.00, 8.80, 3.60, 1.48, "需要全双工\n外放（AEC）？", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.6)
+    # === Three Independent Module-Selection Lanes ===
+    lanes = [
+        (
+            2.75,
+            "① 自播放回声检查",
+            "本机播放漏入\n麦克风？",
+            C_BLUE,
+            TINT_BLUE,
+            "同步参考线性 AEC\n残余超标再验 RES",
+            "免 AEC 省算力\n先跑直通基线",
+        ),
+        (
+            8.00,
+            "② 晚期混响检查",
+            "晚期混响拖低\n任务指标？",
+            C_GREEN,
+            TINT_GREEN,
+            "同输入对照验 WPE\n兼查损伤与延迟",
+            "免 WPE 拖尾\n保留低延迟直通",
+        ),
+        (
+            13.25,
+            "③ 多人重叠检查",
+            "重叠且需独立\n多人语流？",
+            C_PURPLE,
+            TINT_PURPLE,
+            "CSS（有标注用 GSS\n有线索用 TSE）",
+            "单路波束选择\n或掩码波束基线",
+        ),
+    ]
 
-    # D1 -> D2a (4.70, 6.72) and D2b (11.30, 6.72)
-    _ortho_branch([(6.20, 8.80), (4.70, 8.80), (4.70, 7.46)], C_GREEN)
-    _yn_pill(5.48, 8.80, "是 (Y)", True)
-    _card(ax, 4.70, 8.06, 2.52, 0.44, "+ 同步参考 AEC", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.08, zorder=5)
+    for lx, lane_hdr, q_text, ec, fc, yes_txt, no_txt in lanes:
+        # Outer subtle lane container
+        _card(ax, lx, 6.95, 4.90, 5.10, "", fc="#FFFFFF", ec=C_BORDER, lw=1.0, ls="--", radius=0.14, zorder=1)
+        _card(ax, lx, 9.18, 4.56, 0.44, lane_hdr, fc=ec, ec=ec, tc="white", fontsize=9.4, fontweight="semibold", radius=0.08, zorder=4)
+        _arrow(ax, (lx, 8.94), (lx, 8.62), color=ec, lw=1.35, ms=9.0, zorder=3)
+        _diamond(ax, lx, 7.82, 3.60, 1.54, q_text, fc=fc, ec=ec, tc=ec, fontsize=9.3)
 
-    _ortho_branch([(9.80, 8.80), (11.30, 8.80), (11.30, 7.46)], C_RED)
-    _yn_pill(10.52, 8.80, "否 (N)", False)
-    _card(ax, 11.30, 8.06, 2.52, 0.44, "免 AEC 省算力", fc=TINT_GRAY, ec=C_MUTED, tc=C_MUTED, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.08, zorder=5)
+        # Left branch = YES, Right branch = NO
+        x_yes = lx - 1.18
+        x_no = lx + 1.18
+        _ortho_branch([(lx - 1.80, 7.82), (x_yes, 7.82), (x_yes, 6.08)], C_GREEN)
+        _yn_pill(x_yes, 6.82, "是 (Y)", True)
+        _ortho_branch([(lx + 1.80, 7.82), (x_no, 7.82), (x_no, 6.08)], C_RED)
+        _yn_pill(x_no, 6.82, "否 (N)", False)
 
-    # Level 2 Diamonds
-    _diamond(ax, 4.70, 6.72, 3.30, 1.46, "房间混响强\n（需 WPE）？", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.6)
-    _diamond(ax, 11.30, 6.72, 3.40, 1.46, "极低功耗 /\n亚毫秒预算？", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.6)
+        _card(ax, x_yes, 5.26, 2.24, 1.48, yes_txt, fc=fc, ec=ec, tc=C_MAIN, fontsize=8.9, fontweight="semibold", lw=1.2, radius=0.10, linespacing=1.26, zorder=4)
+        _card(ax, x_no, 5.26, 2.24, 1.48, no_txt, fc=TINT_GRAY, ec=C_MUTED, tc=C_MUTED, fontsize=8.9, fontweight="semibold", lw=1.05, radius=0.10, linespacing=1.26, zorder=4)
 
-    # D2a -> Left YES -> D3a (2.72, 4.62); Right NO -> Leaf 3 (6.68)
-    _ortho_branch([(3.05, 6.72), (2.72, 6.72), (2.72, 5.34)], C_GREEN)
-    _yn_pill(2.72, 6.38, "是 (Y)", True)
-    _card(ax, 2.72, 5.82, 1.62, 0.42, "+ WPE", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.08, zorder=5)
+    # Horizontal divider separating module gates from 4 hardware starting points
+    ax.plot([0.35, 15.65], [4.16, 4.16], color=C_BORDER, lw=1.1, ls=":", zorder=2)
+    _card(
+        ax, 8.0, 4.16, 7.80, 0.42,
+        "第二步：四类产品硬件形态起点（上方三项判断均适用）",
+        fc=PAPER_BG, ec=C_BORDER, tc=C_MAIN, fontsize=9.3, fontweight="semibold", lw=0.95, radius=0.08, zorder=4,
+    )
 
-    _ortho_branch([(6.35, 6.72), (6.68, 6.72), (6.68, 3.16)], C_RED)
-    _yn_pill(6.68, 6.18, "否 (N)", False)
-    _card(ax, 6.68, 4.86, 2.18, 0.56, "低延迟多音区\n(免 WPE 拖尾)", fc=TINT_GRAY, ec=C_MUTED, tc=C_MUTED, fontsize=9.5, lw=0.95, radius=0.08, zorder=5)
+    # === Four Device Hardware Starting Points (Strictly aligned with Ch 11 §11.2 & §11.4) ===
+    leaf_y = 2.24
+    leaf_w = 3.60
+    leaf_h = 2.86
 
-    # D2b -> Left YES -> Leaf 4 (9.32); Right NO -> D3b (13.28, 4.62)
-    _ortho_branch([(9.60, 6.72), (9.32, 6.72), (9.32, 3.16)], C_GREEN)
-    _yn_pill(9.32, 6.18, "是 (Y)", True)
-    _card(ax, 9.32, 4.86, 2.18, 0.56, "端侧极简预算\n(近讲/微孔径)", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, lw=0.95, radius=0.08, zorder=5)
-
-    _ortho_branch([(13.00, 6.72), (13.28, 6.72), (13.28, 5.34)], C_RED)
-    _yn_pill(13.28, 6.38, "否 (N)", False)
-    _card(ax, 13.28, 5.82, 2.02, 0.42, "充裕算力/多源", fc=TINT_PURPLE, ec=C_PURPLE, tc=C_PURPLE, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.08, zorder=5)
-
-    # Level 3 Diamonds: D3a (2.72, 4.62) & D3b (13.28, 4.62)
-    _diamond(ax, 2.72, 4.62, 3.20, 1.40, "说话人重叠\n或移动？", fc=TINT_PURPLE, ec=C_PURPLE, tc=C_PURPLE, fontsize=9.5)
-    _diamond(ax, 13.28, 4.62, 3.20, 1.40, "跨节点协同 /\n多人重叠？", fc=TINT_PURPLE, ec=C_PURPLE, tc=C_PURPLE, fontsize=9.5)
-
-    # D3a -> Leaf 1 (1.40, NO) & Leaf 2 (4.04, YES)
-    _ortho_branch([(1.92, 4.27), (1.40, 4.27), (1.40, 3.16)], C_RED)
-    _yn_pill(1.40, 3.74, "否 (N)", False)
-    _ortho_branch([(3.52, 4.27), (4.04, 4.27), (4.04, 3.16)], C_GREEN)
-    _yn_pill(4.04, 3.74, "是 (Y)", True)
-
-    # D3b -> Leaf 5 (11.96, NO) & Leaf 6 (14.60, YES)
-    _ortho_branch([(12.48, 4.27), (11.96, 4.27), (11.96, 3.16)], C_RED)
-    _yn_pill(11.96, 3.74, "否 (N)", False)
-    _ortho_branch([(14.08, 4.27), (14.60, 4.27), (14.60, 3.16)], C_GREEN)
-    _yn_pill(14.60, 3.74, "是 (Y)", True)
-
-    # === 6 Terminal Leaf Nodes with Compact Array Geometry Mini-Schematics ===
-    leaf_y = 1.88
-    leaf_w = 2.46
-    leaf_h = 2.50
-
-    def _draw_leaf(
+    def _draw_device_card(
         cx: float,
         title: str,
+        subtitle: str,
         chain: str,
         ec: str,
         fc: str,
         geom_fn: Callable[[float, float], None],
     ) -> None:
-        _card(ax, cx, leaf_y, leaf_w, leaf_h, "", fc="white", ec=ec, lw=1.45, radius=0.12, zorder=3)
-        # Header badge
+        _card(ax, cx, leaf_y, leaf_w, leaf_h, "", fc="white", ec=ec, lw=1.45, radius=0.13, zorder=3)
         _card(
-            ax, cx, leaf_y + 0.96, leaf_w - 0.14, 0.44, title,
+            ax, cx, leaf_y + 1.14, leaf_w - 0.16, 0.46, title,
             fc=ec, ec=ec, tc="white", fontsize=9.5, fontweight="semibold", radius=0.08, zorder=4,
         )
-        # Geometry schematic window (middle)
         _card(
-            ax, cx, leaf_y + 0.08, leaf_w - 0.22, 1.08, "",
+            ax, cx, leaf_y + 0.22, leaf_w - 0.24, 1.12, "",
             fc=fc, ec="none", radius=0.08, zorder=3,
         )
-        geom_fn(cx, leaf_y + 0.08)
-        # Recommended chain text (bottom)
+        geom_fn(cx, leaf_y + 0.22)
         ax.text(
-            cx, leaf_y - 0.84, chain,
-            ha="center", va="center", fontsize=9.5, color=C_MAIN,
-            fontweight="semibold", linespacing=1.18, zorder=5,
+            cx, leaf_y - 0.62, subtitle,
+            ha="center", va="center", fontsize=8.9, color=ec,
+            fontweight="semibold", zorder=5,
+        )
+        ax.text(
+            cx, leaf_y - 1.06, chain,
+            ha="center", va="center", fontsize=8.9, color=C_MAIN,
+            fontweight="semibold", zorder=5,
         )
 
-    # 1. Smart Speaker Circular Array (6+1 ring)
-    def _geom_speaker(cx: float, cy: float) -> None:
-        ax.add_patch(Circle((cx, cy), 0.36, facecolor="white", edgecolor=C_BLUE, lw=1.15, zorder=4))
-        ang = np.linspace(0, 2 * np.pi, 6, endpoint=False)
-        ax.scatter(cx + 0.27 * np.cos(ang), cy + 0.27 * np.sin(ang), s=20, color=C_BLUE, zorder=5)
-        ax.scatter([cx], [cy], s=18, color=C_RED, zorder=5)
-        ax.add_patch(Arc((cx, cy), 0.94, 0.94, theta1=20, theta2=160, edgecolor=C_BLUE, lw=0.9, ls="--", zorder=4))
-
-    # 2. Conference Bar Wide ULA + Camera
-    def _geom_confbar(cx: float, cy: float) -> None:
-        _card(ax, cx, cy, 1.88, 0.38, "", fc="white", ec=C_GREEN, lw=1.2, radius=0.09, zorder=4)
-        xs_m = np.linspace(cx - 0.72, cx + 0.72, 6)
-        ax.scatter(xs_m, np.full_like(xs_m, cy), s=22, color=C_GREEN, zorder=5)
-        ax.add_patch(Circle((cx, cy + 0.26), 0.11, facecolor=C_CHARCOAL, edgecolor="white", lw=0.7, zorder=6))
-        ax.plot([cx - 0.72, cx + 0.72], [cy - 0.30, cy - 0.30], color=C_GREEN, lw=0.9, ls=":", zorder=4)
-
-    # 3. Automotive Cabin 4-Zone Distributed Mics
-    def _geom_car(cx: float, cy: float) -> None:
-        _card(ax, cx, cy, 1.56, 0.80, "", fc="white", ec=C_BLUE, lw=1.15, radius=0.22, zorder=4)
-        # 4 cabin seat rectangles + 4 zone mic dots
-        for sx in (-0.36, 0.36):
-            for sy in (-0.18, 0.18):
-                ax.add_patch(Rectangle((cx + sx - 0.16, cy + sy - 0.10), 0.32, 0.20, facecolor=TINT_BLUE, edgecolor=C_BORDER, lw=0.7, zorder=4))
-                ax.scatter([cx + sx + 0.18 * np.sign(sx)], [cy + sy], s=22, color=C_RED, zorder=6)
-
-    # 4. Earbuds / Smart Glasses Micro-Array + Bone VPU
+    # 1. Ear-worn (TWS / Smart Glasses)
     def _geom_wearable(cx: float, cy: float) -> None:
-        # Glasses rim silhouette + 4 frame mics + bone sensor diamond
-        ax.add_patch(Ellipse((cx - 0.42, cy + 0.04), 0.56, 0.36, facecolor="white", edgecolor=C_ORANGE, lw=1.2, zorder=4))
-        ax.add_patch(Ellipse((cx + 0.42, cy + 0.04), 0.56, 0.36, facecolor="white", edgecolor=C_ORANGE, lw=1.2, zorder=4))
-        ax.plot([cx - 0.14, cx + 0.14], [cy + 0.06, cy + 0.06], color=C_ORANGE, lw=1.4, zorder=4)
-        ax.scatter([cx - 0.68, cx - 0.22, cx + 0.22, cx + 0.68], [cy + 0.14, cy + 0.20, cy + 0.20, cy + 0.14], s=18, color=C_BLUE, zorder=5)
-        ax.scatter([cx + 0.72], [cy - 0.20], s=26, marker="D", color=C_PURPLE, zorder=6)
+        ax.add_patch(Ellipse((cx - 0.46, cy + 0.04), 0.62, 0.38, facecolor="white", edgecolor=C_ORANGE, lw=1.25, zorder=4))
+        ax.add_patch(Ellipse((cx + 0.46, cy + 0.04), 0.62, 0.38, facecolor="white", edgecolor=C_ORANGE, lw=1.25, zorder=4))
+        ax.plot([cx - 0.15, cx + 0.15], [cy + 0.06, cy + 0.06], color=C_ORANGE, lw=1.45, zorder=4)
+        ax.scatter([cx - 0.74, cx - 0.24, cx + 0.24, cx + 0.74], [cy + 0.14, cy + 0.20, cy + 0.20, cy + 0.14], s=20, color=C_BLUE, zorder=5)
+        ax.scatter([cx + 0.80], [cy - 0.22], s=28, marker="D", color=C_PURPLE, zorder=6)
 
-    # 5. Acoustic Camera / Robot Spiral Array
-    def _geom_spiral(cx: float, cy: float) -> None:
-        ax.add_patch(Circle((cx, cy), 0.40, facecolor="white", edgecolor=C_PURPLE, lw=1.1, zorder=4))
-        golden = np.pi * (3.0 - np.sqrt(5.0))
-        for k in range(11):
-            r = 0.32 * np.sqrt((k + 0.5) / 11.0)
-            th = k * golden
-            ax.scatter([cx + r * np.cos(th)], [cy + r * np.sin(th)], s=14, color=C_PURPLE, zorder=5)
+    # 2. Smart Speaker Circular Array (6+1 ring)
+    def _geom_speaker(cx: float, cy: float) -> None:
+        ax.add_patch(Circle((cx, cy), 0.38, facecolor="white", edgecolor=C_BLUE, lw=1.2, zorder=4))
+        ang = np.linspace(0, 2 * np.pi, 6, endpoint=False)
+        ax.scatter(cx + 0.28 * np.cos(ang), cy + 0.28 * np.sin(ang), s=22, color=C_BLUE, zorder=5)
+        ax.scatter([cx], [cy], s=20, color=C_RED, zorder=5)
+        ax.add_patch(Arc((cx, cy), 1.02, 1.02, theta1=20, theta2=160, edgecolor=C_BLUE, lw=0.95, ls="--", zorder=4))
 
-    # 6. Distributed Wireless Acoustic Sensor Network (WASN)
-    def _geom_wasn(cx: float, cy: float) -> None:
-        pts_n = [(cx, cy + 0.28), (cx - 0.56, cy - 0.22), (cx + 0.56, cy - 0.22)]
-        for i in range(3):
-            p1, p2 = pts_n[i], pts_n[(i + 1) % 3]
-            ax.plot([p1[0], p2[0]], [p1[1], p2[1]], color=C_GREEN, lw=1.15, ls="--", zorder=4)
-        for nx, ny in pts_n:
-            ax.add_patch(Circle((nx, ny), 0.16, facecolor="white", edgecolor=C_GREEN, lw=1.15, zorder=5))
-            ax.scatter([nx - 0.05, nx + 0.05], [ny, ny], s=10, color=C_BLUE, zorder=6)
+    # 3. Conference Bar Wide ULA + Camera
+    def _geom_confbar(cx: float, cy: float) -> None:
+        _card(ax, cx, cy, 2.36, 0.40, "", fc="white", ec=C_GREEN, lw=1.2, radius=0.09, zorder=4)
+        xs_m = np.linspace(cx - 0.92, cx + 0.92, 6)
+        ax.scatter(xs_m, np.full_like(xs_m, cy), s=24, color=C_GREEN, zorder=5)
+        ax.add_patch(Circle((cx, cy + 0.28), 0.11, facecolor=C_CHARCOAL, edgecolor="white", lw=0.7, zorder=6))
+        ax.plot([cx - 0.92, cx + 0.92], [cy - 0.32, cy - 0.32], color=C_GREEN, lw=0.95, ls=":", zorder=4)
 
-    leaves = [
-        (1.40, "智能音箱", "AEC+WPE\nDOA+MVDR", C_BLUE, TINT_BLUE, _geom_speaker),
-        (4.04, "会议条形机", "AEC+WPE\nCSS+追踪", C_GREEN, TINT_GREEN, _geom_confbar),
-        (6.68, "车载多音区", "多路 AEC\n分区 LCMV", C_BLUE, TINT_BLUE, _geom_car),
-        (9.32, "耳机 / 眼镜", "近讲微阵\n骨导+轻量NS", C_ORANGE, TINT_ORANGE, _geom_wearable),
-        (11.96, "声学相机/定位", "螺旋/面阵\nCSM/追踪", C_PURPLE, TINT_PURPLE, _geom_spiral),
-        (14.60, "分布式会议网", "WASN 协同\nDANSE/GSS", C_GREEN, TINT_GREEN, _geom_wasn),
+    # 4. Automotive Cabin 4-Zone Synchronized Bus Mics
+    def _geom_car(cx: float, cy: float) -> None:
+        _card(ax, cx, cy, 1.88, 0.84, "", fc="white", ec=C_PURPLE, lw=1.15, radius=0.22, zorder=4)
+        for sx in (-0.42, 0.42):
+            for sy in (-0.19, 0.19):
+                ax.add_patch(Rectangle((cx + sx - 0.18, cy + sy - 0.10), 0.36, 0.20, facecolor=TINT_PURPLE, edgecolor=C_BORDER, lw=0.7, zorder=4))
+                ax.scatter([cx + sx + 0.20 * np.sign(sx)], [cy + sy], s=22, color=C_RED, zorder=6)
+
+    devices = [
+        (2.15, "耳戴设备（耳机 / 眼镜）", "极低功耗 · 近讲微阵 + 骨导/内麦", "固定波束 + 轻量 NS", C_ORANGE, TINT_ORANGE, _geom_wearable),
+        (6.05, "智能音箱", "360° 圆阵 · 强本机外放", "同步参考 AEC + DOA/波束", C_BLUE, TINT_BLUE, _geom_speaker),
+        (9.95, "会议条形机", "180° 宽孔径线阵 · 远场混响", "多麦 AEC + 按需 WPE/CSS", C_GREEN, TINT_GREEN, _geom_confbar),
+        (13.85, "车载座舱阵列", "同步总线多音区 · 窄舱强噪", "多路 AEC + 跨区抵消", C_PURPLE, TINT_PURPLE, _geom_car),
     ]
-    for cx, title, chain, ec, fc, gfn in leaves:
-        _draw_leaf(cx, title, chain, ec, fc, gfn)
+    for cx, title, sub, chain, ec, fc, gfn in devices:
+        _draw_device_card(cx, title, sub, chain, ec, fc, gfn)
 
     # Bottom concise engineering note
     _card(
-        ax, 8.00, 0.28, 15.66, 0.44,
-        "注：各模块均须从最小直通基线起步并做同输入对照；强混响或强噪声下可跨分支叠加 WPE / RES",
-        fc="white", ec=C_BORDER, tc=C_MUTED, fontsize=9.5, lw=0.95, radius=0.08, zorder=3,
+        ax, 8.00, 0.36, 15.50, 0.48,
+        "选型底线：从最小直通基线起步做同输入消融对照；不默认叠加 WPE，小间距不强挖零陷",
+        fc="white", ec=C_BORDER, tc=C_MUTED, fontsize=9.2, lw=0.95, radius=0.08, zorder=3,
     )
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.92, bottom=0.015)
@@ -1624,7 +1673,7 @@ def fig113_wearable_own_voice_anatomy() -> plt.Figure:
 
     ax.add_patch(Circle((0.0, 0.14), 0.88, facecolor=TINT_GRAY, edgecolor="#7F8790", lw=1.4, zorder=2))
     ax.add_patch(Polygon([(-0.17, 1.00), (0.0, 1.22), (0.17, 1.00)], closed=True, facecolor=TINT_GRAY, edgecolor="#7F8790", lw=1.2, zorder=2))
-    ax.text(0.0, 0.16, "头颅\n$a\\approx 8.5$ cm", ha="center", va="center", fontsize=9.5, color=C_MUTED, fontweight="semibold", zorder=3)
+    ax.text(0.0, 0.16, "头颅\n$a\\approx 8.75$ cm", ha="center", va="center", fontsize=9.5, color=C_MUTED, fontweight="semibold", zorder=3)
 
     ax.scatter([-0.92, 0.92], [0.14, 0.14], s=75, color=C_GREEN, edgecolor="white", lw=0.9, zorder=5)
     frame_ang = np.deg2rad(np.linspace(26.0, 154.0, 60))
@@ -1676,37 +1725,42 @@ def fig114_hear_through_leakage_path() -> plt.Figure:
     # --- Panel (a): Ear-canal cutaway showing passive leakage + delayed active DSP ---
     ax = axes[0]
     ax.set_title("(a) 耳道双路径物理叠加模型", fontsize=FS_TITLE, pad=6)
-    ax.set_xlim(0.0, 11.2)
+    ax.set_xlim(0.0, 11.4)
     ax.set_ylim(0.0, 8.1)
     ax.axis("off")
 
-    ax.plot([2.55, 9.55], [6.68, 6.68], color="#8E969F", lw=2.2, zorder=1)
-    ax.plot([2.55, 9.55], [2.15, 2.15], color="#8E969F", lw=2.2, zorder=1)
-    ax.add_patch(Rectangle((2.55, 2.15), 7.00, 4.53, facecolor="#F5F1E8", edgecolor="none", zorder=0))
+    # Ear-canal walls start at x=3.80 (leaving outer pinna / open air on the left for the outer mic!)
+    ax.plot([3.80, 9.65], [6.68, 6.68], color="#8E969F", lw=2.2, zorder=1)
+    ax.plot([3.80, 9.65], [2.15, 2.15], color="#8E969F", lw=2.2, zorder=1)
+    ax.add_patch(Rectangle((3.80, 2.15), 5.85, 4.53, facecolor="#F5F1E8", edgecolor="none", zorder=0))
+    ax.text(6.85, 2.26, "封闭耳道腔", ha="center", va="bottom", fontsize=8.8, color=C_MUTED, zorder=1)
 
-    _card(ax, 1.15, 4.40, 1.92, 1.52, "外界声\n$s(t)$", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=10.0, fontweight="semibold", lw=1.35, radius=0.12)
+    _card(ax, 0.96, 4.40, 1.66, 1.48, "外界声\n$s(t)$", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.8, fontweight="semibold", lw=1.35, radius=0.12)
 
-    _card(ax, 5.45, 4.18, 5.42, 3.28, "", fc="white", ec="#6A737D", lw=1.35, radius=0.22, zorder=2)
-    ax.text(5.45, 5.46, "耳塞壳体与硅胶耳套", ha="center", va="center", fontsize=9.5, color=C_MUTED, fontweight="semibold", zorder=3)
+    # Earbud shell straddles the canal entrance: outer body on left (x=2.40..3.80), sealed eartip inside canal (x=3.80..8.30)
+    _card(ax, 5.45, 4.42, 5.70, 2.94, "", fc="white", ec="#6A737D", lw=1.35, radius=0.22, zorder=2)
+    ax.text(5.78, 5.56, "耳塞壳体（外侧）与硅胶耳套（内侧）", ha="center", va="center", fontsize=9.0, color=C_MUTED, fontweight="semibold", zorder=3)
 
-    ax.plot([2.14, 2.92, 8.28], [4.95, 6.22, 6.22], color=C_ORANGE, lw=2.0, ls="--", zorder=4)
-    _arrow(ax, (8.26, 6.22), (9.06, 4.74), color=C_ORANGE, lw=2.0, ls="--", ms=11.0, zorder=4)
-    _card(ax, 5.60, 7.28, 5.45, 0.74, "直达漏声路径 $g_{\\mathrm{leak}}$（近零延迟）", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.1, radius=0.09, zorder=5)
+    # Passive acoustic leakage path passing over eartip seal gap into ear canal
+    ax.plot([1.82, 3.65, 8.38], [4.95, 6.24, 6.24], color=C_ORANGE, lw=2.0, ls="--", zorder=4)
+    _arrow(ax, (8.36, 6.24), (9.16, 4.74), color=C_ORANGE, lw=2.0, ls="--", ms=11.0, zorder=4)
+    _card(ax, 5.70, 7.28, 5.60, 0.72, "直达漏声路径 $g_{\\mathrm{leak}}$（近零延迟）", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.4, fontweight="semibold", lw=1.1, radius=0.09, zorder=5)
 
-    _card(ax, 3.26, 3.88, 0.92, 1.10, "外麦", fc=TINT_GRAY, ec=C_BLUE, tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=1.15, radius=0.08, zorder=4)
-    _card(ax, 5.30, 3.88, 2.58, 1.20, "DSP 链\n$g_{\\mathrm{ht}} e^{-\\mathrm{j}2\\pi f\\tau_{\\mathrm{proc}}}$", fc=TINT_BLUE, ec=C_BLUE, tc=C_MAIN, fontsize=9.5, fontweight="semibold", lw=1.2, radius=0.08, zorder=4)
-    _card(ax, 7.45, 3.88, 1.22, 1.10, "扬声器", fc=TINT_GRAY, ec=C_BLUE, tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=1.15, radius=0.08, zorder=4)
-    _arrow(ax, (2.14, 4.02), (2.78, 3.88), color=C_BLUE, lw=1.55, ms=9.5, zorder=4)
-    _arrow(ax, (3.74, 3.88), (3.99, 3.88), color=C_BLUE, lw=1.45, ms=8.5, zorder=4)
-    _arrow(ax, (6.61, 3.88), (6.82, 3.88), color=C_BLUE, lw=1.45, ms=8.5, zorder=4)
-    _arrow(ax, (8.08, 3.88), (8.88, 4.30), color=C_BLUE, lw=1.9, ms=11.0, zorder=4)
+    # Outer feedforward mic sits on the EXTERNAL face of the earbud (left of ear-canal entrance x=3.80)
+    _card(ax, 3.08, 3.92, 0.96, 1.12, "外麦", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.4, fontweight="semibold", lw=1.35, radius=0.08, zorder=4)
+    _card(ax, 5.30, 3.92, 2.52, 1.18, "DSP 链\n$g_{\\mathrm{ht}} e^{-\\mathrm{j}2\\pi f\\tau_{\\mathrm{proc}}}$", fc=TINT_BLUE, ec=C_BLUE, tc=C_MAIN, fontsize=9.4, fontweight="semibold", lw=1.2, radius=0.08, zorder=4)
+    _card(ax, 7.52, 3.92, 1.22, 1.10, "扬声器", fc=TINT_GRAY, ec=C_BLUE, tc=C_BLUE, fontsize=9.4, fontweight="semibold", lw=1.15, radius=0.08, zorder=4)
+    _arrow(ax, (1.82, 4.02), (2.58, 3.92), color=C_BLUE, lw=1.55, ms=9.5, zorder=4)
+    _arrow(ax, (3.58, 3.92), (4.02, 3.92), color=C_BLUE, lw=1.45, ms=8.5, zorder=4)
+    _arrow(ax, (6.58, 3.92), (6.89, 3.92), color=C_BLUE, lw=1.45, ms=8.5, zorder=4)
+    _arrow(ax, (8.15, 3.92), (8.98, 4.30), color=C_BLUE, lw=1.9, ms=11.0, zorder=4)
 
-    ax.plot([9.72, 9.38], [6.48, 2.35], color=C_RED, lw=3.0, zorder=4)
-    ax.add_patch(Circle((9.16, 4.45), 0.34, facecolor="white", edgecolor=C_RED, lw=1.45, zorder=5))
-    ax.text(9.16, 4.45, "+", ha="center", va="center", fontsize=12.0, color=C_RED, fontweight="semibold", zorder=6)
-    ax.text(10.42, 4.45, "鼓膜\n叠加", ha="center", va="center", fontsize=9.6, color=C_RED, fontweight="semibold")
+    ax.plot([9.82, 9.48], [6.48, 2.35], color=C_RED, lw=3.0, zorder=4)
+    ax.add_patch(Circle((9.26, 4.45), 0.34, facecolor="white", edgecolor=C_RED, lw=1.45, zorder=5))
+    ax.text(9.26, 4.45, "+", ha="center", va="center", fontsize=12.0, color=C_RED, fontweight="semibold", zorder=6)
+    ax.text(10.56, 4.45, "鼓膜\n叠加", ha="center", va="center", fontsize=9.5, color=C_RED, fontweight="semibold")
 
-    _card(ax, 5.60, 0.92, 10.60, 0.96, "鼓膜声压：$Y(f) = \\left(g_{\\mathrm{leak}} + g_{\\mathrm{ht}} e^{-\\mathrm{j}2\\pi f\\tau_{\\mathrm{proc}}}\\right)S(f)$", fc="white", ec=C_BORDER, tc=C_MAIN, fontsize=9.5, lw=1.0, radius=0.10)
+    _card(ax, 5.70, 0.92, 10.80, 0.96, "鼓膜声压：$Y(f) = \\left(g_{\\mathrm{leak}} + g_{\\mathrm{ht}} e^{-\\mathrm{j}2\\pi f\\tau_{\\mathrm{proc}}}\\right)S(f)$", fc="white", ec=C_BORDER, tc=C_MAIN, fontsize=9.5, lw=1.0, radius=0.10)
 
     # --- Panel (b): Resulting comb-filter magnitude response ---
     ax = axes[1]
@@ -1727,33 +1781,37 @@ def fig114_hear_through_leakage_path() -> plt.Figure:
 
     ax.annotate(
         "凹口 $f_m=\\frac{2m+1}{2\\tau_{\\mathrm{proc}}}$\n(1, 3, 5 kHz)",
-        xy=(1.0, -20.0),
-        xytext=(1.48, -18.8),
-        fontsize=9.5,
+        xy=(1.04, -19.6),
+        xytext=(2.00, -14.8),
+        fontsize=9.2,
         color=C_RED,
         fontweight="semibold",
-        bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="none", alpha=0.88),
-        arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.1),
+        ha="center",
+        va="center",
+        bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor=C_RED, lw=0.75, alpha=0.95),
+        arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.15, connectionstyle="arc3,rad=0.12"),
         zorder=6,
     )
     ax.annotate(
         "亚毫秒延迟\n首凹口移至 5 kHz",
-        xy=(1.55, -1.0),
-        xytext=(0.15, 0.85),
-        fontsize=9.5,
+        xy=(1.55, -1.05),
+        xytext=(0.16, 4.0),
+        fontsize=9.2,
         color=C_GREEN,
         fontweight="semibold",
-        bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.92),
-        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.1),
+        ha="left",
+        va="center",
+        bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=C_GREEN, lw=0.75, alpha=0.95),
+        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.15, connectionstyle="arc3,rad=-0.12"),
         zorder=6,
     )
 
     ax.set_xlim(0.0, 6.0)
-    ax.set_ylim(-23.5, 13.6)
+    ax.set_ylim(-23.5, 14.5)
     ax.set_xlabel("频率 $f$ (kHz)")
     ax.set_ylabel("鼓膜合成幅频响应 (dB)")
     ax.grid(True)
-    ax.legend(loc="upper right", frameon=True, fontsize=9.5, borderpad=0.26)
+    ax.legend(loc="upper right", frameon=True, fontsize=9.1, borderpad=0.28)
 
     fig.subplots_adjust(left=0.01, right=0.98, top=0.85, bottom=0.14, wspace=0.17)
     return _finalize(fig)
@@ -1773,49 +1831,73 @@ def fig115_tse_multitalker_architectures() -> plt.Figure:
         y=0.975,
     )
 
-    # --- Panel (a): Clue-conditioned TSE with FiLM + target-activity gate ---
+    # --- Panel (a): Clue-conditioned TSE with FiLM + acoustic-informed presence gate & multiplier ---
     ax = axes[0]
     ax.set_title("(a) 线索条件目标提取（FiLM + 存在门控）", fontsize=FS_TITLE, pad=8)
-    ax.set_xlim(-0.25, 11.75)
+    ax.set_xlim(-0.25, 12.15)
     ax.set_ylim(-0.15, 8.95)
     ax.axis("off")
 
-    # Main audio path (top row — widened cards & generous margins for 1.5x English)
-    _card(ax, 1.08, 6.85, 2.10, 1.48, "多麦混合\n$\\mathbf{X}$", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.6, fontweight="semibold", lw=1.35, radius=0.12, linespacing=1.36)
-    _card(ax, 3.82, 6.85, 2.38, 1.48, "声学编码器\n特征 $\\mathbf{H}$", fc="white", ec=C_BLUE, tc=C_MAIN, fontsize=9.5, lw=1.25, radius=0.12, linespacing=1.36)
-    _card(ax, 7.12, 6.85, 3.24, 1.54, "FiLM 条件调制\n$\\vec{\\gamma}(\\vec{e})\\odot\\mathbf{H}+\\vec{\\beta}(\\vec{e})$", fc=TINT_PURPLE, ec=C_PURPLE, tc=C_MAIN, fontsize=9.5, fontweight="semibold", lw=1.4, radius=0.12, linespacing=1.36)
-    _card(ax, 10.38, 6.85, 2.24, 1.48, "解码器\n初估 $\\tilde{\\vec{s}}$", fc="white", ec=C_GREEN, tc=C_MAIN, fontsize=9.5, lw=1.25, radius=0.12, linespacing=1.36)
+    # Main audio path (top row)
+    _card(ax, 1.02, 7.10, 2.02, 1.42, "多麦混合\n$\\mathbf{X}$", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.3, fontweight="semibold", lw=1.35, radius=0.12, linespacing=1.32)
+    _card(ax, 3.62, 7.10, 2.32, 1.42, "声学编码器\n特征 $\\mathbf{H}$", fc="white", ec=C_BLUE, tc=C_MAIN, fontsize=9.2, lw=1.25, radius=0.12, linespacing=1.32)
+    _card(ax, 6.82, 7.10, 3.16, 1.48, "FiLM 条件调制\n$\\vec{\\gamma}(\\vec{e})\\odot\\mathbf{H}+\\vec{\\beta}(\\vec{e})$", fc=TINT_PURPLE, ec=C_PURPLE, tc=C_MAIN, fontsize=9.1, fontweight="semibold", lw=1.4, radius=0.12, linespacing=1.32)
+    _card(ax, 10.22, 7.10, 2.28, 1.42, "解码器\n初估 $\\tilde{\\vec{s}}$", fc="white", ec=C_GREEN, tc=C_MAIN, fontsize=9.2, lw=1.25, radius=0.12, linespacing=1.32)
 
-    _arrow(ax, (2.16, 6.85), (2.60, 6.85), color=C_MAIN, lw=1.45, ms=9.5)
-    _arrow(ax, (5.04, 6.85), (5.46, 6.85), color=C_MAIN, lw=1.45, ms=9.5)
-    _arrow(ax, (8.77, 6.85), (9.22, 6.85), color=C_MAIN, lw=1.45, ms=9.5)
+    _arrow(ax, (2.05, 7.10), (2.44, 7.10), color=C_MAIN, lw=1.45, ms=9.5)
+    _arrow(ax, (4.80, 7.10), (5.22, 7.10), color=C_MAIN, lw=1.45, ms=9.5)
+    _arrow(ax, (8.42, 7.10), (9.06, 7.10), color=C_MAIN, lw=1.45, ms=9.5)
 
-    # Clue encoding branch (middle row — spacious padding & line spacing)
+    # Clue encoding & acoustic-conditioned presence gate branch (middle row)
     _card(
-        ax, 2.22, 3.05, 4.44, 2.12,
-        "多模态注册线索\n声纹 · DOA 方向\n唇动视频 · 距离气泡",
-        fc=TINT_ORANGE, ec=C_ORANGE, tc=C_MAIN, fontsize=9.5, lw=1.35, radius=0.13, linespacing=1.42,
+        ax, 1.72, 2.95, 3.42, 2.06,
+        "多模态注册线索\n声纹 · DOA 方向\n唇动 · 距离气泡",
+        fc=TINT_ORANGE, ec=C_ORANGE, tc=C_MAIN, fontsize=9.1, lw=1.35, radius=0.13, linespacing=1.38,
     )
     _card(
-        ax, 6.20, 3.05, 2.54, 1.58,
-        "线索编码器\n条件向量 $\\vec{e}$",
-        fc="white", ec=C_PURPLE, tc=C_PURPLE, fontsize=9.5, fontweight="semibold", lw=1.35, radius=0.12, linespacing=1.38,
+        ax, 5.02, 2.95, 2.34, 1.56,
+        "线索编码器\n条件 $\\vec{e}$",
+        fc="white", ec=C_PURPLE, tc=C_PURPLE, fontsize=9.2, fontweight="semibold", lw=1.35, radius=0.12, linespacing=1.34,
     )
     _card(
-        ax, 9.80, 3.05, 3.48, 2.04,
-        "目标存在门控 $g_{\\mathrm{act}}$\n缺席置零防泄漏\n输出目标 $\\hat{\\vec{s}}$",
-        fc=TINT_GREEN, ec=C_GREEN, tc=C_MAIN, fontsize=9.5, fontweight="semibold", lw=1.4, radius=0.13, linespacing=1.40,
+        ax, 7.82, 2.95, 2.32, 1.70,
+        "目标存在门控\n输出 $g_{\\mathrm{act}}$\n（缺席置零）",
+        fc=TINT_GREEN, ec=C_GREEN, tc=C_MAIN, fontsize=9.0, fontweight="semibold", lw=1.35, radius=0.12, linespacing=1.30,
     )
 
-    _arrow(ax, (4.44, 3.05), (4.90, 3.05), color=C_ORANGE, lw=1.45, ms=9.5)
-    _arrow(ax, (6.46, 3.85), (6.94, 6.04), color=C_PURPLE, lw=1.6, ms=10.5)
-    _arrow(ax, (7.46, 3.05), (8.02, 3.05), color=C_PURPLE, lw=1.5, ls="--", ms=10.0)
-    _arrow(ax, (10.30, 6.08), (10.04, 4.08), color=C_GREEN, lw=1.6, ms=10.5)
+    # Explicit multiplication node (×) combining decoder output s_tilde and gate g_act
+    mul_cx, mul_cy = 10.42, 4.80
+    ax.add_patch(Circle((mul_cx, mul_cy), 0.38, facecolor="white", edgecolor=C_GREEN, lw=1.6, zorder=5))
+    ax.text(mul_cx, mul_cy, "×", ha="center", va="center", fontsize=13.5, color=C_GREEN, fontweight="semibold", zorder=6)
+
+    # Final gated target output card below multiplication node
+    _card(
+        ax, 10.75, 2.75, 2.28, 1.38,
+        "目标输出\n$\\hat{\\vec{s}}=g_{\\mathrm{act}}\\tilde{\\vec{s}}$",
+        fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.1, fontweight="semibold", lw=1.4, radius=0.11, linespacing=1.30,
+    )
+
+    # Arrows: Clue -> Encoder -> FiLM & Gate
+    _arrow(ax, (3.45, 2.95), (3.83, 2.95), color=C_ORANGE, lw=1.45, ms=9.5)
+    _arrow(ax, (5.58, 3.74), (6.52, 6.34), color=C_PURPLE, lw=1.55, ms=10.0)
+    _arrow(ax, (6.21, 2.95), (6.64, 2.95), color=C_PURPLE, lw=1.5, ls="--", ms=9.5)
+
+    # Acoustic feature H routed into Presence Gate (matches §15.1: gate uses acoustic info + clue e)
+    ax.plot([3.62, 3.62, 7.82], [6.37, 4.98, 4.98], color=C_BLUE, lw=1.4, ls="--", zorder=3)
+    _arrow(ax, (7.82, 4.98), (7.82, 3.82), color=C_BLUE, lw=1.45, ls="--", ms=9.5, zorder=4)
+    ax.text(5.15, 5.20, "声学特征 $\\mathbf{H}$", ha="center", va="bottom", fontsize=8.8, color=C_BLUE, fontweight="semibold", bbox=dict(fc=PAPER_BG, ec="none", pad=0.8))
+
+    # Decoder -> (×), Gate -> (×), (×) -> Target Output
+    _arrow(ax, (10.42, 6.37), (mul_cx, mul_cy + 0.40), color=C_GREEN, lw=1.55, ms=10.0)
+    ax.plot([9.00, 9.48, 9.48], [3.55, 3.55, mul_cy], color=C_GREEN, lw=1.55, zorder=3)
+    _arrow(ax, (9.48, mul_cy), (mul_cx - 0.40, mul_cy), color=C_GREEN, lw=1.55, ms=9.5)
+    ax.plot([mul_cx + 0.38, 11.15], [mul_cy, mul_cy], color=C_GREEN, lw=1.6, zorder=3)
+    _arrow(ax, (11.15, mul_cy), (11.15, 3.46), color=C_GREEN, lw=1.6, ms=10.0)
 
     _card(
-        ax, 5.75, 0.68, 11.45, 0.94,
-        "已知线索锁定唯一目标，绕开盲分离的通道排列模糊",
-        fc="white", ec=C_BORDER, tc=C_MAIN, fontsize=9.6, lw=1.05, radius=0.10,
+        ax, 5.95, 0.68, 11.85, 0.92,
+        "已知线索锁定唯一目标，存在门控融合声学与线索抑制非目标泄漏",
+        fc="white", ec=C_BORDER, tc=C_MAIN, fontsize=9.3, lw=1.05, radius=0.10,
     )
 
     # --- Panel (b): Multi-talker meeting paradigms comparison ---

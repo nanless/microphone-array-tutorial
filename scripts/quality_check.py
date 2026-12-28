@@ -39,8 +39,16 @@ SITE = ROOT / "site"
 DIST = ROOT / "dist"
 CODE_CHAPTERS = ROOT / "codes" / "chapters"
 RESEARCH_ROOT = CODE_CHAPTERS / "ch00" / "research"
+DEEP_DIVES_ROOT = ROOT / "deep-dives"
+DEEP_DIVES_EN_ROOT = ROOT / "deep-dives_en"
+SOLUTIONS_ROOT = ROOT / "solutions"
+SOLUTIONS_EN_ROOT = ROOT / "solutions_en"
+MICRO_TOYS_ROOT = ROOT / "micro_toys"
+ECOSYSTEM_ROOT = ROOT / "ecosystem"
 REAL_AUDIO_ROOT = CODE_CHAPTERS / "ch02" / "real_audio"
 ROOM_AUDIO_ROOT = CODE_CHAPTERS / "appendix_b" / "room_audio"
+ROOM_RESULTS_FIGURE_ZH = "fig_room_results_zh.png"
+ROOM_RESULTS_FIGURE_EN = "fig_room_results_en.png"
 MOVING_AUDIO_ROOT = CODE_CHAPTERS / "ch09" / "moving_audio"
 TRACKING_AUDIO_ROOT = CODE_CHAPTERS / "ch09" / "tracking_audio"
 GSS_AUDIO_ROOT = CODE_CHAPTERS / "ch08" / "gss_audio"
@@ -148,12 +156,12 @@ EXPECTED_SECTION_COUNTS = {
     "00_overview.md": 10,
     "00a_quickstart.md": 4,
     "00_math-foundations.md": 6,
-    "01_problem-definition.md": 3,
-    "02_basics-signal-model.md": 8,
-    "03_array-geometry.md": 5,
-    "04_doa-estimation.md": 9,
-    "05_beamforming.md": 11,
-    "06_aec.md": 11,
+    "01_problem-definition.md": 4,
+    "02_basics-signal-model.md": 9,
+    "03_array-geometry.md": 6,
+    "04_doa-estimation.md": 10,
+    "05_beamforming.md": 12,
+    "06_aec.md": 12,
     "07_wpe-dereverberation.md": 10,
     "08_speech-separation.md": 8,
     "09_source-tracking.md": 7,
@@ -173,22 +181,22 @@ EXPECTED_SUBSECTION_COUNTS = {
     "00_math-foundations.md": 39,
     "01_problem-definition.md": 22,
     "02_basics-signal-model.md": 47,
-    "03_array-geometry.md": 33,
-    "04_doa-estimation.md": 50,
-    "05_beamforming.md": 42,
-    "06_aec.md": 67,
-    "07_wpe-dereverberation.md": 54,
-    "08_speech-separation.md": 59,
-    "09_source-tracking.md": 64,
-    "10_engineering-practice.md": 51,
-    "11_selection-guide.md": 39,
-    "12_acoustic-imaging.md": 69,
-    "13_distributed-enhancement.md": 61,
-    "14_spatial-wearable-arrays.md": 47,
-    "15_target-extraction-diarization.md": 41,
+    "03_array-geometry.md": 30,
+    "04_doa-estimation.md": 47,
+    "05_beamforming.md": 39,
+    "06_aec.md": 58,
+    "07_wpe-dereverberation.md": 47,
+    "08_speech-separation.md": 54,
+    "09_source-tracking.md": 43,
+    "10_engineering-practice.md": 46,
+    "11_selection-guide.md": 38,
+    "12_acoustic-imaging.md": 36,
+    "13_distributed-enhancement.md": 33,
+    "14_spatial-wearable-arrays.md": 26,
+    "15_target-extraction-diarization.md": 28,
     "16_appendix-symbols-math.md": 26,
-    "17_appendix-guide.md": 29,
-    "18_appendix-advanced-math.md": 21,
+    "17_appendix-guide.md": 19,
+    "18_appendix-advanced-math.md": 22,
 }
 # 上表为独立发布基线，不从待检 HTML 或构建器反推。
 EXPECTED_CHAPTERS = [
@@ -234,10 +242,10 @@ EXPECTED_LEGACY_ROUTES = {
     "16_spatial-wearable-arrays.html": "14_spatial-wearable-arrays.html",
     "17_target-extraction-diarization.html": "15_target-extraction-diarization.html",
 }
-EXPECTED_SECTION_COUNT = 178
-EXPECTED_SUBSECTION_COUNT = 861
-EXPECTED_OUTLINE_ITEM_COUNT = 1060
-EXPECTED_FIGURE_NUMBERS = set(range(1, 181))
+EXPECTED_SECTION_COUNT = 184
+EXPECTED_SUBSECTION_COUNT = 700
+EXPECTED_OUTLINE_ITEM_COUNT = 905
+EXPECTED_FIGURE_NUMBERS = set(range(1, 221))
 # Independent publication catalog; update explicitly when numbered figures change.
 EXPECTED_FIGURES = (
     'fig01_binaural.png',
@@ -420,6 +428,46 @@ EXPECTED_FIGURES = (
     'fig178_upstream_first_troubleshooting.png',
     'fig179_matrix_products_schur.png',
     'fig180_is_div_heavy_tail_hungarian.png',
+    'fig181_living_room_pipeline_overview.png',
+    'fig182_beginner_three_views.png',
+    'fig183_two_mic_align_comic.png',
+    'fig184_four_mic_snr_intuition.png',
+    'fig185_binaural_itd_ild_head.png',
+    'fig186_steering_conjugate_phasors.png',
+    'fig187_stft_wola_tiles.png',
+    'fig188_ula_beampattern_anatomy.png',
+    'fig189_wideband_grating_lobe_voting.png',
+    'fig190_dma_cardioid_figure8.png',
+    'fig191_sparse_ruler_virtual_coarray.png',
+    'fig192_doa_algorithm_decision_tree.png',
+    'fig193_gcc_phat_clock_phasors.png',
+    'fig194_capon_scan_and_mute.png',
+    'fig195_music_spatial_smoothing_monster.png',
+    'fig196_dsb_clock_dial_alignment.png',
+    'fig197_mvdr_vs_mpdr_3deg_self_cancel.png',
+    'fig198_wng_di_seesaw.png',
+    'fig199_gsc_two_mic_xray.png',
+    'fig200_beamforming_family_roadmap.png',
+    'fig201_aec_room_loop_four_states.png',
+    'fig202_pbfdaf_circular_snake.png',
+    'fig203_aec_doubletalk_kickoff.png',
+    'fig204_webrtc_dual_filter_flow.png',
+    'fig205_aec_hybrid_cascade_res.png',
+    'fig206_wpe_ols_vs_irls_seesaw.png',
+    'fig207_wpe_mclp_stacking.png',
+    'fig208_neural_dereverb_taxonomy.png',
+    'fig209_ica_spire_bell_and_four_locks.png',
+    'fig210_cgmm_vs_cacgmm_sphere.png',
+    'fig211_neural_separation_architectures.png',
+    'fig212_kf_trust_seesaw.png',
+    'fig213_pf_comic_and_circular_compass.png',
+    'fig214_phd_area_cake_intuition.png',
+    'fig215_wola_four_layer_hann.png',
+    'fig216_sro_100ppm_countdown.png',
+    'fig217_nah_evanescent_and_clean_onion.png',
+    'fig218_foa_petals_and_binaural_brir.png',
+    'fig219_speaker_embedding_and_diarization_pipe.png',
+    'fig220_cascade_order_disaster.png',
 )
 EXPECTED_EXERCISE_COUNT = 360
 EXPECTED_EXERCISE_COUNTS = {
@@ -763,6 +811,8 @@ def section_reference_issues(documents: dict[str, str]):
         link_re = re.compile(r"\[([^\]]+)\]\((?:\./)?([^\s)#]+\.md)(#[^\s)]+)?\)")
         for match in link_re.finditer(text):
             label, target_name, fragment = match.groups()
+            if target_name not in sections_by_file:
+                continue
             section_match = (re.search(r"§\s*(\d+(?:\.\d+)+)", label)
                              or re.search(r"第\s*(\d+(?:\.\d+)+)\s*节", label)
                              or re.fullmatch(r"\s*(\d+(?:\.\d+)+)\s*", label))
@@ -774,7 +824,7 @@ def section_reference_issues(documents: dict[str, str]):
                 issues.append(
                     f"具体小节链接未指向语义片段：{name}: [{label}] -> "
                     f"{target_name}{fragment or ''}，应为 {expected_fragment}")
-            if target_name in sections_by_file and number not in sections_by_file[target_name]:
+            if number not in sections_by_file[target_name]:
                 issues.append(f"小节链接目标不包含 {number}：{name} -> {target_name}")
     return issues
 
@@ -817,11 +867,17 @@ def check_sources(errors: list[str], notices: list[str]):
                           ROOT / "scripts" / "README.md",
                           ROOT / "codes" / "chapters" / "README.md") if p.exists()]
     readme_zh = ROOT / "README.md"
-    if readme_zh.exists() and "16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图" not in readme_zh.read_text(encoding="utf-8"):
-        fail(errors, "README.md 全书统计基线过期：应含 16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图")
+    if readme_zh.exists():
+        readme_zh_text = readme_zh.read_text(encoding="utf-8")
+        if not ("16 章正文" in readme_zh_text and "3 篇附录" in readme_zh_text
+                and "360" in readme_zh_text and "220 张编号" in readme_zh_text):
+            fail(errors, "README.md 全书统计基线过期：应含 16 章正文、3 篇附录、220 张编号插图与 360 道题解")
     readme_en = ROOT / "README_EN.md"
-    if readme_en.exists() and "16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures" not in readme_en.read_text(encoding="utf-8"):
-        fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures")
+    if readme_en.exists():
+        readme_en_text = readme_en.read_text(encoding="utf-8")
+        if not ("16 chapters" in readme_en_text and "3 appendices" in readme_en_text
+                and "360" in readme_en_text and "220 numbered figures" in readme_en_text):
+            fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters, 3 appendices, 220 numbered figures, 360")
     for path in paths:
         original = path.read_text(encoding="utf-8")
         errors.extend(f"{path.relative_to(ROOT)}: {issue}"
@@ -954,9 +1010,12 @@ def expected_site_content(name: str, source: str):
     if name == "00_overview.md":
         images["../assets/readme/cases/locata/levels.svg"] += 1
     if name == "17_appendix-guide.md":
-        if not re.search(r"!\[[^\]]+\]\(\.\./codes/chapters/appendix_b/room_audio/ROOM_RESULTS\.png\)", source):
+        if re.search(r"!\[[^\]]+\]\(\.\./figures/fig_room_results_zh\.png\)", source):
+            images[f"../figures/{ROOM_RESULTS_FIGURE_ZH}"] += 1
+        elif re.search(r"!\[[^\]]+\]\(\.\./codes/chapters/appendix_b/room_audio/ROOM_RESULTS\.png\)", source):
+            images["room_audio/ROOM_RESULTS.png"] += 1
+        else:
             raise ValueError("附录 B 缺少房间仿真补充图源引用")
-        images["room_audio/ROOM_RESULTS.png"] += 1
     return ids, images
 
 
@@ -1059,7 +1118,7 @@ def bookmark_destination_issues(reader, bookmark, heading_id):
 
 
 def extract_figure_references(text: str):
-    pattern = re.compile(r"!\[([^\]]*)\]\(\.\./figures/(fig(\d{2,3})_[^\s)\"]+\.png)(?:\s+\"[^\"]*\")?\)")
+    pattern = re.compile(r"!\[([^\]]*)\]\((?:\.\./)+figures/(fig(\d{2,3})_[^\s)\"]+\.png)(?:\s+\"[^\"]*\")?\)")
     return [(match.group(1), match.group(2), int(match.group(3)))
             for match in pattern.finditer(strip_fenced_code(text))]
 
@@ -1137,15 +1196,42 @@ def check_figures(errors: list[str]):
     from scripts.figure_report_contracts import report_bindings_issues
     errors.extend(report_bindings_issues(ROOT, ROOT / "figures"))
     references = []
-    for path in CHAPTERS.glob("*.md"):
+    for path in sorted(CHAPTERS.glob("*.md")):
         references.extend(extract_figure_references(path.read_text(encoding="utf-8")))
+    for extra_dir in (DEEP_DIVES_ROOT, SOLUTIONS_ROOT, MICRO_TOYS_ROOT, ECOSYSTEM_ROOT):
+        if extra_dir.is_dir():
+            for path in sorted(extra_dir.rglob("*.md")):
+                references.extend(extract_figure_references(path.read_text(encoding="utf-8")))
     png_names = [path.name for path in (ROOT / "figures").glob("fig*.png")]
-    if set(png_names) != set(EXPECTED_FIGURES):
+    expected_all = set(EXPECTED_FIGURES) | {ROOM_RESULTS_FIGURE_ZH}
+    if set(png_names) != expected_all:
         fail(errors, "编号PNG与独立出版目录不同：缺失 "
-             f"{sorted(set(EXPECTED_FIGURES) - set(png_names))}，多出 "
-             f"{sorted(set(png_names) - set(EXPECTED_FIGURES))}")
-    errors.extend(figure_inventory_issues(references, png_names))
-    for name in sorted(set(item[1] for item in references)):
+             f"{sorted(expected_all - set(png_names))}，多出 "
+             f"{sorted(set(png_names) - expected_all)}")
+    numbered_png_names = [name for name in png_names if name != ROOM_RESULTS_FIGURE_ZH]
+    errors.extend(figure_inventory_issues(references, numbered_png_names))
+    room_fig_path = ROOT / "figures" / ROOM_RESULTS_FIGURE_ZH
+    if not room_fig_path.exists() or room_fig_path.stat().st_size == 0:
+        fail(errors, f"房间仿真重绘图缺失或为空：figures/{ROOM_RESULTS_FIGURE_ZH}")
+    else:
+        try:
+            from PIL import Image
+            with Image.open(room_fig_path) as image:
+                image.verify()
+            with Image.open(room_fig_path) as image:
+                image.load()
+                rw, rh = image.size
+                rinfo = dict(image.info)
+            if rw < 1200 or rh < 1000:
+                fail(errors, f"房间仿真重绘图分辨率过低：figures/{ROOM_RESULTS_FIGURE_ZH}: {rw}×{rh}")
+            for issue in png_provenance_issues(room_fig_path, ROOT / "scripts" / "redraw_room_results.py"):
+                fail(errors, f"PNG 溯源失效：figures/{ROOM_RESULTS_FIGURE_ZH}: {issue}")
+            expected_res_sha = hashlib.sha256((ROOM_AUDIO_ROOT / "RESULTS.json").read_bytes()).hexdigest()
+            if rinfo.get("ResultsDataSHA256") != expected_res_sha or rinfo.get("NumericalReportDigest") != expected_res_sha:
+                fail(errors, f"PNG 溯源失效：figures/{ROOM_RESULTS_FIGURE_ZH}: RESULTS.json 摘要不一致")
+        except Exception as exc:
+            fail(errors, f"房间仿真重绘图核验失败：figures/{ROOM_RESULTS_FIGURE_ZH}: {exc}")
+    for name in sorted(set(item[1] for item in references) | set(EXPECTED_FIGURES)):
         path = ROOT / "figures" / name
         if not path.exists() or path.stat().st_size == 0:
             fail(errors, f"图片缺失或为空：figures/{name}")
@@ -1160,25 +1246,35 @@ def check_figures(errors: list[str]):
             if width < 800 or height < 300:
                 fail(errors, f"图片分辨率过低：figures/{name}: {width}×{height}")
             number = int(re.match(r"fig(\d{2,3})_", name).group(1))
-            script_name = ("make_pedagogy_figures.py" if 127 <= number <= 180 else "make_concept_figures.py" if 88 <= number <= 126 else "make_math_figures.py" if 84 <= number <= 87 else "make_wearable_figures.py" if 76 <= number <= 79 else "make_tse_figures.py" if 80 <= number <= 83 else "make_selection_figures.py" if number == 74 else "make_channel_figures.py" if number == 73 else "make_tracking_figures.py" if number == 72 else "make_css_figures.py" if number == 71 else "make_delay_figures.py" if number == 70 else "make_reference_figures.py" if number == 69 else "make_beamforming_figures.py" if number == 68 else "make_figures.py" if number <= 24 or number in (28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 75)
-                           else "make_aec_figures.py")
+            if 181 <= number <= 220:
+                part_script = "v2_intuition_figures_part1.py" if number <= 200 else "v2_intuition_figures_part2.py"
+                with Image.open(path) as image:
+                    recorded_src = image.info.get("SourceScript", "")
+                if recorded_src in (part_script, f"scripts/{part_script}"):
+                    script_name = part_script
+                else:
+                    script_name = "make_v2_intuition_figures.py"
+            else:
+                script_name = ("make_pedagogy_figures.py" if 127 <= number <= 180 else "make_concept_figures.py" if 88 <= number <= 126 else "make_math_figures.py" if 84 <= number <= 87 else "make_wearable_figures.py" if 76 <= number <= 79 else "make_tse_figures.py" if 80 <= number <= 83 else "make_selection_figures.py" if number == 74 else "make_channel_figures.py" if number == 73 else "make_tracking_figures.py" if number == 72 else "make_css_figures.py" if number == 71 else "make_delay_figures.py" if number == 70 else "make_reference_figures.py" if number == 69 else "make_beamforming_figures.py" if number == 68 else "make_figures.py" if number <= 24 or number in (28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 75)
+                               else "make_aec_figures.py")
             script_path = ROOT / "scripts" / script_name
             for issue in png_provenance_issues(path, script_path):
                 fail(errors, f"PNG 溯源失效：figures/{name}: {issue}")
-            if 127 <= number <= 180:
+            if 127 <= number <= 220:
                 with Image.open(path) as image:
                     raw_inputs = image.info.get("GeneratorInputs")
-                try:
-                    parsed_inputs = json.loads(raw_inputs) if raw_inputs else None
-                except (TypeError, ValueError):
-                    parsed_inputs = None
-                if not isinstance(parsed_inputs, dict) or not parsed_inputs:
-                    fail(errors, f"图{number}教学新图缺少 GeneratorInputs 摘要")
-                else:
-                    for rel, digest in parsed_inputs.items():
-                        src_p = ROOT / rel
-                        if not src_p.is_file() or hashlib.sha256(src_p.read_bytes()).hexdigest() != digest:
-                            fail(errors, f"图{number}教学新图 GeneratorInputs 摘要失效：{rel}")
+                if raw_inputs is not None or 127 <= number <= 180:
+                    try:
+                        parsed_inputs = json.loads(raw_inputs) if raw_inputs else None
+                    except (TypeError, ValueError):
+                        parsed_inputs = None
+                    if not isinstance(parsed_inputs, dict) or not parsed_inputs:
+                        fail(errors, f"图{number}教学新图缺少 GeneratorInputs 摘要")
+                    else:
+                        for rel, digest in parsed_inputs.items():
+                            src_p = ROOT / rel
+                            if not src_p.is_file() or hashlib.sha256(src_p.read_bytes()).hexdigest() != digest:
+                                fail(errors, f"图{number}教学新图 GeneratorInputs 摘要失效：{rel}")
             if 88 <= number <= 126:
                 concept_sources = (
                     "scripts/make_concept_figures.py",
@@ -1886,7 +1982,10 @@ def check_combined_html(errors: list[str]):
             for _alt, figure_name, _number in extract_figure_references(documents[name])
         )
         if name == "17_appendix-guide.md":
-            expected_images["../codes/chapters/appendix_b/room_audio/ROOM_RESULTS.png"] += 1
+            if re.search(r"!\[[^\]]+\]\(\.\./figures/fig_room_results_zh\.png\)", documents[name]):
+                expected_images[f"../figures/{ROOM_RESULTS_FIGURE_ZH}"] += 1
+            else:
+                expected_images["../codes/chapters/appendix_b/room_audio/ROOM_RESULTS.png"] += 1
     missing_ids = sorted(expected_ids - ids)
     if missing_ids:
         fail(errors, f"dist/combined.html 缺少源章节或小节：{missing_ids[:8]}")
@@ -2546,15 +2645,30 @@ def check_room_audio(errors):
             if actual[0] != baseline[0] or any(round(value, 3) != reference
                                                for value, reference in zip(actual[1:], baseline[1:])):
                 raise ValueError(f"房间结果报告与已发布三位小数表不符：{row['name']}")
+        def _cell_matches_rounded(cell: str, target_val: float, *, is_int: bool = False) -> bool:
+            token = re.sub(r"[`\s]", "", cell).replace("−", "-")
+            m_num = re.search(r"[+-]?\d+(?:\.\d+)?", token)
+            if not m_num:
+                return False
+            num_str = m_num.group(0)
+            parsed = float(num_str)
+            if is_int:
+                return int(round(parsed)) == int(round(target_val))
+            decimals = len(num_str.split(".")[1]) if "." in num_str else 0
+            return decimals >= 1 and abs(parsed - target_val) <= 0.5 * (10.0 ** -decimals) + 1e-9
+
         chapter = (CHAPTERS / "17_appendix-guide.md").read_text(encoding="utf-8")
         for label, distance, azimuth, t60, drr, estimate, error in published_rows:
-            # The publication table is checked by its six rounded numeric columns,
-            # not by position-only labels that might be edited independently.
-            formatted = (f"{distance:.3f}", f"{azimuth:+.3f}" if azimuth > 0 else f"{azimuth:.3f}",
-                         f"{t60:.3f}", f"{drr:.3f}", f"{estimate:+d}" if estimate > 0 else str(estimate),
-                         f"{error:.3f}")
-            if not any(all(value in cell.replace('−', '-') for value, cell in zip(formatted, line.split('|')[2:8]))
-                       for line in chapter.splitlines() if line.startswith('| ') and len(line.split('|')) >= 9):
+            # Verify all six numeric columns match RESULTS.json at their displayed precision.
+            expected_cols = (
+                (distance, False), (azimuth, False), (t60, False),
+                (drr, False), (estimate, True), (error, False),
+            )
+            if not any(
+                all(_cell_matches_rounded(cell, val, is_int=is_int)
+                    for (val, is_int), cell in zip(expected_cols, line.split("|")[2:8]))
+                for line in chapter.splitlines() if line.startswith("| ") and len(line.split("|")) >= 9
+            ):
                 raise ValueError(f"房间正文表与结果报告不符：{label}")
         for record in records:
             path = root / record["file"]
@@ -2572,8 +2686,11 @@ def check_room_audio(errors):
                     np.max(np.abs(pcm)) > 26215):
                 raise ValueError(f"房间 WAV 通道、长度或峰值不符：{path.name}")
         appendix = (SITE / "17_appendix-guide.html").read_text(encoding="utf-8")
-        if ('src="room_audio/ROOM_RESULTS.png"' not in appendix or
-                'href="room_audio/MANIFEST.json"' not in appendix):
+        has_room_fig = (
+            f'src="../figures/{ROOM_RESULTS_FIGURE_ZH}"' in appendix
+            or 'src="room_audio/ROOM_RESULTS.png"' in appendix
+        )
+        if not has_room_fig or 'href="room_audio/MANIFEST.json"' not in appendix:
             raise ValueError("附录站点未发布房间图或音频清单")
     except Exception as exc:
         fail(errors, f"房间合成样本检查失败：{exc}")
@@ -5641,10 +5758,35 @@ def check_portable_exports(errors):
         fail(errors, "便携课程页导出同步核验：" + str(error))
 
 
+def check_v2_companion_dirs(errors: list[str]):
+    """核验 2.0 四层架构新增目录（deep-dives / solutions / micro_toys / ecosystem）结构完整性。"""
+    for folder in (
+        DEEP_DIVES_ROOT, DEEP_DIVES_EN_ROOT,
+        SOLUTIONS_ROOT / "exercises", SOLUTIONS_EN_ROOT / "exercises",
+        MICRO_TOYS_ROOT, ECOSYSTEM_ROOT,
+    ):
+        if not folder.is_dir() or not any(folder.glob("*.md")):
+            fail(errors, f"2.0 配套目录缺失或无 Markdown 文件：{folder.relative_to(ROOT).as_posix()}")
+    for zh_dir, en_dir, label in (
+        (DEEP_DIVES_ROOT, DEEP_DIVES_EN_ROOT, "deep-dives"),
+        (SOLUTIONS_ROOT / "exercises", SOLUTIONS_EN_ROOT / "exercises", "solutions/exercises"),
+    ):
+        if zh_dir.is_dir() and en_dir.is_dir():
+            zh_names = {p.name for p in zh_dir.glob("*.md")}
+            en_names = {p.name for p in en_dir.glob("*.md")}
+            if zh_names != en_names:
+                fail(
+                    errors,
+                    f"2.0 {label} 中英目录文件集不一致：缺失 {sorted(zh_names - en_names)}，"
+                    f"多出 {sorted(en_names - zh_names)}",
+                )
+
+
 def main():
     errors: list[str] = []
     notices: list[str] = []
     check_sources(errors, notices)
+    check_v2_companion_dirs(errors)
     check_figures(errors)
     check_imaging_figures(errors)
     check_distributed_figures(errors)

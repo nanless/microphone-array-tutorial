@@ -206,6 +206,22 @@
     };
   }
 
+  function computeSroNullCountdown(sroPpm) {
+    var ppm = clamp(Number(sroPpm) || 0, 0, 500);
+    var eps = ppm * 1e-6;
+    function tNull(freqHz) {
+      if (eps <= 1e-12) return Infinity;
+      return 1.0 / (2.0 * freqHz * eps);
+    }
+    return {
+      sroPpm: ppm,
+      eps: eps,
+      tNull1k: tNull(1000),
+      tNull4k: tNull(4000),
+      tNull8k: tNull(8000)
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // Panel B Math Core 1: Hear-Through Comb Filter (Ch.14 §14.10 Eq. 14-26, 14-27)
   // ---------------------------------------------------------------------------
@@ -518,6 +534,15 @@
       '.ppl-trap-box{background:#FFFFFF;border:1px solid #EADCC6;border-radius:6px;padding:6px 8px;}',
       '.ppl-trap-box .k{font-size:11px;color:var(--p-muted);}',
       '.ppl-trap-box .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;}',
+      '.ppl-sro-card{margin-top:10px;padding:10px 12px;border-radius:7px;border:1px solid #DFB9AE;border-left:4px solid var(--p-red);background:#FDF6F3;}',
+      '.ppl-sro-card.safe{border-color:#B7D7CF;border-left-color:var(--p-green);background:#F2F8F6;}',
+      '.ppl-sro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 6px;}',
+      '.ppl-sro-box{background:#FFFFFF;border:1px solid var(--p-line);border-radius:6px;padding:6px 8px;text-align:center;}',
+      '.ppl-sro-box.primary{border-color:#DFB9AE;background:#FFF9F7;}',
+      '.ppl-sro-box .k{font-size:11px;color:var(--p-muted);}',
+      '.ppl-sro-box .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:760;color:#14171A;margin-top:2px;font-variant-numeric:tabular-nums;}',
+      '.ppl-sro-box.primary .v{color:var(--p-red);font-size:17px;}',
+      '.ppl-sro-card.safe .ppl-sro-box.primary .v{color:var(--p-green);}',
       '.ppl-note{margin-top:8px;padding:8px 11px;border-radius:6px;background:#F4F6F4;border:1px solid #D8E0DC;border-left:3.5px solid var(--p-green);font-size:12.5px;color:#22262A;}',
       '.ppl-audio-box{margin-top:9px;padding:9px 11px;border-radius:7px;background:var(--p-soft);border:1px solid var(--p-line);}',
       '.ppl-audio-box audio{width:100%;margin-top:7px;display:block;height:36px;}',
@@ -1106,6 +1131,7 @@
     N: { type: 'number', default: 512, min: 128, max: 1024, integer: true },
     H: { type: 'number', default: 128, min: 32, max: 512, integer: true },
     tProcMs: { type: 'number', default: 4.5, min: 0.2, max: 16.0 },
+    sroPpm: { type: 'number', default: 50, min: 0, max: 300, integer: true },
     nnLa: { type: 'number', default: 0, min: 0, max: 1, integer: true },
     dma: { type: 'boolean', default: true },
     aec: { type: 'boolean', default: true },
@@ -1168,6 +1194,7 @@
       N: prInit.N,
       H: prInit.H,
       tProcMs: prInit.tProcMs,
+      sroPpm: 50,
       neuralLookahead: prInit.neuralLookahead,
       modules: Object.assign({}, prInit.modules),
       // Panel B1 (Hear-Through)
@@ -1190,6 +1217,7 @@
       if (urlSearch.has('N') && validN.indexOf(parsedParams.N) !== -1) state.N = parsedParams.N;
       if (urlSearch.has('H') && validH.indexOf(parsedParams.H) !== -1) state.H = parsedParams.H;
       if (urlSearch.has('tProcMs')) state.tProcMs = parsedParams.tProcMs;
+      if (urlSearch.has('sroPpm')) state.sroPpm = parsedParams.sroPpm;
       if (urlSearch.has('nnLa')) state.neuralLookahead = parsedParams.nnLa;
       var modKeys = ['dma', 'aec', 'wpe', 'mvdr', 'neural', 'agc'];
       for (var mk = 0; mk < modKeys.length; mk++) {
@@ -1211,6 +1239,7 @@
         N: state.N,
         H: state.H,
         tProcMs: state.tProcMs,
+        sroPpm: state.sroPpm,
         nnLa: state.neuralLookahead,
         dma: !!state.modules.dma,
         aec: !!state.modules.aec,
@@ -1298,10 +1327,17 @@
       qs('[data-in="N"]').value = String(state.N);
       qs('[data-in="tproc"]').value = String(state.tProcMs);
       qs('[data-in="nn-lookahead"]').checked = state.neuralLookahead > 0;
+      var sroIn = qs('[data-in="sro-ppm"]');
+      if (sroIn) sroIn.value = String(state.sroPpm);
 
       qsa('[data-prod]').forEach(function (b) {
         b.setAttribute('aria-pressed', b.getAttribute('data-prod') === state.presetId ? 'true' : 'false');
       });
+      var trapBtn = qs('[data-action="false-green-trap"]');
+      if (trapBtn) {
+        var isTrapPreset = state.N === 1024 && state.H === 128 && Math.abs(state.tProcMs - 9.2) < 0.05;
+        trapBtn.setAttribute('aria-pressed', isTrapPreset ? 'true' : 'false');
+      }
       qsa('[data-mod]').forEach(function (chk) {
         chk.checked = !!state.modules[chk.getAttribute('data-mod')];
       });
@@ -1361,6 +1397,28 @@
 
       if (state.activeTab === 'budget' && wfCanvas) {
         drawWaterfallCanvas(wfCanvas, b, isEn);
+      }
+
+      // SRO clock-drift & 4 kHz phase-inversion death countdown t_null = 1/(2*f*eps)
+      var sro = computeSroNullCountdown(state.sroPpm);
+      var sroCard = qs('[data-box="sro"]');
+      if (sroCard) {
+        sroCard.classList.toggle('safe', sro.sroPpm === 0);
+        qs('[data-out="sro-ppm"]').textContent = sro.sroPpm + ' ppm (ε = ' + sro.sroPpm + '×10⁻⁶)';
+        var fmtSec = function (sec) {
+          if (!isFinite(sec)) return isEn ? '∞ (Synced)' : '∞（同源同步）';
+          return sec >= 100 ? (sec.toFixed(0) + ' s') : (sec.toFixed(2) + ' s');
+        };
+        qs('[data-out="sro-1k"]').textContent = fmtSec(sro.tNull1k);
+        qs('[data-out="sro-4k"]').textContent = fmtSec(sro.tNull4k);
+        qs('[data-out="sro-8k"]').textContent = fmtSec(sro.tNull8k);
+        qs('[data-out="sro-desc"]').textContent = sro.sroPpm === 0
+          ? (isEn
+            ? 'Shared master clock (0 ppm): zero cumulative phase drift between capture and playback/nodes.'
+            : '硬件同源主时钟（0 ppm）：各通道与回采参考之间无累积相位漂移，高频波束与 AEC 可长期稳定。')
+          : (isEn
+            ? ('At ' + sro.sroPpm + ' ppm crystal mismatch, a 4 kHz signal drifts by half a cycle (180° phase inversion / null!) in only ' + sro.tNull4k.toFixed(2) + ' s. Use hardware clock sync or online SRO resampling.')
+            : ('两块独立晶振仅差 ' + sro.sroPpm + ' ppm，只需 ' + sro.tNull4k.toFixed(2) + ' 秒就会让 4 kHz 高频漂移半个周期（180° 反相静音/波束塌陷、AEC 失锁）。工程必须采用硬件同源时钟或在线 SRO 估计重采样。'));
       }
     }
 
@@ -1492,7 +1550,9 @@
 
         // ======================= PANEL A =======================
         '  <div class="ppl-panel" role="tabpanel" data-panel="budget"' + (state.activeTab !== 'budget' ? ' hidden' : '') + '>',
-        '    <div class="ppl-row-wrap">' + presetBtnsHtml + '</div>',
+        '    <div class="ppl-row-wrap">' + presetBtnsHtml +
+        '<button type="button" class="ppl-btn warn-btn" data-action="false-green-trap" aria-pressed="false">' + escHtml(isEn ? '⚠ False-Green Trap (Real Overrun vs Window RTF)' : '⚠ 假绿灯陷阱（真实爆帧 vs 误算绿灯）') + '</button>' +
+        '</div>',
         '    <div class="ppl-modules">' + modChecksHtml,
         '      <label class="ppl-chk"><input type="checkbox" data-in="nn-lookahead"><span>' + (isEn ? 'Neural 1-Frame Lookahead (+H/f<sub>s</sub>)' : '神经后滤开 1 帧前瞻 (+H/f<sub>s</sub>)') + '</span></label>',
         '    </div>',
@@ -1534,6 +1594,18 @@
         '          <div style="font-size:12px;" data-out="trap-desc"></div>',
         '        </div>',
         '        <div class="ppl-note" data-out="budget-note"></div>',
+        '        <div class="ppl-sro-card" data-box="sro">',
+        '          <div class="ppl-ctrl">',
+        '            <div class="ppl-ctrl-head"><span>' + (isEn ? 'Clock Drift SRO (ppm) · t<sub>null</sub> = 1 / (2fε)' : 'SRO 晶振偏差 (ppm) · 反相静音倒计时 t<sub>null</sub> = 1/(2fε)') + '</span><span class="ppl-val" data-out="sro-ppm"></span></div>',
+        '            <input type="range" data-in="sro-ppm" min="0" max="300" step="5" value="' + escHtml(state.sroPpm) + '">',
+        '          </div>',
+        '          <div class="ppl-sro-grid">',
+        '            <div class="ppl-sro-box"><div class="k">' + escHtml(isEn ? '1 kHz Null Time' : '1 kHz 反相归零') + '</div><div class="v" data-out="sro-1k">—</div></div>',
+        '            <div class="ppl-sro-box primary"><div class="k">' + escHtml(isEn ? '4 kHz Death Countdown' : '4 kHz 死亡倒计时') + '</div><div class="v" data-out="sro-4k">—</div></div>',
+        '            <div class="ppl-sro-box"><div class="k">' + escHtml(isEn ? '8 kHz Null Time' : '8 kHz 反相归零') + '</div><div class="v" data-out="sro-8k">—</div></div>',
+        '          </div>',
+        '          <div style="font-size:12px;color:#3A3530;" data-out="sro-desc"></div>',
+        '        </div>',
         '      </div>',
         '    </div>',
         '  </div>',
@@ -1571,8 +1643,8 @@
         '        <div class="ppl-canvas-wrap"><canvas class="ppl-canvas" data-canvas="comb"></canvas></div>',
         '        <div class="ppl-audio-box">',
         '          <div class="ppl-row-wrap" style="margin-bottom:0;">',
-        '            <button type="button" class="ppl-btn ok-btn" data-audiomode="direct" aria-pressed="false">' + escHtml(isEn ? 'Listen: Original Direct Sound' : '试听：原始直达声（无梳状）') + '</button>',
-        '            <button type="button" class="ppl-btn warn-btn" data-audiomode="comb" aria-pressed="true">' + escHtml(isEn ? 'Listen: Delayed Comb Colored' : '试听：叠加延迟梳状染色声') + '</button>',
+        '            <button type="button" class="ppl-btn ok-btn" data-audiomode="direct" aria-pressed="false">' + escHtml(isEn ? 'Listen: Clean Direct Voice (No Comb)' : '试听：原始直达人声（清晰无染色）') + '</button>',
+        '            <button type="button" class="ppl-btn warn-btn" data-audiomode="comb" aria-pressed="true">' + escHtml(isEn ? 'Listen: Hear-Through Delayed (Comb)' : '试听：叠加通透延迟声（铁桶梳状染色）') + '</button>',
         '            <span style="font-size:11.5px;color:#5A554D;" data-out="audio-tag"></span>',
         '          </div>',
         '          <audio controls preload="auto" data-el="audio"></audio>',
@@ -1698,6 +1770,28 @@
         renderBudgetPanel();
         syncUrlAndHeight();
       });
+      var sroSlider = qs('[data-in="sro-ppm"]');
+      if (sroSlider) {
+        sroSlider.addEventListener('input', function (e) {
+          state.sroPpm = parseInt(e.target.value, 10) || 0;
+          renderBudgetPanel();
+          syncUrlAndHeight();
+        });
+      }
+      var falseGreenBtn = qs('[data-action="false-green-trap"]');
+      if (falseGreenBtn) {
+        falseGreenBtn.addEventListener('click', function () {
+          state.presetId = 'soundbar';
+          state.fs = 16000;
+          state.N = 1024;
+          state.H = 128;
+          state.tProcMs = 9.2;
+          state.modules = { dma: true, aec: true, wpe: true, mvdr: true, neural: true, agc: true };
+          state.neuralLookahead = 1;
+          renderBudgetPanel();
+          syncUrlAndHeight();
+        });
+      }
 
       // Panel B1 events (Hear-Through)
       qsa('[data-tau]').forEach(function (btn) {
@@ -1872,6 +1966,7 @@
       MaspLabInit: initPipelineLab,
       PARAM_SCHEMA: PARAM_SCHEMA,
       computePipelineBudget: computePipelineBudget,
+      computeSroNullCountdown: computeSroNullCountdown,
       computeCombResponse: computeCombResponse,
       renderHearThroughSamples: renderHearThroughSamples,
       encodeWav16: encodeWav16,

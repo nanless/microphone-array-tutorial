@@ -159,6 +159,12 @@ def save(fig, name):
             w_pad=0.06, h_pad=0.09, wspace=0.06, hspace=0.07
         )
         fig.set_layout_engine("constrained", **pads)
+    issues = check_figure_text_collisions(fig, min_margin_px=2.0, min_overlap_ratio=0.10)
+    if issues:
+        summary = "; ".join(item["detail"] for item in issues[:5])
+        raise RuntimeError(
+            f"Text collision / bounds check failed for {name} ({len(issues)} issue(s)): {summary}"
+        )
     save_book_figure(
         fig,
         OUT / name,
@@ -423,13 +429,13 @@ def fig_nlms():
     ax.grid(ls="--", alpha=0.65)
 
     ax = axes[2]
-    ax.set_title("(c) 步长 μ 对收敛速度的影响", fontsize=FS_TITLE)
-    step_styles = [
-        (0.2, BLUE, "-", "o"),
-        (0.5, AMBER, "--", "s"),
-        (1.0, RED, "-.", "^"),
-    ]
-    for mu, c, ls, marker in step_styles:
+    ax.set_title("(c) 步长 μ：收敛、含噪地板与超界发散", fontsize=FS_TITLE)
+    ax.axhspan(-16.0, 0.0, color=TINT_RED, alpha=0.42, zorder=0)
+    # 1) Noiseless μ=0.2 and μ=1.0
+    for mu, c, ls, marker, lbl in (
+        (0.2, BLUE, "-", "o", "μ=0.2（无噪）"),
+        (1.0, GREEN, "-.", "^", "μ=1.0（无噪）"),
+    ):
         ee, _, _ = nlms_run(x, d, taps, mu, None)
         _, er = block_erle(d, ee)
         ax.plot(
@@ -440,23 +446,64 @@ def fig_nlms():
             lw=1.85,
             marker=marker,
             markevery=8,
-            ms=5.0,
-            label=f"μ={mu}",
+            ms=4.8,
+            label=lbl,
         )
-    ax.set_ylim(2, 48)
+    # 2) Noisy observation (SNR ~ 20 dB) with μ=1.0 showing elevated steady-state floor
+    rng_noise = np.random.default_rng(2805)
+    noise_std = float(np.std(d)) * 10.0 ** (-20.0 / 20.0)
+    d_noisy = d + noise_std * rng_noise.standard_normal(N)
+    ee_noisy, _, _ = nlms_run(x, d_noisy, taps, 1.0, None)
+    _, er_noisy = block_erle(d, ee_noisy)
+    ax.plot(
+        tcc[:len(er_noisy)],
+        er_noisy,
+        color=AMBER,
+        ls="--",
+        lw=1.9,
+        marker="s",
+        markevery=8,
+        ms=4.8,
+        label="μ=1.0（含噪稳态地板）",
+    )
+    # 3) Over-limit step size μ=2.012 (> 2) demonstrating progressive instability / divergence
+    w_div = np.zeros(taps)
+    X_div = np.zeros(taps)
+    e_div = np.zeros(N)
+    for n_i in range(N):
+        X_div = np.roll(X_div, 1)
+        X_div[0] = x[n_i]
+        e_val = d[n_i] - float(w_div @ X_div)
+        e_div[n_i] = np.clip(e_val, -15.0, 15.0)
+        if abs(e_val) < 15.0:
+            w_div = w_div + 2.012 * e_val * X_div / (float(X_div @ X_div) + 1e-6)
+    _, er_div = block_erle(d, e_div)
+    er_div_view = np.clip(er_div, -14.5, 48.0)
+    ax.plot(
+        tcc[:len(er_div_view)],
+        er_div_view,
+        color=RED,
+        ls="-",
+        lw=1.85,
+        marker="v",
+        markevery=8,
+        ms=4.8,
+        label="μ=2.01（超界发散）",
+    )
+    ax.set_ylim(-16, 48)
     ax.set_xlabel("时间 (s)", fontsize=FS_LABEL)
     ax.set_ylabel("ERLE (dB)", fontsize=FS_LABEL)
-    ax.legend(fontsize=FS_SMALL, loc="upper left")
+    ax.legend(fontsize=FS_SMALL, loc="center right", bbox_to_anchor=(0.99, 0.34), ncol=1, borderpad=0.28, labelspacing=0.22)
     ax.text(
         0.97,
-        0.06,
-        "无噪下 μ=1 最快；有噪需降步长",
+        0.04,
+        "μ>2 发散区（ERLE<0）",
         transform=ax.transAxes,
         ha="right",
         va="bottom",
         fontsize=FS_SMALL,
-        color=INK,
-        bbox=dict(fc=TINT_NEUTRAL, ec=BORDER, lw=0.95, alpha=0.96, boxstyle="round,pad=0.30"),
+        color=RED,
+        fontweight="semibold",
     )
     ax.grid(ls="--", alpha=0.65)
     ax.tick_params(labelsize=FS_TINY)
@@ -602,13 +649,13 @@ def fig_delay_dtd():
     ax.axvspan(0.8, 1.2, color=TINT_RED, alpha=0.90, zorder=0)
     ax.text(
         1.0,
-        -4.2,
-        "合成近端测试信号段（非语音）\nERLE 不用于评估回声",
+        14.0,
+        "合成近端段\n（非语音）",
         ha="center",
         va="center",
         fontsize=FS_SMALL,
-        color=RED,
-        bbox=dict(fc=PAPER_BG, ec=RED, lw=0.8, alpha=0.92, boxstyle="round,pad=0.24"),
+        color=MUTED,
+        fontweight="semibold",
     )
     ax.set_ylim(-10, 44)
     ax.set_xlabel("时间 (s)", fontsize=FS_LABEL)
@@ -905,7 +952,7 @@ def fig_adaptive_state_examples():
 
     # 计算误差等高线 J(w) = (w - h)^T R (w - h)
     w0_grid = np.linspace(-0.64, 1.44, 220)
-    w1_grid = np.linspace(-0.36, 1.66, 220)
+    w1_grid = np.linspace(-0.42, 2.02, 220)
     W0, W1 = np.meshgrid(w0_grid, w1_grid)
     d0 = W0 - w_star[0]
     d1 = W1 - w_star[1]
@@ -928,7 +975,7 @@ def fig_adaptive_state_examples():
         nlms_path.append(w_cur.copy())
     nlms_path = np.asarray(nlms_path)
 
-    # RLS 白化（左乘 P = R^{-1}）：消除椭圆偏心率，一步直指谷底 w_star
+    # RLS 白化（左乘 P = R^{-1}）：非对角去相关，一步直指谷底 w_star
     P_inv = np.linalg.inv(R_xx)
     w_rls_next = w0 - P_inv @ (R_xx @ (w0 - w_star))
 
@@ -950,7 +997,7 @@ def fig_adaptive_state_examples():
     )
 
     ax.text(
-        w0[0] - 0.12, w0[1] + 0.14, r"起点 $\vec{w}_0$",
+        w0[0] - 0.14, w0[1] + 0.14, r"起点 $\vec{w}_0$",
         ha="left", va="bottom", fontsize=FS_SMALL, color=CHARCOAL, fontweight="semibold",
     )
     ax.text(
@@ -958,8 +1005,8 @@ def fig_adaptive_state_examples():
         ha="center", va="top", fontsize=FS_SMALL, color=GREEN, fontweight="semibold",
     )
     ax.text(
-        0.97, 0.96,
-        "RLS 白化（" + r"$\mathbf{P}=\mathbf{R}^{-1}$" + "）\n一步直指谷底",
+        0.97, 0.97,
+        "RLS 非对角白化（" + r"$\mathbf{P}=\mathbf{R}^{-1}$" + "）\n去相关一步直指谷底",
         transform=ax.transAxes,
         ha="right", va="top",
         fontsize=FS_SMALL, color=GREEN,
@@ -968,7 +1015,7 @@ def fig_adaptive_state_examples():
     )
     ax.text(
         0.03, 0.04,
-        "NLMS 未白化\n椭圆窄谷锯齿爬行",
+        "NLMS 标量步长\n窄谷锯齿爬行",
         transform=ax.transAxes,
         ha="left", va="bottom",
         fontsize=FS_SMALL, color=RED,
@@ -977,7 +1024,7 @@ def fig_adaptive_state_examples():
     )
 
     ax.set_xlim(-0.64, 1.44)
-    ax.set_ylim(-0.36, 1.66)
+    ax.set_ylim(-0.42, 2.02)
     ax.set_xlabel(r"抽头权重 $w_0$", fontsize=FS_LABEL)
     ax.set_ylabel(r"抽头权重 $w_1$", fontsize=FS_LABEL)
     ax.grid(ls="--", alpha=0.45)

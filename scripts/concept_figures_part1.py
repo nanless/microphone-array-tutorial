@@ -560,8 +560,9 @@ def fig89_spherical_harmonics_bessel() -> plt.Figure:
     ax.set_aspect("equal")
     ax.axis("off")
 
-    # Plane tags distinguishing horizontal (xy) vs vertical (xz) cross-sections
+    # Plane tags distinguishing horizontal (xy) vs vertical (xz) cross-sections + AmbiX frame
     _card(ax, 1.72, 7.82, 3.40, 0.72, "水平面 ($xy$)", fc=TINT_BLUE, ec="#B8CEE0", tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=0.95, radius=0.10, zorder=2)
+    _card(ax, 7.95, 7.82, 7.30, 0.72, "AmbiX 局部系：$+x$ 前 · $+y$ 左 · $+z$ 上", fc=TINT_GRAY, ec=C_BORDER, tc=C_MAIN, fontsize=9.0, fontweight="semibold", lw=0.95, radius=0.10, zorder=2)
     _card(ax, 1.72, 3.66, 3.40, 0.72, "纵剖面 ($xz$)", fc=TINT_GREEN, ec="#B5D4CC", tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=0.95, radius=0.10, zorder=2)
 
     s = 0.88
@@ -617,14 +618,16 @@ def fig89_spherical_harmonics_bessel() -> plt.Figure:
     ax.axhline(0.0, color="#8D949B", lw=0.9, zorder=1)
     ax.axvline(np.pi, color=C_RED, lw=1.05, ls=":", alpha=0.75, zorder=2)
 
-    ax.plot(x, b0_rigid, color=C_RED, lw=2.2, label=r"刚性球 $|b_0^{\mathrm{rigid}}|/(4\pi)$", zorder=5)
+    ax.plot(x, b0_rigid, color=C_RED, lw=2.3, label=r"刚性球 $|b_0^{\mathrm{rigid}}|/(4\pi)$", zorder=6)
     ax.plot(x, j0, color=C_BLUE, lw=1.9, label=r"开球 $j_0(\kappa R)$", zorder=4)
     ax.plot(x, j1, color=C_GREEN, lw=1.55, ls="--", label=r"$j_1(\kappa R)$", zorder=3)
-    ax.plot(x, j2, color=C_ORANGE, lw=1.45, ls="-.", label=r"$j_2(\kappa R)$", zorder=3)
+    ax.plot(x, j2, color=C_ORANGE, lw=1.35, ls="-.", alpha=0.72, label=r"$j_2(\kappa R)$", zorder=2)
 
     b0_pi = 1.0 / math.sqrt(1.0 + math.pi**2)
     ax.scatter([np.pi], [0.0], s=48, facecolor="white", edgecolor=C_BLUE, lw=1.9, zorder=7)
-    ax.scatter([np.pi], [b0_pi], s=44, color=C_RED, edgecolor="white", lw=0.9, zorder=7)
+    # Mark rigid-sphere protection cleanly at kappa*R = pi with a crisp halo;
+    # route callout from upper-left/top to clear the j_2(pi) peak (which rises above b0_rigid for x > pi).
+    ax.scatter([np.pi], [b0_pi], s=56, color=C_RED, edgecolor="white", lw=1.6, zorder=8)
 
     # Open-sphere null callout in completely empty lower-left quadrant
     ax.annotate(
@@ -636,16 +639,17 @@ def fig89_spherical_harmonics_bessel() -> plt.Figure:
         fontweight="semibold",
         arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.15),
     )
-    # Rigid-sphere non-zero callout cleanly below the legend box
+    # Rigid-sphere non-zero callout curving cleanly above j_2(pi) to land on top of red dot
     ax.annotate(
         r"刚性球非零 ($\approx 0.30$)",
-        xy=(np.pi + 0.08, b0_pi + 0.02),
-        xytext=(3.95, 0.45),
+        xy=(np.pi - 0.03, b0_pi + 0.032),
+        xytext=(3.78, 0.56),
         fontsize=9.5,
         color=C_RED,
         fontweight="semibold",
-        bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.82),
-        arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.15),
+        bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88),
+        arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.25, connectionstyle="arc3,rad=0.22"),
+        zorder=9,
     )
 
     ax.set_xlim(0.0, 8.0)
@@ -1839,80 +1843,108 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
 
 
 def fig98_aec_delay_tail_tap() -> plt.Figure:
-    fig = plt.figure(figsize=(9.5, 4.70))
+    fig = plt.figure(figsize=(9.5, 5.10))
     set_clean_suptitle(fig, "回声大延迟、房间尾长与参考信号取点解剖", y=0.98)
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.30, 1.0], hspace=0.25, left=0.07, right=0.97, top=0.88, bottom=0.12)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.42, 1.0], hspace=0.26, left=0.07, right=0.97, top=0.89, bottom=0.11)
 
     ax = fig.add_subplot(gs[0])
-    ax.set_xlim(0.0, 11.40)
-    ax.set_ylim(0.0, 3.45)
+    ax.set_xlim(0.0, 12.25)
+    ax.set_ylim(-0.08, 4.24)
     ax.axis("off")
-    ax.text(0.04, 3.24, "(a) 物理播放—声学—采集链路与参考取点对比", fontsize=10.8, fontweight="semibold", color=C_MAIN, ha="left", va="center")
+    ax.text(0.04, 4.04, "(a) 物理链路、参考取点（T2 vs T5）与 AEC 减法闭环", fontsize=10.8, fontweight="semibold", color=C_MAIN, ha="left", va="center")
 
-    # Hardware-accurate playback-acoustic-capture chain:
-    # 远端流 -> [T2 / 取点 A] -> EQ/DRC/Smart PA (非线性) -> [T5 / 取点 B (推荐数字环回)] -> DAC + 功放 -> 扬声器 -> 声学传播 -> 麦克风 + ADC -> AEC
-    y_top = 2.48
+    # Hardware-accurate playback-acoustic-capture chain with near-end s[n] & subtraction closed loop:
+    # 远端流 -> [T2] -> EQ/DRC/Smart PA -> [T5 推荐数字环回] -> DAC+功放 -> 扬声器 -> 声学路径 -> 麦克风+ADC (+ s[n]) -> Σ -> e[n] -> 反馈回 AEC
+    y_top = 2.54
     blocks = [
-        (0.56, 1.04, "远端流", TINT_BLUE, C_BLUE),
-        (2.58, 2.20, "EQ / DRC / Smart PA\n(非线性)", TINT_ORANGE, C_ORANGE),
-        (4.78, 1.26, "DAC + 功放", TINT_ORANGE, C_ORANGE),
-        (6.18, 0.94, "扬声器", TINT_RED, C_RED),
-        (8.56, 1.24, "麦克风\n+ ADC", TINT_BLUE, C_BLUE),
-        (10.38, 1.84, "自适应 AEC\n滤波器", TINT_GREEN, C_GREEN),
+        (0.56, 1.04, "远端流\n$x[n]$", TINT_BLUE, C_BLUE),
+        (2.44, 2.04, "EQ / DRC / Smart PA\n（非线性）", TINT_ORANGE, C_ORANGE),
+        (4.46, 1.16, "DAC +\n功放", TINT_ORANGE, C_ORANGE),
+        (5.72, 0.86, "扬声器", TINT_RED, C_RED),
+        (7.88, 1.16, "麦克风\n+ ADC", TINT_BLUE, C_BLUE),
     ]
     for cx, bw, txt, fc, ec in blocks:
-        _card(ax, cx, y_top, bw, 0.94, txt, fc=fc, ec=ec, fontsize=9.5, radius=0.09)
+        _card(ax, cx, y_top, bw, 0.90, txt, fc=fc, ec=ec, fontsize=9.2, radius=0.09)
 
-    _arrow(ax, (1.09, y_top), (1.47, y_top), color=C_MAIN, lw=1.4, ms=10)
-    _arrow(ax, (3.69, y_top), (4.14, y_top), color=C_MAIN, lw=1.4, ms=10)
-    _arrow(ax, (5.42, y_top), (5.70, y_top), color=C_MAIN, lw=1.4, ms=10)
-    _arrow(ax, (9.19, y_top), (9.45, y_top), color=C_MAIN, lw=1.4, ms=10)
+    _arrow(ax, (1.09, y_top), (1.41, y_top), color=C_MAIN, lw=1.4, ms=9.5)
+    _arrow(ax, (3.47, y_top), (3.87, y_top), color=C_MAIN, lw=1.4, ms=9.5)
+    _arrow(ax, (5.05, y_top), (5.28, y_top), color=C_MAIN, lw=1.4, ms=9.5)
 
-    xw = np.linspace(6.68, 7.78, 60)
-    yw = y_top + 0.09 * np.sin(2.0 * np.pi * 3.5 * (xw - 6.68) / 1.10)
+    # Acoustic echo path (sine wave)
+    xw = np.linspace(6.18, 7.12, 60)
+    yw = y_top + 0.085 * np.sin(2.0 * np.pi * 3.0 * (xw - 6.18) / 0.94)
     ax.plot(xw, yw, color=C_RED, lw=1.6, zorder=4)
-    _arrow(ax, (7.70, y_top), (7.93, y_top), color=C_RED, lw=1.5, ms=10)
-    ax.text(7.28, y_top + 0.34, "声学传播与反射", ha="center", va="bottom", fontsize=9.5, color=C_RED, fontweight="semibold")
+    _arrow(ax, (7.06, y_top), (7.29, y_top), color=C_RED, lw=1.5, ms=9.5)
+    ax.text(6.66, y_top + 0.34, "声学回声 $y[n]$", ha="center", va="bottom", fontsize=9.1, color=C_RED, fontweight="semibold")
 
-    # Early Tap A (T2, before EQ/DRC/Smart PA)
-    tx_a = 1.28
+    # Near-end speech s[n] + room noise v[n] entering Microphone + ADC from above
+    _card(ax, 7.88, 3.52, 2.15, 0.48, "近端语音 $s[n]$ (+底噪)", fc=TINT_PURPLE, ec=C_PURPLE, tc=C_PURPLE, fontsize=9.0, fontweight="semibold", lw=1.1, radius=0.08)
+    _arrow(ax, (7.88, 3.27), (7.88, 3.01), color=C_PURPLE, lw=1.5, ms=9.5)
+
+    # Mic signal d[n] -> Subtraction node Σ -> Residual e[n]
+    sum_cx, sum_cy = 9.72, y_top
+    _arrow(ax, (8.47, y_top), (sum_cx - 0.30, sum_cy), color=C_BLUE, lw=1.55, ms=10.0)
+    ax.text(8.94, y_top + 0.16, "$d[n]$", ha="center", va="bottom", fontsize=9.2, color=C_BLUE, fontweight="semibold")
+    ax.add_patch(Circle((sum_cx, sum_cy), 0.28, facecolor="white", edgecolor=C_MAIN, lw=1.45, zorder=5))
+    ax.text(sum_cx, sum_cy, "Σ", ha="center", va="center", fontsize=11.0, color=C_MAIN, fontweight="semibold", zorder=6)
+    ax.text(sum_cx - 0.40, sum_cy - 0.18, "+", ha="center", va="center", fontsize=10.0, color=C_BLUE, fontweight="semibold", zorder=6)
+    ax.text(sum_cx - 0.20, sum_cy - 0.42, "−", ha="center", va="center", fontsize=11.0, color=C_GREEN, fontweight="semibold", zorder=6)
+
+    # Output residual e[n]
+    _arrow(ax, (sum_cx + 0.28, sum_cy), (11.12, sum_cy), color=C_GREEN, lw=1.7, ms=10.5)
+    _card(ax, 11.62, sum_cy, 1.06, 0.78, "残差\n$e[n]$", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.2, fontweight="semibold", lw=1.3, radius=0.09)
+
+    # Early Tap T2 (before EQ/DRC/Smart PA)
+    tx_a = 1.24
     ax.scatter([tx_a], [y_top], s=34, color=C_RED, zorder=6)
-    ax.plot([tx_a, tx_a], [y_top, 0.42], color=C_RED, lw=1.35, ls="--", zorder=3)
-    _arrow(ax, (tx_a, 0.42), (1.80, 0.42), color=C_RED, lw=1.35, ls="--", ms=9.5, zorder=4)
+    ax.plot([tx_a, tx_a], [y_top, 0.40], color=C_RED, lw=1.35, ls="--", zorder=3)
+    _arrow(ax, (tx_a, 0.40), (1.72, 0.40), color=C_RED, lw=1.35, ls="--", ms=9.5, zorder=4)
     _card(
         ax,
-        4.60,
-        0.42,
-        5.56,
-        0.64,
-        "T2 / 取点 A（EQ 前）：含非线性失配，收敛差",
+        4.32,
+        0.40,
+        5.12,
+        0.60,
+        "T2（EQ/DRC 前）：含非线性失配，收敛差",
         fc=TINT_RED,
         ec=C_RED,
         tc=C_RED,
-        fontsize=9.5,
+        fontsize=9.2,
         ls="--",
         lw=1.1,
         radius=0.08,
     )
 
-    # Recommended Digital Loopback Tap B (T5, STRICTLY BEFORE DAC + 功放!)
-    tx_b = 3.92
+    # Recommended Digital Loopback Tap T5 (STRICTLY BEFORE DAC + 功放)
+    tx_b = 3.66
     ax.scatter([tx_b], [y_top], s=38, color=C_GREEN, zorder=6)
-    ax.plot([tx_b, tx_b], [y_top, 1.30], color=C_GREEN, lw=1.85, zorder=4)
-    _arrow(ax, (tx_b, 1.30), (7.06, 1.30), color=C_GREEN, lw=1.85, ms=11, zorder=4)
+    ax.plot([tx_b, tx_b], [y_top, 1.26], color=C_GREEN, lw=1.8, zorder=4)
+    _arrow(ax, (tx_b, 1.26), (5.52, 1.26), color=C_GREEN, lw=1.8, ms=10.5, zorder=4)
     ax.text(
-        5.50,
-        1.42,
-        "T5 / 取点 B（推荐数字环回）",
+        4.62,
+        1.38,
+        "T5（推荐数字环回）",
         ha="center",
         va="bottom",
-        fontsize=9.5,
+        fontsize=9.2,
         color=C_GREEN,
         fontweight="semibold",
     )
-    _card(ax, 8.15, 1.30, 2.16, 0.66, "大延迟对齐补偿", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", radius=0.08)
-    ax.plot([9.24, 10.38], [1.30, 1.30], color=C_GREEN, lw=1.85, zorder=4)
-    _arrow(ax, (10.38, 1.30), (10.38, 2.00), color=C_GREEN, lw=1.85, ms=11, zorder=4)
+    _card(ax, 6.56, 1.26, 2.04, 0.68, "大延迟对齐补偿", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.2, fontweight="semibold", radius=0.08)
+    _arrow(ax, (7.59, 1.26), (8.68, 1.26), color=C_GREEN, lw=1.8, ms=10.5, zorder=4)
+
+    # Adaptive AEC Filter block below Σ -> produces y_hat[n] into Σ(-)
+    _card(ax, 9.72, 1.26, 2.04, 0.78, "自适应 AEC 滤波器\n$\\hat{y}[n]$", fc=TINT_GREEN, ec=C_GREEN, tc=C_MAIN, fontsize=9.1, fontweight="semibold", radius=0.09)
+    _arrow(ax, (sum_cx, 1.66), (sum_cx, sum_cy - 0.29), color=C_GREEN, lw=1.75, ms=10.0, zorder=4)
+    ax.text(sum_cx + 0.14, 1.96, r"$\hat{y}[n]$", ha="left", va="center", fontsize=9.2, color=C_GREEN, fontweight="semibold")
+
+    # Closed-loop adaptation feedback from e[n] back to Adaptive AEC Filter
+    fb_x = 10.88
+    ax.scatter([fb_x], [sum_cy], s=26, color=C_GREEN, zorder=6)
+    ax.plot([fb_x, fb_x], [sum_cy, 0.50], color=C_GREEN, lw=1.45, ls="--", zorder=3)
+    ax.plot([fb_x, 9.72], [0.50, 0.50], color=C_GREEN, lw=1.45, ls="--", zorder=3)
+    _arrow(ax, (9.72, 0.50), (9.72, 0.86), color=C_GREEN, lw=1.45, ls="--", ms=9.5, zorder=4)
+    ax.text(10.30, 0.16, "误差反馈更新权重", ha="center", va="center", fontsize=8.8, color=C_GREEN, fontweight="semibold")
 
     # --- Bottom tier ---
     ax2 = fig.add_subplot(gs[1])

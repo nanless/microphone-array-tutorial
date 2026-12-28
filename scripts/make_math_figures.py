@@ -61,6 +61,7 @@ from scripts.plot_style import (
     TINT_NEUTRAL,
     add_callout_box,
     apply_book_style,
+    check_figure_text_collisions,
     save_book_figure,
     set_clean_suptitle,
 )
@@ -114,6 +115,12 @@ def _save_report_and_png(
 
     if fig.get_constrained_layout():
         fig.get_layout_engine().set(w_pad=0.07, h_pad=0.09, wspace=0.05, hspace=0.07)
+    issues = check_figure_text_collisions(fig, min_margin_px=2.0, min_overlap_ratio=0.10)
+    if issues:
+        summary = "; ".join(item["detail"] for item in issues[:5])
+        raise RuntimeError(
+            f"Text collision / bounds check failed for {fig_filename} ({len(issues)} issue(s)): {summary}"
+        )
     metadata = {
         "FigureFilename": dest.name,
         "SourceScript": "scripts/make_math_figures.py",
@@ -168,9 +175,9 @@ def _build_fig89(sources: dict[str, str]) -> None:
         xlabel=r"频率 $f$ / kHz",
         ylabel=r"解缠绕相位 $\phi(f)$ / rad",
         xlim=(0.0, 4.0),
-        ylim=(-7.35, 0.45),
+        ylim=(-7.65, 0.45),
     )
-    ax.legend(loc="lower left", fontsize=8.4, handlelength=1.8, borderpad=0.35)
+    ax.legend(loc="lower left", fontsize=8.6, handlelength=1.7, borderpad=0.35)
 
     # (b) Circular aliasing vs zero-padded linear convolution (offset discrete stem plots)
     ax = axes[1]
@@ -216,9 +223,9 @@ def _build_fig89(sources: dict[str, str]) -> None:
         ax,
         "尾部 y[4]=0.5\n折回至 n=0",
         xy=(0.16, 1.56),
-        xytext=(-0.44, 3.25),
+        xytext=(-0.44, 3.35),
         color=RED,
-        fontsize=8.3,
+        fontsize=8.6,
         rad=0.10,
         ha="left",
         va="center",
@@ -229,9 +236,9 @@ def _build_fig89(sources: dict[str, str]) -> None:
         ylabel=r"序列幅值 $y[n]$",
         xticks=np.arange(6),
         xlim=(-0.58, 5.58),
-        ylim=(-2.25, 4.15),
+        ylim=(-2.25, 4.35),
     )
-    ax.legend(loc="upper right", fontsize=8.3, handlelength=1.4, borderpad=0.35)
+    ax.legend(loc="upper right", fontsize=8.6, handlelength=1.4, borderpad=0.35)
 
     # (c) COLA / WOLA steady-state denominator comparison
     ax = axes[2]
@@ -288,9 +295,9 @@ def _build_fig89(sources: dict[str, str]) -> None:
         xlabel=r"稳态局部采样索引 $n$",
         ylabel=r"叠加分母增益 $g[n]$",
         xlim=(0, 63),
-        ylim=(0.35, 2.75),
+        ylim=(0.35, 2.88),
     )
-    ax.legend(loc="upper center", fontsize=8.3, handlelength=1.7, borderpad=0.35)
+    ax.legend(loc="upper center", fontsize=8.6, handlelength=1.6, borderpad=0.35)
 
     for ax_i in axes.flat:
         ax_i.grid(True)
@@ -790,12 +797,12 @@ def _build_fig92(sources: dict[str, str]) -> None:
     ax.plot(c_prop[0], c_prop[1], color=BLUE, linewidth=2.0)
     ax.plot(c_imp[0], c_imp[1], color=RED, linestyle="--", linewidth=2.0)
     ax.text(
-        2.82,
-        2.12,
+        0.0,
+        -2.42,
         r"$2\sigma$ 等值线（覆盖 $1-e^{-2}\approx 86.5\%$）",
-        ha="right",
+        ha="center",
         va="center",
-        fontsize=8.3,
+        fontsize=8.8,
         color=INK,
         bbox=dict(
             boxstyle="round,pad=0.28,rounding_size=0.14",
@@ -811,9 +818,9 @@ def _build_fig92(sources: dict[str, str]) -> None:
         xlabel=r"实部 $\mathrm{Re}\{z\}$",
         ylabel=r"虚部 $\mathrm{Im}\{z\}$",
         xlim=(-2.95, 2.95),
-        ylim=(-2.10, 4.15),
+        ylim=(-2.88, 3.65),
     )
-    ax.legend(loc="upper center", fontsize=8.3, handletextpad=0.35, borderpad=0.35)
+    ax.legend(loc="upper center", fontsize=8.8, handletextpad=0.35, borderpad=0.35)
 
     # (c) 8-point real white-noise DFT variance vs pseudo-variance (DC & Nyquist exception)
     ax = axes[1, 0]
@@ -924,7 +931,10 @@ def _build_fig92(sources: dict[str, str]) -> None:
     for ax_i in axes.flat:
         ax_i.grid(True)
         ax_i.set_axisbelow(True)
-    set_clean_suptitle(fig, "Wirtinger 投影梯度下降、复高斯圆对称与实频点非圆性、卡尔曼 Joseph 协方差递推")
+    set_clean_suptitle(
+        fig,
+        "Wirtinger 投影梯度下降与复高斯圆对称性\n实频点非圆性与卡尔曼 Joseph 协方差递推",
+    )
 
     report = {
         "figure": 87,

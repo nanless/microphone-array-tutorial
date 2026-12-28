@@ -51,7 +51,7 @@ from pathlib import Path
 try:
     from scripts import build_site
     from scripts.build_markdown_helpers import (protect_code, restore_code, validate_url_schemes,
-                                               shield_math, unshield_math)
+                                               shield_math, unshield_math, ensure_details_markdown)
     from scripts.heading_aliases import historical_aliases, has_historical_sequential_aliases
     from scripts.chapter_identity import (pdf_topic_number, canonical_source,
         canonical_exercise, inject_exercise_aliases, LEGACY_HTML_ROUTES,
@@ -61,7 +61,7 @@ try:
 except ModuleNotFoundError:  # 直接执行脚本时使用同目录模块。
     import build_site
     from build_markdown_helpers import (protect_code, restore_code, validate_url_schemes,
-                                       shield_math, unshield_math)
+                                       shield_math, unshield_math, ensure_details_markdown)
     from heading_aliases import historical_aliases, has_historical_sequential_aliases
     from chapter_identity import (pdf_topic_number, canonical_source,
         canonical_exercise, inject_exercise_aliases, LEGACY_HTML_ROUTES,
@@ -137,6 +137,137 @@ CHAPTERS = [
     ("18_appendix-advanced-math.md", "第 18 章 · 附录 C：进阶数学工具箱"),
 ]
 
+MAX_MONOGRAPH_PDF_BYTES = 50 * 1024 * 1024
+MAX_VOLUME_PDF_BYTES = 25 * 1024 * 1024
+SOLUTIONS_DIR_ZH = ROOT / "solutions" / "exercises"
+SOLUTIONS_DIR_EN = ROOT / "solutions_en" / "exercises"
+
+VOLUME_SPECS = {
+    1: {
+        "id": 1,
+        "slug": "vol1",
+        "short_zh": "卷一",
+        "subtitle_zh": "基础原理与核心任务",
+        "title_zh": "麦克风阵列信号处理教程（卷一：基础原理与核心任务）",
+        "end_marker_zh": "卷一完",
+        "short_en": "Vol. 1",
+        "subtitle_en": "Foundations & Core Tasks",
+        "title_en": "Microphone Array Signal Processing (Volume 1: Foundations & Core Tasks)",
+        "end_marker_en": "End of Volume 1",
+        "chapters": (
+            "00_overview.md",
+            "00a_quickstart.md",
+            "00_math-foundations.md",
+            "01_problem-definition.md",
+            "02_basics-signal-model.md",
+            "03_array-geometry.md",
+            "04_doa-estimation.md",
+            "05_beamforming.md",
+            "06_aec.md",
+            "07_wpe-dereverberation.md",
+            "08_speech-separation.md",
+            "09_source-tracking.md",
+        ),
+        "optional_chapters": frozenset({"00_math-foundations.md"}),
+        "include_solutions": False,
+    },
+    2: {
+        "id": 2,
+        "slug": "vol2",
+        "short_zh": "卷二",
+        "subtitle_zh": "实时工程、前沿专题与系统选型",
+        "title_zh": "麦克风阵列信号处理教程（卷二：实时工程、前沿专题与系统选型）",
+        "end_marker_zh": "卷二完",
+        "short_en": "Vol. 2",
+        "subtitle_en": "Real-Time Engineering, Topics & Selection",
+        "title_en": "Microphone Array Signal Processing (Volume 2: Real-Time Engineering, Topics & Selection)",
+        "end_marker_en": "End of Volume 2",
+        "chapters": (
+            "10_engineering-practice.md",
+            "11_selection-guide.md",
+            "12_acoustic-imaging.md",
+            "13_distributed-enhancement.md",
+            "14_spatial-wearable-arrays.md",
+            "15_target-extraction-diarization.md",
+        ),
+        "optional_chapters": frozenset(),
+        "include_solutions": False,
+    },
+    3: {
+        "id": 3,
+        "slug": "vol3",
+        "short_zh": "卷三",
+        "subtitle_zh": "独立习题全解与速查手册",
+        "title_zh": "麦克风阵列信号处理教程（卷三：独立习题全解与速查手册）",
+        "end_marker_zh": "卷三完",
+        "short_en": "Vol. 3",
+        "subtitle_en": "Solutions & Reference Cheatsheets",
+        "title_en": "Microphone Array Signal Processing (Volume 3: Solutions & Reference Cheatsheets)",
+        "end_marker_en": "End of Volume 3",
+        "chapters": (
+            "16_appendix-symbols-math.md",
+            "17_appendix-guide.md",
+            "18_appendix-advanced-math.md",
+        ),
+        "optional_chapters": frozenset({"18_appendix-advanced-math.md"}),
+        "include_solutions": True,
+    },
+}
+
+CHAPTER_VOLUME_MAP = {
+    fname: vol_num
+    for vol_num, spec in VOLUME_SPECS.items()
+    for fname in spec["chapters"]
+}
+
+CHAPTER_SHORT_LABEL_ZH = {
+    "00_overview.md": "导读",
+    "00a_quickstart.md": "入门前哨",
+    "00_math-foundations.md": "第 0 章",
+    "01_problem-definition.md": "第 1 章",
+    "02_basics-signal-model.md": "第 2 章",
+    "03_array-geometry.md": "第 3 章",
+    "04_doa-estimation.md": "第 4 章",
+    "05_beamforming.md": "第 5 章",
+    "06_aec.md": "第 6 章",
+    "07_wpe-dereverberation.md": "第 7 章",
+    "08_speech-separation.md": "第 8 章",
+    "09_source-tracking.md": "第 9 章",
+    "10_engineering-practice.md": "第 10 章",
+    "11_selection-guide.md": "第 11 章",
+    "12_acoustic-imaging.md": "第 12 章",
+    "13_distributed-enhancement.md": "第 13 章",
+    "14_spatial-wearable-arrays.md": "第 14 章",
+    "15_target-extraction-diarization.md": "第 15 章",
+    "16_appendix-symbols-math.md": "附录 A",
+    "17_appendix-guide.md": "附录 B",
+    "18_appendix-advanced-math.md": "附录 C",
+}
+
+CHAPTER_SHORT_LABEL_EN = {
+    "00_overview.md": "Overview",
+    "00a_quickstart.md": "Quick-Start",
+    "00_math-foundations.md": "Ch. 0",
+    "01_problem-definition.md": "Ch. 1",
+    "02_basics-signal-model.md": "Ch. 2",
+    "03_array-geometry.md": "Ch. 3",
+    "04_doa-estimation.md": "Ch. 4",
+    "05_beamforming.md": "Ch. 5",
+    "06_aec.md": "Ch. 6",
+    "07_wpe-dereverberation.md": "Ch. 7",
+    "08_speech-separation.md": "Ch. 8",
+    "09_source-tracking.md": "Ch. 9",
+    "10_engineering-practice.md": "Ch. 10",
+    "11_selection-guide.md": "Ch. 11",
+    "12_acoustic-imaging.md": "Ch. 12",
+    "13_distributed-enhancement.md": "Ch. 13",
+    "14_spatial-wearable-arrays.md": "Ch. 14",
+    "15_target-extraction-diarization.md": "Ch. 15",
+    "16_appendix-symbols-math.md": "App. A",
+    "17_appendix-guide.md": "App. B",
+    "18_appendix-advanced-math.md": "App. C",
+}
+
 # 独立算法、工业实验与可直接练习的源 h4 纳入第三级导航。
 PDF_THIRD_LEVEL_FILES = {
     "00_math-foundations.md",
@@ -178,11 +309,11 @@ li{margin:.4em 0}
 li>p{margin:.5em 0}
 li:not(:has(p,ul,ol,pre,table,blockquote)){break-inside:avoid;page-break-inside:avoid;orphans:2;widows:2}
 p>strong:first-child,li>strong:first-child{color:#14171A}
-svg{break-inside:avoid;page-break-inside:avoid}
+svg{max-width:100%;height:auto;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid}
 p:has(+ p > mjx-container[display="true"]){break-after:avoid;page-break-after:avoid}
 p:has(> mjx-container[display="true"]){break-before:avoid;page-break-before:avoid}
 img{max-width:100%;height:auto;display:block;margin:16px auto;border:1px solid #DFDAD0;border-radius:4px;padding:3px;background:#fff;box-sizing:border-box}
-table{border-collapse:collapse;margin:16px 0;display:table;width:100%;table-layout:auto;overflow-x:visible;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+table{border-collapse:collapse;margin:16px 0;display:table;width:100%;table-layout:auto;overflow-x:visible;max-width:100%;box-sizing:border-box;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
 th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:6px 9px;font-size:13.5px;text-align:left;line-height:1.55}
 th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275}
 tbody tr:nth-child(even) td{background:#FCFBF9}
@@ -197,8 +328,8 @@ mjx-container[jax="SVG"]:not([display="true"]) svg{max-width:100%;height:auto}
 td mjx-container[jax="SVG"],th mjx-container[jax="SVG"]{max-width:100%;overflow:visible}
 td mjx-container[jax="SVG"] svg,th mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 .pdf-table-header-math{display:inline-block;max-width:100%;height:auto;margin:0;padding:0;border:0;background:none}
-pre{font-family:Menlo,Monaco,Consolas,"STHeiti","Hiragino Sans GB","Microsoft YaHei",monospace;font-variant-ligatures:none;background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:11px 14px;margin:14px 0;border-radius:4px;overflow-x:visible;white-space:pre-wrap;font-size:13px;line-height:1.55}
-pre code{background:none;border:none;color:inherit;padding:0}
+pre{font-family:Menlo,Monaco,Consolas,"STHeiti","Hiragino Sans GB","Microsoft YaHei",monospace;font-variant-ligatures:none;background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:11px 14px;margin:14px 0;border-radius:4px;overflow-x:visible;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;box-sizing:border-box;font-size:13px;line-height:1.55}
+pre code{background:none;border:none;color:inherit;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;box-sizing:border-box}
 blockquote{border-left:3.5px solid #B84A2E;margin:16px 0;padding:9px 14px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:24px 0}
@@ -238,6 +369,13 @@ p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
 .cover .meta{font-size:12.5px;color:#4A4640;background:#F6F4EF;border-top:1px solid #D5CFC2;border-bottom:1px solid #D5CFC2;border-left:3.5px solid #B84A2E;padding:10px 14px;line-height:1.6;text-align:left;margin:0}
 .pdf-unwrapped-details{margin:10px 0}
 .pdf-unwrapped-summary{font-weight:700;color:#14171A;margin:0 0 6px}
+.pdf-summary-ref{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;background:#F7F5F0;border:1px solid #DDD7CB;border-left:3.5px solid #237263;border-radius:3px;padding:6px 11px;margin:10px 0;font-size:13.2px;line-height:1.45;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;break-inside:avoid;page-break-inside:avoid}
+.pdf-summary-ref-title{font-weight:700;color:#14171A;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.pdf-summary-ref-target{color:#237263;font-size:12.2px;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.pdf-summary-ref-link{color:#1F5A92;font-size:12.2px;overflow-wrap:anywhere;word-break:break-word}
+.math-microcard{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
+.pdf-cross-vol-ref{color:#1F2328}
+.pdf-cross-vol-badge{display:inline;font-size:.86em;color:#237263;font-weight:600;margin-left:2px}
 .chap{page-break-before:always}
 .toc-page>h1{font-size:26px;margin:0 0 14px}
 .toc{columns:2;column-gap:26px;padding-left:18px;margin:0}
@@ -267,7 +405,10 @@ body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!i
 body{max-width:none;margin:0;padding:0}
 .chap{page-break-before:always}
 html[lang="zh-CN"] .toc .subsec{line-height:1.70}
-table{display:table;width:100%;table-layout:auto;max-width:100%}
+pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;box-sizing:border-box}
+svg,img,table{max-width:100%;box-sizing:border-box}
+.pdf-summary-ref,.math-microcard{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
+table{display:table;width:100%;table-layout:auto;max-width:100%;box-sizing:border-box}
 thead{display:table-header-group}
 tr{break-inside:avoid}
 td,th{word-break:normal;overflow-wrap:break-word;hyphens:auto}
@@ -359,7 +500,7 @@ blockquote:not(:has(table)),pre{break-inside:avoid}
 table:has(th:nth-child(7)) :is(th,td){padding:4px 5px;font-size:11.5px;overflow-wrap:anywhere}
 /* A4 可用高度为 263 mm；紧凑的章/首节标题和图外间距共占约 33 mm。 */
 img{max-height:225mm;object-fit:contain}
-.cover,.cover *,h1,h2,h3,h4,th,td,code,pre,blockquote,.tutorial-exercise-id,.tutorial-exercise-lead,.tutorial-exercise-card,.tutorial-solution-lead{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cover,.cover *,h1,h2,h3,h4,th,td,code,pre,blockquote,.tutorial-exercise-id,.tutorial-exercise-lead,.tutorial-exercise-card,.tutorial-solution-lead,.pdf-summary-ref,.pdf-cross-vol-badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 """
 
@@ -744,7 +885,7 @@ def is_explicit_anchor(fragment, source_path):
         source_path.with_name(name).read_text(encoding="utf-8")))
 
 
-def rewrite_book_links(html):
+def rewrite_book_links(html, *, allowed_chapters=None):
     """把分篇链接改成合订本内部链接，兼容新旧标识。"""
     def repl(m):
         fname, fragment, text = m.group(1), m.group(2), m.group(3)
@@ -752,6 +893,9 @@ def rewrite_book_links(html):
         if idx is None:
             return m.group(0)
         md_name = "00_overview.md" if fname == "index.html" else fname.replace(".html", ".md")
+        canon_md = canonical_source(md_name)
+        if allowed_chapters is not None and canon_md not in allowed_chapters:
+            return m.group(0)
         if not fragment:
             target = f"ch-{idx}"
         elif idx == 0 and fragment == "course-cases":
@@ -760,7 +904,7 @@ def rewrite_book_links(html):
             # sec-1 是分篇页标题；合订时该重复标题被外层 ch-N 标题替代。
             target = f"ch-{idx}" if fragment == "sec-1" else f"ch-{idx}-{fragment}"
         elif is_exercise_anchor(fragment, SRC / md_name):
-            canon = canonical_exercise(canonical_source(md_name), fragment)
+            canon = canonical_exercise(canon_md, fragment)
             target = f"ch-{idx}-{canon}"
         elif is_explicit_anchor(fragment, SRC / md_name):
             target = f"ch-{idx}-{fragment}"
@@ -801,8 +945,208 @@ def inline_cover_svg(svg_path: Path) -> str:
     return f'<div class="cover-art">{raw}</div>'
 
 
-def unwrap_details_for_pdf(html: str) -> str:
-    """Defensively unwrap any <details>/<summary> blocks into fully expanded <div>s for PDF."""
+_HEAVY_DETAILS_CLASS_KEYWORDS = ("solution", "deep-dive", "t3-proof")
+_HTML_ATTR_RE = re.compile(
+    r'([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+)))?'
+)
+_DETAILS_TAG_TOKEN_RE = re.compile(r"<(/?)details\b([^>]*)>", re.I)
+
+
+def _parse_html_attrs(attr_str: str) -> dict[str, str]:
+    attrs: dict[str, str] = {}
+    for m in _HTML_ATTR_RE.finditer(attr_str):
+        key = m.group(1).lower()
+        val = m.group(2) if m.group(2) is not None else (
+            m.group(3) if m.group(3) is not None else (m.group(4) or "")
+        )
+        attrs[key] = html_lib.unescape(val)
+    return attrs
+
+
+def _keep_safe_details_attrs(attr_str: str, css_class: str) -> str:
+    kept = []
+    id_match = re.search(r'\bid=(["\'])([^"\']+)\1', attr_str, flags=re.I)
+    if id_match:
+        kept.append(f'id="{id_match.group(2)}"')
+    cls_match = re.search(r'\bclass=(["\'])([^"\']+)\1', attr_str, flags=re.I)
+    if cls_match:
+        merged = f"{css_class} {cls_match.group(2)}".strip()
+    else:
+        merged = css_class
+    kept.append(f'class="{merged}"')
+    for dm in re.finditer(r'\b(data-[a-z0-9_-]+)=(["\'])([^"\']*)\2', attr_str, flags=re.I):
+        kept.append(f'{dm.group(1)}="{dm.group(3)}"')
+    return " " + " ".join(kept)
+
+
+def _extract_direct_summary(inner_html: str) -> tuple[str | None, str, str]:
+    """Return (summary_attrs, summary_inner, remaining_html) for a direct <summary> child."""
+    token_re = re.compile(r"<(/?)(details|summary)\b([^>]*)>", re.I)
+    details_depth = 0
+    summary_start = None
+    summary_attrs = ""
+    summary_content_start = None
+    for m in token_re.finditer(inner_html):
+        closing = bool(m.group(1))
+        tag = m.group(2).lower()
+        if tag == "details":
+            if not closing:
+                details_depth += 1
+            elif details_depth > 0:
+                details_depth -= 1
+            continue
+        if details_depth != 0:
+            continue
+        if not closing and summary_start is None:
+            summary_start = m.start()
+            summary_attrs = m.group(3) or ""
+            summary_content_start = m.end()
+        elif closing and summary_start is not None:
+            summary_inner = inner_html[summary_content_start:m.start()]
+            remaining = inner_html[:summary_start] + inner_html[m.end():]
+            return summary_attrs, summary_inner, remaining
+    return None, "", inner_html
+
+
+def _render_summary_ref_bar(details_attr_str: str, details_attrs: dict[str, str],
+                            summary_attrs: str | None, summary_inner: str, *, lang: str) -> str:
+    """Render a compact 1-line print reference bar for summary-ref / heavy collapsed blocks."""
+    cls_lower = details_attrs.get("class", "").lower()
+    is_en = str(lang).lower().startswith("en")
+    title_html = summary_inner.strip()
+    if not title_html:
+        title_html = "Extended Derivation / Solution" if is_en else "延伸推导 / 详解"
+
+    sum_id_attr = ""
+    if summary_attrs:
+        sid_m = re.search(r'\bid=(["\'])([^"\']+)\1', summary_attrs, flags=re.I)
+        if sid_m:
+            sum_id_attr = f' id="{sid_m.group(2)}"'
+
+    ref = details_attrs.get("data-ref", "").strip()
+    ref_label = details_attrs.get("data-ref-label", "").strip()
+    if ref:
+        escaped_ref = html_lib.escape(ref, quote=True)
+        if re.match(r"^https?://", ref, re.I):
+            label = html_lib.escape(ref_label or ("在线详解 ↗" if not is_en else "Online reference ↗"))
+            ref_html = (
+                f'<span class="pdf-summary-ref-target">'
+                f'<a class="pdf-summary-ref-link" href="{escaped_ref}">{label}</a>'
+                f'</span>'
+            )
+        elif re.search(r"\.(?:md|html?)(?:#[^#\s]*)?$", ref, re.I):
+            label = html_lib.escape(ref_label or ("详见卷三 / 在线版" if not is_en else "See Vol. 3 / Online"))
+            ref_html = (
+                f'<span class="pdf-summary-ref-target">'
+                f'<a class="pdf-summary-ref-link" href="{escaped_ref}">{label}</a>'
+                f'</span>'
+            )
+        else:
+            display = f"{ref_label}（{ref}）" if (ref_label and not is_en) else (
+                f"{ref_label} ({ref})" if ref_label else f"→ {ref}"
+            )
+            ref_html = f'<span class="pdf-summary-ref-target">{html_lib.escape(display)}</span>'
+    else:
+        if "solution" in cls_lower:
+            default_hint = (
+                "Full solution in Vol. 3 (Solutions & Reference Cheatsheets) or online edition"
+                if is_en else "完整解答见卷三《独立习题全解与速查手册》或在线交互版"
+            )
+        elif "t3-proof" in cls_lower:
+            default_hint = (
+                "Full formal proof in the online interactive edition (T3 track)"
+                if is_en else "完整严格证明见在线交互版（T3 进阶轨道）"
+            )
+        else:
+            default_hint = (
+                "Detailed expansion in Vol. 3 or online interactive edition"
+                if is_en else "详细展开见卷三或在线交互版"
+            )
+        ref_html = f'<span class="pdf-summary-ref-target">{html_lib.escape(default_hint)}</span>'
+
+    div_attrs = _keep_safe_details_attrs(details_attr_str, "pdf-summary-ref")
+    return (
+        f'<div{div_attrs}>'
+        f'<span class="pdf-summary-ref-title"{sum_id_attr}>{title_html}</span>'
+        f'{ref_html}'
+        f'</div>'
+    )
+
+
+def _transform_details_blocks(fragment: str, *, lang: str, expand_heavy_classes: bool) -> str:
+    """Recursively process top-level <details>...</details> spans with proper nesting."""
+    out: list[str] = []
+    pos = 0
+    n = len(fragment)
+    while pos < n:
+        open_m = _DETAILS_TAG_TOKEN_RE.search(fragment, pos)
+        if open_m is None:
+            out.append(fragment[pos:])
+            break
+        if open_m.group(1):  # stray </details>
+            out.append(fragment[pos:open_m.start()])
+            pos = open_m.end()
+            continue
+        out.append(fragment[pos:open_m.start()])
+        depth = 1
+        scan = open_m.end()
+        close_m = None
+        for tok in _DETAILS_TAG_TOKEN_RE.finditer(fragment, scan):
+            if tok.group(1):
+                depth -= 1
+                if depth == 0:
+                    close_m = tok
+                    break
+            else:
+                depth += 1
+        if close_m is None:
+            # Unclosed <details>: degrade safely to expanded div so no raw tag remains.
+            inner = _transform_details_blocks(
+                fragment[open_m.end():], lang=lang, expand_heavy_classes=expand_heavy_classes
+            )
+            out.append(f"<div{_keep_safe_details_attrs(open_m.group(2), 'pdf-unwrapped-details')}>{inner}</div>")
+            pos = n
+            break
+
+        details_attr_str = open_m.group(2)
+        inner_html = fragment[open_m.end():close_m.start()]
+        attrs = _parse_html_attrs(details_attr_str)
+        policy = attrs.get("data-pdf", "").strip().lower()
+        cls_lower = attrs.get("class", "").lower()
+        is_heavy = any(kw in cls_lower for kw in _HEAVY_DETAILS_CLASS_KEYWORDS)
+
+        if policy == "omit":
+            pass
+        elif policy == "summary-ref" or (not policy and is_heavy and not expand_heavy_classes):
+            sum_attrs, sum_inner, _rest = _extract_direct_summary(inner_html)
+            out.append(_render_summary_ref_bar(details_attr_str, attrs, sum_attrs, sum_inner, lang=lang))
+        else:
+            # Explicit data-pdf="expand", ordinary legacy <details>, or Vol 3 solution expansion.
+            sum_attrs, sum_inner, rest = _extract_direct_summary(inner_html)
+            expanded_rest = _transform_details_blocks(
+                rest, lang=lang, expand_heavy_classes=expand_heavy_classes
+            )
+            summary_html = (
+                f"<div{_keep_safe_details_attrs(sum_attrs, 'pdf-unwrapped-summary')}>{sum_inner}</div>"
+                if sum_attrs is not None else ""
+            )
+            out.append(
+                f"<div{_keep_safe_details_attrs(details_attr_str, 'pdf-unwrapped-details')}>"
+                f"{summary_html}{expanded_rest}</div>"
+            )
+        pos = close_m.end()
+    return "".join(out)
+
+
+def unwrap_details_for_pdf(html: str, *, lang: str = "zh", expand_heavy_classes: bool = False) -> str:
+    """Process <details>/<summary> blocks for print according to data-pdf policy.
+
+    - data-pdf="expand": expand inline as <div>s (short core hints).
+    - data-pdf="summary-ref" (or unannotated heavy class containing solution/deep-dive/t3-proof):
+      replace with a compact 1-line print reference bar (<summary> title + data-ref target).
+    - data-pdf="omit": completely omit from print output (interactive audio widget help).
+    - Unannotated ordinary <details>: expand inline for full backwards compatibility.
+    """
     if not re.search(r"<(?:details|summary)\b", html, flags=re.I):
         return html
     protected_spans = []
@@ -813,37 +1157,16 @@ def unwrap_details_for_pdf(html: str) -> str:
         return token
 
     masked = re.sub(
-        r"<(script|style|pre|code)\b[^>]*>.*?</\1>",
+        r"<!--.*?-->|<(script|style|pre|code)\b[^>]*>.*?</\1>",
         _mask,
         html,
         flags=re.I | re.S,
     )
-
-    def _keep_safe_attrs(attr_str: str, css_class: str) -> str:
-        kept = []
-        id_match = re.search(r'\bid=(["\'])([^"\']+)\1', attr_str, flags=re.I)
-        if id_match:
-            kept.append(f'id="{id_match.group(2)}"')
-        cls_match = re.search(r'\bclass=(["\'])([^"\']+)\1', attr_str, flags=re.I)
-        if cls_match:
-            merged = f"{css_class} {cls_match.group(2)}".strip()
-        else:
-            merged = css_class
-        kept.append(f'class="{merged}"')
-        for dm in re.finditer(r'\b(data-[a-z0-9_-]+)=(["\'])([^"\']*)\2', attr_str, flags=re.I):
-            kept.append(f'{dm.group(1)}="{dm.group(3)}"')
-        return " " + " ".join(kept)
-
-    masked = re.sub(
-        r"<details\b([^>]*)>",
-        lambda m: f"<div{_keep_safe_attrs(m.group(1), 'pdf-unwrapped-details')}>",
-        masked,
-        flags=re.I,
-    )
-    masked = re.sub(r"</details\s*>", "</div>", masked, flags=re.I)
+    masked = _transform_details_blocks(masked, lang=lang, expand_heavy_classes=expand_heavy_classes)
+    # Clean up any stray <summary> tags that existed outside <details>.
     masked = re.sub(
         r"<summary\b([^>]*)>",
-        lambda m: f"<div{_keep_safe_attrs(m.group(1), 'pdf-unwrapped-summary')}>",
+        lambda m: f"<div{_keep_safe_details_attrs(m.group(1), 'pdf-unwrapped-summary')}>",
         masked,
         flags=re.I,
     )
@@ -856,7 +1179,8 @@ def unwrap_details_for_pdf(html: str) -> str:
 
 def assert_no_details_in_pdf_html(page: str) -> None:
     """Fail fast if any raw <details> element remains before writing combined PDF HTML."""
-    if re.search(r"<details\b", page, flags=re.I):
+    stripped = re.sub(r"<!--.*?-->", "", page, flags=re.S)
+    if re.search(r"<details\b", stripped, flags=re.I):
         raise ValueError("PDF 合订 HTML 仍残留 <details> 标签，请先解包展开")
 
 
@@ -1051,10 +1375,167 @@ def _resolve_audio_link_anchors(html: str, source_path: Path, *, main_audio=None
     return anchors
 
 
-def rewrite_repository_links(html, source_path=None):
+def format_cross_volume_badge(target_vol: int, target_name: str, fragment: str = "", *,
+                              english: bool = False, is_solution: bool = False) -> str:
+    """Format a concise print cross-volume locator such as '见卷三 §16.1' or 'See Vol. 3 §16.1'."""
+    spec = VOLUME_SPECS[target_vol]
+    vol_label = spec["short_en"] if english else spec["short_zh"]
+    prefix = "See " if english else "见"
+
+    locator = ""
+    frag = (fragment or "").strip()
+    if frag:
+        sec_m = re.fullmatch(r"sec-(\d+(?:-\d+)+)", frag, re.I)
+        ex_m = re.fullmatch(r"(?:sol-)?(e\d{2}-\d{2})", frag, re.I)
+        if sec_m:
+            locator = "§" + sec_m.group(1).replace("-", ".")
+        elif ex_m:
+            locator = ex_m.group(1).upper()
+    if not locator:
+        if is_solution:
+            ch_m = re.search(r"ch(\d{2})", target_name, re.I)
+            if ch_m:
+                num = int(ch_m.group(1))
+                locator = f"Ch. {num} Solutions" if english else f"第 {num} 章习题全解"
+            else:
+                locator = "Solutions" if english else "习题全解"
+        else:
+            canon = canonical_source(target_name)
+            label_map = CHAPTER_SHORT_LABEL_EN if english else CHAPTER_SHORT_LABEL_ZH
+            locator = label_map.get(canon, "")
+    return f"{prefix}{vol_label} {locator}".strip() if locator else f"{prefix}{vol_label}"
+
+
+def route_cross_volume_links(
+    html: str,
+    source_path: Path,
+    current_volume: int,
+    *,
+    english: bool = False,
+    src_dir: Path | None = None,
+    solutions_dir: Path | None = None,
+    file_to_volume: dict[str, int] | None = None,
+) -> str:
+    """Replace links targeting another volume with non-dead print cross-volume badges."""
+    source_path = Path(source_path)
+    vol_map = file_to_volume if file_to_volume is not None else CHAPTER_VOLUME_MAP
+    chapter_roots = {SRC.resolve(), (ROOT / "chapters_en").resolve()}
+    if src_dir is not None:
+        chapter_roots.add(Path(src_dir).resolve())
+    sol_roots = {SOLUTIONS_DIR_ZH.resolve(), SOLUTIONS_DIR_EN.resolve()}
+    if solutions_dir is not None:
+        sol_roots.add(Path(solutions_dir).resolve())
+
+    protected = []
+
+    def _mask(match):
+        token = f"\ue012XVOLPROT{len(protected)}\ue013"
+        protected.append(match.group(0))
+        return token
+
+    masked = re.sub(
+        r"<!--.*?-->|<(script|style|pre|code)\b[^>]*>.*?</\1>",
+        _mask,
+        html,
+        flags=re.I | re.S,
+    )
+
+    def _is_under_solutions(target: Path) -> bool:
+        for root in sol_roots:
+            if target.is_relative_to(root):
+                return True
+        posix = target.as_posix()
+        return "/solutions/exercises/" in posix or "/solutions_en/exercises/" in posix
+
+    def _replace_link(match):
+        attrs_str, inner_html = match.group(1), match.group(2)
+        href_m = re.search(r'\bhref=(["\'])([^"\']*)\1', attrs_str, flags=re.I)
+        if not href_m:
+            return match.group(0)
+        href = html_lib.unescape(href_m.group(2)).strip()
+        if not href or href.startswith("#"):
+            return match.group(0)
+        if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", href):
+            return match.group(0)
+
+        target_vol = None
+        target_name = ""
+        fragment = ""
+        is_solution = False
+
+        # 1. Check .html chapter links (e.g., 16_appendix-symbols-math.html#sec-16-1 or index.html)
+        html_m = re.fullmatch(r'(?:\./)?([^"#/]+\.html)(?:#([^"]+))?', href)
+        if html_m and html_m.group(1) in HTML_TO_CH:
+            fname = html_m.group(1)
+            fragment = html_m.group(2) or ""
+            md_name = "00_overview.md" if fname == "index.html" else fname.replace(".html", ".md")
+            canon_md = canonical_source(md_name)
+            target_vol = vol_map.get(canon_md)
+            target_name = canon_md
+        else:
+            parsed, target = build_site.local_link_target(href, source_path)
+            if target is not None and not parsed.query:
+                fragment = parsed.fragment or ""
+                if target.parent in chapter_roots and target.suffix.lower() in (".md", ".html"):
+                    md_name = "00_overview.md" if target.name == "index.html" else target.with_suffix(".md").name
+                    canon_md = canonical_source(md_name)
+                    target_vol = vol_map.get(canon_md)
+                    target_name = canon_md
+                elif _is_under_solutions(target) and target.suffix.lower() in (".md", ".html"):
+                    target_vol = 3
+                    target_name = target.name
+                    is_solution = True
+            elif not parsed.query:
+                rel_ch = re.search(r"(?:^|/)chapters(?:_en)?/([^/#?]+\.(?:md|html))$", parsed.path, re.I)
+                if rel_ch:
+                    raw_name = rel_ch.group(1)
+                    md_name = "00_overview.md" if raw_name == "index.html" else Path(raw_name).with_suffix(".md").name
+                    canon_md = canonical_source(md_name)
+                    target_vol = vol_map.get(canon_md)
+                    target_name = canon_md
+                    fragment = parsed.fragment or ""
+                else:
+                    rel_sol = re.search(r"(?:^|/)solutions(?:_en)?/exercises/([^/#?]+\.(?:md|html))$", parsed.path, re.I)
+                    if rel_sol:
+                        target_vol = 3
+                        target_name = rel_sol.group(1)
+                        fragment = parsed.fragment or ""
+                        is_solution = True
+
+        if target_vol is None or target_vol == current_volume:
+            return match.group(0)
+
+        badge = format_cross_volume_badge(
+            target_vol, target_name, fragment, english=english, is_solution=is_solution
+        )
+        frag_attr = (
+            f' data-target-fragment="{html_lib.escape(fragment, quote=True)}"'
+            if fragment else ""
+        )
+        return (
+            f'<span class="pdf-cross-vol-ref" data-target-volume="{target_vol}" '
+            f'data-target-file="{html_lib.escape(target_name, quote=True)}"{frag_attr}>'
+            f'{inner_html}<span class="pdf-cross-vol-badge"> [{html_lib.escape(badge)}]</span>'
+            f'</span>'
+        )
+
+    masked = re.sub(r"<a\b([^>]*)>(.*?)</a>", _replace_link, masked, flags=re.I | re.S)
+    for idx, original in enumerate(protected):
+        masked = masked.replace(f"\ue012XVOLPROT{idx}\ue013", original)
+    return masked
+
+
+def rewrite_repository_links(html, source_path=None, *, allowed_chapters=None,
+                             solution_id_map=None, src_dir=None):
     """把源码相对链接改为可移植的仓库链接，并将可播放音频改指在线交互站 #audio-* 锚点。"""
     source_path = Path(source_path or SRC / "00_overview.md")
-    chapters = {(SRC / name).resolve(): chapter_number(name) for name, _ in CHAPTERS}
+    active_src = Path(src_dir or SRC)
+    chapters = {
+        (active_src / name).resolve(): chapter_number(name)
+        for name, _ in CHAPTERS
+        if allowed_chapters is None or name in allowed_chapters
+    }
+    sol_map = {Path(p).resolve(): cid for p, cid in (solution_id_map or {}).items()}
     main_audio = build_site.main_audio_sources()
     main_groups = build_site.main_audio_groups()
     link_anchors = _resolve_audio_link_anchors(
@@ -1066,7 +1547,7 @@ def rewrite_repository_links(html, source_path=None):
         idx_pos = link_cursor[0]
         link_cursor[0] += 1
         parsed, target = build_site.local_link_target(href, source_path)
-        if target is not None and target.parent == SRC.resolve():
+        if target is not None and target.parent == active_src.resolve():
             target = target.with_name(canonical_source(target.name))
         if (not parsed.scheme and not parsed.netloc and not parsed.path
                 and not parsed.query and parsed.fragment):
@@ -1075,6 +1556,12 @@ def rewrite_repository_links(html, source_path=None):
             target = Path(source_path).resolve()
         if target is None:
             return href
+        if target in sol_map and not parsed.query:
+            sol_cid = sol_map[target]
+            fragment = parsed.fragment
+            if not fragment or fragment == "sec-1":
+                return f"#{sol_cid}"
+            return f"#{sol_cid}-{fragment}"
         if target in chapters and not parsed.query:
             idx = chapters[target]
             fragment = parsed.fragment
@@ -1117,11 +1604,18 @@ def strip_terminal_rule(html):
     return re.sub(r"(?:\s*<hr\s*/?>\s*)+$", "", html, flags=re.I)
 
 
-def append_book_end(html):
+def append_book_end(html, end_text="全书完", *, allow_block_fallback=False):
     """Keep the final paragraph and end marker together, not on a marker-only page."""
     pattern = r'(<p>(?:(?!<p>).)*?</p>\s*(?:<hr\s*/?>\s*)?)$'
-    result, count = re.subn(pattern, r'<div class="book-ending">\1<div class="book-end">全书完</div></div>', html, flags=re.S)
+    result, count = re.subn(
+        pattern,
+        rf'<div class="book-ending">\1<div class="book-end">{end_text}</div></div>',
+        html,
+        flags=re.S,
+    )
     if count != 1:
+        if allow_block_fallback:
+            return f'{html}<div class="book-ending"><div class="book-end">{end_text}</div></div>'
         raise ValueError("末章必须以正文段落收尾，才能保持结束标记与正文同页")
     return result
 
@@ -1387,28 +1881,47 @@ def verified_layout_space_font(font):
         return False
 
 
+IMAGING_HAND_HEADING_IDS = {"ch-14-sec-u-3179856767", "ch-14-sec-u-44b11c0f5f"}
+IMAGING_HAND_TITLES = ("两个格点的完整手算", "贯穿全章的双麦两格锚点手算")
+
+
 def keep_imaging_hand_example(page):
-    """Keep the actual two-grid inputs, calculation and conclusion together."""
+    """Keep the actual two-grid inputs, calculation and conclusion together.
+
+    Only the registered headings (v1 and the current chapter-12 title) are
+    grouped; escaped code, comments and look-alike ids are never touched.
+    A page without the figure is returned unchanged (other volumes).
+    """
     from html.parser import HTMLParser
+    if ("fig62_imaging_psf.png" not in page
+            and not any(identity in page for identity in IMAGING_HAND_HEADING_IDS)):
+        return page
     positions, ignored = [], []
     lines = page.splitlines(keepends=True)
     offsets, total = [], 0
     for line in lines:
         offsets.append(total)
         total += len(line)
+
     class Headers(HTMLParser):
         def handle_starttag(self, tag, attrs):
             if tag in ('script', 'style', 'pre', 'code'):
                 ignored.append(tag)
-            if not ignored and tag == 'h3' and dict(attrs).get('id') == 'ch-14-sec-u-3179856767':
+            if (not ignored and tag == 'h3'
+                    and dict(attrs).get('id') in IMAGING_HAND_HEADING_IDS):
                 line, column = self.getpos()
                 positions.append(offsets[line - 1] + column)
+
         def handle_endtag(self, tag):
-            if ignored and tag == ignored[-1]: ignored.pop()
+            if ignored and tag == ignored[-1]:
+                ignored.pop()
+
     Headers().feed(page)
     if len(positions) != 1:
         raise ValueError('成像手算标题缺失或重复，须重新核定有限分页组')
-    pattern = (r'(<h3 id="ch-14-sec-u-3179856767">两个格点的完整手算</h3>.*?)'
+    titles = '|'.join(re.escape(title) for title in IMAGING_HAND_TITLES)
+    pattern = (r'(<h3 id="(?:' + '|'.join(sorted(IMAGING_HAND_HEADING_IDS)) + r')">(?:' + titles
+               + r')</h3>.*?)'
                r'(?=<p><img\b[^>]*src="\.\./figures/fig62_imaging_psf\.png")')
     start = positions[0]
     match = re.match(pattern, page[start:], re.S)
@@ -1590,6 +2103,399 @@ def tag_pdf_formulas(writer, sources):
     return len(found)
 
 
+def render_toc_html(outline, *, title="目录", max_depth=3):
+    """Render visible print TOC HTML; volumes enforce max_depth=2 while keeping 3-level bookmarks."""
+    depth_attr = f' data-toc-depth="{max_depth}"' if max_depth != 3 else ""
+    toc = [f'<section class="toc-page"{depth_attr}><h1>{title}</h1><ul class="toc">']
+    for label, cid, secs in outline:
+        toc.append(f'<li><a href="#{cid}">{label}</a>')
+        if secs and max_depth >= 2:
+            toc.append('<ul class="sec">')
+            for sec_title, sid, subsecs in secs:
+                toc.append(f'<li><a href="#{sid}">{toc_label(sec_title)}</a>')
+                if subsecs and max_depth >= 3:
+                    toc.append('<ul class="subsec">')
+                    toc.extend(
+                        f'<li><a href="#{subid}">{toc_label(subtitle)}</a></li>'
+                        for subtitle, subid in subsecs
+                    )
+                    toc.append("</ul>")
+                toc.append("</li>")
+            toc.append("</ul>")
+        toc.append("</li>")
+    toc.append("</ul></section>")
+    return "\n".join(toc)
+
+
+def verify_internal_anchors(page: str, *, allowed_aliases: set[str] | None = None) -> None:
+    """Fail fast if any internal #anchor link in PDF HTML has no matching target id."""
+    stripped = re.sub(
+        r"<!--.*?-->|<(script|style|pre|code)\b[^>]*>.*?</\1>",
+        "",
+        page,
+        flags=re.I | re.S,
+    )
+    declared = set(re.findall(r'\bid=(["\'])([^"\']+)\1', stripped))
+    declared_ids = {val for _q, val in declared}
+    if allowed_aliases:
+        declared_ids |= set(allowed_aliases)
+    missing = []
+    for _q, target in re.findall(r'<a\b[^>]*\bhref=(["\'])#([^"\']+)\1', stripped, flags=re.I):
+        if target not in declared_ids and target not in missing:
+            missing.append(target)
+    if missing:
+        sample = ", ".join(missing[:10])
+        raise ValueError(f"PDF HTML 存在 {len(missing)} 个失效内部锚点链接：{sample}")
+
+
+def _extract_markdown_title(md_text: str, fallback: str) -> str:
+    """Extract the first H1 or H2 heading text from a Markdown file."""
+    for line in md_text.splitlines():
+        m = re.match(r"^\s*#{1,2}\s+(.+?)\s*$", line)
+        if m:
+            raw = re.sub(r"[`*_]", "", m.group(1)).strip()
+            raw = re.sub(r"\s+#+\s*$", "", raw).strip()
+            if raw:
+                return raw
+    return fallback
+
+
+def _solution_cid(path: Path) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-") or "sheet"
+    return f"sol-{slug}"
+
+
+def resolve_volume_entries(
+    volume_num: int,
+    *,
+    english: bool = False,
+    src_dir: Path | None = None,
+    solutions_dir: Path | None = None,
+    chapter_labels: dict[str, str] | None = None,
+) -> list[dict]:
+    """Resolve ordered chapter and solution entries for Volume 1, 2, or 3."""
+    if volume_num not in VOLUME_SPECS:
+        raise ValueError(f"不支持的卷号：{volume_num}（仅支持 1/2/3）")
+    spec = VOLUME_SPECS[volume_num]
+    active_src = Path(src_dir) if src_dir is not None else (ROOT / "chapters_en" if english else SRC)
+    active_sol = Path(solutions_dir) if solutions_dir is not None else (
+        SOLUTIONS_DIR_EN if english else SOLUTIONS_DIR_ZH
+    )
+    if chapter_labels is None:
+        chapter_labels = dict(CHAPTERS)
+
+    entries: list[dict] = []
+    if spec["include_solutions"] and active_sol.is_dir():
+        sol_files = sorted(
+            (p for p in active_sol.glob("*.md") if p.is_file() and p.name.lower() != "readme.md"),
+            key=lambda p: p.name.lower(),
+        )
+        used_cids: set[str] = set()
+        for sol_path in sol_files:
+            cid = _solution_cid(sol_path)
+            if cid in used_cids:
+                suffix = 2
+                while f"{cid}-{suffix}" in used_cids:
+                    suffix += 1
+                cid = f"{cid}-{suffix}"
+            used_cids.add(cid)
+            fallback_label = sol_path.stem.replace("_", " ").replace("-", " ").title()
+            label = _extract_markdown_title(sol_path.read_text(encoding="utf-8"), fallback_label)
+            entries.append({
+                "kind": "solution",
+                "path": sol_path,
+                "name": sol_path.name,
+                "label": label,
+                "cid": cid,
+                "source_root": active_sol,
+            })
+
+    optional = spec["optional_chapters"]
+    for fname in spec["chapters"]:
+        ch_path = active_src / fname
+        if not ch_path.is_file():
+            if fname in optional:
+                continue
+            raise FileNotFoundError(f"卷 {volume_num} 缺少必需章节源：{ch_path}")
+        entries.append({
+            "kind": "chapter",
+            "path": ch_path,
+            "name": fname,
+            "label": chapter_labels.get(fname, fname),
+            "cid": f"ch-{chapter_number(fname)}",
+            "source_root": active_src,
+        })
+    return entries
+
+
+def source_digest_volume(volume_num: int, *, src_dir: Path | None = None,
+                         solutions_dir: Path | None = None) -> str:
+    """Stable 12-hex source digest for a Chinese hardcover volume build."""
+    digest = hashlib.sha256()
+    digest.update(f"zh-vol-{volume_num}\0".encode("utf-8"))
+    digest.update(source_digest().encode("ascii"))
+    digest.update(b"\0")
+    entries = resolve_volume_entries(
+        volume_num, english=False, src_dir=src_dir, solutions_dir=solutions_dir
+    )
+    for entry in entries:
+        digest.update(entry["kind"].encode("ascii"))
+        digest.update(b"\0")
+        digest.update(entry["name"].encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(entry["path"].read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()[:12]
+
+
+def check_volume_figures(volume_num: int, *, src_dir: Path | None = None,
+                         solutions_dir: Path | None = None) -> set[str]:
+    """Verify every figure referenced in a volume exists and is non-empty."""
+    entries = resolve_volume_entries(
+        volume_num, english=False, src_dir=src_dir, solutions_dir=solutions_dir
+    )
+    missing = []
+    refs: set[str] = set()
+    for entry in entries:
+        md = entry["path"].read_text(encoding="utf-8")
+        for m in re.finditer(r"(?:\.\./)+figures/([^\")\s]+)", md):
+            refs.add(m.group(1))
+            path = ROOT / "figures" / m.group(1)
+            if not path.exists() or path.stat().st_size == 0:
+                missing.append(f"{entry['name']}: {m.group(1)}")
+    if missing:
+        raise SystemExit(f"卷 {volume_num} 缺图，中止：\n" + "\n".join(missing))
+    print(f"卷 {volume_num} 图片检查通过（{len(entries)} 篇、{len(refs)} 张唯一图片）")
+    return refs
+
+
+def promote_pdf_named_anchors(html: str, prefix: str) -> str:
+    """Promote `<a name="sec-..."></a>` to prefixed HTML5 `id` when not already taken."""
+    used_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
+
+    def _repl(match: re.Match[str]) -> str:
+        raw_name = match.group(2)
+        target_id = f"{prefix}{raw_name}"
+        if target_id in used_ids:
+            return match.group(0)
+        used_ids.add(target_id)
+        return f'<a id="{target_id}" name="{raw_name}"></a>'
+
+    return re.sub(r'<a\s+name=(["\'])([a-z0-9][a-z0-9_-]*)\1\s*>\s*</a>', _repl, html)
+
+
+def build_volume_html(
+    volume_num: int,
+    build_date=None,
+    *,
+    src_dir: Path | None = None,
+    solutions_dir: Path | None = None,
+):
+    """Build a single hardcover volume HTML with 2-level visible TOC and full 3-level bookmarks."""
+    check_mathjax_assets()
+    import markdown
+
+    spec = VOLUME_SPECS[volume_num]
+    active_src = Path(src_dir) if src_dir is not None else SRC
+    active_sol = Path(solutions_dir) if solutions_dir is not None else SOLUTIONS_DIR_ZH
+    entries = resolve_volume_entries(
+        volume_num, english=False, src_dir=active_src, solutions_dir=active_sol
+    )
+    allowed_chapters = {e["name"] for e in entries if e["kind"] == "chapter"}
+    solution_id_map = {e["path"].resolve(): e["cid"] for e in entries if e["kind"] == "solution"}
+
+    body_parts = []
+    outline = []
+    n_imgs = 0
+    for position, entry in enumerate(entries):
+        fname = entry["name"]
+        label = entry["label"]
+        cid = entry["cid"]
+        is_solution = entry["kind"] == "solution"
+        prefix = f"{cid}-"
+
+        md, repo = shield_math(ensure_details_markdown(entry["path"].read_text(encoding="utf-8")))
+        html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"])
+        html = unshield_math(html, repo)
+        html = unwrap_details_for_pdf(html, lang="zh", expand_heavy_classes=is_solution)
+        validate_url_schemes(html)
+
+        source_heading = [0]
+        used_heading_ids = {}
+
+        def tag_source_heading(m):
+            source_heading[0] += 1
+            base = heading_anchor(m.group(2), source_heading[0])
+            used_heading_ids[base] = used_heading_ids.get(base, 0) + 1
+            primary = (base if used_heading_ids[base] == 1 else
+                       f"{base}-{used_heading_ids[base]}")
+            legacy = f"sec-{source_heading[0]}"
+            alias = ""
+            if not is_solution:
+                if primary != legacy and not has_historical_sequential_aliases(fname):
+                    alias += f'<span id="{prefix}{legacy}" class="anchor-alias"></span>'
+                alias += "".join(
+                    f'<span id="{prefix}{old}" class="anchor-alias"></span>'
+                    for old in historical_aliases(fname, primary)
+                    if old != primary
+                )
+            elif primary != legacy:
+                alias += f'<span id="{prefix}{legacy}" class="anchor-alias"></span>'
+            return f'{alias}<{m.group(1)} id="{prefix}{primary}">{m.group(2)}</{m.group(1)}>'
+
+        html = re.sub(
+            r'(<a\s+id=[\"\'])([a-z0-9][a-z0-9_-]*)([\"\']\s*>)',
+            lambda m: f'{m.group(1)}{prefix}{m.group(2)}{m.group(3)}',
+            html,
+        )
+        if not is_solution:
+            html = inject_exercise_aliases(html, fname, prefix=prefix)
+        html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = promote_pdf_named_anchors(html, prefix)
+        html = route_cross_volume_links(
+            html,
+            entry["path"],
+            volume_num,
+            english=False,
+            src_dir=active_src,
+            solutions_dir=active_sol,
+        )
+        html = rewrite_repository_links(
+            html,
+            entry["path"],
+            allowed_chapters=allowed_chapters,
+            solution_id_map=solution_id_map,
+            src_dir=active_src,
+        )
+        html = rewrite_book_links(html, allowed_chapters=allowed_chapters)
+        if is_solution:
+            html = re.sub(r'src="(?:\.\./){2,}figures/', 'src="../figures/', html)
+        html = re.sub(
+            r"^\s*(?:<blockquote>.*?</blockquote>\s*)+(?:<hr\s*/?>\s*)?",
+            "", html, flags=re.S,
+        )
+        html = remove_page_info(html)
+        html = strip_terminal_rule(html)
+        html = re.sub(
+            r'<h[12][^>]*\bid="([^"]+)"[^>]*>.*?</h[12]>',
+            r'<span id="\1" class="anchor-alias"></span>',
+            html, count=1, flags=re.S,
+        )
+        if not is_solution and fname != "00_overview.md":
+            html = re.sub(
+                r"<h([34])([^>]*)>(.*?)</h\1>",
+                lambda m: (f"<h{int(m.group(1)) - 1}{m.group(2)}>{m.group(3)}"
+                           f"</h{int(m.group(1)) - 1}>"),
+                html, flags=re.S,
+            )
+
+        secs = []
+        include_third_level = is_solution or (fname in PDF_THIRD_LEVEL_FILES)
+
+        def tag_outline_heading(m):
+            level, attrs, inner = int(m.group(1)), m.group(2), m.group(3)
+            match = re.search(r'\bid="([^"]+)"', attrs)
+            if level == 2:
+                fallback = f"{cid}-s{len(secs)}"
+            else:
+                parent_index = max(0, len(secs) - 1)
+                child_index = len(secs[-1][2]) if secs else 0
+                fallback = f"{cid}-s{parent_index}-{child_index}"
+            section_id = match.group(1) if match else fallback
+            if level == 2:
+                secs.append((plain_text(inner), section_id, []))
+            elif include_third_level and secs:
+                secs[-1][2].append((plain_text(inner), section_id))
+            if match:
+                return f"<h{level}{attrs}>{inner}</h{level}>"
+            return f'<h{level} id="{section_id}"{attrs}>{inner}</h{level}>'
+
+        html = re.sub(r"<h([23])([^>]*)>(.*?)</h\1>", tag_outline_heading, html, flags=re.S)
+        n_imgs += len(re.findall(r"<img ", html))
+        if position == len(entries) - 1:
+            html = append_book_end(html, end_text=spec["end_marker_zh"], allow_block_fallback=True)
+        body_parts.append(f'<div class="chap" id="{cid}"><h1>{label}</h1>{html}</div>')
+        outline.append((label, cid, secs))
+
+    # Visible print TOC strictly capped at 2 levels (chapter + section) in volumes mode.
+    toc_html = render_toc_html(outline, title="目录", max_depth=2)
+    date_s = resolve_build_date(build_date)
+    input_digest = source_digest_volume(volume_num, src_dir=active_src, solutions_dir=active_sol)
+    cover_art = inline_cover_svg(COVER_SVG_ZH)
+
+    if volume_num == 1:
+        has_ch00 = "00_math-foundations.md" in allowed_chapters
+        scope_text = "导读、入门前哨与第 0～9 章" if has_ch00 else "导读、入门前哨与第 1～9 章"
+    elif volume_num == 2:
+        scope_text = "第 10～15 章（实时工程、选型与四篇扩展专题）"
+    else:
+        n_sol = sum(1 for e in entries if e["kind"] == "solution")
+        scope_text = (
+            f"{n_sol} 篇独立习题全解与附录速查手册" if n_sol
+            else "符号术语、学习路径、排错与公式速查手册"
+        )
+
+    n_secs = sum(len(s) for _, _, s in outline)
+    n_subsecs = sum(len(subsecs) for _, _, secs in outline for _t, _sid, subsecs in secs)
+    unique_imgs = len(set(re.findall(r'<img [^>]*src="([^"]+)"', "\n".join(body_parts))))
+
+    cover = (
+        '<div class="cover">'
+        '<article class="cover-banner">'
+        f'<p class="cover-kicker">OPEN TECHNICAL MONOGRAPH · 三卷精装版 · {spec["short_zh"]}（共三卷）</p>'
+        f'<h1>麦克风阵列信号处理教程 · {spec["short_zh"]}</h1>'
+        f'<p class="sub">{spec["subtitle_zh"]}（{scope_text}）</p>'
+        '</article>'
+        + cover_art
+        + '<table class="cover-stats-table">'
+        '<thead><tr>'
+        f'<th scope="col">{len(entries)} 篇收编文档</th>'
+        f'<th scope="col">{n_secs} 个二级章节</th>'
+        f'<th scope="col">{unique_imgs} 张溯源插图</th>'
+        '<th scope="col">二级纸面目录</th>'
+        '</tr></thead>'
+        '<tbody><tr>'
+        f'<td>{scope_text}</td>'
+        f'<td>PDF 侧栏保留完整 {n_subsecs} 条三级书签</td>'
+        '<td>跨卷引用自动标注卷次与节号</td>'
+        '<td>重型折叠块按纸面索引条精简分流</td>'
+        '</tr></tbody></table>'
+        f'<article class="meta"><p style="margin:0">构建日期 {date_s} · 源文件 sha256 {input_digest}<br/>'
+        f'{spec["title_zh"]} · A4 便携精装分册（单卷体积上限 &lt; 25 MiB）</p></article>'
+        '</div>'
+    )
+
+    real_ids = re.findall(r'<(?:h[1-4]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
+    references = (
+        '<div class="pdf-anchor-references" aria-hidden="true">'
+        + "".join(f'<a href="#{identity}">.</a>' for identity in real_ids)
+        + "</div>"
+    )
+    page = (
+        f'<!DOCTYPE html><html lang="zh-CN" data-tutorial-print-layout="a4" '
+        f'data-tutorial-volume="{volume_num}"><head><meta charset="utf-8">'
+        f'<meta name="tutorial-build-date" content="{date_s}">'
+        f'<meta name="tutorial-source-digest" content="{input_digest}">'
+        f'<meta name="tutorial-volume" content="vol{volume_num}">'
+        f"<title>{spec['title_zh']}</title><style>{CSS}</style>"
+        "<script>\n" + build_site.INLINE_LAYOUT_PATH.read_text(encoding="utf-8") +
+        "\n</script><script>" + PDF_MATH_SCRIPT.read_text(encoding="utf-8") + "</script>"
+        '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>'
+        "</head><body>" + references + cover + toc_html + "\n".join(body_parts)
+        + "</body></html>"
+    )
+    if "12_acoustic-imaging.md" in allowed_chapters:
+        page = keep_imaging_hand_example(page)
+    page = label_pdf_math_sources(page)
+    assert_no_details_in_pdf_html(page)
+    verify_internal_anchors(page)
+    print(
+        f"卷 {volume_num} 合订：{len(entries)} 篇 / {n_secs} 节 / {n_subsecs} 子节 / "
+        f"{unique_imgs} 张唯一图片（{n_imgs} 次引用）"
+    )
+    return page, outline
+
+
 def build_html(build_date=None):
     check_mathjax_assets()
     """按阅读顺序合并所有教程源为单页 HTML。返回 (page, outline)，outline 为
@@ -1604,8 +2510,8 @@ def build_html(build_date=None):
         raise ValueError("chapter source identities must be unique")
     for position, (fname, label) in enumerate(CHAPTERS):
         i = chapter_number(fname)
-        md, repo = shield_math((SRC / fname).read_text(encoding="utf-8"))
-        html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
+        md, repo = shield_math(ensure_details_markdown((SRC / fname).read_text(encoding="utf-8")))
+        html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"])
         html = unshield_math(html, repo)
         html = unwrap_details_for_pdf(html)
         validate_url_schemes(html)
@@ -1635,6 +2541,7 @@ def build_html(build_date=None):
             lambda m: f'{m.group(1)}ch-{i}-{m.group(2)}{m.group(3)}', html)
         html = inject_exercise_aliases(html, fname, prefix=f"ch-{i}-")
         html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = promote_pdf_named_anchors(html, f"ch-{i}-")
         html = rewrite_repository_links(html, SRC / fname)
         html = rewrite_book_links(html)
         # 每篇开头的引用块都是分篇导航。用位置边界删除，不依赖某一种中文句式。
@@ -1689,22 +2596,7 @@ def build_html(build_date=None):
         body_parts.append(f'<div class="chap" id="ch-{i}"><h1>{label}</h1>{html}</div>')
         outline.append((label, f"ch-{i}", secs))
     # 篇/节目录；指定章节再显示第三级子节。
-    toc = ['<section class="toc-page"><h1>目录</h1><ul class="toc">']
-    for label, cid, secs in outline:
-        toc.append(f"<li><a href=\"#{cid}\">{label}</a>")
-        if secs:
-            toc.append('<ul class="sec">')
-            for title, sid, subsecs in secs:
-                toc.append(f'<li><a href="#{sid}">{toc_label(title)}</a>')
-                if subsecs:
-                    toc.append('<ul class="subsec">')
-                    toc.extend(f'<li><a href="#{subid}">{toc_label(subtitle)}</a></li>'
-                               for subtitle, subid in subsecs)
-                    toc.append('</ul>')
-                toc.append('</li>')
-            toc.append("</ul>")
-        toc.append("</li>")
-    toc.append("</ul></section>")
+    toc_html = render_toc_html(outline, title="目录", max_depth=3)
     date_s = resolve_build_date(build_date)
     input_digest = source_digest()
     cover_art = inline_cover_svg(COVER_SVG_ZH)
@@ -1768,7 +2660,7 @@ def build_html(build_date=None):
             "<script>\n" + build_site.INLINE_LAYOUT_PATH.read_text(encoding="utf-8") +
             "\n</script><script>" + PDF_MATH_SCRIPT.read_text(encoding="utf-8") + "</script>"
             '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>'
-            "</head><body>" + references + cover + "\n".join(toc) + "\n".join(body_parts)
+            "</head><body>" + references + cover + toc_html + "\n".join(body_parts)
             + '</body></html>')
     page = keep_imaging_hand_example(page)
     page = label_pdf_math_sources(page)
@@ -1858,9 +2750,11 @@ def heading_destination(reader, heading_id):
     return matches[0]
 
 
-def pdf_alias_targets():
+def pdf_alias_targets(chapter_files=None, *, src_dir=None):
     """Bind historical fragments to actual current headings of the same topic."""
     aliases = {}
+    active_src = Path(src_dir) if src_dir is not None else SRC
+    selected = set(chapter_files) if chapter_files is not None else None
 
     def bind(alias, target):
         if alias == target:
@@ -1870,9 +2764,14 @@ def pdf_alias_targets():
         aliases[alias] = target
 
     for name, _label in CHAPTERS:
+        if selected is not None and name not in selected:
+            continue
+        path = active_src / name
+        if not path.is_file():
+            continue
         prefix = f"ch-{chapter_number(name)}-"
         records = build_site.heading_records(build_site.parse_headings(
-            (SRC / name).read_text(encoding="utf-8")))
+            path.read_text(encoding="utf-8")))
         for index, (_level, _title, primary, legacy) in enumerate(records):
             target = prefix + primary if index else prefix[:-1]
             bind(prefix + primary, target)
@@ -1886,6 +2785,15 @@ def pdf_alias_targets():
             # the heading, and copy that exact destination to every legacy ID.
             for old_id in record.get("legacy_ids", [record["original_id"]]):
                 bind(prefix + old_id, prefix + current)
+    # 习题标题并入上级小节后，习题旧 ID 可能指向另一个历史别名；
+    # 这里把别名链折叠到真实标题，避免目标本身不是实际 PDF 命名目标。
+    for alias in list(aliases):
+        seen = {alias}
+        target = aliases[alias]
+        while target in aliases and target not in seen:
+            seen.add(target)
+            target = aliases[target]
+        aliases[alias] = target
     return aliases
 
 
@@ -2012,6 +2920,7 @@ def normalize_pdf_semantics(writer, outline, aliases=None):
         "ch-7-fig-149": "图149：房间脉冲响应三段切分与 WPE 保护延迟、预测抽头映射",
         "ch-7-fig-150": "图150：联合去混响与波束形成：级联 WPE→MVDR 与单步联合 WPD 对比",
         "ch-9-locata-dicit-front-end": "实录前端追踪与波束接口",
+        "ch-10-clinic-g09": "第 10 章真实人声故障听诊室 G09",
         "ch-11-e11-20-wideband": "E11-20 宽带三态验收对照",
         "ch-15-clock-recovery-recordings": "手机实录与模拟丢包下的时钟恢复",
         "ch-17-same-meetings-transcript-scoring": "同一批会议录音的转写对照",
@@ -2041,6 +2950,8 @@ def normalize_pdf_semantics(writer, outline, aliases=None):
                     raise SystemExit(f"PDF 内部链接目标不存在：{target}")
                 if target in titles:
                     description = "跳转到：" + titles[target]
+                elif target.startswith("sol-"):
+                    description = "查看习题解答：" + target
                 else:
                     exercise = re.search(r"E\d{2}-\d{2}$", (aliases or {}).get(target, target), re.I)
                     if exercise is None:
@@ -3228,11 +4139,14 @@ def stamp_pdf_pagination_artifacts(writer, chapters_page_ranges, *, lang: str = 
     }
 
 
-def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_aliases=None):
+def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_aliases=None,
+                  title="麦克风阵列信号处理教程", subject="从入门到工业实践",
+                  digest_fn=None, max_pdf_bytes=None):
     """按 outline 写三级大纲（篇 + 节 + 指定子节）并叠加 /Artifact 页眉页码，校验后原子替换 PDF。"""
+    active_digest = digest_fn or source_digest
     if not isinstance(input_identity, PDFInputIdentity):
         raise TypeError('bookmarks require a captured PDFInputIdentity')
-    if source_digest() != input_identity.source_digest:
+    if active_digest() != input_identity.source_digest:
         raise ValueError('publication sources changed before PDF post-processing')
     try:
         from pypdf import PdfReader, PdfWriter
@@ -3245,8 +4159,8 @@ def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_alias
     # StructTreeRoot 和每页的 StructParents。完整克隆后再追加书签。
     writer = PdfWriter(clone_from=reader)
     writer.add_metadata({
-        "/Title": "麦克风阵列信号处理教程",
-        "/Subject": "从入门到工业实践",
+        "/Title": title,
+        "/Subject": subject,
         "/Creator": "scripts/build_pdf.py",
         **input_identity.metadata(),
     })
@@ -3310,8 +4224,12 @@ def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_alias
             raise SystemExit('PDF 后处理未保留实际 HTML 输入身份')
         if aliases is not None:
             validate_pdf_named_aliases(tagged, aliases)
-        if source_digest() != input_identity.source_digest:
+        if active_digest() != input_identity.source_digest:
             raise ValueError('publication sources changed during PDF post-processing')
+        if max_pdf_bytes is not None and tmp_path.stat().st_size >= max_pdf_bytes:
+            sz_mib = tmp_path.stat().st_size / (1024 * 1024)
+            lim_mib = max_pdf_bytes / (1024 * 1024)
+            raise SystemExit(f"PDF 体积超限：{sz_mib:.2f} MiB >= {lim_mib:.0f} MiB")
         os.replace(tmp_path, pdf_path)
     finally:
         tmp_path.unlink(missing_ok=True)
@@ -3432,10 +4350,12 @@ def validate_pdf_body_scale(reader, samples=None):
         raise SystemExit(f"PDF 正文被额外缩小（正常 px→pt 比例为 0.75）：{too_small[:5]}；请检查过宽公式或表格")
 
 
-def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity):
+def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity,
+              end_marker="全书完", check_aec_math_probe=True, digest_fn=None):
+    active_digest = digest_fn or source_digest
     if not isinstance(input_identity, PDFInputIdentity):
         raise TypeError('printing requires a captured PDFInputIdentity')
-    require_unchanged_pdf_input(input_identity, combined, source_digest)
+    require_unchanged_pdf_input(input_identity, combined, active_digest)
     captured_html = combined.read_bytes()
     chrome = find_chrome()
     if not Path(chrome).exists():
@@ -3487,7 +4407,7 @@ def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity):
             # Fast-fail on Chrome whole-document shrink-to-fit before 40k-formula semantic tagging.
             validate_pdf_body_scale(raw_reader)
             writer = PdfWriter(clone_from=raw_reader)
-            require_unchanged_pdf_input(input_identity, combined, source_digest)
+            require_unchanged_pdf_input(input_identity, combined, active_digest)
             tag_pdf_formulas(writer, pdf_math_sources(captured_html.decode('utf-8')))
             writer.add_metadata(input_identity.metadata())
             writer._resolve_links()
@@ -3514,8 +4434,8 @@ def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity):
         print("pages:", npages)
         if npages < timeout_min_pages:
             raise SystemExit(f"PDF 页数异常（{npages} 页），疑似截断")
-        if "全书完" not in last_text:
-            raise SystemExit("PDF 末页未检测到固定结束标记，疑似截断")
+        if end_marker not in last_text:
+            raise SystemExit(f"PDF 末页未检测到固定结束标记（{end_marker}），疑似截断")
         raw_math_pages = [(i + 1, page_text) for i, page_text in enumerate(page_texts)
                           if contains_unrendered_math(page_text)]
         if raw_math_pages:
@@ -3523,20 +4443,24 @@ def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity):
                 line for line in page_text.splitlines() if contains_unrendered_math(line))
                 for number, page_text in raw_math_pages[:5]]
             raise SystemExit("PDF 文本层含未渲染的公式源码；保留原发布件\n" + "\n".join(samples))
-        math_page = next((i for i, page_text in enumerate(page_texts)
-                          if "不提前舍入时，上例的精确分数" in page_text), None)
-        if math_page is None:
-            raise SystemExit("PDF 数学字形探针的正文边界缺失；不能验收公式")
-        # SVG formulas carry real paint and source identities, so they do not
-        # require Type3 WOFF subsets. The complete source/MCID check above
-        # replaces that export-specific probe; retain its authored body bounds.
-        all_text = "\n".join(page_texts)
-        start = all_text.find("不提前舍入时，上例的精确分数")
-        if start < 0 or all_text.find("分区块频域卡尔曼滤波", start) < 0:
-            raise SystemExit("PDF 数学字形探针的正文边界缺失；不能验收公式")
+        if check_aec_math_probe:
+            # 2.0 卷一与合订本正文探针边界（同时兼容 1.0 历史边界）
+            probe_pairs = [
+                ("算例 6-1：两抽头 NLMS 四步收敛口算", "分区块频域自适应滤波"),
+                ("不提前舍入时，上例的精确分数", "分区块频域卡尔曼滤波"),
+            ]
+            all_text = "\n".join(page_texts)
+            probe_ok = False
+            for start_marker, stop_marker in probe_pairs:
+                start = all_text.find(start_marker)
+                if start >= 0 and all_text.find(stop_marker, start) >= 0:
+                    probe_ok = True
+                    break
+            if not probe_ok:
+                raise SystemExit("PDF 数学字形探针的正文边界缺失；不能验收公式")
         validate_pdf_text_codepoints("\n".join(page_texts))
         validate_pdf_body_scale(reader, samples=scale_samples)
-        require_unchanged_pdf_input(input_identity, combined, source_digest)
+        require_unchanged_pdf_input(input_identity, combined, active_digest)
         os.replace(tmp_pdf, pdf)
     finally:
         tmp_pdf.unlink(missing_ok=True)
@@ -3553,33 +4477,76 @@ def _expected_figures():
     return EXPECTED_FIGURES
 
 
+def _expected_figure_catalog():
+    """Load the explicit published Chinese figure catalog and room-results figure."""
+    try:
+        from scripts.quality_check import EXPECTED_FIGURES, ROOM_RESULTS_FIGURE_ZH
+    except ModuleNotFoundError:
+        from quality_check import EXPECTED_FIGURES, ROOM_RESULTS_FIGURE_ZH
+    return EXPECTED_FIGURES, ROOM_RESULTS_FIGURE_ZH
+
+
 def check_figures():
-    """合订前检查：正文引用的图必须存在、非空，并覆盖全部编号文件。"""
-    expected_count = len(_expected_figures())
+    """合订前检查：正文与四层文档引用的图必须存在、非空，且全盘覆盖全部编号图与房间图。"""
+    expected_figures, room_fig = _expected_figure_catalog()
+    expected_all = set(expected_figures) | {room_fig}
     missing = []
     refs = set()
     for fname, _ in CHAPTERS:
         md = (SRC / fname).read_text(encoding="utf-8")
-        for m in re.finditer(r"\.\./figures/([^\")\s]+)", md):
-            refs.add(m.group(1))
-            path = ROOT / "figures" / m.group(1)
+        for m in re.finditer(r"\.\./figures/([^\")\s#]+)", md):
+            fig_name = m.group(1)
+            refs.add(fig_name)
+            path = ROOT / "figures" / fig_name
             if not path.exists() or path.stat().st_size == 0:
-                missing.append(f"{fname}: {m.group(1)}")
+                missing.append(f"{fname}: {fig_name}")
+    if not refs.issubset(expected_all):
+        unknown = sorted(refs - expected_all)
+        raise SystemExit(f"正文引用了未登记图片：{unknown}")
+
+    all_refs = set(refs)
+    for rel_dir in ("deep-dives", "solutions", "micro_toys", "ecosystem"):
+        base_dir = ROOT / rel_dir
+        if not base_dir.is_dir():
+            continue
+        for md_path in sorted(base_dir.rglob("*.md")):
+            md = md_path.read_text(encoding="utf-8")
+            rel_md = md_path.relative_to(ROOT).as_posix()
+            for m in re.finditer(r"(?:(?:\.\./)+|\./)?figures/([^\")\s#]+)", md):
+                fig_name = m.group(1)
+                all_refs.add(fig_name)
+                path = ROOT / "figures" / fig_name
+                if not path.exists() or path.stat().st_size == 0:
+                    missing.append(f"{rel_md}: {fig_name}")
+
+    for fig_name in sorted(expected_all):
+        path = ROOT / "figures" / fig_name
+        if not path.exists() or path.stat().st_size == 0:
+            missing.append(f"figures/{fig_name}")
+
     if missing:
-        raise SystemExit("缺图，中止：\n" + "\n".join(missing))
-    if len(refs) != expected_count:
-        raise SystemExit(f"唯一图片数异常：期望 {expected_count}，实际 {len(refs)}")
-    print(f"图片检查通过（{len(CHAPTERS)} 篇、{len(refs)} 张唯一图片）")
+        raise SystemExit("缺图，中止：\n" + "\n".join(sorted(set(missing))))
+    if not all_refs.issubset(expected_all):
+        unknown_all = sorted(all_refs - expected_all)
+        raise SystemExit(f"跨层文档引用了未登记图片：{unknown_all}")
+    uncovered = sorted(expected_all - all_refs)
+    if uncovered:
+        raise SystemExit(f"存在未被任何层引用的出版图片（{len(uncovered)} 张）：{uncovered}")
+    print(
+        f"图片检查通过（正文 {len(CHAPTERS)} 篇引用 {len(refs)} 张，"
+        f"全书四层共覆盖 {len(all_refs)} 张，含 {len(expected_figures)} 张编号图 + 房间图）"
+    )
 
 
 def outline_from_html(html):
     """从合订 HTML 还原篇、节与指定子节，供 --pdf-only 使用。"""
     outline = []
     blocks = re.findall(
-        r'<div class="chap" id="(ch-\d+)"><h1>(.*?)</h1>(.*?)(?=<div class="chap"|</body>)',
+        r'<div class="chap" id="(ch-\d+|sol-[a-z0-9_-]+)"><h1>(.*?)</h1>(.*?)(?=<div class="chap"|</body>)',
         html, flags=re.S)
     for cid, label, body in blocks:
         secs = []
+        include_third = cid in PDF_THIRD_LEVEL_CHAPTER_IDS or cid.startswith("sol-")
         for match in re.finditer(r'<h([23])([^>]*)>(.*?)</h\1>', body, flags=re.S):
             level, attrs, title = int(match.group(1)), match.group(2), match.group(3)
             id_match = re.search(r'\bid="([^"]+)"', attrs)
@@ -3588,7 +4555,7 @@ def outline_from_html(html):
             heading_id = id_match.group(1)
             if level == 2:
                 secs.append((plain_text(title), heading_id, []))
-            elif cid in PDF_THIRD_LEVEL_CHAPTER_IDS and secs:
+            elif include_third and secs:
                 secs[-1][2].append((plain_text(title), heading_id))
         outline.append((plain_text(label), cid, secs))
     return outline
@@ -3615,19 +4582,120 @@ def validate_pdf_links(pdf_path):
         raise SystemExit(f"PDF 含 {len(bad)} 个本地 file:// 链接：\n{sample}")
 
 
+def _build_single_volume(volume_num: int, args, out_dir: Path) -> None:
+    spec = VOLUME_SPECS[volume_num]
+    combined = out_dir / f"combined-vol{volume_num}.html"
+    pdf = out_dir / f"microphone-array-tutorial-vol{volume_num}.pdf"
+    digest_fn = lambda: source_digest_volume(volume_num)
+    builder_fn = lambda day: build_volume_html(volume_num, day)
+    min_pages = args.min_pages if args.min_pages is not None else 10
+    outline = None
+    tmp_html = None
+    tmp_pdf = None
+    try:
+        before = digest_fn()
+        if not args.pdf_only:
+            check_volume_figures(volume_num)
+            page, outline = builder_fn(args.build_date)
+            assert_no_details_in_pdf_html(page)
+            html_bytes = page.encode("utf-8")
+        else:
+            html_bytes = combined.read_bytes()
+            assert_no_details_in_pdf_html(html_bytes.decode("utf-8"))
+        identity = verify_canonical_html_input(html_bytes, builder_fn, digest_fn)
+        if before != identity.source_digest:
+            raise ValueError("publication sources changed while collecting volume HTML")
+        fd, tmp_name = tempfile.mkstemp(prefix=f"combined-vol{volume_num}-", suffix=".html", dir=out_dir)
+        os.close(fd)
+        tmp_html = Path(tmp_name)
+        tmp_html.write_bytes(html_bytes)
+        require_unchanged_pdf_input(identity, tmp_html, digest_fn)
+        if args.html_only:
+            build_site.publish_files([(tmp_html, combined)])
+            print("saved", combined, f"(vol{volume_num}, html only)")
+            return
+        if args.pdf_only:
+            html = html_bytes.decode("utf-8")
+            outline = outline_from_html(html)
+        fd, tmp_name = tempfile.mkstemp(prefix=f"validated-vol{volume_num}-", suffix=".pdf", dir=out_dir)
+        os.close(fd)
+        tmp_pdf = Path(tmp_name)
+        print_pdf(
+            tmp_html,
+            tmp_pdf,
+            min_pages,
+            input_identity=identity,
+            end_marker=spec["end_marker_zh"],
+            check_aec_math_probe=(volume_num == 1),
+            digest_fn=digest_fn,
+        )
+        require_unchanged_pdf_input(identity, tmp_html, digest_fn)
+        if not args.no_bookmarks:
+            vol_entries = resolve_volume_entries(volume_num, english=False)
+            vol_chapters = {e["name"] for e in vol_entries if e["kind"] == "chapter"}
+            add_bookmarks(
+                tmp_pdf,
+                outline,
+                pdf_alias_targets(vol_chapters),
+                input_identity=identity,
+                link_aliases=pdf_heading_link_aliases(html_bytes.decode("utf-8"), outline),
+                title=spec["title_zh"],
+                subject=spec["subtitle_zh"],
+                digest_fn=digest_fn,
+                max_pdf_bytes=MAX_VOLUME_PDF_BYTES,
+            )
+        else:
+            if tmp_pdf.stat().st_size >= MAX_VOLUME_PDF_BYTES:
+                sz_mib = tmp_pdf.stat().st_size / (1024 * 1024)
+                raise SystemExit(f"卷 {volume_num} PDF 体积超限：{sz_mib:.2f} MiB >= 25 MiB")
+        require_unchanged_pdf_input(identity, tmp_html, digest_fn)
+        if args.pdf_only and combined.read_bytes() != html_bytes:
+            raise ValueError("volume combined HTML changed after capture")
+        validate_pdf_links(tmp_pdf)
+        from pypdf import PdfReader
+        if PDFInputIdentity.from_metadata(PdfReader(tmp_pdf).metadata or {}) != identity:
+            raise ValueError("Volume PDF lost the identity of its actual HTML input")
+        replacements = [] if args.pdf_only else [(tmp_html, combined)]
+        replacements.append((tmp_pdf, pdf))
+        build_site.publish_files(replacements)
+        os.chmod(pdf, 0o644)
+        print("saved", pdf, f"({pdf.stat().st_size / (1024 * 1024):.2f} MiB)")
+    finally:
+        if tmp_html is not None:
+            tmp_html.unlink(missing_ok=True)
+        if tmp_pdf is not None:
+            tmp_pdf.unlink(missing_ok=True)
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="合订本构建：chapters/ → dist/combined.html → dist PDF")
+    ap = argparse.ArgumentParser(description="合订本与三卷精装构建：chapters/ → dist HTML → dist PDF")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--html-only", action="store_true", help="只合 HTML，不调 Chrome")
     mode.add_argument("--pdf-only", action="store_true", help="只打印（复用现有 HTML）+ 写书签")
     ap.add_argument("--no-bookmarks", action="store_true", help="跳过书签写入")
-    ap.add_argument("--min-pages", type=int, default=100, help="PDF 页数下限（默认 100）")
+    ap.add_argument("--min-pages", type=int, default=None, help="PDF 页数下限（合订本默认 100，分卷默认 10）")
     ap.add_argument("--build-date", help="封面构建日期 YYYY-MM-DD；也可设置 SOURCE_DATE_EPOCH")
+    ap.add_argument("--volumes", action="store_true", help="启用三卷精装出版模式（vol1/vol2/vol3）")
+    ap.add_argument("--volume", choices=("1", "2", "3", "all"), default=None,
+                    help="指定分卷构建（1/2/3/all；指定此参数时自动启用分卷模式）")
+    ap.add_argument("--out-dir", default=None, help="输出目录（默认 dist/）")
     args = ap.parse_args(argv)
     check_mathjax_assets()
-    OUT.mkdir(exist_ok=True)
-    combined = OUT / "combined.html"
-    pdf = OUT / "microphone-array-tutorial.pdf"
+    out_dir = Path(args.out_dir) if args.out_dir else OUT
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.volumes or args.volume is not None:
+        selected_volumes = [1, 2, 3] if args.volume in (None, "all") else [int(args.volume)]
+        try:
+            for vol_num in selected_volumes:
+                _build_single_volume(vol_num, args, out_dir)
+        except (ValueError, TypeError, OSError) as error:
+            raise SystemExit(f"分卷 PDF 输入或发布核验失败：{error}") from error
+        return
+
+    min_pages = args.min_pages if args.min_pages is not None else 100
+    combined = out_dir / "combined.html"
+    pdf = out_dir / "microphone-array-tutorial.pdf"
     outline = None
     tmp_html = None
     tmp_pdf = None
@@ -3644,7 +4712,7 @@ def main(argv=None):
         identity = verify_canonical_html_input(html_bytes, build_html, source_digest)
         if before != identity.source_digest:
             raise ValueError('publication sources changed while collecting HTML')
-        fd, tmp_name = tempfile.mkstemp(prefix="combined-", suffix=".html", dir=OUT)
+        fd, tmp_name = tempfile.mkstemp(prefix="combined-", suffix=".html", dir=out_dir)
         os.close(fd)
         tmp_html = Path(tmp_name)
         tmp_html.write_bytes(html_bytes)
@@ -3660,15 +4728,16 @@ def main(argv=None):
                                for _title, _sid, subsecs in secs)
             print(f"--pdf-only：从 HTML 反推 {len(outline)} 篇、"
                   f"{sum(len(s) for _, _, s in outline)} 节、{subsec_count} 子节")
-        fd, tmp_name = tempfile.mkstemp(prefix="validated-", suffix=".pdf", dir=OUT)
+        fd, tmp_name = tempfile.mkstemp(prefix="validated-", suffix=".pdf", dir=out_dir)
         os.close(fd)
         tmp_pdf = Path(tmp_name)
         # 临时 HTML 与正式 HTML 同目录，图片相对路径保持一致。
-        print_pdf(tmp_html, tmp_pdf, args.min_pages, input_identity=identity)
+        print_pdf(tmp_html, tmp_pdf, min_pages, input_identity=identity)
         require_unchanged_pdf_input(identity, tmp_html, source_digest)
         if not args.no_bookmarks:
             add_bookmarks(tmp_pdf, outline, pdf_alias_targets(), input_identity=identity,
-                          link_aliases=pdf_heading_link_aliases(html_bytes.decode("utf-8"), outline))
+                          link_aliases=pdf_heading_link_aliases(html_bytes.decode("utf-8"), outline),
+                          max_pdf_bytes=MAX_MONOGRAPH_PDF_BYTES)
         require_unchanged_pdf_input(identity, tmp_html, source_digest)
         if args.pdf_only and combined.read_bytes() != html_bytes:
             raise ValueError('combined.html changed after the private print snapshot was captured')

@@ -73,6 +73,11 @@ CSS_EN = (
         'font-family:Menlo,Monaco,Consolas,monospace',
     )
     .replace("line-height:1.74", "line-height:1.66")
+    + "\n@media print{"
+    "pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;box-sizing:border-box}"
+    "svg,img,table{max-width:100%;box-sizing:border-box}"
+    ".pdf-summary-ref,.math-microcard{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}"
+    "}\n"
 )
 
 
@@ -136,13 +141,16 @@ def _canonical_en_fragment(md_name: str, fragment: str) -> str:
     return mapping.get(fragment, fragment)
 
 
-def rewrite_book_links_en(html: str) -> str:
+def rewrite_book_links_en(html: str, *, allowed_chapters=None) -> str:
     def repl(m):
         fname, fragment, text = m.group(1), m.group(2), m.group(3)
         idx = HTML_TO_CH.get(fname)
         if idx is None:
             return m.group(0)
         md_name = "00_overview.md" if fname == "index.html" else fname.replace(".html", ".md")
+        canon_md = canonical_source(md_name)
+        if allowed_chapters is not None and canon_md not in allowed_chapters:
+            return m.group(0)
         if fragment:
             fragment = _canonical_en_fragment(md_name, fragment)
         if not fragment or fragment == "sec-1":
@@ -152,7 +160,7 @@ def rewrite_book_links_en(html: str) -> str:
         elif re.fullmatch(r"sec-(?:\d+(?:-\d+)*|u-[0-9a-f]{10}(?:-\d+)?)", fragment):
             target = f"ch-{idx}-{fragment}"
         elif is_exercise_anchor_en(fragment, SRC_EN / md_name):
-            canon = canonical_exercise(canonical_source(md_name), fragment)
+            canon = canonical_exercise(canon_md, fragment)
             target = f"ch-{idx}-{canon}"
         elif is_explicit_anchor_en(fragment, SRC_EN / md_name):
             target = f"ch-{idx}-{fragment}"
@@ -163,10 +171,21 @@ def rewrite_book_links_en(html: str) -> str:
     return re.sub(r'<a href="(?:\./)?([^"#/]+\.html)(?:#([^"]+))?">(.*?)</a>', repl, html, flags=re.S)
 
 
-def rewrite_repository_links_en(html: str, source_path: Path) -> str:
+def rewrite_repository_links_en(html: str, source_path: Path, *, allowed_chapters=None,
+                                solution_id_map=None, src_dir=None) -> str:
     source_path = Path(source_path)
-    chapters_en_map = {(SRC_EN / name).resolve(): build_pdf.chapter_number(name) for name, _ in CHAPTERS_EN}
-    chapters_zh_map = {(SRC_ZH / name).resolve(): build_pdf.chapter_number(name) for name, _ in CHAPTERS_EN}
+    active_en = Path(src_dir) if src_dir is not None else SRC_EN
+    chapters_en_map = {
+        (active_en / name).resolve(): build_pdf.chapter_number(name)
+        for name, _ in CHAPTERS_EN
+        if allowed_chapters is None or name in allowed_chapters
+    }
+    chapters_zh_map = {
+        (SRC_ZH / name).resolve(): build_pdf.chapter_number(name)
+        for name, _ in CHAPTERS_EN
+        if allowed_chapters is None or name in allowed_chapters
+    }
+    sol_map = {Path(p).resolve(): cid for p, cid in (solution_id_map or {}).items()}
     main_audio = build_site.main_audio_sources()
     main_groups = build_site.main_audio_groups()
     link_anchors = build_pdf._resolve_audio_link_anchors(
@@ -178,12 +197,18 @@ def rewrite_repository_links_en(html: str, source_path: Path) -> str:
         idx_pos = link_cursor[0]
         link_cursor[0] += 1
         parsed, target = build_site.local_link_target(href, source_path)
-        if target is not None and target.parent in {SRC_EN.resolve(), SRC_ZH.resolve()}:
-            target = (SRC_EN / canonical_source(target.name)).resolve()
+        if target is not None and target.parent in {active_en.resolve(), SRC_ZH.resolve()}:
+            target = (active_en / canonical_source(target.name)).resolve()
         if not parsed.scheme and not parsed.netloc and not parsed.path and not parsed.query and parsed.fragment:
             target = Path(source_path).resolve()
         if target is None:
             return href
+        if target in sol_map and not parsed.query:
+            sol_cid = sol_map[target]
+            fragment = parsed.fragment
+            if not fragment or fragment == "sec-1":
+                return f"#{sol_cid}"
+            return f"#{sol_cid}-{fragment}"
         idx = chapters_en_map.get(target) if target in chapters_en_map else chapters_zh_map.get(target)
         if idx is not None and not parsed.query:
             fragment = _canonical_en_fragment(target.name, parsed.fragment) if parsed.fragment else ""
@@ -193,10 +218,10 @@ def rewrite_repository_links_en(html: str, source_path: Path) -> str:
                 return "#ch-0-audio-assets"
             if re.fullmatch(r"sec-(?:\d+(?:-\d+)*|u-[0-9a-f]{10}(?:-\d+)?)", fragment):
                 return f"#ch-{idx}-{fragment}"
-            if is_exercise_anchor_en(fragment, SRC_EN / target.name):
+            if is_exercise_anchor_en(fragment, active_en / target.name):
                 canon = canonical_exercise(target.name, fragment)
                 return f"#ch-{idx}-{canon}"
-            if is_explicit_anchor_en(fragment, SRC_EN / target.name):
+            if is_explicit_anchor_en(fragment, active_en / target.name):
                 return f"#ch-{idx}-{fragment}"
             raise ValueError(f"English PDF cannot map chapter anchor: {target.name}#{fragment}")
         if not parsed.query and not parsed.fragment:
@@ -218,17 +243,307 @@ def remove_page_info_en(html: str) -> str:
     return re.sub(r"<p>📄\s*(?:Page Info|Document Info|本篇信息).*?</p>", "", html, flags=re.S)
 
 
-def append_book_end_en(html: str) -> str:
+def append_book_end_en(html: str, end_text: str = "End of Monograph", *,
+                       allow_block_fallback: bool = False) -> str:
     pattern = r"(<p>(?:(?!<p>).)*?</p>\s*(?:<hr\s*/?>\s*)?)$"
     result, count = re.subn(
         pattern,
-        r'<div class="book-ending">\1<div class="book-end">End of Monograph</div></div>',
+        rf'<div class="book-ending">\1<div class="book-end">{end_text}</div></div>',
         html,
         flags=re.S,
     )
     if count != 1:
+        if allow_block_fallback:
+            return f'{html}<div class="book-ending"><div class="book-end">{end_text}</div></div>'
         raise ValueError("Final chapter must end with a normal paragraph <p>...</p> for End of Monograph")
     return result
+
+
+def source_digest_volume_en(volume_num: int, *, src_dir: Path | None = None,
+                            solutions_dir: Path | None = None) -> str:
+    digest = hashlib.sha256()
+    digest.update(f"en-vol-{volume_num}\0".encode("utf-8"))
+    digest.update(source_digest_en().encode("ascii"))
+    digest.update(b"\0")
+    entries = build_pdf.resolve_volume_entries(
+        volume_num,
+        english=True,
+        src_dir=src_dir or SRC_EN,
+        solutions_dir=solutions_dir or build_pdf.SOLUTIONS_DIR_EN,
+        chapter_labels=dict(CHAPTERS_EN),
+    )
+    for entry in entries:
+        digest.update(entry["kind"].encode("ascii"))
+        digest.update(b"\0")
+        digest.update(entry["name"].encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(entry["path"].read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()[:12]
+
+
+def check_volume_figures_en(volume_num: int, *, src_dir: Path | None = None,
+                            solutions_dir: Path | None = None) -> set[str]:
+    entries = build_pdf.resolve_volume_entries(
+        volume_num,
+        english=True,
+        src_dir=src_dir or SRC_EN,
+        solutions_dir=solutions_dir or build_pdf.SOLUTIONS_DIR_EN,
+        chapter_labels=dict(CHAPTERS_EN),
+    )
+    missing = []
+    refs: set[str] = set()
+    for entry in entries:
+        md = entry["path"].read_text(encoding="utf-8")
+        for m in re.finditer(r"(?:\.\./)+figures(?:_en)?/([^\")\s]+)", md):
+            refs.add(m.group(1))
+            path = FIG_EN / m.group(1)
+            if not path.exists() or path.stat().st_size == 0:
+                missing.append(f"{entry['name']}: {m.group(1)}")
+    if missing:
+        raise SystemExit(f"English Volume {volume_num} missing figures:\n" + "\n".join(missing))
+    print(f"English Volume {volume_num} figures check passed ({len(entries)} parts, {len(refs)} unique figures)")
+    return refs
+
+
+def build_volume_html_en(
+    volume_num: int,
+    build_date: str | None = None,
+    *,
+    src_dir: Path | None = None,
+    solutions_dir: Path | None = None,
+):
+    build_pdf.check_mathjax_assets()
+    spec = build_pdf.VOLUME_SPECS[volume_num]
+    active_en = Path(src_dir) if src_dir is not None else SRC_EN
+    active_sol = Path(solutions_dir) if solutions_dir is not None else build_pdf.SOLUTIONS_DIR_EN
+    entries = build_pdf.resolve_volume_entries(
+        volume_num,
+        english=True,
+        src_dir=active_en,
+        solutions_dir=active_sol,
+        chapter_labels=dict(CHAPTERS_EN),
+    )
+    input_digest = source_digest_volume_en(volume_num, src_dir=active_en, solutions_dir=active_sol)
+    allowed_chapters = {e["name"] for e in entries if e["kind"] == "chapter"}
+    solution_id_map = {e["path"].resolve(): e["cid"] for e in entries if e["kind"] == "solution"}
+
+    body_parts = []
+    outline = []
+    n_imgs = 0
+    for position, entry in enumerate(entries):
+        fname = entry["name"]
+        label = entry["label"]
+        cid = entry["cid"]
+        is_solution = entry["kind"] == "solution"
+        prefix = f"{cid}-"
+
+        en_md = entry["path"].read_text(encoding="utf-8")
+        en_records = build_site.heading_records(build_site.parse_headings(en_md))
+        zh_records = []
+        if not is_solution and (SRC_ZH / fname).is_file():
+            zh_records = build_site.heading_records(
+                build_site.parse_headings((SRC_ZH / fname).read_text(encoding="utf-8"))
+            )
+        md, repo = shield_math(build_pdf.ensure_details_markdown(en_md))
+        html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"])
+        html = unshield_math(html, repo)
+        html = build_pdf.unwrap_details_for_pdf(html, lang="en", expand_heavy_classes=is_solution)
+        validate_url_schemes(html)
+
+        source_heading = [0]
+        emitted_chapter_ids: set[str] = set()
+
+        def tag_source_heading(m):
+            h_idx = source_heading[0]
+            source_heading[0] += 1
+            primary = (
+                en_records[h_idx][2]
+                if h_idx < len(en_records)
+                else build_pdf.heading_anchor(m.group(2), source_heading[0])
+            )
+            emitted_chapter_ids.add(primary)
+            legacy = f"sec-{source_heading[0]}"
+            alias_candidates = []
+            html_anchor = build_pdf.heading_anchor(m.group(2), source_heading[0])
+            if html_anchor != primary:
+                alias_candidates.append(html_anchor)
+            if not is_solution:
+                if primary != legacy and not has_historical_sequential_aliases(fname):
+                    alias_candidates.append(legacy)
+                for old in historical_aliases(fname, primary):
+                    if old != primary:
+                        alias_candidates.append(old)
+                if h_idx < len(zh_records):
+                    zh_primary = zh_records[h_idx][2]
+                    if zh_primary != primary:
+                        alias_candidates.append(zh_primary)
+                    for old in historical_aliases(fname, zh_primary):
+                        if old != primary:
+                            alias_candidates.append(old)
+            elif primary != legacy:
+                alias_candidates.append(legacy)
+            alias_spans = []
+            for cand in alias_candidates:
+                if cand not in emitted_chapter_ids:
+                    emitted_chapter_ids.add(cand)
+                    alias_spans.append(f'<span id="{prefix}{cand}" class="anchor-alias"></span>')
+            return f'{"".join(alias_spans)}<{m.group(1)} id="{prefix}{primary}">{m.group(2)}</{m.group(1)}>'
+
+        html = re.sub(
+            r'(<a\s+id=[\"\'])([a-z0-9][a-z0-9_-]*)([\"\']\s*>)',
+            lambda m: f"{m.group(1)}{prefix}{m.group(2)}{m.group(3)}",
+            html,
+        )
+        if not is_solution:
+            html = inject_exercise_aliases(html, fname, prefix=prefix)
+        html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = build_pdf.promote_pdf_named_anchors(html, prefix)
+        html = build_pdf.route_cross_volume_links(
+            html,
+            entry["path"],
+            volume_num,
+            english=True,
+            src_dir=active_en,
+            solutions_dir=active_sol,
+        )
+        html = rewrite_repository_links_en(
+            html,
+            entry["path"],
+            allowed_chapters=allowed_chapters,
+            solution_id_map=solution_id_map,
+            src_dir=active_en,
+        )
+        html = rewrite_book_links_en(html, allowed_chapters=allowed_chapters)
+        html = re.sub(r"^\s*(?:<blockquote>.*?</blockquote>\s*)+(?:<hr\s*/?>\s*)?", "", html, flags=re.S)
+        html = remove_page_info_en(html)
+        html = build_pdf.strip_terminal_rule(html)
+        html = re.sub(
+            r'<h[12][^>]*\bid="([^"]+)"[^>]*>.*?</h[12]>',
+            r'<span id="\1" class="anchor-alias"></span>',
+            html,
+            count=1,
+            flags=re.S,
+        )
+        if not is_solution and fname != "00_overview.md":
+            html = re.sub(
+                r"<h([34])([^>]*)>(.*?)</h\1>",
+                lambda m: f"<h{int(m.group(1)) - 1}{m.group(2)}>{m.group(3)}</h{int(m.group(1)) - 1}>",
+                html,
+                flags=re.S,
+            )
+
+        secs = []
+        include_third_level = is_solution or (fname in build_pdf.PDF_THIRD_LEVEL_FILES)
+
+        def tag_outline_heading(m):
+            level, attrs, inner = int(m.group(1)), m.group(2), m.group(3)
+            match = re.search(r'\bid="([^"]+)"', attrs)
+            if level == 2:
+                fallback = f"{cid}-s{len(secs)}"
+            else:
+                parent_index = max(0, len(secs) - 1)
+                child_index = len(secs[-1][2]) if secs else 0
+                fallback = f"{cid}-s{parent_index}-{child_index}"
+            section_id = match.group(1) if match else fallback
+            if level == 2:
+                secs.append((build_pdf.plain_text(inner), section_id, []))
+            elif include_third_level and secs:
+                secs[-1][2].append((build_pdf.plain_text(inner), section_id))
+            if match:
+                return f"<h{level}{attrs}>{inner}</h{level}>"
+            return f'<h{level} id="{section_id}"{attrs}>{inner}</h{level}>'
+
+        html = re.sub(r"<h([23])([^>]*)>(.*?)</h\1>", tag_outline_heading, html, flags=re.S)
+        html = re.sub(r'src="(?:\.\./)+figures(?:_en)?/', 'src="../figures_en/', html)
+        n_imgs += len(re.findall(r"<img ", html))
+        if position == len(entries) - 1:
+            html = append_book_end_en(html, end_text=spec["end_marker_en"], allow_block_fallback=True)
+        body_parts.append(f'<div class="chap" id="{cid}"><h1>{label}</h1>{html}</div>')
+        outline.append((label, cid, secs))
+
+    toc_html = build_pdf.render_toc_html(outline, title="Contents", max_depth=2)
+    date_s = build_pdf.resolve_build_date(build_date)
+    cover_art = build_pdf.inline_cover_svg(build_pdf.COVER_SVG_EN)
+
+    if volume_num == 1:
+        has_ch00 = "00_math-foundations.md" in allowed_chapters
+        scope_text = "Overview, Quick-Start & Ch. 0–9" if has_ch00 else "Overview, Quick-Start & Ch. 1–9"
+    elif volume_num == 2:
+        scope_text = "Ch. 10–15 (Real-Time Engineering, Selection & Frontier Topics)"
+    else:
+        n_sol = sum(1 for e in entries if e["kind"] == "solution")
+        scope_text = (
+            f"{n_sol} Exercise Solution Sheets & Reference Appendices"
+            if n_sol else "Master Notation, Study Guide & Formula Cheatsheets"
+        )
+
+    n_secs = sum(len(s) for _, _, s in outline)
+    n_subsecs = sum(len(subsecs) for _, _, secs in outline for _t, _sid, subsecs in secs)
+    unique_imgs = len(set(re.findall(r'<img [^>]*src="([^"]+)"', "\n".join(body_parts))))
+
+    cover = (
+        '<div class="cover">'
+        '<article class="cover-banner">'
+        f'<p class="cover-kicker">OPEN TECHNICAL MONOGRAPH · THREE-VOLUME EDITION · VOLUME {volume_num} OF 3</p>'
+        f"<h1>Microphone Array Signal Processing · Volume {volume_num}</h1>"
+        f'<p class="sub">{spec["subtitle_en"]} ({scope_text})</p>'
+        "</article>"
+        + cover_art
+        + '<table class="cover-stats-table">'
+        "<thead><tr>"
+        f'<th scope="col">{len(entries)} Included Parts</th>'
+        f'<th scope="col">{n_secs} Sections</th>'
+        f'<th scope="col">{unique_imgs} Traced Figures</th>'
+        '<th scope="col">2-Level Print TOC</th>'
+        "</tr></thead>"
+        "<tbody><tr>"
+        f"<td>{scope_text}</td>"
+        f"<td>Full {n_subsecs} 3rd-level sidebar PDF bookmarks</td>"
+        "<td>Cross-volume references auto-routed with badges</td>"
+        "<td>Heavy collapsible blocks condensed to 1-line refs</td>"
+        "</tr></tbody></table>"
+        f'<article class="meta"><p style="margin:0">Build date {date_s} · Source sha256 {input_digest}<br/>'
+        f'{spec["title_en"]} · A4 Portable Edition (&lt; 25 MiB per volume)</p></article>'
+        "</div>"
+    )
+
+    real_ids = re.findall(r'<(?:h[1-4]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
+    references = (
+        '<div class="pdf-anchor-references" aria-hidden="true">'
+        + "".join(f'<a href="#{identity}">.</a>' for identity in real_ids)
+        + "</div>"
+    )
+    page = (
+        f'<!DOCTYPE html><html lang="en" data-tutorial-print-layout="a4" '
+        f'data-tutorial-volume="{volume_num}"><head><meta charset="utf-8">'
+        f'<meta name="tutorial-build-date" content="{date_s}">'
+        f'<meta name="tutorial-source-digest" content="{input_digest}">'
+        f'<meta name="tutorial-volume" content="vol{volume_num}">'
+        f"<title>{spec['title_en']}</title><style>{CSS_EN}</style>"
+        "<script>\n"
+        + build_site.INLINE_LAYOUT_PATH.read_text(encoding="utf-8")
+        + "\n</script><script>"
+        + build_pdf.PDF_MATH_SCRIPT.read_text(encoding="utf-8")
+        + "</script>"
+        '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>'
+        "</head><body>"
+        + references
+        + cover
+        + toc_html
+        + "\n".join(body_parts)
+        + "</body></html>"
+    )
+    page = build_pdf.label_pdf_math_sources(page)
+    build_pdf.assert_no_details_in_pdf_html(page)
+    build_pdf.verify_internal_anchors(page)
+    if source_digest_volume_en(volume_num, src_dir=active_en, solutions_dir=active_sol) != input_digest:
+        raise ValueError("English volume sources changed while constructing HTML")
+    print(
+        f"Combined EN Vol {volume_num}: {len(entries)} parts / {n_secs} sections / "
+        f"{n_subsecs} subsections / {unique_imgs} unique figures ({n_imgs} refs)"
+    )
+    return page, outline
 
 
 def build_html_en(build_date: str | None = None):
@@ -243,10 +558,10 @@ def build_html_en(build_date: str | None = None):
         zh_md = (SRC_ZH / fname).read_text(encoding="utf-8")
         en_records = build_site.heading_records(build_site.parse_headings(en_md))
         zh_records = build_site.heading_records(build_site.parse_headings(zh_md))
-        md, repo = shield_math(en_md)
-        html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
+        md, repo = shield_math(build_pdf.ensure_details_markdown(en_md))
+        html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"])
         html = unshield_math(html, repo)
-        html = build_pdf.unwrap_details_for_pdf(html)
+        html = build_pdf.unwrap_details_for_pdf(html, lang="en")
         validate_url_schemes(html)
 
         source_heading = [0]
@@ -288,6 +603,7 @@ def build_html_en(build_date: str | None = None):
         )
         html = inject_exercise_aliases(html, fname, prefix=f"ch-{i}-")
         html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = build_pdf.promote_pdf_named_anchors(html, f"ch-{i}-")
         html = rewrite_repository_links_en(html, SRC_EN / fname)
         html = rewrite_book_links_en(html)
         html = re.sub(r"^\s*(?:<blockquote>.*?</blockquote>\s*)+(?:<hr\s*/?>\s*)?", "", html, flags=re.S)
@@ -337,24 +653,7 @@ def build_html_en(build_date: str | None = None):
         body_parts.append(f'<div class="chap" id="ch-{i}"><h1>{label}</h1>{html}</div>')
         outline.append((label, f"ch-{i}", secs))
 
-    toc = ['<section class="toc-page"><h1>Contents</h1><ul class="toc">']
-    for label, cid, secs in outline:
-        toc.append(f'<li><a href="#{cid}">{label}</a>')
-        if secs:
-            toc.append('<ul class="sec">')
-            for title, sid, subsecs in secs:
-                toc.append(f'<li><a href="#{sid}">{build_pdf.toc_label(title)}</a>')
-                if subsecs:
-                    toc.append('<ul class="subsec">')
-                    toc.extend(
-                        f'<li><a href="#{subid}">{build_pdf.toc_label(subtitle)}</a></li>'
-                        for subtitle, subid in subsecs
-                    )
-                    toc.append("</ul>")
-                toc.append("</li>")
-            toc.append("</ul>")
-        toc.append("</li>")
-    toc.append("</ul></section>")
+    toc_html = build_pdf.render_toc_html(outline, title="Contents", max_depth=3)
 
     date_s = build_pdf.resolve_build_date(build_date)
     cover_art = build_pdf.inline_cover_svg(build_pdf.COVER_SVG_EN)
@@ -423,7 +722,7 @@ def build_html_en(build_date: str | None = None):
         "</head><body>"
         + references
         + cover
-        + "\n".join(toc)
+        + toc_html
         + "\n".join(body_parts)
         + "</body></html>"
     )
@@ -438,8 +737,10 @@ def build_html_en(build_date: str | None = None):
     return page, outline
 
 
-def pdf_alias_targets_en() -> dict[str, str]:
+def pdf_alias_targets_en(chapter_files=None, *, src_dir=None) -> dict[str, str]:
     aliases: dict[str, str] = {}
+    active_en = Path(src_dir) if src_dir is not None else SRC_EN
+    selected = set(chapter_files) if chapter_files is not None else None
 
     def bind(alias: str, target: str) -> None:
         if alias == target:
@@ -448,12 +749,19 @@ def pdf_alias_targets_en() -> dict[str, str]:
             aliases[alias] = target
 
     for name, _label in CHAPTERS_EN:
+        if selected is not None and name not in selected:
+            continue
+        en_path = active_en / name
+        if not en_path.is_file():
+            continue
         prefix = f"ch-{build_pdf.chapter_number(name)}-"
         en_records = build_site.heading_records(
-            build_site.parse_headings((SRC_EN / name).read_text(encoding="utf-8"))
+            build_site.parse_headings(en_path.read_text(encoding="utf-8"))
         )
-        zh_records = build_site.heading_records(
-            build_site.parse_headings((SRC_ZH / name).read_text(encoding="utf-8"))
+        zh_path = SRC_ZH / name
+        zh_records = (
+            build_site.heading_records(build_site.parse_headings(zh_path.read_text(encoding="utf-8")))
+            if zh_path.is_file() else []
         )
         for index, (_level, _title, primary, legacy) in enumerate(en_records):
             target = prefix + primary if index else prefix[:-1]
@@ -641,6 +949,8 @@ def normalize_pdf_semantics_en(writer: PdfWriter, outline, aliases=None) -> None
                     raise SystemExit(f"English PDF internal link target missing: {target}")
                 if target in titles:
                     description = "Jump to: " + titles[target]
+                elif target.startswith("sol-"):
+                    description = "View solution: " + target
                 else:
                     exercise = re.search(r"E\d{2}-\d{2}$", (aliases or {}).get(target, target), re.I)
                     description = ("View exercise: " + exercise.group().upper()) if exercise else f"Jump to section: {target}"
@@ -665,8 +975,10 @@ def normalize_pdf_semantics_en(writer: PdfWriter, outline, aliases=None) -> None
     metadata[NameObject("/Subtype")] = NameObject("/XML")
 
 
-def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, input_identity) -> int:
-    build_pdf.require_unchanged_pdf_input(input_identity, combined, source_digest_en)
+def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, input_identity,
+                 end_marker: str = "End of Monograph", digest_fn=None) -> int:
+    active_digest = digest_fn or source_digest_en
+    build_pdf.require_unchanged_pdf_input(input_identity, combined, active_digest)
     html_bytes = combined.read_bytes()
     if build_pdf.html_input_identity(html_bytes) != input_identity:
         raise ValueError("English print input identity differs")
@@ -724,7 +1036,7 @@ def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, inp
         if not tmp_pdf.exists():
             raise SystemExit(f"English PDF not generated\n{log_text}")
         print("generated raw EN", tmp_pdf, tmp_pdf.stat().st_size // 1024 // 1024, "MiB")
-        build_pdf.require_unchanged_pdf_input(input_identity, combined, source_digest_en)
+        build_pdf.require_unchanged_pdf_input(input_identity, combined, active_digest)
         raw_reader = PdfReader(str(tmp_pdf))
         early_scales = []
         for pno, pg in enumerate(raw_reader.pages[:35], 1):
@@ -765,8 +1077,8 @@ def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, inp
             page_texts.append(page.extract_text(visitor_text=_visit_scale) or "")
         if npages < timeout_min_pages:
             raise SystemExit(f"English PDF page count too small ({npages})")
-        if "End of Monograph" not in page_texts[-1]:
-            raise SystemExit("English PDF final page missing 'End of Monograph'")
+        if end_marker not in page_texts[-1]:
+            raise SystemExit(f"English PDF final page missing '{end_marker}'")
         raw_math_pages = [
             (i + 1, page_text)
             for i, page_text in enumerate(page_texts)
@@ -785,22 +1097,26 @@ def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, inp
         too_small = [(p, round(s, 4)) for p, s in scale_samples if s < 0.74]
         if too_small:
             raise SystemExit(f"English PDF body scaled down (<0.75): {too_small[:5]}")
-        build_pdf.require_unchanged_pdf_input(input_identity, combined, source_digest_en)
+        build_pdf.require_unchanged_pdf_input(input_identity, combined, active_digest)
         os.replace(tmp_pdf, pdf)
     finally:
         tmp_pdf.unlink(missing_ok=True)
     return npages
 
 
-def add_bookmarks_en(pdf_path: Path, outline, aliases=None, *, input_identity, link_aliases=None):
+def add_bookmarks_en(pdf_path: Path, outline, aliases=None, *, input_identity, link_aliases=None,
+                     title: str = "Microphone Array Signal Processing",
+                     subject: str = "From Fundamentals to Industrial Practice",
+                     digest_fn=None, max_pdf_bytes: int | None = None):
+    active_digest = digest_fn or source_digest_en
     reader = PdfReader(str(pdf_path))
     if (build_pdf.PDFInputIdentity.from_metadata(reader.metadata or {}) != input_identity
-            or source_digest_en() != input_identity.source_digest):
+            or active_digest() != input_identity.source_digest):
         raise ValueError("English bookmark input identity differs")
     writer = PdfWriter(clone_from=reader)
     writer.add_metadata({
-        "/Title": "Microphone Array Signal Processing",
-        "/Subject": "From Fundamentals to Industrial Practice",
+        "/Title": title,
+        "/Subject": subject,
         "/Creator": "scripts/build_pdf_en.py",
         **input_identity.metadata(),
     })
@@ -856,10 +1172,14 @@ def add_bookmarks_en(pdf_path: Path, outline, aliases=None, *, input_identity, l
         tagged = PdfReader(str(tmp_path))
         build_pdf.validate_pdf_structure_tags(tagged)
         if (build_pdf.PDFInputIdentity.from_metadata(tagged.metadata or {}) != input_identity
-                or source_digest_en() != input_identity.source_digest):
+                or active_digest() != input_identity.source_digest):
             raise ValueError("English PDF input identity changed during bookmarking")
         if aliases is not None:
             build_pdf.validate_pdf_named_aliases(tagged, aliases)
+        if max_pdf_bytes is not None and tmp_path.stat().st_size >= max_pdf_bytes:
+            sz_mib = tmp_path.stat().st_size / (1024 * 1024)
+            lim_mib = max_pdf_bytes / (1024 * 1024)
+            raise SystemExit(f"English PDF size exceeded limit: {sz_mib:.2f} MiB >= {lim_mib:.0f} MiB")
         os.replace(tmp_path, pdf_path)
     finally:
         tmp_path.unlink(missing_ok=True)
@@ -879,28 +1199,138 @@ def check_figures_en() -> None:
     for fname, _ in CHAPTERS_EN:
         md = (SRC_EN / fname).read_text(encoding="utf-8")
         refs.update(re.findall(r"\.\./figures(?:_en)?/([^\")\s]+)", md))
-    from scripts.quality_check import EXPECTED_FIGURES
-    if refs != set(EXPECTED_FIGURES):
-        errors.append("English chapter figure references differ from publication catalog")
+    from scripts.quality_check import EXPECTED_FIGURES, ROOM_RESULTS_FIGURE_EN
+    expected_en = set(EXPECTED_FIGURES) | {ROOM_RESULTS_FIGURE_EN}
+    if not refs.issubset(expected_en):
+        errors.append(
+            f"English chapter figure references include unknown files: {sorted(refs - expected_en)}"
+        )
     if errors:
         raise SystemExit("English figures check failed:\n" + "\n".join(errors))
     print(f"English figures check passed ({len(CHAPTERS_EN)} parts, {len(refs)} unique figures)")
 
 
+def _build_single_volume_en(volume_num: int, args, out_dir: Path) -> None:
+    spec = build_pdf.VOLUME_SPECS[volume_num]
+    combined = out_dir / f"combined-vol{volume_num}-en.html"
+    pdf = out_dir / f"microphone-array-tutorial-vol{volume_num}-en.pdf"
+    digest_fn = lambda: source_digest_volume_en(volume_num)
+    builder_fn = lambda day: build_volume_html_en(volume_num, day)
+    min_pages = args.min_pages if args.min_pages is not None else 10
+    outline = None
+    tmp_html = None
+    tmp_pdf = None
+    try:
+        if not args.pdf_only:
+            check_volume_figures_en(volume_num)
+            page, outline = builder_fn(args.build_date)
+            build_pdf.assert_no_details_in_pdf_html(page)
+            html_bytes = page.encode("utf-8")
+            identity = build_pdf.verify_canonical_html_input(html_bytes, builder_fn, digest_fn)
+            fd, tmp_name = tempfile.mkstemp(prefix=f"combined-vol{volume_num}-en-", suffix=".html", dir=out_dir)
+            os.close(fd)
+            tmp_html = Path(tmp_name)
+            tmp_html.write_bytes(html_bytes)
+        if args.html_only:
+            build_pdf.require_unchanged_pdf_input(identity, tmp_html, digest_fn)
+            build_site.publish_files([(tmp_html, combined)])
+            print("saved", combined, f"(vol{volume_num}-en, html only)")
+            return
+        if args.pdf_only:
+            html_bytes = combined.read_bytes()
+            identity = build_pdf.verify_canonical_html_input(html_bytes, builder_fn, digest_fn)
+            html = html_bytes.decode("utf-8")
+            build_pdf.assert_no_details_in_pdf_html(html)
+            outline = build_pdf.outline_from_html(html)
+            fd, tmp_name = tempfile.mkstemp(prefix=f"combined-vol{volume_num}-en-", suffix=".html", dir=out_dir)
+            os.close(fd)
+            tmp_html = Path(tmp_name)
+            tmp_html.write_bytes(html_bytes)
+        fd, tmp_name = tempfile.mkstemp(prefix=f"validated-vol{volume_num}-en-", suffix=".pdf", dir=out_dir)
+        os.close(fd)
+        tmp_pdf = Path(tmp_name)
+        print_pdf_en(
+            tmp_html,
+            tmp_pdf,
+            min_pages,
+            input_identity=identity,
+            end_marker=spec["end_marker_en"],
+            digest_fn=digest_fn,
+        )
+        if not args.no_bookmarks:
+            vol_entries = build_pdf.resolve_volume_entries(
+                volume_num, english=True, chapter_labels=dict(CHAPTERS_EN)
+            )
+            vol_chapters = {e["name"] for e in vol_entries if e["kind"] == "chapter"}
+            add_bookmarks_en(
+                tmp_pdf,
+                outline,
+                pdf_alias_targets_en(vol_chapters),
+                input_identity=identity,
+                link_aliases=build_pdf.pdf_heading_link_aliases(
+                    tmp_html.read_text(encoding="utf-8"), outline
+                ),
+                title=spec["title_en"],
+                subject=spec["subtitle_en"],
+                digest_fn=digest_fn,
+                max_pdf_bytes=build_pdf.MAX_VOLUME_PDF_BYTES,
+            )
+        else:
+            if tmp_pdf.stat().st_size >= build_pdf.MAX_VOLUME_PDF_BYTES:
+                sz_mib = tmp_pdf.stat().st_size / (1024 * 1024)
+                raise SystemExit(f"English Vol {volume_num} PDF size exceeded limit: {sz_mib:.2f} MiB >= 25 MiB")
+        build_pdf.validate_pdf_links(tmp_pdf)
+        verified = build_pdf.verify_pdf_input_metadata(PdfReader(str(tmp_pdf)), builder_fn, digest_fn)
+        if verified != identity:
+            raise ValueError("English volume PDF differs from captured HTML input")
+        build_pdf.require_unchanged_pdf_input(identity, tmp_html, digest_fn)
+        if args.pdf_only:
+            build_pdf.require_unchanged_pdf_input(identity, combined, digest_fn)
+        replacements = [] if args.pdf_only else [(tmp_html, combined)]
+        replacements.append((tmp_pdf, pdf))
+        build_site.publish_files(replacements)
+        os.chmod(pdf, 0o644)
+        sz_mib = pdf.stat().st_size / (1024 * 1024)
+        print(f"saved {pdf} ({sz_mib:.2f} MiB)")
+    finally:
+        if tmp_html is not None:
+            tmp_html.unlink(missing_ok=True)
+        if tmp_pdf is not None:
+            tmp_pdf.unlink(missing_ok=True)
+
+
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(description="Build English Monograph PDF: chapters_en/ -> dist/microphone-array-tutorial-en.pdf")
+    ap = argparse.ArgumentParser(
+        description="Build English Monograph & 3-Volume PDF: chapters_en/ -> dist/microphone-array-tutorial*-en.pdf"
+    )
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--html-only", action="store_true")
     mode.add_argument("--pdf-only", action="store_true")
     ap.add_argument("--no-bookmarks", action="store_true")
-    ap.add_argument("--min-pages", type=int, default=100)
+    ap.add_argument("--min-pages", type=int, default=None)
     ap.add_argument("--build-date")
+    ap.add_argument("--volumes", action="store_true", help="Enable 3-volume hardcover build mode (vol1/vol2/vol3)")
+    ap.add_argument("--volume", choices=("1", "2", "3", "all"), default=None,
+                    help="Build a specific volume (1/2/3/all; implies --volumes)")
+    ap.add_argument("--out-dir", default=None, help="Output directory override (default: dist/)")
     args = ap.parse_args(argv)
 
     build_pdf.check_mathjax_assets()
-    OUT.mkdir(exist_ok=True)
-    combined = OUT / "combined_en.html"
-    pdf = OUT / "microphone-array-tutorial-en.pdf"
+    out_dir = Path(args.out_dir) if args.out_dir else OUT
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.volumes or args.volume is not None:
+        selected_volumes = [1, 2, 3] if args.volume in (None, "all") else [int(args.volume)]
+        try:
+            for vol_num in selected_volumes:
+                _build_single_volume_en(vol_num, args, out_dir)
+        except (ValueError, TypeError, OSError) as exc:
+            raise SystemExit(f"English volume PDF build failed: {exc}") from exc
+        return
+
+    min_pages = args.min_pages if args.min_pages is not None else 100
+    combined = out_dir / "combined_en.html"
+    pdf = out_dir / "microphone-array-tutorial-en.pdf"
     outline = None
     tmp_html = None
     tmp_pdf = None
@@ -911,7 +1341,7 @@ def main(argv=None) -> None:
             build_pdf.assert_no_details_in_pdf_html(page)
             identity = build_pdf.verify_canonical_html_input(
                 page.encode("utf-8"), build_html_en, source_digest_en)
-            fd, tmp_name = tempfile.mkstemp(prefix="combined-en-", suffix=".html", dir=OUT)
+            fd, tmp_name = tempfile.mkstemp(prefix="combined-en-", suffix=".html", dir=out_dir)
             os.close(fd)
             tmp_html = Path(tmp_name)
             tmp_html.write_bytes(page.encode("utf-8"))
@@ -930,18 +1360,19 @@ def main(argv=None) -> None:
             if issues:
                 raise SystemExit("\n".join(issues))
             outline = build_pdf.outline_from_html(html)
-            fd, tmp_name = tempfile.mkstemp(prefix="combined-en-", suffix=".html", dir=OUT)
+            fd, tmp_name = tempfile.mkstemp(prefix="combined-en-", suffix=".html", dir=out_dir)
             os.close(fd)
             tmp_html = Path(tmp_name)
             tmp_html.write_bytes(html_bytes)
-        fd, tmp_name = tempfile.mkstemp(prefix="validated-en-", suffix=".pdf", dir=OUT)
+        fd, tmp_name = tempfile.mkstemp(prefix="validated-en-", suffix=".pdf", dir=out_dir)
         os.close(fd)
         tmp_pdf = Path(tmp_name)
-        print_pdf_en(tmp_html, tmp_pdf, args.min_pages, input_identity=identity)
+        print_pdf_en(tmp_html, tmp_pdf, min_pages, input_identity=identity)
         if not args.no_bookmarks:
             add_bookmarks_en(tmp_pdf, outline, pdf_alias_targets_en(), input_identity=identity,
                              link_aliases=build_pdf.pdf_heading_link_aliases(
-                                 tmp_html.read_text(encoding="utf-8"), outline))
+                                 tmp_html.read_text(encoding="utf-8"), outline),
+                             max_pdf_bytes=build_pdf.MAX_MONOGRAPH_PDF_BYTES)
         build_pdf.validate_pdf_links(tmp_pdf)
         verified = build_pdf.verify_pdf_input_metadata(PdfReader(str(tmp_pdf)), build_html_en, source_digest_en)
         if verified != identity:

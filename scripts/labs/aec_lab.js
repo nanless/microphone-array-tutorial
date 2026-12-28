@@ -285,13 +285,14 @@
     let delayOffset = Math.round(Number(p.delayOffset !== undefined ? p.delayOffset : 0));
     if (delayOffset < -20) delayOffset = -20;
     if (delayOffset > 20) delayOffset = 20;
-    return { algo, mu, filterLen, dtdEnabled, clipEnabled, clipStrength, delayOffset };
+    const pbfdafNoDiscard = Boolean(p.pbfdafNoDiscard);
+    return { algo, mu, filterLen, dtdEnabled, clipEnabled, clipStrength, delayOffset, pbfdafNoDiscard };
   }
 
-  // 主仿真核：严格因果 NLMS/IPNLMS + 无死锁 Benesty NCC/能量比因果 DTD
+  // 主仿真核：严格因果 NLMS/IPNLMS + 无死锁 Benesty NCC/能量比因果 DTD（支持 PBFDAF 循环混叠破坏演示）
   function runAecSimulation(rawParams) {
     const params = normalizeParams(rawParams);
-    const { algo, mu, filterLen, dtdEnabled, clipEnabled, clipStrength, delayOffset } = params;
+    const { algo, mu, filterLen, dtdEnabled, clipEnabled, clipStrength, delayOffset, pbfdafNoDiscard } = params;
     const xRefRaw = BASE_ASSETS.farEnd;
     const sNear = BASE_ASSETS.nearEnd;
     const vNoise = BASE_ASSETS.micNoise;
@@ -387,11 +388,23 @@
     let frozenInDt = 0;
     let frozenTotal = 0;
 
+    const blockB = 64;
     for (let n = 0; n < N_SAMPLES; n++) {
-      for (let l = filterLen - 1; l > 0; l--) {
-        xBuf[l] = xBuf[l - 1];
+      if (pbfdafNoDiscard) {
+        // PBFDAF 重叠保留法“忘记丢前半块”等价于 B 点块内循环卷积（块尾未来样本折返污染块首）
+        const blkStart = Math.floor(n / blockB) * blockB;
+        const posInBlk = n - blkStart;
+        for (let l = 0; l < filterLen; l++) {
+          const wrapped = ((posInBlk - l) % blockB + blockB) % blockB;
+          const idx = blkStart + wrapped;
+          xBuf[l] = idx < N_SAMPLES ? xFeed[idx] : 0.0;
+        }
+      } else {
+        for (let l = filterLen - 1; l > 0; l--) {
+          xBuf[l] = xBuf[l - 1];
+        }
+        xBuf[0] = xFeed[n];
       }
-      xBuf[0] = xFeed[n];
 
       let pred = 0.0;
       let xEnergy = 0.0;
@@ -563,7 +576,9 @@
     const dtFreezePct = clamp((frozenInDt / Math.max(1, DT_END - DT_START)) * 100.0, 0.0, 100.0);
 
     let diagCode = "healthy";
-    if (delayOffset < -8) {
+    if (pbfdafNoDiscard) {
+      diagCode = "circular_aliasing";
+    } else if (delayOffset < -8) {
       diagCode = "noncausal";
     } else if (effectiveClip >= 0.25) {
       diagCode = "nonlinear_clip";
@@ -614,7 +629,8 @@
         { id: "normal", label: "正常单讲 + 双讲冻结" },
         { id: "no_dtd", label: "关闭 DTD：双讲权重发散" },
         { id: "clip", label: "功放削波：ERLE 触顶失效" },
-        { id: "noncausal", label: "参考延迟错位：非因果截断" }
+        { id: "noncausal", label: "参考延迟错位：非因果截断" },
+        { id: "pbfdaf_wrap", label: "破坏演示：PBFDAF 忘记丢前半块" }
       ],
       algoLabel: "自适应算法",
       algoNlms: "NLMS（均匀步长）",
@@ -630,12 +646,15 @@
       dtdOn: "开启冻结",
       dtdOff: "关闭冻结",
       clipLabel: "功放软削波（tanh 非线性）",
+      pbfdafBugLabel: "PBFDAF 破坏开关（循环混叠）",
+      pbfdafBugOn: "忘记丢前半块（开启污染）",
+      pbfdafBugOff: "正常丢前半块（线性卷积）",
       audioSection: "音频 A/B 实时试听（同增益 16-bit WAV，切换保持播放进度）",
       tracks: [
-        { id: "farEnd", label: "远端参考 x[n]" },
-        { id: "nearEnd", label: "近端干净参考 s[n]" },
-        { id: "mic", label: "麦克风混合 d[n]" },
-        { id: "residual", label: "AEC 输出残差 e[n]" }
+        { id: "farEnd", label: "远端播放参考 x[n]" },
+        { id: "nearEnd", label: "近端干净人声 s[n]" },
+        { id: "mic", label: "麦克风混合拾音 d[n]" },
+        { id: "residual", label: "消回声输出 e[n]" }
       ],
       audioTip: "提示：请先调低音量。对比「麦克风混合」与「AEC 输出残差」，在 1.0～2.1 s 双讲段重点留意近端清亮语音是否清晰保留。",
       metricPre: "双讲前稳态 ERLE",
@@ -676,6 +695,7 @@
         dt_diverge: "双讲发散：关闭 DTD 后，近端语音被自适应算法误当成误差去拟合，权重剧烈偏离真实路径，双讲期真实回声抑制崩塌且双讲结束后出现残余回声爆发。",
         nonlinear_clip: "功放非线性触顶：扬声器 tanh 软削顶产生了参考信号中不存在的奇次谐波，线性 FIR 滤波器再怎么调步长，ERLE 也会在低位触顶失效。",
         noncausal: "非因果截断：参考信号滞后 20 样本，真实直达回声主峰落入 ℓ < 0 的未来区。因果 FIR 滤波器只能拟合残余拖尾，主峰完全无法消除。",
+        circular_aliasing: "PBFDAF 循环混叠污染：频域分块重叠保留法（Overlap-Save）若忘记丢弃受循环卷积污染的前半块，块尾部的信号会周期性折返混入块首（B=64 样本）。线性回声估计被循环折返破坏，ERLE 暴跌，试听输出会出现明显块边界杂音。",
         under_modeled: "滤波长度偏短：当前抽头数 L 未能覆盖真实回声路径的延迟尾部，未被建模的反射能量直接构成 ERLE 天花板。",
         high_mu: "步长偏激进：μ 接近上限虽可加快初期下降，但稳态失调增大且在噪声下更易抖动，建议调回 0.40～0.80 区间。"
       }
@@ -691,7 +711,8 @@
         { id: "normal", label: "Single-Talk + DTD Freeze" },
         { id: "no_dtd", label: "DTD Off: Weight Divergence" },
         { id: "clip", label: "Amp Clipping: ERLE Ceiling" },
-        { id: "noncausal", label: "Delay Offset: Non-Causal Cut" }
+        { id: "noncausal", label: "Delay Offset: Non-Causal Cut" },
+        { id: "pbfdaf_wrap", label: "Breakage: PBFDAF Circular Aliasing" }
       ],
       algoLabel: "Adaptive Algorithm",
       algoNlms: "NLMS (Uniform Step)",
@@ -707,12 +728,15 @@
       dtdOn: "Freeze On",
       dtdOff: "Freeze Off",
       clipLabel: "Amplifier Soft Clipping (tanh)",
+      pbfdafBugLabel: "PBFDAF Bug (Circular Aliasing)",
+      pbfdafBugOn: "Skip Half-Block Discard (Corrupt)",
+      pbfdafBugOff: "Discard Half-Block (Linear Conv)",
       audioSection: "Real-Time A/B Audio (Shared-Gain 16-bit WAV, Preserves Playback Time)",
       tracks: [
-        { id: "farEnd", label: "Far-End Ref x[n]" },
-        { id: "nearEnd", label: "Clean Near-End s[n]" },
-        { id: "mic", label: "Mic Mix d[n]" },
-        { id: "residual", label: "AEC Residual e[n]" }
+        { id: "farEnd", label: "Far-End Playback x[n]" },
+        { id: "nearEnd", label: "Clean Near-End Voice s[n]" },
+        { id: "mic", label: "Mic Mix (Echo+Voice) d[n]" },
+        { id: "residual", label: "Echo-Cancelled Output e[n]" }
       ],
       audioTip: "Tip: lower your volume first. Switch between Mic Mix and AEC Residual during 1.0–2.1 s to hear near-end speech preservation.",
       metricPre: "Pre-DT Steady ERLE",
@@ -753,6 +777,7 @@
         dt_diverge: "Double-talk divergence: with DTD disabled, near-end speech corrupts the adaptive weights, collapsing echo suppression and causing bursts after double-talk.",
         nonlinear_clip: "Nonlinear clipping ceiling: speaker tanh saturation creates odd harmonics absent from the linear reference, capping linear FIR ERLE.",
         noncausal: "Non-causal truncation: a -20 sample reference lag pushes the direct echo peak into ℓ < 0, where a causal FIR filter cannot predict it.",
+        circular_aliasing: "PBFDAF circular aliasing: forgetting to discard the circular-convolution half-block in overlap-save wraps block-tail samples back into the block start (B=64), collapsing ERLE and injecting audible block-rate artifacts.",
         under_modeled: "Insufficient filter length: L does not span the delayed reflection tail, leaving unmodeled echo energy as an ERLE ceiling.",
         high_mu: "Aggressive step size: high μ increases steady-state misadjustment and sensitivity to noise. Consider 0.40–0.80."
       }
@@ -760,19 +785,21 @@
   };
 
   const PRESETS = {
-    normal:    { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: 0 },
-    no_dtd:    { algo: "nlms",   mu: 0.85, filterLen: 64, dtdEnabled: false, clipEnabled: false, clipStrength: 0.75, delayOffset: 0 },
-    clip:      { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: true,  clipStrength: 0.85, delayOffset: 0 },
-    noncausal: { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: -20 }
+    normal:      { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: 0,   pbfdafNoDiscard: false },
+    no_dtd:      { algo: "nlms",   mu: 0.85, filterLen: 64, dtdEnabled: false, clipEnabled: false, clipStrength: 0.75, delayOffset: 0,   pbfdafNoDiscard: false },
+    clip:        { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: true,  clipStrength: 0.85, delayOffset: 0,   pbfdafNoDiscard: false },
+    noncausal:   { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: -20, pbfdafNoDiscard: false },
+    pbfdaf_wrap: { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: 0,   pbfdafNoDiscard: true  }
   };
 
   const PARAM_SCHEMA = {
-    algo:  { type: "string",  default: "ipnlms", options: ["ipnlms", "nlms"] },
-    mu:    { type: "number",  default: 0.65, min: 0.05, max: 1.20 },
-    L:     { type: "number",  default: 64,   min: 32,   max: 128, integer: true },
-    dtd:   { type: "boolean", default: true },
-    clip:  { type: "number",  default: 0,    min: 0,    max: 1.00 },
-    delay: { type: "number",  default: 0,    min: -20,  max: 20,  integer: true }
+    algo:      { type: "string",  default: "ipnlms", options: ["ipnlms", "nlms"] },
+    mu:        { type: "number",  default: 0.65, min: 0.05, max: 1.20 },
+    L:         { type: "number",  default: 64,   min: 32,   max: 128, integer: true },
+    dtd:       { type: "boolean", default: true },
+    clip:      { type: "number",  default: 0,    min: 0,    max: 1.00 },
+    delay:     { type: "number",  default: 0,    min: -20,  max: 20,  integer: true },
+    noDiscard: { type: "boolean", default: false }
   };
 
   // ---------- 4. 作用域化 CSS 注入 ----------
@@ -1404,6 +1431,7 @@
         }
       }
       if (qs.has("delay")) state.delayOffset = Math.round(clamp(Number(qs.get("delay")), -20, 20));
+      if (qs.has("noDiscard")) state.pbfdafNoDiscard = qs.get("noDiscard") === "1" || qs.get("noDiscard") === "true";
     }
 
     function detectPreset(st) {
@@ -1418,7 +1446,8 @@
           st.dtdEnabled === p.dtdEnabled &&
           st.clipEnabled === p.clipEnabled &&
           (!st.clipEnabled || Math.abs(st.clipStrength - p.clipStrength) < 1e-3) &&
-          st.delayOffset === p.delayOffset
+          st.delayOffset === p.delayOffset &&
+          Boolean(st.pbfdafNoDiscard) === Boolean(p.pbfdafNoDiscard)
         ) {
           return id;
         }
@@ -1448,6 +1477,7 @@
           url.searchParams.set("dtd", state.dtdEnabled ? "1" : "0");
           url.searchParams.set("clip", state.clipEnabled ? state.clipStrength.toFixed(2) : "0");
           url.searchParams.set("delay", String(state.delayOffset));
+          url.searchParams.set("noDiscard", state.pbfdafNoDiscard ? "1" : "0");
           history.replaceState(null, "", url.toString());
         } catch (_) {}
       }
@@ -1479,7 +1509,8 @@
               L: state.filterLen,
               dtd: state.dtdEnabled,
               clip: state.clipEnabled ? state.clipStrength : 0,
-              delay: state.delayOffset
+              delay: state.delayOffset,
+              noDiscard: Boolean(state.pbfdafNoDiscard)
             }, PARAM_SCHEMA);
           }
         }
@@ -1487,7 +1518,7 @@
       bodyContainer = shell.body;
     }
 
-    let labRoot, elAlgo, elMu, elLen, elDelay, elDtd, elDtdText, elClip, elClipStr, elAudio, cvErle, cvTaps, cvWave;
+    let labRoot, elAlgo, elMu, elLen, elDelay, elDtd, elDtdText, elClip, elClipStr, elPbfdafBug, elPbfdafBugText, elAudio, cvErle, cvTaps, cvWave;
     let rafId = 0;
 
     function q(sel) { return labRoot.querySelector(sel); }
@@ -1549,6 +1580,10 @@
       elClipStr.value = state.clipStrength.toFixed(2);
       elClipStr.disabled = !state.clipEnabled;
       q('[data-out="clipStrength"]').textContent = state.clipEnabled ? (Math.round(state.clipStrength * 100) + "%") : (lang === "en" ? "Off" : "关闭");
+      if (elPbfdafBug) {
+        elPbfdafBug.checked = Boolean(state.pbfdafNoDiscard);
+        elPbfdafBugText.textContent = state.pbfdafNoDiscard ? t.pbfdafBugOn : t.pbfdafBugOff;
+      }
     }
 
     function updatePresetHighlight() {
@@ -1693,6 +1728,16 @@
                   <input type="range" data-ctrl="clipStrength" min="0.10" max="1.00" step="0.05" style="flex:1;min-width:110px;">
                 </div>
               </div>
+
+              <div class="aec-ctrl" style="grid-column:1 / -1;">
+                <div class="aec-ctrl-head"><span>${escHtml(t.pbfdafBugLabel)}</span></div>
+                <div class="aec-toggle-row">
+                  <label class="aec-check">
+                    <input type="checkbox" data-ctrl="pbfdafNoDiscard">
+                    <span data-pbfdaf-text></span>
+                  </label>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -1747,6 +1792,8 @@
       elDtdText = q("[data-dtd-text]");
       elClip = q('[data-ctrl="clipEnabled"]');
       elClipStr = q('[data-ctrl="clipStrength"]');
+      elPbfdafBug = q('[data-ctrl="pbfdafNoDiscard"]');
+      elPbfdafBugText = q("[data-pbfdaf-text]");
       elAudio = q("[data-audio]");
       cvErle = q('[data-canvas="erle"]');
       cvTaps = q('[data-canvas="taps"]');
@@ -1775,6 +1822,9 @@
       elDtd.addEventListener("change", () => { state.dtdEnabled = elDtd.checked; onManualEdit(); });
       elClip.addEventListener("change", () => { state.clipEnabled = elClip.checked; onManualEdit(); });
       elClipStr.addEventListener("input", () => { state.clipStrength = Number(elClipStr.value); onManualEdit(); });
+      if (elPbfdafBug) {
+        elPbfdafBug.addEventListener("change", () => { state.pbfdafNoDiscard = elPbfdafBug.checked; onManualEdit(); });
+      }
 
       qAll("[data-track]").forEach((btn) => {
         btn.addEventListener("click", () => {

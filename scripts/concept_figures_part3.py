@@ -647,7 +647,18 @@ def fig117_zplane_polyphase_geometry() -> plt.Figure:
     )
     ax_a.axhline(0.0, color="#6A737C", lw=0.9, zorder=1)
     ax_a.axvline(0.0, color="#6A737C", lw=0.9, zorder=1)
-    ax_a.text(-0.34, 0.24, "稳定域\n" + r"$|z|<1$", ha="center", va="center", fontsize=9.5, color=C_GREEN, linespacing=1.12, zorder=3)
+    ax_a.text(
+        -0.42,
+        0.26,
+        "稳定域\n" + r"$|z|<1$",
+        ha="center",
+        va="center",
+        fontsize=9.5,
+        color=C_GREEN,
+        linespacing=1.12,
+        bbox=dict(boxstyle="round,pad=0.14", fc=C_LIGHT_GREEN, ec="none", alpha=0.92),
+        zorder=4,
+    )
 
     # 1) Stable conjugate poles inside unit circle (r=0.68, +-50 deg)
     r_p, th_p = 0.68, math.radians(50.0)
@@ -751,12 +762,13 @@ def fig117_zplane_polyphase_geometry() -> plt.Figure:
     ax_a.annotate(
         "共轭倒数镜像根\n" + r"$z_n$ 与 $1/z_n^*$",
         xy=(rx2 + 0.08, ry2 - 0.02),
-        xytext=(-0.12, -1.62),
+        xytext=(0.16, -1.58),
         fontsize=9.5,
         color=C_PURPLE,
         ha="left",
         va="center",
         linespacing=1.14,
+        bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="none", alpha=0.92),
         arrowprops=dict(arrowstyle="-|>", color=C_PURPLE, lw=1.15, shrinkA=2, shrinkB=4),
         zorder=7,
     )
@@ -1393,8 +1405,8 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
     ax_b.add_patch(
         Circle((0, 0), 1.0, facecolor="#F5F8FB", edgecolor="#9AA9B8", lw=1.35, zorder=1)
     )
-    ax_b.plot([-1.20, 1.25], [0.0, 0.0], color=C_GRID, lw=0.85, zorder=1)
-    ax_b.plot([0.0, 0.0], [-1.18, 1.22], color=C_GRID, lw=0.85, zorder=1)
+    ax_b.plot([-1.06, 1.06], [0.0, 0.0], color=C_GRID, lw=0.85, zorder=1)
+    ax_b.plot([0.0, 0.0], [-1.06, 1.06], color=C_GRID, lw=0.85, zorder=1)
 
     th0 = math.radians(14.0)
     th1 = math.radians(84.0)  # Omega = 70 deg -> visible chord dip + unmistakable long arc 110 deg
@@ -1451,9 +1463,21 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
     ax_b.scatter([q1[0]], [q1[1]], s=54, color=C_GREEN, edgecolor="white", lw=0.9, zorder=7)
     ax_b.scatter([q1_neg[0]], [q1_neg[1]], s=54, color=C_RED, edgecolor="white", lw=0.9, zorder=7)
 
-    ax_b.text(q0[0] + 0.10, q0[1] + 0.04, r"$\mathbf{q}_0$", fontsize=10.4, color=C_BLUE, fontweight="semibold", ha="left", va="center")
-    ax_b.text(q1[0] + 0.02, q1[1] + 0.14, r"$\mathbf{q}_1$", fontsize=10.4, color=C_GREEN, fontweight="semibold", ha="center", va="bottom")
-    ax_b.text(q1_neg[0] - 0.10, q1_neg[1] - 0.08, r"$-\mathbf{q}_1$", fontsize=10.4, color=C_RED, fontweight="semibold", ha="right", va="top")
+    ax_b.text(
+        q0[0] + 0.12, q0[1] + 0.04, r"$\mathbf{q}_0$",
+        fontsize=10.4, color=C_BLUE, fontweight="semibold", ha="left", va="center",
+        bbox=dict(boxstyle="round,pad=0.10", fc=C_BG, ec="none", alpha=0.92), zorder=8,
+    )
+    ax_b.text(
+        q1[0] + 0.08, q1[1] + 0.14, r"$\mathbf{q}_1$",
+        fontsize=10.4, color=C_GREEN, fontweight="semibold", ha="center", va="bottom",
+        bbox=dict(boxstyle="round,pad=0.10", fc=C_BG, ec="none", alpha=0.92), zorder=8,
+    )
+    ax_b.text(
+        q1_neg[0] - 0.12, q1_neg[1] - 0.08, r"$-\mathbf{q}_1$",
+        fontsize=10.4, color=C_RED, fontweight="semibold", ha="right", va="top",
+        bbox=dict(boxstyle="round,pad=0.10", fc=C_BG, ec="none", alpha=0.92), zorder=8,
+    )
 
     # Clean non-overlapping callouts
     ax_b.annotate(
@@ -3096,7 +3120,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
     ax1.set_xlabel(r"横向坐标 $x = r\sin\theta\ (\mathrm{m})$")
     ax1.set_ylabel(r"纵向坐标 $y = r\cos\theta\ (\mathrm{m})$")
     ax1.set_title("(a) 极坐标非线性变换：EKF 偏差 vs UKF", fontsize=FS_TITLE, pad=8)
-    ax1.legend(loc="lower center", ncol=2, frameon=True, fontsize=8.4, columnspacing=0.75, handletextpad=0.45)
+    ax1.legend(loc="lower center", ncol=2, frameon=True, fontsize=8.6, columnspacing=0.75, handletextpad=0.45)
     _style_axes(ax1, grid=True)
 
     # ---- Panel (b): IMM 4-stage interactive mixing closed loop ----
@@ -3459,7 +3483,7 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
     ang_b = np.radians(130.0)
     bx, by = np.cos(ang_b), np.sin(ang_b)
     ax2.annotate(
-        r"菲涅耳尺度 $r_F = 2D^2/\lambda$" + "\n" + r"（边缘程差约 $\lambda/16$）",
+        r"夫琅禾费边界 $r_F = 2D^2/\lambda$" + "\n" + r"（边缘程差约 $\lambda/16$）",
         xy=(bx, by),
         xytext=(-1.08, 1.24),
         fontsize=9.5,

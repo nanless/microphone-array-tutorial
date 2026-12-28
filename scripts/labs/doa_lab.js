@@ -24,7 +24,9 @@
     coherent: { type: "boolean", default: false },
     snr: { type: "number", default: 18, min: -10, max: 30 },
     m: { type: "number", default: 6, min: 2, max: 8, integer: true },
-    kHat: { type: "number", default: 1, min: 1, max: 4, integer: true }
+    kHat: { type: "number", default: 1, min: 1, max: 4, integer: true },
+    f0: { type: "number", default: 3000, min: 1000, max: 6000, integer: true },
+    dCm: { type: "number", default: 4.5, min: 2.0, max: 12.0 }
   };
 
   const PRESETS = [
@@ -32,25 +34,31 @@
       id: "single",
       labelZh: "单源精确定位",
       labelEn: "Single-Source Precision",
-      values: { theta1: -25, s2On: false, theta2: 28, coherent: false, snr: 18, m: 6, kHat: 1 }
+      values: { theta1: -25, s2On: false, theta2: 28, coherent: false, snr: 18, m: 6, kHat: 1, f0: 3000, dCm: 4.5 }
     },
     {
       id: "superres",
       labelZh: "近距双源超分辨",
       labelEn: "Close-Pair Super-Resolution",
-      values: { theta1: -8, s2On: true, theta2: 8, coherent: false, snr: 20, m: 6, kHat: 2 }
+      values: { theta1: -8, s2On: true, theta2: 8, coherent: false, snr: 20, m: 6, kHat: 2, f0: 3000, dCm: 4.5 }
     },
     {
       id: "coherent",
       labelZh: "相干反射致 MUSIC 坍缩",
       labelEn: "Coherent Reflection Collapse",
-      values: { theta1: -24, s2On: true, theta2: 32, coherent: true, snr: 20, m: 6, kHat: 2 }
+      values: { theta1: -24, s2On: true, theta2: 32, coherent: true, snr: 20, m: 6, kHat: 2, f0: 3000, dCm: 4.5 }
     },
     {
       id: "wrongk",
       labelZh: "错估源数 K",
       labelEn: "Mismatched Source Count K",
-      values: { theta1: -28, s2On: true, theta2: 24, coherent: false, snr: 18, m: 6, kHat: 1 }
+      values: { theta1: -28, s2On: true, theta2: 24, coherent: false, snr: 18, m: 6, kHat: 1, f0: 3000, dCm: 4.5 }
+    },
+    {
+      id: "aliasing",
+      labelZh: "空间混叠栅瓣警报：d > λ/2",
+      labelEn: "Spatial Aliasing Grating Lobes (d > λ/2)",
+      values: { theta1: -25, s2On: false, theta2: 28, coherent: false, snr: 20, m: 6, kHat: 1, f0: 4500, dCm: 9.0 }
     }
   ];
 
@@ -294,10 +302,12 @@
 
   function computeNarrowbandSubspace(state, positions) {
     const M = state.m;
+    const f0 = Number.isFinite(state.f0) ? state.f0 : F0;
+    const spacingM = Number.isFinite(state.dCm) ? (state.dCm / 100.0) : SPACING_M;
     const az1 = (state.theta1 * Math.PI) / 180;
-    const a1 = DSP.steeringVector(positions, F0, az1, { refIndex: 0 });
+    const a1 = DSP.steeringVector(positions, f0, az1, { refIndex: 0 });
     const az2 = (state.theta2 * Math.PI) / 180;
-    const a2 = state.s2On ? DSP.steeringVector(positions, F0, az2, { refIndex: 0 }) : null;
+    const a2 = state.s2On ? DSP.steeringVector(positions, f0, az2, { refIndex: 0 }) : null;
 
     const noiseVar = Math.pow(10, -state.snr / 10);
     const noiseStd = Math.sqrt(noiseVar * 0.5);
@@ -381,7 +391,7 @@
     let maxMusic = 1e-15;
 
     for (let idx = 0; idx < nAng; idx++) {
-      const sv = DSP.steeringVector(positions, F0, SCAN_RAD[idx], { refIndex: 0 });
+      const sv = DSP.steeringVector(positions, f0, SCAN_RAD[idx], { refIndex: 0 });
       const ar = sv.re;
       const ai = sv.im;
 
@@ -423,11 +433,31 @@
       if (absMusicDb > musicMaxDb) musicMaxDb = absMusicDb;
     }
 
-    const bartPeaks = findPeaks(SCAN_DEGREES, bartlettDb, state.s2On ? 2 : 1, 6, 12);
-    const musicPeaks = findPeaks(SCAN_DEGREES, musicDb, Math.max(kEff, state.s2On ? 2 : 1), 5, 18);
+    const lambda = DSP.SPEED_OF_SOUND / f0;
+    const dOverLambda = spacingM / lambda;
+    const gratingLobes = [];
+    if (dOverLambda > 0.5) {
+      const srcAngles = state.s2On ? [state.theta1, state.theta2] : [state.theta1];
+      for (let si = 0; si < srcAngles.length; si++) {
+        const sVal = Math.sin((srcAngles[si] * Math.PI) / 180);
+        for (let k = -4; k <= 4; k++) {
+          if (k === 0) continue;
+          const glSin = sVal + (k * lambda) / spacingM;
+          if (glSin >= -0.985 && glSin <= 0.985) {
+            const glDeg = (Math.asin(glSin) * 180) / Math.PI;
+            if (glDeg >= ANGLE_MIN && glDeg <= ANGLE_MAX) {
+              gratingLobes.push(glDeg);
+            }
+          }
+        }
+      }
+    }
 
-    const lambda = DSP.SPEED_OF_SOUND / F0;
-    const rayleighDeg = (0.89 * lambda / (M * SPACING_M)) * (180 / Math.PI);
+    const peakCap = (state.s2On ? 2 : 1) + gratingLobes.length;
+    const bartPeaks = findPeaks(SCAN_DEGREES, bartlettDb, peakCap, 6, 12);
+    const musicPeaks = findPeaks(SCAN_DEGREES, musicDb, Math.max(kEff, peakCap), 5, 18);
+
+    const rayleighDeg = (0.89 * lambda / (M * spacingM)) * (180 / Math.PI);
 
     return {
       eigenvalues: eig.values,
@@ -439,7 +469,12 @@
       musicSpanDb: musicMaxDb - musicMinDb,
       bartPeaks: bartPeaks,
       musicPeaks: musicPeaks,
-      rayleighDeg: rayleighDeg
+      rayleighDeg: rayleighDeg,
+      f0: f0,
+      spacingM: spacingM,
+      lambda: lambda,
+      dOverLambda: dOverLambda,
+      gratingLobes: gratingLobes
     };
   }
 
@@ -751,11 +786,12 @@
     ctx.font = "11px system-ui, -apple-system, 'PingFang SC', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
-    const aperCm = UI.fmt((M - 1) * SPACING_M * 100, 1);
+    const dCmVal = Number.isFinite(state.dCm) ? state.dCm : (SPACING_M * 100);
+    const aperCm = UI.fmt((M - 1) * dCmVal, 1);
     ctx.fillText(
       UI.pick(
-        "均匀线阵 M=" + M + "（间距 4.5 cm，总孔径 " + aperCm + " cm）· 可直接拖拽圆点改变来波方位",
-        "ULA M=" + M + " (4.5 cm spacing, aperture " + aperCm + " cm) · Drag source dots directly"
+        "均匀线阵 M=" + M + "（间距 " + UI.fmt(dCmVal, 1) + " cm，总孔径 " + aperCm + " cm）· 可直接拖拽圆点改变来波方位",
+        "ULA M=" + M + " (" + UI.fmt(dCmVal, 1) + " cm spacing, aperture " + aperCm + " cm) · Drag source dots directly"
       ),
       cx,
       h - 4
@@ -809,6 +845,21 @@
         color: markers[i].color,
         dash: [4, 3]
       });
+    }
+
+    // Highlight spatial-aliasing grating lobes (when passed by narrowband Bartlett/MUSIC)
+    if (opts.gratingLobes && opts.gratingLobes.length) {
+      for (let g = 0; g < opts.gratingLobes.length; g++) {
+        UI.drawVerticalMarker(ctx, box, opts.gratingLobes[g], {
+          xMin: ANGLE_MIN,
+          xMax: ANGLE_MAX,
+          color: C.red,
+          dash: [2, 3],
+          label: UI.pick("假峰 ", "GL ") + UI.fmtSigned(opts.gratingLobes[g], 0) + "°",
+          position: "bottom",
+          row: g % 2
+        });
+      }
     }
 
     UI.drawLineSeries(ctx, box, xs, ys, {
@@ -1062,6 +1113,14 @@
     const sep = Math.abs(state.theta1 - state.theta2);
     const ray = result.sub.rayleighDeg;
 
+    if (result.sub.dOverLambda > 0.5 && result.sub.gratingLobes && result.sub.gratingLobes.length > 0) {
+      const glStr = result.sub.gratingLobes.map(function (a) { return UI.fmtSigned(a, 1) + "°"; }).join("、");
+      return {
+        tone: "is-b",
+        zh: "空间混叠栅瓣警报（d/λ = " + UI.fmt(result.sub.dOverLambda, 2) + " > 0.5，d = " + UI.fmt(state.dCm, 1) + " cm，f₀ = " + (state.f0 / 1000).toFixed(1) + " kHz）：超过半波长空间采样定理后，真实方向与假方向（" + glStr + "）的窄带导向矢量相位完全重合。不仅传统 Bartlett，连超分辨 MUSIC 也会同步长出等高幽灵假峰；只有跨多频点叠加的宽带 GCC-PHAT 能避开单频栅瓣。",
+        en: "Spatial aliasing alert (d/λ = " + UI.fmt(result.sub.dOverLambda, 2) + " > 0.5, d = " + UI.fmt(state.dCm, 1) + " cm, f₀ = " + (state.f0 / 1000).toFixed(1) + " kHz): beyond the half-wavelength spatial Nyquist limit, steering vectors repeat identically at " + glStr + ". Both Bartlett AND super-resolution MUSIC sprout equal-height ghost peaks, whereas broadband GCC-PHAT avoids single-frequency aliasing."
+      };
+    }
     if (state.kHat >= state.m) {
       return {
         tone: "is-b",
@@ -1152,7 +1211,7 @@
       const p = PRESETS[i];
       const btn = UI.el("button", {
         type: "button",
-        class: "lab-btn is-sm",
+        class: "lab-btn is-sm" + (p.id === "aliasing" ? " is-danger" : ""),
         "aria-pressed": "false",
         onClick: function () {
           Object.assign(state, p.values);
@@ -1200,6 +1259,8 @@
     const cSnr = makeRangeControl("ctrl-snr", -10, 30, 1, "is-ok");
     const cM = makeRangeControl("ctrl-m", 2, 8, 1, "");
     const cKHat = makeRangeControl("ctrl-khat", 1, 4, 1, "is-warn");
+    const cF0 = makeRangeControl("ctrl-f0", 1000, 6000, 100, "is-b");
+    const cDCm = makeRangeControl("ctrl-d", 2.0, 12.0, 0.5, "is-b");
 
     const s2Check = UI.el("input", { id: "ctrl-s2on", type: "checkbox" });
     const s2Text = UI.el("span");
@@ -1218,7 +1279,9 @@
         cohToggle,
         cSnr.wrap,
         cM.wrap,
-        cKHat.wrap
+        cKHat.wrap,
+        cF0.wrap,
+        cDCm.wrap
       ])
     ]);
 
@@ -1276,9 +1339,9 @@
     // Web Audio player
     let latestResult = null;
     const trackDefs = [
-      { id: "m1", labelZh: "单麦 M1 混合音", labelEn: "Single Mic M1 Mix" },
-      { id: "dsb", labelZh: "对准主峰延迟求和输出", labelEn: "Delay-and-Sum to Peak" },
-      { id: "stereo", labelZh: "立体声双端（左 M1 / 右 MM）", labelEn: "Stereo Ends (L: M1 / R: MM)" }
+      { id: "m1", labelZh: "单支麦原声（M1 混合）", labelEn: "Single Mic Raw (M1 Mix)" },
+      { id: "dsb", labelZh: "对准主峰增强（延迟求和）", labelEn: "Steered to Peak (Delay-and-Sum)" },
+      { id: "stereo", labelZh: "左右耳时差体验（左 M1 / 右端麦）", labelEn: "Stereo Arrival Lag (L: M1 / R: End Mic)" }
     ];
     let audioBar = null;
     const player = DSP.createAudioPlayer({
@@ -1333,7 +1396,9 @@
           st.coherent === v.coherent &&
           st.snr === v.snr &&
           st.m === v.m &&
-          st.kHat === v.kHat
+          st.kHat === v.kHat &&
+          Math.abs((st.f0 || F0) - v.f0) < 50 &&
+          Math.abs((st.dCm || 4.5) - v.dCm) < 0.1
         ) {
           return PRESETS[i].id;
         }
@@ -1353,12 +1418,17 @@
       cSnr.input.value = String(state.snr);
       cM.input.value = String(state.m);
       cKHat.input.value = String(state.kHat);
+      cF0.input.value = String(state.f0);
+      cDCm.input.value = String(state.dCm);
 
       cTheta1.out.textContent = UI.fmtSigned(state.theta1, 0) + "°";
       cTheta2.out.textContent = state.s2On ? UI.fmtSigned(state.theta2, 0) + "°" : UI.pick("已关闭", "Off");
       cSnr.out.textContent = UI.fmtSigned(state.snr, 0) + " dB";
       cM.out.textContent = state.m + UI.pick(" 支", " mics");
       cKHat.out.textContent = "K̂ = " + state.kHat;
+      cF0.out.textContent = (state.f0 / 1000).toFixed(1) + " kHz";
+      const ratio = (state.dCm / 100.0) / (DSP.SPEED_OF_SOUND / state.f0);
+      cDCm.out.textContent = UI.fmt(state.dCm, 1) + " cm (d/λ=" + UI.fmt(ratio, 2) + ")";
 
       for (let i = 0; i < PRESETS.length; i++) {
         const id = PRESETS[i].id;
@@ -1380,6 +1450,8 @@
       cSnr.lbl.textContent = UI.pick("传感器信噪比 SNR", "Sensor SNR");
       cM.lbl.textContent = UI.pick("均匀线阵阵元数 M", "ULA Microphones M");
       cKHat.lbl.textContent = UI.pick("MUSIC 设定源数 K̂", "MUSIC Assumed Sources K̂");
+      cF0.lbl.textContent = UI.pick("窄带分析频率 f₀", "Narrowband Freq f₀");
+      cDCm.lbl.textContent = UI.pick("阵元间距 d（超过 λ/2 触发混叠）", "Mic Spacing d (> λ/2 = Aliasing)");
 
       fieldTitle.textContent = UI.pick("02 / 2D 俯视声场与定位汇总", "02 / 2D Top-Down Soundfield & Readout");
       mGcc.label.textContent = UI.pick("GCC-PHAT 估计", "GCC-PHAT Est.");
@@ -1412,12 +1484,16 @@
 
     function render(markAudioDirty) {
       if (markAudioDirty) audioDirty = true;
-      const positions = DSP.ulaPositions(state.m, SPACING_M);
+      const positions = DSP.ulaPositions(state.m, (state.dCm || 4.5) / 100.0);
       const gcc = computeGccPhatOuterPair(state, positions);
       const sub = computeNarrowbandSubspace(state, positions);
       const gccEval = evaluateErrors(gcc.peaks, state);
       const bartEval = evaluateErrors(sub.bartPeaks, state);
       const musicEval = evaluateErrors(sub.musicPeaks, state);
+
+      const aliased = sub.dOverLambda > 0.5;
+      ctrlTag.className = "lab-tag " + (aliased ? "is-b" : "is-a");
+      ctrlTag.textContent = "f₀ = " + (sub.f0 / 1000).toFixed(1) + " kHz · d = " + UI.fmt(state.dCm, 1) + " cm · d/λ = " + UI.fmt(sub.dOverLambda, 2) + (aliased ? UI.pick(" ⚠混叠", " ⚠Alias") : "");
 
       latestResult = {
         positions: positions,
@@ -1497,7 +1573,7 @@
         bartCard.canvas,
         SCAN_DEGREES,
         sub.bartlettDb,
-        { yMin: -35, yMax: 4, yTicks: [-30, -20, -10, 0], yLabel: "dB", color: UI.COLORS.amber },
+        { yMin: -35, yMax: 4, yTicks: [-30, -20, -10, 0], yLabel: "dB", color: UI.COLORS.amber, gratingLobes: sub.gratingLobes },
         state,
         sub.bartPeaks
       );
@@ -1505,7 +1581,7 @@
         musicCard.canvas,
         SCAN_DEGREES,
         sub.musicDb,
-        { yMin: 0, yMax: 44, yTicks: [0, 10, 20, 30, 40], yLabel: "dB", color: UI.COLORS.green },
+        { yMin: 0, yMax: 44, yTicks: [0, 10, 20, 30, 40], yLabel: "dB", color: UI.COLORS.green, gratingLobes: sub.gratingLobes },
         state,
         sub.musicPeaks
       );
@@ -1551,6 +1627,14 @@
     });
     cKHat.input.addEventListener("input", function () {
       state.kHat = Math.round(Number(cKHat.input.value));
+      onParamChange();
+    });
+    cF0.input.addEventListener("input", function () {
+      state.f0 = Math.round(Number(cF0.input.value));
+      onParamChange();
+    });
+    cDCm.input.addEventListener("input", function () {
+      state.dCm = Number(cDCm.input.value);
       onParamChange();
     });
 

@@ -23,7 +23,7 @@
       "searchShortcut": "⌘K",
       "searchAria": "Open book search (⌘K / Ctrl+K)",
       "conventionsBtn": "Conventions",
-      "conventionsAria": "Open high-risk conventions and pitfalls drawer",
+      "conventionsAria": "Open notation conventions and common pitfalls panel",
       "sidebarHide": "Hide Sidebar",
       "sidebarShow": "Show Sidebar",
       "trackBtn": "Reading Track",
@@ -33,24 +33,48 @@
       "langSwitchLabel": "Chinese",
       "skipToContent": "Skip to content"
     },
+    "sidebarVolumes": {
+      "foundations": "Vol. I · Foundations",
+      "core": "Vol. II · Core Algorithms",
+      "engineering": "Vol. III · Engineering & Topics",
+      "appendices": "Appendices & Reference",
+      "resources": "Resources & Solutions"
+    },
     "rightRail": {
       "title": "On This Page",
+      "tocTitle": "On this page",
       "progressLabel": "Reading Progress",
       "progressValue": "{percent}%",
+      "progressShort": "Progress {pct}%",
       "backToTop": "Back to top",
       "chapterProgress": "Chapter Exercises {done} / {total}",
       "emptyToc": "No subsections on this page"
     },
     "search": {
+      "openBtn": "Search",
       "dialogTitle": "Instant Book Search",
-      "placeholder": "Search chapters, equations, symbols, terms, or exercises (e.g. MVDR, E05-03, Eq. 2-1)…",
+      "placeholder": "Search sections, equations (5-9), terms (MVDR), figures, audio, or exercises (E05-08)…",
       "clearBtn": "Clear",
       "closeBtn": "Close",
       "resultCount": "{count} results found",
-      "emptyPrompt": "Type a keyword or pick a category pill below to filter the monograph",
+      "matchCount": "{n} matches",
+      "emptyPrompt": "Type a keyword or pick a category below to filter the tutorial",
+      "quickEmpty": "Type keywords to search across the entire book (e.g., 'MVDR diagonal loading' or 'E16-05').",
       "noResults": "No matches for \"{query}\". Try another category or a shorter keyword.",
+      "noResultsShort": "No matches found for \"{query}\".",
       "loading": "Loading search index…",
       "loadError": "Failed to load the search index. Refresh or serve the site over local HTTP.",
+      "loadErrorShort": "Failed to load search index (assets/search_index_en.js).",
+      "hintLine": "↑↓ Navigate · Enter Open · Esc Close",
+      "catShort": {
+        "all": "All",
+        "sec": "Sections",
+        "eq": "Equations",
+        "term": "Terms",
+        "fig": "Figures",
+        "aud": "Audio",
+        "ex": "Exercises"
+      },
       "filters": {
         "all": "All",
         "chapter": "Sections",
@@ -73,6 +97,8 @@
       "symbolTag": "Symbol",
       "termTag": "Term",
       "conventionTag": "Convention",
+      "aliasesLabel": "Aliases",
+      "gotoAppendix": "See Appendix A entry →",
       "goToDefinition": "Full definition →",
       "openConventions": "Open Conventions",
       "pinBtn": "Pin card",
@@ -80,29 +106,39 @@
       "closeBtn": "Close"
     },
     "conventionsDrawer": {
-      "title": "High-Risk Conventions & Pitfalls",
-      "subtitle": "Verify signs, tensor axes, conjugates, and metric definitions before deriving or coding",
-      "closeBtn": "Close drawer",
-      "appendixLink": "Read Full Appendix A →",
+      "title": "Notation Conventions & Pitfalls",
+      "subtitle": "Check signs, tensor axes, conjugates, and metric definitions before deriving or coding",
+      "filterPlaceholder": "Filter rules, symbols, or pitfalls…",
+      "closeBtn": "Close panel",
+      "appendixLink": "Open Appendix A full reference →",
       "tabs": {
         "fourierSteering": "Fourier & Steering",
         "notationAxes": "N1–N7 & Tensor Axes",
         "conjugateUnits": "Conjugates & Units",
         "taskMetrics": "AEC / WPE / Separation"
+      },
+      "runtimeTabs": {
+        "polarity": "Frames & Signs",
+        "rules": "N1–N7 Rules",
+        "tensors": "Tensor Axes",
+        "pitfalls": "NumPy Traps"
       }
     },
     "readingTrack": {
       "label": "Reading Track",
       "modes": {
-        "core": "Core",
+        "core": "Quick Core",
         "standard": "Standard",
-        "full": "Full"
+        "full": "Deep Dive"
       },
       "modeDescriptions": {
-        "core": "Collapse advanced derivations and deep-math blocks to focus on physical intuition and core proofs",
-        "standard": "Keep core and advanced sections expanded while collapsing deep-math boundary blocks",
-        "full": "Show all core, advanced, and deep-math sections in original book order"
+        "core": "Focus on the core storyline and physical intuition while collapsing advanced and deep-dive blocks",
+        "standard": "Keep core and advanced sections expanded while collapsing deep-dive boundary blocks (recommended default)",
+        "full": "Expand all core, advanced, and deep-dive sections in full book order"
       },
+      "stubAdvanced": "Advanced derivation collapsed ({tier}) · Click to expand",
+      "stubDeep": "Deep-dive math & boundary topic collapsed ({tier}) · Click to expand",
+      "stubCollapse": "Collapse section",
       "collapsedBanner": "Advanced section collapsed: {title}",
       "expandBlock": "Expand section",
       "collapseBlock": "Collapse section",
@@ -110,12 +146,15 @@
       "advancedBadge": "Advanced"
     },
     "exercises": {
-      "showAnswer": "Show Reference Answer",
-      "hideAnswer": "Hide Reference Answer",
-      "expandAll": "Expand All Answers",
-      "collapseAll": "Collapse All Answers",
+      "showAnswer": "Show Solution",
+      "hideAnswer": "Hide Solution",
+      "expandAll": "Expand All Solutions",
+      "collapseAll": "Collapse All Solutions",
       "markDone": "Mark Completed",
       "markedDone": "Completed",
+      "markMastered": "Mark done",
+      "markedMastered": "Done ✓",
+      "progressBar": "Chapter exercises completed: {done} / {total}",
       "progressSummary": "Book Exercise Progress: {done} / {total} ({percent}%)",
       "chapterSummary": "Chapter Exercises: {done} / {total}",
       "resetConfirm": "Clear exercise completion marks for this page?",
@@ -124,15 +163,24 @@
     },
     "codeBlock": {
       "copy": "Copy Code",
+      "copyShort": "Copy",
       "copied": "Copied",
       "copyFailed": "Copy failed",
-      "viewSource": "View Source Inline",
+      "copyUnavailable": "Copy unavailable; select text manually",
+      "viewSource": "View Source",
       "hideSource": "Hide Source",
       "openGithub": "Open on GitHub",
       "loadingSource": "Loading source…",
-      "sourceError": "Unable to load source inline. Open the external link instead.",
+      "sourceError": "Unable to load local source. Open the external link instead.",
       "lineCount": "{count} lines",
       "wrapToggle": "Wrap lines"
+    },
+    "sourceViewer": {
+      "title": "Repository Source Viewer",
+      "loading": "Loading repository source…",
+      "openGithub": "Open on GitHub ↗",
+      "fileFallback": "Opened over file://; browsers block local fetch of source files. Run python3 scripts/serve_site.py for viewing, or open on GitHub.",
+      "fetchFail": "Could not load local source ({status}); use the GitHub link instead."
     },
     "lightbox": {
       "dialogAria": "Figure lightbox viewer",
@@ -140,15 +188,22 @@
       "zoomOut": "Zoom out",
       "resetZoom": "Reset zoom",
       "fitWidth": "Fit screen",
-      "prevFigure": "Previous figure",
-      "nextFigure": "Next figure",
+      "prevFigure": "Previous",
+      "nextFigure": "Next",
       "openRaw": "Open raw image",
+      "openRawArrow": "Open full PNG ↗",
       "close": "Close",
       "counter": "{current} / {total}",
       "zoomPercent": "{percent}%",
       "hint": "Scroll to zoom · Drag to pan · ←/→ switch · Esc close"
     },
+    "labCard": {
+      "expand": "Open 4-Mic Interactive Lab",
+      "collapse": "Collapse Interactive Lab",
+      "openTab": "Open Lab in New Tab ↗"
+    },
     "audioStage": {
+      "deckTitle": "Synchronized A/B Audio Compare Deck",
       "play": "Play",
       "pause": "Pause",
       "stop": "Stop",
@@ -160,22 +215,42 @@
       "viewWaveform": "Waveform",
       "viewSpectrogram": "Spectrogram",
       "viewSplit": "Wave + Spec",
+      "viewBoth": "Split",
+      "viewPlot": "Analysis Plot",
       "abCompare": "A/B Sync Compare",
       "switchTrack": "Switch Track",
       "blindMode": "Blind A/B",
       "blindReveal": "Reveal Track Labels",
+      "blindRevealBtn": "Reveal Tracks",
+      "blindExit": "Exit Blind",
+      "blindPick": "Mark Preferred",
+      "blindPicked": "Preferred ★",
       "blindHide": "Hide Track Labels",
       "blindReshuffle": "Reshuffle",
       "blindTrackLabel": "Candidate {slot}",
+      "blindBanner": "Blind A/B active: tracks shuffled with anonymous labels. Compare and optionally pick a favorite, then click Reveal Tracks.",
+      "blindRevealed": "Blind A/B Reveal",
+      "loopOff": "Loop Region: Off",
+      "loopOn": "Loop Region: On",
+      "loopClear": "Clear Loop",
       "channelLabel": "Channel",
       "channelMix": "Mix / All",
+      "chAll": "Stereo / Default",
+      "chMono": "Downmix Mono",
+      "chN": "Channel {n}",
       "channelLeft": "Left (Ch 1)",
       "channelRight": "Right (Ch 2)",
       "channelSingle": "Ch {index}",
       "playbackRate": "Speed",
+      "gainBadge": "Common gain ×{gain}",
+      "rawToggle": "WAV Downloads & Native Players ({n})",
       "fileProtocolNotice": "Opened directly via file://. Browser security restricts Web Audio decoding for waveforms and spectrograms, so playback has fallen back to native audio controls. Serve the site over local HTTP (e.g., python3 scripts/serve_site.py) for full waveform, spectrogram, and seamless A/B switching.",
+      "fileFallback": "Running over file:// — browser blocks Web Audio decoding of local WAVs; fell back to native players. Run python3 scripts/serve_site.py to unlock 15 ms seamless A/B switching, live spectrogram, and Blind A/B.",
+      "shortcutHint": "Keys: 1–9 switch tracks · Space play/pause · Drag canvas to loop region",
+      "canvasPlaceholder": "Click Play to decode waveform & spectrogram · Keys 1–9 switch tracks",
       "decodeError": "Audio decoding failed; falling back to native player.",
       "loadingAudio": "Decoding audio and rendering spectrum…",
+      "loadingDeck": "Decoding WAV tracks…",
       "gainSyncNote": "Tracks in this group share a fixed explicit export gain for direct level comparison."
     }
   },
@@ -183,7 +258,7 @@
     "fourierSteering": {
       "id": "fourierSteering",
       "title": "Fourier & Steering Signs",
-      "summary": "This monograph fixes the signal-processing forward Fourier kernel and Mic-1 origin plane-wave convention to avoid sign flips against physics acoustics texts.",
+      "summary": "This tutorial fixes the signal-processing forward Fourier kernel and Mic-1 origin plane-wave convention to avoid sign flips against physics acoustics texts.",
       "items": [
         {
           "label": "Forward Fourier Kernel & Delay Phase",
@@ -265,7 +340,7 @@
           "refLabel": "§16.1 N5/N7"
         },
         {
-          "label": "Code Tensor Axis Contract",
+          "label": "Code Tensor Axis Reference",
           "formula": "conventions.py: (C, F, T)  ↔  WPE/BSS: (F, C, T);  a, w: (F, C);  R: (F, C, C)",
           "rule": "Core STFT utilities return (C, F, T); Ch 7 WPE and Ch 8 BSS modules expect (F, C, T) via explicit swapaxes(0, 1).",
           "pitfall": "Skipping the axis swap silently treats microphone channels as frequency bins, especially when shapes broadcast cleanly.",
@@ -450,6 +525,18 @@
       "metricC50": "Clarity Index C₅₀",
       "metricGuardWarn": "Direct-Speech Guard Status"
     },
+    "separation": {
+      "title": "Blind Speech Separation & Permutation Lab",
+      "subtitle": "Rotate a 2x2 ICA angle to squeeze a Gaussian mixture back into a super-Gaussian spike, and audition cross-frequency permutation swaps versus AuxIVA envelope alignment.",
+      "algoIca": "2x2 Whitened ICA",
+      "algoAuxiva": "AuxIVA Envelope Alignment",
+      "paramTheta": "Unmixing Angle θ",
+      "paramPermMode": "Cross-Band Permutation Mode",
+      "paramOutCh": "Audition Output Channel",
+      "metricKurt": "Excess Kurtosis",
+      "metricSir": "Separation SIR",
+      "metricEnvCorr": "Cross-Band Envelope Correlation"
+    },
     "tracking": {
       "title": "Source Tracking & Filtering Lab",
       "subtitle": "Explore Kalman and Particle filters with moving speakers, speech pauses, ±180° angle wrapping, and Mahalanobis gating.",
@@ -460,7 +547,7 @@
       "paramGate": "Mahalanobis Gate Threshold",
       "metricMae": "Trajectory Mean Error",
       "metricRejected": "Outliers Rejected",
-      "metricState": "Track Lifecycle State"
+      "metricState": "Target Track Status"
     },
     "pipeline": {
       "title": "Audio Front-End Cascade & Latency Lab",

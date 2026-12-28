@@ -1,9 +1,9 @@
 (() => {
   const FALLBACK_I18N = {
     modeNotes: {
-      mvdr: "In this example, MVDR preserves the amplitude and phase of A at −35° and reduces the response toward B at +30°.",
-      left: "Delay-and-sum aligns the arrivals of A (M1→M4) and averages the four channels. Some of B remains. White noise gain is 6.02 dB.",
-      right: "Delay-and-sum now aligns B at +30° (M4→M3→M2→M1). A remains misaligned, and its attenuation depends on frequency.",
+      mvdr: "Living-room noise suppression: the 4-mic array locks onto the left speaker and carves a quiet null toward the TV on the right.",
+      left: "Basic delay-and-sum: aligning all four mics boosts the left speaker, while the TV sound from the right still leaks through.",
+      right: "Steered toward the TV: simply changing the delay order lets the exact same 4-mic bar focus on the right side instead.",
     },
     scanLabels: {
       a: "A · Est. 35°, Optical Truth 34.4°",
@@ -43,6 +43,13 @@
     ));
   }
 
+  function revealHeaderToolsContainer(btn) {
+    const container = btn && typeof btn.closest === "function"
+      ? btn.closest(".course-header-tools")
+      : null;
+    if (container) container.hidden = false;
+  }
+
   const i18n = resolveI18n();
 
   const searchBtns = [...document.querySelectorAll("[data-course-search-open]")];
@@ -54,6 +61,7 @@
     if (hasSiteSearch) {
       for (const btn of searchBtns) {
         btn.hidden = false;
+        revealHeaderToolsContainer(btn);
         btn.addEventListener("click", () => {
           if (window.MaspSearch && typeof window.MaspSearch.open === "function") {
             window.MaspSearch.open();
@@ -76,6 +84,7 @@
     if (hasSiteConventions) {
       for (const btn of convBtns) {
         btn.hidden = false;
+        revealHeaderToolsContainer(btn);
         btn.addEventListener("click", () => {
           if (window.MaspGlossary && typeof window.MaspGlossary.toggleDrawer === "function") {
             window.MaspGlossary.toggleDrawer();
@@ -135,7 +144,9 @@
         const side = button.dataset.courseSource;
         scene.dataset.source = side;
         for (const option of sources) option.setAttribute("aria-pressed", String(button === option));
-        if (arrival) arrival.textContent = modeNotes[side] || modeNotes.mvdr;
+        if (arrival) {
+          arrival.textContent = button.dataset.courseNote || modeNotes[side] || modeNotes.mvdr;
+        }
         animate();
       });
     }

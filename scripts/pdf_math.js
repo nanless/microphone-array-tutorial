@@ -30,7 +30,15 @@ const englishLabels = {
   "切点紧贴": "equality at the point of tangency", "全局下界": "global lower bound",
   "步极大化": "step maximization", "步紧贴": "step equality at the point of tangency",
   "与位置无关": "position independent", "源间复干涉项": "inter-source complex interference term",
-  "相干时非零": "nonzero when coherent"
+  "相干时非零": "nonzero when coherent",
+  "麦": "mic", "精准保真": "exact distortionless preservation",
+  "完全自消": "complete self-cancellation", "仍剩": "still leaves",
+  "宽馒头": "broad mainlobe", "已直接跌穿归零": "drops below zero immediately",
+  "其余格点": "remaining grid points", "安全拷贝": "safe copy",
+  "纠偏复位": "divergence reset", "含身份切换": "including identity switches",
+  "超时退役": "timeout retirement", "全网同一把空间刀": "network-wide shared spatial filter",
+  "单通道维纳收缩": "single-channel Wiener shrinkage", "节点声像刻度": "node reference scale",
+  "特例": "special case"
 };
 function englishFormulaSpeech(rawSpeech, identity) {
   const text = rawSpeech.replace(/\s+/g, " ").trim();

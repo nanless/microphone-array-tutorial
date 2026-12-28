@@ -50,6 +50,11 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-aa3d2fb96c": "sec-12-12",
         "sec-u-4162fad5f8": "sec-12-12",
         "sec-u-17a46d009d": "sec-12-12",
+        "sec-u-571e5e9650": "sec-12-8",          # v2.0: 扫描域 NNLS 与 CLEAN-SC 相干剥离并入 §12.8
+        "sec-u-484b06fc29": "sec-12-8",          # v2.0: Scan-Domain NNLS and CLEAN-SC (EN) -> §12.8
+        "sec-u-8378eb57b1": "sec-12-7",          # v2.0: 噪声与源量预算并入 §12.7 CMF
+        "sec-u-8c3fd50486": "sec-12-5",          # v2.0: 三次前向遍历的中间数并入 §12.5
+        "sec-u-abea44ba95": "sec-u-4202e509f8",  # v2.0: Complete Hand Calculation -> Anchor Worked Example (EN)
     },
     "15_distributed-enhancement.md": {
         "sec-82": "sec-13-17",                   # v1.1 references
@@ -121,6 +126,8 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-1979c49802": "sec-u-77723688f3",
         "sec-u-1f2fb8b5ba": "sec-u-8f5d54d722",  # old E13-27 -> E13-20
         "sec-u-8f5d54d722": "sec-u-45389cc58a",
+        "sec-u-7b11ea0af8": "sec-13-13",         # v2.0: 在线流式平滑延迟并入 §13.13
+        "sec-u-87bec6abd7": "sec-13-15",         # v2.0: 采样率偏差补偿并入 §13.15
     },
     "16_spatial-wearable-arrays.md": {
         "sec-u-82e576bd7f": "sec-u-bfe748c5ee",  # 锚点手算 14-3 图 82 -> 图 77
@@ -147,6 +154,16 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-ab1107bf82": "sec-14-11",
         "sec-u-7ced47e55a": "sec-14-11",
         "sec-u-537ea8a07e": "sec-14-11",         # v1.1 code and six WAVs (EN)
+        "sec-u-318398f81f": "sec-14-4",          # v2.0: 扩散度严格界证明并入 §14.4
+        "sec-u-8262e96115": "sec-14-4",          # v2.0: 锚点手算 14-1 并入 §14.4
+        "sec-u-9f4b3966bf": "sec-14-4",          # v2.0: 图 76 解读与多源失效边界并入 §14.4（联动 e16-05）
+        "sec-u-e2ef560f47": "sec-14-6",          # v2.0: 锚点手算 14-2 BSM-LS/MagLS 并入 §14.6
+        "sec-u-e70b9483ab": "sec-14-7",          # v2.0: 双耳 MVDR 共线坍缩并入 §14.7（联动 e16-10）
+        "sec-u-bfe748c5ee": "sec-14-7",          # v2.0: 锚点手算 14-3 扩散场耳间相干度并入 §14.7
+        "sec-u-de5ef8407e": "sec-14-9",          # v2.0: 锚点手算 14-4 跨模态融合并入 §14.9
+        "sec-u-ea45bd472f": "sec-14-9",          # v2.0: Worked Calculation 14-4 (EN) -> §14.9
+        "sec-u-a6f7c64018": "sec-14-10",         # v2.0: 锚点手算 14-5 250 Hz 陷波并入 §14.10
+        "sec-u-6ff7b7db1d": "sec-14-10",         # v2.0: Worked Calculation 14-5 (EN) -> §14.10
     },
     "17_target-extraction-diarization.md": {
         "sec-53": "sec-15-10",                   # v1.1 references
@@ -174,6 +191,12 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-22086f7ea6": "sec-u-3e004b09fa",  # old E15-16 -> E15-12
         "sec-u-c7cc19996d": "sec-u-a6a7f14956",  # old E15-17 -> E15-13
         "sec-u-6fb2bbba75": "sec-u-a423afa58c",  # old E15-18 -> E15-14
+        "sec-u-5f567be7d9": "sec-15-2",          # v2.0: 锚点手算 15-1 并入 §15.2
+        "sec-u-180e9089b7": "sec-15-3",          # v2.0: 锚点手算 15-2 并入 §15.3
+        "sec-u-481dce5595": "sec-15-3",          # v2.0: 二抽头因果实滤波器并入 §15.3
+        "sec-u-09a1dedd88": "sec-15-3",          # v2.0: Two-Tap Causal Real FIR (EN) -> §15.3
+        "sec-u-dfc94cae66": "sec-15-4",          # v2.0: 锚点手算 15-3 并入 §15.4
+        "sec-u-c419fd5563": "sec-15-6",          # v2.0: 锚点手算 15-4 并入 §15.6
     },
     "00_overview.md": {
         "sec-u-bf0d4d6877": "sec-u-ab77fa867d",  # 87张编号图在哪篇 -> 全书编号图总览（115张）
@@ -217,7 +240,20 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-d8fd1002de": "sec-u-ec3f837100",  # 45 张历史标题
         "sec-u-627ed3907e": "sec-u-ec3f837100",  # 47 张历史标题
         "sec-u-a8458c949f": "sec-u-1ab73f99c1",  # 19 文件 -> 21 文件，同一文件地图
+        "sec-u-1ab73f99c1": "sec-u-99c98b0016",  # v2.0: 2. 21 个文件一览 -> 四层架构、三卷精装与 21 个正文文件一览
+        "sec-u-1517d0bc4d": "sec-u-99c98b0016",  # v2.0 过渡标题 -> 现标题
         "sec-u-47f1558cdc": "sec-u-4217b590f1",  # 19 Files -> 21 Files (EN)
+        "sec-u-4217b590f1": "sec-u-b43ceebaac",  # v2.0: 2. All 21 Files -> Four-Layer Architecture... (EN)
+        "sec-u-2e45b0adf2": "sec-u-ec4b4f5a6d",  # v2.0: 6. Figure Map -> All 220 Numbered Figures (EN)
+        "sec-u-7cf4370f22": "sec-u-f13f84c009",  # v2.0: 00a 入门前哨标题更新
+        "sec-u-52e35b93a4": "sec-u-8d6f191cd0",  # v2.0: 00 按需数学热身标题更新
+        "sec-u-6b8b888152": "sec-u-89a136260a",  # v2.0: 11 总结与选型指南（压轴总选型）
+        "sec-u-d8087d6ad6": "sec-u-8441c9d9ab",  # v2.0: 4. 阅读顺序与按需补数学节奏
+        "sec-u-f8c026c402": "sec-u-5eb35b2ee5",  # v2.0: 5. 全书唯一完整学习路径（三条定制路线）
+        "sec-u-3937b1b94e": "sec-u-7bb6b83940",  # v2.0: 路径 A：周末直觉速通
+        "sec-u-f958564d39": "sec-u-a21755ca6d",  # v2.0: 路径 B：核心算法工程师
+        "sec-u-03c61e4770": "sec-u-97068d87e3",  # v2.0: 路径 C：前沿研究与全书精读
+        "sec-u-6d43c0086f": "sec-u-1fe89a44bb",  # v2.0: 8. 动手复现与配套音频试听
     },
     "00_math-foundations.md": {
         "sec-47": "sec-u-dcf1eda498",            # v1.1 E00-05
@@ -285,17 +321,32 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-0b2917c85a": "sec-u-c4c65fe03b",
         "sec-u-142a9e5157": "sec-u-a3b57b8687",
         "sec-u-c7486918a6": "sec-u-f23a482c4a",
+        "sec-u-58a3f5a5c9": "sec-u-becbc48f13",  # v2.0: 从时延峰到角度：亚采样插值与图 12 复算
+        "sec-u-00305faff5": "sec-u-5e2f79facd",  # v2.0: 近场模型失配 -> GDOP 与近场逆距离参数化
+        "sec-u-eb21d54fe3": "sec-u-1de7ae8b01",  # v2.0: 算例 4-3 符号规范化
+        "sec-u-a3b57b8687": "sec-u-647c974b37",  # v2.0: 稀疏重构 -> 稀疏与无网格定位精要
+        "sec-u-f23a482c4a": "sec-u-76cc4644b9",  # v2.0: Sparse and Gridless Localization Essentials (EN)
+        "sec-u-5e48a77123": "sec-4-8",           # v2.0: 可执行基线与工程注意事项并入 §4.8
     },
     "05_beamforming.md": {
         "sec-u-fb93744989": "sec-5-5-1",  # 多通道维纳滤波与秩一目标模型 -> 5.5.1
         "sec-u-b11411e989": "sec-5-5-2",  # Frost 波束形成器：时域约束更新 -> 5.5.2
+        "sec-4": "sec-5-4",               # v2.0 对调 5.3/5.4：原 5.3 超指向 -> 现 5.4
+        "sec-5": "sec-5-4-1",             # v2.0 对调 5.3/5.4：原 5.3.1 差分麦克风 -> 现 5.4.1
+        "sec-6": "sec-5-3",               # v2.0 对调 5.3/5.4：原 5.4 MVDR -> 现 5.3
+        "sec-7": "sec-5-3-1",             # v2.0 对调 5.3/5.4：原 5.4.1 稳健波束形成 -> 现 5.3.1
+        "sec-5-4-2": "sec-5-3-1",         # v2.0：原 5.4.2 宽带 FIB 并入 5.3.1
     },
     "03_array-geometry.md": {
+        "sec-u-90dd8af98d": "sec-u-37ffe70bb9",  # v2.0: 3. 阵列几何形态 -> 3. 阵列几何形态与硬件校准
         "sec-u-5834a7d67e": "sec-3-3-1",
         "sec-u-20a0d88f74": "sec-3-3-2",
         "sec-u-d14b5899a5": "sec-3-3-3",
-        "sec-u-1d1a0d7440": "sec-3-1-2",  # 算例 3-1 -> 3.1.2
-        "sec-u-83d5019885": "sec-3-1-4",  # 算例 3-2 -> 3.1.4
+        "sec-u-1d1a0d7440": "sec-3-2-2",  # 算例 3-1 (原 3.1.2) -> 3.2.2
+        "sec-3-1-2": "sec-3-2-2",         # v2.0 先 1D ULA 后 DMA 重排：原 3.1.2 -> 3.2.2
+        "sec-3-1-3": "sec-3-2-3",         # v2.0 重排：原 3.1.3 -> 3.2.3
+        "sec-3-1-4": "sec-3-2-1",         # v2.0 重排：原 3.1.4 -> 3.2.1
+        "sec-u-83d5019885": "sec-3-2-1",  # 算例 3-2 (原 3.1.4) -> 3.2.1
         "sec-u-f7a201edb9": "sec-3-5",
         "sec-u-e19f270bd5": "sec-3-5",
     },
@@ -330,28 +381,38 @@ HISTORICAL_SECTION_IDS = {
         "sec-6-16": "sec-6-10",     # 常见误区与自测题 -> 6.10
         "sec-6-17": "sec-6-11",     # 延伸阅读 -> 6.11
         "sec-u-15fd0add02": "sec-u-920aee2313",  # 参考取点前移 -> 后移
+        "sec-u-920aee2313": "sec-6-3",           # v2.0: Smart PA 参考取点并入 §6.3
         "sec-u-7e695b3bc6": "sec-u-154beeba17",  # E06-30：ANC/ICC -> ANC
         "sec-u-7a9713d205": "sec-u-1bfceb701f",  # E06-30: ANC/ICC -> ANC (EN)
     },
     "07_wpe-dereverberation.md": {
         "sec-u-7308b0aa68": "sec-u-d43628886f",  # v1.1 E07-19 PCM waveforms (EN)
+        "sec-u-d43628886f": "sec-u-9b0a996c2d",  # v2.0 E07-19 title update (EN)
         "sec-7-1-1": "sec-7-8",
         "sec-7-1-2": "sec-7-9",
         "sec-7-1-3": "sec-7-10",
         "sec-u-fd7b3468de": "sec-u-ab96a1a78c",  # 三类前置方法及其条件 -> 前置路线深化
+        "sec-u-ab96a1a78c": "sec-7-6",           # v2.0: 前置路线深化并入 §7.6
         "sec-u-a98ee8d082": "sec-u-5ab2b317f0",  # Three Precursor Methods -> Deep Dive on Precursor Routes (EN)
+        "sec-u-5ab2b317f0": "sec-u-8e6ffa769f",  # v2.0: Classical Inverse Routes (EN)
         "sec-u-6b00570989": "sec-u-d485f47639",  # 路线选择与学习目标 -> 四条去混响路线与选型对照
         "sec-u-cbd81e2364": "sec-u-fb917b568b",  # Paradigm Selection -> Four Dereverberation Routes (EN)
         "sec-u-f3b6f4d31d": "sec-u-44bbeb5ae1",  # 功率更新、地板与完整一轮 -> 功率更新、地板与交替迭代闭环
+        "sec-u-44bbeb5ae1": "sec-7-2",           # v2.0: 功率更新并入 §7.2
         "sec-u-0ac8158fe4": "sec-u-205862a203",  # Power Update -> Alternating IRLS Loop (EN)
+        "sec-u-205862a203": "sec-7-2",           # v2.0: Power Update (EN) -> §7.2
         "sec-u-7e70c3b989": "sec-u-aad86d9ee9",  # 图20的配置、时间轴与两类指标 -> 图 20：单通道离线 WPE
         "sec-u-2cf1c52ce9": "sec-u-bfa7caf2e4",  # Configuration, Timeline of Figure 20 -> Figure 20 (EN)
+        "sec-u-bfa7caf2e4": "sec-u-a9fa4d9913",  # v2.0: Figure 20 title update (EN)
         "sec-u-b312a6e275": "sec-u-41bc3f470a",  # 递推统计与先验输出 -> 递推统计、先验输出与三帧手算
         "sec-u-1b91267222": "sec-u-dfebf761bc",  # Recursive Statistics -> Recursive Statistics & Three-Frame Hand Example (EN)
+        "sec-u-dfebf761bc": "sec-u-b338096714",  # v2.0: Recursive Statistics & Three-Frame Hand Check (EN)
         "sec-u-98dff12dd4": "sec-u-41bc3f470a",  # 三帧因果递推小例 -> 递推统计、先验输出与三帧手算
         "sec-u-f1f7c8fc61": "sec-u-dfebf761bc",  # Three-Frame Causal Recursion Example -> Three-Frame Hand Example (EN)
         "sec-u-03c75f8983": "sec-u-fa53192334",  # 数据与模型失配 -> 谐波自抵消与逆滤波噪声代价
+        "sec-u-fa53192334": "sec-7-6",           # v2.0: 数据与模型失配并入 §7.6
         "sec-u-c505788df2": "sec-u-b2bba7ecfd",  # Data and Model Mismatches -> Harmonic Self-Cancellation (EN)
+        "sec-u-b2bba7ecfd": "sec-u-8e6ffa769f",  # v2.0: Model Mismatch Boundaries (EN)
         "sec-u-8af9560f97": "sec-7-7",
         "sec-u-db315840cc": "sec-7-7",
     },
@@ -359,15 +420,23 @@ HISTORICAL_SECTION_IDS = {
         **{f"sec-8-1-{index}": f"sec-8-{index + 2}"
            for index in range(1, 7)},
         "sec-u-c5f64d076f": "sec-u-7195cdda06",  # Benchmark Datasets (EN)
+        "sec-u-7195cdda06": "sec-u-082fdbcb64",  # v2.0: Public Benchmarks Quick Reference (EN)
         "sec-u-033765bc26": "sec-u-2280f8610a",  # Chunking and Speaker Association (EN)
+        "sec-u-2280f8610a": "sec-8-6",           # v2.0: Chunking and Speaker Association (EN) -> §8.6
         "sec-u-7f4e7e08b9": "sec-u-6cf484f771",  # Time-Frequency Masks and Deep Models (EN)
+        "sec-u-6cf484f771": "sec-u-cd03083692",  # v2.0: Time-Frequency Mask Ceilings (EN)
         "sec-u-fa5741debb": "sec-u-bec53698e5",  # Specifying Target Sounds with Text Queries (EN)
+        "sec-u-bec53698e5": "sec-u-06e210079c",  # v2.0: Preview of Conditional Extraction (EN)
         "sec-u-0659bbe9f2": "sec-u-aab8f154be",  # Local Runnable Modules and Fallbacks (EN)
+        "sec-u-aab8f154be": "sec-8-7",           # v2.0: Local Runnable Modules (EN) -> §8.7
         "sec-u-3bddd6c4ce": "sec-u-0bb1c49b59",  # External Source Repositories (EN)
+        "sec-u-0bb1c49b59": "sec-8-7",           # v2.0: External Source Repositories (EN) -> §8.7
         "sec-u-f020b2fd73": "sec-u-90aac667ad",  # E08-21 (EN)
         "sec-u-af3e1d317c": "sec-u-ee66378e10",  # E08-22 (EN)
         "sec-u-764b71f2ca": "sec-u-fef6478806",  # E08-23 (EN)
+        "sec-u-fef6478806": "sec-u-3846ed627b",  # v2.0: E08-23 (EN)
         "sec-u-26a4fddd7c": "sec-u-1ff02ed2d0",  # E08-24 (EN)
+        "sec-u-1ff02ed2d0": "sec-u-8614943529",  # v2.0: E08-24 (EN)
         "sec-u-77c63646fe": "sec-u-7bcbc03fe9",  # E08-26 (EN)
         "sec-u-a3d62e0a1d": "sec-u-37c45fa145",  # E08-27 (EN)
     },
@@ -382,6 +451,7 @@ HISTORICAL_SECTION_IDS = {
     },
     "10_engineering-practice.md": {
         "sec-u-38edc89a29": "sec-u-f9e36547b8",  # 有状态重采样旧标题
+        "sec-u-f9e36547b8": "sec-10-2",          # v2.0: 有状态重采样专题并入 §10.2
         "sec-u-a4719e76d5": "sec-u-7a1c8bc661",  # E10-02：两帧挂起 -> 两帧尾音保持
         "sec-10-9-1": "sec-10-6-1",              # 开源实现怎样用作工程对照
         "sec-10-8-1": "sec-10-6-1",              # 原 10.8.1 开源实现怎样用作工程对照 -> 10.6.1
@@ -392,6 +462,7 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-58bc31716f": "sec-u-c2117cb5a5",  # E10-26 Dead Mic Subarray MVDR (EN)
     },
     "11_selection-guide.md": {
+        "sec-u-ecf5494b60": "sec-u-cb1d9c444c",  # v2.0: 11. 总结与选型指南 -> 全场景阵列系统选型与验收压轴总指南
         "sec-u-65c140a10b": "sec-u-1cf1ad108e",  # E11-01旧题4标题
         "sec-u-1cf1ad108e": "sec-u-a08378b898",  # E11-01
         "sec-u-b2f4d38876": "sec-u-9348337294",  # E11-02
@@ -430,6 +501,7 @@ HISTORICAL_SECTION_IDS = {
     "13_appendix-guide.md": {
         "sec-u-b74f82c81d": "sec-u-36ad23ae3f",
         "sec-13-3-1": "sec-u-36ad23ae3f",
+        "sec-u-36ad23ae3f": "sec-17-3",          # v2.0: 神经网络前端泛化失配专题并入 §17.3
         "sec-u-69adc71a3e": "sec-u-7db9df573f",  # old E17-05 merged into E17-12
         "sec-u-ddd1562ee5": "sec-u-459edf7e20",  # old E17-06 -> E17-05
         "sec-u-fd4c1380d6": "sec-u-032701b632",  # old E17-07 -> E17-06
@@ -1679,6 +1751,10 @@ def historical_aliases(source_name: str, current_id: str) -> tuple[str, ...]:
     aliases = {}
     for mapping in (renames, HISTORICAL_SEQUENTIAL_IDS.get(original_name, {})):
         for old_id, target in mapping.items():
+            # Explicit renames override frozen sequential targets (e.g. swapped 5.3/5.4)
+            # so a legacy sec-N cannot be emitted twice on two different headings.
+            if mapping is not renames and old_id in renames:
+                continue
             # The immutable original sequential map may name a subsequently
             # renamed semantic anchor. Follow that rename without rewriting
             # the old map or assigning its number to a different topic.
@@ -1696,11 +1772,16 @@ def historical_aliases(source_name: str, current_id: str) -> tuple[str, ...]:
 def site_heading_aliases(source_name: str, current_id: str) -> tuple[str, ...]:
     """Include the recorded heading destinations for exercises removed from the site."""
     aliases = historical_aliases(source_name, current_id)
-    record = exercise_alias_records(source_name).get(current_id)
-    if record is None or record["heading_id"] != current_id:
+    records = exercise_alias_records(source_name)
+    legacy_ids: list[str] = []
+    for candidate in (current_id, *aliases):
+        record = records.get(candidate)
+        if record is None or record["heading_id"] != candidate:
+            continue
+        legacy_ids.extend(record.get("legacy_ids", [record["original_id"]]))
+    if not legacy_ids:
         return aliases
-    legacy = record.get("legacy_ids", [record["original_id"]])
-    return tuple(dict.fromkeys((*aliases, *legacy)))
+    return tuple(dict.fromkeys((*aliases, *legacy_ids)))
 
 
 def has_historical_sequential_aliases(source_name: str) -> bool:

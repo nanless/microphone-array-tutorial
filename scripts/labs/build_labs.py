@@ -52,6 +52,13 @@ LAB_SPECS = [
         "title_en": "WPE Dereverberation & Prediction Delay Δ Trade-Off",
     },
     {
+        "id": "separation",
+        "script": "separation_lab.js",
+        "output": "separation-lab.html",
+        "title_zh": "盲源分离：ICA 尖塔旋转与 AuxIVA 跨频排列对齐",
+        "title_en": "Blind Source Separation: ICA Rotation & AuxIVA Permutation Alignment",
+    },
+    {
         "id": "tracking",
         "script": "tracking_lab.js",
         "output": "tracking-lab.html",
@@ -255,7 +262,7 @@ def build_or_check(check: bool = False, only_lab: str | None = None) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Read-only byte-identity check without writing files.")
-    parser.add_argument("--lab", type=str, default=None, help="Optional single lab id (e.g. doa, aec, wpe, tracking, pipeline).")
+    parser.add_argument("--lab", type=str, default=None, help="Optional single lab id (e.g. doa, aec, wpe, separation, tracking, pipeline).")
     args = parser.parse_args()
     return build_or_check(check=args.check, only_lab=args.lab)
 

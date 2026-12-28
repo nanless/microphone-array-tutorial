@@ -64,9 +64,11 @@ from scripts.plot_style import (
 ROOM_DIR = ROOT / "codes" / "chapters" / "appendix_b" / "room_audio"
 DEFAULT_RESULTS_PATH = ROOM_DIR / "RESULTS.json"
 SEALED_PNG_PATH = ROOM_DIR / "ROOM_RESULTS.png"
+DEFAULT_ZH_FIG_PATH = ROOT / "figures" / "fig_room_results_zh.png"
+DEFAULT_EN_FIG_PATH = ROOT / "figures_en" / "fig_room_results_en.png"
 MIN_WIDTH_PX = 1200
 MIN_HEIGHT_PX = 1000
-RENDER_DPI = 155
+RENDER_DPI = 150
 
 CASE_ORDER = (
     "fixed_near_left",
@@ -194,11 +196,11 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
     center = report["array_center_m"]
     target_t60 = float(report["target_t60_s"])
 
-    fig = plt.figure(figsize=(10.8, 7.8), dpi=RENDER_DPI)
+    fig = plt.figure(figsize=(9.4, 7.35), dpi=RENDER_DPI)
     gs = fig.add_gridspec(
         2, 2,
-        left=0.068, right=0.975, top=0.860, bottom=0.095,
-        wspace=0.22, hspace=0.41,
+        left=0.078, right=0.975, top=0.848, bottom=0.100,
+        wspace=0.25, hspace=0.45,
     )
     ax_geo = fig.add_subplot(gs[0, 0])
     ax_drr = fig.add_subplot(gs[0, 1])
@@ -210,16 +212,16 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
         if is_zh
         else "Six-Position Shoebox Room Simulation: Geometry, DRR, T20 RT & SRP-PHAT Error"
     )
-    set_clean_suptitle(fig, suptitle, y=0.968, fontsize=13.2)
+    set_clean_suptitle(fig, suptitle, y=0.966, fontsize=13.0)
 
     sub_text = (
         f"房间 {room_dim[0]:.0f}×{room_dim[1]:.0f}×{room_dim[2]:.0f} m · 4 麦方阵 (6×6 cm) 中心 ({center[0]:.0f}, {center[1]:.0f}, {center[2]:.0f}) m · "
-        f"40 阶镜像源 · 目标 T60 = {target_t60:.1f} s · SRP-PHAT (300–2000 Hz, 1° 网格)"
+        f"40 阶 ISM · 目标 T60 = {target_t60:.1f} s · SRP-PHAT (300–2000 Hz, 1°)"
         if is_zh
         else f"Room {room_dim[0]:.0f}×{room_dim[1]:.0f}×{room_dim[2]:.0f} m · 4-mic square (6×6 cm) at ({center[0]:.0f}, {center[1]:.0f}, {center[2]:.0f}) m · "
-             f"40th-order ISM · Target T60 = {target_t60:.1f} s · SRP-PHAT (300–2000 Hz, 1° grid)"
+             f"40th-order ISM · Target T60 = {target_t60:.1f} s · SRP-PHAT (1° grid)"
     )
-    fig.text(0.52, 0.929, sub_text, ha="center", va="center", fontsize=9.3, color=MUTED)
+    fig.text(0.52, 0.922, sub_text, ha="center", va="center", fontsize=8.9, color=MUTED)
 
     # ------------------------------------------------------------------
     # Panel (a): Top-down 2D room geometry (true 1:1 metric scale focus)
@@ -227,8 +229,8 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
     cx, cy = float(center[0]), float(center[1])
     ax_geo.set_facecolor(AXES_BG)
     ax_geo.set_aspect("equal", adjustable="box")
-    ax_geo.set_xlim(2.2, 9.8)
-    ax_geo.set_ylim(4.15, 8.65)
+    ax_geo.set_xlim(1.95, 10.05)
+    ax_geo.set_ylim(4.05, 8.85)
     ax_geo.grid(True, linestyle="--", linewidth=0.65, color=GRID, alpha=0.8)
 
     # Reference range arcs (1.0 m and 2.5 m) across [-68°, +68°]
@@ -249,7 +251,7 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
         )
 
     # Broadside 0° reference line and ±30° guide rays
-    ax_geo.plot([cx, cx], [cy, 8.28], color=MUTED, linestyle="-.", linewidth=1.05, alpha=0.75, zorder=2)
+    ax_geo.plot([cx, cx], [cy, 8.48], color=MUTED, linestyle="-.", linewidth=1.05, alpha=0.75, zorder=2)
     for ang_deg in (-30.0, 30.0):
         ang_rad = math.radians(ang_deg)
         ax_geo.plot(
@@ -262,14 +264,14 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
         )
 
     # Arc radius & broadside labels placed in open regions
-    ax_geo.text(cx + 0.08, 8.32, "0° 法线" if is_zh else "0° broadside",
-                fontsize=8.3, color=MUTED, ha="left", va="bottom")
-    ax_geo.text(cx + 1.0 * math.sin(math.radians(65)) + 0.08,
-                cy + 1.0 * math.cos(math.radians(65)) - 0.10,
-                "r = 1.0 m", fontsize=8.2, color=BLUE, ha="left", va="top")
+    ax_geo.text(cx - 0.10, 8.42, "0° 法线" if is_zh else "0° broadside",
+                fontsize=8.6, color=MUTED, ha="right", va="bottom")
+    ax_geo.text(cx + 1.0 * math.sin(math.radians(8)) + 0.08,
+                cy + 1.0 * math.cos(math.radians(8)) + 0.06,
+                "r = 1.0 m", fontsize=8.6, color=BLUE, ha="left", va="bottom")
     ax_geo.text(cx + 2.5 * math.sin(math.radians(-16)),
                 cy + 2.5 * math.cos(math.radians(-16)) + 0.08,
-                "r = 2.5 m", fontsize=8.2, color=RED, ha="center", va="bottom")
+                "r = 2.5 m", fontsize=8.6, color=RED, ha="center", va="bottom")
 
     # 4-mic square array schematic icon at (6.0, 5.0) (exaggerated visibly for clarity)
     half_box = 0.14
@@ -293,7 +295,7 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
         "4 麦方阵中心 (6.0, 5.0) m\n（外墙 12×10 m，z = 3.0 m）"
         if is_zh
         else "4-mic center (6.0, 5.0) m\n(walls 12×10 m, z = 3.0 m)",
-        ha="center", va="top", fontsize=8.3, color=INK, linespacing=1.22,
+        ha="center", va="top", fontsize=8.6, color=INK, linespacing=1.18,
         bbox=dict(boxstyle="round,pad=0.22,rounding_size=0.14",
                   facecolor=TINT_NEUTRAL, edgecolor=BORDER, linewidth=0.8),
         zorder=6,
@@ -301,12 +303,12 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
 
     # Label placements carefully separated from every source marker & arc
     geo_label_pos = {
-        "fixed_near_left":  (4.20, 5.05, "right", "center"),
-        "fixed_near_right": (7.55, 6.22, "left", "center"),
-        "fixed_far_left":   (3.95, 7.60, "right", "center"),
-        "fixed_far_right":  (7.90, 7.60, "left", "center"),
-        "seeded_1":         (3.95, 6.25, "right", "center"),
-        "seeded_2":         (6.32, 7.92, "left", "center"),
+        "fixed_near_left":  (4.25, 4.95, "right", "center"),
+        "fixed_near_right": (7.75, 5.55, "left", "center"),
+        "fixed_far_left":   (4.10, 7.68, "right", "center"),
+        "fixed_far_right":  (7.95, 6.82, "left", "center"),
+        "seeded_1":         (4.10, 6.28, "right", "center"),
+        "seeded_2":         (6.50, 8.15, "left", "center"),
     }
 
     for row in rows:
@@ -331,11 +333,11 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
             xytext=(lx, ly),
             ha=ha,
             va=va,
-            fontsize=8.1,
+            fontsize=8.5,
             color=INK,
-            linespacing=1.18,
+            linespacing=1.14,
             bbox=dict(
-                boxstyle="round,pad=0.20,rounding_size=0.14",
+                boxstyle="round,pad=0.18,rounding_size=0.14",
                 facecolor=PAPER_BG,
                 edgecolor=meta["color"],
                 linewidth=0.9,
@@ -355,7 +357,7 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
     ax_geo.set_ylabel("房间 y 坐标 (m)" if is_zh else "Room y coordinate (m)")
     ax_geo.set_title(
         "俯视声场几何（1:1 比例局部放大）" if is_zh else "Top-Down Sound-Field Geometry (1:1 Scale)",
-        pad=8,
+        pad=8, fontsize=11.0,
     )
     add_panel_label(ax_geo, "a")
 
@@ -375,7 +377,7 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
                 r["true_azimuth_deg"],
                 0 if abs(r["true_azimuth_deg"] - round(r["true_azimuth_deg"])) < 1e-6 else 1,
             )
-            out.append(f"{m['idx']} {short}\n{r['distance_m']:.2f}m·{ang_str}")
+            out.append(f"{m['idx']} {short}\n{r['distance_m']:.2f}m\n{ang_str}")
         return out
 
     xlabels = _xticklabels()
@@ -406,26 +408,26 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
     ax_drr.axhline(0.0, color=CHARCOAL, linewidth=1.1, zorder=4)
     ax_drr.grid(axis="y", linestyle="--", linewidth=0.65, color=GRID, alpha=0.85)
     ax_drr.set_xlim(-0.55, 5.55)
-    ax_drr.set_ylim(-3.6, 7.4)
-    ax_drr.set_xticks(x, xlabels, fontsize=7.9)
+    ax_drr.set_ylim(-3.8, 7.6)
+    ax_drr.set_xticks(x, xlabels, fontsize=8.5)
     ax_drr.set_ylabel("四麦中位数 DRR (dB)" if is_zh else "4-Mic Median DRR (dB)")
     ax_drr.set_title(
-        "直达混响比 DRR（含四麦极差细须）" if is_zh else "Direct-to-Reverberant Ratio (with 4-Mic Range)",
-        pad=8,
+        "直达混响比 DRR（含四麦极差细须）" if is_zh else "Direct-to-Reverberant Ratio (4-Mic Range)",
+        pad=8, fontsize=11.0,
     )
     for idx_i, (val, vals) in enumerate(zip(drr_med, drr_mic)):
         if val >= 0.2:
-            y_pos = max(vals) + 0.25
+            y_pos = max(vals) + 0.28
             va = "bottom"
         elif val <= -0.2:
-            y_pos = min(vals) - 0.25
+            y_pos = min(vals) - 0.28
             va = "top"
         else:
-            y_pos = min(vals) - 0.32
+            y_pos = min(vals) - 0.34
             va = "top"
         ax_drr.text(
             idx_i, y_pos, _signed_db(val),
-            ha="center", va=va, fontsize=8.5, fontweight="semibold", color=INK, zorder=6,
+            ha="center", va=va, fontsize=8.6, fontweight="semibold", color=INK, zorder=6,
         )
 
     add_callout_box(
@@ -434,10 +436,10 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
         if is_zh
         else "DRR ≈ 0 dB at 1.97 m\ndirect ≈ reverb energy",
         xy=(4.88, 0.25),
-        xytext=(2.50, 2.35),
+        xytext=(2.55, 2.75),
         color=AMBER,
         facecolor=TINT_AMBER,
-        fontsize=8.3,
+        fontsize=8.6,
         rad=0.14,
         ha="center",
         va="center",
@@ -457,29 +459,29 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
     ax_t60.axhspan(min(t60_med), target_t60, color=TINT_RED, alpha=0.45, zorder=1)
     ax_t60.grid(axis="y", linestyle="--", linewidth=0.65, color=GRID, alpha=0.85)
     ax_t60.set_xlim(-0.55, 5.55)
-    ax_t60.set_ylim(0.0, 0.82)
-    ax_t60.set_xticks(x, xlabels, fontsize=7.9)
+    ax_t60.set_ylim(0.0, 0.86)
+    ax_t60.set_xticks(x, xlabels, fontsize=8.5)
     ax_t60.set_ylabel("T20 外推混响时间 (s)" if is_zh else "T20-Extrapolated RT (s)")
     ax_t60.set_title(
         "波形实测混响时间 vs 0.6 s 赛宾输入" if is_zh else "Measured T20 Decay vs 0.6 s Sabine Input",
-        pad=8,
+        pad=8, fontsize=11.0,
     )
     for idx_i, (val, vals) in enumerate(zip(t60_med, t60_mic)):
         ax_t60.text(
-            idx_i, 0.455, f"{val:.3f}",
-            ha="center", va="center", fontsize=8.1, fontweight="semibold", color=INK,
-            bbox=dict(boxstyle="round,pad=0.18,rounding_size=0.12",
+            idx_i, 0.445, f"{val:.3f}",
+            ha="center", va="center", fontsize=8.5, fontweight="semibold", color=INK,
+            bbox=dict(boxstyle="round,pad=0.14,rounding_size=0.10",
                       facecolor=PAPER_BG, edgecolor=BORDER, linewidth=0.7, alpha=0.94),
             zorder=6,
         )
-    ax_t60.legend(loc="upper left", fontsize=8.6, frameon=True)
+    ax_t60.legend(loc="upper left", fontsize=8.7, frameon=True)
     ax_t60.text(
-        5.42, 0.735,
+        5.42, 0.755,
         "六点实测 0.546–0.563 s\n均低于 0.60 s 赛宾输入"
         if is_zh
         else "All 6 points: 0.546–0.563 s\nconsistently below 0.60 s",
-        ha="right", va="center", fontsize=8.2, color=RED,
-        bbox=dict(boxstyle="round,pad=0.25,rounding_size=0.14",
+        ha="right", va="center", fontsize=8.6, color=RED,
+        bbox=dict(boxstyle="round,pad=0.22,rounding_size=0.14",
                   facecolor=TINT_RED, edgecolor=RED, linewidth=0.9),
         zorder=6,
     )
@@ -499,36 +501,36 @@ def build_room_results_figure(report: dict[str, Any], lang: str = "zh") -> plt.F
             bar.set_hatch(hatch)
     ax_err.grid(axis="y", linestyle="--", linewidth=0.65, color=GRID, alpha=0.85)
     ax_err.set_xlim(-0.55, 5.55)
-    ax_err.set_ylim(0.0, 3.15)
-    ax_err.set_xticks(x, xlabels, fontsize=7.9)
+    ax_err.set_ylim(0.0, 3.35)
+    ax_err.set_xticks(x, xlabels, fontsize=8.5)
     ax_err.set_ylabel("SRP-PHAT 方位绝对误差 (°)" if is_zh else "Absolute SRP-PHAT Error (°)")
     ax_err.set_title(
         "前 1 s 窗口 SRP-PHAT 定位误差（1° 网格）" if is_zh else "First-1 s SRP-PHAT DOA Error (1° Grid)",
-        pad=8,
+        pad=8, fontsize=11.0,
     )
     for idx_i, (err, est) in enumerate(zip(err_vals, est_vals)):
         est_txt = f"估 {_signed_deg(est, 0)}" if is_zh else f"est {_signed_deg(est, 0)}"
         ax_err.text(
-            idx_i, err + 0.06, f"{err:.2f}°\n({est_txt})",
-            ha="center", va="bottom", fontsize=8.0, color=INK, linespacing=1.12, zorder=6,
+            idx_i, err + 0.08, f"{err:.2f}°\n({est_txt})",
+            ha="center", va="bottom", fontsize=8.5, color=INK, linespacing=1.12, zorder=6,
         )
 
     ax_err.text(
-        5.42, 2.70,
+        5.42, 2.86,
         "反例：1.97 m 误差仅 0.60°\n近法线且网格取整偏置小"
         if is_zh
         else "Counterexample: 0.60° at 1.97 m\nnear broadside, small grid rounding",
-        ha="right", va="center", fontsize=8.0, color=INK, linespacing=1.24,
+        ha="right", va="center", fontsize=8.6, color=INK, linespacing=1.22,
         bbox=dict(
-            boxstyle="round,pad=0.32,rounding_size=0.16",
+            boxstyle="round,pad=0.28,rounding_size=0.16",
             facecolor=TINT_GREEN, edgecolor=GREEN, linewidth=1.05, alpha=0.96,
         ),
         zorder=7,
     )
     ax_err.annotate(
         "",
-        xy=(5.0, 1.24),
-        xytext=(4.95, 2.30),
+        xy=(5.0, 1.38),
+        xytext=(4.95, 2.38),
         arrowprops=dict(
             arrowstyle="-|>", color=GREEN, linewidth=1.3,
             connectionstyle="arc3,rad=-0.10", shrinkA=2, shrinkB=2, mutation_scale=11,
@@ -655,6 +657,10 @@ def main() -> None:
                         help="destination PNG path (required unless --apply-sealed is used)")
     parser.add_argument("--check", action="store_true",
                         help="read-only verification of --output metadata, dimensions, and RESULTS.json")
+    parser.add_argument("--export-bilingual", action="store_true",
+                        help="export both figures/fig_room_results_zh.png and "
+                             "figures_en/fig_room_results_en.png read-only from RESULTS.json "
+                             "without touching sealed room_audio/ROOM_RESULTS.png")
     parser.add_argument("--apply-sealed", action="store_true",
                         help="EXPLICIT OPT-IN: overwrite sealed room_audio/ROOM_RESULTS.png and "
                              "update ONLY assets.figure.sha256 in room_audio/RESULTS.json")
@@ -662,6 +668,22 @@ def main() -> None:
 
     if args.apply_sealed and args.check:
         parser.error("--apply-sealed and --check are mutually exclusive")
+    if args.export_bilingual and args.apply_sealed:
+        parser.error("--export-bilingual and --apply-sealed are mutually exclusive")
+
+    if args.export_bilingual:
+        if args.check:
+            summaries = {
+                "zh": check_existing_output(args.results, DEFAULT_ZH_FIG_PATH, lang="zh"),
+                "en": check_existing_output(args.results, DEFAULT_EN_FIG_PATH, lang="en"),
+            }
+        else:
+            summaries = {
+                "zh": render_and_save(args.results, DEFAULT_ZH_FIG_PATH, lang="zh"),
+                "en": render_and_save(args.results, DEFAULT_EN_FIG_PATH, lang="en"),
+            }
+        print(json.dumps(summaries, ensure_ascii=False, indent=2))
+        return
 
     if args.apply_sealed:
         output_path = args.output or SEALED_PNG_PATH

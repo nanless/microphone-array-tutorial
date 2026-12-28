@@ -23,7 +23,7 @@
       "searchShortcut": "⌘K",
       "searchAria": "打开全书检索（⌘K / Ctrl+K）",
       "conventionsBtn": "符号约定",
-      "conventionsAria": "打开符号约定与高危口径抽屉",
+      "conventionsAria": "打开符号约定与易错提醒速查板",
       "sidebarHide": "收起侧栏",
       "sidebarShow": "展开侧栏",
       "trackBtn": "阅读轨道",
@@ -33,24 +33,48 @@
       "langSwitchLabel": "English",
       "skipToContent": "跳到正文"
     },
+    "sidebarVolumes": {
+      "foundations": "第一卷 · 入门与基础",
+      "core": "第二卷 · 核心算法",
+      "engineering": "第三卷 · 工程与专题",
+      "appendices": "附录与速查",
+      "resources": "配套资源与题解"
+    },
     "rightRail": {
       "title": "本页导览",
+      "tocTitle": "本页目录",
       "progressLabel": "阅读进度",
       "progressValue": "{percent}%",
+      "progressShort": "阅读进度 {pct}%",
       "backToTop": "回到顶部",
       "chapterProgress": "本章练习 {done} / {total}",
       "emptyToc": "本页无二级节标题"
     },
     "search": {
+      "openBtn": "全站检索",
       "dialogTitle": "全书即时检索",
-      "placeholder": "输入章节、公式号、符号、术语或练习号（如 MVDR、E05-03、式 2-1）…",
+      "placeholder": "搜索章节、公式号（如 5-9）、术语（如 MVDR）、插图、音频或练习（E05-08）…",
       "clearBtn": "清空",
       "closeBtn": "关闭",
       "resultCount": "共找到 {count} 条结果",
-      "emptyPrompt": "输入关键词或点击下方分类胶囊筛选全书内容",
+      "matchCount": "共 {n} 条匹配",
+      "emptyPrompt": "输入关键词或点击下方分类标签筛选全书内容",
+      "quickEmpty": "输入关键词开始检索，支持多词组合（如 “MVDR 对角加载” 或 “E16-05”）。",
       "noResults": "未找到与“{query}”匹配的内容，可切换分类或精简关键词重试。",
-      "loading": "正在加载检索索引…",
+      "noResultsShort": "未找到与 “{query}” 匹配的结果。",
+      "loading": "正在载入全站索引…",
       "loadError": "检索索引加载失败，请刷新页面或通过本地静态服务打开。",
+      "loadErrorShort": "索引加载失败，请确认 assets/search_index_zh.js 存在。",
+      "hintLine": "↑↓ 选择 · Enter 跳转 · Esc 关闭",
+      "catShort": {
+        "all": "全部",
+        "sec": "小节",
+        "eq": "公式",
+        "term": "术语",
+        "fig": "插图",
+        "aud": "音频",
+        "ex": "练习"
+      },
       "filters": {
         "all": "全部",
         "chapter": "章节小节",
@@ -73,82 +97,113 @@
       "symbolTag": "符号",
       "termTag": "术语",
       "conventionTag": "约定",
+      "aliasesLabel": "别名",
+      "gotoAppendix": "查看附录 A 详释 →",
       "goToDefinition": "查看完整定义 →",
-      "openConventions": "打开防撞抽屉",
+      "openConventions": "打开符号速查",
       "pinBtn": "固定卡片",
       "unpinBtn": "取消固定",
       "closeBtn": "关闭"
     },
     "conventionsDrawer": {
-      "title": "高危约定防撞抽屉",
-      "subtitle": "推导公式与编写代码前先核对正负号、张量轴序、共轭位置与评价口径",
-      "closeBtn": "关闭抽屉",
-      "appendixLink": "阅读附录 A 完整速查 →",
+      "title": "符号约定与易错提醒",
+      "subtitle": "推导公式与编写代码前先核对正负号、张量轴序、共轭位置与指标定义",
+      "filterPlaceholder": "筛选规范、符号或常见陷阱…",
+      "closeBtn": "关闭面板",
+      "appendixLink": "打开附录 A 完整表 →",
       "tabs": {
         "fourierSteering": "傅里叶与导向符号",
         "notationAxes": "N1–N7 与张量轴序",
         "conjugateUnits": "共轭与量纲",
-        "taskMetrics": "AEC / WPE / 分离口径"
+        "taskMetrics": "AEC / WPE / 分离指标"
+      },
+      "runtimeTabs": {
+        "polarity": "坐标与极性",
+        "rules": "N1–N7 规范",
+        "tensors": "张量维序",
+        "pitfalls": "数值陷阱"
       }
     },
     "readingTrack": {
       "label": "阅读轨道",
       "modes": {
-        "core": "精读",
-        "standard": "标准",
-        "full": "完整"
+        "core": "速览主干",
+        "standard": "标准完整",
+        "full": "深度研究"
       },
       "modeDescriptions": {
-        "core": "折叠进阶推导与深度数学专题，聚焦主线物理直觉与核心推导",
-        "standard": "保留基础与进阶主线，仅折叠深度数学与边界专题",
-        "full": "按原书顺序完整展示全部基础、进阶与深度数学内容"
+        "core": "仅展示核心主线与物理直觉，收起进阶推导与深度专题",
+        "standard": "保留核心与进阶主线，仅收起深度数学与边界专题（默认推荐）",
+        "full": "按原书顺序完整展开全部核心、进阶与深度研究内容"
       },
-      "collapsedBanner": "已折叠进阶模块：{title}",
+      "stubAdvanced": "进阶推导与工程细节已收起（{tier}）· 点击展开",
+      "stubDeep": "深度数学与边界专题已收起（{tier}）· 点击展开",
+      "stubCollapse": "收起该进阶区块",
+      "collapsedBanner": "已收起进阶模块：{title}",
       "expandBlock": "展开此节",
-      "collapseBlock": "重新折叠",
-      "collapsedCount": "本页已折叠 {count} 处进阶内容",
+      "collapseBlock": "重新收起",
+      "collapsedCount": "本页已收起 {count} 处进阶内容",
       "advancedBadge": "进阶选读"
     },
     "exercises": {
       "showAnswer": "展开参考答案",
       "hideAnswer": "收起参考答案",
-      "expandAll": "展开本章全部答案",
-      "collapseAll": "收起本章全部答案",
+      "expandAll": "全部展开解答",
+      "collapseAll": "全部收起解答",
       "markDone": "标记已复算",
       "markedDone": "已完成复算",
-      "progressSummary": "全书练习打卡：{done} / {total}（{percent}%）",
+      "markMastered": "标记已掌握",
+      "markedMastered": "已掌握 ✓",
+      "progressBar": "本章练习进度：{done} / {total}",
+      "progressSummary": "全书练习进度：{done} / {total}（{percent}%）",
       "chapterSummary": "本章练习：{done} / {total}",
-      "resetConfirm": "确认清空当前页面的练习打卡记录？",
-      "resetBtn": "重置打卡",
+      "resetConfirm": "确认清空当前页面的练习进度记录？",
+      "resetBtn": "重置进度",
       "copyCmd": "复制复算命令"
     },
     "codeBlock": {
       "copy": "复制代码",
+      "copyShort": "复制",
       "copied": "已复制",
       "copyFailed": "复制失败",
-      "viewSource": "原地查看源码",
+      "copyUnavailable": "复制受限，请手动选中复制",
+      "viewSource": "查看源码",
       "hideSource": "收起源码",
       "openGithub": "在 GitHub 打开",
       "loadingSource": "正在读取源码…",
-      "sourceError": "无法原地加载源码，请点击外部链接查看。",
+      "sourceError": "未能加载本地源码，请点击外部链接查看。",
       "lineCount": "共 {count} 行",
       "wrapToggle": "自动换行"
+    },
+    "sourceViewer": {
+      "title": "仓库源码查看器",
+      "loading": "正在读取仓库源码…",
+      "openGithub": "在 GitHub 打开 ↗",
+      "fileFallback": "当前以 file:// 协议打开，浏览器禁止本地脚本读取源码。请运行 python3 scripts/serve_site.py 后预览，或点击右上角前往 GitHub 查看。",
+      "fetchFail": "未能读取本地源码文件（{status}），请改用 GitHub 原链接查看。"
     },
     "lightbox": {
       "dialogAria": "插图放大查看器",
       "zoomIn": "放大",
       "zoomOut": "缩小",
-      "resetZoom": "重置比例",
+      "resetZoom": "重置缩放",
       "fitWidth": "适应窗口",
-      "prevFigure": "上一张图",
-      "nextFigure": "下一张图",
+      "prevFigure": "上一张",
+      "nextFigure": "下一张",
       "openRaw": "新窗口打开原图",
+      "openRawArrow": "新窗口原图 ↗",
       "close": "关闭",
       "counter": "{current} / {total}",
       "zoomPercent": "{percent}%",
       "hint": "滚轮缩放 · 拖拽平移 · ←/→ 切图 · Esc 关闭"
     },
+    "labCard": {
+      "expand": "在本页展开 4 麦交互实验室",
+      "collapse": "收起交互实验室",
+      "openTab": "新窗口打开实验室 ↗"
+    },
     "audioStage": {
+      "deckTitle": "同步 A/B 音频对比台",
       "play": "播放",
       "pause": "暂停",
       "stop": "停止",
@@ -160,22 +215,42 @@
       "viewWaveform": "波形",
       "viewSpectrogram": "语谱图",
       "viewSplit": "波形 + 语谱",
+      "viewBoth": "双联",
+      "viewPlot": "预渲染图",
       "abCompare": "A/B 同步对比",
       "switchTrack": "切换音轨",
       "blindMode": "盲听 A/B",
       "blindReveal": "揭晓音轨名称",
+      "blindRevealBtn": "揭晓轨道",
+      "blindExit": "退出盲听",
+      "blindPick": "标记更清晰",
+      "blindPicked": "已选为偏好 ★",
       "blindHide": "重新隐藏名称",
       "blindReshuffle": "重新洗牌",
       "blindTrackLabel": "候选 {slot}",
+      "blindBanner": "盲听模式已开启：轨道顺序与名称已随机洗牌。切换试听并可标记偏好，完成后点击「揭晓轨道」。",
+      "blindRevealed": "盲听揭晓结果",
+      "loopOff": "区间循环：关",
+      "loopOn": "区间循环：开",
+      "loopClear": "清除选区",
       "channelLabel": "声道",
       "channelMix": "混合 / 全通道",
+      "chAll": "立体声 / 默认",
+      "chMono": "混单 (Mono)",
+      "chN": "通道 {n}",
       "channelLeft": "左声道 (Ch 1)",
       "channelRight": "右声道 (Ch 2)",
       "channelSingle": "通道 {index}",
       "playbackRate": "倍速",
+      "gainBadge": "同组增益 ×{gain}",
+      "rawToggle": "原文件下载与原生播放器（{n} 条）",
       "fileProtocolNotice": "当前通过 file:// 直接打开，浏览器安全策略限制 Web Audio 波形与语谱解码，已降级为原生播放器。若需体验波形图、语谱图与无缝同步切轨，请用本地静态服务打开（例如 python3 scripts/serve_site.py）。",
+      "fileFallback": "当前为 file:// 离线模式，浏览器阻止 Web Audio 解码本地 WAV；已回退原生播放器。运行 python3 scripts/serve_site.py 打开 http://127.0.0.1 即可启用 15 ms 无缝切轨、实时语谱图与盲听对比。",
+      "shortcutHint": "快捷键：1–9 无缝切轨 · 空格 播放/暂停 · 拖拽波形框选循环区间",
+      "canvasPlaceholder": "点击「播放」实时解码波形与语谱图 · 数字键 1–9 切轨",
       "decodeError": "音频解码失败，已回退为原生播放器。",
       "loadingAudio": "正在解码音频并绘制频谱…",
+      "loadingDeck": "正在解码同组 WAV…",
       "gainSyncNote": "同组音轨共用显式固定导出增益，可直接对比响度与残余干扰。"
     }
   },
@@ -265,7 +340,7 @@
           "refLabel": "§16.1 N5/N7"
         },
         {
-          "label": "代码张量维序防撞表",
+          "label": "代码张量维序对照表",
           "formula": "conventions.py: (C, F, T)  ↔  WPE/BSS: (F, C, T);  a, w: (F, C);  R: (F, C, C)",
           "rule": "基础 STFT 输出通道在前 (C, F, T)；第 7 章 WPE 与第 8 章分离接口期望频点在前 (F, C, T)，交界处显式 swapaxes(0, 1)。",
           "pitfall": "轴序未转换直接传入会静默把麦克风通道维当成频率维，尤其在数值恰好可广播时难以察觉。",
@@ -323,8 +398,8 @@
     },
     "taskMetrics": {
       "id": "taskMetrics",
-      "title": "AEC / WPE / 分离口径",
-      "summary": "跨任务对比指标前先锁死定义公式、对齐规则、统计时段与实时计算口径。",
+      "title": "AEC / WPE / 分离指标",
+      "summary": "跨任务对比指标前先确认定义公式、对齐规则、统计时段与实时计算方式。",
       "items": [
         {
           "label": "实时因子 RTF 与端到端延迟",
@@ -351,15 +426,15 @@
           "refLabel": "§7.1"
         },
         {
-          "label": "语音分离 SDR 与多说话人 WER 口径",
+          "label": "语音分离 SDR 与多说话人 WER 定义",
           "formula": "SI-SDR (标量投影) vs CI-SDR (短 FIR 投影);  cpWER / tcpWER / ORC-WER / sa-WER",
-          "rule": "区分绝对值 SI-SDR 与增量 SI-SDRi；汇报 BSS Eval SDR 时注明版本与滤波对齐约定；会议转写按任务注明对应 WER 口径。",
+          "rule": "区分绝对值 SI-SDR 与增量 SI-SDRi；汇报 BSS Eval SDR 时注明版本与滤波对齐约定；会议转写按任务注明对应 WER 定义。",
           "pitfall": "不要把允许短滤波对齐的旧版 SDR 与严格标量投影的 SI-SDR 直接横向混比，也不要混淆各流 WER 排列规则。",
           "refHref": "10_engineering-practice.html#sec-10-5",
           "refLabel": "§10.5"
         },
         {
-          "label": "百分点与多目标追踪误差口径",
+          "label": "百分点与多目标追踪误差指标",
           "formula": "20% → 15% = 降 5 个百分点 (相对降 25%);  OSPA / GOSPA vs IDSW / MOTA",
           "rule": "比例变化同时说明百分点差与相对变化；追踪评测区分集合定位与基数误差（OSPA/GOSPA）和身份切换（IDSW）。",
           "pitfall": "把 20% 降到 15% 含糊写成“下降 5%”会造成 5 倍歧义；PHD 局部峰值个数不恒等于真实目标数。",
@@ -450,6 +525,18 @@
       "metricC50": "清晰度指数 C₅₀",
       "metricGuardWarn": "直达声保护状态"
     },
+    "separation": {
+      "title": "盲源语音分离与排列对齐实验室",
+      "subtitle": "拖动 ICA 旋转角把混合高斯钟挤回超高斯尖塔，并实时试听跨频排列错乱与 AuxIVA 包络对齐恢复。",
+      "algoIca": "2×2 白化 ICA",
+      "algoAuxiva": "AuxIVA 包络对齐",
+      "paramTheta": "解混旋转角 θ",
+      "paramPermMode": "跨频排列模式",
+      "paramOutCh": "监听输出通道",
+      "metricKurt": "超额峰度 Kurt",
+      "metricSir": "分离纯度 SIR",
+      "metricEnvCorr": "跨频包络相关 r_env"
+    },
     "tracking": {
       "title": "声源追踪与滤波实验室",
       "subtitle": "在说话人移动、静默停顿与强反射野点下体验卡尔曼滤波、±180° 卷绕与马氏门控。",
@@ -460,7 +547,7 @@
       "paramGate": "马氏门控阈值",
       "metricMae": "轨迹平均误差",
       "metricRejected": "拦截野点数",
-      "metricState": "航迹生命周期"
+      "metricState": "目标追踪状态"
     },
     "pipeline": {
       "title": "音频前端级联与延迟预算实验室",

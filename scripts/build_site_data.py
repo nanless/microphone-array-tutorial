@@ -166,189 +166,104 @@ AUDIO_MANIFEST_SPECS: list[tuple[str, str, str, str]] = [
 ]
 
 
-DEFAULT_I18N: dict[str, dict[str, str]] = {
-    "zh": {
-        "search.open": "全站检索",
-        "search.placeholder": "搜索章节、公式号（如 5-9）、术语（如 MVDR）、插图、音频或练习（E05-08）…",
-        "search.empty": "输入关键词开始检索，支持多词组合（如 “MVDR 对角加载” 或 “E16-05”）。",
-        "search.no_results": "未找到与 “{query}” 匹配的结果。",
-        "search.loading": "正在载入全站索引…",
-        "search.error": "索引加载失败，请确认 assets/search_index_zh.js 存在。",
-        "search.count": "共 {n} 条匹配",
-        "search.hint": "↑↓ 选择 · Enter 跳转 · Esc 关闭",
-        "search.cat.all": "全部",
-        "search.cat.sec": "小节",
-        "search.cat.eq": "公式",
-        "search.cat.term": "术语",
-        "search.cat.fig": "插图",
-        "search.cat.aud": "音频",
-        "search.cat.ex": "练习",
-        "toc.title": "本页目录",
-        "toc.progress": "阅读进度 {pct}%",
-        "track.label": "阅读轨道",
-        "track.core": "精读",
-        "track.standard": "标准",
-        "track.full": "完整",
-        "track.stub.advanced": "进阶推导与工程细节已折叠（{tier}）· 点击展开",
-        "track.stub.deep": "深度数学与边界专题已折叠（{tier}）· 点击展开",
-        "track.stub.collapse": "收起该进阶区块",
-        "conv.btn": "符号约定",
-        "conv.title": "符号约定与高危防撞抽屉",
-        "sidebar.hide": "收起侧栏",
-        "sidebar.show": "展开侧栏",
-        "conv.filter": "筛选规范、符号或陷阱…",
-        "conv.tab.polarity": "坐标与极性",
-        "conv.tab.rules": "N1–N7 规范",
-        "conv.tab.tensors": "张量维序",
-        "conv.tab.pitfalls": "数值陷阱",
-        "conv.goto_appendix": "打开附录 A 完整表 →",
-        "glossary.goto_appendix": "查看附录 A 详释 →",
-        "glossary.aliases": "别名",
-        "ex.show_solution": "展开参考答案",
-        "ex.hide_solution": "收起参考答案",
-        "ex.expand_all": "全部展开解答",
-        "ex.collapse_all": "全部折叠解答",
-        "ex.progress": "本章练习打卡：{done} / {total}",
-        "ex.mark_done": "标记已掌握",
-        "ex.marked_done": "已掌握 ✓",
-        "code.copy": "复制",
-        "code.copied": "已复制",
-        "code.copy_fail": "复制受限，请手动选中复制",
-        "code.view_source": "原地查看",
-        "source.title": "仓库源码查看器",
-        "source.loading": "正在读取仓库源码…",
-        "source.open_github": "在 GitHub 打开 ↗",
-        "source.file_fallback": "当前以 file:// 协议打开，浏览器禁止本地脚本 fetch 读取源码。请运行 python3 scripts/serve_site.py 后预览，或点击右上角前往 GitHub 查看。",
-        "source.fetch_fail": "未能读取本地源码文件（{status}），请改用 GitHub 原链接查看。",
-        "lightbox.close": "关闭",
-        "lightbox.prev": "上一张",
-        "lightbox.next": "下一张",
-        "lightbox.zoom_in": "放大",
-        "lightbox.zoom_out": "缩小",
-        "lightbox.reset": "重置缩放",
-        "lightbox.open_raw": "新窗口原图 ↗",
-        "lab.expand": "在本页展开 4 麦交互实验室",
-        "lab.collapse": "收起交互实验室",
-        "lab.open_tab": "新窗口打开实验室 ↗",
-        "audio.deck_title": "同步 A/B 音频对比台",
-        "audio.play": "播放",
-        "audio.pause": "暂停",
-        "audio.stop": "停止",
-        "audio.loading": "正在解码同组 WAV…",
-        "audio.view_wave": "波形",
-        "audio.view_spec": "语谱图",
-        "audio.view_both": "双联",
-        "audio.view_plot": "预渲染图",
-        "audio.blind_on": "盲听 A/B",
-        "audio.blind_reveal": "揭晓轨道",
-        "audio.blind_exit": "退出盲听",
-        "audio.blind_pick": "标记更清晰",
-        "audio.blind_picked": "已选为偏好 ★",
-        "audio.loop_off": "区间循环：关",
-        "audio.loop_on": "区间循环：开",
-        "audio.loop_clear": "清除选区",
-        "audio.ch_all": "立体声 / 默认",
-        "audio.ch_mono": "混单 (Mono)",
-        "audio.ch_n": "通道 {n}",
-        "audio.gain_badge": "同组增益 ×{gain}",
-        "audio.raw_toggle": "原文件下载与原生播放器（{n} 条）",
-        "audio.file_fallback": "当前为 file:// 离线模式，浏览器阻止 Web Audio 解码本地 WAV；已回退原生播放器。运行 python3 scripts/serve_site.py 打开 http://127.0.0.1 即可启用 15 ms 无缝切轨、实时语谱图与盲听对比。",
-        "audio.shortcut_hint": "快捷键：1–9 无缝切轨 · 空格 播放/暂停 · 拖拽波形框选循环区间",
-        "audio.canvas_placeholder": "点击「播放」实时解码波形与语谱图 · 数字键 1–9 切轨",
-        "audio.blind_banner": "盲听模式已开启：轨道顺序与名称已随机洗牌。切换试听并可标记偏好，完成后点击「揭晓轨道」。",
-        "audio.blind_revealed": "盲听揭晓结果",
-    },
-    "en": {
-        "search.open": "Search",
-        "search.placeholder": "Search sections, equations (5-9), terms (MVDR), figures, audio, or exercises (E05-08)…",
-        "search.empty": "Type keywords to search across the entire book (e.g., 'MVDR diagonal loading' or 'E16-05').",
-        "search.no_results": "No matches found for “{query}”.",
-        "search.loading": "Loading search index…",
-        "search.error": "Failed to load search index (assets/search_index_en.js).",
-        "search.count": "{n} matches",
-        "search.hint": "↑↓ Navigate · Enter Open · Esc Close",
-        "search.cat.all": "All",
-        "search.cat.sec": "Sections",
-        "search.cat.eq": "Equations",
-        "search.cat.term": "Terms",
-        "search.cat.fig": "Figures",
-        "search.cat.aud": "Audio",
-        "search.cat.ex": "Exercises",
-        "toc.title": "On this page",
-        "toc.progress": "Progress {pct}%",
-        "track.label": "Track",
-        "track.core": "Core",
-        "track.standard": "Standard",
-        "track.full": "Full",
-        "track.stub.advanced": "Advanced derivation collapsed ({tier}) · Click to expand",
-        "track.stub.deep": "Deep math & boundary topic collapsed ({tier}) · Click to expand",
-        "track.stub.collapse": "Collapse section",
-        "conv.btn": "Conventions",
-        "conv.title": "Conventions & Sign Guard Drawer",
-        "sidebar.hide": "Hide Sidebar",
-        "sidebar.show": "Show Sidebar",
-        "conv.filter": "Filter rules, symbols, or pitfalls…",
-        "conv.tab.polarity": "Frames & Signs",
-        "conv.tab.rules": "N1–N7 Rules",
-        "conv.tab.tensors": "Tensor Axes",
-        "conv.tab.pitfalls": "NumPy Traps",
-        "conv.goto_appendix": "Open Appendix A full reference →",
-        "glossary.goto_appendix": "See Appendix A entry →",
-        "glossary.aliases": "Aliases",
-        "ex.show_solution": "Show Solution",
-        "ex.hide_solution": "Hide Solution",
-        "ex.expand_all": "Expand All Solutions",
-        "ex.collapse_all": "Collapse All Solutions",
-        "ex.progress": "Chapter exercises completed: {done} / {total}",
-        "ex.mark_done": "Mark done",
-        "ex.marked_done": "Done ✓",
-        "code.copy": "Copy",
-        "code.copied": "Copied",
-        "code.copy_fail": "Copy unavailable; select text manually",
-        "code.view_source": "View code",
-        "source.title": "Repository Source Viewer",
-        "source.loading": "Loading repository source…",
-        "source.open_github": "Open on GitHub ↗",
-        "source.file_fallback": "Opened over file://; browsers block local fetch of source files. Run python3 scripts/serve_site.py for inline viewing, or open on GitHub.",
-        "source.fetch_fail": "Could not load local source ({status}); use the GitHub link instead.",
-        "lightbox.close": "Close",
-        "lightbox.prev": "Previous",
-        "lightbox.next": "Next",
-        "lightbox.zoom_in": "Zoom in",
-        "lightbox.zoom_out": "Zoom out",
-        "lightbox.reset": "Reset zoom",
-        "lightbox.open_raw": "Open full PNG ↗",
-        "lab.expand": "Open 4-Mic Interactive Lab Inline",
-        "lab.collapse": "Collapse Interactive Lab",
-        "lab.open_tab": "Open Lab in New Tab ↗",
-        "audio.deck_title": "Synchronized A/B Audio Compare Deck",
-        "audio.play": "Play",
-        "audio.pause": "Pause",
-        "audio.stop": "Stop",
-        "audio.loading": "Decoding WAV tracks…",
-        "audio.view_wave": "Waveform",
-        "audio.view_spec": "Spectrogram",
-        "audio.view_both": "Split",
-        "audio.view_plot": "Analysis Plot",
-        "audio.blind_on": "Blind A/B",
-        "audio.blind_reveal": "Reveal Tracks",
-        "audio.blind_exit": "Exit Blind",
-        "audio.blind_pick": "Mark Preferred",
-        "audio.blind_picked": "Preferred ★",
-        "audio.loop_off": "Loop Region: Off",
-        "audio.loop_on": "Loop Region: On",
-        "audio.loop_clear": "Clear Loop",
-        "audio.ch_all": "Stereo / Default",
-        "audio.ch_mono": "Downmix Mono",
-        "audio.ch_n": "Channel {n}",
-        "audio.gain_badge": "Common gain ×{gain}",
-        "audio.raw_toggle": "WAV Downloads & Native Players ({n})",
-        "audio.file_fallback": "Running over file:// — browser blocks Web Audio decoding of local WAVs; fell back to native players. Run python3 scripts/serve_site.py to unlock 15 ms seamless A/B switching, live spectrogram, and Blind A/B.",
-        "audio.shortcut_hint": "Keys: 1–9 switch tracks · Space play/pause · Drag canvas to loop region",
-        "audio.canvas_placeholder": "Click Play to decode waveform & spectrogram · Keys 1–9 switch tracks",
-        "audio.blind_banner": "Blind A/B active: tracks shuffled with anonymous labels. Compare and optionally pick a favorite, then click Reveal Tracks.",
-        "audio.blind_revealed": "Blind A/B Reveal",
-    },
+# Single Source of Truth (SSOT) mapping: flat runtime keys consumed by
+# `scripts/site_assets/*.js` are derived directly from nested paths in
+# `scripts/i18n/{zh,en}.json` — zero duplicate hardcoded prose in Python.
+RUNTIME_I18N_KEY_MAP: dict[str, str] = {
+    "search.open": "siteUi.search.openBtn",
+    "search.placeholder": "siteUi.search.placeholder",
+    "search.empty": "siteUi.search.quickEmpty",
+    "search.no_results": "siteUi.search.noResultsShort",
+    "search.loading": "siteUi.search.loading",
+    "search.error": "siteUi.search.loadErrorShort",
+    "search.count": "siteUi.search.matchCount",
+    "search.hint": "siteUi.search.hintLine",
+    "search.cat.all": "siteUi.search.catShort.all",
+    "search.cat.sec": "siteUi.search.catShort.sec",
+    "search.cat.eq": "siteUi.search.catShort.eq",
+    "search.cat.term": "siteUi.search.catShort.term",
+    "search.cat.fig": "siteUi.search.catShort.fig",
+    "search.cat.aud": "siteUi.search.catShort.aud",
+    "search.cat.ex": "siteUi.search.catShort.ex",
+    "toc.title": "siteUi.rightRail.tocTitle",
+    "toc.progress": "siteUi.rightRail.progressShort",
+    "track.label": "siteUi.readingTrack.label",
+    "track.core": "siteUi.readingTrack.modes.core",
+    "track.standard": "siteUi.readingTrack.modes.standard",
+    "track.full": "siteUi.readingTrack.modes.full",
+    "track.stub.advanced": "siteUi.readingTrack.stubAdvanced",
+    "track.stub.deep": "siteUi.readingTrack.stubDeep",
+    "track.stub.collapse": "siteUi.readingTrack.stubCollapse",
+    "conv.btn": "siteUi.topbar.conventionsBtn",
+    "conv.title": "siteUi.conventionsDrawer.title",
+    "sidebar.hide": "siteUi.topbar.sidebarHide",
+    "sidebar.show": "siteUi.topbar.sidebarShow",
+    "sidebar.vol.foundations": "siteUi.sidebarVolumes.foundations",
+    "sidebar.vol.core": "siteUi.sidebarVolumes.core",
+    "sidebar.vol.engineering": "siteUi.sidebarVolumes.engineering",
+    "sidebar.vol.appendices": "siteUi.sidebarVolumes.appendices",
+    "sidebar.vol.resources": "siteUi.sidebarVolumes.resources",
+    "conv.filter": "siteUi.conventionsDrawer.filterPlaceholder",
+    "conv.tab.polarity": "siteUi.conventionsDrawer.runtimeTabs.polarity",
+    "conv.tab.rules": "siteUi.conventionsDrawer.runtimeTabs.rules",
+    "conv.tab.tensors": "siteUi.conventionsDrawer.runtimeTabs.tensors",
+    "conv.tab.pitfalls": "siteUi.conventionsDrawer.runtimeTabs.pitfalls",
+    "conv.goto_appendix": "siteUi.conventionsDrawer.appendixLink",
+    "glossary.goto_appendix": "siteUi.glossaryCard.gotoAppendix",
+    "glossary.aliases": "siteUi.glossaryCard.aliasesLabel",
+    "ex.show_solution": "siteUi.exercises.showAnswer",
+    "ex.hide_solution": "siteUi.exercises.hideAnswer",
+    "ex.expand_all": "siteUi.exercises.expandAll",
+    "ex.collapse_all": "siteUi.exercises.collapseAll",
+    "ex.progress": "siteUi.exercises.progressBar",
+    "ex.mark_done": "siteUi.exercises.markMastered",
+    "ex.marked_done": "siteUi.exercises.markedMastered",
+    "code.copy": "siteUi.codeBlock.copyShort",
+    "code.copied": "siteUi.codeBlock.copied",
+    "code.copy_fail": "siteUi.codeBlock.copyUnavailable",
+    "code.view_source": "siteUi.codeBlock.viewSource",
+    "source.title": "siteUi.sourceViewer.title",
+    "source.loading": "siteUi.sourceViewer.loading",
+    "source.open_github": "siteUi.sourceViewer.openGithub",
+    "source.file_fallback": "siteUi.sourceViewer.fileFallback",
+    "source.fetch_fail": "siteUi.sourceViewer.fetchFail",
+    "lightbox.close": "siteUi.lightbox.close",
+    "lightbox.prev": "siteUi.lightbox.prevFigure",
+    "lightbox.next": "siteUi.lightbox.nextFigure",
+    "lightbox.zoom_in": "siteUi.lightbox.zoomIn",
+    "lightbox.zoom_out": "siteUi.lightbox.zoomOut",
+    "lightbox.reset": "siteUi.lightbox.resetZoom",
+    "lightbox.open_raw": "siteUi.lightbox.openRawArrow",
+    "lab.expand": "siteUi.labCard.expand",
+    "lab.collapse": "siteUi.labCard.collapse",
+    "lab.open_tab": "siteUi.labCard.openTab",
+    "audio.deck_title": "siteUi.audioStage.deckTitle",
+    "audio.play": "siteUi.audioStage.play",
+    "audio.pause": "siteUi.audioStage.pause",
+    "audio.stop": "siteUi.audioStage.stop",
+    "audio.loading": "siteUi.audioStage.loadingDeck",
+    "audio.view_wave": "siteUi.audioStage.viewWaveform",
+    "audio.view_spec": "siteUi.audioStage.viewSpectrogram",
+    "audio.view_both": "siteUi.audioStage.viewBoth",
+    "audio.view_plot": "siteUi.audioStage.viewPlot",
+    "audio.blind_on": "siteUi.audioStage.blindMode",
+    "audio.blind_reveal": "siteUi.audioStage.blindRevealBtn",
+    "audio.blind_exit": "siteUi.audioStage.blindExit",
+    "audio.blind_pick": "siteUi.audioStage.blindPick",
+    "audio.blind_picked": "siteUi.audioStage.blindPicked",
+    "audio.loop_off": "siteUi.audioStage.loopOff",
+    "audio.loop_on": "siteUi.audioStage.loopOn",
+    "audio.loop_clear": "siteUi.audioStage.loopClear",
+    "audio.ch_all": "siteUi.audioStage.chAll",
+    "audio.ch_mono": "siteUi.audioStage.chMono",
+    "audio.ch_n": "siteUi.audioStage.chN",
+    "audio.gain_badge": "siteUi.audioStage.gainBadge",
+    "audio.raw_toggle": "siteUi.audioStage.rawToggle",
+    "audio.file_fallback": "siteUi.audioStage.fileFallback",
+    "audio.shortcut_hint": "siteUi.audioStage.shortcutHint",
+    "audio.canvas_placeholder": "siteUi.audioStage.canvasPlaceholder",
+    "audio.blind_banner": "siteUi.audioStage.blindBanner",
+    "audio.blind_revealed": "siteUi.audioStage.blindRevealed",
 }
 
 
@@ -1299,7 +1214,7 @@ def build_glossary(root: Path, lang: str) -> dict[str, object]:
     s162 = md[sec_16_2_start:sec_16_3_start]
     s163 = md[sec_16_3_start:sec_16_4_start]
 
-    # Parse tables in §16.1: [0] N1-N7 rules, [1] STFT tensor axes, [2] Symbols table
+    # Parse tables in §16.1: [0] N1-N10 rules, [1] STFT tensor axes, [2] Symbols table
     def split_tables(block: str) -> list[list[list[str]]]:
         tables: list[list[list[str]]] = []
         buf: list[str] = []
@@ -1330,7 +1245,7 @@ def build_glossary(root: Path, lang: str) -> dict[str, object]:
         if len(tbl[0]) == 3 and ("规范" in hdr or "rule" in hdr):
             for row in body:
                 if len(row) >= 3:
-                    rid_m = re.search(r"(N\d)", row[0])
+                    rid_m = re.search(r"(N\d+)", row[0])
                     rid = rid_m.group(1) if rid_m else clean_label(row[0])
                     rules.append({
                         "id": rid,
@@ -1694,11 +1609,12 @@ def build_search_index(
             clean_htitle = clean_math_preview(htitle) if htitle else ""
             fig_m = re.search(r"fig(\d+)", fname, re.I)
             fig_num = fig_m.group(1) if fig_m else ""
+            canonical_fname = re.sub(r"_(?:zh|en)(?=\.png$)", "", fname, flags=re.I)
             url = f"{html_url}#{hid}" if hid else html_url
             fig_kw_extra = f" 图{fig_num}" if lang == "zh" else ""
             items.append({
                 "t": "fig",
-                "id": f"fig-{fig_num}" if fig_num else fname,
+                "id": f"fig-{fig_num}" if fig_num else canonical_fname,
                 "title": alt,
                 "sub": f"{clean_htitle} · {fname}" if clean_htitle else fname,
                 "url": url,
@@ -1838,18 +1754,36 @@ def build_search_index(
 
 
 # ---------------------------------------------------------------------------
-# 4. i18n Loader & Bundler
+# 4. i18n Loader & Bundler (SSOT: scripts/i18n/{zh,en}.json)
 # ---------------------------------------------------------------------------
 
+def _lookup_dotted_str(data: dict[str, object], dotted_path: str) -> str:
+    cur: object = data
+    for part in dotted_path.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            raise KeyError(f"missing i18n SSOT key path: {dotted_path!r}")
+        cur = cur[part]
+    if not isinstance(cur, str):
+        raise TypeError(f"i18n SSOT key path {dotted_path!r} must resolve to str, got {type(cur).__name__}")
+    return cur
+
+
 def load_i18n(root: Path, lang: str) -> dict[str, object]:
-    """Load scripts/i18n/{lang}.json (preserving nested namespaces) merged with flat fallback keys."""
-    merged: dict[str, object] = dict(DEFAULT_I18N[lang])
-    custom_path = root / "scripts" / "i18n" / f"{lang}.json"
-    if custom_path.is_file():
-        custom = json.loads(custom_path.read_text(encoding="utf-8"))
-        if isinstance(custom, dict):
-            for k, v in custom.items():
-                merged[k] = v
+    """Load scripts/i18n/{lang}.json as the single source of truth and derive flat runtime keys."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"unsupported i18n language: {lang!r}")
+    i18n_path = Path(root) / "scripts" / "i18n" / f"{lang}.json"
+    if not i18n_path.is_file():
+        raise FileNotFoundError(f"i18n SSOT file not found: {i18n_path}")
+    source = json.loads(i18n_path.read_text(encoding="utf-8"))
+    if not isinstance(source, dict):
+        raise ValueError(f"i18n SSOT root must be a JSON object: {i18n_path}")
+
+    merged: dict[str, object] = {}
+    for flat_key, nested_path in RUNTIME_I18N_KEY_MAP.items():
+        merged[flat_key] = _lookup_dotted_str(source, nested_path)
+    for top_key, val in source.items():
+        merged[top_key] = val
     return merged
 
 

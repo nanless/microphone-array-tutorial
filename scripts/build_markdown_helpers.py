@@ -21,12 +21,15 @@ from markdown.treeprocessors import Treeprocessor
 
 INLINE_CODE_RE = re.compile(BACKTICK_RE, re.S)
 ALLOWED_LINK_SCHEMES = {"http", "https", "mailto"}
-MARKDOWN_EXTENSIONS = ("tables", "fenced_code", "sane_lists")
+MARKDOWN_EXTENSIONS = ("tables", "fenced_code", "sane_lists", "md_in_html")
 # Tokenize HTML tags, not arbitrary '<...>' in TeX. Quoted attributes may contain
 # '<' and '>'; neither their values nor raw code contents are mathematical text.
 HTML_TAG_RE = re.compile(
     r"<!--.*?-->|</?[A-Za-z][A-Za-z0-9:-]*(?=[\s>]|/>)"
     r'''(?:[^"'<>]|"[^"]*"|'[^']*')*>''', re.S)
+_DETAILS_OPEN_TAG_RE = re.compile(
+    r"""<details(?=(?:[\s>]|/>))(?:[^"'<>]|"[^"]*"|'[^']*')*>""", re.I | re.S)
+_MARKDOWN_ATTR_RE = re.compile(r"\bmarkdown\s*=", re.I)
 
 
 class _Stash(list):
@@ -240,8 +243,39 @@ def unshield_math(html, repo):
     return re.sub(re.escape(repo.prefix) + r"(\d+)@@", restore, html)
 
 
+def ensure_details_markdown(text):
+    """Ensure raw <details> opening tags carry markdown="1" for md_in_html, skipping code/math/comments."""
+    if "<details" not in text.lower():
+        return text
+    protected_ranges = list(code_block_ranges(text))
+    protected_ranges.extend(
+        (m.start(), m.end()) for m in INLINE_CODE_RE.finditer(text) if m.group(2)
+    )
+    protected_ranges.extend(_math_ranges(text))
+    protected_ranges.extend(
+        (m.start(), m.end())
+        for m in HTML_TAG_RE.finditer(text)
+        if m[0].startswith("<!--")
+    )
+    merged = _merge_ranges(protected_ranges)
+    starts = [a for a, _ in merged]
+    ends = [b for _, b in merged]
+
+    def inject(match):
+        if _inside_sorted_ranges(starts, ends, match.start()):
+            return match[0]
+        tag = match[0]
+        if _MARKDOWN_ATTR_RE.search(tag):
+            return tag
+        if tag.endswith("/>"):
+            return tag[:-2] + ' markdown="1"/>'
+        return tag[:-1] + ' markdown="1">'
+
+    return _DETAILS_OPEN_TAG_RE.sub(inject, text)
+
+
 def render_markdown(text):
-    protected, repo = shield_math(text)
+    protected, repo = shield_math(ensure_details_markdown(text))
     html = markdown.markdown(protected, extensions=MARKDOWN_EXTENSIONS)
     return unshield_math(html, repo)
 
@@ -272,7 +306,7 @@ def math_punctuation_issues(text):
     punctuation = _math_punctuation_pattern()
     if not punctuation.search(text):
         return []
-    protected, repo = shield_math(text)
+    protected, repo = shield_math(ensure_details_markdown(text))
     flagged = {i for i, value in enumerate(repo)
                if i not in repo.literal and punctuation.search(value)}
     if not flagged:
@@ -298,7 +332,7 @@ def parsed_markdown_headings(text):
     Only syntax recognition is shared. Each publisher/validator still owns its
     labels, expected quantities, historical aliases and anchor calculations.
     """
-    protected, repo = shield_math(text)
+    protected, repo = shield_math(ensure_details_markdown(text))
     records = []
     class Collect(Treeprocessor):
         def run(self, root):

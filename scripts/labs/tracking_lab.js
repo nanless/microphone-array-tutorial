@@ -1022,6 +1022,16 @@
       '.trk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;}',
       '.trk-note{margin-top:10px;padding:9px 12px;border-radius:7px;background:#F4F6F4;border:1px solid #D8E0DC;border-left:3.5px solid var(--t-green);font-size:12.5px;color:#22262A;}',
       '.trk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}',
+      '.trk-extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;margin-top:12px;}',
+      '.trk-extra-card{background:var(--t-panel);border:1px solid var(--t-line);border-top:2.5px solid var(--t-blue);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;gap:8px;}',
+      '.trk-extra-card.warn-top{border-top-color:var(--t-red);}',
+      '.trk-extra-card[hidden]{display:none !important;}',
+      '.trk-seam-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}',
+      '.trk-seam-box{background:var(--t-soft);border:1px solid var(--t-line);border-radius:6px;padding:7px 9px;}',
+      '.trk-seam-box.bad{background:#FDF5F2;border-color:#E5B8A8;}',
+      '.trk-seam-box.good{background:#F2F8F6;border-color:#B7D7CF;}',
+      '.trk-seam-box .k{font-size:11px;color:var(--t-muted);font-weight:600;}',
+      '.trk-seam-box .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:750;margin-top:2px;}',
       '.trk-probe-row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:var(--t-muted);}',
       '.trk-probe-row span{white-space:nowrap;flex:0 0 auto;}',
       '.trk-probe-row input[type="range"]{flex:1 1 auto;width:auto;min-width:0;}',
@@ -1086,7 +1096,17 @@
       axisVel: '角速度 dθ/dt (°/s)',
       dropoutTag: '静默 1.5 s（无观测）',
       noClutter: '无杂波样本',
-      trueMissed: '真值误拒'
+      trueMissed: '真值误拒',
+      btnTogglePf: '粒子滤波重采样可视化',
+      btnToggleSeam: '④ ±179° 跨接缝惨案：算术平均 vs 圆周平均',
+      pfTitle: '粒子滤波（PF）权重退化 vs 系统重采样快照',
+      pfHint: '上行：加权更新后仅少数粒子扛起权重（退化）；下行：系统重采样复制高权粒子并淘汰死粒子',
+      seamTitle: '±179° 跨接缝算术平均惨案 vs 圆周平均救场',
+      seamHint: '拖动真值中心角跨过 ±180° 接缝：红箭头（算术平均）瞬间甩飞 180°，绿箭头（圆周平均 atan2）稳稳命中',
+      seamCenterLabel: '观测簇真值中心角',
+      btnSeam180: '一键切到 ±179° 接缝惨案',
+      seamArithLabel: '直接算术平均（错误！）',
+      seamCircLabel: '圆周平均 atan2(Σsin, Σcos)'
     },
     en: {
       kicker: 'Chapter 9 · Multi-Target Source Tracking Interactive Lab',
@@ -1136,7 +1156,17 @@
       axisVel: 'Angular Rate dθ/dt (°/s)',
       dropoutTag: '1.5 s Silence (No obs)',
       noClutter: 'No clutter',
-      trueMissed: 'True missed'
+      trueMissed: 'True missed',
+      btnTogglePf: 'Particle Filter Resampling View',
+      btnToggleSeam: '4. ±179° Seam Disaster: Arithmetic vs Circular Mean',
+      pfTitle: 'Particle Filter Weight Degeneracy vs Systematic Resampling',
+      pfHint: 'Top: after likelihood update most particles fade out (degeneracy); Bottom: systematic resampling duplicates strong particles',
+      seamTitle: '±179° Wrap-Seam Disaster: Arithmetic Mean vs Circular Mean',
+      seamHint: 'Drag cluster center across ±180°: red arithmetic mean flips backward by 180°, while green circular mean (atan2) stays locked',
+      seamCenterLabel: 'Cluster True Center Angle',
+      btnSeam180: 'Jump to ±179° Seam Disaster',
+      seamArithLabel: 'Arithmetic Mean (Broken!)',
+      seamCircLabel: 'Circular Mean atan2(Σsin, Σcos)'
     }
   };
 
@@ -1561,6 +1591,355 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Particle Filter Weight Degeneracy & Systematic Resampling Visualizer
+  // ---------------------------------------------------------------------------
+  function computeParticleSnapshot(sim, probeIdx, seed) {
+    var k = clamp(probeIdx, 0, sim.history.length - 1);
+    var frame = sim.history[k];
+    var pred0 = frame.preds[0];
+    var priorMean = pred0 ? pred0.xPred[0] : 0;
+    var priorStd = Math.max(4.5, pred0 ? Math.sqrt(pred0.PPred[0]) * 1.45 : 8.0);
+
+    // Pick closest gated observation if present; else use track 0 estimate
+    var obsZ = frame.estimates[0] ? frame.estimates[0].theta : priorMean;
+    var bestDist = Infinity;
+    for (var j = 0; j < frame.observations.length; j++) {
+      var o = frame.observations[j];
+      if (!o.inGate) continue;
+      var d = Math.abs(angleDiffDeg(o.z, priorMean));
+      if (d < bestDist) {
+        bestDist = d;
+        obsZ = o.z;
+      }
+    }
+
+    var Np = 36;
+    var rng = createRng((seed || 2026) + k * 7919);
+    var particles = [];
+    var likStd = Math.max(1.8, sim.params.sigmaTheta * 0.72);
+    var wSum = 0;
+    for (var i = 0; i < Np; i++) {
+      var th = priorMean + priorStd * rng.randn();
+      var diff = angleDiffDeg(th, obsZ);
+      var w = Math.exp(-0.5 * (diff * diff) / (likStd * likStd)) + 1e-6;
+      particles.push({ theta: th, w: w });
+      wSum += w;
+    }
+    var wSqSum = 0;
+    for (var i2 = 0; i2 < Np; i2++) {
+      particles[i2].w /= wSum;
+      wSqSum += particles[i2].w * particles[i2].w;
+    }
+    var nEff = 1.0 / Math.max(wSqSum, 1e-12);
+
+    // Systematic resampling
+    var cdf = new Float64Array(Np);
+    var acc = 0;
+    for (var c = 0; c < Np; c++) {
+      acc += particles[c].w;
+      cdf[c] = acc;
+    }
+    cdf[Np - 1] = 1.0;
+
+    var resampled = [];
+    var u0 = rng.next() / Np;
+    var idx = 0;
+    for (var m = 0; m < Np; m++) {
+      var u = u0 + m / Np;
+      while (idx < Np - 1 && u > cdf[idx]) idx++;
+      // Small roughening jitter so duplicated children remain visually distinct
+      var jitter = 0.35 * rng.randn();
+      resampled.push({ parentIdx: idx, theta: particles[idx].theta + jitter, w: 1.0 / Np });
+    }
+
+    return {
+      t: frame.t,
+      priorMean: priorMean,
+      obsZ: obsZ,
+      particles: particles,
+      resampled: resampled,
+      nEff: nEff,
+      Np: Np
+    };
+  }
+
+  function drawParticleCanvas(canvas, snap, isEn) {
+    var setup = setupHiDPICanvas(canvas);
+    var ctx = setup.ctx, W = setup.w, H = setup.h;
+    var pad = { l: 18, r: 18, t: 24, b: 28 };
+    var pw = W - pad.l - pad.r;
+    var ph = H - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(pad.l, pad.t, pw, ph);
+
+    var minTh = snap.priorMean - 26;
+    var maxTh = snap.priorMean + 26;
+    for (var i = 0; i < snap.particles.length; i++) {
+      minTh = Math.min(minTh, snap.particles[i].theta - 3);
+      maxTh = Math.max(maxTh, snap.particles[i].theta + 3);
+    }
+    minTh = Math.min(minTh, snap.obsZ - 6);
+    maxTh = Math.max(maxTh, snap.obsZ + 6);
+    function xOf(th) { return pad.l + ((th - minTh) / Math.max(1e-6, maxTh - minTh)) * pw; }
+
+    var yTopBase = pad.t + ph * 0.44;
+    var yBotBase = pad.t + ph * 0.88;
+
+    // Observation vertical marker
+    var ox = xOf(snap.obsZ);
+    ctx.strokeStyle = '#237263';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(ox, pad.t);
+    ctx.lineTo(ox, pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Parent -> child resampling lineage lines
+    ctx.strokeStyle = 'rgba(31, 90, 146, 0.22)';
+    ctx.lineWidth = 1;
+    for (var m = 0; m < snap.resampled.length; m++) {
+      var child = snap.resampled[m];
+      var parent = snap.particles[child.parentIdx];
+      ctx.beginPath();
+      ctx.moveTo(xOf(parent.theta), yTopBase + 2);
+      ctx.lineTo(xOf(child.theta), yBotBase - 8);
+      ctx.stroke();
+    }
+
+    // Horizontal baselines
+    ctx.strokeStyle = '#DDD7CB';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yTopBase); ctx.lineTo(pad.l + pw, yTopBase);
+    ctx.moveTo(pad.l, yBotBase); ctx.lineTo(pad.l + pw, yBotBase);
+    ctx.stroke();
+
+    // Top row: Before resampling (stems + circles scaled by weight)
+    var maxW = 0;
+    for (var i2 = 0; i2 < snap.particles.length; i2++) {
+      if (snap.particles[i2].w > maxW) maxW = snap.particles[i2].w;
+    }
+    var maxStemH = ph * 0.34;
+    for (var i3 = 0; i3 < snap.particles.length; i3++) {
+      var pt = snap.particles[i3];
+      var px = xOf(pt.theta);
+      var normW = pt.w / Math.max(maxW, 1e-9);
+      var stemH = Math.max(2, normW * maxStemH);
+      var strong = pt.w >= (1.0 / snap.Np);
+      ctx.strokeStyle = strong ? '#B84A2E' : 'rgba(130, 124, 114, 0.45)';
+      ctx.lineWidth = strong ? 2.0 : 1.0;
+      ctx.beginPath();
+      ctx.moveTo(px, yTopBase);
+      ctx.lineTo(px, yTopBase - stemH);
+      ctx.stroke();
+
+      ctx.fillStyle = strong ? '#B84A2E' : 'rgba(130, 124, 114, 0.45)';
+      ctx.beginPath();
+      ctx.arc(px, yTopBase - stemH, strong ? (2.5 + 3.8 * normW) : 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bottom row: After systematic resampling (uniform weights 1/Np)
+    var uniStemH = maxStemH * 0.36;
+    for (var m2 = 0; m2 < snap.resampled.length; m2++) {
+      var rc = snap.resampled[m2];
+      var cx = xOf(rc.theta);
+      ctx.strokeStyle = '#1F5A92';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, yBotBase);
+      ctx.lineTo(cx, yBotBase - uniStemH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1F5A92';
+      ctx.beginPath();
+      ctx.arc(cx, yBotBase - uniStemH, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Row captions & Neff badge
+    ctx.font = '700 10.5px system-ui, -apple-system, "PingFang SC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#B84A2E';
+    ctx.fillText(
+      isEn
+        ? ('Before Resampling: N_eff = ' + snap.nEff.toFixed(1) + ' / ' + snap.Np + ' (Degenerate)')
+        : ('重采样前：有效粒子 N_eff = ' + snap.nEff.toFixed(1) + ' / ' + snap.Np + '（严重退化）'),
+      pad.l + 6,
+      pad.t + 4
+    );
+    ctx.fillStyle = '#1F5A92';
+    ctx.fillText(
+      isEn
+        ? ('After Systematic Resampling: N_eff = ' + snap.Np + ' / ' + snap.Np + ' (Equal 1/N)')
+        : ('系统重采样后：全部恢复等权 1/' + snap.Np + '（高权复制，死粒子淘汰）'),
+      pad.l + 6,
+      yTopBase + 8
+    );
+
+    ctx.fillStyle = '#237263';
+    ctx.textAlign = 'right';
+    ctx.fillText('z = ' + snap.obsZ.toFixed(1) + '° (t=' + snap.t.toFixed(1) + 's)', pad.l + pw - 6, pad.t + 4);
+
+    // Axis frame & angle ticks
+    ctx.strokeStyle = '#D4CEC1';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+    ctx.fillStyle = '#5A554D';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(minTh.toFixed(0) + '°', pad.l + 14, pad.t + ph + 4);
+    ctx.fillText(((minTh + maxTh) * 0.5).toFixed(0) + '°', pad.l + pw * 0.5, pad.t + ph + 4);
+    ctx.fillText(maxTh.toFixed(0) + '°', pad.l + pw - 14, pad.t + ph + 4);
+  }
+
+  // ---------------------------------------------------------------------------
+  // ±179° Wrap-Seam Disaster: Arithmetic Mean vs Circular Mean Compass Demo
+  // ---------------------------------------------------------------------------
+  function computeSeamStats(centerDeg) {
+    var offsets = [-4.0, -2.2, -1.0, 1.0, 2.5, 4.2];
+    var samples = offsets.map(function (d) { return wrapAngleDeg(centerDeg + d); });
+    var sumA = 0, sumSin = 0, sumCos = 0;
+    for (var i = 0; i < samples.length; i++) {
+      sumA += samples[i];
+      var rad = (samples[i] * Math.PI) / 180.0;
+      sumSin += Math.sin(rad);
+      sumCos += Math.cos(rad);
+    }
+    var arithDeg = sumA / samples.length;
+    var circDeg = (Math.atan2(sumSin, sumCos) * 180.0) / Math.PI;
+    var arithErr = Math.abs(angleDiffDeg(arithDeg, centerDeg));
+    var circErr = Math.abs(angleDiffDeg(circDeg, centerDeg));
+    return {
+      centerDeg: wrapAngleDeg(centerDeg),
+      samples: samples,
+      arithDeg: arithDeg,
+      circDeg: circDeg,
+      arithErr: arithErr,
+      circErr: circErr
+    };
+  }
+
+  function drawSeamCompassCanvas(canvas, stats, isEn) {
+    var setup = setupHiDPICanvas(canvas);
+    var ctx = setup.ctx, W = setup.w, H = setup.h;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    var cx = W * 0.5;
+    var cy = H * 0.52;
+    var R = Math.min(W * 0.34, H * 0.37);
+
+    // Angle convention: 0 deg = UP (front), +90 = RIGHT, ±180 = DOWN (seam!)
+    function ptAt(deg, radius) {
+      var rad = (deg * Math.PI) / 180.0;
+      return { x: cx + radius * Math.sin(rad), y: cy - radius * Math.cos(rad) };
+    }
+
+    // Outer circle & crosshairs
+    ctx.strokeStyle = '#DDD7CB';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ECE7DD';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+    ctx.stroke();
+
+    // Seam cut warning line at ±180° (bottom)
+    ctx.strokeStyle = '#B84A2E';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx, cy + R + 10);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Cardinal labels
+    ctx.fillStyle = '#5A554D';
+    ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(isEn ? '0° (Front)' : '0°（正前）', cx, cy - R - 5);
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#B84A2E';
+    ctx.fillText(isEn ? '±180° Seam' : '±180° 接缝', cx, cy + R + 12);
+    ctx.fillStyle = '#5A554D';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText('+90°', cx + R + 6, cy);
+    ctx.textAlign = 'right';
+    ctx.fillText('-90°', cx - R - 6, cy);
+
+    // Sample points on circumference
+    for (var i = 0; i < stats.samples.length; i++) {
+      var p = ptAt(stats.samples[i], R);
+      ctx.fillStyle = '#1F5A92';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+    }
+
+    function drawArrow(deg, len, color, label) {
+      var tip = ptAt(deg, len);
+      var rad = (deg * Math.PI) / 180.0;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.stroke();
+
+      // Arrowhead
+      var ah = 9;
+      var ux = Math.sin(rad), uy = -Math.cos(rad);
+      var px = -uy, py = ux;
+      ctx.beginPath();
+      ctx.moveTo(tip.x, tip.y);
+      ctx.lineTo(tip.x - ah * ux + 4.5 * px, tip.y - ah * uy + 4.5 * py);
+      ctx.lineTo(tip.x - ah * ux - 4.5 * px, tip.y - ah * uy - 4.5 * py);
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        var lp = ptAt(deg, len * 0.56);
+        ctx.font = '700 10px system-ui, -apple-system, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var tw = ctx.measureText(label).width + 8;
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillRect(lp.x - tw * 0.5, lp.y - 8, tw, 16);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lp.x - tw * 0.5, lp.y - 8, tw, 16);
+        ctx.fillStyle = color;
+        ctx.fillText(label, lp.x, lp.y + 0.5);
+      }
+      ctx.restore();
+    }
+
+    drawArrow(stats.arithDeg, R * 0.86, '#B84A2E', isEn ? 'Arith' : '算术');
+    drawArrow(stats.circDeg, R * 0.94, '#237263', isEn ? 'Circ' : '圆周');
+  }
+
+  // ---------------------------------------------------------------------------
   // Diagnostic Explanation Text
   // ---------------------------------------------------------------------------
   function buildInsightText(sim, isEn) {
@@ -1609,7 +1988,10 @@
     filterType: { type: 'string', default: 'cv', options: ['cv', 'langevin', 'imm'] },
     assocType: { type: 'string', default: 'gnn', options: ['gnn', 'jpda'] },
     seed: { type: 'number', default: 2026, min: 1, max: 99991, integer: true },
-    probeIdx: { type: 'number', default: 50, min: 0, max: NUM_STEPS - 1, integer: true }
+    probeIdx: { type: 'number', default: 50, min: 0, max: NUM_STEPS - 1, integer: true },
+    pf: { type: 'boolean', default: false },
+    seam: { type: 'boolean', default: false },
+    seamCenter: { type: 'number', default: 180, min: -180, max: 180, integer: true }
   };
 
   function initTrackingLab(rootEl, opts) {
@@ -1667,6 +2049,9 @@
       assocType: def.assocType,
       seed: 2026,
       probeIdx: def.probeIdx,
+      pf: false,
+      seam: false,
+      seamCenter: 180,
       customOutliers: []
     };
 
@@ -1686,6 +2071,8 @@
 
     var mainCanvas = null;
     var ellCanvas = null;
+    var pfCanvas = null;
+    var seamCanvas = null;
     var lastMapper = null;
     var lastSim = null;
 
@@ -1723,6 +2110,30 @@
       qsa('[data-assoc]').forEach(function (b) {
         b.setAttribute('aria-pressed', b.getAttribute('data-assoc') === state.assocType ? 'true' : 'false');
       });
+      var pfBtn = qs('[data-action="toggle-pf"]');
+      if (pfBtn) pfBtn.setAttribute('aria-pressed', state.pf ? 'true' : 'false');
+      var seamBtn = qs('[data-action="toggle-seam"]');
+      if (seamBtn) seamBtn.setAttribute('aria-pressed', state.seam ? 'true' : 'false');
+      var pfCard = qs('[data-card="pf"]');
+      if (pfCard) pfCard.hidden = !state.pf;
+      var seamCard = qs('[data-card="seam"]');
+      if (seamCard) seamCard.hidden = !state.seam;
+      var seamIn = qs('[data-in="seam-center"]');
+      if (seamIn) seamIn.value = String(state.seamCenter);
+      var seamOut = qs('[data-out="seam-center"]');
+      if (seamOut) seamOut.textContent = (state.seamCenter > 0 ? '+' : '') + state.seamCenter + '°';
+    }
+
+    function renderSeamCard() {
+      if (!state.seam || !seamCanvas) return;
+      var stats = computeSeamStats(state.seamCenter);
+      drawSeamCompassCanvas(seamCanvas, stats, isEn);
+      qs('[data-out="seam-arith"]').textContent =
+        (stats.arithDeg >= 0 ? '+' : '') + stats.arithDeg.toFixed(1) + '° (' + (isEn ? 'Err ' : '误差 ') + stats.arithErr.toFixed(1) + '°)';
+      qs('[data-out="seam-circ"]').textContent =
+        (stats.circDeg >= 0 ? '+' : '') + stats.circDeg.toFixed(1) + '° (' + (isEn ? 'Err ' : '误差 ') + stats.circErr.toFixed(1) + '°)';
+      var arithBox = qs('[data-seam-box="arith"]');
+      if (arithBox) arithBox.classList.toggle('bad', stats.arithErr > 30);
     }
 
     function updateProbeOnly() {
@@ -1733,6 +2144,11 @@
         't=' + fr.t.toFixed(1) + 's | ±' + pr0.gateHalfWidth.toFixed(1) + '°';
       lastMapper = drawMainTrajectory(mainCanvas, lastSim, state.probeIdx, tStr);
       drawMahalanobisEllipse(ellCanvas, lastSim, state.probeIdx, tStr);
+      if (state.pf && pfCanvas) {
+        var snap = computeParticleSnapshot(lastSim, state.probeIdx, state.seed);
+        drawParticleCanvas(pfCanvas, snap, isEn);
+      }
+      renderSeamCard();
     }
 
     function recomputeAndRender(writeUrl) {
@@ -1795,7 +2211,10 @@
       bodyContainer.innerHTML = [
         '<div class="trk-lab" role="region" aria-label="' + escHtml(tStr.title) + '">',
         headerHtml,
-        '  <div class="trk-presets" role="group" aria-label="presets">' + presetBtnsHtml + '</div>',
+        '  <div class="trk-presets" role="group" aria-label="presets">' + presetBtnsHtml +
+        '<button type="button" class="trk-btn" data-action="toggle-pf" aria-pressed="' + (state.pf ? 'true' : 'false') + '">' + escHtml(tStr.btnTogglePf) + '</button>' +
+        '<button type="button" class="trk-btn danger" data-action="toggle-seam" aria-pressed="' + (state.seam ? 'true' : 'false') + '">' + escHtml(tStr.btnToggleSeam) + '</button>' +
+        '</div>',
         '  <div class="trk-controls">',
         '    <div class="trk-sliders-row">',
         '      <div class="trk-ctrl">',
@@ -1867,11 +2286,38 @@
         '    </div>',
         '  </div>',
         '  <div class="trk-note" data-out="insight"></div>',
+        '  <div class="trk-extra-grid">',
+        '    <div class="trk-extra-card" data-card="pf"' + (state.pf ? '' : ' hidden') + '>',
+        '      <div class="trk-card-head">',
+        '        <div class="trk-card-title">' + escHtml(tStr.pfTitle) + '</div>',
+        '      </div>',
+        '      <div class="trk-hint">' + escHtml(tStr.pfHint) + '</div>',
+        '      <div class="trk-canvas-wrap small"><canvas class="trk-canvas" data-canvas="pf"></canvas></div>',
+        '    </div>',
+        '    <div class="trk-extra-card warn-top" data-card="seam"' + (state.seam ? '' : ' hidden') + '>',
+        '      <div class="trk-card-head">',
+        '        <div class="trk-card-title">' + escHtml(tStr.seamTitle) + '</div>',
+        '        <button type="button" class="trk-btn secondary danger" data-action="seam-180">' + escHtml(tStr.btnSeam180) + '</button>',
+        '      </div>',
+        '      <div class="trk-hint">' + escHtml(tStr.seamHint) + '</div>',
+        '      <div class="trk-ctrl">',
+        '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.seamCenterLabel) + '</span><span class="trk-val" data-out="seam-center"></span></div>',
+        '        <input type="range" data-in="seam-center" min="-180" max="180" step="1" value="' + escHtml(state.seamCenter) + '">',
+        '      </div>',
+        '      <div class="trk-seam-stats">',
+        '        <div class="trk-seam-box bad" data-seam-box="arith"><div class="k">' + escHtml(tStr.seamArithLabel) + '</div><div class="v" data-out="seam-arith">—</div></div>',
+        '        <div class="trk-seam-box good"><div class="k">' + escHtml(tStr.seamCircLabel) + '</div><div class="v" data-out="seam-circ">—</div></div>',
+        '      </div>',
+        '      <div class="trk-canvas-wrap small"><canvas class="trk-canvas" data-canvas="seam"></canvas></div>',
+        '    </div>',
+        '  </div>',
         '</div>'
       ].join('\n');
 
       mainCanvas = qs('[data-canvas="main"]');
       ellCanvas = qs('[data-canvas="ellipse"]');
+      pfCanvas = qs('[data-canvas="pf"]');
+      seamCanvas = qs('[data-canvas="seam"]');
 
       // Event Bindings (strictly addEventListener, zero inline onclick)
       qsa('[data-preset]').forEach(function (btn) {
@@ -1936,6 +2382,31 @@
       qs('[data-action="reseed"]').addEventListener('click', function () {
         state.seed = (state.seed + 137) % 99991;
         recomputeAndRender(true);
+      });
+      qs('[data-action="toggle-pf"]').addEventListener('click', function () {
+        state.pf = !state.pf;
+        syncControlUI();
+        updateProbeOnly();
+        syncUrlAndHeight();
+      });
+      qs('[data-action="toggle-seam"]').addEventListener('click', function () {
+        state.seam = !state.seam;
+        if (state.seam) state.seamCenter = 180;
+        syncControlUI();
+        renderSeamCard();
+        syncUrlAndHeight();
+      });
+      qs('[data-action="seam-180"]').addEventListener('click', function () {
+        state.seamCenter = 180;
+        syncControlUI();
+        renderSeamCard();
+        syncUrlAndHeight();
+      });
+      qs('[data-in="seam-center"]').addEventListener('input', function (e) {
+        state.seamCenter = parseInt(e.target.value, 10) || 0;
+        syncControlUI();
+        renderSeamCard();
+        syncUrlAndHeight();
       });
 
       // Click main canvas to inject reflection outlier and jump probe to that frame

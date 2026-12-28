@@ -751,9 +751,9 @@
       metricWindow: "预测剥离窗区间",
       audioSection: "音频 A/B 实时试听（同增益 16-bit WAV，切换保持播放进度）",
       tracks: [
-        { id: "dry", label: "干净干声 s[n]" },
-        { id: "reverb", label: "混响输入 x[n]" },
-        { id: "dereverb", label: "WPE 输出 z[n]" }
+        { id: "dry", label: "无混响干净干声 s[n]" },
+        { id: "reverb", label: "带混响拖尾输入 x[n]" },
+        { id: "dereverb", label: "去混响干净输出 z[n]" }
       ],
       audioTip: "提示：请先调低音量。对比「混响输入」与「WPE 输出」，重点听六个音节之间的静音缝隙是否重新变得干脆利落；切到 Δ=0 反例则能听出元音被瞬间抽空。",
       rirTitle: "① RIR 三段物理时间轴（随 T60、Δ 与 K 实时滑动）",
@@ -805,9 +805,9 @@
       metricWindow: "Prediction Window",
       audioSection: "Real-Time A/B Audio (Shared-Gain 16-bit WAV, Preserves Playback Time)",
       tracks: [
-        { id: "dry", label: "Clean Dry s[n]" },
-        { id: "reverb", label: "Reverb Input x[n]" },
-        { id: "dereverb", label: "WPE Output z[n]" }
+        { id: "dry", label: "Clean Dry Speech s[n]" },
+        { id: "reverb", label: "Reverberant Input x[n]" },
+        { id: "dereverb", label: "Dereverberated Output z[n]" }
       ],
       audioTip: "Tip: lower your volume first. Compare Reverb Input vs WPE Output on the silent gaps between the six syllables, then try Δ=0 to hear direct-vowel cancellation.",
       rirTitle: "1 / Three-Zone Physical RIR Timeline (Slides Live with T60, Δ, K)",

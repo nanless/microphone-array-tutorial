@@ -643,12 +643,13 @@
   }
 
   const LAB_DIRECTORY = [
-    { id: "array",    file: "array-lab.html",    labelZh: "阵列与波束",   labelEn: "Array & Beam" },
-    { id: "doa",      file: "doa-lab.html",      labelZh: "DOA 定位",     labelEn: "DOA" },
-    { id: "aec",      file: "aec-lab.html",      labelZh: "AEC 回声消除", labelEn: "AEC" },
-    { id: "wpe",      file: "wpe-lab.html",      labelZh: "WPE 去混响",   labelEn: "WPE" },
-    { id: "tracking", file: "tracking-lab.html", labelZh: "声源追踪",     labelEn: "Tracking" },
-    { id: "pipeline", file: "pipeline-lab.html", labelZh: "前端管线",     labelEn: "Pipeline" }
+    { id: "array",      file: "array-lab.html",      labelZh: "阵列与波束",   labelEn: "Array & Beam" },
+    { id: "doa",        file: "doa-lab.html",        labelZh: "DOA 定位",     labelEn: "DOA" },
+    { id: "aec",        file: "aec-lab.html",        labelZh: "AEC 回声消除", labelEn: "AEC" },
+    { id: "wpe",        file: "wpe-lab.html",        labelZh: "WPE 去混响",   labelEn: "WPE" },
+    { id: "separation", file: "separation-lab.html", labelZh: "语音分离",     labelEn: "Separation" },
+    { id: "tracking",   file: "tracking-lab.html",   labelZh: "声源追踪",     labelEn: "Tracking" },
+    { id: "pipeline",   file: "pipeline-lab.html",   labelZh: "前端管线",     labelEn: "Pipeline" }
   ];
 
   /* ---------- Reusable Shell & Audio Transport ---------- */
@@ -754,7 +755,7 @@
         entry.footerEl.href = href;
       }
       labSwitcher.setAttribute("aria-label", pick("切换交互声学实验室", "Switch interactive acoustic lab"));
-      switcherLabel.textContent = pick("6 大实验室：", "6 Labs:");
+      switcherLabel.textContent = pick("7 大实验室：", "7 Labs:");
       for (let i = 0; i < switcherItems.length; i++) {
         const entry = switcherItems[i];
         entry.el.textContent = pick(entry.item.labelZh, entry.item.labelEn);

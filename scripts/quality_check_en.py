@@ -184,7 +184,18 @@ def check_en_repo_docs(errors: list[str]) -> None:
         check_markdown_links(txt, p, errors)
 
 
+NATIVE_BILINGUAL_FIGURE_SCRIPTS = frozenset({
+    "scripts/make_pedagogy_figures.py",
+    "scripts/make_v2_intuition_figures.py",
+    "scripts/v2_intuition_figures_part1.py",
+    "scripts/v2_intuition_figures_part2.py",
+    "scripts/redraw_room_results.py",
+})
+
+
 def figure_source_script(filename: str) -> str:
+    if filename in {quality_check.ROOM_RESULTS_FIGURE_ZH, quality_check.ROOM_RESULTS_FIGURE_EN}:
+        return "scripts/redraw_room_results.py"
     number = int(re.fullmatch(r"fig(\d{2,3})_[a-z0-9_]+\.png", filename).group(1))
     singles = {68: "beamforming", 69: "reference", 70: "delay", 71: "css",
                72: "tracking", 73: "channel", 74: "selection"}
@@ -200,6 +211,8 @@ def figure_source_script(filename: str) -> str:
         return "scripts/make_concept_figures.py"
     if 127 <= number <= 180:
         return "scripts/make_pedagogy_figures.py"
+    if 181 <= number <= 220:
+        return "scripts/make_v2_intuition_figures.py"
     if number in (25, 26, 27, 32, 33, 34):
         return "scripts/make_aec_figures.py"
     return "scripts/make_figures.py"
@@ -210,20 +223,31 @@ def english_png_issues(path: Path, filename: str) -> list[str]:
     from PIL import Image
     issues = []
     try:
+        is_room_results = filename == quality_check.ROOM_RESULTS_FIGURE_EN
         with Image.open(path) as picture:
             picture.load()
             if picture.format != "PNG":
                 raise ValueError("not PNG")
             metadata = dict(picture.info)
-            if picture.width < 800 or picture.height < 300:
+            min_w, min_h = (1200, 1000) if is_room_results else (800, 300)
+            if picture.width < min_w or picture.height < min_h:
                 issues.append("resolution below publication minimum")
         source = figure_source_script(filename)
+        if source == "scripts/make_v2_intuition_figures.py":
+            num = int(re.fullmatch(r"fig(\d{2,3})_[a-z0-9_]+\.png", filename).group(1))
+            part_source = (
+                "scripts/v2_intuition_figures_part1.py"
+                if num <= 200
+                else "scripts/v2_intuition_figures_part2.py"
+            )
+            if metadata.get("SourceScript") == part_source:
+                source = part_source
         expected = {
             "FigureFilename": filename,
             "SourceScript": source,
             "SourceScriptDigest": hashlib.sha256((ROOT / source).read_bytes()).hexdigest(),
         }
-        if source != "scripts/make_pedagogy_figures.py":
+        if source not in NATIVE_BILINGUAL_FIGURE_SCRIPTS:
             expected.update({
                 "TranslationScript": "scripts/make_figures_en.py",
                 "TranslationScriptSHA256": hashlib.sha256((ROOT / "scripts/make_figures_en.py").read_bytes()).hexdigest(),
@@ -233,8 +257,15 @@ def english_png_issues(path: Path, filename: str) -> list[str]:
         for key, value in expected.items():
             if metadata.get(key) != value:
                 issues.append(f"{key} mismatch")
-        # Translation must retain the source figure's numerical/audio provenance.
-        with Image.open(FIGURES_ZH / filename) as original:
+        if is_room_results:
+            expected_res_sha = hashlib.sha256(
+                (quality_check.ROOM_AUDIO_ROOT / "RESULTS.json").read_bytes()
+            ).hexdigest()
+            if metadata.get("ResultsDataSHA256") != expected_res_sha:
+                issues.append("ResultsDataSHA256 mismatch")
+        # Translation / bilingual build must retain the source figure's numerical/audio provenance.
+        zh_filename = quality_check.ROOM_RESULTS_FIGURE_ZH if is_room_results else filename
+        with Image.open(FIGURES_ZH / zh_filename) as original:
             original.load()
             for key in ("GeneratorInputs", "NumericalReportDigest", "AudioManifestDigest"):
                 if metadata.get(key) != original.info.get(key):
@@ -259,14 +290,16 @@ def check_figures_and_svgs(errors: list[str]) -> None:
     from scripts.figure_report_contracts import report_bindings_issues
     for directory in (FIGURES_ZH, FIGURES_EN):
         errors.extend(f"{directory.name}: {issue}" for issue in report_bindings_issues(ROOT, directory))
-    expected = set(quality_check.EXPECTED_FIGURES)
-    for directory in (FIGURES_ZH, FIGURES_EN):
+    expected_zh = set(quality_check.EXPECTED_FIGURES) | {quality_check.ROOM_RESULTS_FIGURE_ZH}
+    expected_en = set(quality_check.EXPECTED_FIGURES) | {quality_check.ROOM_RESULTS_FIGURE_EN}
+    for directory, expected in ((FIGURES_ZH, expected_zh), (FIGURES_EN, expected_en)):
         actual = {p.name for p in directory.glob("fig*.png")}
         if actual != expected:
             errors.append(f"{directory.name} mismatch: missing={sorted(expected-actual)}, extra={sorted(actual-expected)}")
-    for name in sorted(expected):
-        errors.extend(f"figures_en/{name}: {issue}"
-                      for issue in english_png_issues(FIGURES_EN / name, name))
+    for name in sorted(expected_en):
+        if (FIGURES_EN / name).is_file():
+            errors.extend(f"figures_en/{name}: {issue}"
+                          for issue in english_png_issues(FIGURES_EN / name, name))
 
     for rel in EXPECTED_EN_SVGS:
         p = ROOT / rel
@@ -529,12 +562,39 @@ def check_language_bars(errors: list[str]) -> None:
     errors.extend(language_bars.sync(check=True))
 
 
+def check_v2_companion_en(errors: list[str]) -> None:
+    """Verify v2.0 English companion directories (deep-dives_en, solutions_en) match Chinese file sets."""
+    for zh_dir, en_dir, label in (
+        (quality_check.DEEP_DIVES_ROOT, quality_check.DEEP_DIVES_EN_ROOT, "deep-dives_en"),
+        (quality_check.SOLUTIONS_ROOT / "exercises", quality_check.SOLUTIONS_EN_ROOT / "exercises", "solutions_en/exercises"),
+    ):
+        zh_files = sorted(p.name for p in zh_dir.glob("*.md")) if zh_dir.is_dir() else []
+        en_files = sorted(p.name for p in en_dir.glob("*.md")) if en_dir.is_dir() else []
+        if en_files != zh_files:
+            errors.append(
+                f"{label} file set mismatch: missing={sorted(set(zh_files) - set(en_files))}, "
+                f"extra={sorted(set(en_files) - set(zh_files))}"
+            )
+            continue
+        for name in en_files:
+            en_path = en_dir / name
+            txt = en_path.read_text("utf-8")
+            prose = strip_fenced(txt)
+            rel = en_path.relative_to(ROOT)
+            for lno, line in enumerate(prose.splitlines(), 1):
+                cleaned = re.sub(r"\[(?:简体)?中文(?:版)?\]\([^)]+\)", "", line)
+                if CJK_RE.search(cleaned):
+                    errors.append(f"{rel}:{lno}: unexpected CJK characters: {line.strip()[:80]}")
+            check_markdown_links(txt, en_path, errors)
+
+
 def main() -> None:
     errors: list[str] = []
     check_licenses(errors)
     check_language_bars(errors)
     check_paired_corpus(CHAPTERS_ZH, CHAPTERS_EN, "chapters_en", errors)
     check_paired_corpus(RESEARCH_ZH, RESEARCH_EN, "research_en", errors)
+    check_v2_companion_en(errors)
     check_en_repo_docs(errors)
     check_figures_and_svgs(errors)
     check_portable_exports_en(errors)

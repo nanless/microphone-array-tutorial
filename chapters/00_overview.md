@@ -47,9 +47,9 @@
 
 | 层级与卷册归属 | 仓库路径 | 承载内容与使用方式 |
 |---|---|---|
-| **Layer 1 · 核心教材主干（卷一、卷二）** | `chapters/`（21 篇） | **卷一（基础与核心）**：导读、入门前哨、按需数学热身第 0 章与第 1～9 章核心算法。<br>**卷二（工程与专题）**：第 10 章实时工程、第 12～15 章四篇扩展专题、压轴总选型第 11 章与附录 A/B/C。 |
+| **Layer 1 · 核心教材主干（卷一、卷二；附录入卷三）** | `chapters/`（21 篇） | **卷一（基础原理与核心任务）**：导读、入门前哨、按需数学热身第 0 章与第 1～9 章核心算法，共 12 篇。<br>**卷二（实时工程、前沿专题与系统选型）**：按自然章序收录第 10 章实时工程、第 11 章总结与选型指南与第 12～15 章四篇扩展专题，共 6 篇；阅读时仍推荐学完扩展专题后压轴精读第 11 章。附录 A/B/C 共 3 篇归入卷三作为速查手册合印。 |
 | **Layer 2 · 进阶深度与数学急救** | [`../deep-dives/README.md`](../deep-dives/README.md) | 18 张按章反查的数学急救卡（[`math-toolbox.md`](../deep-dives/math-toolbox.md#card-m01)）与 AEC、DOA/波束、去混响/分离/追踪三份长推导专题手册，按需直查不挡主线。 |
-| **Layer 3 · 独立题解卷与排错（卷三）** | [`../solutions/README.md`](../solutions/README.md) | 全部 **360 道标准题解**（`E00-01`～`E17-13`）与按坏声音反查根因的[听感排错速查卡](../solutions/cheatsheets/symptom_troubleshooting.md)；正文只保留题干与折叠切入提示。 |
+| **Layer 3 · 独立题解卷与排错（卷三）** | [`../solutions/README.md`](../solutions/README.md) | 卷三合印全部 **360 道标准题解**（`E00-01`～`E17-13`）与[附录 A](16_appendix-symbols-math.md)/[B](17_appendix-guide.md)/[C](18_appendix-advanced-math.md) 速查手册，并配套按坏声音反查根因的[听感排错速查卡](../solutions/cheatsheets/symptom_troubleshooting.md)；正文只保留题干与折叠切入提示。 |
 | **Layer 4 · 活体生态年鉴（不入印刷卷）** | [`../ecosystem/README.md`](../ecosystem/README.md) | 季度滚动更新的学术赛历、芯片料号、七类终端 BOM、2026 标准版次与 129 个开源参考仓治理契约。 |
 
 与文字教材配套的还有**三大互动动手组件**：**7 大零安装浏览器交互实验室**（[`../assets/readme/lab/README.md`](../assets/readme/lab/README.md)，含盲源语音分离实验室）、**12 个纯 NumPy 可破坏/填坑微玩具**（[`../micro_toys/README.md`](../micro_toys/README.md)），以及 **12 组 53 段真实人声听诊室**（[`../assets/real_audio_clinic/`](../assets/real_audio_clinic/)）。
@@ -278,7 +278,7 @@ python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
 .venv/bin/python scripts/serve_site.py --open
 ```
 
-全仓 38 个练习 CLI（连同 `quickstart_two_mic` 共 39 个支持 `--en` 的双语入口）统一提供 `--list`、`--exercise <ID>`、`--en` 与 `--json` 参数，覆盖全部 360 道练习（`E00-01`～`E17-13`），索引见[代码目录说明](../codes/chapters/README.md)。离线阅读支持便携三卷精装 PDF（卷一基础与核心 / 卷二工程与专题 / 卷三独立习题全解与速查），可前往 [GitHub Releases](https://github.com/nanless/microphone-array-tutorial/releases/latest) 获取。
+全仓 38 个练习 CLI（连同 `quickstart_two_mic` 共 39 个支持 `--en` 的双语入口）统一提供 `--list`、`--exercise <ID>`、`--en` 与 `--json` 参数，覆盖全部 360 道练习（`E00-01`～`E17-13`），索引见[代码目录说明](../codes/chapters/README.md)。离线阅读支持便携三卷精装 PDF（卷一：基础原理与核心任务 / 卷二：实时工程、前沿专题与系统选型 / 卷三：独立习题全解与速查手册），可前往 [GitHub Releases · v2.1.0](https://github.com/nanless/microphone-array-tutorial/releases/tag/v2.1.0) 获取。
 
 <a id="audio-assets"></a>
 

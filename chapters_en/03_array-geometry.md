@@ -541,7 +541,7 @@ Continuing §3.3.2 on $p=\{0,1,3\}$ (half-wavelength units) with two uncorrelate
 
 #### E03-08: Comparing All Six Channels Together — Can Two Directions Still Share Identical Phases?
 
-Take Worked Example 3-4's 6-mic ring ($r=0.0375\ \mathrm{m}$, reference $m=0$ at $(r,0)$). Compute critical aliasing frequency $f_*=c/(\sqrt{3}r)$ and check $\theta=0^\circ$ vs. $180^\circ$. Then construct two horizontal directions at $8\ \mathrm{kHz}$ with identical 6D steering vectors, and test whether a 7th center mic breaks the tie.
+Take Worked Example 3-4's 6-mic ring ($r=0.0375\ \mathrm{m}$, horizontal positions $r(\cos i\pi/3,\sin i\pi/3)$ for 0-based angular index $i=m-1\in\{0,\dots,5\}$ corresponding to physical Mics $m=1,\dots,6$, with reference Mic 1 at $i=0$, $(r,0)$). Compute critical aliasing frequency $f_*=c/(\sqrt{3}r)$ and check $\theta=0^\circ$ vs. $180^\circ$. Then construct two horizontal directions at $8\ \mathrm{kHz}$ with identical 6D steering vectors, and test whether a 7th center mic breaks the tie.
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch03.md#e03-08">
 <summary>Hint and Full Solution (Vol. 3 · E03-08)</summary>
@@ -597,7 +597,7 @@ The coprime array in Figure 10 sits at $\{0,3,4,6,8,9\}$ in half-wavelength unit
 
 #### E03-12: How Does a 1% Gain Error Turn into Audible Rear Leakage?
 
-Four $16\ \mathrm{kHz}$, $2\ \mathrm{s}$ ($32000$-sample) synthetic WAVs accompany Worked Example 3-3's $d=1\ \mathrm{cm}$ first-order DMA (retaining 1-based $x_1,x_2$ here before returning to 0-based $x_0,x_1$ in [E03-16](#e03-16)–[E03-18](#e03-18)).
+Four $16\ \mathrm{kHz}$, $2\ \mathrm{s}$ ($32000$-sample) synthetic WAVs accompany Worked Example 3-3's $d=1\ \mathrm{cm}$ first-order DMA.
 
 With reference delay $b=2\ \mathrm{ms}$ and $\tau=d/c$, frontal target $F(t)$ is a $1\ \mathrm{kHz}$ tone (amplitude $0.25$) over $[0.1,0.7)\ \mathrm{s}$ and rear interferer $B(t)$ is a $1.6\ \mathrm{kHz}$ tone (amplitude $0.25$, both with $10\ \mathrm{ms}$ linear ramps) over $[0.9,1.5)\ \mathrm{s}$. The rear channel has $+1\%$ gain error ($1.01$):
 
@@ -646,7 +646,7 @@ All amplitudes share one unit and $g$ is dimensionless. Compute $\hat g$, fitted
 
 #### E03-14: From Coplanar Mirroring to Near-Planar Full Rank — How Does Out-of-Plane Height Govern Normal Sensitivity?
 
-Four synchronized ideal mics sit at $(0,0,0)$, $(0.04,0,0)$, $(0,0.04,0)$, and $(0,0,h)\ \mathrm{m}$ with Mic 0 as reference. Mirror directions are $\vec u_\pm=(0.3,0.4,\pm\sqrt{0.75})^\top$ with true $\vec u_+$.
+Four synchronized ideal mics sit at $(0,0,0)$, $(0.04,0,0)$, $(0,0.04,0)$, and $(0,0,h)\ \mathrm{m}$ with Mic 1 as reference. Mirror directions are $\vec u_\pm=(0.3,0.4,\pm\sqrt{0.75})^\top$ with true $\vec u_+$.
 
 Complete three tasks: (1) check TDOAs and rank for $h=0$ (coplanar 3-mic array); (2) evaluate $\operatorname{rank}(\mathbf G)$, $\kappa_2(\mathbf G)$, third TDOA, and mirror TDOA gap for $h=0.04,0.004,0.0004\ \mathrm{m}$; (3) keeping horizontal TDOAs exact and adding $+1\ \mathrm{\mu s}$ to the third TDOA, compute the **unconstrained linear inverse** via Eq. (3-5) and explain why it cannot serve as a unit direction.
 
@@ -687,9 +687,9 @@ Generation parameters and checksums for every file are in the [audio parameter a
 
 #### E03-16: Can Known Source Directions Separate Microphone Coordinates from a Fixed Channel Delay?
 
-Reference Mic 0 sits at the origin while Mic 1 sits at unknown 3D baseline $\vec b=(b_x,b_y,b_z)^\top$ ($\mathrm{m}$) with constant relative delay $\delta_t$ ($\delta_t>0$ means extra lag, zero clock drift, $c=343\ \mathrm{m/s}$).
+Reference Mic 1 sits at the origin while Mic 2 sits at unknown 3D baseline $\vec b=(b_x,b_y,b_z)^\top$ ($\mathrm{m}$) with constant relative delay $\delta_t$ ($\delta_t>0$ means extra lag on Mic 2 relative to Mic 1, zero clock drift, $c=343\ \mathrm{m/s}$).
 
-Calibration sources from known directions $+x,-x,+y,+z$ yield signed TDOAs $\tau_q=t_{1,q}-t_{0,q}$ generated from true $\vec b=(0.04,0.03,0.02)^\top\ \mathrm{m}$ and $\delta_t=20\ \mathrm{\mu s}$ (invert using directions, TDOAs, and $c$ only):
+Calibration sources from known directions $+x,-x,+y,+z$ yield signed TDOAs $\tau_q=t_{2,q}-t_{1,q}$ generated from true $\vec b=(0.04,0.03,0.02)^\top\ \mathrm{m}$ and $\delta_t=20\ \mathrm{\mu s}$ (invert using directions, TDOAs, and $c$ only):
 
 | Known Training Direction | Observed $\tau_q$ (μs) |
 |---|---:|
@@ -723,9 +723,9 @@ Generation parameters and checksums for every file are in the [audio parameter a
 
 #### E03-17: Why Does a Rigid Enclosure Bias Angles Inverted with a Free-Field Steering Vector?
 
-Flush-mount two ideal omnidirectional mics diametrically opposite on a rigid sphere of radius $a=5\ \mathrm{cm}=0.05\ \mathrm{m}$ (diameter $2a=10\ \mathrm{cm}$): Mic 0 at $(-a,0,0)$ and Mic 1 at $(+a,0,0)$, $c=343\ \mathrm{m/s}$, with horizontal plane waves from $\theta\in\{20^\circ,30^\circ,45^\circ,60^\circ\}$.
+Flush-mount two ideal omnidirectional mics diametrically opposite on a rigid sphere of radius $a=5\ \mathrm{cm}=0.05\ \mathrm{m}$ (diameter $2a=10\ \mathrm{cm}$): Mic 1 at $(-a,0,0)$ and Mic 2 at $(+a,0,0)$, $c=343\ \mathrm{m/s}$, with horizontal plane waves from $\theta\in\{20^\circ,30^\circ,45^\circ,60^\circ\}$.
 
-Derive $\tau_{10}$ in the Rayleigh limit ($\kappa a\ll1$) and Woodworth regime ($\kappa a\gg1$), and compute free-field inversion biases and out-of-range critical angles. The companion [rigid-sphere scattering and vent-leak module](../codes/chapters/ch03/core/baffle_and_vent.py) checks the low-frequency limit via truncated spherical harmonics (`tau_10_sphere_s` divides principal phase by $-2\pi f$; cross-frequency comparisons require choosing phase unwrapping or time-domain arrival).
+Derive $\tau_{21}=t_2-t_1$ in the Rayleigh limit ($\kappa a\ll1$) and Woodworth regime ($\kappa a\gg1$), and compute free-field inversion biases and out-of-range critical angles. The companion [rigid-sphere scattering and vent-leak module](../codes/chapters/ch03/core/baffle_and_vent.py) checks the low-frequency limit via truncated spherical harmonics (where `tau_10_sphere_s`, using 0-based channel indices $i\in\{0,1\}$ for Mics 1 and 2, divides principal phase by $-2\pi f$; cross-frequency comparisons require choosing phase unwrapping or time-domain arrival).
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch03.md#e03-17">
 <summary>Hint and Full Solution (Vol. 3 · E03-17)</summary>
@@ -738,7 +738,7 @@ Derive $\tau_{10}$ in the Rayleigh limit ($\kappa a\ll1$) and Woodworth regime (
 
 #### E03-18: Matched Within Tolerance at 1 kHz — Why Does Phase Diverge by 24.6° at 100 Hz?
 
-Two MEMS mics spaced by $d=2\ \mathrm{cm}=0.02\ \mathrm{m}$ form a first-order cardioid DMA ($c=343\ \mathrm{m/s}$). Sealed front Mic 0 has high-pass corner $f_{c0}=25\ \mathrm{Hz}$; rear Mic 1 has a gasket micro-leak shifting its corner up to $f_{c1}=80\ \mathrm{Hz}$.
+Two MEMS mics spaced by $d=2\ \mathrm{cm}=0.02\ \mathrm{m}$ form a first-order cardioid DMA ($c=343\ \mathrm{m/s}$). Sealed front Mic 1 has high-pass corner $f_{c1}=25\ \mathrm{Hz}$; rear Mic 2 has a gasket micro-leak shifting its corner up to $f_{c2}=80\ \mathrm{Hz}$.
 
 Under $e^{-\mathrm{j}2\pi ft}$: (1) write the causal first-order high-pass response and check $1\ \mathrm{kHz}$ QC sensitivity; (2) compute $100\ \mathrm{Hz}$ phase mismatch versus maximum acoustic propagation phase; (3) evaluate $100\ \mathrm{Hz}$ cardioid front-to-back ratio (FBR).
 

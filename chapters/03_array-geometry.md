@@ -505,7 +505,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch03.md#e03-05">
 <summary>查看思路提示与独立解答（卷三 · E03-05）</summary>
 
-- **思考切入点**：先写出两路幅相响应差 $H_0 - H_1 e^{-\mathrm{j}\phi}$ 的复矢量叠加，再观察低频幅相误差如何抬高或偏置零陷。
+- **思考切入点**：先写出不加电延迟时前端射、后端射与正横方向的复响应模长 $|1-g e^{\pm\mathrm{j}\phi_{\mathrm d}}|$ 与 $|1-g|$，观察任意实数 $g$ 下前后为何天然对称，再引入后麦延迟 $d/c$ 对比两端射幅值。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch03.md#e03-05](../solutions/exercises/ch03.md#e03-05)
 </details>
 
@@ -541,12 +541,12 @@ $$\begin{aligned}
 
 #### E03-08：六个通道一起比较，仍会有完全相同的相位吗？
 
-取算例 3-4 的六麦均匀圆环：半径 $r=0.0375\ \mathrm{m}$，水平坐标为 $r(\cos m\pi/3,\sin m\pi/3)$（$m=0,\dots,5$），以 $m=0$ 处的 $(r,0)$ 为参考麦。先求精确临界混叠频率 $f_*=c/(\sqrt{3}r)$，检查该频率下的水平 $\theta=0^\circ$ 与 $180^\circ$；再在 $8\ \mathrm{kHz}$ 构造两个不同的水平方向，使完整六维相对导向矢量完全重合，并分析在圆心增设第 $7$ 颗中心麦能否消除这对混叠。
+取算例 3-4 的六麦均匀圆环：半径 $r=0.0375\ \mathrm{m}$，按 0 起点极角循环索引 $i=m-1\in\{0,\dots,5\}$（对应物理麦 $m=1,\dots,6$），水平坐标为 $r(\cos i\pi/3,\sin i\pi/3)$，以麦 1（$i=0$ 处的 $(r,0)$）为参考麦。先求精确临界混叠频率 $f_*=c/(\sqrt{3}r)$，检查该频率下的水平 $\theta=0^\circ$ 与 $180^\circ$；再在 $8\ \mathrm{kHz}$ 构造两个不同的水平方向，使完整六维相对导向矢量完全重合，并分析在圆心增设第 $7$ 颗中心麦能否消除这对混叠。
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch03.md#e03-08">
 <summary>查看思路提示与独立解答（卷三 · E03-08）</summary>
 
-- **思考切入点**：先计算电孔径 $d/\lambda$ 或基线矩阵的秩，再判断实空间方向余弦内是否存在模糊镜像或栅瓣。
+- **思考切入点**：将六麦圆环各基线代入整圈相位混叠条件式(3-6)求出临界频率 $f_*$ 与 $8\ \mathrm{kHz}$ 混叠方向对，再检验圆心至圆环参考麦的新增基线是否同样满足整圈条件。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch03.md#e03-08](../solutions/exercises/ch03.md#e03-08)
 </details>
 
@@ -597,7 +597,7 @@ $\vec n$ 是混合**之后**加入的独立单位方差噪声，$\mathbb{E}[\vec
 
 #### E03-12：1% 增益误差怎样变成后方残留？
 
-本题对应算例 3-3 的 $d=1\ \mathrm{cm}$ 双麦一阶差分器，配套四份 $16\ \mathrm{kHz}$、时长 $2\ \mathrm{s}$（$32000$ 点）的可试听合成音频；此处沿用算例 3-3 的 $1$ 起点记号 $x_1,x_2$，后续 [E03-16](#e03-16)～[E03-18](#e03-18) 恢复零起点 $x_0,x_1$。
+本题对应算例 3-3 的 $d=1\ \mathrm{cm}$ 双麦一阶差分器，配套四份 $16\ \mathrm{kHz}$、时长 $2\ \mathrm{s}$（$32000$ 点）的可试听合成音频。
 
 设基准传播延迟 $b=2\ \mathrm{ms}$、单程麦间延迟 $\tau=d/c$：前方信号 $F(t)$ 为 $[0.1,0.7)\ \mathrm{s}$ 内的 $1\ \mathrm{kHz}$ 纯音（幅度 $0.25$），后方干扰 $B(t)$ 为 $[0.9,1.5)\ \mathrm{s}$ 内的 $1.6\ \mathrm{kHz}$ 纯音（幅度 $0.25$，首尾均带 $10\ \mathrm{ms}$ 线性渐变）。后麦存在 $+1\%$ 幅度偏差（实际增益 $1.01$）：
 
@@ -616,7 +616,7 @@ x_2(t)&=1.01\bigl[F(t-b-\tau)+B(t-b)\bigr].
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch03.md#e03-12">
 <summary>查看思路提示与独立解答（卷三 · E03-12）</summary>
 
-- **思考切入点**：先写出两路幅相响应差 $H_0 - H_1 e^{-\mathrm{j}\phi}$ 的复矢量叠加，再观察低频幅相误差如何抬高或偏置零陷。
+- **思考切入点**：分别核算未校准差分输出在 $1\ \mathrm{kHz}$ 前方的复响应模长 $|1-1.01e^{-\mathrm{j}2\phi_{\mathrm d}}|$ 与 $1.6\ \mathrm{kHz}$ 后方的残留幅值 $|1-1.01|$，再与除以 $1.01$ 校正后的理想零陷对比。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch03.md#e03-12](../solutions/exercises/ch03.md#e03-12)
 </details>
 
@@ -646,14 +646,14 @@ x_2(t)&=1.01\bigl[F(t-b-\tau)+B(t-b)\bigr].
 
 #### E03-14：从共面镜像到近共面满秩，离面高度怎样决定法向灵敏度？
 
-四只同步理想麦克风位于 $(0,0,0)$、$(0.04,0,0)$、$(0,0.04,0)$、$(0,0,h)\ \mathrm{m}$，以麦 0 为参考；上下镜像候选方向为 $\vec u_\pm=(0.3,0.4,\pm\sqrt{0.75})^\top$，以 $\vec u_+$ 为真实方向。
+四只同步理想麦克风位于 $(0,0,0)$、$(0.04,0,0)$、$(0,0.04,0)$、$(0,0,h)\ \mathrm{m}$，以麦 1 为参考；上下镜像候选方向为 $\vec u_\pm=(0.3,0.4,\pm\sqrt{0.75})^\top$，以 $\vec u_+$ 为真实方向。
 
 请完成三项核算：（1）检验 $h=0$（前三只共面阵）时两镜像方向的相对时延与基线矩阵秩；（2）分别取 $h=0.04,0.004,0.0004\ \mathrm{m}$，求基线矩阵 $\mathbf G$ 的秩、二范数条件数、第三条相对 TDOA 及上下镜像时差间隔；（3）保持前两条水平 TDOA 准确，仅给第三条 TDOA 加上 $+1\ \mathrm{\mu s}$ 误差，按式(3-5)求**无约束线性逆解**，检查法向分量 $u_z$ 变化并说明该向量为何不能直接充当物理方向。
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch03.md#e03-14">
 <summary>查看思路提示与独立解答（卷三 · E03-14）</summary>
 
-- **思考切入点**：先计算电孔径 $d/\lambda$ 或基线矩阵的秩，再判断实空间方向余弦内是否存在模糊镜像或栅瓣。
+- **思考切入点**：由对角基线阵 $\mathbf G=\operatorname{diag}(0.04,0.04,h)$ 逐档算出条件数与镜像时差间隔，再用式(3-5)代入 $\Delta u_{z,\mathrm{lin}}=-c\Delta\tau_z/h$ 检验三档高度下的无约束解是否仍满足 $\|\hat{\vec u}_{\mathrm{lin}}\|_2=1$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch03.md#e03-14](../solutions/exercises/ch03.md#e03-14)
 </details>
 
@@ -679,7 +679,7 @@ $$\vec u=(a,b,0)^\top,\qquad\vec v=(a,-b,0)^\top,$$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch03.md#e03-15">
 <summary>查看思路提示与独立解答（卷三 · E03-15）</summary>
 
-- **思考切入点**：先计算电孔径 $d/\lambda$ 或基线矩阵的秩，再判断实空间方向余弦内是否存在模糊镜像或栅瓣。
+- **思考切入点**：分别在 $4\ \mathrm{kHz}$ 与 $8\ \mathrm{kHz}$ 将真实导向矢量 $\vec a_t$ 按式(3-8)向候选导向 $\vec a_c$ 做最小二乘投影以求出 $\rho_f$ 与归一化残差 $\eta_f$，再对倍频 ULA 检验整圈栅瓣条件。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch03.md#e03-15](../solutions/exercises/ch03.md#e03-15)
 </details>
 
@@ -687,9 +687,9 @@ $$\vec u=(a,b,0)^\top,\qquad\vec v=(a,-b,0)^\top,$$
 
 #### E03-16：已知方向能把麦克风位置与固定时延分开吗？
 
-两只理想全向麦克风中，参考麦 0 位于原点，待标定麦 1 位于未知三维基线 $\vec b=(b_x,b_y,b_z)^\top$（$\mathrm{m}$），且麦 1 的采集通道比麦 0 多出恒定的固定相对时延 $\delta_t$（$\delta_t>0$ 表示额外滞后，采样时钟无频率漂移），声速 $c=343\ \mathrm{m/s}$。
+两只理想全向麦克风中，参考麦 1 位于原点，待标定麦 2 位于未知三维基线 $\vec b=(b_x,b_y,b_z)^\top$（$\mathrm{m}$），且麦 2 的采集通道比麦 1 多出恒定的固定相对时延 $\delta_t$（$\delta_t>0$ 表示额外滞后，采样时钟无频率漂移），声速 $c=343\ \mathrm{m/s}$。
 
-依次从已知的 $+x,-x,+y,+z$ 四个远场方向播放标定声源，测得有向到达时差 $\tau_q=t_{1,q}-t_{0,q}$ 如下表。表内数值由真值 $\vec b=(0.04,0.03,0.02)^\top\ \mathrm{m}$ 与 $\delta_t=20\ \mathrm{\mu s}$ 合成，反演时只用方向、时差和声速：
+依次从已知的 $+x,-x,+y,+z$ 四个远场方向播放标定声源，测得有向到达时差 $\tau_q=t_{2,q}-t_{1,q}$ 如下表。表内数值由真值 $\vec b=(0.04,0.03,0.02)^\top\ \mathrm{m}$ 与 $\delta_t=20\ \mathrm{\mu s}$ 合成，反演时只用方向、时差和声速：
 
 | 已知训练方向 | 观测 $\tau_q$（μs） |
 |---|---:|
@@ -723,9 +723,9 @@ $$\vec u=(a,b,0)^\top,\qquad\vec v=(a,-b,0)^\top,$$
 
 #### E03-17：刚性外壳为什么会让自由场导向矢量算偏角度？
 
-将两只理想全向麦克风对径平齐嵌入半径 $a=5\ \mathrm{cm}=0.05\ \mathrm{m}$（直径 $2a=10\ \mathrm{cm}$）的刚性球壳表面：麦 0 位于 $(-a,0,0)$，麦 1 位于 $(+a,0,0)$，声速 $c=343\ \mathrm{m/s}$。水平远场平面波从 $\theta\in\{20^\circ,30^\circ,45^\circ,60^\circ\}$ 入射。
+将两只理想全向麦克风对径平齐嵌入半径 $a=5\ \mathrm{cm}=0.05\ \mathrm{m}$（直径 $2a=10\ \mathrm{cm}$）的刚性球壳表面：麦 1 位于 $(-a,0,0)$，麦 2 位于 $(+a,0,0)$，声速 $c=343\ \mathrm{m/s}$。水平远场平面波从 $\theta\in\{20^\circ,30^\circ,45^\circ,60^\circ\}$ 入射。
 
-请推导低频瑞利（Rayleigh）散射极限（$\kappa a\ll1$）与高频伍德沃思（Woodworth）爬行波绕射（$\kappa a\gg1$）下的跨麦时差 $\tau_{10}$，求误按自由场孔径 $2a$ 反推方位角时的偏差及越界临界角。配套[刚性球散射与声孔漏气核](../codes/chapters/ch03/core/baffle_and_vent.py)用截断球谐和核对低频极限，其中 `tau_10_sphere_s` 由逐频主值相位差除以 $-2\pi f$ 得到（跨频比较需先选定相位展开或时域到达定义）。
+请推导低频瑞利（Rayleigh）散射极限（$\kappa a\ll1$）与高频伍德沃思（Woodworth）爬行波绕射（$\kappa a\gg1$）下的跨麦时差 $\tau_{21}=t_2-t_1$，求误按自由场孔径 $2a$ 反推方位角时的偏差及越界临界角。配套[刚性球散射与声孔漏气核](../codes/chapters/ch03/core/baffle_and_vent.py)用截断球谐和核对低频极限，其中函数 `tau_10_sphere_s`（采用 0 起点通道下标 $i\in\{0,1\}$ 对应麦 1、麦 2）由逐频主值相位差除以 $-2\pi f$ 得到（跨频比较需先选定相位展开或时域到达定义）。
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch03.md#e03-17">
 <summary>查看思路提示与独立解答（卷三 · E03-17）</summary>
@@ -738,14 +738,14 @@ $$\vec u=(a,b,0)^\top,\qquad\vec v=(a,-b,0)^\top,$$
 
 #### E03-18：1 kHz 灵敏度配对合格，为什么 100 Hz 相位会差出 24.6°？
 
-两颗间距 $d=2\ \mathrm{cm}=0.02\ \mathrm{m}$ 的微型 MEMS 麦克风组成一阶心形差分阵列（声速 $c=343\ \mathrm{m/s}$）。密封完好的前麦 0 声孔—背腔一阶高通截止频率为 $f_{c0}=25\ \mathrm{Hz}$；后麦 1 因泡棉密封垫圈存在微米级装配缝隙，等效声学漏气高通极点上移至 $f_{c1}=80\ \mathrm{Hz}$。
+两颗间距 $d=2\ \mathrm{cm}=0.02\ \mathrm{m}$ 的微型 MEMS 麦克风组成一阶心形差分阵列（声速 $c=343\ \mathrm{m/s}$）。密封完好的前麦 1 声孔—背腔一阶高通截止频率为 $f_{c1}=25\ \mathrm{Hz}$；后麦 2 因泡棉密封垫圈存在微米级装配缝隙，等效声学漏气高通极点上移至 $f_{c2}=80\ \mathrm{Hz}$。
 
 在本书前向核 $e^{-\mathrm{j}2\pi ft}$ 下，请依次分析：（1）写出因果一阶高通复频率响应，检验 $1\ \mathrm{kHz}$ 出厂灵敏度抽检能否发现异常；（2）计算 $100\ \mathrm{Hz}$ 处的通道相位失配，并与两麦最大物理传播相位对比；（3）核算该微漏气对 $100\ \mathrm{Hz}$ 一阶心形波束前后比（FBR）的破坏。
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch03.md#e03-18">
 <summary>查看思路提示与独立解答（卷三 · E03-18）</summary>
 
-- **思考切入点**：先写出两路幅相响应差 $H_0 - H_1 e^{-\mathrm{j}\phi}$ 的复矢量叠加，再观察低频幅相误差如何抬高或偏置零陷。
+- **思考切入点**：先写出因果一阶高通响应 $H(f)=\frac{\mathrm{j}f/f_c}{1+\mathrm{j}f/f_c}$ 的幅值与相角 $\arctan(f_c/f)$，分别代入 $f_{c1}=25\ \mathrm{Hz}$ 与 $f_{c2}=80\ \mathrm{Hz}$ 核算 $1\ \mathrm{kHz}$ 与 $100\ \mathrm{Hz}$ 的幅相失配，再代入心形差分求前后比。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch03.md#e03-18](../solutions/exercises/ch03.md#e03-18)
 </details>
 

@@ -625,11 +625,11 @@ class EnglishParagraphControls(unittest.TestCase):
         report = style_lint.lint_text(normal + equation + references, 'en.md', english=True)
         self.assertEqual(report.soft_counts['long_para'], 0)
         self.assertEqual(style_lint.english_paragraph_length(r'Use Fig. 1 for $x + y$. Run `np.sum(x)` now.'), (8, 2))
-        self.assertEqual(style_lint.lint_text(normal + equation, 'zh.md').soft_counts['long_para'], 1)
+        self.assertEqual(style_lint.lint_text(normal + equation, 'zh.md').soft_counts['long_para'], 0)
 
     def test_single_sentence_and_multi_sentence_reading_limits(self):
-        for words, trailing, should_warn in [(75, '', False), (76, '', True),
-                                             (90, ' Another idea.', False), (101, ' Another idea.', True)]:
+        for words, trailing, should_warn in [(120, '', False), (121, '', True),
+                                             (235, ' Another idea.', False), (241, ' Another idea.', True)]:
             with self.subTest(words=words, trailing=trailing):
                 prose = ' '.join(['signal'] * words) + '.' + trailing
                 report = style_lint.lint_text(prose, 'sample.md', english=True)

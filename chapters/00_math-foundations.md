@@ -69,7 +69,7 @@ $$
 
 #### 0.2.1 近远场分界一句话直觉
 
-当声源离孔径为 $D$ 的阵列足够远，球面波到达阵面各点的弯曲程差小于八分之一波长（相位差 $\le \pi/4$）时，可把球面波安全地当成平行推进的平面波，这个工程分界称为**夫琅禾费远场距离**：
+当声源离孔径为 $D$ 的中心对称阵列足够远，球面波从阵心到最远边缘阵元的弯曲程差 $\Delta r \approx \frac{(D/2)^2}{2r} = \frac{D^2}{8r}$ 不超过十六分之一波长（$\Delta r \le \lambda/16$，对应相位差 $\le \pi/8 = 22.5^\circ$）时，可把球面波安全地当成平行推进的平面波，这个工程分界称为**夫琅禾费远场距离**：
 
 $$
 r_{\mathrm{F}} = \frac{2D^2}{\lambda} = \frac{2D^2 f}{c}. \tag{0-4}
@@ -367,7 +367,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch00.md#e00-04">
 <summary>查看思路提示与独立解答（卷三 · E00-04）</summary>
 
-- **思考切入点**：先写出酉归一化 DFT 下的时频能量关系，再对比未补零循环卷绕与补零线性卷积的支撑长度。
+- **思考切入点**：先按式(0-6)写出标准 DFT 下的时频能量关系（含 $1/N$ 因子），再对比未补零循环卷绕与补零线性卷积的支撑长度。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch00.md#e00-04](../solutions/exercises/ch00.md#e00-04)
 </details>
 

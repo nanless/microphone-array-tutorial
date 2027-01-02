@@ -12,6 +12,8 @@
 
 ## 一、稀疏阵列与嵌套/互质差分协同阵完整推导
 
+<a name="sec-1-1"></a>
+
 ### 1.1 解析结构稀疏阵：两级嵌套阵与互质阵自由度
 
 在半波长整数标尺 $d_0 = \lambda/2$ 上，平稳非相干源的空间协方差元素 $R_{ij} = \mathbb{E}[X_i X_j^*]$ 仅取决于有序麦对的位置差 $p_i - p_j$。将全部 $M^2$ 个有序位置差去重构成**差分协同阵**；若中心连续无空洞滞后覆盖 $[-L, L]$（共 $2L+1$ 格），经空间平滑可构造 $(L+1)\times(L+1)$ 半正定虚拟协方差，在非相干源假设下分辨多达 $L$ 个声源。
@@ -28,6 +30,8 @@ $$\begin{aligned}
 **为何两级嵌套阵能用 $O(M)$ 颗麦铺出 $O(M^2)$ 连续滞后？** 外层粗刻度 $m(N_1+1)-1 \in S_2$ 减去内层细刻度 $r \in S_1$ 得 $(m-1)(N_1+1) + (N_1 - r)$，扫满每段宽度 $N_1+1$ 内的全部非零余数 $\{1, \dots, N_1\}$；外层两两做差填满全部 $N_1+1$ 的整数倍。偶数 $M$ 取 $N_1 = N_2 = M/2$ 时达最大 $L = M^2/4 + M/2 - 1 = \mathcal{O}(M^2)$（如 $M=6$ 嵌套阵 $\{0,1,2,3,7,11\}$ 给出 $L=11$，虚拟阵 $12\times 12$）。
 
 **互质阵为何存在首孔洞 $\pm(M_1+M_2)$？** 由裴蜀恒等式，$\gcd(M_1, M_2)=1$ 保证无界整系数差 $nM_1 - mM_2$ 可表出全部整数；但在原型阵有界范围 $0 \le m < M_1, 0 \le n < M_2$ 内，凑出 $M_1 + M_2$ 须满足 $(n-1)M_1 = (m+1)M_2$，因互质迫使 $m = M_1 - 1, n = M_2 + 1$ 恰好越界。例如 $(3,4)$ 原型阵 $\{0,3,4,6,8,9\}$ 连续段止于 $[-6, 6]$、在 $\pm 7$ 出现空洞；将首子阵扩倍至 $2M_1$ 只阵元后，$16 - 9 = 7$ 填平缺口，连续段贯通至 $[-14, 14]$。
+
+<a name="sec-1-2"></a>
 
 ### 1.2 Khatri–Rao 虚拟孔径观测方程与 3 麦变 4 麦完整手算
 
@@ -47,6 +51,8 @@ $$\mathbf T = \begin{bmatrix}2.1 & 1-\mathrm{j} & 0 & 1+\mathrm{j}\\ 1+\mathrm{j
 
 再加入第 $3$ 个单位功率不相关源 $\theta_3=-30^\circ$（$\vec a_3=[1,-\mathrm{j},\mathrm{j}]^\top$）：物理 $3\times 3$ 矩阵已无噪声子空间，而 $4\times 4$ 虚拟矩阵滞后变为 $r[0]=3.1, r[\pm 1]=1, r[\pm 2]=-1, r[\pm 3]=1$，特征值清晰分离为 $4.1, 4.1, 4.1$ 与 $0.1$（噪声特征向量 $[1,-1,1,-1]^\top$），实现 $K=3 > M-1=2$ 源分辨。
 
+<a name="sec-1-3"></a>
+
 ### 1.3 协同阵空间平滑与谐波嵌套子阵区分
 
 有限样本下直接拼装 $\mathbf T$ 不保证半正定，且单快拍虚拟向量外积 $\vec z\vec z^H$ 秩恒为 $1$。对 $\mathbf T$ 的 $L+1$ 列做**协同阵空间平滑**（[Pal & Vaidyanathan, 2010](https://doi.org/10.1109/TSP.2010.2049264)）可同时恢复满信号秩并严格确保厄米半正定：
@@ -58,6 +64,8 @@ $$\mathbf R_{\mathrm{ss}} = \frac{1}{L+1}\sum_{q=0}^{L}\vec t_q\vec t_q^H = \fra
 ---
 
 ## 二、宽带子空间聚焦（CSSM / RSS / WAVES / TOPS）与直达筛选
+
+<a name="sec-2-1"></a>
 
 ### 2.1 CSSM 聚焦与 RSS 正交 Procrustes 酉聚焦证明
 
@@ -77,6 +85,8 @@ $$\operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf U\boldsymbol\Sigma\mathb
 
 等号在 $\mathbf Z = \mathbf I_M$ 处取到，解得最优酉聚焦阵 $\mathbf T_j = \mathbf V\mathbf U^H$（注意次序为 $\mathbf V\mathbf U^H$），既保持白噪声协方差为单位阵，又借跨频相对相位变化 $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ 解开直达声与反射的相干秩塌缩。
 
+<a name="sec-2-2"></a>
+
 ### 2.2 WAVES 与免粗扫聚焦的 TOPS 正交检验
 
 **WAVES**（[Di Claudio & Parisi, 2001](https://doi.org/10.1109/78.950774)）将聚焦后的各频点信号子空间按信噪比加权拼接后做总 SVD，抑制低 SNR 频点拖累。
@@ -92,6 +102,8 @@ $$\mathbf D(\theta) = \Bigl[\mathbf U_1^H(\theta)\mathbf E_n(f_1),\;\ldots,\;\ma
 左乘 $\boldsymbol\Phi(\Delta f_j, \theta_k)$ 对全部 $j$ 同步得 $\mathbf U_j(\theta_k)\vec v_k = \vec a(f_j, \theta_k) \perp \mathbf E_n(f_j)$，因此 $\vec v_k^H\mathbf D(\theta_k) = \vec 0^\top$，导致 $\sigma_{\min}(\mathbf D(\theta_k)) = 0$ 而打出尖峰。
 
 满行秩维数条件为 $(J-1)(M-K) \ge K$，且高选频间距须防频移相位 $2\pi$ 混叠（原论文要求阵元间距小于最高参与频率半波长）。
+
+<a name="sec-2-3"></a>
 
 ### 2.3 强混响直达路径筛选：DPD、DP-RTF 与盲 $\mathrm{CDR}_{\mathrm{nodir}}$
 
@@ -112,6 +124,8 @@ a&=\lvert\Gamma_x-\Gamma_n\rvert^2,\qquad b=\lvert\Gamma_x\rvert^2-\Gamma_n\oper
 
 ## 三、稀疏重构、无网格恢复（ANM / FRIDA）与神经 SELD 综述
 
+<a name="sec-3-1"></a>
+
 ### 3.1 离散稀疏字典与稀疏贝叶斯学习（SBL）
 
 在 $N_g \gg M$ 过完备字典 $\boldsymbol\Phi = [\vec a(\theta_1),\dots,\vec a(\theta_{N_g})]$ 上，复数 LASSO 求解 $\min_{\vec s}\frac{1}{2}\|\vec y - \boldsymbol\Phi\vec s\|_2^2 + \mu\|\vec s\|_1$（用 ISTA 复软阈值求解，见[急救卡 M-15](math-toolbox.md#card-m15)）；[L1-SVD（Malioutov 等, 2005）](https://doi.org/10.1109/TSP.2005.850882) 先 SVD 压缩多快拍再最小化行联合稀疏范数 $\|\mathbf S\|_{2,1} = \sum_g\|\mathbf S_{g,:}\|_2$；OMP 则贪心迭代选原子但无法回溯。
@@ -124,6 +138,8 @@ $$\gamma_g^{\mathrm{new}} = \gamma_g\left[\frac{\|\vec a_g^H\boldsymbol\Sigma_x^
 
 **离网格基底失配代价**：在 $8$ 元半波距 ULA 配 $5^\circ$ 粗字典上，真源在格点 $10.0^\circ$ 时复 LASSO 精准收束为唯一原子（权重 $0.98$、相对残差 $0.020$）；真源移至格间 $12.5^\circ$ 时，能量劈裂进 $10^\circ$（$49.1\%$）与 $15^\circ$（$50.9\%$），并在 $-5^\circ, +30^\circ$ 渗出假旁瓣、残差跃升 $1.75$ 倍。
 
+<a name="sec-3-2"></a>
+
 ### 3.2 无网格连续恢复：FRIDA 与原子范数最小化（ANM）
 
 - **FRIDA**（[Pan et al., 2017](https://doi.org/10.1109/ICASSP.2017.7952744)；[扩展稿](https://dokmanic.ece.illinois.edu/assets/pdf/Pan2016tv.pdf)）：借贝塞尔展开将任意平面阵互协方差映为均匀采样复指数和，由零化滤波器直接反解连续方位角。
@@ -132,6 +148,8 @@ $$\gamma_g^{\mathrm{new}} = \gamma_g\left[\frac{\|\vec a_g^H\boldsymbol\Sigma_x^
 $$\min_{t\ge 0,\,\vec u,\,\vec x\in\mathbb C^M}\; \frac{\mu}{2}\!\left(t + \frac{1}{M}\operatorname{tr}\bigl(\mathcal T(\vec u)\bigr)\right) + \frac{1}{2}\|\vec y - \vec x\|_2^2,\qquad \text{s.t.}\;\begin{bmatrix}\mathcal T(\vec u) & \vec x\\ \vec x^H & t\end{bmatrix} \succeq \mathbf 0.\tag{B-7}$$
 
 解出最优厄米 Toeplitz 阵 $\mathcal T(\vec u^*)$ 后运行 Vandermonde 分解或 root-MUSIC 即可求得连续角度。其分离度充分条件为：[Candès & Fernandez-Granda (2014)](https://doi.org/10.1002/cpa.21455) 证得 $f_c \ge 128$ 时 $\Delta u_{\min} \ge 4/(M-1)$，[Fernandez-Granda (2016)](https://doi.org/10.1093/imaiai/iaw005) 在 $f_c \ge 1000$ 收紧至 $2.52/(M-1)$。工程瓶颈在于 SDP 内点法随 $M$ 增长较快且依赖 Toeplitz 结构。
+
+<a name="sec-3-3"></a>
 
 ### 3.3 神经 SELD 架构演进与 DCASE 2023–2026 口径对照
 
@@ -149,6 +167,8 @@ $$\min_{t\ge 0,\,\vec u,\,\vec x\in\mathbb C^M}\; \frac{\mu}{2}\!\left(t + \frac
 ---
 
 ## 四、窄带 ULA 与宽带 Knapp–Carter 克拉美–罗下界（CRLB）完整证明
+
+<a name="sec-4-1"></a>
 
 ### 4.1 窄带 ULA 确定性单源 CRLB（Schur 补消去未知复幅度）
 
@@ -177,6 +197,8 @@ $$\eta(\theta)=\frac{2\pi d}{\lambda}\cos\theta,\qquad G_\theta=M(M^2-1)\eta^2(\
 
 五个因子相乘得 $100\times 10\times 210\times 0.06577\times 1 \approx 1.381\times 10^4$，故 $\mathrm{CRLB}(0^\circ) \approx 4.344\times 10^{-4}\ \mathrm{rad}^2$（标准差下界 $1.19^\circ$）；偏至 $60^\circ$ 时 $\cos^2 60^\circ = 1/4$ 使标准差翻倍至 $2.39^\circ$。
 
+<a name="sec-4-2"></a>
+
 ### 4.2 宽带双通道 Knapp–Carter CRLB
 
 在双通道平稳高斯随机源的 Whittle 渐近对数似然 $\ell(\tau) = \mathrm{const} + 2T\int_0^B \Phi_{\mathrm{ML}}(f)\operatorname{Re}\{\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau}\}\,\mathrm{d}f$ 中，对 $\tau$ 求二次导拉出 $-4\pi^2 f^2$。在真值 $\tau_0$ 处取负二阶导期望，约去 $\Phi_{\mathrm{ML}}(f)$ 分母中的 $\lvert G_{12}(f)\rvert$，取倒数便导出宽带时延下界：
@@ -186,6 +208,8 @@ $$\sigma_\tau^2 \ge \left[8\pi^2 T\int_0^B f^2\,\frac{\lvert\gamma_{12}(f)\rvert
 ---
 
 ## 五、鲁棒波束形成：Cox KKT、最差情况 SOCP / RCB 与宽带 FIB
+
+<a name="sec-5-1"></a>
 
 ### 5.1 Cox KKT 对偶：WNG 约束等价于对角加载 MVDR
 
@@ -204,6 +228,8 @@ $$\frac{\mathrm d}{\mathrm d\varepsilon}\!\left(\frac{S_2}{S_1^2}\right) = \frac
 
 4. **唯一有限根**：对严格内部预算 $\delta > 1/\|\vec a\|_2^2$ 且约束激活时，存在唯一有限正根 $\varepsilon^\star > 0$；工程常改用尺度不变相对加载 $\hat{\mathbf R}_{nn} + \alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\hat{\mathbf R}_{nn})}{M}\mathbf I$。
 
+<a name="sec-5-2"></a>
+
 ### 5.2 最差情况范数球 SOCP、稳健 Capon（RCB）与协方差重构
 
 设真实导向落在欧氏不确定球 $\mathcal U = \{\vec a_0 + \vec e : \|\vec e\|_2 \le \varepsilon_a\}$ 内，要求球内最差幅度响应不低于 $1$（[Vorobyov, Gershman & Luo, 2003](https://doi.org/10.1109/TSP.2002.806865)）。三步将其转为标准凸二阶锥规划（SOCP）：
@@ -216,6 +242,8 @@ $$\min_{\vec w}\;\vec w^H\hat{\mathbf R}_{nn}\vec w,\qquad \text{s.t.}\;\operato
 3. **与 RCB 等价性**（[Li, Stoica & Wang, 2003](https://doi.org/10.1109/TSP.2003.812831)）：稳健 Capon 求解 $\min_{\|\vec a-\vec a_0\|_2\le\varepsilon_a}\vec a^H\hat{\mathbf R}_{nn}^{-1}\vec a$，其 KKT 解自动导出自适应对角加载，所得权重与式(B-11)仅差正标量（输出 SINR 完全相同）。
 
 针对目标泄漏进 $\hat{\mathbf R}_{nn}$ 或有限快拍失配，另可联合两类加固措施：一是**特征空间投影** $\tilde{\vec a} = \mathbf U_s\mathbf U_s^H\vec a_0$（[Chang & Yeh, 1992](https://doi.org/10.1109/8.202711)）；二是**空间谱积分协方差重构**，在目标扇区补集上积分 $\hat{\mathbf R}_{nn} = \int_{\bar\Theta}\hat P(\theta)\vec a(\theta)\vec a^H(\theta)\,\mathrm{d}\theta$（[Gu & Leshem, 2012](https://doi.org/10.1109/TSP.2012.2194289)）。
+
+<a name="sec-5-3"></a>
 
 ### 5.3 宽带频率不变波束形成（FIB）与低频孔径边界
 

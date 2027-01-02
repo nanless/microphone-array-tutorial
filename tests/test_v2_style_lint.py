@@ -71,29 +71,36 @@ class TestEnglishRedlineGates(unittest.TestCase):
         rep_clean = style_lint.lint_text(clean, "chapters_en/clean.md", english=True)
         self.assertEqual(rep_clean.hard_fails, [])
 
-    def test_en_long_sentence_60_word_limit_covers_prose_lists_quotes_and_not_swallowed(self):
-        # 60 words exact -> OK; 61 words -> en_long_sentence
-        sent_60 = " ".join(["signal"] * 60) + "."
-        sent_61 = " ".join(["signal"] * 61) + "."
-        rep_60 = style_lint.lint_text(sent_60, "en.md", english=True)
-        self.assertEqual(rep_60.soft_counts["en_long_sentence"], 0)
+    def test_en_long_sentence_80_word_limit_covers_prose_lists_quotes_and_not_swallowed(self):
+        # 80 words exact -> OK; 81 words -> en_long_sentence
+        sent_80 = " ".join(["signal"] * 80) + "."
+        sent_81 = " ".join(["signal"] * 81) + "."
+        rep_80 = style_lint.lint_text(sent_80, "en.md", english=True)
+        self.assertEqual(rep_80.soft_counts["en_long_sentence"], 0)
 
-        rep_61 = style_lint.lint_text(sent_61, "en.md", english=True)
-        self.assertEqual(rep_61.soft_counts["en_long_sentence"], 1)
-        self.assertEqual(rep_61.soft_counts["long_para"], 0)
+        rep_81 = style_lint.lint_text(sent_81, "en.md", english=True)
+        self.assertEqual(rep_81.soft_counts["en_long_sentence"], 1)
+        self.assertEqual(rep_81.soft_counts["long_para"], 0)
 
-        # >100-word paragraph with a 65-word sentence MUST emit BOTH long_para and en_long_sentence
-        mega_para = " ".join(["array"] * 65) + ". " + " ".join(["phase"] * 45) + "."
+        # >240-word paragraph with an 85-word sentence MUST emit BOTH long_para and en_long_sentence
+        mega_para = (
+            " ".join(["array"] * 85)
+            + ". "
+            + " ".join(["phase"] * 80)
+            + ". "
+            + " ".join(["gain"] * 80)
+            + "."
+        )
         rep_mega = style_lint.lint_text(mega_para, "en.md", english=True)
         self.assertEqual(rep_mega.soft_counts["long_para"], 1)
         self.assertEqual(rep_mega.soft_counts["en_long_sentence"], 1)
 
-        # Bullet list item, numbered list item, and blockquote with >60-word sentences MUST be caught
+        # Bullet list item, numbered list item, and blockquote with >80-word sentences MUST be caught
         list_and_quote = (
             "- Short item.\n"
-            "- " + " ".join(["beamformer"] * 62) + ".\n"
-            "1. " + " ".join(["microphone"] * 63) + ".\n\n"
-            "> " + " ".join(["steering"] * 64) + ".\n"
+            "- " + " ".join(["beamformer"] * 82) + ".\n"
+            "1. " + " ".join(["microphone"] * 83) + ".\n\n"
+            "> " + " ".join(["steering"] * 84) + ".\n"
         )
         rep_lq = style_lint.lint_text(list_and_quote, "en.md", english=True)
         long_sents = [w for w in rep_lq.soft_warnings if w.rule == "en_long_sentence"]
@@ -102,18 +109,18 @@ class TestEnglishRedlineGates(unittest.TestCase):
 
     def test_en_sentence_splitter_protects_abbreviations_and_decimals(self):
         # Long single sentence stuffed with abbreviations and decimals must NOT be falsely split
-        # into tiny fragments; it has >60 words and must still be caught as one >60-word sentence.
+        # into tiny fragments; it has >80 words and must still be caught as one >80-word sentence.
         prose_with_abbrs = (
             "As derived in Eq. (3-1), Eqs. (3-2), Fig. 4, Figs. 5, Sec. 2, Tab. 1, "
             "App. A, and Ch. 3 by Smith et al. (e.g. narrowband, i.e. 1.5 kHz vs. 3.14 kHz, "
             "approx. 0.05 m spacing, resp. 2.75 ms delay, cf. classic array theory), "
-            + " ".join(["wavelength"] * 35)
+            + " ".join(["wavelength"] * 55)
             + "."
         )
         rep = style_lint.lint_text(prose_with_abbrs, "en.md", english=True)
         self.assertEqual(rep.soft_counts["en_long_sentence"], 1)
 
-        # Two short sentences containing abbreviations and decimals stay well under 60 words
+        # Two short sentences containing abbreviations and decimals stay well under 80 words
         short_clean = (
             "Compare Eq. (1-1), Fig. 2, Sec. 3, Tab. 4, App. A, and Ch. 5 at 3.14 kHz "
             "(e.g. 0.04 m vs. 0.08 m, approx. 1.5 dB, resp. 2.5 dB). "
@@ -161,9 +168,10 @@ class TestEnglishRedlineGates(unittest.TestCase):
                 rc_normal = style_lint.main(["--en", str(p)])
             out = buf.getvalue()
             self.assertEqual(rc_normal, 0)
-            self.assertIn("Sent>60", out)
+            self.assertIn("Sent>80", out)
             self.assertIn("Cliche", out)
             self.assertIn("Term", out)
+            self.assertIn("DupH", out)
 
             buf_strict = io.StringIO()
             with contextlib.redirect_stdout(buf_strict):
@@ -411,6 +419,176 @@ class TestDefaultStrictAuditsGate(unittest.TestCase):
                 rc = style_lint.main(["--strict", str(sol_file)])
             self.assertEqual(rc, 0, msg=buf.getvalue())
             self.assertNotIn("LAYER 1 LEAK AUDIT", buf.getvalue())
+
+
+class TestWave0LintReforms(unittest.TestCase):
+    def test_strip_inline_math_and_relaxed_thresholds(self):
+        self.assertEqual(style_lint.PROSE_CHAR_LIMIT, 650)
+        self.assertEqual(style_lint.EN_PROSE_WORD_LIMIT, 240)
+        self.assertEqual(style_lint.EN_SINGLE_SENTENCE_PARA_WORD_LIMIT, 120)
+        self.assertEqual(style_lint.EN_SINGLE_SENTENCE_WORD_LIMIT, 80)
+        self.assertEqual(style_lint.SURVEY_WALL_CHAR_LIMIT, 500)
+        self.assertEqual(style_lint.SURVEY_WALL_MIN_YEARS, 5)
+
+        # Inline & display math collapse to compact 2-char token, preserving inline code and escaped \$
+        raw = r"设 $\mathbf R_{xx} = \mathbb{E}[\vec x\vec x^H]$ 且 $$w=\mathbf R^{-1}\vec a$$，代码 `$10` 与 \$20 不受影响。"
+        stripped = style_lint._strip_inline_math(raw)
+        self.assertEqual(stripped, r"设 fm 且 fm，代码 `$10` 与 \$20 不受影响。")
+
+        # Math-dense Chinese derivation paragraph (~180 visible CJK chars + >600 raw LaTeX chars) must NOT warn
+        heavy_math = " $" + " + ".join(r"\mathbf R_{xx}^{-1}\vec a(\theta_k)" for _ in range(30)) + "$ "
+        zh_para = "这是一段公式密集的阵列推导正文，" * 10 + heavy_math + "结论清晰且不超过可见字数上限。"
+        self.assertGreater(len(zh_para), 700)
+        rep_zh = style_lint.lint_text(zh_para, "chapters/math_dense.md", english=False)
+        self.assertEqual(rep_zh.soft_counts["long_para"], 0)
+
+        # Truly long Chinese prose (>650 visible chars without math) still warns
+        zh_long = "阵元间距与波束主瓣宽度密切相关。" * 45
+        rep_zh_long = style_lint.lint_text(zh_long, "chapters/too_long.md", english=False)
+        self.assertEqual(rep_zh_long.soft_counts["long_para"], 1)
+
+        # Survey wall now requires >500 visible chars AND >=5 years
+        wall_4y = "经典文献综述涵盖 2018、2019、2020 与 2021 的阵列进展。" + ("补充背景叙述。" * 75)
+        self.assertEqual(style_lint.lint_text(wall_4y, "chapters/wall4.md").soft_counts["survey_wall"], 0)
+        wall_5y = "早期研究涵盖 2018、2019、2020、2021 与 2022 的多通道方法。" + ("补充背景叙述。" * 75)
+        self.assertEqual(style_lint.lint_text(wall_5y, "chapters/wall5.md").soft_counts["survey_wall"], 1)
+
+    def test_layer1_narrowed_allows_upstream_and_micro_toys_but_blocks_internal_scripts(self):
+        sample = (
+            "## Industrial Implementations\n\n"
+            "WebRTC AEC3 implements `Subtractor` (`subtractor.cc`, `webrtc_vad.h`), "
+            "SpeexDSP implements MDF in `mdf.c`, ODAS implements SSL in `mod_ssl.c`, "
+            "and our beginner script `toy01_two_mic_delay.py` demonstrates TDOA.\n\n"
+            "Forbidden internal files: `test_codes_aec.py`, `test_micro_toys_part1.py`, "
+            "`audit_links.py`, `check_room_assets.py`, `run_portable_ci.py`, "
+            "`quality_check_en.py`, `style_lint.py`, `build_site.py`, `build_pdf_en.py`, "
+            "`make_v2_intuition_figures.py`, `MANIFEST.json`, `SOURCES.lock.json`.\n"
+        )
+        findings = style_lint.audit_layer1_leaks(sample, "chapters/06_aec.md")
+        joined = "\n".join(f.detail for f in findings)
+        for allowed in ("subtractor.cc", "webrtc_vad.h", "mdf.c", "mod_ssl.c", "toy01_two_mic_delay.py"):
+            self.assertNotIn(allowed, joined)
+        for blocked in (
+            "test_codes_aec.py",
+            "test_micro_toys_part1.py",
+            "audit_links.py",
+            "check_room_assets.py",
+            "run_portable_ci.py",
+            "quality_check_en.py",
+            "style_lint.py",
+            "build_site.py",
+            "build_pdf_en.py",
+            "make_v2_intuition_figures.py",
+            "MANIFEST.json",
+            "SOURCES.lock.json",
+        ):
+            self.assertIn(blocked, joined)
+
+    def test_details_tag_guard_hard_fail(self):
+        sample = (
+            "Normal top-level numbered equation is fine:\n\n"
+            "$$y = x.\\tag{9-1}$$\n\n"
+            "<details class=\"tutorial-details\">\n"
+            "<summary>Deep dive</summary>\n\n"
+            "Inline code `\\tag{9-99}` is ignored, but real math tag fails:\n\n"
+            "$$r^+ = \\frac{r(1-p_D)}{1-rp_D}.\\tag{9-21}$$\n"
+            "</details>\n\n"
+            "```markdown\n"
+            "<details><summary>Code sample</summary>$$a=b\\tag{9-88}$$</details>\n"
+            "```\n"
+        )
+        rep = style_lint.lint_text(sample, "chapters/09_demo.md", english=False)
+        guard_fails = [f for f in rep.hard_fails if f.rule == "details_tag_guard"]
+        self.assertEqual(len(guard_fails), 1)
+        self.assertEqual(guard_fails[0].line, 10)
+        self.assertIn(r"\tag{9-21}", guard_fails[0].detail)
+
+        # CLI must return non-zero even without --strict
+        with tempfile.TemporaryDirectory(prefix="style_lint_details_tag_") as tmp:
+            p = Path(tmp) / "bad.md"
+            p.write_text(sample, encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = style_lint.main(["--no-strict-audits", str(p)])
+            self.assertEqual(rc, 1)
+            self.assertIn("details_tag_guard", buf.getvalue())
+
+    def test_hint_dedup_audit_soft_warning(self):
+        sample_zh = (
+            "- **思考切入点**：先写出协方差矩阵，再做特征分解。\n"
+            "- **思考切入点**：先写出协方差矩阵，再做特征分解。\n"
+            "- **思考切入点**：先写出协方差矩阵，再做特征分解。\n"
+            "- **思考切入点**：只重复两次不应告警。\n"
+            "- **思考切入点**：只重复两次不应告警。\n"
+        )
+        rep_zh = style_lint.lint_text(sample_zh, "chapters/demo.md", english=False)
+        self.assertEqual(rep_zh.hard_fails, [])
+        self.assertEqual(rep_zh.soft_counts["duplicate_hint"], 1)
+        dup_w = [w for w in rep_zh.soft_warnings if w.rule == "duplicate_hint"]
+        self.assertEqual(len(dup_w), 1)
+        self.assertIn("repeated 3x", dup_w[0].detail)
+        self.assertIn("1, 2, 3", dup_w[0].detail)
+
+        sample_en = (
+            "- **Starting angle**: Compute the steering vector first.\n"
+            "- **Starting angle**: Compute the steering vector first.\n"
+            "- **Starting angle**: Compute the steering vector first.\n"
+            "- **Starting hint**: Check spatial cutoff before MagLS.\n"
+            "- **Starting hint**: Check spatial cutoff before MagLS.\n"
+            "- **Starting hint**: Check spatial cutoff before MagLS.\n"
+        )
+        rep_en = style_lint.lint_text(sample_en, "chapters_en/demo.md", english=True)
+        self.assertEqual(rep_en.soft_counts["duplicate_hint"], 2)
+
+    def test_cross_layer_anchor_verify_in_link_audit(self):
+        with tempfile.TemporaryDirectory(prefix="style_lint_xanchor_") as tmp:
+            root = Path(tmp)
+            (root / "chapters").mkdir()
+            (root / "deep-dives").mkdir()
+            (root / "ecosystem").mkdir()
+
+            (root / "deep-dives" / "math-toolbox.md").write_text(
+                '# 统一数学工具箱\n\n<a name="card-m01"></a>\n\n## M-01 复内积\n',
+                encoding="utf-8",
+            )
+            (root / "deep-dives" / "aec-advanced-filters.md").write_text(
+                "# AEC 进阶\n\n## 一、六代线性自适应滤波演进全景\n\n### 2.1 互补掩膜算子\n",
+                encoding="utf-8",
+            )
+            (root / "ecosystem" / "frontiers.md").write_text(
+                "# 生态年鉴\n\n## 三、ITU-T 与行业声学评测标准 2026 版次追踪\n\n### 1.1 赛历\n",
+                encoding="utf-8",
+            )
+            ch = root / "chapters" / "06_aec.md"
+            ch.write_text(
+                "Valid HTML anchor: [M-01](../deep-dives/math-toolbox.md#card-m01)\n"
+                "Valid sec-x-y: [2.1](../deep-dives/aec-advanced-filters.md#sec-2-1)\n"
+                "Valid ZH slug: [一](../deep-dives/aec-advanced-filters.md#一六代线性自适应滤波演进全景)\n"
+                "Valid ecosystem slug: [标准](../ecosystem/frontiers.md#三itu-t-与行业声学评测标准-2026-版次追踪)\n"
+                "Valid ecosystem sec: [1.1](../ecosystem/frontiers.md#sec-1-1)\n"
+                "Broken HTML anchor: [M-99](../deep-dives/math-toolbox.md#card-m99)\n"
+                "Broken deep-dive slug: [Bad](../deep-dives/aec-advanced-filters.md#does-not-exist)\n"
+                "Broken ecosystem anchor: [BadEco](../ecosystem/frontiers.md#sec-9-9)\n"
+                "Nonexistent file skipped gracefully: [Future](../deep-dives/not-created-yet.md#foo)\n",
+                encoding="utf-8",
+            )
+
+            findings = style_lint.audit_cross_layer_links(
+                ch.read_text(encoding="utf-8"),
+                "chapters/06_aec.md",
+                source_path=ch,
+            )
+            broken = [f for f in findings if f.rule == "broken_cross_layer_anchor"]
+            self.assertEqual(len(broken), 3)
+            self.assertEqual([f.line for f in broken], [6, 7, 8])
+
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = style_lint.main(
+                    ["--strict", "--no-layer1-audit", "--no-symbol-audit", "--link-audit", str(ch)]
+                )
+            self.assertEqual(rc, 1)
+            self.assertIn("broken_cross_layer_anchor", buf.getvalue())
 
 
 if __name__ == "__main__":

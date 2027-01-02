@@ -625,7 +625,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-01">
 <summary>查看思路提示与独立解答（卷三 · E05-01）</summary>
 
-- **思考切入点**：先按波束输出 $y=\vec w^H\vec x$ 检查复共轭转置约定，再代入无失真约束 $\vec w^H\vec a=1$ 核对幅相响应。
+- **思考切入点**：将 $\mathbf R_{nn}=\mathbf I_2$、$\mathbf C=\mathbf I_2$ 代入式(5-11)先化简出 $\vec w=\vec f$，再按波束输出定义 $y=\vec w^H\vec x$ 分别计算 $\vec w^H\mathbf C$ 在传入 $[1,+\mathrm{j}]^\top$ 与其共轭 $[1,-\mathrm{j}]^\top$ 时的虚部符号。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-01](../solutions/exercises/ch05.md#e05-01)
 </details>
 
@@ -638,7 +638,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-02">
 <summary>查看思路提示与独立解答（卷三 · E05-02）</summary>
 
-- **思考切入点**：先写出约束波束的闭式权重公式，再把真实导向矢量代入 $\vec w^H\vec a_{\mathrm{true}}$ 检验失配与加载的权衡。
+- **思考切入点**：对 $2\times 2$ 矩阵 $\mathbf R_{nn}=\beta\vec a_i\vec a_i^H+\mathbf I_2$ 直接求逆代入式(5-7)得出 $\vec w(\beta)$，再分别代入 $30^\circ$ 干扰矢量 $\vec a_i$ 与令 $w_1^*+w_2^*e^{\mathrm{j}\pi\sin\theta}=0$ 解出真实零点随 $\beta$ 的移动。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-02](../solutions/exercises/ch05.md#e05-02)
 </details>
 
@@ -651,7 +651,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-03">
 <summary>查看思路提示与独立解答（卷三 · E05-03）</summary>
 
-- **思考切入点**：先写出弥散噪声相干矩阵或噪声协方差求逆结构，再比较白噪声增益 $\|\vec w\|_2^{-2}$ 与指向性指数的冲突。
+- **思考切入点**：把导向误差写为 $\vec e=\vec a_{\mathrm{true}}-\vec a_0$，利用无失真条件 $\vec w^H\vec a_0=1$ 将响应偏差化为 $|\vec w^H\vec e|$，再对 $\vec w$ 与 $\vec e$ 应用柯西—施瓦茨不等式并由取等条件构造反共线最坏扰动。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-03](../solutions/exercises/ch05.md#e05-03)
 </details>
 
@@ -666,7 +666,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-04">
 <summary>查看思路提示与独立解答（卷三 · E05-04）</summary>
 
-- **思考切入点**：先写出弥散噪声相干矩阵或噪声协方差求逆结构，再比较白噪声增益 $\|\vec w\|_2^{-2}$ 与指向性指数的冲突。
+- **思考切入点**：记 $h=11+\varepsilon$ 将 $\mathbf R_\varepsilon$ 写成含单参数的 $2\times 2$ 厄米阵，由式(5-7)求出 $\vec w_\varepsilon$ 与 $\|\vec w_\varepsilon\|_2^2$ 的闭式表达式，再令 $\|\vec w_\varepsilon\|_2^2\le 1/1.6$ 反解最小 $\varepsilon^\star$ 并代回未加载 $\mathbf R_{nn}$ 核算干扰增益。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-04](../solutions/exercises/ch05.md#e05-04)
 </details>
 
@@ -682,7 +682,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-05">
 <summary>查看思路提示与独立解答（卷三 · E05-05）</summary>
 
-- **思考切入点**：先写出约束波束的闭式权重公式，再把真实导向矢量代入 $\vec w^H\vec a_{\mathrm{true}}$ 检验失配与加载的权衡。
+- **思考切入点**：第一部分直接计算 $\mathbf R_{uu}=\mathbf B^H\mathbf R_{nn}\mathbf B$ 与 $\vec r_{ud}=\mathbf B^H\mathbf R_{nn}\vec w_q$ 解出 $\vec h_{\mathrm{opt}}$ 并核验 $\mathbf B^H\vec a=\vec 0$；第二部分分别在单帧上求使 $e=d-h^*u=0$ 的 $h_{\mathrm{single}}$，以及在相关模型下由 $\mathbb E[ud^*]=2\rho$ 导出 $h_{\mathrm{opt}}$ 与 $\mathbb E[|e|^2]$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-05](../solutions/exercises/ch05.md#e05-05)
 </details>
 
@@ -697,7 +697,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-06">
 <summary>查看思路提示与独立解答（卷三 · E05-06）</summary>
 
-- **思考切入点**：先按波束输出 $y=\vec w^H\vec x$ 检查复共轭转置约定，再代入无失真约束 $\vec w^H\vec a=1$ 核对幅相响应。
+- **思考切入点**：先算一步无约束 LMS 中间权重 $\vec v=\vec w_0-\mu_{\mathrm{step}}y^*\vec x$ 并检查 $\mathbf C^H\vec v$ 偏离 $\vec f$ 多少，再代入 $\mathbf P=\mathbf I-\mathbf C(\mathbf C^H\mathbf C)^{-1}\mathbf C^H$ 与静态特解 $\vec w_q$ 验证一步投影如何把权重拉回约束超平面；复数情形留意 $y^*$ 与 $\mathbf C^H$ 的共轭。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-06](../solutions/exercises/ch05.md#e05-06)
 </details>
 
@@ -714,7 +714,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-07">
 <summary>查看思路提示与独立解答（卷三 · E05-07）</summary>
 
-- **思考切入点**：先写出约束波束的闭式权重公式，再把真实导向矢量代入 $\vec w^H\vec a_{\mathrm{true}}$ 检验失配与加载的权衡。
+- **思考切入点**：第一问把全部成对通道差分均方 $\hat{\mathbb E}[|x_i-x_j|^2]$ 展开求和并与 $A-C$ 对比；第二问联立 $A,C$ 线性方程反解 $(\sigma_n^2,\phi_s)$ 并观察分母 $1-\rho$ 在 $\rho\to 1$ 时的误差放大；第三问先算 $\nu$ 与似然比 $\Lambda$ 求出 $p_s$，再借加权 AM–GM 不等式比较 $G_{\mathrm{geo}}$ 与 $G_{\mathrm{arith}}$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-07](../solutions/exercises/ch05.md#e05-07)
 </details>
 
@@ -727,7 +727,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-08">
 <summary>查看思路提示与独立解答（卷三 · E05-08）</summary>
 
-- **思考切入点**：先按波束输出 $y=\vec w^H\vec x$ 检查复共轭转置约定，再代入无失真约束 $\vec w^H\vec a=1$ 核对幅相响应。
+- **思考切入点**：先验证精确匹配时目标项 $\eta|\vec w^H\vec a|^2=\eta$ 为常数、不影响最优权重；失配时把 $\mathbf I_2+\eta\vec b\vec b^H$ 对照 E05-02 的干扰协方差结构直接套用逆矩阵，观察目标响应 $\vec w^H\vec b$ 如何随信噪比 $\eta$ 增大反被压低。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-08](../solutions/exercises/ch05.md#e05-08)
 </details>
 
@@ -757,7 +757,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-10">
 <summary>查看思路提示与独立解答（卷三 · E05-10）</summary>
 
-- **思考切入点**：先核验阻塞矩阵正交条件 $\mathbf B^H\vec a=\vec 0$ 或双耳参考约束，再检查目标泄漏与双耳线索保持。
+- **思考切入点**：把两个活动时段拆开分析——仅干扰段 $[0,0.5)\ \mathrm{s}$ 时 NLMS 收敛至使 $0.75-0.25h=0$ 的稳态权值 $h=3$，进入仅目标段 $[0.6,2.0)\ \mathrm{s}$ 后若不冻结，泄漏分量 $0.02s$ 会驱使 $h$ 冲向 $0.98/0.02=49$ 从而抵消目标。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-10](../solutions/exercises/ch05.md#e05-10)
 </details>
 
@@ -773,7 +773,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-11">
 <summary>查看思路提示与独立解答（卷三 · E05-11）</summary>
 
-- **思考切入点**：先写出约束波束的闭式权重公式，再把真实导向矢量代入 $\vec w^H\vec a_{\mathrm{true}}$ 检验失配与加载的权衡。
+- **思考切入点**：第一部分先求 $\mathbf R_{nn}^{-1}\vec a$ 与 $q=\vec a^H\mathbf R_{nn}^{-1}\vec a$，验证四个权重彼此仅差标量因子、输出 SNR 相同，再代入 $J_s+J_n$ 看尺度如何改变总 MSE；第二部分用式(5-26)核算不同参考麦 $r=1,2$ 的复声像保留，并在满秩 $\mathbf R_{ss}=\operatorname{diag}(2,1)$ 下对照一般式(5-13)与秩一迹公式的偏差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-11](../solutions/exercises/ch05.md#e05-11)
 </details>
 
@@ -784,7 +784,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 分两步核验 §5.9 掩码统计的数学边界：
 
 1. **掩码非负性与 Kish $N_{\mathrm{eff}}$**：对两帧正交观测 $\vec x_1=[1,0]^\top,\vec x_2=[0,1]^\top$ 代入式(5-24)（$\varepsilon=10^{-12}$），说明为何拒绝负掩码 $[2,-1]$，并对比 $[1,1]$、$[1,0]$ 与极小等权掩码 $[c,c]$（取 $0<c\ll\varepsilon$）的权重总和 $W$、非零帧数与有效样本量 $N_{\mathrm{eff}}=(\sum_\ell m_\ell)^2/\sum_\ell m_\ell^2$。
-2. **逐通道掩码平方根预滤波**：对两帧相同观测 $\vec x_1=\vec x_2=[1,1]^\top$（原秩 $1$），先做 $\vec z_\ell=\sqrt{\vec m_\ell}\odot\vec x_\ell$ 再求两帧平均外积：对比固定不等通道掩码 $\vec m_1=\vec m_2=[1,1/4]^\top$ 与随帧交替掩码 $\vec m_1=[1,1/4]^\top,\vec m_2=[1/4,1]^\top$ 对 RTF 与矩阵秩的破坏（参见 [Middelberg 等, IWAENC 2026 录用，§3.1](https://arxiv.org/html/2607.26623v1)）。
+2. **逐通道掩码平方根预滤波**：对两帧相同观测 $\vec x_1=\vec x_2=[1,1]^\top$（原秩 $1$），先做 $\vec z_\ell=\sqrt{\vec m_\ell}\odot\vec x_\ell$ 再求两帧平均外积：对比固定不等通道掩码 $\vec m_1=\vec m_2=[1,1/4]^\top$ 与随帧交替掩码 $\vec m_1=[1,1/4]^\top,\vec m_2=[1/4,1]^\top$ 对 RTF 与矩阵秩的破坏（参见 [Middelberg 等, IWAENC 2026 录用，§3.1](https://arxiv.org/abs/2607.26623)）。
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-12">
 <summary>查看思路提示与独立解答（卷三 · E05-12）</summary>
@@ -802,7 +802,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-13">
 <summary>查看思路提示与独立解答（卷三 · E05-13）</summary>
 
-- **思考切入点**：先按波束输出 $y=\vec w^H\vec x$ 检查复共轭转置约定，再代入无失真约束 $\vec w^H\vec a=1$ 核对幅相响应。
+- **思考切入点**：先将球内最坏约束写成 $|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2\ge 1$，再对 $|\vec w^H\vec a_0|\le\|\vec a_0\|_2\|\vec w\|_2$ 应用柯西—施瓦茨不等式推出 $\|\vec w\|_2$ 下界与共线最优解 $\vec w=[t,t]^\top$，并回到式(5-3)完整定义核算名义 $G_{\mathrm{WNG}}$，避免直接套用 $1/\|\vec w\|_2^2$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-13](../solutions/exercises/ch05.md#e05-13)
 </details>
 
@@ -819,7 +819,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-14">
 <summary>查看思路提示与独立解答（卷三 · E05-14）</summary>
 
-- **思考切入点**：先按波束输出 $y=\vec w^H\vec x$ 检查复共轭转置约定，再代入无失真约束 $\vec w^H\vec a=1$ 核对幅相响应。
+- **思考切入点**：把对称三麦导向 $\vec a(\phi)=[e^{-\mathrm{j}\phi},1,e^{+\mathrm{j}\phi}]^\top$ 代入 $\vec w_V^H\vec a(\phi)$ 与 $\vec w_D^H\vec a(\phi)$，观察对称权重如何消去一阶虚部偏置；再将双音稳态总 MSE 拆为两个频点的复响应失真均方之和加上 $\vec w^H\mathbf R_{nn}\vec w$ 输出噪声功率。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-14](../solutions/exercises/ch05.md#e05-14)
 </details>
 
@@ -847,7 +847,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-16">
 <summary>查看思路提示与独立解答（卷三 · E05-16）</summary>
 
-- **思考切入点**：先写出弥散噪声相干矩阵或噪声协方差求逆结构，再比较白噪声增益 $\|\vec w\|_2^{-2}$ 与指向性指数的冲突。
+- **思考切入点**：先写出端射一阶心形未均衡响应 $B_{\mathrm{raw}}(f,0^\circ)=1-e^{-\mathrm{j}2\kappa d}$ 及其模长 $2|\sin(\kappa d)|$，结合 $\|\vec w_{\mathrm{raw}}\|_2^2=2$ 除以均衡增益平方导出 $G_{\mathrm{WNG}}(f)=2\sin^2(\kappa d)$；再在麦 2 乘入寄生相移 $e^{+\mathrm{j}\delta\phi}$ 计算后向 $180^\circ$ 残留幅度并与真实前向响应对比。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-16](../solutions/exercises/ch05.md#e05-16)
 </details>
 
@@ -895,7 +895,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-19">
 <summary>查看思路提示与独立解答（卷三 · E05-19）</summary>
 
-- **思考切入点**：先核验阻塞矩阵正交条件 $\mathbf B^H\vec a=\vec 0$ 或双耳参考约束，再检查目标泄漏与双耳线索保持。
+- **思考切入点**：直接取 E05-18 的三组左右耳权重 $(\vec w_{\mathrm L},\vec w_{\mathrm R})$，在 $\mathbf R_{vv}=\mathbf I_3$ 下逐项计算两耳范数平方 $P_e=\|\vec w_e\|_2^2$、内积互功率 $C_{\mathrm{LR}}=\vec w_{\mathrm L}^H\vec w_{\mathrm R}$ 与归一化耳间相干模长 $|C_{\mathrm{LR}}|/\sqrt{P_{\mathrm L}P_{\mathrm R}}$，观察自由度减少如何拉高背景相关性。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-19](../solutions/exercises/ch05.md#e05-19)
 </details>
 
@@ -914,7 +914,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch05.md#e05-20">
 <summary>查看思路提示与独立解答（卷三 · E05-20）</summary>
 
-- **思考切入点**：先按波束输出 $y=\vec w^H\vec x$ 检查复共轭转置约定，再代入无失真约束 $\vec w^H\vec a=1$ 核对幅相响应。
+- **思考切入点**：第一问沿用 E05-18 的 $\mathbf G=\mathbf C^H\mathbf C$ 将右侧约束向量改为 $[1,0]^\top$，观察两耳干扰输出同时归零为何使复比化为 $0/0$；第二问由期望右耳输出 $\vec w_{\mathrm R}^H\vec b=+\mathrm{j}/3$ 取共轭确定传入式(5-11)的 $f_{2,\mathrm R}$ 符号；第三问戴耳机重点辨别 $1500\ \mathrm{Hz}$ 干扰的居中坍缩、保留反相与彻底消失。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch05.md#e05-20](../solutions/exercises/ch05.md#e05-20)
 </details>
 

@@ -10,7 +10,7 @@
 >
 > - **按基础直跳**：**零基础读者**顺着“1 号会议条形机”主线通读第一轨（`§11.1→§11.4`、`§11.5.1–§11.5.2` 与 `§11.5.7–§11.5.9`），标 `[★★ 进阶选读]` 的 `§11.5.3–§11.5.6` 首遍可跳过；**系统架构师与产品负责人**可直跳 [§11.2](#sec-11-2)（图 220 级联铁律与条件决策树）、[§11.4](#sec-11-4)（七类产品形态边界、手机多麦与座舱 ICC）及 [§11.5](#sec-11-5)（8 扬声器 `TS 103 224` 声场、P.835/MUSHRA 主观盲听与四层 OTA 门禁）。
 > - **三档参考耗时**：速览 **45 分钟**（抓立项六问、图 220/108/162 与 1 号机全流程）｜ 精读 **2.5 小时**（走通统计置信界、Pareto/切比雪夫权衡与跨场景风险）｜ 动手 **4.5 小时**（跑通 `chapter11_experiments` 与 22 道综合练习）。
-> - **跨章接力棒**：承接[第 1–10 章](10_engineering-practice.md)全部物理模型、前端算法、实时预算与统一评测体系；本章将零散知识总装为可证伪的系统选型、统计门禁与主客观联合验收闭环；完成卷二主干收官后，下一站[第 12–15 章扩展专题](12_acoustic-imaging.md)将按需展开声学成像、分布式无线阵列、空间可穿戴与条件目标提取四大前沿战场。
+> - **跨章接力棒**：承接[第 1–10 章](10_engineering-practice.md)全部物理模型、前端算法、实时预算与统一评测体系，将全书主干知识总装为可证伪的系统选型、统计门禁与主客观联合验收闭环，并在架构选型上与后续[第 12–15 章扩展专题](12_acoustic-imaging.md)（声学成像、分布式无线阵列、空间可穿戴与条件目标提取）遥相呼应；按卷二编排顺读可先建立全局规格再按需深入第 12–15 章，也可在学完四篇扩展专题后回读本章完成压轴总览。
 
 **30 秒真实失效案例：降噪最狠的前端，为什么把唤醒词全削丢了？** 某消费电子团队曾把单通道神经网络降噪塞在 4 麦线性回声消除（AEC）和波束形成之前。安静室里听感干净得像录音棚，无参考音质分飙到高位；可一上真机播放音乐，近端唤醒词直接丢掉大半。原因很朴素：前置非线性降噪随帧剧烈改写各通道幅度与相位，既撕碎了线性回声卷积模型，又把多麦空间相位差搅乱，后端 AEC 彻底失锁、自适应波束反向自消。
 
@@ -547,7 +547,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-01">
 <summary>查看思路提示与独立解答（卷三 · E11-01）</summary>
 
-- **思考切入点**：先按硬门槛逐项筛查合规性与缺失证据，再比较可行候选在频带两端（低频 WNG 与高频失配）的表现。
+- **思考切入点**：分别核算阵元间距的半波长混叠上限 $c/(2d)$、$80\ \mathrm{ppm}$ 频偏在 $5\ \mathrm{min}$ 内的累积漂移 $\rho_{\mathrm{sro}}T$，以及基础链路与串联分离器方案的逐段延迟之和，对照 $4\ \mathrm{kHz}$、$0.1\ \mathrm{ms}$ 与 $150\ \mathrm{ms}$ 三道硬门槛。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-01](../solutions/exercises/ch11.md#e11-01)
 </details>
 
@@ -562,7 +562,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-02">
 <summary>查看思路提示与独立解答（卷三 · E11-02）</summary>
 
-- **思考切入点**：先列出场景物理约束（声源位置、噪声谱、同步与功耗），再用近场或全链路指标核对方案余量。
+- **思考切入点**：先区分成功子集均分与完整测试集覆盖率（$8/10$）及失败样本披露义务，再由电池标称能量 $V\cdot Q$ 乘折算系数 $0.8$ 除以占空比加权平均功耗估算续航。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-02](../solutions/exercises/ch11.md#e11-02)
 </details>
 
@@ -575,7 +575,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-03">
 <summary>查看思路提示与独立解答（卷三 · E11-03）</summary>
 
-- **思考切入点**：先回到「平均文件分数与合并计数」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：用式(11-9)对照两段音频按文件等权求宏平均与按参考词数占比求合并计数微平均的差异。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-03](../solutions/exercises/ch11.md#e11-03)
 </details>
 
@@ -588,7 +588,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-04">
 <summary>查看思路提示与独立解答（卷三 · E11-04）</summary>
 
-- **思考切入点**：先回到「p99 为什么还需要注明计算方法」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：分别按离散最近秩向上取整 $\lceil nq\rceil$ 与相邻有序样本线性插值公式计算 $n=20$ 时的秩索引与对应分位值。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-04](../solutions/exercises/ch11.md#e11-04)
 </details>
 
@@ -601,7 +601,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-05">
 <summary>查看思路提示与独立解答（卷三 · E11-05）</summary>
 
-- **思考切入点**：先回到「带播放的周向语音终端」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先算 4 麦与 6 麦圆阵的相邻弦长 $2r\sin(\pi/M)$ 及其半波长边界，再结合播放唤醒需求配齐线性 AEC 与参考回环核验试验。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-05](../solutions/exercises/ch11.md#e11-05)
 </details>
 
@@ -614,7 +614,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-06">
 <summary>查看思路提示与独立解答（卷三 · E11-06）</summary>
 
-- **思考切入点**：先回到「多人会议」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先用单流输出接口契约与 $150\ \mathrm{ms}$ 延迟硬上限筛掉不可行链路，再在幸存单路方案间比较 WPE 带来的词错改善。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-06](../solutions/exercises/ch11.md#e11-06)
 </details>
 
@@ -627,7 +627,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-07">
 <summary>查看思路提示与独立解答（卷三 · E11-07）</summary>
 
-- **思考切入点**：先列出场景物理约束（声源位置、噪声谱、同步与功耗），再用近场或全链路指标核对方案余量。
+- **思考切入点**：先将固定初始错位 $2\ \mathrm{ms}$ 与随时间线性增长的漂移 $\Delta t\approx\rho_{\mathrm{sro}}T$ 分开，分别核验 $T=10\ \mathrm{s}$ 与 $1\ \mathrm{s}$ 的新增漂移是否越过 $0.1\ \mathrm{ms}$ 上限。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-07](../solutions/exercises/ch11.md#e11-07)
 </details>
 
@@ -640,7 +640,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-08">
 <summary>查看思路提示与独立解答（卷三 · E11-08）</summary>
 
-- **思考切入点**：先回到「零次失败能证明多低的风险」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：将 $\alpha=0.05$ 代入式(11-3)的精确二项上界 $p_{\mathrm{U}}=1-\alpha^{1/n}$，并反解满足 $p_{\mathrm{U}}\le 0.01$ 所需的最小零失败次数。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-08](../solutions/exercises/ch11.md#e11-08)
 </details>
 
@@ -653,7 +653,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-09">
 <summary>查看思路提示与独立解答（卷三 · E11-09）</summary>
 
-- **思考切入点**：先回到「平均错误减少，配对证据足够吗」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先剔除平局场次，统计其余非平局会话中候选 B 获胜的次数，再按二项分布精确计算单侧尾概率。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-09](../solutions/exercises/ch11.md#e11-09)
 </details>
 
@@ -673,7 +673,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-10">
 <summary>查看思路提示与独立解答（卷三 · E11-10）</summary>
 
-- **思考切入点**：先按硬门槛逐项筛查合规性与缺失证据，再比较可行候选在频带两端（低频 WNG 与高频失配）的表现。
+- **思考切入点**：先按 $L\le 150\ \mathrm{ms}$ 与 $P\le 1\ \mathrm{W}$ 筛出可行非支配前沿，再代入式(11-7)的归一化加权和求解临界权重。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-10](../solutions/exercises/ch11.md#e11-10)
 </details>
 
@@ -686,7 +686,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-11">
 <summary>查看思路提示与独立解答（卷三 · E11-11）</summary>
 
-- **思考切入点**：先回到「三个场景分别通过，能否同时作出同样声明」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：将 Bonferroni 分配 $\alpha_j=\alpha/3$ 代入式(11-3)，利用并集界核对三场景同时覆盖率并反解最小试验次数。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-11](../solutions/exercises/ch11.md#e11-11)
 </details>
 
@@ -699,7 +699,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-12">
 <summary>查看思路提示与独立解答（卷三 · E11-12）</summary>
 
-- **思考切入点**：先回到「单模块都变差，组合为何可能变好」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：计算二阶交互项 $(E_{AB}-E_A)-(E_B-E_0)$，观察强负协同效应如何使组合误差远低于单模块增量之和。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-12](../solutions/exercises/ch11.md#e11-12)
 </details>
 
@@ -732,7 +732,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-13">
 <summary>查看思路提示与独立解答（卷三 · E11-13）</summary>
 
-- **思考切入点**：先按硬门槛逐项筛查合规性与缺失证据，再比较可行候选在频带两端（低频 WNG 与高频失配）的表现。
+- **思考切入点**：先用有限等比级数求 $500$、$1500$、$3500\ \mathrm{Hz}$ 三处的幅频响应，再按群延迟 $(L-1)/2$ 样点对齐输出后计算稳态解析 NMSE。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-13](../solutions/exercises/ch11.md#e11-13)
 </details>
 
@@ -751,7 +751,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-14">
 <summary>查看思路提示与独立解答（卷三 · E11-14）</summary>
 
-- **思考切入点**：先按硬门槛逐项筛查合规性与缺失证据，再比较可行候选在频带两端（低频 WNG 与高频失配）的表现。
+- **思考切入点**：先比较候选 A 的最差上角与对手的最优下角判定区间确定支配，再按式(11-2)对照 $92\ \mathrm{ms}$ 硬阈值做三态分级。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-14](../solutions/exercises/ch11.md#e11-14)
 </details>
 
@@ -764,7 +764,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-15">
 <summary>查看思路提示与独立解答（卷三 · E11-15）</summary>
 
-- **思考切入点**：先回到「两小时零误触发能支持多低的小时率」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：令零事件泊松概率 $P(N=0)=e^{-\lambda_{\mathrm{U}}T}=\alpha$，直接解出小时误触发率上界 $\lambda_{\mathrm{U}}$ 与证明 $\lambda_{\mathrm{U}}\le 0.1$ 所需的最短时长 $T$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-15](../solutions/exercises/ch11.md#e11-15)
 </details>
 
@@ -777,7 +777,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-16">
 <summary>查看思路提示与独立解答（卷三 · E11-16）</summary>
 
-- **思考切入点**：先回到「同样两个词，参考话段切分为何改变ORC」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：核对 ORC-WER 逐话段整体分配槽位的规则，并与 cpWER 按说话人拼接全部话段的口径做对照。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-16](../solutions/exercises/ch11.md#e11-16)
 </details>
 
@@ -790,7 +790,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-17">
 <summary>查看思路提示与独立解答（卷三 · E11-17）</summary>
 
-- **思考切入点**：先回到「同一个词在错误时刻出现，词错误还能为零吗」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：在时间容差 $c=0$ 下，$[0,1]\ \mathrm{s}$ 与 $[10,11]\ \mathrm{s}$ 毫无重叠，动态规划表禁止对角匹配与替换转移，只能走一次删除加一次插入。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-17](../solutions/exercises/ch11.md#e11-17)
 </details>
 
@@ -810,7 +810,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-18">
 <summary>查看思路提示与独立解答（卷三 · E11-18）</summary>
 
-- **思考切入点**：先按硬门槛逐项筛查合规性与缺失证据，再比较可行候选在频带两端（低频 WNG 与高频失配）的表现。
+- **思考切入点**：先求两条线性场景混合风险曲线的交点占比 $q^\star$，再分别在区间 $[0.25,0.75]$ 两端点与逐场景最坏值上比较两款 FIR。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-18](../solutions/exercises/ch11.md#e11-18)
 </details>
 
@@ -831,7 +831,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-19">
 <summary>查看思路提示与独立解答（卷三 · E11-19）</summary>
 
-- **思考切入点**：先回到「空输出、漏会话与评分失败是否都能填零」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：把合法空输出 `s1` 计为有效已评会话（全删错），同时将缺失假设、格式错误与评分异常的 `s2`～`s4` 排除出已评子集并披露覆盖率跌落。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-19](../solutions/exercises/ch11.md#e11-19)
 </details>
 
@@ -848,7 +848,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-20">
 <summary>查看思路提示与独立解答（卷三 · E11-20）</summary>
 
-- **思考切入点**：先按硬门槛逐项筛查合规性与缺失证据，再比较可行候选在频带两端（低频 WNG 与高频失配）的表现。
+- **思考切入点**：先将白噪声增益 WNG、指向失配响应 $\delta_H$ 等声学硬门槛与缺失的整机延迟证据分开审查，再在通过门禁的方案中比较总 NMSE。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-20](../solutions/exercises/ch11.md#e11-20)
 </details>
 
@@ -865,7 +865,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-21">
 <summary>查看思路提示与独立解答（卷三 · E11-21）</summary>
 
-- **思考切入点**：先列出场景物理约束（声源位置、噪声谱、同步与功耗），再用近场或全链路指标核对方案余量。
+- **思考切入点**：先算 $60\ \mathrm{s}$ 内 $4\ \mathrm{kHz}$ 下的跨节点相位漂移筛查总线时钟，再在局部与跨区阵列架构间权衡音区隔离度 $\mathrm{LCR}_{1,2}$ 与 $\mathrm{WNG}_{\mathrm{dB}}$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-21](../solutions/exercises/ch11.md#e11-21)
 </details>
 
@@ -886,7 +886,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch11.md#e11-22">
 <summary>查看思路提示与独立解答（卷三 · E11-22）</summary>
 
-- **思考切入点**：先列出场景物理约束（声源位置、噪声谱、同步与功耗），再用近场或全链路指标核对方案余量。
+- **思考切入点**：先由直达声与扩声声程差求出强化延迟 $\Delta_{\mathrm{Rx}}$ 并统计 $[300,3400]\ \mathrm{Hz}$ 内的奇数半周期梳状凹陷数，再核对闭环反馈时延 $\tau_{\mathrm{loop}}$ 与稳定裕度。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch11.md#e11-22](../solutions/exercises/ch11.md#e11-22)
 </details>
 

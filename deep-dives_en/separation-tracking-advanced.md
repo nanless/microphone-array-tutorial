@@ -6,7 +6,7 @@
 
 # Advanced Dereverberation, Speech Separation, and Multi-Target Tracking
 
-This handbook provides the extended derivations and failure boundaries for Chapters 7, 8, and 9. It covers multichannel exact inverse filtering (MINT and Cross-Relation) and complex weighted online RLS-WPE, full-rank MNMF/FastMNMF, TRINICON, OverIVA, and cACGMM matrix-perturbation monotonicity, plus Itô SDE discretization for Ornstein–Uhlenbeck motion, UKF fourth-order moment accuracy, and GM-PHD/LMB/OSPA/GOSPA multi-target tracking. Supporting matrix calculus and statistical lemmas appear in the [Unified Mathematical Toolbox](math-toolbox.md).
+This handbook provides the extended derivations and failure boundaries for Chapters 7, 8, and 9. It covers multichannel exact inverse filtering (MINT and Cross-Relation) and complex weighted online RLS-WPE, full-rank MNMF/FastMNMF, TRINICON, OverIVA, and cACGMM matrix-perturbation monotonicity, plus Itô SDE discretization for Ornstein–Uhlenbeck motion, UKF fourth-order moment accuracy, GM-PHD/LMB/OSPA/GOSPA multi-target tracking, and the Singer maneuvering acceleration model. Supporting matrix calculus and statistical lemmas appear in the [Unified Mathematical Toolbox](math-toolbox.md).
 
 ---
 
@@ -147,9 +147,92 @@ D_{\mathrm G}^p(X,Y) &= \min_{\mathcal M}\left[\sum_{(i,j)\in\mathcal M} d(x_i, 
 
 Because OSPA and GOSPA score unlabeled single-frame sets, always report `MOTA`/`IDSW` ([Bernardin & Stiefelhagen, 2008](https://doi.org/10.1155/2008/246309)) or `HOTA` ([Luiten et al., 2021](https://doi.org/10.1007/s11263-020-01375-2)) to catch track swaps.
 
+### 3.4 Singer Maneuvering Acceleration Model and Small-Step Cancellation-Safe Discretization
+
+Constant-velocity (CV) models lag when a talker makes a sharp turn or stops abruptly, whereas constant-acceleration (CA) models overshoot during steady walks or pauses. [Singer (1970)](https://doi.org/10.1109/TAES.1970.310128) bridges both regimes inside a single 3-D state $\vec x(t)=[\theta(t),\,\dot\theta(t),\,a(t)]^\top$ by modeling acceleration as a zero-mean exponentially correlated Gauss–Markov process.
+
+**1. Continuous-Time SDE and White-Noise Spectral Density**
+
+Let $\tau_m>0$ ($\mathrm s$) be the mean maneuver duration, $\alpha=1/\tau_m$ ($\mathrm s^{-1}$) the maneuver decay rate, and $\sigma_m^2$ ($\mathrm{deg}^2/\mathrm s^4$) the stationary acceleration variance so that $R_{aa}(\tau)=\sigma_m^2 e^{-\alpha|\tau|}$. Denoting angular velocity by $v(t)=\dot\theta(t)$, the continuous dynamics read:
+
+$$\dot\theta(t)=v(t),\qquad \dot v(t)=a(t),\qquad \dot a(t)=-\alpha\,a(t)+w(t),\tag{C-14}$$
+
+or $\dot{\vec x}(t)=\mathbf A\vec x(t)+\mathbf G\,w(t)$ with $\mathbf A=\begin{bmatrix}0&1&0\\0&0&1\\0&0&-\alpha\end{bmatrix}$, $\mathbf G=[0,0,1]^\top$, and continuous white noise $\mathbb{E}[w(t)w(\tau)]=2\alpha\sigma_m^2\,\delta(t-\tau)$ ($S_w=2\alpha\sigma_m^2$). Applying the integrating factor from [§3.1](#31-variable-step-motion-and-exact-itô-discretization-ou-process) gives $\lim_{t\to\infty}\operatorname{Var}[a(t)]=S_w/(2\alpha)=\sigma_m^2$, confirming the noise intensity $2\alpha\sigma_m^2$.
+
+**2. Step-by-Step Derivation of $\mathbf F_{\mathrm{Singer}}(T,\alpha)$**
+
+Expand $\mathbf F_{\mathrm{Singer}}(T,\alpha)=e^{\mathbf A T}=\sum_{k=0}^\infty\frac{T^k}{k!}\mathbf A^k$. Direct multiplication gives $\mathbf A^2=\begin{bmatrix}0&0&1\\0&0&-\alpha\\0&0&\alpha^2\end{bmatrix}$ and by induction $\mathbf A^k=(-\alpha)^{k-2}\mathbf A^2$ for all $k\ge 2$. Summing each entry of the third column against $e^{-\alpha T}=\sum_{k=0}^\infty\frac{(-\alpha T)^k}{k!}$ yields:
+
+- Entry $(3,3)$: $1+\sum_{k=1}^\infty\frac{(-\alpha T)^k}{k!}=e^{-\alpha T}$;
+- Entry $(2,3)$: $\sum_{k=1}^\infty\frac{T^k}{k!}(-\alpha)^{k-1}=\frac{1-e^{-\alpha T}}{\alpha}$;
+- Entry $(1,3)$: $\sum_{k=2}^\infty\frac{T^k}{k!}(-\alpha)^{k-2}=\frac{e^{-\alpha T}-1+\alpha T}{\alpha^2}$.
+
+Collecting all entries gives the exact discrete state-transition matrix:
+
+$$\mathbf F_{\mathrm{Singer}}(T,\alpha)=\begin{bmatrix}
+1 & T & \dfrac{\alpha T-1+e^{-\alpha T}}{\alpha^2}\\[6pt]
+0 & 1 & \dfrac{1-e^{-\alpha T}}{\alpha}\\[6pt]
+0 & 0 & e^{-\alpha T}
+\end{bmatrix}.\tag{C-15}$$
+
+Limit check: as $u=\alpha T\to 0$, expanding $e^{-u}=1-u+u^2/2-u^3/6+\cdots$ gives $F_{13}\to T^2/2$, $F_{23}\to T$, and $F_{33}\to 1$, recovering the exact constant-acceleration (CA) transition matrix.
+
+**3. Exact Discrete Process-Noise Covariance $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)$**
+
+With impulse response $\vec g(s)=\mathbf F_{\mathrm{Singer}}(s,\alpha)\mathbf G=\bigl[\frac{\alpha s-1+e^{-\alpha s}}{\alpha^2},\,\frac{1-e^{-\alpha s}}{\alpha},\,e^{-\alpha s}\bigr]^\top$, Itô isometry integrates $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=2\alpha\sigma_m^2\int_0^T\vec g(s)\vec g(s)^\top\,\mathrm ds$. Substituting $x=\alpha s$ ($\mathrm ds=\mathrm dx/\alpha$) and integrating term-by-term gives the symmetric PSD closed form:
+
+$$\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=
+\begin{bmatrix}
+q_{11} & q_{12} & q_{13}\\
+q_{12} & q_{22} & q_{23}\\
+q_{13} & q_{23} & q_{33}
+\end{bmatrix},\tag{C-16}$$
+
+where, letting $u=\alpha T$, the six upper-triangular entries are:
+
+$$\begin{aligned}
+q_{11}&=\frac{\sigma_m^2}{\alpha^4}\!\left(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4u e^{-u}\right),\\
+q_{12}&=\frac{\sigma_m^2}{\alpha^3}\!\left(e^{-2u}+1-2e^{-u}+2u e^{-u}-2u+u^2\right),\\
+q_{13}&=\frac{\sigma_m^2}{\alpha^2}\!\left(1-e^{-2u}-2u e^{-u}\right),\\
+q_{22}&=\frac{\sigma_m^2}{\alpha^2}\!\left(4e^{-u}-3-e^{-2u}+2u\right),\\
+q_{23}&=\frac{\sigma_m^2}{\alpha}\!\left(1-e^{-u}\right)^2,\qquad
+q_{33}=\sigma_m^2\!\left(1-e^{-2u}\right).
+\end{aligned}\tag{C-17}$$
+
+Consistency checks: Eqs. (C-15)–(C-17) satisfy $\mathbf Q(2T)=\mathbf F(T)\mathbf Q(T)\mathbf F(T)^\top+\mathbf Q(T)$ identically. Holding $S_w=2\alpha\sigma_m^2$ fixed as $\alpha\to 0$ recovers the white-jerk CA covariance; holding $q_{\mathrm{cv}}=2\sigma_m^2/\alpha$ fixed as $\alpha\to\infty$ reduces the top-left $2\times 2$ block to Eq. (C-9).
+
+**4. Cancellation-Safe Taylor Expansion for Small Steps ($u=\alpha T<10^{-3}$)**
+
+For $u\ll 1$, terms through $O(u^4)$ inside Eq. (C-17) cancel nearly identically: evaluating the $q_{11}$ bracket directly in IEEE 754 float64 suffers $13.2\%$ relative error at $u=10^{-3}$ and flips negative ($-1.14\times 10^{-17}$ vs. true $+1.00\times 10^{-21}$) at $u=10^{-4}$, destroying positive semidefiniteness. Switch to the following Taylor expansions whenever $u=\alpha T<10^{-3}$ (three terms keep the relative error of $q_{11}$ below $6\times 10^{-11}$ and all six covariance entries below $4\times 10^{-10}$ at $u=10^{-3}$):
+
+$$\begin{aligned}
+F_{13}&=T^2\!\left(\frac{1}{2}-\frac{u}{6}+\frac{u^2}{24}-\frac{u^3}{120}\right),\qquad
+F_{23}=T\!\left(1-\frac{u}{2}+\frac{u^2}{6}-\frac{u^3}{24}\right),\\
+q_{11}&=2\alpha\sigma_m^2 T^5\!\left(\frac{1}{20}-\frac{u}{36}+\frac{5u^2}{504}\right),\qquad
+q_{12}=2\alpha\sigma_m^2 T^4\!\left(\frac{1}{8}-\frac{u}{12}+\frac{5u^2}{144}\right),\\
+q_{13}&=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{6}-\frac{u}{6}+\frac{11u^2}{120}\right),\qquad
+q_{22}=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{3}-\frac{u}{4}+\frac{7u^2}{60}\right),\\
+q_{23}&=2\alpha\sigma_m^2 T^2\!\left(\frac{1}{2}-\frac{u}{2}+\frac{7u^2}{24}\right),\qquad
+q_{33}=2\alpha\sigma_m^2 T\!\left(1-u+\frac{2u^2}{3}\right).
+\end{aligned}\tag{C-18}$$
+
+**5. Parameter Calibration for Acoustic Sharp Turns and Abrupt Stops**
+
+Under Singer's ternary maneuver prior (zero acceleration with probability $P_0$, peak $\pm a_{\max}$ each with probability $P_{\max}$, uniform otherwise), $\sigma_m^2=\frac{a_{\max}^2}{3}(1+4P_{\max}-P_0)$. Typical ranges for indoor talkers $1.5$–$3\ \mathrm m$ from an array are:
+
+| Acoustic Motion Regime | Mean Duration $\tau_m$ (s) | Decay Rate $\alpha=1/\tau_m$ ($\mathrm s^{-1}$) | Peak Accel. $a_{\max}$ ($\mathrm{deg/s^2}$) | Suggested $\sigma_m$ ($\mathrm{deg/s^2}$) |
+|---|---|---|---|---|
+| Seated posture shift / slow head turn | $5$–$10$ | $0.1$–$0.2$ | $5$–$10$ | $1.4$–$2.8$ ($P_0\approx 0.85$) |
+| Steady walk / gentle turn | $2$–$5$ | $0.2$–$0.5$ | $15$–$30$ | $7$–$14$ ($P_0\approx 0.60$) |
+| Sharp turn / abrupt stop-and-go | $0.5$–$1.5$ | $0.67$–$2.0$ | $45$–$90$ | $31$–$61$ ($P_0\approx 0.20$) |
+
+Failure boundary: during prolonged silence, Singer damps acceleration $a(t)$ by $e^{-\alpha T}$ but lets velocity $\dot\theta(t)$ keep coasting (unlike OU Eq. (C-10), which damps velocity itself toward zero). Pair Singer with pause-timeout freezing or combine it with an OU/stationary mode inside an IMM filter when long silent stops are common.
+
 ---
 
 ## Primary References
+
+- Singer, R. A. (1970), *Estimating Optimal Tracking Filter Performance for Manned Maneuvering Targets*, *IEEE Trans. Aerosp. Electron. Syst.* AES-6(4), 473–483. [DOI](https://doi.org/10.1109/TAES.1970.310128)
 
 - Miyoshi, M. & Kaneda, Y. (1988), *Inverse Filtering of Room Acoustics*, *IEEE TASSP* 36(2), 145–152. [PDF](https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf)
 - Drude, L., Heymann, J., Boeddeker, C. & Haeb-Umbach, R. (2018), *NARA-WPE: A Python Package for Weighted Prediction Error Dereverberation in Numpy and Tensorflow for Online and Offline Processing*, *ITG 2018*. [PDF](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf)

@@ -656,7 +656,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-01">
 <summary>查看思路提示与独立解答（卷三 · E12-01）</summary>
 
-- **思考切入点**：先回到「复幅度平方为什么还要除以2」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：将实余弦波的整周期均方值与峰值复相量模平方 $|z|^2$ 做比对，再观察通道幅度翻倍如何按平方律缩放互谱矩阵 CSM。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-01](../solutions/exercises/ch12.md#e12-01)
 </details>
 
@@ -669,7 +669,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-02">
 <summary>查看思路提示与独立解答（卷三 · E12-02）</summary>
 
-- **思考切入点**：先写出主瓣去除或非负反卷积迭代步，再检验对角去除、近场幅相标定与相干源对成像的影响。
+- **思考切入点**：从全零初值对式(12-11)逐步写出单向与双向 Gauss–Seidel 的前两轮迭代值，检查 $J=2$ 时误差比随步数衰减的公比，以及漏除对角元 $P_{ii}$ 与强耦合 $0.99$ 对迭代矩阵谱半径的影响。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-02](../solutions/exercises/ch12.md#e12-02)
 </details>
 
@@ -682,7 +682,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-03">
 <summary>查看思路提示与独立解答（卷三 · E12-03）</summary>
 
-- **思考切入点**：先写出主瓣去除或非负反卷积迭代步，再检验对角去除、近场幅相标定与相干源对成像的影响。
+- **思考切入点**：在单个 DFT 频点分别写出 $\cos(\Omega_{\mathrm{d}} n)$ 与 $\sin(\Omega_{\mathrm{d}} n)$ 的复相量并计算其单快拍共轭乘积，再对比 $20$ 块相位编码音频在跨快拍平均时为何能把复互谱抵消为零。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-03](../solutions/exercises/ch12.md#e12-03)
 </details>
 
@@ -695,7 +695,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-04">
 <summary>查看思路提示与独立解答（卷三 · E12-04）</summary>
 
-- **思考切入点**：先写出扫描网格上的点扩散函数表达式，再对比不同阵型的主瓣宽度与最高旁瓣电平。
+- **思考切入点**：对式(12-28)的相干双源观测直接求解 $\mathbf P\vec q=\vec b$ 得到零扫描残差解，再把该解重构出的非相干模型矩阵与完整 CSM 做 Frobenius 差值比较。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-04](../solutions/exercises/ch12.md#e12-04)
 </details>
 
@@ -708,7 +708,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-05">
 <summary>查看思路提示与独立解答（卷三 · E12-05）</summary>
 
-- **思考切入点**：先回到「重复列、离网格与二维441格基准对照」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先查验 $\mathbf P=\vec 1\vec 1^\top$ 的秩为何导致非负解不唯一，再将离网格导向矢量投影到两格 PSF 上比较区域功率总和与 CSM 残差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-05](../solutions/exercises/ch12.md#e12-05)
 </details>
 
@@ -721,7 +721,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-06">
 <summary>查看思路提示与独立解答（卷三 · E12-06）</summary>
 
-- **思考切入点**：先写出扫描网格上的点扩散函数表达式，再对比不同阵型的主瓣宽度与最高旁瓣电平。
+- **思考切入点**：将 $\mathbf R$ 主对角置零并乘补偿系数 $2$ 后，对原矩阵与各点源外积矩阵同步去对角推导一致的新 PSF 矩阵 $\mathbf P_{\mathrm{DR}}$，再代入不等幅向量 $[1,2]^\top$ 检验常数因子是否失效。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-06](../solutions/exercises/ch12.md#e12-06)
 </details>
 
@@ -734,7 +734,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-07">
 <summary>查看思路提示与独立解答（卷三 · E12-07）</summary>
 
-- **思考切入点**：先写出扫描网格上的点扩散函数表达式，再对比不同阵型的主瓣宽度与最高旁瓣电平。
+- **思考切入点**：先用未标定观测 $\vec y=[1,g]^\top$ 形成失真 CSM 并代入等权波束 $[1/2,1/2]^\top$ 算扫描值，再按式(12-33)左乘右乘校准矩阵 $\mathbf K=\operatorname{diag}(1,1/g)$ 验证输出恢复。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-07](../solutions/exercises/ch12.md#e12-07)
 </details>
 
@@ -747,7 +747,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-08">
 <summary>查看思路提示与独立解答（卷三 · E12-08）</summary>
 
-- **思考切入点**：先写出扫描网格上的点扩散函数表达式，再对比不同阵型的主瓣宽度与最高旁瓣电平。
+- **思考切入点**：先在线性功率域求和后再按 $10\log_{10}(\cdot)$ 换算为 $\mathrm{dB\ re}\ 1$，与“先转分贝再算术平均”的结果对比，并核对 16 位 PCM 读回功率与解析值的微小差异。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-08](../solutions/exercises/ch12.md#e12-08)
 </details>
 
@@ -760,7 +760,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-09">
 <summary>查看思路提示与独立解答（卷三 · E12-09）</summary>
 
-- **思考切入点**：先写出主瓣去除或非负反卷积迭代步，再检验对角去除、近场幅相标定与相干源对成像的影响。
+- **思考切入点**：第一问按每轮保留因子 $(1-\phi)$ 递推单源剩余峰值与累计剥离功率；第二问在非相干双源上先算第 1 轮相干分量外积剥离后的残差矩阵 $\mathbf D_1$，再检查第 2 轮累计值是否等于真实源强 $[1,1/4]^\top$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-09](../solutions/exercises/ch12.md#e12-09)
 </details>
 
@@ -773,7 +773,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-10">
 <summary>查看思路提示与独立解答（卷三 · E12-10）</summary>
 
-- **思考切入点**：先回到「完整Frobenius、半三角与截距」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：将 $\|\mathbf R-q\vec a\vec a^H\|_F^2$ 逐元素展开，看清严格上三角非对角项为何必须乘 $\sqrt{2}$ 权重，再检验全 $1$ 截距列能否与单位矩阵向量化 $\operatorname{vec}(\mathbf I)$ 对齐。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-10](../solutions/exercises/ch12.md#e12-10)
 </details>
 
@@ -786,7 +786,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-11">
 <summary>查看思路提示与独立解答（卷三 · E12-11）</summary>
 
-- **思考切入点**：先回到「窗能量、PSD与端点因子」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先分别计算矩形窗与周期 Hann 窗的窗能量 $U=\sum_n v[n]^2$，再用 Parseval 关系核对单边谱内点与直流/Nyquist 端点折叠因子 $\varepsilon_k$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-11](../solutions/exercises/ch12.md#e12-11)
 </details>
 
@@ -799,7 +799,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-12">
 <summary>查看思路提示与独立解答（卷三 · E12-12）</summary>
 
-- **思考切入点**：先回到「参考点变化后，CSM为什么不变」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：用新旧参考距离之比 $r'_{0j}/r_{0j}$ 表示传播列比值 $a'_{mj}/a_{mj}$，验证将均方源量反比例缩放后 $\vec a_j s_j$ 与阵列观测 CSM 严格不变。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-12](../solutions/exercises/ch12.md#e12-12)
 </details>
 
@@ -812,7 +812,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-13">
 <summary>查看思路提示与独立解答（卷三 · E12-13）</summary>
 
-- **思考切入点**：先回到「频带宽度与格面积属于哪个量」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：紧盯物理量纲区分：功率谱密度（$\mathrm{Pa}^2/\mathrm{Hz}$）须乘频带宽度 $\Delta f$，面源密度（$\mathrm{Pa}^2/\mathrm{m}^2$）须乘格面积 $\Delta A_j$，而离散每格点源量 $q_j$ 不应再乘面积。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-13](../solutions/exercises/ch12.md#e12-13)
 </details>
 
@@ -825,7 +825,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-14">
 <summary>查看思路提示与独立解答（卷三 · E12-14）</summary>
 
-- **思考切入点**：先写出主瓣去除或非负反卷积迭代步，再检验对角去除、近场幅相标定与相干源对成像的影响。
+- **思考切入点**：把实对称模型 $q\vec a\vec a^H+\sigma^2\mathbf I$ 按上三角（非对角加 $\sqrt{2}$ 权重）排成两列实字典并求 $2\times 2$ Gram 矩阵；再对照单麦标量方程 $q+\sigma^2=2.5$ 判断自由度是否足够。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-14](../solutions/exercises/ch12.md#e12-14)
 </details>
 
@@ -838,7 +838,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-15">
 <summary>查看思路提示与独立解答（卷三 · E12-15）</summary>
 
-- **思考切入点**：先写出扫描网格上的点扩散函数表达式，再对比不同阵型的主瓣宽度与最高旁瓣电平。
+- **思考切入点**：对观测 $\mathbf R=\vec v\vec v^H$ 分别写出扫描域目标 $\|\mathbf P\vec q-\vec b\|_2^2$ 与完整 CSM 目标 $\|\mathbf R-\sum_j q_j\vec a_j\vec a_j^H\|_F^2$ 的一阶梯度，逐项核验式(12-19)～(12-23)的 KKT 条件与去对角延伸。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-15](../solutions/exercises/ch12.md#e12-15)
 </details>
 
@@ -851,7 +851,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-16">
 <summary>查看思路提示与独立解答（卷三 · E12-16）</summary>
 
-- **思考切入点**：先回到「四个不同的传播列为什么仍分不清」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：显式写出四个秩一外积 $\vec a_j\vec a_j^H$ 并在 4 维实厄米矩阵空间中比对各元素，结合 $2\times 2$ 厄米矩阵空间的实维数上限分析字典秩与零空间。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-16](../solutions/exercises/ch12.md#e12-16)
 </details>
 
@@ -864,7 +864,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-17">
 <summary>查看思路提示与独立解答（卷三 · E12-17）</summary>
 
-- **思考切入点**：先写出扫描网格上的点扩散函数表达式，再对比不同阵型的主瓣宽度与最高旁瓣电平。
+- **思考切入点**：先将秩一矩阵 $\mathbf R=q_1\vec a_1\vec a_1^H$ 写成特征分解形式以求其分数次幂 $\mathbf R^{1/\nu}$，代入式(12-38)化简 $b_{\mathrm{FB},i}(\nu)$；再指出去对角矩阵出现负特征值后为何无法定义实数分数次幂。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-17](../solutions/exercises/ch12.md#e12-17)
 </details>
 
@@ -877,7 +877,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-18">
 <summary>查看思路提示与独立解答（卷三 · E12-18）</summary>
 
-- **思考切入点**：先写出扫描网格上的点扩散函数表达式，再对比不同阵型的主瓣宽度与最高旁瓣电平。
+- **思考切入点**：利用 $2\times 2$ 矩阵的迹与行列式公式求 $\mathbf R^{1/2}$，直接代入式(12-38)计算 $\vec b_{\mathrm{FB}}(2)$ 并检验区域总和；第三问先算离网格匹配度 $\eta$ 对 $\mathbf R^{1/\nu}$ 投影的幂次缩放，再分析高阶 $\nu$ 为何不成比例压低弱源。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch12.md#e12-18](../solutions/exercises/ch12.md#e12-18)
 </details>
 
@@ -905,7 +905,7 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 - Sijtsma, P. 与 Snellen, M.，*High resolution CLEAN-SC*，BeBeC-2016-S1：§2.5 给出主瓣内源标记点选择与位置回扫更新策略（[BeBeC 会议论文](https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf)）。
 - Funke, S.、Dougherty, R. P. 与 Michel, U.，*SODIX in comparison with various deconvolution methods*，BeBeC-2014-11：式(6)～(10)建立指向性源参数拟合与空间/方向平滑正则化（[DLR 公开论文](https://elib.dlr.de/94587/1/BeBeC-2014-11_Funke_SODIX.pdf)）。
 - Maynard, J. D.、Williams, E. G. 与 Lee, Y.，*Nearfield acoustic holography: I. Theory of generalized holography and the development of NAH*，*J. Acoust. Soc. Am.* 78(4)，1985：§III 阐述近场行进波、倏逝波逆传播与测量噪声放大机理（[DOI](https://doi.org/10.1121/1.392911)）；系统专著见 Williams, E. G.，*Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography*，Academic Press，1999。
-- 开源实现与接口比对：Python 声学成像库 [Acoular 官方仓库](https://github.com/acoular/acoular)及[空间算法研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md)。
+- 开源实现与接口比对：Python 声学成像库 [Acoular 官方仓库](https://github.com/acoular/acoular)及[前沿方法与接口核验手册（第 12 章声学成像源码核验）](../codes/chapters/ch00/research/06_frontier_and_verification.md#ch12-imaging)。
 
 > **章尾接力棒**：完成同步有线相控阵的噪声源成像后，若声学传感器分散在多台无线设备上、面临空口带宽上限与独立晶振漂移，请继续进入[第 13 章：分布式麦克风协同增强](13_distributed-enhancement.md)。
 

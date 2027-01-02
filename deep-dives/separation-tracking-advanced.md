@@ -6,7 +6,7 @@
 
 # 去混响、盲源分离与声源追踪进阶推导
 
-本手册作为第 7 章（WPE 去混响）、第 8 章（语音分离）与第 9 章（声源追踪）的进阶数学深度延伸，集中收录三组高阶推导与失效边界分析：多通道精确逆滤波（MINT / CR）与复数加权在线 RLS-WPE；满秩 MNMF / FastMNMF、TRINICON、OverIVA 与 cACGMM 矩阵微扰单调性证明；以及 Itô 随机微分方程精确离散化、UKF 四阶矩分析与 GM-PHD / LMB / OSPA / GOSPA 多目标追踪理论。基础矩阵微积分与统计引理详见[统一数学急救工具箱](math-toolbox.md)。
+本手册作为第 7 章（WPE 去混响）、第 8 章（语音分离）与第 9 章（声源追踪）的进阶数学深度延伸，集中收录三组高阶推导与失效边界分析：多通道精确逆滤波（MINT / CR）与复数加权在线 RLS-WPE；满秩 MNMF / FastMNMF、TRINICON、OverIVA 与 cACGMM 矩阵微扰单调性证明；以及 Itô 随机微分方程精确离散化、UKF 四阶矩分析、GM-PHD / LMB / OSPA / GOSPA 多目标追踪与 Singer 机动加速度动力学模型。基础矩阵微积分与统计引理详见[统一数学急救工具箱](math-toolbox.md)。
 
 ---
 
@@ -189,9 +189,96 @@ D_{\mathrm G}^p(X,Y) &= \min_{\mathcal M}\left[\sum_{(i,j)\in\mathcal M} d(x_i, 
 
 注意 OSPA/GOSPA 均在单帧无标签集合上评分：两帧 ID 互换时逐帧 OSPA/GOSPA 仍为 $0^\circ$，须配合 `MOTA` / `IDSW`（[Bernardin & Stiefelhagen, 2008](https://doi.org/10.1155/2008/246309)）或 `HOTA`（[Luiten et al., 2021](https://doi.org/10.1007/s11263-020-01375-2)）联合审计轨迹身份。
 
+### 3.4 Singer 机动加速度动力学模型与小步长防相消离散化
+
+常速度（CV）模型在说话人急转弯、折返或突然停步时会滞后，常加速度（CA）模型在匀速或静默段又会把短暂加速外推过头。[Singer（1970）](https://doi.org/10.1109/TAES.1970.310128) 将加速度建模为零均值、指数相关的一阶高斯—马尔可夫过程，用单个三维状态 $\vec x(t)=[\theta(t),\,\dot\theta(t),\,a(t)]^\top$ 平滑衔接 CV 与 CA 两端。
+
+**1. 连续随机微分方程与白噪声强度**
+
+设机动平均持续时间为 $\tau_m>0$（$\mathrm s$），对应衰减率 $\alpha=1/\tau_m$（$\mathrm s^{-1}$），加速度平稳方差为 $\sigma_m^2$（$\mathrm{deg}^2/\mathrm s^4$），使自相关函数满足 $R_{aa}(\tau)=\sigma_m^2 e^{-\alpha|\tau|}$。记角速度 $v(t)=\dot\theta(t)$，连续时间动力学写为：
+
+$$\dot\theta(t)=v(t),\qquad \dot v(t)=a(t),\qquad \dot a(t)=-\alpha\,a(t)+w(t),\tag{C-14}$$
+
+写成状态空间形式即 $\dot{\vec x}(t)=\mathbf A\vec x(t)+\mathbf G\,w(t)$，其中 $\mathbf A=\begin{bmatrix}0&1&0\\0&0&1\\0&0&-\alpha\end{bmatrix}$、$\mathbf G=[0,0,1]^\top$，连续白噪声 $w(t)$ 满足 $\mathbb{E}[w(t)w(\tau)]=2\alpha\sigma_m^2\,\delta(t-\tau)$（功率谱密度 $S_w=2\alpha\sigma_m^2$）。
+
+由 [§3.1](#31-非等间隔白加速度与-itô-随机微分方程精确离散化ou-过程) 同样的积分因子法，解 $\dot a+\alpha a=w$ 得平稳方差 $\lim_{t\to\infty}\operatorname{Var}[a(t)]=S_w/(2\alpha)=\sigma_m^2$，正好反证白噪声强度因子必须取 $2\alpha\sigma_m^2$。
+
+**2. 离散状态转移矩阵 $\mathbf F_{\mathrm{Singer}}(T,\alpha)$ 零跳步推导**
+
+对步长 $T>0$，由矩阵指数 $\mathbf F_{\mathrm{Singer}}(T,\alpha)=e^{\mathbf A T}=\sum_{k=0}^\infty \frac{T^k}{k!}\mathbf A^k$ 展开。直接相乘可得 $\mathbf A^2=\begin{bmatrix}0&0&1\\0&0&-\alpha\\0&0&\alpha^2\end{bmatrix}$，归纳知对所有 $k\ge 2$ 均有 $\mathbf A^k=(-\alpha)^{k-2}\mathbf A^2$。将第三列幂级数分别按 $e^{-\alpha T}=\sum_{k=0}^\infty\frac{(-\alpha T)^k}{k!}$ 收拢：
+
+- 第三行第三列：$1+\sum_{k=1}^\infty\frac{(-\alpha T)^k}{k!}=e^{-\alpha T}$；
+- 第二行第三列：$\sum_{k=1}^\infty\frac{T^k}{k!}(-\alpha)^{k-1}=\frac{1-e^{-\alpha T}}{\alpha}$；
+- 第一行第三列：$\sum_{k=2}^\infty\frac{T^k}{k!}(-\alpha)^{k-2}=\frac{e^{-\alpha T}-1+\alpha T}{\alpha^2}$。
+
+将三列合写，组成精确离散状态转移矩阵（记无量纲步长 $u=\alpha T$）：
+
+$$\mathbf F_{\mathrm{Singer}}(T,\alpha)=\begin{bmatrix}
+1 & T & \dfrac{\alpha T-1+e^{-\alpha T}}{\alpha^2}\\[6pt]
+0 & 1 & \dfrac{1-e^{-\alpha T}}{\alpha}\\[6pt]
+0 & 0 & e^{-\alpha T}
+\end{bmatrix}.\tag{C-15}$$
+
+退化核验：令 $u=\alpha T\to 0$，利用 $e^{-u}=1-u+u^2/2-u^3/6+\cdots$ 得 $F_{13}\to T^2/2$、$F_{23}\to T$、$F_{33}\to 1$，精确退化为常加速度（CA）转移矩阵。
+
+**3. 精确离散过程噪声协方差 $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)$**
+
+脉冲响应向量为 $\vec g(s)=\mathbf F_{\mathrm{Singer}}(s,\alpha)\mathbf G=\bigl[\frac{\alpha s-1+e^{-\alpha s}}{\alpha^2},\,\frac{1-e^{-\alpha s}}{\alpha},\,e^{-\alpha s}\bigr]^\top$。
+
+按 Itô 等距在 $[0,T]$ 上积分 $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=2\alpha\sigma_m^2\int_0^T\vec g(s)\vec g(s)^\top\,\mathrm ds$，令变量代换 $x=\alpha s$（$\mathrm ds=\mathrm dx/\alpha$）逐项求定积分，得到对称正定闭式解：
+
+$$\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=
+\begin{bmatrix}
+q_{11} & q_{12} & q_{13}\\
+q_{12} & q_{22} & q_{23}\\
+q_{13} & q_{23} & q_{33}
+\end{bmatrix},\tag{C-16}$$
+
+其中记 $u=\alpha T$，六个独立上三角元素依次为：
+
+$$\begin{aligned}
+q_{11}&=\frac{\sigma_m^2}{\alpha^4}\!\left(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4u e^{-u}\right),\\
+q_{12}&=\frac{\sigma_m^2}{\alpha^3}\!\left(e^{-2u}+1-2e^{-u}+2u e^{-u}-2u+u^2\right),\\
+q_{13}&=\frac{\sigma_m^2}{\alpha^2}\!\left(1-e^{-2u}-2u e^{-u}\right),\\
+q_{22}&=\frac{\sigma_m^2}{\alpha^2}\!\left(4e^{-u}-3-e^{-2u}+2u\right),\\
+q_{23}&=\frac{\sigma_m^2}{\alpha}\!\left(1-e^{-u}\right)^2,\qquad
+q_{33}=\sigma_m^2\!\left(1-e^{-2u}\right).
+\end{aligned}\tag{C-17}$$
+
+半群与极限自检：式(C-15)～(C-17)严格满足 $\mathbf Q(2T)=\mathbf F(T)\mathbf Q(T)\mathbf F(T)^\top+\mathbf Q(T)$。保持 $S_w=2\alpha\sigma_m^2$ 令 $\alpha\to 0$ 精确退化为连续白加加速度（CA）协方差；保持 $q_{\mathrm{cv}}=2\sigma_m^2/\alpha$ 令 $\alpha\to\infty$，左上 $2\times 2$ 子块精确退化为式(C-9)。
+
+**4. 小无量纲步长 $u=\alpha T<10^{-3}$ 的防灾难性相消泰勒展开**
+
+式(C-17)括号内的指数与多项式在 $u\ll 1$ 时前四阶几乎完全抵消：例如 IEEE 754 双精度下直接算 $q_{11}$ 括号，在 $u=10^{-3}$ 时相对误差高达 $13.2\%$，到 $u=10^{-4}$ 时甚至翻转成负值（$-1.14\times 10^{-17}$，真实值为 $+1.00\times 10^{-21}$），直接破坏 $\mathbf Q_{\mathrm{Singer}}$ 半正定性。工程在 $u=\alpha T<10^{-3}$ 时须切换为以下显式泰勒展开（三项即可将 $u=10^{-3}$ 处 $q_{11}$ 的相对误差压至 $<6\times 10^{-11}$、全部六个协方差元素均压至 $<4\times 10^{-10}$）：
+
+$$\begin{aligned}
+F_{13}&=T^2\!\left(\frac{1}{2}-\frac{u}{6}+\frac{u^2}{24}-\frac{u^3}{120}\right),\qquad
+F_{23}=T\!\left(1-\frac{u}{2}+\frac{u^2}{6}-\frac{u^3}{24}\right),\\
+q_{11}&=2\alpha\sigma_m^2 T^5\!\left(\frac{1}{20}-\frac{u}{36}+\frac{5u^2}{504}\right),\qquad
+q_{12}=2\alpha\sigma_m^2 T^4\!\left(\frac{1}{8}-\frac{u}{12}+\frac{5u^2}{144}\right),\\
+q_{13}&=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{6}-\frac{u}{6}+\frac{11u^2}{120}\right),\qquad
+q_{22}=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{3}-\frac{u}{4}+\frac{7u^2}{60}\right),\\
+q_{23}&=2\alpha\sigma_m^2 T^2\!\left(\frac{1}{2}-\frac{u}{2}+\frac{7u^2}{24}\right),\qquad
+q_{33}=2\alpha\sigma_m^2 T\!\left(1-u+\frac{2u^2}{3}\right).
+\end{aligned}\tag{C-18}$$
+
+**5. 声源急转弯与停顿场景的参数标定参考**
+
+按 Singer 三元先验（零机动概率 $P_0$、峰值 $\pm a_{\max}$ 概率各 $P_{\max}$，其余区间均匀），稳态方差由 $\sigma_m^2=\frac{a_{\max}^2}{3}(1+4P_{\max}-P_0)$ 标定。针对距阵 $1.5\text{～}3\ \mathrm m$ 的室内说话人，常用标定区间如下：
+
+| 声学运动场景 | 平均机动时长 $\tau_m$（s） | 衰减率 $\alpha=1/\tau_m$（$\mathrm s^{-1}$） | 峰值角加速度 $a_{\max}$（$\mathrm{deg/s^2}$） | 建议 $\sigma_m$（$\mathrm{deg/s^2}$） |
+|---|---|---|---|---|
+| 坐姿微动 / 慢速转头 | $5\text{～}10$ | $0.1\text{～}0.2$ | $5\text{～}10$ | $1.4\text{～}2.8$（$P_0\approx 0.85$） |
+| 常规踱步 / 缓弯行进 | $2\text{～}5$ | $0.2\text{～}0.5$ | $15\text{～}30$ | $7\text{～}14$（$P_0\approx 0.60$） |
+| 急转弯 / 突然启停折返 | $0.5\text{～}1.5$ | $0.67\text{～}2.0$ | $45\text{～}90$ | $31\text{～}61$（$P_0\approx 0.20$） |
+
+失效边界提示：Singer 模型在静默缺测期仅令加速度按 $e^{-\alpha T}$ 衰减，速度 $\dot\theta$ 仍按末值惯性滑行，不会像式(C-10)的 OU 阻尼速度模型那样把速度压回零；若说话人在急停后进入长时间静默，须叠加超时冻结门控或与 OU/静止模式组成 IMM 滤波器。
+
 ---
 
 ## 核心参考文献
+
+- Singer, R. A. (1970), *Estimating Optimal Tracking Filter Performance for Manned Maneuvering Targets*, *IEEE Trans. Aerosp. Electron. Syst.* AES-6(4), 473–483. [DOI](https://doi.org/10.1109/TAES.1970.310128)
 
 - Miyoshi, M. & Kaneda, Y. (1988), *Inverse Filtering of Room Acoustics*, *IEEE TASSP* 36(2), 145–152. [PDF](https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf)
 - Drude, L., Heymann, J., Boeddeker, C. & Haeb-Umbach, R. (2018), *NARA-WPE: A Python Package for Weighted Prediction Error Dereverberation in Numpy and Tensorflow for Online and Offline Processing*, *ITG 2018*. [PDF](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf)

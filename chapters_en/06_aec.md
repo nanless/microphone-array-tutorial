@@ -43,7 +43,7 @@ Start by locking down five core terms used throughout this chapter:
 | Double-talk detection (DTD) | Decides whether far-end playback and near-end speech overlap, protecting filter weights from bias |
 | Residual echo suppression (RES / NLP) | Frequency-domain post-filter after linear subtraction to suppress nonlinearities and late tails, not physical path modeling |
 
-> **Chapter Notation**: STFT and block-frequency indices are unified as $[k,\ell]$. Index $m$ is reserved strictly for microphone channels, $j$ denotes time-domain FIR lags, $\varepsilon_{\mathrm{nlms}}$ is the NLMS regularization floor, and $\mathcal{J}$ denotes optimization cost functions.
+> **Chapter Notation**: STFT and block-frequency indices are unified as $[k,\ell]$. Index $m$ is reserved strictly for microphone channels, $j$ denotes time-domain FIR lags, $\varepsilon_{\mathrm{nlms}}$ is the NLMS regularization floor, and $\mathcal{J}$ denotes optimization cost functions. To prevent cross-reference clashes, the **PBFDAF partition count** is written $P=\lceil L/N\rceil$ (denoted $B_{\mathrm{part}}$ in some texts; distinct from Kalman prior variance $P^-$, signal power $P_x$, and Legendre polynomials $P_1,P_3,P_5$), while the **APA projection order** is unified as $K$ (written $P$ or $P_{\mathrm{apa}}$ in some external texts and source notes, and distinguished by context from Kalman gain $K$ and subband order $K$).
 
 <a name="sec-6-1"></a>
 
@@ -166,7 +166,7 @@ Long room tails quickly break sample-by-sample time-domain NLMS. Even with slidi
 
 #### 6.2.1 Overlap-Save, the Wrap-Around Snake, and the Block-by-Block Loop
 
-Dumping all $4096$ taps into one giant FFT would wait $256\ \mathrm{ms}$ at $16\ \mathrm{kHz}$ just to fill one block—far too slow for interactive calls. PBFDAF ([Soo & Pang, 1990](https://doi.org/10.1109/29.103078)) splits the $L$-tap path into $P=\lceil L/N\rceil$ short partitions of length $N$ (typically $64$ or $128$, adding only $4$–$8\ \mathrm{ms}$ buffering latency). Each partition performs linear convolution via $2N$-point **Overlap-Save (OLS)** FFTs.
+Dumping all $4096$ taps into one giant FFT would wait $256\ \mathrm{ms}$ at $16\ \mathrm{kHz}$ just to fill one block—far too slow for interactive calls. PBFDAF ([Soo & Pang, 1990](https://doi.org/10.1109/29.103078)) splits the $L$-tap path into $P=\lceil L/N\rceil$ short partitions of length $N$ (typically $64$ or $128$, adding only $4$–$8\ \mathrm{ms}$ buffering latency; here $P$ exclusively denotes the partition count, distinct from APA order $K$ in §6.6.3). Each partition performs linear convolution via $2N$-point **Overlap-Save (OLS)** FFTs.
 
 Why must the FFT be $2N$ points long, and why do we discard the first half after every IFFT? Remember one image: **an FFT performs circular convolution, like a wrap-around snake.** Multiplying a length-$2N$ input by a length-$N$ impulse pushes the convolution tail past index $2N-1$. That tail wraps right back to index $0$ and smashes the first half of the output block.
 
@@ -423,7 +423,7 @@ At $-20\ \mathrm{dB}$ SER, echo power is $100\times$ higher than near-end speech
 
 Figure 19 separates these two engineering boundaries. Panel (a) shows the transparent linear front end (delay alignment, linear adaptive filter, and double-talk control). Panel (b) cascades a learned post-filter (or analytical RES + CNG) onto linear residual $e[n]$. Production sign-off should always log both the linear tap $e[n]$ and the final enhanced output separately.
 
-Microsoft AEC Challenge benchmarks confirm a clear industry consensus: **ERLE alone misses double-talk naturalness and downstream ASR impact.** Learning-based AEC has stabilized into three engineering families. Full 2024–2027 literature lineages, challenge calendars, and benchmarks live in the Layer 4 [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#1-20242027-research-frontiers-and-challenge-schedules):
+Microsoft AEC Challenge benchmarks confirm a clear industry consensus: **ERLE alone misses double-talk naturalness and downstream ASR impact.** Learning-based AEC has stabilized into three engineering families. Verified 2021–2026 literature lineages, AEC Challenge calendars, AECMOS, and full-duplex barge-in benchmarks live in the Layer 4 [Living Ecosystem Yearbook (§1.3)](../ecosystem/frontiers_EN.md#sec-aec-frontiers):
 
 | Architecture | Representative Paradigm | Inspectable Internals | Trade-Offs & Typical Use |
 |---|---|---|---|
@@ -477,7 +477,7 @@ Room impulse responses typically pack strong direct sound and early reflections 
 
 #### 6.6.3 Affine Projection (APA): Multi-Step Orthogonalization and Noise Amplification
 
-**Affine Projection (APA)** projects onto the intersection of the $K$ most recent observation hyperplanes simultaneously ($K=1$ reduces to NLMS). Subtracting repeated directions from prior frames forces each step along fresh innovation. In Figure 52, unregularized $K=2$ lands directly on the intersection of both constraint lines in one step, while regularization $\delta$ trades stride length for stability.
+**Affine Projection (APA)** projects onto the intersection of the $K$ most recent observation hyperplanes simultaneously ($K=1$ reduces to NLMS; some literature denotes the projection order as $P$ or $P_{\mathrm{apa}}$, whereas this chapter keeps $K$ distinct from the PBFDAF partition count $P$ in §6.2). Subtracting repeated directions from prior frames forces each step along fresh innovation. In Figure 52, unregularized $K=2$ lands directly on the intersection of both constraint lines in one step, while regularization $\delta$ trades stride length for stability.
 
 ![Figure 52: Observation constraints and regularized update in affine projection](../figures_en/fig52_affine_projection_geometry.png)
 
@@ -771,7 +771,7 @@ Take single-impulse reference $x=[1,0,0,0]$ and pure two-sample delayed echo $d=
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch06.md#e06-02">
 <summary>Hint and Full Solution (Vol. 3 · E06-02)</summary>
 
-- **Starting hint**: Write the per-step regressor $\vec x[n]$ and energy-normalized update first, then check which lags fit inside the causal tap window.
+- **Starting hint**: List the causal regressor $\vec x[n]$ at each step $n=0,\ldots,3$ and check whether the two-sample delay lies inside the tap window of $L=2$ versus $L=3$.
 - **Full derivation and check**: See [solutions_en/exercises/ch06.md#e06-02](../solutions_en/exercises/ch06.md#e06-02)
 </details>
 
@@ -1040,7 +1040,7 @@ Keep the zero-initialized E06-21 reference, true path, and $\mu=1,\delta=1$, but
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch06.md#e06-22">
 <summary>Hint and Full Solution (Vol. 3 · E06-22)</summary>
 
-- **Starting hint**: Compute $\vec w_1$ after step $0$, then contrast true window error $\vec d-\mathbf U^\top\vec w_1$ with the stale-residual vector.
+- **Starting hint**: Compute $\vec w_0$ after the unfrozen step-$0$ update, then contrast the recomputed window error $\vec d-\mathbf U^\top\vec w_0$ with the stale-residual vector.
 - **Full derivation and check**: See [solutions_en/exercises/ch06.md#e06-22](../solutions_en/exercises/ch06.md#e06-22)
 </details>
 
@@ -1264,7 +1264,7 @@ For the two frames below, find the unclamped gain, actual $G_{\mathrm{RES}}$, re
 2. **Benesty et al., *Advances in Network and Acoustic Echo Cancellation* (Springer, 2001)** — Deep coverage of partitioned frequency-domain filters, proportionate adaptation (PNLMS/IPNLMS), and stereo non-uniqueness theory.
 3. **Enzner et al., *Acoustic Echo Control* (Elsevier, 2014)** — Unifies linear cancellation, residual suppression, nonlinear modeling, and multi-channel extensions through state-space frequency-domain Kalman filtering ([Publisher chapter page](https://www.sciencedirect.com/science/article/pii/B9780123965011000303)).
 4. **Breining et al., "Acoustic Echo Control: An Application of Very-High-Order Adaptive Filters," *IEEE Signal Processing Magazine*, 1999** — Classic survey of long impulse responses, nonlinearities, double-talk, and path time-variation.
-5. **Companion entry points**: See the Layer 2 manual [Advanced Acoustic Echo Cancellation](../deep-dives_en/aec-advanced-filters.md#1-six-generations-of-linear-adaptive-filters) for matrix proofs and PBFDKF derivations, and the Layer 4 [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#1-20242027-research-frontiers-and-challenge-schedules) for 2024–2027 research frontiers, AEC Challenge calendars, and current ITU-T editions.
+5. **Companion entry points**: See the Layer 2 manual [Advanced Acoustic Echo Cancellation](../deep-dives_en/aec-advanced-filters.md#1-six-generations-of-linear-adaptive-filters) for matrix proofs and PBFDKF derivations, and the Layer 4 [Living Ecosystem Yearbook (§1.3)](../ecosystem/frontiers_EN.md#sec-aec-frontiers) for verified 2021–2026 AEC and full-duplex frontiers, AEC Challenge calendars, and AECMOS (plus [Section 3](../ecosystem/frontiers_EN.md#3-itu-t-and-industry-acoustic-standards-tracker-2026-editions) for current ITU-T editions).
 
 > **End-of-Chapter Handoff**: This chapter canceled the device's own loudspeaker echo using a known digital reference, grounding the split between linear subtraction and residual suppression in T5 loopback tap-off and Foreground/Shadow dual filters. Once echo is gone, distant speech still carries long room-reverberation tails with no external reference available to subtract directly. [Chapter 7: Dereverberation (WPE)](07_wpe-dereverberation.md) next uses the arrival-time gap between direct speech and late reflections to predict and strip late reverberation blindly.
 

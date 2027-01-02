@@ -676,7 +676,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-02">
 <summary>Hint and Full Solution (Vol. 3 · E12-02)</summary>
 
-- **Starting hint**: Write the deconvolution or diagonal-removal update first, then inspect how near-field calibration and source coherence affect the acoustic map.
+- **Starting hint**: Trace the first two forward vs. bidirectional Gauss–Seidel updates on Eq. (12-11) from $\vec 0$, inspect the geometric error ratio for $J = 2$, and check how omitting $P_{ii}$ normalization or raising coupling to $0.99$ alters iteration contraction.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-02](../solutions_en/exercises/ch12.md#e12-02)
 </details>
 
@@ -689,7 +689,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-03">
 <summary>Hint and Full Solution (Vol. 3 · E12-03)</summary>
 
-- **Starting hint**: Write the deconvolution or diagonal-removal update first, then inspect how near-field calibration and source coherence affect the acoustic map.
+- **Starting hint**: Write the single-bin complex phasors of $\cos(\Omega_{\mathrm{d}} n)$ and $\sin(\Omega_{\mathrm{d}} n)$ and form their conjugate product in one snapshot, then contrast that with cross-block phase averaging across the $20$-block WAVs.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-03](../solutions_en/exercises/ch12.md#e12-03)
 </details>
 
@@ -702,7 +702,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-04">
 <summary>Hint and Full Solution (Vol. 3 · E12-04)</summary>
 
-- **Starting hint**: Write the point-spread function over the scan grid first, then compare mainlobe width and peak sidelobe level across array layouts.
+- **Starting hint**: Solve $\mathbf P\vec q = \vec b$ directly on the coherent observation in Eq. (12-28) to obtain zero scan residual, then compare the reconstructed incoherent CSM against the measured full CSM in Frobenius norm.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-04](../solutions_en/exercises/ch12.md#e12-04)
 </details>
 
@@ -728,7 +728,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-06">
 <summary>Hint and Full Solution (Vol. 3 · E12-06)</summary>
 
-- **Starting hint**: Write the point-spread function over the scan grid first, then compare mainlobe width and peak sidelobe level across array layouts.
+- **Starting hint**: Zero the diagonal of both the measured CSM and each rank-one steering outer product to derive the consistent diagonal-removed PSF $\mathbf P_{\mathrm{DR}}$, check the eigenvalues of $\mathbf R_{\mathrm{trim}}$, and test factor $2$ on unequal-amplitude $[1, 2]^\top$.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-06](../solutions_en/exercises/ch12.md#e12-06)
 </details>
 
@@ -741,7 +741,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-07">
 <summary>Hint and Full Solution (Vol. 3 · E12-07)</summary>
 
-- **Starting hint**: Write the point-spread function over the scan grid first, then compare mainlobe width and peak sidelobe level across array layouts.
+- **Starting hint**: Form the uncalibrated CSM from $[1, g]^\top$ under equal weights $[1/2, 1/2]^\top$ first, then apply $\mathbf K = \operatorname{diag}(1, 1/g)$ via Eq. (12-33) to verify recovery of the true scan power.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-07](../solutions_en/exercises/ch12.md#e12-07)
 </details>
 
@@ -754,7 +754,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-08">
 <summary>Hint and Full Solution (Vol. 3 · E12-08)</summary>
 
-- **Starting hint**: Write the point-spread function over the scan grid first, then compare mainlobe width and peak sidelobe level across array layouts.
+- **Starting hint**: Sum linear powers before taking $10\log_{10}(\cdot)$ relative to reference $1$, contrast that against averaging individual dB values, and verify 16-bit PCM WAV read-back totals against analytical values.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-08](../solutions_en/exercises/ch12.md#e12-08)
 </details>
 
@@ -767,7 +767,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-09">
 <summary>Hint and Full Solution (Vol. 3 · E12-09)</summary>
 
-- **Starting hint**: Write the deconvolution or diagonal-removal update first, then inspect how near-field calibration and source coherence affect the acoustic map.
+- **Starting hint**: For Part (1), track remaining peak and cumulative stripped power via geometric factor $(1 - \phi)^k$; for Part (2), subtract the first-pass coherent component from the two-source CSM and inspect whether the second pass recovers exact $[1, 1/4]^\top$.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-09](../solutions_en/exercises/ch12.md#e12-09)
 </details>
 
@@ -832,7 +832,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-14">
 <summary>Hint and Full Solution (Vol. 3 · E12-14)</summary>
 
-- **Starting hint**: Write the deconvolution or diagonal-removal update first, then inspect how near-field calibration and source coherence affect the acoustic map.
+- **Starting hint**: Vectorize $q\vec a\vec a^H + \sigma^2\mathbf I$ with $\sqrt{2}$-weighted off-diagonals into a two-column real dictionary and solve its $2\times 2$ Gram system, then check why a single scalar equation $q + \sigma^2 = 2.5$ is underdetermined.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-14](../solutions_en/exercises/ch12.md#e12-14)
 </details>
 
@@ -845,7 +845,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-15">
 <summary>Hint and Full Solution (Vol. 3 · E12-15)</summary>
 
-- **Starting hint**: Write the point-spread function over the scan grid first, then compare mainlobe width and peak sidelobe level across array layouts.
+- **Starting hint**: Write the gradients of scan-domain $\|\mathbf P\vec q - \vec b\|_2^2$ and full-CSM $\|\mathbf R - \sum_j q_j\vec a_j\vec a_j^H\|_F^2$ on $\mathbf R = \vec v\vec v^H$, verify KKT conditions against Eqs. (12-19)–(12-23), and extend to consistent DR and unequal norms.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-15](../solutions_en/exercises/ch12.md#e12-15)
 </details>
 
@@ -871,7 +871,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-17">
 <summary>Hint and Full Solution (Vol. 3 · E12-17)</summary>
 
-- **Starting hint**: Write the point-spread function over the scan grid first, then compare mainlobe width and peak sidelobe level across array layouts.
+- **Starting hint**: Use the rank-one eigendecomposition of $\mathbf R = q_1\vec a_1\vec a_1^H$ to evaluate $\mathbf R^{1/\nu}$ inside Eq. (12-38) and simplify $b_{\mathrm{FB},i}(\nu)$, then note why negative eigenvalues break fractional matrix powers after diagonal removal.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-17](../solutions_en/exercises/ch12.md#e12-17)
 </details>
 
@@ -884,7 +884,7 @@ All 18 exercises below map 1-to-1 to their stable IDs (`E12-01`–`E12-18`) in t
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch12.md#e12-18">
 <summary>Hint and Full Solution (Vol. 3 · E12-18)</summary>
 
-- **Starting hint**: Write the point-spread function over the scan grid first, then compare mainlobe width and peak sidelobe level across array layouts.
+- **Starting hint**: Compute $\mathbf R^{1/2}$ from trace and determinant via $2\times 2$ Cayley–Hamilton to evaluate $\vec b_{\mathrm{FB}}(2)$ and test regional power conservation; for Part (3), trace how off-grid overlap $\eta$ raises to higher powers with $\nu$ to underestimate the weak source.
 - **Full derivation and check**: See [solutions_en/exercises/ch12.md#e12-18](../solutions_en/exercises/ch12.md#e12-18)
 </details>
 
@@ -912,7 +912,7 @@ The following references underpin the wave-propagation models, deconvolution der
 - Sijtsma, P. & Snellen, M., *High resolution CLEAN-SC*, BeBeC-2016-S1: §2.5 details mainlobe source-marker selection and peak re-scanning ([BeBeC paper](https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf)).
 - Funke, S., Dougherty, R. P., & Michel, U., *SODIX in comparison with various deconvolution methods*, BeBeC-2014-11: Eqs. (6)–(10) formulate directive source fitting with spatial/directional regularization ([DLR paper](https://elib.dlr.de/94587/1/BeBeC-2014-11_Funke_SODIX.pdf)).
 - Maynard, J. D., Williams, E. G., & Lee, Y., *Nearfield acoustic holography: I. Theory of generalized holography and the development of NAH*, *J. Acoust. Soc. Am.* 78(4), 1985: §III analyzes propagating waves, evanescent-wave back-propagation, and sensor noise amplification ([DOI](https://doi.org/10.1121/1.392911)); comprehensive monograph in Williams, E. G., *Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography*, Academic Press, 1999.
-- Open-source implementations and interface checks: [Acoular official repository](https://github.com/acoular/acoular) and the [Spatial & Tracking Research Manual](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md).
+- Open-source implementations and interface checks: [Acoular official repository](https://github.com/acoular/acoular) and the [Frontier & Verification Manual (Chapter 12 acoustic imaging audits)](../codes/chapters/ch00/research_en/06_frontier_and_verification.md#ch12-imaging).
 
 > **Cross-Chapter Baton**: Having turned wired phased arrays into calibrated acoustic thermal cameras, move on to [Chapter 13: Distributed Microphone Collaborative Enhancement](13_distributed-enhancement.md) when sensors reside on separate wireless devices facing bandwidth caps and unsynchronized clocks.
 

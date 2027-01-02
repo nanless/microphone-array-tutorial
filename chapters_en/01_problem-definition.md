@@ -13,7 +13,7 @@
 
 ### Opening 30-Second Real-Audio Check: Hear Why Alignment Matters
 
-Before reading a single equation, lower your headphone volume and play these three 16 kHz real Mandarin male-speech recordings in order (**Real-Audio Clinic G01**, shared export gain; attribution and licenses in the [clinic notice](../assets/real_audio_clinic/NOTICE.txt)):
+Before reading a single equation, lower your headphone volume and play these three 16 kHz 4-mic noisy real-speech test clips in order (**Real-Audio Clinic G01**: real Mandarin male speech propagated with geometric array delays and mixed with real ambient and room noise; shared export gain; attribution and licenses in the [clinic notice](../assets/real_audio_clinic/NOTICE.txt)):
 
 | Audio Clip (G01 · Shared Export Gain) | Measured SNR | 2–6 kHz Target HF Change | Audible Result & Physical Contrast |
 |---|---:|---:|---|
@@ -243,7 +243,7 @@ Rearranging proves $\sum_{m=1}^M w_m^2 \ge 1/M$, with equality only when every w
 
 #### 1.1.7 Why Four Microphones Sometimes Miss +6 dB: Correlation and Road Map
 
-You may have noticed a subtle clue in Clinic G01: real-room four-mic alignment gained $+4.82\ \mathrm{dB}$, not the ideal $+6.02\ \mathrm{dB}$. In Toy 01, swapping white noise for a 150 Hz air-conditioner hum dropped the gain to zero.
+You may have noticed a subtle clue in Clinic G01: four-mic alignment gained $+4.82\ \mathrm{dB}$ in that noisy real-speech test, not the ideal $+6.02\ \mathrm{dB}$. In Toy 01, swapping white noise for a 150 Hz air-conditioner hum dropped the gain to zero.
 
 One physical idea explains both: **four-mic averaging earns $+6\ \mathrm{dB}$ only when each mic's noise fluctuates independently and cancels out.** When all four mics hear the same correlated sound field—such as directional low-frequency hum or long-wavelength room reverberation—noise adds in phase too, and averaging stops helping.
 
@@ -373,7 +373,7 @@ Target speech is equal-amplitude aligned across four channels. Four zero-mean no
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-01">
 <summary>Hint and Full Solution (Vol. 3 · E01-01)</summary>
 
-- **Starting hint**: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.
+- **Starting hint**: Expand the equal-average noise variance into $4$ diagonal variance terms and $12$ pairwise covariance terms to obtain $(1+3\rho)/4$, then evaluate noise power and SNR gain at $\rho=0, 0.5, 1$.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-01](../solutions_en/exercises/ch01.md#e01-01)
 </details>
 
@@ -386,7 +386,7 @@ Multiply length-4 sequence $[0,1,0,-1]$ uniformly by scale factor $0.5$. Compute
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-02">
 <summary>Hint and Full Solution (Vol. 3 · E01-02)</summary>
 
-- **Starting hint**: Write the signal-to-noise power ratio first, separating uniform gain scaling and total mixture power from true SNR.
+- **Starting hint**: Compute mean-square powers before and after scaling via Eq. (1-1) and convert the ratio with $10\log_{10}$, then check how the common factor $0.5^2$ cancels in the SNR ratio.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-02](../solutions_en/exercises/ch01.md#e01-02)
 </details>
 
@@ -399,7 +399,7 @@ Two channels carry equal-amplitude aligned target speech plus zero-mean uncorrel
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-03">
 <summary>Hint and Full Solution (Vol. 3 · E01-03)</summary>
 
-- **Starting hint**: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.
+- **Starting hint**: Substitute $w_2=1-w_1$ to turn $w_1^2 P_{v_1}+w_2^2 P_{v_2}$ into a quadratic in $w_1$, then differentiate (or complete the square) to find the inverse-variance optimal weights.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-03](../solutions_en/exercises/ch01.md#e01-03)
 </details>
 
@@ -412,7 +412,7 @@ Given deterministic length-4 sequences $v_1=[1,1,-1,-1]$ and $v_2=[1,-1,1,-1]$, 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-04">
 <summary>Hint and Full Solution (Vol. 3 · E01-04)</summary>
 
-- **Starting hint**: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.
+- **Starting hint**: Evaluate $P_{(v_1+v_2)/2}=\frac{1}{4}(P_1+P_2+2C_{12})$ over all $4$ samples and over the first $3$ samples to see why the finite-window cross-product $C_{12}$ stops vanishing after truncation.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-04](../solutions_en/exercises/ch01.md#e01-04)
 </details>
 
@@ -453,7 +453,7 @@ Conversely, given *only* observed mixture $x=[2,0,-2,0]$, Proposal A claims $s=x
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-07">
 <summary>Hint and Full Solution (Vol. 3 · E01-07)</summary>
 
-- **Starting hint**: Write the signal-to-noise power ratio first, separating uniform gain scaling and total mixture power from true SNR.
+- **Starting hint**: Expand mixture power $P_x=P_s+P_v+2C_{sv}$ across all three interferers to track the cross-term, then verify that infinitely many $(s,v)$ pairs reconstruct the same observed waveform $x$.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-07](../solutions_en/exercises/ch01.md#e01-07)
 </details>
 
@@ -477,7 +477,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-08">
 <summary>Hint and Full Solution (Vol. 3 · E01-08)</summary>
 
-- **Starting hint**: Distinguish free-field delay from the Woodworth around-head path, and see how per-band transfer and source spectrum combine into wideband ILD.
+- **Starting hint**: Compute right-minus-left ILD from both $20\log_{10}(A_R/A_L)$ and $10\log_{10}(A_R^2/A_L^2)$, compare scaling both channels vs. only the right channel, and listen to the five stereo clips to verify ITD–ILD independence.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-08](../solutions_en/exercises/ch01.md#e01-08)
 </details>
 
@@ -490,7 +490,7 @@ Given aligned two-mic inputs $x_1 = s + v_1$ and $x_2 = s + v_2$ ($P_s > 0$) wit
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-09">
 <summary>Hint and Full Solution (Vol. 3 · E01-09)</summary>
 
-- **Starting hint**: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.
+- **Starting hint**: Evaluate target response $w_1+w_2$ and uncorrelated noise power $w_1^2+w_2^2$ for each weight pair, noting that squaring a negative weight still adds positive power in $\mathrm{WNG}=|w_1+w_2|^2/(w_1^2+w_2^2)$.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-09](../solutions_en/exercises/ch01.md#e01-09)
 </details>
 
@@ -520,7 +520,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-10">
 <summary>Hint and Full Solution (Vol. 3 · E01-10)</summary>
 
-- **Starting hint**: Distinguish free-field delay from the Woodworth around-head path, and see how per-band transfer and source spectrum combine into wideband ILD.
+- **Starting hint**: Write two-tap responses $H_{L,R}(f)=1\pm 0.5e^{-\mathrm{j}2\pi f/f_s}$ to obtain per-bin ILD and IPD at $1\ \mathrm{kHz}$ and $7\ \mathrm{kHz}$, weight both tones by source power for broadband ILD, and check zero-division boundaries at $S(f)=0$ or $H_L(f)=0$.
 - **Full derivation and check**: See [solutions_en/exercises/ch01.md#e01-10](../solutions_en/exercises/ch01.md#e01-10)
 </details>
 

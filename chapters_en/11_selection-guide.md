@@ -10,7 +10,7 @@
 >
 > - **Skip-to-Delta**: **Beginners** should follow the running **Conference Bar #1** project straight through Track 1 (`§11.1→§11.4`, `§11.5.1–§11.5.2`, and `§11.5.7–§11.5.9`), skipping `[★★ Advanced]` `§11.5.3–§11.5.6` on a first pass. **System architects and product leads** can jump straight to [§11.2](#sec-11-2) (Figure 220 cascade law and decision tree), [§11.4](#sec-11-4) (seven product form factors, smartphones, and automotive ICC), and [§11.5](#sec-11-5) (8-speaker `TS 103 224`, P.835/MUSHRA blind listening, and four-tier OTA gates).
 > - **Three time budgets**: Skim **45 min** (six intake questions, Figs. 220/108/162, and Conference Bar #1 end to end) | Deep read **2.5 h** (statistical bounds, Pareto/Chebyshev trade-offs, and cross-scene risk) | Hands-on **4.5 h** (run `chapter11_experiments` and all 22 exercises).
-> - **Cross-chapter handoff**: Integrating all physical models, algorithms, real-time budgets, and evaluation standards from [Chapters 1–10](10_engineering-practice.md), this chapter closes the core Volume 2 curriculum with falsifiable system selection, statistical gating, and joint objective-subjective sign-off. From here, [Special Topics I–IV (Chapters 12–15)](12_acoustic-imaging.md) branch on demand into acoustic imaging, distributed wireless arrays, spatial wearables, and conditioned target extraction.
+> - **Cross-chapter handoff**: Integrating all physical models, algorithms, real-time budgets, and evaluation standards from [Chapters 1–10](10_engineering-practice.md), this chapter consolidates the core curriculum into falsifiable system selection, statistical gating, and joint objective-subjective sign-off while aligning architecturally with the upcoming [Special Topics I–IV (Chapters 12–15)](12_acoustic-imaging.md) on acoustic imaging, distributed wireless arrays, spatial wearables, and conditioned target extraction. Following Volume 2 in chapter order establishes the system-level specification before diving into Chapters 12–15 on demand, or you may revisit this chapter as a capstone after completing those special topics.
 
 **A 30-second field failure: why did the strongest denoiser erase the wake word?** One consumer audio team placed a single-channel neural denoiser ahead of a four-mic linear Acoustic Echo Canceller (AEC) and beamformer. In a quiet room, the audio sounded studio-clean and non-intrusive quality scores soared. On real hardware playing music, most near-end wake words vanished. Time-varying nonlinear masking distorted each channel's amplitude and phase frame by frame. That broke the linear echo convolution model, scrambled inter-microphone phase cues, and caused both AEC divergence and target self-cancellation.
 
@@ -541,7 +541,7 @@ In the online pipeline, framing, algorithmic lookahead, feature/enhancement comp
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch11.md#e11-01">
 <summary>Hint and Full Solution (Vol. 3 · E11-01)</summary>
 
-- **Starting hint**: Screen hard specification gates and missing evidence first, then compare feasible candidates across low-frequency WNG and high-frequency mismatch.
+- **Starting hint**: Check three hard gates independently: half-wavelength aliasing limit $c/(2d)$ against $4\ \mathrm{kHz}$, cumulative drift $\rho_{\mathrm{sro}}T$ over $5\ \mathrm{min}$ against $0.1\ \mathrm{ms}$, and summed baseline vs. separator chain latencies against $150\ \mathrm{ms}$.
 - **Full derivation and check**: See [solutions_en/exercises/ch11.md#e11-01](../solutions_en/exercises/ch11.md#e11-01)
 </details>
 
@@ -556,7 +556,7 @@ In addition, the portable host runs on a $3.7\ \mathrm{V}$, $2000\ \mathrm{mAh}$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch11.md#e11-02">
 <summary>Hint and Full Solution (Vol. 3 · E11-02)</summary>
 
-- **Starting hint**: List the physical deployment constraints (positions, noise spectrum, sync, power) first, then check margins with near-field or end-to-end metrics.
+- **Starting hint**: Separate scored-subset mean from full-set coverage ($8/10$) and failure disclosure first, then divide usable energy ($3.7\,\mathrm{V}\times 2\,\mathrm{Ah}\times 0.8$) by duty-cycle-weighted average load power.
 - **Full derivation and check**: See [solutions_en/exercises/ch11.md#e11-02](../solutions_en/exercises/ch11.md#e11-02)
 </details>
 
@@ -621,7 +621,7 @@ Four automotive microphones span two asynchronous clock domains with a $2\ \math
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch11.md#e11-07">
 <summary>Hint and Full Solution (Vol. 3 · E11-07)</summary>
 
-- **Starting hint**: List the physical deployment constraints (positions, noise spectrum, sync, power) first, then check margins with near-field or end-to-end metrics.
+- **Starting hint**: Separate the fixed $2\ \mathrm{ms}$ startup offset from linear drift $\Delta t\approx\rho_{\mathrm{sro}}T$, check $T=10\ \mathrm{s}$ vs. $1\ \mathrm{s}$ against the $0.1\ \mathrm{ms}$ cap, and verify clock alignment before tuning beamformer weights.
 - **Full derivation and check**: See [solutions_en/exercises/ch11.md#e11-07](../solutions_en/exercises/ch11.md#e11-07)
 </details>
 

@@ -329,7 +329,7 @@ Pure NumPy implementations live in [`codes/chapters/ch09/core/tracking.py`](../c
 $$\mathbf F(h)=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
 \mathbf Q(h)=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.\tag{9-15}$$
 
-Constant-velocity coasting can carry a beam past a talker who stops and falls silent. [Ward et al. (2003)](https://doi.org/10.1109/TSA.2003.818112) introduced the damped **Langevin (Ornstein–Uhlenbeck) velocity model** with damping rate $\beta>0$ and steady-state speed std $\bar v$. Setting $a=e^{-\beta h}$ and $b=\bar v\sqrt{1-a^2}$, velocity decays smoothly toward zero during pauses via $\dot\theta_t=a\dot\theta_{t-1}+bu_t$ ($u_t\sim\mathcal N(0,1)$). Exact $\mathbf F_{\mathrm{OU}}$ and $\mathbf Q_{\mathrm{OU}}$ formulas appear in [Advanced Deep Dive §3.1](../deep-dives_en/separation-tracking-advanced.md#31-variable-step-motion-and-exact-itô-discretization-ou-process).
+Constant-velocity coasting can carry a beam past a talker who stops and falls silent. [Ward et al. (2003)](https://doi.org/10.1109/TSA.2003.818112) introduced the damped **Langevin (Ornstein–Uhlenbeck) velocity model** with damping rate $\beta>0$ and steady-state speed std $\bar v$. Setting $a=e^{-\beta h}$ and $b=\bar v\sqrt{1-a^2}$, velocity decays smoothly toward zero during pauses via $\dot\theta_t=a\dot\theta_{t-1}+bu_t$ ($u_t\sim\mathcal N(0,1)$). Exact $\mathbf F_{\mathrm{OU}}$ and $\mathbf Q_{\mathrm{OU}}$ formulas appear in [Advanced Deep Dive §3.1](../deep-dives_en/separation-tracking-advanced.md#31-variable-step-motion-and-exact-itô-discretization-ou-process), and the full Singer maneuvering acceleration derivation with cancellation-safe small-step expansions appears in [Advanced Deep Dive §3.4](../deep-dives_en/separation-tracking-advanced.md#34-singer-maneuvering-acceleration-model-and-small-step-cancellation-safe-discretization).
 
 **2. Nonlinear Observations: EKF Tangent Jacobian vs. UKF Sigma Points.** For planar state $[x,y,\dot x,\dot y]^\top$, array center $(x_0,y_0)$, displacement $(a,b)=(x-x_0,y-y_0)$, and $r^2=a^2+b^2>0$, differentiating our azimuth convention $h=\operatorname{atan2}(a,b)$ gives the **EKF Jacobian** (checked in [E09-10](#e09-10)):
 
@@ -359,10 +359,7 @@ Each IMM frame runs four steps:
 
 Figure 125 brings both concepts into one view. In left panel (a), the dashed EKF ellipse stays centered on the tangent at $y=2.0\ \mathrm m$, while UKF Sigma points track the curved cloud's true centroid at $1.85\ \mathrm m$. Right panel (b) diagrams the four-stage IMM cycle: interaction mixing → parallel filtering → likelihood update → combined output.
 
-<details class="tutorial-details">
-<summary>[★★★ Specialized] Expand: 3-D Attitude Rotation, Tangent-Plane Projection, and Spherical vMF Conjugacy</summary>
-
-Mobile 3-D tracking aligns unit direction vectors across frames. With horizontal azimuth $\theta$ (clockwise from $+y$ toward $+x$), elevation $\phi_{\mathrm{el}}$ (toward $+z$), and array-to-world rotation $\mathbf R_{\mathrm{WA}}\in\mathrm{SO}(3)$, the unit vector transform, radial-free tangent projection, and solid-angle area element ($\beta=\phi_{\mathrm{el}}$) are:
+**4. 3-D Attitude Rotation, Tangent-Plane Projection, and Spherical vMF Conjugacy `[★★★ Specialized]`.** Mobile 3-D tracking aligns unit direction vectors across frames. With horizontal azimuth $\theta$ (clockwise from $+y$ toward $+x$), elevation $\phi_{\mathrm{el}}$ (toward $+z$), and array-to-world rotation $\mathbf R_{\mathrm{WA}}\in\mathrm{SO}(3)$, the unit vector transform, radial-free tangent projection, and solid-angle area element ($\beta=\phi_{\mathrm{el}}$) are:
 
 $$\begin{aligned}
 \vec u_{\mathrm A}&=\begin{bmatrix}\cos\phi_{\mathrm{el}}\sin\theta\\\cos\phi_{\mathrm{el}}\cos\theta\\\sin\phi_{\mathrm{el}}\end{bmatrix},\qquad
@@ -373,7 +370,6 @@ $$\begin{aligned}
 \end{aligned}\tag{9-18}$$
 
 The spherical **von Mises–Fisher (vMF) distribution** $f(\vec u;\vec m,k)=\frac{k}{4\pi\sinh k}e^{k\vec m^\top\vec u}$ removes zenith pole singularities. Multiplying by a directional likelihood $\propto e^{k_y\vec y^\top\vec u}$ adds natural parameter vectors directly: $\vec\eta^+=k_0\vec m_0+k_y\vec y$, $k_+=\|\vec\eta^+\|_2$, $\vec m_+=\vec\eta^+/k_+$, and Euclidean expectation $\mathbb E[\vec u]=(\coth k_+-1/k_+)\vec m_+$ (worked in [E09-20](#e09-20)).
-</details>
 
 <a name="sec-9-3"></a>
 
@@ -437,15 +433,11 @@ The two detections lift the surviving peak by $0.988$ and the birth peak by $0.9
 
 Check Fig. 156 directly against those numbers. Panel (a) plots the exact birth–death cycle: predicted $0.95$ plus birth $0.30$ splits into two confirmed peaks ($1.08$ at $-20^\circ$, $0.99$ at $+26^\circ$, total integral **$2.08$**), while an undetected old peak falls below $0.5$ and gets pruned. Panel (b) contrasts how **OSPA and GOSPA** score localization error, misses, and false alarms.
 
-<details class="tutorial-details">
-<summary>[★★★ Specialized] Expand: Labeled Single-Bernoulli Empty Update, TBD Pseudo-Likelihood, and RFS Evolution</summary>
-
-PHD and CPHD carry no track IDs. **LMB and $\delta$-GLMB** bind each potential target to an immutable birth label $\ell^{(i)}=(t_b,k)$ and existence probability $r^{(i)}\in[0,1]$. Upon receiving an empty measurement set $Z=\varnothing$, single-Bernoulli existence updates via (checked in [E09-13](#e09-13) and [E09-22](#e09-22)):
+**Labeled Single-Bernoulli Empty Update and Track-Before-Detect (TBD) `[★★★ Specialized]`.** PHD and CPHD carry no track IDs. **LMB and $\delta$-GLMB** bind each potential target to an immutable birth label $\ell^{(i)}=(t_b,k)$ and existence probability $r^{(i)}\in[0,1]$. Upon receiving an empty measurement set $Z=\varnothing$, single-Bernoulli existence updates via (checked in [E09-13](#e09-13) and [E09-22](#e09-22)):
 
 $$r^+=\Pr(\text{exists}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D}.\tag{9-21}$$
 
 At $r=0.8$, high detection rate $p_D=0.9$ drops $r^+$ sharply to $0.286$, whereas pause-mode $p_D=0.1$ holds steady at $0.783$. **Track-Before-Detect (TBD)** skips peak picking by feeding continuous spatial spectra into particle likelihoods $g_{\mathrm{TBD}}\propto[\max(P_{\mathrm{SRP}},0)]^\zeta+\varepsilon_0$ with clutter floor $\varepsilon_0>0$ (full derivations in [Advanced Deep Dive §3.3](../deep-dives_en/separation-tracking-advanced.md#33-multi-target-filtering-gm-phd-lmb-and-ospa--gospa--mota)).
-</details>
 
 <a name="sec-9-3-3"></a>
 
@@ -630,7 +622,7 @@ Initial state $[30^\circ,5^\circ/\mathrm{s}]^\top$, $\mathbf{P}_0=\operatorname{
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-01">
 <summary>Hint and Full Solution (Vol. 3 · E09-01)</summary>
 
-- **Starting hint**: Separate state prediction from measurement update via the Kalman gain first, then trace variance growth and slew limits during pauses.
+- **Starting hint**: Build the second-based transition matrix $\mathbf{F}(\Delta t)$ at $\Delta t=0.1\ \mathrm{s}$ first, then run two prediction-only steps $\mathbf{F}\mathbf{P}\mathbf{F}^\top+\mathbf{Q}$ to see variance grow.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-01](../solutions_en/exercises/ch09.md#e09-01)
 </details>
 
@@ -643,7 +635,7 @@ Predicted azimuth $+179^\circ$, measured azimuth $-179^\circ$, predicted and mea
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-02">
 <summary>Hint and Full Solution (Vol. 3 · E09-02)</summary>
 
-- **Starting hint**: Separate state prediction from measurement update via the Kalman gain first, then trace variance growth and slew limits during pauses.
+- **Starting hint**: Wrap the raw $-358^\circ$ difference to the shortest circular innovation $+2^\circ$ via Eq. (9-9) first, then apply the scalar Kalman gain and wrap the posterior back to $(-180^\circ,+180^\circ]$.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-02](../solutions_en/exercises/ch09.md#e09-02)
 </details>
 
@@ -656,7 +648,7 @@ Four particles carry normalized weights $[0.1,\ 0.2,\ 0.6,\ 0.1]$ with resamplin
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-03">
 <summary>Hint and Full Solution (Vol. 3 · E09-03)</summary>
 
-- **Starting hint**: Check normalized weights and effective sample size $N_{\mathrm{eff}}$ first, using unit-circle phasor averaging to avoid $\pm 180^\circ$ wrap jumps.
+- **Starting hint**: Compute $N_{\mathrm{eff}}=1/\sum w_i^2$ against $N/2$ first, then form the weight CDF and locate which bin each of the four equispaced comb teeth hits.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-03](../solutions_en/exercises/ch09.md#e09-03)
 </details>
 
@@ -669,7 +661,7 @@ For state $[\theta,\dot{\theta}]^\top$ ($\mathrm{deg}$, $\mathrm{deg/s}$) and st
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-04">
 <summary>Hint and Full Solution (Vol. 3 · E09-04)</summary>
 
-- **Starting hint**: Start from the core motion model behind both noise assumptions, substitute the given parameters step by step, and verify the boundary case.
+- **Starting hint**: Integrate the outer product of $[u,1]^\top$ over $[0,\Delta t]$ for the full-rank continuous model, and contrast it with the rank-1 outer product of $[\Delta t^2/2,\Delta t]^\top$ in the piecewise-constant model.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-04](../solutions_en/exercises/ch09.md#e09-04)
 </details>
 
@@ -682,7 +674,7 @@ Predicted azimuth $+179^\circ$, measured azimuth $-179^\circ$, total innovation 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-05">
 <summary>Hint and Full Solution (Vol. 3 · E09-05)</summary>
 
-- **Starting hint**: Separate state prediction from measurement update via the Kalman gain first, then trace variance growth and slew limits during pauses.
+- **Starting hint**: Substitute both raw difference $-358^\circ$ and wrapped innovation $+2^\circ$ into Eq. (9-10) to compare $\varepsilon_\nu=\nu^2/S$ against gate threshold $9$.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-05](../solutions_en/exercises/ch09.md#e09-05)
 </details>
 
@@ -695,7 +687,7 @@ Both tracks predict $40^\circ$ while measurements arrive in order $[39^\circ\tex
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-06">
 <summary>Hint and Full Solution (Vol. 3 · E09-06)</summary>
 
-- **Starting hint**: Separate state prediction from measurement update via the Kalman gain first, then trace variance growth and slew limits during pauses.
+- **Starting hint**: Compare the residual sums of squares and unlabeled OSPA for straight vs. swapped 1-to-1 pairings first, then run two dropout predictions under the $5^\circ/\mathrm{s}$ slew cap.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-06](../solutions_en/exercises/ch09.md#e09-06)
 </details>
 
@@ -708,7 +700,7 @@ Two static particles at $0^\circ$ and $10^\circ$ start at $[0.5,\ 0.5]$ and obse
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-07">
 <summary>Hint and Full Solution (Vol. 3 · E09-07)</summary>
 
-- **Starting hint**: Check normalized weights and effective sample size $N_{\mathrm{eff}}$ first, using unit-circle phasor averaging to avoid $\pm 180^\circ$ wrap jumps.
+- **Starting hint**: Multiply the two frames' relative Gaussian likelihoods recursively via Eq. (9-12) and normalize, then contrast against overwriting prior weights with the latest likelihood alone.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-07](../solutions_en/exercises/ch09.md#e09-07)
 </details>
 
@@ -723,7 +715,7 @@ Given $[30^\circ,30^\circ/\mathrm{s}]^\top$, $\mathbf{P}=\begin{bmatrix}4&1\\1&9
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-08">
 <summary>Hint and Full Solution (Vol. 3 · E09-08)</summary>
 
-- **Starting hint**: Identify the exact extrapolation span from `state_time` to `apply_time`, substitute the given parameters step by step, and verify the validity horizon.
+- **Starting hint**: Take the extrapolation span as $h=t_{\mathrm{apply}}-t_{\mathrm{state}}$ rather than transport lag, verify it stays within the validity horizon, and propagate via Eq. (9-15).
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-08](../solutions_en/exercises/ch09.md#e09-08)
 </details>
 
@@ -736,7 +728,7 @@ To test Lemma 9-1 (Eq. (9-17)) and IMM mixing in isolation, let two modes share 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-09">
 <summary>Hint and Full Solution (Vol. 3 · E09-09)</summary>
 
-- **Starting hint**: Apply the spread-of-means identity step by step to the mixed weights, means, and variances, and check the extra variance term.
+- **Starting hint**: Compute mode priors via $\vec{\mu}\mathbf{T}$ and column-normalized mixing weights $\mu_{i|j}$ first, then apply Lemma 9-1 (Eq. (9-17)) to see the extra variance from mean spread.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-09](../solutions_en/exercises/ch09.md#e09-09)
 </details>
 
@@ -749,7 +741,7 @@ For 2-D planar position with array at $(0,0)$, prior mean $\vec{m}^-=[1,\ 2]^\to
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-10">
 <summary>Hint and Full Solution (Vol. 3 · E09-10)</summary>
 
-- **Starting hint**: Separate state prediction from measurement update via the Kalman gain first, then check which eigenvector direction stays unchanged.
+- **Starting hint**: Evaluate the tangent Jacobian $\mathbf{H}$ via Eq. (9-16) and run one EKF update, then check how $\mathbf{H}\vec{m}^-=0$ leaves radial variance completely unconstrained.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-10](../solutions_en/exercises/ch09.md#e09-10)
 </details>
 
@@ -762,7 +754,7 @@ For scalar prior $x\sim\mathcal{N}(0,1)$, even measurement $h(x)=x^2$, scaled UT
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-11">
 <summary>Hint and Full Solution (Vol. 3 · E09-11)</summary>
 
-- **Starting hint**: Evaluate the Sigma points through the quadratic map first, then compare exact moments against EKF linearization and inspect $P_{xy}$.
+- **Starting hint**: Propagate the $3$ symmetric Sigma points through $h(x)=x^2$ to contrast with EKF's flat tangent, then check why even symmetry forces cross-covariance $P_{xy}$ to zero.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-11](../solutions_en/exercises/ch09.md#e09-11)
 </details>
 
@@ -775,7 +767,7 @@ For scalar prior $x\sim\mathcal{N}(0,1)$, even measurement $h(x)=x^2$, scaled UT
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-12">
 <summary>Hint and Full Solution (Vol. 3 · E09-12)</summary>
 
-- **Starting hint**: Check normalized weights and effective sample size $N_{\mathrm{eff}}$ first, using unit-circle phasor averaging to avoid $\pm 180^\circ$ wrap jumps.
+- **Starting hint**: Use Eq. (9-13) phasor sums to inspect the $\rho=0$ antipodal singularity at $\pm 90^\circ$ in Part 1, and contrast log-domain positive support against hard zero weights in Part 2.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-12](../solutions_en/exercises/ch09.md#e09-12)
 </details>
 
@@ -790,7 +782,7 @@ For scalar prior $x\sim\mathcal{N}(0,1)$, even measurement $h(x)=x^2$, scaled UT
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-13">
 <summary>Hint and Full Solution (Vol. 3 · E09-13)</summary>
 
-- **Starting hint**: Enumerate observation-to-track events or cardinality penalties first, then compare hard nearest-neighbor against soft association under clutter.
+- **Starting hint**: Compare cardinality variances for two equal-intensity models and run a Poisson empty update in Part 1, then evaluate Eq. (9-21) at high vs. low $p_D$ in Part 2.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-13](../solutions_en/exercises/ch09.md#e09-13)
 </details>
 
@@ -803,7 +795,7 @@ Given $X=\{32^\circ\}$ and $Y=\{30^\circ,70^\circ\}$ at $p=1, c=10^\circ$ ($\alp
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-14">
 <summary>Hint and Full Solution (Vol. 3 · E09-14)</summary>
 
-- **Starting hint**: Enumerate observation-to-track events or cardinality penalties first, then compare localization and cardinality terms directly.
+- **Starting hint**: Evaluate Eq. (9-22) before and after adding a perfect target to contrast OSPA dilution against GOSPA invariance, then test the triangle inequality at $p=0.5$.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-14](../solutions_en/exercises/ch09.md#e09-14)
 </details>
 
@@ -816,7 +808,7 @@ Consider scalar random walk $x_t=x_{t-1}+v_t, z_t=x_t+w_t$ with $x_0\sim\mathcal
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch09.md#e09-15">
 <summary>Hint and Full Solution (Vol. 3 · E09-15)</summary>
 
-- **Starting hint**: Separate state prediction from measurement update via the Kalman gain first, then trace backward smoothing and replay equivalence.
+- **Starting hint**: Run two forward KF steps and apply Eq. (9-23) backward gain $C_1$ in Part 1, then compare chronological replay, dropping $z_1$, and naive $t=2$ fusion in Part 2.
 - **Full derivation and check**: See [solutions_en/exercises/ch09.md#e09-15](../solutions_en/exercises/ch09.md#e09-15)
 </details>
 

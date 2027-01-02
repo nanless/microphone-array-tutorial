@@ -273,7 +273,7 @@ $$d_c\approx 0.057\sqrt{\frac{Q_{\mathrm{dir}}\,V}{T_{60}}}\ \text{(m)}.\tag{2-4
 
 拿一间 $5\ \mathrm{m}\times 4\ \mathrm{m}\times 2.8\ \mathrm{m}$ 的典型客厅或小会议室核算，其体积 $V=56\ \mathrm{m^3}$、总内表面积 $S=90.4\ \mathrm{m^2}$、等效吸声面积 $A=18\ \mathrm{m^2}$。由此算出赛宾 $T_{60}\approx 0.50\ \mathrm{s}$（艾林 $0.45\ \mathrm{s}$）；全向声源（$Q_{\mathrm{dir}}=1$）的临界距离仅 **$d_c\approx 0.60\ \mathrm{m}$**，带指向性人声（$Q_{\mathrm{dir}}=4$）翻倍至 **$1.20\ \mathrm{m}$**。
 
-一旦说话人退到 3 米外，混响能量已是直达声的数倍以上。注意 $T_{60}$ 与 DRR 可以独立变化：同一间 $T_{60}=0.6\ \mathrm{s}$ 的房间里，走近麦克风让 DRR 升高 $6\ \mathrm{dB}$，尾音斜率不变，但听感会立刻干爽许多（四段对比试听见 [E02-11](#e02-11)）。
+一旦说话人退到 3 米外，混响能量已是直达声的数倍以上。注意 $T_{60}$ 与 DRR 可以独立变化：同一间 $T_{60}=0.6\ \mathrm{s}$ 的房间里，走近麦克风让 DRR 升高 $6\ \mathrm{dB}$，尾音斜率不变，但听感会立刻干爽许多（三组不同 $(T_{60},\mathrm{DRR})$ 配置的数值与衰减对比分析见 [E02-11](#e02-11)）。
 
 此外，扩散场假设存在低频下界——**施罗德频率（Schroeder frequency）** $f_{\mathrm{Sch}}\approx 2000\sqrt{T_{60}/V}\ \mathrm{(Hz)}$（[Schroeder，JASA 1996](https://doi.org/10.1121/1.414868)）。上述 $56\ \mathrm{m^3}$ 房间的 $f_{\mathrm{Sch}}\approx 189\ \mathrm{Hz}$（小车厢可达 $300$～$500\ \mathrm{Hz}$），低于此频由离散驻波主导，不宜套用各向同性扩散模型。
 
@@ -608,7 +608,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-01">
 <summary>查看思路提示与独立解答（卷三 · E02-01）</summary>
 
-- **思考切入点**：先对照短时傅里叶域逐点相乘的循环卷积本质，再检查补零长度与分析—合成窗重叠关系。
+- **思考切入点**：分别按不补端点与两端各补半窗（$N_w/2=128$ 点）代入分帧数公式核算帧数差异，再对比帧内补零至 $512$ 点只加密频率采样点而不缩窄窗主瓣宽度的物理本质。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-01](../solutions/exercises/ch02.md#e02-01)
 </details>
 
@@ -621,7 +621,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-02">
 <summary>查看思路提示与独立解答（卷三 · E02-02）</summary>
 
-- **思考切入点**：先明确坐标与傅里叶符号下的导向矢量 $\vec a(\theta)$，再由空间协方差或阵因子积分计算指标。
+- **思考切入点**：按“麦 1 超前麦 2 $30^\circ$”写出两通道相量 $\vec x=\sqrt{2}[1,e^{-\mathrm{j}30^\circ}]^\top$，计算零均值两帧的平均外积 $\frac{1}{2}(\vec x\vec x^H+(-\vec x)(-\vec x)^H)$、特征值，再置换两通道检查非对角元素共轭反号规律。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-02](../solutions/exercises/ch02.md#e02-02)
 </details>
 
@@ -634,7 +634,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-03">
 <summary>查看思路提示与独立解答（卷三 · E02-03）</summary>
 
-- **思考切入点**：先对照短时傅里叶域逐点相乘的循环卷积本质，再检查补零长度与分析—合成窗重叠关系。
+- **思考切入点**：检查周期 Hann 窗首点 $g[0]=0$ 在 `center=False` 下叠加得到的分母窗平方和 $D_g[0]$ 是否归零（违反 NOLA 条件），再看 `center=True` 两端补半窗如何让边界点被后续帧覆盖。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-03](../solutions/exercises/ch02.md#e02-03)
 </details>
 
@@ -642,7 +642,7 @@ r_m&=r-\vec u^\top\vec q_m
 
 #### E02-04：掩码总和非零，协方差就可逆吗？
 
-两通道的三帧快拍为 $[1,0]^\top$、$[0,1]^\top$、$[1,1]^\top$。按 $\sum_t q_t\vec x_t\vec x_t^H/\sum_t q_t$ 计算加权二阶矩，分别取掩码 $[1,0,1]$ 和 $[1,0,0]$。再将第一组权重全部乘 $2$，结果是否改变？
+固定频点 $k$，两通道的三帧快拍为 $[1,0]^\top$、$[0,1]^\top$、$[1,1]^\top$。按 $\sum_\ell q_\ell\vec x_\ell\vec x_\ell^H/\sum_\ell q_\ell$（其中 $\vec x_\ell=\vec x[k,\ell]$、$q_\ell=q[k,\ell]$）计算加权二阶矩，分别取掩码 $[1,0,1]$ 和 $[1,0,0]$。再将第一组权重全部乘 $2$，结果是否改变？
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-04">
 <summary>查看思路提示与独立解答（卷三 · E02-04）</summary>
@@ -655,12 +655,12 @@ r_m&=r-\vec u^\top\vec q_m
 
 #### E02-05：递归协方差启动时为何偏小？
 
-固定快拍 $\vec x=[1,2]^\top$，从零矩阵开始，使用 $\mathbf S_t=0.5\mathbf S_{t-1}+0.5\vec x\vec x^H$。计算前三步的矩阵和累计权重，再按累计权重归一化。
+固定频点 $k$ 与快拍 $\vec x=[1,2]^\top$，从零矩阵开始，使用 $\mathbf S_\ell=0.5\mathbf S_{\ell-1}+0.5\vec x\vec x^H$（其中 $\ell$ 为 STFT 帧指标）。计算前三步（$\ell=1,2,3$）的矩阵 $\mathbf S_\ell$ 和累计权重 $b_\ell$，再按累计权重归一化。
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-05">
 <summary>查看思路提示与独立解答（卷三 · E02-05）</summary>
 
-- **思考切入点**：先从 $\mathbf S_0=\mathbf 0$ 与 $b_0=0$ 逐帧递推前三步的 $\mathbf S_t$ 和累计权重 $b_t$，再比较未归一化 $\mathbf S_t$ 与归一化 $\mathbf S_t/b_t$ 相对真值 $\vec x\vec x^H$ 的偏差。
+- **思考切入点**：先从 $\mathbf S_0=\mathbf 0$ 与 $b_0=0$ 逐帧递推前三步（$\ell=1,2,3$）的 $\mathbf S_\ell$ 和累计权重 $b_\ell$，再比较未归一化 $\mathbf S_\ell$ 与归一化 $\mathbf S_\ell/b_\ell$ 相对真值 $\vec x\vec x^H$ 的偏差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-05](../solutions/exercises/ch02.md#e02-05)
 </details>
 
@@ -668,7 +668,7 @@ r_m&=r-\vec u^\top\vec q_m
 
 #### E02-06：掩码很小，是否意味着没有数据？
 
-沿用 [E02-04](#e02-04) 的三帧 $[1,0]^\top$、$[0,1]^\top$、$[1,1]^\top$，把正比例缩放推广到跨数量级的未归一化软掩码：令帧权重为 $q_t=c\,[1,0,1]$，分别取 $c\in\{10^{-4},1,10^4\}$ 验证归一化加权二阶矩与无失真 MVDR 权重的不变性。进一步说明：当未归一化软掩码整体非常小（或非常大）时，直接累加为何容易产生数值误差？应如何区分“权重整体很小”与“全零空帧”？
+沿用 [E02-04](#e02-04) 的固定频点 $k$ 三帧快拍 $[1,0]^\top$、$[0,1]^\top$、$[1,1]^\top$，把正比例缩放推广到跨数量级的未归一化软掩码：令三帧权重为 $[q_1,q_2,q_3]=c\,[1,0,1]$（记 $q_\ell=q[k,\ell]$），分别取 $c\in\{10^{-4},1,10^4\}$ 验证归一化加权二阶矩与无失真 MVDR 权重的不变性。进一步说明：当未归一化软掩码整体非常小（或非常大）时，直接累加为何容易产生数值误差？应如何区分“权重整体很小”与“全零空帧”？
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-06">
 <summary>查看思路提示与独立解答（卷三 · E02-06）</summary>
@@ -681,12 +681,12 @@ r_m&=r-\vec u^\top\vec q_m
 
 #### E02-07：同一个遗忘因子，为什么换帧移后响应变慢？
 
-每次实际更新采用 $\mathbf S_t=\alpha\mathbf S_{t-1}+(1-\alpha)\mathbf Q_t$，$\mathbf Q_t$ 是当前快拍外积。固定 $\alpha=0.98$，比较更新间隔 $\Delta t_{\mathrm{upd}}=8\ \mathrm{ms}$ 和 $16\ \mathrm{ms}$ 时，旧状态的贡献衰减到初始值 $1/e$ 所需的时间常数 $\tau_{\mathrm{ema}}$。若希望两者都具有 $\tau_{\mathrm{ema}}=0.4\ \mathrm{s}$ 时间常数，应各取多大的 $\alpha$？
+固定频点 $k$，每次帧更新采用 $\mathbf S_\ell=\alpha\mathbf S_{\ell-1}+(1-\alpha)\mathbf Q_\ell$（$\ell$ 为帧下标，$\mathbf Q_\ell=\vec x[k,\ell]\vec x[k,\ell]^H$）。取 $\alpha=0.98$，比较更新间隔 $\Delta t_{\mathrm{upd}}=8\ \mathrm{ms}$ 与 $16\ \mathrm{ms}$ 时，旧状态衰减至 $1/e$ 的时间常数 $\tau_{\mathrm{ema}}$；若要求两者均有 $\tau_{\mathrm{ema}}=0.4\ \mathrm{s}$，各需取多大的 $\alpha$？
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-07">
 <summary>查看思路提示与独立解答（卷三 · E02-07）</summary>
 
-- **思考切入点**：先令离散衰减 $\alpha^n=1/e$ 写出物理时间常数 $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$，再分别代入两种帧移反解所需遗忘因子 $\alpha$。
+- **思考切入点**：先令离散衰减 $\alpha^{\Delta\ell}=1/e$ 关联物理时长 $\Delta\ell\,\Delta t_{\mathrm{upd}}$ 写出时间常数 $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$，再分别代入两种帧移反解所需遗忘因子 $\alpha$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-07](../solutions/exercises/ch02.md#e02-07)
 </details>
 
@@ -712,7 +712,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-09">
 <summary>查看思路提示与独立解答（卷三 · E02-09）</summary>
 
-- **思考切入点**：先明确坐标与傅里叶符号下的导向矢量 $\vec a(\theta)$，再由空间协方差或阵因子积分计算指标。
+- **思考切入点**：先算出声源到三麦的精确距离 $r_m$ 并对比球面波幅度比 $r/r_m$ 与相对平面波的相位差，特别关注端射 $90^\circ$ 时相位误差为零但幅度差最大的现象。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-09](../solutions/exercises/ch02.md#e02-09)
 </details>
 
@@ -720,7 +720,7 @@ r_m&=r-\vec u^\top\vec q_m
 
 #### E02-10：球面平均与水平圆周平均为何得到不同 DI？
 
-取 4 元半波长均匀线阵，正横指向，等权 $w_m=1/4$。令 $u$ 为入射方向在阵列轴上的方向余弦，归一化响应为 $B(u)=\tfrac14\sum_{m=0}^{3}e^{\mathrm{j}\pi mu}$，目标响应 $B(0)=1$。请分别计算三维球面各向同性声场与二维水平圆周各向同性声场下的平均功率响应与指向性指数（DI），与 $\mathrm{WNG}_{\mathrm{dB}}$ 对照，并解释两者数值不同的几何原因。
+取 4 元半波长均匀线阵，正横指向，等权 $w_m=1/4$。令 $u$ 为入射方向在阵列轴上的方向余弦，归一化响应为 $B(u)=\tfrac14\sum_{i=0}^{3}e^{\mathrm{j}\pi iu}$（采用 0 起点求和索引 $i=m-1$），目标响应 $B(0)=1$。请分别计算三维球面各向同性声场与二维水平圆周各向同性声场下的平均功率响应与指向性指数（DI），与 $\mathrm{WNG}_{\mathrm{dB}}$ 对照，并解释两者数值不同的几何原因。
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-10">
 <summary>查看思路提示与独立解答（卷三 · E02-10）</summary>
@@ -738,7 +738,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-11">
 <summary>查看思路提示与独立解答（卷三 · E02-11）</summary>
 
-- **思考切入点**：先写出球面波幅相传播或室内直达与混响能量比定义，再按给定几何与 $T_{60}$ 代入判界。
+- **思考切入点**：把直达能量与反射尾总能量比值（DRR）和晚期尾音衰减斜率（Schroeder 曲线决定的 $T_{60}$）分开核算，观察调大 DRR 如何只平移初始落差而不改尾音斜率。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-11](../solutions/exercises/ch02.md#e02-11)
 </details>
 
@@ -751,7 +751,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-12">
 <summary>查看思路提示与独立解答（卷三 · E02-12）</summary>
 
-- **思考切入点**：先对照短时傅里叶域逐点相乘的循环卷积本质，再检查补零长度与分析—合成窗重叠关系。
+- **思考切入点**：先逐点相乘得到加窗帧并手算 $4$ 点 DFT 单边复谱（核查直流与奈奎斯特项为纯实数），再验证帧移 $H=2$ 下相邻窗平方和与 WOLA 重构。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-12](../solutions/exercises/ch02.md#e02-12)
 </details>
 
@@ -788,7 +788,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-14">
 <summary>查看思路提示与独立解答（卷三 · E02-14）</summary>
 
-- **思考切入点**：先对照短时傅里叶域逐点相乘的循环卷积本质，再检查补零长度与分析—合成窗重叠关系。
+- **思考切入点**：分别核算完整 $6$ 点线性卷积、每帧 $4$ 点 DFT 相乘引发的循环卷绕误差，以及补零至 $8$ 点虽消除卷绕却因截窗丢弃跨帧拖尾而留下的 WOLA 偏差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-14](../solutions/exercises/ch02.md#e02-14)
 </details>
 
@@ -808,7 +808,7 @@ v_2&=-\frac{s}{2}+\frac{\xi_1}{2}-\frac{\xi_2}{\sqrt{2}}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-15">
 <summary>查看思路提示与独立解答（卷三 · E02-15）</summary>
 
-- **思考切入点**：先明确坐标与傅里叶符号下的导向矢量 $\vec a(\theta)$，再由空间协方差或阵因子积分计算指标。
+- **思考切入点**：利用 $s,\xi_1,\xi_2$ 零均值独立单位方差直接展开 $\mathbf R_{vv}=\mathbb{E}[\vec v\vec v^H]$ 与互相关项 $\mathbb{E}[s\vec v^H]$，再代入 $\mathbf R_{xx}=\vec a\vec a^H\mathbb{E}[s^2]+\vec a\mathbb{E}[s\vec v^H]+\mathbb{E}[\vec v s]\vec a^H+\mathbf R_{vv}$ 观察交叉项如何抵消秩一源分量。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-15](../solutions/exercises/ch02.md#e02-15)
 </details>
 
@@ -869,7 +869,7 @@ E02-12 检查了单帧 DC 与 Nyquist 必须为实数。本题让每一帧的实
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-18">
 <summary>查看思路提示与独立解答（卷三 · E02-18）</summary>
 
-- **思考切入点**：先对照短时傅里叶域逐点相乘的循环卷积本质，再检查补零长度与分析—合成窗重叠关系。
+- **思考切入点**：先把三帧局部时域序列按起点 $-2,0,2$ 对齐到全局下标 $0..3$ 标出冲突样本，再用式(2-9) WOLA 合成 $\widehat x$ 并重新分析得一致谱 $P(Y)$，最后核验原谱能量与投影及残差的勾股关系。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-18](../solutions/exercises/ch02.md#e02-18)
 </details>
 
@@ -886,7 +886,7 @@ E02-12 检查了单帧 DC 与 Nyquist 必须为实数。本题让每一帧的实
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch02.md#e02-19">
 <summary>查看思路提示与独立解答（卷三 · E02-19）</summary>
 
-- **思考切入点**：先写出球面波幅相传播或室内直达与混响能量比定义，再按给定几何与 $T_{60}$ 代入判界。
+- **思考切入点**：分别对照三维球面相干 $\operatorname{sinc}(2d/\lambda)$ 与二维柱面相干 $J_0(\kappa d)$ 的首个零点，再将三维端射超指向权重代入两种相干矩阵计算 $\vec w^H\mathbf\Gamma\vec w$ 与 DI 落差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch02.md#e02-19](../solutions/exercises/ch02.md#e02-19)
 </details>
 

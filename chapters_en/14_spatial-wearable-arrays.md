@@ -561,7 +561,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-06">
 <summary>Hint and Full Solution (Vol. 3 · E14-06)</summary>
 
-- **Starting hint**: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.
+- **Starting hint**: Run one alternating phase-projection step from zero phase on Eq. (14-19) to verify exact magnitude matching, then track objective monotonicity and weighted magnitude MSE over 25 iterations on the $4\ \mathrm{kHz}$ 4-mic ring ($Q=12$).
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-06](../solutions_en/exercises/ch14.md#e14-06)
 </details>
 
@@ -574,7 +574,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-07">
 <summary>Hint and Full Solution (Vol. 3 · E14-07)</summary>
 
-- **Starting hint**: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.
+- **Starting hint**: Substitute $\mathbf W_\Omega=\operatorname{diag}(1,4,1)$ into the weighted Tikhonov BSM-LS solution for Eq. (14-19), and compare $\vec w$, white-noise norm $\|\vec w\|_2^2$, and frontal $|\hat p_2|$ at $\varepsilon=0$ versus $\varepsilon=2.0$.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-07](../solutions_en/exercises/ch14.md#e14-07)
 </details>
 
@@ -587,7 +587,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-08">
 <summary>Hint and Full Solution (Vol. 3 · E14-08)</summary>
 
-- **Starting hint**: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.
+- **Starting hint**: Plug $\gamma_{\mathrm{in}}=0.2$ into Eqs. (14-21)–(14-22) to check pure BMVDR coherence collapse at $\beta=0$, then solve $\mathrm{IC}_{\mathrm{out}}(\beta)\le 0.5$ for $\beta_{\min}$ and evaluate the retained monaural SNR gain.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-08](../solutions_en/exercises/ch14.md#e14-08)
 </details>
 
@@ -600,7 +600,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-09">
 <summary>Hint and Full Solution (Vol. 3 · E14-09)</summary>
 
-- **Starting hint**: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.
+- **Starting hint**: Evaluate the Corcos exponential decay $\exp(-2\pi f\alpha_{\mathrm{long}}d/U_c)$ alongside the diffuse acoustic field $\operatorname{sinc}(2fd/c)$ at all five frequencies using $d=1.5\ \mathrm{cm}$, $U_c=3.0\ \mathrm{m/s}$, and $c=343\ \mathrm{m/s}$.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-09](../solutions_en/exercises/ch14.md#e14-09)
 </details>
 
@@ -613,7 +613,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-10">
 <summary>Hint and Full Solution (Vol. 3 · E14-10)</summary>
 
-- **Starting hint**: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.
+- **Starting hint**: Plug $\vec h=[1,H_{\mathrm{occ}}]^\top$ and diagonal $\mathbf R_{nn}$ into Eqs. (14-24)–(14-25) for both frequencies to find the Wiener gain, $\vec g_{\mathrm{MMSE}}$, and $\mathrm{MSE}_{\mathrm{MMSE}}$, then contrast with the $1/H_{\mathrm{occ}}^2$ noise inflation of naive in-ear inversion at $4000\ \mathrm{Hz}$.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-10](../solutions_en/exercises/ch14.md#e14-10)
 </details>
 
@@ -626,7 +626,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-11">
 <summary>Hint and Full Solution (Vol. 3 · E14-11)</summary>
 
-- **Starting hint**: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.
+- **Starting hint**: Form the equal-gain sum $1+e^{-\mathrm{j}2\pi f\tau_{\mathrm{proc}}}$, set $2\pi f\tau_{\mathrm{proc}}=(2k+1)\pi$ to list all notches in $[0,4500]\ \mathrm{Hz}$, and solve $2\pi f\tau_{\max}\le\pi/6$ at $f=2000\ \mathrm{Hz}$ for $\tau_{\max}$.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-11](../solutions_en/exercises/ch14.md#e14-11)
 </details>
 
@@ -639,7 +639,7 @@ Generation parameters and checksums for every file are in the [audio parameter a
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-12">
 <summary>Hint and Full Solution (Vol. 3 · E14-12)</summary>
 
-- **Starting hint**: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.
+- **Starting hint**: For uplink WOLA, compute $N/f_s$, $H/f_s$, $N/2+1$ bins, and $8$-byte `complex64` storage for $3\times 3$ covariances per bin; for the $96\ \mathrm{kHz}$ FIR, compute $1/f_s$ and $16\times f_s$ MAC/s.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-12](../solutions_en/exercises/ch14.md#e14-12)
 </details>
 
@@ -667,7 +667,7 @@ A first-order decoder feeds loudspeaker $\ell$ with dipole weight $g_1 \ge 0$. (
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-14">
 <summary>Hint and Full Solution (Vol. 3 · E14-14)</summary>
 
-- **Starting hint**: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.
+- **Starting hint**: Use the 3-design first-, second-, and third-moment identities to eliminate source-direction dependence from $\sum_\ell d_\ell^2$ and $\vec r_E$, differentiate $\|\vec r_E(g_1)\|_2$ for optimal $g_1^\star$ at $D=2,3$, and compare rear power across Basic, $\max\text{-}r_E$, and in-phase modes.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-14](../solutions_en/exercises/ch14.md#e14-14)
 </details>
 
@@ -682,7 +682,7 @@ A first-order decoder feeds loudspeaker $\ell$ with dipole weight $g_1 \ge 0$. (
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-15">
 <summary>Hint and Full Solution (Vol. 3 · E14-15)</summary>
 
-- **Starting hint**: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.
+- **Starting hint**: Convert `[30, 45, 1.5]` via AES69-2022 spherical formulas and inspect Cartesian-default vs. $+y$ left-ear sign errors; then map yaw lag $\Delta\theta=\dot\theta_{\mathrm{yaw}}\tau_{\mathrm{lag}}$ to FOA chord error and compare lookahead lag against sudden-stop overshoot.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-15](../solutions_en/exercises/ch14.md#e14-15)
 </details>
 
@@ -708,7 +708,7 @@ Compare first-order FOA ($N_{\mathrm{sh}} = 1$, $4$ channels) against second-ord
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-16">
 <summary>Hint and Full Solution (Vol. 3 · E14-16)</summary>
 
-- **Starting hint**: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.
+- **Starting hint**: Convert $\kappa R$ to frequency via $f=c(\kappa R)/(2\pi R)$, verify $+20/+40\ \mathrm{dB/dec}$ unregularized low-frequency slopes for $l=1,2$, and compare regularized ($\varepsilon_{\mathrm{reg}}=0.05$) WNG and N3D noise amplification between $N_{\mathrm{sh}}=1$ and $N_{\mathrm{sh}}=2$.
 - **Full derivation and check**: See [solutions_en/exercises/ch14.md#e14-16](../solutions_en/exercises/ch14.md#e14-16)
 </details>
 

@@ -265,7 +265,7 @@ While $T_{60}$ measures tail length, **Direct-to-Reverberant Ratio (DRR)** compa
 
 $$d_c\approx 0.057\sqrt{\frac{Q_{\mathrm{dir}}\,V}{T_{60}}}\ \text{(m)}.\tag{2-4}$$
 
-Check a $5\ \mathrm{m}\times 4\ \mathrm{m}\times 2.8\ \mathrm{m}$ living room ($V=56\ \mathrm{m^3}$, $S=90.4\ \mathrm{m^2}$, $A=18\ \mathrm{m^2}$). Sabine gives $T_{60}\approx 0.50\ \mathrm{s}$ (Eyring $0.45\ \mathrm{s}$). An omnidirectional source ($Q_{\mathrm{dir}}=1$) hits **$d_c\approx 0.60\ \mathrm{m}$**, and a directional talker ($Q_{\mathrm{dir}}=4$) reaches **$1.20\ \mathrm{m}$**. At 3 meters, reverberation outweighs direct sound severalfold. Because $T_{60}$ and DRR vary independently, stepping closer raises DRR by $6\ \mathrm{dB}$ and sounds much drier at the exact same $T_{60}$ (listen in [E02-11](#e02-11)).
+Check a $5\ \mathrm{m}\times 4\ \mathrm{m}\times 2.8\ \mathrm{m}$ living room ($V=56\ \mathrm{m^3}$, $S=90.4\ \mathrm{m^2}$, $A=18\ \mathrm{m^2}$). Sabine gives $T_{60}\approx 0.50\ \mathrm{s}$ (Eyring $0.45\ \mathrm{s}$). An omnidirectional source ($Q_{\mathrm{dir}}=1$) hits **$d_c\approx 0.60\ \mathrm{m}$**, and a directional talker ($Q_{\mathrm{dir}}=4$) reaches **$1.20\ \mathrm{m}$**. At 3 meters, reverberation outweighs direct sound severalfold. Because $T_{60}$ and DRR vary independently, stepping closer raises DRR by $6\ \mathrm{dB}$ and sounds much drier at the exact same $T_{60}$ (see the numerical DRR/$T_{60}$ comparison across three configurations in [E02-11](#e02-11)).
 
 Diffuse-field theory also has a low-frequency floor—the **Schroeder frequency** $f_{\mathrm{Sch}}\approx 2000\sqrt{T_{60}/V}\ \mathrm{(Hz)}$ ([Schroeder, JASA 1996](https://doi.org/10.1121/1.414868)). Our $56\ \mathrm{m^3}$ room gives $f_{\mathrm{Sch}}\approx 189\ \mathrm{Hz}$ (car cabins reach $300\text{--}500\ \mathrm{Hz}$). Below $f_{\mathrm{Sch}}$, discrete room standing waves dominate.
 
@@ -592,7 +592,7 @@ On a $1\ \mathrm{s}$, $8\ \mathrm{kHz}$ signal with $256$-sample window and $64$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-01">
 <summary>Hint and Full Solution (Vol. 3 · E02-01)</summary>
 
-- **Starting hint**: Recall that bin-wise STFT multiplication corresponds to circular convolution, then check zero-padding length and analysis–synthesis window overlap.
+- **Starting hint**: Compute frame counts without endpoint padding vs. with half-window ($N_w/2=128$) padding on both ends, then note that intra-frame zero-padding to $512$ interpolates bins without narrowing the window mainlobe.
 - **Full derivation and check**: See [solutions_en/exercises/ch02.md#e02-01](../solutions_en/exercises/ch02.md#e02-01)
 </details>
 
@@ -605,7 +605,7 @@ Each of two channels has power $2$, with Mic 1 leading Mic 2 by $30^\circ$. Cons
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-02">
 <summary>Hint and Full Solution (Vol. 3 · E02-02)</summary>
 
-- **Starting hint**: Lock the steering vector $\vec a(\theta)$ under the chapter sign convention first, then evaluate covariance or array-factor integrals.
+- **Starting hint**: Write the two-channel phasor $\vec x=\sqrt{2}[1,e^{-\mathrm{j}30^\circ}]^\top$ for Mic 1 leading Mic 2 by $30^\circ$, compute the zero-mean two-snapshot outer product and eigenvalues, and check how swapping channels conjugates the off-diagonal phase.
 - **Full derivation and check**: See [solutions_en/exercises/ch02.md#e02-02](../solutions_en/exercises/ch02.md#e02-02)
 </details>
 
@@ -618,7 +618,7 @@ Draw $1\ \mathrm{s}$ of $8\ \mathrm{kHz}$ zero-mean Gaussian samples (seed `2026
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-03">
 <summary>Hint and Full Solution (Vol. 3 · E02-03)</summary>
 
-- **Starting hint**: Recall that bin-wise STFT multiplication corresponds to circular convolution, then check zero-padding length and analysis–synthesis window overlap.
+- **Starting hint**: Check whether the periodic Hann window's zero endpoint $g[0]=0$ makes the WOLA denominator $D_g[0]$ vanish under `center=False` (violating NOLA), and see how half-window padding under `center=True` restores boundary coverage.
 - **Full derivation and check**: See [solutions_en/exercises/ch02.md#e02-03](../solutions_en/exercises/ch02.md#e02-03)
 </details>
 
@@ -626,7 +626,7 @@ Draw $1\ \mathrm{s}$ of $8\ \mathrm{kHz}$ zero-mean Gaussian samples (seed `2026
 
 #### E02-04: Does a Nonzero Mask Sum Guarantee an Invertible Covariance?
 
-Given three two-channel snapshots $[1,0]^\top$, $[0,1]^\top$, and $[1,1]^\top$, evaluate $\sum_t q_t\vec x_t\vec x_t^H/\sum_t q_t$ under masks $[1,0,1]$ vs. $[1,0,0]$. Check whether doubling the first mask to $[2,0,2]$ alters the result.
+At a fixed bin $k$, given three two-channel snapshots $[1,0]^\top$, $[0,1]^\top$, and $[1,1]^\top$, evaluate $\sum_\ell q_\ell\vec x_\ell\vec x_\ell^H/\sum_\ell q_\ell$ (with $\vec x_\ell=\vec x[k,\ell]$ and $q_\ell=q[k,\ell]$) under masks $[1,0,1]$ vs. $[1,0,0]$. Check whether doubling the first mask to $[2,0,2]$ alters the result.
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-04">
 <summary>Hint and Full Solution (Vol. 3 · E02-04)</summary>
@@ -639,12 +639,12 @@ Given three two-channel snapshots $[1,0]^\top$, $[0,1]^\top$, and $[1,1]^\top$, 
 
 #### E02-05: Why Is Recursive Covariance Biased Low at Startup?
 
-For constant snapshot $\vec x=[1,2]^\top$ initialized at $\mathbf S_0=\mathbf 0$ under $\mathbf S_t=0.5\mathbf S_{t-1}+0.5\vec x\vec x^H$, compute unnormalized $\mathbf S_t$, cumulative weight $b_t$, and normalized $\mathbf S_t/b_t$ across steps $t=1,2,3$.
+At a fixed bin $k$ with constant snapshot $\vec x=[1,2]^\top$ initialized at $\mathbf S_0=\mathbf 0$ under $\mathbf S_\ell=0.5\mathbf S_{\ell-1}+0.5\vec x\vec x^H$ (with STFT frame index $\ell$), compute unnormalized $\mathbf S_\ell$, cumulative weight $b_\ell$, and normalized $\mathbf S_\ell/b_\ell$ across frames $\ell=1,2,3$.
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-05">
 <summary>Hint and Full Solution (Vol. 3 · E02-05)</summary>
 
-- **Starting hint**: Iterate both $\mathbf S_t$ and cumulative weight $b_t$ from zero for $t=1,2,3$, then compare unnormalized $\mathbf S_t$ against normalized $\mathbf S_t/b_t$ relative to $\vec x\vec x^H$.
+- **Starting hint**: Iterate both $\mathbf S_\ell$ and cumulative weight $b_\ell$ from zero for $\ell=1,2,3$, then compare unnormalized $\mathbf S_\ell$ against normalized $\mathbf S_\ell/b_\ell$ relative to $\vec x\vec x^H$.
 - **Full derivation and check**: See [solutions_en/exercises/ch02.md#e02-05](../solutions_en/exercises/ch02.md#e02-05)
 </details>
 
@@ -652,7 +652,7 @@ For constant snapshot $\vec x=[1,2]^\top$ initialized at $\mathbf S_0=\mathbf 0$
 
 #### E02-06: Does a Tiny Mask Value Mean No Data Exists?
 
-Extending [E02-04](#e02-04) on snapshots $[1,0]^\top, [0,1]^\top, [1,1]^\top$ to unnormalized soft masks, test $q_t=c\,[1,0,1]$ for $c\in\{10^{-4},1,10^4\}$ on normalized $\hat{\mathbf R}$ and distortionless MVDR weights. Explain why direct accumulation risks numerical errors when masks are uniformly tiny or huge, and how to separate uniformly tiny positive weights from all-zero empty frames.
+Extending [E02-04](#e02-04) at fixed bin $k$ on snapshots $[1,0]^\top, [0,1]^\top, [1,1]^\top$ to unnormalized soft masks, test frame weights $[q_1,q_2,q_3]=c\,[1,0,1]$ (writing $q_\ell=q[k,\ell]$) for $c\in\{10^{-4},1,10^4\}$ on normalized $\hat{\mathbf R}$ and distortionless MVDR weights. Explain why direct accumulation risks numerical errors when masks are uniformly tiny or huge, and how to separate uniformly tiny positive weights from all-zero empty frames.
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-06">
 <summary>Hint and Full Solution (Vol. 3 · E02-06)</summary>
@@ -665,12 +665,12 @@ Extending [E02-04](#e02-04) on snapshots $[1,0]^\top, [0,1]^\top, [1,1]^\top$ to
 
 #### E02-07: Under the Same Forgetting Factor, Why Does Changing Hop Size Slow Tracking Down?
 
-Under $\mathbf S_t=\alpha\mathbf S_{t-1}+(1-\alpha)\mathbf Q_t$ at fixed $\alpha=0.98$, compare the $1/e$ time constant $\tau_{\mathrm{ema}}$ across update intervals $\Delta t_{\mathrm{upd}}=8\ \mathrm{ms}$ vs. $16\ \mathrm{ms}$. Then compute the $\alpha$ needed in each case to hold $\tau_{\mathrm{ema}}=0.4\ \mathrm{s}$.
+At a fixed bin $k$, under frame-indexed recursion $\mathbf S_\ell=\alpha\mathbf S_{\ell-1}+(1-\alpha)\mathbf Q_\ell$ (with snapshot outer product $\mathbf Q_\ell=\vec x[k,\ell]\vec x[k,\ell]^H$) at fixed $\alpha=0.98$, compare the $1/e$ time constant $\tau_{\mathrm{ema}}$ across update intervals $\Delta t_{\mathrm{upd}}=8\ \mathrm{ms}$ vs. $16\ \mathrm{ms}$. Then compute the $\alpha$ needed in each case to hold $\tau_{\mathrm{ema}}=0.4\ \mathrm{s}$.
 
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-07">
 <summary>Hint and Full Solution (Vol. 3 · E02-07)</summary>
 
-- **Starting hint**: Link discrete decay $\alpha^n = 1/e$ to physical elapsed time $n\Delta t_{\mathrm{upd}}$, then solve for $\tau_{\mathrm{ema}}$ and $\alpha$.
+- **Starting hint**: Link discrete decay $\alpha^{\Delta\ell} = 1/e$ to physical elapsed time $\Delta\ell\,\Delta t_{\mathrm{upd}}$, then solve for $\tau_{\mathrm{ema}}$ and $\alpha$.
 - **Full derivation and check**: See [solutions_en/exercises/ch02.md#e02-07](../solutions_en/exercises/ch02.md#e02-07)
 </details>
 
@@ -696,7 +696,7 @@ Three omnidirectional mics sit at $x=[-0.1,0,0.1]\ \mathrm{m}$ referenced to the
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-09">
 <summary>Hint and Full Solution (Vol. 3 · E02-09)</summary>
 
-- **Starting hint**: Lock the steering vector $\vec a(\theta)$ under the chapter sign convention first, then compare exact distances and $r_1/r_m$ amplitude ratios.
+- **Starting hint**: Compute exact source-to-mic distances $r_m$, then compare spherical amplitude ratios $r/r_m$ and phase deviations against plane-wave steering—especially at $90^\circ$ endfire where phase error vanishes while amplitude mismatch peaks.
 - **Full derivation and check**: See [solutions_en/exercises/ch02.md#e02-09](../solutions_en/exercises/ch02.md#e02-09)
 </details>
 

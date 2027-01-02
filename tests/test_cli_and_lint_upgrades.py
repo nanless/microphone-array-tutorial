@@ -58,15 +58,18 @@ class TestStyleLintUpgrades(unittest.TestCase):
     def test_layer1_audit_detects_leaks_and_ignores_fences_refs_and_url_targets(self):
         sample = (
             "## Chapter Demo\n\n"
-            "See `beamforming.py`, `mdf.c`, `webrtc_vad.h`, `MANIFEST.json`, `SOURCES.lock.json`, "
-            "`figure13_gcc_reverb.json`, `style_lint.py`, and `run_portable_ci.py`.\n\n"
+            "Legitimate teaching/upstream files `beamforming.py`, `mdf.c`, `mod_ssl.c`, "
+            "`webrtc_vad.h`, and `toy01_two_mic_delay.py` are allowed.\n"
+            "Internal harness leaks: `test_codes_aec.py`, `audit_links.py`, `check_room_assets.py`, "
+            "`MANIFEST.json`, `SOURCES.lock.json`, `figure13_gcc_reverb.json`, "
+            "`style_lint.py`, and `run_portable_ci.py`.\n\n"
             "Clean prose with a markdown link [Section Link](codes/chapters/ch02/core/spectral.py) "
             "must not trigger a leak on the hidden URL target.\n\n"
             "```python\n"
             "# Inside fenced code block: ignore style_lint.py and MANIFEST.json\n"
             "```\n\n"
             "### 参考文献\n"
-            "Reference mentions `ignored_ref.py` and `SOURCES.lock.json`.\n"
+            "Reference mentions `test_ignored_ref.py` and `SOURCES.lock.json`.\n"
         )
         findings = style_lint.audit_layer1_leaks(sample, "chapters/demo.md")
         by_rule: dict[str, list[str]] = {}
@@ -77,10 +80,11 @@ class TestStyleLintUpgrades(unittest.TestCase):
         self.assertEqual(len(by_rule.get("manifest_lock", [])), 2)
         self.assertEqual(len(by_rule.get("figure_json", [])), 1)
         self.assertEqual(len(by_rule.get("code_filename", [])), 3)
-        # Ensure hidden link target, fenced code, and references were excluded
+        # Ensure allowed files, hidden link target, fenced code, and references were excluded
         joined = "\n".join(f.detail for f in findings)
-        self.assertNotIn("spectral.py", joined)
-        self.assertNotIn("ignored_ref.py", joined)
+        for exempt in ("beamforming.py", "mdf.c", "mod_ssl.c", "webrtc_vad.h", "toy01_two_mic_delay.py",
+                       "spectral.py", "test_ignored_ref.py"):
+            self.assertNotIn(exempt, joined)
 
     def test_max_no_fig_gap_stops_before_exercises(self):
         lines = ["## Chapter 1"]

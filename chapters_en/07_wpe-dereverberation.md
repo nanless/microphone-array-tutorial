@@ -14,7 +14,7 @@
 
 Take a call in a tiled bathroom or an empty conference room. Every word trails a hollow, muffled tail as sound bounces off the walls—**late reverberation**. Unlike acoustic echo cancellation (AEC) in [Chapter 6](06_aec.md), far-field dereverberation has no dry loudspeaker reference. It must infer the room tail from past microphone frames alone while protecting direct speech.
 
-By the end of this chapter, you will hear the real difference between reverberant smearing and over-dereverberated hollowness. You will master WPE's two core ideas—**prediction delay $\Delta$** and **inverse-variance weighting $1/\sigma^2[k,\ell]$**—and verify by hand why ordinary least squares misfires by $10\times$ on a two-frame tug-of-war. You will also build mono/multichannel offline WPE, causal online recursion, `nara_wpe` pipelines, and neural dereverberation trade-offs.
+By the end of this chapter, you will hear the real difference between reverberant smearing and over-dereverberated hollowness. You will master WPE's two core ideas—**prediction delay $\Delta$** and **inverse-variance weighting $1/\sigma^2_{k,\ell}$**—and verify by hand why ordinary least squares misfires by $10\times$ on a two-frame tug-of-war. You will also build mono/multichannel offline WPE, causal online recursion, `nara_wpe` pipelines, and neural dereverberation trade-offs.
 
 | Reading Track | Sections | Learning Goal for This Pass |
 |---|---|---|
@@ -49,19 +49,19 @@ Figure 149 anchors that listening contrast on the time axis. Panel (a) separates
 
 #### Minimal Terminology and Unified Notation
 
-Following the bookwide `N1–N10` symbol charter, STFT complex spectra use **`[k,\ell]`** (discrete bin $k\in\{0,\dots,F-1\}$ first, frame index $\ell$ second). Prediction frame lags use **$\tau$**. Early-speech time-varying spectral variance uses **$\sigma^2[k,\ell]$** (shortened to $\sigma_\ell^2$ at a fixed bin), freeing $\lambda$ for wavelength.
+Following the bookwide `N1–N10` symbol charter, STFT complex spectra use **`[k,\ell]`** (discrete bin $k\in\{0,\dots,F-1\}$ first, frame index $\ell$ second). Prediction frame lags use **$\tau$**. Early-speech time-varying spectral variance follows Rule N4 as **$\sigma^2_{k,\ell}$** (shortened to $\sigma_\ell^2$ at a fixed bin), freeing $\lambda$ for wavelength. Note that `nara_wpe`, the advanced deep-dive handbook, and parts of the early WPE literature and figures (Figures 23, 99, and 100) write this same time-varying spectral variance as $\lambda_{k,\ell}$ (shortened to $\lambda_\ell$ or $\lambda$); the two notations are completely equivalent.
 
 | Symbol or Term | Meaning in This Chapter |
 |---|---|
 | $X[k,\ell],E[k,\ell]$ | Observed reverberant spectrum and residual spectrum (early-speech estimate) |
 | $k,\ell,\tau$ | Discrete STFT frequency bin, frame index, and prediction lag ($\tau=\Delta,\dots,\Delta+K-1$) |
 | $\Delta,K$ | Prediction delay (also called guard delay, in frames) and prediction order (tap count) |
-| $\sigma^2[k,\ell],\sigma^2_{\min}$ | Time-varying early-speech power variance (single-bin shorthand $\sigma_\ell^2$) and power floor |
+| $\sigma^2_{k,\ell},\sigma^2_{\min}$ | Time-varying early-speech power variance (Rule N4; single-bin shorthand $\sigma_\ell^2$, equivalent to $\lambda_{k,\ell}$ in `nara_wpe` and early literature) and power floor |
 | $G[k,\tau],\vec g,\mathbf G$ | Linear prediction filter weights ($K\times 1$ mono, $MK\times M$ multichannel) |
 | $\mathbf R,\vec r,\mathbf P,\vec q_\ell$ | Inverse-variance-weighted correlation statistics and $D=MK$-dimensional lag-major history vector |
 | $\alpha,\mathbf\Psi_\ell,\varepsilon,\alpha_{\mathrm{dl}}$ | Online forgetting factor, RLS inverse correlation matrix, absolute loading, and relative loading (Rule N6) |
 
-Coming from Chapter 6 (AEC), keep three shifts in mind: $X[k,\ell]$ is a blind reverberant mic spectrum, time-varying variance is $\sigma^2[k,\ell]$, and the RLS inverse matrix is $\mathbf\Psi_\ell$. Figures 23, 99, and 100 keep literature symbols $t$ and $\lambda$, mapping one-to-one onto $\ell$ and $\sigma^2$.
+Coming from Chapter 6 (AEC), keep three shifts in mind: $X[k,\ell]$ is a blind reverberant mic spectrum, time-varying variance is $\sigma^2_{k,\ell}$, and the RLS inverse matrix is $\mathbf\Psi_\ell$. `nara_wpe`, the advanced handbook, and Figures 23, 99, and 100 keep literature frame index $t$ and variance $\lambda_{k,\ell}$ ($\lambda_\ell$ or $\lambda$), mapping one-to-one onto $\ell$ and $\sigma^2_{k,\ell}$.
 
 #### Four Dereverberation Routes and Selection Map
 
@@ -128,9 +128,9 @@ Figure 23 (where axis $t$ matches text index $\ell$) compares discrete frame ind
 
 ### 7.2 Offline WPE: Inverse-Variance Weighting and Alternating Optimization
 
-#### Crossing the Second Gate: Why Multiply by $1/\sigma^2[k,\ell]$?
+#### Crossing the Second Gate: Why Multiply by $1/\sigma^2_{k,\ell}$?
 
-After prediction delay $\Delta$, we reach WPE's second—and sharpest—core insight: **why not fit the reverberation filter with plain ordinary least squares (OLS) instead of weighting every frame by $1/\sigma^2[k,\ell]$?**
+After prediction delay $\Delta$, we reach WPE's second—and sharpest—core insight: **why not fit the reverberation filter with plain ordinary least squares (OLS) instead of weighting every frame by $1/\sigma^2_{k,\ell}$?**
 
 Before writing a likelihood, run a dramatic **two-frame tug-of-war (Worked Example 7-2)**. Suppose the true room decay tap is $g_{\mathrm{true}}=0.5$, and both frames feed the exact same historical regressor $u_1=u_2=1.0$ into the predictor (true tail $g_{\mathrm{true}}u=0.5$):
 
@@ -159,7 +159,7 @@ Now let **unweighted OLS** and **inverse-variance WPE** estimate $\hat g$ side b
 
 ![Figure 206: Two-frame tug-of-war contrasting unweighted OLS hijacked by a vowel against WPE inverse-variance weighting](../figures_en/fig206_wpe_ols_vs_irls_seesaw.png)
 
-Figure 206 visualizes this mechanism across three panels. In panel (a), equal-weight OLS tips under the loud vowel to $\hat g=5.25$. In panel (b), dividing by $\sigma^2[k,\ell]$ hands control back to the quiet tail frame. Panel (c) captures the $10\,000\times$ weight flip in bar form. In short, **$1/\sigma^2[k,\ell]$ acts as an automatic stethoscope: it tunes out loud vowels to protect direct speech, then listens closely during pauses to lock onto the room decay.**
+Figure 206 visualizes this mechanism across three panels. In panel (a), equal-weight OLS tips under the loud vowel to $\hat g=5.25$. In panel (b), dividing by $\sigma^2_{k,\ell}$ hands control back to the quiet tail frame. Panel (c) captures the $10\,000\times$ weight flip in bar form. In short, **$1/\sigma^2_{k,\ell}$ acts as an automatic stethoscope: it tunes out loud vowels to protect direct speech, then listens closely during pauses to lock onto the room decay.**
 
 #### From Probabilistic Model to Weighted Normal Equations
 
@@ -529,7 +529,7 @@ Use Figure 208(a) and (b) to compare how each paradigm works and where it shines
 2. **Paradigm 2 · Direct complex spectral mapping (e.g., TF-GridNet)**: Multichannel real and imaginary STFT parts stack as input to alternating cross-frequency, cross-time, and full-band attention blocks that directly predict clean complex spectra (architecture detailed in [Chapter 8 §8.6](08_speech-separation.md#sec-8-6)). Objective scores are high and denoising runs jointly, though unseen rooms can trigger slight consonant oversmoothing and higher compute.
 3. **Paradigm 3 · Neural-assisted WPE (DNN-WPE)**: Combines neural priors with linear physics cleanly. A neural network predicts only a channel-shared real mask $m_{\mathrm{DNN}}[k,\ell]\in[0,1]$ or variance, while **linear filtering stays inside closed-form Eq. (7-14)** ([Kinoshita et al., Interspeech 2017](https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf)):
 
-    $$\hat\sigma^2[k,\ell]=\max\!\left\{\frac{1}{M}\sum_{m=1}^{M}
+    $$\hat\sigma^2_{k,\ell}=\max\!\left\{\frac{1}{M}\sum_{m=1}^{M}
     \bigl|m_{\mathrm{DNN}}[k,\ell]\,X_m[k,\ell]\bigr|^2,\;
     \sigma_{\min}^2\right\}.\tag{7-22}$$
 
@@ -588,7 +588,7 @@ In Figure 70 (axis $t$ marks capture frames), panel (a) shows uniform delays col
 
 #### Units of Late Spectral Variance: Power Decays Twice as Fast as Amplitude
 
-Unlike WPE's early-speech variance $\sigma^2[k,\ell]$, spectral-variance suppressors estimate **diffuse late reverberation power** $\sigma_r^2[k,\ell]$. Polack's room model (1988) writes the late RIR as exponentially damped white noise $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$, where amplitude damping is $\gamma_{\mathrm d}=3\ln(10)/T_{60}\ (\mathrm{s}^{-1})$.
+Unlike WPE's early-speech variance $\sigma^2_{k,\ell}$, spectral-variance suppressors estimate **diffuse late reverberation power** $\sigma_r^2[k,\ell]$. Polack's room model (1988) writes the late RIR as exponentially damped white noise $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$, where amplitude damping is $\gamma_{\mathrm d}=3\ln(10)/T_{60}\ (\mathrm{s}^{-1})$.
 
 Over $T_{60}$ ($60\ \mathrm{dB}$ drop), amplitude shrinks by $10^{-3}$ while power shrinks by $10^{-6}$, so **power decay rate $2\gamma_{\mathrm d}$ is always double the amplitude decay rate** ([Habets et al., *IEEE SPL*, 2009](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf)):
 
@@ -1097,7 +1097,7 @@ This exercise has two parts (`E07-21` in the [Chapter 7 experiment runner](../co
 - **Full derivation and check**: See [solutions_en/exercises/ch07.md#e07-21](../solutions_en/exercises/ch07.md#e07-21)
 </details>
 
-> **End-of-Chapter Handoff**: This chapter stripped late room reverberation blindly using prediction delay $\Delta$ and inverse-variance weighting $1/\sigma^2[k,\ell]$, establishing the `AEC → WPE → BF → RES/NLP` cascade order and the DNN-WPE backbone. Once late tails are cleared, a single beamformer or dereverberator still cannot untangle multiple people speaking simultaneously. [Chapter 8: Speech Separation](08_speech-separation.md) next introduces non-Gaussian independent component analysis, spatial clustering, and neural separation to isolate overlapping talkers into distinct tracks.
+> **End-of-Chapter Handoff**: This chapter stripped late room reverberation blindly using prediction delay $\Delta$ and inverse-variance weighting $1/\sigma^2_{k,\ell}$, establishing the `AEC → WPE → BF → RES/NLP` cascade order and the DNN-WPE backbone. Once late tails are cleared, a single beamformer or dereverberator still cannot untangle multiple people speaking simultaneously. [Chapter 8: Speech Separation](08_speech-separation.md) next introduces non-Gaussian independent component analysis, spatial clustering, and neural separation to isolate overlapping talkers into distinct tracks.
 
 ---
 

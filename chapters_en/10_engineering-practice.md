@@ -379,15 +379,11 @@ Raw `Q1.15` squaring suffers a severe underflow cliff for PSDs and SCMs. Under r
 
 For edge neural models, $4\times$ smaller `INT8` static quantization can hurt SI-SDR across wide spectral dynamic ranges and only speeds up execution if hardware provides native `INT8` dot-product instructions. Audio front ends usually pair **per-channel symmetric weight quantization, quantization-aware training (QAT), and `W8A16` mixed precision** on input/output spectral layers and recurrent gates ([ONNX Runtime quantization guide](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)).
 
-<details class="tutorial-details">
-<summary>[★★ Advanced] Expand: Q1.15 Wide-Accumulator Multiply-Add and Saturation Rules (Links to E10-05)</summary>
-
-Taking an inner product of `Q1.15` codes $X_i,H_i\in[-32768,32767]$ produces `Q2.30` products $X_iH_i$. Accumulate losslessly in a 64-bit register and shift right by 15 bits once at the end with round-to-nearest-even and 16-bit saturation (worked in [E10-05](#e10-05)):
+**`Q1.15` wide-accumulator multiply-add and saturation rules** `[★★ Advanced]` (worked in [E10-05](#e10-05)): taking an inner product of `Q1.15` codes $X_i,H_i\in[-32768,32767]$ produces `Q2.30` products $X_iH_i$, which must accumulate losslessly in a 64-bit register and shift right by 15 bits once at the end with round-to-nearest-even and 16-bit saturation:
 
 $$A=\sum_i X_i H_i,\qquad y_{\mathrm{real}}=A/2^{30},\qquad Y=\operatorname{sat}_{16}\!\bigl(\operatorname{rne}(A/2^{15})\bigr).\tag{10-17}$$
 
 Rounding every term early crushes small signals to zero, while a 32-bit accumulator wraps sign on just two $(-32768)^2=2^{30}$ terms. Truncating libraries like CMSIS-DSP differ from round-to-even by at most $1\ \mathrm{LSB}$.
-</details>
 
 <a name="sec-10-4-2"></a>
 

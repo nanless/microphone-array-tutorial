@@ -548,7 +548,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-01">
 <summary>查看思路提示与独立解答（卷三 · E16-01）</summary>
 
-- **思考切入点**：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。
+- **思考切入点**：先比较完整线性卷积长度 $L_x+L_h-1=3$ 与 $N=2$ 点循环卷积的尾部回卷重叠，再对比补零至 $N=3$ 后频域相乘逆变换的结果。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-01](../solutions/exercises/ch16.md#e16-01)
 </details>
 
@@ -561,7 +561,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-02">
 <summary>查看思路提示与独立解答（卷三 · E16-02）</summary>
 
-- **思考切入点**：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。
+- **思考切入点**：先算出两快拍的样本均值 $\bar{\vec x}$，再对照秩一差项 $\hat{\mathbf R}-\hat{\mathbf C}_2=\bar{\vec x}\bar{\vec x}^H$ 理解中心化为何把 $L$ 帧样本协方差的秩上界压低至 $L-1$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-02](../solutions/exercises/ch16.md#e16-02)
 </details>
 
@@ -579,7 +579,7 @@ $$\mathbf{A}=\begin{bmatrix}1&1\\2&2\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-03">
 <summary>查看思路提示与独立解答（卷三 · E16-03）</summary>
 
-- **思考切入点**：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。
+- **思考切入点**：先找出系数矩阵 $\mathbf A$ 的一维右零空间方向 $[1,-1]^\top$ 写出全部复通解，再选出与该零空间正交的最小二范数特解并核对有效秩。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-03](../solutions/exercises/ch16.md#e16-03)
 </details>
 
@@ -592,7 +592,7 @@ $$\mathbf{A}=\begin{bmatrix}1&1\\2&2\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-04">
 <summary>查看思路提示与独立解答（卷三 · E16-04）</summary>
 
-- **思考切入点**：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。
+- **思考切入点**：用白化阵 $\mathbf W=\mathbf R_{nn}^{-1/2}$ 同步左乘噪声向量与导向矢量 $\vec a$，再把这一多通道矩阵线性变换与标量互功率谱的 PHAT 逐频相位归一化作对比。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-04](../solutions/exercises/ch16.md#e16-04)
 </details>
 
@@ -611,7 +611,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-05">
 <summary>查看思路提示与独立解答（卷三 · E16-05）</summary>
 
-- **思考切入点**：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。
+- **思考切入点**：先写出奇异阵 $\mathbf R$ 的零空间方向 $[1,0]^\top$，再逐一对比直接约束极小解、机械代换 Moore–Penrose 伪逆 $\mathbf R^+$ 以及正对角加载 $(\mathbf R+\varepsilon\mathbf I)^{-1}$ 在 $\varepsilon\to 0^+$ 时的极限。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-05](../solutions/exercises/ch16.md#e16-05)
 </details>
 
@@ -624,7 +624,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-06">
 <summary>查看思路提示与独立解答（卷三 · E16-06）</summary>
 
-- **思考切入点**：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。
+- **思考切入点**：按式(16-1)把 $k\ge 4$ 折叠映射为负频率，再对照实信号单边 FFT 中直流/奈奎斯特频点与内部频点的不同帕塞瓦尔（Parseval）加权系数。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-06](../solutions/exercises/ch16.md#e16-06)
 </details>
 
@@ -637,7 +637,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-07">
 <summary>查看思路提示与独立解答（卷三 · E16-07）</summary>
 
-- **思考切入点**：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。
+- **思考切入点**：每块新输入 $B=2$ 点须补零至 $N\ge B+L_h-1=3$ 做线性卷积，并把前一块多出的 $1$ 点卷积尾音叠加到下一块开头，对照不补零直接拼接丢失的边界样本。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-07](../solutions/exercises/ch16.md#e16-07)
 </details>
 
@@ -650,7 +650,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-08">
 <summary>查看思路提示与独立解答（卷三 · E16-08）</summary>
 
-- **思考切入点**：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。
+- **思考切入点**：直接写出对角阵 $\mathbf M_\mu=\mathbf R_{ss}+\mu\mathbf R_{nn}$ 的对角元，留意奇异噪声情形下第 1 通道噪声功率恒为零，观察 $\mu\to\infty$ 时权重是否退化归零。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-08](../solutions/exercises/ch16.md#e16-08)
 </details>
 
@@ -663,7 +663,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-09">
 <summary>查看思路提示与独立解答（卷三 · E16-09）</summary>
 
-- **思考切入点**：先核对采样率、FFT 点数与频点索引映射，再比较线性卷积长度与循环卷积的边界重叠。
+- **思考切入点**：把协方差从 $\mathbf R$ 整体放大至 $10\mathbf R$ 后，对比固定绝对加载 $\varepsilon$ 与按迹比例缩放的相对加载 $\alpha_{\mathrm{dl}}\operatorname{tr}(\mathbf R)/M$ 在加载占比、MVDR 权重及条件数上的不同变化。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-09](../solutions/exercises/ch16.md#e16-09)
 </details>
 
@@ -676,7 +676,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-10">
 <summary>查看思路提示与独立解答（卷三 · E16-10）</summary>
 
-- **思考切入点**：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。
+- **思考切入点**：直接计算 $\mathbf A^H\mathbf A$ 与 $\mathbf A^\top\mathbf A$ 的差异——留意 $[1,\mathrm j][1,\mathrm j]^\top=0$ 会令误用实转置的正规方程分母归零，并验算 $\mathbf A^H\hat{\vec r}=0$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-10](../solutions/exercises/ch16.md#e16-10)
 </details>
 
@@ -689,7 +689,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-11">
 <summary>查看思路提示与独立解答（卷三 · E16-11）</summary>
 
-- **思考切入点**：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。
+- **思考切入点**：对比 `rcond` 在 $\sigma_2/\sigma_1=10^{-8}$ 两侧的阶跃硬截断，与岭正则在 $\delta=\sigma_2^2=10^{-16}$ 处把第二分量平滑压缩为 $1/2$ 的连续收缩行为。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-11](../solutions/exercises/ch16.md#e16-11)
 </details>
 
@@ -702,7 +702,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-12">
 <summary>查看思路提示与独立解答（卷三 · E16-12）</summary>
 
-- **思考切入点**：先回到「复相关漏共轭会把真正的延迟峰抵消吗」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：在真实延迟 $q=1$ 处直接展开 $1\cdot 1^*+\mathrm{j}\cdot\mathrm{j}^*$ 与漏共轭乘积 $1\cdot 1+\mathrm{j}\cdot\mathrm{j}$，观察虚部相乘变号如何把正相关的真实峰值抵消为零。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-12](../solutions/exercises/ch16.md#e16-12)
 </details>
 
@@ -715,7 +715,7 @@ $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-13">
 <summary>查看思路提示与独立解答（卷三 · E16-13）</summary>
 
-- **思考切入点**：先回到「eigh 返回有限特征值能证明输入是协方差吗」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先核查 `eigh` 按 `UPLO` 参数仅读取并镜像对称哪个三角块、同时丢弃对角元虚部，再把返回的特征对回代进未经修改的原矩阵 $\mathbf A$ 与 $\mathbf D$ 核算残差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-13](../solutions/exercises/ch16.md#e16-13)
 </details>
 
@@ -749,7 +749,7 @@ n_2[n]&=0.06e[n]\cos(2\pi\cdot 4000n/16000).
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch16.md#e16-14">
 <summary>查看思路提示与独立解答（卷三 · E16-14）</summary>
 
-- **思考切入点**：先写出矩阵的秩与零空间方向，再比较直接求逆、Moore–Penrose 伪逆与 $\varepsilon\to 0^+$ 正对角加载的极限。
+- **思考切入点**：按各通道噪声方差倒数赋权导出 $(4/5,1/5)$ 并核对加权正交条件 $\mathbf A^H\mathbf C^{-1}\hat{\vec r}=0$，再在稳态内窗 $\mathcal W$ 内对照 OLS、GLS 与反权音频的解析与 PCM16 均方误差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch16.md#e16-14](../solutions/exercises/ch16.md#e16-14)
 </details>
 

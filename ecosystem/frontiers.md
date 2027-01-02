@@ -8,7 +8,7 @@
 
 # 麦克风阵列活体生态年鉴：前沿动态、硬件 BOM、标准追踪与开源治理
 
-本年鉴属于全书 **Layer 4 易变生态层（半衰期约 3～18 个月）**，**不进入正式印刷分卷**，专门承接随年份快速演化的四大活体资产：（1）2024–2027 学术前沿与挑战赛赛历（CHiME-8 / 9 / 10、DCASE 2023–2026）；（2）典型硬件料号、七类终端预算与美元 BOM 参考表；（3）ITU-T / ETSI / 行业认证 2026 最新标准版次追踪；（4）主流开源工具链与本仓 129 个 Git 上游仓及 2 个归档源的长期维护契约。
+本年鉴属于全书 **Layer 4 易变生态层（半衰期约 3～18 个月）**，**不进入正式印刷分卷**，专门承接随年份快速演化的四大活体资产：（1）2021–2027 学术前沿与挑战赛赛历（覆盖 CHiME-8 / 9 / 10、DCASE 与 AEC Challenge，含 AEC 与 WASN 专题）；（2）典型硬件料号、七类终端预算与美元 BOM 参考表；（3）ITU-T / ETSI / 行业认证 2026 最新标准版次追踪；（4）主流开源工具链与本仓 129 个 Git 上游仓及 2 个归档源的长期维护契约。
 
 ---
 
@@ -38,7 +38,58 @@
 | **8. 扩散先验无监督盲分离** | 无需阵型与成对干净标签，借预训练单说话人扩散先验联合反推 RIR 与源像 | [ArrayDPS](https://proceedings.mlr.press/v267/xu25f.html)（ICML 2025） | 输出参考麦混响源像，要求已知源数、通道同步，400 步采样仅适离线研究 |
 | **9. 全双工与空间大模型前端** | 为离散音频词元模型提供干净、低失真且保留空间线索的波形输入 | [Moshi](https://kyutai.org/assets/pdfs/Moshi.pdf)（Mimi）、[Qwen2-Audio](https://qwenlm.github.io/blog/qwen2-audio/)、[EnCodec](https://arxiv.org/abs/2210.13438)、[DAC](https://arxiv.org/abs/2306.06546) | 免提全双工仍需数字播放参考做线性 AEC；谱形改动会改写离散词元，常配观测加回 |
 
-**神经网络前端泛化失配四类工程对策**：针对阵列物理失配、混响分布偏移与任务域失配，生产链路普遍组合：（1）多拓扑增广加少量目标整机微调；（2）解耦神经掩码预测与解析 MVDR/GSS 滤波；（3）置换对称结构（TAC）配随机丢通道正则；（4）上机标定与低置信度平滑回退至稳健解析波束。
+**神经网络前端泛化失配四类工程对策**：针对阵列物理失配、混响分布偏移与任务域失配，生产链路普遍组合：（1）多拓扑增广加少量目标整机微调；（2）解耦神经掩码预测与解析 MVDR/GSS 滤波；（3）置换对称结构（TAC）配随机丢通道正则；（4）上机标定与低置信度平滑回退至稳健解析波束。针对第 6 章的 AEC 与全双工打断实证谱系，见下方 [§1.3](#sec-aec-frontiers)；针对第 13 章的分布式无线阵列 WASN 前沿（含非迭代两趟树求解 `TI-dMWF`、`TI-DANSE+` 与 `F-DASF`），见下方 [§1.4](#sec-wasn-frontiers)。
+
+<a name="sec-aec-frontiers"></a>
+
+### 1.3 声学回声消除（AEC）与全双工打断实证前沿（2021–2026）
+
+自 2021 年微软发起四届 AEC Challenge 起，工业与学术评估已从单讲纯线性 ERLE 全面转向**真实终端非线性失真、强双讲自然度、自动主观打分 AECMOS 与下游 ASR / 全双工打断联合验收**。下两表汇总截至 2026-12-25 经实网核验的赛事基准与代表架构谱系。
+
+**表 1.3a：Microsoft AEC Challenge（2021–2023）、AECMOS 与全双工打断基准**
+
+| 基准 / 指标 | 权威文献与口径 | 数据与延迟约束 | 核心评测与代表结论 |
+|---|---|---|---|
+| **ICASSP 2021 AEC Challenge** | Sridhar 等（[`arXiv:2009.04972`](https://arxiv.org/abs/2009.04972)） | $16\ \mathrm{kHz}$，$>2500$ 台真实设备录音 + 合成集 | 实证单靠 ERLE / PESQ 与人类 P.808 MOS 相关性极低；冠军为 PercepNet-AEC |
+| **Interspeech 2021 AEC Challenge** | Cutler 等（*Proc. INTERSPEECH 2021*, pp. 4748–4752） | $16\ \mathrm{kHz}$，扩至 $>5000$ 台真实设备 | 强化复杂背景噪、强混响与跨终端泛化评估，沿用 P.808 主观听测 |
+| **ICASSP 2022 AEC Challenge** | Cutler 等（[`arXiv:2202.13290`](https://arxiv.org/abs/2202.13290)） | 升级至 $48\ \mathrm{kHz}$ 全频带，$>10000$ 台真实设备 | 纳入移动端强非线性与 **ASR WAcc**，按 P.808 MOS + AECMOS + WAcc 联合排名 |
+| **ICASSP 2023 AEC Challenge** | Cutler 等（[`arXiv:2309.12553`](https://arxiv.org/abs/2309.12553)，*IEEE OJSP*） | $48\ \mathrm{kHz}$，算法加缓冲总延迟 $\le 20\ \mathrm{ms}$ | 分 Track 1 通用与 Track 2 个性化（15～25 s 注册）；ByteAudio-18 双冠，DeepVQE-S 获 `0.821` |
+| **AECMOS** | Purin 等（[`arXiv:2110.03010`](https://arxiv.org/abs/2110.03010)，ICASSP 2022） | 无参考三路 `(lpb, mic, enh)` Conv+GRU 打分器 | 区分 Echo MOS 与 Other/Deg MOS；官方 ONNX 覆盖 $16\ \mathrm{kHz}$（513 频点）与 $48\ \mathrm{kHz}$（1537 频点） |
+| **Full-Duplex-Bench** | Lin 等（[`arXiv:2503.04721`](https://arxiv.org/abs/2503.04721)，ASRU 2025；v1.5 [`2507.23159`](https://arxiv.org/abs/2507.23159)） | 全双工语音大模型重叠对话与插话基准 | 量化停止延迟、抢话让权（Yield）与背书保持（Keep）分类准确率及重叠态语义保持 |
+
+**表 1.3b：2021–2026 神经与混合 AEC 代表架构谱系（全核验流式规格）**
+
+| 代表方法 | 文献与来源 | 核心技术机制 | 延迟、体量与实测算力口径 | 适用边界与注意 |
+|---|---|---|---|---|
+| **DTLN-aec** | Westhausen & Meyer（[`arXiv:2010.14337`](https://arxiv.org/abs/2010.14337)，ICASSP 2021；MIT [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec)） | STFT 幅度掩蔽 + 可学习时域 Conv1D 编码双级因果 LSTM | $16\ \mathrm{kHz}$ 32 ms 窗 / 8 ms 移；1.8M / 3.9M / 10.4M 参数；512 版单帧 0.97 ms（i5-6600K） | 开箱即用纯神经基线；缺显式延迟跟踪，大未知延迟下易退化 |
+| **PercepNet-AEC** | Valin 等（[`arXiv:2102.05245`](https://arxiv.org/abs/2102.05245)，ICASSP 2021 冠军） | 线性 AEC 前端 + ERB 临界带 Conv/GRU 后滤 + 基音梳状滤波 | 10 ms 帧移（算法延迟 $\le 40\ \mathrm{ms}$）；单核 x86 CPU 占约 4%～5.5%（均值约 5.2%） | 线性打底配感知临界带后滤，有效抑制逐频点音乐噪声 |
+| **NKF** | Yang & Jiang 等（[`arXiv:2207.11388`](https://arxiv.org/abs/2207.11388)；[`fjiang9/NKF-AEC`](https://github.com/fjiang9/NKF-AEC)）；综述 Seidel 等（[`arXiv:2501.16367`](https://arxiv.org/abs/2501.16367)，*IEEE SPM* 2025） | 逐频共享复数 GRU（KGNet，$L=4$，18 隐单元）隐式追踪协方差并直接输出复卡尔曼增益 | $16\ \mathrm{kHz}$ 64 ms 窗 / 16 ms 移；仅 **5.3K** 参数，单核 CPU **RTF = 0.09** | 路径突变与双讲重收敛兼顾；强非线性削波仍须级联轻量 RES |
+| **Meta-AF** | Casebeer 等，[`arXiv:2204.11942`](https://arxiv.org/abs/2204.11942)（*TASLP* 2023）；[`adobe-research/MetaAF`](https://github.com/adobe-research/MetaAF) | 保留线性 PBFDAF 物理结构，用 TBPTT 元学习跨频共享 fGRU 在线更新律 | 取决于底层 PBFDAF 块移（典型 8～16 ms）；轻量跨频优化器 | 统一覆盖 AEC / WPE / 波束形成，且支持无干净标签自监督训练 |
+| **Align-CRUSE** | Indenbom & Ristea 等（[`arXiv:2208.11308`](https://arxiv.org/abs/2208.11308)，ICASSP 2023） | 在轻量 CRUSE U-Net 内置交叉注意力软对齐，替代脆弱外部互相关延迟搜索 | $16\ \mathrm{kHz}$ 20 ms 窗 / 10 ms 移，总算法延迟 **20 ms** | 对未知大延迟与延迟抖动鲁棒，但内部无可查物理抽头 |
+| **DeepVQE / DeepVQE-S** | Indenbom 等（[`arXiv:2306.03177`](https://arxiv.org/abs/2306.03177)，Interspeech 2023） | 单网联合 AEC+NS+DR：Cross-Attention `AlignBlock`（支持至 1 s 滞后）+ $3\times 3$ 因果复数卷积掩码 CCM | 20 ms 延迟；Full 7.5M（3.66 ms/帧），**DeepVQE-S 仅 0.59M（0.14 ms/帧，RTF ≈ 0.014）** | 已部署于 Microsoft Teams，在 ICASSP 2023 盲测取得 `0.821` 综合分 |
+| **pAEC / E3Net** | Eskimez & Yoshioka 等（[`arXiv:2211.02773`](https://arxiv.org/abs/2211.02773)，ICASSP 2023） | 将冻结 128 维目标声纹（映射至 768 维）与远端参考共同注入 4 层因果 LSTM 联合去回声与旁人干扰 | 20 ms 窗 / 10 ms 移（延迟 $\le 20\ \mathrm{ms}$）；单模型免去 PSE+AEC 级联双倍缓冲 | 声纹低置信或未注册区须平滑回退常规 AEC，防误砍主讲人 |
+| **Align-ULCNet** | Shetu & Habets 等（[`arXiv:2410.13620`](https://arxiv.org/abs/2410.13620)，Fraunhofer IIS，CC BY 4.0） | 线性/卡尔曼前端 + 双分支编码 + 潜空间交叉注意力时间对齐（TA）+ 通道采样特征重排（C-SamFR） | 仅 **0.69M 参数 / 100 MMACs**；严格因果低延迟流式 | 混合版实测 EMOS Echo ≈ 4.60、Noise ≈ 4.77，适嵌入式端侧 |
+| **EchoFree** | X. Li 等（[`arXiv:2508.06271`](https://arxiv.org/abs/2508.06271)，2025） | 线性自适应前端 + Bark 感知频带轻量 U-Net 后滤 + 两阶段自监督特征蒸馏 | 仅 **278K 参数 / 30 MMACs**，严格因果端侧流式 | 以极小算力逼近轻型端侧 AECMOS 表现 |
+| **约束递归混合 VS-TF NLMS** | H. Zhang、M. Yu、D. Yu 等（[`arXiv:2610.09655`](https://arxiv.org/abs/2610.09655)，IWAENC 2026） | 多输出轻量网联合控制变步长/变转移因子 NLMS 与后置增强，用滤波输出上界约束稳定递归联训 | 仅 **约 253K 参数**，端到端流式混合架构 | 破解自适应滤波与神经网络递归联训易梯度爆炸发散的痛点 |
+
+**全双工语音大模型打断工程要点**：外放场景下，全双工语音大模型（如 [Moshi](https://arxiv.org/abs/2410.00037)、[Freeze-Omni](https://arxiv.org/abs/2411.00774)）极易因微量泄漏回声误触发“自打断死循环”。生产链路普遍采用“客户端 WebRTC AEC3 或轻量移动全双工 AEC（[`arXiv:2508.07561`](https://arxiv.org/abs/2508.07561)）+ 声学 VAD + 语义轮次检测”分层协同，并注意单用 DNSMOS 无法识别清晰的漏出回声，回归验收须配齐 AECMOS 与下游 ASR WER。
+
+<a name="sec-wasn-frontiers"></a>
+
+### 1.4 分布式无线阵列（WASN）与自组织多设备前沿（2021–2026）
+
+2021–2026 年的分布式无线声学传感器网络（WASN）演进聚焦三条主线：一是任意连通图与树形拓扑上的无损、提速与非迭代分布式滤波；二是面向真实硬件晶振漂移的在线盲采样率偏移同步——代表工作包括 `DWACD`（[`arXiv:2110.12820`](https://arxiv.org/abs/2110.12820)）与真实异步语料 `LibriWASN`（[`arXiv:2308.10682`](https://arxiv.org/abs/2308.10682)，实测硬件 SRO 跨越 $-40$～$+416\ \mathrm{ppm}$）；三是阵列几何无关神经分离与低比特率压缩协作。
+
+| 代表工作 | 文献与发表状态 | 核心机制与通信/计算特性 | 适用前提与边界 |
+|---|---|---|---|
+| **`TI-dMWF`** | 2026 预印本（[`arXiv:2607.05561`](https://arxiv.org/abs/2607.05561)，*预印本*） | 面向任意无环树拓扑的**非迭代两趟树求解**分布式多通道维纳滤波，免去多轮迭代收敛等待 | 严格依赖 Remark 1 二分源模型：每个声源须被全网共同观测或仅局部可见于单一节点；部分子集可见源不满足原最优性证明 |
+| **`TI-DANSE+`** | Didier 等，[`arXiv:2506.02797`](https://arxiv.org/abs/2506.02797)（*IEEE TSIPN* 2026），DOI [`10.1109/TSIPN.2026.3674663`](https://doi.org/10.1109/TSIPN.2026.3674663) | 更新节点保留各邻接树分支的部分和而非混为单一总和（局部维数 $M_u+\lvert\mathcal N_u\rvert Q$），不增加树边 $2(U-1)Q$ 通信流量即大幅加速收敛，并规范广播改版后的协方差坐标切换；配套含 `TI-GEVD-DANSE`（[`2407.14172`](https://arxiv.org/abs/2407.14172)）与 `SRO-DANSE`（[`2211.02489`](https://arxiv.org/abs/2211.02489)） | 需维护树形路由与广播版本号；换根或断边时须隔离新旧统计坐标 |
+| **`F-DASF`** | Musluoglu & Bertrand，[`arXiv:2309.06278`](https://arxiv.org/abs/2309.06278)（*IEEE TSIPN* 2025），DOI [`10.1109/TSIPN.2025.3546462`](https://doi.org/10.1109/TSIPN.2025.3546462) | 承接通用树形压缩框架 `DASF`（[`2208.08867`](https://arxiv.org/abs/2208.08867) / [`2208.09088`](https://arxiv.org/abs/2208.09088)，*IEEE TSP* 2023），将 Dinkelbach 分数更新与节点轮转交错，把 Max-SNR / GEVD 分数目标化为低算力凸二次子问题 | 要求节点局部压缩维数大于有效约束数，并满足规范性收敛条件 |
+| **`FlexIO`** | Masuyama、Saijo、Delcroix 等（[`arXiv:2510.21485`](https://arxiv.org/abs/2510.21485)，MERL，ICASSP 2026） | 通过阵列无关跨通道通信层与 Prompt 输出路由，单模型同时支持可变输入麦数（$1$～$5+$ 麦）与可变输出说话人数（$1$～$3+$ 人）；同期路线含 `UniArray`（[`2503.05110`](https://arxiv.org/abs/2503.05110)）与 `OnlineSpatialNet`（[`2403.07675`](https://arxiv.org/abs/2403.07675)） | 跨设备集中推理仍受帧对齐抖动制约，异步场景须前置 SRO/STO 同步 |
+| **`MN-TANGO`** | Benslimane & Serizel 等（[`arXiv:2607.08645`](https://arxiv.org/abs/2607.08645)，2026；流式 `RT-Tango` [`2607.01834`](https://arxiv.org/abs/2607.01834)） | 量化分布式双耳增强：验证下游线性空间滤波可吸收上游神经掩码器的量化误差，结合 INT8 量化与 ERB 压缩实现 **4.65 MMAC/s** 算力与 **0.177 MB** 体积 | 适用于低功耗助听器与 BLE 节点；节点间仍须维持空间协方差帧同步 |
+| **`Compressed BSS`** | A. Weiss（[`arXiv:2611.23024`](https://arxiv.org/abs/2611.23024)，*IEEE TSP* 2026） | 面向低码率有损压缩混合的分布式盲源分离，给出可辨识条件、高斯率失真 CRLB 干扰信号比下界及抖动量化协方差/累积量去偏算法 | 需显式建模量化噪声方差（如抖动量化），盲目套用感知语音编解码器会破坏线性相位 |
+
+**分布式协同选型边界**：波形级相干降噪优先选用线性压缩框架（`TI-DANSE+` / `F-DASF` / `TI-dMWF`）并前置 `DWACD` 闭环同步；极低功耗双耳链路可采用 `MN-TANGO` 一类“量化神经掩码 + 空间滤波”混合形态；跨房间真实异构会议转写则宜采用 `CHiME-8 DASR`（[`arXiv:2407.16447`](https://arxiv.org/abs/2407.16447)）与 `MOVER`（[`arXiv:2508.05055`](https://arxiv.org/abs/2508.05055)）的设备选择 + 日志引导分离流水线。
 
 ---
 

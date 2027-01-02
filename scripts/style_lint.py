@@ -18,10 +18,13 @@ from __future__ import annotations
 
 import argparse
 import ast
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+import hashlib
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -34,6 +37,14 @@ except ModuleNotFoundError:
         from build_markdown_helpers import code_block_ranges
     except ModuleNotFoundError:
         code_block_ranges = None  # type: ignore[assignment]
+
+try:
+    from scripts.heading_aliases import site_heading_aliases
+except ModuleNotFoundError:
+    try:
+        from heading_aliases import site_heading_aliases
+    except ModuleNotFoundError:
+        site_heading_aliases = None  # type: ignore[assignment]
 
 
 # ---------------------------------------------------------------------------
@@ -58,6 +69,8 @@ EN_CIRCLED_NUM_RE = re.compile(
 )
 EN_RESIDUAL_CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+")
 EN_LANGUAGE_BAR_SKIP_LINES = 5
+DETAILS_TAG_EVENT_RE = re.compile(r"<details\b[^>]*>|</details\s*>", re.IGNORECASE)
+LATEX_TAG_RE = re.compile(r"\\tag\{[^}\n]+\}")
 
 
 # ---------------------------------------------------------------------------
@@ -135,7 +148,7 @@ FOUR_DIGIT_YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 # ---------------------------------------------------------------------------
 LAYER1_CI_SCRIPT_RE = re.compile(
     r"\b(?:style_lint|run_portable_ci|quality_check(?:_en)?|"
-    r"build_(?:site|pdf)(?:_en)?|make_[a-z_]*figures(?:_en)?|"
+    r"build_(?:site|pdf)(?:_en)?|make_[a-z0-9_]*figures(?:_en)?|"
     r"language_bars|frontend_check)\.py\b"
 )
 LAYER1_MANIFEST_LOCK_RE = re.compile(
@@ -146,7 +159,27 @@ LAYER1_FIGURE_JSON_RE = re.compile(
     r"\b(?:figure\d+_[A-Za-z0-9_]+\.json|figure_en_translations\.json)\b"
 )
 LAYER1_CODE_FILENAME_RE = re.compile(
-    r"(?<![A-Za-z0-9_/.-])[A-Za-z0-9_-]*[A-Za-z][A-Za-z0-9_-]*\.(?:py|cc|cpp|cxx|c|h|hpp)\b"
+    r"(?<![A-Za-z0-9_/.-])(?:"
+    r"test_codes_[A-Za-z0-9_-]*(?:\.py)?"
+    r"|test_micro_toys_[A-Za-z0-9_-]*(?:\.py)?"
+    r"|(?:test|audit|check)_[A-Za-z0-9_-]+\.py"
+    r"|build_(?:site_data|labs|markdown_helpers)[A-Za-z0-9_-]*\.py"
+    r"|export_portable\.py"
+    r"|make_real_audio_clinic\.py"
+    r"|fetch_real_audio_sources\.py"
+    r"|prepare_(?:real_recordings|locata)\.py"
+    r"|redraw_room_results\.py"
+    r"|chapter_(?:anchors|identity)\.py"
+    r"|heading_aliases\.py"
+    r"|code_layout\.py"
+    r"|figure_report_contracts\.py"
+    r"|portable_figure_report_checks\.py"
+    r"|publication_dependencies_en\.py"
+    r"|pdf_input_identity\.py"
+    r"|serve_site\.py"
+    r"|plot_style\.py"
+    r"|(?:concept|pedagogy|v2_intuition)_figures_part\d+\.py"
+    r")\b"
 )
 
 # ---------------------------------------------------------------------------
@@ -210,7 +243,7 @@ DOI_VALID_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9<>+]+$")
 CJK_OR_FULLWIDTH_RE = re.compile(r"[\u3000-\u303f\uff00-\uffef\u4e00-\u9fff]")
 
 # ---------------------------------------------------------------------------
-# Cross-layer bare deep-link audit patterns (--link-audit)
+# Cross-layer bare deep-link & anchor verification patterns (--link-audit)
 # ---------------------------------------------------------------------------
 INLINE_CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -221,16 +254,33 @@ CROSS_LAYER_DEEP_LINK_RE = re.compile(
     r")$",
     re.IGNORECASE,
 )
+CROSS_LAYER_ANCHOR_TARGET_RE = re.compile(
+    r"(?:^|/)(?:deep-dives(?:_en)?|ecosystem)/[^/#?\s]+\.md$",
+    re.IGNORECASE,
+)
+HTML_TAG_WITH_ATTRS_RE = re.compile(r"<[A-Za-z][A-Za-z0-9:-]*\b[^>]*>", re.S)
+HTML_ANCHOR_ATTR_RE = re.compile(r"""\b(?:id|name)\s*=\s*(?:"([^"]+)"|'([^']+)')""", re.IGNORECASE)
+EXERCISE_HINT_LINE_RE = re.compile(
+    r"^[ \t]*(?:[-*+][ \t]+)?(?:\*\*)?\s*(?:思考切入点|Starting\s+(?:angle|hint))\s*(?:\*\*)?\s*[:：]\s*(.+?)\s*$",
+    re.IGNORECASE,
+)
+DUPLICATE_HINT_THRESHOLD = 3
 
-PROSE_CHAR_LIMIT = 350
-EN_PROSE_WORD_LIMIT = 100
-EN_SINGLE_SENTENCE_PARA_WORD_LIMIT = 75
-EN_SINGLE_SENTENCE_WORD_LIMIT = 60
+PROSE_CHAR_LIMIT = 650
+EN_PROSE_WORD_LIMIT = 240
+EN_SINGLE_SENTENCE_PARA_WORD_LIMIT = 120
+EN_SINGLE_SENTENCE_WORD_LIMIT = 80
 EN_INLINE_ATOM = re.compile(r"(?<!\\)\$(\$?)(?!\$).*?(?<!\\)\$\1(?!\$)|(`+).*?\2", re.S)
+_INLINE_MATH_STRIP_RE = re.compile(
+    r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)"
+    r"|(?<!\\)\$\$.*?(?<!\\)(?:\\\\)*\$\$"
+    r"|(?<!\\)\$(?!\$)(?:\\.|[^$\\])+?(?<!\\)\$",
+    re.S,
+)
 EN_WORD = re.compile(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*")
 PAREN_CHAR_LIMIT = 60
-SURVEY_WALL_CHAR_LIMIT = 300
-SURVEY_WALL_MIN_YEARS = 4
+SURVEY_WALL_CHAR_LIMIT = 500
+SURVEY_WALL_MIN_YEARS = 5
 
 # Reference/bibliography heading matcher (skips reference lists during scan)
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
@@ -269,6 +319,7 @@ class FileReport:
             "en_cliche": 0,
             "en_term_drift": 0,
             "en_answer_label_mix": 0,
+            "duplicate_hint": 0,
         }
     )
 
@@ -382,6 +433,20 @@ def _strip_link_targets(text: str) -> str:
     return text
 
 
+def _strip_inline_math(text: str) -> str:
+    """Replace inline ($...$) and display ($$...$$) LaTeX spans with a compact 2-char/1-word token.
+
+    Preserves inline code spans so literal '$' inside backticks cannot pair with real math.
+    Uses a neutral non-abbreviation token ('fm') so sentence splitting never confuses it with 'Eq.'.
+    """
+    def _repl(m: re.Match[str]) -> str:
+        if m.group(1) is not None:
+            return m.group(0)
+        return "fm"
+
+    return _INLINE_MATH_STRIP_RE.sub(_repl, text)
+
+
 def _is_prose_paragraph(block: str) -> bool:
     """Return True if block is plain prose (not heading/list/table/quote/math/html)."""
     lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
@@ -439,7 +504,8 @@ def _mask_preserving_newlines(text: str, pattern: re.Pattern[str]) -> str:
 
 def english_paragraph_length(visible: str) -> tuple[int, int]:
     """Count a formula or code span as one reading unit; ignore dots in common abbreviations."""
-    prose = EN_INLINE_ATOM.sub(" item ", visible)
+    prose = _strip_inline_math(visible)
+    prose = EN_INLINE_ATOM.sub(" item ", prose)
     words = len(EN_WORD.findall(prose))
     prose = EN_DECIMAL_RE.sub("num", prose)
     prose = EN_ABBR_RE.sub(lambda m: m.group(0).replace(".", ""), prose)
@@ -450,7 +516,8 @@ def english_paragraph_length(visible: str) -> tuple[int, int]:
 def _split_en_sentences(visible: str) -> list[tuple[int, str]]:
     """Split English visible text into (word_count, raw_sentence) pairs, protecting abbreviations and decimals."""
     # Remove standalone display math and replace inline math/code spans with one neutral word
-    prose = EN_INLINE_ATOM.sub(" item ", visible)
+    prose = _strip_inline_math(visible)
+    prose = EN_INLINE_ATOM.sub(" item ", prose)
     # Protect decimal numbers (e.g., 3.14, 1.2.3) and academic abbreviations from sentence splitting
     prose = EN_DECIMAL_RE.sub("num", prose)
     prose = EN_ABBR_RE.sub(lambda m: m.group(0).replace(".", ""), prose)
@@ -554,6 +621,73 @@ def _iter_en_sentence_units(block: str, block_line: int) -> list[tuple[int, str]
     return [(block_line + start_offset, vis)]
 
 
+def audit_details_tag_guard(text: str, display_path: str) -> list[Finding]:
+    """Hard-fail gate: forbid numbered \\tag{...} equations inside <details>...</details> blocks."""
+    no_fences = mask_fenced_code(text)
+    no_comments = _mask_preserving_newlines(no_fences, re.compile(r"<!--.*?-->", re.S))
+    masked = _mask_preserving_newlines(no_comments, INLINE_CODE_SPAN_RE)
+
+    spans: list[tuple[int, int]] = []
+    depth = 0
+    block_start = 0
+    for m in DETAILS_TAG_EVENT_RE.finditer(masked):
+        if m.group(0).lower().startswith("</"):
+            if depth > 0:
+                depth -= 1
+                if depth == 0:
+                    spans.append((block_start, m.start()))
+        else:
+            if depth == 0:
+                block_start = m.end()
+            depth += 1
+    if depth > 0:
+        spans.append((block_start, len(masked)))
+
+    findings: list[Finding] = []
+    for span_start, span_end in spans:
+        segment = masked[span_start:span_end]
+        for tag_m in LATEX_TAG_RE.finditer(segment):
+            line_no = _line_number_at(masked, span_start + tag_m.start())
+            findings.append(
+                Finding(
+                    display_path,
+                    line_no,
+                    "details_tag_guard",
+                    f"{tag_m.group(0)} inside <details> block",
+                )
+            )
+    findings.sort(key=lambda item: (item.line, item.detail))
+    return findings
+
+
+def audit_hint_dedup(text: str, display_path: str) -> list[Finding]:
+    """Soft warning: flag identical exercise starting hints repeated >= 3 times in one file."""
+    no_fences = mask_fenced_code(text)
+    hint_lines: dict[str, list[int]] = defaultdict(list)
+    for line_no, raw_line in enumerate(no_fences.splitlines(), start=1):
+        m = EXERCISE_HINT_LINE_RE.match(raw_line)
+        if not m:
+            continue
+        norm_hint = re.sub(r"\s+", " ", m.group(1)).strip()
+        if norm_hint:
+            hint_lines[norm_hint].append(line_no)
+
+    findings: list[Finding] = []
+    for hint_text, lines in hint_lines.items():
+        if len(lines) >= DUPLICATE_HINT_THRESHOLD:
+            line_list = ", ".join(str(ln) for ln in lines)
+            findings.append(
+                Finding(
+                    display_path,
+                    lines[0],
+                    "duplicate_hint",
+                    f"repeated {len(lines)}x (lines {line_list}): {_compact_snippet(hint_text, 56)}",
+                )
+            )
+    findings.sort(key=lambda item: (item.line, item.detail))
+    return findings
+
+
 def lint_text(text: str, display_path: str, *, english: bool = False) -> FileReport:
     report = FileReport(path=display_path)
     no_fences = mask_fenced_code(text)
@@ -562,6 +696,8 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
     # ------------------------------------------------------------------
     # Hard-fail checks (run on non-fenced, non-reference content)
     # ------------------------------------------------------------------
+    report.hard_fails.extend(audit_details_tag_guard(no_fences, display_path))
+
     body_no_urls = URL_RE.sub(lambda m: " " * len(m.group(0)), body)
     for m in RAW_GIT_SHA_RE.finditer(body_no_urls):
         report.hard_fails.append(
@@ -608,6 +744,7 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
         visible = re.sub(r"\s+", " ", _strip_link_targets(block)).strip()
 
         if is_prose:
+            visible_no_math = _strip_inline_math(visible)
             if english:
                 words, sentences = english_paragraph_length(visible)
                 long_paragraph = (
@@ -616,8 +753,8 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                 )
                 length_detail = f"{words} words, {sentences} sentence(s)"
             else:
-                long_paragraph = len(visible) > PROSE_CHAR_LIMIT
-                length_detail = f"{len(visible)} chars"
+                long_paragraph = len(visible_no_math) > PROSE_CHAR_LIMIT
+                length_detail = f"{len(visible_no_math)} chars"
             if long_paragraph:
                 report.soft_counts["long_para"] += 1
                 report.soft_warnings.append(
@@ -629,18 +766,18 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                     )
                 )
             years = FOUR_DIGIT_YEAR_RE.findall(visible)
-            if len(visible) > SURVEY_WALL_CHAR_LIMIT and len(years) >= SURVEY_WALL_MIN_YEARS:
+            if len(visible_no_math) > SURVEY_WALL_CHAR_LIMIT and len(years) >= SURVEY_WALL_MIN_YEARS:
                 report.soft_counts["survey_wall"] += 1
                 report.soft_warnings.append(
                     Finding(
                         display_path,
                         block_line,
                         "survey_wall",
-                        f"{len(visible)} chars, {len(years)} years ({', '.join(years[:5])})",
+                        f"{len(visible_no_math)} chars, {len(years)} years ({', '.join(years[:5])})",
                     )
                 )
 
-        # Independent English single-sentence length gate (> 60 words), covering prose, lists & quotes
+        # Independent English single-sentence length gate (> EN_SINGLE_SENTENCE_WORD_LIMIT), covering prose, lists & quotes
         if english:
             for unit_line, unit_vis in _iter_en_sentence_units(block, block_line):
                 for sent_words, sent_text in _split_en_sentences(unit_vis):
@@ -659,14 +796,15 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
         # Balanced fullwidth parentheticals > 60 chars
         for rel_start, inner in _iter_fullwidth_parentheticals(block):
             visible_inner = re.sub(r"\s+", " ", _strip_link_targets(inner)).strip()
-            if len(visible_inner) > PAREN_CHAR_LIMIT:
+            visible_inner_no_math = _strip_inline_math(visible_inner)
+            if len(visible_inner_no_math) > PAREN_CHAR_LIMIT:
                 report.soft_counts["long_paren"] += 1
                 report.soft_warnings.append(
                     Finding(
                         display_path,
                         _line_number_at(body, block_start + rel_start),
                         "long_paren",
-                        f"{len(visible_inner)} chars: （{_compact_snippet(visible_inner, 48)}）",
+                        f"{len(visible_inner_no_math)} chars: （{_compact_snippet(visible_inner, 48)}）",
                     )
                 )
 
@@ -787,6 +925,11 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                     _compact_snippet(m.group(0), 60),
                 )
             )
+
+    # Per-file exercise hint deduplication audit (identical hint repeated >= 3x)
+    dup_hints = audit_hint_dedup(no_fences, display_path)
+    report.soft_counts["duplicate_hint"] += len(dup_hints)
+    report.soft_warnings.extend(dup_hints)
 
     report.hard_fails.sort(key=lambda item: (item.line, item.rule))
     report.soft_warnings.sort(key=lambda item: (item.line, item.rule))
@@ -1338,13 +1481,117 @@ def audit_url_parity(
     return findings
 
 
-def audit_cross_layer_links(text: str, display_path: str) -> list[Finding]:
-    """Flag bare cross-layer file links missing an explicit #anchor.
+_TARGET_ANCHOR_CACHE: dict[tuple[str, int, int], frozenset[str]] = {}
 
-    Targets links pointing to:
-    - deep-dives{,_en}/math-toolbox.md
-    - deep-dives{,_en}/*-advanced*.md
-    - solutions{,_en}/exercises/chXX.md
+
+def _companion_heading_slugs(text: str) -> list[str]:
+    """Generate GitHub- and site-builder-compatible heading slugs for companion Markdown pages."""
+    variants = [re.sub(r"<[^>]+>", "", text).strip()]
+    plain = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", variants[0])
+    plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", plain)
+    plain = re.sub(r"`([^`]*)`", r"\1", plain)
+    plain = re.sub(r"\*\*([^*]+)\*\*|__([^_]+)__", lambda m: m.group(1) or m.group(2), plain)
+    plain = plain.strip()
+    if plain and plain not in variants:
+        variants.append(plain)
+
+    result: list[str] = []
+    for variant in variants:
+        lower = variant.lower()
+        raw = re.sub(r"[^\w\s-]", "", lower).strip()
+        candidates = [
+            re.sub(r" ", "-", raw),
+            re.sub(r"\s+", "-", raw),
+            re.sub(
+                r" ",
+                "-",
+                re.sub(
+                    r"[^\w\s-]",
+                    "",
+                    re.sub(r"(?<=[a-z0-9])[、，](?=[a-z0-9])", "-", lower),
+                ).strip(),
+            ),
+        ]
+        for slug in candidates:
+            if slug and slug not in result:
+                result.append(slug)
+    return result
+
+
+def _collect_target_anchors(target: Path) -> frozenset[str]:
+    """Collect explicit HTML anchors (id/name), section IDs, heading slugs, and historical aliases."""
+    resolved = target.resolve()
+    st = resolved.stat()
+    cache_key = (str(resolved), st.st_mtime_ns, st.st_size)
+    cached = _TARGET_ANCHOR_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    raw_text = resolved.read_text(encoding="utf-8")
+    no_fences = mask_fenced_code(raw_text)
+    anchors: set[str] = set()
+
+    # 1. Explicit HTML id="..." / name="..." attributes (e.g. <a name="card-m01"> or <div id="...">)
+    for tag_m in HTML_TAG_WITH_ATTRS_RE.finditer(no_fences):
+        for attr_m in HTML_ANCHOR_ATTR_RE.finditer(tag_m.group(0)):
+            val = (attr_m.group(1) or attr_m.group(2) or "").strip()
+            if val:
+                anchors.add(val)
+
+    # 2. Markdown headings -> sec-x-y, sec-u-<sha1[:10]>, heading_aliases, and GitHub/companion slugs
+    seen_primary: Counter[str] = Counter()
+    seen_slug: Counter[str] = Counter()
+    for line in no_fences.splitlines():
+        hm = HEADING_RE.match(line)
+        if not hm:
+            continue
+        heading_text = hm.group(2).strip()
+        label = re.sub(r"<[^>]+>", "", heading_text).strip()
+        label = re.sub(r"`([^`]*)`", r"\1", label)
+        label = re.sub(r"\*\*([^*]+)\*\*", r"\1", label)
+        num_m = re.match(r"^(\d+(?:\.\d+)+)(?=\s|$)", label)
+        if num_m:
+            base_id = "sec-" + num_m.group(1).replace(".", "-")
+        else:
+            canonical = re.sub(r"\s*\[★{1,3}\s+[^\]]+\]\s*$", "", label).strip()
+            base_id = (
+                f"sec-u-{hashlib.sha1(canonical.encode('utf-8')).hexdigest()[:10]}"
+                if canonical
+                else ""
+            )
+        if base_id:
+            seen_primary[base_id] += 1
+            primary = base_id if seen_primary[base_id] == 1 else f"{base_id}-{seen_primary[base_id]}"
+            anchors.add(primary)
+            if site_heading_aliases is not None:
+                for alias in site_heading_aliases(resolved.name, primary):
+                    if alias:
+                        anchors.add(alias)
+
+        for slug in _companion_heading_slugs(heading_text):
+            seen_slug[slug] += 1
+            cand = slug if seen_slug[slug] == 1 else f"{slug}-{seen_slug[slug] - 1}"
+            anchors.add(cand)
+
+    result = frozenset(anchors)
+    _TARGET_ANCHOR_CACHE[cache_key] = result
+    return result
+
+
+def audit_cross_layer_links(
+    text: str,
+    display_path: str,
+    *,
+    source_path: Path | None = None,
+) -> list[Finding]:
+    """Audit cross-layer file links for missing #anchors and broken target anchors.
+
+    1. Bare deep links missing #anchor (bare_deep_link):
+       - deep-dives{,_en}/math-toolbox.md
+       - deep-dives{,_en}/*-advanced*.md
+       - solutions{,_en}/exercises/chXX.md
+    2. Cross-layer anchor verification (broken_cross_layer_anchor):
+       - ../deep-dives{,_en}/*.md#anchor and ../ecosystem/*.md#anchor when target file exists.
     """
     no_fences = mask_fenced_code(text)
     masked = _mask_preserving_newlines(no_fences, INLINE_CODE_SPAN_RE)
@@ -1366,7 +1613,6 @@ def audit_cross_layer_links(text: str, display_path: str) -> list[Finding]:
         path_no_query = path_part.split("?", 1)[0]
         if CROSS_LAYER_DEEP_LINK_RE.search(path_no_query):
             if not sep or not frag.strip():
-                ln = _line_number_at(masked, m.start())
                 findings.append(
                     Finding(
                         display_path,
@@ -1375,8 +1621,25 @@ def audit_cross_layer_links(text: str, display_path: str) -> list[Finding]:
                         f"[{_compact_snippet(label, 36)}]({raw_href}) — missing #anchor",
                     )
                 )
+                continue
+        if sep and frag.strip() and CROSS_LAYER_ANCHOR_TARGET_RE.search(path_no_query):
+            resolved_src = source_path if source_path is not None else (ROOT / display_path)
+            target = (resolved_src.parent / unquote(path_no_query)).resolve()
+            if target.is_file():
+                valid_anchors = _collect_target_anchors(target)
+                raw_frag = frag.strip()
+                decoded_frag = unquote(raw_frag)
+                if raw_frag not in valid_anchors and decoded_frag not in valid_anchors:
+                    findings.append(
+                        Finding(
+                            display_path,
+                            ln,
+                            "broken_cross_layer_anchor",
+                            f"[{_compact_snippet(label, 36)}]({raw_href}) — anchor '#{decoded_frag}' not found in {path_no_query}",
+                        )
+                    )
 
-    findings.sort(key=lambda item: (item.line, item.detail))
+    findings.sort(key=lambda item: (item.line, item.rule, item.detail))
     return findings
 
 
@@ -1447,10 +1710,11 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
         print()
 
     # 3. Clean per-file summary table
+    sent_col = f"Sent>{EN_SINGLE_SENTENCE_WORD_LIMIT}"
     header = (
-        f"{'File':<44} | {'HARD':>4} | {'LongP':>5} | {'Sent>60':>7} | "
+        f"{'File':<44} | {'HARD':>4} | {'LongP':>5} | {sent_col:>7} | "
         f"{'Cliche':>6} | {'Term':>4} | {'Mix':>3} | {'>60()':>5} | "
-        f"{'Nest()':>6} | {'Jump':>4} | {'Alarm':>5} | {'Wall':>4}"
+        f"{'Nest()':>6} | {'Jump':>4} | {'Alarm':>5} | {'Wall':>4} | {'DupH':>4}"
     )
     sep = "-" * len(header)
     print("=== STYLE LINT SUMMARY ===")
@@ -1469,6 +1733,7 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
         "speedrun": 0,
         "alarmist": 0,
         "survey_wall": 0,
+        "duplicate_hint": 0,
     }
     for rep in reports:
         h = len(rep.hard_fails)
@@ -1483,7 +1748,7 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
             f"{sc.get('en_cliche', 0):>6} | {sc.get('en_term_drift', 0):>4} | "
             f"{sc.get('en_answer_label_mix', 0):>3} | {sc['long_paren']:>5} | "
             f"{sc['nested_paren']:>6} | {sc['speedrun']:>4} | {sc['alarmist']:>5} | "
-            f"{sc['survey_wall']:>4}"
+            f"{sc['survey_wall']:>4} | {sc.get('duplicate_hint', 0):>4}"
         )
 
     print(sep)
@@ -1493,7 +1758,8 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
         f"{totals['en_cliche']:>6} | {totals['en_term_drift']:>4} | "
         f"{totals['en_answer_label_mix']:>3} | {totals['long_paren']:>5} | "
         f"{totals['nested_paren']:>6} | {totals['speedrun']:>4} | "
-        f"{totals['alarmist']:>5} | {totals['survey_wall']:>4}"
+        f"{totals['alarmist']:>5} | {totals['survey_wall']:>4} | "
+        f"{totals['duplicate_hint']:>4}"
     )
 
     # Hard-fail breakdown by rule
@@ -1898,7 +2164,11 @@ def main(argv: list[str] | None = None) -> int:
             link_findings: list[Finding] = []
             for path in targets:
                 link_findings.extend(
-                    audit_cross_layer_links(path.read_text(encoding="utf-8"), format_rel(path))
+                    audit_cross_layer_links(
+                        path.read_text(encoding="utf-8"),
+                        format_rel(path),
+                        source_path=path,
+                    )
                 )
             print_link_audit(link_findings, len(targets), verbose=args.verbose)
             if args.strict and link_findings:

@@ -383,15 +383,11 @@ g_\ell=\min\bigl((1-\alpha_\ell)g_{\ell-1}+\alpha_\ell g_\ell^\star,\ 1/p_\ell,\
 
 在神经网络端侧部署中，权重压缩 $4\times$ 的 `INT8` 静态量化常因频带跨度悬殊令 SI-SDR 下滑，且推理提速取决于芯片是否具备 `INT8` 点积指令（并不自动快 $4\times$）。语音前端通常组合**权重逐通道对称量化 + 量化感知训练（QAT）+ 首尾复谱层与循环门控保留 `W8A16` 混合精度**（详见[ONNX Runtime 量化指南](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)）。
 
-<details class="tutorial-details">
-<summary>[★★ 进阶选读] 展开查看：Q1.15 宽累加器乘加规则与饱和取整（衔接 E10-05）</summary>
-
-两列 `Q1.15` 码字 $X_i,H_i\in[-32768,32767]$ 做内积时，单乘积 $X_iH_i$ 属 `Q2.30`，须在 64 位宽累加器中无损求和，仅在末尾右移 15 位做一次最近偶数舍入与 16 位饱和（复算见 [E10-05](#e10-05)）：
+**`Q1.15` 宽累加器乘加规则与饱和取整** `[★★ 进阶选读]`（衔接 [E10-05](#e10-05)）：两列 `Q1.15` 码字 $X_i,H_i\in[-32768,32767]$ 做内积时，单乘积 $X_iH_i$ 属 `Q2.30`，须在 64 位宽累加器中无损求和，仅在末尾右移 15 位做一次最近偶数舍入与 16 位饱和：
 
 $$A=\sum_i X_i H_i,\qquad y_{\mathrm{real}}=A/2^{30},\qquad Y=\operatorname{sat}_{16}\!\bigl(\operatorname{rne}(A/2^{15})\bigr).\tag{10-17}$$
 
 逐项提前舍入会把微小信号全压成 $0$，仅用 32 位累加器则在两项 $(-32768)^2=2^{30}$ 相加时即发生符号翻转；CMSIS-DSP 等库末尾截断与最近偶数舍入至多差 $1\ \mathrm{LSB}$。
-</details>
 
 <a name="sec-10-4-2"></a>
 
@@ -614,7 +610,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-01">
 <summary>查看思路提示与独立解答（卷三 · E10-01）</summary>
 
-- **思考切入点**：先沿采集、分帧、前瞻、计算与输出逐段拆解关键路径延迟，再核对突发负载下的队列积压。
+- **思考切入点**：先将 $t=0$ 处的常数截距与线性漂移斜率分离，求出相对频偏 $\rho_{\mathrm{sro}}$，再核对重采样比“输出/输入”的方向。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-01](../solutions/exercises/ch10.md#e10-01)
 </details>
 
@@ -627,7 +623,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-02">
 <summary>查看思路提示与独立解答（卷三 · E10-02）</summary>
 
-- **思考切入点**：先计算累计采样漂移量 $\Delta n = \mathrm{SRO}\cdot f_s t$，再看其何时突破自适应滤波器或相干叠加窗口。
+- **思考切入点**：逐帧对照启动门限、继续门限与两帧尾音保持倒计时，依次跟踪活动状态跳变。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-02](../solutions/exercises/ch10.md#e10-02)
 </details>
 
@@ -640,7 +636,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-03">
 <summary>查看思路提示与独立解答（卷三 · E10-03）</summary>
 
-- **思考切入点**：先沿采集、分帧、前瞻、计算与输出逐段拆解关键路径延迟，再核对突发负载下的队列积压。
+- **思考切入点**：沿两次写入逐步追踪写指针绕回位置，统计被覆盖的未读样点数，并检查对线性 FIR 时间连续性的破坏。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-03](../solutions/exercises/ch10.md#e10-03)
 </details>
 
@@ -653,7 +649,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-04">
 <summary>查看思路提示与独立解答（卷三 · E10-04）</summary>
 
-- **思考切入点**：先回到「平均处理量够，为什么还会丢帧」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：在每个 $10\ \mathrm{ms}$ 到达时刻逐帧记录到达、开始、完成时刻与队列占用数，观察突发长帧如何占满 2 帧上限。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-04](../solutions/exercises/ch10.md#e10-04)
 </details>
 
@@ -666,7 +662,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-05">
 <summary>查看思路提示与独立解答（卷三 · E10-05）</summary>
 
-- **思考切入点**：先写出量化信噪比、削波门限或残余噪声方差表达式，再结合客观与主观指标识别单一指标盲区。
+- **思考切入点**：先将各实数输入乘以 $2^{15}=32768$，对半整数执行最近偶数舍入，再按 $[-32768,32767]$ 做有符号饱和截断。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-05](../solutions/exercises/ch10.md#e10-05)
 </details>
 
@@ -679,7 +675,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-06">
 <summary>查看思路提示与独立解答（卷三 · E10-06）</summary>
 
-- **思考切入点**：先写出量化信噪比、削波门限或残余噪声方差表达式，再结合客观与主观指标识别单一指标盲区。
+- **思考切入点**：对两块分别计算目标增益 $g_\ell^\star$、一阶指数平滑增益与硬防削波上限 $1/p_\ell$，取两者较小值后再核对输出峰值。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-06](../solutions/exercises/ch10.md#e10-06)
 </details>
 
@@ -692,7 +688,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-07">
 <summary>查看思路提示与独立解答（卷三 · E10-07）</summary>
 
-- **思考切入点**：先回到「一帧音频占多少字节」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：用时间帧数乘通道数与每样本 $2$ 字节求块字节数，而物理时长仅由时间帧数除以采样率 $f_s$ 决定。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-07](../solutions/exercises/ch10.md#e10-07)
 </details>
 
@@ -705,7 +701,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-08">
 <summary>查看思路提示与独立解答（卷三 · E10-08）</summary>
 
-- **思考切入点**：先沿采集、分帧、前瞻、计算与输出逐段拆解关键路径延迟，再核对突发负载下的队列积压。
+- **思考切入点**：在每个 $10\ \mathrm{ms}$ 周期累计已到达样本数，记录凑够 $240$ 点与 $512$ 点的首次触发时刻，并用 $480\ \mathrm{ms}$ 总样本数整除各自块长。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-08](../solutions/exercises/ch10.md#e10-08)
 </details>
 
@@ -718,7 +714,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-09">
 <summary>查看思路提示与独立解答（卷三 · E10-09）</summary>
 
-- **思考切入点**：先回到「通道极性接反能否靠平均修好」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：分别计算同相平均 $(1+0.9)/2$ 与反相平均 $(1-0.9)/2$，再用 $20\log_{10}(\cdot)$ 换算两者的幅度分贝差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-09](../solutions/exercises/ch10.md#e10-09)
 </details>
 
@@ -731,7 +727,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-10">
 <summary>查看思路提示与独立解答（卷三 · E10-10）</summary>
 
-- **思考切入点**：先回到「同一个平滑系数为何不能跨块长照搬」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：按 $\alpha_g=1-e^{-\Delta t/\tau_g}$ 分别求出 $\Delta t=10\ \mathrm{ms}$ 与 $32\ \mathrm{ms}$ 的平滑系数，并在 $320\ \mathrm{ms}$ 处验证 $(1-\alpha_g)^K=e^{-K\Delta t/\tau_g}$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-10](../solutions/exercises/ch10.md#e10-10)
 </details>
 
@@ -744,7 +740,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-11">
 <summary>查看思路提示与独立解答（卷三 · E10-11）</summary>
 
-- **思考切入点**：先回到「同样的麦位误差为何有不同相位误差」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先算安装误差与来波方向的内积 $\Delta\vec r^\top\vec u$，观察横向误差为何在一阶远场相位项中为零。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-11](../solutions/exercises/ch10.md#e10-11)
 </details>
 
@@ -757,7 +753,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-12">
 <summary>查看思路提示与独立解答（卷三 · E10-12）</summary>
 
-- **思考切入点**：先沿采集、分帧、前瞻、计算与输出逐段拆解关键路径延迟，再核对突发负载下的队列积压。
+- **思考切入点**：先对全部 6 个观测点做普通最小二乘斜率拟合，再对 $t\ge 3\ \mathrm{s}$ 扣除 $+1\ \mathrm{ms}$ 阶跃跳变后重新拟合相对频偏 $\rho_{\mathrm{sro}}$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-12](../solutions/exercises/ch10.md#e10-12)
 </details>
 
@@ -770,7 +766,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-13">
 <summary>查看思路提示与独立解答（卷三 · E10-13）</summary>
 
-- **思考切入点**：先写出量化信噪比、削波门限或残余噪声方差表达式，再结合客观与主观指标识别单一指标盲区。
+- **思考切入点**：先由纯噪声帧算出 $D=|2|^2=4$，再按式(10-12)对两帧计算 $\max(P-\alpha D,\beta P)$，并与 $\beta=0$ 及零观测情形对照。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-13](../solutions/exercises/ch10.md#e10-13)
 </details>
 
@@ -783,7 +779,7 @@ $16\ \mathrm{kHz}$、$4$ 通道、`PCM16` 交织采集接口每次回调交付 $
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-14">
 <summary>查看思路提示与独立解答（卷三 · E10-14）</summary>
 
-- **思考切入点**：先沿采集、分帧、前瞻、计算与输出逐段拆解关键路径延迟，再核对突发负载下的队列积压。
+- **思考切入点**：沿 6 帧逐一写出到达、起算、完工时间与队列内滞留帧数，再将队列容量压至 $2$ 重新统计丢帧与超时。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-14](../solutions/exercises/ch10.md#e10-14)
 </details>
 
@@ -796,7 +792,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-15">
 <summary>查看思路提示与独立解答（卷三 · E10-15）</summary>
 
-- **思考切入点**：先回到「预卷、触发帧和结束保持怎样拼成一个片段」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先找出越过启动门限的触发帧，向前拼接 $2$ 帧预卷确定起止边界，再追踪最后 $1$ 帧尾音保持的结束时刻。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-15](../solutions/exercises/ch10.md#e10-15)
 </details>
 
@@ -809,7 +805,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-16">
 <summary>查看思路提示与独立解答（卷三 · E10-16）</summary>
 
-- **思考切入点**：先回到「恰好在下一帧到达时完成，算不算丢帧」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：应用“完工时刻恰好重合到达时刻时先释放槽位再判入队”的边界规则，对比 $0.1\ \mathrm{ms}$ 与 $0.1001\ \mathrm{ms}$ 两种耗时。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-16](../solutions/exercises/ch10.md#e10-16)
 </details>
 
@@ -832,7 +828,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-17">
 <summary>查看思路提示与独立解答（卷三 · E10-17）</summary>
 
-- **思考切入点**：先沿采集、分帧、前瞻、计算与输出逐段拆解关键路径延迟，再核对突发负载下的队列积压。
+- **思考切入点**：由回调起始时间戳按每样本 $0.0625\ \mathrm{ms}$ 线性推算输入采集与输出播放时刻，同时排查溢出标志对连续性的破坏。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-17](../solutions/exercises/ch10.md#e10-17)
 </details>
 
@@ -845,7 +841,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-18">
 <summary>查看思路提示与独立解答（卷三 · E10-18）</summary>
 
-- **思考切入点**：先写出量化信噪比、削波门限或残余噪声方差表达式，再结合客观与主观指标识别单一指标盲区。
+- **思考切入点**：直接枚举 $V=+1$ 与 $V=-1$ 两种等概率样本，分别对截断前的 $|Y|^2-D$ 与截断后的 $\max(|Y|^2-D,0)$ 求期望。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-18](../solutions/exercises/ch10.md#e10-18)
 </details>
 
@@ -858,7 +854,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-19">
 <summary>查看思路提示与独立解答（卷三 · E10-19）</summary>
 
-- **思考切入点**：先回到「精确插值为什么仍会混叠」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：将偶采样索引 $n=2m$ 直接代入余弦相位，把 $3000\ \mathrm{Hz}$ 折叠回 $4\ \mathrm{kHz}$ 采样率的 $2\ \mathrm{kHz}$ 奈奎斯特带内。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-19](../solutions/exercises/ch10.md#e10-19)
 </details>
 
@@ -873,7 +869,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-20">
 <summary>查看思路提示与独立解答（卷三 · E10-20）</summary>
 
-- **思考切入点**：先回到「相同时间常数为何仍产生不同分块 AGC 输出」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先分别换算两种块长对应的 $\alpha_{\mathrm{att}}$ 与 $\alpha_{\mathrm{rel}}$，再留意 $100\ \mathrm{ms}$ 分块的第 6 块 $[0.5,0.6)\ \mathrm{s}$ 已提前包含 $0.9$ 突发峰值。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-20](../solutions/exercises/ch10.md#e10-20)
 </details>
 
@@ -886,7 +882,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-21">
 <summary>查看思路提示与独立解答（卷三 · E10-21）</summary>
 
-- **思考切入点**：先回到「MCRA 软控制怎样减慢噪声递归的污染」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：按式(10-13)跨三帧依次更新硬指示 $I_\ell$、软存在概率 $p'_\ell$、自适应保持系数 $\widetilde\alpha_{d,\ell}$ 与噪声谱估计 $\hat\lambda_d$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-21](../solutions/exercises/ch10.md#e10-21)
 </details>
 
@@ -899,7 +895,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-22">
 <summary>查看思路提示与独立解答（卷三 · E10-22）</summary>
 
-- **思考切入点**：先计算累计采样漂移量 $\Delta n = \mathrm{SRO}\cdot f_s t$，再看其何时突破自适应滤波器或相干叠加窗口。
+- **思考切入点**：先用无穷等比级数求精确后向积分曲线 $E[n]$，再重算 4 样点截断后的倒向累加值与末段斜率偏差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-22](../solutions/exercises/ch10.md#e10-22)
 </details>
 
@@ -912,7 +908,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-23">
 <summary>查看思路提示与独立解答（卷三 · E10-23）</summary>
 
-- **思考切入点**：先沿采集、分帧、前瞻、计算与输出逐段拆解关键路径延迟，再核对突发负载下的队列积压。
+- **思考切入点**：先求各任务 CPU 利用率 $s/T$ 之和，再把低优先级任务 B 不可抢占的剩余执行时间叠加到任务 A 的 $2\ \mathrm{ms}$ 耗时上。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-23](../solutions/exercises/ch10.md#e10-23)
 </details>
 
@@ -925,7 +921,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-24">
 <summary>查看思路提示与独立解答（卷三 · E10-24）</summary>
 
-- **思考切入点**：先计算累计采样漂移量 $\Delta n = \mathrm{SRO}\cdot f_s t$，再看其何时突破自适应滤波器或相干叠加窗口。
+- **思考切入点**：将方案 A 与方案 B 分别代入比值 $(1+\rho_{\mathrm{sro}})/(1+\eta)$，验证单边观测 $(n,\widetilde t_n)$ 完全一致并指出双流共计时消元法。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-24](../solutions/exercises/ch10.md#e10-24)
 </details>
 
@@ -938,7 +934,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-25">
 <summary>查看思路提示与独立解答（卷三 · E10-25）</summary>
 
-- **思考切入点**：先回到「非平稳噪声统计失配的期望功率与三分量分解复算」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：第一问分别对样点 $19{,}200$ 两侧的周期 Hann 窗平方权重求和，第二问将输出误差拆为目标失真 $P_d$ 与残余噪声 $P_v$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-25](../solutions/exercises/ch10.md#e10-25)
 </details>
 
@@ -956,7 +952,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-26">
 <summary>查看思路提示与独立解答（卷三 · E10-26）</summary>
 
-- **思考切入点**：先回到「坏麦置零后为何必须按子阵重算 MVDR（含对角加载延伸）」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：直接求解 $2\times 2$ 子阵线性方程 $\mathbf R_{nn,\mathcal I}\vec q_{\mathcal I}=\vec d_{\mathcal I}$，并对比加入对角加载 $+\varepsilon\mathbf I$ 前后的权重与白噪声增益。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-26](../solutions/exercises/ch10.md#e10-26)
 </details>
 
@@ -976,7 +972,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-27">
 <summary>查看思路提示与独立解答（卷三 · E10-27）</summary>
 
-- **思考切入点**：先回到「PDM 抽取有符号/无符号位宽、通带滚降与双麦边沿偏斜」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：将 $B_{\mathrm{in}}=1$ 与 $2$ 代入式(10-4)核对寄存器位宽，再把半时钟周期边沿偏斜 $\Delta t_{\mathrm{PDM}}$ 与麦间传播时延 $d/c$ 做量级对比。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-27](../solutions/exercises/ch10.md#e10-27)
 </details>
 
@@ -1000,7 +996,7 @@ $16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch10.md#e10-28">
 <summary>查看思路提示与独立解答（卷三 · E10-28）</summary>
 
-- **思考切入点**：先回到「P.340 双讲双工分级与 P.808 众包听测筛查」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先按式(10-22)计算发端与收端双讲衰减量判定 P.340 等级，再依据陷阱题与金标准音频规则筛除不合格听测员。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch10.md#e10-28](../solutions/exercises/ch10.md#e10-28)
 </details>
 

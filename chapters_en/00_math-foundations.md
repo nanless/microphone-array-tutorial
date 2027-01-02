@@ -69,7 +69,7 @@ Panel `(a)` highlights the $2\times$ slope difference between amplitude and powe
 
 #### 0.2.1 One-Line Intuition for the Near-Field / Far-Field Boundary
 
-When a source sits far enough from an aperture of size $D$ that spherical wavefront curvature across the array stays below $\lambda/8$ (phase error $\le \pi/4$), we can safely model it as a flat plane wave. That threshold is the **Fraunhofer far-field distance**:
+When a source sits far enough from a centered aperture of size $D$ that the center-to-edge spherical wavefront path error $\Delta r \approx \frac{(D/2)^2}{2r} = \frac{D^2}{8r}$ stays within $\lambda/16$ (phase error $\le \pi/8 = 22.5^\circ$), we can safely model it as a flat plane wave. That threshold is the **Fraunhofer far-field distance**:
 
 $$
 r_{\mathrm{F}} = \frac{2D^2}{\lambda} = \frac{2D^2 f}{c}. \tag{0-4}

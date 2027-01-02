@@ -386,7 +386,7 @@ Cholesky whitening gives $\lambda_1=5$ and $\lambda_2=1$, matching direct MWF wi
 | **SRO-Aware DANSE** (Didier et al. 2023) | Embeds blind SRO tracking, whole-sample slips, and per-bin phase correction | Essential for unlocked wireless networks; needs gating on drops and jumps |
 | **TI-GEVD-DANSE / TI-DANSE$^+$** (Didier et al. 2024–2026) | Adds shared tree GEVD scaling, or root partial-sum fusion with versioned stats | Faster multi-hop convergence; topology changes must isolate old and new stats |
 
-> **Frontier Pointer**: Emerging preprint extensions such as non-iterative two-pass tree solvers under global/strictly-local source splits (e.g., TI-dMWF) are tracked and audited quarterly in the [Living Ecosystem Yearbook, §1.2](../ecosystem/frontiers_EN.md#sec-1-2) rather than expanded inside the stable textbook core.
+> **Frontier Pointer**: Emerging preprint extensions such as non-iterative two-pass tree solvers under global/strictly-local source splits (e.g., TI-dMWF, `TI-DANSE+`, and `F-DASF`) are tracked and audited quarterly in the [Living Ecosystem Yearbook (WASN Frontiers)](../ecosystem/frontiers_EN.md#sec-wasn-frontiers) rather than expanded inside the stable textbook core.
 
 Beyond unconstrained MWF, KU Leuven's **DASF framework** (see §13.14 Eq. (13-21) and [E13-20](#e13-20)) extends compressed signal broadcasting to LCMV, PCA, and CCA. Always separate this **signal-broadcast paradigm** (DANSE/DASF for waveform enhancement) from **parameter-diffusion schemes** (such as Diffusion LMS, which share scalar weights or DOAs without forming cross-node acoustic inner products).
 
@@ -599,7 +599,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-05">
 <summary>Hint and Full Solution (Vol. 3 · E13-05)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: Run synchronous updates on §13.8's correlated-noise model at $\alpha = 1$ vs. fixed simplified half-step $\alpha = 1/2$, tally effective weights, NMSE, and cumulative solves, and check whether omitting $\mathbf G_{uu}^{i+1}$ or using constant $\alpha$ violates $rS$-DANSE$^+$ theorem assumptions.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-05](../solutions_en/exercises/ch13.md#e13-05)
 </details>
 
@@ -623,7 +623,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-07">
 <summary>Hint and Full Solution (Vol. 3 · E13-07)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: Plug $\vec f_2 = \vec 0$ into $\tilde{\mathbf R}_1$ to spot the resulting zero row and column singularity, fall back cleanly to local-only MWF without the remote channel, and distinguish a silent broadcast from removed remote noise.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-07](../solutions_en/exercises/ch13.md#e13-07)
 </details>
 
@@ -671,7 +671,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-11">
 <summary>Hint and Full Solution (Vol. 3 · E13-11)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: Map reference sample times onto the drifted remote clock $f_2 = f_s(1 + \rho_{\mathrm{sro}})$ to get the interpolation coordinate direction, then analyze how linear interpolation's mild low-pass smoothing can push post-SRC steady NMSE slightly below the synchronous $2/13$ baseline.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-11](../solutions_en/exercises/ch13.md#e13-11)
 </details>
 
@@ -695,7 +695,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-13">
 <summary>Hint and Full Solution (Vol. 3 · E13-13)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: Multiply the half-LSB bound $\Delta/2$ by $|g_1| = 2/13$ for scalar-broadcast quantization and compare against summing two individually quantized mic bounds, then trace finite-window variance and integer rounding across Fig. 65's three tiers.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-13](../solutions_en/exercises/ch13.md#e13-13)
 </details>
 
@@ -707,7 +707,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-14">
 <summary>Hint and Full Solution (Vol. 3 · E13-14)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: Compute the eigenvalues of iteration matrix $\mathbf M(\alpha) = \mathbf I_3 - \alpha\mathbf R$ for $\mathbf R = 0.1\mathbf I_3 + 0.9\,\vec 1\vec 1^\top$, and check whether the spectral radius stays below $1$ at $\alpha = 1$ versus $\alpha = 1/2$.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-14](../solutions_en/exercises/ch13.md#e13-14)
 </details>
 
@@ -719,7 +719,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-15">
 <summary>Hint and Full Solution (Vol. 3 · E13-15)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: Check each sequence against all three Eq. (13-15) rules (boundedness, $\sum \alpha_i = \infty$, and $\sum \alpha_i^2 < \infty$), then explain why the convergence theorem still depends on the $\mathbf G_{uu}^{i+1}$ update structure.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-15](../solutions_en/exercises/ch13.md#e13-15)
 </details>
 
@@ -731,7 +731,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-16">
 <summary>Hint and Full Solution (Vol. 3 · E13-16)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: On chain $1 \leftrightarrow 2 \leftrightarrow 3$ rooted at Node 1, aggregate subtree partial sums upward from leaves to root, then broadcast exclusive complement sums downward so every node recovers its peers' sum, and note link-drop or stale-frame effects.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-16](../solutions_en/exercises/ch13.md#e13-16)
 </details>
 
@@ -771,7 +771,7 @@ The twenty-one exercises below are organized in place into two tiers (unless not
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-19">
 <summary>Hint and Full Solution (Vol. 3 · E13-19)</summary>
 
-- **Starting hint**: Write each node's locally compressed signal and fusion-center weight relation first, then check communication bandwidth against global optimality.
+- **Starting hint**: In Part (1), compute $T_s = 1/f_s$, worst-case $2\tau_{\mathrm{PTP}}$ phase offset $\phi_{\max}$ at $2.4\ \mathrm{kHz}$, and equal-weight sum attenuation; in Part (2), compute slip rate, null time $t_{\mathrm{null}} = 1/(2f\rho_{\mathrm{sro}})$, and per-hop phase steps for $H = 512$ at $\rho_{\mathrm{sro}} = 100\ \mathrm{ppm}$.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-19](../solutions_en/exercises/ch13.md#e13-19)
 </details>
 
@@ -801,7 +801,7 @@ This synthetic exercise isolates the drift phase slope and known activity gating
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch13.md#e13-21">
 <summary>Hint and Full Solution (Vol. 3 · E13-21)</summary>
 
-- **Starting hint**: Quantify how inter-node phase drift or packet loss degrades cross-PSD coherence first, then evaluate synchronization and gating.
+- **Starting hint**: Compute cumulative drift $\Delta n_{\mathrm{true}}$, phase slope, and endpoint phase at $k = 128$ across the $B = 200$-frame ($3.2\ \mathrm{s}$) separation first to see why coherent peak search avoids $2\pi$ wrapping, then compare jointly active gated estimation against ungated averaging under silence and local bursts.
 - **Full derivation and check**: See [solutions_en/exercises/ch13.md#e13-21](../solutions_en/exercises/ch13.md#e13-21)
 </details>
 
@@ -816,7 +816,7 @@ The following references and technical specifications underpin this chapter's di
 - Szurley, J., Bertrand, A., & Moonen, M., *Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, *IEEE Transactions on Signal and Information Processing over Networks* 3(1), 130–144, 2017 ([Technical Report 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)): introduces TI-DANSE via tree-based in-network summation and transmitter inverse-transform coordinate normalization $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ with convergence proofs.
 - Serizel, R., Moonen, M., Van Dijk, B., & Wouters, J. (2014) and Hassani, A., Bertrand, A., & Moonen, M., *GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, 2016 ([author manuscript](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)): derive noise-whitened GEVD low-rank target covariance reconstruction and sequential GEVD-DANSE convergence analysis.
 - Didier, P., van Waterschoot, T., Doclo, S., & Moonen, M., *Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks*, *IEEE Open Journal of Signal Processing* 4, 71–79, 2023 ([arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)): integrates cross-frame coherence-drift SRO tracking, per-bin phase compensation, and whole-sample slips into online DANSE.
-- Didier, P. et al., TI-GEVD-DANSE (EUSIPCO 2024, [author manuscript](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)) and TI-DANSE$^+$ ([2025 conference paper](https://arxiv.org/html/2506.20001v1); [2026 extended preprint](https://arxiv.org/html/2506.02797v2)): develop shared coordinate normalization for tree-based GEVD and root partial-sum fusion with broadcast-versioned statistics isolation; ongoing 2024–2027 distributed preprints (including TI-dMWF) are tracked in the [Living Ecosystem Yearbook, §1.2](../ecosystem/frontiers_EN.md#sec-1-2).
+- Didier, P. et al., TI-GEVD-DANSE (EUSIPCO 2024, [author manuscript](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)) and TI-DANSE$^+$ ([2025 conference paper](https://arxiv.org/html/2506.20001v1); [2026 extended preprint](https://arxiv.org/html/2506.02797v2)): develop shared coordinate normalization for tree-based GEVD and root partial-sum fusion with broadcast-versioned statistics isolation; ongoing 2024–2027 distributed preprints (including TI-dMWF) are tracked in the [Living Ecosystem Yearbook (WASN Frontiers)](../ecosystem/frontiers_EN.md#sec-wasn-frontiers).
 - Musluoglu, C. & Bertrand, A. (*Part I*) and Musluoglu, C., Hovine, C., & Bertrand, A. (*Part II*), *A Unified Algorithmic Framework for Distributed Adaptive Signal Fusion*, *IEEE Transactions on Signal Processing* 71, 1863–1878 & 1879–1894, 2023; together with Markovich-Golan, S., Gannot, S., & Cohen, I., *IEEE Transactions on Audio, Speech, and Language Processing* 21(2), 343–356, 2013 (EUSIPCO 2012): unify distributed MWF, MVDR, GEVD, and constrained LCMV under the DASF projected-subspace framework and formulate distributed multi-constraint GSC/LCMV.
 - Cattivelli, F. S. & Sayed, A. H., *IEEE Transactions on Signal Processing* 58(3), 1035–1048, 2010; and Sayed, A. H., *Adaptation, Learning, and Optimization over Networks*, *Foundations and Trends in Machine Learning* 7(4–5), 311–801, 2014 ([DOI: 10.1561/2200000051](https://doi.org/10.1561/2200000051)): establish the Diffusion LMS parameter-fusion paradigm contrasted against signal-broadcast acoustic cooperation.
 - Blind SRO research and far-field meeting benchmarks: Gburrek, T., Schmalenstroeer, J., & Haeb-Umbach, R., ICASSP 2022 (WACD/DWACD); Chinaev, A., Thüne, P., & Enzner, G., *IEEE/ACM TASLP* 29, 1881–1896, 2021 (DXCP-PhaT); and the CHiME-5/6/7/8 (Barker et al. 2018; Watanabe et al. 2020; Cornell et al. 2023/2024) and NOTSOFAR-1 (Vinnikov et al., Interspeech 2024) far-field meeting benchmarks; NOTSOFAR-1 is originally a single-device task rather than an asynchronous multi-device evaluation.

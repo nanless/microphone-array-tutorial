@@ -12,6 +12,8 @@ This handbook collects the advanced derivations supporting Chapters 3, 4, and 5.
 
 ## 1. Sparse Arrays and Nested/Coprime Difference Coarrays
 
+<a name="sec-1-1"></a>
+
 ### 1.1 Closed-Form Sparse Constructions and Degrees of Freedom
 
 On a half-wavelength grid $d_0 = \lambda/2$, spatial covariance entries $R_{ij} = \mathbb{E}[X_i X_j^*]$ for uncorrelated far-field sources depend only on pairwise differences $p_i - p_j$. Collecting unique lags yields the **difference coarray**. If a hole-free central segment spans $[-L, L]$ ($2L+1$ lags), spatial smoothing builds an $(L+1)\times(L+1)$ positive-semidefinite virtual covariance capable of resolving up to $L$ uncorrelated sources.
@@ -29,6 +31,8 @@ $$\begin{aligned}
 
 **First hole in prototype coprime arrays**: By Bézout's identity, unbounded differences $nM_1 - mM_2$ generate all integers. Within $0 \le m < M_1$ and $0 \le n < M_2$, forming $M_1 + M_2$ forces $(n-1)M_1 = (m+1)M_2$, whose smallest coprime solution $n = M_2 + 1$ exceeds the subarray length. Thus holes appear at $\pm(M_1 + M_2)$ (for $(3,4)$, $\{0,3,4,6,8,9\}$ has holes at $\pm 7$). Doubling the first subarray to $2M_1$ sensors fills the gap ($16 - 9 = 7$) and extends the hole-free segment to $L_e = M_1M_2 + M_1 - 1$.
 
+<a name="sec-1-2"></a>
+
 ### 1.2 Khatri–Rao Coarray Model and 3-Mic to 4-Mic Hand Calculation
 
 For $K$ uncorrelated sources with powers $P_k > 0$ and white noise $\sigma_v^2$, column-major vectorization ([Math Card M-07](math-toolbox.md#card-m07)) gives the virtual coarray observation model and lag averaging:
@@ -43,6 +47,8 @@ $$\mathbf R_{xx} = \begin{bmatrix}2.1 & 1-\mathrm{j} & 1+\mathrm{j}\\ 1+\mathrm{
 
 Indexing strictly by row position minus column position ($\ell = p_i - p_j$, so $\ell=+1$ reads $R_{10}$) yields $r[0]=2.1, r[1]=1+\mathrm{j}, r[2]=0, r[3]=1-\mathrm{j}$, forming the $4\times 4$ virtual Toeplitz matrix $T_{\alpha\beta} = r[\alpha-\beta] = \vec v_1\vec v_1^H + \vec v_2\vec v_2^H + 0.1\mathbf I_4$. Adding a third uncorrelated source at $\theta_3=-30^\circ$ ($\vec a_3=[1,-\mathrm{j},\mathrm{j}]^\top$) exhausts the $3\times 3$ physical noise subspace, yet the $4\times 4$ virtual matrix ($r[0]=3.1, r[\pm 1]=1, r[\pm 2]=-1, r[\pm 3]=1$) cleanly separates three signal eigenvalues $4.1$ from noise eigenvalue $0.1$ (eigenvector $[1,-1,1,-1]^\top$).
 
+<a name="sec-1-3"></a>
+
 ### 1.3 Coarray Spatial Smoothing vs Harmonic Nested Subarrays
 
 Direct sample-lag Toeplitz matrices need not be positive semidefinite, and single-snapshot outer products $\vec z\vec z^H$ collapse to rank 1. **Coarray spatial smoothing** ([Pal & Vaidyanathan, 2010](https://doi.org/10.1109/TSP.2010.2049264)) averages outer products of the $L+1$ columns of $\mathbf T$, restoring both signal rank and Hermitian positive semidefiniteness:
@@ -54,6 +60,8 @@ $$\mathbf R_{\mathrm{ss}} = \frac{1}{L+1}\sum_{q=0}^{L}\vec t_q\vec t_q^H = \fra
 ---
 
 ## 2. Wideband Subspace Focusing (CSSM / RSS / WAVES / TOPS) and Direct-Path Screening
+
+<a name="sec-2-1"></a>
 
 ### 2.1 CSSM Focusing and RSS Unitary Procrustes Proof
 
@@ -69,6 +77,8 @@ $$\operatorname{Re}\operatorname{tr}(\mathbf T_j\mathbf U\boldsymbol\Sigma\mathb
 
 Equality holds at $\mathbf Z = \mathbf I_M$, giving $\mathbf T_j = \mathbf V\mathbf U^H$ (note the order $\mathbf V\mathbf U^H$). Unitary focusing preserves white noise while using frequency-dependent multipath phase shifts $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ to restore coherent source rank.
 
+<a name="sec-2-2"></a>
+
 ### 2.2 WAVES and Initial-Free TOPS Orthogonality Test
 
 **WAVES** ([Di Claudio & Parisi, 2001](https://doi.org/10.1109/78.950774)) concatenates SNR-weighted focused signal subspaces across bins before a joint SVD.
@@ -78,6 +88,8 @@ Equality holds at $\mathbf Z = \mathbf I_M$, giving $\mathbf T_j = \mathbf V\mat
 $$\mathbf D(\theta) = \Bigl[\mathbf U_1^H(\theta)\mathbf E_n(f_1),\;\ldots,\;\mathbf U_{J-1}^H(\theta)\mathbf E_n(f_{J-1})\Bigr],\qquad P_{\mathrm{TOPS}}(\theta) = \frac{1}{\sigma_{\min}(\mathbf D(\theta))}.\tag{B-4}$$
 
 **Rank-drop proof**: Because $\mathbf E_s(f_0) = \mathbf A(f_0)\mathbf T$, the frequency-independent vector $\vec v_k = \mathbf T^{-1}\vec e_k$ satisfies $\mathbf E_s(f_0)\vec v_k = \vec a(f_0, \theta_k)$. Multiplying by $\boldsymbol\Phi(\Delta f_j, \theta_k)$ yields $\mathbf U_j(\theta_k)\vec v_k = \vec a(f_j, \theta_k) \perp \mathbf E_n(f_j)$ for all $j$, so $\vec v_k^H\mathbf D(\theta_k) = \vec 0^\top$ and $\sigma_{\min}(\mathbf D(\theta_k)) = 0$. Full row rank requires $(J-1)(M-K) \ge K$, and spacing must stay below half-wavelength at the highest active bin to avoid $2\pi$ aliasing.
+
+<a name="sec-2-3"></a>
 
 ### 2.3 Direct-Path Screening in Reverberation: DPD, DP-RTF, and Blind $\mathrm{CDR}_{\mathrm{nodir}}$
 
@@ -98,6 +110,8 @@ Rational check: $\Gamma_n = 1/2, \Gamma_s = \mathrm{j}, \gamma = 2$ gives $\Gamm
 
 ## 3. Sparse Recovery, Gridless Methods (ANM / FRIDA), and Neural SELD
 
+<a name="sec-3-1"></a>
+
 ### 3.1 Overcomplete Dictionaries and Sparse Bayesian Learning (SBL)
 
 On a dense steering dictionary $\boldsymbol\Phi = [\vec a(\theta_1),\dots,\vec a(\theta_{N_g})]$, complex LASSO minimizes $\frac{1}{2}\|\vec y - \boldsymbol\Phi\vec s\|_2^2 + \mu\|\vec s\|_1$ via ISTA soft thresholding ([Math Card M-15](math-toolbox.md#card-m15)). [L1-SVD (Malioutov et al., 2005)](https://doi.org/10.1109/TSP.2005.850882) compresses multiple snapshots with SVD and applies joint row-sparse $\ell_{2,1}$ regularization, while greedy OMP selects atoms sequentially without backtracking.
@@ -108,6 +122,8 @@ $$\gamma_g^{\mathrm{new}} = \gamma_g\left[\frac{\|\vec a_g^H\boldsymbol\Sigma_x^
 
 **Off-grid mismatch**: On an 8-mic half-wavelength ULA with a $5^\circ$ dictionary, an on-grid source at $10.0^\circ$ recovers cleanly (weight $0.98$, relative residual $0.020$). Shifting the source to $12.5^\circ$ splits energy between $10^\circ$ ($49.1\%$) and $15^\circ$ ($50.9\%$), leaks spurious sidelobes at $-5^\circ$ and $+30^\circ$, and raises residual error by $1.75\times$.
 
+<a name="sec-3-2"></a>
+
 ### 3.2 Gridless Continuous Recovery: FRIDA and Atomic Norm Minimization (ANM)
 
 - **FRIDA** ([Pan et al., 2017](https://doi.org/10.1109/ICASSP.2017.7952744); [extended draft](https://dokmanic.ece.illinois.edu/assets/pdf/Pan2016tv.pdf)): Maps arbitrary planar array covariances onto uniform complex exponentials via Bessel expansion and solves continuous azimuths using annihilating filters.
@@ -116,6 +132,8 @@ $$\gamma_g^{\mathrm{new}} = \gamma_g\left[\frac{\|\vec a_g^H\boldsymbol\Sigma_x^
 $$\min_{t\ge 0,\,\vec u,\,\vec x\in\mathbb C^M}\; \frac{\mu}{2}\!\left(t + \frac{1}{M}\operatorname{tr}\bigl(\mathcal T(\vec u)\bigr)\right) + \frac{1}{2}\|\vec y - \vec x\|_2^2,\qquad \text{s.t.}\;\begin{bmatrix}\mathcal T(\vec u) & \vec x\\ \vec x^H & t\end{bmatrix} \succeq \mathbf 0.\tag{B-7}$$
 
 Continuous DOAs are extracted from the optimal Hermitian Toeplitz matrix $\mathcal T(\vec u^*)$ via Vandermonde decomposition or root-MUSIC. Sufficient minimum separation bounds are $\Delta u_{\min} \ge 4/(M-1)$ for $f_c \ge 128$ ([Candès & Fernandez-Granda, 2014](https://doi.org/10.1002/cpa.21455)) and $2.52/(M-1)$ for $f_c \ge 1000$ ([Fernandez-Granda, 2016](https://doi.org/10.1093/imaiai/iaw005)).
+
+<a name="sec-3-3"></a>
 
 ### 3.3 Neural SELD Milestones and DCASE 2023–2026 Output Contracts
 
@@ -141,6 +159,8 @@ Continuous DOAs are extracted from the optimal Hermitian Toeplitz matrix $\mathc
 
 ## 4. Narrowband ULA and Wideband Knapp–Carter CRLB Proofs
 
+<a name="sec-4-1"></a>
+
 ### 4.1 Narrowband ULA Deterministic Single-Source CRLB
 
 Consider an $M$-sensor ULA with spacing $d$, $L_{\mathrm{snap}}$ independent snapshots, unknown deterministic source amplitudes $s_\ell = s_{R,\ell} + \mathrm{j}s_{I,\ell}$, and white noise $\mathcal{CN}(\vec 0, \sigma^2\mathbf I_M)$ ([Stoica & Nehorai, 1989](https://doi.org/10.1109/29.17564)), with $\mathrm{SNR} = \frac{1}{L_{\mathrm{snap}}\sigma^2}\sum_\ell\lvert s_\ell\rvert^2$.
@@ -163,6 +183,8 @@ $$\eta(\theta)=\frac{2\pi d}{\lambda}\cos\theta,\qquad G_\theta=M(M^2-1)\eta^2(\
 
 **Numerical check** ($M=6, d=1.4\ \mathrm{cm}, f=1\ \mathrm{kHz}, c=343\ \mathrm{m/s}, \theta=0^\circ, L_{\mathrm{snap}}=100, \mathrm{SNR}=10\ \mathrm{dB}$): Multiplying all five factors yields $1.381\times 10^4$, giving $\mathrm{CRLB}(0^\circ) \approx 4.344\times 10^{-4}\ \mathrm{rad}^2$ ($1.19^\circ$ std). At $60^\circ$, $\cos^2 60^\circ = 1/4$ doubles the std bound to $2.39^\circ$.
 
+<a name="sec-4-2"></a>
+
 ### 4.2 Wideband Two-Channel Knapp–Carter CRLB
 
 Differentiating the asymptotic Whittle log-likelihood $\ell(\tau) = \mathrm{const} + 2T\int_0^B \Phi_{\mathrm{ML}}(f)\operatorname{Re}\{\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau}\}\,\mathrm{d}f$ twice with respect to $\tau$ pulls down $-4\pi^2 f^2$. Taking negative expectation at $\tau_0$ and inverting yields the wideband TDOA lower bound:
@@ -172,6 +194,8 @@ $$\sigma_\tau^2 \ge \left[8\pi^2 T\int_0^B f^2\,\frac{\lvert\gamma_{12}(f)\rvert
 ---
 
 ## 5. Robust Beamforming: Cox KKT, Worst-Case SOCP / RCB, and Wideband FIB
+
+<a name="sec-5-1"></a>
 
 ### 5.1 Cox KKT Duality: WNG Constraint Equals Diagonally Loaded MVDR
 
@@ -189,6 +213,8 @@ $$\frac{\mathrm d}{\mathrm d\varepsilon}\!\left(\frac{S_2}{S_1^2}\right) = \frac
 where $S_2^2 \le S_1 S_3$ follows from Cauchy–Schwarz on $p_m = \sqrt{\alpha_m}(\lambda_m+\varepsilon)^{-1/2}$ and $q_m = \sqrt{\alpha_m}(\lambda_m+\varepsilon)^{-3/2}$.
 4. **Unique finite root**: Whenever $\delta > 1/\|\vec a\|_2^2$ and the constraint is active, a unique finite positive loading $\varepsilon^\star > 0$ exists (scale-invariant engineering form: $\hat{\mathbf R}_{nn} + \alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\hat{\mathbf R}_{nn})}{M}\mathbf I$).
 
+<a name="sec-5-2"></a>
+
 ### 5.2 Worst-Case Norm-Ball SOCP, Robust Capon (RCB), and Covariance Reconstruction
 
 When the true steering vector lies in the Euclidean ball $\mathcal U = \{\vec a_0 + \vec e : \|\vec e\|_2 \le \varepsilon_a\}$, requiring worst-case magnitude response $\ge 1$ ([Vorobyov, Gershman & Luo, 2003](https://doi.org/10.1109/TSP.2002.806865)) converts into a convex SOCP in three steps:
@@ -201,6 +227,8 @@ $$\min_{\vec w}\;\vec w^H\hat{\mathbf R}_{nn}\vec w,\qquad \text{s.t.}\;\operato
 3. **Equivalence to RCB** ([Li, Stoica & Wang, 2003](https://doi.org/10.1109/TSP.2003.812831)): Robust Capon solves $\min_{\|\vec a-\vec a_0\|_2\le\varepsilon_a}\vec a^H\hat{\mathbf R}_{nn}^{-1}\vec a$, whose KKT solution produces adaptive diagonal loading and matches Eq. (B-11) up to a positive scalar (identical SINR).
 
 Against target leakage into $\hat{\mathbf R}_{nn}$ or low snapshot counts, pair SOCP/RCB with **eigenspace projection** ($\tilde{\vec a} = \mathbf U_s\mathbf U_s^H\vec a_0$, [Chang & Yeh, 1992](https://doi.org/10.1109/8.202711)) or **interference-plus-noise covariance reconstruction** over the complement sector $\bar\Theta$ ([Gu & Leshem, 2012](https://doi.org/10.1109/TSP.2012.2194289)).
+
+<a name="sec-5-3"></a>
 
 ### 5.3 Wideband Frequency-Invariant Beamforming (FIB) and Low-Frequency Limit
 

@@ -21,7 +21,7 @@
 | **第一轨 · 核心主干（首遍顺读）** | `§8.1` → `§8.2` → `§8.3` 主干（ICA → AuxIVA → ILRMA → 回投影）→ `§8.4.1` & `§8.4.3`～`§8.4.5` → `§8.5` → `§8.6` 主干（掩码、PIT、Conv-TasNet / TF-GridNet、CSS）→ `§8.7` | 听懂真实重叠分离与三重置换故障，掌握四把排列锁、CGMM 到 cACGMM 阶梯、现代双主力深度架构与 CSS 拼接 |
 | **第二轨 · `[★★ 进阶选读]`（首遍可跳过）** | `§8.3`（ISS、MNMF / FastMNMF、OverIVA、TRINICON）、`§8.4.2`（cACGMM 活动约束 EM）、`§8.6`（混合与 STFT 一致性投影） | 深入无求逆秩一更新、联合对角化、超定背景正交补、球面 EM 迭代与输出双一致性投影 |
 
-> **先听真声、再动手旋转拆人声**：建议先试听下方 §8.1 的**真实男女双人重叠听诊室（G07）**，随即打开零安装浏览器交互实验室——**[盲源分离交互实验室](../assets/readme/lab/separation-lab.html)**——亲手拖动解混旋转角把“胖钟”挤回“尖塔”并体验跨频排列锁，再运行[微玩具 toy09（ICA 峰度还原与跨频排列对齐）](../micro_toys/toy09_ica_kurtosis_perm.py)做故障注入。纯 NumPy 教学代码位于[`codes/chapters/ch08/`](../codes/chapters/ch08/)，开源库审计见[分离源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md)，高阶矩阵微扰与联合对角化证明归档于[去混响与盲分离进阶手册](../deep-dives/separation-tracking-advanced.md#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰)。
+> **先听真声、再动手旋转拆人声**：建议先试听下方 §8.1 的**真实男女双人重叠听诊室（G07）**，随即打开零安装浏览器交互实验室——**[盲源分离交互实验室](../assets/readme/lab/separation-lab.html)**——亲手拖动解混旋转角把“胖钟”挤回“尖塔”并体验跨频排列锁，再运行[微玩具 toy09（ICA 峰度还原与跨频排列对齐）](../micro_toys/toy09_ica_kurtosis_perm.py)做故障注入。纯 NumPy 教学代码位于[`codes/chapters/ch08/`](../codes/chapters/ch08/)，开源库审计见[分离源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md)，高阶矩阵微扰与联合对角化证明归档于[去混响与盲分离进阶手册](../deep-dives/separation-tracking-advanced.md#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰)。进阶手册 §二 沿用原论文记法，将本章说话人数 $K$ 与统计总帧数 $T$ 分别记为 $N$（目标源数记 $N_{\mathrm{tar}}$，源索引 $n$）与 $L$，其余 STFT 下标 $[k,\ell]$ 保持一致。
 
 <a name="sec-8-1"></a>
 
@@ -317,7 +317,7 @@ $$\mathbf W_{\mathrm{tar}}\mathbf C\mathbf U^H=\mathbf 0
 \;\Longleftrightarrow\;
 \mathbf J\mathbf C_1=\mathbf C_2.\tag{8-16}$$
 
-另一条支线 **TRINICON** 跳出 STFT 窄带近似，直接在时域优化长抽头 FIR 解混滤波器组，避开跨频排列难题但参数庞大、移动声源跟踪较重。MNMF / FastMNMF、OverIVA 舒尔补详证与 TRINICON 的完整进阶推导归档于[去混响与盲分离进阶手册 §二](../deep-dives/separation-tracking-advanced.md#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰)。
+另一条支线 **TRINICON** 跳出 STFT 窄带近似，直接在时域优化长抽头 FIR 解混滤波器组，避开跨频排列难题但参数庞大、移动声源跟踪较重。MNMF / FastMNMF、OverIVA 舒尔补详证与 TRINICON 的完整进阶推导归档于[去混响与盲分离进阶手册 §二](../deep-dives/separation-tracking-advanced.md#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰)。跨层阅读时请对照符号映射：本章源数 $K$ 与总帧数 $T$ 在进阶手册 §二 中分别写作 $N$（目标源数记 $N_{\mathrm{tar}}$，源索引 $n$）与 $L$，STFT 唯一下标同为 $[k,\ell]$。
 
 #### 回投影与尺度恢复
 

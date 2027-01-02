@@ -546,7 +546,7 @@ Given two 0-indexed sequences $x=[1,2]$ and $h=[1,0.5]$, compute their full line
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch16.md#e16-01">
 <summary>Hint and Full Solution (Vol. 3 · E16-01)</summary>
 
-- **Starting hint**: Check sampling rate, FFT size, and bin indexing first, then compare linear convolution length against circular wrap-around.
+- **Starting hint**: Compare the linear convolution length $L_x+L_h-1=3$ against 2-point circular wrap-around before zero-padding both sequences to $N=3$.
 - **Full derivation and check**: See [solutions_en/exercises/ch16.md#e16-01](../solutions_en/exercises/ch16.md#e16-01)
 </details>
 

@@ -387,7 +387,7 @@ Cholesky 白化可得广义特征值 $\lambda_1=5,\;\lambda_2=1$，两种路线�
 | **SRO 感知 DANSE**（Didier 等 2023） | 嵌入盲 SRO 估计与 WOLA 整滑移+相位补偿 | 无硬件锁相无线自组网必选；丢包与跳变须配门控 |
 | **TI-GEVD-DANSE / TI-DANSE$^+$**（Didier 等 2024–2026） | 树形拓扑嵌入 GEVD、或根节点保留子树部分和与分批统计隔离 | 多跳大规模会议网提速收敛；换根/断边需隔离新旧统计 |
 
-> **前沿动态指针**：针对全局源与严格局部源二分假设下的非迭代两趟树求解等近期预印本进展（如 TI-dMWF），统一收录并滚动核验于[活体生态年鉴 §1.2](../ecosystem/frontiers.md#sec-1-2)，正文不再展开高波动预印本细节。
+> **前沿动态指针**：针对全局源与严格局部源二分假设下的非迭代两趟树求解等近期预印本进展（如 TI-dMWF、`TI-DANSE+`、`F-DASF`），统一收录并滚动核验于[活体生态年鉴分布式阵列前沿追踪](../ecosystem/frontiers.md#sec-wasn-frontiers)，正文不再展开高波动预印本细节。
 
 此外，在约束波束（MVDR/LCMV）、分布式 PCA/CCA 等更广任务中，KU Leuven 提出的 **DASF 统一框架**（详见 §13.14 式(13-21)与 [E13-20](#e13-20)）将上述信号广播算法收归同一套子空间投影模板；注意区分“信号广播范式（DANSE/DASF，用于波形级协同）”与“参数融合范式（Diffusion LMS，仅交换标量参数/DOA 共识，无法构成跨节点空间内积）”。
 
@@ -545,7 +545,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-01">
 <summary>查看思路提示与独立解答（卷三 · E13-01）</summary>
 
-- **思考切入点**：先回到「复参考的共轭不能省略」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：将 $d=c_u s$ 代入互相关向量 $\vec r_{xd}=\mathbb E[\vec x d^*]$ 时保留复共轭 $c_u^*$，再检查参考增益 $|c_u|^2$ 如何缩放绝对 MSE 而不改变 NMSE。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-01](../solutions/exercises/ch13.md#e13-01)
 </details>
 
@@ -557,7 +557,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-02">
 <summary>查看思路提示与独立解答（卷三 · E13-02）</summary>
 
-- **思考切入点**：先回到「广播尺度改变但有效权重不变」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先按共轭线性写出缩放后广播信号 $z'_2=(\gamma\vec f_2)^H\vec x_2=\gamma^* z_2$，再反解使全局有效权重 $\vec w_{\mathrm{eff}}$ 保持不变的新接收系数 $g'_1$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-02](../solutions/exercises/ch13.md#e13-02)
 </details>
 
@@ -569,7 +569,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-03">
 <summary>查看思路提示与独立解答（卷三 · E13-03）</summary>
 
-- **思考切入点**：先回到「真正轮转更新与陈旧状态快照」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：每步仅更新当前活动节点的局部滤波器而冻结另一节点的接收标量，并用式(13-3)在各节点实时生效的全局权重 $\mathbf T_u\vec h_u$ 上核算 MSE。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-03](../solutions/exercises/ch13.md#e13-03)
 </details>
 
@@ -581,7 +581,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-04">
 <summary>查看思路提示与独立解答（卷三 · E13-04）</summary>
 
-- **思考切入点**：先回到「有限预算要报告方向和全局残差」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：区分当前刚更新节点的局部正规方程残差与全网各节点实时有效权重相对集中式最优解的全局 MSE 差距。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-04](../solutions/exercises/ch13.md#e13-04)
 </details>
 
@@ -593,7 +593,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-05">
 <summary>查看思路提示与独立解答（卷三 · E13-05）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：在 §13.8 相关噪声模型上分别同步更新两节点（$\alpha=1$ 与简化半步 $\alpha=1/2$），逐轮统计有效权重、NMSE 与累计矩阵求解次数，再核对简化松弛是否满足 $rS$-DANSE$^+$ 定理的步长与更新结构前提。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-05](../solutions/exercises/ch13.md#e13-05)
 </details>
 
@@ -605,7 +605,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-06">
 <summary>查看思路提示与独立解答（卷三 · E13-06）</summary>
 
-- **思考切入点**：先回到「多目标广播的秩不足」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：对照 DANSE 无损秩条件比较目标子空间维数（$S=2$）与节点 2 广播维数（$Q=1$），分别核算标量广播下两源的实际 MSE 并确定最小扩容路数。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-06](../solutions/exercises/ch13.md#e13-06)
 </details>
 
@@ -617,7 +617,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-07">
 <summary>查看思路提示与独立解答（卷三 · E13-07）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：将 $\vec f_2=\vec 0$ 代入局部压缩协方差 $\tilde{\mathbf R}_1$ 检查对应行列归零引发的奇异性，据此设计切除远端通道的本地双麦回退，并区分信号置零与噪声被抑制。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-07](../solutions/exercises/ch13.md#e13-07)
 </details>
 
@@ -629,7 +629,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-08">
 <summary>查看思路提示与独立解答（卷三 · E13-08）</summary>
 
-- **思考切入点**：先回到「非半正定输入、病态矩阵与加载目标」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：求两个矩阵的特征值以区分“含负特征值的非半正定矩阵”与“正定但高条件数的病态矩阵”，再从叠加独立各向同性传感器白噪声的角度解释对角加载 $\varepsilon\mathbf I$ 的物理含义。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-08](../solutions/exercises/ch13.md#e13-08)
 </details>
 
@@ -641,7 +641,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-09">
 <summary>查看思路提示与独立解答（卷三 · E13-09）</summary>
 
-- **思考切入点**：先回到「PCM、浮点、复谱与发送方式」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：用采样率或帧率乘每样本比特数（或每帧移 $H$ 对应的 $(N/2+1)$ 个复频点字节数）求净载荷速率，再统计 $U=4$ 全连接网中物理广播与逐接收者单播每周期发送的报文数。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-09](../solutions/exercises/ch13.md#e13-09)
 </details>
 
@@ -653,7 +653,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-10">
 <summary>查看思路提示与独立解答（卷三 · E13-10）</summary>
 
-- **思考切入点**：先回到「每节点、全网矩阵与实际求解次数」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：比较局部协方差维数 $L_u=M_u+(U-1)Q$ 与集中式总维数 $M=\sum_u M_u$ 对应的字节数（每节点 $16\,L_u^2$ 对集中式 $16\,M^2$），并按单节点实际线性求解次数而非外层轮数统计算力。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-10](../solutions/exercises/ch13.md#e13-10)
 </details>
 
@@ -665,7 +665,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-11">
 <summary>查看思路提示与独立解答（卷三 · E13-11）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：先由远端实际采样率 $f_2=f_s(1+\rho_{\mathrm{sro}})$ 确定把远端样点映射回参考时间轴的插值索引方向，再从线性插值自带的低通平滑效应分析补偿后稳窗 NMSE 为何能略低于同步基准 $2/13$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-11](../solutions/exercises/ch13.md#e13-11)
 </details>
 
@@ -677,7 +677,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-12">
 <summary>查看思路提示与独立解答（卷三 · E13-12）</summary>
 
-- **思考切入点**：先回到「缺口策略必须使用同一评分分母」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先分别求 $800$ 样点丢包缺口内的解析 MSE，再将缺口 $800$ 点与正常稳窗 $28000$ 点合并到统一的 $28800$ 样点分母下核算整段平均误差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-12](../solutions/exercises/ch13.md#e13-12)
 </details>
 
@@ -689,7 +689,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-13">
 <summary>查看思路提示与独立解答（卷三 · E13-13）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：先按均匀量化最大半步误差 $\Delta/2$ 乘接收权重 $|g_1|=2/13$ 求单路量化融合误差上界并与两麦分别量化后的误差上界对比，再从有限样本方差与磁盘整型截断解释图 65 三层比值的细微差异。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-13](../solutions/exercises/ch13.md#e13-13)
 </details>
 
@@ -701,7 +701,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-14">
 <summary>查看思路提示与独立解答（卷三 · E13-14）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：对 $\mathbf R=0.1\mathbf I_3+0.9\,\vec 1\vec 1^\top$ 写出迭代矩阵 $\mathbf M(\alpha)=\mathbf I_3-\alpha\mathbf R$ 的两个特征值，分别检查 $\alpha=1$ 与 $\alpha=1/2$ 时的谱半径是否小于 $1$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-14](../solutions/exercises/ch13.md#e13-14)
 </details>
 
@@ -713,7 +713,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-15">
 <summary>查看思路提示与独立解答（卷三 · E13-15）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：逐项检验四个序列是否同时满足非增有界、级数发散（$\sum\alpha_i=\infty$）与平方级数收敛（$\sum\alpha_i^2<\infty$），再核对原定理对矩阵增益 $\mathbf G_{uu}^{i+1}$ 的结构依赖。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-15](../solutions/exercises/ch13.md#e13-15)
 </details>
 
@@ -725,7 +725,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-16">
 <summary>查看思路提示与独立解答（卷三 · E13-16）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：在以节点 $1$ 为根的链 $1\leftrightarrow 2\leftrightarrow 3$ 上，先自叶向根累加子树部分和，再自根向叶分发“不含接收子树”的补集和，验证各节点恢复的其余节点之和并分析断边与帧错位后果。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-16](../solutions/exercises/ch13.md#e13-16)
 </details>
 
@@ -737,7 +737,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-17">
 <summary>查看思路提示与独立解答（卷三 · E13-17）</summary>
 
-- **思考切入点**：先回到「GEVD白化与直接MWF相互核对」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：对 $\mathbf R_{nn}=\mathbf L\mathbf L^H$ 做 Cholesky 分解并构造白化总协方差 $\mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$，求出两个特征值并验证仅保留 $\lambda_1>1$ 时恰好还原 $\vec w_{\mathrm{MWF}}$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-17](../solutions/exercises/ch13.md#e13-17)
 </details>
 
@@ -749,7 +749,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-18">
 <summary>查看思路提示与独立解答（卷三 · E13-18）</summary>
 
-- **思考切入点**：先回到「广播版本切换后，怎样把统计换到同一坐标」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：写出坐标变换矩阵 $\mathbf C=\operatorname{diag}(1,2)$ 使 $\vec y'=\mathbf C\vec y$，对比直接对新旧统计各半平均与按式(13-20)变换 $\mathbf C\mathbf R\mathbf C^H$ 后再合并的真实物理 MSE。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-18](../solutions/exercises/ch13.md#e13-18)
 </details>
 
@@ -765,7 +765,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-19">
 <summary>查看思路提示与独立解答（卷三 · E13-19）</summary>
 
-- **思考切入点**：先写出各节点本地线性压缩信号与融合中心全局权重的关系，再核对每轮通信带宽与收敛一致性。
+- **思考切入点**：第一问由 $T_s=1/f_s$ 与最坏相对偏置 $2\tau_{\mathrm{PTP}}$ 算出 $2.4\ \mathrm{kHz}$ 处的相移 $\phi_{\max}$ 及叠加功率衰减；第二问按 $\rho_{\mathrm{sro}}=100\ \mathrm{ppm}$ 计算每秒滑移样点、反相静音时刻 $t_{\mathrm{null}}=1/(2f\rho_{\mathrm{sro}})$ 与每帧移 $H=512$ 的相位补偿步长。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-19](../solutions/exercises/ch13.md#e13-19)
 </details>
 
@@ -781,7 +781,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-20">
 <summary>查看思路提示与独立解答（卷三 · E13-20）</summary>
 
-- **思考切入点**：先回到「DASF统一子空间：分布式MWF、MVDR、GEVD与LCMV何时同方向、何时分道扬镳」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先检验单目标下的集中式 MWF、MVDR 与主 GEVD 是否均与 $\mathbf R_{nn}^{-1}\vec a$ 共线，再随线性约束个数 $P$ 增加清点节点局部剩余自由度 $L_u-P$，看清 $R=1$ 锁死与 $R=2$ 解锁的界线。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-20](../solutions/exercises/ch13.md#e13-20)
 </details>
 
@@ -799,7 +799,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch13.md#e13-21">
 <summary>查看思路提示与独立解答（卷三 · E13-21）</summary>
 
-- **思考切入点**：先量化跨节点异步相位漂移或丢包对互功率谱相干性的破坏，再检验同步估计与门控策略。
+- **思考切入点**：先由间距 $B=200$ 帧（$3.2\ \mathrm{s}$）和 $\rho_{\mathrm{sro}}=+100\ \mathrm{ppm}$ 算出累积漂移 $\Delta n_{\mathrm{true}}$、相位斜率及 $k=128$ 处的端点相位，说明复内积寻峰为何绕开主值卷绕，再对比联合活动门控与无门控平均在静音及局部突发噪声下的稳健性。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch13.md#e13-21](../solutions/exercises/ch13.md#e13-21)
 </details>
 
@@ -814,7 +814,7 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 - Szurley, J.、Bertrand, A. 与 Moonen, M.，*Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*，*IEEE Transactions on Signal and Information Processing over Networks* 3(1), 130–144, 2017（[技术报告 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)）：提出基于树形逐跳求和与发送端逆变换规范化 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ 的 TI-DANSE 算法及收敛证明。
 - Serizel 等 (2014) 与 Hassani、Bertrand、Moonen，*GEVD-Based Low-Rank Approximation for DANSE*，2016（[作者稿](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)）：推导白化 GEVD 低秩重构与顺序 GEVD-DANSE 收敛。
 - Didier、van Waterschoot、Doclo 与 Moonen，*SRO Estimation and Compensation for DANSE*，*IEEE OJSP* 4, 71–79, 2023（[arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)）：将跨帧 SRO 估计、线性相位补偿与整样本滑移融入在线 DANSE。
-- Didier 等，TI-GEVD-DANSE（EUSIPCO 2024，[作者稿](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)）与 TI-DANSE$^+$（[2025 会议稿](https://arxiv.org/html/2506.20001v1)；[2026 扩展稿](https://arxiv.org/html/2506.02797v2)）：树形 GEVD 共享规范化与统计隔离加速；前沿追踪见[活体生态年鉴 §1.2](../ecosystem/frontiers.md#sec-1-2)。
+- Didier 等，TI-GEVD-DANSE（EUSIPCO 2024，[作者稿](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)）与 TI-DANSE$^+$（[2025 会议稿](https://arxiv.org/html/2506.20001v1)；[2026 扩展稿](https://arxiv.org/html/2506.02797v2)）：树形 GEVD 共享规范化与统计隔离加速；前沿追踪见[活体生态年鉴分布式阵列前沿追踪](../ecosystem/frontiers.md#sec-wasn-frontiers)。
 - Musluoglu、Hovine 与 Bertrand，*DASF Part I/II*，*IEEE TSP* 71, 1863–1894, 2023；Markovich-Golan、Gannot 与 Cohen，*IEEE TASLP* 21(2), 343–356, 2013：前者统一分布式 MWF/MVDR/GEVD/LCMV，后者提出全连接分布式 GSC/LCMV。
 - Cattivelli 与 Sayed，*IEEE TSP* 58(3), 1035–1048, 2010；Sayed，*Foundations and Trends in ML* 7(4–5), 311–801, 2014（[DOI: 10.1561/2200000051](https://doi.org/10.1561/2200000051)）：阐述 Diffusion LMS 参数融合范式。
 - 盲 SRO 与远场基准：Gburrek 等，ICASSP 2022（WACD/DWACD）；Chinaev 等，*IEEE/ACM TASLP* 29, 1881–1896, 2021（DXCP-PhaT）；CHiME-5/6/7/8（Barker 2018；Watanabe 2020；Cornell 2023/2024）与 NOTSOFAR-1（Interspeech 2024，原任务为单设备）。

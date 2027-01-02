@@ -43,7 +43,7 @@
 | 双讲检测（DTD） | 判断远端外放与近端人声是否同时存在，保护路径权重不被带偏 |
 | 残余抑制（RES / NLP） | 接在线性减法后的频域抑制，压制非线性与长尾，非物理建模 |
 
-> **本章符号约定**：全章统一将 **STFT / 频域块索引**记为 $[k,\ell]$，释放 $m$ 专供**麦克风索引**，时域 FIR 滞后索引记为 $j$，NLMS 正则记为 $\varepsilon_{\mathrm{nlms}}$，优化代价记为花体 $\mathcal{J}$。
+> **本章符号约定**：全章统一将 **STFT / 频域块索引**记为 $[k,\ell]$，释放 $m$ 专供**麦克风索引**，时域 FIR 滞后索引记为 $j$，NLMS 正则记为 $\varepsilon_{\mathrm{nlms}}$，优化代价记为花体 $\mathcal{J}$。为消除跨文献碰撞，**PBFDAF 分块数**统一记为 $P=\lceil L/N\rceil$（部分文献记 $B_{\mathrm{part}}$；区别于方差 $P^-$、功率 $P_x$ 与多项式 $P_1,P_3,P_5$）；**APA 仿射投影阶数**统一记为 $K$，尽管部分文献与笔记记作 $P$ 或 $P_{\mathrm{apa}}$，本章固定用 $K$ 与 PBFDAF 分块数 $P$ 隔离，并按上下文区分卡尔曼增益与子带阶数 $K$。
 
 <a name="sec-6-1"></a>
 
@@ -166,7 +166,7 @@ $$e'[n]=e[n]\left(1-\mu\frac{\|\vec x[n]\|_2^2}{\|\vec x[n]\|_2^2+\varepsilon_{\
 
 #### 6.2.1 重叠保存、“贪吃蛇穿墙”与逐块闭环
 
-若把 $4096$ 抽头整条搬进单次 FFT，在 $16\ \mathrm{kHz}$ 下光凑齐一块新数据就要干等 $256\ \mathrm{ms}$，实时通话根本无法接受。PBFDAF（[Soo & Pang, 1990](https://doi.org/10.1109/29.103078)）采用分治策略：把长 $L$ 路径切成 $P=\lceil L/N\rceil$ 个长度仅 $N$ 的短分区（如 $N=64$ 或 $128$，等待仅 $4$ 或 $8\ \mathrm{ms}$），再用 $2N$ 点 FFT 做**重叠保存（Overlap-Save，OLS）**线性卷积。
+若把 $4096$ 抽头整条搬进单次 FFT，在 $16\ \mathrm{kHz}$ 下光凑齐一块新数据就要干等 $256\ \mathrm{ms}$，实时通话根本无法接受。PBFDAF（[Soo & Pang, 1990](https://doi.org/10.1109/29.103078)）采用分治策略：把长 $L$ 路径切成 $P=\lceil L/N\rceil$ 个长度仅 $N$ 的短分区（如 $N=64$ 或 $128$，等待仅 $4$ 或 $8\ \mathrm{ms}$；本章以 $P$ 专指分块数，与后文 APA 投影阶数 $K$ 区分），再用 $2N$ 点 FFT 做**重叠保存（Overlap-Save，OLS）**线性卷积。
 
 为什么 FFT 必须拉长到 $2N$、而且每次算完必须扔掉前半块？记住一幅画面就永不会忘：**FFT 天生做的是首尾相连的“贪吃蛇穿墙”圆周卷积**。只要长度 $2N$ 的输入与长度 $N$ 的脉冲一相乘，超长冲出 $2N$ 边界的尾巴就会“穿墙”绕回圆盘起点，砸毁前半段的数据！
 
@@ -423,7 +423,7 @@ G_{\mathrm{RES}}[k,\ell]
 
 对照图19区分两阶段工程边界：图19(a)为延迟对齐 + 线性自适应 + 双讲控制的透明线性底座；图19(b)在线性残差 $e[n]$ 之后串接学习型残余抑制模块（或解析 RES + CNG），产线验收必须同时在“线性残差 $e[n]$”与“最终增强输出”两个节点挂表。
 
-纵观微软 AEC Challenge 与近年工业演进，学界与产业界已形成清晰共识：**单靠 ERLE 无法刻画双讲自然度与下游 ASR 可用性**。学习型 AEC 稳定分化为三条工程路线；近 4 年论文谱系、AEC Challenge 各届赛历与最新基准统一收录于 Layer 4 [《麦克风阵列活体生态年鉴》](../ecosystem/frontiers.md#一20242027-研究前沿与挑战赛赛历)：
+纵观微软 AEC Challenge 与近年工业演进，学界与产业界已形成清晰共识：**单靠 ERLE 无法刻画双讲自然度与下游 ASR 可用性**。学习型 AEC 稳定分化为三条工程路线；2021–2026 年实证论文谱系、AEC Challenge 各届赛历、AECMOS 与全双工打断基准统一收录于 Layer 4 [《麦克风阵列活体生态年鉴》§1.3](../ecosystem/frontiers.md#sec-aec-frontiers)：
 
 | 路线 | 代表范式 | 内部可查量 | 工程风险与典型场景 |
 |---|---|---|---|
@@ -477,7 +477,7 @@ $$c=\frac{\vec e_t^\top\vec e_{\mathrm{enroll}}}{\|\vec e_t\|_2\,\|\vec e_{\math
 
 #### 6.6.3 仿射投影（APA）：多拍正交化与噪声放大代价
 
-**仿射投影（APA）**每拍联立最近 $K$ 个观测超平面同时投影（$K=1$ 退化为 NLMS），把相邻两帧重复的方向先扣掉，只沿真正的新息方向迈步。如图52所示，无正则 $K=2$ 一步直达两直线交点，正则 $\delta$ 则平滑折中步幅与稳健性。
+**仿射投影（APA）**每拍联立最近 $K$ 个观测超平面同时投影（$K=1$ 退化为 NLMS）；部分文献将投影阶数记为 $P$ 或 $P_{\mathrm{apa}}$，本章统一记作 $K$ 以与 §6.2 的 PBFDAF 分块数 $P$ 区分。它先扣掉相邻两帧重复的方向，只沿真正的新息方向迈步；如图52所示，无正则 $K=2$ 一步直达两直线交点，正则 $\delta$ 则平滑折中步幅与稳健性。
 
 ![图52 仿射投影的观测约束与正则更新](../figures/fig52_affine_projection_geometry.png)
 
@@ -1040,7 +1040,7 @@ E_{\Delta}=\frac{\sum_{n\in W}(\Delta[n]-s[n])^2}{\sum_{n\in W}s^2[n]}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch06.md#e06-22">
 <summary>查看思路提示与独立解答（卷三 · E06-22）</summary>
 
-- **思考切入点**：先算出第 $0$ 拍未冻结更新后的新权重 $\vec w_1$，再把用 $\vec w_1$ 重算的整窗误差 $\vec d-\mathbf U^\top\vec w_1$ 与拼接旧残差的错误向量对比。
+- **思考切入点**：先算出第 $0$ 拍未冻结更新后的权重 $\vec w_0$，再把用 $\vec w_0$ 重算的整窗误差 $\vec d-\mathbf U^\top\vec w_0$ 与拼接第 $0$ 拍旧残差的错误向量对比。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch06.md#e06-22](../solutions/exercises/ch06.md#e06-22)
 </details>
 
@@ -1264,7 +1264,7 @@ $$G_{\mathrm{RES}} = \max\!\left(G_{\min},\;\frac{\hat\Phi_{ss}}{\hat\Phi_{ss}+\
 2. **Benesty et al., *Advances in Network and Acoustic Echo Cancellation*（Springer, 2001）**——深入剖析频域分区、比例自适应（PNLMS/IPNLMS）与立体声非唯一性理论。
 3. **Enzner et al., *Acoustic Echo Control*（Elsevier, 2014）**——从状态空间频域卡尔曼（FDKF）统一贯通线性抵消、残余抑制、非线性建模与多通道扩展（[出版社章节页](https://www.sciencedirect.com/science/article/pii/B9780123965011000303)）。
 4. **Breining et al., "Acoustic Echo Control: An Application of Very-High-Order Adaptive Filters," *IEEE SPM*, 1999**——系统总结长冲激响应、非线性、双讲与路径时变四大经典工程挑战。
-5. **本教程延伸入口**：高阶矩阵推导见 Layer 2 深度手册[《声学回声消除进阶》](../deep-dives/aec-advanced-filters.md#一六代线性自适应滤波演进全景)；2024–2027 学术前沿、AEC Challenge 赛历与 ITU-T 最新标准版次见 Layer 4 [《麦克风阵列活体生态年鉴》](../ecosystem/frontiers.md#一20242027-研究前沿与挑战赛赛历)。
+5. **本教程延伸入口**：高阶矩阵推导见 Layer 2 深度手册[《声学回声消除进阶》](../deep-dives/aec-advanced-filters.md#一六代线性自适应滤波演进全景)；2021–2026 AEC 与全双工打断实证前沿、AEC Challenge 赛历及 AECMOS 见 Layer 4 [《麦克风阵列活体生态年鉴》§1.3](../ecosystem/frontiers.md#sec-aec-frontiers)，ITU-T 2026 最新标准版次见同文[第三节](../ecosystem/frontiers.md#三itu-t-与行业声学评测标准-2026-版次追踪)。
 
 > **章尾跨章接力棒**：本章靠已知数字播放参考消除了设备自身的扬声器回声，并把线性减法与残余抑制的边界落到 T5 硬件环回与主/阴影双滤波器上。剥离回声之后，远场麦克风收到的目标人声依然拖着长长的房间混响尾巴，且没有任何已知参考信号可供直接相减。下一站[第 7 章：去混响（WPE）](07_wpe-dereverberation.md)将利用目标语音与晚期混响的时间延迟差，在不依赖外部参考的前提下盲预测并剥离晚期混响。
 

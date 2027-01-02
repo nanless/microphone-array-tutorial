@@ -610,7 +610,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-03">
 <summary>查看思路提示与独立解答（卷三 · E17-03）</summary>
 
-- **思考切入点**：先写出 DRR 或 Schroeder 倒向能量曲线的精确定义式，再检验截断窗口、频谱着色、聚合口径或对数尺度分解的影响。
+- **思考切入点**：先对比固定方位 $\pm 30^\circ$ 下 $1\ \mathrm{m}$ 与 $2.5\ \mathrm{m}$ 的 DRR 和误差变化，再把处于近正横的随机位 2（$1.97\ \mathrm{m}$）与 $1.00\ \mathrm{m}$ 固定近点并排对照，检验距离与误差是否单调。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-03](../solutions/exercises/ch17.md#e17-03)
 </details>
 
@@ -623,7 +623,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-04">
 <summary>查看思路提示与独立解答（卷三 · E17-04）</summary>
 
-- **思考切入点**：先写出 DRR 或 Schroeder 倒向能量曲线的精确定义式，再检验截断窗口、频谱着色、聚合口径或对数尺度分解的影响。
+- **思考切入点**：分别计算逐麦比值 $\{1,4,1/4,4\}$ 的中位数与四麦合并总能量比 $10/7$，再展开 $\|x*h_{\mathrm d}+x*h_{\mathrm r}\|_2^2$ 检查交叉项 $2\langle x*h_{\mathrm d},x*h_{\mathrm r}\rangle$ 为何非零。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-04](../solutions/exercises/ch17.md#e17-04)
 </details>
 
@@ -636,7 +636,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-05">
 <summary>查看思路提示与独立解答（卷三 · E17-05）</summary>
 
-- **思考切入点**：先回到「一对麦、一个频点如何给 SRP 候选方向打分」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先按 $+30^\circ$ 入射核对 $\tau_{12}=t_1-t_2$ 的正负号，再将候选扫描角 $-30^\circ,0^\circ,+30^\circ$ 的预测时延代入单频实部打分式 $\cos\bigl(2\pi f(\tau_{\mathrm{cand}}-\tau_{12})\bigr)$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-05](../solutions/exercises/ch17.md#e17-05)
 </details>
 
@@ -649,7 +649,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-06">
 <summary>查看思路提示与独立解答（卷三 · E17-06）</summary>
 
-- **思考切入点**：先回到「房间 WAV 的共同增益和峰时延各说明什么」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：分别从球面波 $1/r$ 衰减与房间反射叠加解释共同增益下的峰值差异，并计入 `pyroomacoustics` 分数延迟 FIR 滤波器的固有群延迟后再换算物理传播距离。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-06](../solutions/exercises/ch17.md#e17-06)
 </details>
 
@@ -662,7 +662,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-07">
 <summary>查看思路提示与独立解答（卷三 · E17-07）</summary>
 
-- **思考切入点**：先按信号流逐级核对输入输出不变性、模块契约与隔离变量，定位故障或假设失效的第一环。
+- **思考切入点**：严格按实际观测到的证据边界，将“源码结构审读”“本地冒烟运行”与“同语料同口径定量复现”三档结论逐级隔离。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-07](../solutions/exercises/ch17.md#e17-07)
 </details>
 
@@ -675,7 +675,7 @@ $$\begin{aligned}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-08">
 <summary>查看思路提示与独立解答（卷三 · E17-08）</summary>
 
-- **思考切入点**：先按信号流逐级核对输入输出不变性、模块契约与隔离变量，定位故障或假设失效的第一环。
+- **思考切入点**：留意干声激励仅持续前 $1\ \mathrm{s}$，整段 WAV 后半部分全是无直达声的纯晚期混响尾音，对照 PHAT 等权汇总这些纯拖尾帧如何拉偏方位峰。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-08](../solutions/exercises/ch17.md#e17-08)
 </details>
 
@@ -695,7 +695,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-09">
 <summary>查看思路提示与独立解答（卷三 · E17-09）</summary>
 
-- **思考切入点**：先按信号流逐级核对输入输出不变性、模块契约与隔离变量，定位故障或假设失效的第一环。
+- **思考切入点**：逐一跟踪无权算术平均 $\bar u$ 在通道置换、非等倍复制以及未掩码补零下的取值变化，对照各通道残差输出 $o_m$ 为何随之置换而非保持不变。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-09](../solutions/exercises/ch17.md#e17-09)
 </details>
 
@@ -708,7 +708,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-10">
 <summary>查看思路提示与独立解答（卷三 · E17-10）</summary>
 
-- **思考切入点**：先写出 DRR 或 Schroeder 倒向能量曲线的精确定义式，再检验截断窗口、频谱着色、聚合口径或对数尺度分解的影响。
+- **思考切入点**：先分别提取 $h_{\mathrm d}$ 与 $h_{\mathrm r}$ 各自的最大绝对值把向量归一到 $[-1,1]$ 再求平方和，将缩放比例移到对数外侧相减以消除 `float64` 上溢、下溢与极小尾项吸收。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-10](../solutions/exercises/ch17.md#e17-10)
 </details>
 
@@ -734,7 +734,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-11">
 <summary>查看思路提示与独立解答（卷三 · E17-11）</summary>
 
-- **思考切入点**：先写出 DRR 或 Schroeder 倒向能量曲线的精确定义式，再检验截断窗口、频谱着色、聚合口径或对数尺度分解的影响。
+- **思考切入点**：分别计算同号与反号双反射在直流、奈奎斯特以及 $2000\ \mathrm{Hz}$（$\pi/4$）和 $4000\ \mathrm{Hz}$（$\pi/2$）处的频响模长 $|H_{\mathrm r}(e^{\mathrm{j}\Omega_{\mathrm d}})|$，看清同 DRR 信道为何产生迥异的双音误差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-11](../solutions/exercises/ch17.md#e17-11)
 </details>
 
@@ -749,7 +749,7 @@ $$
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-12">
 <summary>查看思路提示与独立解答（卷三 · E17-12）</summary>
 
-- **思考切入点**：先写出 DRR 或 Schroeder 倒向能量曲线的精确定义式，再检验截断窗口、频谱着色、聚合口径或对数尺度分解的影响。
+- **思考切入点**：先对大偏移时间戳做零均值无量纲化再解线性回归，随后解析算出有限截断倒向积分 $\int_t^T e^{-2\gamma\tau}\mathrm{d}\tau$，观察临近尾端 $t\to T$ 的陡降拐弯如何拉短外推 $T_{60}$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-12](../solutions/exercises/ch17.md#e17-12)
 </details>
 
@@ -775,7 +775,7 @@ P_{\mathrm{dist}}^{(s)}
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch17.md#e17-13">
 <summary>查看思路提示与独立解答（卷三 · E17-13）</summary>
 
-- **思考切入点**：先按信号流逐级核对输入输出不变性、模块契约与隔离变量，定位故障或假设失效的第一环。
+- **思考切入点**：按式(17-4)逐级追踪回声、晚期混响与底噪三项功率在两条排障路径下的衰减，再对照图 178 的六级排障顺序确定 `sro_ppm = 80` 对应的首查上游环节。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch17.md#e17-13](../solutions/exercises/ch17.md#e17-13)
 </details>
 

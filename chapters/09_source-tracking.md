@@ -329,7 +329,7 @@ print(f"K={K:.2f}, x+={x_post:.1f} | 梳子={x3[idx]} | 算术={ang.mean():.1f}�
 $$\mathbf F(h)=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
 \mathbf Q(h)=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.\tag{9-15}$$
 
-为避免说话人停步静默时匀速惯性把波束带跑，[Ward 等（2003）](https://doi.org/10.1109/TSA.2003.818112) 引入阻尼率 $\beta>0$、稳态速度标准差 $\bar v$ 的 **Langevin（OU）阻尼速度模型**：令 $a=e^{-\beta h}$、$b=\bar v\sqrt{1-a^2}$，离散更新为 $\dot\theta_t=a\dot\theta_{t-1}+bu_t$（$u_t\sim\mathcal N(0,1)$），静默期速度自动衰减向零。精确连续离散化 $\mathbf F_{\mathrm{OU}},\mathbf Q_{\mathrm{OU}}$ 与 Singer 模型详见[进阶深度手册 §3.1](../deep-dives/separation-tracking-advanced.md#31-非等间隔白加速度与-itô-随机微分方程精确离散化ou-过程)。
+为避免说话人停步静默时匀速惯性把波束带跑，[Ward 等（2003）](https://doi.org/10.1109/TSA.2003.818112) 引入阻尼率 $\beta>0$、稳态速度标准差 $\bar v$ 的 **Langevin（OU）阻尼速度模型**：令 $a=e^{-\beta h}$、$b=\bar v\sqrt{1-a^2}$，离散更新为 $\dot\theta_t=a\dot\theta_{t-1}+bu_t$（$u_t\sim\mathcal N(0,1)$），静默期速度自动衰减向零。精确连续离散化 $\mathbf F_{\mathrm{OU}},\mathbf Q_{\mathrm{OU}}$ 详见[进阶深度手册 §3.1](../deep-dives/separation-tracking-advanced.md#31-非等间隔白加速度与-itô-随机微分方程精确离散化ou-过程)，Singer 机动加速度模型推导与小步长防相消展开详见[进阶深度手册 §3.4](../deep-dives/separation-tracking-advanced.md#34-singer-机动加速度动力学模型与小步长防相消离散化)。
 
 **2. 非线性观测：EKF 切线雅可比 vs UKF 代表点。** 状态取平面位置 $[x,y,\dot x,\dot y]^\top$、阵心 $(x_0,y_0)$、相对位移 $(a,b)=(x-x_0,y-y_0)$、$r^2=a^2+b^2>0$ 时，对本书方位角 $h=\operatorname{atan2}(a,b)$ 求偏导得 **EKF 观测雅可比**（复算见 [E09-10](#e09-10)）：
 
@@ -359,10 +359,7 @@ IMM 每帧执行四步：
 
 紧对照图 125 即可把非线性与多模型两条线合成一图：左图 (a) 中 EKF 虚线椭圆中心仍滞留在切点 $y=2.0\ \mathrm m$，UKF 的 Sigma 点均值紧贴弯曲点云真实质心 $1.85\ \mathrm m$；右图 (b) 把 IMM 交互混合 → 并行滤波 → 似然更新 → 总体融合四步串成清晰闭环。
 
-<details class="tutorial-details">
-<summary>[★★★ 专题深化] 展开查看：三维姿态旋转、切平面投影与球面 vMF 共轭更新速查</summary>
-
-移动设备三维追踪须统一单位方向向量参考系。设水平方位 $\theta$（$+y$ 向 $+x$ 为正）、俯仰角 $\phi_{\mathrm{el}}$（朝 $+z$ 为正），阵列系到世界系旋转矩阵 $\mathbf R_{\mathrm{WA}}\in\mathrm{SO}(3)$，则单位向量转换、径向滤除切平面投影与立体角面积元（$\beta=\phi_{\mathrm{el}}$）为：
+**4. 三维姿态旋转、切平面投影与球面 vMF 共轭更新 `[★★★ 专题深化]`。** 移动设备三维追踪须统一单位方向向量参考系。设水平方位 $\theta$（$+y$ 向 $+x$ 为正）、俯仰角 $\phi_{\mathrm{el}}$（朝 $+z$ 为正），阵列系到世界系旋转矩阵 $\mathbf R_{\mathrm{WA}}\in\mathrm{SO}(3)$，则单位向量转换、径向滤除切平面投影与立体角面积元（$\beta=\phi_{\mathrm{el}}$）为：
 
 $$\begin{aligned}
 \vec u_{\mathrm A}&=\begin{bmatrix}\cos\phi_{\mathrm{el}}\sin\theta\\\cos\phi_{\mathrm{el}}\cos\theta\\\sin\phi_{\mathrm{el}}\end{bmatrix},\qquad
@@ -372,8 +369,7 @@ $$\begin{aligned}
 \mathrm d\Omega=\cos\beta\,\mathrm d\theta\,\mathrm d\beta.
 \end{aligned}\tag{9-18}$$
 
-球面 **von Mises–Fisher（vMF）分布** $f(\vec u;\vec m,k)=\frac{k}{4\pi\sinh k}e^{k\vec m^\top\vec u}$ 彻底消除天顶极点奇异，与方向似然 $\propto e^{k_y\vec y^\top\vec u}$ 相乘得闭式自然参数矢量相加更新：$\vec\eta^+=k_0\vec m_0+k_y\vec y$，$k_+=\|\vec\eta^+\|_2$，$\vec m_+=\vec\eta^+/k_+$，欧氏期望 $\mathbb E[\vec u]=(\coth k_+-1/k_+)\vec m_+$（完整复算见 [E09-20](#e09-20)）。
-</details>
+球面 **von Mises–Fisher（vMF）分布** $f(\vec u;\vec m,k)=\frac{k}{4\pi\sinh k}e^{k\vec m^\top\vec u}$ 彻底消除天顶极点奇异。与方向似然 $\propto e^{k_y\vec y^\top\vec u}$ 相乘得闭式自然参数矢量相加更新：$\vec\eta^+=k_0\vec m_0+k_y\vec y$，$k_+=\|\vec\eta^+\|_2$，$\vec m_+=\vec\eta^+/k_+$，欧氏期望 $\mathbb E[\vec u]=(\coth k_+-1/k_+)\vec m_+$（完整复算见 [E09-20](#e09-20)）。
 
 <a name="sec-9-3"></a>
 
@@ -437,15 +433,11 @@ D_t(\vec x)&=(1-p_D)D_{t|t-1}(\vec x)+\sum_{\vec z\in Z_t}\frac{p_D\,g_t(\vec z\
 
 紧对照图 156：(a) 完整再现了上述“预测 $0.95$ + 新生 $0.30$ $\to$ 更新后裂变两主峰（$-20^\circ$ 权 $1.08$、$+26^\circ$ 权 $0.99$，总积分 **$2.08$**）+ 失联旧峰低于 $0.5$ 剪枝消亡”的生灭演化；(b) 则拆清下一节 **OSPA 与 GOSPA** 对定位、漏检与虚警的差异。
 
-<details class="tutorial-details">
-<summary>[★★★ 专题深化] 展开查看：带标签单伯努利空观测更新、TBD 伪似然与 RFS 演进表</summary>
-
-PHD / CPHD 本身无身份标签；**LMB / $\delta$-GLMB** 为每个潜在目标绑定唯一出生标签 $\ell^{(i)}=(t_b,k)$ 与存在概率 $r^{(i)}\in[0,1]$。对单候选声源收到空观测 $Z=\varnothing$，贝叶斯存在更新式为（[E09-13](#e09-13)、[E09-22](#e09-22) 直接复算）：
+**带标签单伯努利空观测更新与检测前追踪（TBD） `[★★★ 专题深化]`。** PHD / CPHD 本身无身份标签；**LMB / $\delta$-GLMB** 为每个潜在目标绑定唯一出生标签 $\ell^{(i)}=(t_b,k)$ 与存在概率 $r^{(i)}\in[0,1]$。对单候选声源收到空观测 $Z=\varnothing$，贝叶斯存在更新式为（[E09-13](#e09-13)、[E09-22](#e09-22) 直接复算）：
 
 $$r^+=\Pr(\text{存在}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D}.\tag{9-21}$$
 
-例如 $r=0.8$ 时，高检出率 $p_D=0.9$ 下 $r^+$ 骤降至 $0.286$，停顿期低检出率 $p_D=0.1$ 下稳在 $0.783$。**检测前追踪（TBD）**则免寻峰直接把连续空间谱送入粒子似然 $g_{\mathrm{TBD}}\propto[\max(P_{\mathrm{SRP}},0)]^\zeta+\varepsilon_0$（杂波底垫 $\varepsilon_0>0$，完整高阶多目标推导见[进阶深度手册 §3.3](../deep-dives/separation-tracking-advanced.md#33-多目标递推gm-phd-lmb-与-ospa--gospa--mota)）。
-</details>
+例如 $r=0.8$ 时，高检出率 $p_D=0.9$ 下 $r^+$ 骤降至 $0.286$，停顿期低检出率 $p_D=0.1$ 下稳在 $0.783$。**检测前追踪（TBD）**则免寻峰直接把连续空间谱送入粒子似然 $g_{\mathrm{TBD}}\propto[\max(P_{\mathrm{SRP}},0)]^\zeta+\varepsilon_0$（杂波底垫 $\varepsilon_0>0$，高阶推导见[进阶深度手册 §3.3](../deep-dives/separation-tracking-advanced.md#33-多目标递推gm-phd-lmb-与-ospa--gospa--mota)）。
 
 <a name="sec-9-3-3"></a>
 
@@ -630,7 +622,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-01">
 <summary>查看思路提示与独立解答（卷三 · E09-01）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：先用 $\Delta t=0.1\ \mathrm{s}$ 写出秒单位转移矩阵 $\mathbf{F}(\Delta t)$，再连续两步执行纯预测 $\mathbf{F}\mathbf{P}\mathbf{F}^\top+\mathbf{Q}$ 并观察角度方差加速扩张。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-01](../solutions/exercises/ch09.md#e09-01)
 </details>
 
@@ -643,7 +635,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-02">
 <summary>查看思路提示与独立解答（卷三 · E09-02）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：先用式(9-9)把原始差值 $-358^\circ$ 环绕到最短圆弧新息 $+2^\circ$，再算标量卡尔曼增益并将后验角归回 $(-180^\circ,+180^\circ]$。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-02](../solutions/exercises/ch09.md#e09-02)
 </details>
 
@@ -656,7 +648,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-03">
 <summary>查看思路提示与独立解答（卷三 · E09-03）</summary>
 
-- **思考切入点**：先检查权重归一化与有效粒子数 $N_{\mathrm{eff}}$，并在角度域改用复单位圆向量平均避免 $\pm 180^\circ$ 跳变。
+- **思考切入点**：先由权重平方和倒数算出 $N_{\mathrm{eff}}$ 并与 $N/2$ 比较，再构造累积分布 CDF 并把四根等距梳齿逐一落入对应区间。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-03](../solutions/exercises/ch09.md#e09-03)
 </details>
 
@@ -669,7 +661,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-04">
 <summary>查看思路提示与独立解答（卷三 · E09-04）</summary>
 
-- **思考切入点**：先回到「同样叫“白噪声”，为什么 $Q$ 不同」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：连续模型将冲激传播向量 $[u,1]^\top$ 外积在 $[0,\Delta t]$ 积分得满秩阵；离散分段模型则是 $[\Delta t^2/2,\Delta t]^\top$ 的秩一外积。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-04](../solutions/exercises/ch09.md#e09-04)
 </details>
 
@@ -682,7 +674,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-05">
 <summary>查看思路提示与独立解答（卷三 · E09-05）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：将未环绕差值 $-358^\circ$ 与式(9-9)环绕新息 $+2^\circ$ 分别代入式(9-10)计算 $\varepsilon_\nu=\nu^2/S$，再对照阈值 $9$ 判决。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-05](../solutions/exercises/ch09.md#e09-05)
 </details>
 
@@ -695,7 +687,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-06">
 <summary>查看思路提示与独立解答（卷三 · E09-06）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：先比对顺接与交叉两种一对一配对的残差平方和及 OSPA 集合距，再对单轨做两步缺测外推并施加 $5^\circ/\mathrm{s}$ 转向限速。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-06](../solutions/exercises/ch09.md#e09-06)
 </details>
 
@@ -708,7 +700,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-07">
 <summary>查看思路提示与独立解答（卷三 · E09-07）</summary>
 
-- **思考切入点**：先检查权重归一化与有效粒子数 $N_{\mathrm{eff}}$，并在角度域改用复单位圆向量平均避免 $\pm 180^\circ$ 跳变。
+- **思考切入点**：按式(9-12)把两帧高斯相对似然连乘并归一化，再对比丢弃历史权重仅用当帧似然覆盖时为何会丢失首帧证据。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-07](../solutions/exercises/ch09.md#e09-07)
 </details>
 
@@ -723,7 +715,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-08">
 <summary>查看思路提示与独立解答（卷三 · E09-08）</summary>
 
-- **思考切入点**：先回到「发布时刻不是状态所属时刻」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先明确外推步长须取 $h=t_{\mathrm{apply}}-t_{\mathrm{state}}$ 而非传输耗时，确认未超有效期后再代入式(9-15)外推状态与协方差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-08](../solutions/exercises/ch09.md#e09-08)
 </details>
 
@@ -736,7 +728,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-09">
 <summary>查看思路提示与独立解答（卷三 · E09-09）</summary>
 
-- **思考切入点**：先回到「IMM 为什么不能只平均两个模型的方差」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先由 $\vec{\mu}\mathbf{T}$ 求新模式先验与按列归一权重 $\mu_{i|j}$，再代入引理 9-1（式(9-17)）核对均值分歧外积贡献的额外方差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-09](../solutions/exercises/ch09.md#e09-09)
 </details>
 
@@ -749,7 +741,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-10">
 <summary>查看思路提示与独立解答（卷三 · E09-10）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：先按式(9-16)求切线雅可比 $\mathbf{H}$ 并完成一步卡尔曼更新，再检验 $\mathbf{H}\vec{m}^-=0$ 如何使径向距离方差丝毫未缩。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-10](../solutions/exercises/ch09.md#e09-10)
 </details>
 
@@ -762,7 +754,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-11">
 <summary>查看思路提示与独立解答（卷三 · E09-11）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：构造 $3$ 个对称 Sigma 点穿过 $h(x)=x^2$ 对比 EKF 的零梯度切线，再由偶函数对称性检验互协方差 $P_{xy}$ 为何恒为零。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-11](../solutions/exercises/ch09.md#e09-11)
 </details>
 
@@ -775,7 +767,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-12">
 <summary>查看思路提示与独立解答（卷三 · E09-12）</summary>
 
-- **思考切入点**：先检查权重归一化与有效粒子数 $N_{\mathrm{eff}}$，并在角度域改用复单位圆向量平均避免 $\pm 180^\circ$ 跳变。
+- **思考切入点**：第 1 问用式(9-13)复相量和检验 $\pm 90^\circ$ 对跖抵消导致的 $\rho=0$ 奇异；第 2 问对比对数域防下溢与硬赋零权重的恢复能力。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-12](../solutions/exercises/ch09.md#e09-12)
 </details>
 
@@ -790,7 +782,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-13">
 <summary>查看思路提示与独立解答（卷三 · E09-13）</summary>
 
-- **思考切入点**：先列出观测—航迹关联事件或基数惩罚项，再比较硬最近邻与软关联在杂波与虚警下的误差。
+- **思考切入点**：第 1 问比较同强度不同基数方差的两模型并算泊松空观测衰减；第 2 问代入式(9-21)对照高、低检出率下的单伯努利存在概率。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-13](../solutions/exercises/ch09.md#e09-13)
 </details>
 
@@ -803,7 +795,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-14">
 <summary>查看思路提示与独立解答（卷三 · E09-14）</summary>
 
-- **思考切入点**：先列出观测—航迹关联事件或基数惩罚项，再比较硬最近邻与软关联在杂波与虚警下的误差。
+- **思考切入点**：按式(9-22)分别算出添入完美目标前后的 OSPA 稀释效应与 GOSPA 三项拆解，再用三点集验证 $p=0.5$ 违背三角不等式。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-14](../solutions/exercises/ch09.md#e09-14)
 </details>
 
@@ -816,7 +808,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-15">
 <summary>查看思路提示与独立解答（卷三 · E09-15）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：第 1 问先跑两步前向 KF 再按式(9-23)求平滑增益 $C_1$ 回修时刻 1；第 2 问对比乱序观测回放、丢弃与错置三种口径。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-15](../solutions/exercises/ch09.md#e09-15)
 </details>
 
@@ -831,7 +823,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-16">
 <summary>查看思路提示与独立解答（卷三 · E09-16）</summary>
 
-- **思考切入点**：先列出观测—航迹关联事件或基数惩罚项，再比较硬最近邻与软关联在杂波与虚警下的误差。
+- **思考切入点**：先由总采样点、窗长 $512$ 与帧移 $160$ 算出完整帧数与双时间戳，再区分有效帧与缺测帧的 RMSE 评分分母。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-16](../solutions/exercises/ch09.md#e09-16)
 </details>
 
@@ -847,7 +839,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-17">
 <summary>查看思路提示与独立解答（卷三 · E09-17）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：第 1 问将 $\rho=0.9$ 代入式(9-11)并用 Joseph 真方差核对误设 $\rho=0$ 的过度自信；第 2 问检验整倍缩放位于方位雅可比零空间。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-17](../solutions/exercises/ch09.md#e09-17)
 </details>
 
@@ -860,7 +852,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-18">
 <summary>查看思路提示与独立解答（卷三 · E09-18）</summary>
 
-- **思考切入点**：先回到「完整对数似然与连续缺测的 IMM 递推」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：时刻 1 模式似然须保留 $-\frac{1}{2}\ln(2\pi S_j)$ 归一项；随后两步缺测跳过似然更新，仅右乘 $\mathbf{T}$ 并按式(9-17)混匀。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-18](../solutions/exercises/ch09.md#e09-18)
 </details>
 
@@ -873,7 +865,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-19">
 <summary>查看思路提示与独立解答（卷三 · E09-19）</summary>
 
-- **思考切入点**：先分开写出状态一步预测与量测卡尔曼增益更新式，再观察缺测期间方差扩张与转向限速的作用。
+- **思考切入点**：先用式(9-27)把第 81 帧和第 99～102 帧换算成半采样整数刻度，再比对 $k_{\mathrm{avail}}$ 与 $k_{\mathrm{state}}$ 跨过 $a_{\max}=6400$ 的帧差。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-19](../solutions/exercises/ch09.md#e09-19)
 </details>
 
@@ -893,7 +885,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-20">
 <summary>查看思路提示与独立解答（卷三 · E09-20）</summary>
 
-- **思考切入点**：先回到「三维姿态转换、切平面投影与球面 vMF 更新」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：先将方位与俯仰转为单位向量并代入式(9-18)算旋转、切平面投影与立体角畸变，最后直接相加 vMF 自然参数求后验。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-20](../solutions/exercises/ch09.md#e09-20)
 </details>
 
@@ -908,7 +900,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-21">
 <summary>查看思路提示与独立解答（卷三 · E09-21）</summary>
 
-- **思考切入点**：先列出观测—航迹关联事件或基数惩罚项，再比较硬最近邻与软关联在杂波与虚警下的误差。
+- **思考切入点**：先算无门控两步被回声拉偏的后验及单靠 NIS 却放任新轨孵化的漏洞，再检验式(9-24)在纯播报与双讲下的开关逻辑。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-21](../solutions/exercises/ch09.md#e09-21)
 </details>
 
@@ -925,7 +917,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-22">
 <summary>查看思路提示与独立解答（卷三 · E09-22）</summary>
 
-- **思考切入点**：先回到「视听异构延迟回溯、视场盲区与身份指标」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。
+- **思考切入点**：第 1 问用式(9-25)按 $-\Delta t_{\mathrm{lag}}$ 回溯当前态；第 2 问对视场外目标令 $p_{D,v}=0$ 代入式(9-21)；第 3 问并联算 OSPA 与 MOTA。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-22](../solutions/exercises/ch09.md#e09-22)
 </details>
 
@@ -941,7 +933,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch09.md#e09-23">
 <summary>查看思路提示与独立解答（卷三 · E09-23）</summary>
 
-- **思考切入点**：先检查权重归一化与有效粒子数 $N_{\mathrm{eff}}$，并在角度域改用复单位圆向量平均避免 $\pm 180^\circ$ 跳变。
+- **思考切入点**：先由高斯似然比算出顺接 $\Theta_1$ 与交叉 $\Theta_2$ 的边缘权重 $\beta_{jt}$，再按式(9-19)和引理 9-1 核对近交叉区的软新息与扩散方差增量。
 - **完整推导与检验**：见独立题解卷 [solutions/exercises/ch09.md#e09-23](../solutions/exercises/ch09.md#e09-23)
 </details>
 

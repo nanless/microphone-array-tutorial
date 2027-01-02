@@ -12,8 +12,8 @@
 
 | 文件 | 语言 | 核心覆盖范围 | 核验日期 |
 |---|---|---|---|
-| [活体生态年鉴 (`frontiers.md`)](frontiers.md) | 简体中文 | 2024–2027 研究前沿与 CHiME-8/9/10、DCASE 2023–2026 赛历；代表硬件料号、七类终端包络与美元 BOM 参考表；ITU-T / ETSI 2026 标准版次追踪；主流开源库与 129 个 Git 上游仓季度维护契约 | 2026-12-27 |
-| [Living Ecosystem Yearbook (`frontiers_EN.md`)](frontiers_EN.md) | English | Full English counterpart of `frontiers.md` with aligned URLs, dates, BOM ranges, standards, and upstream governance | 2026-12-27 |
+| [活体生态年鉴 (`frontiers.md`)](frontiers.md) | 简体中文 | 挑战赛历与基线（DCASE / CHiME / URGENT / Clarity / AEC / Full-Duplex-Bench），含 AEC 与 WASN 专题；商用 DSP/NPU 料号与九大工业终端美元 BOM 区间；3GPP IVAS / TS 26.131–132、Teams Rooms v5.0+、ITU-T P.1100–1150 与 ETSI TS 103 224 标准版次；核心开源库矩阵与 129 上游仓季度维护契约 | 2026-12-25 |
+| [Living Ecosystem Yearbook (`frontiers_EN.md`)](frontiers_EN.md) | English | Full English counterpart of `frontiers.md` with aligned URLs, verification date, nine-terminal BOM ranges, 2026 standards, open-source library matrix, and upstream governance | 2026-12-25 |
 
 ## 季度滚动维护规则
 

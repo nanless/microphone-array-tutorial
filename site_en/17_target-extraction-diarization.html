@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="en" data-lang="en" data-page-id="15_target-extraction-diarization" data-asset-prefix="assets/"><head>
 <link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site_en/15_target-extraction-diarization.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Chapter 15 · Conditioned Target Extraction &amp; Diarization: Blind speech separation in Chapter 8 splits a mixture into K anonymous tracks. Real products rarely…">
+<meta name="description" content="Chapter 15 · Conditioned Target Extraction &amp; Diarization: Blind speech separation in Chapter 8 splits a mixture into K anonymous tracks, yet deployed products…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 15 · Conditioned Target Extraction & Diarization · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="c331f55cd0de"><style>
+<meta name="source-digest" content="32787b5fda82"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -344,7 +344,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap"><a href="14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
 <div class="chap cur" aria-current="page">Chapter 15 · Conditioned Target Extraction & Diarization</div>
 <ul>
-<li><a href="15_target-extraction-diarization.html#sec-u-a4b216dd22">15. Conditional Target Extraction, Multichannel Diarization, and Far-Field Multimodal Front-Ends</a></li>
+<li><a href="15_target-extraction-diarization.html#sec-u-89a8ab335f">15. Conditional Target Extraction, Multichannel Diarization, and Full-Duplex Speech LLM Front-Ends</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-1">15.1 Listen First (30 Seconds): From Blind Separation to Cue-Driven Extraction and Diarization</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-e01a53fe8e">Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour)</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-2">15.2 Unit-Sphere Voiceprint Geometry, Conditioning, and Silent Collapse</a></li>
@@ -359,11 +359,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-f7cd81e167">2. DER Decomposition and the Hard Single-Label Overlap Floor</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-e6930504f4">3. Breaking the Overlap Floor: EEND-EDA and Single-Mic TS-VAD</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-5">15.5 Multichannel Spatial–Spectral TS-VAD and GSS Beamforming Loop</a></li>
-<li><a href="15_target-extraction-diarization.html#sec-15-6">15.6 Visual Lip-ROI Multimodal Front-Ends and Three-Cue Synthesis</a></li>
+<li><a href="15_target-extraction-diarization.html#sec-15-6">15.6 Visual Lip-ROI, Text-Generative TSE, and Four-Modality Synthesis</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-00be88ba4b">1. Cornerstone 3: Visual Lip-ROI Feature Extraction Pipeline</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-2767c2a8be">2. Heterogeneous Frame Rates, $+120\,\mathrm{ms}$ Onset Clipping, and Occlusion Fallback</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-91d24c813d">3. Complementary Three-Cue Synthesis (Voiceprint + Distance Bubble + Lip ROI)</a></li>
-<li><a href="15_target-extraction-diarization.html#sec-15-7">15.7 Meeting Transcription Architectures: Cascaded Versus End-to-End [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-51eb9ba903">3. Complementary Four-Modality Synthesis (Voiceprint + Distance Bubble + Lip ROI + Text Semantics)</a></li>
+<li><a href="15_target-extraction-diarization.html#sec-15-7">15.7 Meeting Transcription Architectures, Benchmarks, and Full-Duplex Speech LLM Front-Ends [★★ Advanced]</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-8">15.8 Engineering Troubleshooting and Selection Checklist</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-9">15.9 Chapter Exercises (E15-01–E15-15)</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-0cf3c382d5">E15-01: Standard SI-SDR Singularity on Target-Silent Segments and Dual-State Floor Loss Calculation</a></li>
@@ -396,7 +396,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
-<li><a href="15_target-extraction-diarization.html#sec-u-a4b216dd22">15. Conditional Target Extraction, Multichannel Diarization, and Far-Field Multimodal Front-Ends</a></li>
+<li><a href="15_target-extraction-diarization.html#sec-u-89a8ab335f">15. Conditional Target Extraction, Multichannel Diarization, and Full-Duplex Speech LLM Front-Ends</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-1">15.1 Listen First (30 Seconds): From Blind Separation to Cue-Driven Extraction and Diarization</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-e01a53fe8e">Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour)</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-2">15.2 Unit-Sphere Voiceprint Geometry, Conditioning, and Silent Collapse</a></li>
@@ -411,11 +411,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-f7cd81e167">2. DER Decomposition and the Hard Single-Label Overlap Floor</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-e6930504f4">3. Breaking the Overlap Floor: EEND-EDA and Single-Mic TS-VAD</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-5">15.5 Multichannel Spatial–Spectral TS-VAD and GSS Beamforming Loop</a></li>
-<li><a href="15_target-extraction-diarization.html#sec-15-6">15.6 Visual Lip-ROI Multimodal Front-Ends and Three-Cue Synthesis</a></li>
+<li><a href="15_target-extraction-diarization.html#sec-15-6">15.6 Visual Lip-ROI, Text-Generative TSE, and Four-Modality Synthesis</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-00be88ba4b">1. Cornerstone 3: Visual Lip-ROI Feature Extraction Pipeline</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-2767c2a8be">2. Heterogeneous Frame Rates, $+120\,\mathrm{ms}$ Onset Clipping, and Occlusion Fallback</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-91d24c813d">3. Complementary Three-Cue Synthesis (Voiceprint + Distance Bubble + Lip ROI)</a></li>
-<li><a href="15_target-extraction-diarization.html#sec-15-7">15.7 Meeting Transcription Architectures: Cascaded Versus End-to-End [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-51eb9ba903">3. Complementary Four-Modality Synthesis (Voiceprint + Distance Bubble + Lip ROI + Text Semantics)</a></li>
+<li><a href="15_target-extraction-diarization.html#sec-15-7">15.7 Meeting Transcription Architectures, Benchmarks, and Full-Duplex Speech LLM Front-Ends [★★ Advanced]</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-8">15.8 Engineering Troubleshooting and Selection Checklist</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-9">15.9 Chapter Exercises (E15-01–E15-15)</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-0cf3c382d5">E15-01: Standard SI-SDR Singularity on Target-Silent Segments and Dual-State Floor Loss Calculation</a></li>
@@ -437,18 +437,17 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-b2fbb95b86">Core Literature on Conditional Extraction, Near-Field Bubbles, Multi-Speaker Diarization, and Audio–Visual Front-Ends</a></li>
 </ul></nav></details>
 <blockquote>
-<p><strong>Chapter 15 · Extended Topic IV (Conditional Target Extraction and Diarization)</strong> | <a href="index.html">Overview</a> | Previous: <a href="14_spatial-wearable-arrays.html">Chapter 14</a> | Next: <a href="16_appendix-symbols-math.html">Appendix A</a> | Quick Reference: <a href="16_appendix-symbols-math.html#sec-16-1">Appendix A</a> · <a href="deep-dives/math-toolbox.html#card-m17">Unified Math Toolbox</a></p>
+<p><strong>Chapter 15 · Extended Topic IV (Conditional Target Extraction, Multichannel Diarization, and Full-Duplex Speech LLM Front-Ends)</strong> | <a href="index.html">Overview</a> | Previous: <a href="14_spatial-wearable-arrays.html">Chapter 14</a> | Next: <a href="16_appendix-symbols-math.html">Appendix A</a> | Quick Reference: <a href="16_appendix-symbols-math.html#sec-16-1">Appendix A</a> · <a href="deep-dives/math-toolbox.html#card-m17">Unified Math Toolbox</a></p>
 </blockquote>
 <hr />
-<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6b1dc83f6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-75f51bf541" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-a4b216dd22">15. Conditional Target Extraction, Multichannel Diarization, and Far-Field Multimodal Front-Ends</h1>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e14bb0de36" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-89a8ab335f">15. Conditional Target Extraction, Multichannel Diarization, and Full-Duplex Speech LLM Front-Ends</h1>
 <blockquote>
 <p><strong>Chapter Navigation</strong>
-- <strong>Skip-to-Delta Entry</strong>: <strong>Newcomers to conditioned TSE and diarization</strong> should listen to the two G12 Mandarin dialogue pairs in §15.1 first, then follow Track 1 across <code>§15.1–§15.6</code> and <code>§15.8</code> (skip <code>[★★ Advanced]</code> subsections on a first pass). <strong>Engineers familiar with blind separation and neural front-ends</strong> can jump straight to <a href="#sec-15-2">§15.2</a> (dual-state floor loss and Silent Collapse), <a href="#sec-15-3">§15.3</a> (near-field distance bubble and <code>toy12</code>), <a href="#sec-15-5">§15.5</a> (spatial–spectral TS-VAD + exclusive GSS), and <a href="#sec-15-7">§15.7</a> (cascaded vs. SOT vs. DiCoW meeting benchmarks).
-- <strong>Three Time Tiers</strong>: <strong>Skim 20 min</strong> (listen to Clinic G12 and review Figures 115 and 219, the three-cue table, and §15.8 triage) | <strong>Deep Read 60 min</strong> (work the 3D voiceprint gate, $[1,-2,1]$ distance bubble, DER floor, and AV lag derivations) | <strong>Hands-On 100 min</strong> (run <code>toy12</code> fault injections and verify all 15 items in <code>chapter15_exercises</code>).
-- <strong>Cross-Chapter Baton</strong>: Building on blind separation in <a href="08_speech-separation.html">Chapter 8</a> and wearable micro-arrays in <a href="14_spatial-wearable-arrays.html">Chapter 14</a>, this chapter unites voiceprint, near-field distance-bubble, and lip-ROI cues with meeting diarization, GSS beamforming, and multi-talker ASR. With all four Extended Topics complete, continue to <a href="16_appendix-symbols-math.html">Appendix A</a> for the master symbol charter, <a href="17_appendix-guide.html">Appendix B</a> for triage and capstone practice, and <a href="18_appendix-advanced-math.html">Appendix C</a> for Gate 3 math rescue cards.</p>
+- <strong>Skip-to-Delta Entry</strong>: <strong>Newcomers to conditioned TSE and diarization</strong> should audition the real-audio G12 and G15 Audio Clinics in §15.1 first, then follow Track 1 across <code>§15.1–§15.6</code> and <code>§15.8</code> (skip <code>[★★ Advanced]</code> subsections on a first pass). <strong>Engineers familiar with blind separation and neural front-ends</strong> can jump straight to <a href="#sec-15-2">§15.2</a> (four-generation voiceprint TSE tensor flows, silence-loss gradient bounds, and <code>toy16</code>), <a href="#sec-15-3">§15.3</a> (near-field distance bubbles, Sound Bubbles / SonicSieve, and <code>toy12</code>), <a href="#sec-15-4">§15.4</a>–<a href="#sec-15-5">§15.5</a> (VBx, Powerset, DiariZen, Streaming Sortformer, MC-NSD-MS2S, and exclusive GSS), and <a href="#sec-15-7">§15.7</a> (DiCoW / SE-DiCoW, unified meeting benchmarks, and full-duplex Speech LLM front-ends).
+- <strong>Three Time Tiers</strong>: <strong>Skim 25 min</strong> (listen to Clinic G12/G15 and review Figures 115 and 219, the four-modality table, full-duplex latency budget, and §15.8 triage) | <strong>Deep Read 75 min</strong> (work the 3D voiceprint gate, silence-loss gradient bound, $[1,-2,1]$ distance bubble, VBx/Powerset/STNO derivations, and full-duplex barge-in state machine) | <strong>Hands-On 120 min</strong> (run <code>toy12</code> and <code>toy16</code> fault injections and verify all 15 items in <code>chapter15_exercises</code>).
+- <strong>Cross-Chapter Baton</strong>: Building on full-duplex AEC in <a href="06_aec.html">Chapter 6</a>, blind separation in <a href="08_speech-separation.html">Chapter 8</a>, and wearable micro-arrays in <a href="14_spatial-wearable-arrays.html">Chapter 14</a>, this chapter unites <strong>voiceprint, spatial distance-bubble, visual lip-ROI, and natural-language</strong> Target Speaker Extraction (TSE), modern multichannel diarization–beamforming–ASR loops, and front-end architectures for native full-duplex and spatial Speech LLMs. With all four Extended Topics complete, continue to <a href="16_appendix-symbols-math.html">Appendix A</a> for the master symbol charter, <a href="17_appendix-guide.html">Appendix B</a> for triage and capstone practice, and <a href="18_appendix-advanced-math.html">Appendix C</a> for Gate 3 math rescue cards.</p>
 </blockquote>
-<p>Blind speech separation in <a href="08_speech-separation.html">Chapter 8</a> splits a mixture into $K$ anonymous tracks. Real products rarely want anonymous tracks. Instead, they face two sharper needs. One is to <strong>lock onto a single designated speaker</strong>—such as a watch owner or a nearby conversation partner—and stay silent whenever that speaker pauses.</p>
-<p>The other is to answer <strong>"who spoke when"</strong> in a crowded meeting with unknown talker count and crosstalk, then drive multichannel beamforming or multi-talker ASR. This chapter links both frontiers cleanly: <strong>conditional Target Speaker Extraction (TSE)</strong> across voiceprint, near-field distance-bubble, and lip-motion cues, followed by the <strong>four-stage diarization pipeline</strong>, <strong>multi-label TS-VAD + GSS beamforming</strong>, and <strong>meeting transcription architectures</strong>.</p>
+<p>Blind speech separation in <a href="08_speech-separation.html">Chapter 8</a> splits a mixture into $K$ anonymous tracks, yet deployed products usually pose three sharper requirements. First, <strong>lock onto a single designated target</strong> (a watch owner, a nearby talker, or a text-described sound) and stay quiet whenever that target pauses. Second, answer <strong>"who spoke when"</strong> in a crowded meeting with unknown talker count and heavy overlap, then drive multichannel beamforming or conditioned meeting ASR. Third, feed <strong>native full-duplex and spatial Speech LLMs</strong> (Moshi, Qwen3–3.8-Omni, Freeze-Omni, Spatial-AST, and BAT) with millisecond barge-in while preserving neural audio codec tokens and spatial cues.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Reading Track / Sections)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -459,14 +458,14 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </thead>
 <tbody>
 <tr>
-<td><strong>Track 1 · Core Backbone (~60 min)</strong></td>
-<td><code>§15.1</code> (listen to Clinic G12 first) → <code>§15.2</code> (3D unit-sphere voiceprint, FiLM/cross-attention, dual-state loss, Silent Collapse) → <code>§15.3</code> (distance bubble and <code>toy12</code>) → <code>§15.4–§15.5</code> (4-stage diarization, DER lower bound, TS-VAD, GSS) → <code>§15.6</code> (lip ROI, camera lag, occlusion fallback, 3-cue table) → <code>§15.8</code></td>
-<td>Hear silent-segment leakage and AV lag clipping first; master voiceprint, distance, and visual cues plus meeting diarization–beamforming loops, and run <code>toy12</code> fault injections</td>
+<td><strong>Track 1 · Core Backbone (~70 min)</strong></td>
+<td><code>§15.1</code> (listen to Clinic G12/G15) → <code>§15.2</code> (3D unit-sphere voiceprint, FiLM/cross-attention, 4-generation voiceprint TSE tensor flows, dual-state silence loss, <code>toy16</code>) → <code>§15.3</code> (distance bubble, Sound Bubbles / SonicSieve, <code>toy12</code>) → <code>§15.4–§15.5</code> (4-stage pipeline, VBx, Powerset, DiariZen, Sortformer, MC-NSD-MS2S, GSS) → <code>§15.6</code> (lip ROI, Falcon/MoMuSE, AudioSep/FlowSep/FlowTSE, G12 clinic, 4-modality table) → <code>§15.8</code></td>
+<td>Audition real conditional extraction and over-aggressive barge-in gating; master four-modality TSE and modern multichannel diarization–beamforming loops; run <code>toy12</code> and <code>toy16</code> fault injections</td>
 </tr>
 <tr>
 <td><strong>Track 2 · <code>[★★ Advanced]</code> (Skip on First Pass)</strong></td>
-<td><code>§15.2</code> (speaker backbones and spatial-angle networks), <code>§15.3</code> ($d^4$ small-aperture WNG limit and 2-tap causal FIR), <code>§15.4</code> (EEND-PIT/EDA and streaming neural diarization), <code>§15.5</code> (GSS silence-noise subtraction), <code>§15.7</code> (cascaded vs. SOT vs. DiCoW benchmarks and <code>cpWER</code>)</td>
-<td>Dive into small-aperture regularization, dynamic attractor stopping, Souden MVDR silence subtraction, and meeting WER scoring</td>
+<td><code>§15.2</code> (CIENet frame-level cross-attention and gradient bound proof), <code>§15.3</code> ($d^4$ small-aperture WNG limit and 2-tap causal FIR), <code>§15.4</code> (VBx variational EM and Sortformer AOSC compression), <code>§15.5</code> (GSS silence-noise subtraction), <code>§15.7</code> (DiCoW/SE-DiCoW STNO/FDDT, unified meeting benchmarks, and full-duplex Speech LLM front-ends + G15 clinic)</td>
+<td>Dive into pooling-free enrollment alignment, variational HMM tuning, arrival-order streaming diarization, STNO/FDDT meeting ASR, and Echo Guard full-duplex state machines</td>
 </tr>
 </tbody>
 </table></div>
@@ -482,22 +481,27 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tr>
 <td>TSE / FiLM / AF</td>
 <td>Target Speaker Extraction / Feature-wise Linear Modulation / Angle Feature</td>
-<td>Extracts one target conditioned on voiceprint, direction, distance, or lip motion</td>
+<td>Extracts one target conditioned on voiceprint, spatial range, lip motion, or text</td>
 </tr>
 <tr>
 <td>SI-SDR / Silent Collapse</td>
 <td>Scale-Invariant Signal-to-Distortion Ratio / Over-gating target silence</td>
-<td>Balances active speech fidelity against false suppression of quiet targets</td>
+<td>Balances active speech fidelity against silent-segment leakage and false muting</td>
 </tr>
 <tr>
-<td>DER / EEND-EDA</td>
-<td>Diarization Error Rate / Encoder–Decoder Attractors</td>
-<td>Breaks down miss, false alarm, and confusion; removes fixed speaker-slot caps</td>
+<td>DER / VBx / EEND-EDA</td>
+<td>Diarization Error Rate / Variational Bayes HMM / Dynamic Attractors</td>
+<td>Breaks down miss, false alarm, and confusion; supports overlap and open talker counts</td>
 </tr>
 <tr>
 <td>TS-VAD / GSS / SOT / DiCoW</td>
 <td>Target-Speaker VAD / Guided Source Separation / Serialized Output Training / Diarization-Conditioned Whisper</td>
 <td>Links multi-label activity detection, spatial beamforming, and meeting ASR</td>
+</tr>
+<tr>
+<td>STNO / FDDT / Echo Guard</td>
+<td>Four-state activity mask / Frame-level Diarization-Dependent Transform / Playback barge-in guard</td>
+<td>Drives conditioned Whisper transcription and protects full-duplex barge-in and codec fidelity</td>
 </tr>
 <tr>
 <td>$\vec x[k,\ell],\vec v,\mathbf R_{vv},\mathbf R_{nn},r_F$</td>
@@ -507,27 +511,28 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Scope and Reproducibility</strong>: This chapter pairs two <strong>16 kHz real Mandarin dialogue Audio Clinic groups (G12 Groups 1–2)</strong> with an interactive near-field bubble and 3D voiceprint micro-toy (<code>.venv/bin/python micro_toys/toy12_spatial_tse_bubble.py --en</code>). Pure-NumPy kernels and 15 exercises live under <code>codes/chapters/ch15/</code>; run <code>.venv/bin/python -m codes.chapters.ch15.chapter15_exercises</code> to verify every item. AMI far-field tests and NOTSOFAR-1 scoring details live in the <a href="research/02_aec_wpe_separation.html#target-extraction-diarization">AEC, WPE &amp; Separation Manual</a>.</p>
+<p><strong>Scope and Reproducibility</strong>: This chapter features two zero-oracle real-audio main clinics—<strong>G12 (5 tracks: FlowSep official text-conditioned pairs + LOCATA Task 2 blind dual-talker contrast)</strong> and <strong>G15 (3 tracks: AEC-Challenge full-duplex dense double-talk barge-in and OA-floor contrast)</strong>—paired with interactive micro-toys <code>micro_toys/toy12_spatial_tse_bubble.py</code> and <code>micro_toys/toy16_upit_graph_pit.py</code>. Pure-NumPy kernels and 15 exercises live under <code>codes/chapters/ch15/</code>; run <code>.venv/bin/python -m codes.chapters.ch15.chapter15_exercises</code> to verify every item. AMI and NOTSOFAR-1 scoring details live in the <a href="research/02_aec_wpe_separation.html#target-extraction-diarization">AEC, WPE &amp; Separation Manual</a>.</p>
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-1">15.1 Listen First (30 Seconds): From Blind Separation to Cue-Driven Extraction and Diarization</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-58e3247e1f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e01a53fe8e">Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour)</h3>
-<p>Before writing any equations, audition <strong>Audio Clinic G12</strong> (real Mandarin dialogue at 16 kHz / 4.0 s, shared group gain: only an interfering male talks during the first $1.5\,\mathrm{s}$, then the target female joins at $1.5\,\mathrm{s}$):</p>
-<ul id="audio-real-audio-clinic" data-audio-group="real_audio_clinic">
-<li><strong>Failure 1 (Leaking interferers during target silence)</strong>: Compare <a href="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">raw two-talker mix</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="raw two-talker mix" src="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">pure SI-SDR output leaking at $-33.5\,\mathrm{dBFS}$</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="pure SI-SDR output leaking at $-33.5\,\mathrm{dBFS}$" src="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Use the WAV link above to download.</audio>, and <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">dual-state floor TSE quiet at $-71.1\,\mathrm{dBFS}$</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="dual-state floor TSE quiet at $-71.1\,\mathrm{dBFS}$" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio>. Without a silence loss, the extractor lets the bystander leak straight through whenever the target stays quiet.</li>
-<li><strong>Failure 2 (160 ms camera lag clipping word onsets)</strong>: Compare <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">zero-lag clean extraction</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="zero-lag clean extraction" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio> against <a href="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">160 ms visual lag clipping onset energy by $-21.9\,\mathrm{dB}$</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="160 ms visual lag clipping onset energy by $-21.9\,\mathrm{dB}$" src="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">Use the WAV link above to download.</audio>. Late video frames still show closed lips right as the talker starts speaking, chopping off the initial consonant.</li>
+<p>Before diving into equations, put on headphones at moderate volume and audition the two zero-oracle real-audio clinics for this chapter (full checksums and upstream licenses appear in the <a href="../assets/real_audio_clinic_v3/MANIFEST.json">real-audio metrics ledger</a> and <a href="../assets/real_audio_clinic_v3/NOTICE.txt">source attribution notice</a>):</p>
+<ul id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3">
+<li><strong>Main Clinic G12 (Real Neural Conditional Extraction and Dual-Talker Blind Contrast, 5 WAV + 5 WebP)</strong>: Compare the <a href="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav">FlowSep official mixture (SRMR <code>1.59 dB</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="FlowSep official mixture (SRMR 1.59 dB)" src="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav">Use the WAV link above to download.</audio>, the <a href="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav">FlowSep text-conditioned extraction (SRMR lifted to <strong><code>4.36 dB</code></strong>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="FlowSep text-conditioned extraction (SRMR lifted to 4.36 dB)" src="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav">Use the WAV link above to download.</audio>, and the <a href="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav">official paired target reference (SRMR <code>8.34 dB</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="official paired target reference (SRMR 8.34 dB)" src="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav">Use the WAV link above to download.</audio>. Then compare the LOCATA Task 2 real-room dual-talker <a href="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav">blind target stream (<code>-20.48 dBFS</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="blind target stream (-20.48 dBFS)" src="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav">Use the WAV link above to download.</audio> against its <a href="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav">blind non-target interferer (<code>-23.27 dBFS</code>, <strong><code>2.79 dB</code></strong> level contrast)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="blind non-target interferer (-23.27 dBFS, 2.79 dB level contrast)" src="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav">Use the WAV link above to download.</audio>; full spectrograms appear in §15.6.</li>
+<li><strong>Main Clinic G15 (Full-Duplex Speech LLM Barge-In Front-End, 3 WAV + 3 WebP)</strong>: On real Microsoft AEC-Challenge dense double-talk, compare the <a href="../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav">raw mic without AEC (high self-barge-in risk)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="raw mic without AEC (high self-barge-in risk)" src="../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav">Use the WAV link above to download.</audio>, the <a href="../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav">blind <code>160 ms</code> AEC + OA <code>0.16</code> floor anti-self-barge-in gate (<strong><code>56.3%</code></strong> active retention)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="blind 160 ms AEC + OA 0.16 floor anti-self-barge-in gate (56.3% active retention)" src="../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav">Use the WAV link above to download.</audio>, and the <a href="../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav">over-aggressive <code>0.02</code> hard gate (active speech slashed to <strong><code>37.4%</code></strong>, clipping onsets)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="over-aggressive 0.02 hard gate (active speech slashed to 37.4%, clipping onsets)" src="../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav">Use the WAV link above to download.</audio>; full spectrograms and state-machine analysis appear in §15.7.</li>
+<li><strong>Companion Controlled Mechanism Demos (Isolated TSE Failure Modes)</strong>: Alongside the real-world G12 and G15 clinics, controlled Mandarin dialogue clips ($16\,\mathrm{kHz}$, $4.0\,\mathrm{s}$, target silent for the first $1.5\,\mathrm{s}$) isolate two classic mechanisms: compare the <a href="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">controlled two-talker mix</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="controlled two-talker mix" src="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">unprotected silence-leak demo (<code>-33.5 dBFS</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="unprotected silence-leak demo (-33.5 dBFS)" src="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">dual-state silence-floor demo (<code>-71.1 dBFS</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="dual-state silence-floor demo (-71.1 dBFS)" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio>, and <a href="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">160 ms visual-lag onset-clipping demo (<code>-21.9 dB</code> onset drop)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="160 ms visual-lag onset-clipping demo (-21.9 dB onset drop)" src="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">Use the WAV link above to download.</audio>. Treat these four clips strictly as controlled mechanism illustrations; real neural TSE and zero-oracle multi-talker evidence rests on Clinics G12 and G15 above.</li>
 </ul>
-<p><strong>Target Speaker Extraction (TSE)</strong> bypasses blind separation's permutation swaps, unknown speaker counts, and wasted compute. Given a conditioning cue $\mathcal C$ (enrolled voiceprint, angular cone, near-field distance bubble, lip motion, or sound class), TSE extracts only the matching speaker and outputs silence when the target is absent. Figure 115 maps both single-target conditional extraction and the three main multi-speaker meeting pipelines.</p>
+<p><strong>Target Speaker Extraction (TSE)</strong> bypasses blind separation's permutation swaps, unknown speaker counts, and wasted compute. Given a conditioning cue $\mathcal C$ (enrolled voiceprint, angular cone, near-field distance bubble, lip motion, or natural-language prompt), TSE extracts only the matching speaker and stays silent when the target is absent. Figure 115 maps both single-target conditional extraction and the three main multi-speaker meeting pipelines.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig115_tse_multitalker_architectures.png"><img alt="Figure 115: Conditional Target Speaker Extraction (TSE) and multi-speaker meeting front-end architectures" src="../figures_en/fig115_tse_multitalker_architectures.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 115 outlines both tracks. In Panel (a), <strong>conditional TSE</strong> uses FiLM ($\vec\gamma(\vec e)\odot\mathbf H+\vec\beta(\vec e)$) to steer acoustic features $\mathbf H$ with cue $\vec e$. A <strong>target-presence gate $g_{\mathrm{act}}$</strong> inspects both $\mathbf H$ and $\vec e$ to mute absent segments. In Panel (b), <strong>multi-speaker meeting pipelines</strong> span modular cascades (<code>TS-VAD → GSS → ASR</code>), end-to-end serialized decoding (<code>SOT</code>), and diarization-gated speech LLMs (<code>DiCoW</code>).</p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5f567be7d9" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-89a0bfca89" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-2">15.2 Unit-Sphere Voiceprint Geometry, Conditioning, and Silent Collapse</h2>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7fca2c79c2" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-68e564c91b">1. Cornerstone 1: 3D Unit-Sphere Cosine Geometry of Speaker Embeddings</h3>
-<p>What does a speaker encoder (x-vector, ECAPA-TDNN, ReDimNet, or WavLM) actually turn a 3-second enrollment clip into? Geometrically, it projects variable-length speech onto a <strong>unit-norm direction vector $\vec e$ ($\|\vec e\|_2 = 1$) on a hypersphere</strong>. Loudness and utterance duration normalize out; <strong>speaker identity lives strictly in the cosine angle $\cos(\vec e_a,\vec e_b)=\vec e_a^\top\vec e_b\in[-1,1]$</strong>. Utterances from the same talker cluster tightly ($\cos\approx 0.85$), whereas different talkers open wide angles ($\cos\approx 0.1$; visualized in §15.4, <strong>Fig. 219(a)</strong>).</p>
-<p><strong>Worked Example (30-Second 3D Unit-Sphere Voiceprint Gate).</strong> Matching §15.3's micro-toy <code>toy12</code>, place the enrolled embedding along $+x$ at $\vec e_{\mathrm{enroll}}=[1,\,0,\,0]^\top$. Let a noisy target frame drift slightly to $\vec e_{\mathrm{tar}}=[0.96,\,0.28,\,0]^\top$ ($0.96^2+0.28^2=1$) while an orthogonal interferer sits at $\vec e_{\mathrm{int}}=[0,\,0.8,\,0.6]^\top$ ($0.8^2+0.6^2=1$). Inner products give $\cos_t = 0.96$ and $\cos_i = 0.00$. Passing both through sigmoid gate $g = \sigma(12(\cos - 0.5))$ yields $g_t = \sigma(+5.52) = \mathbf{0.996}$ for the target and $g_i = \sigma(-6.0) = \mathbf{0.0025}$ for the interferer—a <strong>$+52.1\,\mathrm{dB}$</strong> gate rejection ratio!</p>
+<p>What does a speaker encoder (x-vector, ECAPA-TDNN, ReDimNet, or WavLM) actually turn a 3-second enrollment clip into? Geometrically, it projects variable-length speech onto a <strong>unit-norm direction vector $\vec e$ ($\|\vec e\|_2 = 1$) on a hypersphere</strong>. Loudness and utterance duration normalize out, so <strong>speaker identity lives strictly in the cosine angle $\cos(\vec e_a,\vec e_b)=\vec e_a^\top\vec e_b\in[-1,1]$</strong>. Utterances from the same talker cluster tightly ($\cos\approx 0.85$), whereas different talkers open wide angles ($\cos\approx 0.1$; visualized in §15.4, <strong>Fig. 219(a)</strong>).</p>
+<p><strong>Worked Example (30-Second 3D Unit-Sphere Voiceprint Gate).</strong> Matching §15.3's micro-toy <code>toy12</code>, place the enrolled embedding along $+x$ at $\vec e_{\mathrm{enroll}}=[1,\,0,\,0]^\top$. Let a noisy target frame drift slightly to $\vec e_{\mathrm{tar}}=[0.96,\,0.28,\,0]^\top$ ($0.96^2+0.28^2=1$) while an orthogonal interferer sits at $\vec e_{\mathrm{int}}=[0,\,0.8,\,0.6]^\top$ ($0.8^2+0.6^2=1$). Inner products give $\cos_t = 0.96$ and $\cos_i = 0.00$. Passing both through sigmoid gate $g = \sigma(12(\cos - 0.5))$ yields $g_t = \sigma(+5.52) = \mathbf{0.996}$ for the target and $g_i = \sigma(-6.0) = \mathbf{0.0025}$ for the interferer—a <strong>$+52.1\,\mathrm{dB}$</strong> gate rejection ratio.</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d204e8dc14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f21e20f6fb">2. Conditioning the Backbone: Concat, FiLM, and Cross-Attention</h3>
 <p>Once you have a static speaker vector $\vec e\in\mathbb{R}^D$ or time-varying lip features $\mathbf E_{\mathrm{lip}}\in\mathbb{R}^{D\times T_{\mathrm{v}}}$, how do you steer backbone activations $\mathbf H\in\mathbb{R}^{C\times T}$? Picture operating an audio mixing console (Fig. 175):</p>
 <ul>
-<li><strong>Concatenation (Concat)</strong>: $\mathbf Z_{\mathrm{cat}}=\mathbf W_H\mathbf H+\mathbf W_e\vec e\vec 1_T^\top+\vec b$ adds only a fixed bias in a single layer and cannot scale channel faders directly.</li>
-<li><strong>FiLM affine modulation (Perez et al. 2018; SpeakerBeam)</strong>: Ideal for static voiceprints or fixed spatial cones. The cue predicts per-channel gain and bias vectors, acting like motorized faders via Hadamard product $\odot$ to boost target channels and mute interferers (dynamic-range robustness appears in <a href="#e15-15">E15-15</a>):</li>
+<li><strong>Concatenation (Concat) and Multiplicative Gating</strong>: Concatenation $\mathbf Z_{\mathrm{cat}}=\mathbf W_H\mathbf H+\mathbf W_e\vec e\vec 1_T^\top+\vec b$ adds only a fixed bias in a single layer and cannot scale channel faders directly. Multiplicative gating $\hat{\vec z}_t = \vec z_t\odot\sigma(\mathbf W_c\vec c+\vec b_c)$ (SpeakerBeam / SpEx+) scales channels, but lacks an additive offset to shift post-normalization feature centers.</li>
+<li><strong>FiLM affine modulation (Perez et al. 2018; default in WeSep, Sound Bubbles, and AudioSep)</strong>: Ideal for static voiceprints, programmable radii, or text prompts. The cue predicts per-channel gain and bias vectors acting like motorized faders via Hadamard product $\odot$; fine-tuning typically adopts zero-initialized residual scaling $\mathbf Z=(\mathbf 1+\vec\gamma)\odot\mathbf H+\vec\beta$ to preserve pretrained representations (dynamic-range robustness appears in <a href="#e15-15">E15-15</a>):</li>
 </ul>
 <p id="eq-15-1" class="equation-anchor">$$\begin{aligned}
 \vec\gamma&=\mathbf W_\gamma\vec e+\vec b_\gamma,\qquad
@@ -538,46 +543,87 @@ Z_{c,t}=\gamma_c H_{c,t}+\beta_c,\qquad
 \mathbf Z=\vec\gamma\odot\mathbf H+\vec\beta.
 \end{gathered}\tag{15-2}$$</p>
 <ul>
-<li><strong>Cross-Attention</strong>: Built for time-varying lip tracks or pooling-free enrollment (such as USEF-TSE). Audio queries $\mathbf Q=\mathbf W_Q\mathbf H$ attend softly to cue keys/values $\mathbf K,\mathbf V$ at cost $\mathcal O(TT_{\mathrm{v}})$. Causal streaming masks future scores to $-\infty$ (never $0$) before softmax:</li>
+<li><strong>Frame-level Cross-Attention (USEF-TSE / CIENet)</strong>: Built for time-varying lip tracks or pooling-free enrollment. Audio queries $\mathbf Q=\mathbf W_Q\mathbf H$ attend softly to cue keys and values $\mathbf K,\mathbf V$. Because enrollment audio stays fixed over a session, $\mathbf K,\mathbf V$ can be precomputed once and cached, reducing online alignment to $\mathcal O(d\,T_{\mathrm{v}})$ per frame; causal streaming masks future scores to $-\infty$ (never $0$) before softmax:</li>
 </ul>
 <p id="eq-15-3" class="equation-anchor">$$\mathbf Z_{\mathrm{attn}}=\mathbf H
 +\mathbf V\,\operatorname{softmax}\!\left(
 \frac{\mathbf K^\top\mathbf Q}{\sqrt{d_k}}\right).\tag{15-3}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig175_tse_concat_film_crossattn.png"><img alt="Figure 175: Three conditioning mechanisms for TSE showing tensor flow and modulation intuition" src="../figures_en/fig175_tse_concat_film_crossattn.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>For unenrolled strangers, multichannel front-ends also compute <strong>Spatial Angle Features (AF)</strong> by averaging cosines between measured and theoretical inter-mic phase differences (single-pair phase blurs at low frequencies and aliases past half a wavelength). Speaker backbones progressed from frame-averaged d-vectors and x-vectors through ECAPA-TDNN and ReDimNet to overlap-pretrained WavLM. Six representative TSE families compare below:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Representative Architecture / Cue and Input)" aria-description="Scrollable horizontally"><table>
+<p>For unenrolled strangers, multichannel front-ends also compute <strong>Spatial Angle Features (AF)</strong> by averaging cosines between measured and theoretical inter-mic phase differences, although single-pair phase blurs at low frequencies and aliases past half a wavelength. Speaker backbones progressed from frame-averaged d-vectors and x-vectors through ECAPA-TDNN and ReDimNet to overlap-pretrained WavLM.</p>
+<h5>Four Generations of Voiceprint TSE and Layer-Wise Tensor Flows (SpeakerBeam / SpEx+ / WeSep BSRNN-TSE / TEA-PSE 3.0 / CIENet / ClearerVoice)</h5>
+<p>Across four architectural generations, voiceprint-conditioned TSE evolved from <strong>TD-SpeakerBeam</strong> (<code>arXiv:2001.08378</code>, factorized adaptation in time domain) and <strong>SpEx+</strong> (<code>arXiv:2005.04686</code>, shared multi-scale time-domain encoder eliminating domain mismatch, <code>~16.9–17.4 dB</code> SI-SDRi on WSJ0-2mix) to modular industrial baselines such as <strong>WeSep BSRNN-TSE</strong> (<code>arXiv:2409.15799</code> and the 2026 cue-composable edition <code>arXiv:2607.27436</code>, Apache-2.0), the 48 kHz real-time DNS5 dual-track winner <strong>TEA-PSE 3.0</strong> (<code>arXiv:2303.07704</code>), pooling-free frame-level cross-attention <strong>CIENet</strong> (<code>arXiv:2402.17146</code>), and the open-source <strong>ClearerVoice-Studio</strong> toolkit built around MossFormer2 (<code>arXiv:2312.11825</code>) for production enhancement and separation.</p>
+<p>Below are the exact layer-wise tensor flows for <strong>WeSep BSRNN-TSE</strong> (16 kHz, 512/128 STFT) and <strong>CIENet-mDPTNet</strong> (breaking the single-vector bottleneck):</p>
+<pre><code class="language-text">[Path A: WeSep BSRNN-TSE Static Voiceprint FiLM Flow (16 kHz, 512/128 STFT)]
+Enroll e:[B, L_e] -&gt; WeSpeaker (ECAPA/ResNet34) -&gt; emb c:[B, 192]
+                                                     |-&gt; FiLM (gamma, beta)
+Mix x:[B, L] -&gt; STFT -&gt; X:[B, 2, 257, T]             v
+  -&gt; Band-Split (K=25..41 auditory subbands) -&gt; Z_0:[B, K, T, N=128]
+  -&gt; Stack B=6..12 BSRNN Dual-Axis Blocks:
+     1) FiLM mod: (1 + gamma) * Z + beta (c cached offline; 0 online cost)
+     2) Time axis (T): BiLSTM (offline) or UniLSTM (causal, 16-32 ms lag)
+     3) Band axis (K): BiLSTM -&gt; subband MLP -&gt; complex mask M:[B,2,257,T]
+  -&gt; Y_hat = M * X -&gt; iSTFT -&gt; target waveform y_hat:[B, L]
+
+[Path B: CIENet Frame-Level Complex Cross-Attention (2.9M params, no pool)]
+Mix X_c:[B,2,F,T_m] -&gt; 2D Conv -&gt; H_x:[B,C,F',T_m] -&gt; Q:[B,D_k,T_m]
+Enr E_c:[B,2,F,T_e] -&gt; 2D Conv -&gt; H_e:[B,C,F',T_e] -&gt; K,V (cached once)
+  -&gt; A = Softmax(Q^T K / sqrt(d_k)):[B,T_m,T_e] (frame-to-phoneme lookup)
+  -&gt; E_aligned = Reshape(V A^T) -&gt; Concat [H_x; E_aligned]:[B,2C,F',T_m]
+  -&gt; Masked dual-path mDPTNet (2.9M) -&gt; mask M -&gt; iSTFT -&gt; y_hat:[B, L]
+</code></pre>
+<p>Representative voiceprint TSE models and spatial/semantic peers compare as follows:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Representative Model / Cue and Injection)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
-<th scope="col">Representative Architecture</th>
-<th scope="col">Cue and Input</th>
-<th scope="col">Core Mechanism</th>
-<th scope="col">Best Operating Fit</th>
+<th scope="col">Representative Model</th>
+<th scope="col">Cue and Injection</th>
+<th scope="col">Size / Compute / Latency</th>
+<th scope="col">Benchmarks and Training Recipe</th>
+<th scope="col">Primary Operating Boundary</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Cone of Silence</strong> / <strong>ReZero</strong></td>
-<td>Azimuth window / custom 3D box</td>
-<td>Binary angular search or 3D region queries</td>
-<td>Unenrolled strangers and open-office spatial pickup</td>
+<td><strong>TD-SpeakerBeam / SpEx+</strong></td>
+<td>Static voiceprint; multiplicative gate / shared multi-scale encoder</td>
+<td><code>~8–12M</code>; causal conv option</td>
+<td>WSJ0-2mix <code>~16.9–17.4 dB</code> SI-SDRi; joint speaker CE + multi-scale SI-SDR</td>
+<td>Multiplicative gating lacks bias; similar same-gender voices confuse easily</td>
 </tr>
 <tr>
-<td><strong>Semantic Hearing</strong></td>
-<td>Binaural audio + text/event class</td>
-<td>$\approx 6.6\,\mathrm{ms}$ causal binaural filtering</td>
-<td>Earbuds and glasses filtering target sound classes</td>
+<td><strong>WeSep BSRNN-TSE</strong> (<code>2607.27436</code>)</td>
+<td>Composable voiceprint/spatial/visual/text; subband FiLM or cross-attn</td>
+<td><code>8M–25M</code>; causal UniLSTM <code>16–32 ms</code></td>
+<td>On-the-fly dynamic mixing (<code>-5 to +5 dB</code> SNR, <code>2–10 s</code> enroll, <code>10%–25%</code> absent)</td>
+<td>Short enrollment (<code>&lt; 1.5 s</code>) or crosstalk enrollment degrades lock</td>
 </tr>
 <tr>
-<td><strong>SpatialNet</strong></td>
-<td>Multichannel complex STFT</td>
-<td>Alternating narrowband and cross-band spatial attention</td>
-<td>Reverberant joint separation, denoising, dereverberation</td>
+<td><strong>TEA-PSE 3.0</strong> (<code>2303.07704</code>)</td>
+<td>48 kHz voiceprint; <strong>LGR local-global correlation</strong> + S-TCN/UniLSTM</td>
+<td><code>22.24M</code> / <code>19.66 GMACs/s</code>; <strong><code>20 ms</code> causal</strong>, Xeon CPU <strong>RTF <code>0.46</code></strong></td>
+<td>ICASSP 2023 DNS5 Track 1 &amp; 2 winner (Track 1 SIG <strong><code>4.12</code></strong> / OVRL <code>~3.91</code>)</td>
+<td>Sized for PC/conferencing CPUs; too heavy for earbud DSPs</td>
 </tr>
 <tr>
-<td><strong>USEF-TSE</strong> / <strong>pBSRNN</strong></td>
-<td>Mixture + raw enrollment / embedding</td>
-<td>Frame-level cross-attention / band-split RNN</td>
-<td>Short enrollment mismatch and lightweight edge streaming</td>
+<td><strong>CIENet-mDPTNet</strong> (<code>2402.17146</code>)</td>
+<td>Raw enrollment complex spectrum; frame-level cross-attention</td>
+<td><strong><code>2.9M</code></strong> (mDPRNN <code>2.7M</code>); static cached <code>K,V</code></td>
+<td>WSJ0-2mix <strong><code>21.4 dB</code> SI-SDRi</strong> / <code>21.6 dB</code> SDRi without external speaker ID net</td>
+<td>Extreme reverb/channel mismatch lowers direct spectral correlation</td>
+</tr>
+<tr>
+<td><strong>ClearerVoice-Studio / USEF-TSE</strong></td>
+<td>Voiceprint or pooling-free enrollment; MossFormer2 / cross-attention</td>
+<td>Modular Apache-2.0 production suite</td>
+<td>Bridges short-enrollment mismatch and real-world deployment</td>
+<td>Heavy offline backbones require distillation for edge streaming</td>
+</tr>
+<tr>
+<td><strong>Cone of Silence / ReZero / SpatialNet</strong></td>
+<td>Azimuth cone / 3D box / multichannel complex STFT</td>
+<td>Edge streaming to high-fidelity multi-mic</td>
+<td>Extracts unenrolled strangers purely by spatial geometry</td>
+<td>Co-directional overlap or strong reflections need voiceprint/visual cues</td>
 </tr>
 </tbody>
 </table></div>
@@ -590,7 +636,7 @@ Z_{c,t}=\gamma_c H_{c,t}+\beta_c,\qquad
 \end{aligned}\tag{15-4}$$</p>
 <p id="eq-15-5" class="equation-anchor">$$\mathrm{SI\text{-}SDR}(\hat{\vec s},\vec s_{\mathrm{ref}})
 =10\log_{10}\!\left(\frac{\|\vec s_{\mathrm{proj}}\|_2^2}{\|\vec e_{\mathrm{noise}}\|_2^2}\right).\tag{15-5}$$</p>
-<p>When $\vec s_{\mathrm{ref}}=\vec 0$, the projection axis vanishes, Eq. (15-4) hits a $0/0$ singularity (<code>NaN</code>), and scale invariance provides zero pull toward silence. A <strong>dual-state loss</strong> switches at energy threshold $\varepsilon_s$, using mixture-scaled floor $E_{\mathrm{floor}}=\tau_{\mathrm{floor}}\|\vec x\|_2^2$ (typically $\tau_{\mathrm{floor}}=10^{-3}$, or $-30\,\mathrm{dB}$; <a href="#e15-01">E15-01</a>):</p>
+<p>When $\vec s_{\mathrm{ref}}=\vec 0$, the projection axis vanishes, Eq. (15-4) hits a $0/0$ singularity, and scale invariance provides zero pull toward silence. A <strong>dual-state loss</strong> switches at energy threshold $\varepsilon_s$, using mixture-scaled floor $E_{\mathrm{floor}}=\tau_{\mathrm{floor}}\|\vec x\|_2^2$ (typically $\tau_{\mathrm{floor}}=10^{-3}$, or $-30\,\mathrm{dB}$; <a href="#e15-01">E15-01</a>):</p>
 <p id="eq-15-6" class="equation-anchor">$$\mathcal L_{\mathrm{dual}}=
 \begin{cases}
 -\mathrm{SI\text{-}SDR}(\hat{\vec s},\vec s_{\mathrm{ref}}),
@@ -600,8 +646,19 @@ Z_{c,t}=\gamma_c H_{c,t}+\beta_c,\qquad
 \end{cases}\tag{15-6}$$</p>
 <p id="eq-15-7" class="equation-anchor">$$\mathcal L_{\mathrm{absent}}(\hat{\vec s},\vec x)
 =10\log_{10}\!\left(1+\frac{\|\hat{\vec s}\|_2^2}{\tau_{\mathrm{floor}}\|\vec x\|_2^2}\right)\ge 0.\tag{15-7}$$</p>
-<p>The "$1+$" inside the logarithm anchors exact silence at $0\,\mathrm{dB}$ with bounded gradient norm $\le\frac{10}{\ln 10\sqrt{E_{\mathrm{floor}}}}$, while scaling $E_{\mathrm{floor}}$ with $\|\vec x\|_2^2$ stays invariant to input volume.</p>
-<p><strong>Watch the two-way trade-off of "Silent Collapse"</strong> (bottom of §15.4, Fig. 219(a)). Target-presence gating is a double-edged sword. <strong>Push the gate threshold or silent-segment penalty too hard, and the model learns a lazy shortcut—muting whenever uncertain (Silent Collapse).</strong> That wipes out soft replies, hoarse voices, and reverberant onsets. Conversely, <strong>set the gate too loose or skip silence losses</strong>, and bystanders leak straight through as in G12 Group 1 below. Dual-slot models also apply a <strong>zero-overlap bypass gate</strong> (typically $\eta_{\mathrm{dB}}=-18\,\mathrm{dB}$; <a href="#e15-02">E15-02</a>) so unvoiced fricatives are not split into the second slot:</p>
+<h5>Target-Absent Dual-State Silence-Aware Loss: Gradient Bound Proof and Four Engineering Recipes</h5>
+<p>Why does adding a tiny stabilizer $\varepsilon=10^{-8}$ and passing $\vec s_{\mathrm{ref}}=\vec 0$ into raw $-\mathrm{SI\text{-}SDR}$ break training? With $\alpha=0$, raw negative SI-SDR reduces to $\mathcal L_{\mathrm{raw}}(\hat{\vec s}) = 10\log_{10}(\|\hat{\vec s}\|_2^2+\varepsilon)-10\log_{10}\varepsilon$, whose gradient norm peaks at $\|\hat{\vec s}\|_2=\sqrt{\varepsilon}$:</p>
+<p>$$\nabla_{\hat{\vec s}}\mathcal L_{\mathrm{raw}} = \frac{20}{\ln 10}\cdot\frac{\hat{\vec s}}{\|\hat{\vec s}\|_2^2+\varepsilon},\qquad \max_{\hat{\vec s}}\big\|\nabla_{\hat{\vec s}}\mathcal L_{\mathrm{raw}}\big\|_2 = \frac{10}{\ln 10\sqrt{\varepsilon}} \approx 4.343\times 10^4.$$</p>
+<p>Even after suppressing leakage down to $\|\hat{\vec s}\|_2=10^{-3}$, raw loss stays near $+20\,\mathrm{dB}$ with massive gradient spikes that shove the optimizer toward the trivial zero solution $\hat{\vec s}\equiv\vec 0$—<strong>Silent Collapse</strong>, where active target speech is muted too. Weighting Eq. (15-7) by $\lambda_{\mathrm{sil}}$ with relative floor $\tau_{\mathrm{floor}}\|\vec x\|_2^2$ locks the gradient norm below a strict bound:</p>
+<p>$$\max_{\hat{\vec s}}\big\|\nabla_{\hat{\vec s}}\bigl(\lambda_{\mathrm{sil}}\mathcal L_{\mathrm{absent}}\bigr)\big\|_2 = \frac{10\lambda_{\mathrm{sil}}}{\ln 10\,\sqrt{\tau_{\mathrm{floor}}}\,\|\vec x\|_2}.$$</p>
+<p>For $\|\vec x\|_2^2=1$, $\tau_{\mathrm{floor}}=10^{-3}$ ($-30\,\mathrm{dB}$ floor), and $\lambda_{\mathrm{sil}}=0.2$, the global gradient ceiling drops to <strong>$27.5$</strong>—more than <strong>$1500\times$</strong> lower than naive SI-SDR—while $-40\,\mathrm{dB}$ leakage incurs only $0.083\,\mathrm{dB}$ loss. Production dynamic-mixing pipelines combine four recipes: (1) mixture-relative energy floor Eq. (15-6) with $\tau_{\mathrm{floor}}\in[10^{-4},10^{-3}]$; (2) <strong><code>10%–25%</code></strong> target-absent slices per batch (exceeding <code>40%</code> risks collapse), evaluated on $1\text{--}2\,\mathrm{s}$ sub-windows so partially silent utterances still get penalized; (3) zero-inference-cost <strong>encoder-space speaker contrastive loss</strong> pushing target and near-field interferer latent representations apart during training; and (4) a parallel <strong>frame-level target activity head (TSE-V)</strong> with <code>150–250 ms</code> hangover smoothing to prevent onset/offset clipping.</p>
+<blockquote>
+<p><strong>Hands-On Fault Injection (Micro-Toy <code>toy16</code>)</strong>: Run the built-in micro-toy on real speech to compare bounded dual-state silence loss against naive SI-SDR gradient spikes:
+<code>bash
+.venv/bin/python micro_toys/toy16_upit_graph_pit.py --en                           # Baseline: absent grad norm 8.68, leak -120.00 dB
+.venv/bin/python micro_toys/toy16_upit_graph_pit.py --en --break naive_sisdr_silent # Fault: naive grad spikes to 8599.89, leak -16.70 dB</code></p>
+</blockquote>
+<p><strong>Watch the two-way trade-off of "Silent Collapse"</strong> (bottom of §15.4, Fig. 219(a)). Pushing the gate threshold or silence penalty too hard wipes out soft replies, hoarse voices, and reverberant onsets; setting it too loose lets bystanders leak straight through. Dual-slot models also apply a <strong>zero-overlap bypass gate</strong> (typically $\eta_{\mathrm{dB}}=-18\,\mathrm{dB}$; <a href="#e15-02">E15-02</a>) so unvoiced fricatives are not split into the second slot:</p>
 <p id="eq-15-8" class="equation-anchor">$$\begin{gathered}
 R_{21,\mathrm{dB}}=10\log_{10}\!\left(\frac{\|\vec y_2\|_2^2}{\|\vec y_1\|_2^2}\right),\qquad
 \vec y_{\mathrm{out}}=\begin{cases}
@@ -609,32 +666,32 @@ R_{21,\mathrm{dB}}=10\log_{10}\!\left(\frac{\|\vec y_2\|_2^2}{\|\vec y_1\|_2^2}\
 \vec y_1, & R_{21,\mathrm{dB}}\ge\eta_{\mathrm{dB}}.
 \end{cases}
 \end{gathered}\tag{15-8}$$</p>
-<p><strong>Real-Voice Conditional TSE Clinic (G12 Group 1: First $1.5\,\mathrm{s}$ Target Silent):</strong></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Real-Voice Clip / Extraction Loss)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic"><table>
+<p><strong>Controlled Mechanism Demo (First $1.5\,\mathrm{s}$ Target-Silent Isolation; see §15.6 Clinic G12 for real neural model pairs):</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Controlled Mechanism Clip / Mechanism Illustrated)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
-<th scope="col">Real-Voice Clip</th>
-<th scope="col">Extraction Loss</th>
+<th scope="col">Controlled Mechanism Clip</th>
+<th scope="col">Mechanism Illustrated</th>
 <th scope="col" style="text-align: right;">First $1.5\,\mathrm{s}$ Silent RMS</th>
 <th scope="col">Listening Impression</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. <a href="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Raw Two-Talker Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Raw Two-Talker Mix" src="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Use the WAV link above to download.</audio></td>
+<td>1. <a href="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Controlled Two-Talker Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Controlled Two-Talker Mix" src="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Use the WAV link above to download.</audio></td>
 <td>Raw mixture (interfering male only in first $1.5\,\mathrm{s}$)</td>
 <td style="text-align: right;"><strong>$-17.08\,\mathrm{dBFS}$</strong></td>
 <td>Male interferer speaks first; target female overlaps at $1.5\,\mathrm{s}$</td>
 </tr>
 <tr>
-<td>2. <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Dual-State Floor TSE</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Dual-State Floor TSE" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio></td>
-<td>Eq. (15-6) dual-state silence floor</td>
+<td>2. <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Dual-State Floor Mechanism Demo</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Dual-State Floor Mechanism Demo" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio></td>
+<td>Controlled illustration of Eq. (15-6) silence suppression</td>
 <td style="text-align: right;"><strong>$-71.06\,\mathrm{dBFS}$</strong></td>
 <td>Dead quiet for $1.5\,\mathrm{s}$, then clean target female entry</td>
 </tr>
 <tr>
-<td>3. <a href="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Pure SI-SDR Output</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Pure SI-SDR Output" src="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Use the WAV link above to download.</audio></td>
-<td>Scale-invariant SI-SDR only</td>
+<td>3. <a href="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Unprotected Crosstalk Leak Demo</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Unprotected Crosstalk Leak Demo" src="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Use the WAV link above to download.</audio></td>
+<td>Controlled illustration of absent-segment leakage</td>
 <td style="text-align: right;"><strong>$-33.45\,\mathrm{dBFS}$</strong></td>
 <td>Audible male crosstalk leaks across the silent opening</td>
 </tr>
@@ -642,7 +699,7 @@ R_{21,\mathrm{dB}}=10\log_{10}\!\left(\frac{\|\vec y_2\|_2^2}{\|\vec y_1\|_2^2}\
 </table></div>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig80_tse_conditioning_modes.png"><img alt="Figure 80: TSE conditioning modes, dual-state silence floor loss, and single-speaker bypass gating" src="../figures_en/fig80_tse_conditioning_modes.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-38ee633dc9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7d99b8e90d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e3688397c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ed233d37be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dba20ea272" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-180e9089b7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-481dce5595" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09a1dedd88" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3f3f377afd" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cae1713593" class="anchor-alias" aria-hidden="true"></span><span id="e17-04" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-3">15.3 Spatial Distance Cues: Fraunhofer Boundary, Distance Bubbles, and Micro-Toy <code>toy12</code></h2>
-<p>What if an interferer stands directly behind the target along the same angle ($\theta=0^\circ$) and the target has no enrolled voiceprint? Far-field angular beamforming fails completely. Near-field spherical wavefront curvature, however, carves an <strong>acoustic distance bubble (Sound Bubble)</strong>—the second physical cue alongside voiceprints (§15.2) and lip motion (§15.6).</p>
+<p>What if an interferer stands directly behind the target along the same angle ($\theta=0^\circ$) and the target has no enrolled voiceprint? Far-field angular beamforming fails completely. Near-field spherical wavefront curvature, however, carves an <strong>acoustic distance bubble (Sound Bubble)</strong>—the second physical modality alongside voiceprint (§15.2), visual lip motion, and text prompts (§15.6).</p>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a4911822b7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d71515464d">1. Spherical Wavefront Curvature and the Fraunhofer Boundary</h3>
 <p>For a symmetric ULA with sensors at $(x_m,0)$ and total aperture $D=\max x_m - \min x_m$, a point source at $(r\sin\theta,r\cos\theta)$ obeys exact range and second-order expansion:</p>
 <p id="eq-15-9" class="equation-anchor">$$\begin{aligned}
@@ -686,10 +743,27 @@ h_m[0]=\operatorname{Re}(w_m)-h_m[1]\cos\Omega_{\mathrm{tar}},
 \end{aligned}\tag{15-19}$$</p>
 <p id="eq-15-20" class="equation-anchor">$$y[n]=\sum_{m=0}^{M-1}\bigl(h_m[0]\,x_m[n]+h_m[1]\,x_m[n-1]\bigr).\tag{15-20}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig81_nearfield_distance_bubble.png"><img alt="Figure 81: Radial suppression and small-aperture white-noise boundaries of a near-field distance bubble" src="../figures_en/fig81_nearfield_distance_bubble.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<h5>Neural Distance Bubbles and Bio-Inspired Microstructure Extraction (Sound Bubbles and SonicSieve)</h5>
+<p>Classical linear three-mic second differencing quickly hits the $d^4$ noise wall on compact wearables. Two spatial-conditioning breakthroughs bypass this barrier using cross-head neural range filtering and passive acoustic microstructures:</p>
+<ul>
+<li><strong>Sound Bubbles (<em>Nature Electronics</em> 2024, <a href="https://doi.org/10.1038/s41928-024-01276-z">DOI</a>)</strong>: Places <strong>6 microphones</strong> across headphone earcups and headband (leveraging an $18\text{--}22\,\mathrm{cm}$ cross-head aperture) to capture spherical-wave complex spectra plus inter-mic IPD and ILD range gradients. A lightweight causal TF-GridNet variant (Frequency-LSTM + strictly causal Time-LSTM) processes <code>8 ms</code> blocks (<code>288</code>-point Hann window, <code>192</code>-point hop) while injecting a programmable radius embedding $r_0 \in \{1.0\,\mathrm{m}, 1.5\,\mathrm{m}, 2.0\,\mathrm{m}\}$ via FiLM. Active inside-bubble speech trains with SNR + complex L1 loss, switching to a silence energy floor when no speaker stands inside the bubble. On embedded CPUs (Raspberry Pi 4B / GAP9), inference takes only <strong><code>6.36 ms</code></strong> per <code>8 ms</code> chunk (locking onto talkers within $r_0$ at <code>&lt;= 10 ms</code> compute and <code>&lt; 20 ms</code> end-to-end latency), suppressing out-of-bubble noise by up to <strong><code>49 dB</code></strong>. Its boundary is cross-head aperture dependence and strong early wall reflections creating image sources near $r_0 \pm 0.3\,\mathrm{m}$.</li>
+<li><strong>SonicSieve (<code>arXiv:2504.10793</code>, 2025)</strong>: Targets smartphones that have only 2 microphones and limited free-field aperture. A passive 3D-printed <strong>acoustic microstructure</strong> mounted on a wired mic imprints angle-dependent diffraction notches $H_{\mathrm{micro}}(f,\theta)$, paired with the phone's top reference mic. A lightweight causal <strong>DSENet</strong> (<code>4 ms</code> algorithmic latency) injects the desired $30^\circ$ target sector angle via FiLM to decode direction from inter-channel spectral and phase cues. On <code>8 ms</code> chunks, it runs in <strong><code>4.46 ms</code></strong> on Google Pixel 7 CPU (<code>7.12 ms</code> on Motorola Edge) and delivers <strong><code>+5.0 dB</code> SI-SDRi</strong>, matching 5–6 mic arrays using only 2 mics. Its failure mode is mechanical orientation drift when the wired mic swings or gets muffled by clothing.</li>
+</ul>
+<pre><code class="language-text">[Sound Bubbles 6-Mic Neural Distance Bubble (Nat. Elec. 2024, 6.36 ms/8 ms)]
+6-mic chunk x:[1,6,8ms] -&gt; STFT(288/192) -&gt; X:[1,6,145,T] (IPD + ILD cues)
+  -&gt; Causal lightweight TF-GridNet (Freq-LSTM + causal Time-LSTM)
+     + radius emb Z_q(r_0 in {1.0,1.5,2.0}m) via FiLM: gamma(Z_q)*H + beta
+  -&gt; Complex mask M:[1,2,145,T] -&gt; OLA iSTFT -&gt; 49 dB outside attenuation
+
+[SonicSieve Acoustic Microstructure + Dual-Mic DSENet (4 ms lag, Pixel 7)]
+Ch1 (inline+microstructure H_micro) + Ch2 (top ref) -&gt; STFT:[1,4,F,T]
+  -&gt; Causal DSENet + 30-deg angle FiLM(gamma, beta) -&gt; mask M -&gt; s_hat
+</code></pre>
 <blockquote>
-<p><strong>Hands-On Fault Injection (Micro-Toy <code>toy12</code>)</strong>: Run the built-in micro-toy to watch a $0^\circ$ near-field bubble ($0.35\,\mathrm{m}$ vs. $5.0\,\mathrm{m}$) and 3D unit-sphere cosine gate cooperate, then inject two classic faults:
+<p><strong>Hands-On Fault Injection (Micro-Toy <code>toy12</code>)</strong>: Run the built-in micro-toy to verify the analytical baseline, inject two classic faults, or run <code>--mode real</code> on real speech recordings:
 <code>bash
 .venv/bin/python micro_toys/toy12_spatial_tse_bubble.py --en                        # Baseline: Bubble SIR=+48.0 dB, Gate=+52.1 dB
+.venv/bin/python micro_toys/toy12_spatial_tse_bubble.py --en --mode real            # Real: 5-mic broadband SIR=+24.59 dB, gate=+34.7 dB
 .venv/bin/python micro_toys/toy12_spatial_tse_bubble.py --en --break farfield_model # Fault 1: Plane-wave model -&gt; SIR crashes to -1.3 dB
 .venv/bin/python micro_toys/toy12_spatial_tse_bubble.py --en --break wrong_embedding # Fault 2: Wrong enrollment -&gt; Gate inverts to -29.1 dB</code></p>
 </blockquote>
@@ -710,7 +784,7 @@ e_reg, e_t, e_i = np.array([1.,0.,0.]), np.array([.96,.28,0.]), np.array([0.,.8,
 gate = lambda e: 1.0 / (1.0 + np.exp(-12.0 * (float(e @ e_reg) - 0.5)))
 print(f&quot;SIR={20*np.log10(abs(w.conj()@a_near)/abs(w.conj()@a_far)):+.1f} dB, g_t={gate(e_t):.3f}, g_i={gate(e_i):.4f}&quot;)
 </code></pre>
-<p id="audio-tse" data-audio-group="tse">Companion $16\,\mathrm{kHz}$ distance-bubble test WAVs ($3200\,\mathrm{Hz}$ near target vs. $2500\,\mathrm{Hz}$ co-directional far tone; lower volume first): <a href="../site/tse_audio/tse_near_target_ref.wav">Near-Field Ref</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Near-Field Ref" src="../site/tse_audio/tse_near_target_ref.wav">Use the WAV link above to download.</audio> | <a href="../site/tse_audio/tse_farfield_dsb.wav">Far-Field DSB</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Far-Field DSB" src="../site/tse_audio/tse_farfield_dsb.wav">Use the WAV link above to download.</audio> | <a href="../site/tse_audio/tse_bubble_d10cm.wav">10 cm Distance Bubble ($21.7\,\mathrm{dB}$ Rejection)</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="10 cm Distance Bubble ($21.7\,\mathrm{dB}$ Rejection)" src="../site/tse_audio/tse_bubble_d10cm.wav">Use the WAV link above to download.</audio> | <a href="../site/tse_audio/tse_bubble_d2cm_illcond.wav">2 cm Regularized Bubble</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="2 cm Regularized Bubble" src="../site/tse_audio/tse_bubble_d2cm_illcond.wav">Use the WAV link above to download.</audio>.</p>
+<p id="audio-tse" data-audio-group="tse">Companion $16\,\mathrm{kHz}$ controlled distance-bubble WAVs ($3200\,\mathrm{Hz}$ near target vs. $2500\,\mathrm{Hz}$ co-directional far tone; lower volume first): <a href="../site/tse_audio/tse_near_target_ref.wav">Near-Field Ref</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Near-Field Ref" src="../site/tse_audio/tse_near_target_ref.wav">Use the WAV link above to download.</audio> | <a href="../site/tse_audio/tse_farfield_dsb.wav">Far-Field DSB</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Far-Field DSB" src="../site/tse_audio/tse_farfield_dsb.wav">Use the WAV link above to download.</audio> | <a href="../site/tse_audio/tse_bubble_d10cm.wav">10 cm Distance Bubble ($21.7\,\mathrm{dB}$ Rejection)</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="10 cm Distance Bubble ($21.7\,\mathrm{dB}$ Rejection)" src="../site/tse_audio/tse_bubble_d10cm.wav">Use the WAV link above to download.</audio> | <a href="../site/tse_audio/tse_bubble_d2cm_illcond.wav">2 cm Regularized Bubble</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="2 cm Regularized Bubble" src="../site/tse_audio/tse_bubble_d2cm_illcond.wav">Use the WAV link above to download.</audio>.</p>
 <ul id="audio-tse-2" data-audio-group="tse">
 <li><a href="../site/tse_audio/tse_far_interferer_ref.wav">Co-directional far interferer reference</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Co-directional far interferer reference" src="../site/tse_audio/tse_far_interferer_ref.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../site/tse_audio/tse_array_3ch.wav">3-mic near-field mixture observation</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="3-mic near-field mixture observation" src="../site/tse_audio/tse_array_3ch.wav">Use the WAV link above to download.</audio></li>
@@ -722,12 +796,24 @@ print(f&quot;SIR={20*np.log10(abs(w.conj()@a_near)/abs(w.conj()@a_far)):+.1f} dB
 <p>Newcomers often treat diarization as a black box, yet classical modular diarization is a transparent four-stage factory line (see <strong>Fig. 219(b)</strong>):</p>
 <ol>
 <li><strong>Voice Activity Detection (VAD)</strong>: Strips long silences and marks active speech regions.</li>
-<li><strong>Sliding-Window Speaker Embeddings</strong>: Runs ECAPA-TDNN or ReDimNet over overlapping $\approx 1.5\,\mathrm{s}$ windows to extract unit-sphere voiceprint vectors.</li>
-<li><strong>Unsupervised Clustering</strong>: Groups same-speaker embeddings by cosine affinity using <strong>Agglomerative Hierarchical Clustering (AHC)</strong>, <strong>spectral clustering</strong>, or <strong>VBx</strong> (variational Bayes HMM clustering with PLDA).</li>
+<li><strong>Sliding-Window Speaker Embeddings</strong>: Runs ECAPA-TDNN, ResNet34-LM, or ReDimNet over overlapping $\approx 1.5\,\mathrm{s}$ windows to extract unit-sphere voiceprint vectors.</li>
+<li><strong>Unsupervised Clustering</strong>: Groups same-speaker embeddings by cosine or PLDA affinity using <strong>Agglomerative Hierarchical Clustering (AHC)</strong>, <strong>spectral clustering</strong>, or <strong>VBx</strong> (variational Bayes HMM clustering).</li>
 <li><strong>Post-Processing and Overlap Handling</strong>: Smooths short glitches, merges tiny fragments, optionally adds overlap detection, and emits a standard <strong>RTTM</strong> timeline (<code>Spk A | A+B | Spk B</code>).</li>
 </ol>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig219_speaker_embedding_and_diarization_pipe.png"><img alt="Figure 219: Speaker embedding 3D unit-sphere cosine geometry, Silent Collapse trade-off, and four-stage diarization pipeline" src="../figures_en/fig219_speaker_embedding_and_diarization_pipe.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 219 unifies both cornerstones in one glance. <strong>Panel (a)</strong> illustrates unit-sphere clustering (same speaker $\cos\approx 0.85$ vs. different speaker $\cos\approx 0.1$). Its bottom callout contrasts over-strict thresholds (<strong>Silent Collapse</strong>) against loose thresholds (interferer leakage). <strong>Panel (b)</strong> lays out stages <code>01</code> through <code>04</code> of the classical pipeline down to the RTTM timeline.</p>
+<h5>Deep Dive into Classical Clustering: AHC, Spectral Clustering, and VBx Variational Bayes HMM</h5>
+<p>In Stage 3, <strong>AHC</strong> merges embedding clusters bottom-up using average linkage and a fixed stopping threshold, whereas <strong>spectral clustering</strong> estimates cluster count from eigengaps of the normalized graph Laplacian. Both ignore temporal continuity and often emit rapid spurious speaker switches mid-sentence. <strong>VBx</strong> (Variational Bayes HMM clustering of x-vectors) adds first-order Markov smoothing inside a whitened diagonal PLDA space, making it the global clustering engine behind both DiariZen and pyannote 4.0:</p>
+<ol>
+<li><strong>Diagonal PLDA Space and High Self-Loop HMM</strong>: Centering, length normalization, and whitening map each segment embedding to $\vec y_t\in\mathbb R^{d_p}$, where each global speaker $s$ carries latent identity $\vec\mu_s\sim\mathcal N(\vec 0,\mathbf I)$, unit within-class covariance $\mathbf I$, and diagonal between-class covariance $\boldsymbol\Phi=\operatorname{diag}(\phi_1,\dots,\phi_{d_p})$. A high self-loop probability $P_{\mathrm{loop}}\in[0.85,0.99]$ discourages rapid fragmentation:</li>
+</ol>
+<p>$$p(\vec y_t\mid z_t=s,\vec\mu_s)=\mathcal N\!\big(\vec y_t\mid\boldsymbol\Phi^{1/2}\vec\mu_s,\mathbf I\big),\qquad P(z_t=s'\mid z_{t-1}=s)=P_{\mathrm{loop}}\,\delta_{s,s'}+(1-P_{\mathrm{loop}})\,\pi_{s'}.$$</p>
+<ol start="2">
+<li><strong>Variational EM and Physical Meaning of $F_A$ and $F_B$</strong>: Factorizing the approximate posterior as $q(\mathbf Z,\boldsymbol\mu)=q(\mathbf Z)\prod_s q(\vec\mu_s)$ introduces two key hyperparameters. The <strong>acoustic scale $F_A$</strong> (typically $0.2\text{--}0.4$) compensates for statistical correlation across overlapping sliding windows, while the <strong>speaker regularization scale $F_B$</strong> controls the switching and cluster-creation penalty—larger $F_B$ tightens speaker posteriors and drives redundant speaker weights $\pi_s\to 0$ to prune talker count automatically:</li>
+</ol>
+<p>$$\mathbf V_s=\Big(\mathbf I+\frac{F_A}{F_B}N_s\boldsymbol\Phi\Big)^{-1},\qquad \vec m_s=\frac{F_A}{F_B}\mathbf V_s\boldsymbol\Phi^{1/2}\sum_{t=1}^{T_{\mathrm{seg}}}\gamma_{t,s}\vec y_t,\qquad N_s=\sum_{t=1}^{T_{\mathrm{seg}}}\gamma_{t,s},$$</p>
+<p>$$\ln\tilde L_{t,s}=F_A\!\left(\vec y_t^\top\boldsymbol\Phi^{1/2}\vec m_s-\frac{1}{2}\operatorname{tr}\!\big(\boldsymbol\Phi(\mathbf V_s+\vec m_s\vec m_s^\top)\big)\right),\qquad \gamma_{t,s}=\operatorname{ForwardBackward}\!\big(\ln\tilde{\mathbf L},P_{\mathrm{loop}},\vec\pi\big).$$</p>
+<p>Production systems usually initialize $\gamma_{t,s}$ with AHC and run 10–20 VB iterations. Setting $P_{\mathrm{loop}} > 0.99$ erases quick $0.3\text{--}0.5\,\mathrm{s}$ interjections, whereas excessive $F_B$ merges acoustically similar talkers.</p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7057227e33" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f7cd81e167">2. DER Decomposition and the Hard Single-Label Overlap Floor</h3>
 <p>Let reference and hypothesis binary activity matrices be $\mathbf R,\mathbf H\in\{0,1\}^{K\times T}$ with frame step $\Delta T$ and speaker index $s=1,\ldots,K$. Notice that <strong>$1\,\mathrm{s}$ of two-talker overlap contributes $2\,\mathrm{s}$ to total reference duration $T_{\mathrm{ref}}$</strong>:</p>
 <p id="eq-15-21" class="equation-anchor">$$\begin{aligned}
@@ -751,49 +837,72 @@ E_{\mathrm{conf}}^{(\pi)}(t)&=\min\bigl(N_{\mathrm{ref}}(t),N_{\mathrm{hyp}}(t)\
 {\sum_{t=0}^{T-1}N_{\mathrm{ref}}(t)}.\tag{15-24}$$</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-eb9ccaf873" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e6930504f4">3. Breaking the Overlap Floor: EEND-EDA and Single-Mic TS-VAD</h3>
 <ul>
-<li><strong>End-to-End Neural Diarization (EEND / EEND-EDA)</strong>: Multi-label binary cross-entropy with PIT allows simultaneous speakers per frame. <strong>EEND-EDA</strong> (Horiguchi et al. 2022) generates dynamic speaker attractors $\vec a_s$ via an LSTM decoder and stops once existence probability $q_s\lt 0.5$, removing fixed speaker caps (<a href="#e15-13">E15-13</a>). Five modern neural diarization families divide practical deployments:</li>
+<li><strong>End-to-End Neural Diarization (EEND / EEND-EDA)</strong>: Multi-label binary cross-entropy with PIT allows simultaneous speakers per frame. <strong>EEND-EDA</strong> (Horiguchi et al. 2022) generates dynamic speaker attractors $\vec a_s$ via an LSTM decoder and stops once existence probability $q_s\lt 0.5$, removing fixed speaker caps (<a href="#e15-13">E15-13</a>).</li>
+<li><strong>Single-Mic TS-VAD (Medennikov et al. 2020)</strong>: When pure EEND struggles to scale cleanly to 4–8 speakers, <strong>single-mic TS-VAD</strong> bridges classical clustering and multi-label neural decoding by predicting an independent activity curve $\gamma_{s,\ell}\in(0,1)$ per enrolled participant—letting both curves cross $0.5$ simultaneously on double-talk even from one microphone.</li>
 </ul>
+<h5>Flagship End-to-End and Hybrid Diarization: pyannote 3.1/4.0, DiariZen-s80, and Streaming Sortformer v2</h5>
+<p>Three production-grade architectures address threshold-free overlap decoding, reverberation robustness, and sub-second online streaming:</p>
+<ol>
+<li><strong>pyannote 3.1 to 4.0 (<code>community-1</code>, 7-Class Powerset Encoding)</strong>: Within each <code>10 s</code> local window (at most $K_{\mathrm{loc}}=3$ local speakers and $M_{\mathrm{ov}}=2$ simultaneous speakers), every valid active subset maps to $\binom{3}{0}+\binom{3}{1}+\binom{3}{2}=7$ mutually exclusive classes via binary matrix $\mathbf M_{\mathrm{pow}}\in\{0,1\}^{7\times 3}$:</li>
+</ol>
+<p>$$\mathbf M_{\mathrm{pow}} = \begin{bmatrix}0&0&0\\ 1&0&0\\ 0&1&0\\ 0&0&1\\ 1&1&0\\ 1&0&1\\ 0&1&1\end{bmatrix},\qquad \vec p_{\mathrm{pow}}[t]=\operatorname{Softmax}(\vec o[t]),\qquad \vec a_{\mathrm{soft}}[t]=\mathbf M_{\mathrm{pow}}^\top\vec p_{\mathrm{pow}}[t].$$</p>
+<p><code>pyannote/segmentation-3.0</code> (SincNet + 4-layer BiLSTM, <code>1.47M</code> parameters, GPU RTF <code>&lt; 0.02</code>) eliminates per-speaker sigmoid threshold tuning via 7-class cross-entropy; <code>community-1</code> upgrades cross-window smoothing and global VBx clustering, cutting zero-collar DER from <code>22.7%</code> to <code>19.9%</code> on AMI-SDM and from <code>24.5%</code> to <code>20.3%</code> on AliMeeting.
+2. <strong>DiariZen-Large-s80 (<code>arXiv:2505.24111</code>, <code>2506.18623</code>, Multi-Layer WavLM + Structured Pruning + TensorRT Optimization)</strong>: Replaces SincNet with learnable multi-layer <strong>WavLM-Large</strong> fusion feeding a Conformer powerset local segmenter (<code>~6.1M</code>), followed by WeSpeaker ResNet34-LM embeddings on solo frames and global VBx. Its core recipe—<strong>fine-tuning on diarization before 80% structured pruning and feature distillation</strong>—avoids pruning away speaker-discriminative heads, compressing WavLM-Large from <code>316.6M</code> to <strong><code>63.3M</code></strong> and compute from <code>17.8</code> to <strong><code>3.8 GMACs/s</code></strong> (<code>~4x</code> speedup with near-zero accuracy drop). Exporting the pruned Conformer segmentation graph to <strong>ONNX / TensorRT FP16</strong> with static-batch windowing delivers millisecond edge-GPU inference while maintaining zero-collar offline SOTA: AMI-SDM <strong><code>13.9%</code></strong>, AliMeeting <strong><code>10.8%</code></strong>, DIHARD III <strong><code>14.5%</code></strong>, and VoxConverse <strong><code>9.1%</code></strong>. Its constraints remain offline windowing and the local 7-class <code>&lt;= 2</code>-overlap cap.
+3. <strong>Streaming Sortformer v2 (<code>arXiv:2409.06656</code>, <code>2507.18446</code>, Arrival-Order End-to-End Streaming)</strong>: Standard EEND trained with permutation-invariant loss (PIL) swaps speaker slots across streaming chunks. Sortformer fixes slot ordering permanently by <strong>arrival time of first speech</strong>, optimizing hybrid $\mathcal L_{\mathrm{Sortformer}}=(1-\alpha_{\mathrm{sort}})\mathcal L_{\mathrm{PIL}}+\alpha_{\mathrm{sort}}\mathcal L_{\mathrm{BCE}}(\hat{\mathbf P},\mathbf Y^{\mathrm{sort}})$. Online decoding pairs a <strong><code>109M</code> NEST Fast-Conformer</strong> (<code>8x</code> subsampling, <code>80 ms/frame</code>, <code>117M</code> total) with bounded <strong>AOSC (<code>188</code> high-purity arrival-ordered frames)</strong> and a <strong><code>188</code>-frame FIFO queue</strong>:</p>
+<pre><code class="language-text">16 kHz audio stream -&gt; 128-dim Log-Mel (no global CMVN; strictly streaming)
+  -&gt; NEST Fast-Conformer encoder (8x subsample, 1 frame = 80 ms)
+  -&gt; Current chunk C_t [L_k frames] + Right context R_t [L_r frames]
+  -&gt; Concatenate bounded context into Transformer encoder-decoder:
+     [ AOSC arrival cache (&lt;=188 fr) | FIFO queue (&lt;=188 fr) | C_t | R_t ]
+  -&gt; Emit 4-track arrival-ordered posteriors P_t:[L_k, 4] (2..4 overlaps)
+  -&gt; Cache update: push C_t to FIFO; compress overflow + AOSC by solo purity
+     u_{t,s} = p_{t,s} * prod_{j!=s}(1 - p_{t,j}), keeping arrival order
+</code></pre>
+<p>Buffering latency obeys $\mathrm{Latency}_{\mathrm{buf}}=(L_k+L_r)\times 80\,\mathrm{ms}$. On an RTX 6000 Ada GPU, the <strong>ultra-low-latency tier ($L_k=3, L_r=1$)</strong> runs at <strong><code>0.32 s</code></strong> (RTF <code>0.180</code>), while the <strong>primary streaming tier ($L_k=6, L_r=7$)</strong> runs at <strong><code>1.04 s</code></strong> (RTF <code>0.093</code>) and achieves <strong><code>14.49%</code> DER</strong> on DIHARD III (<code>&lt;= 4</code> speakers). Its hard ceiling is <strong>4 speakers</strong>: on <code>&gt;= 5</code>-speaker DIHARD III sessions, DER climbs to <strong><code>40.74%–42.22%</code></strong>, requiring DiariZen or global clustering for larger roundtables.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Architecture / Core Mechanism)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Architecture</th>
 <th scope="col">Core Mechanism</th>
-<th scope="col">Streaming Fit and Use Case</th>
+<th scope="col">Latency and Footprint</th>
+<th scope="col">Operating Fit and Hard Ceiling</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>EEND-STB</strong> (Xue et al. 2021)</td>
-<td>Speaker-Tracing Buffer caches representative past frames</td>
-<td>$1\text{--}2\,\mathrm{s}$ chunk streaming without cross-chunk label flips</td>
+<td><strong>EEND-STB / EEND-GLA</strong></td>
+<td>Speaker-tracing buffer / local attractors + online global clustering</td>
+<td><code>1–2 s</code> chunk streaming; unbounded global talkers</td>
+<td>Long online multi-talker streams</td>
 </tr>
 <tr>
-<td><strong>EEND-GLA</strong> (Horiguchi et al. 2023)</td>
-<td>Local chunk attractors merged via online global clustering</td>
-<td>Low-latency streaming with unbounded global speaker counts</td>
+<td><strong>pyannote 3.1 / 4.0</strong></td>
+<td>SincNet + BiLSTM + <strong>7-class Powerset</strong> + AHC/VBx</td>
+<td><code>1.47M</code> segmenter, GPU RTF <code>&lt; 0.02</code> (offline)</td>
+<td>Threshold-free baseline; weaker than SSL in heavy reverb</td>
 </tr>
 <tr>
-<td><strong>Powerset</strong> (pyannote 3.0)</td>
-<td>Maps active combinations to mutually exclusive classes (e.g., 7)</td>
-<td>Eliminates per-speaker threshold tuning; robust production baseline</td>
+<td><strong>DiariZen-Large-s80</strong></td>
+<td>80%-pruned WavLM-Large + Conformer powerset + VBx</td>
+<td><code>63.3M</code> (<code>3.8 GMACs/s</code>) + <code>6.1M</code>; TensorRT-ready</td>
+<td>Offline high-accuracy archives; local <code>&lt;= 2</code>-overlap cap</td>
 </tr>
 <tr>
-<td><strong>Sortformer / Streaming</strong> (2025)</td>
-<td>Arrival-order supervision (Sort Loss + AOSC)</td>
-<td>Replaces PIT to remove permutation ambiguity for live captions</td>
+<td><strong>Streaming Sortformer v2</strong></td>
+<td><strong>Arrival-order Sort Loss</strong> + 188-frame AOSC + FIFO</td>
+<td><code>117M</code>; <strong><code>0.32 s / 1.04 s</code></strong> streaming (RTF <code>0.093</code>)</td>
+<td>Live sub-second/second captions; hard cap <strong><code>&lt;= 4</code> talkers</strong></td>
 </tr>
 <tr>
-<td><strong>DiariZen</strong> (Han et al. 2025)</td>
-<td>Multi-layer WavLM + Conformer powerset + AHC</td>
-<td>High-accuracy offline/chunked meeting archives under heavy noise</td>
+<td><strong>MC-NSD-MS2S</strong> (§15.5)</td>
+<td>MA-MSE memory-denoised embeddings + multichannel MS2S</td>
+<td>Offline server cascade</td>
+<td>Crowded 4–8 talker multichannel/AV meetings (CHiME, MISP)</td>
 </tr>
 </tbody>
 </table></div>
-<ul>
-<li><strong>Single-Mic TS-VAD (Medennikov et al. 2020)</strong>: When pure EEND struggles to scale cleanly to 4–8 speakers, <strong>single-mic TS-VAD</strong> bridges classical clustering and multi-label neural decoding. First, classical clustering estimates initial speaker embeddings (i-vectors or ECAPA) for every participant. Next, a bidirectional sequence network takes all candidate embeddings alongside the audio frames and predicts an independent activity curve $\gamma_{s,\ell}\in(0,1)$ per speaker—letting both curves cross $0.5$ simultaneously on double-talk even from a single microphone.</li>
-</ul>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig176_der_overlap_eend_attractors.png"><img alt="Figure 176: Overlapped-speech DER lower bound and EEND-EDA dynamic attractor multi-label decoding" src="../figures_en/fig176_der_overlap_eend_attractors.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Figure 176 contrasts both paradigms. In Panel (a), a $10\,\mathrm{s}$ two-talker meeting with $2.0\,\mathrm{s}$ overlap locks hard single-label output to a $2.0/10.4=19.2\%$ floor (with hatched <code>SC</code> confusion and <code>FA</code> bars). In Panel (b), EEND-EDA emits two active attractors $\vec a_1(q_1=0.94)$ and $\vec a_2(q_2=0.89)$, stops at $q_3=0.12\lt 0.5$, and pushes both overlap posteriors past $0.5$.</p>
+<p>Figure 176 contrasts both paradigms. In Panel (a), a $10\,\mathrm{s}$ two-talker meeting with $2.0\,\mathrm{s}$ overlap locks hard single-label output to a $2.0/10.4=19.2\%$ floor. In Panel (b), EEND-EDA emits two active attractors $\vec a_1(q_1=0.94)$ and $\vec a_2(q_2=0.89)$, stops at $q_3=0.12\lt 0.5$, and pushes both overlap posteriors past $0.5$.</p>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-5">15.5 Multichannel Spatial–Spectral TS-VAD and GSS Beamforming Loop</h2>
 <p>On heavy double-talk frames, single-mic spectral embeddings often hover indecisively near $\cos\approx 0.45$. With a microphone array, fusing <strong>spatial phase match $c_{s,\ell}^{\mathrm{sp}}$</strong> and <strong>voiceprint cosine $c_{s,\ell}^{\mathrm{emb}}$</strong> via Bayesian log-odds builds a robust multichannel spatial–spectral TS-VAD posterior (<a href="#e15-09">E15-09</a>):</p>
 <p id="eq-15-25" class="equation-anchor">$$\begin{aligned}
@@ -802,10 +911,16 @@ E_{\mathrm{conf}}^{(\pi)}(t)&=\min\bigl(N_{\mathrm{ref}}(t),N_{\mathrm{hyp}}(t)\
 +\kappa_{\mathrm{emb}}\bigl(c_{s,\ell}^{\mathrm{emb}}-\tau_{\mathrm{emb}}\bigr),
 \end{aligned}\tag{15-25}$$</p>
 <p id="eq-15-26" class="equation-anchor">$$\gamma_{s,\ell}=\sigma(\eta_{s,\ell})=\frac{1}{1+\exp(-\eta_{s,\ell})}.\tag{15-26}$$</p>
+<h5>Multichannel Neural TS-VAD and Memory-Aware Sequence Decoding (NSD-MS2S / MC-NSD-MS2S)</h5>
+<p>While Bayesian log-odds capture spatial–spectral fusion cleanly, crowded 4–8 speaker conferences (CHiME-7/8 and MISP 2025) rely on <strong>NSD-MS2S</strong> (<code>arXiv:2305.06071</code>, <code>2309.09180</code>) and its multichannel extension <strong>MC-NSD-MS2S</strong> (<code>arXiv:2505.16387</code>) to solve two industrial bottlenecks:</p>
+<ul>
+<li><strong>MA-MSE Memory-Aware Embedding Denoising</strong>: Standard TS-VAD depends heavily on initial embeddings from first-pass clustering; under 40% far-field overlap, those embeddings absorb bystander crosstalk. NSD-MS2S maintains a learnable cross-corpus speaker prototype bank $\mathbf M_{\mathrm{mem}}\in\mathbb R^{K_{\mathrm{mem}}\times D_{\mathrm{spk}}}$ that queries and purifies noisy initial embeddings before feeding a <strong>multi-speaker sequence-to-sequence (MS2S)</strong> decoder attending across both time and speaker axes.</li>
+<li><strong>Multichannel Spatial Fusion and MISP 2025 Evidence</strong>: MC-NSD-MS2S injects inter-mic phase differences (IPD) and beamformed spatial features into the acoustic stream; paired with lip cues on MISP 2025 home-meeting data, this family reaches <strong><code>8.09%</code> AVSD DER</strong> and <strong><code>11.56%</code> AVDR cpCER</strong> (<code>arXiv:2505.13971</code>). Its limits are offline two-stage latency and potential slot omission if a brief 1–2 s overlapped interjection is missed by initial clustering.</li>
+</ul>
 <p><strong>Guided Source Separation (GSS; Boeddeker et al. 2018)</strong> converts posteriors $\gamma_{c,\ell}$ into spatial MVDR beams, linking <a href="05_beamforming.html#sec-5-9">Chapter 5, §5.9</a> and <a href="08_speech-separation.html#sec-8-4">Chapter 8, §8.4</a> cACGMM. Below is the closed-form frame-level teaching model; full time–frequency cACGMM handles even $100\%$ continuous overlap. Two safety locks prevent covariance leakage:</p>
 <ul>
 <li><strong>Target-exclusive masks $m_{c,\ell}^{\mathrm{tar}}$</strong>: On double-talk with $(\gamma_1,\gamma_2)=(0.85,0.86)$, the target weight drops from $0.85$ to $0.119$, keeping interferers out of target statistics.</li>
-<li><strong>Silence noise subtraction $\hat{\mathbf R}_{vv}$</strong>: Keeps Souden MVDR from "protecting" HVAC hum. Skipping subtraction shrinks target power by $-4.08\,\mathrm{dB}$ at $M=4, 0\,\mathrm{dB}$ SNR (<a href="#e15-10">E15-10</a>).</li>
+<li><strong>Silence noise subtraction $\hat{\mathbf R}_{vv}$</strong>: Keeps Souden MVDR from protecting HVAC hum. Skipping subtraction shrinks target power by $-4.08\,\mathrm{dB}$ at $M=4, 0\,\mathrm{dB}$ SNR (<a href="#e15-10">E15-10</a>).</li>
 </ul>
 <p id="eq-15-27" class="equation-anchor">$$\begin{aligned}
 m_{c,\ell}^{\mathrm{tar}}&=\gamma_{c,\ell}\prod_{j\ne c}\bigl(1-\gamma_{j,\ell}\bigr),\qquad
@@ -830,9 +945,9 @@ m_\ell^{\mathrm{sil}}=\prod_{j=1}^{K}\bigl(1-\gamma_{j,\ell}\bigr),
 - <strong>Panel (b)</strong>: DER compares the single-label floor ($28.6\%$), confused clusters ($57.1\%$), legitimate $>100\%$ over-triggering ($114.3\%$), and spatial–spectral TS-VAD ($0.0\%$).
 - <strong>Panel (c)</strong>: Against frame index $\ell$, adding spatial phase lifts both overlap posteriors at $\ell=2,3$ above $0.83$.
 - <strong>Panel (d)</strong>: Exclusive masks $m_{\mathrm{tar}}$ suppress overlap frames $\ell=2,3$ so solo frames $\ell=0,1$ dominate target statistics.</p>
-<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5427085a40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-617b8246f6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c419fd5563" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-87507db679" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-acba13f751" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-64df9ed6df" class="anchor-alias" aria-hidden="true"></span><span id="e17-13" class="anchor-alias" aria-hidden="true"></span><span id="e17-15" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-6">15.6 Visual Lip-ROI Multimodal Front-Ends and Three-Cue Synthesis</h2>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5427085a40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-617b8246f6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c419fd5563" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-87507db679" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-acba13f751" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-64df9ed6df" class="anchor-alias" aria-hidden="true"></span><span id="e17-13" class="anchor-alias" aria-hidden="true"></span><span id="e17-15" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-6">15.6 Visual Lip-ROI, Text-Generative TSE, and Four-Modality Synthesis</h2>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aa5f0d88ba" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-00be88ba4b">1. Cornerstone 3: Visual Lip-ROI Feature Extraction Pipeline</h3>
-<p>Audio–visual front-ends (Looking to Listen, MuSE, AV-SepFormer) never feed full raw HD video frames into a speech extractor—background motion and lighting flicker are pure nuisance. Production pipelines follow three standardized <strong>Lip ROI</strong> stages:</p>
+<p>Audio–visual front-ends (Looking to Listen, MuSE, AV-SepFormer, AV-TF-GridNet) never feed full raw HD video frames into a speech extractor—background motion and lighting flicker are pure nuisance. Production pipelines follow three standardized <strong>Lip ROI</strong> stages:</p>
 <ol>
 <li><strong>Face detection and tracking</strong>: Detect the target face across $25\text{--}30\,\mathrm{fps}$ frames and maintain consistent track IDs.</li>
 <li><strong>Lip Region-of-Interest (ROI) alignment and cropping</strong>: Use facial landmarks (mouth corners and lip midpoints) to affinely align and crop a tight mouth patch (typically $88\times 88$ grayscale or RGB).</li>
@@ -849,11 +964,11 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathr
 <p id="eq-15-31" class="equation-anchor">$$R_{\mathrm{clip}}=\frac{1}{L_{\mathrm{cons}}}
 \sum_{\ell=\ell_0}^{\ell_0+L_{\mathrm{cons}}-1}
 \mathbf{1}\!\Bigl\{m[\ell]\lt 0\ \mathrm{or}\ \bigl(m[\ell]+0.5\bigr)T_{\mathrm{v}}\lt t_{\mathrm{onset}}\Bigr\}.\tag{15-31}$$</p>
-<p><strong>Real-Voice AV Lag Clinic (G12 Group 2: $160\,\mathrm{ms}$ Lag Clipping Word Onsets):</strong></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Real-Voice Clip / Visual Gate State)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-3" data-audio-group="real_audio_clinic"><table>
+<p><strong>Controlled AV-Lag Mechanism Demo ($160\,\mathrm{ms}$ Lag Clipping Word Onsets):</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Controlled Mechanism Clip / Visual Gate State)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
-<th scope="col">Real-Voice Clip</th>
+<th scope="col">Controlled Mechanism Clip</th>
 <th scope="col">Visual Gate State</th>
 <th scope="col" style="text-align: right;">$1.50\text{--}1.66\,\mathrm{s}$ Onset Energy</th>
 <th scope="col">Listening Impression</th>
@@ -861,13 +976,13 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathr
 </thead>
 <tbody>
 <tr>
-<td>1. <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Zero-Lag Clean TSE</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Zero-Lag Clean TSE" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio></td>
+<td>1. <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Zero-Lag Clean Mechanism Demo</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Zero-Lag Clean Mechanism Demo" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio></td>
 <td>Synchronized visual gate</td>
 <td style="text-align: right;"><strong>$0.00\,\mathrm{dB}$</strong> (baseline)</td>
 <td>Crisp initial consonant and smooth attack at $1.50\,\mathrm{s}$</td>
 </tr>
 <tr>
-<td>2. <a href="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">160 ms Lagged Visual Gate</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="160 ms Lagged Visual Gate" src="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">Use the WAV link above to download.</audio></td>
+<td>2. <a href="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">160 ms Lagged Visual Gate Demo</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="160 ms Lagged Visual Gate Demo" src="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">Use the WAV link above to download.</audio></td>
 <td>Camera delayed by $160\,\mathrm{ms}$</td>
 <td style="text-align: right;"><strong>$-21.94\,\mathrm{dB}$</strong></td>
 <td>Late gate opening audibly chops off the first syllable onset</td>
@@ -881,12 +996,84 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathr
 - <strong>Panel (a)</strong>: Audio index $\ell$ maps to the latest arrived video frame, leaving the first 9 frames blind under $+120\,\mathrm{ms}$ lag.
 - <strong>Panel (b)</strong>: A $+120\,\mathrm{ms}$ lag clips $100\%$ of a $128\,\mathrm{ms}$ onset consonant. Align streams with a calibrated audio FIFO, or let audio lead onsets in ultra-low-latency gear.
 - <strong>Panel (c)</strong>: Across occluded frames $\ell=6\text{--}9$, ungated AV (red) crashes to $0.04$ while confidence gating (blue) holds steady at $0.74\text{--}0.78$.</p>
-<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9d6b0e522e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-91d24c813d">3. Complementary Three-Cue Synthesis (Voiceprint + Distance Bubble + Lip ROI)</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Conditioning Cue / Physical Lever and Core Equations)" aria-description="Scrollable horizontally"><table>
+<h5>Causal Streaming Audio-Visual TSE and Occlusion Retention (Falcon / AV-TF-GridNet / MoMuSE)</h5>
+<p>High-accuracy offline AV-TSE models such as <strong>AV-TF-GridNet</strong> (<code>arXiv:2310.19644</code>, 3D-Conv + ResNet-18 lip encoder with TF-GridNet) incur heavy compute and struggle with low-latency streaming; meanwhile, real video calls suffer from <strong>side profiles, cup/mask lip occlusion, out-of-frame turns, and AV clock drift</strong>. Two recent advances resolve both bottlenecks:</p>
+<ul>
+<li><strong>Falcon (NeurIPS 2026, <code>arXiv:2610.32749</code>)</strong>: Uses chunked causal STFT and a <strong>single-pass multi-scale time-frequency encoder–decoder</strong> to avoid stacked recurrent delay, trained with a zero-inference-cost <strong>encoder-space speaker contrastive loss</strong> that separates target and near-field interferer embeddings in latent space. Compared to causal AV-TF-GridNet, Falcon trims parameters by <strong><code>91.9%</code></strong> down to <strong><code>~0.5M</code></strong>, cuts compute by <strong><code>20.2x</code></strong>, and lowers GPU latency by <strong><code>11.1x</code></strong> to <strong><code>~51.3 ms</code></strong>. Its companion <strong>RealSSA</strong> benchmark (1–5 near-field plus 10–15 far-field interferers across simulated and real recordings) validates streaming robustness outside clean two-speaker studio mixtures.</li>
+<li><strong>Occlusion Retention and MoMuSE (<code>arXiv:2412.08247</code>)</strong>: Whenever lips turn away or disappear behind a cup, pure visual gating drops target speech. <strong>MoMuSE</strong> accumulates an online exponential-momentum speaker embedding $\vec m_t = \alpha_{\mathrm{mem}}\vec m_{t-1} + (1-\alpha_{\mathrm{mem}})\vec e_t$ during visually confident frames so the audio extractor seamlessly retains target lock across occlusions. Long-form deployments pair this momentum memory with online AV drift calibration and <code>150–250 ms</code> hangover smoothing to prevent brief head turns from muting speech.</li>
+</ul>
+<h5>Text and Open-Vocabulary Semantic TSE: AudioSep, CLAPSep, FlowSep, and FlowTSE</h5>
+<p>When a user specifies a sound source via natural language (such as <code>"female speech"</code> or <code>"dog barking"</code>) instead of enrolled speech, extraction enters the <strong>fourth modality—text and open-semantic conditioning</strong>:</p>
+<ul>
+<li><strong>AudioSep (ICLR 2024, <code>arXiv:2308.04437</code>) and CLAPSep (<code>arXiv:2402.17455</code>)</strong>: AudioSep encodes queries via a frozen 512-dim LAION-CLAP text encoder and modulates a 30-layer ResUNet via FiLM to predict magnitude masks and phase residuals. Trained on <strong><code>14,100</code> hours</strong> of multimodal audio, it reaches <code>7.03 dB</code> SI-SDRi (<code>6.45 dB</code> SI-SDR / <code>7.68 dB</code> SDRi) on AudioCaps and <code>4.84 dB</code> SI-SDR / <code>6.51 dB</code> SDRi on Clotho. <strong>CLAPSep</strong> reuses CLAP audio and text priors at lower compute and supports compound <strong>positive-keep plus negative-suppress</strong> prompts.</li>
+<li><strong>FlowSep (ICASSP 2025, <code>arXiv:2409.07614</code>) and FlowTSE (<code>arXiv:2505.14465</code>)</strong>: Bring conditional flow matching (CFM) to target extraction. FlowSep decodes language-queried sources along straight rectified-flow trajectories, while <strong>FlowTSE</strong> trains a 22-layer DiT (<code>16</code> heads, $D=1024$) conditioned on mixture and enrollment 100-bin log-mel spectrograms and feeds the generated mel together with the <strong>mixture complex STFT into a phase-conditioned Vocos vocoder</strong>—lifting generative TSE waveform SI-SDR on Libri2Mix from <strong><code>-25.64 dB</code></strong> (phase-blind vocoder) to <strong><code>+10.81 dB</code></strong>. Two boundaries remain: pure text cannot distinguish two speakers sharing the same semantic label (e.g., two male talkers), and generative extractors risk phoneme hallucination below <code>-10 dB</code> SIR with heavier offline compute.</li>
+</ul>
+<pre><code class="language-text">[Path 1: Falcon Causal Streaming AV-TSE (~0.5M, ~51.3 ms, Contrastive Loss)]
+Causal lip video V:[B,T_v,..] -&gt; light causal visual enc -&gt; aligned V_t
+Audio x -&gt; causal STFT -&gt; single-pass multi-scale TF enc -&gt; fuse -&gt; y_hat
+                            |-&gt; [train-only, 0 infer cost] contrastive loss
+                            +-&gt; [occlusion fallback] MoMuSE momentum m_t
+
+[Path 2: FlowTSE Flow Matching + Phase Vocos (SI-SDR -25.64 -&gt; +10.81 dB)]
+Enroll Mel M_e + Mix Mel M_x + noise z_0 -&gt; 22-layer DiT v_theta (AdaLN t)
+  -&gt; Euler ODE -&gt; clean target Mel M_hat_s:[B,T_x,100]
+  -&gt; [Phase-Conditioned Vocos(M_hat_s, raw mix X_complex)] -&gt; 24 kHz y_hat
+</code></pre>
+<h5>Main Clinic G12: FlowSep Official Text-Conditioned Pairs and LOCATA Task 2 Blind Contrast (5 WAV + 5 WebP)</h5>
+<p>Below is the <strong>G12 zero-oracle real-audio main clinic</strong> ($16\,\mathrm{kHz}$, shared export gain <code>1.7825</code>), pairing official FlowSep / AudioSep multi-event text extraction clips with LOCATA Task 2 physical-room dual-talker blind separation streams (full metadata in the <a href="../assets/real_audio_clinic_v3/MANIFEST.json">real-audio metrics ledger</a>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Main Clinic G12 Track / Source Tier and Algorithm)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3-2" data-audio-group="real_audio_clinic_v3"><table>
+<thead>
+<tr>
+<th scope="col">Main Clinic G12 Track</th>
+<th scope="col">Source Tier and Algorithm</th>
+<th scope="col" style="text-align: right;">Duration / RMS (dBFS)</th>
+<th scope="col">Measured Metrics and Listening Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav">FlowSep Official Real Multi-Event Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="FlowSep Official Real Multi-Event Mix" src="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav">Use the WAV link above to download.</audio></td>
+<td>Official demo authentic mixture</td>
+<td style="text-align: right;"><code>5.0 s</code> / <code>-14.74</code></td>
+<td>SRMR clarity <strong><code>1.59 dB</code></strong> across overlapping real sound events</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav">FlowSep Text-Conditioned Target Output</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="FlowSep Text-Conditioned Target Output" src="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav">Use the WAV link above to download.</audio></td>
+<td>FlowSep rectified-flow text query</td>
+<td style="text-align: right;"><code>5.0 s</code> / <code>-32.07</code></td>
+<td>SRMR jumps to <strong><code>4.36 dB</code></strong> (<code>+2.77 dB</code>), demonstrating genuine neural extraction and mild residuals</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav">FlowSep Official Target Reference</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="FlowSep Official Target Reference" src="../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav">Use the WAV link above to download.</audio></td>
+<td>Paired official reference (audit contrast)</td>
+<td style="text-align: right;"><code>5.0 s</code> / <code>-25.18</code></td>
+<td>SRMR <strong><code>8.34 dB</code></strong>, establishing an authentic fidelity ceiling</td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav">LOCATA T2 Blind Target Stream</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="LOCATA T2 Blind Target Stream" src="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav">Use the WAV link above to download.</audio></td>
+<td>LOCATA Task 2 4-mic blind AuxIVA (0 oracle)</td>
+<td style="text-align: right;"><code>4.5 s</code> / <strong><code>-20.48</code></strong></td>
+<td>Target talker stream extracted blindly in real room reverb (<code>-25.50 dBFS</code> pre-export)</td>
+</tr>
+<tr>
+<td>5. <a href="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav">LOCATA T2 Blind Non-Target Contrast</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="LOCATA T2 Blind Non-Target Contrast" src="../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav">Use the WAV link above to download.</audio></td>
+<td>Complementary non-target stream</td>
+<td style="text-align: right;"><code>4.5 s</code> / <strong><code>-23.27</code></strong></td>
+<td><strong><code>2.79 dB</code></strong> below target (<code>-28.29 dBFS</code> pre-export), providing a direct spatial target/interferer contrast</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="G12 Clip 1: FlowSep official real multi-event mixture waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g12_flowsep_demo_mix.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G12 Clip 2: FlowSep text-conditioned target extraction (SRMR 4.36 dB) waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g12_flowsep_demo_target.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G12 Clip 3: FlowSep official paired target reference (SRMR 8.34 dB) waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g12_flowsep_demo_contrast.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G12 Clip 4: LOCATA Task 2 real dual-talker blind target stream (-20.48 dBFS) waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g12_real_mix_blind_target.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G12 Clip 5: LOCATA Task 2 complementary non-target interferer stream (-23.27 dBFS) waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g12_real_mix_blind_nontarget.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8b9f323ee1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-51eb9ba903">3. Complementary Four-Modality Synthesis (Voiceprint + Distance Bubble + Lip ROI + Text Semantics)</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Conditioning Cue / Physical or Semantic Lever and Models)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Conditioning Cue</th>
-<th scope="col">Physical Lever and Core Equations</th>
+<th scope="col">Physical or Semantic Lever and Models</th>
 <th scope="col">Killer Strength</th>
 <th scope="col">Blind Spot</th>
 <th scope="col">Best Engineering Partner</th>
@@ -895,32 +1082,115 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathr
 <tbody>
 <tr>
 <td><strong>1. Enrolled Voiceprint</strong> (§15.2)</td>
-<td>Unit-sphere cosine + FiLM + dual-state loss (Eqs. (15-1)–(15-8))</td>
+<td>Unit-sphere cosine + FiLM/cross-attn + dual-state loss (WeSep, TEA-PSE 3.0, CIENet)</td>
 <td>Immune to co-directional occlusion; works on 1 mic</td>
-<td>Similar voices, colds/short clips, crosstalk enrollment (<a href="#e15-14">E15-14</a>)</td>
+<td>Similar voices, short clips, crosstalk enrollment (<a href="#e15-14">E15-14</a>)</td>
 <td>Spatial anchor + exclusive enrollment pooling</td>
 </tr>
 <tr>
-<td><strong>2. Distance Bubble</strong> (§15.3)</td>
-<td>Near-field curvature + Fraunhofer boundary $r_F=2D^2/\lambda$ (Eqs. (15-9)–(15-20))</td>
-<td>Zero enrollment; splits co-directional $0^\circ$ talkers</td>
-<td>Small-aperture / low-frequency $\mathrm{WNG}\propto d^4$ collapse</td>
+<td><strong>2. Spatial Geometry &amp; Distance Bubble</strong> (§15.3)</td>
+<td>Near-field curvature + IPD/ILD or microstructures (Sound Bubbles, SonicSieve)</td>
+<td>Zero enrollment; splits co-directional $0^\circ$ talkers at <code>&lt;= 10 ms</code></td>
+<td>Small-aperture $\mathrm{WNG}\propto d^4$ drop; hard-wall early reflections</td>
 <td>First-order low-band beam or voiceprint/bone sensor</td>
 </tr>
 <tr>
 <td><strong>3. Visual Lip ROI</strong> (§15.6)</td>
-<td>Lip ROI + 3D-CNN/ResNet + confidence fallback (Eqs. (15-30)–(15-32))</td>
+<td>Lip ROI + 3D-CNN/ResNet + causal multi-scale fusion (Falcon, MoMuSE)</td>
 <td>Completely immune to reverb and acoustic crosstalk</td>
 <td>Mugs, side profiles, $+120\,\mathrm{ms}$ camera-lag clipping</td>
-<td>Audio FIFO alignment + Eq. (15-32) audio fallback</td>
+<td>Audio FIFO + Eq. (15-32) fallback + MoMuSE momentum</td>
+</tr>
+<tr>
+<td><strong>4. Text &amp; Open Semantics</strong> (§15.6)</td>
+<td>CLAP embeddings + rectified flow matching (AudioSep, CLAPSep, FlowSep, FlowTSE)</td>
+<td>Zero enrollment for arbitrary classes; positive/negative prompts</td>
+<td>Cannot split two talkers sharing a label; low-SIR hallucination</td>
+<td>Combine with voiceprint/spatial anchors; light discriminative edge models</td>
 </tr>
 </tbody>
 </table></div>
-<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-7" data-track-tier="2">15.7 Meeting Transcription Architectures: Cascaded Versus End-to-End <code>[★★ Advanced]</code></h2>
-<p>Multi-speaker meeting transcription follows three architectures (Fig. 115(b)): <strong>modular cascades (<code>TS-VAD → GSS → single-talker ASR</code>)</strong>, <strong>Serialized Output Training (<code>SOT</code>, inserting <code>&lt;sc&gt;</code> speaker-change tokens)</strong>, and <strong>diarization-conditioned LLMs (<code>DiCoW</code>, modulating Whisper via frame-level FDDT)</strong>. Standardized scoring uses <code>cpWER</code> and <code>tcpWER</code> (<a href="11_selection-guide.html#sec-11-2">Chapter 11, §11.2</a>). A <strong>10-word ledger</strong> shows why speaker attribution mistakes hurt twice. Suppose Speaker A says 6 words and Speaker B says 4. Recognizing every word cleanly yet assigning 3 of A's words to B counts 3 deletions on A and 3 insertions on B, spiking to <strong>$60\%$ <code>cpWER</code></strong>.</p>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-7" data-track-tier="2">15.7 Meeting Transcription Architectures, Benchmarks, and Full-Duplex Speech LLM Front-Ends <code>[★★ Advanced]</code></h2>
+<p>Multi-speaker meeting transcription follows three architectures (Fig. 115(b)): <strong>modular cascades (<code>TS-VAD → GSS → single-talker ASR</code>)</strong>, <strong>Serialized Output Training (<code>SOT</code>, inserting <code>&lt;sc&gt;</code> speaker-change tokens)</strong>, and <strong>diarization-conditioned LLMs (<code>DiCoW / SE-DiCoW</code>, driving Whisper via frame-level four-state masks)</strong>. Standardized scoring uses <code>cpWER</code> and <code>tcpWER</code> (<a href="11_selection-guide.html#sec-11-2">Chapter 11, §11.2</a>). A <strong>10-word ledger</strong> shows why speaker attribution mistakes hurt twice: if Speaker A says 6 words and Speaker B says 4, recognizing every word cleanly yet assigning 3 of A's words to B counts 3 deletions on A and 3 insertions on B, spiking to <strong>$60\%$ <code>cpWER</code></strong>.</p>
+<h5>DiCoW v3.3 and SE-DiCoW: STNO Four-State Masks and FDDT-Conditioned Whisper Data Flow</h5>
+<p>On single-mic far-field recordings (SDM), multichannel GSS is unavailable, whereas SOT risks weakening pretrained Whisper language priors and drifting timestamps. <strong>DiCoW v3.3</strong> (<code>arXiv:2501.00114</code>, <em>CSL</em> 2026) and <strong>SE-DiCoW</strong> (<code>arXiv:2601.19194</code>, ICASSP 2026) eliminate external speaker embeddings by mapping upstream diarization posteriors $p_{t,j}\in[0,1]$ (aligned to Whisper's 50 Hz / 20 ms encoder rate) into four mutually exclusive <strong>STNO</strong> probabilities for target speaker $k$—Silence $S_t$, Target-solo $T_t$, Overlap $O_t$, and Non-target $N_t$:</p>
+<p>$$\begin{aligned}
+S_t &= \prod_{j=1}^{S}(1-p_{t,j}), &
+T_t &= p_{t,k}\prod_{j\ne k}(1-p_{t,j}),\\
+O_t &= p_{t,k}\!\left(1-\prod_{j\ne k}(1-p_{t,j})\right), &
+N_t &= (1-p_{t,k})\!\left(1-\prod_{j\ne k}(1-p_{t,j})\right),
+\end{aligned}$$</p>
+<p>which identically sum to $S_t+T_t+O_t+N_t \equiv 1$. Every Whisper encoder layer $l$ applies <strong>FDDT (Frame-level Diarization-Dependent Transformation)</strong> to hidden state $\vec z_t^l\in\mathbb R^d$:</p>
+<p>$$\hat{\vec z}_t^l = (\mathbf W_S^l\vec z_t^l+\vec b_S^l)\,S_t + (\mathbf W_T^l\vec z_t^l+\vec b_T^l)\,T_t + (\mathbf W_N^l\vec z_t^l+\vec b_N^l)\,N_t + (\mathbf W_O^l\vec z_t^l+\vec b_O^l)\,O_t.$$</p>
+<p>Initializing $\mathbf W_T^l=\mathbf I_d,\ \vec b_T^l=\vec 0$ preserves native Whisper representations on target-solo frames, while zero-initializing $\mathbf W_S^l,\mathbf W_N^l$ suppresses silence and interferers (paired with decoder QKb negative bias against hallucination). When an entire window is overlapped ($O_t\approx 1$), <strong>SE-DiCoW</strong> automatically crops the highest-purity solo segment ($T_t\approx 1$) of speaker $k$ from the same meeting as a <strong>self-enrollment feature $\mathbf E_{\mathrm{self}}$</strong> injected via cross-attention, slashing Libri3Mix three-talker error by <strong><code>&gt; 70%</code></strong> over base DiCoW.</p>
+<pre><code class="language-text">16 kHz meeting audio -&gt; Diarization (DiariZen / Sortformer) -&gt; probs p_{t,j}
+                           |-&gt; Build target-k STNO mask:[B, 1500, 4]
+                           |-&gt; [SE-DiCoW] crop purest solo span -&gt; E_self
+30 s Log-Mel [128,3000] -&gt; Whisper 2xConv1d (50 Hz, T=1500) -&gt; Enc layer l:
+  1) FDDT affine: z_hat^l = sum_{c in {S,T,N,O}} (W_c^l z^l + b_c^l)*c_t
+  2) [SE-DiCoW] CrossAttn(Q=z_hat^l, K=E_self, V=E_self) -&gt; resolve full O_t
+  3) Native Whisper Transformer Self-Attention + FFN
+  -&gt; Whisper Decoder (QKb suppresses N_t) -&gt; timestamped text -&gt; tcpWER
+</code></pre>
+<h5>Unified Meeting Benchmark Comparison (AMI / AliMeeting / NOTSOFAR-1 / CHiME-8 / MISP)</h5>
+<p>Fair cross-system evaluation separates <strong>DER (<code>0 s</code> collar with overlap)</strong> from <strong>cpWER / tcpWER (<code>5 s</code> collar with matched ASR backbone)</strong>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Benchmark / Capture Setup and Acoustic Stress)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Benchmark</th>
+<th scope="col">Capture Setup and Acoustic Stress</th>
+<th scope="col">Metric Protocol</th>
+<th scope="col">Representative Systems and Reported Scores (through 2026-12-25)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AMI (SDM / MDM)</strong></td>
+<td>8-mic UCA + single distant mic, 4-person meetings</td>
+<td>DER (<code>0 s</code> collar) / tcpWER (<code>5 s</code>)</td>
+<td>Diarization: pyannote 3.1 <code>22.4%</code> → <code>community-1</code> <code>19.9%</code> → <strong>DiariZen-s80 <code>13.9%</code></strong>; ASR (Whisper-large-v3-turbo): mask baseline <code>52.8%</code> → DiCoW v3.3 <code>18.7%</code> → <strong>SE-DiCoW <code>18.5%</code></strong></td>
+</tr>
+<tr>
+<td><strong>AliMeeting (Far)</strong></td>
+<td>8-mic UCA Mandarin meetings (<code>~40%–42%</code> overlap)</td>
+<td>DER (<code>0 s</code> collar)</td>
+<td>pyannote 3.1 <code>24.4%</code> → <code>community-1</code> <code>20.3%</code> → <strong>DiariZen-Large-s80 <code>10.8%</code></strong> (8-ch TS-VAD pipelines reach <code>~3%–5%</code>)</td>
+</tr>
+<tr>
+<td><strong>NOTSOFAR-1</strong></td>
+<td>7-mic UCA + commercial single mics, 4–8 talkers</td>
+<td>tcpWER (<code>5 s</code> collar)</td>
+<td>Single-ch Small-SC: baseline <code>61.6%</code> → DiCoW v3.3 <code>26.6%</code> → <strong>SE-DiCoW <code>26.2%</code></strong>; multi-ch Eval: baseline <code>41.4%</code> → <strong>USTC-NERCSLIP cascade <code>10.8%–22.2%</code></strong></td>
+</tr>
+<tr>
+<td><strong>CHiME-8 DASR</strong></td>
+<td>4 heterogeneous arrays (no hardcoded geometry)</td>
+<td>Eval Macro tcpWER (<code>5 s</code>)</td>
+<td>Multi-device cascade winner <strong>STCON <code>20.24% / 19.86%</code></strong> (Dev <code>21.3%</code>); multi-system voting cuts error further</td>
+</tr>
+<tr>
+<td><strong>MISP 2025</strong></td>
+<td>6-mic linear array + multi-view cameras (home)</td>
+<td>AVSD DER / AVDR cpCER</td>
+<td>Multichannel AV <strong>MC-NSD-MS2S</strong> family reaches <strong><code>8.09%</code> AVSD DER</strong> and <strong><code>11.56%</code> AVDR cpCER</strong> (<code>2505.13971</code>)</td>
+</tr>
+<tr>
+<td><strong>DIHARD III / VoxConverse</strong></td>
+<td>11 hard domains (1–9 spk) / in-the-wild (1–21 spk)</td>
+<td>DER (<code>0 s</code> collar)</td>
+<td>Offline <strong>DiariZen-s80</strong>: DIHARD III <strong><code>14.5%</code></strong>, VoxConverse <strong><code>9.1%</code></strong>; online <strong>Streaming Sortformer v2</strong> (<code>1.04 s</code>): DIHARD III <code>&lt;= 4</code> spk <strong><code>14.49%</code></strong> (<code>&gt;= 5</code> spk <code>40.74%–42.22%</code>)</td>
+</tr>
+<tr>
+<td><strong>CHiME-9 MCoRec</strong></td>
+<td>8 talkers in 4 parallel room groups (up to <code>100%</code> overlap + 360-deg video)</td>
+<td>AVSD + grouping + tcpWER</td>
+<td>Stress-tests 360-deg visual + spatial grouping beyond local <code>&lt;= 2</code>-overlap caps (<code>2510.23276</code>)</td>
+</tr>
+</tbody>
+</table></div>
 <p><a id="same-meetings-transcript-scoring"></a></p>
-<p>On NOTSOFAR-1 dev-set-2, BUT/JHU's multichannel <code>Diarization + GSS + Whisper Medium</code> reaches <code>29.6%</code> tcpWER, beating <code>FDDT + Whisper Large</code> (<code>33.2%</code>). Offline scoring across three overlapped far-field slices of AMI ES2011a ($48.21\,\mathrm{s}$, $150$ reference words) underscores why both spatial enhancement and activity segmentation matter:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Offline Pipeline / Ins / Del / Sub)" aria-description="Scrollable horizontally"><table>
+<p>On NOTSOFAR-1 dev-set-2, BUT/JHU's multichannel <code>Diarization + GSS + Whisper Medium</code> reaches <code>29.6%</code> tcpWER, beating <code>FDDT + Whisper Large</code> (<code>33.2%</code>). Offline scoring across three overlapped far-field slices of AMI ES2011a ($48.21\,\mathrm{s}$, $150$ reference words) underscores why both spatial enhancement and activity segmentation matter (the top three rows share Whisper Tiny to isolate GSS and segmentation gains, whereas the bottom two use larger backbones and oracle activity, so compare RTF and model size alongside cpWER):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Offline Pipeline / Ins / Del / Sub)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Offline Pipeline</th>
@@ -968,10 +1238,121 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathr
 </tr>
 </tbody>
 </table></div>
-<p>Choose <code>TS-VAD + WPE + GSS + single-talker ASR</code> whenever you need playable per-speaker audio for QA, custom hotwords, or calibrated multi-mic arrays. Weigh <code>SOT</code> and <code>DiCoW</code> when only text matters and compute headroom supports higher per-speaker RTF.</p>
+<p>Choose <code>DiariZen/MC-NSD-MS2S + WPE + GSS + single-talker ASR</code> whenever you need playable per-speaker audio, custom hotwords, or calibrated multi-mic arrays. Weigh <code>DiariZen + SE-DiCoW</code> on single-mic far-field audio when compute headroom accommodates 30 s chunked Whisper decoding.</p>
+<h5>Full-Duplex and Spatially Native Speech LLM Front-Ends (Moshi / Qwen3–3.8-Omni / Freeze-Omni / Spatial-AST / BAT)</h5>
+<p>Between 2024 and 2026, voice interaction shifted from half-duplex cascades (<code>VAD → ASR → text LLM → TTS</code>, <code>1.5–4.0 s</code> turn latency) to <strong>native full-duplex and spatial Speech LLMs</strong>. Flagship systems include <strong>Moshi</strong> (<code>arXiv:2410.00037</code>, 12.5 Hz / <code>80 ms</code> Mimi neural codec with three parallel streams, <code>160 ms</code> theoretical / <code>~200 ms</code> L4 GPU latency), <strong>Qwen2.5 / Qwen3 / Qwen3.5–3.8-Omni</strong> (<code>arXiv:2503.20215</code>, <code>2509.17765</code>, <code>2604.15804</code>, <code>2609.25611</code>, Thinker-Talker dual tracks with TMRoPE and sliding DiT, <strong><code>234 ms</code></strong> theoretical Qwen3-Omni first-packet latency), <strong>Freeze-Omni</strong> (<code>arXiv:2411.00774</code>, frozen text LLM plus chunk-level dialogue-state head, <code>~745 ms</code> experimental), <strong>StepAudio 3 Realtime</strong> (<code>arXiv:2609.14005</code>, think-while-speaking), <strong>LLaMA-Omni 2</strong> (<code>arXiv:2505.02625</code>, <code>0.5B–14B</code>), and 3D spatial reasoning models such as <strong>Spatial-AST</strong> and <strong>BAT</strong>. This paradigm imposes five disruptive demands on microphone-array front-ends:</p>
+<ol>
+<li><strong>Millisecond Full-Duplex Barge-In State Machine</strong>: Because the agent speaks expressively (laughs, sighs, prosody) while listening continuously, even <code>100 ms</code> of <code>-20 dB</code> residual playback echo triggers a <strong>self-interruption loop</strong>. Hardware-clock-locked <strong>WebRTC AEC3</strong> plus light nonlinear RES (Align-ULCNet <code>2410.13620</code> / EchoFree <code>2508.06271</code>) feeds an ultra-light acoustic VAD (<strong>TEN-VAD</strong>, <code>306 KiB</code>, <code>RTF &lt; 0.015</code>) guarded by an <strong>Echo Guard dynamic threshold</strong> that raises trigger height during <code>AGENT_SPEAKING</code> based on reference energy $E_{\mathrm{ref}}[\ell]$ and estimated $\widehat{\mathrm{ERLE}}[\ell]$:</li>
+</ol>
+<p>$$\theta_{\mathrm{vad}}^{\mathrm{eff}}[\ell] = \mathrm{clip}\!\Big(\theta_0 + \kappa_{\mathrm{eg}}\cdot\max\!\big(0,\,E_{\mathrm{ref}}[\ell]-E_{\mathrm{ref,min}}-\widehat{\mathrm{ERLE}}[\ell]\big) + \kappa_{\mathrm{dt}}\cdot\mathbb{I}(\mathrm{ERL}_{\mathrm{low}}),\,\theta_0,\,0.95\Big).$$</p>
+<p>Suspected barge-in ducks playback by <code>6 dB</code> during a <code>150–300 ms</code> grace window while a lightweight semantic turn detector (Pipecat <strong>Smart Turn v3</strong> ONNX or LiveKit Turn Detector) distinguishes backchannels (<code>Keep</code>) from true interruptions (<code>Yield</code>). Upon <code>Yield</code>, the client flushes its local speaker ring buffer in <strong><code>&lt; 20 ms</code></strong> and sends <code>response.cancel</code> asynchronously.</p>
+<ol start="2">
+<li>
+<p><strong>Protecting Neural Audio Codec Tokens Against Aggressive Single-Channel Denoising</strong>: <strong>Mimi</strong>, <strong>EnCodec</strong>, and <strong>Qwen Audio Tokenizer</strong> quantize waveforms into discrete acoustic tokens that carry laughter, breaths, timbre, and intonation. Heavy single-channel spectral subtraction or hard noise gates strip onset consonants and distort token distributions. Front-ends therefore rely on <strong>linear multi-mic beamforming + gentle residual suppression + Observation Adding (OA) floor <code>0.10–0.16</code></strong> to keep paralinguistic cues intact.</p>
+</li>
+<li>
+<p><strong>Passing Spatial Azimuth and Range Metadata to Spatial Audio LLMs (Spatial-AST / BAT)</strong>: Collapsing an array into one mono channel discards hard-won 3D geometry. For <strong>Spatial-AST</strong>, <strong>BAT</strong>, and spatial reasoning aligned with DCASE 3D SELD / <strong>SAID</strong> (<code>arXiv:2609.31492</code>), the array should deliver both a high-fidelity near-field target stream (using Sound Bubbles or angular sectors to reject a 3 m television or bystander) and structured spatial metadata (estimated azimuth $\hat\theta$, elevation $\hat\phi$, distance $\hat r$, and speaker track ID).</p>
+</li>
+<li>
+<p><strong>End-to-End Streaming Latency Budget (Target Mouth-to-Ear TTFA <code>200–350 ms</code>)</strong>: Transport uses <strong>WebRTC UDP + 20 ms Opus frames + PLC/FEC</strong> instead of TCP WebSocket (which suffers head-of-line stalls). Hardware audio capture requires synchronous DAC loopback reference and high-AOP ($\ge 130\,\mathrm{dB\ SPL}$) MEMS mics, benchmarked via Full-Duplex-Bench (<code>arXiv:2503.04721</code>, <code>2507.23159</code>) on stop latency, TTFA, and Yield/Keep accuracy.</p>
+</li>
+<li>
+<p><strong>Five-Stage Full-Duplex Hardware Front-End and Anti-Self-Barge-In Loop</strong>:</p>
+</li>
+</ol>
+<pre><code class="language-text">[5-Stage Full-Duplex Front-End &amp; Barge-In Loop (Target TTFA 200-350 ms)]
+(1) Sync capture + AEC3 + linear beam/bubble (12-20 ms) -&gt; high-AOP + Ref
+(2) Edge TEN-VAD (306 KiB, RTF&lt;0.015) + light RES/OA 0.10-0.16 (10-16 ms)
+(3) Echo Guard theta_vad^eff + Smart Turn v3 (15-40 ms overlapped compute)
+    |-- Backchannel / cough / echo (Keep) -&gt; continue playback normally
+    +-- True barge-in (Yield) -&gt; flush RingBuffer &lt;20 ms + response.cancel
+(4) WebRTC UDP (Opus 20 ms + PLC/FEC) + spatial (theta, phi, r) (20-60 ms)
+(5) Speech LLM first packet + streaming synthesis (120-220 ms) -&gt; speaker
+</code></pre>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Flagship Full-Duplex Model / Architecture and Audio Codec)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Flagship Full-Duplex Model</th>
+<th scope="col">Architecture and Audio Codec</th>
+<th scope="col">Reported First-Packet Latency</th>
+<th scope="col">Barge-In Mechanism and Front-End Constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Moshi</strong> (<code>2410.00037</code>)</td>
+<td>7B Temporal+Depth Transformer (3 streams); <strong>Mimi</strong> <code>80 ms</code> codec</td>
+<td><strong><code>160 ms</code></strong> theoretical; <strong><code>~200 ms</code></strong> on L4</td>
+<td>Native overlapping dual-stream; speakerphone requires client AEC3 + OA fidelity</td>
+</tr>
+<tr>
+<td><strong>Qwen3–3.8-Omni</strong> (<code>2509.17765</code> / <code>2609.25611</code>)</td>
+<td><strong>Thinker-Talker</strong> + TMRoPE + causal ConvNet / sliding DiT</td>
+<td><strong><code>234 ms</code></strong> Qwen3-Omni theoretical</td>
+<td>Continuous multimodal listening in Thinker with instant Talker interruption</td>
+</tr>
+<tr>
+<td><strong>Freeze-Omni</strong> (<code>2411.00774</code>)</td>
+<td>Frozen text LLM + 3-stage prefix tuning + <strong>chunk state head</strong></td>
+<td><strong><code>~745 ms</code></strong> lab (<code>~1.2 s</code> deployed)</td>
+<td>Chunk-level head predicts listen/interrupt states while preserving text IQ</td>
+</tr>
+<tr>
+<td><strong>StepAudio 3 Realtime</strong> (<code>2609.14005</code>)</td>
+<td><strong>Think-While-Speaking</strong> parallel reasoning and vocalization</td>
+<td>Real-time low latency (FD-Bench <code>98.9</code>)</td>
+<td>Evaluates incoming interruptions and context continuously while speaking</td>
+</tr>
+<tr>
+<td><strong>LLaMA-Omni 2</strong> (<code>2505.02625</code>)</td>
+<td>Speech encoder + adapter + <code>0.5B–14B</code> LLM + streaming decoder</td>
+<td>v1 <code>226–346 ms</code>; v2 <strong><code>540–580 ms</code></strong></td>
+<td>Streams speech alongside text; barge-in relies on front-end VAD + cancel frame</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Main Clinic G15: Full-Duplex Dense Double-Talk Anti-Self-Barge-In and OA-Floor Contrast (3 WAV + 3 WebP)</strong></p>
+<p>Audition <strong>Main Clinic G15</strong> (Microsoft AEC-Challenge ICASSP 2022 dense real double-talk, <code>6.0 s</code>, $16\,\mathrm{kHz}$, shared export gain <code>1.4011</code>, zero oracle; full ledger in <a href="../assets/real_audio_clinic_v3/MANIFEST.json">real-audio metrics manifest</a>). Compare raw mic capture against blind <code>160 ms</code> PBFDAF AEC (blind lag <code>3415</code> samples, blind DTD throttling <code>44.5%</code>, blind ERLE <code>2.56 dB</code>) paired with energy/spectral-flatness gating and <strong><code>0.16</code> OA floor</strong> versus an <strong>over-aggressive <code>0.02</code> hard gate</strong>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Main Clinic G15 Track / Front-End Configuration and Floor)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3-3" data-audio-group="real_audio_clinic_v3"><table>
+<thead>
+<tr>
+<th scope="col">Main Clinic G15 Track</th>
+<th scope="col">Front-End Configuration and Floor</th>
+<th scope="col" style="text-align: right;">RMS (dBFS)</th>
+<th scope="col" style="text-align: right;">Active Retention</th>
+<th scope="col">Listening and Codec Token Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav">G15-1 Raw Mic Without AEC</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="G15-1 Raw Mic Without AEC" src="../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav">Use the WAV link above to download.</audio></td>
+<td>Unprocessed mic (<code>30.0%</code> far-end active)</td>
+<td style="text-align: right;"><code>-19.76</code></td>
+<td style="text-align: right;">—</td>
+<td>Uncancelled playback dominates mic input, causing self-barge-in loops</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav">G15-2 Blind AEC + Flatness Gate + OA <code>0.16</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="G15-2 Blind AEC + Flatness Gate + OA 0.16" src="../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav">Use the WAV link above to download.</audio></td>
+<td>Blind <code>160 ms</code> AEC + 10-frame hangover + <strong><code>0.16</code> OA floor</strong></td>
+<td style="text-align: right;"><code>-21.38</code></td>
+<td style="text-align: right;"><strong><code>56.3%</code></strong></td>
+<td>Suppresses echo while preserving vocal harmonics, onsets, and paralinguistics</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav">G15-3 Over-Aggressive Hard Gate (<code>0.02</code> Floor)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="G15-3 Over-Aggressive Hard Gate (0.02 Floor)" src="../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav">Use the WAV link above to download.</audio></td>
+<td>Same linear AEC + 2-frame hangover + <strong><code>0.02</code> floor</strong></td>
+<td style="text-align: right;"><code>-21.96</code></td>
+<td style="text-align: right;"><strong><code>37.4%</code></strong></td>
+<td>Silences noise floor but cuts active retention by ~19 points, clipping onsets and breaths</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="G15 Clip 1: Raw full-duplex double-talk mic without AEC waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g15_fullduplex_raw_mic.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G15 Clip 2: Blind 160 ms AEC + flatness anti-self-barge-in gate + 0.16 OA floor (56.3% active) waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g15_aec_plus_oa_bargein_gate.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G15 Clip 3: Over-aggressive 0.02 hard gate clipping onsets (37.4% active) waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g15_over_aggressive_gate_hurt.webp" onerror="this.alt+=' (figure missing)'" /></p>
 <span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-8">15.8 Engineering Troubleshooting and Selection Checklist</h2>
 <p>Pair this table with the book-wide architecture decision tree in <a href="11_selection-guide.html#sec-11-2">Chapter 11, §11.2 Fig. 108</a> during live debugging:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Field Symptom / Likely Root Cause)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Field Symptom / Likely Root Cause)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Field Symptom</th>
@@ -983,37 +1364,52 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathr
 <tr>
 <td>Bystanders leak during target silence</td>
 <td>Scale-invariant SI-SDR only, or missing silent training chunks</td>
-<td>Keep $15\%\text{--}25\%$ target-absent clips; enable Eq. (15-6) dual-state floor</td>
+<td>Keep <code>10%–25%</code> target-absent clips; enable Eq. (15-6) dual-state floor on short sub-windows</td>
 </tr>
 <tr>
 <td>Quiet or hoarse target speech gets muted</td>
 <td>Over-strict gate or heavy silence weight causing <strong>Silent Collapse</strong></td>
-<td>Relax gate hysteresis; fuse spatial anchors so voiceprints do not veto alone</td>
+<td>Relax gate hysteresis; cap absent ratio <code>&lt;= 25%</code>; fuse spatial anchors with voiceprints</td>
 </tr>
 <tr>
 <td>Unvoiced <code>s / sh / f</code> fricatives sound hollow</td>
 <td>Two-slot network over-splits solo fricatives into Slot 2</td>
-<td>Add Eq. (15-8) zero-overlap bypass gate (e.g., $-18\,\mathrm{dB}$)</td>
+<td>Add Eq. (15-8) zero-overlap bypass gate (e.g., <code>-18 dB</code>)</td>
 </tr>
 <tr>
 <td>Loud hiss erupts when distance bubble turns on</td>
 <td>Target lies beyond Fraunhofer boundary ($r_1\gg r_F$), $\mathrm{WNG}\propto d^4$ collapses</td>
-<td>Plot Eq. (15-17) WNG; add Eq. (15-18) regularization or fall back to 1st-order beam</td>
+<td>Plot Eq. (15-17) WNG; add Eq. (15-18) regularization or switch to cross-head neural bubbles</td>
 </tr>
 <tr>
 <td>Meeting DER stalls around $20\%\text{--}30\%$</td>
 <td>Hard single-label clustering locked to Eq. (15-24) overlap floor</td>
-<td>Upgrade to EEND-EDA, Powerset, or multichannel spatial–spectral TS-VAD</td>
+<td>Upgrade to Powerset (pyannote/DiariZen), EEND-EDA, or MC-NSD-MS2S</td>
+</tr>
+<tr>
+<td>Streaming diarization drops speakers past 4 talkers</td>
+<td>Hard-coded 4-slot cap in Streaming Sortformer v2</td>
+<td>Use Sortformer (<code>0.32–1.04 s</code>) for <code>&lt;= 4</code> talkers; switch to DiariZen/global clustering for large tables</td>
 </tr>
 <tr>
 <td>Word onsets vanish after pauses in AV mode</td>
 <td>Camera lag ($+80\text{--}+150\,\mathrm{ms}$) feeds stale closed-lip frames</td>
-<td>Calibrate $\Delta t_{\mathrm{av}}$ via clap-flash; add audio FIFO and Eq. (15-32) fallback</td>
+<td>Calibrate $\Delta t_{\mathrm{av}}$ via clap-flash; add audio FIFO, Eq. (15-32) fallback, and MoMuSE memory</td>
 </tr>
 <tr>
 <td>One coworker leaks consistently during silence</td>
 <td>Crosstalk tainted enrollment under energy-only VAD pooling</td>
 <td>Filter enrollment frames with Eq. (15-27) exclusive mask (<a href="#e15-14">E15-14</a>)</td>
+</tr>
+<tr>
+<td>Full-duplex LLM interrupts itself on playback laughter</td>
+<td>Nonlinear speaker echo breaks through bare VAD and sends <code>CancelFrame</code></td>
+<td>Lock DAC loopback Ref for AEC3 + light RES + Echo Guard + Smart Turn v3 (Keep vs. Yield)</td>
+</tr>
+<tr>
+<td>Speech LLM loses emotion or clips syllables after denoising</td>
+<td>Aggressive single-channel gate destroys Mimi/Qwen codec tokens</td>
+<td>Switch to linear multi-mic beamforming + light RES with <code>0.10–0.16</code> OA floor (Clinic G15)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1023,7 +1419,7 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathr
 .venv/bin/python -m codes.chapters.ch15.chapter15_exercises --exercise E15-02
 </code></pre>
 <p>For staged study, the table below groups all 15 exercises in place into two tiers (all IDs and anchors remain unchanged):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Study Tier / Exercise IDs (Jump In-Page))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Study Tier / Exercise IDs (Jump In-Page))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Study Tier</th>
@@ -1234,7 +1630,7 @@ w_v(c_v)&=\operatorname{clip}\!\left(
 </details>
 <span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-10">15.10 Primary References and Further Reading</h2>
 <span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-54" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e6aa774c20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b2fbb95b86">Core Literature on Conditional Extraction, Near-Field Bubbles, Multi-Speaker Diarization, and Audio–Visual Front-Ends</h3>
-<p><strong>Conditional Modulation, Speaker Backbones, and Target Speaker Extraction</strong></p>
+<p><strong>Conditional Modulation, Speaker Backbones, and Four-Modality Target Speaker Extraction</strong></p>
 <ul>
 <li>Perez, E., Strub, F., de Vries, H., Dumoulin, V., &amp; Courville, A. (2018), <em>FiLM: Visual Reasoning with a General Conditioning Layer</em>, AAAI 2018 (<a href="https://arxiv.org/abs/1709.07871">arXiv:1709.07871</a>).</li>
 <li>Snyder, D., Garcia-Romero, D., Sell, G., Povey, D., &amp; Khudanpur, S. (2018), <em>X-Vectors: Robust DNN Embeddings for Speaker Recognition</em>, ICASSP 2018, pp. 5329–5333 (<a href="https://doi.org/10.1109/ICASSP.2018.8461375">DOI</a>).</li>
@@ -1243,59 +1639,73 @@ w_v(c_v)&=\operatorname{clip}\!\left(
 <li>Žmolíková, K., Delcroix, M., Ochiai, T., Kinoshita, K., Černocký, J., &amp; Yu, D. (2023), <em>Neural Target Speech Extraction: An Overview</em>, <em>IEEE Signal Processing Magazine</em>, 40(3), 8–29 (<a href="https://doi.org/10.1109/MSP.2023.3240008">DOI</a>).</li>
 <li>Žmolíková, K., et al. (2019), <em>SpeakerBeam: Speaker Aware Neural Network for Target Speaker Extraction in Speech Mixtures</em>, <em>IEEE JSTSP</em>, 13(4), 800–814 (<a href="https://doi.org/10.1109/JSTSP.2019.2922820">DOI</a>).</li>
 <li>Wang, Q., et al. (2019), <em>VoiceFilter: Targeted Voice Separation by Speaker-Conditioned Spectrogram Masking</em>, Interspeech 2019 (<a href="https://arxiv.org/abs/1810.04826">arXiv:1810.04826</a>).</li>
-<li>Delcroix, M., et al. (2020), <em>Improving Speaker Discrimination of Target Speech Extraction With Time-Domain SpeakerBeam</em>, ICASSP 2020 (<a href="https://doi.org/10.1109/ICASSP40776.2020.9054683">DOI</a>).</li>
+<li>Delcroix, M., et al. (2020), <em>Improving Speaker Discrimination of Target Speech Extraction With Time-Domain SpeakerBeam</em>, ICASSP 2020 (<a href="https://doi.org/10.1109/ICASSP40776.2020.9054683">DOI</a>; <a href="https://arxiv.org/abs/2001.08378">arXiv:2001.08378</a>).</li>
 <li>Ge, M., Xu, C., Wang, L., Chng, E. S., Dang, J., &amp; Li, H. (2020), <em>SpEx+: A Complete Time Domain Speaker Extraction Network</em>, Interspeech 2020 (<a href="https://arxiv.org/abs/2005.04686">arXiv:2005.04686</a>).</li>
 <li>Jenrungrot, T., Jayaram, V., Seitz, S. M., &amp; Kemelmacher-Shlizerman, I. (2020), <em>The Cone of Silence: Speech Separation by Localization</em>, NeurIPS 2020 (<a href="https://arxiv.org/abs/2010.06007">arXiv:2010.06007</a>).</li>
 <li>Borsdorf, M., Xu, C., Li, H., &amp; Schultz, T. (2021), <em>Universal Speaker Extraction in the Presence and Absence of Target Speakers for Speech of One and Two Talkers</em>, Interspeech 2021, pp. 1469–1473 (<a href="https://doi.org/10.21437/Interspeech.2021-1939">DOI</a>).</li>
-<li>Delcroix, M., et al. (2022), <em>Listen only to me! How well can target speech extraction handle false alarms?</em>, Interspeech 2022, pp. 216–220 (<a href="https://doi.org/10.21437/Interspeech.2022-11252">DOI</a>).</li>
+<li>Delcroix, M., et al. (2022), <em>Listen only to me! How well can target speech extraction handle false alarms?</em>, Interspeech 2022, pp. 216–220 (<a href="https://doi.org/10.21437/Interspeech.2022-11252">DOI</a>; <a href="https://arxiv.org/abs/2204.04811">arXiv:2204.04811</a>).</li>
 <li>Veluri, B., Itani, M., Chan, J., Yoshioka, T., &amp; Gollakota, S. (2023), <em>Semantic Hearing: Programming Acoustic Scenes with Binaural Hearables</em>, ACM UIST 2023 (<a href="https://doi.org/10.1145/3586183.3606779">DOI</a>).</li>
+<li>Ju, Y., et al. (2023), <em>TEA-PSE 3.0: Tencent-Ethereal-Audio-Lab Personalized Speech Enhancement System For ICASSP 2023 DNS Challenge</em>, ICASSP 2023 (<a href="https://arxiv.org/abs/2303.07704">arXiv:2303.07704</a>).</li>
 <li>Yu, J., Chen, H., Luo, Y., Gu, R., &amp; Weng, C. (2023), <em>High Fidelity Speech Enhancement with Band-split RNN</em>, Interspeech 2023, pp. 2483–2487 (<a href="https://doi.org/10.21437/Interspeech.2023-1433">DOI</a>).</li>
+<li>Zhao, S., et al. (2024), <em>MossFormer2: Combining Transformer and RNN-Free Recurrent Network for Enhanced Time-Domain Monaural Speech Separation</em>, ICASSP 2024 (<a href="https://arxiv.org/abs/2312.11825">arXiv:2312.11825</a>; <a href="https://github.com/modelscope/ClearerVoice-Studio">ClearerVoice-Studio</a>).</li>
+<li>Yang, Y., et al. (2024), <em>Target Speaker Extraction by Directly Exploiting Contextual Information in the Time-Frequency Domain</em> (CIENet), ICASSP / <em>IEEE/ACM TASLP</em> 2024 (<a href="https://arxiv.org/abs/2402.17146">arXiv:2402.17146</a>).</li>
 <li>Gu, R., &amp; Luo, Y. (2024), <em>ReZero: Region-Customizable Sound Extraction</em>, <em>IEEE/ACM TASLP</em>, 32, 2576–2589 (<a href="https://doi.org/10.1109/TASLP.2024.3393713">DOI</a>).</li>
 <li>Quan, C., &amp; Li, X. (2024), <em>SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation, Denoising and Dereverberation</em>, <em>IEEE/ACM TASLP</em>, 32, 1310–1323 (<a href="https://doi.org/10.1109/TASLP.2024.3357036">DOI</a>).</li>
+<li>Wang, S., et al. (2024 / 2026), <em>WeSep: A Modular and Cue-Composable Framework for Target Speaker Extraction</em> (<a href="https://arxiv.org/abs/2409.15799">arXiv:2409.15799</a>; <a href="https://arxiv.org/abs/2607.27436">arXiv:2607.27436</a>; <a href="https://github.com/wenet-e2e/wesep">GitHub</a>).</li>
 <li>Zeng, B., &amp; Li, M. (2025), <em>USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction</em>, <em>IEEE TASLP</em>, 33, 2110–2124 (<a href="https://arxiv.org/abs/2409.02615">arXiv:2409.02615</a>).</li>
+<li>Liu, X., et al. (2024), <em>Separate Anything You Describe</em> (AudioSep), ICLR 2024 (<a href="https://arxiv.org/abs/2308.04437">arXiv:2308.04437</a>).</li>
+<li>Ma, H., et al. (2024), <em>CLAPSep: Leveraging Contrastive Pre-trained Models for Multi-Modal Query-Conditioned Target Sound Extraction</em> (<a href="https://arxiv.org/abs/2402.17455">arXiv:2402.17455</a>).</li>
+<li>Yuan, Y., Liu, X., et al. (2025), <em>FlowSep: Language-Queried Sound Separation with Rectified Flow Matching</em>, ICASSP 2025 (<a href="https://arxiv.org/abs/2409.07614">arXiv:2409.07614</a>; <a href="https://doi.org/10.1109/ICASSP49660.2025.10890129">DOI</a>; <a href="https://audio-agi.github.io/FlowSep_demo/">Official Demo</a>).</li>
+<li>Navon, A., et al. (2025), <em>FlowTSE: Target Speaker Extraction with Flow Matching</em> (<a href="https://arxiv.org/abs/2505.14465">arXiv:2505.14465</a>).</li>
 </ul>
-<p><strong>Near-Field Acoustic Distance Bubbles and Wearable Enhancement</strong></p>
+<p><strong>Near-Field Acoustic Distance Bubbles, Microstructures, and Wearable Enhancement</strong></p>
 <ul>
 <li>Chatterjee, I., et al. (2022), <em>ClearBuds: Wireless Binaural Earbuds for Learning-Based Speech Enhancement</em>, ACM MobiSys 2022 (<a href="https://doi.org/10.1145/3498361.3538933">DOI</a>).</li>
 <li>Chen, T., et al. (2024), <em>Hearable devices with sound bubbles</em>, <em>Nature Electronics</em>, 7, 1047–1058 (<a href="https://doi.org/10.1038/s41928-024-01276-z">DOI</a>).</li>
+<li>Chen, T., et al. (2025), <em>SonicSieve: Bringing Directional Speech Extraction to Smartphones Using Acoustic Microstructures</em> (<a href="https://arxiv.org/abs/2504.10793">arXiv:2504.10793</a>).</li>
 </ul>
-<p><strong>Multi-Label Speaker Diarization, Streaming Extensions, and GSS</strong></p>
+<p><strong>Multi-Label Speaker Diarization, Streaming Extensions, Multichannel TS-VAD, and GSS</strong></p>
 <ul>
 <li>Boeddeker, C., et al. (2018), <em>Front-end Processing for the CHiME-5 Dinner Party Scenario</em>, CHiME-5 Workshop 2018 (<a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">ISCA Archive</a>).</li>
 <li>Fujita, Y., et al. (2019), <em>End-to-End Neural Speaker Diarization with Permutation-Free Objectives</em>, Interspeech 2019 (<a href="https://doi.org/10.21437/Interspeech.2019-2899">DOI</a>).</li>
+<li>Bredin, H., et al. (2020), <em>pyannote.audio: neural building blocks for speaker diarization</em>, ICASSP 2020 (<a href="https://arxiv.org/abs/1911.01255">arXiv:1911.01255</a>).</li>
 <li>Medennikov, I., et al. (2020), <em>Target-Speaker Voice Activity Detection: A Novel Approach for Multi-Speaker Diarization in a Dinner Party Scenario</em>, Interspeech 2020 (<a href="https://arxiv.org/abs/2005.07272">arXiv:2005.07272</a>).</li>
 <li>Xue, Y., et al. (2021), <em>Online End-to-End Neural Diarization with Speaker-Tracing Buffer</em>, IEEE SLT 2021 (<a href="https://doi.org/10.1109/SLT48900.2021.9383523">DOI</a>).</li>
 <li>Horiguchi, S., et al. (2022), <em>Encoder-Decoder Based Attractors for End-to-End Neural Diarization</em>, <em>IEEE/ACM TASLP</em>, 30, 1493–1507 (<a href="https://doi.org/10.1109/TASLP.2022.3162080">DOI</a>).</li>
 <li>Horiguchi, S., et al. (2023), <em>Online Neural Diarization of Unlimited Numbers of Speakers Using Global and Local Attractors</em>, <em>IEEE/ACM TASLP</em>, 31, 706–720 (<a href="https://doi.org/10.1109/TASLP.2022.3233237">DOI</a>).</li>
-<li>Plaquet, A., &amp; Bredin, H. (2023), <em>Powerset Multi-Class Cross Entropy Loss for Neural Speaker Diarization</em>, Interspeech 2023 (<a href="https://doi.org/10.21437/Interspeech.2023-205">DOI</a>).</li>
+<li>Plaquet, A., &amp; Bredin, H. (2023), <em>Powerset Multi-Class Cross Entropy Loss for Neural Speaker Diarization</em>, Interspeech 2023 (<a href="https://doi.org/10.21437/Interspeech.2023-205">DOI</a>; <a href="https://arxiv.org/abs/2310.13025">arXiv:2310.13025</a>).</li>
+<li>He, M., Cai, D., &amp; Li, M. (2023–2025), <em>NSD-MS2S &amp; MC-NSD-MS2S: Memory-Aware Multi-Speaker Embedding and Multi-Channel Sequence-to-Sequence Diarization</em> (<a href="https://arxiv.org/abs/2305.06071">arXiv:2305.06071</a>; <a href="https://arxiv.org/abs/2309.09180">arXiv:2309.09180</a>; <a href="https://arxiv.org/abs/2505.16387">arXiv:2505.16387</a>).</li>
 <li>Park, T. J., et al. (2025), <em>Sortformer: A Novel Approach for Permutation-Resolved Speaker Supervision in Speech-to-Text Systems</em>, ICML 2025 (<a href="https://arxiv.org/abs/2409.06656">arXiv:2409.06656</a>).</li>
 <li>Medennikov, I., Park, T. J., et al. (2025), <em>Streaming Sortformer: Speaker Cache-Based Online Speaker Diarization with Arrival-Time Ordering</em>, Interspeech 2025 (<a href="https://arxiv.org/abs/2507.18446">arXiv:2507.18446</a>).</li>
-<li>Han, J., et al. (2025), <em>Leveraging Self-Supervised Learning for Speaker Diarization</em> (DiariZen), ICASSP 2025 (<a href="https://arxiv.org/abs/2409.09408">arXiv:2409.09408</a>).</li>
+<li>Han, J., et al. (2025), <em>Leveraging Self-Supervised Learning and Structured Pruning for Speaker Diarization</em> (DiariZen / DiariZen-s80), ICASSP 2025 (<a href="https://arxiv.org/abs/2409.09408">arXiv:2409.09408</a>; <a href="https://arxiv.org/abs/2505.24111">arXiv:2505.24111</a>; <a href="https://arxiv.org/abs/2506.18623">arXiv:2506.18623</a>).</li>
 </ul>
-<p><strong>Far-Field Audio–Visual Fusion, Meeting Benchmarks, and Joint Transcription</strong></p>
+<p><strong>Far-Field Audio–Visual Fusion, Meeting Benchmarks, Target-Conditioned ASR, and Full-Duplex Speech LLM Front-Ends</strong></p>
 <ul>
 <li>ITU-R Recommendation BT.1359-1 (1998), <em>Relative Timing of Sound and Vision for Broadcasting</em>.</li>
 <li>Ephrat, A., et al. (2018), <em>Looking to Listen at the Cocktail Party</em>, ACM SIGGRAPH 2018 (<a href="https://arxiv.org/abs/1804.03619">arXiv:1804.03619</a>).</li>
 <li>Afouras, T., Chung, J. S., &amp; Zisserman, A. (2018), <em>The Conversation: Deep Audio-Visual Speech Enhancement</em>, Interspeech 2018 (<a href="https://arxiv.org/abs/1804.04121">arXiv:1804.04121</a>).</li>
 <li>Kanda, N., et al. (2019), <em>Auxiliary Interference Speaker Loss for Target-Speaker Speech Recognition</em>, Interspeech 2019, pp. 236–240 (<a href="https://doi.org/10.21437/Interspeech.2019-1126">DOI</a>; <a href="https://www.isca-archive.org/interspeech_2019/kanda19_interspeech.pdf">paper PDF</a>).</li>
 <li>Kanda, N., et al. (2020), <em>Serialized Output Training for End-to-End Overlapped Speech Recognition</em>, Interspeech 2020 (<a href="https://arxiv.org/abs/2003.12687">arXiv:2003.12687</a>).</li>
-<li>Pan, Z., Tao, R., Xu, C., &amp; Li, H. (2021), <em>MuSE: Multi-Modal Target Speaker Extraction with Visual Cues</em>, ICASSP 2021 (<a href="https://arxiv.org/abs/2010.07775">arXiv:2010.07775</a>).</li>
+<li>Pan, Z., Tao, R., Xu, C., &amp; Li, H. (2021 / 2023 / 2024), <em>MuSE / AV-TF-GridNet / MoMuSE Audio-Visual Target Speaker Extraction</em> (<a href="https://arxiv.org/abs/2010.07775">arXiv:2010.07775</a>; <a href="https://arxiv.org/abs/2310.19644">arXiv:2310.19644</a>; <a href="https://arxiv.org/abs/2412.08247">arXiv:2412.08247</a>).</li>
 <li>Lin, J., et al. (2023), <em>AV-SepFormer: Cross-Attention SepFormer for Audio-Visual Target Speaker Extraction</em>, ICASSP 2023 (<a href="https://doi.org/10.1109/ICASSP49357.2023.10094306">DOI</a>).</li>
+<li>Li, K., et al. (2026), <em>Falcon: Efficient Streaming Audio-Visual Target Speaker Extraction for Real-World Acoustic Scenes</em>, NeurIPS 2026 (<a href="https://arxiv.org/abs/2610.32749">arXiv:2610.32749</a>).</li>
 <li>von Neumann, T., Boeddeker, C., Delcroix, M., &amp; Haeb-Umbach, R. (2023), <em>MeetEval: A Toolkit for Computation of Word Error Rates for Meeting Transcription Systems</em>, CHiME-7 Workshop 2023 (<a href="https://doi.org/10.21437/CHiME.2023-6">DOI</a>).</li>
-<li>Vinnikov, A., et al. (2024), <em>NOTSOFAR-1 Challenge: New Datasets, Baseline, and Tasks for Distant Meeting Transcription</em>, Interspeech 2024 (<a href="https://doi.org/10.21437/Interspeech.2024-1788">DOI</a>).</li>
-<li>Polok, A., et al. (2026), <em>DiCoW: Diarization-Conditioned Whisper for Target Speaker Automatic Speech Recognition</em>, <em>Computer Speech &amp; Language</em>, Vol. 95, 101841 (<a href="https://doi.org/10.1016/j.csl.2025.101841">DOI</a>).</li>
+<li>Vinnikov, A., et al. (2024), <em>NOTSOFAR-1 Challenge: New Datasets, Baseline, and Tasks for Distant Meeting Transcription</em>, Interspeech 2024 (<a href="https://doi.org/10.21437/Interspeech.2024-1788">DOI</a>; <a href="https://arxiv.org/abs/2401.08887">arXiv:2401.08887</a>).</li>
+<li>CHiME-8 / MISP 2025 / CHiME-9 MCoRec multichannel meeting benchmarks (<a href="https://arxiv.org/abs/2410.13411">arXiv:2410.13411</a>; <a href="https://arxiv.org/abs/2505.13971">arXiv:2505.13971</a>; <a href="https://arxiv.org/abs/2510.23276">arXiv:2510.23276</a>).</li>
+<li>Polok, A., et al. (2026), <em>DiCoW &amp; SE-DiCoW: Diarization-Conditioned Whisper for Target Speaker Automatic Speech Recognition</em>, <em>Computer Speech &amp; Language</em>, Vol. 95, 101841 &amp; ICASSP 2026 (<a href="https://doi.org/10.1016/j.csl.2025.101841">DOI</a>; <a href="https://arxiv.org/abs/2501.00114">arXiv:2501.00114</a>; <a href="https://arxiv.org/abs/2601.19194">arXiv:2601.19194</a>).</li>
+<li>Full-duplex and spatially native Speech LLM front-ends: Moshi (<a href="https://arxiv.org/abs/2410.00037">arXiv:2410.00037</a>), Freeze-Omni (<a href="https://arxiv.org/abs/2411.00774">arXiv:2411.00774</a>), LLaMA-Omni 2 (<a href="https://arxiv.org/abs/2505.02625">arXiv:2505.02625</a>), Qwen2.5 / Qwen3 / Qwen3.5–3.8-Omni (<a href="https://arxiv.org/abs/2503.20215">arXiv:2503.20215</a>; <a href="https://arxiv.org/abs/2509.17765">arXiv:2509.17765</a>; <a href="https://arxiv.org/abs/2604.15804">arXiv:2604.15804</a>; <a href="https://arxiv.org/abs/2609.25611">arXiv:2609.25611</a>), StepAudio 3 Realtime (<a href="https://arxiv.org/abs/2609.14005">arXiv:2609.14005</a>), Full-Duplex-Bench (<a href="https://arxiv.org/abs/2503.04721">arXiv:2503.04721</a>; <a href="https://arxiv.org/abs/2507.23159">arXiv:2507.23159</a>), Align-ULCNet / EchoFree (<a href="https://arxiv.org/abs/2410.13620">arXiv:2410.13620</a>; <a href="https://arxiv.org/abs/2508.06271">arXiv:2508.06271</a>), and SAID semantic acoustic imaging (<a href="https://arxiv.org/abs/2609.31492">arXiv:2609.31492</a>).</li>
 </ul>
 <blockquote>
 <p><strong>Cross-Chapter Baton</strong>: All four Extended Topics are now complete. Use <a href="16_appendix-symbols-math.html">Appendix A</a> for book-wide symbol and numerical lookup, <a href="17_appendix-guide.html">Appendix B</a> for upstream-first triage and capstone exercises, and <a href="18_appendix-advanced-math.html">Appendix C</a> for Gate 3 mathematical rescue cards.</p>
 </blockquote>
 <hr />
 <blockquote>
-<p>📄 Page Info: 9 figures (also references Chapter 11, Figure 108) | <a href="index.html">Back to Overview</a></p>
+<p>📄 Page Info: 17 figures (9 numbered chapter figures + 8 Real Audio Clinic G12/G15 spectrograms; also references Chapter 11, Figure 108) | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="14_spatial-wearable-arrays.html">← Previous Chapter</a></span><span><a href="16_appendix-symbols-math.html">Next Chapter →</a></span></div>
 <footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">7 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-15-1">15.1 Listen First (30 Seconds): From Blind Separation to Cue-Driven Extraction and Diarization</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e01a53fe8e">Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-2">15.2 Unit-Sphere Voiceprint Geometry, Conditioning, and Silent Collapse</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-68e564c91b">1. Cornerstone 1: 3D Unit-Sphere Cosine Geometry of Speaker Embeddings</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f21e20f6fb">2. Conditioning the Backbone: Concat, FiLM, and Cross-Attention</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3b777d9eb3">3. Dual-State Floor Loss and the &quot;Silent Collapse&quot; Two-Way Trade-Off</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-3">15.3 Spatial Distance Cues: Fraunhofer Boundary, Distance Bubbles, and Micro-Toy toy12</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d71515464d">1. Spherical Wavefront Curvature and the Fraunhofer Boundary</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1f86633123">2. Three-Mic $[1,-2,1]$ Second-Difference Bubble and the $d^4$ WNG Wall</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-4">15.4 Four-Stage Diarization Pipeline, DER Lower Bounds, and Multi-Label Evolution</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e4156671aa">1. Cornerstone 2: Traditional Four-Stage Diarization Pipeline and Single-Mic TS-VAD</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f7cd81e167">2. DER Decomposition and the Hard Single-Label Overlap Floor</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e6930504f4">3. Breaking the Overlap Floor: EEND-EDA and Single-Mic TS-VAD</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-5">15.5 Multichannel Spatial–Spectral TS-VAD and GSS Beamforming Loop</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-6">15.6 Visual Lip-ROI Multimodal Front-Ends and Three-Cue Synthesis</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-00be88ba4b">1. Cornerstone 3: Visual Lip-ROI Feature Extraction Pipeline</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2767c2a8be">2. Heterogeneous Frame Rates, $+120\,\mathrm{ms}$ Onset Clipping, and Occlusion Fallback</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-91d24c813d">3. Complementary Three-Cue Synthesis (Voiceprint + Distance Bubble + Lip ROI)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-7">15.7 Meeting Transcription Architectures: Cascaded Versus End-to-End [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-8">15.8 Engineering Troubleshooting and Selection Checklist</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-9">15.9 Chapter Exercises (E15-01–E15-15)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-10">15.10 Primary References and Further Reading</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b2fbb95b86">Core Literature on Conditional Extraction, Near-Field Bubbles, Multi-Speaker Diarization, and Audio–Visual Front-Ends</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-15-1">15.1 Listen First (30 Seconds): From Blind Separation to Cue-Driven Extraction and Diarization</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e01a53fe8e">Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-2">15.2 Unit-Sphere Voiceprint Geometry, Conditioning, and Silent Collapse</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-68e564c91b">1. Cornerstone 1: 3D Unit-Sphere Cosine Geometry of Speaker Embeddings</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f21e20f6fb">2. Conditioning the Backbone: Concat, FiLM, and Cross-Attention</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3b777d9eb3">3. Dual-State Floor Loss and the &quot;Silent Collapse&quot; Two-Way Trade-Off</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-3">15.3 Spatial Distance Cues: Fraunhofer Boundary, Distance Bubbles, and Micro-Toy toy12</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d71515464d">1. Spherical Wavefront Curvature and the Fraunhofer Boundary</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1f86633123">2. Three-Mic $[1,-2,1]$ Second-Difference Bubble and the $d^4$ WNG Wall</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-4">15.4 Four-Stage Diarization Pipeline, DER Lower Bounds, and Multi-Label Evolution</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e4156671aa">1. Cornerstone 2: Traditional Four-Stage Diarization Pipeline and Single-Mic TS-VAD</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f7cd81e167">2. DER Decomposition and the Hard Single-Label Overlap Floor</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e6930504f4">3. Breaking the Overlap Floor: EEND-EDA and Single-Mic TS-VAD</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-5">15.5 Multichannel Spatial–Spectral TS-VAD and GSS Beamforming Loop</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-6">15.6 Visual Lip-ROI, Text-Generative TSE, and Four-Modality Synthesis</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-00be88ba4b">1. Cornerstone 3: Visual Lip-ROI Feature Extraction Pipeline</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2767c2a8be">2. Heterogeneous Frame Rates, $+120\,\mathrm{ms}$ Onset Clipping, and Occlusion Fallback</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-51eb9ba903">3. Complementary Four-Modality Synthesis (Voiceprint + Distance Bubble + Lip ROI + Text Semantics)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-7">15.7 Meeting Transcription Architectures, Benchmarks, and Full-Duplex Speech LLM Front-Ends [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-8">15.8 Engineering Troubleshooting and Selection Checklist</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-9">15.9 Chapter Exercises (E15-01–E15-15)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-10">15.10 Primary References and Further Reading</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b2fbb95b86">Core Literature on Conditional Extraction, Near-Field Bubbles, Multi-Speaker Diarization, and Audio–Visual Front-Ends</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e15-01","e15-01"],["e15-02","e15-02"],["e15-03","e15-03"],["e15-04","e15-04"],["e15-05","e15-05"],["e15-06","e15-06"],["e15-07","e15-07"],["e15-08","e15-08"],["e15-09","e15-09"],["e15-10","e15-10"],["e15-11","e15-11"],["e15-12","e15-12"],["e15-13","e15-13"],["e15-14","e15-14"],["e15-15","e15-15"],["eq-15-1","eq-15-1"],["eq-15-10","eq-15-10"],["eq-15-11","eq-15-11"],["eq-15-12","eq-15-12"],["eq-15-13","eq-15-13"],["eq-15-14","eq-15-14"],["eq-15-15","eq-15-15"],["eq-15-16","eq-15-16"],["eq-15-17","eq-15-17"],["eq-15-18","eq-15-18"],["eq-15-19","eq-15-19"],["eq-15-2","eq-15-2"],["eq-15-20","eq-15-20"],["eq-15-21","eq-15-21"],["eq-15-22","eq-15-22"],["eq-15-23","eq-15-23"],["eq-15-24","eq-15-24"],["eq-15-25","eq-15-25"],["eq-15-26","eq-15-26"],["eq-15-27","eq-15-27"],["eq-15-28","eq-15-28"],["eq-15-29","eq-15-29"],["eq-15-3","eq-15-3"],["eq-15-30","eq-15-30"],["eq-15-31","eq-15-31"],["eq-15-32","eq-15-32"],["eq-15-33","eq-15-33"],["eq-15-34","eq-15-34"],["eq-15-4","eq-15-4"],["eq-15-5","eq-15-5"],["eq-15-6","eq-15-6"],["eq-15-7","eq-15-7"],["eq-15-8","eq-15-8"],["eq-15-9","eq-15-9"],["same-meetings-transcript-scoring","same-meetings-transcript-scoring"],["sec-15-1","sec-15-1"],["sec-15-10","sec-15-10"],["sec-15-2","sec-15-2"],["sec-15-3","sec-15-3"],["sec-15-4","sec-15-4"],["sec-15-5","sec-15-5"],["sec-15-6","sec-15-6"],["sec-15-7","sec-15-7"],["sec-15-8","sec-15-8"],["sec-15-9","sec-15-9"],["sec-u-00be88ba4b","sec-u-aa5f0d88ba"],["sec-u-0cf3c382d5","sec-u-ad12f37af4"],["sec-u-1f86633123","sec-u-c24df26717"],["sec-u-21df321980","sec-u-81ff5862ba"],["sec-u-23c739cb35","sec-u-3f00ade651"],["sec-u-2767c2a8be","sec-u-80ce165b6a"],["sec-u-3b777d9eb3","sec-u-b1cf4ad10b"],["sec-u-531ee81e02","sec-u-3e004b09fa"],["sec-u-5ae6582766","sec-u-a423afa58c"],["sec-u-68e564c91b","sec-u-7fca2c79c2"],["sec-u-80429e05c6","sec-u-7fc253decf"],["sec-u-8b7417b2cc","sec-u-555b43ef15"],["sec-u-91d24c813d","sec-u-9d6b0e522e"],["sec-u-95caf9f1c2","sec-u-c8721eee93"],["sec-u-98a40c419d","sec-u-2d3d839fde"],["sec-u-9f587ac73e","sec-u-a724bb1ad5"],["sec-u-a4b216dd22","sec-u-75f51bf541"],["sec-u-b2fbb95b86","sec-u-e6aa774c20"],["sec-u-cbad01f421","sec-u-9e65f470a2"],["sec-u-ce9bad1bd5","sec-u-783c26cf8e"],["sec-u-d71515464d","sec-u-a4911822b7"],["sec-u-dae5b51e65","sec-u-a6a7f14956"],["sec-u-dcc74947aa","sec-u-5cd392eb9e"],["sec-u-dd06402fa0","sec-u-7492136e0e"],["sec-u-e01a53fe8e","sec-u-58e3247e1f"],["sec-u-e4156671aa","sec-u-af9ada9282"],["sec-u-e6930504f4","sec-u-eb9ccaf873"],["sec-u-f21e20f6fb","sec-u-d204e8dc14"],["sec-u-f7cd81e167","sec-u-7057227e33"]]);
+  const peerFragments = new Map([["e15-01","e15-01"],["e15-02","e15-02"],["e15-03","e15-03"],["e15-04","e15-04"],["e15-05","e15-05"],["e15-06","e15-06"],["e15-07","e15-07"],["e15-08","e15-08"],["e15-09","e15-09"],["e15-10","e15-10"],["e15-11","e15-11"],["e15-12","e15-12"],["e15-13","e15-13"],["e15-14","e15-14"],["e15-15","e15-15"],["eq-15-1","eq-15-1"],["eq-15-10","eq-15-10"],["eq-15-11","eq-15-11"],["eq-15-12","eq-15-12"],["eq-15-13","eq-15-13"],["eq-15-14","eq-15-14"],["eq-15-15","eq-15-15"],["eq-15-16","eq-15-16"],["eq-15-17","eq-15-17"],["eq-15-18","eq-15-18"],["eq-15-19","eq-15-19"],["eq-15-2","eq-15-2"],["eq-15-20","eq-15-20"],["eq-15-21","eq-15-21"],["eq-15-22","eq-15-22"],["eq-15-23","eq-15-23"],["eq-15-24","eq-15-24"],["eq-15-25","eq-15-25"],["eq-15-26","eq-15-26"],["eq-15-27","eq-15-27"],["eq-15-28","eq-15-28"],["eq-15-29","eq-15-29"],["eq-15-3","eq-15-3"],["eq-15-30","eq-15-30"],["eq-15-31","eq-15-31"],["eq-15-32","eq-15-32"],["eq-15-33","eq-15-33"],["eq-15-34","eq-15-34"],["eq-15-4","eq-15-4"],["eq-15-5","eq-15-5"],["eq-15-6","eq-15-6"],["eq-15-7","eq-15-7"],["eq-15-8","eq-15-8"],["eq-15-9","eq-15-9"],["same-meetings-transcript-scoring","same-meetings-transcript-scoring"],["sec-15-1","sec-15-1"],["sec-15-10","sec-15-10"],["sec-15-2","sec-15-2"],["sec-15-3","sec-15-3"],["sec-15-4","sec-15-4"],["sec-15-5","sec-15-5"],["sec-15-6","sec-15-6"],["sec-15-7","sec-15-7"],["sec-15-8","sec-15-8"],["sec-15-9","sec-15-9"],["sec-u-00be88ba4b","sec-u-aa5f0d88ba"],["sec-u-0cf3c382d5","sec-u-ad12f37af4"],["sec-u-1f86633123","sec-u-c24df26717"],["sec-u-21df321980","sec-u-81ff5862ba"],["sec-u-23c739cb35","sec-u-3f00ade651"],["sec-u-2767c2a8be","sec-u-80ce165b6a"],["sec-u-3b777d9eb3","sec-u-b1cf4ad10b"],["sec-u-51eb9ba903","sec-u-8b9f323ee1"],["sec-u-531ee81e02","sec-u-3e004b09fa"],["sec-u-5ae6582766","sec-u-a423afa58c"],["sec-u-68e564c91b","sec-u-7fca2c79c2"],["sec-u-80429e05c6","sec-u-7fc253decf"],["sec-u-89a8ab335f","sec-u-e14bb0de36"],["sec-u-8b7417b2cc","sec-u-555b43ef15"],["sec-u-95caf9f1c2","sec-u-c8721eee93"],["sec-u-98a40c419d","sec-u-2d3d839fde"],["sec-u-9f587ac73e","sec-u-a724bb1ad5"],["sec-u-b2fbb95b86","sec-u-e6aa774c20"],["sec-u-cbad01f421","sec-u-9e65f470a2"],["sec-u-ce9bad1bd5","sec-u-783c26cf8e"],["sec-u-d71515464d","sec-u-a4911822b7"],["sec-u-dae5b51e65","sec-u-a6a7f14956"],["sec-u-dcc74947aa","sec-u-5cd392eb9e"],["sec-u-dd06402fa0","sec-u-7492136e0e"],["sec-u-e01a53fe8e","sec-u-58e3247e1f"],["sec-u-e4156671aa","sec-u-af9ada9282"],["sec-u-e6930504f4","sec-u-eb9ccaf873"],["sec-u-f21e20f6fb","sec-u-d204e8dc14"],["sec-u-f7cd81e167","sec-u-7057227e33"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

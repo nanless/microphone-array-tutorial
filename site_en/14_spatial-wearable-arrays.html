@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 14 · Spatial Sound Fields &amp; Wearable Arrays: Earlier chapters aimed for one clean mono waveform. Step into 3D Ambisonic capture, XR headsets, smart…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 14 · Spatial Sound Fields & Wearable Arrays · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="c331f55cd0de"><style>
+<meta name="source-digest" content="32787b5fda82"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -442,12 +442,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-249721cb95" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6aa93b0b38" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-ef0cd3d160">14. Spatial Sound Field Capture, Parametric Coding, and Wearable Arrays</h1>
 <blockquote>
 <p><strong>Chapter Navigation</strong>
-- <strong>Skip-to-Delta Entry</strong>: <strong>Newcomers to spatial and wearable audio</strong> should audition the three G11 headphone pairs in §14.1 first, then follow Track 1 across <code>§14.1–§14.10</code> (skip <code>[★★ Advanced]</code> SH conversions and HOA decoding on a first pass). <strong>Audio algorithm and wearable hardware engineers</strong> can jump straight to <a href="#sec-14-2">§14.2</a> (rigid-sphere radial EQ), <a href="#sec-14-6">§14.6</a> (BSM-MagLS high-band recovery), <a href="#sec-14-7">§14.7</a> (reference mixing against in-head collapse), and <a href="#sec-14-9">§14.9–§14.10</a> (air–bone fusion, microsecond comb limits, and NFMI/BLE links).
-- <strong>Three Time Tiers</strong>: <strong>Skim 25 min</strong> (listen to Clinic G11 and study Figures 218, 171–174, and 113–114) | <strong>Deep Read 65 min</strong> (work virtual FOA steering, counter-rotation, BSM-MagLS, and air–bone fusion derivations) | <strong>Hands-On 100 min</strong> (run <code>chapter14_exercises</code> for all 16 items and open the interactive wearable lab).
-- <strong>Cross-Chapter Baton</strong>: Following the spherical-harmonic pointer in <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a> and narrowband cross-device links in <a href="13_distributed-enhancement.html">Chapter 13</a>, this chapter advances from mono pickup to 3D Ambisonics, head-tracked rendering, binaural spatiality, and wind-proof microsecond hear-through. Next, <a href="15_target-extraction-diarization.html">Chapter 15</a> combines voiceprints, near-field distance bubbles, and lip-motion cues for conditional target extraction and multi-talker diarization.</p>
+- <strong>Skip-to-Delta Entry</strong>: <strong>Newcomers to spatial and wearable audio</strong> should audition the G11 real air-plus-bone and causal latency clinic in §14.1 first (with genuine Vibravox body conduction, official EBEN bandwidth extension, and 4 ms hearing-aid latency), then follow Pillar 1 and Pillar 2 across <code>§14.1–§14.10</code>. Skip <code>[★★ Advanced]</code> SH conversions and HOA decoding on a first pass. <strong>Audio algorithm and wearable hardware engineers</strong> can jump straight to <a href="#sec-14-2">§14.2</a> (AmbiX/FuMa and rigid-sphere radial EQ), <a href="#sec-14-4">§14.4</a> (DirAC and 3GPP IVAS MASA / MPEG-H), <a href="#sec-14-6">§14.6</a> (BSM-iMagLS and SPARO), <a href="#sec-14-7">§14.7</a> (BLCMV and BMWF-IC), and <a href="#sec-14-9">§14.9–§14.10</a> (air–bone neural fusion, hybrid ANC+OEC, and Clarity / CHiME-9 ECHI / <code>StreamGTCRN</code> deployment).
+- <strong>Three Time Tiers</strong>: <strong>Skim 30 min</strong> (audition Clinic G11 and G02 and study Figures 218, 171–174, and 113–114) | <strong>Deep Read 85 min</strong> (work through both the spatial sound-field and wearable/hearing-aid pillars) | <strong>Hands-On 120 min</strong> (run <code>chapter14_exercises</code> for all 16 items and open the interactive wearable lab).
+- <strong>Cross-Chapter Baton</strong>: Following the spherical-harmonic pointer in <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a> and narrowband cross-device links in <a href="13_distributed-enhancement.html">Chapter 13</a>, this chapter advances from mono pickup to <strong>Pillar A (3D Ambisonic capture, Wigner-D rotation, IVAS MASA / MPEG-H coding, and BSM-iMagLS / neural binaural rendering)</strong> and <strong>Pillar B (cue-preserving binaural beamforming, Corcos wind defense, air–bone neural fusion, hybrid ANC+OEC, and ultra-low-latency hearing-aid deployment)</strong>. Next, <a href="15_target-extraction-diarization.html">Chapter 15</a> combines voiceprints, near-field distance bubbles, and lip-motion cues for conditional target extraction and multi-talker diarization.</p>
 </blockquote>
 <p>Earlier chapters aimed for one clean mono waveform. Step into 3D Ambisonic capture, XR headsets, smart glasses, true-wireless (TWS) earbuds, and binaural hearing aids, and the goal shifts completely. Audio must sound clear while preserving full 3D direction, out-of-head externalization, and world-locked stability during head turns.</p>
-<p>Meanwhile, wearable hardware faces severe physical limits. Apertures shrink below $2\,\mathrm{cm}$, head shadowing cuts $-10\text{--}-20\,\mathrm{dB}$, wind swamps outer mics, heads absorb $30\,\mathrm{dB}$ of cross-head RF, and $2\,\mathrm{ms}$ of hear-through latency carves metallic comb notches. Fulfilling the pointer from <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a>, this chapter consolidates the book's <strong>spherical-harmonic and rigid-sphere acoustics</strong> and connects Ambisonic capture and rotation, BRIR and BSM-MagLS rendering, binaural coherence preservation, and wind-proof cross-modal wearable front-ends.</p>
+<p>Meanwhile, wearable hardware faces severe physical limits. Apertures shrink below $2\,\mathrm{cm}$, head shadowing cuts $-10\text{--}-20\,\mathrm{dB}$, wind swamps outer mics, heads absorb $30\,\mathrm{dB}$ of cross-head RF, and $2\,\mathrm{ms}$ of hear-through latency carves metallic comb notches. Fulfilling the pointer from <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a>, this chapter consolidates the book's <strong>spherical-harmonic and rigid-sphere acoustics</strong> across two complete engineering pillars: 3D spatial sound-field rendering and wearable/hearing-aid micro-arrays.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Reading Track / Sections)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -458,14 +458,19 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </thead>
 <tbody>
 <tr>
-<td><strong>Track 1 · Core Backbone (~65 min)</strong></td>
-<td><code>§14.1</code> (listen to Clinic G11 first) → <code>§14.2</code> (FOA petals, tetrahedral coding, rigid sphere) → <code>§14.3</code> (head-tracked inverse rotation and lag) → <code>§14.4</code> (intensity and DirAC) → <code>§14.5–§14.7</code> (BRIR states, BSM-MagLS, BLCMV/BMWF-IC, reference mixing) → <code>§14.8–§14.10</code> (Corcos wind, air–bone fusion, comb notches, NFMI/BLE)</td>
-<td>Hear in-head collapse, wind handover, and comb coloration first; master virtual FOA mics, BRIR externalization, MagLS high-frequency rescue, binaural spatiality, and microsecond hardware budgets</td>
+<td><strong>Track 1 · Spatial Sound-Field Pillar (~45 min)</strong></td>
+<td><code>§14.1</code> (Clinic G11 + G02 link) → <code>§14.2</code> (FOA/HOA, AmbiX/FuMa, Eigenmike rigid sphere) → <code>§14.3</code> (Wigner-D counter-rotation and OLA smoothing) → <code>§14.4</code> (DirAC, 3GPP IVAS MASA, MPEG-H / MPEG-I) → <code>§14.5–§14.6</code> (BRIR, BSM-MagLS/iMagLS, WarpNet / SPARO)</td>
+<td>Master spherical-harmonic sound fields, standardized parametric metadata codecs, and high-frequency magnitude least-squares binaural rendering</td>
 </tr>
 <tr>
-<td><strong>Track 2 · <code>[★★ Advanced]</code> (Skip on First Pass)</strong></td>
-<td><code>§14.2</code> (real/complex SH bridge, addition theorem, $N_{\mathrm{sh}}=1,2,4$ radial EQ table), <code>§14.4</code> (diffuseness bounds and HOA $\max\text{-}r_E$ decoding), <code>§14.6</code> (MagLS monotonicity and HOA-MagLS), <code>§14.9</code> (full cross-modal MVDR/MMSE derivation)</td>
-<td>Dive into SH conventions, energy-vector decoding, and alternating phase projection; spherical Helmholtz and Wronskian proofs live in <a href="deep-dives/math-toolbox.html#card-m16">Math Toolbox Card M-16</a></td>
+<td><strong>Track 2 · Wearable &amp; Hearing-Aid Pillar (~40 min)</strong></td>
+<td><code>§14.7</code> (BMVDR rank-1 collapse, BLCMV, BMWF-IC) → <code>§14.8</code> (Corcos wind model and fallback state machine) → <code>§14.9</code> (linear air–bone ceiling, EBEN / TRAMBA / VibOmni, OVD) → <code>§14.10</code> (hybrid ANC+OEC+hear-through, asymmetric WOLA, Clarity / CHiME-9 ECHI, <code>StreamGTCRN</code>)</td>
+<td>Master binaural cue preservation, neural air–bone recovery, microsecond comb budgets, 2–5 ms asymmetric WOLA, and edge hearing-aid streaming</td>
+</tr>
+<tr>
+<td><strong>Track 3 · <code>[★★ Advanced]</code> (Skip on First Pass)</strong></td>
+<td><code>§14.2</code> (real/complex SH bridge and $N_{\mathrm{sh}}=1,2,4$ radial EQ table), <code>§14.4</code> (diffuseness bounds and HOA $\max\text{-}r_E$ decoding), <code>§14.6</code> (MagLS monotonicity and iMagLS pseudocode), <code>§14.7</code> (BLCMV Lagrangian closed form)</td>
+<td>Dive into SH conventions, energy-vector decoding, and joint optimization; spherical Helmholtz and Wronskian proofs live in <a href="deep-dives/math-toolbox.html#card-m16">Math Toolbox Card M-16</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -481,22 +486,27 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tr>
 <td>FOA / HOA ($N_{\mathrm{sh}}$)</td>
 <td>First-Order / Higher-Order Ambisonics (max order $N_{\mathrm{sh}}$)</td>
-<td>$(N_{\mathrm{sh}}+1)^2$ spherical-harmonic channels ($W,X,Y,Z$ for first order)</td>
+<td>$(N_{\mathrm{sh}}+1)^2$ spherical-harmonic channels under AmbiX (ACN + SN3D)</td>
 </tr>
 <tr>
-<td>BRIR / HRTF / BSM</td>
-<td>Binaural Room Impulse Response / Head-Related Transfer Function / Binaural Signal Matching</td>
-<td>Models direct ITD/ILD, early-reflection externalization, and irregular-array matching</td>
+<td>DirAC / IVAS MASA</td>
+<td>Directional Audio Coding / 3GPP 5G Metadata-Assisted Spatial Audio</td>
+<td>Encodes 1–2 downmix channels plus direction and diffuseness across 13.2–512 kbps</td>
 </tr>
 <tr>
-<td>MagLS / BLCMV / BMWF-IC</td>
-<td>Magnitude Least Squares / Binaural LCMV / Coherence-Preserving Binaural MWF</td>
-<td>Fixes high-frequency phase collapse and pure-BMVDR in-head collapse</td>
+<td>BRIR / BSM-iMagLS / SPARO</td>
+<td>Binaural Room Impulse Response / Joint-ILD MagLS / Neural-Operator HRTF</td>
+<td>Combines direct ITD, pinna spectral notches, binaural ILD, and fast personalization</td>
 </tr>
 <tr>
-<td>NFMI / BLE LE Audio</td>
-<td>Near-Field Magnetic Induction ($10\text{--}13\,\mathrm{MHz}$) / Isochronous BLE Audio (CIS/BIS)</td>
-<td>Overcomes head-tissue RF attenuation across left/right wearable links</td>
+<td>BLCMV / BMWF-IC / OVD</td>
+<td>Binaural LCMV / Coherence-Preserving Binaural MWF / Own-Voice Detection</td>
+<td>Breaks pure-BMVDR in-head collapse and guards air–bone fusion from false triggers</td>
+</tr>
+<tr>
+<td>ANC / OEC / NFMI / BLE</td>
+<td>Active Noise Cancellation / Occlusion Effect Cancellation / Magnetic &amp; BLE Links</td>
+<td>Coordinates ear-canal feedback loops, microsecond comb limits, and cross-head links</td>
 </tr>
 <tr>
 <td>$\mathbf A,\vec v_{\mathrm{p}},\varepsilon_{\mathrm{reg}},\vec v,\mathbf R_{nn}$</td>
@@ -506,17 +516,59 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Scope and Reproducibility</strong>: This chapter ships three <strong>16 kHz real-voice Audio Clinic groups (G11 Groups 1–3)</strong> and an interactive <a href="../assets/readme/lab/pipeline-lab.html?tab=wearable&amp;lang=en">Wearable Hear-Through &amp; Head-Tracking Lab</a>. Pure-NumPy kernels live under <code>codes/chapters/ch14/</code>; run <code>.venv/bin/python -m codes.chapters.ch14.chapter14_exercises</code> to verify all 16 exercises. Full 3D $\mathrm{SO}(3)$ rotation and spherical-harmonic proofs reside in <a href="deep-dives/math-toolbox.html#card-m13">Math Toolbox Card M-13</a> and <a href="deep-dives/math-toolbox.html#card-m16">Card M-16</a>.</p>
+<p><strong>Scope and Reproducibility</strong>: The primary listening desk connects the <strong>G11 genuine air-plus-bone and causal latency clinic (five 16 kHz real WAV clips plus five spectrograms)</strong> alongside <strong>G02 measured binaural cues (SADIE II KU100 HRIR)</strong> and the interactive <a href="../assets/readme/lab/pipeline-lab.html?tab=wearable&amp;lang=en">Wearable Hear-Through &amp; Head-Tracking Lab</a> (featuring real 48 kHz voice comb-filtering sweeps). Pure-NumPy kernels live under <code>codes/chapters/ch14/</code>; run <code>.venv/bin/python -m codes.chapters.ch14.chapter14_exercises</code> to verify all 16 exercises. Full 3D $\mathrm{SO}(3)$ rotation and spherical-harmonic proofs reside in <a href="deep-dives/math-toolbox.html#card-m13">Math Toolbox Card M-13</a> and <a href="deep-dives/math-toolbox.html#card-m16">Card M-16</a>.</p>
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-1">14.1 Listen First (30 Seconds): From Mono Enhancement to 3D and Wearable Hearing</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9310acf642" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-78bceb8706">Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour)</h3>
-<p>Before diving into equations, spend 30 seconds on headphones with <strong>Audio Clinic G11</strong> (real speech at 16 kHz / 3.6 s, shared group gain; full metrics appear in §§14.7, 14.9, and 14.10):</p>
-<ul id="audio-real-audio-clinic" data-audio-group="real_audio_clinic">
-<li><strong>Pain Point 1 (In-head binaural collapse)</strong>: Compare <a href="../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav">pure BMVDR collapse</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="pure BMVDR collapse" src="../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav">Use the WAV link above to download.</audio> against <a href="../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav">reference mixing at $\beta=0.25$</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="reference mixing at $\beta=0.25$" src="../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav">Use the WAV link above to download.</audio>. Pure single-target binaural beamforming drags ambient room sound straight into the center of your head, whereas mixing back $25\%$ original cues restores natural out-of-head width.</li>
-<li><strong>Pain Point 2 (Wind swamping outer mics)</strong>: Compare <a href="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">outer air mic in heavy wind ($-4.0\,\mathrm{dB}$)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="outer air mic in heavy wind ($-4.0\,\mathrm{dB}$)" src="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">muffled bone/in-ear sensor ($+27.0\,\mathrm{dB}$)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="muffled bone/in-ear sensor ($+27.0\,\mathrm{dB}$)" src="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">Use the WAV link above to download.</audio>, and <a href="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">cross-modal air–bone fusion ($+24.6\,\mathrm{dB}$)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="cross-modal air–bone fusion ($+24.6\,\mathrm{dB}$)" src="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">Use the WAV link above to download.</audio>. Low frequencies lean on the wind-proof inner sensor while high frequencies borrow crisp consonants from outside.</li>
-<li><strong>Pain Point 3 (Metallic hear-through comb coloration)</strong>: Compare <a href="../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav">2.0 ms hear-through delay</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="2.0 ms hear-through delay" src="../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav">Use the WAV link above to download.</audio> against <a href="../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav">0.1 ms ultra-low delay</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="0.1 ms ultra-low delay" src="../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav">Use the WAV link above to download.</audio>. Just $1.9\,\mathrm{ms}$ of extra lag carves $9$ deep comb notches right across the voice band.</li>
+<p>Before diving into equations, spend 30 seconds on headphones with <strong>Audio Clinic G11</strong> (five genuine 16 kHz recordings sourced from the CC BY 4.0 Vibravox synchronized air-plus-bone corpus and the official EBEN streaming demo, replacing artificial third-order low-pass proxies; full metadata live in the <a href="../assets/real_audio_clinic_v3/MANIFEST.json">real audio clinic metadata manifest</a>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Track and Audio Link / Waveform &amp; Spectrogram)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
+<thead>
+<tr>
+<th scope="col">Track and Audio Link</th>
+<th scope="col">Waveform &amp; Spectrogram</th>
+<th scope="col">Measured Physical Metrics</th>
+<th scope="col">Core Listening Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav">Vibravox Real Synchronized Air Mic</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Vibravox Real Synchronized Air Mic" src="../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../assets/real_audio_clinic_v3/plots/g11_vibravox_air_raw.webp">Spectrogram</a></td>
+<td>4.5 s, SRMR <code>14.01 dB</code>, RMS <code>-19.30 dBFS</code></td>
+<td>Full-bandwidth headset air capture with crisp sibilants, directly exposed to ambient noise and wind</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav">Vibravox Synchronized Bone Sensor</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Vibravox Synchronized Bone Sensor" src="../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../assets/real_audio_clinic_v3/plots/g11_vibravox_bone_raw.webp">Spectrogram</a></td>
+<td>2–6 kHz vs. air <strong><code>-2.97 dB</code></strong></td>
+<td>Simultaneous forehead accelerometer pickup: naturally noise-immune with genuine cranial HF roll-off</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav">Blind Welch RTF Air–Bone Fusion</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Blind Welch RTF Air–Bone Fusion" src="../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../assets/real_audio_clinic_v3/plots/g11_blind_crossmodal_fusion.webp">Spectrogram</a></td>
+<td>Bone active <strong><code>0.495</code></strong>, crossover <strong><code>1400 Hz</code></strong></td>
+<td>Blind non-parametric RTF estimation fuses noise-immune bone lows with crisp air highs</td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav">EBEN Official Streaming Bone BWE</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="EBEN Official Streaming Bone BWE" src="../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../assets/real_audio_clinic_v3/plots/g11_eben_demo_bwe_out.webp">Spectrogram</a></td>
+<td>2–6 kHz HF recovery <strong><code>+23.77 dB</code></strong></td>
+<td>Single-bone PQMF generative BWE reconstructs sibilants without any air mic, contrasting with linear fusion</td>
+</tr>
+<tr>
+<td>5. <a href="../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav">Causal WOLA Latency Pair (L: 4 ms / R: 32 ms)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Causal WOLA Latency Pair (L: 4 ms / R: 32 ms)" src="../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../assets/real_audio_clinic_v3/plots/g11_wearable_wola_4ms_vs_32ms.webp">Spectrogram</a></td>
+<td>Left <strong><code>4.0 ms</code></strong> vs. Right <strong><code>32.0 ms</code></strong></td>
+<td>Stereo comparison illustrating causal hearing-aid latency budgets against open-ear acoustic leakage</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pair this primary listening desk with two complementary reference sets:</p>
+<ul id="audio-real-audio-clinic-v3-2" data-audio-group="real_audio_clinic_v3">
+<li><strong>Measured binaural spatial cues (linked G02, SADIE II KU100 HRIR x human speech)</strong>: Compare <a href="../assets/real_audio_clinic_v3/audio/g02_itd_only.wav">ITD only (0.505 ms right lead)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ITD only (0.505 ms right lead)" src="../assets/real_audio_clinic_v3/audio/g02_itd_only.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic_v3/audio/g02_ild_only.wav">ILD only (4.43 dB head shadow)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ILD only (4.43 dB head shadow)" src="../assets/real_audio_clinic_v3/audio/g02_ild_only.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav">full ITD+ILD $60^\circ$ right synergy</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="full ITD+ILD $60^\circ$ right synergy" src="../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav">Use the WAV link above to download.</audio>, and <a href="../assets/real_audio_clinic_v3/audio/g02_conflict.wav">ITD/ILD cue conflict</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ITD/ILD cue conflict" src="../assets/real_audio_clinic_v3/audio/g02_conflict.wav">Use the WAV link above to download.</audio> to hear duplex localization theory firsthand before studying BRIR and BSM-iMagLS in §§14.5–14.6.</li>
+<li><strong>Controlled single-factor mechanism demonstrations (retained for conceptual isolation)</strong>: Compare <a href="../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav">pure BMVDR collapse</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="pure BMVDR collapse" src="../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav">Use the WAV link above to download.</audio> against <a href="../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav">reference mixing at $\beta=0.25$</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="reference mixing at $\beta=0.25$" src="../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav">Use the WAV link above to download.</audio> (§14.7), <a href="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">controlled outer air mic in wind</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="controlled outer air mic in wind" src="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">controlled third-order low-pass bone proxy</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="controlled third-order low-pass bone proxy" src="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">Use the WAV link above to download.</audio>, and <a href="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">controlled linear cross-modal fusion</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="controlled linear cross-modal fusion" src="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">Use the WAV link above to download.</audio> (§14.9), plus <a href="../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav">2.0 ms hear-through delay</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="2.0 ms hear-through delay" src="../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav">Use the WAV link above to download.</audio> against <a href="../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav">0.1 ms ultra-low delay</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="0.1 ms ultra-low delay" src="../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav">Use the WAV link above to download.</audio> (§14.10). Treat the third-order low-pass clip strictly as a controlled mechanism illustration; genuine body-conducted acoustics are anchored on the Vibravox + EBEN clinic above. For interactive 48 kHz real-voice hear-through comb sweeps, open the <a href="../assets/readme/lab/pipeline-lab.html?tab=wearable&amp;lang=en">Wearable Hear-Through &amp; Head-Tracking Lab</a>.</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Device Form Factor / Typical Sensors)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Device Form Factor / Typical Sensors)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Device Form Factor</th>
@@ -528,33 +580,33 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tbody>
 <tr>
 <td>Compact 3D capture</td>
-<td>4-capsule tetrahedral array</td>
-<td>Orthogonal SH streams and parametric audio</td>
-<td>High-frequency aliasing, open-sphere $\kappa R=\pi$ null, low-frequency EQ blowup</td>
+<td>4-capsule tetrahedron or 32/64-mic Eigenmike</td>
+<td>Orthogonal SH channels and IVAS MASA streams</td>
+<td>High-frequency aliasing $\kappa R\approx N_{\mathrm{sh}}$, open-sphere nulls, low-frequency EQ boost</td>
 </tr>
 <tr>
 <td>Smart glasses / XR headsets</td>
-<td>4–6 irregular frame mics</td>
-<td>Binaural Signal Matching (BSM) or head-tracked audio</td>
-<td>High-frequency phase wrapping dips, head shadowing, motion-to-sound lag</td>
+<td>4–7 irregular frame mics + 6DoF IMU</td>
+<td>BSM-iMagLS binaural match or head-tracked audio</td>
+<td>High-frequency phase-wrapping dips, head shadowing, motion-to-sound lag</td>
 </tr>
 <tr>
 <td>Binaural hearing aids</td>
-<td>2 mics per ear + cross-head link</td>
+<td>2–3 mics per ear + NFMI / BLE link</td>
 <td>Denoised audio preserving ITD, ILD, and ambience</td>
-<td>Single-target collapse, $2.4\,\mathrm{GHz}$ through-head absorption</td>
+<td>Pure-BMVDR in-head collapse, $\le 5\,\mathrm{ms}$ comb latency cap, $1\text{--}3\,\mathrm{mW}$ power</td>
 </tr>
 <tr>
 <td>TWS voice and hear-through</td>
-<td>Dual outer mics + in-ear / bone VPU</td>
+<td>Dual outer mics + in-ear / bone VPU / IMU</td>
 <td>Wind-resistant uplink and natural transparency</td>
-<td>Corcos turbulent decorrelation, bone high-frequency roll-off, microsecond comb notches</td>
+<td>Corcos turbulent decorrelation, bone HF roll-off, ANC/OEC coupling, microsecond comb notches</td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-2">14.2 Spherical-Harmonic Sound Fields, First-Order Ambisonics (FOA), and Rigid Spheres</h2>
 <blockquote>
-<p><strong>Book-Wide Spherical-Harmonic Physics Reference</strong>: Fulfilling the pointer from <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a>, this section consolidates FOA/HOA coding, tetrahedral encoding, open-sphere nulls, rigid-sphere scattering, and Tikhonov radial equalization. Underlying Helmholtz PDE and Wronskian proofs live in <a href="deep-dives/math-toolbox.html#card-m16">Math Toolbox Card M-16</a>.</p>
+<p><strong>Book-Wide Spherical-Harmonic Physics Reference</strong>: Fulfilling the pointer from <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a>, this section consolidates FOA/HOA coding, AmbiX versus FuMa conversion, tetrahedral and Lebedev sampling, open-sphere nulls, rigid-sphere scattering, and Tikhonov radial equalization. Underlying Helmholtz PDE and Wronskian proofs live in <a href="deep-dives/math-toolbox.html#card-m16">Math Toolbox Card M-16</a>.</p>
 </blockquote>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f1225604a0" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-68e74c367f">1. FOA Directional Petals and 30-Second Virtual Cardioid Steering</h3>
 <p>Picture wrapping a transparent globe around the array center. Any 3D sound field decomposes into standard <strong>directional petals</strong> (spherical harmonics). Order $l=0$ is an omnidirectional sphere <strong>$W$</strong> capturing total pressure. Order $l=1$ adds three orthogonal figure-of-eight dipoles <strong>$X, Y, Z$</strong> along front–back ($+x$), left–right ($+y$), and up–down ($+z$). Together these four streams form <strong>First-Order Ambisonics (FOA)</strong>. Expanding up to order $N_{\mathrm{sh}}$ yields $(N_{\mathrm{sh}}+1)^2$ channels of <strong>Higher-Order Ambisonics (HOA)</strong>.</p>
@@ -615,12 +667,63 @@ b_1^{\mathrm{open}}(\kappa R)=\mathrm{j}\,j_1(\kappa R),\\
 b_l^{\mathrm{rigid}}(\kappa R)&=\frac{\mathrm{j}^{l-1}}{(\kappa R)^2\,h_l^{(2)\prime}(\kappa R)},\qquad
 \big|b_0^{\mathrm{rigid}}(\kappa R)\big|=\frac{1}{\sqrt{1+(\kappa R)^2}}>0.
 \end{aligned}\tag{14-6}$$</p>
-<p>The physics is crisp. An <strong>open sphere</strong> hits an exact zero-order null at $\kappa R=\pi$ ($2R=\lambda$) where interior standing waves cancel ($b_0^{\mathrm{open}}(\pi)=0$), blowing up naive inversion noise. Switching to a solid <strong>rigid sphere</strong> blocks interior standing waves, removes every modal null across frequency, and boosts effective first-order low-frequency aperture by $3/2\times$ ($+3.52\,\mathrm{dB}$). Still, order-$l$ modes roll off as $(\kappa R)^l$ at low frequency (demanding $+6l\,\mathrm{dB/oct}$ boost), so <strong>Tikhonov radial equalization</strong> $d_l(\kappa R)=b_l^*/(|b_l|^2+\varepsilon_{\mathrm{reg}}^2)$ caps peak modal gain at $1/(2\varepsilon_{\mathrm{reg}})$ (e.g., $+20\,\mathrm{dB}$ at $\varepsilon_{\mathrm{reg}}=0.05$).</p>
+<p>The physics is crisp. An <strong>open sphere</strong> hits an exact zero-order null at $\kappa R=\pi$ ($2R=\lambda$) where interior standing waves cancel ($b_0^{\mathrm{open}}(\pi)=0$), blowing up naive inversion noise. Switching to a solid <strong>rigid sphere</strong> blocks interior standing waves, removes every modal null across frequency, and boosts effective first-order low-frequency aperture by $3/2\times$ ($+3.52\,\mathrm{dB}$). Still, order-$l$ modes roll off as $(\kappa R)^l$ at low frequency (demanding $+6l\,\mathrm{dB/oct}$ boost), so <strong>Tikhonov soft-limiting radial equalization</strong> $d_l(\kappa R)=b_l^*/(|b_l|^2+\varepsilon_{\mathrm{reg}}^2)$ caps peak modal gain at $1/(2\varepsilon_{\mathrm{reg}})$ (e.g., $+20\,\mathrm{dB}$ at $\varepsilon_{\mathrm{reg}}=0.05$) and exports cleanly to short minimum-phase or linear-phase FIR filters.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig171_tetrahedron_foa_open_rigid_eq.png"><img alt="Figure 171: Tetrahedral First-Order Ambisonic encoding and open- versus rigid-sphere radial equalization" src="../figures_en/fig171_tetrahedron_foa_open_rigid_eq.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 171 confirms both mechanisms. Panel (a) shows tetrahedral capsule placement and Eq. (14-5) A-to-B coding (with no extra <code>/4</code>). Panel (b) contrasts the red dashed open-sphere null at $\kappa R=\pi$ against null-free rigid-sphere curves (blue/purple), while green Tikhonov EQ ($\varepsilon_{\mathrm{reg}}=0.05$) caps low-frequency boost at $+20\,\mathrm{dB}$.</p>
+<h5>AmbiX Versus FuMa Conversion Table, Lebedev Quadrature, and Eigenmike Aliasing Limits</h5>
+<p>When chaining Ambisonic libraries across capture, rotation, and rendering, mixing up <strong>AmbiX (modern standard)</strong> and <strong>FuMa (legacy B-format)</strong> causes flipped images or a $3.01\,\mathrm{dB}$ omnidirectional gain offset. The exact first-order channel indices and scale factors are:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (SH Order / Physical Basis)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">SH Order $(n, m)$</th>
+<th scope="col">Physical Basis</th>
+<th scope="col" style="text-align: right;">ACN Index (AmbiX)</th>
+<th scope="col" style="text-align: right;">FuMa Index (Max Order 3)</th>
+<th scope="col" style="text-align: right;">SN3D $\to$ N3D Scale</th>
+<th scope="col" style="text-align: right;">SN3D $\to$ FuMa (<code>maxN</code>) Scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(0, 0)$</td>
+<td>Omni pressure $W$</td>
+<td style="text-align: right;"><code>0</code> ($W$)</td>
+<td style="text-align: right;"><code>0</code> (<code>W</code>)</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$1/\sqrt{2} \approx 0.7071$</td>
+</tr>
+<tr>
+<td>$(1, -1)$</td>
+<td>Left dipole $Y$</td>
+<td style="text-align: right;"><code>1</code> ($Y$)</td>
+<td style="text-align: right;"><code>2</code> (<code>Y</code>)</td>
+<td style="text-align: right;">$\sqrt{3}$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<td>$(1, 0)$</td>
+<td>Up dipole $Z$</td>
+<td style="text-align: right;"><code>2</code> ($Z$)</td>
+<td style="text-align: right;"><code>3</code> (<code>Z</code>)</td>
+<td style="text-align: right;">$\sqrt{3}$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<td>$(1, +1)$</td>
+<td>Front dipole $X$</td>
+<td style="text-align: right;"><code>3</code> ($X$)</td>
+<td style="text-align: right;"><code>1</code> (<code>X</code>)</td>
+<td style="text-align: right;">$\sqrt{3}$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three practical checks prevent silent integration bugs. First, <strong>ACN indexing</strong> follows $\mathrm{ACN}=n^2+n+m$ to arbitrary order, whereas FuMa stops at order $3$ (16 channels) and cannot carry $N_{\mathrm{sh}}\ge 4$. Second, FuMa scales $W$ by $1/\sqrt{2}$ ($-3.01\,\mathrm{dB}$); feeding raw FuMa into an SN3D decoder corrupts cardioid nulls immediately. Third, <code>SOFA</code> uses elevation $\phi\in[-90^\circ,90^\circ]$, whereas libraries such as <code>spaudiopy</code> expect colatitude $\vartheta = 90^\circ - \phi\in[0,\pi]$, so always verify axis signs with unit test vectors.</p>
+<p>Projecting discrete capsule pressures onto order-$N_{\mathrm{sh}}$ spherical harmonics relies on discrete quadrature orthogonality $\sum_{q=1}^{Q} w_q Y_{l,m}(\Omega_q)Y_{l',m'}(\Omega_q)=\delta_{ll'}\delta_{mm'}$. Arrays therefore adopt <strong>spherical $t$-designs</strong> (equal weights $w_q=4\pi/Q$) or <strong>Lebedev quadrature nodes</strong> (octahedrally symmetric grids with non-uniform weights $w_q$ minimizing node count for degree $2N_{\mathrm{sh}}$), subject to $Q\ge (N_{\mathrm{sh}}+1)^2$.</p>
+<p>Above the spatial aliasing ceiling <strong>$\kappa R \approx N_{\mathrm{sh}}$</strong> ($f_{\mathrm{alias}}\approx N_{\mathrm{sh}}c/(2\pi R)$), higher-order spatial energy folds back into lower-order channels. On commercial rigid spheres ($R=4.2\,\mathrm{cm}$, $c=343\,\mathrm{m/s}$), <strong>Eigenmike em32</strong> ($Q=32$ capsules, $N_{\mathrm{sh}}=4$, 25 HOA channels) reaches $f_{\mathrm{alias}}\approx \mathbf{5.20\,\mathrm{kHz}}$, while <strong>Eigenmike em64</strong> ($Q=64$ capsules, $N_{\mathrm{sh}}=6$, 49 HOA channels) extends the aliasing ceiling to $f_{\mathrm{alias}}\approx \mathbf{7.80\,\mathrm{kHz}}$.</p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bded71c2fd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c9a7362ea7" data-track-tier="2">Real–Complex SH Bridge and Higher-Order Trade-Offs <code>[★★ Advanced]</code></h3>
 <p>Standard SH normalizations relate by $Y_{l,m}^{\mathrm{N3D}}=\sqrt{2l+1}\,Y_{l,m}^{\mathrm{SN3D}}=\sqrt{4\pi}\,Y_{l,m}^{\mathrm{ortho}}$. Under SN3D, the addition theorem simplifies to $\sum_{m=-l}^l Y_{l,m}^{\mathrm{SN3D}}(\Omega_1)Y_{l,m}^{\mathrm{SN3D}}(\Omega_2)=P_l(\cos\gamma)$ (omitting Condon–Shortley sign flips so $X$ and $Y$ keep positive polarity). A 4-capsule tetrahedron is only a spherical $2$-design: at $\kappa R=0.5$ for a $45^\circ$ horizontal wave, vertical leakage already reaches $|Z|/|X|=\tan(\kappa R/\sqrt{6})\approx 20.7\%$ (<a href="#e14-02">E14-02</a>). On a 32-capsule rigid sphere ($R=4.2\,\mathrm{cm}$, $\varepsilon_{\mathrm{reg}}=0.05$), raising $N_{\mathrm{sh}}$ narrows the mainlobe and lifts $f_{\mathrm{alias}}\approx N_{\mathrm{sh}}c/(2\pi R)$, yet unregularized low-frequency $\mathrm{WNG}/Q$ collapses rapidly, forcing smooth radial rollback below cutoff (<a href="#e14-16">E14-16</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Order (Channels) / Max 3D DI / Beamwidth)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Order (Channels) / Max 3D DI / Beamwidth)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Order $N_{\mathrm{sh}}$ (Channels)</th>
@@ -675,6 +778,12 @@ b_l^{\mathrm{rigid}}(\kappa R)&=\frac{\mathrm{j}^{l-1}}{(\kappa R)^2\,h_l^{(2)\p
 <p id="eq-14-9" class="equation-anchor">$$\vec b_{\mathrm{head}}
 =\begin{bmatrix}1 & \vec 0^\top\\ \vec 0 & \mathbf R_{\mathrm{scene}}^\top(\phi_z,\phi_y,\phi_x)\end{bmatrix}\vec b_{\mathrm{world}}.\tag{14-9}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig172_ambisonic_head_tracking_rt.png"><img alt="Figure 172: World-locked Ambisonic head tracking showing why the inverse rotation matrix R^T is required" src="../figures_en/fig172_ambisonic_head_tracking_rt.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<h5>Higher-Order Block-Sparse Wigner-D Rotation (ZYZ Euler / Quaternion) and OLA Click Smoothing</h5>
+<p>For higher-order Ambisonics ($N_{\mathrm{sh}}\ge 2$), 3D rotation leaves each spherical-harmonic order invariant. The full rotation operator $\mathbf T_{\mathrm{SH}}(\mathbf q)\in\mathbb{R}^{(N_{\mathrm{sh}}+1)^2\times(N_{\mathrm{sh}}+1)^2}$ is strictly <strong>block-diagonal sparse</strong>: each order-$n$ block $\mathbf D^{(n)}\in\mathbb{R}^{(2n+1)\times(2n+1)}$ mixes only channels within order $n$. To accelerate real-time updates, renderers convert the head-tracker unit quaternion $\mathbf q$ into <strong>$Z$-$Y$-$Z$ Euler angles $(\alpha,\beta,\gamma)$</strong> and factor every block into three sparse steps:</p>
+<p>$$\mathbf D^{(n)}(\alpha,\beta,\gamma)
+=\mathbf D_z^{(n)}(\alpha)\,\mathbf D_y^{(n)}(\beta)\,\mathbf D_z^{(n)}(\gamma),\qquad n=1,\ldots,N_{\mathrm{sh}}.$$</p>
+<p>Each $z$-axis matrix $\mathbf D_z^{(n)}(\alpha)$ performs independent $2\times 2$ planar rotations between paired indices $(m,-m)$ using only $\cos(m\alpha)$ and $\sin(m\alpha)$ ($O(n)$ multiply-adds per order), while $\mathbf D_y^{(n)}(\beta)$ follows Ivanic–Ruedenberg recurrence or a fixed $90^\circ$ axis swap around $z$-rotation. Block-sparse factorization lowers complexity from dense $O(N_{\mathrm{sh}}^4)$ to <strong>$O(N_{\mathrm{sh}}^3)$</strong>, cutting multiplications by more than 60% at third order (16 channels).</p>
+<p><strong>OLA Matrix Crossfading Against Zipper Noise.</strong> Head-tracker IMU rates ($50\text{--}200\,\mathrm{Hz}$) rarely align with audio block boundaries ($128\text{--}256$ samples). Hard-switching $\mathbf T_{\mathrm{SH}}(\mathbf q_{\ell-1})\to\mathbf T_{\mathrm{SH}}(\mathbf q_\ell)$ between blocks injects high-frequency steps audible as clicks or granular zipper noise during brisk head turns. Robust renderers combine quaternion SLERP at each frame midpoint with half-sine or Hann overlap-add (OLA) crossfading between consecutive rotated blocks, keeping 48 kHz head tracking click-free.</p>
 <p><strong>Motion-to-Sound Latency Limits and Prediction Overshoot.</strong> Even with the right matrix sign, accumulated IMU, BLE, and audio-buffer lag $\tau_{\mathrm{lag}}$ causes images to smear during quick head turns. At a brisk yaw speed $\dot\theta_{\mathrm{yaw}}=180^\circ/\mathrm{s}$, dynamic angular lag equals $\Delta\theta = \dot\theta_{\mathrm{yaw}}\tau_{\mathrm{lag}}$:</p>
 <ul>
 <li><strong>Low-latency link ($\tau_{\mathrm{lag}} = 20\,\mathrm{ms}$)</strong>: Lag is only <strong>$3.6^\circ$</strong>, near the dynamic localization threshold, keeping images rock-steady.</li>
@@ -697,8 +806,34 @@ E&=\frac{|p|^2}{4\rho_0 c^2}+\frac{\rho_0\|\vec v_{\mathrm{p}}\|_2^2}{4}.
 \end{aligned}\tag{14-11}$$</p>
 <p>The source direction estimate is $\hat{\vec n}_{\mathrm{DOA}}=-\mathbb{E}[\vec I_a]/\|\mathbb{E}[\vec I_a]\|_2$, and dimensionless <strong>diffuseness $\psi$</strong> (bounded in $[0,1]$ since $cE-\|\vec I_a\|_2\ge\frac{1}{4}(|p|/\sqrt{\rho_0 c}-\sqrt{\rho_0 c}\,\|\vec v_{\mathrm{p}}\|_2)^2\ge 0$) is:</p>
 <p id="eq-14-12" class="equation-anchor">$$\psi = 1-\frac{\|\mathbb{E}[\vec I_a]\|_2}{c\,\mathbb{E}[E]}\in[0,1].\tag{14-12}$$</p>
-<p>A single traveling plane wave yields $\psi=0$, whereas a standing wave or isotropic diffuse field yields $\psi=1$. For direct sound plus uncorrelated diffuse sound, $\psi=1/(1+\mathrm{DDR}_{\mathrm{lin}})$. DirAC splits energy into direct $(1-\psi)E$ and decorrelated diffuse $\psi E$ streams—powering 5G <strong>3GPP TS 26.253 IVAS MASA</strong> and 6DoF <strong>MPEG-I</strong> standards. Watch the <strong>multi-source failure mode</strong>: one vector $\vec I_a$ blends two orthogonal equal waves into a phantom $45^\circ$ direction ($\psi=1-1/\sqrt{2}\approx 0.293$ at $\Delta\phi=90^\circ$), and two opposing waves cancel into $\psi=1$ pure reverberation (see Fig. 76 and <a href="#e14-05">E14-05</a>).</p>
+<p>A single traveling plane wave yields $\psi=0$, whereas a standing wave or isotropic diffuse field yields $\psi=1$. For direct sound plus uncorrelated diffuse sound, $\psi=1/(1+\mathrm{DDR}_{\mathrm{lin}})$. Higher-order spherical arrays ($N_{\mathrm{sh}}\ge 2$) extend this via <strong>COMEDIE</strong> covariance-eigenvalue diffuseness estimation (Epain and Jin 2016). Watch the <strong>multi-source failure mode</strong>: one vector $\vec I_a$ blends two orthogonal equal waves into a phantom $45^\circ$ direction ($\psi=1-1/\sqrt{2}\approx 0.293$ at $\Delta\phi=90^\circ$), and two opposing waves cancel into $\psi=1$ pure reverberation (see Fig. 76 and <a href="#e14-05">E14-05</a>).</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig76_foa_intensity_diffuseness.png"><img alt="Figure 76: FOA intensity analysis showing two-wave interference, diffuseness mapping, and open-sphere modal limits" src="../figures_en/fig76_foa_intensity_diffuseness.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<h5>DirAC Direct/Diffuse Synthesis and International Codecs: 3GPP IVAS MASA, MPEG-H 3D, and MPEG-I</h5>
+<p>Once direction $\hat{\vec n}_{\mathrm{DOA}}[k,\ell]$ and diffuseness $\psi[k,\ell]$ are extracted, DirAC avoids rendering low-resolution raw FOA directly. Instead, it splits the omnidirectional stream into an energy-conserving <strong>direct stream</strong> and a <strong>decorrelated diffuse stream</strong>:</p>
+<pre><code class="language-text">FOA [W,X,Y,Z] -&gt; [STFT/CLDFB] -+-&gt; Intensity -&gt; DOA (th,ph) + Diffuseness
+                               |
+  +----------------------------+---------------------------------------+
+  | 1. Direct:  X_dir = sqrt(1-psi)*W -&gt; VBAP / HRTF spatial panning   |
+  | 2. Diffuse: X_dif = sqrt(psi)*W   -&gt; Allpass / Velvet decorrelator |
+  +------------------------+------------------------+------------------+
+                           v                        v
+                    [Spatial Mix &amp; Smooth] -&gt; [Synth FB] -&gt; Output
+</code></pre>
+<p>This parametric model underpins <strong>MASA (Metadata-Assisted Spatial Audio)</strong> inside the 5G voice and audio standard <strong>3GPP IVAS (TS 26.253 / TS 26.254 / Rel-19 TS 26.249)</strong>. Rather than transmitting bandwidth-heavy HOA channels, MASA sends 1–2 backward-compatible mono or stereo transport channels alongside compact spatial metadata across <strong>13.2–512 kbps</strong>:</p>
+<ol>
+<li><strong>Exact time–frequency grid</strong>: At $f_s=48\,\mathrm{kHz}$ with <strong>$20\,\mathrm{ms}$ frames (960 samples)</strong>, a <strong>60-bin CLDFB (Complex Low-Delay Filter Bank)</strong> produces 16 time slots by 60 complex bands ($1.25\,\mathrm{ms}$ slot, $400\,\mathrm{Hz}$ bin). Parameters aggregate into <strong>24 non-uniform MASA bands by 4 subframes ($5\,\mathrm{ms}$ each)</strong>: Bands 0–19 keep $400\,\mathrm{Hz}$ spacing across $0\text{--}8\,\mathrm{kHz}$, while Bands 20–23 widen to $2000/2000/4000/8000\,\mathrm{Hz}$ across $8\text{--}24\,\mathrm{kHz}$.</li>
+<li><strong>Physical metadata fields</strong>: Each band–subframe block carries 1–2 spherically quantized directions $(\theta,\phi)$, direct and diffuse energy ratios $r_{\mathrm{dir}}\in[0,1]$ and $r_{\mathrm{diff}}=1-r_{\mathrm{dir}}$, plus <strong>spread coherence</strong> and <strong>surround coherence</strong> to separate point sources, wide instruments, and isotropic ambience.</li>
+<li><strong>Four binaural renderers and Rel-19 Split Rendering</strong>: TS 26.254 dispatches four engines by input format—<strong>Parametric Binaural</strong> (lowest compute for MASA and low-rate SBA via closed-form CLDFB covariance mixing), <strong>FastConv</strong> (block frequency convolution for mid/high-rate HOA), <strong>Crend</strong> (full-length BRIR externalization), and <strong>TD Object Renderer</strong> (time-domain B-spline fractional-ITD rendering for moving objects without block zipper artifacts). <strong>Rel-19 TS 26.249 Split Rendering</strong> offloads heavy pre-rendering to a phone or edge node and ships pose-correction metadata to glasses or earbuds for sub-millisecond local IMU refinement.</li>
+</ol>
+<p>For broadcast, streaming, and 6DoF XR, ISO/IEC standardizes <strong>MPEG-H 3D Audio (ISO/IEC 23008-3)</strong>—combining channels, objects, and HOA scenes with listener-side dialogue control—and <strong>MPEG-I Immersive Audio (ISO/IEC 23090-4)</strong>, which adds 6DoF geometric acoustics:</p>
+<pre><code class="language-text">[Streams: Ch / Objects / HOA / MASA] + [6DoF Pose (x,y,z,q) &amp; 3D Scene]
+  |
+  v 1. Core Decode &amp; Metadata Parse (IVAS 26.253/254 | MPEG-H | MPEG-I)
+  v 2. Geometric Physics (Distance / Doppler / Occlusion / Diffraction)
+  v 3. Head-Tracked Counter-Rotation R^T + OLA + HRTF / BSM-iMagLS
+  v 4. Externalized Binaural [L, R] (or Rel-19 Split Rendering)
+</code></pre>
+<p>Two protocol limits matter in practice. First, MASA tracks at most two dominant directions per time–frequency tile, so three or more equal-energy simultaneous sources collapse toward an energy centroid. Second, realistic AR room matching in MPEG-I 6DoF depends on accurate on-device estimation of the physical room's early reflections and $T_{60}$.</p>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bb3ecd4d55" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2b2a628b9c" data-track-tier="2">HOA Loudspeaker Decoding and Gerzon's $\max\text{-}r_E$ Energy Vector <code>[★★ Advanced]</code></h3>
 <p>For simultaneous multi-source playback, loudspeaker domes use fixed linear decoders: SAD or MMD for regular layouts, and energy-preserving EPAD ($\propto\mathbf U\mathbf V^\top$) or AllRAD (VBAP-mapped; Zotter and Frank 2012) for irregular theaters. Above $\approx 700\,\mathrm{Hz}$, speakers add incoherently in power, governed by <strong>Gerzon's energy vector $\vec r_E$</strong>. On a centrally symmetric $D$-dimensional spherical $3$-design with first-order gains $d_\ell(\vec n_s)=\frac{1}{L}(1+D g_1\vec u_\ell^\top\vec n_s)$, the energy vector and optimal $\max\text{-}r_E$ weight have exact closed forms (see <a href="#e14-14">E14-14</a>):</p>
 <p id="eq-14-13" class="equation-anchor">$$\begin{aligned}
@@ -721,6 +856,7 @@ g_1^\star&=\arg\max_{g_1\ge 0}\|\vec r_E\|_2=\frac{1}{\sqrt{D}}
 - <strong>Stage 2 (Dry HRTF / target-ITD only)</strong>: Direction appears, yet sound remains dry and head-bound.
 - <strong>Stage 3 (Static BRIR / preserved ambient cues)</strong>: Room externalization feels natural, yet the room spins with your head.
 - <strong>Stage 4 (Head-tracked $\mathbf R^\top$ + dynamic BRIR)</strong>: The sound field stays world-locked and immersive.</p>
+<p id="audio-real-audio-clinic-v3-3" data-audio-group="real_audio_clinic_v3"><strong>Linked Listening Check (G02, Measured SADIE II KU100 HRIR x Human Speech).</strong> Audition the four measured KU100 clips to hear each duplex component in isolation: <a href="../assets/real_audio_clinic_v3/audio/g02_itd_only.wav">ITD only (0.505 ms)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ITD only (0.505 ms)" src="../assets/real_audio_clinic_v3/audio/g02_itd_only.wav">Use the WAV link above to download.</audio> (<a href="../assets/real_audio_clinic_v3/plots/g02_itd_only.webp">plot</a>) pulls low frequencies right while staying tonally flat; <a href="../assets/real_audio_clinic_v3/audio/g02_ild_only.wav">ILD only (4.43 dB)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ILD only (4.43 dB)" src="../assets/real_audio_clinic_v3/audio/g02_ild_only.wav">Use the WAV link above to download.</audio> (<a href="../assets/real_audio_clinic_v3/plots/g02_ild_only.webp">plot</a>) exposes contralateral high-frequency shadowing; <a href="../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav">consistent ITD+ILD ($60^\circ$ right)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="consistent ITD+ILD ($60^\circ$ right)" src="../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav">Use the WAV link above to download.</audio> (<a href="../assets/real_audio_clinic_v3/plots/g02_synergy_right.webp">plot</a>) locks an externalized image; and <a href="../assets/real_audio_clinic_v3/audio/g02_conflict.wav">ITD/ILD conflict</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ITD/ILD conflict" src="../assets/real_audio_clinic_v3/audio/g02_conflict.wav">Use the WAV link above to download.</audio> (<a href="../assets/real_audio_clinic_v3/plots/g02_conflict.webp">plot</a>) splits the image apart. Standard public <code>SOFA</code> datasets include <strong>SADIE II</strong> (Apache-2.0, KU100 dummy head and human HRIR/BRIR), <strong>HUTUBS</strong> (CC BY 4.0, 96 subjects with 3D head meshes), and <strong>SONICOM</strong> (over 200 human subjects at 48 kHz).</p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ca93d23bb1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f2252cbc66">2. Head-Shadow Cutoff and Complex Binaural Signal Matching (BSM-LS)</h3>
 <p>Modeling an adult head as a rigid sphere of radius <strong>$a \approx 8.75\,\mathrm{cm}$</strong> (matching Fig. 113(b) in §14.9) sets the diffraction-to-shadow boundary $\kappa a = 1$ at $f_{\mathrm{hs}}=c/(2\pi a)\approx 624\,\mathrm{Hz}$. Above $\approx 620\,\mathrm{Hz}$, the contralateral ear enters a $-10\text{--}-20\,\mathrm{dB}$ acoustic shadow. Irregular glasses-mounted arrays therefore fit eardrum pressures directly from measured on-head manifolds (<strong>BSM</strong>).</p>
 <p>Across $Q$ directions $\Omega_1,\ldots,\Omega_Q$, stack the $M$-mic <strong>array manifold matrix $\mathbf A\in\mathbb{C}^{M\times Q}$</strong> (book-wide symbol) and target-ear ($e\in\{\mathrm{L},\mathrm{R}\}$) HRTF vector $\vec p_e\in\mathbb{C}^{Q\times 1}$:</p>
@@ -744,7 +880,7 @@ J_{\mathrm{LS}}(\vec w_e)
 &=\mathbf M_{\mathrm{reg}}^{-1}\mathbf A\mathbf W_\Omega\vec p_e^*.
 \end{aligned}\tag{14-16}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig173_wearable_bsm_phase_collapse.png"><img alt="Figure 173: Wearable BSM high-frequency phase-mismatch amplitude collapse and MagLS circle-projection geometry" src="../figures_en/fig173_wearable_bsm_phase_collapse.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Figure 173 shows why BSM-LS breaks down above $1.5\,\mathrm{kHz}$. In Panel (a), frame mics sit centimeters from the ear canal, so high-frequency phase wraps rapidly with angle. In Panel (b), suppose a target lies at $-1$ in the complex plane while a low-rank array can output only the positive real axis. Matching magnitude at $+1$ incurs squared error $|1-(-1)|^2=4$, so <strong>BSM-LS collapses amplitude to $0$</strong> (error $1$), causing deep high-frequency dips.</p>
+<p>Figure 173 shows why BSM-LS breaks down above $1.5\,\mathrm{kHz}$. In Panel (a), frame mics sit centimeters from the ear canal, so high-frequency phase wraps rapidly with angle. In Panel (b), suppose a target lies at $-1$ in the complex plane while a low-rank array can output only the positive real axis. Matching magnitude at $+1$ incurs squared error $|1-(-1)|^2=4$, so <strong>BSM-LS collapses amplitude to $0$</strong> (error $1$), causing deep $6\text{--}12\,\mathrm{dB}$ high-frequency dips.</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e2ef560f47" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1b8a1742e5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-6">14.6 High-Frequency Magnitude Least Squares (BSM-MagLS) and Phase Projection</h2>
 <p>By duplex hearing theory, human ears above $1.5\text{--}2\,\mathrm{kHz}$ rely mainly on ILD and pinna spectral magnitudes $m_{e,q}=|p_e(\Omega_q)|$ rather than fine absolute phase. <strong>BSM-MagLS</strong> (Schörkhuber et al. 2018; Madmoni et al. 2020/2025) relaxes each fixed target point into a target circle $|z|=m_{e,q}$ (green dashed circle in Fig. 173(b)) by introducing free phases $\vec\phi$:</p>
 <p id="eq-14-17" class="equation-anchor">$$\begin{aligned}
@@ -760,6 +896,7 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 \phi_q^{(t+1)}
 &=\angle\bigl(\vec w_e^{(t+1)H}\vec a(\Omega_q)\bigr),\qquad q=1,\ldots,Q.
 \end{aligned}\tag{14-18}$$</p>
+<p>Monotonicity follows directly from the triangle inequality $\big||z|-m\big|\le |z-m e^{-\mathrm{j}\phi}|$: aligning phase with $\vec w_e^H\vec a_q$ minimizes complex distance for fixed $\vec w_e$, and solving the regularized normal equations achieves the global minimum for fixed $\vec\phi$. To prevent cross-bin phase jumps from causing time-domain FIR pre-ringing, practical designs initialize high frequencies via upward <strong>frequency recursion</strong> ($\phi_q[k]=\angle(\vec w_e^H[k-1]\vec a_q[k])$) before alternating projection.</p>
 <p><strong>Minimal Two-Mic, Three-Direction Example (<a href="#e14-06">E14-06</a>, <a href="#e14-07">E14-07</a>).</strong> Set $\mathbf W_\Omega=\mathbf I_3$ and $\varepsilon=0$ with unit target magnitudes and an inverted $0^\circ$ target phase:</p>
 <p id="eq-14-19" class="equation-anchor">$$\mathbf A
 =\begin{bmatrix}
@@ -768,7 +905,46 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 \end{bmatrix},\qquad
 \vec p_e
 =\begin{bmatrix}1\\-1\\1\end{bmatrix}.\tag{14-19}$$</p>
-<p>BSM-LS yields $\vec w_{\mathrm{LS}}=[0.5,-0.5]^\top$, carving an exact <strong>zero null</strong> at $0^\circ$ (magnitudes $[0.707,\,0,\,0.707]^\top$, mean magnitude error $0.391$). Starting from zero phase, BSM-MagLS reaches $\vec w_{\mathrm{MagLS}}^{(1)}=[1,0]^\top$ in <strong>1 step</strong>, recovering $[1,1,1]^\top$ with zero magnitude error. Production renderers crossfade <strong>low-frequency BSM-LS (preserving ITD)</strong> into <strong>high-frequency BSM-MagLS (saving ILD and pinna notches)</strong> with cross-bin phase alignment to avoid FIR pre-ringing. When inputs are already Ambisonic streams, use SH-domain <strong>HOA-MagLS</strong> (allowing lightweight Wigner-D head tracking); for irregular glasses, use mic-domain <strong>BSM-MagLS</strong>.</p>
+<p>BSM-LS yields $\vec w_{\mathrm{LS}}=[0.5,-0.5]^\top$, carving an exact <strong>zero null</strong> at $0^\circ$ (magnitudes $[0.707,\,0,\,0.707]^\top$, mean magnitude error $0.391$). Starting from zero phase, BSM-MagLS reaches $\vec w_{\mathrm{MagLS}}^{(1)}=[1,0]^\top$ in <strong>1 step</strong>, recovering $[1,1,1]^\top$ with zero magnitude error.</p>
+<h5>BSM-iMagLS (2025) Joint Spectral-Derivative and ILD Optimization with Pseudocode</h5>
+<p>Solving left and right ears independently in standard BSM-MagLS still leaves two perceptual defects. First, at lateral angles ($\theta=90^\circ$) where the contralateral ear sits deep in the head shadow, a $+2\,\mathrm{dB}$ left overshoot paired with a $-3\,\mathrm{dB}$ right undershoot compounds into a <strong>$+5\,\mathrm{dB}$ ILD localization error</strong>. Second, pointwise magnitude fitting can smooth over fine $6\text{--}12\,\mathrm{kHz}$ pinna notches essential for elevation and front–back discrimination.</p>
+<p><strong>BSM-iMagLS</strong> (Berebi et al., <em>IEEE/ACM TASLP</em> 2025, <a href="https://arxiv.org/abs/2501.18227">arXiv:2501.18227</a>) couples $(\vec w_{\mathrm{L}},\vec w_{\mathrm{R}})$ in a single joint objective balancing monaural magnitude, frequency-axis spectral derivative, and explicit binaural ILD error:</p>
+<p>$$\begin{aligned}
+J_{\mathrm{iMagLS}}(\vec w_{\mathrm{L}},\vec w_{\mathrm{R}})
+&=\sum_{e\in\{\mathrm{L},\mathrm{R}\}}\Bigl\|\mathbf W_\Omega^{1/2}\bigl(|\mathbf A^H\vec w_e|-\vec m_e\bigr)\Bigr\|_2^2
++\alpha_{\mathrm{deriv}}\sum_{e\in\{\mathrm{L},\mathrm{R}\}}\Bigl\|\mathbf W_\Omega^{1/2}\bigl(\partial_f|\mathbf A^H\vec w_e|-\partial_f\vec m_e\bigr)\Bigr\|_2^2\\
+&\quad+\alpha_{\mathrm{ILD}}\sum_{q=1}^{Q} w_{\Omega,q}\left|20\log_{10}\frac{|\vec w_{\mathrm{L}}^H\vec a_q|+\delta}{|\vec w_{\mathrm{R}}^H\vec a_q|+\delta}-\mathrm{ILD}_{\mathrm{ref},q}\right|^2
++\varepsilon\bigl(\|\vec w_{\mathrm{L}}\|_2^2+\|\vec w_{\mathrm{R}}\|_2^2\bigr).
+\end{aligned}$$</p>
+<p>The offline design pipeline below exports causal short FIR lookup tables ready for on-device wearable DSPs:</p>
+<pre><code class="language-python">def solve_bsm_imagls(A_all, p_l_all, p_r_all, w_omega, f_cut_idx,
+                     alpha_deriv=0.2, alpha_ild=0.5, reg=1e-3, steps=300):
+    &quot;&quot;&quot;Offline BSM-iMagLS filter design: A_all [F, M, Q], p_l_all/p_r_all [F, Q].&quot;&quot;&quot;
+    # 1. Low-band BSM-LS (ITD) + high-band recursive MagLS smooth init (anti-pre-ringing)
+    w_l, w_r = init_bsm_ls_and_recursive_magls(A_all, p_l_all, p_r_all, w_omega, f_cut_idx, reg)
+    # 2. Joint differentiable optimization across k &gt;= f_cut_idx (Adam / L-BFGS)
+    for _ in range(steps):
+        mag_l = np.abs(np.einsum(&quot;fmq,fm-&gt;fq&quot;, A_all[f_cut_idx:].conj(), w_l[f_cut_idx:]))
+        mag_r = np.abs(np.einsum(&quot;fmq,fm-&gt;fq&quot;, A_all[f_cut_idx:].conj(), w_r[f_cut_idx:]))
+        ref_l, ref_r = np.abs(p_l_all[f_cut_idx:]), np.abs(p_r_all[f_cut_idx:])
+        loss_mag = weighted_mse(mag_l, ref_l, w_omega) + weighted_mse(mag_r, ref_r, w_omega)
+        loss_der = (weighted_mse(np.diff(mag_l, axis=0), np.diff(ref_l, axis=0), w_omega)
+                    + weighted_mse(np.diff(mag_r, axis=0), np.diff(ref_r, axis=0), w_omega))
+        ild_hat = 20.0 * np.log10((mag_l + 1e-6) / (mag_r + 1e-6))
+        ild_ref = 20.0 * np.log10((ref_l + 1e-6) / (ref_r + 1e-6))
+        loss_ild = weighted_mse(ild_hat, ild_ref, w_omega)
+        loss = loss_mag + alpha_deriv * loss_der + alpha_ild * loss_ild + reg * l2_norm(w_l, w_r)
+        w_l, w_r = complex_optimizer_step(w_l, w_r, loss)
+    # 3. Export phase-smoothed causal short FIR filter banks for wearable DSP lookup
+    return freq_to_causal_fir(w_l), freq_to_causal_fir(w_r)
+</code></pre>
+<p>Production renderers splice low-frequency BSM-LS (ITD) with high-frequency BSM-MagLS/iMagLS (pinna spectrum and ILD). When inputs are already Ambisonic streams, use SH-domain <strong>HOA-MagLS</strong> for lightweight Wigner-D tracking; for irregular glasses, use mic-domain <strong>BSM-iMagLS</strong>. Keep $\alpha_{\mathrm{ILD}}$ balanced, as over-weighting ILD degrades monaural timbral flatness.</p>
+<h5>Neural Binaural Rendering and HRTF Personalization: WarpNet, Perceptual Latents, and SPARO (2021–2026)</h5>
+<p>Neural spatial rendering advances along two complementary fronts to tackle 6DoF dynamics and listener-specific ear geometry:</p>
+<ol>
+<li><strong>End-to-end time-domain neural binaural synthesis (WarpNet; Richard et al., ICLR 2021 Oral)</strong>: Direct waveform $\ell_2$ regression penalizes tiny phase shifts heavily and induces high-frequency roll-off. WarpNet introduces differentiable <strong>Neural Time Warping</strong> to factor out geometric propagation delay, ITD, and Doppler shifts explicitly, letting a 3-block, 10-layer causal dilated convolutional stack (conditioned on 7-D 3D pose) learn fine pinna notches and early reflections with explicit phase loss for real-time 48 kHz synthesis. Its weights remain tied to the captured head geometry, motivating personalized HRTF models.</li>
+<li><strong>Neural-operator HRTF upsampling and perceptual latents (SPARO &amp; MMDS, 2025–2026)</strong>: Implicit neural fields (such as RANF) re-run an MLP per queried direction, creating bottlenecks under rapid head tracking. <strong>SPARO</strong> (Krishnan et al., 2026, <a href="https://arxiv.org/abs/2610.20400">arXiv:2610.20400</a>) projects sparse measured directions onto compact spherical latent modes via cross-attention, applies global spherical self-attention, and decodes dense all-direction HRTFs in one parallel pass under joint LSD and ILD loss. On SONICOM and HUTUBS, SPARO runs <strong><code>15x</code>–<code>373x</code> faster</strong> than RANF while lowering both LSD and ILD errors. In parallel, Zhang et al. (WASPAA 2025, <a href="https://arxiv.org/abs/2507.02815">arXiv:2507.02815</a>) align latent HRTF spaces via metric multidimensional scaling (MMDS) to match human localization distances rather than raw log-spectral MSE. When sparse inputs omit rear or high-elevation points, extrapolated $>8\,\mathrm{kHz}$ pinna notches still rely on population priors and can allow occasional front–back confusions.</li>
+</ol>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-82e576bd7f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1772a2308a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e70b9483ab" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bfe748c5ee" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e916756eb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09786a7d33" class="anchor-alias" aria-hidden="true"></span><span id="e16-10" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-7">14.7 Binaural Spatial Collapse, Reference Mixing, and BLCMV / BMWF-IC</h2>
 <p>In binaural hearing aids and earbuds with reference mics $r_{\mathrm{L}},r_{\mathrm{R}}$, enforcing distortionless target response produces <strong>Binaural MVDR (BMVDR)</strong> filters whose left and right weights are strictly collinear ($\vec w_{\mathrm{R}}=\eta\vec w_{\mathrm{L}}$):</p>
 <p id="eq-14-20" class="equation-anchor">$$\vec w_{e,\mathrm{BMVDR}}
@@ -791,13 +967,38 @@ r_{\mathrm{LR}}(\beta)=\tilde{\vec w}_{\mathrm{L}}^H(\beta)\,\mathbf R_{nn}\,\ti
 \mathrm{IC}_{\mathrm{out}}(\beta)&=\frac{|r_{\mathrm{LR}}(\beta)|}{\sqrt{\sigma_{\mathrm{L},\mathrm{out}}^2(\beta)\,\sigma_{\mathrm{R},\mathrm{out}}^2(\beta)}}.
 \end{aligned}\tag{14-22}$$</p>
 <ol start="2">
-<li><strong>BLCMV (Binaural Linearly Constrained Minimum Variance)</strong>: Best suited for a few localized <strong>point interferers</strong> (such as a loud neighbor). Add scaled directional constraints $\vec w_e^H\vec b_i=\eta_i b_{i,r_e}$ ($0\lt \eta_i\lt 1$) alongside target unity $\vec w_e^H\vec a=a_{r_e}$. Each interferer is attenuated while <strong>keeping its true outside bearing</strong>, at the cost of one spatial degree of freedom per locked source.</li>
-<li><strong>BMWF-IC (Interaural-Coherence-Preserving Binaural MWF; Marquardt et al. 2015/2018)</strong>: Tailored to <strong>diffuse ambient noise</strong>. Augment the multichannel Wiener objective directly with a coherence penalty $\lambda_{\mathrm{IC}}|\mathrm{IC}_{\mathrm{out}}-\mathrm{IC}_{\mathrm{in}}|^2$ (or partial noise estimation with spectral postfiltering), preserving frequency-dependent spatial width with less unfiltered noise bleed than a fixed scalar $\beta$.</li>
+<li><strong>BLCMV (Binaural Linearly Constrained Minimum Variance)</strong>: Best suited for localized <strong>point interferers</strong> (such as a loud neighbor). Add scaled directional constraints alongside target unity so each interferer is attenuated while keeping its outside bearing, at the cost of one spatial degree of freedom per locked source.</li>
+<li><strong>BMWF-IC (Interaural-Coherence-Preserving Binaural MWF; Marquardt et al. 2015/2018)</strong>: Tailored to <strong>diffuse ambient noise</strong>, augmenting the multichannel Wiener objective with an explicit coherence deviation penalty (or partial noise estimation with spectral postfiltering).</li>
 </ol>
+<h5>Rigorous Proof of BMVDR Rank-1 Collapse, Closed-Form BLCMV Derivation, and BMWF-IC / Neural Cue Preservation</h5>
+<p>Let the $M$-mic binaural array normalize target RTF to left reference $r_{\mathrm{L}}$ as $\vec a_{\mathrm{L}}=\vec a/a_{r_{\mathrm{L}}}$, with target interaural transfer function $\mathrm{ITF}_{\mathrm{tar}}\triangleq a_{r_{\mathrm{R}}}/a_{r_{\mathrm{L}}}$. By Eq. (14-20), the $M\times 2$ binaural filter matrix factors as $\mathbf W_{\mathrm{BMVDR}}=\vec w_{\mathrm{L},\mathrm{BMVDR}}\,[1,\;\mathrm{ITF}_{\mathrm{tar}}^*]$, which has rank $1$. For any positive-definite noise covariance $\mathbf R_{nn}$, the $2\times 2$ output residual noise matrix collapses to:</p>
+<p>$$\mathbf R_{v,\mathrm{out}}
+=\mathbf W_{\mathrm{BMVDR}}^H\mathbf R_{nn}\mathbf W_{\mathrm{BMVDR}}
+=\bigl(\vec w_{\mathrm{L}}^H\mathbf R_{nn}\vec w_{\mathrm{L}}\bigr)
+\begin{bmatrix}1 & \mathrm{ITF}_{\mathrm{tar}}^*\\ \mathrm{ITF}_{\mathrm{tar}} & |\mathrm{ITF}_{\mathrm{tar}}|^2\end{bmatrix}
+\implies \mathrm{IC}_{\mathrm{out}}=\frac{\mathrm{ITF}_{\mathrm{tar}}^*}{|\mathrm{ITF}_{\mathrm{tar}}|}.$$</p>
+<p>Hence $|\mathrm{IC}_{\mathrm{out}}|\equiv 1$ holds unconditionally, forcing all ambient noise onto the target's bearing and stripping away street-crossing awareness and binaural unmasking.</p>
+<p><strong>Closed-Form BLCMV Lagrangian Derivation.</strong> Suppose $K$ directional interferers have left-normalized RTFs $\vec b_1,\ldots,\vec b_K$ and true interaural transfer functions $\mathrm{ITF}_i$. Stack $\mathbf C=[\vec a_{\mathrm{L}},\vec b_1,\ldots,\vec b_K]\in\mathbb{C}^{M\times(K+1)}$ and enforce distortionless target cues plus scaled interferer preservation ($\vec w_{\mathrm{R}}^H\vec a_{\mathrm{L}}=\mathrm{ITF}_{\mathrm{tar}}$ and $\vec w_{\mathrm{R}}^H\vec b_i=\eta_i\mathrm{ITF}_i$ with $0\lt \eta_i\lt 1$; taking conjugate transposes conjugates every $\mathrm{ITF}$ entry in the right-ear column):</p>
+<p>$$\min_{\mathbf W\in\mathbb{C}^{M\times 2}}\ \operatorname{tr}\!\bigl(\mathbf W^H\mathbf R_{nn}\mathbf W\bigr)
+\qquad\text{s.t.}\qquad
+\mathbf C^H\mathbf W=\mathbf F
+=\begin{bmatrix}
+1 & \mathrm{ITF}_{\mathrm{tar}}^*\\
+\eta_1 & \eta_1\mathrm{ITF}_1^*\\
+\vdots & \vdots\\
+\eta_K & \eta_K\mathrm{ITF}_K^*
+\end{bmatrix}.$$</p>
+<p>Form the Lagrangian $\mathcal L(\mathbf W,\mathbf\Lambda)=\operatorname{tr}(\mathbf W^H\mathbf R_{nn}\mathbf W)-\operatorname{tr}(\mathbf\Lambda^H(\mathbf C^H\mathbf W-\mathbf F))-\operatorname{tr}((\mathbf W^H\mathbf C-\mathbf F^H)\mathbf\Lambda)$ with multiplier matrix $\mathbf\Lambda\in\mathbb{C}^{(K+1)\times 2}$. Setting the Wirtinger gradient $\nabla_{\mathbf W^*}\mathcal L=\mathbf R_{nn}\mathbf W-\mathbf C\mathbf\Lambda=\mathbf 0$ yields $\mathbf W=\mathbf R_{nn}^{-1}\mathbf C\mathbf\Lambda$; substituting into $\mathbf C^H\mathbf W=\mathbf F$ gives the exact <strong>BLCMV closed form</strong>:</p>
+<p>$$\mathbf W_{\mathrm{BLCMV}}=\mathbf R_{nn}^{-1}\mathbf C\bigl(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C\bigr)^{-1}\mathbf F.$$</p>
+<p>Two verification checks confirm numerical and physical fidelity. First, at $K=0$ ($\mathbf C=\vec a_{\mathrm{L}}$, $\mathbf F=[1,\mathrm{ITF}_{\mathrm{tar}}^*]$), BLCMV reduces strictly to Eq. (14-20) with output target cue $(\vec w_{\mathrm{R}}^H\vec a_{\mathrm{L}})/(\vec w_{\mathrm{L}}^H\vec a_{\mathrm{L}})=(\mathrm{ITF}_{\mathrm{tar}}^*)^*=\mathrm{ITF}_{\mathrm{tar}}$ (zero ITD sign flip). Second, double-precision evaluation achieves machine-precision constraint residual $\|\mathbf C^H\mathbf W_{\mathrm{BLCMV}}-\mathbf F\|_F$ at <strong><code>7.85e-17</code></strong>. Respect the degree-of-freedom boundary <strong>$M\ge K+2$</strong>: a 4-mic binaural hearing aid preserves at most one target and two directional interferers; near $K+1\approx M$ or under heavy reverberation ($T_{60}>0.6\,\mathrm{s}$), add diagonal loading or combine with BMWF-IC.</p>
+<p><strong>BMWF-IC and Neural Binaural Cue Preservation.</strong> For diffuse background fields without discrete interferer bearings, BMWF-IC adds an explicit interaural coherence penalty to the multichannel Wiener cost:</p>
+<p>$$\min_{\vec w_{\mathrm{L}},\vec w_{\mathrm{R}}}\ \mathcal J_{\mathrm{BMWF}}(\vec w_{\mathrm{L}},\vec w_{\mathrm{R}})
++\mu_{\mathrm{IC}}\left|\frac{\vec w_{\mathrm{L}}^H\mathbf R_{nn}\vec w_{\mathrm{R}}}{\sqrt{(\vec w_{\mathrm{L}}^H\mathbf R_{nn}\vec w_{\mathrm{L}})(\vec w_{\mathrm{R}}^H\mathbf R_{nn}\vec w_{\mathrm{R}})}}-\mathrm{IC}_{\mathrm{in}}\right|^2.$$</p>
+<p>In causal neural binaural enhancement (such as Clarity 5 ms hearing-aid and CHiME-9 ECHI 20 ms glasses pipelines), optimizing left and right SI-SDR independently also distorts natural spatial cues. Modern neural binaural front-ends therefore pair weight-shared dual-ear heads with explicit spatial cue losses $\lambda_{\mathrm{ILD}}\mathcal L_{\mathrm{ILD}}+\lambda_{\mathrm{IPD}}\mathcal L_{\mathrm{IPD}}$, maintaining accurate bearings within $5\text{--}20\,\mathrm{ms}$ causal latency budgets.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig174_binaural_mvdr_collapse_beta.png"><img alt="Figure 174: Binaural MVDR spatial collapse and the envelopment versus noise-reduction trade-off of reference mixing beta" src="../figures_en/fig174_binaural_mvdr_collapse_beta.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 174 pinpoints a practical sweet spot: on a 4-mic $1.2\,\mathrm{kHz}$ setup, <strong>$\beta=0.25$</strong> drops output coherence to $0.74$—returning background ambience outside the head—for only $-0.82\,\mathrm{dB}$ in monaural SNR gain. In the symmetric 2-mic model ($\gamma_{\mathrm{in}}=0.2$; <a href="#e14-08">E14-08</a>), closed-form coherence obeys $\mathrm{IC}_{\mathrm{out}}(\beta)=\frac{3-2\beta^2}{3+2\beta^2}$, lowering $\mathrm{IC}$ to $0.714$ at $\beta=0.5$ while retaining $+1.55\,\mathrm{dB}$ SNR gain.</p>
-<p><strong>Real-Voice Binaural Listening Clinic (G11 Group 1, Headphones Required):</strong></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Stereo Clip / Processing)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic"><table>
+<p><strong>Controlled Real-Voice Binaural Mechanism Check (Headphones Required):</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Stereo Clip / Processing)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
 <th scope="col">Stereo Clip</th>
@@ -841,7 +1042,7 @@ for beta in (0.0, 0.25, 0.5):                                   # beta=0.5: IC 1
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig77_bsm_ls_vs_magls.png"><img alt="Figure 77: High-frequency BSM-LS versus BSM-MagLS matching and binaural diffuse-noise coherence preservation" src="../figures_en/fig77_bsm_ls_vs_magls.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 77 summarizes §§14.5–14.7 across four checks. Panel (a) shows MagLS filling Eq. (14-19)'s $0^\circ$ null in one step. Panel (b) shows BSM-LS dipping $>12\,\mathrm{dB}$ in the head shadow on a $4\,\mathrm{kHz}$ 4-mic ring while MagLS hugs the target. Panel (c) confirms monotonic MagLS descent, and Panel (d) plots the smooth $\mathrm{IC}_{\mathrm{out}}(\beta)$ versus monaural SNR trade-off.</p>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-8">14.8 Turbulent Wind-Noise Physics on Compact Wearable Arrays</h2>
-<p>Outdoor wind noise does not travel at $c=343\,\mathrm{m/s}$. It consists of <strong>local turbulent pseudo-pressure eddies</strong> shedding off the pinna and drifting slowly at $U_c\approx 2\text{--}5\,\mathrm{m/s}$ (a bullet train versus a stroll). By <strong>Corcos (1964)</strong>, wind coherence across mic spacing $d$ decays exponentially with convective wavenumber—opposite to the acoustic diffuse $\operatorname{sinc}$ kernel (<a href="#e14-09">E14-09</a>):</p>
+<p>Outdoor wind noise does not travel at $c=343\,\mathrm{m/s}$. It consists of <strong>local turbulent pseudo-pressure eddies</strong> shedding off the pinna and drifting slowly at $U_c\approx 2\text{--}5\,\mathrm{m/s}$. By <strong>Corcos (1964)</strong>, wind coherence across mic spacing $d$ decays exponentially with convective wavenumber—opposite to the acoustic diffuse $\operatorname{sinc}$ kernel (<a href="#e14-09">E14-09</a>):</p>
 <p id="eq-14-23" class="equation-anchor">$$\begin{aligned}
 \gamma_{\mathrm{wind}}(f)
 &=\exp\!\left(-\alpha_{\mathrm{long}}\frac{2\pi f d}{U_c}\right),\\
@@ -849,7 +1050,21 @@ for beta in (0.0, 0.25, 0.5):                                   # beta=0.5: IC 1
 &=\operatorname{sinc}\!\left(\frac{2fd}{c}\right)
 =\frac{\sin(2\pi fd/c)}{2\pi fd/c}.
 \end{aligned}\tag{14-23}$$</p>
-<p>For earbud spacing $d=1.5\,\mathrm{cm}$, $U_c=3\,\mathrm{m/s}$, and $\alpha_{\mathrm{long}}=0.14$, acoustic coherence at $250\,\mathrm{Hz}$ stays at $0.999$, while wind coherence drops to $0.333$ and plunges to $0.012$ by $1\,\mathrm{kHz}$. Consequently, a compact differential beamformer cancels $86\%$ of own-voice speech at $250\,\mathrm{Hz}$; restoring speech with $+17.3\,\mathrm{dB}$ of low-frequency EQ amplifies uncorrelated wind noise by over <strong>$+20.3\,\mathrm{dB}$</strong>! Mechanical foam windscreens help by shifting the Strouhal frequency ($f_{\mathrm{St}}=\mathrm{St}\,U/D$) and averaging eddies spatially. In addition, TWS earbuds run low-frequency coherence wind detectors. When wind strikes, heavy diagonal loading reverts outer beamforming to delay-and-sum while handing low frequencies to the in-ear sensor.</p>
+<p>For earbud spacing $d=1.5\,\mathrm{cm}$, $U_c=3\,\mathrm{m/s}$, and $\alpha_{\mathrm{long}}=0.14$, acoustic coherence at $250\,\mathrm{Hz}$ stays at $0.999$, while wind coherence drops to $0.333$ and plunges to $0.012$ by $1\,\mathrm{kHz}$. Consequently, a compact differential beamformer cancels $86\%$ of own-voice speech at $250\,\mathrm{Hz}$; restoring speech with $+17.3\,\mathrm{dB}$ of low-frequency EQ amplifies uncorrelated wind noise by over <strong>$+20.3\,\mathrm{dB}$</strong>.</p>
+<h5>Full Corcos Streamwise/Cross-Stream Decay, Low-Frequency Coherence Detector, and Fallback State Machine</h5>
+<p>On 2D glasses or earbud housings with streamwise separation $\Delta x$ and cross-stream separation $\Delta y$, the full complex Corcos spatial coherence includes <strong>streamwise decay</strong>, <strong>steeper lateral decay</strong> ($\alpha_{\mathrm{lat}}\approx 0.7\text{--}1.2 \gg \alpha_{\mathrm{long}}\approx 0.10\text{--}0.16$), and convective phase lag:</p>
+<p>$$\Gamma_{\mathrm{wind}}(f,\Delta x,\Delta y)
+=\exp\!\left(-\alpha_{\mathrm{long}}\frac{2\pi f|\Delta x|}{U_c}
+-\alpha_{\mathrm{lat}}\frac{2\pi f|\Delta y|}{U_c}\right)
+\exp\!\left(-\mathrm{j}\frac{2\pi f\Delta x}{U_c}\right).$$</p>
+<p>This physics yields a reliable <strong>blind low-frequency coherence wind detector</strong>. Between $100\text{--}500\,\mathrm{Hz}$, acoustic wavelengths exceed $0.68\,\mathrm{m}$ so cross-mic magnitude-squared coherence $\overline{\mathrm{MSC}}_{\mathrm{low}}$ stays near $1$; once turbulent wind strikes, $\overline{\mathrm{MSC}}_{\mathrm{low}}$ drops below $0.4$ while low-band power surges and windward/leeward mic levels diverge. Wearable front-ends pair windscreen meshes (shifting Strouhal shedding $f_{\mathrm{St}}=\mathrm{St}\,U/D$) with a three-state graceful fallback machine:</p>
+<pre><code class="language-text">[Dual-Outer 100-500 Hz Monitor: MSC_low + LF Power Ratio + Level Diff]
+  |
+  +-- MSC_low &gt;= 0.75 (Calm)  -&gt; State 0: Full diff / adaptive beam
+  +-- 0.35 &lt;= MSC_low &lt; 0.75  -&gt; State 1: Heavy loading -&gt; DSB fallback
+  +-- MSC_low &lt; 0.35 (Strong) -&gt; State 2: Freeze diff; leeward / bone
+                                          (150-300 ms hysteresis guard)
+</code></pre>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-75904574c2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-569246093d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-de5ef8407e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ea45bd472f" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-11eef6c952" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-9">14.9 Cross-Modal Fusion of Outer Air Mics with In-Ear and Bone-Conduction Sensors</h2>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig113_wearable_own_voice_anatomy.png"><img alt="Figure 113: Wearable micro-array acoustic anatomy and cross-modal own-voice propagation paths" src="../figures_en/fig113_wearable_own_voice_anatomy.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 113 contrasts two complementary wearable paths. In Panel (a), outer air mics capture crisp broadband consonants yet suffer Corcos wind. Sealed in-ear mics and bone-conduction VPUs block wind and gain <strong>ear-canal occlusion boost</strong> ($|H_{\mathrm{occ}}|>1$) across $100\text{--}800\,\mathrm{Hz}$, yet roll off above $2\,\mathrm{kHz}$ ($|H_{\mathrm{occ}}|\ll 1$). In Panel (b), an adult head of radius <strong>$a\approx 8.75\,\mathrm{cm}$</strong> creates high-frequency shadowing (ILD) and diffraction delay (ITD), requiring on-head manifold BSM for 4-mic glasses.</p>
@@ -867,36 +1082,91 @@ for beta in (0.0, 0.25, 0.5):                                   # beta=0.5: IC 1
 \gamma_{\mathrm{out}}&=\phi_s\bigl(\vec c^H\mathbf R_{nn}^{-1}\vec c\bigr),\qquad
 \vec g_{\mathrm{MMSE}}=\frac{\gamma_{\mathrm{out}}}{1+\gamma_{\mathrm{out}}}\vec g_{\mathrm{MVDR}}.
 \end{aligned}\tag{14-25}$$</p>
-<p>Under diagonal noise, output SINR equals the sum of both channels' SNRs (Maximum Ratio Combining, MRC). With $\phi_s=1$, under $250\,\mathrm{Hz}$ heavy wind ($H_{\mathrm{occ}}=2.0$, $\sigma_{\mathrm{air}}^2=4.0$, $\sigma_{\mathrm{in}}^2=0.04$), fusion suppresses the outer mic to weight $1/401$ and lifts SINR to <strong>$+20.01\,\mathrm{dB}$</strong>. At $4\,\mathrm{kHz}$ ($H_{\mathrm{occ}}=0.1$, $\sigma_{\mathrm{air}}^2=0.05$, $\sigma_{\mathrm{in}}^2=0.04$), the outer mic carries $80/81\approx 98.8\%$ of target gain and holds <strong>$+13.06\,\mathrm{dB}$</strong> SINR. This completely avoids the $+20\,\mathrm{dB}$ noise blowup of naive single-in-ear inverse EQ. Under extreme wind, on-device neural bandwidth extension (such as EBEN or TRAMBA) can reconstruct missing sibilants.</p>
+<p>Under diagonal noise, output SINR equals the sum of both channels' SNRs (Maximum Ratio Combining, MRC). With $\phi_s=1$, under $250\,\mathrm{Hz}$ heavy wind ($H_{\mathrm{occ}}=2.0$, $\sigma_{\mathrm{air}}^2=4.0$, $\sigma_{\mathrm{in}}^2=0.04$), fusion suppresses the outer mic to weight $1/401$ and lifts SINR to <strong>$+20.01\,\mathrm{dB}$</strong>. At $4\,\mathrm{kHz}$ ($H_{\mathrm{occ}}=0.1$, $\sigma_{\mathrm{air}}^2=0.05$, $\sigma_{\mathrm{in}}^2=0.04$), the outer mic carries $80/81\approx 98.8\%$ of target gain and holds <strong>$+13.06\,\mathrm{dB}$</strong> SINR, avoiding the $+20\,\mathrm{dB}$ noise blowup of naive single-in-ear inverse EQ.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig78_own_voice_fusion.png"><img alt="Figure 78: Wearable wind resistance and cross-modal air/in-ear MVDR own-voice fusion" src="../figures_en/fig78_own_voice_fusion.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p><strong>Real-Voice Wind and Air–Bone Fusion Clinic (G11 Group 2):</strong></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Real-Voice Clip / Sensor and Processing)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-3" data-audio-group="real_audio_clinic"><table>
+<p><strong>Primary Genuine Air–Bone and Official EBEN Listening Clinic (G11, Zero Synthetic Low-Pass):</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Genuine Recording / Sensor and Pipeline)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3-4" data-audio-group="real_audio_clinic_v3"><table>
 <thead>
 <tr>
-<th scope="col">Real-Voice Clip</th>
-<th scope="col">Sensor and Processing</th>
-<th scope="col" style="text-align: right;">Measured Output SNR</th>
-<th scope="col">Listening Impression</th>
+<th scope="col">Genuine Recording</th>
+<th scope="col">Sensor and Pipeline</th>
+<th scope="col">Key Measured Metric</th>
+<th scope="col">Listening Comparison</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. <a href="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">Outer Air Mic in Wind</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Outer Air Mic in Wind" src="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">Use the WAV link above to download.</audio></td>
-<td>Exposed external air microphone</td>
-<td style="text-align: right;"><strong>$-4.00\,\mathrm{dB}$</strong></td>
-<td>Heavy sub-$400\,\mathrm{Hz}$ wind roar masks voice fundamentals</td>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav">Vibravox Synchronized Air Ref</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Vibravox Synchronized Air Ref" src="../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav">Use the WAV link above to download.</audio></td>
+<td>External headset air mic</td>
+<td>SRMR <code>14.01 dB</code></td>
+<td>Full bandwidth and bright sibilants, without acoustic wind shielding</td>
 </tr>
 <tr>
-<td>2. <a href="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">In-Ear / Bone Sensor</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="In-Ear / Bone Sensor" src="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">Use the WAV link above to download.</audio></td>
-<td>Sealed ear-canal / bone VPU pickup</td>
-<td style="text-align: right;"><strong>$+26.97\,\mathrm{dB}$</strong></td>
-<td>Wind vanishes almost completely, yet speech above $1\,\mathrm{kHz}$ sounds muffled</td>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav">Vibravox Genuine Bone Sensor</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Vibravox Genuine Bone Sensor" src="../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav">Use the WAV link above to download.</audio></td>
+<td>Simultaneous forehead accelerometer</td>
+<td>2–6 kHz <strong><code>-2.97 dB</code></strong></td>
+<td>Authentic cranial response: noise-immune lows with muffled high frequencies</td>
 </tr>
 <tr>
-<td>3. <a href="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">Cross-Modal Air–Bone Fusion</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Cross-Modal Air–Bone Fusion" src="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">Use the WAV link above to download.</audio></td>
-<td>Frequency-domain MVDR + MMSE fusion</td>
-<td style="text-align: right;"><strong>$+24.59\,\mathrm{dB}$</strong></td>
-<td>Wind-free lows from bone paired with crisp highs from outer air mic</td>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav">Blind Welch RTF Fusion</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Blind Welch RTF Fusion" src="../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav">Use the WAV link above to download.</audio></td>
+<td>Zero-oracle non-parametric fusion</td>
+<td>Active <strong><code>0.495</code></strong>, crossover <code>1400 Hz</code></td>
+<td>Estimates RTF blindly from speech frames, joining bone lows with air highs</td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav">EBEN Official Streaming BWE</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="EBEN Official Streaming BWE" src="../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav">Use the WAV link above to download.</audio></td>
+<td>Single-bone PQMF generative BWE</td>
+<td>2–6 kHz gain <strong><code>+23.77 dB</code></strong></td>
+<td>Regenerates sibilants from bone alone, showing the nonlinear BWE ceiling</td>
+</tr>
+</tbody>
+</table></div>
+<p id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic">For controlled single-factor mechanism illustration (using a third-order low-pass bone proxy, distinct from the genuine Vibravox recordings above): <a href="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">controlled wind outer air mic ($-4.00\,\mathrm{dB}$)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="controlled wind outer air mic ($-4.00\,\mathrm{dB}$)" src="../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">controlled low-pass bone proxy ($+26.97\,\mathrm{dB}$)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="controlled low-pass bone proxy ($+26.97\,\mathrm{dB}$)" src="../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">controlled linear fusion ($+24.59\,\mathrm{dB}$)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="controlled linear fusion ($+24.59\,\mathrm{dB}$)" src="../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav">Use the WAV link above to download.</audio>.</p>
+<h5>Information-Theoretic Ceiling of Linear Fusion and Neural Air–Bone Models: EBEN, TRAMBA, VibOmni, and OVD</h5>
+<p>Equation (14-25) exposes an exact physical ceiling. Above $2\,\mathrm{kHz}$, skull and tissue damping drives $|H_{\mathrm{occ}}(f)|\to 0$ (commercial TWS IMUs sample at only $800\text{--}1600\,\mathrm{Hz}$, imposing a hard $400\text{--}800\,\mathrm{Hz}$ Nyquist cutoff). When broadband noise also swamps the outer air mic ($\mathrm{SNR}_{\mathrm{air}}\to 0$), effective SNR $\mathrm{SNR}_{\mathrm{eff}}=\mathrm{SNR}_{\mathrm{air}}+\mathrm{SNR}_{\mathrm{bone}}\to 0$, leaving linear filters unable to recover fricatives such as <code>/s/</code>, <code>/f/</code>, or <code>/sh/</code>. Crossing this wall calls for generative bandwidth extension and cross-modal neural fusion:</p>
+<ol>
+<li><strong>EBEN (Lightweight PQMF Subband U-Net GAN for Bone BWE; Hauret et al., <em>IEEE/ACM TASLP</em> 2023, <a href="https://arxiv.org/abs/2303.10008">arXiv:2303.10008</a>)</strong>: A fixed $M=4$-band pseudo-QMF bank downsamples $16\,\mathrm{kHz}$ body-conducted audio $4\times$ into four $2\,\mathrm{kHz}$ subbands. <strong>EBEN discards the noisy top three bands and feeds only the valid low band ($P=1$) into a lightweight causal U-Net running at a 4 kHz rate</strong>, sharply cutting edge compute. Training pairs three high-band PQMF discriminators with one MelGAN waveform discriminator under combined Hinge adversarial, multi-layer feature-matching, and reconstruction losses:</li>
+</ol>
+<p>$$\mathcal L_G = -\mathbb E\bigl[D(G(x_{\mathrm{bc}}))\bigr]
++\lambda_{\mathrm{fm}}\sum_{d=1}^{4}\sum_{l=1}^{L_d}\frac{1}{N_{d,l}}\bigl\|D_d^{(l)}(y)-D_d^{(l)}(G(x_{\mathrm{bc}}))\bigr\|_1
++\lambda_{\mathrm{rec}}\mathcal L_{\mathrm{rec}}\bigl(y,G(x_{\mathrm{bc}})\bigr).$$</p>
+<p>Its companion dataset <strong>Vibravox</strong> (Hauret et al., 2024, <a href="https://arxiv.org/abs/2407.11828">arXiv:2407.11828</a>, CC BY 4.0) records 188 speakers across five body-conduction sensors under 3D HOA noise at 48 kHz and supplies our G11 listening desk. Pure single-bone BWE still faces an information-theoretic limit: fricatives with near-identical low-frequency footprints (such as <code>/s/</code> vs. <code>/f/</code>) remain ambiguous, and jaw-clench transients can hallucinate high-band clicks.</p>
+<ol start="2">
+<li><strong>TRAMBA (Hybrid Transformer SAFiLM + Mamba Air–Bone Enhancement; Sui et al., 2024, <a href="https://arxiv.org/abs/2405.01242">arXiv:2405.01242</a>)</strong>: Embeds scale-only attention modulation (<strong>SAFiLM</strong>, retaining dynamic scale $\gamma$ while omitting bias for amplitude stability) across 1D convolutional encoder/decoder stages, paired with a linear-complexity <strong>$O(T)$ Mamba</strong> bottleneck to track long-range harmonics. Two-stage transfer from degraded air speech to real bone/IMU corpora keeps total size <strong><code>&lt; 20 MB</code></strong> with up to <strong><code>465x</code> faster</strong> inference and gains up to <code>+7.3%</code> PESQ and <code>+1.8%</code> STOI on ABCS and Vibravox.</li>
+<li><strong>VibOmni (Commercial TWS IMU Bone-Vibration + Air Fusion; He et al., <em>IEEE TMC</em> 2026, <a href="https://arxiv.org/abs/2512.02515">arXiv:2512.02515</a>)</strong>: Addresses low-rate commercial IMUs ($800\text{--}1600\,\mathrm{Hz}$) and fit drift using dual causal encoders (16 kHz air STFT plus aligned low-band IMU spectra) joined by cross-modal gated attention. Bone vibrations anchor voice activity and pitch masks against competing talkers, while air mics preserve crisp sibilants—delivering up to <strong><code>+21%</code> PESQ</strong>, <strong><code>+26%</code> SNR/SI-SDR</strong>, <strong><code>~40%</code> relative WER reduction</strong>, and <strong><code>31x</code> lower</strong> mobile latency (complementing air-only wireless earbuds such as ClearBuds, <a href="https://arxiv.org/abs/2206.13611">arXiv:2206.13611</a>, which achieve $\lt 64\,\mu\mathrm{s}$ binaural sync and $21.4\,\mathrm{ms}$ phone inference).</li>
+<li><strong>OVD (Own-Voice Detection) Against Wind and Bystander False Triggers</strong>: Air–bone fusion applies strictly when the wearer speaks. If a bystander talks while bone weighting stays active, speech drops out; conversely, footsteps or chewing send broadband shocks into bone sensors that trick energy-only VPU detectors into opening wind gates. Production earbuds combine low-band pitch-harmonicity tests (separating periodic glottal speech from impulsive chewing), air–bone cross-correlation gates, and in-ear speaker seal calibration into a closed-loop OVD.</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Paradigm / Physical Information Source)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Paradigm</th>
+<th scope="col">Physical Information Source</th>
+<th scope="col">Extreme Broadband Noise</th>
+<th scope="col">Typical Edge Cost &amp; Models</th>
+<th scope="col">Key Failure Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear cross-modal MVDR / MMSE</td>
+<td>Live air + bone physical weighting</td>
+<td>Strong lows; highs hit Eq. (14-25) ceiling</td>
+<td>Minimal ($\lt 10\,\mathrm{kB}$ SRAM)</td>
+<td>Needs live $H_{\mathrm{occ}}$ tracking and accurate OVD</td>
+</tr>
+<tr>
+<td>Single-bone neural BWE</td>
+<td>Low-band body signal + speech prior</td>
+<td>Restores full-band clarity without air mic</td>
+<td>4x-decimated PQMF U-Net (EBEN)</td>
+<td>Fricative <code>/s/</code> vs. <code>/f/</code> ambiguity and jaw-click artifacts</td>
+</tr>
+<tr>
+<td>Dual-branch neural fusion</td>
+<td>High-band air cues + bone noise anchor</td>
+<td>Best overall clarity and low hallucination</td>
+<td><code>&lt; 20 MB</code> / <code>31x</code> lower lag (TRAMBA / VibOmni)</td>
+<td>Loose ear fit or heavy jogging shock requires bone down-weighting</td>
 </tr>
 </tbody>
 </table></div>
@@ -910,9 +1180,30 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 \end{aligned}\tag{14-26}$$</p>
 <p>Under matched polarity, every odd multiple of half a period carves a deep <strong>comb notch</strong> (<a href="#e14-11">E14-11</a>):</p>
 <p id="eq-14-27" class="equation-anchor">$$f_m = \frac{2m+1}{2\tau_{\mathrm{proc}}},\qquad m=0,1,2,\ldots\tag{14-27}$$</p>
-<p>A latency of $\tau_{\mathrm{proc}}=2.0\,\mathrm{ms}$ slices $9$ deep notches starting at $250\,\mathrm{Hz}$ every $500\,\mathrm{Hz}$ (metallic barrel sound), whereas cutting $\tau_{\mathrm{proc}}\le 100\,\mu\mathrm{s}$ pushes the first notch past $5\,\mathrm{kHz}$ (Fig. 79 and Clinic G11 Group 3). Wearable SoCs therefore split into <strong>heterogeneous dual pipelines</strong>. Hear-through and ANC run sample-by-sample on ultra-low-latency time-domain biquad or short-FIR coprocessors (with secondary-path $\hat S(z)$ cancellation, feedback gain margins, and own-voice <code>FxLMS</code> freeze). Uplink voice and spatial rendering run on frame-based WOLA DSPs. At $16\,\mathrm{kHz}, N=256, H=128$, storing $3$-mic <code>complex64</code> covariances requires only $9.3\,\mathrm{kB}$ of on-chip SRAM (<a href="#e14-12">E14-12</a>).</p>
-<p><strong>Real-Voice Hear-Through Clinic (G11 Group 3):</strong></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Real-Voice Clip / Hear-Through Delay)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-4" data-audio-group="real_audio_clinic"><table>
+<p>A latency of $\tau_{\mathrm{proc}}=2.0\,\mathrm{ms}$ slices $9$ deep notches starting at $250\,\mathrm{Hz}$ every $500\,\mathrm{Hz}$ (metallic barrel sound). Pushing the first notch past the $1\,\mathrm{kHz}$ vowel core requires $\tau_{\mathrm{proc}}\lt 0.5\,\mathrm{ms}$, and cutting $\tau_{\mathrm{proc}}\le 100\,\mu\mathrm{s}$ clears the voice band out to $5\,\mathrm{kHz}$ (see Fig. 79, the controlled clinic table below, and the real 48 kHz voice comb-filtering demo in the <a href="../assets/readme/lab/pipeline-lab.html?tab=wearable&amp;lang=en">Wearable Hear-Through &amp; Head-Tracking Lab</a>).</p>
+<p><strong>Hybrid ANC (FF+FB FxLMS) + Occlusion Effect Cancellation (OEC) + Ultra-Low-Latency Hear-Through Signal Flow.</strong> In-ear buds and hearing devices run ANC, OEC, and hear-through jointly on a dedicated high-rate ($96\text{--}768\,\mathrm{kHz}$) time-domain hardware coprocessor isolated from frame-based uplink DSP:</p>
+<pre><code class="language-text">Ambient x(n) -&gt; [Primary P(z) + Vent Leakage H_leak(z)] --------------+
+  |                                                                   v (+)
+  +-&gt; [FF Mic] -+-&gt; FF FxLMS W_ff(z) (Broadband ANC) --+      [Eardrum e(n)]
+  |             +-&gt; Hear-Through EQ H_ht(z) (&lt;0.5 ms) -+            |
+  |                                                    v (+)        v
+  |  [Bone Voice] -&gt; [Occlusion 100-800 Hz] -&gt; [Rec S(z)] &lt;-- [FB Mic]
+  |                                                    ^            |
+  |  [Playback/HA] -&gt; [Secondary Cancel S_hat(z)] -----+- FB FxLMS + OEC
+  +------------------- (OVD freezes FxLMS on own-voice; AFC guards howl)
+</code></pre>
+<p>Four design principles govern this hardware loop. First, <strong>feedforward (FF)</strong> <code>FxLMS</code> uses the outer mic to cancel broadband external noise before it reaches the eardrum. Second, <strong>feedback (FB)</strong> uses the inner error mic for low-band attenuation and extends directly to <strong>Active Occlusion Effect Cancellation (OEC; Liebich and Vary 2022)</strong>, suppressing the $100\text{--}800\,\mathrm{Hz}$ booming resonance of the wearer's own voice. Third, playback music or hear-through audio passes through a secondary-path estimate $\hat S(z)$ to subtract itself from the error mic so the feedback loop never cancels desired sound. Fourth, vented high-gain hearing aids add <strong>adaptive feedback cancellation (AFC)</strong> against acoustic howling and freeze <code>FxLMS</code> updates during OVD speech activity.</p>
+<p><strong>2–5 ms Ultra-Low-Latency Asymmetric WOLA (Breaking the Hearing-Aid Wall).</strong> A symmetric Hann window achieving $62.5\,\mathrm{Hz}$ resolution at $16\,\mathrm{kHz}$ requires $N=256$ ($16\,\mathrm{ms}$ algorithmic delay), violating the $5\,\mathrm{ms}$ hearing-aid ceiling. Commercial hearing-aid ASICs adopt <strong>asymmetric WOLA</strong> (Mauler and Martin 2007): retain a long $N=256$ analysis window $w_{\mathrm{a}}[n]$ for sharp frequency selectivity, pick a short tail window $g[m]=\sin^2(\pi m/M_{\mathrm{s}})$ spanning only the newest $M_{\mathrm{s}}=2H$ samples, and solve for the exact dual synthesis window $w_{\mathrm{s}}[n]$:</p>
+<p id="eq-14-28" class="equation-anchor">$$w_{\mathrm{s}}[n]=
+\begin{cases}
+0, & 0 \le n \lt  N - M_{\mathrm{s}},\\
+\dfrac{g[n-(N-M_{\mathrm{s}})]}{w_{\mathrm{a}}[n]}, & N - M_{\mathrm{s}} \le n \lt  N,
+\end{cases}\tag{14-28}$$</p>
+<p>Because $w_{\mathrm{a}}[n]w_{\mathrm{s}}[n]\equiv g[n-(N-M_{\mathrm{s}})]$, exact COLA reconstruction holds at hop $H=M_{\mathrm{s}}/2$ while algorithmic latency drops from $N/f_s$ to the short synthesis tail:</p>
+<p id="eq-14-29" class="equation-anchor">$$T_{\mathrm{WOLA,asym}}=\frac{M_{\mathrm{s}}}{f_s}.\tag{14-29}$$</p>
+<p id="audio-real-audio-clinic-v3-5" data-audio-group="real_audio_clinic_v3">At $f_s=16\,\mathrm{kHz}$, $H=32$, and $M_{\mathrm{s}}=64$, $T_{\mathrm{WOLA,asym}}=4.0\,\mathrm{ms}$ ($2.0\,\mathrm{ms}$ at $H=16,M_{\mathrm{s}}=32$), preserving $62.5\,\mathrm{Hz}$ bin spacing inside the $5\,\mathrm{ms}$ ceiling. Audition G11 Track 5 (<a href="../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav">causal WOLA latency pair: L=4.0 ms vs. R=32.0 ms</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="causal WOLA latency pair: L=4.0 ms vs. R=32.0 ms" src="../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav">Use the WAV link above to download.</audio>, <a href="../assets/real_audio_clinic_v3/plots/g11_wearable_wola_4ms_vs_32ms.webp">spectrogram</a>) to hear this latency regime directly. Meanwhile, uplink frame-based WOLA at $16\,\mathrm{kHz}, N=256, H=128$ needs only $9.3\,\mathrm{kB}$ of SRAM for $3$-mic <code>complex64</code> covariances (<a href="#e14-12">E14-12</a>).</p>
+<p><strong>Controlled Real-Voice Hear-Through Check:</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Real-Voice Clip / Hear-Through Delay)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-3" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
 <th scope="col">Real-Voice Clip</th>
@@ -939,7 +1230,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig79_hear_through_comb.png"><img alt="Figure 79: Comb-filtering notches from TWS hear-through latency combined with ear-canal acoustic leakage" src="../figures_en/fig79_hear_through_comb.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-48631f4762" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a756638c09">2. Narrowband Ear-to-Ear Links: NFMI Versus 2.4 GHz and BLE LE Audio</h3>
 <p>Joining left and right earbuds or hearing aids into §14.7's 4-mic binaural array faces an awkward obstacle—your own head. <strong>Because human head tissue is $\approx 70\%$ water, $2.4\,\mathrm{GHz}$ RF suffers $20\text{--}35\,\mathrm{dB}$ of through-head attenuation.</strong> Wearable systems split across three wireless link architectures:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Wireless Link / Carrier and Head-Propagation Physics)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Wireless Link / Carrier and Head-Propagation Physics)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Wireless Link</th>
@@ -965,17 +1256,89 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <td><strong>Host uplink: Classic HFP vs. BLE LE Audio (CIS/BIS)</strong></td>
 <td>Classic HFP (<code>mSBC</code>/<code>LC3-SWB</code>) forces <strong>mono uplink</strong>; LE Audio <code>CIS</code> supports $80\,\mathrm{kbit/s}$ ($48\,\mathrm{kHz}$ LC3) stereo per channel</td>
 <td>Several meters to host; measure end-to-end lag on hardware</td>
-<td>Classic HFP collapses spatial cues on-bud; LE Audio unlocks independent binaural uplink and low-power isochronous streams</td>
+<td>Classic HFP collapses spatial cues on-bud; LE Audio and Auracast unlock independent binaural uplink and accessibility broadcast</td>
 </tr>
 </tbody>
 </table></div>
+<h5>International Wearable and Hearing-Aid Benchmarks (Denk Hearpiece / EasyCom / SPEAR / Clarity CEC / CHiME-9 ECHI) and <code>StreamGTCRN</code> Edge Deployment</h5>
+<p>Shipping wearable and hearing-aid front-ends requires testing against real ear-canal variability and strict causal latency ceilings established by five flagship benchmarks:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Benchmark / Corpus / Array Geometry and Acoustic Scenario)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Benchmark / Corpus</th>
+<th scope="col">Array Geometry and Acoustic Scenario</th>
+<th scope="col">Causal Latency &amp; Power Cap</th>
+<th scope="col">Metrics and Milestone Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Denk Hearpiece</strong> (Zenodo <a href="https://doi.org/10.5281/zenodo.3733190">3733190</a>, CC BY-SA 4.0)</td>
+<td>25 human subjects + KEMAR 4-mic vented/occluded transfer functions and 87-dir HRTFs</td>
+<td>Open-vent comb boundary $\lt 5\,\mathrm{ms}$</td>
+<td>Quantifies individual ear-canal acoustics and vent low-pass leakage for realistic hear-through design</td>
+</tr>
+<tr>
+<td><strong>EasyCom</strong> (<a href="https://arxiv.org/abs/2107.04174">arXiv:2107.04174</a>)</td>
+<td>6-mic AR glasses (4 frame + 2 binaural) in noisy restaurant conversations</td>
+<td>Real-time head motion, low-SNR talkers</td>
+<td>Canonical egocentric audiovisual + head-pose corpus exposing fixed-beam failures under quick turns</td>
+</tr>
+<tr>
+<td><strong>SPEAR</strong> (<a href="https://imperialcollegelondon.github.io/spear-challenge/">challenge site</a>)</td>
+<td>6-mic head-worn glasses measured <code>Device_ATFs</code> with moving multi-talker scenes</td>
+<td>Online low-latency head-tracked enhancement</td>
+<td>Drives subspace hybrid beamforming and motion-tolerant binaural evaluation (<a href="https://arxiv.org/abs/2303.08967">arXiv:2303.08967</a>)</td>
+</tr>
+<tr>
+<td><strong>Clarity CEC1–3</strong> (<a href="https://claritychallenge.org/">official portal</a>)</td>
+<td>6-mic binaural BTE hearing aids (3 left + 3 right) + 2–3 interferers + head turns</td>
+<td><strong>Strict $\le 5\,\mathrm{ms}$ causal algorithmic latency</strong> ($1\text{--}3\,\mathrm{mW}$ target)</td>
+<td>Anchored on <strong>HASPI v2</strong> / <strong>HASQI v2</strong>; CEC2 winner WavLab E009 (<a href="https://arxiv.org/abs/2302.07928">arXiv:2302.07928</a>, 4 ms window / 2 ms hop causal MC TF-GridNet) lifted NAL-R baseline HASPI from ~<code>0.25</code> to <strong><code>0.85</code>–<code>0.96</code></strong></td>
+</tr>
+<tr>
+<td><strong>CHiME-9 ECHI</strong> (<a href="https://arxiv.org/abs/2609.26306">arXiv:2609.26306</a>)</td>
+<td>Real noisy restaurant 4-person conversations (~29 h): 7-mic Aria glasses + 4-mic hearing aids</td>
+<td><strong>Strict $\le 20\,\mathrm{ms}$ causal algorithmic latency</strong></td>
+<td>Evaluates STOI, PESQ, DNSMOS, HASPI, and human listening on natural head motion and multi-mic wearables</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compressing STFT windows to $4\,\mathrm{ms}$ under Clarity degrades frequency spacing from $31.25\,\mathrm{Hz}$ to $250\,\mathrm{Hz}$, forcing heavy reliance on spatial cues and strict causal recurrence. Deploying lightweight neural front-ends onto companion chips or wearable DSPs hinges on <strong>explicit streaming cache contracts</strong>. Taking the ultra-light edge baseline <strong><code>StreamGTCRN</code></strong> (Rong et al., ICASSP 2024, <a href="https://arxiv.org/abs/2308.15165">arXiv:2308.15165</a>: <code>48.2K</code> params, <code>33 MMAC/s</code>, 512-point FFT, 256-sample hop, 33 ERB subbands), each frame call <code>forward(spec, conv_cache, tra_cache, inter_cache)</code> carries three persistent state tensors totaling only <strong><code>70.5 KiB</code></strong> of SRAM:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Streaming Cache / Fixed Shape (Batch ))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Streaming Cache</th>
+<th scope="col">Fixed Shape (Batch $B=1$)</th>
+<th scope="col">Internal Slice Ownership and Deployment Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>conv_cache</code></td>
+<td><code>(2, B, 16, 16, 33)</code></td>
+<td>Axis 0 is <code>[encoder, decoder]</code>; temporal history length $16=8(k_T-1)$ splits as <code>:2</code>, <code>2:6</code>, <code>6:16</code> for causal dilated rates $d_T\in\{1,2,5\}$</td>
+</tr>
+<tr>
+<td><code>tra_cache</code></td>
+<td><code>(2, 3, 1, B, 16)</code></td>
+<td>Axis 0 is <code>[encoder, decoder]</code>; axis 1 stores single-layer GRU states for the three <code>StreamTRA</code> temporal attention blocks</td>
+</tr>
+<tr>
+<td><code>inter_cache</code></td>
+<td><code>(2, 1, B*33, 16)</code></td>
+<td>Two-stage <code>DPGRNN</code> inter-frame GRU hidden states preserved in parallel across all 33 ERB subbands</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before shipping to an embedded NPU or C/ONNX runtime, run three verification checks: measure max pointwise parity between offline <code>GTCRN</code> and frame-by-frame <code>StreamGTCRN</code> on fixed random inputs to guarantee zero future leakage; verify silence-reset and packet-loss cache clearing to prevent state drift; and pair this lightweight post-filter with upstream BLCMV or air–bone fusion to balance power, latency, and spatial fidelity.</p>
 <span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab1107bf82" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7ced47e55a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-537ea8a07e" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-11">14.11 Reproducible Code Entry Points, Synthetic Audio Comparisons, and Exercises (E14-01–E14-16)</h2>
 <ul id="audio-wearable" data-audio-group="wearable">
 <li><strong>Pure-NumPy kernels and exercise runner</strong>: Source code and all 16 exercise checks live under <code>codes/chapters/ch14/</code>. Run <code>.venv/bin/python -m codes.chapters.ch14.chapter14_exercises</code> to verify <code>E14-01</code>–<code>E14-16</code>.</li>
 <li><strong>Deterministic $16\,\mathrm{kHz}$ dual-tone benchmarks</strong> (mechanism tests containing $4\,\mathrm{kHz}$ pure tones; lower volume before listening): <a href="../site/wearable_audio/wearable_clean_ref.wav">Clean Ref</a><audio class="audio-sample" controls preload="none" data-audio-group="wearable" aria-label="Clean Ref" src="../site/wearable_audio/wearable_clean_ref.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_air_wind_2ch.wav">Outer Wind</a><audio class="audio-sample" controls preload="none" data-audio-group="wearable" aria-label="Outer Wind" src="../site/wearable_audio/wearable_air_wind_2ch.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_inear_occluded.wav">Occluded In-Ear</a><audio class="audio-sample" controls preload="none" data-audio-group="wearable" aria-label="Occluded In-Ear" src="../site/wearable_audio/wearable_inear_occluded.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_inear_equalized.wav">Naive Inverse EQ</a><audio class="audio-sample" controls preload="none" data-audio-group="wearable" aria-label="Naive Inverse EQ" src="../site/wearable_audio/wearable_inear_equalized.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_fused_output.wav">Cross-Modal MVDR Fused</a><audio class="audio-sample" controls preload="none" data-audio-group="wearable" aria-label="Cross-Modal MVDR Fused" src="../site/wearable_audio/wearable_fused_output.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_hearthrough_comb.wav">Hear-Through 2 ms Comb</a><audio class="audio-sample" controls preload="none" data-audio-group="wearable" aria-label="Hear-Through 2 ms Comb" src="../site/wearable_audio/wearable_hearthrough_comb.wav">Use the WAV link above to download.</audio>. Full synthesis recipes and library interface audits live in the <a href="research/05_exercises_and_audio.html">Exercises &amp; Audio Manual</a> and <a href="research/06_frontier_and_verification.html">Frontier &amp; Verification Manual</a>.</li>
 </ul>
 <p>Generation parameters and checksums for every file are in the <a href="../site/wearable_audio/MANIFEST.json">audio parameter and checksum manifest</a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Study Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Study Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Study Tier</th>
@@ -1172,21 +1535,23 @@ h_l^{(2)}(\kappa R)\right]\\
 </details>
 <span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-12">14.12 Primary References and Further Reading</h2>
 <span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0b797dff82" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7353b029bc">Foundational Literature on Spatial Sound Coding, Binaural Matching, and Wearable Fusion</h3>
+<p>The primary papers, international standards, and measured databases below anchor this chapter's spherical-harmonic capture, parametric spatial codecs, binaural signal matching, neural rendering, and wearable/hearing-aid front-ends:</p>
 <ul>
 <li>Gerzon, M. A., <em>Periphony: With-Height Sound Reproduction</em>, <em>Journal of the Audio Engineering Society (JAES)</em> 21(1), 1973, pp. 2–10 (<a href="https://www.aes.org/publications/elibrary-page/?id=2012">AES E-Library</a>): establishes First-Order Ambisonics ($W, X, Y, Z$) and tetrahedral spherical capture geometry.</li>
 <li>Nachbar, C., Zotter, F., Deleflie, E., &amp; Sontacchi, A., <em>AmbiX — A Suggested Ambisonics Format</em>, Ambisonics Symposium 2011: defines ACN channel ordering, SN3D normalization, and 3D rotation interfaces.</li>
 <li>Rafaely, B., <em>Fundamentals of Spherical Array Processing</em>, Springer (1st ed. 2015; 2nd ed. 2019, Chs. 2–4, <a href="https://doi.org/10.1007/978-3-319-99561-8">DOI</a>); and Zotter, F. &amp; Frank, M., <em>Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality</em>, Springer, 2019 (<a href="https://doi.org/10.1007/978-3-030-17207-7">DOI</a>): systematically develop open- and rigid-sphere radial modal weights $b_l(\kappa R)$, HOA rotations, and 3D Ambisonic encoding/decoding theory.</li>
 <li>Pulkki, V., <em>Spatial Sound Reproduction with Directional Audio Coding</em>, <em>JAES</em> 55(6), 2007, pp. 503–516 (<a href="https://www.aes.org/publications/elibrary-page/?id=14170">AES E-Library</a>); and Epain, N. &amp; Jin, C. T., <em>Spherical Harmonic Signal Covariance and Sound Field Diffuseness</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 24(10), 2016, pp. 1796–1807 (<a href="https://doi.org/10.1109/TASLP.2016.2585862">DOI</a>): introduce DirAC parametric spatial coding via short-time active intensity and diffuseness $\psi$ Eq. (14-12) and higher-order covariance-eigenvalue diffuseness estimation (COMEDIE).</li>
-<li>3GPP, <em>TS 26.253: Codec for Immersive Voice and Audio Services (IVAS); Detailed Algorithmic Description</em>, 2024–2025; and ISO/IEC, <em>ISO/IEC 23090-4:2025: Information Technology — Coded Representation of Immersive Media — Part 4: MPEG-I Immersive Audio</em>, 2025: standardize DirAC-derived MASA parametric spatial audio for 5G communications and 6DoF immersive audio rendering with occlusion, diffraction, and Doppler acoustics.</li>
+<li>3GPP, <em>TS 26.253 / TS 26.254 / Rel-19 TS 26.249: Codec for Immersive Voice and Audio Services (IVAS) &amp; Split Rendering</em>, 2024–2026; ISO/IEC, <em>ISO/IEC 23008-3: MPEG-H 3D Audio</em> and <em>ISO/IEC 23090-4:2025: MPEG-I Immersive Audio</em>, 2025–2026: standardize 5G real-time MASA spatial voice, hybrid channel/object/HOA broadcast, and 6DoF rendering with occlusion and diffraction.</li>
 <li>Schörkhuber, C., Zaunschirm, M., &amp; Höldrich, R., <em>Binaural Rendering of Ambisonic Signals via Magnitude Least Squares</em>, DAGA 2018, pp. 339–342. Eq. (12) defines complex fitting at low frequencies and magnitude fitting at high frequencies. Eqs. (13)–(15) align the overall phase of neighboring bins. <a href="https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf">Author paper</a></li>
-<li>Madmoni, L., Donley, J., Tourbabin, V., &amp; Rafaely, B., <em>Beamforming-Based Binaural Reproduction by Matching of Binaural Signals</em>, AES AVAR, 2020; and Madmoni, L., Ben-Hur, Z., Donley, J., Tourbabin, V., &amp; Rafaely, B., <em>Design and Analysis of Binaural Signal Matching with Arbitrary Microphone Arrays and Listener Head Rotations</em>, <em>EURASIP Journal on Audio, Speech, and Music Processing</em> 2025:11, 2025 (<a href="https://doi.org/10.1186/s13636-025-00402-9">DOI</a>): establishes complete BSM-LS, high-frequency BSM-MagLS, and head-tracked pipelines for smart glasses and irregular head-worn arrays.</li>
-<li>Donley, J. et al., <em>EasyCom: An Augmented Reality Dataset to Support Algorithms for Easy Communication in Noisy Environments</em>, 2021 (<a href="https://arxiv.org/abs/2107.04174">arXiv:2107.04174</a>); Engel, J. et al., <em>Project Aria: A New Tool for Egocentric Multi-Modal AI Research</em>, 2023 (<a href="https://arxiv.org/abs/2308.13561">arXiv:2308.13561</a>); Hafezi, S. et al., <em>Subspace Hybrid Beamforming for Head-Worn Microphone Arrays</em>, ICASSP 2023 (<a href="https://arxiv.org/abs/2303.08967">arXiv:2303.08967</a>); and Corey, R. M. &amp; Singer, A. C., <em>Motion-Tolerant Beamforming with Deformable Microphone Arrays</em>, IEEE WASPAA 2019 (<a href="https://doi.org/10.1109/WASPAA.2019.8937147">DOI</a>): provide canonical egocentric smart-glasses benchmarks and adaptive beamforming architectures for rapid head motion and deformable wearable arrays.</li>
-<li>Marquardt, D., Hohmann, V., &amp; Doclo, S., <em>Interaural Coherence Preservation in Multi-Channel Wiener Filtering-Based Noise Reduction for Binaural Hearing Aids</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 23(12), 2015, pp. 2162–2176 (<a href="https://doi.org/10.1109/TASLP.2015.2471096">DOI</a>): systematically analyzes diffuse-noise interaural coherence collapse under single-target binaural Wiener and MVDR filtering and formulates BMWF-IC optimization.</li>
-<li>Marquardt, D. &amp; Doclo, S., <em>Interaural Coherence Preservation for Binaural Noise Reduction Using Partial Noise Estimation and Spectral Postfiltering</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 26(7), 2018, pp. 1261–1274 (<a href="https://doi.org/10.1109/TASLP.2018.2823081">DOI</a>): achieves smooth trade-offs between noise reduction and ambient spatial naturalness via partial noise estimation and spectral postfiltering.</li>
+<li>Madmoni, L., Donley, J., Tourbabin, V., &amp; Rafaely, B., <em>Beamforming-Based Binaural Reproduction by Matching of Binaural Signals</em>, AES AVAR, 2020; Madmoni, L., Ben-Hur, Z., Donley, J., Tourbabin, V., &amp; Rafaely, B., <em>Design and Analysis of Binaural Signal Matching with Arbitrary Microphone Arrays and Listener Head Rotations</em>, <em>EURASIP Journal on Audio, Speech, and Music Processing</em> 2025:11, 2025 (<a href="https://doi.org/10.1186/s13636-025-00402-9">DOI</a>); and Berebi, O. et al., <em>BSM-iMagLS: Binaural Signal Matching with Joint Magnitude, Spectral-Derivative, and ILD Optimization</em>, <em>IEEE/ACM TASLP</em> 2025 (<a href="https://arxiv.org/abs/2501.18227">arXiv:2501.18227</a>): build the complete design pipeline from BSM-LS and BSM-MagLS to joint dual-ear BSM-iMagLS.</li>
+<li>Richard, A. et al., <em>Neural Synthesis of Binaural Speech From Mono Audio (WarpNet)</em>, ICLR 2021 Oral; Zhang, Y. et al., <em>Towards Perception-Informed Latent HRTF Representations</em>, WASPAA 2025 (<a href="https://arxiv.org/abs/2507.02815">arXiv:2507.02815</a>); and Krishnan, M. et al., <em>SPARO: HRTF Upsampling and Personalization via Neural Operators</em>, 2026 (<a href="https://arxiv.org/abs/2610.20400">arXiv:2610.20400</a>): cover differentiable neural time-warping synthesis, perceptual latent HRTF alignment, and fast neural-operator HRTF personalization.</li>
+<li>Armstrong, C. et al., <em>SADIE II Database</em> (<a href="https://doi.org/10.5281/zenodo.12542676">DOI</a>, Apache-2.0); Brinkmann, F. et al., <em>The HUTUBS HRTF Database</em> (<a href="https://doi.org/10.14279/depositonce-8487">DOI</a>, CC BY 4.0); Donley, J. et al., <em>EasyCom: An Augmented Reality Dataset</em>, 2021 (<a href="https://arxiv.org/abs/2107.04174">arXiv:2107.04174</a>); Engel, J. et al., <em>Project Aria</em>, 2023 (<a href="https://arxiv.org/abs/2308.13561">arXiv:2308.13561</a>); SPEAR Challenge and head-worn hybrid beamforming (<a href="https://imperialcollegelondon.github.io/spear-challenge/">challenge site</a>; Hafezi, S. et al., ICASSP 2023, <a href="https://arxiv.org/abs/2303.08967">arXiv:2303.08967</a>); and Corey, R. M. &amp; Singer, A. C., <em>Motion-Tolerant Beamforming with Deformable Microphone Arrays</em>, IEEE WASPAA 2019 (<a href="https://doi.org/10.1109/WASPAA.2019.8937147">DOI</a>): provide canonical binaural databases and egocentric smart-glasses benchmarks.</li>
+<li>Marquardt, D., Hohmann, V., &amp; Doclo, S., <em>Interaural Coherence Preservation in Multi-Channel Wiener Filtering-Based Noise Reduction for Binaural Hearing Aids</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 23(12), 2015, pp. 2162–2176 (<a href="https://doi.org/10.1109/TASLP.2015.2471096">DOI</a>); and Marquardt, D. &amp; Doclo, S., <em>Interaural Coherence Preservation for Binaural Noise Reduction Using Partial Noise Estimation and Spectral Postfiltering</em>, <em>IEEE/ACM TASLP</em> 26(7), 2018, pp. 1261–1274 (<a href="https://doi.org/10.1109/TASLP.2018.2823081">DOI</a>): analyze diffuse-noise coherence collapse under single-target binaural filtering and formulate BMWF-IC and partial noise estimation.</li>
 <li>Corcos, G. M., <em>The Structure of the Turbulent Pressure Field in Boundary-Layer Flows</em>, <em>Journal of Fluid Mechanics</em> 18(3), 1964, pp. 353–378 (<a href="https://doi.org/10.1017/S002211206400026X">DOI</a>): establishes streamwise/cross-stream exponential wall-pressure coherence Eq. (14-23).</li>
-<li>Tagliasacchi, M. et al., <em>SEANet: A Multi-Modal Speech Enhancement Network</em>, Interspeech 2020 (<a href="https://doi.org/10.21437/Interspeech.2020-1563">DOI</a>); Hauret, J., Joubaud, T., Zimpfer, V., &amp; Bavu, É., <em>Configurable EBEN: Extreme Bandwidth Extension Network to Enhance Body-Conducted Speech Capture</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 31, 2023, pp. 3499–3512 (<a href="https://doi.org/10.1109/TASLP.2023.3313433">DOI</a>); and Sui, Y. et al., <em>TRAMBA: A Hybrid Transformer and Mamba Architecture for Practical Audio and Bone Conduction Speech Super Resolution and Enhancement on Mobile and Wearable Platforms</em>, 2024 (<a href="https://arxiv.org/abs/2405.01242">arXiv:2405.01242</a>): trace neural air–bone fusion and lightweight body-conducted bandwidth extension for wearable devices.</li>
+<li>Tagliasacchi, M. et al., <em>SEANet: A Multi-Modal Speech Enhancement Network</em>, Interspeech 2020 (<a href="https://doi.org/10.21437/Interspeech.2020-1563">DOI</a>); Hauret, J., Joubaud, T., Zimpfer, V., &amp; Bavu, É., <em>Configurable EBEN: Extreme Bandwidth Extension Network to Enhance Body-Conducted Speech Capture</em>, <em>IEEE/ACM TASLP</em> 31, 2023, pp. 3499–3512 (<a href="https://doi.org/10.1109/TASLP.2023.3313433">DOI</a>, <a href="https://arxiv.org/abs/2303.10008">arXiv:2303.10008</a>, <a href="https://jhauret.github.io/eben/">Official Demo</a>); Hauret, J. et al., <em>Vibravox: A Dataset of French Speech Captured with Body-Conduction Audio Sensors</em>, 2024 (<a href="https://arxiv.org/abs/2407.11828">arXiv:2407.11828</a>, <a href="https://huggingface.co/datasets/Cnam-LMSSC/vibravox">Hugging Face Dataset</a>); Sui, Y. et al., <em>TRAMBA: A Hybrid Transformer and Mamba Architecture for Practical Audio and Bone Conduction Speech Super Resolution and Enhancement</em>, 2024 (<a href="https://arxiv.org/abs/2405.01242">arXiv:2405.01242</a>); He, L. et al., <em>VibOmni: Towards Scalable Bone-conduction Speech Enhancement on Earables</em>, <em>IEEE TMC</em> 2026 (<a href="https://arxiv.org/abs/2512.02515">arXiv:2512.02515</a>); and Chatterjee, I. et al., <em>ClearBuds: Wireless Binaural Earbuds for Learning-Based Speech Enhancement</em>, ACM MobiSys 2022 (<a href="https://arxiv.org/abs/2206.13611">arXiv:2206.13611</a>): trace genuine synchronized air–bone corpora, neural bandwidth extension, and commercial earable fusion.</li>
 <li>Liebich, S. &amp; Vary, P., <em>Occlusion Effect Cancellation in Headphones and Hearing Devices—The Sister of Active Noise Cancellation</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 30, 2022, pp. 35–48 (<a href="https://doi.org/10.1109/TASLP.2021.3130966">DOI</a>; and Liebich et al., ICASSP 2018): analyzes sealed ear-canal occlusion physics and closed-loop control coupling between Active Occlusion Effect Cancellation (OEC) and ANC.</li>
-<li>Stone, M. A. &amp; Moore, B. C. J., <em>Tolerable Hearing Aid Delays. I. Estimation of Limits Imposed by the Auditory Path Alone Using Simulated Hearing Losses</em>, <em>Ear and Hearing</em> 20(3), 1999, pp. 182–192 (<a href="https://doi.org/10.1097/00003446-199906000-00002">DOI</a>); Denk, F., Ernst, S. M. A., Ewert, S. D., &amp; Kollmeier, B., <em>Adapting Hearing Devices to the Individual Ear Acoustics: Database and Target Response Correction Functions for Various Device Styles</em>, <em>Trends in Hearing</em> 22, 2018 (<a href="https://doi.org/10.1177/2331216518779313">DOI</a>); and Denk, F., Ohlmann, K., &amp; Kollmeier, B., <em>Detection Mechanisms for Processing Delays in Simulated Vented Hearing Devices</em>, <em>JASA Express Letters</em> 1(1), 014402, 2021 (<a href="https://doi.org/10.1121/10.0003064">DOI</a>): quantify processing delays, acoustic-leakage comb filtering, and subjective coloration thresholds in hear-through and vented ear-worn devices.</li>
+<li>Stone, M. A. &amp; Moore, B. C. J., <em>Tolerable Hearing Aid Delays. I.</em>, <em>Ear and Hearing</em> 20(3), 1999, pp. 182–192 (<a href="https://doi.org/10.1097/00003446-199906000-00002">DOI</a>); Denk, F. et al., <em>Adapting Hearing Devices to the Individual Ear Acoustics</em>, <em>Trends in Hearing</em> 22, 2018 (<a href="https://doi.org/10.1177/2331216518779313">DOI</a>); Denk, F. &amp; Kollmeier, B., <em>The Hearpiece Database</em>, Zenodo (<a href="https://doi.org/10.5281/zenodo.3733190">DOI</a>, CC BY-SA 4.0); and Denk, F., Ohlmann, K., &amp; Kollmeier, B., <em>Detection Mechanisms for Processing Delays in Simulated Vented Hearing Devices</em>, <em>JASA Express Letters</em> 1(1), 014402, 2021 (<a href="https://doi.org/10.1121/10.0003064">DOI</a>): quantify vented ear-device processing delays, acoustic-leakage comb filtering, and individual ear acoustics.</li>
+<li>Clarity Challenge (<a href="https://claritychallenge.org/">official portal</a>); Cornell, S. et al., <em>Multi-Channel Target Speaker Extraction with Refinement: The WavLab Submission to the Second Clarity Enhancement Challenge</em>, 2023 (<a href="https://arxiv.org/abs/2302.07928">arXiv:2302.07928</a>); CHiME-9 Task 2 ECHI, <em>Enhancing Conversations to Address Hearing Impairment</em>, 2026 (<a href="https://arxiv.org/abs/2609.26306">arXiv:2609.26306</a>); and Rong, X. et al., <em>GTCRN: A Speech Enhancement Model Requiring Ultralow Computational Resources</em>, ICASSP 2024 (<a href="https://arxiv.org/abs/2308.15165">arXiv:2308.15165</a>): anchor the 5 ms medical hearing-aid ceiling, 20 ms real-restaurant wearable benchmark, and ultra-light streaming cache deployment.</li>
 <li>Zotter, F. &amp; Frank, M., <em>All-Round Ambisonic Panning and Decoding</em>, <em>JAES</em> 60(10), 2012, pp. 807–820 (<a href="https://www.aes.org/publications/elibrary-page/?id=16554">AES E-Library</a>): introduces the AllRAD architecture for irregular loudspeaker layouts and derives closed-form 2D Chebyshev and 3D Legendre $\max\text{-}r_E$ energy-vector weights and dual-band decoding.</li>
 <li>Audio Engineering Society, <em>AES69-2022: AES Standard for File Exchange — Spatial Acoustic Data File Format (SOFA 2.1)</em>, 2022 (<a href="https://www.aes.org/publications/standards/preview.cfm?ID=99">AES Standards</a>): standardizes <code>SimpleFreeFieldHRIR</code> spherical/Cartesian coordinates, listener orientation axes, and binaural receiver metadata.</li>
 </ul>
@@ -1200,7 +1565,7 @@ h_l^{(2)}(\kappa R)\right]\\
 <footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">7 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-14-1">14.1 Listen First (30 Seconds): From Mono Enhancement to 3D and Wearable Hearing</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-78bceb8706">Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-2">14.2 Spherical-Harmonic Sound Fields, First-Order Ambisonics (FOA), and Rigid Spheres</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-68e74c367f">1. FOA Directional Petals and 30-Second Virtual Cardioid Steering</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-52095bfbb3">2. Tetrahedral A-to-B Encoding and Open- Versus Rigid-Sphere Radial EQ</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c9a7362ea7">Real–Complex SH Bridge and Higher-Order Trade-Offs [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-3">14.3 3D Sound-Field Rotation, Head-Tracked Counter-Rotation, and Latency Limits</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-4">14.4 Active Intensity, Diffuseness (DirAC), and HOA Loudspeaker Decoding</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2b2a628b9c">HOA Loudspeaker Decoding and Gerzon&#x27;s $\max\text{-}r_E$ Energy Vector [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-5">14.5 BRIR Externalization, Irregular Wearable Arrays, and Binaural Signal Matching (BSM)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-027dc03bb3">1. Anatomy of a BRIR and Four-Stage Binaural Spatialization</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f2252cbc66">2. Head-Shadow Cutoff and Complex Binaural Signal Matching (BSM-LS)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-6">14.6 High-Frequency Magnitude Least Squares (BSM-MagLS) and Phase Projection</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-7">14.7 Binaural Spatial Collapse, Reference Mixing, and BLCMV / BMWF-IC</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-8">14.8 Turbulent Wind-Noise Physics on Compact Wearable Arrays</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-9">14.9 Cross-Modal Fusion of Outer Air Mics with In-Ear and Bone-Conduction Sensors</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-10">14.10 Hear-Through Comb Filtering, ANC Coupling, and Narrowband Cross-Head Links</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-444695bbee">1. Dual Hear-Through Paths and Microsecond Comb-Notch Limits</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a756638c09">2. Narrowband Ear-to-Ear Links: NFMI Versus 2.4 GHz and BLE LE Audio</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-11">14.11 Reproducible Code Entry Points, Synthetic Audio Comparisons, and Exercises (E14-01–E14-16)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-14-12">14.12 Primary References and Further Reading</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7353b029bc">Foundational Literature on Spatial Sound Coding, Binaural Matching, and Wearable Fusion</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e14-01","e14-01"],["e14-02","e14-02"],["e14-03","e14-03"],["e14-04","e14-04"],["e14-05","e14-05"],["e14-06","e14-06"],["e14-07","e14-07"],["e14-08","e14-08"],["e14-09","e14-09"],["e14-10","e14-10"],["e14-11","e14-11"],["e14-12","e14-12"],["e14-13","e14-13"],["e14-14","e14-14"],["e14-15","e14-15"],["e14-16","e14-16"],["eq-14-1","eq-14-1"],["eq-14-10","eq-14-10"],["eq-14-11","eq-14-11"],["eq-14-12","eq-14-12"],["eq-14-13","eq-14-13"],["eq-14-14","eq-14-14"],["eq-14-15","eq-14-15"],["eq-14-16","eq-14-16"],["eq-14-17","eq-14-17"],["eq-14-18","eq-14-18"],["eq-14-19","eq-14-19"],["eq-14-2","eq-14-2"],["eq-14-20","eq-14-20"],["eq-14-21","eq-14-21"],["eq-14-22","eq-14-22"],["eq-14-23","eq-14-23"],["eq-14-24","eq-14-24"],["eq-14-25","eq-14-25"],["eq-14-26","eq-14-26"],["eq-14-27","eq-14-27"],["eq-14-3","eq-14-3"],["eq-14-4","eq-14-4"],["eq-14-5","eq-14-5"],["eq-14-6","eq-14-6"],["eq-14-7","eq-14-7"],["eq-14-8","eq-14-8"],["eq-14-9","eq-14-9"],["sec-14-1","sec-14-1"],["sec-14-10","sec-14-10"],["sec-14-11","sec-14-11"],["sec-14-12","sec-14-12"],["sec-14-2","sec-14-2"],["sec-14-3","sec-14-3"],["sec-14-4","sec-14-4"],["sec-14-5","sec-14-5"],["sec-14-6","sec-14-6"],["sec-14-7","sec-14-7"],["sec-14-8","sec-14-8"],["sec-14-9","sec-14-9"],["sec-u-027dc03bb3","sec-u-3998198282"],["sec-u-1c3cc93bba","sec-u-bfb7be7dca"],["sec-u-2b2a628b9c","sec-u-bb3ecd4d55"],["sec-u-3652b73e43","sec-u-52f6b499cb"],["sec-u-444695bbee","sec-u-6b4f8007c4"],["sec-u-4f5f0ee873","sec-u-b498770aad"],["sec-u-52095bfbb3","sec-u-cf79f182cd"],["sec-u-57d2001b55","sec-u-66209d9215"],["sec-u-601982ae30","sec-u-b6d6b23c09"],["sec-u-68e74c367f","sec-u-f1225604a0"],["sec-u-6f6d671449","sec-u-2f9264472d"],["sec-u-714c5a7b78","sec-u-4ed81e38ff"],["sec-u-7353b029bc","sec-u-0b797dff82"],["sec-u-78bceb8706","sec-u-9310acf642"],["sec-u-82600e0c8e","sec-u-e47db953e2"],["sec-u-9cb1575955","sec-u-922936cd4d"],["sec-u-9f747497ac","sec-u-c5f9a35654"],["sec-u-a756638c09","sec-u-48631f4762"],["sec-u-bc819b47ac","sec-u-40f9972c5d"],["sec-u-c9a7362ea7","sec-u-bded71c2fd"],["sec-u-d6950dc14c","sec-u-aaed61c801"],["sec-u-ef0cd3d160","sec-u-6aa93b0b38"],["sec-u-f2252cbc66","sec-u-ca93d23bb1"],["sec-u-f755717e44","sec-u-6b1501756c"],["sec-u-f9ab6b5d81","sec-u-a6c1c68b18"],["sec-u-fa102aaf74","sec-u-327e074871"],["sec-u-fd69ed1590","sec-u-8463384ecc"]]);
+  const peerFragments = new Map([["e14-01","e14-01"],["e14-02","e14-02"],["e14-03","e14-03"],["e14-04","e14-04"],["e14-05","e14-05"],["e14-06","e14-06"],["e14-07","e14-07"],["e14-08","e14-08"],["e14-09","e14-09"],["e14-10","e14-10"],["e14-11","e14-11"],["e14-12","e14-12"],["e14-13","e14-13"],["e14-14","e14-14"],["e14-15","e14-15"],["e14-16","e14-16"],["eq-14-1","eq-14-1"],["eq-14-10","eq-14-10"],["eq-14-11","eq-14-11"],["eq-14-12","eq-14-12"],["eq-14-13","eq-14-13"],["eq-14-14","eq-14-14"],["eq-14-15","eq-14-15"],["eq-14-16","eq-14-16"],["eq-14-17","eq-14-17"],["eq-14-18","eq-14-18"],["eq-14-19","eq-14-19"],["eq-14-2","eq-14-2"],["eq-14-20","eq-14-20"],["eq-14-21","eq-14-21"],["eq-14-22","eq-14-22"],["eq-14-23","eq-14-23"],["eq-14-24","eq-14-24"],["eq-14-25","eq-14-25"],["eq-14-26","eq-14-26"],["eq-14-27","eq-14-27"],["eq-14-28","eq-14-28"],["eq-14-29","eq-14-29"],["eq-14-3","eq-14-3"],["eq-14-4","eq-14-4"],["eq-14-5","eq-14-5"],["eq-14-6","eq-14-6"],["eq-14-7","eq-14-7"],["eq-14-8","eq-14-8"],["eq-14-9","eq-14-9"],["sec-14-1","sec-14-1"],["sec-14-10","sec-14-10"],["sec-14-11","sec-14-11"],["sec-14-12","sec-14-12"],["sec-14-2","sec-14-2"],["sec-14-3","sec-14-3"],["sec-14-4","sec-14-4"],["sec-14-5","sec-14-5"],["sec-14-6","sec-14-6"],["sec-14-7","sec-14-7"],["sec-14-8","sec-14-8"],["sec-14-9","sec-14-9"],["sec-u-027dc03bb3","sec-u-3998198282"],["sec-u-1c3cc93bba","sec-u-bfb7be7dca"],["sec-u-2b2a628b9c","sec-u-bb3ecd4d55"],["sec-u-3652b73e43","sec-u-52f6b499cb"],["sec-u-444695bbee","sec-u-6b4f8007c4"],["sec-u-4f5f0ee873","sec-u-b498770aad"],["sec-u-52095bfbb3","sec-u-cf79f182cd"],["sec-u-57d2001b55","sec-u-66209d9215"],["sec-u-601982ae30","sec-u-b6d6b23c09"],["sec-u-68e74c367f","sec-u-f1225604a0"],["sec-u-6f6d671449","sec-u-2f9264472d"],["sec-u-714c5a7b78","sec-u-4ed81e38ff"],["sec-u-7353b029bc","sec-u-0b797dff82"],["sec-u-78bceb8706","sec-u-9310acf642"],["sec-u-82600e0c8e","sec-u-e47db953e2"],["sec-u-9cb1575955","sec-u-922936cd4d"],["sec-u-9f747497ac","sec-u-c5f9a35654"],["sec-u-a756638c09","sec-u-48631f4762"],["sec-u-bc819b47ac","sec-u-40f9972c5d"],["sec-u-c9a7362ea7","sec-u-bded71c2fd"],["sec-u-d6950dc14c","sec-u-aaed61c801"],["sec-u-ef0cd3d160","sec-u-6aa93b0b38"],["sec-u-f2252cbc66","sec-u-ca93d23bb1"],["sec-u-f755717e44","sec-u-6b1501756c"],["sec-u-f9ab6b5d81","sec-u-a6c1c68b18"],["sec-u-fa102aaf74","sec-u-327e074871"],["sec-u-fd69ed1590","sec-u-8463384ecc"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

@@ -4,29 +4,30 @@
 
 ---
 
-## 第 13 章：分布式麦克风协同增强
+## 第 13 章：分布式无线阵列与异构多设备神经协同
 
 > **章首导航**
-> - **按基础直跳分流**：**初次接触无线分布式阵列的读者**先花 30 秒听完 §13.1 的 G10 真实录音，再沿第一轨顺读 `§13.1`～`§13.9`、§13.11 与 `§13.13`～`§13.15`（标 `[★★ 进阶选读]` 的证明首遍可跳过）；**熟悉 MWF 与实时时钟同步的工程师**可直跳 [§13.6](#sec-13-6)（DANSE 压缩无损子空间条件）、[§13.11](#sec-13-11)（TI-DANSE 树形聚合）、[§13.13](#sec-13-13)（三时钟与广播坐标变换）及 [§13.15](#sec-13-15)（盲 SRO 估计 DWACD 与丢包回退）。
-> - **三档参考耗时**：速览 **20 分钟**（听 G10 听诊室 + 抓图 111、图 167、图 112 与主定理）｜ 精读 **60 分钟**（手算白噪/相关噪压缩算例与盲 SRO 推导）｜ 动手 **105 分钟**（运行 `chapter13_exercises` 复算全部 21 题并对照 17 份合成 WAV）。
-> - **跨章接力棒**：本章承接[第 5 章 §5.5.1](05_beamforming.md#sec-5-5-1) 的多通道维纳滤波与[第 10 章 §10.2](10_engineering-practice.md#sec-10-2) 的晶振漂移基础；本章讲透无线节点如何只广播单路压缩流却不损集中式最优性能，并打通树形聚合、盲 SRO 跟踪与丢包回退闭环；下一站[第 14 章](14_spatial-wearable-arrays.md)将把这种跨设备极窄带协同带入人头两侧的耳戴与全景可穿戴阵列。
+> - **按基础直跳分流**：**初次接触无线分布式阵列的读者**先听 §13.1 的 G10 真实异步手机主听诊台，再沿第一轨顺读 `§13.1`～`§13.9`、§13.11 与 `§13.13`～`§13.15`（标 `[★★ 进阶选读]` 的证明首遍可跳过）；**熟悉 MWF 与实时时钟同步的工程师**可直跳 [§13.6](#sec-13-6)（DANSE 无损子空间定理）、[§13.11](#sec-13-11)（TI-DANSE 与 TI-DANSE$^+$ 树形零增流加速）、[§13.14](#sec-13-14)（主动剪枝与 DASF/F-DASF）及 [§13.15](#sec-13-15)（Online DWACD 闭环同步、异构多设备神经协同与真实基准总表）。
+> - **三档参考耗时**：速览 **25 分钟**（听 G10 三部真机异步听诊台并抓图 111、167、112 与对比表）｜ 精读 **75 分钟**（手算白噪/相关噪压缩、盲 DWACD 与抖动去偏）｜ 动手 **120 分钟**（实跑 `toy14` 微玩具与 21 道练习）。
+> - **跨章接力棒**：本章承接[第 5 章 §5.5.1](05_beamforming.md#sec-5-5-1) 的多通道维纳滤波与[第 10 章 §10.2](10_engineering-practice.md#sec-10-2) 的晶振漂移基础；本章先讲透无线节点如何只广播单路压缩流却逼近集中式最优性能（DANSE / GEVD-DANSE / $rS$-DANSE$^+$ / TI-DANSE$^+$ / DASF），再打通盲 SRO 跟踪（Online DWACD）、异构多设备置换等变神经架构（TAC / VarArray / UniArray / FlexIO / MN-TANGO）与压缩域盲分离（Compressed BSS）；下一站[第 14 章](14_spatial-wearable-arrays.md)将把这种跨设备极窄带协同带入人头两侧的耳戴与全景可穿戴阵列。
 
-长会议桌上摆着三台无线拾音设备（手机、智能音箱或便携麦），主讲人坐在一端，轰鸣的投影仪和空调出风口就在第一台设备旁边。如果只靠本机两支麦克风，风声仍会残留；若把全网所有原始通道原样回传给一台中心主机，无线带宽很快就会挤爆，且各设备独立晶振带来的**采样率偏移（SRO）**几秒内就会把跨设备相位搅成一团乱麻。本章回答分布式协同增强的两个核心问题：**每个节点如何只向外广播 $1$ 路压缩流却不损全网最优降噪性能（DANSE 无损定理）？脱离有线锁相后，又如何盲估晶振频偏（DWACD）并在动态组网中做好主动节点选择与拓扑剪枝？**
+长会议桌上散放着三部消费级智能手机与一台便携会议麦，主讲人坐在一端，投影仪散热风扇就在第一部手机旁持续轰鸣。如果只靠单台设备的本地麦克风，近距离风噪仍会残留；若把全网所有原始通道原样回传给中心主机，无线空口带宽很快被挤满，而各设备独立晶振带来的**采样率偏移（SRO）**几秒内就会把跨设备相位搅散。现代自组织会议系统不仅要回答“经典线性压缩如何以单路广播逼近集中式最优”，还要回答“异构未知设备即插即用时，如何把盲时钟同步、轻量神经掩码与低码率压缩耦合进一条稳定流水线”。
 
 | 阅读轨道 | 对应小节 | 本遍学习目标与时间建议 |
 |---|---|---|
-| **第一轨 · 核心主干（约 60 分钟）** | `§13.1`（先听 G10 听诊室）→ `§13.2` → `§13.3`～`§13.6`（DANSE 压缩无损定理）→ `§13.7`～`§13.9`（极简算例与微代码）→ `§13.11`（拓扑与 TI-DANSE）→ `§13.13`～`§13.15`（三时钟、节点选择、盲 SRO 与丢包） | 先用耳朵听清跨设备协同收益，掌握单路压缩无损子空间条件、DANSE 迭代与树形聚合、主动节点剪枝及无线盲 SRO 闭环 |
-| **第二轨 · `[★★ 进阶选读]`（首遍可跳过）** | `§13.10`（顺序收敛证明、基底对齐 $rS$-DANSE$^+$ 与稀疏异步反例）、`§13.12`（白化 GEVD-MWF 与 TI-dMWF）、`§13.14`（DASF 统一约束框架） | 深入分块坐标下降证明、基底对齐防抵消机制、低秩白化子空间重构与 LCMV/PCA/CCA 统一分布式模板 |
+| **第一轨 · 经典线性分布式主干（约 45 分钟）** | `§13.1`（先听 G10 三部真机异步听诊）→ `§13.2`～`§13.6`（DANSE 无损压缩定理）→ `§13.7`～`§13.9`（极简算例与零 Oracle 盲 GEVD-DANSE 伪代码）→ `§13.11`（TI-DANSE 与 TI-DANSE$^+$）→ `§13.13`～`§13.15`（三时钟、主动剪枝与完整 DWACD） | 用真实异步手机建立听感直觉，掌握单路压缩无损条件、盲软 VAD 协方差递推、树形零增流加速与闭环 SRO 同步 |
+| **第二轨 · 进阶理论与神经前沿（约 45 分钟）** | `§13.10`（$rS$-DANSE$^+$ 反号手算）、`§13.12`（白化 GEVD-MWF）、`§13.14`（DASF 与 F-DASF）、`§13.15` 现代神经与压缩前沿（TAC / FlexIO / MN-TANGO / Compressed BSS 与五大基准） | 贯通经典压缩子空间理论与 2020–2026 异构多设备神经协同、INT8 超轻量化双耳掩码及抖动量化率失真下界 |
 
 | 核心缩写 / 符号 | 含义与全书 `N1–N10` 统一约定 | 本章角色 |
 |---|---|---|
-| WASN / DANSE | 无线声学传感器网络 / 分布式自适应节点特定信号估计 | 各节点保留本地麦并接收邻居压缩流，本地输出各自参考声像 |
+| WASN / DANSE | 无线声学传感器网络 / 分布式自适应节点特定信号估计 | 各节点保留本地麦并接收邻居压缩流，输出各自参考声像 |
 | MWF / GEVD | 多通道维纳滤波 / 广义特征值分解 | 集中式 LMMSE 标杆与噪声白化低秩目标协方差估计器 |
-| TI-DANSE / DASF | 拓扑无关树形 DANSE / 分布式自适应信号融合框架 | 突破全连接瓶颈的树形求和，以及统一 MWF/LCMV/PCA/CCA 的母体 |
-| SRO / DWACD | 采样率偏移（$\rho_{\mathrm{sro}} = (f_d - f_s)/f_s$）/ 动态加权平均相干漂移 | 衡量独立晶振速率差，并从异步音频互谱斜率盲估频偏 |
-| $\vec x_u[k,\ell],\vec v,\mathbf R_{nn},\mathbf T_u$ | 节点 $u$ 本地观测；全网加性噪声与总噪声协方差；块稀疏压缩投影矩阵 | 严格遵循 `N2`/`N5`/`N7`；每节点麦数 $M_u$、节点数 $U$、广播路数 $Q$、源数 $S$ |
+| TI-DANSE$^+$ / DASF | 树形多支路零增流 DANSE / 分布式自适应信号融合框架 | 保留全部树入边分支提速收敛，并统一 MWF/LCMV/PCA/CCA |
+| SRO / DWACD | 采样率偏移（$\rho_{\mathrm{sro}} = (f_d - f_s)/f_s$）/ 动态加权平均相干漂移 | 量化独立晶振速率差，由跨帧复相干斜率无参考盲估频偏 |
+| TAC / FlexIO / MN-TANGO | 置换等变跨通道聚合 / 双弹性变麦变人分离 / 量化分布式双耳协同 | 代表现代几何无关神经前端与超低码率神经-线性混合范式 |
+| $\vec x_u[k,\ell],\vec v,\mathbf R_{nn},\mathbf T_u$ | 节点 $u$ 本地观测；加性噪声与总噪声协方差；块稀疏投影矩阵 | 严格遵循 `N2`/`N5`/`N7`；麦数 $M_u$、节点数 $U$、广播路数 $Q$、源数 $S$ |
 
-> **适用范围与复现提示**：本章开篇即提供真实普通话女声叠加强风扇/机械噪声的 **3 节点分布式听诊组 G10**；配套纯 NumPy 求解核位于[分布式核心求解模块](../codes/chapters/ch13/core/distributed.py)与[DASF 与同步模块](../codes/chapters/ch13/core/dasf_and_ptp.py)，运行 `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises` 可复算全部 21 道练习。三部手机 LibriWASN 实录、原版 DWACD 与 UDP 丢包回放细则归档于[工业实现手册](../codes/chapters/ch00/research/03_industrial_deployment.md)，正交投影与 GEVD 证明可随时反查[统一数学工具箱](../deep-dives/math-toolbox.md#card-m02)。
+> **适用范围与复现提示**：本章开篇提供零合成、零 Oracle 的 **LibriWASN 3 部真实异步手机主听诊台（G10）**，配套动手微玩具位于 [toy14_distributed_danse_sro.py](../micro_toys/toy14_distributed_danse_sro.py)，纯 NumPy 求解核位于[分布式核心求解模块](../codes/chapters/ch13/core/distributed.py)与[DASF 与同步模块](../codes/chapters/ch13/core/dasf_and_ptp.py)。运行 `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises` 可复算全部 21 道练习，更多实录细则与级联交互体验见[工业实现手册](../codes/chapters/ch00/research/03_industrial_deployment.md)、[全链路交互实验室](../assets/readme/lab/pipeline-lab.html)与[统一数学工具箱](../deep-dives/math-toolbox.md#card-m02)。
 
 <a name="sec-13-1"></a>
 
@@ -34,30 +35,55 @@
 
 #### 首屏听诊钩子：真实分布式协同听诊室（G10）
 
-进入任何矩阵公式前，先戴上耳机亲耳听一段 **3 节点无线协同降噪实测对照（听诊组 G10，16 kHz / 3.6 s，同组共增益导出）**。场景是一位普通话女声在房间讲话，节点 1 紧挨轰鸣风扇，远端节点 2 与节点 3 位于房间另两处且各自**只向外广播 $1$ 路压缩流**：
+进入矩阵推导之前，请先调低耳机音量，亲耳听一段**零 Oracle、零合成的真实异步多手机主听诊台（听诊组 G10，LibriWASN 16 kHz / 6.0 s，同组共增益 `1.1661` 导出）**。该场景直接取自帕德博恩大学开源 [LibriWASN](https://doi.org/10.5281/zenodo.7960972) 语料的 3 部真实异步智能手机原录（Pixel 7、Xiaomi、Pixel 6a，保留独立晶振 SRO），完整校验指标与许可见[真实听诊室 v3 指标清单](../assets/real_audio_clinic_v3/MANIFEST.json)与[数据溯源声明](../assets/real_audio_clinic_v3/NOTICE.txt)：
 
-| 试听音频（点击播放） | 处理模式 | 实测输出 SNR | 听感与物理诊断 |
+| 试听音频（点击播放） | 处理模式与盲测实况（零 Oracle `Rs/Rn`） | 关键实测指标 | 听感与物理诊断 |
+|---|---|---|---|
+| 1. [节点 1 手机原始远场录音](../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav) | Pixel 7 原始单机拾音（`6.0 s`） | RMS `-20.14 dBFS` ｜ 峰值 `-1.00 dBFS` ｜ **SRMR `16.23 dB`** | 真实房间混响叠加持续电脑风扇底噪，无任何人工标量拼接 |
+| 2. [未补偿 SRO 跨设备盲 DANSE](../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav) | 3 部手机未同步直接盲 DANSE（$Q=1$，4 轮，盲均值 SPP `0.321`） | RMS `-20.79 dBFS` ｜ 2～6 kHz 相对节点 1 衰减 **`-0.68 dB`** | 独立晶振随时间持续滑移，跨机相位相干性崩塌，高频发虚起梳状染色 |
+| 3. [盲 DWACD 同步 + 盲 GEVD-DANSE](../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav) | 盲 DWACD 估得跨机 SRO **`-285.67 ppm`**（初偏 `50.4` 采样）与 **`+124.94 ppm`**（初偏 `-47.27` 采样）并重采样对齐，再跑盲软 VAD GEVD-DANSE（$Q=1$，4 轮） | RMS `-22.68 dBFS` ｜ **SRMR `16.23 → 16.42 dB`** | 零真值先验下抑制远场风扇底噪并稳住清晰度，印证“先盲同步再协同”的刚性次序 |
+
+![G10 样本 1：LibriWASN 节点 1 手机原始远场录音波形与语谱图](../assets/real_audio_clinic_v3/plots/g10_libriwasn_node0_raw.webp)
+
+![G10 样本 2：未补偿 SRO 跨设备盲 DANSE 融合晶振漂移退化波形与语谱图](../assets/real_audio_clinic_v3/plots/g10_unsync_danse_collapse.webp)
+
+![G10 样本 3：盲 DWACD 同步与盲软 VAD GEVD-DANSE 协同输出波形与语谱图](../assets/real_audio_clinic_v3/plots/g10_dwacd_sync_blind_danse.webp)
+
+> **动手实跑微玩具与交互实验**：打开终端执行下方命令，可在真实 LibriWASN 三手机录音上即时复现 DWACD 盲 SRO 估计与 $Q=1$ 单路压缩广播，并主动注入两类致命故障（未补偿晶振漂移与写反共轭方向）；随后可在[全链路交互实验室](../assets/readme/lab/pipeline-lab.html)里把前端级联与时钟容限串成闭环体验：
+>
+> ```bash
+> .venv/bin/python micro_toys/toy14_distributed_danse_sro.py --real-wav libriwasn_3phones_3ch.wav
+> .venv/bin/python micro_toys/toy14_distributed_danse_sro.py --break sro_uncompensated
+> .venv/bin/python micro_toys/toy14_distributed_danse_sro.py --break wrong_cross_conj
+> ```
+
+##### 受控单因素 SRO 理想同步机制对照（历史归档组）
+
+为了把“**物理理想同步时的压缩增益上限**”与上方“**真实异步三手机零 Oracle 盲协同**”彻底区分开，这里保留一组**受控单因素 SRO 理想同步机制对照**（16 kHz / 3.6 s，同组共增益导出）。该组设定零晶振漂移与固定已知跨节点声学结构，专门孤立验证单路压缩广播的理论上限，不代表真实异步无线实测：
+
+| 机制对照音频（受控理想同步） | 设定工况 | 理想受控输出 SNR | 教学定位说明 |
 |---|---|---:|---|
-| 1. [节点 1 单麦原始拾音](../assets/real_audio_clinic/audio/g10_node1_raw.wav) | 节点 1 单麦直接拾音 | **$-5.76\,\mathrm{dB}$** | 节点 1 贴近风扇/机械噪声源，女声几乎被低中频轰鸣淹没 |
-| 2. [仅本地节点 2 麦独立 MWF](../assets/real_audio_clinic/audio/g10_local_node_only.wav) | 仅靠本地 $2$ 麦独立滤波 | **$+19.98\,\mathrm{dB}$** | 较单麦提升 $25.74\,\mathrm{dB}$，但局部孔径受限，机械轰鸣仍明显残留 |
-| 3. [3 节点 DANSE 协同输出](../assets/real_audio_clinic/audio/g10_danse_coop.wav) | 远端两节点各仅广播 **$1$ 路** | **$+29.25\,\mathrm{dB}$** | 较本地 $2$ 麦再净升 **$+9.27\,\mathrm{dB}$**（较单麦升 $35.01\,\mathrm{dB}$），相关机械噪联合消净、女声清晰浮现 |
+| 1. [受控对照：节点 1 单麦拾音](../assets/real_audio_clinic/audio/g10_node1_raw.wav) | 节点 1 近风扇单麦基线 | **$-5.76\,\mathrm{dB}$** | 孤立对比基线：近距强机械噪掩蔽人声 |
+| 2. [受控对照：本地 2 麦独立 MWF](../assets/real_audio_clinic/audio/g10_local_node_only.wav) | 仅靠本地 $2$ 麦独立滤波 | **$+19.98\,\mathrm{dB}$** | 展示小孔径单机的空间自由度天花板 |
+| 3. [受控对照：3 节点理想同步 DANSE](../assets/real_audio_clinic/audio/g10_danse_coop.wav) | 零 SRO 下远端各广播 **$1$ 路** | **$+29.25\,\mathrm{dB}$** | 孤立验证单路压缩的 $+9.27\,\mathrm{dB}$ 理论跨节点上限 |
 
-耳朵里刚听到的 $+9.27\,\mathrm{dB}$ 额外收益，揭示了跨设备协作的两大核心价值：远端节点既可能更靠近主讲人（提供高信噪比语音观测），也可能紧贴干扰源（提供纯净的同源噪声参考）。但把无线设备联成一台“跨桌大阵列”，立刻会撞上两堵现实高墙：
+把上面两张表对照来看，分布式声学增强的物理全貌就立住了。跨设备协作之所以有价值，是因为远端节点既可能更靠近主讲人，也可能紧贴干扰源提供纯净噪声参考；但脱离实验室的理想同步后，把真实无线设备联成一台“跨桌大阵列”，立刻会撞上两堵现实高墙：
 
-1. **空口带宽墙**：把每台设备的全部原始麦克风都上传给融合中心，流量随总通道数 $\sum_u M_u$ 暴涨；
-2. **晶振异步墙（SRO）**：没有有线时钟线相连的无线设备，各自晶振相差区区 $100\,\mathrm{ppm}$ 就能在两秒内让 $2.4\,\mathrm{kHz}$ 声波转成反相 $180^\circ$，把跨设备波束彻底抵消（硬件时钟与重采样基础见[第 10 章 §10.2](10_engineering-practice.md#sec-10-2)）。
+1. **空口带宽墙**：把每台设备的全部原始麦克风上传给融合中心，无线流量随总通道数 $\sum_u M_u$ 线性暴涨；
+2. **晶振异步墙（SRO）**：没有有线时钟相连的消费级设备，哪怕晶振只差 $100\,\mathrm{ppm}$，两秒内就足以让 $2.4\,\mathrm{kHz}$ 声波转成反相 $180^\circ$，把跨设备波束抵消成高频发虚（硬件时钟与重采样基础见[第 10 章 §10.2](10_engineering-practice.md#sec-10-2)）。
 
 图 111 先把“集中式全通道回传”与“DANSE 本地线性压缩广播”的架构分水岭画清楚。
 
 ![图111：分布式声学网络（WASN）与 DANSE 压缩广播拓扑对比](../figures/fig111_wasn_danse_topology.png)
 
-读图 111 抓住核心对比：(a) 集中式架构把全部 $M_u$ 路原始流送往融合中心（FC），数据率与 $\sum_u M_u$ 成正比；(b) **DANSE 压缩广播**让每个节点先把本地 $M_u$ 路麦线性浓缩成少数 $Q$ 路流（$\vec z_u = \mathbf F_u^H\vec x_u$）再广播，发送音频数据率直降至原来的 $Q/M_u$，而各节点融合本地麦与邻居压缩流后，在满足 §13.6 无损条件时仍能恢复各自的集中式最优波形（如双耳助听器左右耳分别保真各自双耳线索）。
+读图 111 抓住核心对比：(a) 集中式架构把全部 $M_u$ 路原始流送往融合中心（FC），数据率与 $\sum_u M_u$ 成正比；(b) **DANSE 压缩广播**让每个节点先把本地 $M_u$ 路麦线性浓缩成少数 $Q$ 路流（$\vec z_u = \mathbf F_u^H\vec x_u$）再广播，发送音频数据率降至原来的 $Q/M_u$，而各节点融合本地麦与邻居压缩流后，在满足 §13.6 无损条件时仍能恢复各自的集中式最优波形。
 
 | 协作层级 | 节点间交换内容 | 输出形态与核心边界 |
 |---|---|---|
 | 集中式全通道增强 | 全部原始多麦波形或全局互谱 | 融合中心集中求解，高带宽回传且须严密采样同步 |
 | 最佳设备选择 | 质量评分与单台选中音频 | 放弃其余落选设备的空间孔径对消能力 |
-| **波形级分布式增强（本章）** | 经本地线性压缩的 $Q$ 路波形/复谱 | 各节点恢复专属参考声像，须满足压缩子空间与 SRO 同步 |
+| **波形级分布式增强（经典主线）** | 经本地线性压缩的 $Q$ 路波形/复谱 | 各节点恢复专属参考声像，须满足压缩子空间与 SRO 同步 |
+| **特征/掩码级神经协同（现代扩展）** | 压缩隐特征或 $8$～$32\,\mathrm{kbit/s}$ 软掩码 | 带宽再降一个量级，容忍拓扑变化与适度异步，高频相干对消弱于波形级 |
 | 识别文本后融合 | 词元、置信度与时间戳 | 仅拼合转写文本，不产生波形级降噪语音 |
 
 <a name="sec-13-2"></a>
@@ -92,7 +118,7 @@ J_u(\vec w)&=\mathbb{E}\big[|d_u-\vec w^H\vec x|^2\big]\\
 +\vec w^H\mathbf R_{xx}\vec w.
 \end{aligned}\tag{13-3}$$
 
-当 $\mathbf R_{xx}\succ 0$ 时，由[第 5 章 §5.5.1](05_beamforming.md#sec-5-5-1) 维纳—霍夫正规方程直接得出唯一集中式最优权重 $\vec w_u^\star$ 与最小均方误差下界 $J_u^\star$：
+当 $\mathbf R_{xx}\succ 0$ 时，由[第 5 章 §5.5.1](05_beamforming.md#sec-5-5-1) 维纳—霍夫正规方程得出唯一集中式最优权重 $\vec w_u^\star$ 与最小均方误差下界 $J_u^\star$：
 
 $$\begin{aligned}
 \mathbf R_{xx}\vec w_u^\star&=\vec r_{xd_u},\qquad
@@ -103,7 +129,7 @@ J_u^\star&=\phi_{d_u}
 
 分布式实现中最关键的一条前提是：**不能拿带噪参考麦 $x_{r_u}$ 冒充干净参考 $d_u$**。否则正规方程会退化为 $\mathbf R_{xx}\vec w=\mathbf R_{xx}\vec e_{r_u}$，解出平凡选择向量 $\vec e_{r_u}$，降噪量为零。
 
-实际系统借助 VAD 或掩码分别估计语音段 $\hat{\mathbf R}_{xx}$ 与静音段 $\hat{\mathbf R}_{nn}$，再由目标协方差 $\hat{\mathbf R}_{ss}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$（或 §13.12 的白化 GEVD 低秩重构）取出第 $r_u$ 列 $\vec r_{xd_u}=\hat{\mathbf R}_{ss}\vec e_{r_u}$ 送入求解器。
+实际系统借助软 VAD 或神经掩码分别估计语音段 $\hat{\mathbf R}_{xx}$ 与静音段 $\hat{\mathbf R}_{nn}$，再由目标协方差 $\hat{\mathbf R}_{ss}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$（或 §13.12 的白化 GEVD 低秩重构）取出第 $r_u$ 列 $\vec r_{xd_u}=\hat{\mathbf R}_{ss}\vec e_{r_u}$ 送入求解器。
 
 <a name="sec-13-4"></a>
 
@@ -117,7 +143,11 @@ $$\begin{aligned}
 \phi_{d_u}&=\mathbb{E}[|c_u s|^2]=|c_u|^2\phi_s.
 \end{aligned}\tag{13-5}$$
 
-记全局最大输出信噪比因子 $q=\vec a^H\mathbf R_{nn}^{-1}\vec a > 0$。验证 $\mathbf R_{xx}(\mathbf R_{nn}^{-1}\vec a)=(\mathbf R_{nn}+\phi_s\vec a\vec a^H)\mathbf R_{nn}^{-1}\vec a=(1+\phi_s q)\vec a$ 后，立刻得到节点 $u$ 的集中式最优权重、绝对 MSE 与归一化均方误差（NMSE）：
+记全局最大输出信噪比因子 $q=\vec a^H\mathbf R_{nn}^{-1}\vec a > 0$。将 $\mathbf R_{nn}^{-1}\vec a$ 代入 $\mathbf R_{xx}$ 可展开为：
+
+$$\mathbf R_{xx}(\mathbf R_{nn}^{-1}\vec a)=(\mathbf R_{nn}+\phi_s\vec a\vec a^H)\mathbf R_{nn}^{-1}\vec a=(1+\phi_s q)\vec a.$$
+
+两端同除以 $(1+\phi_s q)$ 并乘以 $\phi_s c_u^*$，便推得节点 $u$ 的集中式最优权重、绝对 MSE 与归一化均方误差（NMSE）：
 
 $$\begin{aligned}
 \vec w_u^\star&=\frac{\phi_s c_u^*}{1+\phi_s q}
@@ -127,19 +157,23 @@ J_u^\star&=\frac{|c_u|^2\phi_s}{1+\phi_s q},\qquad
 =\frac{1}{1+\phi_s q}.
 \end{aligned}\tag{13-6}$$
 
-把式(13-6)拆成三个串联算子，就一眼看透了分布式压缩的几何秘密：
+把式(13-6)拆成三个串联算子，就能看透分布式压缩的几何本质：
 
 $$\vec w_u^\star = \underbrace{\left(\frac{1}{q}\mathbf R_{nn}^{-1}\vec a\right)}_{\vec w_{\mathrm{MVDR}}\text{ 全网同一把空间刀}} \cdot \underbrace{c_u^*}_{\text{节点声像刻度}} \cdot \underbrace{\frac{\phi_s q}{1+\phi_s q}}_{\text{单通道维纳收缩}}.$$
 
-**全网所有节点的最优权重 $\vec w_u^\star$ 都是同一根全局向量 $\mathbf R_{nn}^{-1}\vec a$ 的复标量倍数。** 好比全桌人共用同一锅高汤，每人只按各自口味调咸淡（乘各自的 $c_u$）：每个远端节点不必传回全部原始通道，只需按自己在 $\vec w_{\mathrm{MVDR}}$ 上的分块权重递出一勺浓缩液 $z_v=\vec f_v^H\vec x_v$，本地节点再把各家浓缩液与本地麦汇合即可。
+**全网所有节点的最优权重 $\vec w_u^\star$ 都是同一根全局向量 $\mathbf R_{nn}^{-1}\vec a$ 的复标量倍数。** 推广到 $Q$ 个独立目标源（$\vec x=\mathbf A\vec s+\vec v$，节点参考 $\vec d_u=\mathbf E_u^H\mathbf A\vec s$）时，令 $\mathbf B_u=\mathbf R_{ss}\mathbf A_u^H\mathbf E_u\in\mathbb{C}^{Q\times Q}$。只要目标满秩使 $\mathbf B_u,\mathbf B_v$ 非奇异，任意两节点的集中式最优矩阵严格满足线性基底变换关系：
 
-另需注意，比较不同节点的降噪效果应采用**归一化误差 $\operatorname{NMSE}_u$** 而非绝对 $J_u$；否则参考声压大一倍的近麦节点会因 $J_u^\star\propto |c_u|^2$ 被误判为误差大 $4$ 倍（见 [E13-01](#e13-01)）。
+$$\mathbf W_v^\star = \mathbf R_{xx}^{-1}\mathbf A\mathbf B_v = \big(\mathbf R_{xx}^{-1}\mathbf A\mathbf B_u\big)\big(\mathbf B_u^{-1}\mathbf B_v\big) = \mathbf W_u^\star\,\mathbf M_{uv}.$$
+
+把上式按节点行块拆开，可知节点 $u$ 最优解在远端节点 $v$ 处的子块严格等于 $\mathbf W_{u,v}^\star=\mathbf W_{vv}^\star\mathbf M_{vu}$。也就是说，远端节点 $v$ 无需上传全部 $M_v$ 路原始麦，只要传出自己本地最优子块压缩成的 $Q$ 路流，就足以张成全网所有节点所需的全部跨机空间子空间！
+
+另外，比较不同节点的降噪效果应采用**归一化误差 $\operatorname{NMSE}_u$** 而非绝对 $J_u$；否则参考声压大一倍的近麦节点会因 $J_u^\star\propto |c_u|^2$ 被误判为误差大 $4$ 倍（见 [E13-01](#e13-01)）。
 
 <a name="sec-13-5"></a>
 
 ### 13.5 压缩后的协方差与有效全局权重
 
-引入无线带宽限制：每个远端节点 $v$ 用压缩矩阵 $\mathbf F_v\in\mathbb{C}^{M_v\times Q}$ 将 $M_v$ 路本地麦浓缩为 $Q$ 路广播 $\vec z_v=\mathbf F_v^H\vec x_v$。节点 $u$ 把自己的 $M_u$ 路本地原始通道与其余 $U-1$ 个节点的广播拼成 $L_u = M_u + (U-1)Q$ 维局部观测 $\tilde{\vec x}_u$，可紧凑写作全局向量 $\vec x$ 经块稀疏投影矩阵 $\mathbf T_u\in\mathbb{C}^{M\times L_u}$ 的线性映射（本地行块填 $\mathbf I_{M_u}$，远端行块填 $\mathbf F_v$）：
+引入无线带宽限制：每个远端节点 $v$ 用压缩矩阵 $\mathbf F_v\in\mathbb{C}^{M_v\times Q}$ 将 $M_v$ 路本地麦浓缩为 $Q$ 路广播 $\vec z_v=\mathbf F_v^H\vec x_v$。节点 $u$ 把自己的 $M_u$ 路本地原始通道与其余 $U-1$ 个节点的广播拼成 $L_u = M_u + (U-1)Q$ 维局部观测 $\tilde{\vec x}_u$，可写作全局向量 $\vec x$ 经块稀疏投影矩阵 $\mathbf T_u\in\mathbb{C}^{M\times L_u}$ 的线性映射：
 
 $$\begin{gathered}
 \tilde{\vec x}_u=[\vec x_u^\top,\vec z_{-u}^\top]^\top,\qquad
@@ -148,9 +182,23 @@ L_u=M_u+(U-1)Q,\\
 \mathbf T_u\in\mathbb{C}^{M\times L_u}.
 \end{gathered}\tag{13-7}$$
 
+以 $U=3$ 节点、当前观察节点 $u=1$ 为例，全局观测 $\vec x$ 经块稀疏矩阵 $\mathbf T_1$ 投影为局部观测 $\tilde{\vec x}_1$ 的结构如下（本地块保留恒等映射 $\mathbf I_{M_1}$，远端块仅留 $Q$ 列压缩基 $\mathbf F_2,\mathbf F_3$）：
+
+```text
+全局 M 维观测 x         块稀疏压缩矩阵 T_1 (M x L_1)         局部 L_1 维输入
+┌─────────┐           ┌─────────┬─────────┬─────────┐         ┌───────────┐
+│  x_1    │ M_1       │ I_{M_1} │    0    │    0    │         │ x_1 (原麦)│
+├─────────┤           ├─────────┼─────────┼─────────┤         ├───────────┤
+│  x_2    │ M_2  ──►  │    0    │   F_2   │    0    │  T_1^H  │ z_2 (Q路) │
+├─────────┤           ├─────────┼─────────┼─────────┤   ──►   ├───────────┤
+│  x_3    │ M_3       │    0    │    0    │   F_3   │         │ z_3 (Q路) │
+└─────────┘           └─────────┴─────────┴─────────┘         └───────────┘
+                        M_1 列     Q 列      Q 列              L_1=M_1+2Q
+```
+
 ![图167：3节点 DANSE 本地压缩广播拓扑、有效全局权重与无线带宽节省对比](../figures/fig167_danse_compression_broadcast.png)
 
-读图 167 看清带宽红利：(a) 3 节点场景中节点 2 与节点 3 各自把本地多麦压缩成 1 路标量 $z_2,z_3$ 广播（彼此互发 1 路虚线箭头），节点 1 局部求解 $\vec h_1$ 等效于施加全局权重 $\vec w_{1,\mathrm{eff}}=\mathbf T_1\vec h_1$；(b) 集中式全通道回传路数 $UM_u$ 随每节点麦数线性飙升，而单路 DANSE 始终锁定 $U=3$ 路，当每节点 $M_u=8$ 麦时全网无线带宽直降 **$87.5\%$**。
+读图 167 看清带宽红利：(a) 3 节点场景中节点 2 与节点 3 各自把本地多麦压缩成 1 路标量 $z_2,z_3$ 广播，节点 1 局部求解 $\vec h_1$ 等效于施加全局权重 $\vec w_{1,\mathrm{eff}}=\mathbf T_1\vec h_1$；(b) 集中式全通道回传路数 $UM_u$ 随每节点麦数线性飙升，而单路 DANSE 始终锁定 $U=3$ 路，当每节点 $M_u=8$ 麦时全网无线带宽直降 **$87.5\%$**。
 
 在固定压缩矩阵 $\mathbf T_u$ 下，节点 $u$ 仅凭局部统计就能写出 $L_u$ 维局部维纳正规方程。只要 $\mathbf R_{xx}\succ 0$ 且 $\mathbf T_u$ 列满秩，$\tilde{\mathbf R}_u$ 即严格正定可逆（零广播退化回退见 [E13-07](#e13-07)）：
 
@@ -177,7 +225,15 @@ $$\begin{aligned}
 
 ### 13.6 DANSE 压缩无损定理：什么时候一分钱性能都不丢？
 
-把 $M$ 路压缩成 $L_u<M$ 路，均方误差究竟增加了多少？令偏差 $\vec e = \mathbf T_u\vec h - \vec w_u^\star$，代入式(13-3)并用集中式正规方程 $\mathbf R_{xx}\vec w_u^\star=\vec r_{xd_u}$ 消去全部一次交叉项，立刻推得超额误差正交分解：
+把 $M$ 路压缩成 $L_u<M$ 路，均方误差究竟增加了多少？令偏差 $\vec e = \mathbf T_u\vec h - \vec w_u^\star$，把 $\vec w = \vec w_u^\star + \vec e$ 代入式(13-3)并展开：
+
+$$\begin{aligned}
+J_u(\vec w_u^\star+\vec e)-J_u(\vec w_u^\star)
+&=\vec e^H\mathbf R_{xx}\vec e
+ +2\operatorname{Re}\!\big(\vec e^H(\mathbf R_{xx}\vec w_u^\star-\vec r_{xd_u})\big).
+\end{aligned}$$
+
+由集中式正规方程 $\mathbf R_{xx}\vec w_u^\star=\vec r_{xd_u}$，括号内的一次交叉项恒为零，由此得到超额均方误差的正交分解：
 
 $$\begin{aligned}
 J_u(\vec w_u^\star+\vec e)-J_u(\vec w_u^\star)
@@ -188,7 +244,7 @@ J_u(\vec w_u^\star+\vec e)-J_u(\vec w_u^\star)
 
 $$\vec w_u^\star\in\operatorname{range}(\mathbf T_u).\tag{13-11}$$
 
-**几何白话**：线性压缩把可行解锁进了低维子空间 $\operatorname{range}(\mathbf T_u)$。只要集中式最优权重 $\vec w_u^\star$ 在每个远端节点 $v$ 上的分块都落在广播矩阵 $\mathbf F_v$ 的列空间内，压缩对当前 LMMSE 估计任务就**零性能损失**！一旦掉出该子空间，哪怕局部方程解得再准，也会硬亏 $\vec e^H\mathbf R_{xx}\vec e > 0$。同时注意：“无损”限定在指定目标与二阶统计的 LMMSE 准则下，并不代表能从 1 路压缩流反推出远端全部原始麦波形。
+**几何直觉与失效边界**：线性压缩把可行解锁进了低维子空间 $\operatorname{range}(\mathbf T_u)$。只要集中式最优权重 $\vec w_u^\star$ 在每个远端节点 $v$ 上的分块都落在广播矩阵 $\mathbf F_v$ 的列空间内，压缩对当前 LMMSE 估计任务就**零性能损失**；一旦同时活跃声源数 $S>Q$ 或远端权重偏出该子空间，哪怕局部方程解得再准，也会硬亏 $\vec e^H\mathbf R_{xx}\vec e > 0$。需要说明的是，“无损”限定在指定目标与二阶统计的 LMMSE 准则下，并不代表能从 1 路压缩流反推出远端全部原始麦波形。
 
 <a name="sec-13-7"></a>
 
@@ -197,8 +253,8 @@ $$\vec w_u^\star\in\operatorname{range}(\mathbf T_u).\tag{13-11}$$
 建立贯穿后文的 2 节点 4 麦锚点（节点 1 含麦 $1,2$，节点 2 含麦 $3,4$）：取 $\vec a=[1,\,0.5,\,2,\,-0.5]^\top$、$\phi_s=1$、$\mathbf R_{nn}=\mathbf I_4$，节点 1 恢复 $d_1=s$（$c_1=1$）。
 
 - **仅本地 2 麦**：局部信噪比 $q_{\mathrm{loc}}=1+0.25=1.25$，最优误差高达 $J_{\mathrm{loc}}=1/(1+1.25)=4/9\approx 0.44$；
-- **集中式 4 麦**：全局信噪比 $q=1+0.25+4+0.25=5.5$，代入式(13-6)得最优权重 $\vec w_1^\star=\frac{1}{13}[2,\,1,\,4,\,-1]^\top$，最小误差直降至 $J_1^\star=2/13\approx 0.15$（约为纯本地的三分之一）；
-- **单路压缩无损验证**：节点 2 不传两路原始波形，只广播 $1$ 路匹配组合 $z_2 = 2x_3 - 0.5x_4$（$\vec f_2=[2,-0.5]^\top$）。因为集中式远端分块 $\frac{1}{13}[4,-1]^\top$ 正好平行于 $\vec f_2$，满足式(13-11)，节点 1 用三维局部输入 $[x_1,x_2,z_2]^\top$ 解得 $\vec h_1^\star=\frac{1}{13}[2,1,2]^\top$，折算回全局精确复原 $\vec w_1^\star$ 与误差 $2/13\approx 0.15$！
+- **集中式 4 麦**：全局信噪比 $q=1+0.25+4+0.25=5.5$，代入式(13-6)得最优权重 $\vec w_1^\star=\frac{1}{13}[2,\,1,\,4,\,-1]^\top$，最小误差降至 $J_1^\star=2/13\approx 0.15$（约为纯本地的三分之一）；
+- **单路压缩无损验证**：节点 2 不传两路原始波形，只广播 $1$ 路匹配组合 $z_2 = 2x_3 - 0.5x_4$（$\vec f_2=[2,-0.5]^\top$）。因为集中式远端分块 $\frac{1}{13}[4,-1]^\top$ 正好平行于 $\vec f_2$，满足式(13-11)，节点 1 用三维局部输入 $[x_1,x_2,z_2]^\top$ 解得 $\vec h_1^\star=\frac{1}{13}[2,1,2]^\top$，折算回全局精确复原 $\vec w_1^\star$ 与误差 $2/13\approx 0.15$。
 
 <a name="sec-13-8"></a>
 
@@ -214,27 +270,27 @@ $$\mathbf R_{nn}=
 0.8 & 0 & 0 & 1
 \end{bmatrix}.$$
 
-此时集中式 4 麦利用跨节点噪声相干性，把最优解推进到 $\vec w_1^\star=\frac{1}{69}[25,\,4,\,11,\,-24]^\top$，最小 MSE 进一步跌至 $8/69\approx 0.116$。但如果节点 2 仍傻傻广播白噪声时的纯语音匹配组合 $z_2=2x_3-0.5x_4$，其与本地噪声 $v_1$ 的互相关 $2(0.2)-0.5(0.8)=0$ 恰好抵消为零，节点 1 的 MSE 死卡在 $0.154$，白丢跨节点消噪收益！
+此时集中式 4 麦利用跨节点噪声相干性，把最优解推进到 $\vec w_1^\star=\frac{1}{69}[25,\,4,\,11,\,-24]^\top$，最小 MSE 进一步跌至 $8/69\approx 0.116$。但如果节点 2 仍广播白噪声时的纯语音匹配组合 $z_2=2x_3-0.5x_4$，其与本地噪声 $v_1$ 的互相关 $2(0.2)-0.5(0.8)=0$ 恰好抵消为零，节点 1 的 MSE 停留在 $0.154$，白丢跨节点消噪收益。
 
-原因何在？把最优远端分块 $[11,-24]^\top$ 拆成“纯目标方向”与“正交阻塞方向”：
+把最优远端分块 $[11,-24]^\top$ 拆成“纯目标方向”与“正交阻塞方向”，原因便一目了然：
 
 $$\begin{bmatrix}11\\-24\end{bmatrix}
 =8\begin{bmatrix}2\\-0.5\end{bmatrix}
 -10\begin{bmatrix}0.5\\2\end{bmatrix}.$$
 
-第二项 $p_2=0.5x_3+2x_4$ 对目标说话人响应精确为零（监听它完全听不到人声），却与本地噪声 $v_1$ 高度相关（互相关 $1.7$）——它相当于把远端节点变成了[第 5 章 GSC](05_beamforming.md)里的**分布式纯噪声探针**！节点 2 只需把广播改为融合两者的单路适配流 $z'_2=11x_3-24x_4$，即可再次以 $Q=1$ 恢复集中式下界 $8/69\approx 0.116$。
+第二项 $p_2=0.5x_3+2x_4$ 对目标说话人响应精确为零（监听它听不到人声），却与本地噪声 $v_1$ 高度相关（互相关 $1.7$），相当于把远端节点变成了[第 5 章 GSC](05_beamforming.md)里的**分布式纯噪声探针**。节点 2 只需把广播改为融合两者的单路适配流 $z'_2=11x_3-24x_4$，即可再次以 $Q=1$ 恢复集中式下界 $8/69\approx 0.116$。
 
 图 168 对比了“在线自适应 DANSE”与“固定非自适应投影基”在广播维数 $Q$ 上的关键边界。
 
 ![图168：分布式压缩维数边界：白噪声单路无损等价与强相关干扰增维恢复](../figures/fig168_distributed_dim_boundary.png)
 
-读图 168 看清两条底线：(a) 白噪声下 $Q=1$ 绿圈线与集中式 8 麦蓝线精确重合（误差 $0.00\,\mathrm{dB}$）；(b) 存在 $K_{\mathrm{int}}=2$ 个强相关干扰时，若发送端不做跨节点自适应、仅用固定子空间基，必须传足 $Q=1+K_{\mathrm{int}}=3$ 路才够到 $10.9\,\mathrm{dB}$ 上限，而在线自适应 DANSE 只需广播 $Q=1$ 路就能收敛到同一上限！
+读图 168 看清两条底线：(a) 白噪声下 $Q=1$ 绿圈线与集中式 8 麦蓝线精确重合（误差 $0.00\,\mathrm{dB}$）；(b) 存在 $K_{\mathrm{int}}=2$ 个强相关干扰时，若发送端不做跨节点自适应、仅用固定子空间基，必须传足 $Q=1+K_{\mathrm{int}}=3$ 路才够到 $10.9\,\mathrm{dB}$ 上限，而在线自适应 DANSE 只需广播 $Q=1$ 路就能收敛到同一上限。
 
 <a name="sec-13-9"></a>
 
-### 13.9 顺序 DANSE：极简两位小数迭代与 12 行核心微代码
+### 13.9 顺序 DANSE：极简两位小数迭代与盲软 VAD 闭环伪代码
 
-远端节点事先并不知道跨节点噪声协方差，如何自动摸索出 $[11,-24]^\top$？[Bertrand 与 Moonen 2010](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf) 的**顺序 DANSE** 给出极优雅的令牌轮转机制：将节点 $u$ 的局部权重拆为本地块 $\vec f_u\in\mathbb{C}^{M_u\times 1}$ 与远端接收块 $\vec g_u\in\mathbb{C}^{(U-1)\times 1}$，严格区分对外广播 $z_u$ 与自用增强输出 $\hat d_u$：
+远端节点事先并不知道跨节点噪声协方差，如何自动摸索出 $[11,-24]^\top$？[Bertrand 与 Moonen 2010](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf) 的**顺序 DANSE** 采用令牌轮转机制：将节点 $u$ 的局部权重拆为本地块 $\vec f_u\in\mathbb{C}^{M_u\times 1}$ 与远端接收块 $\vec g_u\in\mathbb{C}^{(U-1)\times 1}$，严格区分对外广播 $z_u$ 与自用增强输出 $\hat d_u$：
 
 $$\begin{aligned}
 z_u&=\vec f_u^H\vec x_u,\\
@@ -251,32 +307,60 @@ z_u&=\vec f_u^H\vec x_u,\\
 |---|---|---|---|---:|---:|
 | 初始 | 仅本地 2 麦独立滤波 | $\vec f_1=[1,0]^\top,\;\vec f_2=[1,0]^\top$ | $[0.44,\,0.22,\,0,\,0]^\top$ | $0.44$ | $0.19$ |
 | 第 1 步 | 激活节点 1（收 $z_2=x_3$） | $\vec f_1^{(1)}=[0.16,\,0.08]^\top$ | $[0.16,\,0.08,\,0.32,\,0]^\top$ | **$0.16$** | $0.19$ |
-| 第 2 步 | 激活节点 2（收新 $z_1$） | $\vec f_2^{(2)}=[0.62,\,-0.15]^\top$ | 节点 1 仍用旧接收权 $g_1=0.32$ 乘新 $z_2$：<br>$[0.16,\,0.08,\,0.20,\,-0.05]^\top$ | **$0.22$（瞬态反弹！）** | **$0.15$（已最优）** |
+| 第 2 步 | 激活节点 2（收新 $z_1$） | $\vec f_2^{(2)}=[0.62,\,-0.15]^\top$ | 节点 1 仍用旧接收权 $g_1=0.32$ 乘新 $z_2$：<br>$[0.16,\,0.08,\,0.20,\,-0.05]^\top$ | **$0.22$（瞬态反弹）** | **$0.15$（已最优）** |
 | 第 3 步 | 再激活节点 1（重算 $g_1=0.50$） | $\vec f_1^{(3)}=[0.15,\,0.08]^\top$ | $[0.15,\,0.08,\,0.31,\,-0.08]^\top$ | **$0.15$（已最优）** | **$0.15$（已最优）** |
 
-只需看第 2 步那行高亮数字就能躲开实时开发的最大暗坑：**节点 2 刚切换新广播、节点 1 尚未重算接收系数 $g_1$ 的空档期，节点 1 的实时 NMSE 会从 $0.16$ 暂时反弹至 $0.22$**，直到第 3 步把 $g_1$ 调成 $0.50$ 才双双落定集中式最优下界 $2/13\approx 0.15$！
+看第 2 步那行高亮数字就能躲开实时开发的典型暗坑：**节点 2 刚切换新广播、节点 1 尚未重算接收系数 $g_1$ 的空档期，节点 1 的实时 NMSE 会从 $0.16$ 暂时反弹至 $0.22$**，直到第 3 步把 $g_1$ 调成 $0.50$ 才双双落定集中式最优下界 $2/13\approx 0.15$。
 
-**12 行纯 NumPy DANSE 压缩广播核心微代码**：把上面的顺序轮转搬到 §13.8 的跨节点相关噪声场景，亲眼看两节点如何在互不知全局噪声矩阵的前提下，自动学出融合“噪声探针”的最优广播（MSE 由 $0.1538 \to 0.1251 \to 0.1159$，精确命中集中式最优 $8/69$）：
+##### 零 Oracle 盲软 VAD 局部协方差递推与低秩 GEVD-DANSE 闭环伪代码
+
+真实无线节点永远拿不到全知矩阵 $\mathbf R_{xx}$ 或导向矢量 $\vec a$。节点 $u$ 在本地只能看到自己的 STFT 帧 `X_local_frames`、邻居发来的压缩广播帧 `Z_neigh_frames`，以及由前端能量或轻量模型估得的软语音活跃后验 `vad_prob` $p[\ell]\in[0,1]$。下方纯 NumPy 闭环伪代码展示单节点的完整盲估计与更新流程（采用严格软 VAD 凸组合防语音段噪声协方差衰减，并经 Cholesky 白化 GEVD 杜绝 $\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$ 非半正定崩溃）：
 
 ```python
 import numpy as np
 
-a = np.array([1.0, 0.5, 2.0, -0.5])                                # 全局传递向量 (2节点x2麦)
-R_nn = np.array([[1,0,.2,.8], [0,1,0,0], [.2,0,1,0], [.8,0,0,1]])  # 跨节点相关噪声协方差
-R_xx = np.outer(a, a) + R_nn                                       # 全局总观测协方差
-f = [np.array([1.0, 0.5]), np.array([2.0, -0.5])]                  # 初始广播: 各自局部匹配波束
-for step in range(8):
-    u, v = step % 2, 1 - (step % 2)                                # 令牌轮转: 节点 1 <-> 节点 2
-    T = np.zeros((4, 3)); T[2*u:2*u+2, :2] = np.eye(2); T[2*v:2*v+2, 2] = f[v]
-    h = np.linalg.solve(T.T @ R_xx @ T, T.T @ a)                   # 局部 3x3 维纳方程 (式13-8)
-    f[u] = h[:2]                                                   # 更新本地向外压缩广播权重
-    w_eff = T @ h                                                  # 折算等效全局权重 (式13-9)
-    mse = 1.0 - 2.0 * (w_eff @ a) + w_eff @ R_xx @ w_eff           # 代入式(13-3): 第8步=0.1159(=8/69)
+def danse_node_step_blind(
+    X_local_frames, Z_neigh_frames, vad_prob, F_u_prev,
+    lam_x=0.95, lam_n=0.98, R_tilde_xx=None, R_tilde_nn=None, eps_dl=1e-4,
+):
+    """节点 u 单频点盲软 VAD GEVD-DANSE 更新（零 Oracle Rs/Rn）"""
+    X_tilde = np.vstack([X_local_frames, Z_neigh_frames])      # [L_u, T_blk]
+    L_u, T_blk = X_tilde.shape
+    M_u, Q = X_local_frames.shape[0], F_u_prev.shape[1]
+    if R_tilde_xx is None:
+        R_tilde_xx = eps_dl * np.eye(L_u, dtype=np.complex128)
+        R_tilde_nn = eps_dl * np.eye(L_u, dtype=np.complex128)
+    # 1. 严格软 VAD 凸组合递推局部观测与噪声协方差（杜绝语音段 R_nn 衰减）
+    for t in range(T_blk):
+        xt = X_tilde[:, t:t + 1]
+        outer = xt @ xt.conj().T
+        p = float(vad_prob[t])
+        alpha_x = (1.0 - lam_x) * p
+        alpha_n = (1.0 - lam_n) * (1.0 - p)
+        R_tilde_xx = (1.0 - alpha_x) * R_tilde_xx + alpha_x * outer
+        R_tilde_nn = (1.0 - alpha_n) * R_tilde_nn + alpha_n * outer
+    # 2. 噪声 Cholesky 白化 + 前 Q 阶广义特征模态低秩重构
+    tr_scale = max(float(np.trace(R_tilde_nn).real) / L_u, 1e-12)
+    R_nn_reg = R_tilde_nn + eps_dl * tr_scale * np.eye(L_u)
+    L_chol = np.linalg.cholesky(R_nn_reg)
+    L_inv = np.linalg.inv(L_chol)
+    M_white = L_inv @ R_tilde_xx @ L_inv.conj().T
+    eigvals, eigvecs = np.linalg.eigh(0.5 * (M_white + M_white.conj().T))
+    idx = np.argsort(eigvals)[::-1][:Q]
+    lam_q = np.maximum(eigvals[idx], 1.0 + 1e-6)
+    U_q = eigvecs[:, idx]
+    Q_mat = L_chol @ U_q
+    W_tilde = (L_inv.conj().T @ U_q) @ np.diag(1.0 - 1.0 / lam_q) @ Q_mat[:Q, :].conj().T
+    F_u_new = W_tilde[:M_u, :]                                 # 仅向外广播本地子块
+    d_hat_u = W_tilde.conj().T @ X_tilde
+    return d_hat_u, F_u_new, R_tilde_xx, R_tilde_nn
 ```
+
+该盲闭环配合前置 DWACD 时钟对齐，正是 §13.1 中 LibriWASN 三部真实异步手机听诊台（G10）背后的实际算法骨架。在已知精确协方差的受控理论验证中，8 轮令牌轮转同样可让 §13.8 的跨节点相关噪声 MSE 由 $0.1538 \to 0.1251 \to 0.1159$，精确收敛至集中式最优 $8/69$（详见[分布式核心求解模块](../codes/chapters/ch13/core/distributed.py)）。
 
 ![图65：集中式、本地与压缩方向的误差分解](../figures/fig65_distributed_compression.png)
 
-图 65 直观展示白噪声与相关噪声六种固定权重方案的 NMSE 分解（橙柱目标失真、蓝斜纹柱残余噪声、白菱形为 16 位稳窗实测验证）：(a) 白噪声下正确单路压缩与集中式 $0.154$ 完全持平；(b) 相关噪声下沿用旧方向卡死在 $0.154$，改用融合阻塞探针的适配单路压缩立刻恢复集中式下界 $0.116$。
+图 65 展示白噪声与相关噪声六种固定权重方案的 NMSE 分解（橙柱目标失真、蓝斜纹柱残余噪声、白菱形为 16 位稳窗实测验证）：(a) 白噪声下正确单路压缩与集中式 $0.154$ 持平；(b) 相关噪声下沿用旧方向停在 $0.154$，改用融合阻塞探针的适配单路压缩立刻恢复集中式下界 $0.116$。
 
 <a name="sec-13-10"></a>
 
@@ -284,7 +368,7 @@ for step in range(8):
 
 为什么顺序轮转能保证收敛，而让全部节点同时切换广播反而可能振荡发散？
 
-1. **顺序轮转收敛机理 `[★★ 进阶选读]`**：把各节点目标除以各自参考尺度 $c_u$ 后，所有节点其实都在极小化**同一张**严格凸二次碗面 $J_s(\tilde{\vec w})=\mathbb{E}[|s-\tilde{\vec w}^H\vec x|^2]$；上一轮最优解总落在当前活动节点的压缩子空间 $\operatorname{range}(\mathbf T_u^{(i)})$ 内，因此共享代理代价严格单调不增，不动点处拼出完整集中式方程 $\mathbf R_{xx}\tilde{\vec w}^\circ=\vec r_{xs}$（要求 $\mathbf R_{xx}\succ 0$、$Q=S$ 且广播不塌缩为零）。
+1. **顺序轮转收敛机理 `[★★ 进阶选读]`**：把各节点目标除以各自参考尺度 $c_u$ 后，所有节点都在极小化**同一张**严格凸二次碗面 $J_s(\tilde{\vec w})=\mathbb{E}[|s-\tilde{\vec w}^H\vec x|^2]$；上一轮最优解总落在当前活动节点的压缩子空间 $\operatorname{range}(\mathbf T_u^{(i)})$ 内，因此共享代理代价严格单调不增，不动点处拼出完整集中式方程 $\mathbf R_{xx}\tilde{\vec w}^\circ=\vec r_{xs}$（要求 $\mathbf R_{xx}\succ 0$、$Q=S$ 且广播不塌缩为零）。
 2. **同时更新（Jacobi）与简化松弛**：全网同时用旧广播求解再一起切换，好比两人在走廊迎面让路却同时朝同一侧迈步——强耦合下无松弛（$\alpha=1$）会按负特征值剧烈震荡发散（见 [E13-14](#e13-14)）。工程常引入阻尼步长 $0<\alpha_i\le 1$ 做简化凸混合：
 
 $$\begin{aligned}
@@ -292,7 +376,7 @@ $$\begin{aligned}
 &=(1-\alpha_i)\vec f_u^i+\alpha_i\vec f_{u,\mathrm{new}}.
 \end{aligned}\tag{13-13}$$
 
-3. **带基底对齐的可证明收敛协议 $rS$-DANSE$^+$ `[★★ 进阶选读]`**：若旧广播恰巧与新解反号（$-s$ 对 $+s$），直接半步相加会抵消归零！[Bertrand 与 Moonen 2010 Part II](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf) 在混合前先用纯广播辅助方程 $\hat{\mathbf G}_u^{i+1}=\mathbf R_{zz,i}^{-1}\mathbf R_{zd_u,i}$ 抽出自对齐子块 $\mathbf G_{uu}^{i+1}$，把旧广播旋转缩放到与新解一致的坐标系后再做松弛混合：
+3. **带基底对齐的可证明收敛协议 $rS$-DANSE$^+$ `[★★ 进阶选读]`**：若旧广播恰巧与新解反号（$-s$ 对 $+s$），直接半步相加会抵消归零。[Bertrand 与 Moonen 2010 Part II](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf) 在混合前先用纯广播辅助方程 $\hat{\mathbf G}_u^{i+1}=\mathbf R_{zz,i}^{-1}\mathbf R_{zd_u,i}$ 抽出自对齐子块 $\mathbf G_{uu}^{i+1}$，把旧广播旋转缩放到与新解一致的坐标系后再做松弛混合：
 
 $$\begin{aligned}
 \mathbf F_u^{i+1}
@@ -300,7 +384,7 @@ $$\begin{aligned}
 +\alpha_i\mathcal F_u(\{\mathbf F_v^i\}).
 \end{aligned}\tag{13-14}$$
 
-在精确统计、$Q=S$ 与每轮辅助阵满秩前提下，确定性递减步长满足以下三条准则即保证收敛（[E13-15](#e13-15)）：
+在精确统计、$Q=S$ 与每轮辅助阵满秩前提下，确定性递减步长满足以下三条 Robbins–Monro 准则即保证收敛（[E13-15](#e13-15)）：
 
 $$\begin{gathered}
 \alpha_i\in(0,1],\\
@@ -308,7 +392,14 @@ $$\begin{gathered}
 \sum_{i=0}^{\infty}\alpha_i=\infty.
 \end{gathered}\tag{13-15}$$
 
-图 169 并排对比了四种协议的收敛轨迹：顺序轮询（蓝实线）单调逼近；强耦合无松弛同时更新（红虚线）过冲发散；带基底对齐与递减步长的 $rS$-DANSE$^+$（绿点划线）与异步 $rA$-DANSE$^+$（橙点线）平稳收敛。务必牢记：**参数更新异步（$rA$-DANSE$^+$）依然要求底层音频采样时钟严格同步**，且单节点更新过稀导致有效步长之和有限时仍会停滞。
+##### 基底翻转抵消手算锚点与 $rS$-DANSE$^+$ 消歧机理
+
+考虑极简 $U=2, Q=1$ 标量反号场景：设第 $i$ 轮节点 1 广播 $z_1^i = +w_1 x_1$，第 $i+1$ 轮因符号自由度翻转算得新方向 $\hat w_1^{i+1} = -w_1$（与 $+w_1$ 张成完全相同的一维子空间，仅差负号）。若套用式(13-13)直接取 $\alpha_i = 0.5$ 平均，得到 $f_1^{i+1} = 0.5 w_1 + 0.5(-w_1) = 0$，**广播信号瞬间抵消归零**！而在 $rS$-DANSE$^+$ 中，辅助方程估出自对齐系数 $G_{11}^{i+1}=-1$：
+
+- 按式(13-14)将旧基对齐到新解坐标系，得 $0.5(w_1\cdot(-1)) + 0.5(-w_1) = -w_1$；
+- 等价地，也可右乘 $(G_{11}^{i+1})^{-1}$ 将新解对齐回旧基坐标系，得 $0.5 w_1 + 0.5((-w_1)/(-1)) = +w_1$。
+
+两种写法仅差一个非零全局标量，均把反号抵消风险彻底清零。图 169 并排对比了四种协议的收敛轨迹：顺序轮询（蓝实线）单调逼近；强耦合无松弛同时更新（红虚线）过冲发散；带基底对齐与递减步长的 $rS$-DANSE$^+$（绿点划线）与异步 $rA$-DANSE$^+$（橙点线）平稳收敛。需要牢记：**参数更新异步（$rA$-DANSE$^+$）依然要求底层音频采样时钟严格同步**，且单节点更新过稀导致有效步长之和有限时仍会停滞。
 
 ![图169：分布式 DANSE 四种更新协议的超额均方误差收敛轨迹与稳定性条件](../figures/fig169_danse_update_convergence.png)
 
@@ -318,9 +409,11 @@ $$\begin{gathered}
 
 #### 树形逐跳求和与发送端逆变换规范化（TI-DANSE）
 
-全连接网络中节点 $u$ 的局部维数 $L_u=M_u+(U-1)Q$ 随节点数线性膨胀，单机分解开销按 $O(U^3)$ 暴增。在无环**树形拓扑**中，[Szurley 等 2017（TI-DANSE）](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf) 通过自叶向根上行累加 $\sum_v\vec z_v$、再自根向叶回传总和（全网每帧仅 $2(U-1)$ 条有向消息，见 [E13-16](#e13-16)），把所有远端贡献压成单个 $Q$ 维求和流 $\vec z_{-u,\mathrm{sum}}=\sum_{v\ne u}\vec z_v$，使每个节点的局部维数**恒定锁死在 $M_u + Q$**。
+全连接网络中节点 $u$ 的局部维数 $L_u=M_u+(U-1)Q$ 随节点数线性膨胀，单机分解开销按 $O(U^3)$ 暴增，点对点无线单播链路数更按 $O(U^2)$ 扩张。在无环生成树 $\mathcal T=(\mathcal V,\mathcal E)$ 上，[Szurley 等 2017（TI-DANSE）](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf) 让每条有向边 $(v\to u)$ 严格遵循**去自环部分和递推**，避免音频在树边来回累加引发无限回声自环：
 
-但各节点有不同的本地接收刻度 $\mathbf G_u\in\mathbb{C}^{Q\times Q}$，如何才能在树上直接相加而不混尺度？好比向公共资金池汇款前必须统一换算成“公共货币”：节点 $u$ 发送前先将本地块 $\mathbf F_u$ 右乘 $\mathbf G_u^{-1}$ 构造规范化发送矩阵 $\mathbf P_u=\mathbf F_u\mathbf G_u^{-1}$，即可把本地贡献对齐到全局同一坐标系：
+$$\vec\eta_{v\to u} = \vec z_v + \sum_{w\in\mathcal N_v\setminus\{u\}}\vec\eta_{w\to v}, \qquad \vec z_{-u,\mathrm{sum}} = \sum_{v\in\mathcal N_u}\vec\eta_{v\to u} = \sum_{v\neq u}\vec z_v.$$
+
+全网每帧仅需 $2(U-1)$ 条有向消息（见 [E13-16](#e13-16)），每个节点的局部维数恒定锁定在 $M_u + Q$。为让各节点在树上直接相加时不混尺度，节点 $u$ 发送前先将本地块 $\mathbf F_u$ 右乘 $\mathbf G_u^{-1}$（数值实现加对角加载 $\mathbf P_u = \mathbf F_u(\mathbf G_u + \varepsilon_{\mathrm{dl}}\mathbf I_Q)^{-1}$ 防远距节点 $\|\mathbf G_u\|\to 0$ 引发数值爆炸），把本地贡献对齐到统一全局坐标系：
 
 $$\begin{aligned}
 \hat{\vec d}_u
@@ -334,15 +427,31 @@ $$\begin{aligned}
 \mathbf P_u=\mathbf F_u\mathbf G_u^{-1}.
 \end{aligned}\tag{13-16}$$
 
-图 170 清晰对照了三种主流 WASN 拓扑的通信链路、跳数延迟与局部求解维数：
+##### TI-DANSE$^+$（IEEE TSIPN 2026）：保留入边支路零增流加速与协方差基底切换
+
+经典 TI-DANSE 把全部邻居来流强行压成一个总和 $\vec z_{-u,\mathrm{sum}}$，等于把全网其余 $U-1$ 个节点捆绑在同一个增益 $\mathbf G_u$ 上，收敛轮数明显慢于全连接 DANSE。Didier 等（[IEEE TSIPN 2026](https://doi.org/10.1109/TSIPN.2026.3674663)，[arXiv:2506.02797](https://arxiv.org/html/2506.02797v2)）指出一个关键事实：**节点 $u$ 在物理链路上本就是分别从 $|\mathcal N_u|$ 条独立树边收到部分和 $\{\vec\eta_{v\to u}\}_{v\in\mathcal N_u}$ 的**，收到后再手动相加白白丢弃了 $|\mathcal N_u|-1$ 组空间自由度！
+
+**TI-DANSE$^+$ 在树边音频流量零增加的前提下完成两项改进**：
+
+1. **保留全部邻居入边分支**：更新节点 $u$ 直接拼接本地麦与所有 $|\mathcal N_u|$ 条入边部分和，局部维数扩展为 $M_u + |\mathcal N_u|Q$：
+
+$$\tilde{\vec x}_u^+ = \big[\vec x_u^\top,\;\vec\eta_{v_1\to u}^\top,\;\dots,\;\vec\eta_{v_{|\mathcal N_u|}\to u}^\top\big]^\top, \qquad \mathbf H_u^+ = \big[\mathbf W_{uu}^\top,\;\mathbf G_{u,v_1}^\top,\;\dots,\;\mathbf G_{u,v_{|\mathcal N_u|}}^\top\big]^\top.$$
+
+求解局部正规方程后，节点 $u$ 仅向各子树回传极小的 $Q\times Q$ 尺度对齐矩阵 $\mathbf G_{u,v_j}$（子树内节点同步右乘 $\mathbf P_k\leftarrow \mathbf P_k\mathbf G_{u,v_j}$），同时自身直接置 $\mathbf P_u\leftarrow \mathbf W_{uu}$。
+
+2. **协方差基底平滑切换免冷启动**：当子树应用新对齐矩阵 $\mathbf G_{u,v_j}$ 时，入边流切换为 $\vec\eta'_{v_j\to u}=\mathbf G_{u,v_j}^H\vec\eta_{v_j\to u}$。无需丢弃历史快拍重估，在本地用块对角阵 $\mathbf C_{\mathrm{coord}}=\operatorname{blkdiag}(\mathbf I_{M_u},\mathbf G_{u,v_1},\dots)$ 直接执行线性坐标更新 $\tilde{\mathbf R}_{xx,u}^{\mathrm{new}}=\mathbf C_{\mathrm{coord}}^H\tilde{\mathbf R}_{xx,u}^{\mathrm{old}}\mathbf C_{\mathrm{coord}}$（与 §13.13 式(13-20)同源），收敛速度大幅逼近全连接 DANSE。
+
+**树形拓扑失效边界**：若网络退化为直径 $D_{\mathcal T}=U-1$ 的长链，每跳引入一帧转发延迟（5 跳在 $16\,\mathrm{ms}$ 帧移下即增 $80\,\mathrm{ms}$ 端到端异步时延）；无线节点掉电断边时须立即触发最小生成树重建与受影响支路统计隔离。
+
+图 170 对照了三种主流 WASN 拓扑的通信链路、跳数延迟与局部求解维数：
 
 ![图170：无线声学传感器网络三种拓扑的链路带宽、跳数延迟与局部维数对照](../figures/fig170_wasn_topology_comm_latency.png)
 
-读图 170 选型一目了然：(a) **全连接完全图**仅 1 跳延迟最低，但链路数 $O(U^2)$、局部维数 $M_u+(U-1)Q$ 随节点暴涨；(b) **星形中心汇聚**通过完整双向橙色链路连接中心 FC 与各外围节点，链路数降至 $O(U)=U-1$、跳数为 2 跳，但中心 FC 承担全部 $(U-1)$ 路汇聚转发、存在单点拥塞瓶颈；(c) **树形 TI-DANSE** 借实线上行累加 $\sum z_v$ 与虚线下行回传，仅需 $2(U-1)$ 条消息且单机局部维数恒定为 $M_u+Q$，关键在于发送式(13-16)的 $\mathbf P_u=\mathbf F_u\mathbf G_u^{-1}$。
+读图 170 选型一目了然：(a) **全连接完全图**仅 1 跳延迟最低，但单播链路数 $O(U^2)$、局部维数 $M_u+(U-1)Q$ 随节点暴涨；(b) **星形中心汇聚**通过完整双向链路连接中心 FC 与各外围节点，链路数降至 $U-1$、跳数为 2 跳，但中心 FC 存在单点拥塞瓶颈；(c) **树形 TI-DANSE / TI-DANSE$^+$** 借上行累加与下行回传仅需 $2(U-1)$ 条消息，分别将局部维数控制在 $M_u+Q$ 与 $M_u+|\mathcal N_u|Q$。
 
 #### 多目标广播维数门槛：$S$ 个独立源至少传 $Q=S$ 路
 
-当空间存在 $S$ 个独立目标（$\vec x=\mathbf A\vec s+\vec v$）且各节点希望恢复 $Q$ 维目标声像 $\vec d_u=\mathbf B_u\vec s$ 时，无损条件推广为矩阵列空间包含 $\operatorname{range}(\mathbf W_u^\star)\subseteq\operatorname{range}(\mathbf T_u)$。用四麦双源正交传递矩阵立即可验证（见 [E13-06](#e13-06)）：
+当空间存在 $S$ 个独立目标（$\vec x=\mathbf A\vec s+\vec v$）且各节点希望恢复 $Q$ 维目标声像 $\vec d_u=\mathbf B_u\vec s$ 时，无损条件推广为矩阵列空间包含 $\operatorname{range}(\mathbf W_u^\star)\subseteq\operatorname{range}(\mathbf T_u)$。用四麦双源正交传递矩阵即可验证（见 [E13-06](#e13-06)）：
 
 $$\mathbf A=\begin{bmatrix}
 1 & 0\\
@@ -351,7 +460,7 @@ $$\mathbf A=\begin{bmatrix}
 1 & -1
 \end{bmatrix}.\tag{13-17}$$
 
-四麦集中式估计 $s_1,s_2$ 的最优 MSE 均为 $1/4=0.25$（仅节点 1 本地双麦均为 $0.50$）。若节点 2 只发 1 路和信号 $x_3+x_4=2s_1+v_3+v_4$，则 $s_2$ 正负相消归零、MSE 死卡在 $0.50$；必须增至 $Q=2$ 路同时发和信号与差信号 $x_3-x_4$，才能让两路同时恢复 $0.25$。
+四麦集中式估计 $s_1,s_2$ 的最优 MSE 均为 $1/4=0.25$（仅节点 1 本地双麦均为 $0.50$）。若节点 2 只发 1 路和信号 $x_3+x_4=2s_1+v_3+v_4$，则 $s_2$ 正负相消归零、MSE 停在 $0.50$；必须增至 $Q=2$ 路同时发和信号与差信号 $x_3-x_4$，才能让两路同时恢复 $0.25$。
 
 <a name="sec-13-12"></a>
 
@@ -373,7 +482,7 @@ $$\begin{aligned}
   \mathbf V_S^H\mathbf R_{nn}^{-1/2}.
 \end{aligned}\tag{13-18}$$
 
-从右向左代读式(13-18)：白化观测 → 投影至 $S$ 维主目标子空间 → 逐维施加维纳收缩 $1-1/\lambda_j$ → 映回原物理麦克风坐标（取第 $r_u$ 列即参考麦权重）。数值实现中常用 Cholesky 下三角白化 $\mathbf R_{nn}=\mathbf L\mathbf L^H$ 替代矩阵平方根，两者酉相似、特征值严格相同（见[数学工具箱 M-06](../deep-dives/math-toolbox.md#card-m06)）。在二阶相关噪声算例（$\vec a=[1,2]^\top,\;\phi_s=1$，详见 [E13-17](#e13-17)）：
+从右向左代读式(13-18)：白化观测 → 投影至 $S$ 维主目标子空间 → 逐维施加维纳收缩 $1-1/\lambda_j$ → 映回原物理麦克风坐标（取第 $r_u$ 列即参考麦权重）。数值实现中常用 Cholesky 下三角白化 $\mathbf R_{nn}=\mathbf L\mathbf L^H$ 替代矩阵平方根，两者酉相似、特征值严格相同（见[数学工具箱 M-06](../deep-dives/math-toolbox.md#card-m06)）。将其直接代入节点 $u$ 的 $L_u\times L_u$ 局部压缩协方差对 $(\hat{\tilde{\mathbf R}}_{xx,u},\hat{\tilde{\mathbf R}}_{nn,u})$，就构成 §13.9 伪代码所执行的 **GEVD-DANSE**。在二阶相关噪声算例（$\vec a=[1,2]^\top,\;\phi_s=1$，详见 [E13-17](#e13-17)）：
 
 $$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix},\tag{13-19}$$
 
@@ -383,11 +492,13 @@ Cholesky 白化可得广义特征值 $\lambda_1=5,\;\lambda_2=1$，两种路线�
 
 | 扩展方法 | 改变的核心环节 | 工程适用场景与边界 |
 |---|---|---|
-| **GEVD-DANSE**（Hassani 等 2016） | 局部压缩空间先做式(13-18)低秩重构再更新 | 小快拍强噪声下稳健；截断秩低于真源数会损语音 |
-| **SRO 感知 DANSE**（Didier 等 2023） | 嵌入盲 SRO 估计与 WOLA 整滑移+相位补偿 | 无硬件锁相无线自组网必选；丢包与跳变须配门控 |
-| **TI-GEVD-DANSE / TI-DANSE$^+$**（Didier 等 2024–2026） | 树形拓扑嵌入 GEVD、或根节点保留子树部分和与分批统计隔离 | 多跳大规模会议网提速收敛；换根/断边需隔离新旧统计 |
+| **GEVD-DANSE**（Hassani 等 2016） | 局部压缩空间先做式(13-18)低秩重构再更新 | 小快拍强噪声下稳健；截断秩低于真源数会损伤语音 |
+| **SRO 感知 DANSE**（Didier 等 2023，[arXiv:2211.02489](https://arxiv.org/html/2211.02489v2)） | 嵌入盲 SRO 估计与 WOLA 整滑移加相位补偿 | 无硬件锁相无线自组网必选；丢包与跳变须配门控 |
+| **Distributed WPE**（Yang 等 2023，[arXiv:2312.03034](https://arxiv.org/abs/2312.03034)） | 将多通道预测去混响推广到分布式低带宽网络 | 强混响大厅会议中置入波束前端，抑制长尾反射 |
+| **TI-GEVD-DANSE**（EUSIPCO 2024，[arXiv:2407.14172](https://arxiv.org/abs/2407.14172)） | 树形拓扑下共享坐标系执行分布式 GEVD 低秩过滤 | 大规模多跳高噪网络，需维护跨边正交尺度一致性 |
+| **TI-DANSE$^+$ / TI-dMWF**（Didier 等 2025–2026，[arXiv:2506.02797](https://arxiv.org/html/2506.02797v2) / [arXiv:2607.05561](https://arxiv.org/abs/2607.05561)） | 保留全部入边分支部分和 + 协方差坐标平滑切换；或两趟树非迭代求解 | 多跳会议网零增流提速；换根或断边须隔离新旧统计 |
 
-> **前沿动态指针**：针对全局源与严格局部源二分假设下的非迭代两趟树求解等近期预印本进展（如 TI-dMWF、`TI-DANSE+`、`F-DASF`），统一收录并滚动核验于[活体生态年鉴分布式阵列前沿追踪](../ecosystem/frontiers.md#sec-wasn-frontiers)，正文不再展开高波动预印本细节。
+> **前沿动态指针**：针对全局源与严格局部源二分假设下的非迭代两趟树求解等近期预印本进展，统一收录并滚动核验于[活体生态年鉴分布式阵列前沿追踪](../ecosystem/frontiers.md#sec-wasn-frontiers)。
 
 此外，在约束波束（MVDR/LCMV）、分布式 PCA/CCA 等更广任务中，KU Leuven 提出的 **DASF 统一框架**（详见 §13.14 式(13-21)与 [E13-20](#e13-20)）将上述信号广播算法收归同一套子空间投影模板；注意区分“信号广播范式（DANSE/DASF，用于波形级协同）”与“参数融合范式（Diffusion LMS，仅交换标量参数/DOA 共识，无法构成跨节点空间内积）”。
 
@@ -418,16 +529,14 @@ $$\begin{aligned}
 
 #### 1. 主动节点选择与拓扑剪枝（什么节点该留，什么节点该踢？）
 
-在动辄 $10$～$20$ 台设备的真实会议室或开放办公区里，盲目把所有节点全接入协同网络不仅浪费空口带宽与电量，还会因为远端低信噪比、高丢包或强混响节点的统计估计方差反而拖累主节点！工程系统因此引入**主动节点选择与动态拓扑剪枝**策略：
+在动辄 $10$～$20$ 台设备的真实会议室或开放办公区里，盲目把所有节点全接入协同网络不仅浪费空口带宽与电量，还会因为远端低信噪比、高丢包或强混响节点的统计估计方差拖累主节点。工程系统因此引入**主动节点选择与动态拓扑剪枝**策略：
 
-- **效用驱动的节点准入与剪枝**：节点 $u$ 评估候选邻居 $v$ 带来的增量输出信噪比 $\Delta\mathrm{SNR}_{u\leftarrow v}$ 或广义特征值跃升 $\Delta\lambda_1$；若新增一条无线广播链路换来的降噪增益低于门限（如 $<1.0\,\mathrm{dB}$），或该链路丢包率/SRO 残差超标，便将其剪枝出协作子集，既保降噪又把空口能耗压到最低。
-- **全连接掉线缩维与重连“零权重旁听席”热启动**：远端节点 $q$ 掉线或被主动剪枝时，无需重置全网统计，只需从局部协方差 $\tilde{\mathbf R}_{xx,u}$ 与 $\tilde{\mathbf R}_{nn,u}$ 中删去对应 $\vec z_q$ 的 $Q$ 行 $Q$ 列，抽取正定主子阵并以不变的本地参考索引 $r_u^{\mathrm{loc}}$ 直接求解缩维正规方程 $\vec h_u^{\mathrm{red}}=(\tilde{\mathbf R}_{xx,u}^{\mathrm{red}})^{-1}\tilde{\mathbf R}_{ss,u}^{\mathrm{red}}\vec e_{r_u^{\mathrm{loc}}}$，平滑过渡到剩余协作网（2 节点即自动回退纯本地 MWF）。反之，新节点入网或重连时，在协方差右下角拼入独立正定对角块 $\sigma_0^2\mathbf I_Q$（总协方差与噪声协方差新块相同、互协方差块为零），使其入网瞬间目标协方差新块为零、接收权重精确为零——宛如安排一张“**零权重旁听席**”，绝不惊动正在输出的音频，待互协方差稳步累积后自然并网。（树形 TI-DANSE 断边则须先触发最小生成树重构。）
+- **效用驱动的节点准入与剪枝**：节点 $u$ 评估候选邻居 $v$ 带来的增量输出信噪比 $\Delta\mathrm{SNR}_{u\leftarrow v}$ 或广义特征值跃升 $\Delta\lambda_1$；若新增一条无线广播链路换来的降噪增益低于门限（如 $<1.0\,\mathrm{dB}$），或该链路丢包率与 SRO 残差超标，便将其剪枝出协作子集，既保降噪又把空口能耗压低。
+- **全连接掉线缩维与重连“零权重旁听席”热启动**：远端节点 $q$ 掉线或被主动剪枝时，无需重置全网统计，只需从局部协方差 $\tilde{\mathbf R}_{xx,u}$ 与 $\tilde{\mathbf R}_{nn,u}$ 中删去对应 $\vec z_q$ 的 $Q$ 行 $Q$ 列，抽取正定主子阵并以不变的本地参考索引 $r_u^{\mathrm{loc}}$ 直接求解缩维正规方程 $\vec h_u^{\mathrm{red}}=(\tilde{\mathbf R}_{xx,u}^{\mathrm{red}})^{-1}\tilde{\mathbf R}_{ss,u}^{\mathrm{red}}\vec e_{r_u^{\mathrm{loc}}}$，平滑过渡到剩余协作网（2 节点即自动回退纯本地 MWF）。反之，新节点入网或重连时，在协方差右下角拼入独立正定对角块 $\sigma_0^2\mathbf I_Q$（总协方差与噪声协方差新块相同、互协方差块为零），使其入网瞬间目标协方差新块为零、接收权重精确为零——宛如安排一张“**零权重旁听席**”，不惊动正在输出的音频，待互协方差稳步累积后自然并网。（树形 TI-DANSE 断边则须先触发最小生成树重构。）
 
 #### 2. DASF 统一压缩子空间模板 `[★★★ 专题深化]`
 
-除无约束 MWF 外，[Musluoglu 等 2023（DASF）](https://doi.org/10.1109/TSP.2023.3277738) 发现：只要集中式目标 $\varphi$ 与约束 $\eta_j$ 仅通过线性滤波输出 $\mathbf W^H\vec x$ 及确定性线性投影 $\mathbf W^H\mathbf B_k$ 依赖全局矩阵 $\mathbf W\in\mathbb{C}^{M\times R}$，将 $\mathbf W=\mathbf T_u\mathbf H_u$ 代入便可在每个节点导出**形式完全同构**的缩维子问题。
-
-该模板统一覆盖 MWF、MVDR/LCMV、PCA、GEVD 与 CCA；下面同时列出一般形式以及 $R=1$、含 $P$ 重线性约束 $\mathbf C_{\mathrm c}^H\vec w=\vec g_{\mathrm c}$ 的 DASF-LCMV 特例：
+除无约束 MWF 外，[Musluoglu 等 2023（DASF）](https://doi.org/10.1109/TSP.2023.3277738) 证明：只要集中式目标 $\varphi$ 与约束 $\eta_j$ 仅通过线性滤波输出 $\mathbf W^H\vec x$ 及确定性线性投影 $\mathbf W^H\mathbf B_k$ 依赖全局矩阵 $\mathbf W\in\mathbb{C}^{M\times R}$，将 $\mathbf W=\mathbf T_u\mathbf H_u$ 代入便可在每个节点导出**形式完全同构**的缩维子问题。下面同时列出一般形式以及 $R=1$、含 $P$ 重线性约束 $\mathbf C_{\mathrm c}^H\vec w=\vec g_{\mathrm c}$ 的 DASF-LCMV 特例：
 
 $$\begin{aligned}
 \min_{\mathbf H_u\in\mathbb{C}^{L_u\times R}}\;&
@@ -438,7 +547,41 @@ $$\begin{aligned}
 \text{s.t.}\;(\mathbf T_u^H\mathbf C_{\mathrm c})^H\vec h_u=\vec g_{\mathrm c}.
 \end{aligned}\tag{13-21}$$
 
-约束型 DASF 有一条**剩余自由度硬红线**：局部观测维数必须严格满足 $L_u > P$！一旦约束数追平局部维数（$L_u=P$），方阵约束直接把 $\vec h_u$ 锁死，交替迭代第 1 步即卡死，必须增加广播路数 $R$ 并以 Gram–Schmidt 正交补足满秩列池方能解锁（三阶段手算见 [E13-20](#e13-20)）。
+下表给出 DASF 统一母体覆盖六大经典阵列算法的精确物理映射：
+
+| 目标阵列算法 | 全局观测 $\vec x$ | 确定性约束块 $\mathbf B$ | 目标函数 $\varphi$ | 约束 $\eta_j$ |
+|---|---|---|---|---|
+| **MWF / DANSE** | 含噪多麦 $\vec x$ | 目标参考选通 | $\mathbb{E}[\|\vec d-\mathbf W^H\vec x\|_2^2]$ | 无 |
+| **MVDR** | 噪声观测 $\vec v$ | 导向矢量 $\vec a\in\mathbb{C}^{M\times 1}$ | $\vec w^H\mathbf R_{vv}\vec w$ | $\vec w^H\vec a=1$ |
+| **LCMV** | 干扰加噪 $\vec v$ | 约束矩阵 $\mathbf C_{\mathrm c}=[\vec a,\vec b_1,\dots]$ | $\vec w^H\mathbf R_{nn}\vec w$ | $\vec w^H\mathbf C_{\mathrm c}=\vec g_{\mathrm c}^H$ |
+| **GEVD / Max-SNR** | 混合 $\vec x$ 与噪声 $\vec v$ | 无 | $-\operatorname{tr}((\mathbf W^H\mathbf R_{vv}\mathbf W)^{-1}(\mathbf W^H\mathbf R_{xx}\mathbf W))$ | $\mathbf W^H\mathbf R_{vv}\mathbf W=\mathbf I_R$ |
+| **分布式 PCA** | 零均值信号 $\vec x$ | 无 | $-\operatorname{tr}(\mathbf W^H\mathbf R_{xx}\mathbf W)$ | $\mathbf W^H\mathbf W=\mathbf I_R$ |
+| **分布式 CCA** | 拼接双视角 $[\vec x^\top,\vec y^\top]^\top$ | 视角分区指示块 | $-\operatorname{Re}\operatorname{tr}(\mathbf W_1^H\mathbf R_{xy}\mathbf W_2)$ | $\mathbf W_1^H\mathbf R_{xx}\mathbf W_1=\mathbf W_2^H\mathbf R_{yy}\mathbf W_2=\mathbf I_R$ |
+
+##### 动态根树四步闭环、F-DASF（2025）交错降算力与总架构框图
+
+DASF 在一般连通图上按动态定根循环执行四步：① 轮转选定节点 $q$ 为根并修剪出指向 $q$ 的生成树；② 非根节点用**同一矩阵**同步压缩音频 $\hat{\vec x}_k^i=(\mathbf W_k^i)^H\vec x_k$ 与确定性约束块 $\hat{\mathbf B}_k^i=(\mathbf W_k^i)^H\mathbf B_k$ 沿树累加至根 $q$；③ 根 $q$ 在 $\tilde M_q = M_q + |\mathcal N_q|R$ 维上调用任意现成集中式求解器解同构子问题；④ 根 $q$ 仅向各子树回传极小 $R\times R$ 矩阵 $\mathbf G_{q,n}^{i+1}$，各分支节点按 $\mathbf W_k^{i+1}=\mathbf W_k^i\mathbf G_{q,n}^{i+1}$ 更新。
+
+对于 Max-SNR 等分数规划目标 $\min_{\mathbf W} f(\mathbf W^H\vec x)/g(\mathbf W^H\vec x)$，**F-DASF**（Musluoglu 与 Bertrand，[IEEE TSIPN 2025](https://doi.org/10.1109/TSIPN.2025.3546462)，[arXiv:2309.06278](https://arxiv.org/abs/2309.06278)）将 **Dinkelbach 迭代**交错嵌入 DASF 外循环：每轮开始前计算当前全局比值 $\lambda^{(i)}=f/g$，根节点只需解无分母简化子问题 $\min_{\mathbf H_q}[f(\mathbf H_q^H\tilde{\vec x}_q^i)-\lambda^{(i)}g(\mathbf H_q^H\tilde{\vec x}_q^i)]$，显著压低边缘算力。
+
+下方框图汇总了经典线性分布式家族从本地压缩到动态树汇聚的完整数据流：
+
+```text
+节点 u 本地 M_u 观测 x_u -> 线性压缩 F_u^H (M_u->Q, 省 83%~87.5%)
+                                   │
+       ┌───────────────────────────┼───────────────────────────┐
+       ▼                           ▼                           ▼
+[全连通广播 DANSE]         [树形部分和 η_{v->u}]       [同步压缩 x_k, B_k]
+rS-DANSE+: G_uu^-1         TI-DANSE+: 保留 |N_u|       DASF / F-DASF: 动态
+消除反号基底抵消           全部入边(零增流加速)        定根+Dinkelbach降算
+       │                           │                           │
+       └────────────► 回传 QxQ 矩阵 G_{u,vj} ◄─────────────────┘
+                                   │
+                                   ▼
+                   块对角协方差平滑换基 (免冷启动)
+```
+
+约束型 DASF 有一条**剩余自由度硬红线**：局部观测维数必须严格满足 $L_u > P$！一旦约束数追平局部维数（$L_u=P$），方阵约束直接把 $\vec h_u$ 锁死，交替迭代第 1 步即停滞，必须增加广播路数 $R$ 并以 Gram–Schmidt 正交补足满秩列池方能解锁（三阶段手算见 [E13-20](#e13-20)）。
 
 #### 3. 通信比特率、内存账与全局相对残差
 
@@ -459,13 +602,13 @@ $$\begin{aligned}
 
 <a name="sec-13-15"></a>
 
-### 13.15 无线无参考盲 SRO 估计（DWACD）、丢包回退与物理层选型
+### 13.15 无线无参考盲 SRO 估计（DWACD）、丢包回退与现代异构多设备神经协同
 
 硬件晶振频偏 $\rho_{\mathrm{sro}}=(f_d-f_s)/f_s$ 的线性漂移机理与异步重采样（SRC）基础详见[第 10 章 §10.2](10_engineering-practice.md#sec-10-2)。在 $2.4\,\mathrm{kHz}$ 下，仅 $100\,\mathrm{ppm}$ 频偏经 $t_{\mathrm{null}}=1/(2f\rho_{\mathrm{sro}})\approx 2.08\,\mathrm{s}$ 就会转至 $180^\circ$ 反相相消（[E13-19](#e13-19)）。由于消费级无线设备缺少 AES67/PTPv2 硬件锁相，系统必须直接从带噪异步音频中完成**无参考盲 SRO 估计与闭环补偿**。
 
 #### 1. 盲 SRO 估计核心：跨帧互谱相干漂移（DWACD）
 
-当远端晶振更快（$\rho_{\mathrm{sro}}>0$）时，如同走快的手表在更早的物理时刻 $(1-\rho_{\mathrm{sro}})n/f_s$ 采样，令远端复谱每推进 $1$ 帧（跳长 $H$）积累负相位滞后 $-\mathrm{j}2\pi f_k\rho_{\mathrm{sro}} H/f_s$。在全书互谱约定 $\hat G_{12}[k,\ell]=\hat{\mathbb{E}}[X_1[k,\ell]X_2^*[k,\ell]]$ 下，共轭负负得正，使相隔 $L$ 帧的共轭相干乘积 $P_k[\ell]$ 严格消去未知静态传播时差 $\tau_0$，仅留下与频率 $f_k$ 成正比的纯净线性相位斜坡：
+当远端晶振更快（$\rho_{\mathrm{sro}}>0$）时，如同走快的手表在更早的物理时刻 $(1-\rho_{\mathrm{sro}})n/f_s$ 采样，令远端复谱每推进 $1$ 帧（跳长 $H$）积累负相位滞后 $-\mathrm{j}2\pi f_k\rho_{\mathrm{sro}} H/f_s$。在全书互谱约定 $\hat G_{12}[k,\ell]=\hat{\mathbb{E}}[X_1[k,\ell]X_2^*[k,\ell]]$ 下，共轭负负得正，使相隔 $L$ 帧的共轭相干乘积 $P_k[\ell]$ 严格消去未知静态传播时差 $\tau_0$ 与初始采样时间偏置（STO），仅留下与频率 $f_k$ 成正比的纯净线性相位斜坡：
 
 $$\begin{aligned}
 \hat G_{12}[k,\ell]
@@ -477,10 +620,75 @@ P_k[\ell]
 \propto\exp\!\left(+\mathrm{j}2\pi f_k\frac{\rho_{\mathrm{sro}} L H}{f_s}\right).
 \end{aligned}\tag{13-23}$$
 
-**DWACD（Gburrek 等，ICASSP 2022）** 对 $P_k[\ell]$ 做跨频相干加权斜率回归或复内积寻峰，并配合 VAD 门控刷新参考段（强混响大间距房间亦可选 **DXCP-PhaT**，Chinaev 等 2021）。工程落地需守住两条关键防线：
+##### Online DWACD 完整零跳步步骤、闭环同步伪代码与重采样方式对比
 
-- **联合活动门控**：若前后两窗静音分布不对称，无门控平均会把真实语音质心拉偏，令 $+100\,\mathrm{ppm}$ 错估 $+20\%$ 至 $+120.1\,\mathrm{ppm}$；开启联合 VAD 门控可将误差稳压至 $0.35\,\mathrm{ppm}$ 以内（[E13-21](#e13-21)）。
-- **WOLA-SRO 双正号补偿**：把第 $\ell$ 帧累积漂移 $\delta(\ell)=\rho_{\mathrm{sro}}\ell H$ 拆成整数滑移 $m_\ell=\operatorname{round}(\delta(\ell))$ 与残余小数 $\Delta_\ell=\delta(\ell)-m_\ell\in[-0.5,0.5]$，缓冲区读指针前移 **$+m_\ell$** 点，频域再乘以正相位补偿 **$\exp(+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell)$**（适用于 $|\rho_{\mathrm{sro}}|N\ll 1$；单帧漂移超预算时改用逐样本 SRC）。
+原始互谱幅值由 $200$～$500\,\mathrm{Hz}$ 强低频基音主导（高低频能量可差 $30\,\mathrm{dB}$），若不归一化会浪费分辨率最高的 $1$～$6\,\mathrm{kHz}$ 中高频信息。**Online DWACD**（Gburrek 等，ICASSP 2022，[arXiv:2110.12820](https://arxiv.org/abs/2110.12820)）通过四步构成高精度闭环估计器（受控宽带条件下可逼近 $0.005\,\mathrm{ppm}$ 级精化，真实混响语音中稳定压至 $< 0.05$～$1\,\mathrm{ppm}$）：
+
+1. **复相干归一化**：用各自谱估计将互谱拉至单位圆量纲 $\Gamma_{12}[k,\ell] = \hat G_{12}[k,\ell] / (\sqrt{\hat\Phi_{11}[k,\ell]\hat\Phi_{22}[k,\ell]} + \varepsilon_{\mathrm{dl}})$，让各频点按空间相干信噪比自然加权；
+2. **联合语音活动与切换门控**：仅当双节点在帧 $\ell$ 与帧 $\ell-L$（典型跨度 $LH/f_s \approx 2$～$4\,\mathrm{s}$）同时活跃且未发生说话人方位突变时置门控 $g[\ell]=1$，避免静音质心偏移把 $+100\,\mathrm{ppm}$ 错估为 $+120.1\,\mathrm{ppm}$（见 [E13-21](#e13-21)）；
+3. **动态指数遗忘平均**：在 $g[\ell]=1$ 时按 $\bar P[k,\ell]=\alpha\bar P[k,\ell-1]+(1-\alpha)\Gamma_{12}[k,\ell]\Gamma_{12}^*[k,\ell-L]$ 递推平滑，静音段保持冻结；
+4. **无卷绕复内积黄金分割寻峰**：直接在复平面最大化 $\operatorname{Re}\{\sum_{k=k_{\min}}^{k_{\max}}\bar P[k,\ell]\exp(-\mathrm{j}2\pi k\rho L H/N)\}$（粗网格锁定主峰后执行黄金分割搜索，彻底规避相位解卷绕 `unwrap` 跳 $2\pi$ 错误）。
+
+强混响大间距房间亦可选 **DXCP-PhaT**（Chinaev 等 2021）。下方框图与 Python 伪代码展示完整的闭环 STFT 整样本滑移 + 分数相位同步器（以待同步节点相对参考节点 $\Phi_{ji}=\mathbb E[X_{\mathrm{sync}}X_{\mathrm{ref}}^*]$ 计残余漂移，环路积分增益 $K_I=0.01$ 满足 $K_I L < 1$ 以防 $L$ 帧环路延迟引发反馈振荡）：
+
+```text
+异步节点音频 ─► 粗 STO (GCC-PHAT) ─► 整样本指针滑移 n_int
+                                             │
+   ┌───── 闭环更新 ρ̂(ℓ) 与偏移 τ(ℓ) ◄────────┤
+   │                                         ▼
+[黄金分割寻峰] ◄─ [VAD/切换门控+平滑] ◄─ 分数移相 e^{+j2πkδ/N}
+                                             │
+                                             ▼
+                                已同步复谱 X_sync -> DANSE/神经前端
+```
+
+```python
+class ClosedLoopDwacdSync:
+    """闭环 Online DWACD + STFT 整样本滑移与分数相位同步器"""
+    def __init__(self, N=4096, H=1024, L_lag=32, alpha=0.96, k_min=16, k_max=1536):
+        self.N, self.H, self.L_lag, self.alpha = N, H, L_lag, alpha
+        self.k_min, self.k_max = k_min, k_max
+        self.rho_hat, self.tau_acc = 0.0, 0.0          # 累计 SRO (无量纲) 与样点漂移
+        self.gamma_ring = []
+        n_bins = N // 2 + 1
+        self.P_bar = np.zeros(n_bins, dtype=np.complex128)
+        self.Phi_ii = np.zeros(n_bins); self.Phi_jj = np.zeros(n_bins)
+        self.Phi_ji = np.zeros(n_bins, dtype=np.complex128)
+
+    def sync_and_update(self, x_ref_frame, x_node_buf, read_ptr, is_speech_active):
+        n_int = int(np.round(self.tau_acc))
+        delta = self.tau_acc - n_int                   # 残余分数漂移 ∈ [-0.5, 0.5]
+        x_node_frame = x_node_buf[read_ptr + n_int : read_ptr + n_int + self.N]
+        win = np.hanning(self.N)
+        X_ref = np.fft.rfft(x_ref_frame * win)
+        X_node = np.fft.rfft(x_node_frame * win)
+        k = np.arange(self.N // 2 + 1)
+        X_sync = X_node * np.exp(+1j * 2.0 * np.pi * k * delta / self.N)
+        beta = 0.90
+        self.Phi_ii = beta * self.Phi_ii + (1.0 - beta) * (np.abs(X_ref) ** 2)
+        self.Phi_jj = beta * self.Phi_jj + (1.0 - beta) * (np.abs(X_sync) ** 2)
+        self.Phi_ji = beta * self.Phi_ji + (1.0 - beta) * (X_sync * X_ref.conj())
+        gamma = self.Phi_ji / (np.sqrt(self.Phi_ii * self.Phi_jj) + 1e-12)
+        self.gamma_ring.append(gamma)
+        if len(self.gamma_ring) > self.L_lag:
+            gamma_old = self.gamma_ring.pop(0)
+            if is_speech_active:
+                self.P_bar = self.alpha * self.P_bar + (1.0 - self.alpha) * (gamma * gamma_old.conj())
+                d_rho = golden_section_peak(self.P_bar[self.k_min:self.k_max],
+                                            k[self.k_min:self.k_max], self.N, self.L_lag * self.H)
+                self.rho_hat += 0.01 * d_rho           # K_I * L_lag = 0.32 < 1 保稳定
+        self.tau_acc += self.rho_hat * self.H
+        return X_ref, X_sync, self.rho_hat * 1e6
+```
+
+**STFT 相位旋转补偿 vs 时域 Farrow / Sinc 重采样对比**：
+
+| 补偿方式 | 核心原理 | 算力与延迟 | 物理失效红线 |
+|---|---|---|---|
+| **STFT 整滑移 + 分数移相** | 读指针步进 $+m_\ell$ + 频域乘 $\exp(+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell)$ | 极低，零额外时域滤波延迟 | 要求帧内漂移 $|\rho_{\mathrm{sro}}|N\ll 1$；若 $500\,\mathrm{ppm}$ 配 $N=4096$ 单帧滑移达 $2.05$ 采样，引发严重频带泄漏 |
+| **时域 Farrow / 加窗 Sinc SRC** | 按精确连续时刻 $(1+\hat\rho_{\mathrm{sro}})n$ 逐样本多项式或 Sinc 插值 | 算力略高，增加半滤波器群延迟 | 容忍大 SRO 与长 STFT 窗，但两点线性插值会引入高频低通衰减改变统计 |
+
+**DWACD 失效边界**：在强混响（$T_{60}>0.8\,\mathrm{s}$）叠加说话人每 $<1\,\mathrm{s}$ 快速轮换的激烈争论中，相隔 $L$ 帧（$2$～$4\,\mathrm{s}$）常跨越不同说话人，空间传递函数跳变会污染相干积 $P_k[\ell]$，必须缩短 $L$ 或接入说话人日志门控。
 
 <a id="clock-recovery-recordings"></a>
 
@@ -499,18 +707,18 @@ P_k[\ell]
 
 ![图67：时钟校正与缺口策略的有限记录对照](../figures/fig67_distributed_transport.png)
 
-读图 67 抓住两条反直觉结论：(a) 未补偿 $+100\,\mathrm{ppm}$ 频偏把 NMSE 从 $0.154$ 恶化至 $0.351$，线性插值补偿后降至 $0.136$（低于同步基准是因为两点线性插值自带高频低通，额外压低了高频噪声、改变了输入统计）；(b) 连续 $5$ 包缺口时，整段平均看似相差无几（$0.169$ 对 $0.162$），但缺口内局部评分撕开了巨大差距——**远端补零飙升至 $0.682$，而显式切回本地双麦 MWF 稳守 $0.444$**！注意单通道 VoIP 变速抖动缓冲（如 NetEQ）和神经 PLC 会改写相位，波形级协同应运行在同步 SRC 与显式缺包掩码之上。
+读图 67 抓住两条反直觉结论：(a) 未补偿 $+100\,\mathrm{ppm}$ 频偏把 NMSE 从 $0.154$ 恶化至 $0.351$，线性插值补偿后降至 $0.136$（低于同步基准是因为两点线性插值自带高频低通，额外压低了高频噪声、改变了输入统计）；(b) 连续 $5$ 包缺口时，整段平均看似相差无几（$0.169$ 对 $0.162$），但缺口内局部评分撕开了巨大差距——**远端补零飙升至 $0.682$，而显式切回本地双麦 MWF 稳守 $0.444$**。单通道 VoIP 变速抖动缓冲（如 NetEQ）和神经 PLC 会改写相位，波形级协同应运行在同步 SRC 与显式缺包掩码之上。
 
 #### 3. 无线物理层选型与 16 位链路量化界
 
 | 传输物理层 | 净载荷与时延抖动 | 同步与波形级协同适用性 |
 |---|---|---|
-| **BLE LE Audio（LC3/BIS）** | $16$～$320\,\mathrm{kbit/s}$，$10$～$30\,\mathrm{ms}$ 等时帧 | 低功耗适合可穿戴，但有损 LC3 改写线性相位，需谨慎相干合并 |
+| **BLE LE Audio（LC3/BIS）** | $16$～$320\,\mathrm{kbit/s}$，$10$～$30\,\mathrm{ms}$ 等时帧 | 低功耗适合可穿戴，但有损 LC3 改写线性相位，更适合低码率掩码/特征协同 |
 | **Wi-Fi（802.11）** | 数十至数百 $\mathrm{Mbit/s}$，$5$～$100\,\mathrm{ms}$ 随机抖动 | 适合桌面未压缩协同，须配软件盲 SRO（DWACD）与硬截止本地回退 |
-| **UWB（802.15.4z）** | 亚毫秒低抖动脉冲通信 | 纳秒级时间戳 + 厘米级双向测距，极佳的同步与几何自定位辅助链路 |
+| **UWB（802.15.4z）** | 亚毫秒低抖动脉冲通信 | 纳秒级时间戳加厘米级双向测距，极佳的同步与几何自定位辅助链路 |
 | **有线 AES67 / PTPv2** | $48\,\mathrm{kHz}$ PCM24 净载荷 $1.152\,\mathrm{Mbit/s}$ | 须实测 ADC 是否真硬件锁相至主时钟，而非仅有 PTP 时间戳 |
 
-最后，经 16 位整型定点链路（步长 $\Delta = 2^{-15}$）无削波传输时，先在发送端本地合成标量广播再单次量化，可将白噪声例最大幅度增量从 $5\Delta/26$ 收紧至 $\Delta/13$（见 [E13-13](#e13-13)）。逐麦量化后本地加权的误差界与实测稳窗归一化误差定义为：
+经 16 位整型定点链路（步长 $\Delta = 2^{-15}$）无削波传输时，先在发送端本地合成标量广播再单次量化，可将白噪声例最大幅度增量从 $5\Delta/26$ 收紧至 $\Delta/13$（见 [E13-13](#e13-13)）。逐麦量化后本地加权的误差界与实测稳窗归一化误差定义为：
 
 $$\begin{aligned}
 |e_{\mathrm{link}}[n]|&\le\frac{\Delta}{2}\sum_{m}|w_{r,m}|,\qquad
@@ -524,7 +732,132 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 \mathrm{NMSE}_{\mathrm{PCM}}=E_{\mathrm{PCM}}/P_{\mathrm{ref}}.
 \end{aligned}\tag{13-25}$$
 
-> **配套代码与确定性对照音频**：纯 NumPy 求解核位于[分布式核心求解模块](../codes/chapters/ch13/core/distributed.py)、[DASF 与同步模块](../codes/chapters/ch13/core/dasf_and_ptp.py)与[分布式音频核模块](../codes/chapters/ch13/core/distributed_audio.py)；运行 `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises` 可一键复算全部 21 道练习。完整 $16\,\mathrm{kHz}$ 确定性多音对照音频集合（共 17 条 WAV 与[音频校验清单](../codes/chapters/ch13/distributed_audio/MANIFEST.json)，按参考源、四通道观测、压缩融合、PCM16 传输、时钟补偿与缺包回退分组）：[节点 1 干参考](../codes/chapters/ch13/distributed_audio/reference_node1.wav) ｜ [节点 2 干参考](../codes/chapters/ch13/distributed_audio/reference_node2.wav) ｜ [白噪四通道观测](../codes/chapters/ch13/distributed_audio/array_white.wav) ｜ [相关噪四通道观测](../codes/chapters/ch13/distributed_audio/array_correlated.wav) ｜ [白噪仅本地](../codes/chapters/ch13/distributed_audio/local_node1.wav) ｜ [白噪远端标量广播](../codes/chapters/ch13/distributed_audio/remote_scalar_white.wav) ｜ [白噪集中式](../codes/chapters/ch13/distributed_audio/central_white.wav) ｜ [白噪正确压缩](../codes/chapters/ch13/distributed_audio/compressed_white.wav) ｜ [相关噪集中式](../codes/chapters/ch13/distributed_audio/central_correlated.wav) ｜ [相关噪适配压缩](../codes/chapters/ch13/distributed_audio/compressed_correlated.wav) ｜ [相关噪旧方向](../codes/chapters/ch13/distributed_audio/stale_correlated.wav) ｜ [相关噪节点 2 集中式](../codes/chapters/ch13/distributed_audio/central_node2_correlated.wav) ｜ [白噪 PCM16 传输融合](../codes/chapters/ch13/distributed_audio/transport_pcm16_white.wav) ｜ [时钟错位融合](../codes/chapters/ch13/distributed_audio/clock_misaligned_white.wav) ｜ [线性补偿](../codes/chapters/ch13/distributed_audio/clock_linear_corrected_white.wav) ｜ [丢包补零](../codes/chapters/ch13/distributed_audio/packet_zerofill_white.wav) ｜ [丢包本地回退](../codes/chapters/ch13/distributed_audio/packet_local_fallback_white.wav)。完整实验脚本与手机实录复现归档于[工业实现手册](../codes/chapters/ch00/research/03_industrial_deployment.md)与[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
+> **配套代码与确定性对照音频**：纯 NumPy 求解核位于[分布式核心求解模块](../codes/chapters/ch13/core/distributed.py)、[DASF 与同步模块](../codes/chapters/ch13/core/dasf_and_ptp.py)与[分布式音频核模块](../codes/chapters/ch13/core/distributed_audio.py)；运行 `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises` 可一键复算全部 21 道练习。完整 $16\,\mathrm{kHz}$ 确定性多音受控对照音频集合（共 17 条 WAV 与[音频校验清单](../codes/chapters/ch13/distributed_audio/MANIFEST.json)，按参考源、四通道观测、压缩融合、PCM16 传输、时钟补偿与缺包回退分组）：[节点 1 干参考](../codes/chapters/ch13/distributed_audio/reference_node1.wav) ｜ [节点 2 干参考](../codes/chapters/ch13/distributed_audio/reference_node2.wav) ｜ [白噪四通道观测](../codes/chapters/ch13/distributed_audio/array_white.wav) ｜ [相关噪四通道观测](../codes/chapters/ch13/distributed_audio/array_correlated.wav) ｜ [白噪仅本地](../codes/chapters/ch13/distributed_audio/local_node1.wav) ｜ [白噪远端标量广播](../codes/chapters/ch13/distributed_audio/remote_scalar_white.wav) ｜ [白噪集中式](../codes/chapters/ch13/distributed_audio/central_white.wav) ｜ [白噪正确压缩](../codes/chapters/ch13/distributed_audio/compressed_white.wav) ｜ [相关噪集中式](../codes/chapters/ch13/distributed_audio/central_correlated.wav) ｜ [相关噪适配压缩](../codes/chapters/ch13/distributed_audio/compressed_correlated.wav) ｜ [相关噪旧方向](../codes/chapters/ch13/distributed_audio/stale_correlated.wav) ｜ [相关噪节点 2 集中式](../codes/chapters/ch13/distributed_audio/central_node2_correlated.wav) ｜ [白噪 PCM16 传输融合](../codes/chapters/ch13/distributed_audio/transport_pcm16_white.wav) ｜ [时钟错位融合](../codes/chapters/ch13/distributed_audio/clock_misaligned_white.wav) ｜ [线性补偿](../codes/chapters/ch13/distributed_audio/clock_linear_corrected_white.wav) ｜ [丢包补零](../codes/chapters/ch13/distributed_audio/packet_zerofill_white.wav) ｜ [丢包本地回退](../codes/chapters/ch13/distributed_audio/packet_local_fallback_white.wav)。完整实验脚本与手机实录复现归档于[工业实现手册](../codes/chapters/ch00/research/03_industrial_deployment.md)与[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
+
+##### 现代深度学习分布式增强：节点与拓扑无关架构（TAC / VarArray / UniArray / Distributed SpatialNet）
+
+经典 DANSE / DASF 依赖线性二阶统计与跨节点采样相位严格对齐，在高度非平稳多人重叠、极低码率链路或异构设备随意插拔的真实会议中仍会碰到瓶颈。2020–2026 年，深度学习把“**对阵列几何与节点数完全无关**”和“**神经特征低带宽协同**”推进到了实用阶段。
+
+**1. 跨设备置换等变聚合：TAC / FaSNet-TAC 与 VarArray**
+
+当会议桌上随时增加或拿走一台手机，网络必须对**通道总数 $M$** 和**通道排列顺序**完全不敏感。**TAC（Transform–Average–Concatenate）**（Luo 等，ICASSP 2020，[arXiv:1910.14104](https://arxiv.org/abs/1910.14104)）与 **VarArray**（Yoshioka 等，ICASSP 2022，[arXiv:2110.05745](https://arxiv.org/abs/2110.05745)）用三步对称算子取代固定通道卷积：设第 $m$ 通道的隐特征为 $\mathbf H_m\in\mathbb{R}^{D\times T}$，通过共享线性映射、跨通道对称均值聚合与拼接残差实现严格置换等变：
+
+$$\begin{aligned}
+\mathbf U_m &= \operatorname{PReLU}(\mathbf W_1\mathbf H_m + \vec b_1), \qquad
+\bar{\mathbf U} = \frac{1}{M}\sum_{m=1}^{M}\mathbf U_m,\\
+\mathbf V &= \operatorname{PReLU}(\mathbf W_2\bar{\mathbf U} + \vec b_2), \qquad
+\mathbf H'_m = \operatorname{LN}\!\Big(\mathbf H_m + \mathbf W_3\big[\mathbf U_m^\top,\;\mathbf V^\top\big]^\top + \vec b_3\Big).
+\end{aligned}\tag{13-26}$$
+
+**FaSNet-TAC** 在时域帧上用互相关特征配合 TAC 完成低延迟流式滤波；**VarArray** 则交替堆叠“单通道时间维 Conformer”与“跨通道 TAC”，并采用随机房间、随机麦数 $M\sim\mathcal U\{2,\dots,M_{\max}\}$ 与随机 STO/SRO 增广，结合滑窗 uPIT/Graph-PIT 损失做连续语音分离（CSS）：
+
+$$\mathcal L_{\mathrm{uPIT}} = \min_{\pi\in\mathcal P_S}\frac{1}{S}\sum_{s=1}^{S}\mathcal L_{\mathrm{sep}}\!\big(\hat{\vec s}_{\pi(s)},\;\vec s_s\big).\tag{13-27}$$
+
+**2. 打破 $O(M)$ 算力膨胀：UniArray（2025）与 Distributed SpatialNet / EaBNet 适配**
+
+TAC 的等权均值 $\frac{1}{M}\sum$ 有两个现实短板：远距极低 SNR 手机会稀释近距好设备的特征，且主干算力随 $M$ 线性暴涨。两条新路线分别击破了这两处痛点：
+
+- **UniArray（Chen 等，2025，[arXiv:2503.05110](https://arxiv.org/abs/2503.05110)）**：前端经**虚拟麦克风估计（VME）**用跨通道置换不变注意力将任意 $M$ 路物理输入投影到固定数量的规范虚拟阵 $M_{\mathrm{virt}}$，再经**频点级空间字典学习（SDL）**软匹配空间原子字典，使后续双路径分离主干的计算量与真实接入设备数 $M$ 彻底解耦。
+- **Distributed SpatialNet / EaBNet 与 OnlineSpatialNet MIMO（[arXiv:2604.11179](https://arxiv.org/abs/2604.11179)）**：将窄带跨帧空间聚类（SpatialNet）或嵌入式波束（EaBNet）适配到分布式节点——各边缘节点本地先做单节点编码与通道内波束压维，仅把压缩后的低维特征或方向保真 MIMO 神经协方差传至汇聚端融合，兼顾多通道空间分辨率与无线带宽约束。
+
+```text
+[路线 A: TAC / VarArray 置换等变]         [路线 B: UniArray 虚拟阵定算力]
+任意 M 设备特征 H_m [B,M,D,T]             任意 M 麦复谱 X [B,2M,F,T]
+        │                                         │
+        ▼ (逐通道共享权)                           ▼ VME 置换不变投影
+[时间维 Conformer] -> U_m                 固定虚拟阵 X_virt [B,2M_v,F,T]
+        │                                         │ (算力与 M 彻底解耦)
+        ▼ 平均池化 (1/M)Σ U_m                     ▼ SDL 频点空间字典软匹配
+[跨通道 TAC 拼接残差] -> H'_m             空谱融合表征 Z_0 [B,H,F,T]
+        │                                         │
+        ▼ 跨麦池化 -> S 路掩码/MVDR               ▼ 层次双路径 -> S 路复谱
+```
+
+##### 2025–2026 前沿异构多设备模型：FlexIO、MN-TANGO 与压缩域盲分离（Compressed BSS）
+
+**1. FlexIO（ICASSP 2026，[arXiv:2510.21485](https://arxiv.org/abs/2510.21485)）：输入麦数与输出人数双弹性统一架构**
+
+传统几何无关模型只放开了输入麦数 $M$，输出轨数仍写死为 2 路或 3 路。MERL 提出的 **FlexIO** 通过**跨通道通信层 + $S$ 个可学习输出查询 Prompt**，用**单一模型权重**同时贯通“单麦/多麦任意插拔（$M\in\{1,\dots,5+\}$，无缝退化至 $M=1$）”与“单人降噪/多人分离按需切换（$S\in\{1,2,3+\}$）”。记输入融合特征为 $\mathbf Z\in\mathbb R^{D\times F\times T}$，第 $s$ 条输出轨经 Prompt 向量 $\vec p_s$ 交叉调制生成独立解码流，训练按混合构型 $(M,S)$ 随机采样执行自适应 uPIT：
+
+$$\hat{\mathbf S}_s = \mathcal D_{\theta}\!\Big(\operatorname{CrossAttn}\!\big(\vec p_s,\;\mathbf Z\big)\Big), \qquad \mathcal L_{\mathrm{FlexIO}} = \mathbb E_{(M,S)}\!\left[\min_{\pi\in\mathcal P_S}\frac{1}{S}\sum_{s=1}^{S}\mathcal L_{\mathrm{sep}}\!\big(\hat{\vec s}_{\pi(s)},\;\vec s_s\big)\right].\tag{13-28}$$
+
+工程侧由此告别“按设备型号与人数维护十几套权重”的运维负担；其失效边界在于依赖上层说话人计数或场景路由给出正确的 $S$，若低估同时发言人数，多出的人声会合并残留。
+
+**2. MN-TANGO（[arXiv:2607.08645](https://arxiv.org/abs/2607.08645)）与 RT-Tango（[arXiv:2607.01834](https://arxiv.org/abs/2607.01834)）：4.65 MMAC/s INT8 量化分布式双耳协同**
+
+针对 BLE 助听器与极窄带穿戴互联，Benslimane、Serizel 等在 2026 年提出 **MN-TANGO**（及其低延迟流式版 **RT-Tango**），揭示了一条极具启发性的物理规律：**当下游采用解析线性空间滤波器（BMWF/BMVDR）时，二阶空间协方差的时间统计平均会天然吸收上游神经掩码器的激进 INT8 量化误差！**
+
+各节点本地仅运行一个经 ERB 频带压缩和分组因果循环层搭建的 INT8 轻量掩码器，跨节点只交换低帧率实值掩码（无线带宽压至 **$8$～$32\,\mathrm{kbit/s}$**，较原始 4 麦 PCM16 的 $1024\,\mathrm{kbit/s}$ 与线性 DANSE 的 $256\,\mathrm{kbit/s}$ 降低一到两个数量级），算力仅 **`4.65 MMAC/s`**、模型总重仅 **`0.177 MB`**。下游由联合掩码 $m_s[k,\ell], m_n[k,\ell]\in[0,1]$ 递推协方差驱动双耳线索保持滤波：
+
+$$\begin{aligned}
+\hat{\mathbf R}_{ss}[k,\ell] &= \lambda_s\hat{\mathbf R}_{ss}[k,\ell-1] + (1-\lambda_s)m_s[k,\ell]\,\vec x[k,\ell]\vec x^H[k,\ell],\\
+\hat{\mathbf R}_{nn}[k,\ell] &= \lambda_n\hat{\mathbf R}_{nn}[k,\ell-1] + (1-\lambda_n)m_n[k,\ell]\,\vec x[k,\ell]\vec x^H[k,\ell].
+\end{aligned}\tag{13-29}$$
+
+```text
+[FlexIO 双弹性统一架构]              [MN-TANGO 神经-线性混合协同]
+可变 M∈{1..5+} X [B,M,2,F,T]        双耳/多节点本地 STFT X_L, X_R
+        │                                    │
+        ▼ 置换不变跨通道通信                 ▼ INT8 ERB 因果网(4.65 MMAC/s)
+固定融合特征 Z [B,D,F,T]             本地掩码 M_s, M_n (0.177 MB)
+        │  ◄─ S 个 Prompt P_1..P_S           │  ◄─ 无线交换 (8~32 kbit/s)
+        ▼ 条件交叉注意力主干                 ▼ 下游线性滤波 BMWF / BMVDR
+精确 S 路复谱 Ŝ -> iSTFT             二阶平均吸收 INT8 量化噪 -> ŝ_L,ŝ_R
+```
+
+**3. 低码率压缩域盲分离（Compressed BSS，Weiss, *IEEE TSP* 2026，[arXiv:2611.23024](https://arxiv.org/abs/2611.23024)）**
+
+如果必须直接把压缩波形上传融合中心做盲源分离（BSS / ICA），传统确定性低比特量化（如每样点 $R_u = 2$～$4\,\mathrm{bit}$）会让量化误差与语音高度相关，扭曲协方差非对角元与高阶累积量，直接破坏混合矩阵可辨识性。Weiss（2026）引入**抖动量化（Dithered Quantization）**与高斯率失真下界建立严密理论防线：
+
+- **抖动量化与无偏统计重建**：量化前注入独立均匀随机抖动 $d_u\sim\mathcal U[-\Delta_u/2,\Delta_u/2]$。在收发共享伪随机种子的减法抖动 $\tilde x_u = Q_{\Delta_u}(x_u + d_u) - d_u = x_u + q_u$ 下，Schuchman 条件严格保证量化误差 $q_u$ 与任意输入统计独立、各节点互不相关且精确方差为 $\sigma_{q,u}^2=\Delta_u^2/12$（非减法三角分布 TPDF 抖动下则无需同步种子，加性噪声方差严格为 $\Delta_u^2/4$）。融合中心仅需减去已知对角阵即可无偏复原原始协方差（四阶自累积量同步减去 $-\Delta_u^4/120$）：
+
+$$\hat{\mathbf R}_{xx}^{\mathrm{debiased}} = \hat{\mathbf R}_{\tilde x\tilde x} - \operatorname{diag}\!\big(\sigma_{q,1}^2,\dots,\sigma_{q,M}^2\big).\tag{13-30}$$
+
+- **高斯率失真（Rate-Distortion）CRLB 下界与手算锚点**：节点 $u$ 以每样点 $R_u$ bit 传输方差 $\sigma_{x,u}^2$ 的高斯信号时，任意编码器能达到的最小等效编码噪声方差受信息论率失真界制约：
+
+$$D_u(R_u) \ge \sigma_{x,u}^2\,2^{-2R_u}.\tag{13-31}$$
+
+**快速手算例**：取单位方差 $\sigma_{x,u}^2=1$，每样点分给 $R_u=2\,\mathrm{bit}$ 时最小编码失真高达 $2^{-4}=0.0625$（约 $-12.0\,\mathrm{dB}$），提到 $R_u=4\,\mathrm{bit}$ 则降至 $2^{-8}\approx 0.00391$（约 $-24.1\,\mathrm{dB}$），每加 $1\,\mathrm{bit}$ 改善约 $6.02\,\mathrm{dB}$；将该最小失真对角阵代入 Fisher 信息矩阵可推导出速率受限分离精度下界（RD-CRLB），并指导总比特预算 $\sum_u R_u\le R_{\mathrm{tot}}$ 优先向高信干比、高空间条件数贡献的节点倾斜。**失效边界**：若低码率下语音峰值发生过载削波，Schuchman 条件破裂、式(13-30)去偏失效；同时 Opus / BLE LC3 / EnCodec 等感知编解码器主动改写相位，不可直接混入线性相干 BSS/DANSE，须改走 MN-TANGO 类掩码统计协同。
+
+**三类分布式范式工程选型总表**：
+
+| 范式类别 | 跨节点传输内容与典型带宽 | 跨机高频相位相干 | 端侧算力需求 | SRO 敏感度 | 最适产品形态 |
+|---|---|---|---|---|---|
+| **经典线性压缩（DANSE / TI-DANSE$^+$ / DASF）** | $Q$ 路压缩波形（$256\,\mathrm{kbit/s}$/路） | 强（精确空间零陷） | 低（小型矩阵求解） | 高（必配 DWACD/SRC） | 桌面 Wi-Fi 无线会议麦、专业分布式拾音 |
+| **置换等变神经前端（TAC / VarArray / UniArray / FlexIO）** | 多通道复谱或压缩隐特征 | 中～强（数据驱动） | 中～高（GPU/强 NPU） | 中（需增广或前同步） | 云边会议室主机、多手机自组织分离转写 |
+| **量化神经-线性混合（MN-TANGO / RT-Tango）** | 实值掩码或统计量（$8$～$32\,\mathrm{kbit/s}$） | 弱～中（靠本地+双耳滤波） | 极低（`4.65 MMAC/s`） | 低～中 | BLE 双耳助听器、超低功耗 AR 眼镜/TWS |
+
+##### Ad-hoc 多手机会议前端全链路与真实异步多设备国际基准总表
+
+把全章经典算法与现代神经组件串起来，就得到工业界落地的 **Ad-hoc 异构多手机会议前端五级流水线**，其结构与 CHiME-8 DASR 代表体系 STCON / NTT 流水线（[arXiv:2407.16447](https://arxiv.org/abs/2407.16447)、[arXiv:2410.13411](https://arxiv.org/abs/2410.13411)、[arXiv:2502.09859](https://arxiv.org/abs/2502.09859)）及 MOVER 跨系统融合方案（[arXiv:2508.05055](https://arxiv.org/abs/2508.05055)）一脉相承：
+
+```text
+[1. 异构多设备原录] ─► [2. 粗 STO + Online DWACD 闭环 SRO 同步]
+   (手机/平板/音箱)                    │
+                                       ▼
+[4. 跨设备日志 TS-VAD] ◄─ [3. 主动节点优选剪枝 (效用-带宽-丢包)]
+   (DiariZen / EEND)                   │
+        │                              ▼
+        └─► 软掩码驱动 ─► [5. 分布式 WPE+盲 DANSE/GSS/神经分离 → ASR]
+```
+
+流水线中，第 3 级主动节点准入按候选节点 $v$ 的边际信噪比增益与链路开销比值决策，第 5 级由跨设备日志输出的说话人后验掩码 $m_{s}[k,\ell]$ 驱动加权空间协方差与波束形成：
+
+$$\hat{\mathbf R}_{xx}^{(s)}[k] = \frac{\sum_\ell m_s[k,\ell]\,\vec x[k,\ell]\vec x^H[k,\ell]}{\sum_\ell m_s[k,\ell] + \varepsilon_{\mathrm{dl}}},\tag{13-32}$$
+
+$$\mathcal U(v) = \Delta\mathrm{SNR}_{u\leftarrow v} - \gamma_{\mathrm{bw}} R_v - \gamma_{\mathrm{drop}} p_{\mathrm{loss},v} > \tau_{\mathrm{admit}}.\tag{13-33}$$
+
+其中 $R_v$ 为节点 $v$ 上行码率、$p_{\mathrm{loss},v}$ 为实时丢包率、$\gamma_{\mathrm{bw}},\gamma_{\mathrm{drop}}$ 为系统能耗与可靠性惩罚权重；仅当综合效用 $\mathcal U(v)$ 超过准入门限 $\tau_{\mathrm{admit}}$ 时才纳入协同，否则自动剪枝以保护主输出免受劣质远端节点拖累。
+
+下表汇总五大国际真实异步/多设备基准的实测 SRO 范围、硬件拓扑与工程选型准则，帮助开发者选对评测标尺：
+
+| 国际基准 | 设备形态与物理拓扑 | 实测 SRO 范围与同步属性 | 房间声学与核心挑战 | 工程选型与评测准则 |
+|---|---|---|---|---|
+| **LibriWASN**（[Zenodo 7960972](https://doi.org/10.5281/zenodo.7960972)） | 真实消费手机（Pixel 7 / 6a / Xiaomi）与嵌入式多麦节点混组 | 跨设备实测数 $\mathrm{ppm}$ 至数百 $\mathrm{ppm}$（如 G10 实测 `-285.7` / `+124.9 ppm`），完全异步 | $T_{60}\approx 200$ 与 $800\,\mathrm{ms}$ 双室，含真实风扇噪 | 验证盲 DWACD 同步精度与零 Oracle 盲 GEVD-DANSE 的首选基准 |
+| **DiPCo**（[Zenodo 8122551](https://doi.org/10.5281/zenodo.8122551)） | 5 台跨房间 7 麦圆阵家庭晚宴散放（共 35 通道） | 独立硬件时钟存在未锁相偏置与轻微 SRO | 客厅/厨房自然对话、高重叠、说话人走动 | 检验跨房间主动节点剪枝、噪声探针与多通道日志的核心场景 |
+| **CHiME-8 DASR**（聚合 CHiME-6 / DiPCo / Mixer 6 / NOTSOFAR-1） | 4 类截然不同的异构远场阵型与可变设备数 | 涵盖异步多 Kinect、多圆阵、异构混麦与单设备 | 跨领域零针对重训的通用会议转写（tcpWER） | 考察 TAC / VarArray / FlexIO 几何泛化与 GSS+MOVER 多系统融合 |
+| **ASN-UPB**（帕德博恩大学开源平台） | 树莓派 + 多麦板卡自组织无线节点集群（配套 `paderwasn`） | 实测廉价晶振几十至上百 $\mathrm{ppm}$ 温漂与 Wi-Fi 抖动 | 真实实验室开放办公区，支持实机回环 | 端到端实测实时 WOLA、UDP 突发丢包回退与闭环 DWACD 协议栈 |
+| **NOTSOFAR-1**（Interspeech 2024） | 会议桌中心单台 7 麦圆阵（原任务属单设备，非异步多设备） | 单设备内硬件同源采样（$\rho_{\mathrm{sro}}=0$） | 30 间真实会议室、4～8 人高重叠自然会议 | **口径注意**：单独评测仅验证单阵重叠分离；须并入 CHiME-8 DASR 联合检验跨设备泛化 |
 
 <a name="sec-13-16"></a>
 
@@ -807,19 +1140,22 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 
 ### 13.17 原始资料与继续阅读
 
-以下文献与技术规范支撑本章的分布式压缩子空间理论、拓扑无关扩展、采样率偏差校正与流式实现边界：
+以下文献、开源数据集与技术规范支撑本章的分布式压缩子空间理论、树形拓扑加速、盲时钟同步、异构多设备神经前端与低码率压缩边界：
 
-- Bertrand, A. 与 Moonen, M.，*Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010（[技术报告 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)）及 *Part II: Simultaneous and Asynchronous Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010（[技术报告 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)）。Part I 推导顺序更新；Part II 分别给出带基底对齐的同时更新 $rS$-DANSE$^+$ 和异步更新 $rA$-DANSE$^+$。[§13.10](#sec-13-10) 说明前者的逐轮可求解条件，以及后者使用全局步长时稀疏更新的反例。
-- Bertrand, A. 等，IWAENC 2010（[作者全文](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)）：§II-C 与 §III 讨论频域 SDW-MWF 接入加权重叠相加（WOLA）框架时的 $\sqrt{\text{Hann}}$ 窗重叠、指数协方差递推与在线实现细节。
-- Szurley, J.、Bertrand, A. 与 Moonen, M.，*Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*，*IEEE Transactions on Signal and Information Processing over Networks* 3(1), 130–144, 2017（[技术报告 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)）：提出基于树形逐跳求和与发送端逆变换规范化 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ 的 TI-DANSE 算法及收敛证明。
-- Serizel 等 (2014) 与 Hassani、Bertrand、Moonen，*GEVD-Based Low-Rank Approximation for DANSE*，2016（[作者稿](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)）：推导白化 GEVD 低秩重构与顺序 GEVD-DANSE 收敛。
-- Didier、van Waterschoot、Doclo 与 Moonen，*SRO Estimation and Compensation for DANSE*，*IEEE OJSP* 4, 71–79, 2023（[arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)）：将跨帧 SRO 估计、线性相位补偿与整样本滑移融入在线 DANSE。
-- Didier 等，TI-GEVD-DANSE（EUSIPCO 2024，[作者稿](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)）与 TI-DANSE$^+$（[2025 会议稿](https://arxiv.org/html/2506.20001v1)；[2026 扩展稿](https://arxiv.org/html/2506.02797v2)）：树形 GEVD 共享规范化与统计隔离加速；前沿追踪见[活体生态年鉴分布式阵列前沿追踪](../ecosystem/frontiers.md#sec-wasn-frontiers)。
-- Musluoglu、Hovine 与 Bertrand，*DASF Part I/II*，*IEEE TSP* 71, 1863–1894, 2023；Markovich-Golan、Gannot 与 Cohen，*IEEE TASLP* 21(2), 343–356, 2013：前者统一分布式 MWF/MVDR/GEVD/LCMV，后者提出全连接分布式 GSC/LCMV。
+- Bertrand, A. 与 Moonen, M.，*Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010（[技术报告 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)）及 *Part II: Simultaneous and Asynchronous Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010（[技术报告 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)）：确立顺序 DANSE、基底对齐同时更新 $rS$-DANSE$^+$ 与异步 $rA$-DANSE$^+$ 理论。
+- Bertrand, A. 等，IWAENC 2010（[作者全文](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)）：给出频域 SDW-MWF 接入 WOLA 帧处理的在线实现细节。
+- Szurley, J.、Bertrand, A. 与 Moonen, M.，*Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*，*IEEE TSIPN* 3(1), 130–144, 2017（[技术报告 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)）：提出基于树形去自环部分和与发送端逆变换规范化 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ 的 TI-DANSE。
+- Serizel 等 (2014) 与 Hassani、Bertrand、Moonen，*GEVD-Based Low-Rank Approximation for DANSE*，2016（[作者稿](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)）：推导噪声白化 GEVD 低秩重构与顺序 GEVD-DANSE 收敛。
+- Didier、van Waterschoot、Doclo 与 Moonen，*SRO Estimation and Compensation for DANSE*，*IEEE OJSP* 4, 71–79, 2023（[arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)）；Didier 等，TI-GEVD-DANSE（EUSIPCO 2024，[作者稿](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)，[arXiv:2407.14172](https://arxiv.org/abs/2407.14172)）、TI-DANSE$^+$（[2025 会议稿](https://arxiv.org/html/2506.20001v1)；[IEEE TSIPN 2026](https://doi.org/10.1109/TSIPN.2026.3674663)，[arXiv:2506.02797v2](https://arxiv.org/html/2506.02797v2)）与 TI-dMWF（[arXiv:2607.05561](https://arxiv.org/abs/2607.05561)）；前沿持续追踪见[活体生态年鉴分布式阵列前沿追踪](../ecosystem/frontiers.md#sec-wasn-frontiers)。
+- Musluoglu、Hovine 与 Bertrand，*DASF Part I/II*，*IEEE TSP* 71, 1863–1894, 2023（[DOI: 10.1109/TSP.2023.3277738](https://doi.org/10.1109/TSP.2023.3277738)）；Musluoglu 与 Bertrand，*F-DASF*，*IEEE TSIPN* 2025（[DOI: 10.1109/TSIPN.2025.3546462](https://doi.org/10.1109/TSIPN.2025.3546462)，[arXiv:2309.06278](https://arxiv.org/abs/2309.06278)）；Yang 等，*Distributed WPE*（[arXiv:2312.03034](https://arxiv.org/abs/2312.03034)）；Markovich-Golan 等，*IEEE TASLP* 21(2), 343–356, 2013。
 - Cattivelli 与 Sayed，*IEEE TSP* 58(3), 1035–1048, 2010；Sayed，*Foundations and Trends in ML* 7(4–5), 311–801, 2014（[DOI: 10.1561/2200000051](https://doi.org/10.1561/2200000051)）：阐述 Diffusion LMS 参数融合范式。
-- 盲 SRO 与远场基准：Gburrek 等，ICASSP 2022（WACD/DWACD）；Chinaev 等，*IEEE/ACM TASLP* 29, 1881–1896, 2021（DXCP-PhaT）；CHiME-5/6/7/8（Barker 2018；Watanabe 2020；Cornell 2023/2024）与 NOTSOFAR-1（Interspeech 2024，原任务为单设备）。
+- 盲 SRO 估计与开源异步基准：Gburrek、Schmalenstroeer 与 Haeb-Umbach，*Online WACD/DWACD*，ICASSP 2022（[arXiv:2110.12820](https://arxiv.org/abs/2110.12820)）；Chinaev 等，*IEEE/ACM TASLP* 29, 1881–1896, 2021（DXCP-PhaT）；[LibriWASN 1.0.0](https://doi.org/10.5281/zenodo.7960972)；[DiPCo](https://doi.org/10.5281/zenodo.8122551)。
+- 几何无关神经前端、量化协同与压缩域 BSS：Luo 等，*TAC / FaSNet-TAC*，ICASSP 2020（[arXiv:1910.14104](https://arxiv.org/abs/1910.14104)）；Yoshioka 等，*VarArray*，ICASSP 2022（[arXiv:2110.05745](https://arxiv.org/abs/2110.05745)）；Chen 等，*UniArray*，2025（[arXiv:2503.05110](https://arxiv.org/abs/2503.05110)）；Masuyama 等，*FlexIO*，ICASSP 2026（[arXiv:2510.21485](https://arxiv.org/abs/2510.21485)）；OnlineSpatialNet MIMO 神经协方差（[arXiv:2604.11179](https://arxiv.org/abs/2604.11179)）；Benslimane、Serizel 等，*MN-TANGO*（[arXiv:2607.08645](https://arxiv.org/abs/2607.08645)）与 *RT-Tango*（[arXiv:2607.01834](https://arxiv.org/abs/2607.01834)）；Weiss，*Distributed BSS from Compressed Mixtures*，*IEEE TSP* 2026（[arXiv:2611.23024](https://arxiv.org/abs/2611.23024)）。
+- 异构多设备会议转写基准：CHiME-8 DASR 与 STCON / NTT 流水线（[arXiv:2407.16447](https://arxiv.org/abs/2407.16447)、[arXiv:2410.13411](https://arxiv.org/abs/2410.13411)）及 MOVER 跨系统融合（[arXiv:2502.09859](https://arxiv.org/abs/2502.09859)、[arXiv:2508.05055](https://arxiv.org/abs/2508.05055)）；NOTSOFAR-1（Vinnikov 等，Interspeech 2024，原任务为单设备）。
 - 同步协议与本仓手册：RTP/RTCP（[RFC 3550 §5.1/§6.4.1](https://www.rfc-editor.org/rfc/rfc3550)）；缺失协方差非半正定说明（[R `cor` 文档](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html)）；本仓[工业实现手册](../codes/chapters/ch00/research/03_industrial_deployment.md)与[练习音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
 
-> **章尾接力棒**：掌握无线节点压缩协同与时钟同步后，下一章[第 14 章：空间声场采集、参数化编码与可穿戴阵列](14_spatial-wearable-arrays.md)转向耳机、助听器与智能眼镜形态。
+> **章尾接力棒**：掌握无线节点压缩协同、盲 SRO 闭环同步与异构多设备神经前沿后，下一章[第 14 章：空间声场采集、参数化编码与可穿戴阵列](14_spatial-wearable-arrays.md)转向耳机、助听器与智能眼镜形态。
 
-> 📄 本篇信息：配图 9 张 ｜ [回首页](00_overview.md)
+---
+
+> 📄 本篇信息：编号插图 9 张 + 真实音频听诊室语谱图 3 张 ｜ [回首页](00_overview.md)

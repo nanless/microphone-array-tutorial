@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-**[← 返回项目主页](../README.md)** · **[全书导读目录](../chapters/00_overview.md)** · **[教学代码与音频索引](../codes/chapters/README.md)** · **[12 个教学微玩具](../micro_toys/README.md)** · **[便携三卷与合订本 PDF](../dist/microphone-array-tutorial.pdf)**
+**[← 返回项目主页](../README.md)** · **[全书导读目录](../chapters/00_overview.md)** · **[教学代码与音频索引](../codes/chapters/README.md)** · **[18 个教学微玩具](../micro_toys/README.md)** · **[便携三卷与合订本 PDF](../dist/microphone-array-tutorial.pdf)**
 
-本目录集中存放全书 **220 张编号插图绘图器**（15 个制图入口，含原生双语教学图编排器 `make_pedagogy_figures.py`、2.0 原生双语直觉与机制图编排器 `make_v2_intuition_figures.py`、共享视觉库与 Gate A–E 视觉门禁 `plot_style.py`、双语房间图重绘器 `redraw_room_results.py` 与图 1～126 英文插图流水线 `make_figures_en.py`，另配双语房间图 `fig_room_results_{zh,en}.png` 共 221+221 张 PNG）、**中英文交互式课程站点与数据构建器（`build_site.py`、`build_site_en.py`、`build_site_data.py`、`serve_site.py`）**、**7 个浏览器交互声学实验室与真实音频听诊室流水线（`labs/build_labs.py`、`fetch_real_audio_sources.py`、`make_real_audio_clinic.py`）**、**中英文标签化 A4 便携三卷精装与单册合订本 PDF 构建器（`build_pdf.py`、`build_pdf_en.py`）**，以及**全仓自动化质量门禁（`quality_check.py`、`quality_check_en.py`、`frontend_check.py`、`style_lint.py`、`run_portable_ci.py`）**。算法与工程教学代码位于 `codes/`，12 个纯 NumPy 入门微玩具位于根目录 `micro_toys/`；所有 Python 脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行。
+本目录集中存放全书 **220 张编号插图绘图器**（15 个制图入口，含原生双语教学图编排器 `make_pedagogy_figures.py`、原生双语直觉与机制图编排器 `make_v2_intuition_figures.py`、共享视觉库与 Gate A–E 视觉门禁 `plot_style.py`、双语房间图重绘器 `redraw_room_results.py` 与图 1～126 英文插图流水线 `make_figures_en.py`，另配双语房间图 `fig_room_results_{zh,en}.png` 共 221+221 张 PNG）、**中英文交互式课程站点与数据构建器（`build_site.py`、`build_site_en.py`、`build_site_data.py`、`serve_site.py`）**、**7 个离线真实音频浏览器交互声学实验室与 16 组零 Oracle 真实音频听诊室 v3 流水线（`labs/build_labs.py`、`fetch_real_audio_v3.py`、`fetch_paper_demo_audio.py`、`prepare_v3_real_samples.py`、`make_real_audio_clinic_v3.py`，并保留旧版 `fetch_real_audio_sources.py`、`make_real_audio_clinic.py`）**、**中英文标签化 A4 便携三卷精装与单册合订本 PDF 构建器（`build_pdf.py`、`build_pdf_en.py`）**，以及**全仓自动化质量门禁（`quality_check.py`、`quality_check_en.py`、`frontend_check.py`、`style_lint.py`、`run_portable_ci.py`）**。算法与工程教学代码位于 `codes/`，18 个纯 NumPy 入门与进阶微玩具位于根目录 `micro_toys/`；所有 Python 脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行。
 
 单章实验的真实实现按[第 0～15 章及第 16、17 章附录 A/B](../codes/chapters/README.md)分目录存放；共享目录 `codes/chapters/ch00/` 同时承载第 0 章数学基础数值核与 16 道练习、跨章练习、上游锁表与主音频总清单（旧 `codes.examples`、`codes.array_tutorial` 路径已移除）。音频生成器、房间仿真器与上游探针均绑定源路径与 SHA-256 摘要，修改源文件后须按各自清单规范重新生成并核验。运行耗时随 CPU、操作系统、Python/依赖版本与负载变化，记录耗时时应附运行环境与统计口径。
 
@@ -42,7 +42,7 @@
 
 修改编号标题后，从仓库根目录运行 `.venv/bin/python scripts/chapter_anchors.py --write`，用 `--check` 可只读检查。GitHub 用 Markdown 里的显式锚点定位同页及跨章链接；自建站和合订本把目标挂在对应标题上。英文段落审校按可见词数计算，单个公式或代码段计一个阅读单位。超过 100 个阅读单位的段落，或超过 75 个单位的单句段落，会列入人工复核。
 
-已有发布资产可直接核验和构建。若需从源码全量重生成，先运行主清单与 29 套独立数学合成音频生成器，再通过 15 个制图入口绘制 220 张编号图并导出双语房间图 `fig_room_results_{zh,en}.png`、打包 6 个专题交互实验室（连同 4 麦入门 `array-lab.html` 共 7 个实验室），随后构建双语站点（每语种 64 个静态 HTML，建站过程会自动调用 `build_site_data.py` 生成检索、术语、音频与 320 键 `i18n` SSOT 词典包）与便携三卷精装/单册合订本 PDF，最后运行全套质量门禁。（第 30 套附录 B 房间仿真、DEMAND 真实录音及 12 组真实音频听诊室采用下文独立隔离流程，避免覆盖已验房间资产或在离线环境下触发外部下载。）
+已有发布资产可直接核验和构建。若需从源码全量重生成，先运行主清单与 29 套独立数学合成音频生成器，再通过 15 个制图入口绘制 220 张编号图并导出双语房间图 `fig_room_results_{zh,en}.png`、打包 6 个专题交互实验室（连同 4 麦入门 `array-lab.html` 共 7 个离线真实音频实验室），随后构建双语站点（每语种 64 个静态 HTML，建站过程会自动调用 `build_site_data.py` 生成检索、术语、音频与 320 键 `i18n` SSOT 词典包）与便携三卷精装/单册合订本 PDF，最后运行全套质量门禁。（第 30 套附录 B 房间仿真、DEMAND 真实录音、16 组零 Oracle 听诊室 v3、离线真实样本包与旧版 12 组听诊室采用下文独立隔离流程，避免覆盖已验房间资产或在离线环境下触发外部下载。）
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.examples.generate_audio_samples  # 主 27 组，109 WAV
@@ -105,6 +105,8 @@
 .venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/frontend_check.py --ci --require-all  # 5 项前端、320 键词典与 HTTP 206 质量门禁
 .venv/bin/python scripts/labs/build_labs.py --check
+.venv/bin/python scripts/prepare_v3_real_samples.py --check
+.venv/bin/python scripts/make_real_audio_clinic_v3.py --check
 .venv/bin/python scripts/make_real_audio_clinic.py --check
 .venv/bin/python scripts/style_lint.py --strict  # 正文教学文风与默认 4 项严格审计（中文）
 .venv/bin/python scripts/style_lint.py --en --strict  # 正文教学文风与默认 4 项严格审计（英文）
@@ -112,15 +114,30 @@
 
 上述 `--build-date` 为显式封面日期示例，正式发布可按出版日指定或使用 `SOURCE_DATE_EPOCH`（跨环境字体与 Chrome 版本差异仍可能影响 PDF 字节）；Windows 平台将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`。使用 `--pdf-only` 时，构建器按现有合订 HTML 中的日期重建内存规范全文并逐字节校验后再打印；PDF 写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate`，跨日 CI 均按 PDF 自身日期复算，构建期间若检测到源变化会立即终止发布。
 
-全部 32 套教学音频清单（主清单 + 30 套独立合成 + DEMAND 实录）的样本数与边界见[代码音频目录](../codes/chapters/README.md#audio-inventory)；12 组 53 段真实音频听诊室位于 `assets/real_audio_clinic/`。普通生成器均支持只读 `--check`；房间、真实数据与听诊室的只读核验使用：
+全部 32 套教学音频清单（主清单 + 30 套独立合成 + DEMAND 实录）的样本数与边界见[代码音频目录](../codes/chapters/README.md#audio-inventory)；**16 组 66 轨零 Oracle 真实音频听诊室 v3** 位于 `assets/real_audio_clinic_v3/`（13.02 MiB），7 个实验室与 18 个微玩具的离线真实多通道 WAV 包分别位于 `assets/readme/lab/real_audio/`（27 WAV / 23 条目 / 8.33 MiB）与 `micro_toys/real_samples/`（8 WAV / 1.81 MiB），旧版 12 组 53 段真实音频听诊室保留于 `assets/real_audio_clinic/`。普通生成器均支持只读 `--check`；房间、真实数据、离线真实样本包与双代听诊室的只读核验使用：
 
 ```bash
 .venv/bin/python -m codes.chapters.appendix_b.examples.check_room_assets
 .venv/bin/python -m codes.chapters.ch02.examples.prepare_real_recordings --check
+.venv/bin/python scripts/prepare_v3_real_samples.py --check
+.venv/bin/python scripts/make_real_audio_clinic_v3.py --check
 .venv/bin/python scripts/make_real_audio_clinic.py --check
 ```
 
-若需从开放许可上游重拉真实音频听诊室素材并重建 `assets/real_audio_clinic/`，先运行 `fetch_real_audio_sources.py` 将 20 个原始文件下载到仓库外缓存目录（默认 `/tmp/masp_real_audio_cache`；其中 17 项直接用于当前 12 组 53 段听诊音频，其余 3 项 `hrir_060`、`hrir_330`、`rir_medium_8ch` 为同批次缓存预留、当前未直接引用），再运行 `make_real_audio_clinic.py`：
+若需从开放许可上游重拉 12 类 39 项真实物理多麦数据集与 13 组 67 条旗舰论文官方 Demo（落盘于仓库外缓存 `/tmp/masp_real_audio_cache_v3/{datasets,paper_demos}/`），并重建实验室/微玩具离线真实样本包及 16 组零 Oracle 听诊室 v3，按顺序执行：
+
+```bash
+.venv/bin/python scripts/fetch_real_audio_v3.py               # Range 拉取 12 类 39 项真实物理数据集到外部缓存
+.venv/bin/python scripts/fetch_real_audio_v3.py --check       # 只读核验 39 项真实物理数据集缓存与反纯音断言
+.venv/bin/python scripts/fetch_paper_demo_audio.py            # 拉取 13 组 67 条旗舰论文官方 Demo 配对音轨
+.venv/bin/python scripts/fetch_paper_demo_audio.py --check    # 只读核验 67 条官方 Demo 缓存、SHA-256 与音频完整性
+.venv/bin/python scripts/prepare_v3_real_samples.py           # 打包 lab/real_audio/ (27 WAV) 与 micro_toys/real_samples/ (8 WAV)
+.venv/bin/python scripts/prepare_v3_real_samples.py --check   # 只读核验双离线包 SHA-256、体积预算与反纯音门禁
+.venv/bin/python scripts/make_real_audio_clinic_v3.py         # 构建 16 组 66 WAV + 66 WebP 零 Oracle 听诊室 v3
+.venv/bin/python scripts/make_real_audio_clinic_v3.py --check # AST 反作弊 + 反纯音 + 溯源与许可全量只读门禁
+```
+
+若需单独重建向后兼容的旧版 `assets/real_audio_clinic/`（12 组 53 段），先运行 `fetch_real_audio_sources.py` 将 20 个原始文件下载到仓库外缓存目录（默认 `/tmp/masp_real_audio_cache`；其中 17 项直接用于当前 12 组 53 段听诊音频，其余 3 项 `hrir_060`、`hrir_330`、`rir_medium_8ch` 为同批次缓存预留），再运行 `make_real_audio_clinic.py`：
 
 ```bash
 .venv/bin/python scripts/fetch_real_audio_sources.py          # 拉取 20 个开放许可原始文件到外部缓存
@@ -163,18 +180,22 @@
 | `../codes/chapters/appendix_b/examples/room_srp_exercise.py` | `--check` 核几何与 Sabine 输入；`--run` 用 `pyroomacoustics==0.10.0` 实算六位置 RIR、$T_{60}$、DRR 与 SRP-PHAT（拒绝覆盖已有目录） | `appendix_b/room_audio/` 的 18 WAV、清单、`ROOM_RESULTS.png` 与 `RESULTS.json` |
 | `../codes/chapters/ch08/examples/gss_teaching_demo.py`、`../codes/chapters/ch09/examples/moving_source_audio.py` | 分别生成受控 GSS 教学链与自由场连续移动双麦音频（纯合成） | `ch08/gss_audio/`（5 WAV + `STATE.npz`）；`ch09/moving_audio/`（3 WAV + 清单） |
 | `../codes/chapters/ch02/examples/prepare_real_recordings.py` | 默认及 `--check` 离线只读；`--prepare` 从本地缓存重建；`--download` 显式下载约 99 MB 归档并重建 | `ch02/real_audio/`（4 WAV、清单、CC BY-SA 3.0 署名与许可） |
-| `fetch_real_audio_sources.py` | 按精确 URL 与 HTTP Range 从 AISHELL-3（Apache-2.0）、LibriSpeech `test-clean`（CC-BY-4.0）、OpenSLR SLR28 `RIRS_NOISES`（Apache-2.0）与 SADIE II D2/KU100（Apache-2.0）抓取 20 个原始真实语音/RIR/噪声/HRIR 到外部缓存目录（其中 17 项直接用于当前 12 组 53 段听诊音频，其余 3 项 `hrir_060`、`hrir_330`、`rir_medium_8ch` 为同批次缓存预留；默认 `/tmp/masp_real_audio_cache`，支持 `--cache-dir`、`--check`） | 外部缓存目录原始文件与摘要清单（不写入 Git 仓库） |
-| `make_real_audio_clinic.py` | 12 组 53 段真实音频听诊室构建与核验流水线（`--check` 只读核验；`--refresh-manifest` 仅在重算并校验全部 53 段既有 WAV 的 SHA-256 字节完全不变，且确认 53 张既有 WebP 存在后刷新 `MANIFEST.json` 与 `NOTICE.txt`，复用既有 `plot_meta` 而不重绘 WebP；支持 `--cache-dir`、`--out-dir`），复用各章纯 NumPy 核心核生成双站共享演示素材 | `assets/real_audio_clinic/`（53 段 16 kHz / 16-bit WAV、53 张 `1200×510` 双栏波形语谱图 WebP、`MANIFEST.json`、`NOTICE.txt` 与双份许可全文） |
-| `labs/build_labs.py`、`labs/core/`、`labs/{doa,aec,wpe,separation,tracking,pipeline}_lab.js` | 将 `labs/core/{lab_dsp.js,lab_style.css,lab_ui.js}` 与 6 个专题实验脚本（`doa`、`aec`、`wpe`、`separation`、`tracking`、`pipeline`；其中 `separation_lab.js` 实现 ICA 峰度旋转与 AuxIVA 跨频排列对齐）打包为零依赖单文件双语 HTML（支持 `--check` 只读逐字节核验与 `--lab <id>`）；与同目录 4 麦入门实验 `array-lab.html`（配套 `export-lab.mjs`）共同组成全书 **7 个浏览器交互声学实验室** | `assets/readme/lab/{doa,aec,wpe,separation,tracking,pipeline}-lab.html` |
-| `build_site.py` | 构建中文静态站（**64 个 HTML**）：21 篇 Layer 1 主干教程（导读 + 入门前哨 + 第 0～15 章 + 附录 A～C）+ 8 个旧路径兼容页 + 7 篇研究页 + 5 篇 `deep-dives/`（Layer 2 数学急救卡与长推导手册）+ 20 篇 `solutions/`（Layer 3 导读、18 份分章题解与听感排错速查卡）+ 1 篇 `micro_toys/` + 2 篇 `ecosystem/`（Layer 4 生态年鉴），按独立清单核验并复制媒体，导出 `site/assets/` 运行时与交互索引，使用随仓内置离线 MathJax 3.2.2 渲染公式 | `site/` 64 个网页、媒体副本与 `site/assets/` |
-| `build_site_en.py` | 构建英文静态站（**64 个英文 HTML**，结构与中文站严格对称）：从 `chapters_en/`、`research_en/`、`deep-dives_en/`、`solutions_en/`、`micro_toys/` 与 `ecosystem/` 生成 64 页，引用 `../figures_en/`、使用随仓内置离线 MathJax 3.2.2、导出 `site_en/assets/` 并复用 `../site/` 与 `../assets/real_audio_clinic/` 音频 | `site_en/` 64 个英文网页与 `site_en/assets/` |
-| `build_site_data.py` | 纯标准库站点交互数据生成器（由 `build_site*.py` 自动调用，也可单独运行；支持 `--dry-run`、`--check`、`--root`、`--out-zh`、`--out-en`），导出兼容 `http://` 与零 CORS `file://` 的 JSON 及 `.js` 双格式索引；每语产出 2,732 条检索条目（6 类实体：`sec` 1,134 / `eq` 413 / `ex` 360 / `aud` 351 / `term` 265 / `fig` 209）、175 条术语与 80 个符号（7 大分类、10 条 `N1–N10` 符号宪章规则）、34 份清单 340 条音频（32 套教程清单 283 段 + LOCATA 4 段 + 真实音频听诊室 53 段）及源自 **320 键 `i18n` SSOT** 的每语 98 个顶层键（94 条扁平兜底 UI 键 + 4 个嵌套命名空间） | `site/assets/` 与 `site_en/assets/` 下的 `search_index_{zh,en}`、`glossary_{zh,en}`、`audio_index` 与 `i18n_{zh,en}.js`（双站共 14 份 JSON/`.js`） |
+| `fetch_real_audio_v3.py` | 纯标准库 HTTP Range（ZIP64 / 非固实 RAR 前缀流式提取 / Parquet Thrift+Snappy / tar.gz / WAV 前缀）真实物理数据集拉取与 `--check` 门禁，覆盖 **12 类 39 项**真实多麦/单麦资产（LOCATA Tasks 1–5、DEMAND OMEETING/TCAR/DKITCHEN、STARSS23 FOA、LibriWASN 3 部异步手机原始 SRO、RealMAN 4 通道、Vibravox 同步气/骨/耳道、AEC-Challenge 双讲/远端单讲、SADIE II HRIR、Denk Hearpiece SOFA/MAT、SLR28+AISHELL-3+LibriSpeech、Pyramic 48 通道+FAN-01、DREGON 8 通道四旋翼；支持 `--cache-dir`、`--check`），逐文件校验有限浮点、RMS 与反纯音频谱展宽 | 外部缓存 `/tmp/masp_real_audio_cache_v3/datasets/` 与摘要清单（不写入 Git 仓库） |
+| `fetch_paper_demo_audio.py` | 旗舰学术论文官方 Demo 音频采集与 `--check` 门禁，覆盖 **13 组 67 条**配对真实输入/输出音轨（SpatialNet、NBSS/NBC2、NKF-AEC、Align-ULCNet、StoRM、SGMSE+、Stream.FM、ArrayDPS、Uni-ArrayDPS、FlowSep/AudioSep、EBEN、URGENT 2025、FT-JNF/McNet；支持 `--cache-dir`、`--check`、`--ffmpeg`、`--force`），输出原始音频、16 kHz PCM16 统一副本与含源 URL/SHA-256/许可的 `paper_demos_manifest.json` | 外部缓存 `/tmp/masp_real_audio_cache_v3/paper_demos/` 与 `paper_demos_manifest.json`（不写入 Git 仓库） |
+| `prepare_v3_real_samples.py` | 从外部 v3 缓存筛选并打包两套零合成、反纯音、带 SHA-256 校验的 16 kHz PCM16 离线真实音频包（支持 `--cache-dir`、`--check`）：7 实验室共享包（≤10 MiB 预算，实测 8.33 MiB）与 18 微玩具共享包（≤3 MiB 预算，实测 1.81 MiB） | `assets/readme/lab/real_audio/`（27 WAV / 23 条目 + `MANIFEST.json` + `NOTICE.txt`）与 `micro_toys/real_samples/`（8 WAV + `MANIFEST.json` + `NOTICE.txt`） |
+| `make_real_audio_clinic_v3.py` | **16 组 66 轨零 Oracle 真实音频听诊室 v3** 构建与多维门禁引擎（支持 `--check`、`--dry-run`、`--groups`、`--cache-dir`、`--out-dir`、`--refresh-manifest`）：内置 16 组构建器 AST 反作弊门禁（零 Oracle 标识符、零 `np.clip` 假削波、零手造伪骨导/纯音合成）、波形反纯音谱展宽断言、外部 URL/DOI 溯源与 T1/T2 许可审计，输出暖纸 `1200×510` 双栏波形语谱图 WebP 与共享导出增益 WAV | `assets/real_audio_clinic_v3/`（16 组 `G01`～`G15` 含 `G04-DOA`/`G04-BF`，66 段 16 kHz PCM16 WAV + 66 张 WebP + `MANIFEST.json` + `NOTICE.txt`，共 13.02 MiB） |
+| `fetch_real_audio_sources.py` | 按精确 URL 与 HTTP Range 从 AISHELL-3（Apache-2.0）、LibriSpeech `test-clean`（CC-BY-4.0）、OpenSLR SLR28 `RIRS_NOISES`（Apache-2.0）与 SADIE II D2/KU100（Apache-2.0）抓取 20 个原始真实语音/RIR/噪声/HRIR 到外部缓存目录（供旧版 12 组听诊室使用；默认 `/tmp/masp_real_audio_cache`，支持 `--cache-dir`、`--check`） | 外部缓存目录原始文件与摘要清单（不写入 Git 仓库） |
+| `make_real_audio_clinic.py` | 旧版兼容 12 组 53 段真实音频听诊室构建与核验流水线（`--check` 只读核验；`--refresh-manifest` 仅在校验全部 53 段 WAV SHA-256 不变且 53 张 WebP 存在后刷新清单），复用各章纯 NumPy 核心核 | `assets/real_audio_clinic/`（53 段 16 kHz / 16-bit WAV、53 张 `1200×510` WebP、`MANIFEST.json`、`NOTICE.txt` 与双份许可全文） |
+| `labs/build_labs.py`、`labs/core/`、`labs/{doa,aec,wpe,separation,tracking,pipeline}_lab.js` | 将 `labs/core/{lab_dsp.js,lab_style.css,lab_ui.js}` 与 6 个专题实验脚本（`doa`、`aec`、`wpe`、`separation`、`tracking`、`pipeline`）打包为零外网依赖单文件双语 HTML；`lab_dsp.js` 内置零依赖 RIFF/WAV 多通道解析器（PCM 8/16/24/32 + float32/64 + `WAVE_FORMAT_EXTENSIBLE`）、Hann-sinc 重采样与 `loadRealMultiChannelWav`/`loadRealAudioBundle` 离线相对路径加载器（严格拒绝外部音频 URL 与合成条目）；`build_labs.py --check` 逐字节核验打包产物并执行离线真实 WAV 与零外链校验；与同目录 `array-lab.html`（配套 `export-lab.mjs`）共同组成全书 **7 个离线真实音频浏览器交互实验室** | `assets/readme/lab/{doa,aec,wpe,separation,tracking,pipeline}-lab.html`（共享 `assets/readme/lab/real_audio/` 27 WAV / 23 条目 / 8.33 MiB） |
+| `build_site.py` | 构建中文静态站（**64 个 HTML**）：21 篇 Layer 1 主干教程（导读 + 入门前哨 + 第 0～15 章 + 附录 A～C）+ 8 个旧路径兼容页 + 7 篇研究页 + 5 篇 `deep-dives/`（Layer 2 数学急救卡与长推导手册）+ 20 篇 `solutions/`（Layer 3 导读、18 份分章题解与听感排错速查卡）+ 1 篇 `micro_toys/` + 2 篇 `ecosystem/`（Layer 4 生态年鉴），按独立清单核验并复制媒体（含 `real_audio_clinic_v3/` 与 `lab/real_audio/`），导出 `site/assets/` 运行时与交互索引，使用随仓内置离线 MathJax 3.2.2 渲染公式 | `site/` 64 个网页、媒体副本与 `site/assets/` |
+| `build_site_en.py` | 构建英文静态站（**64 个英文 HTML**，结构与中文站严格对称）：从 `chapters_en/`、`research_en/`、`deep-dives_en/`、`solutions_en/`、`micro_toys/` 与 `ecosystem/` 生成 64 页，引用 `../figures_en/`、使用随仓内置离线 MathJax 3.2.2、导出 `site_en/assets/` 并复用 `../site/`、`../assets/real_audio_clinic_v3/` 与 `../assets/real_audio_clinic/` 音频 | `site_en/` 64 个英文网页与 `site_en/assets/` |
+| `build_site_data.py` | 纯标准库站点交互数据生成器（由 `build_site*.py` 自动调用，也可单独运行；支持 `--dry-run`、`--check`、`--root`、`--out-zh`、`--out-en`），导出兼容 `http://` 与零 CORS `file://` 的 JSON 及 `.js` 双格式索引；每语产出 **2,899** 条检索条目（6 类实体：`sec` 1,139 / `eq` 474 / `aud` 441 / `ex` 360 / `term` 276 / `fig` 209）、180 条术语与 86 个符号（7 大分类、10 条 `N1–N10` 符号宪章规则）、**35 份清单 406 条音频**（32 套教程清单 283 段 + LOCATA 4 段 + 旧版听诊室 53 段 + v3 零 Oracle 听诊室 66 段）及源自 **320 键 `i18n` SSOT** 的每语 98 个顶层键（94 条扁平兜底 UI 键 + 4 个嵌套命名空间） | `site/assets/` 与 `site_en/assets/` 下的 `search_index_{zh,en}`、`glossary_{zh,en}`、`audio_index` 与 `i18n_{zh,en}.js`（双站共 14 份 JSON/`.js`） |
 | `serve_site.py` | 零第三方依赖的本地多线程静态预览服务器，完整支持 RFC 9110 §14.2 HTTP `206 Partial Content`、`416 Range Not Satisfiable` 与路径穿越 `403` 防护；默认从仓库根目录监听 `127.0.0.1:8000` 并跳转 `/site/`（支持 `--lang en`、`--bind`、`--port`、`--root`、`--open`、`--allow-dir-listing`、`--quiet`） | 本地 HTTP 预览服务 |
 | `site_assets/` | 静态站共享前端运行时源码：`style.css`（暖纸三栏样式）、`app.js`（`MaspSafe`/`MaspSite` 核心运行时与阅读轨道/折叠/Lightbox）、`search.js`（`Cmd+K` 全站检索：全部 + 6 类实体共 7 个过滤标签）、`glossary.js`（术语悬浮卡片与 `Alt+C` 防撞抽屉）、`audio_compare.js`（Web Audio 同步 A/B 对比台、波形语谱图与单活互斥） | 建站时复制到 `site/assets/` 与 `site_en/assets/` |
 | `i18n/zh.json`、`i18n/en.json` | 中英文界面文案单一事实源（SSOT，涵盖 `courseHome`、`siteUi`、`conventions`、`labs` 4 大分区、**320 条叶子键**） | 供课程首页、静态站点与交互组件读取 |
 | `course_home/index.html`、`course_home_en/index.html`、`course_home/shared/`、`course_home/prepare_locata.py`、`course_home/export_portable.py`、`course_home_en/export_portable.py` | 中英文课程首页模板位于 `course_home/index.html` 与 `course_home_en/index.html`，共享样式与交互脚本统一存放于 `course_home/shared/{home.css,home.js}`；`course_home/prepare_locata.py` 生成 LOCATA 试听与电平图；两份导出脚本生成单文件课程简介（内嵌示意图、样式与脚本，LOCATA 音频与电平图在线加载；`--check` 只读逐字节比对） | `assets/readme/course-intro{,-en}.html`、`assets/readme/course-cover{,-still}.svg`（及 `assets/readme/cases/locata/`） |
-| `build_pdf.py` | 构建中文标签化 A4 便携三卷精装与单册合订本：`--volumes`（或 `--volume {1,2,3,all}`）按三卷精装分别编译卷一（基础与核心）、卷二（实时工程、前沿专题与选型）、卷三（附录 A～C 与 360 题独立题解/速查，单卷硬上限 `< 25 MiB`）；默认编译单册合订本（21 篇，`< 50 MiB`）；均通过 Chrome 无头打印并写入保留结构树的三级书签（另支持 `--html-only`、`--pdf-only`、`--no-bookmarks`、`--min-pages`、`--build-date`、`--out-dir`） | `dist/combined*.html` 与 `dist/microphone-array-tutorial{,-vol1,-vol2,-vol3}.pdf` |
-| `build_pdf_en.py` | 构建英文标签化 A4 便携三卷精装与单册合订本：合并 `chapters_en/`（及卷三 `solutions_en/`）与 `figures_en/` 220 张编号图 + 英文房间图，支持 `--volumes`、`--volume {1,2,3,all}`、`--out-dir` 及与中文构建器对称的选项，写入三级书签、`en-US` 元数据与无损对象流压缩（单卷 `< 25 MiB`，合订本 `< 50 MiB`） | `dist/combined*-en.html`、`dist/combined_en.html` 与 `dist/microphone-array-tutorial{,-vol1,-vol2,-vol3}-en.pdf` |
+| `build_pdf.py` | 构建中文标签化 A4 便携三卷精装与单册合订本：`--volumes`（或 `--volume {1,2,3,all}`）按三卷精装分别编译卷一（基础与核心）、卷二（实时工程、前沿专题与九大工业终端选型）、卷三（附录 A～C 与 360 题独立题解/速查，18 份中文分章题解采用独立 `\tag{S{c}-k}` 命名空间零跨卷撞号，单卷硬上限 `< 25 MiB`）；默认编译单册合订本（21 篇，`< 50 MiB`）；均通过 Chrome 无头打印并写入保留结构树的三级书签（另支持 `--html-only`、`--pdf-only`、`--no-bookmarks`、`--min-pages`、`--build-date`、`--out-dir`） | `dist/combined*.html` 与 `dist/microphone-array-tutorial{,-vol1,-vol2,-vol3}.pdf` |
+| `build_pdf_en.py` | 构建英文标签化 A4 便携三卷精装与单册合订本：合并 `chapters_en/`（及卷三 `solutions_en/` 18 份采用独立 `\tag{S{c}-k}` 命名空间的英文分章题解）与 `figures_en/` 220 张编号图 + 英文房间图，支持 `--volumes`、`--volume {1,2,3,all}`、`--out-dir` 及与中文构建器对称的选项，写入三级书签、`en-US` 元数据与无损对象流压缩（单卷 `< 25 MiB`，合订本 `< 50 MiB`） | `dist/combined*-en.html`、`dist/combined_en.html` 与 `dist/microphone-array-tutorial{,-vol1,-vol2,-vol3}-en.pdf` |
 | `make_figures_en.py` | 无损英文插图流水线：基于 `figure_en_translations.json` 重绘前 13 个入口的 126 张英文图（图 1～126），`--scripts` 与全量运行样式一致并检查零残留中文/全角字符；与 `make_pedagogy_figures.py --lang both`（图 127～180）及 `make_v2_intuition_figures.py --lang both`（图 181～220）共同构成全部 **220 张英文编号图**（另由 `redraw_room_results.py --export-bilingual` 生成 `fig_room_results_en.png`） | `figures_en/fig01`～`fig126_*.png`（126 张英文插图） |
 | `plot_style.py`、`redraw_room_results.py` | 共享暖纸学术制图基础库（色盘、原子 256 色索引 PNG 与 Gate A–E 渲染级视觉门禁），以及仅读 `RESULTS.json` 重绘/导出双语房间图 `fig_room_results_{zh,en}.png` 的隔离工具 | 供制图脚本导入；`redraw_room_results.py --export-bilingual` 导出双语房间图 |
 | `chapter_anchors.py` | 为编号标题同步显式 Markdown 锚点（`--write` 写入、`--check` 只读核验） | 正文标题锚点 |

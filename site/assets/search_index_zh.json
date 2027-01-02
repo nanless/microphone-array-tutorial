@@ -4,12 +4,12 @@
   "counts": {
     "sec": 1139,
     "fig": 209,
-    "aud": 434,
-    "eq": 457,
+    "aud": 441,
+    "eq": 474,
     "ex": 360,
-    "term": 265
+    "term": 276
   },
-  "total": 2864,
+  "total": 2899,
   "items": [
     {
       "t": "sec",
@@ -15061,11 +15061,11 @@
     },
     {
       "t": "sec",
-      "id": "12_acoustic-imaging.html#sec-u-64c3b202e7",
-      "title": "Welch 单边谱与非相干源假设 [★★ 进阶选读]",
+      "id": "12_acoustic-imaging.html#sec-u-69cbf5919d",
+      "title": "Welch 单边谱与非相干源假设",
       "sub": "第 12 章 · 声学成像与噪声源诊断",
-      "url": "12_acoustic-imaging.html#sec-u-64c3b202e7",
-      "kw": "h4 Welch 单边谱与非相干源假设 ★★ 进阶选读",
+      "url": "12_acoustic-imaging.html#sec-u-69cbf5919d",
+      "kw": "h4 Welch 单边谱与非相干源假设",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
     },
     {
@@ -15269,10 +15269,10 @@
     {
       "t": "sec",
       "id": "12_acoustic-imaging.html#sec-12-12",
-      "title": "12.12 本书代码与音频怎样使用",
+      "title": "12.12 本书代码、微玩具与音频怎样使用",
       "sub": "第 12 章 · 声学成像与噪声源诊断",
       "url": "12_acoustic-imaging.html#sec-12-12",
-      "kw": "h3 12.12 本书代码与音频怎样使用",
+      "kw": "h3 12.12 本书代码、微玩具与音频怎样使用",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
     },
     {
@@ -15494,7 +15494,7 @@
     {
       "t": "eq",
       "id": "eq-12-5",
-      "title": "式 (12-5) · Welch 单边谱与非相干源假设 [★★ 进阶选读]",
+      "title": "式 (12-5) · Welch 单边谱与非相干源假设",
       "sub": "宽带录音对每帧 N 点加实窗 v[n]（窗能量 U=Σ_(n=0)^(N-1)v[n]²）做未归一化 FFT 得 X[k,ℓ]，在单边频格 0≤ k≤ ⌊ N/2⌋ 上定义单边互功率谱密度 S[k]（单位 Pa²/Hz…",
       "url": "12_acoustic-imaging.html#eq-12-5",
       "kw": "12-5 (12-5) eq-12-5 R X k = 1 L =1 L vec X k, vec X k, H, S k = varepsilon k f s U R X k , R bin k = S k Delta f, Delta f= f s N .",
@@ -15503,7 +15503,7 @@
     {
       "t": "eq",
       "id": "eq-12-6",
-      "title": "式 (12-6) · Welch 单边谱与非相干源假设 [★★ 进阶选读]",
+      "title": "式 (12-6) · Welch 单边谱与非相干源假设",
       "sub": "把式(12-1)代入总体二阶矩，在源与底噪二阶正交（𝔼[svᴴ]=0）时得 R = AR_ssAᴴ + R_nn。标准 DAMAS 与基础 CMF 进一步引入非相干源假设：不同格点的声源互不相干（j≠ h 时 𝔼[s_…",
       "url": "12_acoustic-imaging.html#eq-12-6",
       "kw": "12-6 (12-6) eq-12-6 R = j=1 J q j vec a j vec a j H+ R nn , q j =E |s j| 2 0.",
@@ -15693,7 +15693,7 @@
       "t": "eq",
       "id": "eq-12-27",
       "title": "式 (12-27) · 半正定性与删对角 CLEAN-SC 分支 [★★ 进阶选读]",
-      "sub": "但若先做了对角去零，不宜把 D_trim 直接代入式(12-25)。主对角清零丢失了主导源自身通道自功率，须用补偿后权重 w_DR,p=√(γ_p) w_p 与对角阵 D_h=diag(|h_1|²,…,|h_M|²)…",
+      "sub": "令标量 μ_p = hᴴw_DR,p，移项得 μ_ph = D_trimw_DR,p/B + D_hw_DR,p。两边左乘 w_DR,pᴴ 并代入主峰条件 w_DR,pᴴD_trimw_DR,p = B，可得 |μ_p…",
       "url": "12_acoustic-imaging.html#eq-12-27",
       "kw": "12-27 (12-27) eq-12-27 vec h= D trim vec w DR,p /B+ D vec h vec w DR,p 1+ vec w DR,p H D vec h vec w DR,p .",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15747,7 +15747,7 @@
       "t": "eq",
       "id": "eq-12-33",
       "title": "式 (12-33) · Part A：通道标定、风洞气流、旋转机械与声学相机配准",
-      "sub": "1. 通道幅相校准矩阵 K(f)：原始数字向量 d 经复数灵敏度与相位频响校准矩阵 K 映射至物理声压 x，在统计窗内 K 恒定时可直接左右夹乘 CSM（中途发生极性翻转或量程切换必须先逐快拍修正再平均）：",
+      "sub": "1. 通道幅相校准矩阵 K(f)：原始数字向量 d 经复数灵敏度与相位频响校准矩阵 K 映射至物理声压 x，在统计窗内 K 恒定时可直接左右夹乘 CSM（中途发生极性翻转或量程切换须先逐快拍修正再平均）：",
       "url": "12_acoustic-imaging.html#eq-12-33",
       "kw": "12-33 (12-33) eq-12-33 vec x = K vec d, R xx = K R dd K H.",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15765,7 +15765,7 @@
       "t": "eq",
       "id": "eq-12-35",
       "title": "式 (12-35) · Part A：通道标定、风洞气流、旋转机械与声学相机配准",
-      "sub": "在 M_a=0.2 下，顺风有效距离缩为 L/1.2、逆风拉长至 L/0.8（耗时长 50%），不修正会把汽车后视镜噪声向下游拉偏约 0.2 m；开口喷流风洞还需叠加 Amiet（1978） 薄剪切层折射费马最短时间修…",
+      "sub": "- ROSI 滞后发射时间非均匀重采样推导：Sijtsma、Oerlemans 与 Holthusen (2001) 在随叶片旋转坐标系中追踪候选格点轨迹 p_s(t_e)（由转速编码器脉冲插值求得转角 θ(t_e)）…",
       "url": "12_acoustic-imaging.html#eq-12-35",
       "kw": "12-35 (12-35) eq-12-35 t r = t e + | vec r m - vec p s(t e) | 2 c .",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15774,7 +15774,7 @@
       "t": "eq",
       "id": "eq-12-36",
       "title": "式 (12-36) · Part A：通道标定、风洞气流、旋转机械与声学相机配准",
-      "sub": "3. 螺旋阵列、光学配准视差与超声检漏：商用声学相机普遍采用 Underbrink 对数螺旋阵或黄金角螺旋阵打散规则网格的周期栅瓣。连续填充圆盘的横向瑞利尺度与针孔相机齐次像素投影分别为：",
+      "sub": "其中 H=1 为等面积排布，H>1 向阵心加密压制高频旁瓣，H<1 向外圈偏置收窄低频主瓣。例如在 64 麦 R_max=0.25 m 阵列上（对应章首 toy13），将黄金角替换为周期 4 辐条排布会使峰旁瓣比暴跌逾…",
       "url": "12_acoustic-imaging.html#eq-12-36",
       "kw": "12-36 (12-36) eq-12-36 Delta x 1.22 , lambda z D = 1.22 , c ,z f D ,",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15783,7 +15783,7 @@
       "t": "eq",
       "id": "eq-12-37",
       "title": "式 (12-37) · Part A：通道标定、风洞气流、旋转机械与声学相机配准",
-      "sub": "3. 螺旋阵列、光学配准视差与超声检漏：商用声学相机普遍采用 Underbrink 对数螺旋阵或黄金角螺旋阵打散规则网格的周期栅瓣。连续填充圆盘的横向瑞利尺度与针孔相机齐次像素投影分别为：",
+      "sub": "其中 H=1 为等面积排布，H>1 向阵心加密压制高频旁瓣，H<1 向外圈偏置收窄低频主瓣。例如在 64 麦 R_max=0.25 m 阵列上（对应章首 toy13），将黄金角替换为周期 4 辐条排布会使峰旁瓣比暴跌逾…",
       "url": "12_acoustic-imaging.html#eq-12-37",
       "kw": "12-37 (12-37) eq-12-37 vec u px K cam , R cam vec t cam , vec p j.",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15804,6 +15804,42 @@
       "sub": "- 倏逝波指数衰减物理：将源面（z=0）声压做二维空间傅里叶变换，拆成横向波数 (k_x,k_y) 的空间条纹波（细节越细，k_parallel=√(k_x²+k_y²) 越大）。由自由场亥姆霍兹方程 k_x²+k_y…",
       "url": "12_acoustic-imaging.html#eq-12-39",
       "kw": "12-39 (12-39) eq-12-39 P(k x, k y, z) = P(k x, k y, 0) , exp ! (-z k x 2 + k y 2 - kappa 2 ), k x 2+k y 2 > kappa .",
+      "ch": "第 12 章 · 声学成像与噪声源诊断"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-40",
+      "title": "式 (12-40) · Part B：函数波束形成、近场声全息（NAH）与方法选型",
+      "sub": "- 欧拉法向振速重建与 k-空间低通正则化：在全书前向时间傅里叶核 e^(-jωt)（逆变换时谐因子 e^(+jωt)）下，线性欧拉方程 jωρ_0 v_z = -∂ p/∂ z 对沿 +z 传播的角谱 P(z)∝ e…",
+      "url": "12_acoustic-imaging.html#eq-12-40",
+      "kw": "12-40 (12-40) eq-12-40 P(k x,k y,z s) = W k(k ) ,e + j k z Delta z ,P(k x,k y,z h), V z(k x,k y,z s) = k z rho 0 c , kappa , P(k x,k y,z s), W k(k ) = 1 - 1 2 e -(1 - k /k c)/ alpha k",
+      "ch": "第 12 章 · 声学成像与噪声源诊断"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-41",
+      "title": "式 (12-41) · Part B：函数波束形成、近场声全息（NAH）与方法选型",
+      "sub": "- 克服有限孔径卷绕（SONAH）与任意三维曲面（ESM）：传统 2D-FFT NAH 要求测量孔径比声源大至少 2 倍，否则周期延拓引发边缘截断伪影。统计最优近场声全息（SONAH）直接在空间域用包含传播波与倏逝波的…",
+      "url": "12_acoustic-imaging.html#eq-12-41",
+      "kw": "12-41 (12-41) eq-12-41 vec p s = A s A h H ! ( A h A h H + varepsilon dl I ) -1 vec p h.",
+      "ch": "第 12 章 · 声学成像与噪声源诊断"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-42",
+      "title": "式 (12-42) · Part B：函数波束形成、近场声全息（NAH）与方法选型",
+      "sub": "正则参数 ε_dl 可由广义交叉验证（GCV）或 Morozov 偏差原则（令数据残差能量匹配测量噪底 ‖A_hĉ-p_h‖_2² ≈ Mσ_v²）自动定出。面对发动机缸体、弧形机壳等非平面辐射体，等效源法（ESM）…",
+      "url": "12_acoustic-imaging.html#eq-12-42",
+      "kw": "12-42 (12-42) eq-12-42 vec q eq = ( G h H G h + varepsilon dl I ) -1 G h H vec p h, vec p s = G s vec q eq , vec I n = 1 2 Re ! ( vec p s vec v n * ).",
+      "ch": "第 12 章 · 声学成像与噪声源诊断"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-43",
+      "title": "式 (12-43) · Part B：函数波束形成、近场声全息（NAH）与方法选型",
+      "sub": "1. 稀疏贝叶斯学习（SBL）：经典 CMF 需人工设定 ℓ_1 总能量预算 Λ（式(12-24)）。SBL 为每格源复系数赋予零均值独立高斯先验 s_j,ℓ~ CN(0,γ_j)，将网格方差向量 γ=[γ_1,…,γ…",
+      "url": "12_acoustic-imaging.html#eq-12-43",
+      "kw": "12-43 (12-43) eq-12-43 max vec gamma vec 0, ; sigma v 2>0 ; -L ( ln det Sigma x( vec gamma ) + tr ! ( Sigma x( vec gamma ) -1 R ) ).",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
     },
     {
@@ -15907,9 +15943,36 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav",
+      "title": "参考单麦原录（48 麦未聚焦）",
+      "sub": "第 12 章：声学成像与噪声源诊断 · g13_imaging_single_mic_raw.wav · 16000 Hz · 1ch · 3.19s",
+      "url": "12_acoustic-imaging.html#sec-u-ab429db433",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav g13_imaging_single_mic_raw.wav G13 wav audio 音频 参考单麦原录（48 麦未聚焦）",
+      "ch": "第 12 章 · 声学成像与噪声源诊断"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav",
+      "title": "16 通道对角去零 CSM 盲空间聚焦",
+      "sub": "第 12 章：声学成像与噪声源诊断 · g13_imaging_blind_focus.wav · 16000 Hz · 1ch · 3.19s",
+      "url": "12_acoustic-imaging.html#sec-u-ab429db433",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav g13_imaging_blind_focus.wav G13 wav audio 音频 16 通道对角去零 CSM 盲空间聚焦",
+      "ch": "第 12 章 · 声学成像与噪声源诊断"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav",
+      "title": "聚焦后高频段 Hilbert-SSB 外差（-2800 Hz）",
+      "sub": "第 12 章：声学成像与噪声源诊断 · g13_imaging_hilbert_ssb.wav · 16000 Hz · 1ch · 3.19s",
+      "url": "12_acoustic-imaging.html#sec-u-ab429db433",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav g13_imaging_hilbert_ssb.wav G13 wav audio 音频 聚焦后高频段 Hilbert-SSB 外差（-2800 Hz）",
+      "ch": "第 12 章 · 声学成像与噪声源诊断"
+    },
+    {
+      "t": "aud",
       "id": "imaging_audio/source_1.wav",
       "title": "第一源",
-      "sub": "12.12 本书代码与音频怎样使用 · source_1.wav · 24000 Hz · 1ch · 2.00s",
+      "sub": "12.12 本书代码、微玩具与音频怎样使用 · source_1.wav · 24000 Hz · 1ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/source_1.wav source_1.wav imaging wav audio 音频 第一源",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15918,7 +15981,7 @@
       "t": "aud",
       "id": "imaging_audio/source_2_phase_code.wav",
       "title": "第二源：相位编码",
-      "sub": "12.12 本书代码与音频怎样使用 · source_2_phase_code.wav · 24000 Hz · 1ch · 2.00s",
+      "sub": "12.12 本书代码、微玩具与音频怎样使用 · source_2_phase_code.wav · 24000 Hz · 1ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/source_2_phase_code.wav source_2_phase_code.wav imaging wav audio 音频 第二源：相位编码",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15927,7 +15990,7 @@
       "t": "aud",
       "id": "imaging_audio/source_2_coherent.wav",
       "title": "第二源：相干对照",
-      "sub": "12.12 本书代码与音频怎样使用 · source_2_coherent.wav · 24000 Hz · 1ch · 2.00s",
+      "sub": "12.12 本书代码、微玩具与音频怎样使用 · source_2_coherent.wav · 24000 Hz · 1ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/source_2_coherent.wav source_2_coherent.wav imaging wav audio 音频 第二源：相干对照",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15936,7 +15999,7 @@
       "t": "aud",
       "id": "imaging_audio/array_phase_code.wav",
       "title": "双通道：相位编码",
-      "sub": "12.12 本书代码与音频怎样使用 · array_phase_code.wav · 24000 Hz · 2ch · 2.00s",
+      "sub": "12.12 本书代码、微玩具与音频怎样使用 · array_phase_code.wav · 24000 Hz · 2ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/array_phase_code.wav array_phase_code.wav imaging wav audio 音频 双通道：相位编码",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -15945,7 +16008,7 @@
       "t": "aud",
       "id": "imaging_audio/array_coherent.wav",
       "title": "双通道：相干对照",
-      "sub": "12.12 本书代码与音频怎样使用 · array_coherent.wav · 24000 Hz · 2ch · 2.00s",
+      "sub": "12.12 本书代码、微玩具与音频怎样使用 · array_coherent.wav · 24000 Hz · 2ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/array_coherent.wav array_coherent.wav imaging wav audio 音频 双通道：相干对照",
       "ch": "第 12 章 · 声学成像与噪声源诊断"
@@ -16114,11 +16177,11 @@
     },
     {
       "t": "sec",
-      "id": "13_distributed-enhancement.html#sec-u-232577b03e",
-      "title": "第 13 章：分布式麦克风协同增强",
+      "id": "13_distributed-enhancement.html#sec-u-1a4c353780",
+      "title": "第 13 章：分布式无线阵列与异构多设备神经协同",
       "sub": "第 13 章 · 分布式麦克风协同增强",
-      "url": "13_distributed-enhancement.html#sec-u-232577b03e",
-      "kw": "h2 第 13 章：分布式麦克风协同增强",
+      "url": "13_distributed-enhancement.html#sec-u-1a4c353780",
+      "kw": "h2 第 13 章：分布式无线阵列与异构多设备神经协同",
       "ch": "第 13 章 · 分布式麦克风协同增强"
     },
     {
@@ -16205,10 +16268,10 @@
     {
       "t": "sec",
       "id": "13_distributed-enhancement.html#sec-13-9",
-      "title": "13.9 顺序 DANSE：极简两位小数迭代与 12 行核心微代码",
+      "title": "13.9 顺序 DANSE：极简两位小数迭代与盲软 VAD 闭环伪代码",
       "sub": "第 13 章 · 分布式麦克风协同增强",
       "url": "13_distributed-enhancement.html#sec-13-9",
-      "kw": "h3 13.9 顺序 DANSE：极简两位小数迭代与 12 行核心微代码",
+      "kw": "h3 13.9 顺序 DANSE：极简两位小数迭代与盲软 VAD 闭环伪代码",
       "ch": "第 13 章 · 分布式麦克风协同增强"
     },
     {
@@ -16331,10 +16394,10 @@
     {
       "t": "sec",
       "id": "13_distributed-enhancement.html#sec-13-15",
-      "title": "13.15 无线无参考盲 SRO 估计（DWACD）、丢包回退与物理层选型",
+      "title": "13.15 无线无参考盲 SRO 估计（DWACD）、丢包回退与现代异构多设备神经协同",
       "sub": "第 13 章 · 分布式麦克风协同增强",
       "url": "13_distributed-enhancement.html#sec-13-15",
-      "kw": "h3 13.15 无线无参考盲 SRO 估计（DWACD）、丢包回退与物理层选型",
+      "kw": "h3 13.15 无线无参考盲 SRO 估计（DWACD）、丢包回退与现代异构多设备神经协同",
       "ch": "第 13 章 · 分布式麦克风协同增强"
     },
     {
@@ -16602,7 +16665,7 @@
       "t": "eq",
       "id": "eq-13-4",
       "title": "式 (13-4) · 13.3 集中式 MWF 标杆与参考互相关",
-      "sub": "当 R_xx≻ 0 时，由第 5 章 §5.5.1 维纳—霍夫正规方程直接得出唯一集中式最优权重 w_u^⋆ 与最小均方误差下界 J_u^⋆：",
+      "sub": "当 R_xx≻ 0 时，由第 5 章 §5.5.1 维纳—霍夫正规方程得出唯一集中式最优权重 w_u^⋆ 与最小均方误差下界 J_u^⋆：",
       "url": "13_distributed-enhancement.html#eq-13-4",
       "kw": "13-4 (13-4) eq-13-4 R xx vec w u = vec r xd u , vec w u = R xx -1 vec r xd u , J u = phi d u - vec r xd u H R xx -1 vec r xd u .",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16620,7 +16683,7 @@
       "t": "eq",
       "id": "eq-13-6",
       "title": "式 (13-6) · 13.4 秩一模型：为什么全网只需共享一维方向？",
-      "sub": "记全局最大输出信噪比因子 q=aᴴR_nn⁻¹a > 0。验证 R_xx(R_nn⁻¹a)=(R_nn+φ_saaᴴ)R_nn⁻¹a=(1+φ_s q)a 后，立刻得到节点 u 的集中式最优权重、绝对 MSE 与归一化…",
+      "sub": "两端同除以 (1+φ_s q) 并乘以 φ_s c_u*，便推得节点 u 的集中式最优权重、绝对 MSE 与归一化均方误差（NMSE）：",
       "url": "13_distributed-enhancement.html#eq-13-6",
       "kw": "13-6 (13-6) eq-13-6 vec w u = phi s c u * 1+ phi s q R nn -1 vec a, J u = |c u| 2 phi s 1+ phi s q , NMSE u = J u phi d u = 1 1+ phi s q .",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16656,7 +16719,7 @@
       "t": "eq",
       "id": "eq-13-10",
       "title": "式 (13-10) · 13.6 DANSE 压缩无损定理：什么时候一分钱性能都不丢？",
-      "sub": "把 M 路压缩成 L_u<M 路，均方误差究竟增加了多少？令偏差 e = T_uh - w_u^⋆，代入式(13-3)并用集中式正规方程 R_xxw_u^⋆=r_(xd_u) 消去全部一次交叉项，立刻推得超额误差正交分…",
+      "sub": "由集中式正规方程 R_xxw_u^⋆=r_(xd_u)，括号内的一次交叉项恒为零，由此得到超额均方误差的正交分解：",
       "url": "13_distributed-enhancement.html#eq-13-10",
       "kw": "13-10 (13-10) eq-13-10 J u( vec w u + vec e)-J u( vec w u ) = vec e H R xx vec e 0.",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16673,8 +16736,8 @@
     {
       "t": "eq",
       "id": "eq-13-12",
-      "title": "式 (13-12) · 13.9 顺序 DANSE：极简两位小数迭代与 12 行核心微代码",
-      "sub": "远端节点事先并不知道跨节点噪声协方差，如何自动摸索出 [11,-24]ᵀ？Bertrand 与 Moonen 2010 的顺序 DANSE 给出极优雅的令牌轮转机制：将节点 u 的局部权重拆为本地块 f_u∈ ℂ^(M…",
+      "title": "式 (13-12) · 13.9 顺序 DANSE：极简两位小数迭代与盲软 VAD 闭环伪代码",
+      "sub": "远端节点事先并不知道跨节点噪声协方差，如何自动摸索出 [11,-24]ᵀ？Bertrand 与 Moonen 2010 的顺序 DANSE 采用令牌轮转机制：将节点 u 的局部权重拆为本地块 f_u∈ ℂ^(M_u×1…",
       "url": "13_distributed-enhancement.html#eq-13-12",
       "kw": "13-12 (13-12) eq-13-12 z u = vec f u H vec x u, d u = vec f u H vec x u+ vec g u H vec z -u .",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16692,7 +16755,7 @@
       "t": "eq",
       "id": "eq-13-14",
       "title": "式 (13-14) · 13.10 顺序、同时、松弛与异步协议的收敛边界",
-      "sub": "3. 带基底对齐的可证明收敛协议 rS-DANSE⁺ [★★ 进阶选读]：若旧广播恰巧与新解反号（-s 对 +s），直接半步相加会抵消归零！Bertrand 与 Moonen 2010 Part II 在混合前先用纯广…",
+      "sub": "3. 带基底对齐的可证明收敛协议 rS-DANSE⁺ [★★ 进阶选读]：若旧广播恰巧与新解反号（-s 对 +s），直接半步相加会抵消归零。Bertrand 与 Moonen 2010 Part II 在混合前先用纯广…",
       "url": "13_distributed-enhancement.html#eq-13-14",
       "kw": "13-14 (13-14) eq-13-14 F u i+1 =(1- alpha i) F u i G uu i+1 + alpha i F u( F v i ).",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16701,7 +16764,7 @@
       "t": "eq",
       "id": "eq-13-15",
       "title": "式 (13-15) · 13.10 顺序、同时、松弛与异步协议的收敛边界",
-      "sub": "在精确统计、Q=S 与每轮辅助阵满秩前提下，确定性递减步长满足以下三条准则即保证收敛（E13-15）：",
+      "sub": "在精确统计、Q=S 与每轮辅助阵满秩前提下，确定性递减步长满足以下三条 Robbins–Monro 准则即保证收敛（E13-15）：",
       "url": "13_distributed-enhancement.html#eq-13-15",
       "kw": "13-15 (13-15) eq-13-15 alpha i (0,1 , i alpha i=0, i=0 alpha i= .",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16710,7 +16773,7 @@
       "t": "eq",
       "id": "eq-13-16",
       "title": "式 (13-16) · 树形逐跳求和与发送端逆变换规范化（TI-DANSE）",
-      "sub": "但各节点有不同的本地接收刻度 G_u∈ ℂ^(Q×Q)，如何才能在树上直接相加而不混尺度？好比向公共资金池汇款前必须统一换算成“公共货币”：节点 u 发送前先将本地块 F_u 右乘 G_u⁻¹ 构造规范化发送矩阵 P_…",
+      "sub": "全网每帧仅需 2(U-1) 条有向消息（见 E13-16），每个节点的局部维数恒定锁定在 M_u + Q。为让各节点在树上直接相加时不混尺度，节点 u 发送前先将本地块 F_u 右乘 G_u⁻¹（数值实现加对角加载 P…",
       "url": "13_distributed-enhancement.html#eq-13-16",
       "kw": "13-16 (13-16) eq-13-16 vec d u = F u H vec x u + G u H v u vec z v = G u H ! ( G u -H F u H vec x u + v u vec z v ), vec z u = P u H vec x u, P u= F u G u -1 .",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16719,7 +16782,7 @@
       "t": "eq",
       "id": "eq-13-17",
       "title": "式 (13-17) · 多目标广播维数门槛：S 个独立源至少传 Q=S 路",
-      "sub": "当空间存在 S 个独立目标（x=As+v）且各节点希望恢复 Q 维目标声像 d_u=B_us 时，无损条件推广为矩阵列空间包含 range(W_u^⋆)⊆ range(T_u)。用四麦双源正交传递矩阵立即可验证（见 E…",
+      "sub": "当空间存在 S 个独立目标（x=As+v）且各节点希望恢复 Q 维目标声像 d_u=B_us 时，无损条件推广为矩阵列空间包含 range(W_u^⋆)⊆ range(T_u)。用四麦双源正交传递矩阵即可验证（见 E1…",
       "url": "13_distributed-enhancement.html#eq-13-17",
       "kw": "13-17 (13-17) eq-13-17 A= 1 0 0 1 1 1 1 -1 .",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16755,7 +16818,7 @@
       "t": "eq",
       "id": "eq-13-21",
       "title": "式 (13-21) · 2. DASF 统一压缩子空间模板 [★★★ 专题深化]",
-      "sub": "该模板统一覆盖 MWF、MVDR/LCMV、PCA、GEVD 与 CCA；下面同时列出一般形式以及 R=1、含 P 重线性约束 C_cᴴw=g_c 的 DASF-LCMV 特例：",
+      "sub": "除无约束 MWF 外，Musluoglu 等 2023（DASF） 证明：只要集中式目标 φ 与约束 η_j 仅通过线性滤波输出 Wᴴx 及确定性线性投影 WᴴB_k 依赖全局矩阵 W∈ ℂ^(M×R)，将 W=T_u…",
       "url": "13_distributed-enhancement.html#eq-13-21",
       "kw": "13-21 (13-21) eq-13-21 min H u L u R ; varphi ( H u H vec x u, ; H u H B 0,u ), s.t. ; eta j ( H u H vec x u, ; H u H B j,u ) 0, LCMV 特例 min vec h u ; vec h u H( T u H R nn T u) vec h",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16782,7 +16845,7 @@
       "t": "eq",
       "id": "eq-13-24",
       "title": "式 (13-24) · 3. 无线物理层选型与 16 位链路量化界",
-      "sub": "最后，经 16 位整型定点链路（步长 Δ = 2⁻¹⁵）无削波传输时，先在发送端本地合成标量广播再单次量化，可将白噪声例最大幅度增量从 5Δ/26 收紧至 Δ/13（见 E13-13）。逐麦量化后本地加权的误差界与实测…",
+      "sub": "经 16 位整型定点链路（步长 Δ = 2⁻¹⁵）无削波传输时，先在发送端本地合成标量广播再单次量化，可将白噪声例最大幅度增量从 5Δ/26 收紧至 Δ/13（见 E13-13）。逐麦量化后本地加权的误差界与实测稳窗归…",
       "url": "13_distributed-enhancement.html#eq-13-24",
       "kw": "13-24 (13-24) eq-13-24 |e link n | Delta 2 m |w r,m |, 1 | I| n I |e link n | 2 ( Delta 2 m |w r,m | ) 2,",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -16794,6 +16857,78 @@
       "sub": "E_PCM =Σ_(n∈ I)(Y[n]-D[n])², P_ref=Σ_(n∈ I)D[n]², NMSE_PCM=E_PCM/P_ref.",
       "url": "13_distributed-enhancement.html#eq-13-25",
       "kw": "13-25 (13-25) eq-13-25 E PCM = n I (Y n -D n ) 2, P ref = n I D n 2, NMSE PCM =E PCM /P ref .",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-26",
+      "title": "式 (13-26) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "当会议桌上随时增加或拿走一台手机，网络必须对通道总数 M 和通道排列顺序完全不敏感。TAC（Transform–Average–Concatenate）（Luo 等，ICASSP 2020，arXiv:1910.141…",
+      "url": "13_distributed-enhancement.html#eq-13-26",
+      "kw": "13-26 (13-26) eq-13-26 U m = PReLU( W 1 H m + vec b 1), U = 1 M m=1 M U m, V = PReLU( W 2 U + vec b 2), H' m = LN ! ( H m + W 3 U m , ; V + vec b 3 ).",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-27",
+      "title": "式 (13-27) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "FaSNet-TAC 在时域帧上用互相关特征配合 TAC 完成低延迟流式滤波；VarArray 则交替堆叠“单通道时间维 Conformer”与“跨通道 TAC”，并采用随机房间、随机麦数 M~ U2,…,M_max…",
+      "url": "13_distributed-enhancement.html#eq-13-27",
+      "kw": "13-27 (13-27) eq-13-27 L uPIT = min pi P S 1 S s=1 S L sep ! ( vec s pi (s) , ; vec s s ).",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-28",
+      "title": "式 (13-28) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "传统几何无关模型只放开了输入麦数 M，输出轨数仍写死为 2 路或 3 路。MERL 提出的 FlexIO 通过跨通道通信层 + S 个可学习输出查询 Prompt，用单一模型权重同时贯通“单麦/多麦任意插拔（M∈1,……",
+      "url": "13_distributed-enhancement.html#eq-13-28",
+      "kw": "13-28 (13-28) eq-13-28 S s = D theta ! (CrossAttn ! ( vec p s, ; Z ) ), L FlexIO = E (M,S) ! min pi P S 1 S s=1 S L sep ! ( vec s pi (s) , ; vec s s ) .",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-29",
+      "title": "式 (13-29) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "各节点本地仅运行一个经 ERB 频带压缩和分组因果循环层搭建的 INT8 轻量掩码器，跨节点只交换低帧率实值掩码（无线带宽压至 8～32 kbit/s，较原始 4 麦 PCM16 的 1024 kbit/s 与线性 D…",
+      "url": "13_distributed-enhancement.html#eq-13-29",
+      "kw": "13-29 (13-29) eq-13-29 R ss k, = lambda s R ss k, -1 + (1- lambda s)m s k, , vec x k, vec x H k, , R nn k, = lambda n R nn k, -1 + (1- lambda n)m n k, , vec x k, vec x H k, .",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-30",
+      "title": "式 (13-30) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "- 抖动量化与无偏统计重建：量化前注入独立均匀随机抖动 d_u~ U[-Δ_u/2,Δ_u/2]。在收发共享伪随机种子的减法抖动 x̃_u = Q_(Δ_u)(x_u + d_u) - d_u = x_u + q_u…",
+      "url": "13_distributed-enhancement.html#eq-13-30",
+      "kw": "13-30 (13-30) eq-13-30 R xx debiased = R x x - diag ! ( sigma q,1 2, , sigma q,M 2 ).",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-31",
+      "title": "式 (13-31) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "- 高斯率失真（Rate-Distortion）CRLB 下界与手算锚点：节点 u 以每样点 R_u bit 传输方差 σ_x,u² 的高斯信号时，任意编码器能达到的最小等效编码噪声方差受信息论率失真界制约：",
+      "url": "13_distributed-enhancement.html#eq-13-31",
+      "kw": "13-31 (13-31) eq-13-31 D u(R u) sigma x,u 2 ,2 -2R u .",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-32",
+      "title": "式 (13-32) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "流水线中，第 3 级主动节点准入按候选节点 v 的边际信噪比增益与链路开销比值决策，第 5 级由跨设备日志输出的说话人后验掩码 m_s[k,ℓ] 驱动加权空间协方差与波束形成：",
+      "url": "13_distributed-enhancement.html#eq-13-32",
+      "kw": "13-32 (13-32) eq-13-32 R xx (s) k = m s k, , vec x k, vec x H k, m s k, + varepsilon dl ,",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-33",
+      "title": "式 (13-33) · 3. 无线物理层选型与 16 位链路量化界",
+      "sub": "流水线中，第 3 级主动节点准入按候选节点 v 的边际信噪比增益与链路开销比值决策，第 5 级由跨设备日志输出的说话人后验掩码 m_s[k,ℓ] 驱动加权空间协方差与波束形成：",
+      "url": "13_distributed-enhancement.html#eq-13-33",
+      "kw": "13-33 (13-33) eq-13-33 U(v) = u v - gamma bw R v - gamma drop p loss,v > tau admit .",
       "ch": "第 13 章 · 分布式麦克风协同增强"
     },
     {
@@ -16879,29 +17014,56 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
+      "title": "节点 1 手机原始远场录音",
+      "sub": "首屏听诊钩子：真实分布式协同听诊室（G10） · g10_libriwasn_node0_raw.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "13_distributed-enhancement.html#sec-u-1c6ecdf678",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav g10_libriwasn_node0_raw.wav G10 wav audio 音频 节点 1 手机原始远场录音",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav",
+      "title": "未补偿 SRO 跨设备盲 DANSE",
+      "sub": "首屏听诊钩子：真实分布式协同听诊室（G10） · g10_unsync_danse_collapse.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "13_distributed-enhancement.html#sec-u-1c6ecdf678",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav g10_unsync_danse_collapse.wav G10 wav audio 音频 未补偿 SRO 跨设备盲 DANSE",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav",
+      "title": "盲 DWACD 同步 + 盲 GEVD-DANSE",
+      "sub": "首屏听诊钩子：真实分布式协同听诊室（G10） · g10_dwacd_sync_blind_danse.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "13_distributed-enhancement.html#sec-u-1c6ecdf678",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav g10_dwacd_sync_blind_danse.wav G10 wav audio 音频 盲 DWACD 同步 + 盲 GEVD-DANSE",
+      "ch": "第 13 章 · 分布式麦克风协同增强"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g10_node1_raw.wav",
-      "title": "节点 1 单麦原始拾音",
+      "title": "受控对照：节点 1 单麦拾音",
       "sub": "首屏听诊钩子：真实分布式协同听诊室（G10） · g10_node1_raw.wav · 16000 Hz · 1ch · 3.60s",
       "url": "13_distributed-enhancement.html#sec-u-1c6ecdf678",
-      "kw": "../assets/real_audio_clinic/audio/g10_node1_raw.wav g10_node1_raw.wav G10 wav audio 音频 节点 1 单麦原始拾音",
+      "kw": "../assets/real_audio_clinic/audio/g10_node1_raw.wav g10_node1_raw.wav G10 wav audio 音频 受控对照：节点 1 单麦拾音",
       "ch": "第 13 章 · 分布式麦克风协同增强"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g10_local_node_only.wav",
-      "title": "仅本地节点 2 麦独立 MWF",
+      "title": "受控对照：本地 2 麦独立 MWF",
       "sub": "首屏听诊钩子：真实分布式协同听诊室（G10） · g10_local_node_only.wav · 16000 Hz · 1ch · 3.60s",
       "url": "13_distributed-enhancement.html#sec-u-1c6ecdf678",
-      "kw": "../assets/real_audio_clinic/audio/g10_local_node_only.wav g10_local_node_only.wav G10 wav audio 音频 仅本地节点 2 麦独立 MWF",
+      "kw": "../assets/real_audio_clinic/audio/g10_local_node_only.wav g10_local_node_only.wav G10 wav audio 音频 受控对照：本地 2 麦独立 MWF",
       "ch": "第 13 章 · 分布式麦克风协同增强"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g10_danse_coop.wav",
-      "title": "3 节点 DANSE 协同输出",
+      "title": "受控对照：3 节点理想同步 DANSE",
       "sub": "首屏听诊钩子：真实分布式协同听诊室（G10） · g10_danse_coop.wav · 16000 Hz · 1ch · 3.60s",
       "url": "13_distributed-enhancement.html#sec-u-1c6ecdf678",
-      "kw": "../assets/real_audio_clinic/audio/g10_danse_coop.wav g10_danse_coop.wav G10 wav audio 音频 3 节点 DANSE 协同输出",
+      "kw": "../assets/real_audio_clinic/audio/g10_danse_coop.wav g10_danse_coop.wav G10 wav audio 音频 受控对照：3 节点理想同步 DANSE",
       "ch": "第 13 章 · 分布式麦克风协同增强"
     },
     {
@@ -17718,7 +17880,7 @@
       "t": "eq",
       "id": "eq-14-14",
       "title": "式 (14-14) · 2. 头影临界频率与双耳信号匹配（BSM-LS）",
-      "sub": "在 Q 个三维方向 Ω_1,…,Ω_Q 上，记机身 M 支麦的阵列流形矩阵为 A∈ ℂ^(M×Q)（统一全书流形记号！）、目标耳（e∈L,R）真实 HRTF 向量为 p_e∈ ℂ^(Q×1)：",
+      "sub": "在 Q 个三维方向 Ω_1,…,Ω_Q 上，记机身 M 支麦的阵列流形矩阵为 A∈ ℂ^(M×Q)、目标耳（e∈L,R）真实 HRTF 向量为 p_e∈ ℂ^(Q×1)：",
       "url": "14_spatial-wearable-arrays.html#eq-14-14",
       "kw": "14-14 (14-14) eq-14-14 A = vec a( Omega 1), , vec a( Omega Q) M Q , vec p e = p e( Omega 1), ,p e( Omega Q) Q 1 .",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
@@ -17799,7 +17961,7 @@
       "t": "eq",
       "id": "eq-14-23",
       "title": "式 (14-23) · 14.8 可穿戴微孔径阵列的湍流风噪物理模型",
-      "sub": "户外风噪并非以 c=343 m/s 飞驰的远场声波，而是气流掠过耳廓脱落、以 U_c≈ 2～5 m/s 慢悠悠移动的局部湍流伪声压脉动（高铁对散步）。依据 Corcos（1964） 互谱模型，间距 d 两麦上的风噪空间…",
+      "sub": "户外风噪并非以 c=343 m/s 飞驰的远场声波，而是气流掠过耳廓脱落、以 U_c≈ 2～5 m/s 慢悠悠移动的局部湍流伪声压脉动。依据 Corcos（1964） 互谱模型，间距 d 两麦上的风噪空间相干度模长按对…",
       "url": "14_spatial-wearable-arrays.html#eq-14-23",
       "kw": "14-23 (14-23) eq-14-23 gamma wind (f) = exp ! (- alpha long 2 pi f d U c ), gamma acoustic (f) =sinc ! ( 2fd c ) = sin (2 pi fd/c) 2 pi fd/c .",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
@@ -17838,6 +18000,24 @@
       "sub": "同极性叠加下，凡满足半周期奇数倍的频率都会切出深不见底的周期梳状陷波（E14-11）：",
       "url": "14_spatial-wearable-arrays.html#eq-14-27",
       "kw": "14-27 (14-27) eq-14-27 f m = 2m+1 2 tau proc , m=0,1,2,",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "eq",
+      "id": "eq-14-28",
+      "title": "式 (14-28) · 1. 通透模式（Hear-Through）双路径与微秒级梳状红线",
+      "sub": "2～5 ms 超低延迟非对称 WOLA（助听器核心破局）：常规对称汉宁窗要在 16 kHz 维持 62.5 Hz 频率分辨率，须取 N=256（算法延迟 16 ms），直接击穿助听器 5 ms 延迟红线。商用助听器 A…",
+      "url": "14_spatial-wearable-arrays.html#eq-14-28",
+      "kw": "14-28 (14-28) eq-14-28 w s n = 0, 0 n < N - M s , g n-(N-M s ) w a n , N - M s n < N,",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "eq",
+      "id": "eq-14-29",
+      "title": "式 (14-29) · 1. 通透模式（Hear-Through）双路径与微秒级梳状红线",
+      "sub": "因 w_a[n]w_s[n]≡ g[n-(N-M_s)]，在帧移 H=M_s/2 下严格满足无失真 COLA 条件，而总算法延迟由 N/f_s 骤降至尾部支撑长度：",
+      "url": "14_spatial-wearable-arrays.html#eq-14-29",
+      "kw": "14-29 (14-29) eq-14-29 T WOLA,asym = M s f s .",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
     },
     {
@@ -17941,6 +18121,87 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav",
+      "title": "Vibravox 真实同步气导参考麦",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_vibravox_air_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav g11_vibravox_air_raw.wav G11 wav audio 音频 Vibravox 真实同步气导参考麦",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav",
+      "title": "Vibravox 同帧真实骨导传感器",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_vibravox_bone_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav g11_vibravox_bone_raw.wav G11 wav audio 音频 Vibravox 同帧真实骨导传感器",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav",
+      "title": "盲 Welch RTF 气骨跨模态融合",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_blind_crossmodal_fusion.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav g11_blind_crossmodal_fusion.wav G11 wav audio 音频 盲 Welch RTF 气骨跨模态融合",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav",
+      "title": "EBEN 官方流式单骨导带宽扩展",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_eben_demo_bwe_out.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav g11_eben_demo_bwe_out.wav G11 wav audio 音频 EBEN 官方流式单骨导带宽扩展",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav",
+      "title": "穿戴因果 WOLA 延迟对照（左 4 ms / 右 32 ms）",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_wearable_wola_4ms_vs_32ms.wav · 16000 Hz · 2ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav g11_wearable_wola_4ms_vs_32ms.wav G11 wav audio 音频 穿戴因果 WOLA 延迟对照（左 4 ms / 右 32 ms）",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav",
+      "title": "仅 ITD（0.505 ms 右耳领先）",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g02_itd_only.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav g02_itd_only.wav G02 wav audio 音频 仅 ITD（0.505 ms 右耳领先）",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav",
+      "title": "仅 ILD（4.43 dB 头影差）",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g02_ild_only.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav g02_ild_only.wav G02 wav audio 音频 仅 ILD（4.43 dB 头影差）",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav",
+      "title": "ITD+ILD 完整 60° 外化",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g02_synergy_right.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav g02_synergy_right.wav G02 wav audio 音频 ITD+ILD 完整 60 外化",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav",
+      "title": "线索冲突撕裂",
+      "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g02_conflict.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav g02_conflict.wav G02 wav audio 音频 线索冲突撕裂",
+      "ch": "第 14 章 · 空间声场与可穿戴阵列"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav",
       "title": "纯 BMVDR 头中坍缩",
       "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_bmvdr_collapse.wav · 16000 Hz · 2ch · 3.60s",
@@ -17960,46 +18221,46 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav",
-      "title": "强风外置气导麦（-4.0 dB）",
+      "title": "受控强风外置气导麦",
       "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_wind_outer_mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
-      "kw": "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav g11_wind_outer_mic.wav G11 wav audio 音频 强风外置气导麦（ -4.0 ,dB ）",
+      "kw": "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav g11_wind_outer_mic.wav G11 wav audio 音频 受控强风外置气导麦",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav",
-      "title": "闷罐骨导内麦（+27.0 dB）",
+      "title": "三阶低通受控模拟骨导",
       "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_inner_bone_muffled.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
-      "kw": "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav g11_inner_bone_muffled.wav G11 wav audio 音频 闷罐骨导内麦（ +27.0 ,dB ）",
+      "kw": "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav g11_inner_bone_muffled.wav G11 wav audio 音频 三阶低通受控模拟骨导",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav",
-      "title": "气骨跨模态最优融合（+24.6 dB）",
+      "title": "跨模态线性融合",
       "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_air_bone_fusion.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
-      "kw": "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav g11_air_bone_fusion.wav G11 wav audio 音频 气骨跨模态最优融合（ +24.6 ,dB ）",
+      "kw": "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav g11_air_bone_fusion.wav G11 wav audio 音频 跨模态线性融合",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav",
-      "title": "通透 2.0 ms 延迟（铁桶染色）",
+      "title": "通透 2.0 ms 延迟",
       "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_hearthrough_2ms_comb.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
-      "kw": "../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav g11_hearthrough_2ms_comb.wav G11 wav audio 音频 通透 2.0 ms 延迟（铁桶染色）",
+      "kw": "../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav g11_hearthrough_2ms_comb.wav G11 wav audio 音频 通透 2.0 ms 延迟",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav",
-      "title": "通透 0.1 ms 超低延迟（透明自然）",
+      "title": "通透 0.1 ms 超低延迟",
       "sub": "首屏听诊钩子：戴上耳机听懂可穿戴三大痛点（G11 导览） · g11_hearthrough_01ms_transparent.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-9310acf642",
-      "kw": "../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav g11_hearthrough_01ms_transparent.wav G11 wav audio 音频 通透 0.1 ms 超低延迟（透明自然）",
+      "kw": "../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav g11_hearthrough_01ms_transparent.wav G11 wav audio 音频 通透 0.1 ms 超低延迟",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
     },
     {
@@ -18202,11 +18463,11 @@
     },
     {
       "t": "sec",
-      "id": "15_target-extraction-diarization.html#sec-u-75f51bf541",
-      "title": "第 15 章：条件目标提取、多通道日志与远场多模态前端",
+      "id": "15_target-extraction-diarization.html#sec-u-e14bb0de36",
+      "title": "第 15 章：条件目标提取、多通道日志与全双工语音大模型前端",
       "sub": "第 15 章 · 条件目标提取与多通道日志",
-      "url": "15_target-extraction-diarization.html#sec-u-75f51bf541",
-      "kw": "h2 第 15 章：条件目标提取、多通道日志与远场多模态前端",
+      "url": "15_target-extraction-diarization.html#sec-u-e14bb0de36",
+      "kw": "h2 第 15 章：条件目标提取、多通道日志与全双工语音大模型前端",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
@@ -18338,10 +18599,10 @@
     {
       "t": "sec",
       "id": "15_target-extraction-diarization.html#sec-15-6",
-      "title": "15.6 视觉唇动 ROI 多模态前端与三线索互补收官",
+      "title": "15.6 视觉唇动 ROI、文本生成式 TSE 与四模态互补收官",
       "sub": "第 15 章 · 条件目标提取与多通道日志",
       "url": "15_target-extraction-diarization.html#sec-15-6",
-      "kw": "h3 15.6 视觉唇动 ROI 多模态前端与三线索互补收官",
+      "kw": "h3 15.6 视觉唇动 ROI、文本生成式 TSE 与四模态互补收官",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
@@ -18364,20 +18625,20 @@
     },
     {
       "t": "sec",
-      "id": "15_target-extraction-diarization.html#sec-u-9d6b0e522e",
-      "title": "3. 三线索（声纹 + 空间距离 + 视觉唇动）互补收官总表",
+      "id": "15_target-extraction-diarization.html#sec-u-8b9f323ee1",
+      "title": "3. 四模态条件线索（声纹 + 空间距离 + 视觉唇动 + 文本语义）互补收官总表",
       "sub": "第 15 章 · 条件目标提取与多通道日志",
-      "url": "15_target-extraction-diarization.html#sec-u-9d6b0e522e",
-      "kw": "h4 3. 三线索（声纹 + 空间距离 + 视觉唇动）互补收官总表",
+      "url": "15_target-extraction-diarization.html#sec-u-8b9f323ee1",
+      "kw": "h4 3. 四模态条件线索（声纹 + 空间距离 + 视觉唇动 + 文本语义）互补收官总表",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
       "t": "sec",
       "id": "15_target-extraction-diarization.html#sec-15-7",
-      "title": "15.7 多人会议转写架构选型：级联链路与端到端联合建模 [★★ 进阶选读]",
+      "title": "15.7 多人会议转写架构、主流基准与全双工语音大模型前端 [★★ 进阶选读]",
       "sub": "第 15 章 · 条件目标提取与多通道日志",
       "url": "15_target-extraction-diarization.html#sec-15-7",
-      "kw": "h3 15.7 多人会议转写架构选型：级联链路与端到端联合建模 ★★ 进阶选读",
+      "kw": "h3 15.7 多人会议转写架构、主流基准与全双工语音大模型前端 ★★ 进阶选读",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
@@ -18555,7 +18816,7 @@
       "t": "eq",
       "id": "eq-15-1",
       "title": "式 (15-1) · 2. 线索如何调制主干网络：Concat、FiLM 与 Cross-Attention",
-      "sub": "- FiLM 仿射调制（Perez 等 2018；SpeakerBeam）：最适配静态声纹/固定方向锥——先生成逐通道缩放与偏置向量，再按 Hadamard 积 ⊙ 像电动推子般放大目标通道、拉低干扰通道（动态范围鲁棒…",
+      "sub": "- FiLM 仿射调制（Perez 等 2018；WeSep / Sound Bubbles / AudioSep 默认范式）：最适配静态声纹、可编程半径或文本提示。先生成逐通道缩放与偏置向量，再按 Hadamard…",
       "url": "15_target-extraction-diarization.html#eq-15-1",
       "kw": "15-1 (15-1) eq-15-1 vec gamma = W gamma vec e+ vec b gamma , vec beta = W beta vec e+ vec b beta ,",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18573,7 +18834,7 @@
       "t": "eq",
       "id": "eq-15-3",
       "title": "式 (15-3) · 2. 线索如何调制主干网络：Concat、FiLM 与 Cross-Attention",
-      "sub": "- 交叉注意力（Cross-Attention）：原生适配时变唇动或免池化注册（如 USEF-TSE），逐帧软对齐音频查询 Q=W_QH 与线索键/值 K,V；在线因果推理须在 softmax 前把未来帧打分置 -∞…",
+      "sub": "- 帧级交叉注意力（Cross-Attention；USEF-TSE / CIENet）：原生适配时变唇动或免池化注册，逐帧软对齐音频查询 Q=W_QH 与线索键/值 K,V。注册语音在会话开始时固定不变，因此 K,V…",
       "url": "15_target-extraction-diarization.html#eq-15-3",
       "kw": "15-3 (15-3) eq-15-3 Z attn = H + V ,softmax ! ( K Q d k ).",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18600,7 +18861,7 @@
       "t": "eq",
       "id": "eq-15-6",
       "title": "式 (15-6) · 3. 双态能量地板损失与“静音塌缩（Silent Collapse）”双向权衡",
-      "sub": "一旦 s_ref=0，投影轴本身消失，式(15-4) 发生 0/0 奇异爆 NaN，且尺度不变性无法把干扰压向静音。为此引入以参考能量门限 ε_s 切换的双态损失函数，其中混合能量地板取 E_floor=τ_floor…",
+      "sub": "一旦 s_ref=0，投影轴本身消失，式(15-4) 发生 0/0 奇异，且尺度不变性无法把干扰压向静音。为此引入以参考能量门限 ε_s 切换的双态损失函数，其中混合能量地板取 E_floor=τ_floor‖x‖_2…",
       "url": "15_target-extraction-diarization.html#eq-15-6",
       "kw": "15-6 (15-6) eq-15-6 L dual = -SI -SDR ( vec s, vec s ref ), | vec s ref | 2 2> varepsilon s, 10 log 10 ! (1+ | vec s | 2 2 E floor ), | vec s ref | 2 2 varepsilon s,",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18618,7 +18879,7 @@
       "t": "eq",
       "id": "eq-15-8",
       "title": "式 (15-8) · 3. 双态能量地板损失与“静音塌缩（Silent Collapse）”双向权衡",
-      "sub": "必须警惕“静音塌缩（Silent Collapse）”双向权衡（见 §15.4 图 219(a) 底部框）：工程中目标存在门控与沉默态损失是一把双刃剑——阈值过严或沉默样本/惩罚权重过大时，模型会学会“遇到拿不准就一律…",
+      "sub": "必须警惕“静音塌缩（Silent Collapse）”双向权衡（见 §15.4 图 219(a) 底部框）：阈值过严或沉默权重过高会误杀感冒变声、轻声应答与强混响起音；阈值过松或缺少沉默保护又会漏出清晰旁人碎语。同时，…",
       "url": "15_target-extraction-diarization.html#eq-15-8",
       "kw": "15-8 (15-8) eq-15-8 R 21,dB =10 log 10 ! ( | vec y 2 | 2 2 | vec y 1 | 2 2 ), vec y out = vec y 1+ vec y 2, R 21,dB < eta dB , vec y 1, R 21,dB eta dB .",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18645,7 +18906,7 @@
       "t": "eq",
       "id": "eq-15-11",
       "title": "式 (15-11) · 1. 球面波二次曲率与夫琅禾费边界（Fraunhofer Boundary）",
-      "sub": "在正横 θ=0° 时，线性角程差为零，二次曲率程差 +x_m²/2r 恰好最大！由此写出纯相位曲率与含球面扩散衰减两套导向矢量（E15-04），以及阵列边缘程差为 λ/16（相位差 π/8）对应的夫琅禾费边界（Frau…",
+      "sub": "在正横 θ=0° 时，线性角程差为零，二次曲率程差 +x_m²/2r 恰好最大。由此写出纯相位曲率与含球面扩散衰减两套导向矢量（E15-04），以及阵列边缘程差为 λ/16（相位差 π/8）对应的夫琅禾费边界（Frau…",
       "url": "15_target-extraction-diarization.html#eq-15-11",
       "kw": "15-11 (15-11) eq-15-11 vec a ph (r, theta ) m = exp (-j kappa , r m(r, theta )-r ), vec a att (r, theta ) m= r r m(r, theta ) , exp (-j kappa , r m(r, theta )-r ),",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18708,7 +18969,7 @@
       "t": "eq",
       "id": "eq-15-18",
       "title": "式 (15-18) · 2. 三麦 [1,-2,1] 二阶差分距离气泡与 d⁴ 白噪声红线",
-      "sub": "以 f=3430 Hz, r_1=0.4 m, r_2=4.0 m 为例：桌面阵 d=10 cm（r_F=0.80 m）对同向 4 m 干扰抑低 19.65 dB 且 WNG=-4.21 dB；缩到耳柄 d=2 cm（…",
+      "sub": "读图 126 看清物理边界：(a) 远场平面波 [1,1,1]ᵀ 经 [1,-2,1] 精确归零，弯曲近场波留出非零曲率响应；(b) 夫琅禾费边界 r_F=2D²/λ 划定了曲率明显区——孔径缩为 1/5 时 r_F…",
       "url": "15_target-extraction-diarization.html#eq-15-18",
       "kw": "15-18 (15-18) eq-15-18 vec w reg = C ( C H C+ delta I 2 ) -1 vec f.",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18762,7 +19023,7 @@
       "t": "eq",
       "id": "eq-15-24",
       "title": "式 (15-24) · 2. DER 三项分解与硬单标签聚类的重叠盲区",
-      "sub": "传统四步流水线的第 3 步给每帧最多贴 1 个标签（N_hyp(t)≤ 1），即使 VAD 与聚类完美无错，在重叠帧上仍被死锁在正漏检下界之上（E15-07）：",
+      "sub": "传统四步流水线的第 3 步给每帧最多贴 1 个标签（N_hyp(t)≤ 1），即使 VAD 与聚类完全无错，在重叠帧上仍被锁在正漏检下界之上（E15-07）：",
       "url": "15_target-extraction-diarization.html#eq-15-24",
       "kw": "15-24 (15-24) eq-15-24 DER single min single = t=0 T-1 max ! (0, ;N ref (t)-1 ) t=0 T-1 N ref (t) .",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18771,7 +19032,7 @@
       "t": "eq",
       "id": "eq-15-25",
       "title": "式 (15-25) · 15.5 多通道空谱联合 TS-VAD 与 GSS 协同闭环",
-      "sub": "多麦会议室里，单麦 TS-VAD 在重度双讲帧上混合频谱嵌入仍易犹豫（余弦同跌至 0.45 附近）；此时融合各麦的空间相位匹配度 c_s,ℓ^(sp) 与声纹余弦 c_s,ℓ^(emb)，由贝叶斯对数几率直接相加得到稳…",
+      "sub": "多麦会议室里，单麦 TS-VAD 在重度双讲帧上混合频谱嵌入仍易犹豫（余弦同跌至 0.45 附近）。此时融合各麦的空间相位匹配度 c_s,ℓ^(sp) 与声纹余弦 c_s,ℓ^(emb)，由贝叶斯对数几率直接相加得到稳…",
       "url": "15_target-extraction-diarization.html#eq-15-25",
       "kw": "15-25 (15-25) eq-15-25 eta s, = ln ! ( pi s 1- pi s ) + kappa sp (c s, sp - tau sp ) + kappa emb (c s, emb - tau emb ),",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18789,7 +19050,7 @@
       "t": "eq",
       "id": "eq-15-27",
       "title": "式 (15-27) · 15.5 多通道空谱联合 TS-VAD 与 GSS 协同闭环",
-      "sub": "- 扣除静默背景底噪 R̂_vv：防止 Souden MVDR 把会议室空调声当成目标去“保护”，从而避免 M=4, 0 dB 下目标缩水 -4.08 dB（E15-10）：",
+      "sub": "- 扣除静默背景底噪 R̂_vv：防止 Souden MVDR 把会议室空调声当成目标去保护，从而避免 M=4, 0 dB 下目标缩水 -4.08 dB（E15-10）：",
       "url": "15_target-extraction-diarization.html#eq-15-27",
       "kw": "15-27 (15-27) eq-15-27 m c, tar = gamma c, j c (1- gamma j, ), m c, int =1- gamma c, , m sil = j=1 K (1- gamma j, ),",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
@@ -18940,38 +19201,110 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav",
+      "title": "FlowSep 官方混合输入（SRMR 1.59 dB）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_flowsep_demo_mix.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav g12_flowsep_demo_mix.wav G12 wav audio 音频 FlowSep 官方混合输入（SRMR 1.59 dB）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav",
+      "title": "FlowSep 文本条件提取输出（SRMR 跃升至 4.36 dB）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_flowsep_demo_target.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav g12_flowsep_demo_target.wav G12 wav audio 音频 FlowSep 文本条件提取输出（SRMR 跃升至 4.36 dB）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav",
+      "title": "官方配对目标参考（SRMR 8.34 dB）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_flowsep_demo_contrast.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav g12_flowsep_demo_contrast.wav G12 wav audio 音频 官方配对目标参考（SRMR 8.34 dB）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav",
+      "title": "盲分离目标流（-20.48 dBFS）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_real_mix_blind_target.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav g12_real_mix_blind_target.wav G12 wav audio 音频 盲分离目标流（-20.48 dBFS）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav",
+      "title": "盲分离非目标流（-23.27 dBFS，电平差 2.79 dB）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_real_mix_blind_nontarget.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav g12_real_mix_blind_nontarget.wav G12 wav audio 音频 盲分离非目标流（-23.27 dBFS，电平差 2.79 dB）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "title": "无 AEC 裸麦（远端播报易触发自打断）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g15_fullduplex_raw_mic.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav g15_fullduplex_raw_mic.wav G15 wav audio 音频 无 AEC 裸麦（远端播报易触发自打断）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "title": "盲 160 ms AEC + OA 0.16 地板防自打断门控（活跃保留 56.3%）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g15_aec_plus_oa_bargein_gate.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav g15_aec_plus_oa_bargein_gate.wav G15 wav audio 音频 盲 160 ms AEC + OA 0.16 地板防自打断门控（活跃保留 56.3%）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "title": "过激硬门控（0.02 地板，活跃骤降至 37.4% 并切伤词首）",
+      "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g15_over_aggressive_gate_hurt.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav g15_over_aggressive_gate_hurt.wav G15 wav audio 音频 过激硬门控（0.02 地板，活跃骤降至 37.4% 并切伤词首）",
+      "ch": "第 15 章 · 条件目标提取与多通道日志"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav",
-      "title": "双人原始混合",
+      "title": "受控双人混合",
       "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_mix_target_silent_1p5s.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
-      "kw": "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav g12_mix_target_silent_1p5s.wav G12 wav audio 音频 双人原始混合",
+      "kw": "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav g12_mix_target_silent_1p5s.wav G12 wav audio 音频 受控双人混合",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav",
-      "title": "纯 SI-SDR 病态输出（前 1.5 s 串台 -33.5 dBFS）",
+      "title": "缺沉默保护串漏演示（-33.5 dBFS）",
       "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_tse_pure_sisdr_leak.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
-      "kw": "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav g12_tse_pure_sisdr_leak.wav G12 wav audio 音频 纯 SI-SDR 病态输出（前 1.5 s 串台 -33.5 ,dBFS ）",
+      "kw": "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav g12_tse_pure_sisdr_leak.wav G12 wav audio 音频 缺沉默保护串漏演示（-33.5 dBFS）",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav",
-      "title": "双态能量地板 TSE（前 1.5 s 静谧 -71.1 dBFS）",
+      "title": "双态能量地板静默演示（-71.1 dBFS）",
       "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_tse_silence_floor_clean.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
-      "kw": "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav g12_tse_silence_floor_clean.wav G12 wav audio 音频 双态能量地板 TSE（前 1.5 s 静谧 -71.1 ,dBFS ）",
+      "kw": "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav g12_tse_silence_floor_clean.wav G12 wav audio 音频 双态能量地板静默演示（-71.1 dBFS）",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav",
-      "title": "视觉唇动滞后 160 ms（词首能量暴跌 -21.9 dB）",
+      "title": "视觉滞后 160 ms 切字演示（词首跌 -21.9 dB）",
       "sub": "首屏听诊钩子：听懂目标提取最痛的两类失效（G12 导览） · g12_av_lag_160ms_clipped.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-58e3247e1f",
-      "kw": "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav g12_av_lag_160ms_clipped.wav G12 wav audio 音频 视觉唇动滞后 160 ms（词首能量暴跌 -21.9 ,dB ）",
+      "kw": "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav g12_av_lag_160ms_clipped.wav G12 wav audio 音频 视觉滞后 160 ms 切字演示（词首跌 -21.9 dB）",
       "ch": "第 15 章 · 条件目标提取与多通道日志"
     },
     {
@@ -19660,11 +19993,11 @@
     },
     {
       "t": "sec",
-      "id": "17_appendix-guide.html#sec-u-18ff3cd376",
-      "title": "第 17 章 · 附录 B：学习路径、领域地图、排错、练习与复现",
+      "id": "17_appendix-guide.html#sec-u-a62021c61b",
+      "title": "第 17 章 · 附录 B：全领域数据集百科、仿真基建、排错与复现",
       "sub": "第 17 章 · 附录 B：路径地图与练习",
-      "url": "17_appendix-guide.html#sec-u-18ff3cd376",
-      "kw": "h2 第 17 章 · 附录 B：学习路径、领域地图、排错、练习与复现",
+      "url": "17_appendix-guide.html#sec-u-a62021c61b",
+      "kw": "h2 第 17 章 · 附录 B：全领域数据集百科、仿真基建、排错与复现",
       "ch": "第 17 章 · 附录 B：路径地图与练习"
     },
     {
@@ -19688,10 +20021,10 @@
     {
       "t": "sec",
       "id": "17_appendix-guide.html#sec-17-3",
-      "title": "17.3 研究前沿与活体生态导航",
+      "title": "17.3 动态仿真训练基建、Sim-to-Real 鸿沟、评测陷阱与前沿导航",
       "sub": "第 17 章 · 附录 B：路径地图与练习",
       "url": "17_appendix-guide.html#sec-17-3",
-      "kw": "h3 17.3 研究前沿与活体生态导航",
+      "kw": "h3 17.3 动态仿真训练基建、Sim-to-Real 鸿沟、评测陷阱与前沿导航",
       "ch": "第 17 章 · 附录 B：路径地图与练习"
     },
     {
@@ -20574,6 +20907,33 @@
       "sub": "的复球谐函数 Y_l^m(θ, α)——负次数满足 Y_l^(-|m|) = (-1)^(|m|)(Y_l^(|m|))*——及其核心球谐函数加法定理：",
       "url": "18_appendix-advanced-math.html#eq-18-21",
       "kw": "18-21 (18-21) eq-18-21 Y l m( vartheta , alpha ) = 2l+1 4 pi (l-m)! (l+m)! ,P l m( cos vartheta ) e jm alpha (m 0), m=-l l Y l m( vartheta 1, alpha 1) (Y l m( vartheta 2, alpha 2) ) *",
+      "ch": "第 18 章 · 附录 C：进阶数学工具箱"
+    },
+    {
+      "t": "eq",
+      "id": "eq-18-22",
+      "title": "式 (18-22) · 18.6.3 Legendre 正交多项式、实/复球谐函数与 Gauss–Legendre 求积",
+      "sub": "对照 §18.4.1 的标准矩阵 Wirtinger 微分定义 dL=2Re((∂ L/∂ a*)ᴴda+tr[(∂ L/∂ R*)ᴴdR])，由 (u(R⁻ᴴg)ᴴ)ᴴ=(R⁻ᴴg)uᴴ 直接读出对一般可逆矩阵 R…",
+      "url": "18_appendix-advanced-math.html#eq-18-22",
+      "kw": "18-22 (18-22) eq-18-22 L vec a * = R -H vec g, L R * = -( R -H vec g) vec u H = - R -H vec g , vec a H R -H , | L R * | F = | R -H vec g | 2 , | R -1 vec a | 2 | vec g | 2 , | vec a |",
+      "ch": "第 18 章 · 附录 C：进阶数学工具箱"
+    },
+    {
+      "t": "eq",
+      "id": "eq-18-23",
+      "title": "式 (18-23) · 18.6.3 Legendre 正交多项式、实/复球谐函数与 Gauss–Legendre 求积",
+      "sub": "对两式关于 θ 求梯度，便得到核心等价定理；若把条件变量推广为先验—目标耦合对 z=(x_0,x_1)~π(x_0,x_1)，上述塔法则完全同构成立，并直接导出最优传输直线条件流（OT-CFM）：",
+      "url": "18_appendix-advanced-math.html#eq-18-23",
+      "kw": "18-23 (18-23) eq-18-23 L CFM ( theta ) = L FM ( theta ) + C (C 0 与 theta 无关), theta L CFM ( theta ) = theta L FM ( theta ), OT-CFM 直线路径： vec x tau = (1- tau ) vec x 0 + tau vec x 1, v",
+      "ch": "第 18 章 · 附录 C：进阶数学工具箱"
+    },
+    {
+      "t": "eq",
+      "id": "eq-18-24",
+      "title": "式 (18-24) · 18.6.3 Legendre 正交多项式、实/复球谐函数与 Gauss–Legendre 求积",
+      "sub": "物理与群论根源在于球面拉普拉斯—贝尔特拉米算子 ∇_(S²)² 具有完全的旋转不变性：对任意 R∈ SO(3)，把球谐基 Y_l^m(R⁻¹u) 旋转后仍是同一特征值 -l(l+1) 的特征函数，因此必完全落在同阶 l…",
+      "url": "18_appendix-advanced-math.html#eq-18-24",
+      "kw": "18-24 (18-24) eq-18-24 D( alpha , beta , gamma ) = blkdiag ! ( D (0) , D (1) , , D (N sh ) ), D m',m (l) ( alpha , beta , gamma ) = e -jm' alpha ,d m',m (l) ( beta ) ,e -jm gamma (-l ",
       "ch": "第 18 章 · 附录 C：进阶数学工具箱"
     },
     {
@@ -23259,150 +23619,6 @@
       "ch": "appendix_b"
     },
     {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
-      "title": "audio/g10_libriwasn_node0_raw.wav",
-      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav G10 wav audio",
-      "ch": "ch13"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav",
-      "title": "audio/g10_unsync_danse_collapse.wav",
-      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav G10 wav audio",
-      "ch": "ch13"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav",
-      "title": "audio/g10_dwacd_sync_blind_danse.wav",
-      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav G10 wav audio",
-      "ch": "ch13"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav",
-      "title": "audio/g11_vibravox_air_raw.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav",
-      "title": "audio/g11_vibravox_bone_raw.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav",
-      "title": "audio/g11_blind_crossmodal_fusion.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav",
-      "title": "audio/g11_eben_demo_bwe_out.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav",
-      "title": "audio/g11_wearable_wola_4ms_vs_32ms.wav",
-      "sub": "G11 · 16000 Hz · 2ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav",
-      "title": "audio/g12_flowsep_demo_mix.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav",
-      "title": "audio/g12_flowsep_demo_target.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav",
-      "title": "audio/g12_flowsep_demo_contrast.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav",
-      "title": "audio/g12_real_mix_blind_target.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav",
-      "title": "audio/g12_real_mix_blind_nontarget.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav",
-      "title": "audio/g13_imaging_single_mic_raw.wav",
-      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav G13 wav audio",
-      "ch": "ch12"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav",
-      "title": "audio/g13_imaging_blind_focus.wav",
-      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav G13 wav audio",
-      "ch": "ch12"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav",
-      "title": "audio/g13_imaging_hilbert_ssb.wav",
-      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav G13 wav audio",
-      "ch": "ch12"
-    },
-    {
       "t": "term",
       "id": "rule-N1",
       "title": "N1 阵元索引",
@@ -24214,6 +24430,60 @@
     },
     {
       "t": "term",
+      "id": "sym-841061f1",
+      "title": "τ∈[0,1]，v_θ(x_τ,τ| y)",
+      "sub": "扩散与条件流匹配（OT-CFM）的连续生成时间轴 τ∈[0,1] 与条件速度场网络输出（与待生成特征同形），推动样本从先验 x_0 沿 dx_τ/dτ=v_θ 演化至干净语音 x_1；注意与到达时间差 τ_ij 按上下文区分（§7.6、§8.6、式(18-23)）",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "tau 0,1 ， vec v theta ( vec x tau , tau vec y) 扩散与条件流匹配（OT-CFM）的连续生成时间轴 tau 0,1 与条件速度场网络输出（与待生成特征同形），推动样本从先验 vec x 0 沿 d vec x ",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "sym-6da62cc9",
+      "title": "Δ_ℓ，h_ℓ（Mamba SSM）",
+      "sub": "选择性状态空间模型（Mamba SSM）在第 ℓ 帧的输入依赖离散化步长 Δ_ℓ>0 与固定维度递归隐态 h_ℓ（shape (B, D_model, D_state)），实现每帧 O(1) 流式缓存更新；带下标 ℓ 以区别于 WPE 保护延迟帧数 Δ（§5.9、§6.5.2）",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "Delta ， h （Mamba SSM） 选择性状态空间模型（Mamba SSM）在第 帧的输入依赖离散化步长 Delta >0 与固定维度递归隐态 h （shape `(B, D model, D s",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "sym-583809ac",
+      "title": "η_oa（观测加回保真地板）",
+      "sub": "全双工语音大模型前端防毁神经音频 Codec 的观测加回（OA）保真地板（第 6 章 §6.5.2 局部亦记 γ_oa，典型范围 0.10～0.20），按 Ŝ_oa=(1-η_oa)Ŝ_enh+η_oaE 或门控下限混回线性残差，保护词首清辅音与副语言线索（§6.5.2）",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "eta oa （观测加回保真地板） 全双工语音大模型前端防毁神经音频 Codec 的观测加回（OA）保真地板（第 6 章 §6.5.2 局部亦记 gamma oa ，典型范围 `0.10～0.20",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "sym-0c7d8b46",
+      "title": "e_s（声纹 / 条件目标嵌入）",
+      "sub": "单位球面归一化的目标说话人声纹或条件线索嵌入向量（shape (D_emb,)，‖e_s‖_2=1），在个性化 AEC 与目标提取中亦记 e_enroll 或 e，驱动 FiLM 调制与余弦门控（§6.5.3、§15.2）",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "vec e s （声纹 / 条件目标嵌入） 单位球面归一化的目标说话人声纹或条件线索嵌入向量（shape `(D emb,)`， | vec e s | 2=1 ），在个性化 AEC 与目标提取中亦记 v",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "sym-8de851ca",
+      "title": "[B, C, T, F] 与音频通道序声明",
+      "sub": "多通道神经前端的标准四维批量张量顺序（批量 B× 通道 C× 帧 T× 频点 F；实数后端常拆为 [B, 2C, T, F]）；接口契约须显式声明物理通道编号顺序、参考通道 ref_mic 及与 NumPy 单句 (C, F, T) 之间的转置映射（§5.9、§10.4）",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "B, C, T, F 与音频通道序声明 多通道神经前端的标准四维批量张量顺序（批量 B 通道 C 帧 T 频点 F ；实数后端常拆为 ` B, 2C, T, F `）；接口契约须显式声明物理通道编号顺",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "sym-c6a046ad",
+      "title": "D(α,β,γ)，D^((l))，d_(m',m)^((l))(β)",
+      "sub": "SO(3) 球谐域旋转的块对角 Wigner-D 矩阵 blkdiag(D⁽⁰⁾,…,D^((N_sh))) 与实正交 Wigner 小 d 矩阵（第 l 阶块尺寸 (2l+1)×(2l+1)，不跨阶串扰），用于高阶全景声实时头部追踪旋转（§14.3、式(18-24)）",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "D( alpha , beta , gamma ) ， D (l) ， d m',m (l) ( beta ) SO(3) 球谐域旋转的块对角 Wigner-D 矩阵 blkdiag( D (0) , , D (N sh ) ) 与实正交 Wigner 小 d 矩阵（第 ",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
       "id": "term-001",
       "title": "STFT（短时傅里叶变换）",
       "sub": "将连续长波形按固定帧移切分为重叠短帧，加窗后逐帧计算 DFT，得到时间—频率二维复数谱。窗长与帧移需在频率分辨率、语音短时平稳性与系统延迟之间折中；在满足窄带近似条件时，可把时域宽带卷积拆解为逐频点复数乘加（§2.5）",
@@ -24710,15 +24980,33 @@
     {
       "t": "term",
       "id": "term-056",
-      "title": "PIT（排列不变训练）",
-      "sub": "监督分离网络的训练准则：在计算单句损失时遍历输出通道的全部排列 π，选取与真值参考源误差最小的一组排列回传梯度；单窗 PIT 本身不自动维持跨窗长录音的说话人通道固定（§8.1）",
+      "title": "PIT / uPIT（置换不变训练 / 整句级置换不变训练）",
+      "sub": "监督分离网络的训练准则：计算单句损失时遍历输出通道的全部排列 π，选与参考源误差最小的一组回传梯度；整句级 uPIT 在全句共享同一最优排列以消除帧间跳轨，但在目标全程静音槽位仍须配能量地板损失防梯度发散（§8.1、§8.6、§15.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
-      "kw": "排列不变训练 PIT 自适应滤波、增强与分离",
+      "kw": "置换不变训练 整句级置换不变训练 PIT uPIT 自适应滤波、增强与分离",
       "ch": "第 16 章 · 附录 A：符号术语数学"
     },
     {
       "t": "term",
       "id": "term-057",
+      "title": "OT-CFM（最优传输条件流匹配）",
+      "sub": "Optimal Transport Conditional Flow Matching，在先验噪声 x_0 与干净目标 x_1 间构造直线概率路径 x_τ=(1-τ)x_0+τ x_1，训练网络 v_θ(x_τ,τ| y) 直接回归常值条件速度 x_1-x_0，可在少步（1～5 NFE）欧拉积分内采样重建语音（§7.…",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "最优传输条件流匹配 OT-CFM 自适应滤波、增强与分离",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "term-058",
+      "title": "Mamba SSM（选择性状态空间模型）",
+      "sub": "以输入依赖的离散化步长 Δ_ℓ 动态调制连续线性状态方程，在线性复杂度 O(T) 与恒定每帧状态缓存 h_ℓ 下建模长程空谱依赖，是流式低延迟神经波束与混合 AEC 的重要骨干（§5.9、§6.5.2）",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "选择性状态空间模型 Mamba SSM SSM 自适应滤波、增强与分离",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "term-059",
       "title": "CI-SDR（卷积不变信号失真比）",
       "sub": "普通 SI-SDR 只要语音整体延迟一两个点或经过轻微音色均衡就会判成大失真，CI-SDR 允许对参考干声做极短的线性滤波对齐再打分，只惩罚真正听得到的残留串音与失真。数学上它将 SI-SDR 的单标量投影扩展为短因果 FIR 托普利茨子空间正交投影，容忍良性分数延迟与短线性均衡，广泛用于多通道与混响语音分离评测（§…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24727,7 +25015,7 @@
     },
     {
       "t": "term",
-      "id": "term-058",
+      "id": "term-060",
       "title": "DANSE",
       "sub": "分布式自适应节点特定信号估计；网络中各节点仅向邻居广播线性压缩后的低维本地信号并迭代更新接收组合权重 h_u。算法的参数迭代异步与硬件晶振的采样时钟异步属于两类不同机制，需分别处理（专题Ⅱ）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24736,7 +25024,7 @@
     },
     {
       "t": "term",
-      "id": "term-059",
+      "id": "term-061",
       "title": "GEVD",
       "sub": "就像先戴上一副把背景噪声拉平的眼镜，再去寻找最亮的目标方向，在噪声协方差的标尺下把混合信号拆成互不干扰的主成分。其全称为广义特征值分解，在噪声协方差度量下联合对角化混合协方差与噪声协方差；GEVD-MWF 利用主广义特征向量做低秩目标协方差重构以提升维纳滤波稳健性，其优化准则不同于直接最大化输出信噪比的 GEV 波束…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24745,7 +25033,7 @@
     },
     {
       "t": "term",
-      "id": "term-060",
+      "id": "term-062",
       "title": "说话人日志（Speaker Diarization）",
       "sub": "工程文献亦称说话人分割聚类，回答长录音中“谁在什么时段说话”的任务；硬单标签聚类在重叠对话中存在理论误差下界（专题Ⅳ §15.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24754,7 +25042,7 @@
     },
     {
       "t": "term",
-      "id": "term-061",
+      "id": "term-063",
       "title": "DER（说话人日志误差率）",
       "sub": "Diarization Error Rate，累加漏检、虚警与混淆时长，再除以参考说话人总时长（须大于零）；虚警较高时合法 DER 可大于 100%（专题Ⅳ §15.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24763,7 +25051,7 @@
     },
     {
       "t": "term",
-      "id": "term-062",
+      "id": "term-064",
       "title": "EEND（端到端神经日志）",
       "sub": "End-to-End Neural Diarization（含动态吸引子 EEND-EDA），将说话人日志建模为多标签逐帧二分类，直接突破单标签聚类在重叠说话段的误差下界（专题Ⅳ §15.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24772,7 +25060,7 @@
     },
     {
       "t": "term",
-      "id": "term-063",
+      "id": "term-065",
       "title": "TS-VAD（目标说话人语音活动检测）",
       "sub": "Target-Speaker Voice Activity Detection，以声纹嵌入与空谱特征并行输出多说话人逐帧重叠活动后验，常作为会议 GSS 波束形成的上游活动边界来源（专题Ⅳ §15.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24781,7 +25069,7 @@
     },
     {
       "t": "term",
-      "id": "term-064",
+      "id": "term-066",
       "title": "SOT（序列化输出训练）",
       "sub": "Serialized Output Training，在单路端到端识别解码序列中以特殊切换符串行输出多位重叠说话人的转写文本，跳过显式多路音频分离（专题Ⅳ §15.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24790,7 +25078,7 @@
     },
     {
       "t": "term",
-      "id": "term-065",
+      "id": "term-067",
       "title": "DiCoW（日志条件化 Whisper）",
       "sub": "Diarization-Conditioned Whisper，将逐帧说话人日志活动掩码注入 Whisper 编码特征，实现面向指定目标说话人的端到端多通道条件转写（专题Ⅳ §15.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24799,7 +25087,7 @@
     },
     {
       "t": "term",
-      "id": "term-066",
+      "id": "term-068",
       "title": "导向矢量 a(θ)",
       "sub": "在给定频率与声源方向（或近场坐标）下，各麦克风通道相对参考点的复数传递响应列向量；理想远场全向同增益阵列中仅含传播相位差，近场球面波或带障板实测流形则同时包含通道间幅度差与相位差（§2.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24808,7 +25096,7 @@
     },
     {
       "t": "term",
-      "id": "term-067",
+      "id": "term-069",
       "title": "ULA（均匀线阵）",
       "sub": "Uniform Linear Array，将麦克风等间距排在一条直线上，几何推导直观，但存在绕阵列轴旋转对称的锥面模糊与端射角分辨率退化（§3.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24817,7 +25105,7 @@
     },
     {
       "t": "term",
-      "id": "term-068",
+      "id": "term-070",
       "title": "UCA（均匀圆阵）",
       "sub": "Uniform Circular Array，将麦克风等角距排在圆周上，提供 360° 近似均衡的水平方位覆盖，常用于智能音箱与会议全向麦（§3.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24826,7 +25114,7 @@
     },
     {
       "t": "term",
-      "id": "term-069",
+      "id": "term-071",
       "title": "转向（steering）",
       "sub": "按候选方向的导向矢量补偿各麦克风通道的传播时延或相位差，使波束主瓣对准指定空间方向",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24835,7 +25123,7 @@
     },
     {
       "t": "term",
-      "id": "term-070",
+      "id": "term-072",
       "title": "主瓣与旁瓣（Mainlobe / Sidelobe）",
       "sub": "波束方向图中包含目标指向的中心高增益波瓣为主瓣，主瓣以外的次级局部峰值为旁瓣；窗口加权常以展宽主瓣换取更低旁瓣电平（图 7a、§5.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24844,7 +25132,7 @@
     },
     {
       "t": "term",
-      "id": "term-071",
+      "id": "term-073",
       "title": "空间零陷（Spatial Null）",
       "sub": "波束方向图上响应幅度趋近于零的空间抑制凹槽；自适应波束（如 MVDR、LCMV）主动将零陷对准点干扰方向以压低输出干扰功率（图 7a、§5.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24853,7 +25141,7 @@
     },
     {
       "t": "term",
-      "id": "term-072",
+      "id": "term-074",
       "title": "栅瓣（grating lobe）",
       "sub": "阵元间距过大违背空间奈奎斯特采样条件时产生的空间混叠旁瓣；均匀线阵在高频或大转向角下会出现与主瓣等高的栅瓣，造成真实方向与混叠方向无法由空间滤波区分（§2.6、图 7b）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24862,7 +25150,7 @@
     },
     {
       "t": "term",
-      "id": "term-073",
+      "id": "term-075",
       "title": "白噪声增益（White Noise Gain，WNG）",
       "sub": "波束形成器输出端信噪比相对单通道输入端信噪比在空间独立同功率白噪声假设下的比值；满足无失真约束 wᴴa=1 且等幅理想导向时，等权 DSB 取得最大白噪声增益 10log_10M dB（§2.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24871,7 +25159,7 @@
     },
     {
       "t": "term",
-      "id": "term-074",
+      "id": "term-076",
       "title": "指向性指数（Directivity Index，DI）",
       "sub": "波束形成器在目标方向的功率响应与各向同性弥散噪声场平均功率响应之比的分贝值，需注明采用三维球面还是二维水平面弥散场口径（§2.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24880,7 +25168,7 @@
     },
     {
       "t": "term",
-      "id": "term-075",
+      "id": "term-077",
       "title": "HPBW（半功率波束宽度）",
       "sub": "Half-Power Beamwidth，主瓣峰值两侧下降 3 dB（功率减半）交点之间的角度跨度；若扫描角域内主瓣一侧未跌破 -3 dB，应如实标注未闭合（§2.6、§5.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24889,7 +25177,7 @@
     },
     {
       "t": "term",
-      "id": "term-076",
+      "id": "term-078",
       "title": "SLL（旁瓣电平）",
       "sub": "Side-Lobe Level，最高旁瓣峰值相对主瓣峰值的分贝差；若扫描角域内不存在局部次峰，应如实标注无旁瓣（§2.6、§5.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24898,7 +25186,7 @@
     },
     {
       "t": "term",
-      "id": "term-077",
+      "id": "term-079",
       "title": "CRLB / CRB（克拉美－罗下界）",
       "sub": "给参数估计器画出的“物理精度天花板”，告诉你给定麦克风数量、快拍时长和信噪比后，任何不带偏置的算法能把角度测多准，再怎么调参也越不过这条线。严格定义是在指定观测概率分布与正则可微条件下，任何无偏参数估计器的协方差矩阵所能达到的理论下界；一旦改变噪声统计假设、未知干扰参数化方式或允许有偏估计，下界本身也会随之改变（§2…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24907,7 +25195,7 @@
     },
     {
       "t": "term",
-      "id": "term-078",
+      "id": "term-080",
       "title": "DSB（延迟求和波束形成器）",
       "sub": "最基础的数据无关空间滤波器：先补偿各麦克风相对目标方向的传播时延或相位差，再等权或加窗求和。它在空间白噪声下取得最大白噪声增益，对流形失配最稳健，但主瓣较宽、无法主动对点干扰打深零陷（§5.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24916,7 +25204,7 @@
     },
     {
       "t": "term",
-      "id": "term-079",
+      "id": "term-081",
       "title": "MVDR（最小方差无失真响应）",
       "sub": "在目标方向线性无失真约束 wᴴa=1 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24925,7 +25213,7 @@
     },
     {
       "t": "term",
-      "id": "term-080",
+      "id": "term-082",
       "title": "MPDR（最小功率无失真响应）",
       "sub": "在无失真约束 wᴴa=1 下直接最小化总观测功率 wᴴR_xxw 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、R_nn≻0 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（§5.3、E05-08）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24934,7 +25222,7 @@
     },
     {
       "t": "term",
-      "id": "term-081",
+      "id": "term-083",
       "title": "LCMV（线性约束最小方差波束形成器）",
       "sub": "Linearly Constrained Minimum Variance，在多组线性等式约束 Cᴴw=f（如目标保真并同时向已知干扰方向强置零陷）下最小化输出噪声方差的自适应波束；注意共轭口径 f_k=g_k* 与每条独立约束消耗 1 个复自由度（§5.5、§16.3.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24943,7 +25231,7 @@
     },
     {
       "t": "term",
-      "id": "term-082",
+      "id": "term-084",
       "title": "GSC（广义旁瓣相消器）",
       "sub": "Generalized Sidelobe Canceller，将线性约束波束等价拆解为固定无失真支路与阻塞矩阵 B（满足 Bᴴa(θ_0)=0）引导的自适应旁瓣相消支路，便于用无约束自适应滤波在线实现，导向失配时须配合目标泄漏门控（§5.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24952,7 +25240,7 @@
     },
     {
       "t": "term",
-      "id": "term-083",
+      "id": "term-085",
       "title": "MWF（多通道维纳滤波）",
       "sub": "Multichannel Wiener Filter，以最小化输出与指定参考通道 r 目标语音声像 s_r=e_rᴴs 之间的均方误差为准则；单点源秩一模型下等价于无失真 MVDR 级联单通道维纳后滤（§5.5.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24961,7 +25249,7 @@
     },
     {
       "t": "term",
-      "id": "term-084",
+      "id": "term-086",
       "title": "SDW-MWF（语音失真加权多通道维纳滤波）",
       "sub": "Speech Distortion Weighted MWF（式(5-13)），引入权衡系数 μ_SDW>0 连续调节降噪深度与语音失真；R_nn 严格正定足以保证 μ→∞ 时权重归零，详见§5.5.1、E05-11与E16-08",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24970,7 +25258,7 @@
     },
     {
       "t": "term",
-      "id": "term-085",
+      "id": "term-087",
       "title": "相对传递函数（RTF）",
       "sub": "各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.3、§5.9）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24979,7 +25267,7 @@
     },
     {
       "t": "term",
-      "id": "term-086",
+      "id": "term-088",
       "title": "对角加载（diagonal loading）",
       "sub": "在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 R+ε I（与协方差同量纲），相对加载记为 R+α_dlσ̄²I，其中 α_dl 无量纲、σ̄²=tr(R)/M，整体缩放时条件数与权重不变（§5.3、§16.3.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24988,7 +25276,7 @@
     },
     {
       "t": "term",
-      "id": "term-087",
+      "id": "term-089",
       "title": "相干源（coherent sources）",
       "sub": "在同一频点上，多个声源信号互为确定性复常数倍（如直达声与强镜面反射），导致源协方差矩阵发生秩亏损，直接破坏标准 MUSIC 对信号子空间维数的满秩前提；满足均匀线阵几何与阵元数条件时可通过空间平滑恢复秩（§4.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24997,7 +25285,7 @@
     },
     {
       "t": "term",
-      "id": "term-088",
+      "id": "term-090",
       "title": "空间平滑（spatial smoothing）",
       "sub": "第 4 章将均匀线阵划分为若干重叠子阵并对子阵二阶协方差求平均，以牺牲有效孔径换取相干源去相关（矩阵元素量纲为观测幅度平方）；第 3 章差分协同阵空间平滑则对虚拟滞后信号再构造外积矩阵（元素量纲为观测幅度四次方），两者的输入统计量与物理假设不可混用（§4.6、§3.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25006,7 +25294,7 @@
     },
     {
       "t": "term",
-      "id": "term-089",
+      "id": "term-091",
       "title": "差分协同阵（difference coarray）",
       "sub": "把物理麦克风两两之间的相对距离差全都收集起来排成一排，就能在二阶相关统计域拼出一条比真实麦数更长的“虚拟阵列”，用来分辨更多声源。严格定义是由物理阵元坐标两两作差生成的全部有符号空间滞后集合；在声源互不相关、准平稳且各通道增益一致的假设下，可利用二阶互相关向量重排构造更高维的虚拟均匀线阵协方差，但不能把正负对称滞后跨…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25015,7 +25303,7 @@
     },
     {
       "t": "term",
-      "id": "term-090",
+      "id": "term-092",
       "title": "GEV 波束形成器",
       "sub": "直接最大化输出端目标与噪声广义瑞利商（即输出信噪比）的波束形成器，求解广义特征值问题得到主特征向量，常配合盲尺度后滤波（如 BAN）作为神经掩码后端（§5.9）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25024,7 +25312,7 @@
     },
     {
       "t": "term",
-      "id": "term-091",
+      "id": "term-093",
       "title": "BAN（盲解析归一化）",
       "sub": "接在 GEV 最大信噪比波束后的实标量后滤波因子，用于消去特征向量的任意缩放并盲恢复阵列均方根幅频增益；它只校正幅度而不校正逐频任意相位，跨频相位跳变仍会引起波形畸变（§5.9、图 68）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25033,7 +25321,7 @@
     },
     {
       "t": "term",
-      "id": "term-092",
+      "id": "term-094",
       "title": "GSS（导引源分离）",
       "sub": "会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。专题Ⅳ §15.5 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 m_c,ℓ^(tar)",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25042,7 +25330,7 @@
     },
     {
       "t": "term",
-      "id": "term-093",
+      "id": "term-095",
       "title": "WDO（W-不重叠正交性）",
       "sub": "两人同时讲话时，在细分的短时频谱网格上，大多数小格子几乎只被其中一人的声音占领，就像两幅画大多落在不同像素上，可以按格子贴标签分开。数学上假设多个语音源在短时傅里叶时频平面上的高能量支撑集几乎互不重叠，该条件严格强于内积正交，例如 [1,1] 与 [1,-1] 内积为零但坐标同时非零；强混响与密集叠讲会削弱该近似，详…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25051,7 +25339,7 @@
     },
     {
       "t": "term",
-      "id": "term-094",
+      "id": "term-096",
       "title": "FOA / HOA（一阶与高阶全景声 / Ambisonics）",
       "sub": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 W 与三个一阶正交偶极分量 X,Y,Z（ACN 序 [W,Y,Z,X]），高阶全景声（HOA）扩展至更高阶数 N_sh（共 (N_sh+1)² 通道，第 5、14 章简记为 N，扬声器数记 L）以提升空间分辨率（§5.8、专题Ⅲ §14.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25060,7 +25348,16 @@
     },
     {
       "t": "term",
-      "id": "term-095",
+      "id": "term-097",
+      "title": "Wigner-D 矩阵",
+      "sub": "描述三维刚体旋转 R∈ SO(3) 作用在球谐系数向量上的块对角酉/正交矩阵 D(α,β,γ)=blkdiag(D⁽⁰⁾,…,D^((N_sh)))，各阶 l 内部独立旋转而互不串扰，支撑高阶全景声实时头追渲染（§14.3、式(18-24)）",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "Wigner-D 矩阵 波束形成与阵列度量",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "term-098",
       "title": "DirAC（定向音频编码）",
       "sub": "把四周传来的声场按每个小频段拆成两笔账——有明确来向的直达声和四面八方涌来的弥散混响声，分别按方向和扩散度重放出来。具体做法是由 FOA 声压与质点振速估计瞬时有功声强、总声能密度、波达方向和扩散度 ψ∈[0,1]，分别合成直达成分与弥散环境成分（专题Ⅲ §14.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25069,7 +25366,7 @@
     },
     {
       "t": "term",
-      "id": "term-096",
+      "id": "term-099",
       "title": "BSM（双耳信号匹配）",
       "sub": "Binaural Signal Matching，直接用非规则可穿戴微阵列（如智能眼镜）的线性复权重逼近目标耳 HRTF 向量 Aᴴw_e≈ p_e*（专题Ⅲ §14.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25078,7 +25375,7 @@
     },
     {
       "t": "term",
-      "id": "term-097",
+      "id": "term-100",
       "title": "MagLS（幅度最小二乘）",
       "sub": "Magnitude Least-Squares，在可穿戴阵列高频空间相位缠绕导致普通线性拟合出现幅度凹坑时，放开绝对相位约束并通过交替相位投影优先保证各方向幅度响应平滑（专题Ⅲ §14.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25087,7 +25384,7 @@
     },
     {
       "t": "term",
-      "id": "term-098",
+      "id": "term-101",
       "title": "IC（双耳相干度）",
       "sub": "Interaural Coherence，衡量左右耳输出背景声场互相关的归一化模长；双耳 MVDR 易将背景压至 IC≈ 1 引发头中坍缩，可通过参考麦混合系数 β 恢复自然空间包围感（专题Ⅲ §14.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25096,7 +25393,7 @@
     },
     {
       "t": "term",
-      "id": "term-099",
+      "id": "term-102",
       "title": "声学距离气泡（Acoustic Distance Bubble）",
       "sub": "在夫琅禾费远场边界 r_F=2D²/λ 内利用球面波前曲率差异，对远场同向平面波施加零陷而保留近处目标的二阶空间差分滤波器；微孔径低频段需防范白噪声增益按 d⁴ 陡降（专题Ⅳ §15.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25105,7 +25402,7 @@
     },
     {
       "t": "term",
-      "id": "term-100",
+      "id": "term-103",
       "title": "CSM（互谱矩阵）",
       "sub": "Cross-Spectral Matrix，即声学成像中在固定频带对多通道复频谱快拍求外积平均得到的厄米矩阵 R̂；工程中常剥离主对角线（DR）以压制非相关风噪与自噪声，但对角剥离可能破坏矩阵半正定性（§12.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25114,7 +25411,7 @@
     },
     {
       "t": "term",
-      "id": "term-101",
+      "id": "term-104",
       "title": "PSF（点扩散函数）",
       "sub": "Point Spread Function，单位强度的孤立点源经过固定扫描波束后在全部候选格点上形成的空间功率响应矩阵 P_ij=| w_iᴴa_j|²，决定了常规波束脏图的主瓣展宽与旁瓣串扰结构（§12.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25123,7 +25420,7 @@
     },
     {
       "t": "term",
-      "id": "term-102",
+      "id": "term-105",
       "title": "DAMAS（声源映射反卷积方法）",
       "sub": "Deconvolution Approach for the Mapping of Acoustic Sources，通过非负高斯—赛德尔迭代求解线性非负系统 Pq≈ b（q≥0），从脏图 b 中剥离 PSF 旁瓣以估计不相关源均方强度分布（§12.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25132,7 +25429,7 @@
     },
     {
       "t": "term",
-      "id": "term-103",
+      "id": "term-106",
       "title": "CLEAN-SC（基于空间源相干性的洁净反卷积）",
       "sub": "从当前脏图主峰出发，直接利用实测 CSM 与主峰波束的实测空间相干结构迭代剥离主峰及其相干旁瓣，比依赖理想自由场 PSF 的方法更能容忍一定程度的流形误差，但仍受限于空间分辨率与相干双源抵消（§12.8）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25141,7 +25438,7 @@
     },
     {
       "t": "term",
-      "id": "term-104",
+      "id": "term-107",
       "title": "CMF（协方差矩阵拟合）",
       "sub": "Covariance Matrix Fitting，跳过脏图投影，直接最小化 ‖R̂-Adiag(q)Aᴴ‖_F² 反演非负声源功率 q≥0；借助 Khatri–Rao 字典等价写为 ‖vec(R̂)-(A*◇ A)q‖_2²（§12.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25150,7 +25447,7 @@
     },
     {
       "t": "term",
-      "id": "term-105",
+      "id": "term-108",
       "title": "NNLS（非负最小二乘）",
       "sub": "Non-Negative Least Squares，在约束 q≥0 下最小化二次误差 ‖Hq-y‖_2²；其最优解满足 KKT 互补松弛条件，保证反演声功率非负，是 DAMAS、CMF 与多类谱分解的核心凸优化子问题（§18.4.2、§12.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25159,7 +25456,7 @@
     },
     {
       "t": "term",
-      "id": "term-106",
+      "id": "term-109",
       "title": "到达时间差（Time Difference of Arrival，TDOA）",
       "sub": "本书定义为 τ_ij=t_i-t_j，即同一声波波前到达第 i 个与第 j 个麦克风的带符号时间差，是远场测角与近场双曲线定位的基础观测量（§2.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25168,7 +25465,7 @@
     },
     {
       "t": "term",
-      "id": "term-107",
+      "id": "term-110",
       "title": "DOA（波达方向）",
       "sub": "声源相对阵列参考系的入射角度（一维方位角或二维方位—俯仰角）。紧凑消费级阵列的两麦 TDOA 通常在几十至几百微秒量级；远场平面波假设下可结合阵元间距与声速将 TDOA 反解为入射角（§4.1、§4.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25177,7 +25474,7 @@
     },
     {
       "t": "term",
-      "id": "term-108",
+      "id": "term-111",
       "title": "IPD（通道间相位差）",
       "sub": "Inter-channel Phase Difference，两麦克风在同一时频格点复谱的相位角之差 ∠(X_i X_j*)，常以正余弦特征（cos IPD, sin IPD）输入神经分离、多通道 TS-VAD 或 VarArray 前端以避免相位卷绕跳变（§4.2、§8.6、§15.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25186,7 +25483,7 @@
     },
     {
       "t": "term",
-      "id": "term-109",
+      "id": "term-112",
       "title": "ITD（双耳时间差）",
       "sub": "Interaural Time Difference，本书定义为左耳到达时间减右耳到达时间（t_L-t_R，右侧声源为正）；低频细结构相位主要提供 ITD，高频调幅包络也可提供包络 ITD（第 1 章 §1.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25195,7 +25492,7 @@
     },
     {
       "t": "term",
-      "id": "term-110",
+      "id": "term-113",
       "title": "ILD（双耳声级差）",
       "sub": "Interaural Level Difference，本书定义为右耳声级减左耳声级（L_R-L_L，右侧声源为正）；主要由高频头影衍射产生，近场低频声源也会因距离平方反比呈现显著 ILD（第 1 章 §1.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25204,7 +25501,7 @@
     },
     {
       "t": "term",
-      "id": "term-111",
+      "id": "term-114",
       "title": "HRTF（头相关传递函数）",
       "sub": "头部、耳廓与躯干对不同空间方向入射声波产生的频域滤波响应；耳廓造成的方向性谱陷是人类判断俯仰角与消解前后镜像模糊的关键声学线索之一（见第 1 章头相关传递函数小节）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25213,7 +25510,7 @@
     },
     {
       "t": "term",
-      "id": "term-112",
+      "id": "term-115",
       "title": "鸡尾酒会效应",
       "sub": "人类听觉系统在多人交谈与强背景噪声环境中将注意力聚焦于单一说话人的感知能力；对应的阵列信号处理任务涵盖定向波束形成、盲源分离与目标说话人提取（第 1 章、§8.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25222,7 +25519,7 @@
     },
     {
       "t": "term",
-      "id": "term-113",
+      "id": "term-116",
       "title": "GCC-PHAT",
       "sub": "采用相位变换加权的广义互相关时延估计：先将非零互功率谱逐频点除以其模值，再做逆傅里叶变换并在物理可行的最大时差范围内搜索主峰。强混响反射、低信噪比、强周期谐波或零互谱频点都可能引起多峰竞争与偏峰（§4.2、E16-12）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25231,7 +25528,7 @@
     },
     {
       "t": "term",
-      "id": "term-114",
+      "id": "term-117",
       "title": "SRP-PHAT（可控响应功率）",
       "sub": "在候选方向或三维空间网格上遍历累积所有麦克风对的 GCC-PHAT 值，寻找全局能量极值点的稳健定位基线方法（§4.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25240,7 +25537,7 @@
     },
     {
       "t": "term",
-      "id": "term-115",
+      "id": "term-118",
       "title": "Capon（最小方差空间谱）",
       "sub": "逐候选方向计算自适应最小方差输出功率 1/(aᴴR̂⁻¹a) 的高分辨空间谱估计方法，无需预先指定声源个数，但要求协方差可逆或施加对角加载（§4.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25249,7 +25546,7 @@
     },
     {
       "t": "term",
-      "id": "term-116",
+      "id": "term-119",
       "title": "MUSIC（多重信号分类）",
       "sub": "Multiple Signal Classification，利用目标导向矢量与噪声子空间正交性构造伪谱尖峰的超分辨定位算法；要求已知声源数 K<M、源协方差满秩（相干源须先空间平滑）且流形准确（§4.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25258,7 +25555,7 @@
     },
     {
       "t": "term",
-      "id": "term-117",
+      "id": "term-120",
       "title": "ESPRIT（基于旋转不变性的参数估计）",
       "sub": "Estimation of Signal Parameters via Rotational Invariance Techniques，利用平移不变双子阵信号子空间之间的旋转算子 Ψ 直接代数求特征值出角，无需密集网格搜索，但强依赖阵列平移不变几何（§4.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25267,7 +25564,7 @@
     },
     {
       "t": "term",
-      "id": "term-118",
+      "id": "term-121",
       "title": "SELD（声事件定位与检测）",
       "sub": "Sound Event Localization and Detection，联合输出空间中活跃声事件的类别标签与三维方向/距离的多任务感知框架（DCASE 基准主任务，§17.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25276,7 +25573,7 @@
     },
     {
       "t": "term",
-      "id": "term-119",
+      "id": "term-122",
       "title": "ACCDOA（活动耦合笛卡尔方向向量）",
       "sub": "Activity-Coupled Cartesian DOA，将某类声事件的发声活动概率编码为三维单位方向向量的模长，把 SELD 分类检测与方向回归统一到单一输出分支（§4.7、§17.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25285,7 +25582,7 @@
     },
     {
       "t": "term",
-      "id": "term-120",
+      "id": "term-123",
       "title": "GDOP（几何精度因子）",
       "sub": "刻画空间几何布局对测时误差放大倍数的指标。阵列有效孔径偏小、基线近似共线或声源处于端射低灵敏度区时，微小的 TDOA 抖动会被显著放大为较大的坐标或角度误差（§4.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25294,7 +25591,7 @@
     },
     {
       "t": "term",
-      "id": "term-121",
+      "id": "term-124",
       "title": "VAD（语音活动检测）",
       "sub": "逐帧判别当前信号中是否存在人声活动，常用于门控 DOA 输出以及决定何时更新噪声或目标协方差矩阵",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25303,7 +25600,7 @@
     },
     {
       "t": "term",
-      "id": "term-122",
+      "id": "term-125",
       "title": "时频掩码（Time-Frequency Mask）",
       "sub": "定义在 STFT 时频网格上的归属度或增益系数。既可以取 [0,1] 区间内的实值权重去加权累加目标与噪声外积协方差，也可以直接逐格点乘在频谱上做时频滤波（复数掩码还能同时修正频谱相位）；工程实现须明确取值范围与作用对象（§5.9、§8.1、§8.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25312,7 +25609,7 @@
     },
     {
       "t": "term",
-      "id": "term-123",
+      "id": "term-126",
       "title": "新息（innovation）",
       "sub": "卡尔曼滤波在时刻 t 实际接收到的观测量减去由一步预测状态推算出的预测观测量所得的残差 ν_t，代表新观测带来的增量信息，乘以卡尔曼增益后修正状态估计（§9.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25321,7 +25618,7 @@
     },
     {
       "t": "term",
-      "id": "term-124",
+      "id": "term-127",
       "title": "EKF（扩展卡尔曼滤波）",
       "sub": "Extended Kalman Filter，在当前状态估计点用一阶雅可比矩阵对非线性状态转移或观测方程做局部泰勒线性化，强非线性下易引入截断偏差（§9.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25330,7 +25627,7 @@
     },
     {
       "t": "term",
-      "id": "term-125",
+      "id": "term-128",
       "title": "UKF（无迹卡尔曼滤波）",
       "sub": "Unscented Kalman Filter，通过确定性采样的 Sigma 点直接穿过非线性函数传递均值与协方差，通常比 EKF 降低截断误差，但仍需维护协方差正定性（§9.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25339,7 +25636,7 @@
     },
     {
       "t": "term",
-      "id": "term-126",
+      "id": "term-129",
       "title": "JPDA（联合概率数据关联）",
       "sub": "Joint Probabilistic Data Association，在多目标追踪中按合法观测—航迹配对的边缘后验概率软加权更新各条航迹，适合固定数目邻近目标抗杂波（§9.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25348,7 +25645,7 @@
     },
     {
       "t": "term",
-      "id": "term-127",
+      "id": "term-130",
       "title": "MHT（多假设跟踪）",
       "sub": "Multiple Hypothesis Tracking，跨多帧维护并剪枝观测关联假设树，延迟硬判决以利用后续帧信息解决航迹交叉与虚警歧义（§9.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25357,7 +25654,7 @@
     },
     {
       "t": "term",
-      "id": "term-128",
+      "id": "term-131",
       "title": "LMB（标签多伯努利滤波）",
       "sub": "给房间里每位候选说话人都配一张带编号的“身份档案卡”，每帧同步更新他此刻还在不在场以及大概在哪个方向，免去事后再费力连线拼轨迹。在随机有限集框架内，它直接为每个目标维护带身份标签的存在概率与空间密度，原生输出连续航迹身份（§9.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25366,7 +25663,7 @@
     },
     {
       "t": "term",
-      "id": "term-129",
+      "id": "term-132",
       "title": "TBD（检测前追踪）",
       "sub": "Track-Before-Detect，跳过高门限硬检测，直接利用连续空间谱或似然面在低信噪比下跨帧累积微弱声源航迹（§9.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25375,7 +25672,7 @@
     },
     {
       "t": "term",
-      "id": "term-130",
+      "id": "term-133",
       "title": "锥面模糊（cone of confusion）",
       "sub": "一维均匀线阵只能感知波传播向量在阵列轴上的投影余弦，同一组时延对应绕阵列轴旋转一周的圆锥面；二维平面阵的上下半空间对称性则表现为关于阵列平面的法向镜像歧义，两类几何模糊机制不同（§3.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25384,7 +25681,7 @@
     },
     {
       "t": "term",
-      "id": "term-131",
+      "id": "term-134",
       "title": "重采样（粒子滤波）",
       "sub": "当有效粒子数 N_eff 过低、少数粒子垄断权重时，按归一化权重分布有放回地随机抽取新粒子集并将权重重置为 1/N_p；高权重粒子被多次复制的概率更大，但这是随机抽样而非硬阈值截断（§9.2.3）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25393,7 +25690,7 @@
     },
     {
       "t": "term",
-      "id": "term-132",
+      "id": "term-135",
       "title": "PHD（概率假设密度）滤波",
       "sub": "说话人数随时增减时不再给每个人硬编序号，而是在空间里画一张随时间更新的“人群热力图”，哪块区域画得越浓、面积积分越大，就说明里面期望藏着几位说话人。严格来说，它在随机有限集（RFS）框架下直接递推多目标点过程的一阶矩强度函数 D(x)，在任意空间区域上的积分等于该区域内期望存在的目标个数；工程上常从强度峰值或高斯混合…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25402,7 +25699,7 @@
     },
     {
       "t": "term",
-      "id": "term-133",
+      "id": "term-136",
       "title": "OSPA（最优子模式分配距离）",
       "sub": "多目标追踪的综合扣分尺，既扣“定位角度偏了多少度”，又扣“漏跟一人或多报假人”的人数账，一张成绩单同时看准不准和全不全。其严格定义是统一衡量多目标定位偏差与目标基数（漏检或虚警人数）错误的综合度量指标（§9.3.3、§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25411,7 +25708,7 @@
     },
     {
       "t": "term",
-      "id": "term-134",
+      "id": "term-137",
       "title": "AEC（声学回声消除）",
       "sub": "以设备端已知的扬声器播放参考信号 x[n] 为输入，通过自适应滤波器在线辨识扬声器到麦克风的声学回声路径并从拾音信号 d[n] 中减去估计回声 ŷ[n]（§6.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25420,7 +25717,7 @@
     },
     {
       "t": "term",
-      "id": "term-135",
+      "id": "term-138",
       "title": "DTD（双讲检测）",
       "sub": "实时判别远端扬声器播放与近端说话人发声是否同时发生，用于在双讲期间冻结或收紧线性自适应滤波器的更新步长，防止近端语音冲毁已收敛的回声滤波器权重（§6.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25429,7 +25726,7 @@
     },
     {
       "t": "term",
-      "id": "term-136",
+      "id": "term-139",
       "title": "ERLE（回声返回损失增强）",
       "sub": "同一评估窗口内线性或整链处理前后的纯回声功率衰减分贝数；实录测试通常在远端单讲静音近端段统计。双讲期间若无法分离纯回声与近端语音真值，不要把混合输入与混合残差的总功率比误报为 ERLE（§6.9）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25438,7 +25735,7 @@
     },
     {
       "t": "term",
-      "id": "term-137",
+      "id": "term-140",
       "title": "WPE（加权预测误差去混响）",
       "sub": "在 STFT 域跳过早期反射保护延迟 Δ，用过去多帧观测线性预测并减去晚期混响拖尾，同时交替更新目标早期语音的时变方差 σ²_k,ℓ（§7.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25447,7 +25744,7 @@
     },
     {
       "t": "term",
-      "id": "term-138",
+      "id": "term-141",
       "title": "SI-SDR（尺度不变信号失真比）",
       "sub": "Scale-Invariant Signal-to-Distortion Ratio，将估计信号向目标干声做标量正交投影后计算信号与残差能量分贝比，消除了全局幅值缩放的影响，但对时间偏移和线性滤波敏感（§8.5、§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25456,7 +25753,7 @@
     },
     {
       "t": "term",
-      "id": "term-139",
+      "id": "term-142",
       "title": "STOI（短时客观可懂度）",
       "sub": "Short-Time Objective Intelligibility，在约 384 ms 短时窗口内比较干净与增强语音倍频带包络相关性，输出 [0,1] 区间可懂度代理分（§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25465,7 +25762,7 @@
     },
     {
       "t": "term",
-      "id": "term-140",
+      "id": "term-143",
       "title": "PESQ（感知语音质量客观评估）",
       "sub": "Perceptual Evaluation of Speech Quality，ITU-T P.862 侵入式信号级听感质量预测模型（现行替代标准为 P.863 / POLQA），属于客观代理模型而非真人主观打分（§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25474,7 +25771,7 @@
     },
     {
       "t": "term",
-      "id": "term-141",
+      "id": "term-144",
       "title": "WER（词错误率）",
       "sub": "Word Error Rate，语音识别输出相对参考转写的替换、删除与插入词数之和除以参考总词数，是远场语音前端面向识别任务的端到端核心指标（§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25483,7 +25780,7 @@
     },
     {
       "t": "term",
-      "id": "term-142",
+      "id": "term-145",
       "title": "cpWER（拼接最小排列词错率）",
       "sub": "Concatenated Minimum-Permutation WER，将每位说话人的全部话段拼接成单流，遍历说话人排列取最小 WER，兼顾识别准确度与跨句身份归属（§10.5、§15.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25492,7 +25789,7 @@
     },
     {
       "t": "term",
-      "id": "term-143",
+      "id": "term-146",
       "title": "tcpWER（时间约束最小排列词错率）",
       "sub": "Time-Constrained Minimum-Permutation WER，在 cpWER 基础上叠加时间戳重叠容差窗口约束，防止跨长时段错位拼词，为 CHiME-8 核心评测口径（§10.5、§15.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25501,7 +25798,7 @@
     },
     {
       "t": "term",
-      "id": "term-144",
+      "id": "term-147",
       "title": "ORC-WER（最优参考组合词错率）",
       "sub": "Optimal Reference Combination WER，在已知参考话段前提下寻找各话段分配到输出流的最优组合，用于独立评估纯内容分离质量而不惩罚跨句串轨（§11.2、§15.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25510,7 +25807,7 @@
     },
     {
       "t": "term",
-      "id": "term-145",
+      "id": "term-148",
       "title": "sa-WER（说话人归属词错率）",
       "sub": "Speaker-Attributed WER，直接按已知参考说话人身份逐人对齐转写并计分，适用于已绑定说话人注册身份的目标提取系统（§15.7）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25519,7 +25816,7 @@
     },
     {
       "t": "term",
-      "id": "term-146",
+      "id": "term-149",
       "title": "SDR / SIR / SAR（BSS Eval 分解指标）",
       "sub": "BSS Eval 工具包的信号失真比、信号干扰比与信号伪影比三项分解；原始 bss_eval_sources 允许对真值参考做短 FIR 滤波对齐，汇报时应注明软件版本并与尺度不变的 SI-SDR 区分（§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25528,7 +25825,7 @@
     },
     {
       "t": "term",
-      "id": "term-147",
+      "id": "term-150",
       "title": "SRO（采样率偏移）",
       "sub": "Sampling Rate Offset，跨独立晶振设备间的实际采样率相对偏差 ρ_sro=(f_d-f_s)/f_s（常以 ppm 计，规范 N6），会随时间引起线性增长的时延漂移与频域相位旋转，破坏跨设备互谱相干性与波束零陷，须通过硬件主时钟同步或连续分数延迟重采样消除（§10.2、§13.15）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25537,7 +25834,7 @@
     },
     {
       "t": "term",
-      "id": "term-148",
+      "id": "term-151",
       "title": "PGA（可编程增益放大器）",
       "sub": "Programmable Gain Amplifier，位于模拟麦克风输出与模数转换器（ADC）之间的前置增益级，用于将毫伏级微弱声电信号抬升至 ADC 有效动态范围；增益过高会导致 ADC 满幅削波（产生不可逆奇次谐波），多麦阵列各通道 PGA 增益须严格锁定同步以防破坏幅相标定（§10.2、附录 B §17.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25546,7 +25843,7 @@
     },
     {
       "t": "term",
-      "id": "term-149",
+      "id": "term-152",
       "title": "xrun（音频缓冲区欠载 / 溢出）",
       "sub": "实时音频驱动中的缓冲区断流事件，统称采集溢出（overrun，应用层取数过慢导致新 DMA 帧覆写旧数据）与播放欠载（underrun，送数过慢导致 DAC 断流插零）；任一侧发生 xrun 都会引起参考与采集相对时延跳变一个块长，诱发 AEC 骤然失锁与多麦爆音（§10.2.1、附录 B §17.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25555,7 +25852,7 @@
     },
     {
       "t": "term",
-      "id": "term-150",
+      "id": "term-153",
       "title": "AGC（自动增益控制）",
       "sub": "Automatic Gain Control，根据语音活动段电平动态调节输出增益以稳定响度并防止数字削波；须配置静音段防抬噪门限与峰值限幅保护，避免把未锁定的时变 AGC 插在依赖线性时不变假设的 AEC 或波束形成之前（§10.1、§10.3.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25564,7 +25861,7 @@
     },
     {
       "t": "term",
-      "id": "term-151",
+      "id": "term-154",
       "title": "Q1.15（16 位有符号定点格式）",
       "sub": "嵌入式音频 DSP 常用的 16 位有符号定点表示：含 1 位符号位与 15 位二进制小数位，以整数 X∈[-32768,32767] 表示实数 x=X/2¹⁵∈[-1, 1-2⁻¹⁵]。单次乘积带 30 位小数，需宽位累加后舍入饱和，强弱并存时还须防范平方下溢（§10.4.1、E10-05）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25573,7 +25870,7 @@
     },
     {
       "t": "term",
-      "id": "term-152",
+      "id": "term-155",
       "title": "MEMS 麦克风",
       "sub": "采用微机电系统（Micro-Electro-Mechanical Systems）硅振膜工艺封装的微型驻极或电容麦克风，具有体积小、回流焊一致性高等特点，广泛用于消费电子与车载麦克风阵列",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25582,7 +25879,7 @@
     },
     {
       "t": "term",
-      "id": "term-153",
+      "id": "term-156",
       "title": "PDM（脉冲密度调制）",
       "sub": "Pulse Density Modulation，以高过采样率（常为 1～3.072 MHz）单比特流编码声压的数字麦克风接口，经片上 CIC 与半带抽取滤成多比特 PCM；单数据线可通过双沿复用两支麦（§10.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25591,7 +25888,7 @@
     },
     {
       "t": "term",
-      "id": "term-154",
+      "id": "term-157",
       "title": "I2S（集成电路内置音频总线）",
       "sub": "Inter-IC Sound，由位时钟、帧左右时钟与数据线组成的两声道同步串行 PCM 音频接口，多麦阵列常扩展为多数据线或升级至 TDM 总线（§10.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25600,7 +25897,7 @@
     },
     {
       "t": "term",
-      "id": "term-155",
+      "id": "term-158",
       "title": "TDM（时分复用音频总线）",
       "sub": "Time-Division Multiplexing，在单帧同步周期内按时隙串行复用多路（如 4/8/16 路）PCM 麦克风通道的数字总线，须确保全阵列锁定于同一主时钟域（§10.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25609,7 +25906,7 @@
     },
     {
       "t": "term",
-      "id": "term-156",
+      "id": "term-159",
       "title": "dBA",
       "sub": "经过 IEC 标准 A 计权滤波器（模拟人耳对低频不敏感的等响特性）加权后的声压级读数，查阅底噪手册时不可与线性未计权的 dB SPL 直接混比",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25618,7 +25915,7 @@
     },
     {
       "t": "term",
-      "id": "term-157",
+      "id": "term-160",
       "title": "AOP（声学过载点）",
       "sub": "在芯片手册规定的供电电压与测试频率（常为 1 kHz）下，麦克风输出总谐波失真（THD）达到指定阈值（如 10%）时的最大输入声压级（§10.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25627,7 +25924,7 @@
     },
     {
       "t": "term",
-      "id": "term-158",
+      "id": "term-161",
       "title": "孔径（aperture）",
       "sub": "阵列几何外轮廓的最大物理跨度 D。常规波束形成的主瓣宽度与 λ/D 成正比（具体比例系数随阵型、转向角与窗权变化），但它并不能单独决定子空间或非线性算法的最终测角精度（§3.1、§2.6）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25636,7 +25933,7 @@
     },
     {
       "t": "term",
-      "id": "term-159",
+      "id": "term-162",
       "title": "阵列流形（array manifold）",
       "sub": "固定频率下遍历全部候选空间方向（或位置）所构成的导向矢量集合，代表阵列的完整空间复响应特征；理想几何流形见 §2.3，带壳体衍射的消声室实测标定流形见 §3.4 与 §10.2",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25645,7 +25942,7 @@
     },
     {
       "t": "term",
-      "id": "term-160",
+      "id": "term-163",
       "title": "AFE（音频前端）",
       "sub": "Audio Front End，部署在硬件麦克风采集与后端语音识别、通话编码或声学事件检测之间的信号处理流水线，典型链路串联 AEC、WPE 去混响、波束形成、后置降噪与自动增益控制（§10.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25654,7 +25951,7 @@
     },
     {
       "t": "term",
-      "id": "term-161",
+      "id": "term-164",
       "title": "双讲（double-talk）",
       "sub": "远端播放声与近端人声同时进入麦克风的工作状态。此时残差 e[n] 中混有强近端语音，不再纯粹反映回声路径拟合误差，若不加控制地全速更新自适应滤波器会导致权重发散并损伤近端音质（§6.4）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25663,7 +25960,7 @@
     },
     {
       "t": "term",
-      "id": "term-162",
+      "id": "term-165",
       "title": "MOS（平均意见分）",
       "sub": "Mean Opinion Score，按国际标准（如 ITU-T P.800 / P.808）组织受试者试听并在规定量表上打分所得的算术平均主观音质评价；无参考神经网络 MOS 预测器仅在其训练分布内提供近似参考（§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25672,7 +25969,25 @@
     },
     {
       "t": "term",
-      "id": "term-163",
+      "id": "term-166",
+      "title": "DNSMOS（无参考神经语音质量代理分）",
+      "sub": "基于深度神经网络训练的无参考语音质量、背景抑噪与整体听感评分代理（如 ITU-T P.835 分项）；不验证语音内容忠实度，生成式前端出现音素幻觉时可能呈现高 DNSMOS 与高 ASR WER 并存（§10.5）",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "无参考神经语音质量代理分 DNSMOS 系统与硬件",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "term-167",
+      "title": "OA（观测加回保真地板 η_oa）",
+      "sub": "Observation Addition，在线性增强或门控后端按比例 η_oa（亦记 γ_oa）混回少量原始或线性残差信号，避免过激门控与神经降噪削伤全双工语音大模型 Codec 依赖的词首清辅音与副语言细节（§6.5.2）",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "观测加回保真地板 OA 系统与硬件",
+      "ch": "第 16 章 · 附录 A：符号术语数学"
+    },
+    {
+      "t": "term",
+      "id": "term-168",
       "title": "CHiME",
       "sub": "远场多通道语音识别、分离与增强领域的代表性国际公开评测挑战赛系列，各届次的任务设定、阵列配置与官方基线详见附录 B §17.2",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25681,7 +25996,7 @@
     },
     {
       "t": "term",
-      "id": "term-164",
+      "id": "term-169",
       "title": "KWS（关键词唤醒）",
       "sub": "Keyword Spotting，实时监听预定义唤醒词的轻量级识别模块；低功耗待机态与设备外放播放态下的音频取点位置、算力功耗预算及误唤醒验收策略见§10.3.3、§10.4.2、§10.7",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25690,7 +26005,7 @@
     },
     {
       "t": "term",
-      "id": "term-165",
+      "id": "term-170",
       "title": "BOM（物料清单）",
       "sub": "Bill of Materials，量产硬件所需的全部元器件型号与用量清单；BOM 成本需按目标量产阶梯采购价核算，外壳开模、产线声学校准工时与软件授权费需另列计入总工程成本（§11.1）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25699,7 +26014,7 @@
     },
     {
       "t": "term",
-      "id": "term-166",
+      "id": "term-171",
       "title": "HATS（人工头与躯干模拟器）",
       "sub": "Head and Torso Simulator，具备标准声学阻抗耳模拟器、耳廓与躯干衍射结构的电声测量假人；内置测量传声器安装于耳模拟器规定的参考平面以等效鼓膜参考点声压，结构规范与耳模拟器耦合要求分别见 ITU-T P.58（03/2023，§§3.1.3～3.1.5、9.2） 与 ITU-T P.57（06/2…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25708,7 +26023,7 @@
     },
     {
       "t": "term",
-      "id": "term-167",
+      "id": "term-172",
       "title": "NLP / RES（非线性残余抑制）",
       "sub": "Non-Linear Processing / Residual Echo Suppression，串联在 AEC 线性自适应滤波器之后的频域增益或神经掩码抑制模块，用于压低微型扬声器谐波失真、机壳振动及路径突变留下的残余回声；抑制深度与双讲保真度的工作点折中见§6.5，系统级架构见§6.8（注意 NLP 与自然语言…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25717,7 +26032,7 @@
     },
     {
       "t": "term",
-      "id": "term-168",
+      "id": "term-173",
       "title": "PBFDAF",
       "sub": "分区块频域自适应滤波：将长回声脉冲响应切分为若干等长短块，结合重叠保留法（OLSave）用 FFT 高效完成块卷积与梯度计算，在低块延迟下兼顾长混响回声尾覆盖与实时算力开销（§6.2）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25726,7 +26041,7 @@
     },
     {
       "t": "term",
-      "id": "term-169",
+      "id": "term-174",
       "title": "IPNLMS",
       "sub": "改进比例归一化最小均方算法：按当前滤波器各抽头幅值大小按比例分配更新步长，加速稀疏回声路径收敛。原文献常用 α 记比例混合因子，本书第 6 章改记为 κ∈[-1,1]：取 κ=-1 且匹配 ε_nlms=Lδ_IPNLMS 时退化为标准 NLMS，取 κ=1 为纯比例端点（全零初值会停滞），取 κ=0 则均衡兼顾均匀…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25735,7 +26050,7 @@
     },
     {
       "t": "term",
-      "id": "term-170",
+      "id": "term-175",
       "title": "CNG（舒适噪声生成）",
       "sub": "Comfort Noise Generation，当后置降噪或 AEC 非线性抑制将静音段压至极低电平时，人为注入频谱包络匹配的低电平平稳底噪，消除通道开闭切换带来的“忽断忽通”突兀听感（§6.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25744,7 +26059,7 @@
     },
     {
       "t": "term",
-      "id": "term-171",
+      "id": "term-176",
       "title": "pAEC（个性化回声消除）",
       "sub": "结合注册用户的声纹嵌入向量，在消除远端回声的同时压制房间内非目标旁人干扰的联合神经前端；声纹注册与本地隐私合规要求见§6.5",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25753,7 +26068,7 @@
     },
     {
       "t": "term",
-      "id": "term-172",
+      "id": "term-177",
       "title": "barge-in（语音打断）",
       "sub": "智能音箱或车载主机正在大音量播报语音合成（TTS）或音乐时，近端用户直接开口说出唤醒词或指令的交互工况；要求 AEC 在高回声电平下完整保留近端语音起始音节供 VAD 与 KWS 检出（§6.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25762,7 +26077,7 @@
     },
     {
       "t": "term",
-      "id": "term-173",
+      "id": "term-178",
       "title": "TCLw（加权终端耦合损耗）",
       "sub": "衡量免提通信终端扬声器至麦克风全链路回声衰减能力的核心认证指标；具体合格门限、测试激励信号与收敛预热时长须严格对照目标市场适用的通信标准条款（§6.9）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25771,7 +26086,7 @@
     },
     {
       "t": "term",
-      "id": "term-174",
+      "id": "term-179",
       "title": "OE（耳道闭塞效应）",
       "sub": "Occlusion Effect，封闭耳道使佩戴者骨导自语音在耳内低频显著增强而免疫外部湍流风噪，可借助耳内麦与外麦跨模态融合提取清晰自语音（专题Ⅲ §14.9）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25780,7 +26095,7 @@
     },
     {
       "t": "term",
-      "id": "term-175",
+      "id": "term-180",
       "title": "主动通透（Hear-Through）",
       "sub": "将耳机外麦拾取的环境声实时均衡并重放至耳道内，使佩戴者保持环境感知；端到端处理延迟须压至百微秒级，以免与被动漏声叠加产生语音频带梳状滤波（专题Ⅲ §14.10）",
       "url": "16_appendix-symbols-math.html#sec-16-2",

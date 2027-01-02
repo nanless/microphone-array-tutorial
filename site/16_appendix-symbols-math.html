@@ -3,7 +3,7 @@
 <meta name="description" content="第 16 章 · 附录 A：符号术语数学：本附录与第 0 章、附录 B和附录 C分工协同：第 0 章（关卡 1A～2）与附录 C（关卡 3）提供系统数学推导与急救卡；本附录作为全书唯一的全局符号宪章（N1–N10）、代码张量维序表、中英术…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 16 章 · 附录 A：符号术语数学 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="d259d2224fb3"><style>
+<meta name="source-digest" content="9815c3756b28"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -540,6 +540,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td><code>(F, C, C)</code></td>
 <td>样本协方差、MVDR、MUSIC 与声学成像 CSM</td>
 </tr>
+<tr>
+<td>深度前端批量多通道谱 $\mathcal X$</td>
+<td>（批量 $B$，通道 $C$，帧 $T$，频点 $F$）</td>
+<td><code>[B, C, T, F]</code>（实虚展开 <code>[B, 2C, T, F]</code>）</td>
+<td>现代神经空谱、流式 Mamba 与可微混合波束的批量四维约定；跨框架转换时须显式声明通道物理顺序、参考麦 <code>ref_mic</code> 与实虚拼接轴</td>
+</tr>
 </tbody>
 </table></div>
 <p>实信号的<strong>单边谱</strong>取 $0\leq k\leq\lfloor N/2\rfloor$，对应非负物理频率 $f_k=kf_s/N$（Hz）。若保存完整的 $N$ 点 DFT，后半段索引对应负频率：偶数 $N$ 下的 $k>N/2$ 或奇数 $N$ 下的 $k>(N-1)/2$ 应换算为 $(k-N)f_s/N$。偶数 $N$ 的奈奎斯特格点 $k=N/2$ 对实信号自共轭，单边谱中常记为 $+f_s/2$；不要把完整 DFT 末尾格点误读成接近 $+f_s$ 的新高频分量，逐格复算见 <a href="#e16-06">E16-06</a>。</p>
@@ -550,7 +556,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 (k-N)f_s/N,&\lceil N/2\rceil\leq k\lt N.
 \end{cases}\tag{16-1}$$</p>
 <p>偶数 $N$ 的奈奎斯特格点在式(16-1)双边约定下记为 $-f_s/2$，而在实信号单边谱中记为 $+f_s/2$。由于 $e^{-\mathrm{j}\pi n}=e^{+\mathrm{j}\pi n}=(-1)^n$ 在所有整数采样时刻 $n$ 取值相同，两者指代同一个离散频点，而非两次独立观测。具体下标映射见 <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.fftfreq.html">NumPy <code>fftfreq</code> 文档</a>与 <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html"><code>rfftfreq</code> 文档</a>（NumPy 2.5，2026-09-28 核实）。</p>
-<p>下表按六个高频知识场景分组列出全书符号，并标注常见代码数组维度（shape）与跨章易混提示，便于检索对照。</p>
+<p>下表按七个高频知识场景分组列出全书符号，并标注常见代码数组维度（shape）与跨章易混提示，便于检索对照。</p>
 <p><strong>（一）声学传播、几何与坐标系</strong></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（符号 / 含义、常见代码 shape 与易混提示）" aria-description="可横向滚动"><table>
 <thead>
@@ -937,6 +943,41 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 </tbody>
 </table></div>
+<p><strong>（七）现代神经、生成与全双工大模型前端</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（符号 / 含义、常见代码 shape 与易混提示）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">符号</th>
+<th scope="col">含义、常见代码 shape 与易混提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\tau\in[0,1]$，$\vec v_\theta(\vec x_\tau,\tau\mid\vec y)$</td>
+<td>扩散与条件流匹配（OT-CFM）的连续生成时间轴 $\tau\in[0,1]$ 与条件速度场网络输出（与待生成特征同形），推动样本从先验 $\vec x_0$ 沿 $\mathrm d\vec x_\tau/\mathrm d\tau=\vec v_\theta$ 演化至干净语音 $\vec x_1$；注意与到达时间差 $\tau_{ij}$ 按上下文区分（<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>、<a href="08_speech-separation.html#sec-8-6">§8.6</a>、式(18-23)）</td>
+</tr>
+<tr>
+<td>$\Delta_\ell$，$\mathbf h_\ell$（Mamba SSM）</td>
+<td>选择性状态空间模型（Mamba SSM）在第 $\ell$ 帧的输入依赖离散化步长 $\Delta_\ell>0$ 与固定维度递归隐态 $\mathbf h_\ell$（shape <code>(B, D_model, D_state)</code>），实现每帧 $O(1)$ 流式缓存更新；带下标 $\ell$ 以区别于 WPE 保护延迟帧数 $\Delta$（<a href="05_beamforming.html#sec-5-9">§5.9</a>、<a href="06_aec.html#sec-6-5-2">§6.5.2</a>）</td>
+</tr>
+<tr>
+<td>$\eta_{\mathrm{oa}}$（观测加回保真地板）</td>
+<td>全双工语音大模型前端防毁神经音频 Codec 的观测加回（OA）保真地板（第 6 章 §6.5.2 局部亦记 $\gamma_{\mathrm{oa}}$，典型范围 <code>0.10～0.20</code>），按 $\hat S_{\mathrm{oa}}=(1-\eta_{\mathrm{oa}})\hat S_{\mathrm{enh}}+\eta_{\mathrm{oa}}E$ 或门控下限混回线性残差，保护词首清辅音与副语言线索（<a href="06_aec.html#sec-6-5-2">§6.5.2</a>）</td>
+</tr>
+<tr>
+<td>$\vec e_s$（声纹 / 条件目标嵌入）</td>
+<td>单位球面归一化的目标说话人声纹或条件线索嵌入向量（shape <code>(D_emb,)</code>，$\|\vec e_s\|_2=1$），在个性化 AEC 与目标提取中亦记 $\vec e_{\mathrm{enroll}}$ 或 $\vec e$，驱动 FiLM 调制与余弦门控（<a href="06_aec.html#sec-6-5-3">§6.5.3</a>、<a href="15_target-extraction-diarization.html#sec-15-2">§15.2</a>）</td>
+</tr>
+<tr>
+<td><code>[B, C, T, F]</code> 与音频通道序声明</td>
+<td>多通道神经前端的标准四维批量张量顺序（批量 $B\times$ 通道 $C\times$ 帧 $T\times$ 频点 $F$；实数后端常拆为 <code>[B, 2C, T, F]</code>）；接口契约须显式声明物理通道编号顺序、参考通道 <code>ref_mic</code> 及与 NumPy 单句 <code>(C, F, T)</code> 之间的转置映射（<a href="05_beamforming.html#sec-5-9">§5.9</a>、<a href="10_engineering-practice.html#sec-10-4">§10.4</a>）</td>
+</tr>
+<tr>
+<td>$\mathbf D(\alpha,\beta,\gamma)$，$\mathbf D^{(l)}$，$d_{m',m}^{(l)}(\beta)$</td>
+<td>$\mathrm{SO}(3)$ 球谐域旋转的块对角 Wigner-D 矩阵 $\operatorname{blkdiag}(\mathbf D^{(0)},\ldots,\mathbf D^{(N_{\mathrm{sh}})})$ 与实正交 Wigner 小 $d$ 矩阵（第 $l$ 阶块尺寸 $(2l+1)\times(2l+1)$，不跨阶串扰），用于高阶全景声实时头部追踪旋转（<a href="14_spatial-wearable-arrays.html#sec-14-3">§14.3</a>、式(18-24)）</td>
+</tr>
+</tbody>
+</table></div>
 <p>表中残余相位 $\psi$ 的“残余”二字是相对于波束指向角 $\theta_0$ 而言的：当平面波从方位 $\theta$ 入射时，等间距线阵先按目标方向 $\theta_0$ 施加补偿时延，补偿后相邻两麦之间剩余的相位差为</p>
 <p>$$\psi=\frac{2\pi d}{\lambda}(\sin\theta-\sin\theta_0).$$</p>
 <p>式中 $d/\lambda$ 与正弦差均无量纲，因此 $\psi$ 的单位是弧度（rad）。当 $\theta=\theta_0$ 时 $\psi=0$，各通道同相叠加形成主瓣峰值；当 $\theta$ 偏离 $\theta_0$ 时，$\psi$ 的变化直接决定主瓣宽度、零陷位置与旁瓣高度（§5.2）。</p>
@@ -950,7 +991,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p>等权 DSB 权重为 $\vec{w}=\vec{a}/M$，其范数平方 $\|\vec{w}\|_2^2=M\cdot(1/M)^2=1/M$，因此线性白噪声增益 $\mathrm{WNG}=1/\|\vec{w}\|_2^2=6$，折合分贝 $10\log_{10}6\approx 7.78\ \mathrm{dB}$。对于 $\operatorname{diag}(4,1)$，非对角元为零，特征方程 $(4-\lambda)(1-\lambda)=0$ 给出特征值 $4$ 和 $1$，对应标准正交特征向量 $[1,0]^\top$ 与 $[0,1]^\top$；它们张成观测空间的正交主轴，一般并不直接对应物理空间的声源方向。</p>
 <span id="sec-12-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-2">16.2 术语词典</h2>
 <p>下表先提供按<strong>英文字母段与高频符号首字</strong>的快速反查索引，随后按七个知识模块展开“一词一条”完整释义（同步供网页悬浮术语卡片抽取）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（首字 / 字母段 / 高频术语与符号快速定位（括号内为所属分节））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（首字 / 字母段 / 高频术语与符号快速定位（括号内为所属分节））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">首字 / 字母段</th>
@@ -960,7 +1001,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <tbody>
 <tr>
 <td><strong>A – E</strong></td>
-<td><code>ACCDOA</code>（定位）、<code>AEC / AFE / AGC / AOP</code>（系统）、<code>APA / AuxIVA / BSS / cACGMM / CI-SDR / CSS / DANSE / DER / DiCoW / EEND</code>（增强分离）、<code>BAN / BSM / CRLB / DSB / DirAC</code>（波束）、<code>BOM / CHiME / CNG / dBA / DTD / ERLE</code>（系统）、<code>CLEAN-SC / CMF / CSM / DAMAS</code>（成像）、<code>COLA / dB / DNN / DRR</code>（基础/房间）、<code>EKF</code>（定位）</td>
+<td><code>ACCDOA</code>（定位）、<code>AEC / AFE / AGC / AOP / DNSMOS</code>（系统）、<code>APA / AuxIVA / BSS / cACGMM / CI-SDR / CSS / DANSE / DER / DiCoW / EEND</code>（增强分离）、<code>BAN / BSM / CRLB / DSB / DirAC</code>（波束）、<code>BOM / CHiME / CNG / dBA / DTD / ERLE</code>（系统）、<code>CLEAN-SC / CMF / CSM / DAMAS</code>（成像）、<code>COLA / dB / DNN / DRR</code>（基础/房间）、<code>EKF</code>（定位）</td>
 </tr>
 <tr>
 <td><strong>F – L</strong></td>
@@ -968,20 +1009,20 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td><strong>M – R</strong></td>
-<td><code>MagLS / MPDR / MVDR / MWF / RTF</code>（波束）、<code>MEMS / MOS / NLP / RES / OE / pAEC / PBFDAF / PDM / PESQ / PGA</code>（系统）、<code>MHT / MUSIC / OSPA / PHD</code>（定位）、<code>MINT / MNMF / NLMS / NMF / PIT / RLS</code>（增强分离）、<code>NNLS / PSF</code>（成像）、<code>OLA / OLSave / RIR</code>（基础/房间）、<code>ORC-WER</code>（系统）</td>
+<td><code>MagLS / MPDR / MVDR / MWF / RTF</code>（波束）、<code>MEMS / MOS / NLP / OA / RES / OE / pAEC / PBFDAF / PDM / PESQ / PGA</code>（系统）、<code>MHT / MUSIC / OSPA / PHD</code>（定位）、<code>Mamba SSM / MINT / MNMF / NLMS / NMF / OT-CFM / PIT / RLS</code>（增强分离）、<code>NNLS / PSF</code>（成像）、<code>OLA / OLSave / RIR</code>（基础/房间）、<code>ORC-WER</code>（系统）</td>
 </tr>
 <tr>
 <td><strong>S – Z</strong></td>
-<td><code>sa-WER / SDR / SI-SDR / SRO / STOI / TCLw / TDM / WER / WPE / xrun</code>（系统）、<code>SDW-MWF / SLL / UCA / ULA / WDO / WNG</code>（波束）、<code>SELD / SRP-PHAT / TBD / TDOA / UKF / VAD</code>（定位）、<code>sinc / SNR / STFT / WOLA</code>（基础）、<code>SOT / TAC / TS-VAD / TSE / WPD</code>（增强分离）、<code>barge-in</code>（系统）</td>
+<td><code>sa-WER / SDR / SI-SDR / SRO / STOI / TCLw / TDM / WER / WPE / xrun</code>（系统）、<code>SDW-MWF / SLL / UCA / ULA / WDO / Wigner-D / WNG</code>（波束）、<code>SELD / SRP-PHAT / TBD / TDOA / UKF / VAD</code>（定位）、<code>sinc / SNR / STFT / WOLA</code>（基础）、<code>SOT / TAC / TS-VAD / TSE / uPIT / WPD</code>（增强分离）、<code>barge-in</code>（系统）</td>
 </tr>
 <tr>
 <td><strong>常用符号首字</strong></td>
-<td>$\vec a / \mathbf A$（导向/流形）、$\mathbf C$（LCMV 约束）、$\varepsilon_{\mathrm{dl}} / \alpha_{\mathrm{dl}} / \varepsilon_{\mathrm{nlms}} / \rho_{\mathrm{sro}} / \delta_{\mathrm{err}}$（规范 N6 五小量）、$\vec h_{\mathrm{rtf}}$ vs $\mathrm{RTF}_{\mathrm{cpu}}$（规范 N9）、$\mathcal J$ vs $J_n$（规范 N8）、$N_{\mathrm{sh}}$（球谐最高阶）、$\sigma^2_{k,\ell} / \hat\lambda_d$（规范 N4）、$\vec v_{\mathrm{p}}$（质点振速）、$\odot / \diamond / \otimes$（规范 N3）</td>
+<td>$\vec a / \mathbf A$（导向/流形）、$\mathbf C$（LCMV 约束）、$\mathbf D^{(l)}$（Wigner-D）、$\Delta_\ell / \mathbf h_\ell$（Mamba SSM）、$\vec e_s$（目标声纹嵌入）、$\varepsilon_{\mathrm{dl}} / \alpha_{\mathrm{dl}} / \varepsilon_{\mathrm{nlms}} / \rho_{\mathrm{sro}} / \delta_{\mathrm{err}}$（规范 N6 五小量）、$\eta_{\mathrm{oa}}$（观测加回地板）、$\vec h_{\mathrm{rtf}}$ vs $\mathrm{RTF}_{\mathrm{cpu}}$（规范 N9）、$\mathcal J$ vs $J_n$（规范 N8）、$N_{\mathrm{sh}}$（球谐最高阶）、$\sigma^2_{k,\ell} / \hat\lambda_d$（规范 N4）、$\tau / \vec v_\theta$（流匹配）、$\vec v_{\mathrm{p}}$（质点振速）、$\odot / \diamond / \otimes$（规范 N3）</td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e2e1cb6329">信号与数学基础</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1100,7 +1141,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6c0ad368cf">房间声学</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1139,7 +1180,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e6ba229b05">自适应滤波、增强与分离</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1232,8 +1273,16 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Transform-Average-Concatenate，面向阵列无关/可变通道数前端的基础跨通道交互模块：各通道经共享变换后做置换不变的跨通道算术平均，再拼回各自特征形成置换等变输出；变长批补零时须配套有效通道掩码（<a href="17_appendix-guide.html#sec-17-3">§17.3</a>及 <a href="17_appendix-guide.html#e17-09">E17-09</a>）</td>
 </tr>
 <tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:8em">PIT（排列不变训练）</td>
-<td>监督分离网络的训练准则：在计算单句损失时遍历输出通道的全部排列 $\pi$，选取与真值参考源误差最小的一组排列回传梯度；单窗 PIT 本身不自动维持跨窗长录音的说话人通道固定（§8.1）</td>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">PIT / uPIT（置换不变训练 / 整句级置换不变训练）</td>
+<td>监督分离网络的训练准则：计算单句损失时遍历输出通道的全部排列 $\pi$，选与参考源误差最小的一组回传梯度；整句级 uPIT 在全句共享同一最优排列以消除帧间跳轨，但在目标全程静音槽位仍须配能量地板损失防梯度发散（§8.1、<a href="08_speech-separation.html#sec-8-6">§8.6</a>、<a href="15_target-extraction-diarization.html#sec-15-2">§15.2</a>）</td>
+</tr>
+<tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">OT-CFM（最优传输条件流匹配）</td>
+<td>Optimal Transport Conditional Flow Matching，在先验噪声 $\vec x_0$ 与干净目标 $\vec x_1$ 间构造直线概率路径 $\vec x_\tau=(1-\tau)\vec x_0+\tau\vec x_1$，训练网络 $\vec v_\theta(\vec x_\tau,\tau\mid\vec y)$ 直接回归常值条件速度 $\vec x_1-\vec x_0$，可在少步（$1$～$5$ NFE）欧拉积分内采样重建语音（<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>、<a href="08_speech-separation.html#sec-8-6">§8.6</a>、式(18-23)）</td>
+</tr>
+<tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">Mamba SSM（选择性状态空间模型）</td>
+<td>以输入依赖的离散化步长 $\Delta_\ell$ 动态调制连续线性状态方程，在线性复杂度 $O(T)$ 与恒定每帧状态缓存 $\mathbf h_\ell$ 下建模长程空谱依赖，是流式低延迟神经波束与混合 AEC 的重要骨干（<a href="05_beamforming.html#sec-5-9">§5.9</a>、<a href="06_aec.html#sec-6-5-2">§6.5.2</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">CI-SDR（卷积不变信号失真比）</td>
@@ -1274,7 +1323,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-u-c1e472a7cd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1cca3f1d19" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-41074552da">波束形成与阵列度量</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1399,6 +1448,10 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$（ACN 序 $[W,Y,Z,X]$），高阶全景声（HOA）扩展至更高阶数 $N_{\mathrm{sh}}$（共 $(N_{\mathrm{sh}}+1)^2$ 通道，第 5、14 章简记为 $N$，扬声器数记 $L$）以提升空间分辨率（<a href="05_beamforming.html#sec-5-8">§5.8</a>、<a href="14_spatial-wearable-arrays.html#sec-14-2">专题Ⅲ §14.2</a>）</td>
 </tr>
 <tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">Wigner-D 矩阵</td>
+<td>描述三维刚体旋转 $\mathbf R\in\mathrm{SO}(3)$ 作用在球谐系数向量上的块对角酉/正交矩阵 $\mathbf D(\alpha,\beta,\gamma)=\operatorname{blkdiag}(\mathbf D^{(0)},\ldots,\mathbf D^{(N_{\mathrm{sh}})})$，各阶 $l$ 内部独立旋转而互不串扰，支撑高阶全景声实时头追渲染（<a href="14_spatial-wearable-arrays.html#sec-14-3">§14.3</a>、式(18-24)）</td>
+</tr>
+<tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">DirAC（定向音频编码）</td>
 <td>把四周传来的声场按每个小频段拆成两笔账——有明确来向的直达声和四面八方涌来的弥散混响声，分别按方向和扩散度重放出来。具体做法是由 FOA 声压与质点振速估计瞬时有功声强、总声能密度、波达方向和扩散度 $\psi\in[0,1]$，分别合成直达成分与弥散环境成分（<a href="14_spatial-wearable-arrays.html#sec-14-4">专题Ⅲ §14.4</a>）</td>
 </tr>
@@ -1421,7 +1474,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <h3 id="sec-u-96e1b618cb">声学成像与空间分析</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1456,7 +1509,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9dd3091211">定位与追踪</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1579,7 +1632,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-91410707a4">系统与硬件</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（术语 / 解释）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:32em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">术语</th>
@@ -1704,6 +1757,14 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Mean Opinion Score，按国际标准（如 ITU-T P.800 / P.808）组织受试者试听并在规定量表上打分所得的算术平均主观音质评价；无参考神经网络 MOS 预测器仅在其训练分布内提供近似参考（§10.5）</td>
 </tr>
 <tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">DNSMOS（无参考神经语音质量代理分）</td>
+<td>基于深度神经网络训练的无参考语音质量、背景抑噪与整体听感评分代理（如 ITU-T P.835 分项）；不验证语音内容忠实度，生成式前端出现音素幻觉时可能呈现高 DNSMOS 与高 ASR WER 并存（<a href="10_engineering-practice.html#sec-10-5">§10.5</a>）</td>
+</tr>
+<tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">OA（观测加回保真地板 $\eta_{\mathrm{oa}}$）</td>
+<td>Observation Addition，在线性增强或门控后端按比例 $\eta_{\mathrm{oa}}$（亦记 $\gamma_{\mathrm{oa}}$）混回少量原始或线性残差信号，避免过激门控与神经降噪削伤全双工语音大模型 Codec 依赖的词首清辅音与副语言细节（<a href="06_aec.html#sec-6-5-2">§6.5.2</a>）</td>
+</tr>
+<tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">CHiME</td>
 <td>远场多通道语音识别、分离与增强领域的代表性国际公开评测挑战赛系列，各届次的任务设定、阵列配置与官方基线详见附录 B §17.2</td>
 </tr>
@@ -1762,7 +1823,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <span id="sec-12-3-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-1">16.3.1 分贝与声学量纲速查卡</h3>
 <p>本书统一采用前向傅里叶核 $e^{-\mathrm{j}2\pi ft}$：时域延迟 $x(t-\tau)$ 对应频域相移 $e^{-\mathrm{j}2\pi f\tau}$，远场平面波导向分量为 $a_m=e^{-\mathrm{j}2\pi f\tau_{m1}}=e^{+\mathrm{j}2\pi f(\vec r_m-\vec r_1)^\top\vec u/c}$（推导见<a href="00_math-foundations.html#sec-0-2-2">§0.2.2</a>、§2.3）。同一阻抗下，功率比用 $10\log_{10}(P_2/P_1)$，幅度/声压比用 $20\log_{10}(|A_2|/|A_1|)$，常用分贝刻度速算与均值陷阱详见<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a>。</p>
 <p>带参考基准的工程分贝单位必须显式标注，不可直接跨标度相减或混比：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（参考标度 / 定义基准）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（参考标度 / 定义基准）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">参考标度</th>
@@ -1789,7 +1850,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-16-3-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-2">16.3.2 复矩阵与 Wirtinger 恒等式速查卡</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（类别 / 核心恒等式 / 闭式解）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（类别 / 核心恒等式 / 闭式解）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">类别</th>
@@ -1862,7 +1923,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 \;\Longleftrightarrow\;
 \hat{\vec x}_\delta=\sum_i\frac{\sigma_i}{\sigma_i^2+\delta}(\vec u_i^H\vec b)\vec v_i.
 \end{aligned}\tag{16-3}$$</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（算子 / 策略 / 参数量纲）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（算子 / 策略 / 参数量纲）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">算子 / 策略</th>
@@ -1928,7 +1989,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p>读图时可先看左面板 (a)：上方蓝色叠层 <code>(C, F, T)</code> 把每支麦克风的 <code>F×T</code> 语谱图沿通道轴叠放，适合做单通道滤波或可视化；经 <code>np.transpose(X, (1, 2, 0))</code> 转成下方绿色叠层 <code>(F, T, C)</code> 后，每个时频格点直接取出 <code>C</code> 维空间快拍 $\vec x[k,\ell]$。逐频批量解线性方程的模块（如 WPE 与分离）则常经 <code>np.swapaxes(X, 0, 1)</code> 排为 <code>(F, C, T)</code>，跨模块交接前应先断言通道数与频点数。</p>
 <p>右面板 (b) 逐一列出四张红错绿对速查卡：卡片 01 提醒复矩阵共轭转置用 <code>A.conj().T</code> 而非漏共轭的 <code>A.T</code>；卡片 02 提醒 <code>rfft</code> 单边谱求能量时仅直流与偶长奈奎斯特格点乘 $1$、其余频点乘 $2$——因为实信号完整双边 DFT 满足共轭对称 $X[N-k]=X^*[k]$，正负对称频点能量相等，省去负半轴后须给每个有镜像的内部频点补乘 $2$，而直流与偶长奈奎斯特自共轭且唯一故只计 $1$ 次；卡片 03 对比固定绝对加载与随通道均功缩放的迹相对加载；卡片 04 区分默认减均值并除 $L-1$ 的 <code>np.cov</code> 与阵列常用的未中心化样本二阶矩 <code>(X @ X.conj().T) / L</code>。</p>
 <p><strong>全书共轭与第三方库（NumPy / SciPy / Acoular / BSM）防坑速查表</strong>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（常见接口 / 库与约定 / 默认隐含行为与典型陷阱）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（常见接口 / 库与约定 / 默认隐含行为与典型陷阱）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">常见接口 / 库与约定</th>
@@ -2012,9 +2073,105 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 </tbody>
 </table></div>
+<h5>现代深度与端侧阵列工程十大数值陷阱</h5>
+<p>将经典阵列算法与深度学习模型联合训练或移植到实时嵌入式端侧时，单点数值疏漏往往表现为训练瞬间 <code>NaN</code>、帧边界爆音、跨平台静默偏角或真机指标倒退。下表集中汇总十项高频工程陷阱的触发症状、根因、量化判定阈值与正文修复入口：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（# / 工程陷阱）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">#</th>
+<th scope="col">工程陷阱</th>
+<th scope="col">触发症状</th>
+<th scope="col">数值 / 物理根因</th>
+<th scope="col">量化判定阈值</th>
+<th scope="col">修复策略与正文入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>复数线性求解器自动微分 $1/\lambda_{\min}^2$ 梯度爆炸</td>
+<td>可微 MVDR/GEV 反传突现 <code>NaN</code>，<code>FP16</code> 混合精度下尤易复现</td>
+<td>式(5-27)与式(18-22)伴随梯度含两次 $\mathbf R^{-1}$，特征值趋零时梯度按 $1/\lambda_{\min}^2$ 二次放大</td>
+<td>$\kappa_2(\mathbf R)>10^5$，或 $\lambda_{\min}/\bar\sigma^2\lt 10^{-5}$，或梯度范数 $>10^3$</td>
+<td>协方差求解隔离为 <code>FP32/Complex64</code>，改用 Cholesky 求解并加相对加载 $\alpha_{\mathrm{dl}}\ge 10^{-3}$ 与梯度裁切（<a href="05_beamforming.html#sec-5-9">§5.9</a>、<a href="18_appendix-advanced-math.html#sec-18-6-3">§18.6.3</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>uPIT / 目标缺席静音段 SI-SDR 梯度发散</td>
+<td>含纯静音槽位或目标全程沉默切片时损失剧烈震荡，诱发静音塌缩或串台</td>
+<td>目标 $\vec s=\vec 0$ 时标准 SI-SDR 分母 $\|\vec s\|_2^2=0$ 奇异，极小预测噪底即可给出极大负分与失控梯度</td>
+<td>参考能量 $\lt -60\ \mathrm{dBFS}$ 或无声帧占比 $>90\%$ 仍套用纯 SI-SDR</td>
+<td>改用双态能量地板损失 $\mathcal L_{\mathrm{dual}}$ 与静音门控掩码（<a href="08_speech-separation.html#sec-8-6">§8.6</a>、<a href="15_target-extraction-diarization.html#sec-15-2">§15.2</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>端侧 NPU/DSP 不支持 <code>Complex64</code> 致 ONNX 算子断裂</td>
+<td>导出的 ONNX/TFLite 在 CMSIS-NN、HiFi DSP 或 NPU 编译报错，或整段回退低速 CPU</td>
+<td>嵌入式编译器与定点工具链普遍缺失复数张量与可变长 <code>torch.stft/istft</code> 原生算子</td>
+<td>计算图含 <code>Complex64</code> 张量、动态 STFT 节点或 NPU 算子回退率 $>0\%$</td>
+<td>STFT/iSTFT 剥离至主机定点 FFT 或实数 1D 卷积，主干全程用 <code>[B, 2C, T, F]</code> 实数算子（<a href="10_engineering-practice.html#sec-10-4">§10.4</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>流式因果卷积 / GRU 跨块状态缓存未续算或误重置</td>
+<td>离线整句正常，上线逐帧流式每隔一块出现周期“咔哒”声或长流隐态漂移</td>
+<td>未跨块显式传递因果卷积左填充缓存与 GRU/Mamba 隐态 $\mathbf h_\ell$，逐块零重置截断历史上下文</td>
+<td>流式与离线整句逐帧差 $>-50\ \mathrm{dB}$，或块边界二阶差分尖峰 $>6\sigma$</td>
+<td>固定 <code>state_in -&gt; state_out</code> 静态环形缓存契约，并用流式—离线等价回归单测把关（<a href="10_engineering-practice.html#sec-10-3">§10.3</a>、<a href="10_engineering-practice.html#sec-10-4">§10.4</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><code>complex64</code> WPE 长静音除零致永不自愈 <code>NaN</code></td>
+<td>在线 RLS-WPE 经过数秒纯静音后输出永久变 <code>NaN</code> 或无声，开口无法恢复</td>
+<td>静音段局部方差 $\sigma^2_{k,\ell}\to 0$ 令逆方差溢出，<code>complex64</code> 在高条件数下失去正定性并锁死 <code>NaN</code></td>
+<td>频点条件数 $\kappa_2>10^6$，或逆相关阵对角出现负值/非有限数</td>
+<td>正规方程升至 <code>complex128</code>，方差加相对与绝对双地板，并配非有限状态看门狗重置（<a href="07_wpe-dereverberation.html#sec-7-4">§7.4</a>、<a href="07_wpe-dereverberation.html#sec-7-5">§7.5</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>ARM64 负浮点索引强转无符号整数越界</td>
+<td>x86 开发机测角正常，移植到 ARM64 后负方位角大面积偏折或查表归零</td>
+<td>C/C++ 负浮点直转 <code>unsigned int</code> 属未定义行为：ARM64 <code>fcvtzu</code> 将负值钳位为 <code>0</code>，x86 则无符号回绕</td>
+<td>跨架构同输入偏角 $>0.1^\circ$，或负角度扇区全部折叠至 $0^\circ$</td>
+<td>先四舍五入转有符号 <code>int32_t</code>，再加中心偏置并执行显式 <code>[0, N-1]</code> 边界裁剪（<a href="04_doa-estimation.html#sec-4-3">§4.3</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>高 DNSMOS 掩盖生成式音素幻觉崩坏 WER</td>
+<td>扩散/流匹配模型 DNSMOS 大幅上升，但送入 ASR 后词错率反而升高</td>
+<td>强生成先验在低信噪比下臆造缺失辅音与词首，无参考 DNSMOS 只看自然度不检内容忠实度</td>
+<td>DNSMOS 提升 $>0.3$ 而 ASR WER 相对恶化 $>5\%$</td>
+<td>联合验收 ASR WER / <code>tcpWER</code>，并采用物理观测一致性约束或 OA 保真地板 $\eta_{\mathrm{oa}}$（<a href="06_aec.html#sec-6-5-2">§6.5.2</a>、<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>、<a href="10_engineering-practice.html#sec-10-5">§10.5</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>仿真 RIR 训测泄露致 RealMAN 真机反退化</td>
+<td>鞋盒镜像法合成测试集增益突出，部署到 RealMAN 等实录场景反降噪失效</td>
+<td>训测共用房间参数、固定几何或理想点源假设，模型过拟合合成 RIR 指纹而缺失真实衍射鲁棒性</td>
+<td>合成集与真实实录集指标落差 $>4\ \mathrm{dB}$ 或实录 WER 倒退</td>
+<td>严格隔离训测房间与 RIR 库，混入真实实测 RIR/底噪并在独立纯实录盲测集定型（<a href="10_engineering-practice.html#sec-10-6">§10.6</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>切波束瞬间破坏上游线性 AEC 回声路径</td>
+<td>“先波束后 AEC”级联下，每当声源移动切波束时扬声器回声骤然漏出</td>
+<td>时变权重 $\vec w(\ell)$ 串在声学路径之后，使等效回声路径随切波束突变，破坏线性 AEC 平稳假设</td>
+<td>切波束后 $50\ \mathrm{ms}$ 内远端单讲 ERLE 骤降 $>10\ \mathrm{dB}$</td>
+<td>优先“多通道 AEC 在前、自适应波束在后”；算力受限时改用多路固定子波束各配独立 AEC（<a href="06_aec.html#sec-6-7-1">§6.7.1</a>、<a href="10_engineering-practice.html#sec-10-1">§10.1</a>）</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>盲采样率偏移 SRO 未补偿致高频周期相消</td>
+<td>异步无线设备协同拾音数十秒后高频周期性变闷，跨节点相干度坍塌</td>
+<td>晶振偏移 $\rho_{\mathrm{sro}}$ 引入线性时延漂移 $\rho_{\mathrm{sro}}T$，在频点 $f$ 累积相移 $2\pi f\rho_{\mathrm{sro}}T$ 触发反相相消</td>
+<td>$|\rho_{\mathrm{sro}}|>5\ \mathrm{ppm}$ 且时长 $T>1/(4f_{\max}|\rho_{\mathrm{sro}}|)$（$8\ \mathrm{kHz}$、$50\ \mathrm{ppm}$ 仅 $0.625\ \mathrm{s}$ 相移即达 $90^\circ$）</td>
+<td>硬件优先锁共享主时钟，异步无线节点启用 DWACD 盲 SRO 估计与连续分数延迟补偿（<a href="10_engineering-practice.html#sec-10-2">§10.2</a>、<a href="13_distributed-enhancement.html#sec-13-15">§13.15</a>）</td>
+</tr>
+</tbody>
+</table></div>
 <span id="sec-u-6ce2c569c7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e9ca3332f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-723599188d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2443c8742" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e76cc66ab" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-601bb171ef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-84f5f318d2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f444abd308" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7b57cb80a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-26323254d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a43cc286e7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9002f4999c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b24d0eb12a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3440263fc7" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e14-21" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-4">16.4 计算练习</h2>
 <p>本节 15 道练习与<a href="00_math-foundations.html#sec-0-6-3">第 0 章 §0.6.3</a> 互补分工：<code>E00-01</code>～<code>E00-16</code> 侧重数学定理分步验证与基础计算，而本节 <code>E16-01</code>～<code>E16-15</code> 专门检验<strong>工程数值陷阱、科学计算库默认行为与合成音频反例</strong>。建议先在纸上推完短序列或小矩阵，再运行下表入口核对结果：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（难度层级 / 练习编号）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（难度层级 / 练习编号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">难度层级</th>

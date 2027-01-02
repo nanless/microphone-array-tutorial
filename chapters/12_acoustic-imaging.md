@@ -7,16 +7,40 @@
 ## 第 12 章：声学成像与噪声源诊断
 
 > **章首导航**
-> - **按基础直跳分流**：**初次接触声学相机的读者**先看下方风洞引例与图 109，再沿第一轨顺读 `§12.1`～`§12.11`（标 `[★★ 进阶选读]` 的推导首遍可跳过）；**具备波束形成与矩阵基础的工程师**可直跳 [§12.6](#sec-12-6)（近场对角去零精确补偿）、[§12.7](#sec-12-7)（DAMAS 与 CMF 等价性）、[§12.8](#sec-12-8)（CLEAN-SC 与 DR 内层不动点）及 [§12.11](#sec-12-11)（NAH 近场声全息与选型总表）。
-> - **三档参考耗时**：速览 **20 分钟**（通读图 109、图 163、图 217 与选型总表）｜ 精读 **60 分钟**（完成双麦两格手算与反卷积主线）｜ 动手 **100 分钟**（运行 `chapter12_exercises` 复算全部 18 题并试听对照音频）。
-> - **跨章接力棒**：本章承接[第 4 章](04_doa-estimation.md)空间谱与[第 5 章](05_beamforming.md)扫描权重，将多麦阵列从提取语音波形拓展为量化辐射功率的声学热像仪；本章系统拆解互谱矩阵、对角去零、DAMAS/CMF/CLEAN-SC 反卷积与近场声全息；下一站[第 13 章](13_distributed-enhancement.md)将把同一套空间协方差思想延伸至无线受限带宽的多节点分布式协同增强。
+> - **按基础直跳分流**：**初次接触声学相机的读者**先试听下方真实物理听诊台（G13）并浏览风洞引例与图 109，再沿第一轨顺读 `§12.1`～`§12.11`（标 `[★★ 进阶选读]` 的推导首遍可跳过）；**具备波束形成与矩阵基础的工程师**可直跳 [§12.5](#sec-12-5)（DAMAS 与 2D-FFT 快速反卷积）、[§12.6](#sec-12-6)（近场对角去零精确补偿）、[§12.8](#sec-12-8)（CLEAN-SC 内层不动点与 HR-CLEAN-SC）及 [§12.11](#sec-12-11)（ROSI 去多普勒、超声外差、NAH/SONAH/ESM 与神经语义成像）。
+> - **三档参考耗时**：速览 **25 分钟**（试听 G13 并通读图 109、图 163、图 217 与选型总表）｜ 精读 **75 分钟**（完成双麦两格手算、反卷积与特种物理主线）｜ 动手 **120 分钟**（运行 `toy13` 与 `chapter12_exercises` 复算全部 18 题）。
+> - **跨章接力棒**：本章承接[第 4 章](04_doa-estimation.md)空间谱与[第 5 章](05_beamforming.md)扫描权重，将多麦阵列从提取语音波形拓展为量化辐射功率的声学热像仪；本章系统拆解互谱矩阵、对角去零、DAMAS/DAMAS2/CMF/CLEAN-SC/HR-CLEAN-SC 反卷积、ROSI 旋转去多普勒、Hilbert-SSB 超声外差、NAH/SONAH/ESM 与神经语义成像；下一站[第 13 章](13_distributed-enhancement.md)将把同一套空间协方差思想延伸至无线受限带宽的多节点分布式协同增强。
 
 把一辆实车推进汽车风洞，以 $120\,\mathrm{km/h}$ 气流吹过车身，车舱里响起尖锐呼啸。单看一支麦克风的频谱，只能知道 $2$～$4\,\mathrm{kHz}$ 能量偏高，却分不清吵声究竟来自后视镜外壳、A 柱缝隙还是门框密封条。本章把麦克风阵列从语音增强的“长焦定向话筒”切换为工业诊断的“**声学红外热像仪**”——用同步多麦通道间的幅相差异，把看不见的声音画成带物理量纲的**噪声源功率分布图**，并讲透如何去掉胖主瓣、假旁瓣与通道自噪声，甚至在近场抓出突破半波长极限的亚波长细节。
 
+##### 真实物理声学成像与超声外差主听诊台（G13 · 零合成、零 Oracle）
+
+在展开矩阵方程前，先调低耳机音量，依次试听真实物理声学成像听诊组 **G13**（零合成、零真值先验）。三段 `16 kHz`、`3.19 s` 音轨均源自 [Pyramic 48 通道 MEMS 声学成像阵列语料](https://doi.org/10.5281/zenodo.1209563)（`fq_sample1_spkr1_angle14`，CC-BY-4.0，EPFL LCAV），采用共同导出增益 `12.38`；完整溯源与指标见[听诊室 v3 实测指标清单](../assets/real_audio_clinic_v3/MANIFEST.json)与[数据溯源说明](../assets/real_audio_clinic_v3/NOTICE.txt)：
+
+| 实录样本（点击试听） | 实测关键指标与参数 | 听感与物理对照 |
+|---|---|---|
+| 1. [参考单麦原录（48 麦未聚焦）](../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav) | RMS `-36.35 dBFS`；峰值 `-15.87 dBFS`；总通道数 `48` | 单通道全向直录，房间反射与背景底噪将高频目标线索淹没 |
+| 2. [16 通道对角去零 CSM 盲空间聚焦](../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav) | `1–6.5 kHz` 相对单麦增益 **`+11.22 dB`**；RMS `-25.83 dBFS` | 在频域对角去零互谱矩阵上盲提取主导空间模态，精准聚焦主声源并压低非相干自噪 |
+| 3. [聚焦后高频段 Hilbert-SSB 外差（`-2800 Hz`）](../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav) | 下变频 `-2800 Hz`（`3.2–7.2 kHz` → `0.4–4.4 kHz`）；RMS `-27.77 dBFS` | 解析信号单边带无混叠移频，将高频声学特征清晰搬入人耳最敏锐的听觉中心区 |
+
+![G13-1 多麦声学相机参考单麦原录波形与语谱图](../assets/real_audio_clinic_v3/plots/g13_imaging_single_mic_raw.webp)
+
+![G13-2 16 通道对角去零 CSM 盲空间聚焦波形与语谱图](../assets/real_audio_clinic_v3/plots/g13_imaging_blind_focus.webp)
+
+![G13-3 聚焦后高频段 Hilbert-SSB 单边带外差下变频波形与语谱图](../assets/real_audio_clinic_v3/plots/g13_imaging_hilbert_ssb.webp)
+
+配套纯 NumPy 微玩具可直接加载真实 8 通道 Pyramic 实录切片，实测 64 麦 Vogel 黄金角螺旋阵、对角去零（DR）与 CLEAN-SC 剥离（可追加 `--break no_dr` 或 `--break wrong_golden_angle` 观察故障退化）：
+
+```bash
+.venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --real-wav ch12_pyramic_8ch.wav
+```
+
+默认参数实跑结果：阵列 PSF 峰旁瓣比（PSLR）`+21.32 dB`、去对角弱源峰底对比度 `+108.21 dB`、CLEAN-SC 弱源功率估值 `0.0810`（真值 `0.08`）、动态范围 `+90.07 dB`。
+
 | 阅读轨道 | 对应小节 | 本遍学习目标与时间建议 |
 |---|---|---|
-| **第一轨 · 核心主干（约 60 分钟）** | `§12.1` → `§12.2` → `§12.3` → `§12.4` → `§12.5` → `§12.6` → `§12.7`（矩阵字典）→ `§12.8` → `§12.9` → `§12.10` → `§12.11`（校准、风洞、NAH 与选型总表） | 建立“互谱矩阵 CSM → 常规脏图与 PSF → 对角去零 DR → DAMAS / CMF / CLEAN-SC 反卷积 → NAH 近场声全息”完整主线，掌握物理量纲与工程排障 |
-| **第二轨 · `[★★ 进阶选读]`（首遍可跳过）** | `§12.3`（Welch 窗能量与单边谱）、`§12.4`（Sarradj 三维导向四式）、`§12.5`（矩阵分裂收敛与 NNLS）、`§12.7`（DAMAS 与 CMF 等价性及 $\ell_1$ 预算）、`§12.8`（半正定性与 DR CLEAN-SC 不动点）、`§12.9`（轴向景深标度律）、`§12.11`（函数波束与 14 类高阶方法） | 深入理解数学等价性、三维深度拉偏、对角去零内层不动点迭代与大规模实时加速边界 |
+| **第一轨 · 核心主干（约 75 分钟）** | `§12.1` → `§12.2` → `§12.3` → `§12.4` → `§12.5` → `§12.6` → `§12.7`（矩阵字典）→ `§12.8` → `§12.9` → `§12.10` → `§12.11`（工业标定、螺旋阵、ROSI、Hilbert-SSB、NAH 与选型总表） | 建立“互谱矩阵 CSM → 常规脏图与 PSF → 对角去零 DR → DAMAS / DAMAS2 / CMF / CLEAN-SC / HR-CLEAN-SC 反卷积 → ROSI 旋转与超声外差 → NAH / SONAH / ESM”完整主线，掌握物理量纲与工程排障 |
+| **第二轨 · `[★★ 进阶选读]`（首遍可跳过）** | `§12.4`（Sarradj 三维导向四式）、`§12.5`（扫描域 NNLS 与 KKT）、`§12.7`（DAMAS 与 CMF 等价性及 $\ell_1$ 预算）、`§12.8`（半正定性与 DR CLEAN-SC 不动点）、`§12.9`（轴向景深标度律）、`§12.11`（函数波束、SBL、神经声学成像与 DCASE 2026 SAID） | 深入理解数学等价性、三维深度拉偏、对角去零内层不动点迭代、曲面全息正则化与 2024–2026 神经语义成像前沿 |
 
 | 核心缩写 / 符号 | 含义与全书 `N1–N10` 统一约定 | 本章角色 |
 |---|---|---|
@@ -118,7 +142,7 @@ $$\begin{aligned}
 - **子图 (a) Welch 分段外积平均**：$M$ 路时域录音按 $50\%$ 重叠分帧加窗做 FFT，对频域快拍 $\vec x[k,\ell]$ 求外积并跨 $L$ 帧平均，压低随机交叉项，分解出“$\sum_s q_s\vec a_s\vec a_s^H$（信号空间项）+ $\sigma_v^2\mathbf I$（独立自噪项）”。
 - **子图 (b) $8\times 8$ 厄米互谱矩阵对称解剖**：各通道互不相关的电子与湍流自噪声全部堆在**红色主对角线（$m=n$）**上（后续 §12.6 对角去零 DR 将其置零）；蓝色非对角区域严格满足厄米共轭对称 $|\hat R_{mn}|=|\hat R_{nm}|$（如图中 $(3,6)$ 与 $(6,3)$ 同为 $1.3$，$(5,8)$ 与 $(8,5)$ 同为 $1.1$），完整承载全部阵元空间相位差。
 
-#### Welch 单边谱与非相干源假设 `[★★ 进阶选读]`
+#### Welch 单边谱与非相干源假设
 
 宽带录音对每帧 $N$ 点加实窗 $v[n]$（窗能量 $U=\sum_{n=0}^{N-1}v[n]^2$）做未归一化 FFT 得 $\vec X[k,\ell]$，在单边频格 $0\le k\le \lfloor N/2\rfloor$ 上定义单边互功率谱密度 $\mathbf S[k]$（单位 $\mathrm{Pa}^2/\mathrm{Hz}$）与单频格均方功率矩阵 $\mathbf R_{\mathrm{bin}}[k]$（单位 $\mathrm{Pa}^2$）：
 
@@ -132,6 +156,14 @@ $$\begin{aligned}
 
 式中单边折叠因子 $\varepsilon_k$ 在内部正频点（$1\le k < N/2$）取 $2$ 以合拢对称负频能量，在直流（$k=0$）和偶数 $N$ 的 Nyquist 端点（$k=N/2$）取 $1$（核验见 [E12-11](#e12-11)）。由离散 Parseval 定理，对全部单边频格对角元求和，精确还原时域**窗平方加权均方值**，采用 $50\%$～$75\%$ 重叠可避免非平稳瞬态落入窗端零值死区。
 
+##### 单边 CSM 的 Parseval 能量精确校准与双口径换算
+
+工程核算声压级时，必须区分**单频格均方功率矩阵**与**互功率谱密度**两套量纲：
+
+- **均方声压 CSM（$\mathrm{Pa}^2$）**：将 $\Delta f=f_s/N$ 代入式(12-5)，系数化为 $\frac{\varepsilon_k}{L N U}$，对所有单边频格 $0\le k\le \lfloor N/2\rfloor$ 求和即可得到时域均方声压 $\sum_k R_{\mathrm{bin},mm}[k] = \hat P_{\mathrm{rms},m}^2$。若代码误将直流或 Nyquist 端点同样乘以 $2$，端点功率会直接翻倍，导致宽带总能量偏高。
+- **互功率谱密度 PSD（$\mathrm{Pa}^2/\mathrm{Hz}$）**：系数为 $\frac{\varepsilon_k}{L f_s U}$，在跨频带积分时必须再乘频率步长 $\Delta f$ 才可还原 $\mathrm{Pa}^2$。
+- **实测能量闭合精度**：采用 $50\%$ 重叠周期 Hann 窗并严格遵循端点因子 $\varepsilon_k$，单边 CSM 全频对角求和与时域均方功率之间的 Parseval 闭合偏差可控制在约 $0.0019\,\mathrm{dB}$ 以内（残余仅来自有限窗边截断与 16 位 PCM 读回舍入，参见[E12-08](#e12-08)与[E12-11](#e12-11)）。
+
 把式(12-1)代入总体二阶矩，在源与底噪二阶正交（$\mathbb{E}[\vec s\vec v^H]=\mathbf 0$）时得 $\mathbf R = \mathbf A\mathbf R_{ss}\mathbf A^H + \mathbf R_{nn}$。标准 DAMAS 与基础 CMF 进一步引入**非相干源假设**：不同格点的声源互不相干（$j\ne h$ 时 $\mathbb{E}[s_j s_h^*]=0$），使源协方差退化为实非负对角阵 $\mathbf R_{ss}=\operatorname{diag}(q_1,\ldots,q_J)$，观测 CSM 分解为各格秩一模板的非负线性叠加：
 
 $$\begin{aligned}
@@ -139,7 +171,7 @@ $$\begin{aligned}
 q_j&=\mathbb{E}[|s_j|^2]\ge 0.
 \end{aligned}\tag{12-6}$$
 
-这里务必避开一个常见直觉误区：**时域正交不等于频域不相干**。同频余弦与正弦波整周期实内积为零，但其单频复互谱为纯虚非零值（$100\%$ 相干），硬套非相干反演会解出负源强（见 [E12-03](#e12-03)）。
+这里需要注意一个常见直觉误区：**时域正交不等于频域不相干**。同频余弦与正弦波整周期实内积为零，但其单频复互谱为纯虚非零值（$100\%$ 相干），硬套非相干反演会解出负源强（见 [E12-03](#e12-03)）。
 
 <a name="sec-12-4"></a>
 
@@ -259,14 +291,44 @@ $$\begin{gathered}
 q_i u_i=0\quad\text{对每个 }i=1,\ldots,J.
 \end{gathered}\tag{12-14}$$
 
-需要注意，DAMAS 固定点并不等同于扫描域 NNLS 最优解：取 $\vec b=[1,0]^\top$，DAMAS 停在 $[1,0]^\top$（扫描残差 $1/16$），而扫描域 NNLS 略微调小 $q_1$ 停在 $[16/17,0]^\top$（扫描残差 $1/17$）；§12.7 将揭示 DAMAS 真正对应的凸目标。图 165 先把 DAMAS 从脏图逐轮收敛与下一节对角去零（DR）的负旁瓣并排展示。
+需要注意，DAMAS 固定点并不等同于扫描域 NNLS 最优解：取 $\vec b=[1,0]^\top$，DAMAS 停在 $[1,0]^\top$（扫描残差 $1/16$），而扫描域 NNLS 略微调小 $q_1$ 停在 $[16/17,0]^\top$（扫描残差 $1/17$）；§12.7 将揭示 DAMAS 真正对应的凸目标。图 165 将 DAMAS 逐轮收敛与下一节 §12.6 将正式推导的对角去零（DR）负旁瓣现象并排展示。
 
 ![图165：DAMAS 非负反卷积收敛过程与对角去零产生负旁瓣的物理机制](../figures/fig165_damas_convergence_dr_lobes.png)
 
 读图 165 对照两类核心机理：
 
 - **子图 (a) DAMAS 非负反卷积迭代收敛**：灰色虚线为 **DAS 脏图（输入观测）**，呈现胖主瓣与旁瓣；跑至 **DAMAS 10 轮**（橙点划线）主峰已大幅收窄；跑至 **DAMAS 200 轮**（绿实线）旁瓣清零，双峰精准命中蓝点标出的真实源强。
-- **子图 (b) 对角去零（DR）负旁瓣成因**：蓝虚线为含自噪底的完整 CSM 扫描，处处非负；红实线做对角去零后矩阵失去半正定性，抬升主峰对比度的同时，旁瓣区二次型跌破零线（淡红阴影区）。
+- **子图 (b) 对角去零（DR）负旁瓣成因（详推见 §12.6）**：蓝虚线为含自噪底的完整 CSM 扫描，处处非负；红实线将 CSM 主对角清零后矩阵失去半正定性，抬升主峰对比度的同时，旁瓣区二次型跌破零线（淡红阴影区）。
+
+##### 快速移不变反卷积：DAMAS2 与 FFT-NNLS（$O(J\log J)$ 加速）
+
+- **物理直觉与计算瓶颈**：在 $64\times 64$ 网格（$J=4096$）上，稠密矩阵 $\mathbf P\in\mathbb R^{J\times J}$ 含 $1.68\times 10^7$ 个浮点数（FP64 占 $134\,\mathrm{MB}$），每轮 DAMAS 耗 $O(J^2)$ 乘加，500 轮需数十秒。当扫描平面距阵列较远（$z\gg D$）且视场半角较小时，点扩散函数近似满足**空间平移不变性** $P(\vec p_i,\vec p_j)\approx \tilde P(\vec p_i-\vec p_j)$：只需算一次网格中心参考核 $\tilde{\mathbf P}$，矩阵-向量乘 $\mathbf P\vec q$ 就退化为二维线性卷积，零填充至 $(2N_y)\times(2N_x)$ 后经 2D-FFT 在 $O(J\log J)$ 内完成。
+- **零跳步迭代公式**：Dougherty (2005) 提出的 **DAMAS2** 在二维网格 $\mathbf Q^{(t)}\in\mathbb R_+^{N_y\times N_x}$ 上引入阻尼因子 $\alpha = \sum_{u,v}\tilde P(u,v)$ 以保证频域迭代收缩稳定，按式下更新脏图 $\mathbf B$：
+
+$$\mathbf Q^{(t+1)}=\max\!\left(\mathbf 0,\;\mathbf Q^{(t)}+\frac{1}{\alpha}\Big(\mathbf B-\mathcal F_{2\mathrm D}^{-1}\big\{\mathcal F_{2\mathrm D}\{\tilde{\mathbf P}\}\odot\mathcal F_{2\mathrm D}\{\mathbf Q^{(t)}\}\big\}\Big)\right),\qquad \alpha=\sum_{u,v}\tilde P(u,v).$$
+
+在此基础上，Ehrenfried 与 Koop (2007) 提出的 **FFT-NNLS** 同样用 2D-FFT 计算精确扫描残差梯度 $\nabla\mathcal J(\mathbf Q)=\tilde{\mathbf P}_{\mathrm{flip}}*(\tilde{\mathbf P}*\mathbf Q-\mathbf B)$（$\tilde{\mathbf P}_{\mathrm{flip}}$ 为参考核空间翻转），再结合非负投影共轭梯度或精确线搜索求解 $\min_{\mathbf Q\ge 0}\|\tilde{\mathbf P}*\mathbf Q-\mathbf B\|_F^2$，收敛速度比 DAMAS2 再快 $3$～$10$ 倍。
+- **极简手算与可运行伪代码**：设中心 $3\times 3$ 归一化 PSF 中心值为 $1.0$、四邻域各 $0.25$（总和 $\alpha=2.0$），脏图中心为 $1.0$。从 $\mathbf Q^{(0)}=\mathbf 0$ 起步，首步更新中心值 $Q^{(1)}=0 + (1.0-0)/2.0 = 0.50$；阻尼系数 $\alpha$ 避免全步长加回引发相邻像素高频振荡。完整纯 NumPy 实现如下：
+
+```python
+def damas2_fft(B_map, psf_center, n_iter=200):
+    Ny, Nx = B_map.shape
+    Py, Px = 2 * Ny, 2 * Nx
+    psf_pad = np.zeros((Py, Px), dtype=np.float64)
+    psf_pad[:Ny, :Nx] = psf_center
+    psf_pad = np.roll(np.roll(psf_pad, -(Ny // 2), axis=0), -(Nx // 2), axis=1)
+    H_psf = np.fft.rfft2(psf_pad)
+    alpha = max(float(np.sum(psf_center)), 1e-12)
+    Q = np.zeros((Ny, Nx), dtype=np.float64)
+    for _ in range(n_iter):
+        Q_pad = np.zeros((Py, Px), dtype=np.float64)
+        Q_pad[:Ny, :Nx] = Q
+        conv = np.fft.irfft2(H_psf * np.fft.rfft2(Q_pad), s=(Py, Px))[:Ny, :Nx]
+        Q = np.maximum(0.0, Q + (B_map - conv) / alpha)
+    return Q
+```
+
+- **失效边界**：当边缘入射角超过 $25^\circ$～$30^\circ$ 或测距 $z/D < 1.5$ 进入近场时，实测 PSF 在视场边缘明显拉宽并发生透视畸变，移不变假设破裂，会引发边缘源定位漂移与声压级低估，此时应退回标准 DAMAS、分块 PSF 或下一节的 CLEAN-SC。
 
 <a name="sec-12-6"></a>
 
@@ -300,7 +362,7 @@ $$\gamma_i=
 {(\vec a_i^H\vec a_i)^2-\sum_{m=1}^{M}|a_{mi}|^4}.
 \tag{12-16}$$
 
-等幅远场下式(12-16)精确退化为 $M/(M-1)$；但一旦近场通道幅度不等——如双麦 $\vec a=[1,2]^\top$（见 [E12-06](#e12-06) 与图 64(b)）——主对角能量占比高达 $(1^4+2^4)/(1^2+2^2)^2 = 17/25 = 68\%$，直接 DR 后读数暴跌至 $0.32$，硬套远场双麦因子 $2$ 只能拉回 $0.64$（仍低估 $36\%$），必须乘精确因子 $\gamma = 25/(25-17) = 25/8$ 才精确恢复 $1.00$。注意：对角去零无法消除跨通道相关的背景噪声（如大尺度湍流或混响），且 DR 扫描图必须与 DR PSF 成对配套。
+等幅远场下式(12-16)精确退化为 $M/(M-1)$；但一旦近场通道幅度不等——如双麦 $\vec a=[1,2]^\top$（见 [E12-06](#e12-06) 与图 64(b)）——主对角能量占比高达 $(1^4+2^4)/(1^2+2^2)^2 = 17/25 = 68\%$，直接 DR 后读数暴跌至 $0.32$，硬套远场双麦因子 $2$ 只能拉回 $0.64$（仍低估 $36\%$），必须乘精确因子 $\gamma = 25/(25-17) = 25/8$ 才精确恢复 $1.00$。配合 §12.3 的单边 Parseval 归一化与式(12-16)精确补偿，单极子参考点声压级可保持无偏。注意：对角去零无法消除跨通道相关的背景噪声（如大尺度湍流或混响），且 DR 扫描图必须与 DR PSF（或在 §12.7 去对角 CMF、§12.8 DR CLEAN-SC 中同步置零对角）成对配套。
 
 <a name="sec-12-7"></a>
 
@@ -406,28 +468,53 @@ B&=\vec w_p^H\mathbf D\vec w_p,\\
 
 为什么 $\vec h=\mathbf D\vec w_p/B$ 能直接抓出主导源的真实传播向量？因为 $\mathbf D\vec w_p = \mathbb{E}[\vec x y_p^*]$ 正是各麦信号与峰值波束输出 $y_p=\vec w_p^H\vec x$ 的互相关向量：当其他方向被波束压低时，$\mathbf D\vec w_p\approx q_p\vec g_p$、$B\approx q_p$，相除便忠实复原了带实测微扰的真实通道结构 $\vec g_p$。
 
-**10 行纯 NumPy 核心微代码（CSM → 可选对角去零 → DAS 脏图 → CLEAN-SC 剥离）**：把前四节全部核心算法浓缩进 10 行可读代码，复制即跑（默认按式(12-10)双源运行，输出脏图 `[1.0625, 0.5000]` 与两轮剥离净图）：
+**纯 NumPy 完整核心微代码（CSM → 可选 DR → DAS 脏图 → 完整 / DR 双分支 CLEAN-SC）**：下方代码完整覆盖完整 CSM 闭式剥离与去对角 DR 内层不动点迭代（含阻尼松弛与残差 Frobenius 范数单调停机，默认按式(12-10)双源运行）：
 
 ```python
 import numpy as np
 
-def imaging_core(X, A, n_iter=2, phi=1.0, use_dr=False):
+def imaging_core(X, A, n_iter=10, phi=0.8, use_dr=False):
     # X: (M, L) 单频多帧 STFT 观测; A: (M, J) 候选格传播字典
     R = (X @ X.conj().T) / X.shape[1]                          # 1. Welch 互谱矩阵 CSM
-    W = A / np.sum(np.abs(A) ** 2, axis=0, keepdims=True)      # 2. 单位匹配权重 w_i = a_i / ||a_i||^2
-    if use_dr:                                                 # 3. 可选对角去零 + 精确补偿 (式12-16)
-        R = R - np.diag(np.diag(R))
-        norm2 = np.sum(np.abs(A) ** 2, axis=0)
-        gamma = (norm2 ** 2) / (norm2 ** 2 - np.sum(np.abs(A) ** 4, axis=0))
-        return np.real(np.einsum("mi,mn,ni->i", W.conj(), R, W)) * gamma, None
-    dirty = np.real(np.einsum("mi,mn,ni->i", W.conj(), R, W))  # 4. DAS 脏图 b_i = w_i^H R w_i
-    D, clean = R.copy(), np.zeros(A.shape[1])                  # 5. 完整 CSM CLEAN-SC 逐轮剥洋葱
-    for _ in range(n_iter):
-        b = np.real(np.einsum("mi,mn,ni->i", W.conj(), D, W))
-        p = int(np.argmax(b)); B = b[p]
-        if B <= 0: break
-        h = (D @ W[:, p]) / B
-        D -= phi * B * np.outer(h, h.conj()); clean[p] += phi * B
+    a2 = np.abs(A) ** 2
+    norm2 = np.sum(a2, axis=0)
+    W = A / norm2[None, :]                                     # 2. 单位匹配权重 w_i = a_i / ||a_i||^2
+    if use_dr:                                                 # 3. 对角去零与精确补偿因子 (式12-16)
+        D = R - np.diag(np.diag(R))
+        gamma = (norm2 ** 2) / np.maximum(norm2 ** 2 - np.sum(a2 ** 2, axis=0), 1e-18)
+    else:
+        D = R.copy()
+        gamma = np.ones(A.shape[1], dtype=np.float64)
+    dirty = np.real(np.einsum("mi,mn,ni->i", W.conj(), D, W)) * gamma
+    clean = np.zeros(A.shape[1], dtype=np.float64)
+    prev_fro = float(np.linalg.norm(D, "fro"))
+    for _ in range(n_iter):                                    # 4. CLEAN-SC 逐轮相干剥离
+        b = np.real(np.einsum("mi,mn,ni->i", W.conj(), D, W)) * gamma
+        p = int(np.argmax(b)); B = float(b[p])
+        if B <= 1e-12:
+            break
+        w_p = W[:, p]
+        if not use_dr:
+            h = (D @ w_p) / B                                  # 完整 CSM 闭式列向量 (式12-25)
+            strip = phi * B * np.outer(h, h.conj())
+        else:
+            w_dr = np.sqrt(gamma[p]) * w_p
+            Dw = (D @ w_dr) / B
+            h = A[:, p] / np.sqrt(norm2[p])
+            for _inner in range(30):                           # DR 内层不动点迭代 (式12-27)
+                h_d = np.abs(h) ** 2
+                den = np.sqrt(max(1.0 + float(np.real(np.sum((np.abs(w_dr) ** 2) * h_d))), 1e-18))
+                h_new = (Dw + h_d * w_dr) / den
+                if np.linalg.norm(h_new - h) < 1e-6 * max(np.linalg.norm(h), 1e-12):
+                    h = h_new; break
+                h = 0.5 * h + 0.5 * h_new
+            strip = phi * B * (np.outer(h, h.conj()) - np.diag(np.abs(h) ** 2))
+        D_next = D - strip
+        cur_fro = float(np.linalg.norm(D_next, "fro"))
+        if cur_fro >= prev_fro:
+            break
+        D, prev_fro = D_next, cur_fro
+        clean[p] += phi * B
     return dirty, clean
 ```
 
@@ -445,14 +532,39 @@ $$\begin{aligned}
 &=\mathbf D^{1/2}(\mathbf I-\vec u\vec u^H)\mathbf D^{1/2}\succeq 0.
 \end{aligned}\tag{12-26}$$
 
-但若先做了对角去零，**不宜把 $\mathbf D_{\mathrm{trim}}$ 直接代入式(12-25)**。主对角清零丢失了主导源自身通道自功率，须用补偿后权重 $\vec w_{\mathrm{DR},p}=\sqrt{\gamma_p}\,\vec w_p$ 与对角阵 $\mathbf D_{\vec h}=\operatorname{diag}(|h_1|^2,\ldots,|h_M|^2)$ 运行 Sijtsma 的内层不动点迭代补回自功率，再扣除无对角相干矩阵 $\mathbf G_{\mathrm{sc,DR}}=B(\vec h\vec h^H-\mathbf D_{\vec h})$：
+但若先做了对角去零，**不宜把 $\mathbf D_{\mathrm{trim}}$ 直接代入式(12-25)**。因为主对角清零挖掉了主导源自身通道自功率，待剥离的去对角秩一矩阵为 $\mathbf G_{\mathrm{sc,DR}}=B(\vec h\vec h^H-\mathbf D_{\vec h})$（其中 $\mathbf D_{\vec h}=\operatorname{diag}(|h_1|^2,\ldots,|h_M|^2)$）。记吸收了式(12-16)补偿因子的权重 $\vec w_{\mathrm{DR},p}=\sqrt{\gamma_p}\,\vec w_p$，令剥离矩阵与 $\vec w_{\mathrm{DR},p}$ 的乘积匹配残差列响应：
+
+$$B(\vec h\vec h^H - \mathbf D_{\vec h})\vec w_{\mathrm{DR},p} = \mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}.$$
+
+令标量 $\mu_p = \vec h^H\vec w_{\mathrm{DR},p}$，移项得 $\mu_p\vec h = \mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}/B + \mathbf D_{\vec h}\vec w_{\mathrm{DR},p}$。两边左乘 $\vec w_{\mathrm{DR},p}^H$ 并代入主峰条件 $\vec w_{\mathrm{DR},p}^H\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p} = B$，可得 $|\mu_p|^2 = 1 + \vec w_{\mathrm{DR},p}^H\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}$。取正实根固定相位基准，即推出 Sijtsma 的内层不动点迭代式：
 
 $$\vec h=
 \frac{\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}/B+\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}
 {\sqrt{1+\vec w_{\mathrm{DR},p}^H\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}}.
 \tag{12-27}$$
 
-对角去零后矩阵不定，DR CLEAN-SC 不再享有式(12-26)的半正定保证，一旦剩余最大峰 $B\le 0$ 必须停机。
+工程实现通常仅需 $5$～$20$ 次内层迭代即可收敛（辅以 $0.5$ 阻尼防振荡）。因对角去零后矩阵不定，DR CLEAN-SC 不再享有式(12-26)的半正定保证，须监控残差矩阵 Frobenius 范数并在 $B\le 0$ 或残差回升时立即停机。
+
+##### 超瑞利重定位：HR-CLEAN-SC 突破瑞利极限
+
+- **物理瓶颈**：当两个非相干声源间距小于瑞利分辨率（$\Delta x < 1.22\lambda z/D$）时，常规脏图将两峰融成单个宽峰，峰顶 $p$ 落在两源中点。标准 CLEAN-SC 会把全部剥离锚定在错误中点，将两源能量混作一团。
+- **主瓣内偏心重定位机制**：[Sijtsma 与 Snellen (2016)](https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf) 与 [Luesutthiviboon 等 (2019)](https://doi.org/10.1177/1475472X19852938) 提出的 **HR-CLEAN-SC** 不再盲信脏图主峰 $p$，而是在当前主瓣 $-3\,\mathrm{dB}$ 候选格点集 $\mathcal M_k=\{j : b_j^{(k)}\ge \beta_{\mathrm{hr}} b_p^{(k)}\}$（典型 $\beta_{\mathrm{hr}}=0.5$）内回扫：对每个偏心试探格点 $j\in\mathcal M_k$，沿用其对应导向约束构造相干剥离分量 $\hat p_j\vec h_j\vec h_j^H$（DR 下取非对角部分），选取使残差矩阵 Frobenius 范数最小的重定位格点：
+
+$$j^* = \arg\min_{j\in\mathcal M_k}\;\left\|\mathbf D^{(k-1)} - \hat p_j\big[\vec h_j\vec h_j^H\big]_{\mathrm{eff}}\right\|_F^2.$$
+
+在间距仅 $0.6\times$ 瑞利宽度的双源测试（如 MIRACLE 64 麦螺旋阵）中，首轮重定位准确锚定偏心强源并剥除其真实相干旁瓣，次轮残差脏图中被遮挡的第二源随即显现为独立尖峰。
+- **失效边界**：HR-CLEAN-SC 依赖低最高旁瓣级阵列且要求 $\mathrm{SNR}\ge 10\,\mathrm{dB}$；若信噪比过低，主瓣内残差寻优易受噪声涨落牵引而跳偏，且面对完全相干双源仍会将其并剥。
+
+##### 四大反卷积与高分辨引擎数据流总览
+
+```text
+实测互谱矩阵 R_hat (单边 Parseval 归一化 + 可选对角去零 DR)
+  ├──► [DAMAS / CMF]      理论 PSF 奇偶交替非负迭代 (等价无惩罚 CMF)
+  ├──► [DAMAS2 / FFT]     近轴移不变 2D-FFT 卷积加速 O(J log J)
+  ├──► [CLEAN-SC]         实测 CSM 相干列剥离 (DR 内层不动点抗失配)
+  │      └──► [HR-CLEAN]  主瓣 -3 dB 候选集偏心重定位, 突破瑞利极限
+  └──► [FB / OBF]         单次特征分解: R^{1/nu} 压旁瓣 / 主模态定位
+```
 
 <a name="damas-联合反演与-clean-sc-相干剥离直观对比"></a>
 
@@ -541,7 +653,9 @@ $$W=4\pi r^2\frac{q}{\rho c}.\tag{12-32}$$
 
 #### Part A：通道标定、风洞气流、旋转机械与声学相机配准
 
-1. **通道幅相校准矩阵 $\mathbf K(f)$**：原始数字向量 $\vec d$ 经复数灵敏度与相位频响校准矩阵 $\mathbf K$ 映射至物理声压 $\vec x$，在统计窗内 $\mathbf K$ 恒定时可直接左右夹乘 CSM（中途发生极性翻转或量程切换必须先逐快拍修正再平均）：
+##### 通道幅相标定与风洞对流格林函数
+
+1. **通道幅相校准矩阵 $\mathbf K(f)$**：原始数字向量 $\vec d$ 经复数灵敏度与相位频响校准矩阵 $\mathbf K$ 映射至物理声压 $\vec x$，在统计窗内 $\mathbf K$ 恒定时可直接左右夹乘 CSM（中途发生极性翻转或量程切换须先逐快拍修正再平均）：
 
 $$\begin{aligned}
 \vec x&=\mathbf K\vec d,\\
@@ -563,21 +677,107 @@ r_{c,mj} &= \frac{1}{\beta^2}\!\left(
 \tau_{mj} &= \frac{r_{c,mj}}{c}.
 \end{aligned}\tag{12-34}$$
 
-在 $M_a=0.2$ 下，顺风有效距离缩为 $L/1.2$、逆风拉长至 $L/0.8$（耗时长 $50\%$），不修正会把汽车后视镜噪声向下游拉偏约 $0.2\,\mathrm{m}$；开口喷流风洞还需叠加 **Amiet（1978）** 薄剪切层折射费马最短时间修正。对高速旋转的风机叶片，**ROSI（Sijtsma 等 2001）**在随叶片旋转系按滞后方程做非均匀重采样去多普勒化，避免静态平均把叶尖热点抹成模糊光环：
+在 $M_a=0.2$ 下，顺风有效距离缩为 $L/1.2$、逆风拉长至 $L/0.8$（耗时长 $50\%$），不修正会把汽车后视镜噪声向下游拉偏约 $0.2\,\mathrm{m}$；开口喷流风洞还需叠加 **Amiet（1978）** 薄剪切层折射费马最短时间修正。
+
+##### 旋转声源去多普勒（ROSI）与虚拟旋转阵（VRA）
+
+- **物理直觉与多普勒畸变**：高速旋转的风机叶片或螺旋桨相对静止麦克风不断改变传播距离 $r_m(t)$，声波被周期性压缩或拉伸形成**多普勒频移**；若直接做静态频域 CSM 平均，单个缺陷叶尖的热点会被抹成整圈模糊光环。
+- **ROSI 滞后发射时间非均匀重采样推导**：[Sijtsma、Oerlemans 与 Holthusen (2001)](https://doi.org/10.2514/6.2001-2167) 在随叶片旋转坐标系中追踪候选格点轨迹 $\vec p_s(t_e)$（由转速编码器脉冲插值求得转角 $\theta(t_e)$）。无来流时，发射时刻 $t_e$ 的声波抵达第 $m$ 麦的接收时刻满足滞后方程：
 
 $$t_r = t_e + \frac{\|\vec r_m - \vec p_s(t_e)\|_2}{c}.\tag{12-35}$$
 
-3. **螺旋阵列、光学配准视差与超声检漏**：商用声学相机普遍采用 **Underbrink 对数螺旋阵**或黄金角螺旋阵打散规则网格的周期栅瓣。连续填充圆盘的横向瑞利尺度与针孔相机齐次像素投影分别为：
+在弱均匀来流（$\vec M_0=\vec U/c,\;\|\vec M_0\|_2\ll 1$）下，记传播向量 $\vec d_m(t_e)=\vec r_m-\vec p_s(t_e)$、对流有效距离 $R_m(t_e)=\sqrt{(\vec M_0\cdot\vec d_m)^2+(1-\|\vec M_0\|_2^2)\|\vec d_m\|_2^2}$ 及径向运动马赫数 $M_{r,m}(t_e)=\frac{\dot{\vec p}_s(t_e)\cdot\vec d_m(t_e)}{c\,\|\vec d_m(t_e)\|_2}$。在非均匀接收时刻 $t_r^{(m)}(t_e)$ 上对实测声压 $p_m(t)$ 做三次样条或加窗 Sinc 插值，时间轴自动伸缩消除多普勒频移，再补偿球面扩散与运动单极子多普勒幅值因子，并执行时域去对角功率积分：
+
+$$\hat s_m(\vec p_s, t_e) = 4\pi R_m(t_e)\bigl(1 - M_{r,m}(t_e)\bigr)^2\, p_m\!\bigl(t_r^{(m)}(t_e)\bigr),$$
+
+$$b_{\mathrm{ROSI}}(\vec p_s) = \frac{1}{T}\int_0^T\!\left[\left|\frac{1}{M}\sum_{m=1}^{M} w_m\hat s_m(\vec p_s,t_e)\right|^2 - \frac{1}{M^2}\sum_{m=1}^{M}|w_m\hat s_m(\vec p_s,t_e)|^2\right]\mathrm dt_e.$$
+
+- **VRA 虚拟旋转阵互补方案**：ROSI 需对每个格点重复时域插值，算力大且难直接接入频域 DAMAS / CLEAN-SC。采用等角对称环形阵时，[Herold 与 Sarradj (2015)](https://doi.org/10.3397/1/376348) 提出的 **VRA（Virtual Rotating Array）** 在每一采样时刻 $t_n$ 沿圆周对静止阵声压做周期插值旋转 $\theta(t_n)$：
+
+$$\tilde p_m(t_n) = \sum_{l=1}^{M} K_{\mathrm{circ}}\!\bigl(\phi_m + \theta(t_n) - \phi_l\bigr)\,p_l(t_n).$$
+
+叶片在虚拟随转坐标系中立即变成绝对静止声源，可直接计算稳态 CSM 并无缝接入 CLEAN-SC 与 HR-CLEAN-SC（对应 [FAN-01 轴流风机真机基准](https://doi.org/10.5281/zenodo.15113105) 与 [Array Benchmark `b11`](https://doi.org/10.14279/depositonce-8460)）。
+- **极简手算例与 ROSI 核心伪代码**：设轴流风机转速 $1800\,\mathrm{rpm}$（$\Omega=60\pi\,\mathrm{rad/s}$）、叶尖半径 $0.35\,\mathrm{m}$，则叶尖切向线速度为 $v_t=\Omega R\approx 66.0\,\mathrm{m/s}$、径向峰值马赫数 $M_r\approx 0.192$。当叶尖正迎向或背离阵列时，多普勒频移系数 $1/(1\mp M_r)$ 分别达到 $+23.8\%$ 与 $-16.1\%$，幅值放大因子 $(1\mp M_r)^{-2}$ 差异达 $2.18$ 倍，不经去多普勒重采样根本无法在单一频带聚焦叶尖。纯 NumPy 重采样骨架如下：
+
+```python
+def rosi_grid_power(p_mics, fs, r_mics, p_rot_fn, t_e, c=343.0):
+    # p_mics: (M, N_t) 静止阵录音; p_rot_fn(t_e): (N_e, 3) 旋转格点轨迹
+    M, N_t = p_mics.shape
+    t_grid = np.arange(N_t) / fs
+    p_s = p_rot_fn(t_e)                                        # (N_e, 3)
+    v_s = np.gradient(p_s, t_e, axis=0)                        # 格点瞬时速度
+    s_rec = np.zeros((M, len(t_e)), dtype=np.float64)
+    for m in range(M):
+        d_vec = r_mics[m][None, :] - p_s                       # (N_e, 3)
+        dist = np.linalg.norm(d_vec, axis=1)
+        m_r = np.sum(v_s * d_vec, axis=1) / np.maximum(c * dist, 1e-12)
+        t_r = t_e + dist / c
+        p_interp = np.interp(t_r, t_grid, p_mics[m], left=0.0, right=0.0)
+        s_rec[m] = 4.0 * np.pi * dist * ((1.0 - m_r) ** 2) * p_interp
+    sum_sq = np.mean(s_rec, axis=0) ** 2
+    diag_sq = np.mean(s_rec ** 2, axis=0) / M
+    return float(np.mean(sum_sq - diag_sq))
+```
+
+- **失效边界**：当叶尖径向速度逼近声速（$M_{r,m}\to 1$）时多普勒因子出现奇异性；转速编码器抖动会导致虚拟随转坐标系相位失锁；VRA 要求周向对称环阵，且阵元数过少时高阶旋转模态会发生圆周空间混叠。
+
+##### Vogel 黄金角螺旋布阵与光学配准视差
+
+在 $40\,\mathrm{kHz}$ 超声频段空气波长仅 $\lambda=8.58\,\mathrm{mm}$；若按规则 $8\times 8$ 矩形阵排布 $20\,\mathrm{cm}$ 孔径，阵元间距 $d\approx 28\,\mathrm{mm}>3\lambda$，空间谱会布满与主瓣等高的周期栅瓣。工业声学相机普遍采用**非冗余螺旋阵**打散共阵向量差集，包括 **Underbrink 多臂对数螺旋阵**（$N_a$ 条臂、等面积环带半径 $r_n=\sqrt{r_0^2+\frac{2n-1}{2N_m}(r_{\max}^2-r_0^2)}$ 与极角 $\theta_{a,n}=\frac{2\pi(a-1)}{N_a}+\frac{\ln(r_n/r_0)}{\tan\nu}$）与 **Vogel 黄金角向日葵螺旋阵**（Acoular 与 MIRACLE 标准）：
+
+$$r_m = R_{\max}\left(\frac{m}{M}\right)^{H/2},\qquad \theta_m = \pi m(3 - \sqrt{5}) \approx m\cdot 137.508^\circ,\qquad m=1,\ldots,M.$$
+
+其中 $H=1$ 为等面积排布，$H>1$ 向阵心加密压制高频旁瓣，$H<1$ 向外圈偏置收窄低频主瓣。例如在 $64$ 麦 $R_{\max}=0.25\,\mathrm{m}$ 阵列上（对应章首 `toy13`），将黄金角替换为周期 $4$ 辐条排布会使峰旁瓣比暴跌逾 $4\,\mathrm{dB}$。连续填充圆盘的横向瑞利尺度与针孔相机齐次像素投影分别为：
 
 $$\Delta x \approx 1.22\,\frac{\lambda z}{D} = 1.22\,\frac{c\,z}{f D},\tag{12-36}$$
 
 $$\tilde{\vec u}_{\mathrm{px}} \propto \mathbf K_{\mathrm{cam}}\,[\mathbf R_{\mathrm{cam}} \mid \vec t_{\mathrm{cam}}]\,\tilde{\vec p}_j.\tag{12-37}$$
 
-若镜头相对阵心偏置基线 $b_{\mathrm{cam}}$ 且扫描面深度 $\hat z$ 设错，光学叠加斑点会产生视差偏移 $\Delta x_{\mathrm{par}} = b_{\mathrm{cam}}|1 - z/\hat z|$，现场应优先选用阵心同轴镜头并配合激光测距。
-
-对于 $20$～$100\,\mathrm{kHz}$ 工业压缩空气检漏与高压局部放电相机，亚厘米短波长赋予紧凑孔径极高分辨力，但需在式(12-2)中补入大气声吸收因子 $10^{-\alpha_{\mathrm{air}}(f)r_{mj}/20}$（$40$～$100\,\mathrm{kHz}$ 可达 $1$～$3\,\mathrm{dB/m}$），并借助非规则阵与宽带平均压制栅瓣。图 166 将上述四大现场物理机制收在一张全景图中。
+若镜头相对阵心偏置基线 $b_{\mathrm{cam}}$ 且扫描面深度 $\hat z$ 设错，光学叠加斑点会产生视差偏移 $\Delta x_{\mathrm{par}} = b_{\mathrm{cam}}|1 - z/\hat z|$，现场应优先选用阵心同轴镜头并配合激光测距。图 166 将螺旋阵、剪切层折射、光学视差与函数波束收在一张全景图中。
 
 ![图166：工业声学成像物理全景：黄金角螺旋阵、风洞剪切层折射、光学视差与函数波束形成](../figures/fig166_spiral_shear_parallax_funcbf.png)
+
+##### 40 kHz 超声检漏与 Hilbert-SSB 单边带外差听诊
+
+- **物理直觉与 DSB 混频陷阱**：工厂压缩空气微漏能量集中于 $35$～$45\,\mathrm{kHz}$，高压局放产生带 $100/120\,\mathrm{Hz}$ 工频包络的 $30$～$80\,\mathrm{kHz}$ 脉冲串；此频段须在式(12-2)中补入大气声吸收因子 $10^{-\alpha_{\mathrm{air}}(f)r_{mj}/20}$（$40$～$100\,\mathrm{kHz}$ 达 $1$～$3\,\mathrm{dB/m}$）。波束聚焦热点得到单路高速流 $y_{\mathrm{bf}}[n]$（$f_s\ge 192\,\mathrm{kHz}$）并带通至 $[f_L,f_H]$ 得 $y_{\mathrm{bp}}[n]$ 后，若直接乘实余弦 $2\cos(2\pi f_{\mathrm{lo}}t)$（**DSB 双边带外差**），其频谱分裂为上下两份平移拷贝：
+
+$$Y_{\mathrm{dsb}}(f) = Y_{\mathrm{bp}}(f - f_{\mathrm{lo}}) + Y_{\mathrm{bp}}(f + f_{\mathrm{lo}}).$$
+
+当本振落在通带中央（例如 $f_{\mathrm{lo}}=40\,\mathrm{kHz}$）时，可听 $2\,\mathrm{kHz}$ 处同时叠入原始上边带 $+42\,\mathrm{kHz}$ 与负频移来的下边带共轭 $Y_{\mathrm{bp}}^* (+38\,\mathrm{kHz})$，造成镜像混叠并毁坏局放周期包络。
+- **Hilbert-SSB 解析信号无混叠推导**：先经希尔伯特变换 $\mathcal H\{\cdot\}$ 构造只含正频率的**解析信号** $z(t)$，再令本振低于通带下沿（$f_{\mathrm{lo}} < f_L$）乘复指数 $e^{-\mathrm j 2\pi f_{\mathrm{lo}}t}$ 取实部：
+
+$$z(t) = y_{\mathrm{bp}}(t) + \mathrm{j}\mathcal H\{y_{\mathrm{bp}}(t)\},\qquad y_{\mathrm{ssb}}(t) = \operatorname{Re}\!\left\{z(t)\,e^{-\mathrm{j}2\pi f_{\mathrm{lo}}t}\right\}.$$
+
+由于 $Z(f)$ 在负频区恒为零，整个正频带 $[f_L,f_H]$ 完整无折叠地平移至可听区 $[f_L-f_{\mathrm{lo}},\,f_H-f_{\mathrm{lo}}]$。
+- **工业 40 kHz 手算例与 G13 听诊回扣**：设压电/气漏窄带聚焦流覆盖 $[38.5,\,42.5]\,\mathrm{kHz}$（中心 $40.0\,\mathrm{kHz}$），选取 $f_{\mathrm{lo}}=38.0\,\mathrm{kHz}$：主频 $40.0\,\mathrm{kHz}$ 精准搬移至 **$2.0\,\mathrm{kHz}$**，整段无折叠落入人耳最敏感的 $[0.5,\,4.5]\,\mathrm{kHz}$ 可听带，经 $5\,\mathrm{kHz}$ 低通抽取至 $24\,\mathrm{kHz}$ 即可清晰分辨气漏嘶声与 $100\,\mathrm{Hz}$ 局放节律（对应 [Wang 等 2025](https://doi.org/10.3390/s25103190) 实测 1 m 处检出 $24\,\mathrm{mL/min}$ 微漏、定位误差 $0.68\,\mathrm{cm}$）。同一原理在章首真实听诊 **G13-3** 中将 Pyramic 聚焦的 $3.2$～$7.2\,\mathrm{kHz}$ 频段以 $f_{\mathrm{lo}}=2.8\,\mathrm{kHz}$ 无混叠下移至 $0.4$～$4.4\,\mathrm{kHz}$。
+- **块级纯 NumPy 伪代码与工业硬件全链路框图**：
+
+```python
+def ultrasonic_hilbert_ssb(y_bf, fs=192000.0, f_low=38500.0, f_high=42500.0,
+                           f_lo=38000.0, fs_out=24000.0):
+    N = len(y_bf)
+    Y = np.fft.fft(y_bf)
+    freqs = np.fft.fftfreq(N, d=1.0 / fs)
+    Z = np.zeros_like(Y)
+    mask = (freqs >= f_low) & (freqs <= f_high)
+    Z[mask] = 2.0 * Y[mask]                                    # 仅留正频带 = 带通 + Hilbert 解析信号
+    z_t = np.fft.ifft(Z)
+    t = np.arange(N, dtype=np.float64) / fs
+    y_ssb = np.real(z_t * np.exp(-1j * 2.0 * np.pi * f_lo * t))
+    return y_ssb[::int(round(fs / fs_out))]                    # 实时流式版须改重叠保留与抗混叠低通
+```
+
+```text
+64-128 麦螺旋阵 (Vogel/Underbrink, 低偏斜星型 PDM 时钟 < 5 ns)
+  │
+  ▼  [SoC-FPGA PL 硬件逻辑: 并行抽取 fs=192-250 kHz + STFT + CSM]
+  ├──► [PS 热力图支路]  去对角 DR → CLEAN-SC / FB → 透视投影 25-60 fps
+  └──► [超声听诊支路]  热点波束聚焦 y_bf → 带通 [38.5, 42.5] kHz
+         ──► Hilbert 解析信号 z(t) → 乘 exp(-j2π f_lo t) 去镜像混叠
+         ──► 取实部 + 抗混叠抽取至 24/48 kHz ──► 耳机无折叠可听化
+```
+
+- **失效边界**：整段 FFT 在流式监听中会产生块边爆音，工程须改用重叠保留（Overlap-Save）分块 FFT 或奇数阶线性相位 FIR 希尔伯特滤波器（直通支路补齐 $(L_{\mathrm{hilb}}-1)/2$ 采样群延迟）；车间强变频器电磁干扰若串入未屏蔽 PDM 时钟线会在声图正中央造出共模假亮斑，且 IP67 防油膜沾污会在 $40\,\mathrm{kHz}$ 引入 $3$～$8\,\mathrm{dB}$ 衰减，需开机超声参考源原位自检。
 
 #### Part B：函数波束形成、近场声全息（NAH）与方法选型
 
@@ -611,30 +811,118 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 - **子图 (a) NAH 近场声全息：倏逝波指数衰减**：蓝实线传播波（$|k_x|<\kappa$）幅值恒 $0\,\mathrm{dB}$ 不衰；橙点划线（$1.15\kappa$）与红点线（高细节 $1.6\kappa$）沿距离呈指数陡降，越过红虚线 $z=\lambda/2$ 即跌入亚波长细节淹没的远场失明区，直观钉牢 $z<\lambda/2$ 黄金区。
 - **子图 (b) DAMAS / CLEAN-SC“剥洋葱去脏点”三步法**：① **脏声图（DAS）** 出现胖主瓣与满地假旁瓣；② **剥去最强源整套 PSF** 后旁瓣瞬间清空，右侧 $+26^\circ$ 弱源干净现形；③ **剥洋葱收敛**输出零旁瓣净图，准确还原双源方位与强弱。
 
-**3. 七大主干方法选型总表与 14 类前沿扩展速查**
+##### 近场声全息正则化与曲面拓展：Veronesi–Maynard 窗、SONAH 与等效源法（ESM）
+
+- **欧拉法向振速重建与 $k$-空间低通正则化**：在全书前向时间傅里叶核 $e^{-\mathrm j\omega t}$（逆变换时谐因子 $e^{+\mathrm j\omega t}$）下，线性欧拉方程 $\mathrm j\omega\rho_0 v_z = -\partial p/\partial z$ 对沿 $+z$ 传播的角谱 $P(z)\propto e^{-\mathrm j k_z z}$ 给出表面声压与法向振速联合逆传播公式；为遏制倏逝区 $e^{+\sqrt{k_\parallel^2-\kappa^2}\Delta z}$ 对热噪声的指数放大，施加 Veronesi–Maynard $k$-空间指数低通窗 $W_k(k_\parallel)$（截止波数 $k_c$ 由测量动态范围定出 $\sqrt{k_c^2-\kappa^2}\Delta z \approx \ln(\mathrm{SNR}_{\mathrm{amp}})$）：
+
+$$\begin{aligned}
+\hat P(k_x,k_y,z_s) &= W_k(k_\parallel)\,e^{+\mathrm j k_z \Delta z}\,P(k_x,k_y,z_h),\qquad
+\hat V_z(k_x,k_y,z_s) = \frac{k_z}{\rho_0 c\,\kappa}\,\hat P(k_x,k_y,z_s),\\
+W_k(k_\parallel) &= \begin{cases}
+1 - \frac{1}{2}e^{-(1 - k_\parallel/k_c)/\alpha_k}, & k_\parallel \le k_c,\\
+\frac{1}{2}e^{(1 - k_\parallel/k_c)/\alpha_k}, & k_\parallel > k_c.
+\end{cases}
+\end{aligned}\tag{12-40}$$
+
+- **克服有限孔径卷绕（SONAH）与任意三维曲面（ESM）**：传统 2D-FFT NAH 要求测量孔径比声源大至少 $2$ 倍，否则周期延拓引发边缘截断伪影。**统计最优近场声全息（SONAH）**直接在空间域用包含传播波与倏逝波的基本波矩阵 $\mathbf A_h$（全息面）与 $\mathbf A_s$（重建面）求解 Tikhonov 逆问题：
+
+$$\hat{\vec p}_s = \mathbf A_s\mathbf A_h^H\!\left(\mathbf A_h\mathbf A_h^H + \varepsilon_{\mathrm{dl}}\mathbf I\right)^{-1}\vec p_h.\tag{12-41}$$
+
+正则参数 $\varepsilon_{\mathrm{dl}}$ 可由广义交叉验证（GCV）或 **Morozov 偏差原则**（令数据残差能量匹配测量噪底 $\|\mathbf A_h\hat{\vec c}-\vec p_h\|_2^2 \approx M\sigma_v^2$）自动定出。面对发动机缸体、弧形机壳等非平面辐射体，**等效源法（ESM）**在真实表面内侧回缩距离 $\delta_{\mathrm{ret}}\approx(0.5$～$1.5)d$ 处布置 $N_{\mathrm{eq}}$ 个虚拟单极子等效源 $\vec q_{\mathrm{eq}}$，按自由场格林矩阵 $\mathbf G_h$ 反演等效源强后正演任意曲面声压、法向振速与表面有功声强：
+
+$$\hat{\vec q}_{\mathrm{eq}} = \left(\mathbf G_h^H\mathbf G_h + \varepsilon_{\mathrm{dl}}\mathbf I\right)^{-1}\mathbf G_h^H\vec p_h,\qquad \hat{\vec p}_s = \mathbf G_s\hat{\vec q}_{\mathrm{eq}},\qquad \vec I_n = \frac{1}{2}\operatorname{Re}\!\left(\hat{\vec p}_s\odot\hat{\vec v}_n^*\right).\tag{12-42}$$
+
+- **可运行纯 NumPy 2D-FFT NAH 正则反演微代码**：
+
+```python
+def nah_backprop_2d(p_holo, dx, dy, dz, f_hz, kc_ratio=1.6, alpha_k=0.2, c=343.0, rho0=1.21):
+    # p_holo: (Ny, Nx) 全息面复声压; dz > 0 为测量面到源面距离
+    Ny, Nx = p_holo.shape
+    kappa = 2.0 * np.pi * f_hz / c
+    kx = 2.0 * np.pi * np.fft.fftfreq(Nx, d=dx)
+    ky = 2.0 * np.pi * np.fft.fftfreq(Ny, d=dy)
+    KX, KY = np.meshgrid(kx, ky)
+    kr = np.hypot(KX, KY)
+    kz = np.where(kr <= kappa, np.sqrt(np.maximum(kappa**2 - kr**2, 0.0)),
+                  -1j * np.sqrt(np.maximum(kr**2 - kappa**2, 0.0)))
+    kc = kc_ratio * kappa
+    Wk = np.where(kr <= kc, 1.0 - 0.5 * np.exp(-(1.0 - kr / kc) / alpha_k),
+                  0.5 * np.exp((1.0 - kr / kc) / alpha_k))
+    P_h = np.fft.fft2(p_holo)
+    P_s = Wk * np.exp(1j * kz * dz) * P_h
+    V_s = (kz / (rho0 * c * kappa)) * P_s
+    return np.fft.ifft2(P_s), np.fft.ifft2(V_s)
+```
+
+- **失效边界**：ESM 回缩距离 $\delta_{\mathrm{ret}}$ 过小导致格林矩阵奇异、过大则条件数剧增；若测距 $\Delta z\ge\lambda/2$，无论 NAH、SONAH 还是 ESM 均因倏逝波淹没于热噪而退回半波长衍射极限。
+
+##### 2024–2026 前沿：稀疏贝叶斯（SBL）、神经声学成像与 DCASE 2026 语义成像（SAID）
+
+1. **稀疏贝叶斯学习（SBL）**：经典 CMF 需人工设定 $\ell_1$ 总能量预算 $\Lambda$（式(12-24)）。**SBL** 为每格源复系数赋予零均值独立高斯先验 $s_{j,\ell}\sim\mathcal{CN}(0,\gamma_j)$，将网格方差向量 $\vec\gamma=[\gamma_1,\ldots,\gamma_J]^\top\ge \vec 0$ 视为超参数；在观测协方差模型 $\boldsymbol\Sigma_x(\vec\gamma)=\mathbf A\operatorname{diag}(\vec\gamma)\mathbf A^H+\sigma_v^2\mathbf I$ 下最大化跨 $L$ 快拍的对数边缘似然（II 型最大似然证据）：
+
+$$\max_{\vec\gamma\ge\vec 0,\;\sigma_v^2>0}\; -L\left(\ln\det\boldsymbol\Sigma_x(\vec\gamma) + \operatorname{tr}\!\bigl(\boldsymbol\Sigma_x(\vec\gamma)^{-1}\hat{\mathbf R}\bigr)\right).\tag{12-43}$$
+
+对数行列式项充当自适应奥卡姆剃刀，迭代过程中自动把冗余格点的 $\gamma_j$ 压至零，免人工调稀疏阈值并天然给出源强后验不确定性；其主要代价为矩阵求逆开销随 $M$ 呈 $O(M^3)$ 增长。
+
+2. **神经声学成像四大演进路线**：物理反卷积迭代耗时且受限于离散网格与理想自由场假设，近年形成按物理约束递减的四类神经成像方案：
+
+| 前沿模型与出处 | 核心机制 | 关键优势 | 工业部署红线与失效边界 |
+|---|---|---|---|
+| **DAMAS-FISTA-Net**（[Liang 等 2023](https://arxiv.org/abs/2306.10772)，`arXiv:2306.10772`） | 把 500～5000 步物理反演展开为 8～15 层可微网络，保留精确物理 PSF $\mathbf P$ 与可学习近端 CNN | 参数极小（数万至数十万）、毫秒级推理；换阵仅替换输入 $\mathbf P$ 即可零重训泛化 | 与标准 DAMAS 同源，强剪切层折射或散射失配时不如 CLEAN-SC 稳健 |
+| **Grid-Free Transformer**（[Kujawski & Sarradj 2022](https://doi.org/10.1121/10.0015005) / BeBeC 2024）与 **PCA+Hungarian**（[Wu 等 2025](https://doi.org/10.1121/10.0036694)） | 将 CSM 逐通道切分为 Token，借 DETR 集合查询与匈牙利匹配直接输出连续坐标 $(x_k,y_k)$ 与绝对 $\mathrm{Pa}^2$ 源强；[AcouPipe](https://doi.org/10.1007/s11042-023-16947-w) 在线动态仿真训练 | 彻底消除离散网格分摊误差；单次前向满足 25～60 fps 实时刷新 | 纯单极子自由场合成训练面临 Sim-to-Real 域偏移；固定查询槽位易在连续分布线源处饱和 |
+| **条件扩散成像**（[Jia 等 2026](https://doi.org/10.1121/10.0042815)）与 **阵型无关 MPNN/GNN**（Zaid, Kujawski & Sarradj, *Forum Acusticum* 2026） | 扩散模型以脏图/CSM 为条件迭代去噪并量化像素方差；MPNN 将无量纲波数-位移 $\kappa(\vec r_m-\vec r_n)$ 编入图边特征 | 扩散模型克服 MSE 均值模糊；MPNN 实现频率与阵型双不变，坏损 10% 阵元仍可直接推理 | 扩散存在假漏点幻觉与绝对声压级漂移风险（工业计量验收仍需物理校准）；完全图边数 $O(M^2)$ 随通道数膨胀 |
+| **语义声学成像 SAID**（[Wang 等 2026](https://arxiv.org/abs/2609.31492)，`arXiv:2609.31492`，DCASE 2026 冠军） | `Audio2Sph + Sph2Imaging` 两阶段架构：4 麦空间音频经无类标声场自监督预训练，再于 [STAIRS26](https://doi.org/10.5281/zenodo.18171005)（32 麦 Eigenmike 近端梯度真值图）微调 | 从 4 麦超分辨重建 10 FPS $360^\circ\times 180^\circ$ 语义辐射热图（13 类事件 + 多边形掩码），正式打通第 4 章 SELD 与声学成像 | 4 麦到 32 麦属严重欠定反问题，DCASE 2026 Task 3 Track A 官方评估 Macro mAP `0.1080`、Macro Pearson $r$ `0.3962`，强混响下仍处早期爬坡期 |
+
+下方纯文本架构图概括了 DCASE 2026 **SAID**（代码库 [IN03X/SAID](https://github.com/IN03X/SAID)）的两阶段张量流：
+
+```text
+输入: 4 通道低通道空间音频 (对齐 10 FPS 时间步, 源自 STAIRS26 子集)
+  │
+  ▼  [Stage 1: Audio2Sph 球面声场编码器]
+     无类标自监督预训练: 映射为球面全景特征 [B, C_sph, T, H_el, W_az]
+  │
+  ▼  [Stage 2: Sph2Imaging 语义成像解码器]
+     STAIRS26 32 麦 Eigenmike 近端梯度真值微调 (1 deg/pixel)
+  │
+  ▼  输出: 10 FPS × 360°×180° 稠密语义辐射图 (13 类事件 + 多边形掩码)
+```
+
+##### 工业权威开源基准矩阵：MIRACLE 64 麦与 BTU/DLR/NASA Array Benchmark（B1–B12）
+
+评估声学成像算法在真实散射、风洞剪切层与旋转叶片下的定量精度，建议优先采用以下公开基准而非单一无噪合成点源：
+
+| 权威基准与入口 | 阵列与声学条件 | 核心验证任务与关键指标 |
+|---|---|---|
+| **MIRACLE**（[DepositOnce 20106](https://doi.org/10.14279/depositonce-20106)；[论文](https://doi.org/10.1186/s13636-024-00352-8)） | 64 麦 Vogel 黄金角螺旋阵，含消声室与刚性反射板实测冲激响应（`856,128` 条） | 近距双源超分辨（HR-CLEAN-SC）、刚性壁面镜面反射假源审计与神经成像 Sim-to-Real 黄金验证座 |
+| **Array Benchmark B1–B12**（[综述](https://doi.org/10.1007/s13272-019-00383-4)；[b11 档案](https://doi.org/10.14279/depositonce-8460)） | 涵盖 `B1`（平面多源/线源）、`B7`（多非相干源）、`B8`（开口射流剪切层）、`B11`（64 麦旋转声源）等合成气动基准，及真实风洞 `DLR1`、`NASA2`、`ONERA1` | 系统横向基准定位误差（mm）、区域积分 SPL 误差（dB）、动态范围与去对角 DR 敏感性 |
+| **FAN-01 Axial Fan**（[Zenodo 15113105](https://doi.org/10.5281/zenodo.15113105)，BSD-3-Clause） | 64 麦环形阵实测真实轴流风扇旋转叶片与转速编码器信号 | 静止单麦周期多普勒糊环 vs ROSI / VRA-M 精准锁定叶片气动热点 |
+| **Pyramic 48-ch**（[Zenodo 1209563](https://doi.org/10.5281/zenodo.1209563)，CC-BY-4.0） | 48 麦立体 MEMS 真实多源宽带声场实录（本章 G13 主听诊台母带） | 真实多麦 DR CSM 空间聚焦增益（实测 `+11.22 dB`）与 Hilbert-SSB 单边带外差听诊 |
+| **STAIRS26**（[Zenodo 18171005](https://doi.org/10.5281/zenodo.18171005)） | 32 麦 Eigenmike 经近端梯度下降构造 $360\times 180$ 全景语义辐射真值图 | DCASE 2026 Task 3 语义声学成像（SAID）跨通道超分辨与区域检测基准 |
+
+**3. 七大主干方法选型总表与前沿扩展速查**
 
 | 主干方法 | 数学/物理机制 | 依赖理论 PSF | 支持对角去零 | 区域功率守恒 | 适用场景与核心短板 |
 |---|---|---|---|---|---|
 | 常规 DAS（§12.4） | 逐格二次型 $\vec w_i^H\hat{\mathbf R}\vec w_i$ | 否 | 支持（配式(12-16)） | 否（旁瓣重复计账） | 极快稳健、实时初筛；主瓣宽、旁瓣高 |
-| DAMAS（§12.5） | 非负投影 GS（完整 CSM 等价 CMF） | 是 | 支持（配 DR PSF） | 匹配非相干时守恒 | 去旁瓣干净、量纲严密；密网格慢、怕失配 |
-| 扫描域 NNLS（§12.5） | $\min_{\vec q\ge 0}\|\mathbf P\vec q-\vec b\|_2^2$ | 是 | 支持（留负扫描值） | 匹配时近似守恒 | 扫描残差最优；压缩 CSM 失相位，解异于 DAMAS |
-| CMF（§12.7） | 矩阵域 $\|\sum q_j\vec a_j\vec a_j^H-\hat{\mathbf R}\|_F^2$ | 否 | 支持（同步去对角） | 无预算基础版守恒 | 保留完整相位、易加噪声与稀疏列；大网格开销高 |
-| CLEAN-SC（§12.8） | 从实测 CSM 逐轮剥离峰值相干秩一成分 | 否 | 支持（式(12-27)不动点） | 孤立源近似守恒 | 远快于 DAMAS、抗轻度失配；强反射会被并剥 |
+| DAMAS / DAMAS2（§12.5） | 非负投影 GS / 移不变 2D-FFT 卷积 | 是 | 支持（配 DR PSF） | 匹配非相干时守恒 | 去旁瓣干净、量纲严密；标准版慢，DAMAS2 惧大视场近场 |
+| 扫描域 NNLS / FFT-NNLS（§12.5） | $\min_{\vec q\ge 0}\|\mathbf P\vec q-\vec b\|_2^2$ | 是 | 支持（留负扫描值） | 匹配时近似守恒 | 扫描残差最优；压缩 CSM 失相位，解异于 DAMAS |
+| CMF / SBL（§12.7 / §12.11） | 矩阵域 Frobenius 拟合 / 贝叶斯证据最大化 | 否 | 支持（同步去对角） | 无预算基础版守恒 | 保留完整相位、易加噪声与稀疏列；大网格或高 $M$ 开销高 |
+| CLEAN-SC / HR-CLEAN-SC（§12.8） | 从实测 CSM 逐轮剥离峰值相干秩一成分（含主瓣重定位） | 否 | 支持（式(12-27)不动点） | 孤立源近似守恒 | 远快于 DAMAS、抗轻度失配、HR 破瑞利极限；强反射会被并剥 |
 | 函数波束 FB（§12.11） | 完整 $\mathbf R^{1/\nu}$ 扫描后取 $\nu$ 次幂 | 否 | **不支持** | 否（非线性开方） | 免迭代猛压旁瓣；按 $\eta^\nu$ 低估离网格弱源 |
-| 近场声全息 NAH（§12.11） | $z<\lambda/2$ 抓倏逝波 + $k$-空间逆传播 | 否（全息传播子） | 视参考传声器定 | 重建表面声压与振速 | 唯一突破 $\lambda/2$ 衍射极限；需极近密阵与正则 |
-
-进阶场景按失配维度查表（基准评测见 [Merino-Martínez 等 2019](https://doi.org/10.1007/s13272-019-00383-4)）：**提速实时**选 DAMAS2 / FFT-NNLS / FFT-RL（平移近似提速 $10^2$～$10^3$ 倍）、OBF 正交波束或神经声学成像；**相干反射与近源串扰**选 DAMAS-C / CMF-C、HR-CLEAN-SC 或时域 TIDY；**指向性、旋转与三维全景**选 SODIX、ROSI、Amiet 流场修正、SH-CBF 刚性球全景（球谐推导见[第 14 章 §14.2](14_spatial-wearable-arrays.md#sec-14-2)）或 NAH / SONAH；**消除离网格分摊与调参**选原子范数无网格 ANM（SDP）或稀疏贝叶斯学习 SBL。
+| NAH / SONAH / ESM（§12.11） | $z<\lambda/2$ 抓倏逝波 + 正则逆传播 / 空间基本波 / 曲面等效源 | 否（全息传播子） | 视参考传声器定 | 重建表面声压、振速与声强 | 唯一突破 $\lambda/2$ 衍射极限；需极近密阵与精细正则 |
 
 **开源库（如 [Acoular](https://github.com/acoular/acoular)）联调三项必查**：① 核对互谱共轭方向、单边折叠因子 $\varepsilon_k$ 与带宽 $\Delta f$、对角去零 `r_diag` 及 Sarradj 导向约定；② 核对 CLEAN-SC 是完整 CSM 式(12-25)还是删对角式(12-27)，以及 CMF 上三角是否乘 $\sqrt{2}$ 且关闭截距；③ 留意有效集 NNLS 的 `unique=True` 仅保证当前非零支撑正定，不排除全字典多解（[E12-16](#e12-16)）。
 
 <a name="sec-12-12"></a>
 
-### 12.12 本书代码与音频怎样使用
+### 12.12 本书代码、微玩具与音频怎样使用
 
 - **纯 NumPy 算法核与练习复算**：核心实现位于[声学成像核心模块](../codes/chapters/ch12/core/imaging.py)与[函数波束形成核心模块](../codes/chapters/ch12/core/functional_beamforming.py)，在仓库根目录运行 `.venv/bin/python -m codes.chapters.ch12.chapter12_exercises` 可复算全部 18 道练习（`E12-01`～`E12-18`）。
-- **确定性双音对比音频**（$24\,\mathrm{kHz}$，用于检验跨块相位编码与同频相干失配，非风洞实录）：[第一源](../codes/chapters/ch12/imaging_audio/source_1.wav) ｜ [第二源：相位编码](../codes/chapters/ch12/imaging_audio/source_2_phase_code.wav) ｜ [第二源：相干对照](../codes/chapters/ch12/imaging_audio/source_2_coherent.wav) ｜ [双通道：相位编码](../codes/chapters/ch12/imaging_audio/array_phase_code.wav) ｜ [双通道：相干对照](../codes/chapters/ch12/imaging_audio/array_coherent.wav)。详细合成参数与开源接口比对归档于[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)及[前沿方法与接口核验手册](../codes/chapters/ch00/research/06_frontier_and_verification.md)。
+- **纯 NumPy 声学成像微玩具（Toy 13）**：运行 `.venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --real-wav ch12_pyramic_8ch.wav` 可直接在真实 Pyramic 多通道录音切片上对比 64 麦 Vogel 黄金角螺旋阵、对角去零（`--break no_dr`）、周期辐条栅瓣故障（`--break wrong_golden_angle`）与 CLEAN-SC 剥离；支持 `--student` 挖空练习与 `--verify` 自动验收。
+- **真实物理声学成像主听诊台（G13，3 WAV + 3 WebP）**：位于章首，采自 Pyramic 48 麦物理真录（[参考单麦原录](../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav) ｜ [16 通道 DR CSM 盲空间聚焦](../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav) ｜ [聚焦后高频段 Hilbert-SSB 外差](../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav)），完整元数据见[听诊室 v3 实测指标清单](../assets/real_audio_clinic_v3/MANIFEST.json)。
+- **确定性双音算法校验音频**（$24\,\mathrm{kHz}$，专用于检验跨块相位编码、Parseval 能量与同频相干失配，与 G13 物理听诊台分工明确）：[第一源](../codes/chapters/ch12/imaging_audio/source_1.wav) ｜ [第二源：相位编码](../codes/chapters/ch12/imaging_audio/source_2_phase_code.wav) ｜ [第二源：相干对照](../codes/chapters/ch12/imaging_audio/source_2_coherent.wav) ｜ [双通道：相位编码](../codes/chapters/ch12/imaging_audio/array_phase_code.wav) ｜ [双通道：相干对照](../codes/chapters/ch12/imaging_audio/array_coherent.wav)。详细合成参数与开源接口比对归档于[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)及[前沿方法与接口核验手册](../codes/chapters/ch00/research/06_frontier_and_verification.md)。
 
-各文件的生成参数与校验值见[音频参数与校验清单](../codes/chapters/ch12/imaging_audio/MANIFEST.json)。
+各校验音频文件的生成参数与校验值见[音频参数与校验清单](../codes/chapters/ch12/imaging_audio/MANIFEST.json)。
 
 <a name="sec-12-13"></a>
 
@@ -895,20 +1183,26 @@ $$P(k_x, k_y, z) = P(k_x, k_y, 0)\,\exp\!\left(-z\sqrt{k_x^2 + k_y^2 - \kappa^2}
 - Sarradj, E.，*A fast signal subspace approach for the determination of absolute levels from phased microphone array measurements*，*Journal of Sound and Vibration* 329(9), 1553–1569，2010：提出基于互谱特征分解的正交波束形成（OBF）以快速定位并恢复绝对声源级。
 - Amiet, R. K.，*Refraction of sound by a shear layer*，*Journal of Sound and Vibration* 58(4), 467–482，1978：建立开口喷流风洞薄涡片剪切层的声波折射角度、传播时间与幅值修正模型。
 - Underbrink, J. R.，*Aeroacoustic Phased Array Testing in Low Speed Wind Tunnels*，载于 Mueller, T. J. 编 *Aeroacoustic Measurements*，Springer，2002，第 98～217 页：系统阐述多臂对数螺旋声学相机阵列（Underbrink 螺旋阵）设计、最大旁瓣级压制与风洞标定。
-- Sijtsma, P.、Oerlemans, S. 与 Holthusen, H.，*Location of Rotating Sources by Phased Array Measurements*，AIAA 2001-2167（NLR-TP-2001-135），2001：提出基于滞后发射时间重采样的旋转声源去多普勒成像方法（ROSI）。
+- Sijtsma, P.、Oerlemans, S. 与 Holthusen, H.，*Location of Rotating Sources by Phased Array Measurements*，AIAA 2001-2167（NLR-TP-2001-135），2001：提出基于滞后发射时间重采样的旋转声源去多普勒成像方法 ROSI（[DOI](https://doi.org/10.2514/6.2001-2167)）。
+- Herold, G. 与 Sarradj, E.，*Microphone array method for the characterization of rotating sound sources in axial fans*，*Noise Control Engineering Journal* 63(6), 546–551，2015：提出虚拟旋转阵（VRA）周向插值法，将旋转声源转化为稳态频域 CSM（[DOI](https://doi.org/10.3397/1/376348)）。
 - Dougherty, R. P.，*Extensions of DAMAS and Benefits and Limitations of Deconvolution in Beamforming*，AIAA 2005-2961，2005：提出基于近似平移不变 PSF 与二维 FFT 卷积加速的 DAMAS2/DAMAS3 算法。
 - Ehrenfried, K. 与 Koop, L.，*Comparison of Iterative Deconvolution Algorithms for the Mapping of Acoustic Sources*，*AIAA Journal* 45(7), 1584–1595，2007：系统引入并对比基于二维 FFT 移位不变近似的 FFT-NNLS 与 Richardson–Lucy（FFT-RL）快速反卷积方法。
-- Merino-Martínez, R. 等，*A review of acoustic imaging methods using phased microphone arrays*，*CEAS Aeronautical Journal* 10(1), 197–230，2019：系统综述常规波束、Sarradj 四类导向约定、DAMAS/DAMAS2/FFT-NNLS、CLEAN-SC、HR-CLEAN-SC、CMF 与函数波束形成，并汇总阵列基准数据集 B1–B12（[DOI](https://doi.org/10.1007/s13272-019-00383-4)）。
+- Merino-Martínez, R. 等，*A review of acoustic imaging methods using phased microphone arrays*，*CEAS Aeronautical Journal* 10(1), 197–230，2019：系统综述常规波束、Sarradj 四类导向约定、DAMAS/DAMAS2/FFT-NNLS、CLEAN-SC、HR-CLEAN-SC、CMF 与函数波束形成，并汇总阵列基准数据集 B1–B12（[DOI](https://doi.org/10.1007/s13272-019-00383-4)；`b11` 旋转基准档案 [DOI](https://doi.org/10.14279/depositonce-8460)）。
 - Dougherty, R. P. 与 Podboy, G. G.，*Improved Phased Array Imaging of a Model Jet*，AIAA 2009-3186，2009：提出面向宽带非平稳喷流噪声的时域互相关反卷积算法 TIDY。
 - Humphreys, W. M. 等，*Evaluation of Methods for In-Situ Calibration of Field-Deployable Microphone Phased Arrays*，AIAA 2017-4176：§II～IV 区分实验室台架基准标定与外场原位声源漂移监测（[NASA 报告全文](https://ntrs.nasa.gov/api/citations/20170006081/downloads/20170006081.pdf)）。
 - Dougherty, R. P.，*Functional Beamforming*，BeBeC-2014-01，2014：提出对完整半正定互谱矩阵取分数幂 $\mathbf R^{1/\nu}$ 后扫描并还原 $\nu$ 次幂的非迭代旁瓣抑制方法，分析单源保峰特性与多源弱源低估边界（[BeBeC 会议论文](https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2014/papers/BeBeC-2014-01.pdf)）。
-- Sijtsma, P. 与 Snellen, M.，*High resolution CLEAN-SC*，BeBeC-2016-S1：§2.5 给出主瓣内源标记点选择与位置回扫更新策略（[BeBeC 会议论文](https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf)）。
+- Sijtsma, P. 与 Snellen, M.，*High resolution CLEAN-SC*，BeBeC-2016-S1：§2.5 给出主瓣内源标记点选择与位置回扫更新策略（[BeBeC 会议论文](https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf)）；后续突破瑞利极限验证见 Luesutthiviboon, N. 等，*Enhanced HR-CLEAN-SC for resolving multiple closely spaced sound sources*，*Int. J. Aeroacoustics* 18(4–5), 392–413，2019（[DOI](https://doi.org/10.1177/1475472X19852938)）。
 - Funke, S.、Dougherty, R. P. 与 Michel, U.，*SODIX in comparison with various deconvolution methods*，BeBeC-2014-11：式(6)～(10)建立指向性源参数拟合与空间/方向平滑正则化（[DLR 公开论文](https://elib.dlr.de/94587/1/BeBeC-2014-11_Funke_SODIX.pdf)）。
-- Maynard, J. D.、Williams, E. G. 与 Lee, Y.，*Nearfield acoustic holography: I. Theory of generalized holography and the development of NAH*，*J. Acoust. Soc. Am.* 78(4)，1985：§III 阐述近场行进波、倏逝波逆传播与测量噪声放大机理（[DOI](https://doi.org/10.1121/1.392911)）；系统专著见 Williams, E. G.，*Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography*，Academic Press，1999。
-- 开源实现与接口比对：Python 声学成像库 [Acoular 官方仓库](https://github.com/acoular/acoular)及[前沿方法与接口核验手册（第 12 章声学成像源码核验）](../codes/chapters/ch00/research/06_frontier_and_verification.md#ch12-imaging)。
+- Maynard, J. D.、Williams, E. G. 与 Lee, Y.，*Nearfield acoustic holography: I. Theory of generalized holography and the development of NAH*，*J. Acoust. Soc. Am.* 78(4)，1985：§III 阐述近场行进波、倏逝波逆传播与测量噪声放大机理（[DOI](https://doi.org/10.1121/1.392911)）；系统专著见 Williams, E. G.，*Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography*，Academic Press，1999；SONAH 与 ESM 经典体系见 Hald, J. (2009) 与 Koopmann, G. H. 等 (1989)。
+- Wang, Y. 等，工业 MEMS 阵列 40 kHz 超声微漏 Hilbert-SSB 成像与外差听诊研究，*Sensors* 25(10), 3190，2025（[DOI](https://doi.org/10.3390/s25103190)）。
+- Liang, H. 等，*Learning an Interpretable End-to-End Network for Real-Time Acoustic Beamforming*（DAMAS-FISTA-Net），2023（[arXiv:2306.10772](https://arxiv.org/abs/2306.10772)）。
+- Kujawski, A. 与 Sarradj, E.，*Fast grid-free strength mapping of multiple sound sources from microphone array data using a Transformer architecture*，*J. Acoust. Soc. Am.* 152(5), 2543–2556，2022（[DOI](https://doi.org/10.1121/10.0015005)）；在线仿真框架 AcouPipe 见 *Multimedia Tools and Applications*，2023（[DOI](https://doi.org/10.1007/s11042-023-16947-w)）；MIRACLE 64 麦螺旋阵实测基准见 *EURASIP J. Audio, Speech, and Music Processing*，2024（[论文 DOI](https://doi.org/10.1186/s13636-024-00352-8)；[数据 DOI](https://doi.org/10.14279/depositonce-20106)）。
+- Wu, Z. 等，基于 CSM 特征向量与匈牙利匹配的阵型与频率无关非相干多源成像，*J. Acoust. Soc. Am.*，2025（[DOI](https://doi.org/10.1121/10.0036694)）；条件扩散高分辨声学成像见 Jia, H. 等，*J. Acoust. Soc. Am.* 159, 1917–1929，2026（[DOI](https://doi.org/10.1121/10.0042815)）；阵型无关消息传递图网络 MPNN 见 Zaid, S.、Kujawski, A. 与 Sarradj, E.，*Forum Acusticum* 2026, pp. 865–870。
+- Wang, R.、Liang, Z.、Cao, Y. 与 Kong, Q.，*SAID: Semantic Acoustic Imaging Detector for Sound Event Localization and Detection*，DCASE 2026 Task 3 Track A 第 1 名，2026（[arXiv:2609.31492](https://arxiv.org/abs/2609.31492)；[官方代码仓](https://github.com/IN03X/SAID)；真值语料 STAIRS26 见 [Zenodo 18171005](https://doi.org/10.5281/zenodo.18171005)）。
+- 真实物理多麦开源语料与工程实现：[Pyramic 48 麦语料](https://doi.org/10.5281/zenodo.1209563)（EPFL LCAV，CC-BY-4.0）、[FAN-01 旋转风机基准](https://doi.org/10.5281/zenodo.15113105)（BSD-3-Clause）、Python 声学成像库 [Acoular 官方仓库](https://github.com/acoular/acoular)及[前沿方法与接口核验手册（第 12 章声学成像源码核验）](../codes/chapters/ch00/research/06_frontier_and_verification.md#ch12-imaging)。
 
 > **章尾接力棒**：完成同步有线相控阵的噪声源成像后，若声学传感器分散在多台无线设备上、面临空口带宽上限与独立晶振漂移，请继续进入[第 13 章：分布式麦克风协同增强](13_distributed-enhancement.md)。
 
 ---
 
-> 📄 本篇信息：配图 11 张 ｜ [回首页](00_overview.md)
+> 📄 本篇信息：编号配图 11 张 + 真实音频听诊波形语谱图 3 张 ｜ [回首页](00_overview.md)

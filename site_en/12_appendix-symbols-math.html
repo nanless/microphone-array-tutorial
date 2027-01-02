@@ -4,7 +4,7 @@
 <meta name="description" content="Chapter 16 · Appendix A: Symbols, Glossary &amp; Math Lookup: This appendix works alongside Chapter 0, Appendix B, and Appendix C. Chapter 0 (Gates 1A–2) and…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="c331f55cd0de"><style>
+<meta name="source-digest" content="32787b5fda82"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -541,6 +541,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td><code>(F, C, C)</code></td>
 <td>Sample covariance, MVDR, MUSIC, and acoustic imaging CSM</td>
 </tr>
+<tr>
+<td>Neural batched multichannel spectrum $\mathcal X$</td>
+<td>(batch $B$, channel $C$, frame $T$, bin $F$)</td>
+<td><code>[B, C, T, F]</code> (real/imag stacked <code>[B, 2C, T, F]</code>)</td>
+<td>Standard 4D batch layout for neural spatio-spectral, streaming Mamba, and differentiable hybrid models; explicitly declare mic order, <code>ref_mic</code>, and real/imag stacking axis across frameworks</td>
+</tr>
 </tbody>
 </table></div>
 <p>A real signal's <strong>one-sided spectrum</strong> spans $0\leq k\leq\lfloor N/2\rfloor$, mapping to non-negative physical frequencies $f_k=kf_s/N$ (Hz). In a full $N$-point DFT, upper bins represent negative frequencies: $(k-N)f_s/N$ for $k>N/2$ (even $N$) or $k>(N-1)/2$ (odd $N$). For even $N$, the Nyquist bin $k=N/2$ is self-conjugate and usually labeled $+f_s/2$ in one-sided plots. Never misread the last bin of a full DFT as a high positive frequency near $+f_s$ (see <a href="#e16-06">E16-06</a>).</p>
@@ -551,7 +557,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 (k-N)f_s/N,&\lceil N/2\rceil\leq k\lt N.
 \end{cases}\tag{16-1}$$</p>
 <p>Under even $N$, Eq. (16-1) labels the Nyquist bin $-f_s/2$, whereas one-sided spectra label it $+f_s/2$. Because $e^{-\mathrm{j}\pi n}=e^{+\mathrm{j}\pi n}=(-1)^n$ holds at every integer sample $n$, both denote the exact same discrete bin rather than two distinct measurements. See the <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.fftfreq.html">NumPy <code>fftfreq</code> documentation</a> and <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html"><code>rfftfreq</code> documentation</a> (NumPy 2.5, verified 2026-09-28).</p>
-<p>The six tables below group all symbols by topic, listing typical code array shapes and common pitfalls.</p>
+<p>The seven tables below group all symbols by topic, listing typical code array shapes and common pitfalls.</p>
 <p><strong>(1) Acoustic Propagation, Geometry, and Coordinate Frames</strong></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Symbol / Meaning, Typical Code Shape, and Disambiguation Notes)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -938,6 +944,41 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 </tbody>
 </table></div>
+<p><strong>(7) Modern Neural, Generative, and Full-Duplex LLM Front-Ends</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Symbol / Meaning, Typical Code Shape, and Disambiguation Notes)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning, Typical Code Shape, and Disambiguation Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\tau\in[0,1]$, $\vec v_\theta(\vec x_\tau,\tau\mid\vec y)$</td>
+<td>Continuous diffusion / flow-matching time axis $\tau\in[0,1]$ and conditional velocity field (same shape as target feature) evolving prior $\vec x_0$ along $\mathrm d\vec x_\tau/\mathrm d\tau=\vec v_\theta$ toward clean speech $\vec x_1$; distinguish from TDOA $\tau_{ij}$ by context (<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>, <a href="08_speech-separation.html#sec-8-6">§8.6</a>, Eq. (18-23))</td>
+</tr>
+<tr>
+<td>$\Delta_\ell$, $\mathbf h_\ell$ (Mamba SSM)</td>
+<td>Input-dependent discretization step $\Delta_\ell>0$ and fixed-size recurrent hidden state $\mathbf h_\ell$ <code>(B, D_model, D_state)</code> at frame $\ell$ in Selective State-Space Models, enabling $O(1)$ per-frame streaming cache; subscript $\ell$ separates $\Delta_\ell$ from WPE prediction delay $\Delta$ (<a href="05_beamforming.html#sec-5-9">§5.9</a>, <a href="06_aec.html#sec-6-5-2">§6.5.2</a>)</td>
+</tr>
+<tr>
+<td>$\eta_{\mathrm{oa}}$ (Observation Addition floor)</td>
+<td>Codec-preserving Observation Addition (OA) floor for full-duplex speech LLM front-ends (locally $\gamma_{\mathrm{oa}}$ in §6.5.2; typical <code>0.10–0.20</code>), mixing back linear residual via $\hat S_{\mathrm{oa}}=(1-\eta_{\mathrm{oa}})\hat S_{\mathrm{enh}}+\eta_{\mathrm{oa}}E$ or a gain floor to preserve plosive onsets and paralinguistics (<a href="06_aec.html#sec-6-5-2">§6.5.2</a>)</td>
+</tr>
+<tr>
+<td>$\vec e_s$ (speaker / target embedding)</td>
+<td>Unit-norm target speaker voiceprint or conditioning cue embedding <code>(D_emb,)</code> ($\|\vec e_s\|_2=1$; locally $\vec e_{\mathrm{enroll}}$ in §6.5.3 and $\vec e$ in §15.2), driving FiLM modulation and cosine gating (<a href="06_aec.html#sec-6-5-3">§6.5.3</a>, <a href="15_target-extraction-diarization.html#sec-15-2">§15.2</a>)</td>
+</tr>
+<tr>
+<td><code>[B, C, T, F]</code> &amp; channel-order contract</td>
+<td>Standard 4D multichannel neural tensor layout (batch $B \times$ channel $C \times$ frame $T \times$ bin $F$; real-only backends stack <code>[B, 2C, T, F]</code>); every module interface must declare physical mic ordering, <code>ref_mic</code>, and transpose mapping to single-clip NumPy <code>(C, F, T)</code> (<a href="05_beamforming.html#sec-5-9">§5.9</a>, <a href="10_engineering-practice.html#sec-10-4">§10.4</a>)</td>
+</tr>
+<tr>
+<td>$\mathbf D(\alpha,\beta,\gamma)$, $\mathbf D^{(l)}$, $d_{m',m}^{(l)}(\beta)$</td>
+<td>Block-diagonal Wigner-D rotation matrix $\operatorname{blkdiag}(\mathbf D^{(0)},\ldots,\mathbf D^{(N_{\mathrm{sh}})})$ and real orthogonal Wigner small-$d$ matrix on $\mathrm{SO}(3)$ (each order-$l$ block has size $(2l+1)\times(2l+1)$ with zero cross-order leakage), driving real-time HOA head-tracking rotation (<a href="14_spatial-wearable-arrays.html#sec-14-3">§14.3</a>, Eq. (18-24))</td>
+</tr>
+</tbody>
+</table></div>
 <p>In the table above, "residual" phase $\psi$ is measured relative to beam look direction $\theta_0$. After steering a ULA toward $\theta_0$, a plane wave arriving from $\theta$ leaves an adjacent-element residual phase difference of:</p>
 <p>$$\psi=\frac{2\pi d}{\lambda}(\sin\theta-\sin\theta_0).$$</p>
 <p>Both $d/\lambda$ and the sine difference are dimensionless, so $\psi$ is in radians. At $\theta=\theta_0$, $\psi=0$ and channels add in phase to form the mainlobe peak; off-axis shifts in $\psi$ govern beamwidth, null locations, and sidelobes (§5.2).</p>
@@ -950,7 +991,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p><strong>Quick Symbol Verification Example</strong>: Take an $M=6$-mic array with unit-modulus steering $|\vec{a}|=[1,\ldots,1]^\top$ and independent equal-power sensor noise. Under distortionless constraint $\vec{w}^H\vec{a}=1$, equal-weight DSB sets $\vec{w}=\vec{a}/M$, giving $\|\vec{w}\|_2^2=1/M$. Linear WNG is therefore $1/\|\vec{w}\|_2^2=6$, or $10\log_{10}6\approx 7.78\ \mathrm{dB}$. For diagonal covariance $\operatorname{diag}(4,1)$, eigenvalues are $4$ and $1$ with orthonormal eigenvectors $[1,0]^\top$ and $[0,1]^\top$, spanning principal axes of observation space rather than physical source directions directly.</p>
 <span id="sec-12-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-2">16.2 Glossary</h2>
 <p>Use the quick alphabetical and symbol lookup index first, then browse full definitions across seven domain modules below (these entries also drive interactive site popovers):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Prefix / Group / Fast Term &amp; Symbol Lookup (Domain Module in Parentheses))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Prefix / Group / Fast Term &amp; Symbol Lookup (Domain Module in Parentheses))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Prefix / Group</th>
@@ -960,7 +1001,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <tbody>
 <tr>
 <td><strong>A – E</strong></td>
-<td><code>ACCDOA</code> (Localization), <code>AEC / AFE / AGC / AOP</code> (Systems), <code>APA / AuxIVA / BSS / cACGMM / CI-SDR / CSS / DANSE / DER / DiCoW / EEND</code> (Enhancement &amp; Separation), <code>BAN / BSM / CRLB / DSB / DirAC</code> (Beamforming), <code>BOM / CHiME / CNG / dBA / DTD / ERLE</code> (Systems), <code>CLEAN-SC / CMF / CSM / DAMAS</code> (Imaging), <code>COLA / dB / DNN / DRR</code> (Foundations/Room), <code>EKF</code> (Localization)</td>
+<td><code>ACCDOA</code> (Localization), <code>AEC / AFE / AGC / AOP / DNSMOS</code> (Systems), <code>APA / AuxIVA / BSS / cACGMM / CI-SDR / CSS / DANSE / DER / DiCoW / EEND</code> (Enhancement &amp; Separation), <code>BAN / BSM / CRLB / DSB / DirAC</code> (Beamforming), <code>BOM / CHiME / CNG / dBA / DTD / ERLE</code> (Systems), <code>CLEAN-SC / CMF / CSM / DAMAS</code> (Imaging), <code>COLA / dB / DNN / DRR</code> (Foundations/Room), <code>EKF</code> (Localization)</td>
 </tr>
 <tr>
 <td><strong>F – L</strong></td>
@@ -968,20 +1009,20 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td><strong>M – R</strong></td>
-<td><code>MagLS / MPDR / MVDR / MWF / RTF</code> (Beamforming), <code>MEMS / MOS / NLP / RES / OE / pAEC / PBFDAF / PDM / PESQ / PGA</code> (Systems), <code>MHT / MUSIC / OSPA / PHD</code> (Localization), <code>MINT / MNMF / NLMS / NMF / PIT / RLS</code> (Enhancement &amp; Separation), <code>NNLS / PSF</code> (Imaging), <code>OLA / OLSave / RIR</code> (Foundations/Room), <code>ORC-WER</code> (Systems)</td>
+<td><code>MagLS / MPDR / MVDR / MWF / RTF</code> (Beamforming), <code>MEMS / MOS / NLP / OA / RES / OE / pAEC / PBFDAF / PDM / PESQ / PGA</code> (Systems), <code>MHT / MUSIC / OSPA / PHD</code> (Localization), <code>Mamba SSM / MINT / MNMF / NLMS / NMF / OT-CFM / PIT / RLS</code> (Enhancement &amp; Separation), <code>NNLS / PSF</code> (Imaging), <code>OLA / OLSave / RIR</code> (Foundations/Room), <code>ORC-WER</code> (Systems)</td>
 </tr>
 <tr>
 <td><strong>S – Z</strong></td>
-<td><code>sa-WER / SDR / SI-SDR / SRO / STOI / TCLw / TDM / WER / WPE / xrun</code> (Systems), <code>SDW-MWF / SLL / UCA / ULA / WDO / WNG</code> (Beamforming), <code>SELD / SRP-PHAT / TBD / TDOA / UKF / VAD</code> (Localization), <code>sinc / SNR / STFT / WOLA</code> (Foundations), <code>SOT / TAC / TS-VAD / TSE / WPD</code> (Enhancement &amp; Separation), <code>barge-in</code> (Systems)</td>
+<td><code>sa-WER / SDR / SI-SDR / SRO / STOI / TCLw / TDM / WER / WPE / xrun</code> (Systems), <code>SDW-MWF / SLL / UCA / ULA / WDO / Wigner-D / WNG</code> (Beamforming), <code>SELD / SRP-PHAT / TBD / TDOA / UKF / VAD</code> (Localization), <code>sinc / SNR / STFT / WOLA</code> (Foundations), <code>SOT / TAC / TS-VAD / TSE / uPIT / WPD</code> (Enhancement &amp; Separation), <code>barge-in</code> (Systems)</td>
 </tr>
 <tr>
 <td><strong>Core Symbols</strong></td>
-<td>$\vec a / \mathbf A$ (steering/manifold), $\mathbf C$ (LCMV constraints), $\varepsilon_{\mathrm{dl}} / \alpha_{\mathrm{dl}} / \varepsilon_{\mathrm{nlms}} / \rho_{\mathrm{sro}} / \delta_{\mathrm{err}}$ (Rule N6), $\vec h_{\mathrm{rtf}}$ vs. $\mathrm{RTF}_{\mathrm{cpu}}$ (Rule N9), $\mathcal J$ vs. $J_n$ (Rule N8), $N_{\mathrm{sh}}$ (spherical order), $\sigma^2_{k,\ell} / \hat\lambda_d$ (Rule N4), $\vec v_{\mathrm{p}}$ (particle velocity), $\odot / \diamond / \otimes$ (Rule N3)</td>
+<td>$\vec a / \mathbf A$ (steering/manifold), $\mathbf C$ (LCMV constraints), $\mathbf D^{(l)}$ (Wigner-D), $\Delta_\ell / \mathbf h_\ell$ (Mamba SSM), $\vec e_s$ (speaker embedding), $\varepsilon_{\mathrm{dl}} / \alpha_{\mathrm{dl}} / \varepsilon_{\mathrm{nlms}} / \rho_{\mathrm{sro}} / \delta_{\mathrm{err}}$ (Rule N6), $\eta_{\mathrm{oa}}$ (OA floor), $\vec h_{\mathrm{rtf}}$ vs. $\mathrm{RTF}_{\mathrm{cpu}}$ (Rule N9), $\mathcal J$ vs. $J_n$ (Rule N8), $N_{\mathrm{sh}}$ (spherical order), $\sigma^2_{k,\ell} / \hat\lambda_d$ (Rule N4), $\tau / \vec v_\theta$ (flow matching), $\vec v_{\mathrm{p}}$ (particle velocity), $\odot / \diamond / \otimes$ (Rule N3)</td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e2e1cb6329" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0836b099b8">Signals and Mathematical Foundations</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Term / Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Term / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1100,7 +1141,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6c0ad368cf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c257fe894c">Room Acoustics</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Term / Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Term / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1139,7 +1180,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e6ba229b05" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-404612cf08">Adaptive Filtering, Enhancement, and Separation</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Term / Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Term / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1232,8 +1273,16 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Permutation-symmetric cross-channel block for variable-mic arrays: transforms each channel with shared weights, pools a permutation-invariant mean, and concatenates back for permutation-equivariant outputs; zero-padded batches require valid-channel masks (<a href="17_appendix-guide.html#sec-17-3">§17.3</a>, <a href="17_appendix-guide.html#e17-09">E17-09</a>).</td>
 </tr>
 <tr>
-<td>PIT (Permutation Invariant Training)</td>
-<td>Trains supervised separators by choosing the output-to-target permutation $\pi$ with minimum loss per utterance; single-clip PIT does not maintain consistent speaker slots across long streams (§8.1).</td>
+<td>PIT / uPIT (Permutation / Utterance-Level Permutation Invariant Training)</td>
+<td>Trains supervised separators by picking the output-to-target permutation $\pi$ with minimum loss; utterance-level uPIT locks one permutation across all frames of an utterance to stop frame swapping, but still requires an energy-floor loss on silent slots to prevent SI-SDR divergence (§8.1, <a href="08_speech-separation.html#sec-8-6">§8.6</a>, <a href="15_target-extraction-diarization.html#sec-15-2">§15.2</a>).</td>
+</tr>
+<tr>
+<td>OT-CFM (Optimal Transport Conditional Flow Matching)</td>
+<td>Builds straight probability paths $\vec x_\tau=(1-\tau)\vec x_0+\tau\vec x_1$ between prior noise $\vec x_0$ and clean speech $\vec x_1$, training $\vec v_\theta(\vec x_\tau,\tau\mid\vec y)$ to regress constant velocity $\vec x_1-\vec x_0$ for few-step ($1$–$5$ NFE) Euler sampling (<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>, <a href="08_speech-separation.html#sec-8-6">§8.6</a>, Eq. (18-23)).</td>
+</tr>
+<tr>
+<td>Mamba SSM (Selective State-Space Model)</td>
+<td>Modulates continuous linear state dynamics via input-dependent step sizes $\Delta_\ell$, capturing long-range spatio-spectral context in $O(T)$ compute with fixed $O(1)$ per-frame hidden cache $\mathbf h_\ell$ for low-latency streaming beamformers and hybrid AEC (<a href="05_beamforming.html#sec-5-9">§5.9</a>, <a href="06_aec.html#sec-6-5-2">§6.5.2</a>).</td>
 </tr>
 <tr>
 <td>CI-SDR (Convolutive-Invariant SDR)</td>
@@ -1274,7 +1323,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-u-c1e472a7cd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1cca3f1d19" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-41074552da" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ee34ad8ef1">Beamforming and Array Metrics</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Term / Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Term / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1399,6 +1448,10 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Expands local 3D sound fields in spherical harmonics: FOA carries omnidirectional $W$ and three dipoles $X,Y,Z$ (ACN order <code>[W,Y,Z,X]</code>); HOA extends to order $N_{\mathrm{sh}}$ with $(N_{\mathrm{sh}}+1)^2$ channels (short $N$ in Ch. 5 &amp; 14; $L$ loudspeakers) for sharper spatial resolution (<a href="05_beamforming.html#sec-5-8">§5.8</a>, <a href="14_spatial-wearable-arrays.html#sec-14-2">Topic III §14.2</a>).</td>
 </tr>
 <tr>
+<td>Wigner-D Matrix</td>
+<td>Block-diagonal unitary/orthogonal matrix $\mathbf D(\alpha,\beta,\gamma)=\operatorname{blkdiag}(\mathbf D^{(0)},\ldots,\mathbf D^{(N_{\mathrm{sh}})})$ rotating spherical-harmonic coefficients under $\mathrm{SO}(3)$ without cross-order mixing, powering real-time HOA head-tracking rendering (<a href="14_spatial-wearable-arrays.html#sec-14-3">§14.3</a>, Eq. (18-24)).</td>
+</tr>
+<tr>
 <td>DirAC (Directional Audio Coding)</td>
 <td>Splits FOA sound fields per bin into directional and diffuse components by estimating active intensity, energy density, DOA, and diffuseness $\psi\in[0,1]$ from pressure and particle velocity (<a href="14_spatial-wearable-arrays.html#sec-14-4">Topic III §14.4</a>).</td>
 </tr>
@@ -1421,7 +1474,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-u-96e1b618cb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-51360a33cd">Acoustic Imaging and Spatial Analysis</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Term / Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Term / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1456,7 +1509,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9dd3091211" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-765fc1d910">Localization and Tracking</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Term / Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Term / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1579,7 +1632,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-91410707a4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ac6c1be44a">Systems and Hardware</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Term / Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Term / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1704,6 +1757,14 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Arithmetic mean of subjective quality ratings gathered under international protocols (ITU-T P.800 / P.808); reference-free neural MOS predictors are approximate proxies valid only within their training domain (§10.5).</td>
 </tr>
 <tr>
+<td>DNSMOS (Reference-Free Neural MOS Proxy)</td>
+<td>Neural predictor of speech quality, background suppression, and overall listening score (such as ITU-T P.835 sub-scores); it does not verify phonetic fidelity, so generative hallucinations can yield high DNSMOS alongside severe ASR WER degradation (<a href="10_engineering-practice.html#sec-10-5">§10.5</a>).</td>
+</tr>
+<tr>
+<td>OA (Observation Addition Floor $\eta_{\mathrm{oa}}$)</td>
+<td>Blends a small fraction $\eta_{\mathrm{oa}}$ (locally $\gamma_{\mathrm{oa}}$) of linear residual or raw audio back after gating or neural enhancement to stop aggressive suppression from clipping plosive onsets and paralinguistic cues needed by full-duplex speech LLM codecs (<a href="06_aec.html#sec-6-5-2">§6.5.2</a>).</td>
+</tr>
+<tr>
 <td>CHiME</td>
 <td>Flagship international challenge series for distant multi-microphone speech recognition, separation, and enhancement (see Appendix B §17.2 and the ecosystem yearbook).</td>
 </tr>
@@ -1762,7 +1823,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <span id="sec-12-3-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-1">16.3.1 Decibel Scales and Acoustic Units Card</h3>
 <p>Under forward Fourier kernel $e^{-\mathrm{j}2\pi ft}$, time delay $x(t-\tau)$ produces phase shift $e^{-\mathrm{j}2\pi f\tau}$, so far-field plane-wave steering entries read $a_m=e^{-\mathrm{j}2\pi f\tau_{m1}}=e^{+\mathrm{j}2\pi f(\vec r_m-\vec r_1)^\top\vec u/c}$ (<a href="00_math-foundations.html#sec-0-2-2">§0.2.2</a>, §2.3). At matched impedance, power ratios use $10\log_{10}(P_2/P_1)$ and amplitude/pressure ratios use $20\log_{10}(|A_2|/|A_1|)$ (see <a href="00_math-foundations.html#sec-0-1-2">Chapter 0 §0.1.2</a> for quick conversions and averaging traps).</p>
 <p>Always write explicit decibel reference suffixes and never subtract values across incompatible scales:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Reference Scale / Reference Definition)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Reference Scale / Reference Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Reference Scale</th>
@@ -1789,7 +1850,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-16-3-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-2">16.3.2 Complex Matrix and Wirtinger Identities Card</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Category / Core Identity / Closed-Form Result)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Category / Core Identity / Closed-Form Result)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Category</th>
@@ -1862,7 +1923,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 \;\Longleftrightarrow\;
 \hat{\vec x}_\delta=\sum_i\frac{\sigma_i}{\sigma_i^2+\delta}(\vec u_i^H\vec b)\vec v_i.
 \end{aligned}\tag{16-3}$$</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Operator / Strategy / Parameter Units)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Operator / Strategy / Parameter Units)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Operator / Strategy</th>
@@ -1928,7 +1989,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p>Panel (a) compares tensor layouts visually. The blue stack <code>(C, F, T)</code> stacks each microphone's <code>F×T</code> spectrogram along the channel axis for single-channel filtering or plotting. Calling <code>np.transpose(X, (1, 2, 0))</code> builds the green <code>(F, T, C)</code> stack so every bin directly slices a $C$-dimensional spatial snapshot $\vec x[k,\ell]$. Batched per-frequency solvers (WPE and BSS) typically call <code>np.swapaxes(X, 0, 1)</code> to get <code>(F, C, T)</code>. Always assert channel and frequency counts across module boundaries.</p>
 <p>Panel (b) pairs four red-wrong / green-right code cards. Card 01 enforces <code>A.conj().T</code> instead of <code>.T</code> for complex Hermitian transposes. Card 02 shows one-sided <code>rfft</code> Parseval weighting: multiply DC and even-length Nyquist bins by $1$ (each is unique and self-conjugate), and multiply every interior bin by $2$ to account for its symmetric conjugate mirror $X[N-k]=X^*[k]$. Card 03 contrasts fixed absolute loading against scale-invariant trace-relative loading. Card 04 separates mean-subtracted <code>np.cov</code> (dividing by $L-1$) from uncentered array second moments <code>(X @ X.conj().T) / L</code>.</p>
 <p><strong>Cross-Library Pitfall Checklist (NumPy / SciPy / Acoular / BSM)</strong>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Interface / Convention / Hidden Default &amp; Typical Bug)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Interface / Convention / Hidden Default &amp; Typical Bug)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Interface / Convention</th>
@@ -2012,9 +2073,105 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 </tbody>
 </table></div>
+<h5>Ten Modern Deep-Learning and Edge-Array Numerical Traps</h5>
+<p>Combining classical array algebra with deep neural networks or deploying streaming models to embedded edge targets introduces ten recurring numerical failure modes. The quick-reference table below maps each trap's symptoms, root cause, quantitative detection threshold, and remediation chapter:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 22 (# / Engineering Trap)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">#</th>
+<th scope="col">Engineering Trap</th>
+<th scope="col">Observed Symptom</th>
+<th scope="col">Numerical / Physical Root Cause</th>
+<th scope="col">Quantitative Detection Threshold</th>
+<th scope="col">Remediation &amp; Chapter Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Complex linear-solver autodiff $1/\lambda_{\min}^2$ gradient explosion</td>
+<td>Differentiable MVDR/GEV backprop suddenly emits <code>NaN</code>, especially under <code>FP16</code> mixed precision</td>
+<td>Adjoint gradient in Eq. (5-27) and Eq. (18-22) contains two factors of $\mathbf R^{-1}$, scaling norm as $1/\lambda_{\min}^2$ as $\lambda_{\min}\to 0$</td>
+<td>$\kappa_2(\mathbf R)>10^5$, $\lambda_{\min}/\bar\sigma^2\lt 10^{-5}$, or <code>grad_norm &gt; 1e3</code></td>
+<td>Isolate covariance solves in <code>FP32/Complex64</code>, use Cholesky solve with trace-relative loading $\alpha_{\mathrm{dl}}\ge 10^{-3}$, and clip gradient norm (<a href="05_beamforming.html#sec-5-9">§5.9</a>, <a href="18_appendix-advanced-math.html#sec-18-6-3">§18.6.3</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>uPIT / absent-target silence SI-SDR gradient divergence</td>
+<td>Loss spikes on silent slots or all-silent target clips, causing silent collapse or interferer leakage</td>
+<td>At $\vec s=\vec 0$, standard SI-SDR denominator $\|\vec s\|_2^2=0$ becomes singular, turning tiny residual energy into unbounded negative loss</td>
+<td>Reference energy $\lt -60\ \mathrm{dBFS}$ or $>90\%$ silent frames scored by raw SI-SDR</td>
+<td>Switch to dual-state energy-floor loss $\mathcal L_{\mathrm{dual}}$ with silence gating (<a href="08_speech-separation.html#sec-8-6">§8.6</a>, <a href="15_target-extraction-diarization.html#sec-15-2">§15.2</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Unsupported <code>Complex64</code> ONNX ops on edge NPU/DSP</td>
+<td>Exported ONNX/TFLite fails to compile on CMSIS-NN, HiFi DSP, or NPU, or silently falls back to slow CPU</td>
+<td>Embedded toolchains and fixed-point compilers generally omit native complex tensors and dynamic <code>torch.stft/istft</code> operators</td>
+<td>Graph contains <code>Complex64</code> tensors, dynamic STFT ops, or NPU fallback $>0\%$</td>
+<td>Move STFT/iSTFT to host fixed-point FFT or real 1D convs; keep core graph purely real in <code>[B, 2C, T, F]</code> (<a href="10_engineering-practice.html#sec-10-4">§10.4</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>Unmaintained or reset causal conv/GRU streaming state cache</td>
+<td>Offline clip sounds clean, but frame-by-frame streaming clicks every chunk or drifts over long audio</td>
+<td>Causal left-padding buffers and GRU/Mamba hidden states $\mathbf h_\ell$ are zero-reset per chunk instead of carried forward</td>
+<td>Framewise streaming-vs-offline error $>-50\ \mathrm{dB}$ or chunk-edge second-difference spike $>6\sigma$</td>
+<td>Enforce explicit <code>state_in -&gt; state_out</code> static ring buffers and gate builds with streaming-vs-offline parity tests (<a href="10_engineering-practice.html#sec-10-3">§10.3</a>, <a href="10_engineering-practice.html#sec-10-4">§10.4</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><code>complex64</code> WPE long-silence zero-division locking permanent <code>NaN</code></td>
+<td>Online RLS-WPE freezes into permanent <code>NaN</code> or silence after several seconds of quiet and never recovers</td>
+<td>Silence drives $\sigma^2_{k,\ell}\to 0$ so inverse variance overflows, while 24-bit <code>complex64</code> mantissa loses positive definiteness above $\kappa_2>10^7$</td>
+<td>Per-bin $\kappa_2>10^6$, or negative/non-finite diagonal entries in inverse correlation matrix</td>
+<td>Promote normal equations to <code>complex128</code>, enforce dual relative+absolute variance floors, and add finite-state watchdog resets (<a href="07_wpe-dereverberation.html#sec-7-4">§7.4</a>, <a href="07_wpe-dereverberation.html#sec-7-5">§7.5</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>ARM64 negative-float-to-unsigned index cast out-of-bounds</td>
+<td>DOA works on x86 hosts but collapses negative bearings to zero or skewed angles on ARM64 boards</td>
+<td>Casting negative floats directly to <code>unsigned int</code> is C/C++ UB: ARM64 <code>fcvtzu</code> clamps negatives to <code>0</code>, whereas x86 wraps around</td>
+<td>Cross-architecture bearing delta $>0.1^\circ$ or negative azimuth sector folded to $0^\circ$</td>
+<td>Round to signed <code>int32_t</code> first, add center offset, and clamp explicitly to <code>[0, N-1]</code> (<a href="04_doa-estimation.html#sec-4-3">§4.3</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>High DNSMOS masking generative phonetic hallucination that breaks WER</td>
+<td>Diffusion/flow-matching models boost DNSMOS strongly yet degrade downstream ASR WER with plausible-sounding wrong words</td>
+<td>Strong generative priors invent missing high-frequency consonants under low SNR; reference-free DNSMOS scores naturalness, not content fidelity</td>
+<td>DNSMOS rises $>0.3$ while ASR WER worsens $>5\%$ relative</td>
+<td>Gate releases jointly on ASR WER / <code>tcpWER</code>, and add physical observation consistency or OA floor $\eta_{\mathrm{oa}}$ (<a href="06_aec.html#sec-6-5-2">§6.5.2</a>, <a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>, <a href="10_engineering-practice.html#sec-10-5">§10.5</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>Simulated RIR train-test leakage causing real-device degradation on RealMAN</td>
+<td>Shoebox ISM synthetic test gains look strong, yet real conference rooms or RealMAN recordings degrade</td>
+<td>Shared room dimensions, fixed geometry, or ideal point-source priors overfit synthetic RIR fingerprints and fail on real enclosure diffraction</td>
+<td>Synthetic-vs-real benchmark gap $>4\ \mathrm{dB}$ or real-recording WER regression</td>
+<td>Strictly separate train/test rooms and RIR sets, mix measured RIRs/noise, and validate blind on real benchmarks (<a href="10_engineering-practice.html#sec-10-6">§10.6</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>Sudden beam switching breaking upstream linear AEC echo path</td>
+<td>In beamformer-before-AEC cascades, moving talkers trigger loud echo bursts lasting hundreds of milliseconds</td>
+<td>Time-varying weights $\vec w(\ell)$ sit after the room path, abruptly altering effective echo response $h_{\mathrm{eff}}=\sum_m w_m^* h_m$ and invalidating LTI AEC</td>
+<td>Far-end single-talk ERLE drops $>10\ \mathrm{dB}$ within $50\ \mathrm{ms}$ after a beam switch</td>
+<td>Prefer multichannel AEC before adaptive beamforming; under tight compute, run independent AECs behind fixed sub-beams (<a href="06_aec.html#sec-6-7-1">§6.7.1</a>, <a href="10_engineering-practice.html#sec-10-1">§10.1</a>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>Uncompensated blind SRO causing periodic high-frequency cancellation</td>
+<td>Asynchronous wireless devices start clean, then lose high frequencies periodically and collapse spatial coherence</td>
+<td>Clock skew $\rho_{\mathrm{sro}}$ induces linear lag drift $\rho_{\mathrm{sro}}T$ and phase slip $2\pi f\rho_{\mathrm{sro}}T$, hitting destructive cancellation every half cycle</td>
+<td>$|\rho_{\mathrm{sro}}|>5\ \mathrm{ppm}$ and $T>1/(4f_{\max}|\rho_{\mathrm{sro}}|)$ (just $0.625\ \mathrm{s}$ for $90^\circ$ slip at $8\ \mathrm{kHz}$, $50\ \mathrm{ppm}$)</td>
+<td>Share hardware master clock when wired; run blind DWACD SRO tracking with continuous fractional-delay compensation on wireless nodes (<a href="10_engineering-practice.html#sec-10-2">§10.2</a>, <a href="13_distributed-enhancement.html#sec-13-15">§13.15</a>)</td>
+</tr>
+</tbody>
+</table></div>
 <span id="sec-u-6ce2c569c7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e9ca3332f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-723599188d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2443c8742" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e76cc66ab" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-601bb171ef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-84f5f318d2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f444abd308" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7b57cb80a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-26323254d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a43cc286e7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9002f4999c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b24d0eb12a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3440263fc7" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e14-21" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-4">16.4 Computational Exercises</h2>
 <p>These 15 exercises complement <a href="00_math-foundations.html#sec-0-6-3">Chapter 0 §0.6.3</a>. Whereas <code>E00-01</code>–<code>E00-16</code> verify step-by-step mathematical theorems, <code>E16-01</code>–<code>E16-15</code> target <strong>engineering numerical traps, library defaults, and synthetic audio counterexamples</strong>. Work the small matrices and short sequences on paper before running the verification scripts:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 23 (Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>

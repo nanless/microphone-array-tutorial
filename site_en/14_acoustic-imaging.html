@@ -4,7 +4,7 @@
 <meta name="description" content="Chapter 12 · Acoustic Imaging &amp; Noise Diagnostics: Roll a test car into a wind tunnel at 120 km/h and a sharp whistle cuts into the cabin. A single microphone…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 12 · Acoustic Imaging & Noise Diagnostics · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="c331f55cd0de"><style>
+<meta name="source-digest" content="32787b5fda82"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -348,7 +348,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-a32035ddbb">Single-Frequency Multi-Source Linear Superposition</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-3">12.3 Forming the Cross-Spectral Matrix from Synchronous Recordings</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-a8a3d2d4af">What an Outer Product Preserves</a></li>
-<li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-c1e67b7204">Welch One-Sided Spectra and the Incoherent-Source Model [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-c1e67b7204">Welch One-Sided Spectra and the Incoherent-Source Model</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-4">12.4 Why Conventional Scan Maps Show Mainlobes and Sidelobes</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-0cd6e09033">Scanning Quadratic Forms and the Point Spread Function (PSF)</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-4202e509f8">Anchor Worked Example: Two Microphones and Two Grid Nodes</a></li>
@@ -371,7 +371,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-11">12.11 Industrial Measurements, Nearfield Acoustic Holography (NAH), and Method Selection</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-2d1cea49f8">Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-fb11d75e66">Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection</a></li>
-<li><a href="12_acoustic-imaging.html#sec-12-12">12.12 Companion Code and Synthetic Listening Audio</a></li>
+<li><a href="12_acoustic-imaging.html#sec-12-12">12.12 Companion Code, Micro-Toy, and Audio Assets</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-13">12.13 Exercises and Step-by-Step Solutions</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-232cb4450c">E12-01: Why Squared Peak Complex Amplitude Must Still Be Divided by 2</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-b9d4c4e427">E12-02: Is One Bidirectional DAMAS Iteration Identical to One Forward Sweep?</a></li>
@@ -415,7 +415,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-a32035ddbb">Single-Frequency Multi-Source Linear Superposition</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-3">12.3 Forming the Cross-Spectral Matrix from Synchronous Recordings</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-a8a3d2d4af">What an Outer Product Preserves</a></li>
-<li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-c1e67b7204">Welch One-Sided Spectra and the Incoherent-Source Model [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-c1e67b7204">Welch One-Sided Spectra and the Incoherent-Source Model</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-4">12.4 Why Conventional Scan Maps Show Mainlobes and Sidelobes</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-0cd6e09033">Scanning Quadratic Forms and the Point Spread Function (PSF)</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-4202e509f8">Anchor Worked Example: Two Microphones and Two Grid Nodes</a></li>
@@ -438,7 +438,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-11">12.11 Industrial Measurements, Nearfield Acoustic Holography (NAH), and Method Selection</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-2d1cea49f8">Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-fb11d75e66">Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection</a></li>
-<li><a href="12_acoustic-imaging.html#sec-12-12">12.12 Companion Code and Synthetic Listening Audio</a></li>
+<li><a href="12_acoustic-imaging.html#sec-12-12">12.12 Companion Code, Micro-Toy, and Audio Assets</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-13">12.13 Exercises and Step-by-Step Solutions</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-232cb4450c">E12-01: Why Squared Peak Complex Amplitude Must Still Be Divided by 2</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-b9d4c4e427">E12-02: Is One Bidirectional DAMAS Iteration Identical to One Forward Sweep?</a></li>
@@ -467,12 +467,47 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a92e514598" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab429db433" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-19e49140eb">12. Acoustic Imaging and Noise Source Diagnostics</h1>
 <blockquote>
 <p><strong>Chapter Navigation</strong>
-- <strong>Skip-to-Delta Entry</strong>: <strong>Newcomers to acoustic cameras</strong> should read the wind-tunnel hook and Figure 109 below, then follow Track 1 from <code>§12.1</code> to <code>§12.11</code> (skip <code>[★★ Advanced]</code> proofs on a first pass). <strong>Array or DSP engineers</strong> can jump straight to <a href="#sec-12-6">§12.6</a> (exact near-field diagonal-removal compensation), <a href="#sec-12-7">§12.7</a> (DAMAS–CMF equivalence), <a href="#sec-12-8">§12.8</a> (CLEAN-SC and DR fixed-point loops), and <a href="#sec-12-11">§12.11</a> (NAH and the method comparison table).
-- <strong>Three Time Tiers</strong>: <strong>Skim 20 min</strong> (study Figures 109, 163, and 217 plus the §12.11 selection table) | <strong>Deep Read 60 min</strong> (work the 2-mic, 2-node hand calculations and deconvolution chain) | <strong>Hands-On 100 min</strong> (run <code>chapter12_exercises</code> for all 18 items and audition the test WAVs).
-- <strong>Cross-Chapter Baton</strong>: Building on spatial spectra in <a href="04_doa-estimation.html">Chapter 4</a> and scan weights in <a href="05_beamforming.html">Chapter 5</a>, this chapter turns microphone arrays from speech extractors into physical acoustic thermal cameras. It develops CSM construction, diagonal removal, DAMAS/CMF/CLEAN-SC deconvolution, and Nearfield Acoustic Holography. Next, <a href="13_distributed-enhancement.html">Chapter 13</a> extends spatial covariance processing across bandwidth-limited wireless microphone networks.</p>
+- <strong>Skip-to-Delta Entry</strong>: <strong>Newcomers to acoustic cameras</strong> should audition the real physical clinic (G13) below, read the wind-tunnel hook and Figure 109, and follow Track 1 from <code>§12.1</code> to <code>§12.11</code> (skip <code>[★★ Advanced]</code> proofs on a first pass). <strong>Array or DSP engineers</strong> can jump straight to <a href="#sec-12-5">§12.5</a> (DAMAS and 2D-FFT fast deconvolution), <a href="#sec-12-6">§12.6</a> (exact near-field diagonal-removal compensation), <a href="#sec-12-8">§12.8</a> (DR CLEAN-SC fixed-point loops and HR-CLEAN-SC), and <a href="#sec-12-11">§12.11</a> (ROSI rotating de-Dopplerization, Hilbert-SSB ultrasonic listening, NAH/SONAH/ESM, and 2024–2026 neural semantic imaging).
+- <strong>Three Time Tiers</strong>: <strong>Skim 25 min</strong> (audition G13 and review Figures 109, 163, and 217 plus the §12.11 selection table) | <strong>Deep Read 75 min</strong> (work the 2-mic, 2-node hand calculations, deconvolution chain, and industrial physics) | <strong>Hands-On 120 min</strong> (run <code>toy13</code> and <code>chapter12_exercises</code> for all 18 items).
+- <strong>Cross-Chapter Baton</strong>: Building on spatial spectra in <a href="04_doa-estimation.html">Chapter 4</a> and scan weights in <a href="05_beamforming.html">Chapter 5</a>, this chapter turns microphone arrays from speech extractors into physical acoustic thermal cameras. It develops CSM construction, diagonal removal, DAMAS/DAMAS2/CMF/CLEAN-SC/HR-CLEAN-SC deconvolution, ROSI de-Dopplerization, Hilbert-SSB ultrasonic heterodyning, NAH/SONAH/ESM, and neural semantic imaging. Next, <a href="13_distributed-enhancement.html">Chapter 13</a> extends spatial covariance processing across bandwidth-limited wireless microphone networks.</p>
 </blockquote>
 <p>Roll a test car into a wind tunnel at $120\,\mathrm{km/h}$ and a sharp whistle cuts into the cabin. A single microphone spectrum shows excess energy across $2\text{--}4\,\mathrm{kHz}$, yet it cannot separate the side mirror from the A-pillar seam or the door seal. This chapter shifts the microphone array from a speech-enhancement "shotgun mic" to an industrial <strong>acoustic thermal camera</strong>. Using inter-channel amplitude and phase differences, we map invisible sound onto physical <strong>source-power distributions</strong>, strip wide mainlobes and self-noise, and capture sub-wavelength detail in the near field.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Reading Track / Sections)" aria-description="Scrollable horizontally"><table>
+<h5>Real Physical Acoustic Imaging and Ultrasound Heterodyne Clinic (G13 · Zero-Synthetic, Zero-Oracle)</h5>
+<p>Before deriving matrix equations, lower your headphone volume and audition real physical imaging group <strong>G13</strong> (zero synthetic audio, zero oracle priors). All three <code>16 kHz</code>, <code>3.19 s</code> clips come from the <a href="https://doi.org/10.5281/zenodo.1209563">Pyramic 48-Channel MEMS Acoustic Array Corpus</a> (<code>fq_sample1_spkr1_angle14</code>, CC-BY-4.0, EPFL LCAV) exported with shared gain <code>12.38</code>; full provenance and checksums live in the <a href="../assets/real_audio_clinic_v3/MANIFEST.json">clinic v3 metric manifest</a> and <a href="../assets/real_audio_clinic_v3/NOTICE.txt">attribution notice</a>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Real Recording (Click to Audition) / Measured Metrics and Parameters)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
+<thead>
+<tr>
+<th scope="col">Real Recording (Click to Audition)</th>
+<th scope="col">Measured Metrics and Parameters</th>
+<th scope="col">Listening and Physical Contrast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav">Reference Single Mic (Unfocused 48-Mic)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Reference Single Mic (Unfocused 48-Mic)" src="../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav">Use the WAV link above to download.</audio></td>
+<td>RMS <code>-36.35 dBFS</code>; peak <code>-15.87 dBFS</code>; <code>48</code> total channels</td>
+<td>Omnidirectional single-channel capture where room reflections and background floor blur high-frequency target cues</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav">16-Ch Diagonal-Removed CSM Blind Spatial Focus</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="16-Ch Diagonal-Removed CSM Blind Spatial Focus" src="../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav">Use the WAV link above to download.</audio></td>
+<td><code>1–6.5 kHz</code> gain vs. single mic <strong><code>+11.22 dB</code></strong>; RMS <code>-25.83 dBFS</code></td>
+<td>Extracts the dominant spatial mode on the frequency-domain DR CSM, focusing the main source while suppressing uncorrelated self-noise</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav">Focused High-Band Hilbert-SSB Heterodyne (<code>-2800 Hz</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Focused High-Band Hilbert-SSB Heterodyne (-2800 Hz)" src="../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav">Use the WAV link above to download.</audio></td>
+<td>Downshift <code>-2800 Hz</code> (<code>3.2–7.2 kHz</code> to <code>0.4–4.4 kHz</code>); RMS <code>-27.77 dBFS</code></td>
+<td>Single-sideband analytic downshifting moves high-band acoustic signatures cleanly into the ear's most sensitive band without mirror aliasing</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="G13-1 Acoustic camera reference single-mic recording waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g13_imaging_single_mic_raw.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G13-2 16-channel diagonal-removed CSM blind spatial focus waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g13_imaging_blind_focus.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G13-3 Focused high-band Hilbert-SSB single-sideband heterodyne downshift waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g13_imaging_hilbert_ssb.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p>A companion pure-NumPy micro-toy loads a real 8-channel Pyramic slice to benchmark the 64-mic Vogel golden-angle spiral, diagonal removal (DR), and CLEAN-SC peeling (append <code>--break no_dr</code> or <code>--break wrong_golden_angle</code> to inspect fault modes):</p>
+<pre><code class="language-bash">.venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --real-wav ch12_pyramic_8ch.wav --en
+</code></pre>
+<p>Default verification returns array PSF peak-to-sidelobe ratio (PSLR) <code>+21.32 dB</code>, DR weak-source contrast <code>+108.21 dB</code>, CLEAN-SC weak-source power <code>0.0810</code> (ground truth <code>0.08</code>), and dynamic range <code>+90.07 dB</code>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Reading Track / Sections)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Reading Track</th>
@@ -482,18 +517,18 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </thead>
 <tbody>
 <tr>
-<td><strong>Track 1 · Core Backbone (~60 min)</strong></td>
-<td><code>§12.1</code> → <code>§12.2</code> → <code>§12.3</code> → <code>§12.4</code> → <code>§12.5</code> → <code>§12.6</code> → <code>§12.7</code> (matrix dictionary) → <code>§12.8</code> → <code>§12.9</code> → <code>§12.10</code> → <code>§12.11</code> (calibration, wind tunnels, NAH, and selection table)</td>
-<td>Master the full chain: CSM → dirty map and PSF → diagonal removal (DR) → DAMAS / CMF / CLEAN-SC deconvolution → Nearfield Acoustic Holography (NAH), plus units and field troubleshooting</td>
+<td><strong>Track 1 · Core Backbone (~75 min)</strong></td>
+<td><code>§12.1</code> → <code>§12.2</code> → <code>§12.3</code> → <code>§12.4</code> → <code>§12.5</code> → <code>§12.6</code> → <code>§12.7</code> (matrix dictionary) → <code>§12.8</code> → <code>§12.9</code> → <code>§12.10</code> → <code>§12.11</code> (calibration, spiral arrays, ROSI, Hilbert-SSB, NAH, and selection table)</td>
+<td>Master the full chain: CSM → dirty map and PSF → diagonal removal (DR) → DAMAS / DAMAS2 / CMF / CLEAN-SC / HR-CLEAN-SC deconvolution → ROSI rotating sources and ultrasonic heterodyning → NAH / SONAH / ESM</td>
 </tr>
 <tr>
 <td><strong>Track 2 · <code>[★★ Advanced]</code> (Skip on First Pass)</strong></td>
-<td><code>§12.3</code> (Welch window energy and one-sided PSD), <code>§12.4</code> (Sarradj 3D steering formulations), <code>§12.5</code> (matrix splitting and NNLS), <code>§12.7</code> (DAMAS–CMF equivalence and $\ell_1$ budgets), <code>§12.8</code> (PSD proof and DR CLEAN-SC fixed point), <code>§12.9</code> (axial depth of field), <code>§12.11</code> (Functional Beamforming and 14 advanced methods)</td>
-<td>Dive into mathematical equivalence, 3D depth bias, DR inner fixed-point iterations, and real-time acceleration limits</td>
+<td><code>§12.4</code> (Sarradj 3D steering formulations), <code>§12.5</code> (scan-domain NNLS and KKT), <code>§12.7</code> (DAMAS–CMF equivalence and $\ell_1$ budgets), <code>§12.8</code> (PSD proof and DR CLEAN-SC fixed point), <code>§12.9</code> (axial depth of field), <code>§12.11</code> (Functional Beamforming, SBL, neural acoustic imaging, and DCASE 2026 SAID)</td>
+<td>Dive into mathematical equivalence, 3D depth bias, DR inner fixed-point iterations, curved-surface holography regularization, and 2024–2026 neural semantic imaging</td>
 </tr>
 </tbody>
 </table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Abbreviation / Symbol / Meaning and Book-Wide N1–N10 Convention)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Abbreviation / Symbol / Meaning and Book-Wide N1–N10 Convention)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Abbreviation / Symbol</th>
@@ -545,7 +580,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-1">12.1 From "Where Is the Sound?" to "How Much Did Each Region Contribute?"</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2832cd8cc4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e8050021e0">Acoustic Imaging Versus Speech Enhancement in 30 Seconds</h3>
 <p>Direction-of-Arrival (DOA) estimation in <a href="04_doa-estimation.html">Chapter 4</a> locates angles, and beamforming in <a href="05_beamforming.html">Chapter 5</a> acts like a telephoto shotgun mic that recovers a clean audio waveform. Acoustic imaging instead acts like a long-exposure <strong>acoustic thermal camera</strong>. Averaging outer products to form $\hat{\mathbf R}$ discards instantaneous waveforms and absolute phases, keeping only channel powers and relative phase statistics. Each pixel measures a region's <strong>mean-square acoustic pressure power</strong>—like rating the wattage of glowing bulbs—rather than a playable speech stream.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Task / Primary Output)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Task / Primary Output)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Task</th>
@@ -621,7 +656,7 @@ a_{mj}(f)=\frac{r_{0j}}{r_{mj}}e^{-\mathrm{j}\kappa\Delta r_{mj}},\\
 <li><strong>Panel (a) Welch outer-product averaging</strong>: The $M$ waveforms are framed with $50\%$ overlap, windowed, and transformed by FFT. Averaging $\vec x[k,\ell]\vec x[k,\ell]^H$ across $L$ snapshots suppresses random cross-terms and separates signal energy $\sum_s q_s\vec a_s\vec a_s^H$ from independent self-noise $\sigma_v^2\mathbf I$.</li>
 <li><strong>Panel (b) Hermitian CSM anatomy</strong>: Uncorrelated electronic and turbulent self-noise concentrates entirely on the <strong>red main diagonal ($m=n$)</strong>, which §12.6 removes via diagonal removal. The blue off-diagonal triangles obey conjugate symmetry $|\hat R_{mn}|=|\hat R_{nm}|$ (for example, entries $(3,6)$ and $(6,3)$ both equal $1.3$, and $(5,8)$ and $(8,5)$ both equal $1.1$) and preserve all spatial phase cues.</li>
 </ul>
-<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-69cbf5919d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c1e67b7204" data-track-tier="2">Welch One-Sided Spectra and the Incoherent-Source Model <code>[★★ Advanced]</code></h3>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-69cbf5919d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c1e67b7204">Welch One-Sided Spectra and the Incoherent-Source Model</h3>
 <p>For broadband signals, window each $N$-sample frame by a real window $v[n]$ with energy $U=\sum_{n=0}^{N-1}v[n]^2$, and compute the unnormalized FFT $\vec X[k,\ell]$. Over one-sided bins $0\le k\le \lfloor N/2\rfloor$, the one-sided cross-PSD $\mathbf S[k]$ ($\mathrm{Pa}^2/\mathrm{Hz}$) and per-bin mean-square CSM $\mathbf R_{\mathrm{bin}}[k]$ ($\mathrm{Pa}^2$) are:</p>
 <p id="eq-12-5" class="equation-anchor">$$\begin{aligned}
 \hat{\mathbf R}_X[k]
@@ -631,6 +666,13 @@ a_{mj}(f)=\frac{r_{0j}}{r_{mj}}e^{-\mathrm{j}\kappa\Delta r_{mj}},\\
 \Delta f=\frac{f_s}{N}.
 \end{aligned}\tag{12-5}$$</p>
 <p>The one-sided folding factor $\varepsilon_k$ equals $2$ for interior positive bins ($1\le k \lt  N/2$) to fold symmetric negative-frequency energy, and equals $1$ at DC ($k=0$) and Nyquist ($k=N/2$ for even $N$; see <a href="#e12-11">E12-11</a>). By Parseval's theorem, summing the diagonal across all one-sided bins recovers the exact window-squared weighted time-domain mean-square power. Using $50\%\text{--}75\%$ overlap prevents transient bursts from vanishing at window edges.</p>
+<h5>Exact Parseval Energy Scaling and Dual-Unit Accounting for One-Sided CSMs</h5>
+<p>Quantitative SPL reporting must separate <strong>per-bin mean-square CSM</strong> from <strong>cross-power spectral density (PSD)</strong>:</p>
+<ul>
+<li><strong>Mean-square CSM ($\mathrm{Pa}^2$)</strong>: Substituting $\Delta f=f_s/N$ into Eq. (12-5) gives scaling $\frac{\varepsilon_k}{L N U}$. Summing $\mathbf R_{\mathrm{bin},mm}[k]$ over all one-sided bins $0\le k\le \lfloor N/2\rfloor$ equals the time-domain mean-square pressure $\hat P_{\mathrm{rms},m}^2$. Accidentally multiplying DC or Nyquist by $2$ doubles endpoint energy and inflates broadband totals.</li>
+<li><strong>Cross-PSD ($\mathrm{Pa}^2/\mathrm{Hz}$)</strong>: Scaling is $\frac{\varepsilon_k}{L f_s U}$, so band integration must multiply by $\Delta f$ to recover $\mathrm{Pa}^2$.</li>
+<li><strong>Verified Parseval closure</strong>: With $50\%$-overlapped periodic Hann windows and exact endpoint weights $\varepsilon_k$, summing the one-sided CSM diagonal matches time-domain mean-square power within roughly $0.0019\,\mathrm{dB}$ (residual comes only from finite edge truncation and 16-bit PCM read-back rounding; see <a href="#e12-08">E12-08</a> and <a href="#e12-11">E12-11</a>).</li>
+</ul>
 <p>Substituting Eq. (12-1) into $\mathbf R=\mathbb{E}[\vec x\vec x^H]$ with uncorrelated source and noise ($\mathbb{E}[\vec s\vec v^H]=\mathbf 0$) gives $\mathbf R = \mathbf A\mathbf R_{ss}\mathbf A^H + \mathbf R_{nn}$. Standard DAMAS and basic CMF add the <strong>incoherent-source assumption</strong>: distinct grid sources are uncorrelated ($\mathbb{E}[s_j s_h^*]=0$ for $j\ne h$). Then $\mathbf R_{ss}=\operatorname{diag}(q_1,\ldots,q_J)$, and the CSM decomposes into a non-negative sum of rank-one templates:</p>
 <p id="eq-12-6" class="equation-anchor">$$\begin{aligned}
 \mathbf R&=\sum_{j=1}^{J}q_j\vec a_j\vec a_j^H+\mathbf R_{nn},\\
@@ -686,7 +728,7 @@ b_{n,i}=\vec w_i^H\mathbf R_{nn}\vec w_i,\\
 <p>In Figure 164(a), slicing across $z=35\,\mathrm{cm}$ reveals that assuming a far-field plane wave (red dashed) or adding $\pm 12\,\mathrm{mm}$ sensor-position errors (orange dash-dot) drops and shifts the mainlobe. In Figure 164(b), a $22^\circ$ phase mismatch skews two-node inversion to $[0.88, 0.45]$, while full source coherence inflates both estimates to $[1.20, 0.45]$ (analyzed in §12.9).</p>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-15f05ecdbe" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-122b46b330" data-track-tier="2">3D Scanning at Unknown Depth: Sarradj's Four Steering Formulations <code>[★★ Advanced]</code></h3>
 <p>When scanning a 3D volume with unknown depth $z$, spherical spreading shrinks $\|\vec a_i\|_2$ at shallow depths. Consequently, the weight norm $\|\vec w_i\|_2=1/\|\vec a_i\|_2$ in Eq. (12-8) grows toward the array and pulls peaks artificially closer. <a href="https://doi.org/10.1155/2012/292695">Sarradj (2012)</a> compared four steering formulations (with Acoular <code>steer_type</code> names):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Formulation and Acoular Name / Weight Expression)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Formulation and Acoular Name / Weight Expression)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Formulation and Acoular Name</th>
@@ -737,7 +779,7 @@ q_i&\leftarrow\max\left\{0,\frac{t_i}{P_{ii}}\right\}.
 \end{aligned}\tag{12-12}$$</p>
 <p>Here $\tilde q_j$ always uses the newest updated values in place (projected Gauss–Seidel iteration). To remove grid-ordering bias, the original paper defines <strong>one complete DAMAS iteration as one forward sweep ($1\to J$) followed by one backward sweep ($J\to 1$)</strong>.</p>
 <p>Running three forward sweeps of Eq. (12-12) on our Eq. (12-11) benchmark ($P_{11}=P_{22}=1$, $P_{12}=P_{21}=1/4$, $\vec b=[17/16,\,1/2]^\top$) shows how rapidly sidelobes vanish:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Forward Sweep / (True ))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Forward Sweep / (True ))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Forward Sweep</th>
@@ -774,12 +816,39 @@ q_i&\leftarrow\max\left\{0,\frac{t_i}{P_{ii}}\right\}.
 \vec q\ge 0,\qquad \vec u\ge 0,\\
 q_i u_i=0\quad\text{for every }i=1,\ldots,J.
 \end{gathered}\tag{12-14}$$</p>
-<p>Do not assume DAMAS fixed points equal scan-domain NNLS solutions. For $\vec b=[1,0]^\top$, DAMAS stops at $[1,0]^\top$ (scan residual $1/16$), whereas scan-domain NNLS lowers $q_1$ slightly to $[16/17,0]^\top$ (scan residual $1/17$). Section 12.7 reveals the exact convex objective that DAMAS minimizes. Figure 165 first pairs DAMAS convergence with the negative sidelobes caused by diagonal removal in §12.6.</p>
+<p>Do not assume DAMAS fixed points equal scan-domain NNLS solutions. For $\vec b=[1,0]^\top$, DAMAS stops at $[1,0]^\top$ (scan residual $1/16$), whereas scan-domain NNLS lowers $q_1$ slightly to $[16/17,0]^\top$ (scan residual $1/17$). Section 12.7 reveals the exact convex objective that DAMAS minimizes. Figure 165 pairs DAMAS convergence with the negative sidelobes from diagonal removal analyzed next in §12.6.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig165_damas_convergence_dr_lobes.png"><img alt="Figure 165: DAMAS non-negative deconvolution convergence and the physical origin of negative sidelobes under diagonal removal" src="../figures_en/fig165_damas_convergence_dr_lobes.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 165 compares both mechanisms side by side:</p>
 <ul>
 <li><strong>Panel (a) DAMAS convergence</strong>: The gray dashed <strong>DAS dirty map</strong> shows wide mainlobes and sidelobes. After <strong>10 DAMAS iterations</strong> (orange dash-dot), the main peaks narrow sharply. By <strong>200 iterations</strong> (green solid), sidelobes vanish and both peaks match the true blue-dot source powers.</li>
-<li><strong>Panel (b) Negative sidelobes from diagonal removal (DR)</strong>: The blue dashed full-CSM scan stays non-negative everywhere with a raised self-noise floor. Zeroing the diagonal (red solid) destroys positive semidefiniteness, sharpening mainlobe contrast while letting sidelobe quadratic forms dip below zero (light-red shaded zones).</li>
+<li><strong>Panel (b) Negative sidelobes from diagonal removal (derived in §12.6)</strong>: The blue dashed full-CSM scan stays non-negative everywhere with a raised self-noise floor. Zeroing the CSM diagonal (red solid) destroys positive semidefiniteness, sharpening mainlobe contrast while letting sidelobe quadratic forms dip below zero (light-red shaded zones).</li>
+</ul>
+<h5>Fast Shift-Invariant Deconvolution: DAMAS2 and FFT-NNLS ($O(J\log J)$ Acceleration)</h5>
+<ul>
+<li><strong>Physical intuition and compute bottleneck</strong>: On a $64\times 64$ grid ($J=4096$), the dense matrix $\mathbf P\in\mathbb R^{J\times J}$ stores $1.68\times 10^7$ entries ($134\,\mathrm{MB}$ in FP64), costing $O(J^2)$ operations per DAMAS sweep and tens of seconds over 500 passes. When the scan plane lies far from the array ($z\gg D$) within a modest field of view, the PSF becomes approximately <strong>shift-invariant</strong>: $P(\vec p_i,\vec p_j)\approx \tilde P(\vec p_i-\vec p_j)$. Computing only one center reference kernel $\tilde{\mathbf P}$ turns $\mathbf P\vec q$ into a 2D linear convolution, evaluated via $(2N_y)\times(2N_x)$ zero-padded 2D-FFT in $O(J\log J)$ time.</li>
+<li><strong>Step-by-step update formulas</strong>: <strong>DAMAS2</strong> (Dougherty 2005) iterates on the 2D power map $\mathbf Q^{(t)}\in\mathbb R_+^{N_y\times N_x}$ using damping sum $\alpha = \sum_{u,v}\tilde P(u,v)$ for spectral contraction stability:</li>
+</ul>
+<p>$$\mathbf Q^{(t+1)}=\max\!\left(\mathbf 0,\;\mathbf Q^{(t)}+\frac{1}{\alpha}\Big(\mathbf B-\mathcal F_{2\mathrm D}^{-1}\big\{\mathcal F_{2\mathrm D}\{\tilde{\mathbf P}\}\odot\mathcal F_{2\mathrm D}\{\mathbf Q^{(t)}\}\big\}\Big)\right),\qquad \alpha=\sum_{u,v}\tilde P(u,v).$$</p>
+<p><strong>FFT-NNLS</strong> (Ehrenfried &amp; Koop 2007) likewise uses 2D-FFTs to evaluate the exact scan-residual gradient $\nabla\mathcal J(\mathbf Q)=\tilde{\mathbf P}_{\mathrm{flip}}*(\tilde{\mathbf P}*\mathbf Q-\mathbf B)$ (with spatially reversed kernel $\tilde{\mathbf P}_{\mathrm{flip}}$), then applies projected conjugate gradients or exact line search to $\min_{\mathbf Q\ge 0}\|\tilde{\mathbf P}*\mathbf Q-\mathbf B\|_F^2$, running $3\text{--}10\times$ faster than DAMAS2.
+- <strong>Quick hand check and pure-NumPy routine</strong>: Take a $3\times 3$ PSF with center $1.0$ and four neighbors $0.25$ ($\alpha=2.0$), plus dirty center value $1.0$. Starting from $\mathbf Q^{(0)}=\mathbf 0$, step 1 gives $Q^{(1)}=0 + (1.0-0)/2.0 = 0.50$; damping by $\alpha$ prevents overshoot oscillations across adjacent pixels:</p>
+<pre><code class="language-python">def damas2_fft(B_map, psf_center, n_iter=200):
+    Ny, Nx = B_map.shape
+    Py, Px = 2 * Ny, 2 * Nx
+    psf_pad = np.zeros((Py, Px), dtype=np.float64)
+    psf_pad[:Ny, :Nx] = psf_center
+    psf_pad = np.roll(np.roll(psf_pad, -(Ny // 2), axis=0), -(Nx // 2), axis=1)
+    H_psf = np.fft.rfft2(psf_pad)
+    alpha = max(float(np.sum(psf_center)), 1e-12)
+    Q = np.zeros((Ny, Nx), dtype=np.float64)
+    for _ in range(n_iter):
+        Q_pad = np.zeros((Py, Px), dtype=np.float64)
+        Q_pad[:Ny, :Nx] = Q
+        conv = np.fft.irfft2(H_psf * np.fft.rfft2(Q_pad), s=(Py, Px))[:Ny, :Nx]
+        Q = np.maximum(0.0, Q + (B_map - conv) / alpha)
+    return Q
+</code></pre>
+<ul>
+<li><strong>Failure boundary</strong>: Once off-axis angles exceed $25^\circ\text{--}30^\circ$ or standoff falls to $z/D \lt  1.5$, the true PSF broadens and tilts toward map edges. Shift invariance breaks down, biasing peripheral positions and levels; switch back to full DAMAS, tiled PSFs, or CLEAN-SC.</li>
 </ul>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-6">12.6 Diagonal Removal: Stripping Self-Noise and Compensating Lost Target Energy</h2>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-269d002f98" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a41edb1c7c">Why Diagonal Removal Clears Wind-Tunnel Self-Noise</h3>
@@ -803,7 +872,7 @@ q_i u_i=0\quad\text{for every }i=1,\ldots,J.
 \frac{(\vec a_i^H\vec a_i)^2}
 {(\vec a_i^H\vec a_i)^2-\sum_{m=1}^{M}|a_{mi}|^4}.
 \tag{12-16}$$</p>
-<p>In the equal-amplitude far field, Eq. (12-16) reduces to $M/(M-1)$. Under unequal near-field amplitudes—such as $\vec a=[1,2]^\top$ (see <a href="#e12-06">E12-06</a> and Fig. 64(b))—the diagonal carries $(1^4+2^4)/(1^2+2^2)^2 = 17/25 = 68\%$ of total power. Uncompensated DR drops the scan to $0.32$, and the naive far-field factor $2$ reaches only $0.64$ ($-36\%$ bias). Applying the exact factor $\gamma = 25/(25-17) = 25/8$ restores $1.00$ exactly. Remember that DR cannot cancel spatially correlated background noise (such as large-scale turbulence or reverberation), and DR scan maps must always pair with the DR PSF.</p>
+<p>In the equal-amplitude far field, Eq. (12-16) reduces to $M/(M-1)$. Under unequal near-field amplitudes—such as $\vec a=[1,2]^\top$ (see <a href="#e12-06">E12-06</a> and Fig. 64(b))—the diagonal carries $(1^4+2^4)/(1^2+2^2)^2 = 17/25 = 68\%$ of total power. Uncompensated DR drops the scan to $0.32$, and the naive far-field factor $2$ reaches only $0.64$ ($-36\%$ bias). Applying the exact factor $\gamma = 25/(25-17) = 25/8$ restores $1.00$ exactly. Paired with §12.3 one-sided Parseval scaling, Eq. (12-16) keeps reference-point monopole levels unbiased. Remember that DR cannot cancel spatially correlated background noise (such as large-scale turbulence or reverberation), and DR scan maps must always pair with the DR PSF (or consistent diagonal-removed CMF in §12.7 and DR CLEAN-SC in §12.8).</p>
 <span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c93fb52739" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8378eb57b1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-7">12.7 Retaining the Full CSM: Direct Covariance Matrix Fitting (CMF)</h2>
 <span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4ffa0e3a63" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-03461ee978">Matrix Dictionaries and the $\sqrt{2}$ Real-Vectorization Rule</h3>
 <p>Conventional scanning compresses an $M\times M$ complex CSM into $J$ real scalars. <strong>Covariance Matrix Fitting (CMF)</strong> bypasses scanning and fits every entry of $\hat{\mathbf R}$ directly using rank-one templates $\mathbf T_j = \vec a_j\vec a_j^H$. Writing column-major vectorization as $\operatorname{vec}(\cdot)$ and the column-wise Khatri–Rao product as $\diamond$ (see <a href="deep-dives/math-toolbox.html#card-m07">Math Toolbox Card M-07</a>), matrix-domain NNLS reads:</p>
@@ -875,26 +944,51 @@ B&=\vec w_p^H\mathbf D\vec w_p,\\
 \mathbf D_{\mathrm{next}}&=\mathbf D-\phi\mathbf G_{\mathrm{sc}}.
 \end{aligned}\tag{12-25}$$</p>
 <p>Why does $\vec h=\mathbf D\vec w_p/B$ recover the dominant source's true channel vector? Because $\mathbf D\vec w_p = \mathbb{E}[\vec x y_p^*]$ is the cross-correlation between all array mics and the beamformed peak output $y_p=\vec w_p^H\vec x$. When other directions are attenuated, $\mathbf D\vec w_p\approx q_p\vec g_p$ and $B\approx q_p$, so their ratio captures the true perturbed propagation vector $\vec g_p$.</p>
-<p><strong>10-Line Core NumPy Micro-Code (CSM → Optional DR → DAS Dirty Map → CLEAN-SC Peeling).</strong> This self-contained routine packs the core pipeline of §§12.3–12.8 into ten readable lines (on Eq. (12-10), it returns dirty map <code>[1.0625, 0.5000]</code> and two-pass stripped powers):</p>
+<p><strong>Complete Pure-NumPy Core Routine (CSM → Optional DR → DAS Dirty Map → Full / DR CLEAN-SC).</strong> The routine below implements both closed-form full-CSM peeling and the damped inner fixed-point loop for diagonal-removed CLEAN-SC with Frobenius residual stopping (defaulting to Eq. (12-10)):</p>
 <pre><code class="language-python">import numpy as np
 
-def imaging_core(X, A, n_iter=2, phi=1.0, use_dr=False):
+def imaging_core(X, A, n_iter=10, phi=0.8, use_dr=False):
     # X: (M, L) single-bin STFT snapshots; A: (M, J) steering dictionary
     R = (X @ X.conj().T) / X.shape[1]                          # 1. Welch CSM
-    W = A / np.sum(np.abs(A) ** 2, axis=0, keepdims=True)      # 2. Unit-gain weights w_i = a_i / ||a_i||^2
-    if use_dr:                                                 # 3. Optional DR + exact Eq. (12-16) scaling
-        R = R - np.diag(np.diag(R))
-        norm2 = np.sum(np.abs(A) ** 2, axis=0)
-        gamma = (norm2 ** 2) / (norm2 ** 2 - np.sum(np.abs(A) ** 4, axis=0))
-        return np.real(np.einsum(&quot;mi,mn,ni-&gt;i&quot;, W.conj(), R, W)) * gamma, None
-    dirty = np.real(np.einsum(&quot;mi,mn,ni-&gt;i&quot;, W.conj(), R, W))  # 4. DAS dirty map b_i = w_i^H R w_i
-    D, clean = R.copy(), np.zeros(A.shape[1])                  # 5. Full-CSM CLEAN-SC iterative peeling
-    for _ in range(n_iter):
-        b = np.real(np.einsum(&quot;mi,mn,ni-&gt;i&quot;, W.conj(), D, W))
-        p = int(np.argmax(b)); B = b[p]
-        if B &lt;= 0: break
-        h = (D @ W[:, p]) / B
-        D -= phi * B * np.outer(h, h.conj()); clean[p] += phi * B
+    a2 = np.abs(A) ** 2
+    norm2 = np.sum(a2, axis=0)
+    W = A / norm2[None, :]                                     # 2. Unit-gain weights w_i = a_i / ||a_i||^2
+    if use_dr:                                                 # 3. DR + exact Eq. (12-16) scaling
+        D = R - np.diag(np.diag(R))
+        gamma = (norm2 ** 2) / np.maximum(norm2 ** 2 - np.sum(a2 ** 2, axis=0), 1e-18)
+    else:
+        D = R.copy()
+        gamma = np.ones(A.shape[1], dtype=np.float64)
+    dirty = np.real(np.einsum(&quot;mi,mn,ni-&gt;i&quot;, W.conj(), D, W)) * gamma
+    clean = np.zeros(A.shape[1], dtype=np.float64)
+    prev_fro = float(np.linalg.norm(D, &quot;fro&quot;))
+    for _ in range(n_iter):                                    # 4. CLEAN-SC iterative coherent peeling
+        b = np.real(np.einsum(&quot;mi,mn,ni-&gt;i&quot;, W.conj(), D, W)) * gamma
+        p = int(np.argmax(b)); B = float(b[p])
+        if B &lt;= 1e-12:
+            break
+        w_p = W[:, p]
+        if not use_dr:
+            h = (D @ w_p) / B                                  # Full-CSM closed form, Eq. (12-25)
+            strip = phi * B * np.outer(h, h.conj())
+        else:
+            w_dr = np.sqrt(gamma[p]) * w_p
+            Dw = (D @ w_dr) / B
+            h = A[:, p] / np.sqrt(norm2[p])
+            for _inner in range(30):                           # DR inner fixed-point loop, Eq. (12-27)
+                h_d = np.abs(h) ** 2
+                den = np.sqrt(max(1.0 + float(np.real(np.sum((np.abs(w_dr) ** 2) * h_d))), 1e-18))
+                h_new = (Dw + h_d * w_dr) / den
+                if np.linalg.norm(h_new - h) &lt; 1e-6 * max(np.linalg.norm(h), 1e-12):
+                    h = h_new; break
+                h = 0.5 * h + 0.5 * h_new
+            strip = phi * B * (np.outer(h, h.conj()) - np.diag(np.abs(h) ** 2))
+        D_next = D - strip
+        cur_fro = float(np.linalg.norm(D_next, &quot;fro&quot;))
+        if cur_fro &gt;= prev_fro:
+            break
+        D, prev_fro = D_next, cur_fro
+        clean[p] += phi * B
     return dirty, clean
 </code></pre>
 <p>On the Eq. (12-10) incoherent two-source benchmark, $\mathbf R=\begin{pmatrix}5/4 & 7/8+\mathrm{j}\sqrt{3}/8\\ 7/8-\mathrm{j}\sqrt{3}/8 & 5/4\end{pmatrix}$. Pass 1 picks node 1 with $B=17/16$ and extracts $\vec h=[1+\mathrm{j}\sqrt{3}/17,\; 1-\mathrm{j}\sqrt{3}/17]^\top$. Stripping with $\phi=1$ leaves $\mathbf D_{\mathrm{next}}=\frac{3}{17}\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$ with eigenvalues $0$ and $6/17\ge 0$. The small imaginary part $\pm\mathrm{j}\sqrt{3}/17$ reflects the $1/16$ power leaking from source 2 into beam 1 (see <a href="#e12-09">E12-09</a> for Pass 2).</p>
@@ -905,12 +999,30 @@ def imaging_core(X, A, n_iter=2, phi=1.0, use_dr=False):
 \mathbf D-\mathbf G_{\mathrm{sc}}
 &=\mathbf D^{1/2}(\mathbf I-\vec u\vec u^H)\mathbf D^{1/2}\succeq 0.
 \end{aligned}\tag{12-26}$$</p>
-<p>If diagonal removal is applied first, <strong>do not feed $\mathbf D_{\mathrm{trim}}$ straight into Eq. (12-25)</strong>. Zeroing the diagonal discards the dominant source's auto-power entries. Instead, define the scaled weight $\vec w_{\mathrm{DR},p}=\sqrt{\gamma_p}\,\vec w_p$ and diagonal matrix $\mathbf D_{\vec h}=\operatorname{diag}(|h_1|^2,\ldots,|h_M|^2)$, run Sijtsma's inner fixed-point iteration to restore the missing auto-power, and subtract the hollow coherent matrix $\mathbf G_{\mathrm{sc,DR}}=B(\vec h\vec h^H-\mathbf D_{\vec h})$:</p>
+<p>If diagonal removal is applied first, <strong>do not feed $\mathbf D_{\mathrm{trim}}$ straight into Eq. (12-25)</strong>. Zeroing the diagonal removes the dominant source's auto-power entries, so the hollow coherent matrix to subtract is $\mathbf G_{\mathrm{sc,DR}}=B(\vec h\vec h^H-\mathbf D_{\vec h})$ with $\mathbf D_{\vec h}=\operatorname{diag}(|h_1|^2,\ldots,|h_M|^2)$. Let $\vec w_{\mathrm{DR},p}=\sqrt{\gamma_p}\,\vec w_p$ absorb the Eq. (12-16) scaling factor, and match column responses:</p>
+<p>$$B(\vec h\vec h^H - \mathbf D_{\vec h})\vec w_{\mathrm{DR},p} = \mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}.$$</p>
+<p>Define scalar $\mu_p = \vec h^H\vec w_{\mathrm{DR},p}$ and rearrange to $\mu_p\vec h = \mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}/B + \mathbf D_{\vec h}\vec w_{\mathrm{DR},p}$. Left-multiplying by $\vec w_{\mathrm{DR},p}^H$ and using $\vec w_{\mathrm{DR},p}^H\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p} = B$ gives $|\mu_p|^2 = 1 + \vec w_{\mathrm{DR},p}^H\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}$. Taking the positive real root fixes phase and yields Sijtsma's inner fixed-point update:</p>
 <p id="eq-12-27" class="equation-anchor">$$\vec h=
 \frac{\mathbf D_{\mathrm{trim}}\vec w_{\mathrm{DR},p}/B+\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}
 {\sqrt{1+\vec w_{\mathrm{DR},p}^H\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}}.
 \tag{12-27}$$</p>
-<p>Because $\mathbf D_{\mathrm{trim}}$ is indefinite, DR CLEAN-SC loses the Eq. (12-26) PSD guarantee and stops as soon as the peak scan value satisfies $B\le 0$.</p>
+<p>In practice $5\text{--}20$ damped inner iterations reach convergence. Because $\mathbf D_{\mathrm{trim}}$ is indefinite, DR CLEAN-SC loses the Eq. (12-26) PSD guarantee; monitor the residual Frobenius norm and stop as soon as $B\le 0$ or residual energy rises.</p>
+<h5>Sub-Rayleigh Relocation: HR-CLEAN-SC Beyond the Diffraction Limit</h5>
+<ul>
+<li><strong>Physical bottleneck</strong>: When two incoherent sources sit closer than the Rayleigh width ($\Delta x \lt  1.22\lambda z/D$), their dirty mainlobes merge into one broad peak centered between them. Standard CLEAN-SC anchors stripping at the midpoint and blends both emitters.</li>
+<li><strong>Off-center mainlobe search</strong>: <strong>HR-CLEAN-SC</strong> (<a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf">Sijtsma &amp; Snellen 2016</a>; <a href="https://doi.org/10.1177/1475472X19852938">Luesutthiviboon et al. 2019</a>) replaces the blind peak $p$ by scanning a mainlobe candidate set $\mathcal M_k=\{j : b_j^{(k)}\ge \beta_{\mathrm{hr}} b_p^{(k)}\}$ (typically $-3\,\mathrm{dB}$, $\beta_{\mathrm{hr}}=0.5$). For each trial node $j\in\mathcal M_k$, it builds the corresponding coherent stripping component $\hat p_j\vec h_j\vec h_j^H$ (off-diagonal part under DR) and selects the relocated node minimizing residual Frobenius norm:</li>
+</ul>
+<p>$$j^* = \arg\min_{j\in\mathcal M_k}\;\left\|\mathbf D^{(k-1)} - \hat p_j\big[\vec h_j\vec h_j^H\big]_{\mathrm{eff}}\right\|_F^2.$$</p>
+<p>On two sources spaced at $0.6\times$ the Rayleigh width (such as MIRACLE 64-mic spiral scenes), Pass 1 locks onto one true off-center source and peels its real sidelobes, letting the second emitter appear cleanly in Pass 2.
+- <strong>Failure boundary</strong>: HR-CLEAN-SC requires a low-sidelobe array and $\mathrm{SNR}\ge 10\,\mathrm{dB}$; noisy mainlobes misguide off-center selection, and fully coherent source pairs are still merged together.</p>
+<h5>Overview of the Four Deconvolution and High-Resolution Engines</h5>
+<pre><code class="language-text">Measured CSM R_hat (One-Sided Parseval Scaling + Optional DR)
+  |--► [DAMAS / CMF]      Theoretical PSF sweeps (equals unpenalized CMF)
+  |--► [DAMAS2 / FFT]     Paraxial shift-invariant 2D-FFT, O(J log J)
+  |--► [CLEAN-SC]         Measured CSM coherent peeling (DR fixed-point)
+  |      `--► [HR-CLEAN]  Mainlobe -3 dB off-center search (&lt; Rayleigh)
+  `--► [FB / OBF]         Single EVD: R^{1/nu} sidelobe / eigenmode map
+</code></pre>
 <p><a name="visual-comparison-damas-joint-inversion-versus-clean-sc-coherent-stripping"></a></p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f15d4331c5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dddb937e4d">Visual Comparison: DAMAS Joint Inversion vs. CLEAN-SC Coherent Stripping</h3>
 <p>Figure 110 compares scan-domain NNLS against CLEAN-SC on a $12$-mic line array ($4\,\mathrm{kHz}$, $z=1.2\,\mathrm{m}$, strong $0\,\mathrm{dB}$ source and weak $-11\,\mathrm{dB}$ source). In conventional DAS (blue), the strong sidelobe drags the weak peak one node outward. Panel (a) shows scan-domain NNLS (red stems) recovering $0\,\mathrm{dB}$ and $-11\,\mathrm{dB}$ cleanly, while Panel (b) shows CLEAN-SC collapsing the sidelobes after Pass 1 so the weak source emerges clearly in the orange residual.</p>
@@ -981,6 +1093,7 @@ Q_{\mathcal G,\mathcal B}
 <p>Reflections, occlusion, directivity, and mean flow break Eq. (12-32), so industrial reports default to reference-point mean-square pressure or calibrated SPL.</p>
 <span id="sec-28" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-11">12.11 Industrial Measurements, Nearfield Acoustic Holography (NAH), and Method Selection</h2>
 <span id="sec-29" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-13ff874a7f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2d1cea49f8">Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration</h3>
+<h5>Channel Calibration and Wind-Tunnel Convected Green's Function</h5>
 <ol>
 <li><strong>Channel gain–phase calibration $\mathbf K(f)$</strong>: A complex calibration matrix $\mathbf K$ maps raw digital counts $\vec d$ to physical pressures $\vec x$. When $\mathbf K$ stays constant over the averaging window, apply it directly to the CSM (if polarity or gain range switches mid-recording, correct snapshots before averaging):</li>
 </ol>
@@ -1005,15 +1118,86 @@ r_{c,mj} &= \frac{1}{\beta^2}\!\left(
 \right), \\
 \tau_{mj} &= \frac{r_{c,mj}}{c}.
 \end{aligned}\tag{12-34}$$</p>
-<p>At $M_a=0.2$, downwind distance shrinks to $L/1.2$ while upwind stretches to $L/0.8$ ($50\%$ longer transit). Ignoring convection shifts side-mirror noise $\approx 0.2\,\mathrm{m}$ downstream. Open-jet tunnels further apply <strong>Amiet's (1978)</strong> thin shear-layer refraction via Fermat's principle. For spinning fan blades, <strong>ROSI (Sijtsma et al. 2001)</strong> resamples signals in the rotating frame using the retarded-time equation to remove Doppler smearing:</p>
+<p>At $M_a=0.2$, downwind distance shrinks to $L/1.2$ while upwind stretches to $L/0.8$ ($50\%$ longer transit). Ignoring convection shifts side-mirror noise $\approx 0.2\,\mathrm{m}$ downstream. Open-jet tunnels further apply <strong>Amiet's (1978)</strong> thin shear-layer refraction via Fermat's principle.</p>
+<h5>Rotating Source De-Dopplerization (ROSI) and Virtual Rotating Arrays (VRA)</h5>
+<ul>
+<li><strong>Physical intuition and Doppler smearing</strong>: Spinning fan or propeller blades continuously vary their propagation range $r_m(t)$ to stationary microphones, stretching and compressing acoustic waves into <strong>Doppler shifts</strong>. Static CSM averaging smears a single noisy blade tip into a blurred circular halo.</li>
+<li><strong>ROSI retarded-time resampling derivation</strong>: <a href="https://doi.org/10.2514/6.2001-2167">Sijtsma, Oerlemans, and Holthusen (2001)</a> track each candidate grid point $\vec p_s(t_e)$ in the co-rotating blade frame using tachometer shaft angles $\theta(t_e)$. In quiescent air, sound emitted at $t_e$ reaches mic $m$ at retarded receive time:</li>
+</ul>
 <p id="eq-12-35" class="equation-anchor">$$t_r = t_e + \frac{\|\vec r_m - \vec p_s(t_e)\|_2}{c}.\tag{12-35}$$</p>
-<ol start="3">
-<li><strong>Spiral arrays, optical parallax, and ultrasonic leak detection</strong>: Commercial cameras use <strong>Underbrink logarithmic spirals</strong> or golden-angle spirals to break periodic grating lobes. Lateral Rayleigh resolution for a filled disk and pinhole-camera homogeneous projection follow:</li>
-</ol>
+<p>Under weak uniform flow ($\vec M_0=\vec U/c$, $\|\vec M_0\|_2\ll 1$), define $\vec d_m(t_e)=\vec r_m-\vec p_s(t_e)$, effective convected range $R_m(t_e)=\sqrt{(\vec M_0\cdot\vec d_m)^2+(1-\|\vec M_0\|_2^2)\|\vec d_m\|_2^2}$, and radial Mach number $M_{r,m}(t_e)=\frac{\dot{\vec p}_s(t_e)\cdot\vec d_m(t_e)}{c\,\|\vec d_m(t_e)\|_2}$. Interpolating each measured waveform $p_m(t)$ at non-uniform times $t_r^{(m)}(t_e)$ (via cubic spline or windowed sinc) warps the time axis to cancel Doppler shift. Applying spherical-spreading and moving-monopole amplitude compensation yields the time-domain diagonal-removed ROSI power:</p>
+<p>$$\hat s_m(\vec p_s, t_e) = 4\pi R_m(t_e)\bigl(1 - M_{r,m}(t_e)\bigr)^2\, p_m\!\bigl(t_r^{(m)}(t_e)\bigr),$$</p>
+<p>$$b_{\mathrm{ROSI}}(\vec p_s) = \frac{1}{T}\int_0^T\!\left[\left|\frac{1}{M}\sum_{m=1}^{M} w_m\hat s_m(\vec p_s,t_e)\right|^2 - \frac{1}{M^2}\sum_{m=1}^{M}|w_m\hat s_m(\vec p_s,t_e)|^2\right]\mathrm dt_e.$$</p>
+<ul>
+<li><strong>Virtual Rotating Array (VRA) complement</strong>: ROSI resamples every grid node separately and cannot feed frequency-domain DAMAS or CLEAN-SC directly. With an azimuthally symmetric ring array, <a href="https://doi.org/10.3397/1/376348">Herold and Sarradj (2015)</a> interpolate measured ring channels around the circle by angle $\theta(t_n)$ at each sample $t_n$:</li>
+</ul>
+<p>$$\tilde p_m(t_n) = \sum_{l=1}^{M} K_{\mathrm{circ}}\!\bigl(\phi_m + \theta(t_n) - \phi_l\bigr)\,p_l(t_n).$$</p>
+<p>Blades become stationary in the virtual rotating frame, producing a standard CSM ready for CLEAN-SC or HR-CLEAN-SC (matching the <a href="https://doi.org/10.5281/zenodo.15113105">FAN-01 Axial Fan Benchmark</a> and <a href="https://doi.org/10.14279/depositonce-8460">Array Benchmark <code>b11</code></a>).
+- <strong>Worked check and ROSI pure-NumPy kernel</strong>: Consider an axial fan spinning at $1800\,\mathrm{rpm}$ ($\Omega=60\pi\,\mathrm{rad/s}$) with blade-tip radius $0.35\,\mathrm{m}$. Tip speed is $v_t=\Omega R\approx 66.0\,\mathrm{m/s}$, giving peak radial Mach number $M_r\approx 0.192$. Approaching and receding Doppler frequency ratios $1/(1\mp M_r)$ swing by $+23.8\%$ and $-16.1\%$, while amplitude weights $(1\mp M_r)^{-2}$ differ by $2.18\times$; without resampling, narrowband imaging blurs across frequencies:</p>
+<pre><code class="language-python">def rosi_grid_power(p_mics, fs, r_mics, p_rot_fn, t_e, c=343.0):
+    # p_mics: (M, N_t) static array; p_rot_fn(t_e): (N_e, 3) rotating track
+    M, N_t = p_mics.shape
+    t_grid = np.arange(N_t) / fs
+    p_s = p_rot_fn(t_e)                                        # (N_e, 3)
+    v_s = np.gradient(p_s, t_e, axis=0)                        # Instantaneous velocity
+    s_rec = np.zeros((M, len(t_e)), dtype=np.float64)
+    for m in range(M):
+        d_vec = r_mics[m][None, :] - p_s                       # (N_e, 3)
+        dist = np.linalg.norm(d_vec, axis=1)
+        m_r = np.sum(v_s * d_vec, axis=1) / np.maximum(c * dist, 1e-12)
+        t_r = t_e + dist / c
+        p_interp = np.interp(t_r, t_grid, p_mics[m], left=0.0, right=0.0)
+        s_rec[m] = 4.0 * np.pi * dist * ((1.0 - m_r) ** 2) * p_interp
+    sum_sq = np.mean(s_rec, axis=0) ** 2
+    diag_sq = np.mean(s_rec ** 2, axis=0) / M
+    return float(np.mean(sum_sq - diag_sq))
+</code></pre>
+<ul>
+<li><strong>Failure boundary</strong>: As radial Mach number approaches unity ($M_{r,m}\to 1$), the Doppler factor becomes singular. Tachometer jitter breaks rotating-frame phase lock, and VRA suffers circumferential spatial aliasing if too few ring microphones sample high-order spinning modes.</li>
+</ul>
+<h5>Vogel Golden-Angle Spirals and Optical Parallax</h5>
+<p>At $40\,\mathrm{kHz}$ ultrasound, air wavelength shrinks to $\lambda=8.58\,\mathrm{mm}$. A regular $8\times 8$ grid spanning $20\,\mathrm{cm}$ has spacing $d\approx 28\,\mathrm{mm}>3\lambda$, filling the map with full-height grating lobes. Industrial cameras break co-array periodicity with <strong>Underbrink multi-arm log spirals</strong> (equal-area ring radii $r_n=\sqrt{r_0^2+\frac{2n-1}{2N_m}(r_{\max}^2-r_0^2)}$ and angles $\theta_{a,n}=\frac{2\pi(a-1)}{N_a}+\frac{\ln(r_n/r_0)}{\tan\nu}$) or <strong>Vogel golden-angle sunflower spirals</strong> (used in Acoular and MIRACLE):</p>
+<p>$$r_m = R_{\max}\left(\frac{m}{M}\right)^{H/2},\qquad \theta_m = \pi m(3 - \sqrt{5}) \approx m\cdot 137.508^\circ,\qquad m=1,\ldots,M.$$</p>
+<p>Here $H=1$ yields uniform areal density, $H>1$ clusters inner sensors to curb high-frequency sidelobes, and $H\lt 1$ shifts elements outward to narrow low-frequency mainlobes. On a 64-mic $R_{\max}=0.25\,\mathrm{m}$ array (matching <code>toy13</code> above), replacing the golden angle with 4 periodic spokes drops PSLR by more than $4\,\mathrm{dB}$. Lateral Rayleigh resolution for a filled disk and pinhole-camera homogeneous projection follow:</p>
 <p id="eq-12-36" class="equation-anchor">$$\Delta x \approx 1.22\,\frac{\lambda z}{D} = 1.22\,\frac{c\,z}{f D},\tag{12-36}$$</p>
 <p id="eq-12-37" class="equation-anchor">$$\tilde{\vec u}_{\mathrm{px}} \propto \mathbf K_{\mathrm{cam}}\,[\mathbf R_{\mathrm{cam}} \mid \vec t_{\mathrm{cam}}]\,\tilde{\vec p}_j.\tag{12-37}$$</p>
-<p>If the optical lens sits offset from the array center by baseline $b_{\mathrm{cam}}$ and scan depth $\hat z$ is misset, the overlay shifts by parallax $\Delta x_{\mathrm{par}} = b_{\mathrm{cam}}|1 - z/\hat z|$. Field units therefore favor coaxial center lenses paired with laser rangefinders. Ultrasonic leak and partial-discharge cameras ($20\text{--}100\,\mathrm{kHz}$) gain sharp spatial resolution from sub-centimeter wavelengths, yet require adding atmospheric absorption $10^{-\alpha_{\mathrm{air}}(f)r_{mj}/20}$ ($1\text{--}3\,\mathrm{dB/m}$ across $40\text{--}100\,\mathrm{kHz}$) to Eq. (12-2) along with irregular arrays and broadband averaging. Figure 166 summarizes all four field mechanisms.</p>
+<p>If the optical lens sits offset from the array center by baseline $b_{\mathrm{cam}}$ and scan depth $\hat z$ is misset, the overlay shifts by parallax $\Delta x_{\mathrm{par}} = b_{\mathrm{cam}}|1 - z/\hat z|$. Field units therefore favor coaxial center lenses paired with laser rangefinders. Figure 166 summarizes spiral layout, shear-layer refraction, parallax, and Functional Beamforming.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig166_spiral_shear_parallax_funcbf.png"><img alt="Figure 166: Industrial acoustic imaging physics covering golden-angle spirals, shear-layer refraction, optical parallax, and Functional Beamforming" src="../figures_en/fig166_spiral_shear_parallax_funcbf.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<h5>40 kHz Ultrasonic Leak Detection and Hilbert-SSB Heterodyne Listening</h5>
+<ul>
+<li><strong>Physical intuition and the DSB folding trap</strong>: Compressed-air micro-leaks peak across $35\text{--}45\,\mathrm{kHz}$, and high-voltage partial discharges emit $30\text{--}80\,\mathrm{kHz}$ bursts modulated at $100/120\,\mathrm{Hz}$. In this band, add atmospheric absorption $10^{-\alpha_{\mathrm{air}}(f)r_{mj}/20}$ ($1\text{--}3\,\mathrm{dB/m}$ over $40\text{--}100\,\mathrm{kHz}$) into Eq. (12-2). After beamforming the hotspot into a single high-rate stream $y_{\mathrm{bf}}[n]$ ($f_s\ge 192\,\mathrm{kHz}$) and bandpassing $[f_L,f_H]$ to $y_{\mathrm{bp}}[n]$, multiplying by a real cosine $2\cos(2\pi f_{\mathrm{lo}}t)$ (<strong>DSB mixing</strong>) splits the spectrum into two shifted copies:</li>
+</ul>
+<p>$$Y_{\mathrm{dsb}}(f) = Y_{\mathrm{bp}}(f - f_{\mathrm{lo}}) + Y_{\mathrm{bp}}(f + f_{\mathrm{lo}}).$$</p>
+<p>Placing $f_{\mathrm{lo}}=40\,\mathrm{kHz}$ inside the passband folds upper sideband $+42\,\mathrm{kHz}$ directly onto conjugate lower sideband $Y_{\mathrm{bp}}^*(+38\,\mathrm{kHz})$ at audible $2\,\mathrm{kHz}$, scrambling leak hiss texture and partial-discharge rhythm.
+- <strong>Hilbert-SSB analytic signal derivation</strong>: Construct the <strong>analytic signal</strong> $z(t)$ via Hilbert transform $\mathcal H\{\cdot\}$ to strip all negative frequencies, choose $f_{\mathrm{lo}} \lt  f_L$, mix by $e^{-\mathrm j 2\pi f_{\mathrm{lo}}t}$, and take the real part:</p>
+<p>$$z(t) = y_{\mathrm{bp}}(t) + \mathrm{j}\mathcal H\{y_{\mathrm{bp}}(t)\},\qquad y_{\mathrm{ssb}}(t) = \operatorname{Re}\!\left\{z(t)\,e^{-\mathrm{j}2\pi f_{\mathrm{lo}}t}\right\}.$$</p>
+<p>Because $Z(f)=0$ for $f\lt 0$, the passband $[f_L,f_H]$ shifts cleanly without mirror folding onto $[f_L-f_{\mathrm{lo}},\,f_H-f_{\mathrm{lo}}]$.
+- <strong>Industrial 40 kHz check and G13 callback</strong>: Take a narrowband air-leak stream over $[38.5,\,42.5]\,\mathrm{kHz}$ centered at $40.0\,\mathrm{kHz}$ and set $f_{\mathrm{lo}}=38.0\,\mathrm{kHz}$. The $40.0\,\mathrm{kHz}$ center maps cleanly to <strong>$2.0\,\mathrm{kHz}$</strong> inside $[0.5,\,4.5]\,\mathrm{kHz}$, ready for $5\,\mathrm{kHz}$ low-pass decimation to $24\,\mathrm{kHz}$ headphones (matching <a href="https://doi.org/10.3390/s25103190">Wang et al. 2025</a>, detecting $24\,\mathrm{mL/min}$ leaks at $1\,\mathrm{m}$ with $0.68\,\mathrm{cm}$ error). The same mechanism powers clip <strong>G13-3</strong> at the top of this chapter, shifting focused Pyramic cues from $3.2\text{--}7.2\,\mathrm{kHz}$ down by $2.8\,\mathrm{kHz}$ to $0.4\text{--}4.4\,\mathrm{kHz}$.
+- <strong>Block pure-NumPy kernel and industrial camera pipeline</strong>:</p>
+<pre><code class="language-python">def ultrasonic_hilbert_ssb(y_bf, fs=192000.0, f_low=38500.0, f_high=42500.0,
+                           f_lo=38000.0, fs_out=24000.0):
+    N = len(y_bf)
+    Y = np.fft.fft(y_bf)
+    freqs = np.fft.fftfreq(N, d=1.0 / fs)
+    Z = np.zeros_like(Y)
+    mask = (freqs &gt;= f_low) &amp; (freqs &lt;= f_high)
+    Z[mask] = 2.0 * Y[mask]                                    # Positive-only passband = bandpass + Hilbert
+    z_t = np.fft.ifft(Z)
+    t = np.arange(N, dtype=np.float64) / fs
+    y_ssb = np.real(z_t * np.exp(-1j * 2.0 * np.pi * f_lo * t))
+    return y_ssb[::int(round(fs / fs_out))]                    # Streaming uses overlap-save + anti-alias LPF
+</code></pre>
+<pre><code class="language-text">64-128 Mic Spiral Array (Vogel/Underbrink, Star PDM Clock Skew &lt; 5 ns)
+  |
+  v  [SoC-FPGA PL: Parallel CIC/FIR fs=192-250 kHz + STFT + CSM]
+  |--► [Heatmap Path]  DR -&gt; CLEAN-SC / FB -&gt; Camera Overlay (25-60 fps)
+  `--► [Audio Path]    Hotspot Focus y_bf -&gt; Bandpass [38.5, 42.5] kHz
+         --&gt; Analytic Signal z(t) -&gt; Mix exp(-j2*pi*f_lo*t) (No Alias)
+         --&gt; Real Part + LPF Decimate to 24/48 kHz --&gt; Headphone Output
+</code></pre>
+<ul>
+<li><strong>Failure boundary</strong>: Whole-record FFTs introduce block-edge clicks in live monitoring, so real-time cameras use overlap-save FFTs or odd-length linear-phase FIR Hilbert filters (matching $(L_{\mathrm{hilb}}-1)/2$-sample delay on the real path). Unshielded PDM clock traces near factory variable-frequency drives inject common-mode EMI that creates a false dead-center hotspot, and oil-fouled IP67 membranes attenuate $40\,\mathrm{kHz}$ levels by $3\text{--}8\,\mathrm{dB}$, requiring an onboard startup reference emitter check.</li>
+</ul>
 <span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4f5294e2c1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fb11d75e66">Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection</h3>
 <p><strong>1. Functional Beamforming (FB, <code>[★★ Advanced]</code>):</strong> Real-time monitors often need fast sidelobe suppression without iteration. <a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2014/papers/BeBeC-2014-01.pdf">Dougherty (2014)</a> raises the eigenvalues of a full PSD matrix $\mathbf R=\sum_m\lambda_m\vec u_m\vec u_m^H$ to the <strong>$1/\nu$ power</strong> ($\nu\ge 1$, not an entrywise root), scans with unit vectors $\tilde{\vec a}_i=\vec a_i/\|\vec a_i\|_2$, and restores scale by raising to the $\nu$-th power:</p>
 <p id="eq-12-38" class="equation-anchor">$$\begin{aligned}
@@ -1041,8 +1225,144 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <li><strong>Panel (a) NAH evanescent decay</strong>: Propagating waves ($|k_x|\lt \kappa$, blue solid) hold $0\,\mathrm{dB}$ across range. Evanescent waves at $1.15\,\kappa$ (orange dash-dot) and $1.6\,\kappa$ (red dotted) plunge exponentially past the red dashed line $z=\lambda/2$ into the far-field blind zone, visually anchoring the $z\lt \lambda/2$ capture window.</li>
 <li><strong>Panel (b) DAMAS / CLEAN-SC "peeling the onion"</strong>: Step 1 shows the <strong>DAS dirty map</strong> with wide mainlobes and spurious sidelobes. Step 2 <strong>peels the strongest source and its full PSF</strong>, uncovering the weak $+26^\circ$ source cleanly. Step 3 shows the converged zero-sidelobe clean map matching both true bearings and powers.</li>
 </ul>
-<p><strong>3. Seven Core Methods Comparison and 14-Method Frontier Map</strong></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Core Method / Physical / Math Mechanism)" aria-description="Scrollable horizontally"><table>
+<h5>Holographic Regularization and Curved Surfaces: Veronesi–Maynard Filter, SONAH, and ESM</h5>
+<ul>
+<li><strong>Euler normal velocity and $k$-space low-pass regularization</strong>: Under this book's forward Fourier kernel $e^{-\mathrm j\omega t}$ (inverse harmonic factor $e^{+\mathrm j\omega t}$), the linearized Euler equation $\mathrm j\omega\rho_0 v_z = -\partial p/\partial z$ on $+z$-propagating angular spectra $P(z)\propto e^{-\mathrm j k_z z}$ couples surface pressure and normal particle velocity. To curb exponential noise amplification $e^{+\sqrt{k_\parallel^2-\kappa^2}\Delta z}$ in the evanescent zone, apply the Veronesi–Maynard $k$-space window $W_k(k_\parallel)$ (with cutoff $k_c$ set by dynamic range $\sqrt{k_c^2-\kappa^2}\Delta z \approx \ln(\mathrm{SNR}_{\mathrm{amp}})$):</li>
+</ul>
+<p id="eq-12-40" class="equation-anchor">$$\begin{aligned}
+\hat P(k_x,k_y,z_s) &= W_k(k_\parallel)\,e^{+\mathrm j k_z \Delta z}\,P(k_x,k_y,z_h),\qquad
+\hat V_z(k_x,k_y,z_s) = \frac{k_z}{\rho_0 c\,\kappa}\,\hat P(k_x,k_y,z_s),\\
+W_k(k_\parallel) &= \begin{cases}
+1 - \frac{1}{2}e^{-(1 - k_\parallel/k_c)/\alpha_k}, & k_\parallel \le k_c,\\
+\frac{1}{2}e^{(1 - k_\parallel/k_c)/\alpha_k}, & k_\parallel > k_c.
+\end{cases}
+\end{aligned}\tag{12-40}$$</p>
+<ul>
+<li><strong>Eliminating aperture wrap-around (SONAH) and modeling 3D curves (ESM)</strong>: Standard 2D-FFT NAH requires an aperture at least twice the source width to avoid periodic truncation leakage. <strong>Statistically Optimized NAH (SONAH)</strong> works directly in space using elementary wave matrices $\mathbf A_h$ (hologram) and $\mathbf A_s$ (source surface) via Tikhonov inversion:</li>
+</ul>
+<p id="eq-12-41" class="equation-anchor">$$\hat{\vec p}_s = \mathbf A_s\mathbf A_h^H\!\left(\mathbf A_h\mathbf A_h^H + \varepsilon_{\mathrm{dl}}\mathbf I\right)^{-1}\vec p_h.\tag{12-41}$$</p>
+<p>The regularization parameter $\varepsilon_{\mathrm{dl}}$ is selected automatically via Generalized Cross-Validation (GCV) or the <strong>Morozov discrepancy principle</strong> ($\|\mathbf A_h\hat{\vec c}-\vec p_h\|_2^2 \approx M\sigma_v^2$). For curved engine blocks or motor housings, the <strong>Equivalent Source Method (ESM)</strong> places $N_{\mathrm{eq}}$ virtual monopoles $\vec q_{\mathrm{eq}}$ retracted inside the physical surface by $\delta_{\mathrm{ret}}\approx(0.5\text{--}1.5)d$, solves the regularized Green's system $\mathbf G_h$, and forward-evaluates curved-surface pressure, normal velocity, and active intensity:</p>
+<p id="eq-12-42" class="equation-anchor">$$\hat{\vec q}_{\mathrm{eq}} = \left(\mathbf G_h^H\mathbf G_h + \varepsilon_{\mathrm{dl}}\mathbf I\right)^{-1}\mathbf G_h^H\vec p_h,\qquad \hat{\vec p}_s = \mathbf G_s\hat{\vec q}_{\mathrm{eq}},\qquad \vec I_n = \frac{1}{2}\operatorname{Re}\!\left(\hat{\vec p}_s\odot\hat{\vec v}_n^*\right).\tag{12-42}$$</p>
+<ul>
+<li><strong>Runnable pure-NumPy 2D-FFT NAH regularized back-propagation</strong>:</li>
+</ul>
+<pre><code class="language-python">def nah_backprop_2d(p_holo, dx, dy, dz, f_hz, kc_ratio=1.6, alpha_k=0.2, c=343.0, rho0=1.21):
+    # p_holo: (Ny, Nx) hologram pressure; dz &gt; 0 standoff to source plane
+    Ny, Nx = p_holo.shape
+    kappa = 2.0 * np.pi * f_hz / c
+    kx = 2.0 * np.pi * np.fft.fftfreq(Nx, d=dx)
+    ky = 2.0 * np.pi * np.fft.fftfreq(Ny, d=dy)
+    KX, KY = np.meshgrid(kx, ky)
+    kr = np.hypot(KX, KY)
+    kz = np.where(kr &lt;= kappa, np.sqrt(np.maximum(kappa**2 - kr**2, 0.0)),
+                  -1j * np.sqrt(np.maximum(kr**2 - kappa**2, 0.0)))
+    kc = kc_ratio * kappa
+    Wk = np.where(kr &lt;= kc, 1.0 - 0.5 * np.exp(-(1.0 - kr / kc) / alpha_k),
+                  0.5 * np.exp((1.0 - kr / kc) / alpha_k))
+    P_h = np.fft.fft2(p_holo)
+    P_s = Wk * np.exp(1j * kz * dz) * P_h
+    V_s = (kz / (rho0 * c * kappa)) * P_s
+    return np.fft.ifft2(P_s), np.fft.ifft2(V_s)
+</code></pre>
+<ul>
+<li><strong>Failure boundary</strong>: Setting ESM retraction $\delta_{\mathrm{ret}}$ too small makes $\mathbf G_h$ singular, while setting it too large explodes the condition number. Once standoff reaches $\Delta z\ge\lambda/2$, evanescent waves sink below noise and NAH, SONAH, and ESM all revert to the $\lambda/2$ diffraction limit.</li>
+</ul>
+<h5>2024–2026 Frontier: Sparse Bayesian Learning (SBL), Neural Imaging, and DCASE 2026 SAID</h5>
+<ol>
+<li><strong>Sparse Bayesian Learning (SBL)</strong>: Classical CMF requires manual tuning of the $\ell_1$ power cap $\Lambda$ in Eq. (12-24). <strong>SBL</strong> assigns independent zero-mean Gaussian priors $s_{j,\ell}\sim\mathcal{CN}(0,\gamma_j)$ with unknown grid variances $\vec\gamma=[\gamma_1,\ldots,\gamma_J]^\top\ge \vec 0$, and maximizes the $L$-snapshot log marginal likelihood (Type-II maximum likelihood) under $\boldsymbol\Sigma_x(\vec\gamma)=\mathbf A\operatorname{diag}(\vec\gamma)\mathbf A^H+\sigma_v^2\mathbf I$:</li>
+</ol>
+<p id="eq-12-43" class="equation-anchor">$$\max_{\vec\gamma\ge\vec 0,\;\sigma_v^2>0}\; -L\left(\ln\det\boldsymbol\Sigma_x(\vec\gamma) + \operatorname{tr}\!\bigl(\boldsymbol\Sigma_x(\vec\gamma)^{-1}\hat{\mathbf R}\bigr)\right).\tag{12-43}$$</p>
+<p>The log-determinant acts as an automatic Occam's razor that prunes inactive grid variances to zero while quantifying posterior uncertainty, at the cost of $O(M^3)$ matrix inversions per update.</p>
+<ol start="2">
+<li><strong>Four Neural Acoustic Imaging Paradigms</strong>: To overcome iterative latency, discrete grid splitting, and free-field rigidity, recent neural imaging systems span a spectrum of decreasing physical constraints:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Frontier Model and Source / Core Mechanism)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Frontier Model and Source</th>
+<th scope="col">Core Mechanism</th>
+<th scope="col">Primary Strength</th>
+<th scope="col">Industrial Risk and Failure Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DAMAS-FISTA-Net</strong> (<a href="https://arxiv.org/abs/2306.10772">Liang et al. 2023</a>, <code>arXiv:2306.10772</code>)</td>
+<td>Unrolls 500–5000 deconvolution iterations into 8–15 differentiable layers retaining exact physical PSF $\mathbf P$ plus a light proximal CNN</td>
+<td>Tiny parameter count, millisecond runtime, and zero-retrain transfer across arrays by swapping input $\mathbf P$</td>
+<td>Inherits DAMAS sensitivity to shear-layer refraction and PSF mismatch compared with CLEAN-SC</td>
+</tr>
+<tr>
+<td><strong>Grid-Free Transformer</strong> (<a href="https://doi.org/10.1121/10.0015005">Kujawski &amp; Sarradj 2022</a> / BeBeC 2024) &amp; <strong>PCA+Hungarian</strong> (<a href="https://doi.org/10.1121/10.0036694">Wu et al. 2025</a>)</td>
+<td>Tokenizes CSM rows for DETR-style set prediction with Hungarian matching to output continuous $(x_k,y_k)$ and absolute $\mathrm{Pa}^2$ powers; trained online via <a href="https://doi.org/10.1007/s11042-023-16947-w">AcouPipe</a></td>
+<td>Eliminates discrete grid splitting and reaches 25–60 fps in a single forward pass</td>
+<td>Monopole free-field simulation suffers Sim-to-Real domain shift; fixed query slots saturate on extended line sources</td>
+</tr>
+<tr>
+<td><strong>Conditional Diffusion</strong> (<a href="https://doi.org/10.1121/10.0042815">Jia et al. 2026</a>) &amp; <strong>Geometry-Agnostic MPNN/GNN</strong> (Zaid, Kujawski &amp; Sarradj, <em>Forum Acusticum</em> 2026)</td>
+<td>Diffusion sharpens multi-peak maps and estimates pixel variance; MPNN encodes dimensionless wavenumber-displacement edges $\kappa(\vec r_m-\vec r_n)$</td>
+<td>Diffusion avoids MSE blur; MPNN generalizes across frequencies, array shapes, and 10% dead sensors without retraining</td>
+<td>Diffusion risks hallucinated hotspots and level drift (metrology sign-off still requires physical calibration); dense graphs scale as $O(M^2)$</td>
+</tr>
+<tr>
+<td><strong>Semantic Acoustic Imaging SAID</strong> (<a href="https://arxiv.org/abs/2609.31492">Wang et al. 2026</a>, <code>arXiv:2609.31492</code>, 1st in DCASE 2026 Task 3 Track A)</td>
+<td>Two-stage <code>Audio2Sph + Sph2Imaging</code>: label-free spherical field pretraining on 4-ch audio, fine-tuned on <a href="https://doi.org/10.5281/zenodo.18171005">STAIRS26</a> 32-ch Eigenmike proximal-gradient maps</td>
+<td>Reconstructs 10 FPS $360^\circ\times 180^\circ$ dense semantic radiation maps (13 classes + polygon masks) from 4 mics, bridging Ch. 4 SELD and imaging</td>
+<td>Super-resolving 4 channels to 32-ch ground truth is highly underdetermined (Macro mAP <code>0.1080</code>, Macro Pearson $r$ <code>0.3962</code>), with early headroom in strong reverb</td>
+</tr>
+</tbody>
+</table></div>
+<p>The text schematic below traces the two-stage tensor flow of DCASE 2026 <strong>SAID</strong> (<a href="https://github.com/IN03X/SAID">IN03X/SAID</a>):</p>
+<pre><code class="language-text">Input: 4-Ch Spatial Audio (10 FPS Frames, STAIRS26 Eigenmike Subset)
+  |
+  v  [Stage 1: Audio2Sph Spherical Field Encoder]
+     Label-Free Pretraining -&gt; Panoramic Tensor [B, C_sph, T, H_el, W_az]
+  |
+  v  [Stage 2: Sph2Imaging Semantic Imaging Decoder]
+     Fine-Tuned on STAIRS26 32-Ch Proximal-Gradient Ground Truth (1 deg)
+  |
+  v  Output: 10 FPS x 360x180 Dense Semantic Maps (13 Classes + Masks)
+</code></pre>
+<h5>Authoritative Open Benchmarks: MIRACLE 64-Mic and BTU/DLR/NASA Array Benchmark (B1–B12)</h5>
+<p>Benchmarking imaging algorithms under real scattering, shear layers, and rotating blades calls for open physical datasets rather than noiseless point-source checks alone:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Benchmark and Access / Array and Acoustic Regime)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Benchmark and Access</th>
+<th scope="col">Array and Acoustic Regime</th>
+<th scope="col">Primary Evaluation Tasks and Metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MIRACLE</strong> (<a href="https://doi.org/10.14279/depositonce-20106">DepositOnce 20106</a>; <a href="https://doi.org/10.1186/s13636-024-00352-8">paper</a>)</td>
+<td>64-mic Vogel golden-angle spiral with <code>856,128</code> measured anechoic and rigid-reflector impulse responses</td>
+<td>Sub-Rayleigh dual-source separation (HR-CLEAN-SC), mirror-ghost auditing, and neural Sim-to-Real validation</td>
+</tr>
+<tr>
+<td><strong>Array Benchmark B1–B12</strong> (<a href="https://doi.org/10.1007/s13272-019-00383-4">review</a>; <a href="https://doi.org/10.14279/depositonce-8460"><code>b11</code> archive</a>)</td>
+<td>Covers synthetic aeroacoustic benchmarks <code>B1</code> (line/planar multi-source), <code>B7</code> (incoherent sources), <code>B8</code> (open-jet shear layer), <code>B11</code> (64-mic rotating sources), plus real tunnel <code>DLR1</code>, <code>NASA2</code>, <code>ONERA1</code></td>
+<td>Cross-method localization error (mm), integrated zone SPL bias (dB), dynamic range, and DR sensitivity</td>
+</tr>
+<tr>
+<td><strong>FAN-01 Axial Fan</strong> (<a href="https://doi.org/10.5281/zenodo.15113105">Zenodo 15113105</a>, BSD-3-Clause)</td>
+<td>64-mic ring array capturing real axial-fan blades plus shaft tachometer pulses</td>
+<td>Static Doppler halo smearing vs. ROSI / VRA-M blade-tip hotspot isolation</td>
+</tr>
+<tr>
+<td><strong>Pyramic 48-ch</strong> (<a href="https://doi.org/10.5281/zenodo.1209563">Zenodo 1209563</a>, CC-BY-4.0)</td>
+<td>48-mic 3D MEMS real wideband recordings (source corpus for this chapter's G13 clinic)</td>
+<td>Real multi-mic DR CSM spatial focusing (<code>+11.22 dB</code>) and Hilbert-SSB heterodyne listening</td>
+</tr>
+<tr>
+<td><strong>STAIRS26</strong> (<a href="https://doi.org/10.5281/zenodo.18171005">Zenodo 18171005</a>)</td>
+<td>32-mic Eigenmike recordings mapped via proximal-gradient inversion to $360\times 180$ semantic radiation targets</td>
+<td>DCASE 2026 Task 3 semantic acoustic imaging (SAID) super-resolution and polygon localization</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>3. Seven Core Methods Comparison and Frontier Quick Lookup</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Core Method / Physical / Math Mechanism)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Core Method</th>
@@ -1063,15 +1383,15 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <td>Fast, robust real-time screening; wide mainlobe and high sidelobes</td>
 </tr>
 <tr>
-<td>DAMAS (§12.5)</td>
-<td>Projected GS (full CSM equals CMF)</td>
+<td>DAMAS / DAMAS2 (§12.5)</td>
+<td>Projected GS / shift-invariant 2D-FFT</td>
 <td>Yes</td>
 <td>Yes (with DR PSF)</td>
 <td>Conserved if matched and incoherent</td>
-<td>Crisp sidelobe removal and exact units; slow on dense grids, mismatch-sensitive</td>
+<td>Crisp sidelobe removal and exact units; standard is slow, DAMAS2 degrades at wide near-field angles</td>
 </tr>
 <tr>
-<td>Scan-domain NNLS (§12.5)</td>
+<td>Scan-domain NNLS / FFT-NNLS (§12.5)</td>
 <td>$\min_{\vec q\ge 0}\|\mathbf P\vec q-\vec b\|_2^2$</td>
 <td>Yes</td>
 <td>Yes (keep negative scans)</td>
@@ -1079,20 +1399,20 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <td>Optimal scan residual; compresses CSM phase, differs from DAMAS</td>
 </tr>
 <tr>
-<td>CMF (§12.7)</td>
-<td>Matrix-domain $\|\sum q_j\vec a_j\vec a_j^H-\hat{\mathbf R}\|_F^2$</td>
+<td>CMF / SBL (§12.7 / §12.11)</td>
+<td>Matrix-domain Frobenius fit / Bayesian evidence</td>
 <td>No</td>
 <td>Yes (consistent DR)</td>
 <td>Conserved without budget</td>
-<td>Keeps full phase, adds noise/sparsity columns easily; heavy on large grids</td>
+<td>Keeps full phase, adds noise/sparsity columns cleanly; heavy on large grids or high $M$</td>
 </tr>
 <tr>
-<td>CLEAN-SC (§12.8)</td>
-<td>Peels peak-coherent rank-1 terms from CSM</td>
+<td>CLEAN-SC / HR-CLEAN-SC (§12.8)</td>
+<td>Peels peak-coherent rank-1 terms (with mainlobe relocation)</td>
 <td>No</td>
 <td>Yes (Eq. (12-27) loop)</td>
 <td>Approximate for isolated sources</td>
-<td>Far faster than DAMAS, handles mild mismatch; merges coherent reflections</td>
+<td>Far faster than DAMAS, handles mild mismatch, HR beats Rayleigh; merges coherent reflections</td>
 </tr>
 <tr>
 <td>Functional BF (§12.11)</td>
@@ -1103,32 +1423,27 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <td>Instant strong sidelobe suppression; underestimates off-grid weak sources as $\eta^\nu$</td>
 </tr>
 <tr>
-<td>NAH (§12.11)</td>
-<td>Captures evanescent waves at $z\lt \lambda/2$, $k$-space inversion</td>
+<td>NAH / SONAH / ESM (§12.11)</td>
+<td>Evanescent waves at $z\lt \lambda/2$, regularized / elementary / curved kernels</td>
 <td>No (holographic kernel)</td>
 <td>Reference-dependent</td>
-<td>Reconstructs surface pressure and velocity</td>
-<td>Only method beating the $\lambda/2$ limit; needs dense ultra-close array and regularization</td>
+<td>Reconstructs surface pressure, velocity, and intensity</td>
+<td>Only family beating the $\lambda/2$ limit; needs dense ultra-close array and careful regularization</td>
 </tr>
 </tbody>
 </table></div>
-<p>Select frontier extensions by the dominant field challenge (benchmarked in <a href="https://doi.org/10.1007/s13272-019-00383-4">Merino-Martínez et al. 2019</a>):</p>
-<ul>
-<li><strong>Real-time speedup</strong>: Use DAMAS2, FFT-NNLS, or FFT-RL ($10^2\text{--}10^3\times$ faster via shift-invariant FFT), Orthogonal Beamforming (OBF), or neural imaging.</li>
-<li><strong>Coherent reflections and close sources</strong>: Use DAMAS-C, CMF-C, HR-CLEAN-SC, or time-domain TIDY.</li>
-<li><strong>Directivity, rotation, and 3D panoramas</strong>: Use SODIX, ROSI, Amiet shear-layer models, rigid-sphere SH-CBF (see <a href="14_spatial-wearable-arrays.html#sec-14-2">Chapter 14, §14.2</a>), or NAH/SONAH.</li>
-<li><strong>Gridless or tuning-free recovery</strong>: Use Atomic Norm Minimization (ANM) or Sparse Bayesian Learning (SBL).</li>
-</ul>
 <p><strong>Three Mandatory Checks When Integrating Open-Source Libraries (e.g., <a href="https://github.com/acoular/acoular">Acoular</a>):</strong> First, verify CSM conjugation sign, one-sided folding $\varepsilon_k$ and $\Delta f$, diagonal removal <code>r_diag</code>, and Sarradj steering type. Second, confirm whether CLEAN-SC runs full-CSM Eq. (12-25) or DR Eq. (12-27), and verify CMF scales off-diagonals by $\sqrt{2}$ with no intercept. Third, remember that active-set NNLS reporting <code>unique=True</code> checks only the active support, not full-dictionary identifiability (<a href="#e12-16">E12-16</a>).</p>
-<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f6ba2c18b2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bb8a35f8e2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c85acd8ab0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aa3d2fb96c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4162fad5f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17a46d009d" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-12">12.12 Companion Code and Synthetic Listening Audio</h2>
-<ul id="audio-imaging" data-audio-group="imaging">
+<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f6ba2c18b2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bb8a35f8e2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c85acd8ab0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aa3d2fb96c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4162fad5f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17a46d009d" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-12">12.12 Companion Code, Micro-Toy, and Audio Assets</h2>
+<ul id="audio-real-audio-clinic-v3-2" data-audio-group="real_audio_clinic_v3">
 <li><strong>Pure-NumPy kernels and exercise runner</strong>: Core code lives in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch12/core/imaging.py">acoustic imaging core</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch12/core/functional_beamforming.py">functional beamforming core</a>. Run <code>.venv/bin/python -m codes.chapters.ch12.chapter12_exercises</code> from the repo root to verify all 18 exercises (<code>E12-01</code>–<code>E12-18</code>).</li>
-<li><strong>Deterministic dual-tone test WAVs</strong> ($24\,\mathrm{kHz}$, verifying cross-block phase coding vs. coherence mismatch rather than wind-tunnel field audio): <a href="../site/imaging_audio/source_1.wav">Source 1</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="Source 1" src="../site/imaging_audio/source_1.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/source_2_phase_code.wav">Source 2: Phase-Coded</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="Source 2: Phase-Coded" src="../site/imaging_audio/source_2_phase_code.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/source_2_coherent.wav">Source 2: Coherent Control</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="Source 2: Coherent Control" src="../site/imaging_audio/source_2_coherent.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/array_phase_code.wav">2-Ch Array: Phase-Coded</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="2-Ch Array: Phase-Coded" src="../site/imaging_audio/array_phase_code.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/array_coherent.wav">2-Ch Array: Coherent Control</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="2-Ch Array: Coherent Control" src="../site/imaging_audio/array_coherent.wav">Use the WAV link above to download.</audio>. Full synthesis settings and library interface comparisons live in the <a href="research/05_exercises_and_audio.html">Exercises &amp; Audio Manual</a> and <a href="research/06_frontier_and_verification.html">Frontier &amp; Verification Manual</a>.</li>
+<li><strong>Pure-NumPy acoustic imaging micro-toy (Toy 13)</strong>: Run <code>.venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --real-wav ch12_pyramic_8ch.wav --en</code> on a real multi-channel Pyramic slice to test the 64-mic Vogel spiral, diagonal removal (<code>--break no_dr</code>), periodic grating-lobe failure (<code>--break wrong_golden_angle</code>), and CLEAN-SC peeling; supports <code>--student</code> exercises and <code>--verify</code>.</li>
+<li><strong>Real physical acoustic imaging clinic (G13, 3 WAVs + 3 WebPs)</strong>: Featured at the top of this chapter from Pyramic 48-mic recordings (<a href="../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav">Reference Single Mic</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Reference Single Mic" src="../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav">16-Ch DR CSM Blind Focus</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="16-Ch DR CSM Blind Focus" src="../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav">Focused High-Band Hilbert-SSB</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Focused High-Band Hilbert-SSB" src="../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav">Use the WAV link above to download.</audio>), documented in the <a href="../assets/real_audio_clinic_v3/MANIFEST.json">clinic v3 metric manifest</a>.</li>
+<li><strong>Deterministic dual-tone verification WAVs</strong> ($24\,\mathrm{kHz}$, dedicated to checking cross-block phase coding, Parseval energy, and coherence mismatch rather than field acoustics): <a href="../site/imaging_audio/source_1.wav">Source 1</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="Source 1" src="../site/imaging_audio/source_1.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/source_2_phase_code.wav">Source 2: Phase-Coded</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="Source 2: Phase-Coded" src="../site/imaging_audio/source_2_phase_code.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/source_2_coherent.wav">Source 2: Coherent Control</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="Source 2: Coherent Control" src="../site/imaging_audio/source_2_coherent.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/array_phase_code.wav">2-Ch Array: Phase-Coded</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="2-Ch Array: Phase-Coded" src="../site/imaging_audio/array_phase_code.wav">Use the WAV link above to download.</audio> | <a href="../site/imaging_audio/array_coherent.wav">2-Ch Array: Coherent Control</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="2-Ch Array: Coherent Control" src="../site/imaging_audio/array_coherent.wav">Use the WAV link above to download.</audio>. Full synthesis settings and library interface comparisons live in the <a href="research/05_exercises_and_audio.html">Exercises &amp; Audio Manual</a> and <a href="research/06_frontier_and_verification.html">Frontier &amp; Verification Manual</a>.</li>
 </ul>
-<p>Generation parameters and checksums for every file are in the <a href="../site/imaging_audio/MANIFEST.json">audio parameter and checksum manifest</a>.</p>
+<p>Generation parameters and checksums for every verification file are in the <a href="../site/imaging_audio/MANIFEST.json">audio parameter and checksum manifest</a>.</p>
 <span id="sec-32" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f0f86235ee" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-864e5d6a6f" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-49095438be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e29150686" class="anchor-alias" aria-hidden="true"></span><span id="e14-02" class="anchor-alias" aria-hidden="true"></span><span id="e14-08" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-13">12.13 Exercises and Step-by-Step Solutions</h2>
 <p>All 18 exercises below map 1-to-1 to their stable IDs (<code>E12-01</code>–<code>E12-18</code>) in this chapter's exercise runner. Small matrices use exact rationals or radicals rounded only for display, and complex products use conjugate transpose $^H$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1340,29 +1655,35 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <li>Sarradj, E., <em>A fast signal subspace approach for the determination of absolute levels from phased microphone array measurements</em>, <em>Journal of Sound and Vibration</em> 329(9), 1553–1569, 2010: introduces Orthogonal Beamforming (OBF) via CSM eigendecomposition for rapid localization and absolute source-level recovery.</li>
 <li>Amiet, R. K., <em>Refraction of sound by a shear layer</em>, <em>Journal of Sound and Vibration</em> 58(4), 467–482, 1978: formulates refraction angle, travel-time, and amplitude corrections across a thin vortex-sheet shear layer in open-jet wind tunnels.</li>
 <li>Underbrink, J. R., <em>Aeroacoustic Phased Array Testing in Low Speed Wind Tunnels</em>, in Mueller, T. J. (ed.), <em>Aeroacoustic Measurements</em>, Springer, 2002, pp. 98–217: systematically presents multi-arm logarithmic spiral acoustic camera arrays (Underbrink spirals), MSL suppression, and wind-tunnel calibration.</li>
-<li>Sijtsma, P., Oerlemans, S., &amp; Holthusen, H., <em>Location of Rotating Sources by Phased Array Measurements</em>, AIAA 2001-2167 (NLR-TP-2001-135), 2001: introduces retarded-time resampling de-Dopplerization for rotating-source imaging (ROSI).</li>
+<li>Sijtsma, P., Oerlemans, S., &amp; Holthusen, H., <em>Location of Rotating Sources by Phased Array Measurements</em>, AIAA 2001-2167 (NLR-TP-2001-135), 2001: introduces retarded-time resampling de-Dopplerization for rotating-source imaging ROSI (<a href="https://doi.org/10.2514/6.2001-2167">DOI</a>).</li>
+<li>Herold, G. &amp; Sarradj, E., <em>Microphone array method for the characterization of rotating sound sources in axial fans</em>, <em>Noise Control Engineering Journal</em> 63(6), 546–551, 2015: introduces Virtual Rotating Array (VRA) circumferential interpolation into stationary CSMs (<a href="https://doi.org/10.3397/1/376348">DOI</a>).</li>
 <li>Dougherty, R. P., <em>Extensions of DAMAS and Benefits and Limitations of Deconvolution in Beamforming</em>, AIAA 2005-2961, 2005: introduces DAMAS2/DAMAS3 accelerated by shift-invariant PSF approximation and 2D FFT convolution.</li>
 <li>Ehrenfried, K. &amp; Koop, L., <em>Comparison of Iterative Deconvolution Algorithms for the Mapping of Acoustic Sources</em>, <em>AIAA Journal</em> 45(7), 1584–1595, 2007: introduces and benchmarks fast shift-invariant 2D-FFT deconvolution methods including FFT-NNLS and Richardson–Lucy (FFT-RL).</li>
-<li>Merino-Martínez, R. et al., <em>A review of acoustic imaging methods using phased microphone arrays</em>, <em>CEAS Aeronautical Journal</em> 10(1), 197–230, 2019: comprehensive benchmark review of conventional beamforming, Sarradj I–IV, DAMAS/DAMAS2/FFT-NNLS, CLEAN-SC, HR-CLEAN-SC, CMF, Functional Beamforming, and benchmark array datasets B1–B12 (<a href="https://doi.org/10.1007/s13272-019-00383-4">DOI</a>).</li>
+<li>Merino-Martínez, R. et al., <em>A review of acoustic imaging methods using phased microphone arrays</em>, <em>CEAS Aeronautical Journal</em> 10(1), 197–230, 2019: comprehensive benchmark review of conventional beamforming, Sarradj I–IV, DAMAS/DAMAS2/FFT-NNLS, CLEAN-SC, HR-CLEAN-SC, CMF, Functional Beamforming, and benchmark array datasets B1–B12 (<a href="https://doi.org/10.1007/s13272-019-00383-4">DOI</a>; <code>b11</code> rotating benchmark archive <a href="https://doi.org/10.14279/depositonce-8460">DOI</a>).</li>
 <li>Dougherty, R. P. &amp; Podboy, G. G., <em>Improved Phased Array Imaging of a Model Jet</em>, AIAA 2009-3186, 2009: introduces time-domain cross-correlation deconvolution (TIDY) for broadband non-stationary jet noise.</li>
 <li>Humphreys, W. M. et al., <em>Evaluation of Methods for In-Situ Calibration of Field-Deployable Microphone Phased Arrays</em>, AIAA 2017-4176: §§II–IV distinguish bench absolute calibration from field check-source drift monitoring (<a href="https://ntrs.nasa.gov/api/citations/20170006081/downloads/20170006081.pdf">NASA report PDF</a>).</li>
 <li>Dougherty, R. P., <em>Functional Beamforming</em>, BeBeC-2014-01, 2014: introduces non-iterative sidelobe suppression via fractional CSM powers $\mathbf R^{1/\nu}$, analyzing single-source peak preservation and multi-source weak-source boundaries (<a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2014/papers/BeBeC-2014-01.pdf">BeBeC paper</a>).</li>
-<li>Sijtsma, P. &amp; Snellen, M., <em>High resolution CLEAN-SC</em>, BeBeC-2016-S1: §2.5 details mainlobe source-marker selection and peak re-scanning (<a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf">BeBeC paper</a>).</li>
+<li>Sijtsma, P. &amp; Snellen, M., <em>High resolution CLEAN-SC</em>, BeBeC-2016-S1: §2.5 details mainlobe source-marker selection and peak re-scanning (<a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf">BeBeC paper</a>); sub-Rayleigh multi-source resolution analysis in Luesutthiviboon, N. et al., <em>Enhanced HR-CLEAN-SC for resolving multiple closely spaced sound sources</em>, <em>Int. J. Aeroacoustics</em> 18(4–5), 392–413, 2019 (<a href="https://doi.org/10.1177/1475472X19852938">DOI</a>).</li>
 <li>Funke, S., Dougherty, R. P., &amp; Michel, U., <em>SODIX in comparison with various deconvolution methods</em>, BeBeC-2014-11: Eqs. (6)–(10) formulate directive source fitting with spatial/directional regularization (<a href="https://elib.dlr.de/94587/1/BeBeC-2014-11_Funke_SODIX.pdf">DLR paper</a>).</li>
-<li>Maynard, J. D., Williams, E. G., &amp; Lee, Y., <em>Nearfield acoustic holography: I. Theory of generalized holography and the development of NAH</em>, <em>J. Acoust. Soc. Am.</em> 78(4), 1985: §III analyzes propagating waves, evanescent-wave back-propagation, and sensor noise amplification (<a href="https://doi.org/10.1121/1.392911">DOI</a>); comprehensive monograph in Williams, E. G., <em>Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography</em>, Academic Press, 1999.</li>
-<li>Open-source implementations and interface checks: <a href="https://github.com/acoular/acoular">Acoular official repository</a> and the <a href="research/06_frontier_and_verification.html#ch12-imaging">Frontier &amp; Verification Manual (Chapter 12 acoustic imaging audits)</a>.</li>
+<li>Maynard, J. D., Williams, E. G., &amp; Lee, Y., <em>Nearfield acoustic holography: I. Theory of generalized holography and the development of NAH</em>, <em>J. Acoust. Soc. Am.</em> 78(4), 1985: §III analyzes propagating waves, evanescent-wave back-propagation, and sensor noise amplification (<a href="https://doi.org/10.1121/1.392911">DOI</a>); comprehensive monograph in Williams, E. G., <em>Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography</em>, Academic Press, 1999; SONAH and ESM foundations in Hald, J. (2009) and Koopmann, G. H. et al. (1989).</li>
+<li>Wang, Y. et al., ultrasonic micro-leak imaging and Hilbert-SSB heterodyne audibilization with MEMS arrays, <em>Sensors</em> 25(10), 3190, 2025 (<a href="https://doi.org/10.3390/s25103190">DOI</a>).</li>
+<li>Liang, H. et al., <em>Learning an Interpretable End-to-End Network for Real-Time Acoustic Beamforming</em> (DAMAS-FISTA-Net), 2023 (<a href="https://arxiv.org/abs/2306.10772">arXiv:2306.10772</a>).</li>
+<li>Kujawski, A. &amp; Sarradj, E., <em>Fast grid-free strength mapping of multiple sound sources from microphone array data using a Transformer architecture</em>, <em>J. Acoust. Soc. Am.</em> 152(5), 2543–2556, 2022 (<a href="https://doi.org/10.1121/10.0015005">DOI</a>); online simulation pipeline AcouPipe in <em>Multimedia Tools and Applications</em>, 2023 (<a href="https://doi.org/10.1007/s11042-023-16947-w">DOI</a>); MIRACLE 64-mic spiral benchmark in <em>EURASIP J. Audio, Speech, and Music Processing</em>, 2024 (<a href="https://doi.org/10.1186/s13636-024-00352-8">paper DOI</a>; <a href="https://doi.org/10.14279/depositonce-20106">dataset DOI</a>).</li>
+<li>Wu, Z. et al., geometry- and frequency-invariant incoherent multi-source mapping via CSM eigenvectors and Hungarian matching, <em>J. Acoust. Soc. Am.</em>, 2025 (<a href="https://doi.org/10.1121/10.0036694">DOI</a>); conditional diffusion high-resolution acoustic imaging in Jia, H. et al., <em>J. Acoust. Soc. Am.</em> 159, 1917–1929, 2026 (<a href="https://doi.org/10.1121/10.0042815">DOI</a>); geometry-agnostic message-passing GNN in Zaid, S., Kujawski, A., &amp; Sarradj, E., <em>Forum Acusticum</em> 2026, pp. 865–870.</li>
+<li>Wang, R., Liang, Z., Cao, Y., &amp; Kong, Q., <em>SAID: Semantic Acoustic Imaging Detector for Sound Event Localization and Detection</em>, 1st place in DCASE 2026 Task 3 Track A, 2026 (<a href="https://arxiv.org/abs/2609.31492">arXiv:2609.31492</a>; <a href="https://github.com/IN03X/SAID">official code</a>; STAIRS26 ground-truth corpus on <a href="https://doi.org/10.5281/zenodo.18171005">Zenodo 18171005</a>).</li>
+<li>Open physical array corpora and implementations: <a href="https://doi.org/10.5281/zenodo.1209563">Pyramic 48-Mic Corpus</a> (EPFL LCAV, CC-BY-4.0), <a href="https://doi.org/10.5281/zenodo.15113105">FAN-01 Axial Fan Benchmark</a> (BSD-3-Clause), <a href="https://github.com/acoular/acoular">Acoular official repository</a>, and the <a href="research/06_frontier_and_verification.html#ch12-imaging">Frontier &amp; Verification Manual (Chapter 12 acoustic imaging audits)</a>.</li>
 </ul>
 <blockquote>
 <p><strong>Cross-Chapter Baton</strong>: Having turned wired phased arrays into calibrated acoustic thermal cameras, move on to <a href="13_distributed-enhancement.html">Chapter 13: Distributed Microphone Collaborative Enhancement</a> when sensors reside on separate wireless devices facing bandwidth caps and unsynchronized clocks.</p>
 </blockquote>
 <hr />
 <blockquote>
-<p>📄 Page Info: 11 figures | <a href="index.html">Back to Overview</a></p>
+<p>📄 Page Info: 11 numbered figures + 3 real-audio clinic plots | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="11_selection-guide.html">← Previous Chapter</a></span><span><a href="13_distributed-enhancement.html">Next Chapter →</a></span></div>
 <footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">7 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-12-1">12.1 From &quot;Where Is the Sound?&quot; to &quot;How Much Did Each Region Contribute?&quot;</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e8050021e0">Acoustic Imaging Versus Speech Enhancement in 30 Seconds</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-2">12.2 Assigning Every Candidate Source a Propagation Model</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a32035ddbb">Single-Frequency Multi-Source Linear Superposition</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-3">12.3 Forming the Cross-Spectral Matrix from Synchronous Recordings</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a8a3d2d4af">What an Outer Product Preserves</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c1e67b7204">Welch One-Sided Spectra and the Incoherent-Source Model [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-4">12.4 Why Conventional Scan Maps Show Mainlobes and Sidelobes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0cd6e09033">Scanning Quadratic Forms and the Point Spread Function (PSF)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4202e509f8">Anchor Worked Example: Two Microphones and Two Grid Nodes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-122b46b330">3D Scanning at Unknown Depth: Sarradj&#x27;s Four Steering Formulations [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-5">12.5 Learning DAMAS and NNLS from the PSF Equation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-78fa75e0f7">Why Direct Inversion $\mathbf P^{-1}\vec b$ Fails</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4e5b38db3d">Scan-Domain NNLS and KKT Conditions [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-6">12.6 Diagonal Removal: Stripping Self-Noise and Compensating Lost Target Energy</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a41edb1c7c">Why Diagonal Removal Clears Wind-Tunnel Self-Noise</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-632a7991b4">Why Negative Scan Values Appear and Exact Unequal-Amplitude Compensation</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-7">12.7 Retaining the Full CSM: Direct Covariance Matrix Fitting (CMF)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-03461ee978">Matrix Dictionaries and the $\sqrt{2}$ Real-Vectorization Rule</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b764c47cb4">Equivalence Between DAMAS Fixed Points and Full-CSM CMF [★★★ Specialized]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-8">12.8 How CLEAN-SC Strips Spatially Coherent Components</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-85de255f70">&quot;Peeling the Onion&quot; and Four-Line Full-CSM Stripping</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-690bedb11a">Positive Semidefiniteness and the Diagonal-Removed CLEAN-SC Branch [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-dddb937e4d">Visual Comparison: DAMAS Joint Inversion vs. CLEAN-SC Coherent Stripping</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-9">12.9 When Sharp Maps Mislead: Four Field Failure Modes</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-10">12.10 Regional Integration, Band Summation, and Physical Units</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-11">12.11 Industrial Measurements, Nearfield Acoustic Holography (NAH), and Method Selection</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2d1cea49f8">Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fb11d75e66">Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-12">12.12 Companion Code and Synthetic Listening Audio</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-13">12.13 Exercises and Step-by-Step Solutions</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-14">12.14 Primary References and Further Reading</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-12-1">12.1 From &quot;Where Is the Sound?&quot; to &quot;How Much Did Each Region Contribute?&quot;</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e8050021e0">Acoustic Imaging Versus Speech Enhancement in 30 Seconds</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-2">12.2 Assigning Every Candidate Source a Propagation Model</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a32035ddbb">Single-Frequency Multi-Source Linear Superposition</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-3">12.3 Forming the Cross-Spectral Matrix from Synchronous Recordings</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a8a3d2d4af">What an Outer Product Preserves</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c1e67b7204">Welch One-Sided Spectra and the Incoherent-Source Model</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-4">12.4 Why Conventional Scan Maps Show Mainlobes and Sidelobes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0cd6e09033">Scanning Quadratic Forms and the Point Spread Function (PSF)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4202e509f8">Anchor Worked Example: Two Microphones and Two Grid Nodes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-122b46b330">3D Scanning at Unknown Depth: Sarradj&#x27;s Four Steering Formulations [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-5">12.5 Learning DAMAS and NNLS from the PSF Equation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-78fa75e0f7">Why Direct Inversion $\mathbf P^{-1}\vec b$ Fails</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4e5b38db3d">Scan-Domain NNLS and KKT Conditions [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-6">12.6 Diagonal Removal: Stripping Self-Noise and Compensating Lost Target Energy</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a41edb1c7c">Why Diagonal Removal Clears Wind-Tunnel Self-Noise</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-632a7991b4">Why Negative Scan Values Appear and Exact Unequal-Amplitude Compensation</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-7">12.7 Retaining the Full CSM: Direct Covariance Matrix Fitting (CMF)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-03461ee978">Matrix Dictionaries and the $\sqrt{2}$ Real-Vectorization Rule</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b764c47cb4">Equivalence Between DAMAS Fixed Points and Full-CSM CMF [★★★ Specialized]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-8">12.8 How CLEAN-SC Strips Spatially Coherent Components</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-85de255f70">&quot;Peeling the Onion&quot; and Four-Line Full-CSM Stripping</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-690bedb11a">Positive Semidefiniteness and the Diagonal-Removed CLEAN-SC Branch [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-dddb937e4d">Visual Comparison: DAMAS Joint Inversion vs. CLEAN-SC Coherent Stripping</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-9">12.9 When Sharp Maps Mislead: Four Field Failure Modes</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-10">12.10 Regional Integration, Band Summation, and Physical Units</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-11">12.11 Industrial Measurements, Nearfield Acoustic Holography (NAH), and Method Selection</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2d1cea49f8">Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fb11d75e66">Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-12">12.12 Companion Code, Micro-Toy, and Audio Assets</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-13">12.13 Exercises and Step-by-Step Solutions</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-14">12.14 Primary References and Further Reading</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e12-01","e12-01"],["e12-02","e12-02"],["e12-03","e12-03"],["e12-04","e12-04"],["e12-05","e12-05"],["e12-06","e12-06"],["e12-07","e12-07"],["e12-08","e12-08"],["e12-09","e12-09"],["e12-10","e12-10"],["e12-11","e12-11"],["e12-12","e12-12"],["e12-13","e12-13"],["e12-14","e12-14"],["e12-15","e12-15"],["e12-16","e12-16"],["e12-17","e12-17"],["e12-18","e12-18"],["eq-12-1","eq-12-1"],["eq-12-10","eq-12-10"],["eq-12-11","eq-12-11"],["eq-12-12","eq-12-12"],["eq-12-13","eq-12-13"],["eq-12-14","eq-12-14"],["eq-12-15","eq-12-15"],["eq-12-16","eq-12-16"],["eq-12-17","eq-12-17"],["eq-12-18","eq-12-18"],["eq-12-19","eq-12-19"],["eq-12-2","eq-12-2"],["eq-12-20","eq-12-20"],["eq-12-21","eq-12-21"],["eq-12-22","eq-12-22"],["eq-12-23","eq-12-23"],["eq-12-24","eq-12-24"],["eq-12-25","eq-12-25"],["eq-12-26","eq-12-26"],["eq-12-27","eq-12-27"],["eq-12-28","eq-12-28"],["eq-12-29","eq-12-29"],["eq-12-3","eq-12-3"],["eq-12-30","eq-12-30"],["eq-12-31","eq-12-31"],["eq-12-32","eq-12-32"],["eq-12-33","eq-12-33"],["eq-12-34","eq-12-34"],["eq-12-35","eq-12-35"],["eq-12-36","eq-12-36"],["eq-12-37","eq-12-37"],["eq-12-38","eq-12-38"],["eq-12-39","eq-12-39"],["eq-12-4","eq-12-4"],["eq-12-5","eq-12-5"],["eq-12-6","eq-12-6"],["eq-12-7","eq-12-7"],["eq-12-8","eq-12-8"],["eq-12-9","eq-12-9"],["sec-12-1","sec-12-1"],["sec-12-10","sec-12-10"],["sec-12-11","sec-12-11"],["sec-12-12","sec-12-12"],["sec-12-13","sec-12-13"],["sec-12-14","sec-12-14"],["sec-12-2","sec-12-2"],["sec-12-3","sec-12-3"],["sec-12-4","sec-12-4"],["sec-12-5","sec-12-5"],["sec-12-6","sec-12-6"],["sec-12-7","sec-12-7"],["sec-12-8","sec-12-8"],["sec-12-9","sec-12-9"],["sec-u-03461ee978","sec-u-4ffa0e3a63"],["sec-u-04b3fc0807","sec-u-0295e9517e"],["sec-u-0cd6e09033","sec-u-6d4b697882"],["sec-u-122b46b330","sec-u-15f05ecdbe"],["sec-u-19e49140eb","sec-u-ab429db433"],["sec-u-1d8d295ca0","sec-u-65dbe997d4"],["sec-u-1ece7d29a3","sec-u-d68a801711"],["sec-u-232cb4450c","sec-u-99b7bb34d6"],["sec-u-2d1cea49f8","sec-u-13ff874a7f"],["sec-u-30d6fa1b5d","sec-u-5f859559c9"],["sec-u-30fd80a69c","sec-u-df2535e30e"],["sec-u-403d186ef8","sec-u-45893ccfa1"],["sec-u-41472f38bf","sec-u-fdc10bae1e"],["sec-u-4202e509f8","sec-u-44b11c0f5f"],["sec-u-4e5b38db3d","sec-u-ce70ab425d"],["sec-u-579ecf474f","sec-u-fc79dc44f2"],["sec-u-632a7991b4","sec-u-26b917957d"],["sec-u-63dd283420","sec-u-95831eb566"],["sec-u-690bedb11a","sec-u-51ec0cd7c8"],["sec-u-78fa75e0f7","sec-u-b28f01fa5d"],["sec-u-85266563d3","sec-u-9b2b724fdf"],["sec-u-85de255f70","sec-u-69aa956fdf"],["sec-u-8ef33f8d54","sec-u-6454fae4c0"],["sec-u-a32035ddbb","sec-u-c4a02b49d1"],["sec-u-a41edb1c7c","sec-u-269d002f98"],["sec-u-a8a3d2d4af","sec-u-4ad9b5fc5f"],["sec-u-b764c47cb4","sec-u-1b6c10f674"],["sec-u-b9d4c4e427","sec-u-6afcc47205"],["sec-u-bbbba612d0","sec-u-25728c151b"],["sec-u-c1e67b7204","sec-u-69cbf5919d"],["sec-u-c8ad8a8840","sec-u-25be8b6461"],["sec-u-da13a81df8","sec-u-cd2132f69a"],["sec-u-dddb937e4d","sec-u-f15d4331c5"],["sec-u-e8050021e0","sec-u-2832cd8cc4"],["sec-u-f76afe9f65","sec-u-10593ce475"],["sec-u-fa03d4b558","sec-u-b9276fe765"],["sec-u-fb11d75e66","sec-u-4f5294e2c1"]]);
+  const peerFragments = new Map([["e12-01","e12-01"],["e12-02","e12-02"],["e12-03","e12-03"],["e12-04","e12-04"],["e12-05","e12-05"],["e12-06","e12-06"],["e12-07","e12-07"],["e12-08","e12-08"],["e12-09","e12-09"],["e12-10","e12-10"],["e12-11","e12-11"],["e12-12","e12-12"],["e12-13","e12-13"],["e12-14","e12-14"],["e12-15","e12-15"],["e12-16","e12-16"],["e12-17","e12-17"],["e12-18","e12-18"],["eq-12-1","eq-12-1"],["eq-12-10","eq-12-10"],["eq-12-11","eq-12-11"],["eq-12-12","eq-12-12"],["eq-12-13","eq-12-13"],["eq-12-14","eq-12-14"],["eq-12-15","eq-12-15"],["eq-12-16","eq-12-16"],["eq-12-17","eq-12-17"],["eq-12-18","eq-12-18"],["eq-12-19","eq-12-19"],["eq-12-2","eq-12-2"],["eq-12-20","eq-12-20"],["eq-12-21","eq-12-21"],["eq-12-22","eq-12-22"],["eq-12-23","eq-12-23"],["eq-12-24","eq-12-24"],["eq-12-25","eq-12-25"],["eq-12-26","eq-12-26"],["eq-12-27","eq-12-27"],["eq-12-28","eq-12-28"],["eq-12-29","eq-12-29"],["eq-12-3","eq-12-3"],["eq-12-30","eq-12-30"],["eq-12-31","eq-12-31"],["eq-12-32","eq-12-32"],["eq-12-33","eq-12-33"],["eq-12-34","eq-12-34"],["eq-12-35","eq-12-35"],["eq-12-36","eq-12-36"],["eq-12-37","eq-12-37"],["eq-12-38","eq-12-38"],["eq-12-39","eq-12-39"],["eq-12-4","eq-12-4"],["eq-12-40","eq-12-40"],["eq-12-41","eq-12-41"],["eq-12-42","eq-12-42"],["eq-12-43","eq-12-43"],["eq-12-5","eq-12-5"],["eq-12-6","eq-12-6"],["eq-12-7","eq-12-7"],["eq-12-8","eq-12-8"],["eq-12-9","eq-12-9"],["sec-12-1","sec-12-1"],["sec-12-10","sec-12-10"],["sec-12-11","sec-12-11"],["sec-12-12","sec-12-12"],["sec-12-13","sec-12-13"],["sec-12-14","sec-12-14"],["sec-12-2","sec-12-2"],["sec-12-3","sec-12-3"],["sec-12-4","sec-12-4"],["sec-12-5","sec-12-5"],["sec-12-6","sec-12-6"],["sec-12-7","sec-12-7"],["sec-12-8","sec-12-8"],["sec-12-9","sec-12-9"],["sec-u-03461ee978","sec-u-4ffa0e3a63"],["sec-u-04b3fc0807","sec-u-0295e9517e"],["sec-u-0cd6e09033","sec-u-6d4b697882"],["sec-u-122b46b330","sec-u-15f05ecdbe"],["sec-u-19e49140eb","sec-u-ab429db433"],["sec-u-1d8d295ca0","sec-u-65dbe997d4"],["sec-u-1ece7d29a3","sec-u-d68a801711"],["sec-u-232cb4450c","sec-u-99b7bb34d6"],["sec-u-2d1cea49f8","sec-u-13ff874a7f"],["sec-u-30d6fa1b5d","sec-u-5f859559c9"],["sec-u-30fd80a69c","sec-u-df2535e30e"],["sec-u-403d186ef8","sec-u-45893ccfa1"],["sec-u-41472f38bf","sec-u-fdc10bae1e"],["sec-u-4202e509f8","sec-u-44b11c0f5f"],["sec-u-4e5b38db3d","sec-u-ce70ab425d"],["sec-u-579ecf474f","sec-u-fc79dc44f2"],["sec-u-632a7991b4","sec-u-26b917957d"],["sec-u-63dd283420","sec-u-95831eb566"],["sec-u-690bedb11a","sec-u-51ec0cd7c8"],["sec-u-78fa75e0f7","sec-u-b28f01fa5d"],["sec-u-85266563d3","sec-u-9b2b724fdf"],["sec-u-85de255f70","sec-u-69aa956fdf"],["sec-u-8ef33f8d54","sec-u-6454fae4c0"],["sec-u-a32035ddbb","sec-u-c4a02b49d1"],["sec-u-a41edb1c7c","sec-u-269d002f98"],["sec-u-a8a3d2d4af","sec-u-4ad9b5fc5f"],["sec-u-b764c47cb4","sec-u-1b6c10f674"],["sec-u-b9d4c4e427","sec-u-6afcc47205"],["sec-u-bbbba612d0","sec-u-25728c151b"],["sec-u-c1e67b7204","sec-u-69cbf5919d"],["sec-u-c8ad8a8840","sec-u-25be8b6461"],["sec-u-da13a81df8","sec-u-cd2132f69a"],["sec-u-dddb937e4d","sec-u-f15d4331c5"],["sec-u-e8050021e0","sec-u-2832cd8cc4"],["sec-u-f76afe9f65","sec-u-10593ce475"],["sec-u-fa03d4b558","sec-u-b9276fe765"],["sec-u-fb11d75e66","sec-u-4f5294e2c1"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

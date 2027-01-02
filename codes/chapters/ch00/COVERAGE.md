@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](COVERAGE_EN.md)
 
-**[← 返回项目主页](../../../README.md)** · **[代码运行与音频导航](../README.md)** · **[12 个教学微玩具](../../../micro_toys/README.md)** · **[360 题独立题解卷](../../../solutions/README.md)** · **[6 篇源码研究手册](research/README.md)** · **[上游锁表 SOURCES.lock.json](SOURCES.lock.json)** · **[第三方许可 THIRD_PARTY.md](THIRD_PARTY.md)**
+**[← 返回项目主页](../../../README.md)** · **[代码运行与音频导航](../README.md)** · **[18 个教学微玩具](../../../micro_toys/README.md)** · **[360 题独立题解卷](../../../solutions/README.md)** · **[6 篇源码研究手册](research/README.md)** · **[上游锁表 SOURCES.lock.json](SOURCES.lock.json)** · **[第三方许可 THIRD_PARTY.md](THIRD_PARTY.md)**
 
-本表汇总全书 2.0 四层架构——**Layer 1 主干正文**（`chapters/`：导读、入门前哨、第 0～15 章与附录 A～C）、**Layer 2 进阶深度与急救卡**（[`deep-dives/`](../../../deep-dives/README.md)）、**Layer 3 独立习题全解卷与 12 个教学微玩具**（[`solutions/`](../../../solutions/README.md)、[`micro_toys/`](../../../micro_toys/README.md)）及 **Layer 4 活体生态年鉴**（[`ecosystem/`](../../../ecosystem/README.md)）——对应的**算法实现、习题映射、音频资产、交互工具链与回归测试**关系。日常运行命令与双轨 CLI 用法见[代码运行导航](../README.md)，上游逐行源码分析见[空间与追踪](research/01_spatial_and_tracking.md)、[AEC、WPE 与分离](research/02_aec_wpe_separation.md)、[工业部署](research/03_industrial_deployment.md)与[复现记录](research/04_source_reproduction.md)。
+本表汇总全书四层架构——**Layer 1 主干正文**（`chapters/`：导读、入门前哨、第 0～15 章含第 11 章九大工业终端五件套方案与附录 A～C 含附录 B 66 项公开数据集与基准百科）、**Layer 2 进阶深度与急救卡**（[`deep-dives/`](../../../deep-dives/README.md)）、**Layer 3 独立习题全解卷与 18 个教学微玩具**（[`solutions/`](../../../solutions/README.md)，36 份双语分章题解使用独立 `\tag{S{c}-k}` 命名空间零跨卷撞号；[`micro_toys/`](../../../micro_toys/README.md) 含 `_real_audio.py` 与 `real_samples/` 8 个真实物理 WAV）及 **Layer 4 活体生态年鉴**（[`ecosystem/`](../../../ecosystem/README.md)）——对应的**算法实现、习题映射、音频资产、交互工具链与回归测试**关系。日常运行命令与双轨 CLI 用法见[代码运行导航](../README.md)，上游逐行源码分析见[空间与追踪](research/01_spatial_and_tracking.md)、[AEC、WPE 与分离](research/02_aec_wpe_separation.md)、[工业部署](research/03_industrial_deployment.md)与[复现记录](research/04_source_reproduction.md)。
 
 **算法表共 388 行：本仓库可运行基线 102 行、外部参考实现 197 行、原理索引 88 行、明确排除 1 行。**同一算法的教学核与外部对照共享一行，不重复计次；习题、交互工具与浏览器实验室单独映射，不改变 388 行统计。
 
@@ -461,32 +461,82 @@
 
 [LOCATA 对照](../ch05/examples/locata_estimated_steering.py)把第 4 章 SRP-PHAT 的估计方位用于第 5 章 DSB 和 MVDR。第 13 章 [LibriWASN 对照](../ch13/examples/clock_recovery.py)比较固定时差和逐块更新的重采样。第 15 章 [转写对照](../ch15/examples/score_meeting_transcripts.py)调用 MeetEval 评分，与外部识别系统分开运行。
 
-## 交互工具链、12 个微玩具与七大浏览器实验室映射
+## 交互工具链、18 个微玩具与七大浏览器实验室映射
 
-下表登记面向读者的 12 个纯 NumPy 微玩具、独立习题全解卷、入门演示、双轨 CLI 辅助、本地静态预览服务、站点交互数据构建器与七大零安装浏览器实验室，独立于上方 388 行算法统计：
+下表登记面向读者的 18 个纯 NumPy 微玩具、独立习题全解卷、入门演示、双轨 CLI 辅助、本地静态预览服务、站点交互数据构建器、七大离线真实音频浏览器实验室与 16 组零 Oracle 真实音频听诊室，独立于上方 388 行算法统计：
 
 | 组件 / 实验室 | 权威路径与构建/运行入口 | 对应章节与核心能力 | 回归测试与校验入口 |
 |---|---|---|---|
-| **12 个纯 NumPy 教学微玩具** | [`micro_toys/`](../../../micro_toys/README.md)（`toy01_two_mic_align.py`～`toy12_spatial_tse_bubble.py`） | 入门前哨、第 1～15 章：单文件 90～160 行自包含纯 NumPy 教学微玩具，统一支持 `--mode baseline`、`--break <fault>`、`--student`、`--verify` 与 `--en` 零 CJK 视图 | [`test_micro_toys_part1.py`](../../../tests/test_micro_toys_part1.py)、[`test_micro_toys_part2.py`](../../../tests/test_micro_toys_part2.py) |
-| **独立习题全解卷与排错速查卡** | [`solutions/`](../../../solutions/README.md)（英文 [`solutions/README_EN.md`](../../../solutions/README_EN.md) 与 `solutions_en/`） | 360 道标准习题独立完整解答（18 份分章题解）与听感排错速查卡，对应便携三卷精装卷三及静态站 `solutions/` 20 页 | [`scripts/quality_check.py`](../../../scripts/quality_check.py)、[`scripts/style_lint.py`](../../../scripts/style_lint.py) |
+| **18 个纯 NumPy 教学微玩具** | [`micro_toys/`](../../../micro_toys/README.md)（`toy01_two_mic_align.py`～`toy18_flow_matching_ode.py`、共享加载器 [`_real_audio.py`](../../../micro_toys/_real_audio.py) 与 [`real_samples/`](../../../micro_toys/real_samples/MANIFEST.json) 8 WAV / 1.81 MiB） | 入门前哨、第 1～15 章：单文件 139～179 行自包含纯 NumPy 微玩具，全部支持真实 WAV 实跑（`--mode real` / `--real-wav`）、`--break <fault>`、`--student`、`--verify`（`toy13`～`toy18` 另支持 `--math-check`）与 `--en` 零 CJK 视图 | [`test_micro_toys_part1.py`](../../../tests/test_micro_toys_part1.py)、[`test_micro_toys_part2.py`](../../../tests/test_micro_toys_part2.py)、[`test_micro_toys_v3.py`](../../../tests/test_micro_toys_v3.py) |
+| **独立习题全解卷与排错速查卡** | [`solutions/`](../../../solutions/README.md)（英文 [`solutions/README_EN.md`](../../../solutions/README_EN.md) 与 `solutions_en/`） | 360 道标准习题独立完整解答（36 份中英分章题解统一使用独立 `\tag{S{c}-k}` 命名空间零跨卷撞号）与听感排错速查卡，对应便携三卷精装卷三及静态站 `solutions/` 20 页 | [`scripts/quality_check.py`](../../../scripts/quality_check.py)、[`scripts/style_lint.py`](../../../scripts/style_lint.py) |
 | **两麦 15 分钟入门演示** | [`codes/chapters/ch00/quickstart_two_mic.py`](quickstart_two_mic.py)（`-m codes.chapters.ch00.quickstart_two_mic`） | [入门前哨](../../../chapters/00a_quickstart.md)：纯 NumPy 两麦 GCC-PHAT 定位 + DSB 降噪，支持默认中文表、`--en`、`--json` 与 `--save-dir` 同增益 WAV 导出 | [`test_cli_and_lint_upgrades.py`](../../../tests/test_cli_and_lint_upgrades.py) |
 | **统一双轨 CLI 辅助模块** | [`codes/chapters/ch00/cli_summary.py`](cli_summary.py)（`run_chapter_cli`） | 全书 **38 个**章节/练习双轨 CLI（35 个直接调用 `run_chapter_cli` + 3 个复用 `cli_summary` 格式化器的扩展参数入口）统一终端接口：默认人类摘要表、`--list`、`--exercise <ID>`、`--json`（严格有限 UTF-8）与 `--en`；连同 `quickstart_two_mic` 共 **39 个** `--en` 零 CJK 入口 | [`test_cli_and_lint_upgrades.py`](../../../tests/test_cli_and_lint_upgrades.py) |
 | **本地静态预览服务** | [`scripts/serve_site.py`](../../../scripts/serve_site.py)（`--lang zh\|en`、`--bind`、`--port`） | 全站 `site/`、`site_en/`（每语 64 页）与音频拖动试听；零第三方依赖，完整支持 RFC 9110 §14.2 HTTP `206 Partial Content`、`416` 与路径穿越 `403` 防护 | [`test_serve_site.py`](../../../tests/test_serve_site.py)、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
-| **站点交互数据构建器** | [`scripts/build_site_data.py`](../../../scripts/build_site_data.py)（`--dry-run` / `--check`） | 为 `site/assets/` 与 `site_en/assets/` 生成全站检索（每语 2,732 条）、术语表（175 条术语、80 个符号、10 条 `N1–N10` 规则）、音频索引（`audio_index.json`，收录 **34 套清单、340 条入站音轨**：283 配套 + 53 听诊室 + 4 LOCATA）与 320 键 `i18n` SSOT 双语无 CORS `.js`/`.json` 数据包 | [`scripts/frontend_check.py`](../../../scripts/frontend_check.py)、[`test_cli_and_lint_upgrades.py`](../../../tests/test_cli_and_lint_upgrades.py) |
-| **实验室 1：四麦波束形成** | [`assets/readme/lab/array-lab.html`](../../../assets/readme/lab/array-lab.html)（说明见 [lab/README.md](../../../assets/readme/lab/README.md)） | 入门前哨、第 3/5 章：实时切换单麦/左 A/右 B 延迟求和与 `250 Hz` 低频混叠对照，附 3 段同增益 WAV | `node assets/readme/lab/export-lab.mjs --check` |
-| **实验室 2：DOA 定位沙盒** | [`assets/readme/lab/doa-lab.html`](../../../assets/readme/lab/doa-lab.html)（源 [`scripts/labs/doa_lab.js`](../../../scripts/labs/doa_lab.js)） | 第 4 章：阵元几何、GCC-PHAT、SRP-PHAT、Capon/MUSIC 空间谱与 $d > \lambda/2$ 栅瓣交互沙盒 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
-| **实验室 3：AEC 回声消除** | [`assets/readme/lab/aec-lab.html`](../../../assets/readme/lab/aec-lab.html)（源 [`scripts/labs/aec_lab.js`](../../../scripts/labs/aec_lab.js)） | 第 6 章：自适应回声抵消、双讲冻结、PBFDAF 循环混叠破坏开关与残余回声/ERLE 交互实验 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
-| **实验室 4：WPE 盲去混响** | [`assets/readme/lab/wpe-lab.html`](../../../assets/readme/lab/wpe-lab.html)（源 [`scripts/labs/wpe_lab.js`](../../../scripts/labs/wpe_lab.js)） | 第 7 章：混响尾拖尾、保护间隔 $\Delta$（含 $\Delta=0$ 反例）与滤波器阶数对直达声/混响抑制的交互对照 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
-| **实验室 5：盲源语音分离** | [`assets/readme/lab/separation-lab.html`](../../../assets/readme/lab/separation-lab.html)（源 [`scripts/labs/separation_lab.js`](../../../scripts/labs/separation_lab.js)） | 第 8 章：ICA 最大峰度旋转解混与 AuxIVA 跨频排列对齐对比及 5 路共享增益 WebAudio 试听 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
-| **实验室 6：多目标声源追踪** | [`assets/readme/lab/tracking-lab.html`](../../../assets/readme/lab/tracking-lab.html)（源 [`scripts/labs/tracking_lab.js`](../../../scripts/labs/tracking_lab.js)） | 第 9 章：Kalman/粒子滤波、轨迹交叉、短时缺测维持与 $\pm 179^\circ$ 跨接缝圆周均值对比沙盒 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
-| **实验室 7：端到端前端管线** | [`assets/readme/lab/pipeline-lab.html`](../../../assets/readme/lab/pipeline-lab.html)（源 [`scripts/labs/pipeline_lab.js`](../../../scripts/labs/pipeline_lab.js)） | 第 10～11、14 章：AEC → WPE → 波束形成 → 降噪级联延迟、帧移 RTF 假绿灯陷阱与 SRO 晶振偏差倒计时 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
-| **真实音频听诊室（12 组 53 段）** | [`assets/real_audio_clinic/`](../../../assets/real_audio_clinic/)（清单 [`MANIFEST.json`](../../../assets/real_audio_clinic/MANIFEST.json)，构建 [`scripts/make_real_audio_clinic.py`](../../../scripts/make_real_audio_clinic.py)） | 入门前哨、第 1～15 章：12 组 53 段真实语音/房间/噪声衍生对比 WAV 与波形语谱图 WebP（双站共享） | `scripts/make_real_audio_clinic.py --check` |
+| **站点交互数据构建器** | [`scripts/build_site_data.py`](../../../scripts/build_site_data.py)（`--dry-run` / `--check`） | 为 `site/assets/` 与 `site_en/assets/` 生成全站检索（每语 **2,899** 条）、术语表（180 条术语、86 个符号、10 条 `N1–N10` 规则）、音频索引（`audio_index.json`，收录 **35 套清单、406 条入站音轨**：283 配套 + 4 LOCATA + 53 旧版听诊室 + 66 轨 v3 零 Oracle 听诊室）与 320 键 `i18n` SSOT 双语无 CORS `.js`/`.json` 数据包 | [`scripts/frontend_check.py`](../../../scripts/frontend_check.py)、[`test_cli_and_lint_upgrades.py`](../../../tests/test_cli_and_lint_upgrades.py) |
+| **实验室 1：四麦波束形成** | [`assets/readme/lab/array-lab.html`](../../../assets/readme/lab/array-lab.html)（离线包 [`real_audio/MANIFEST.json`](../../../assets/readme/lab/real_audio/MANIFEST.json)） | 入门前哨、第 3/5 章：接入 LOCATA/RealMAN/DEMAND 4 麦真实录音，实时切换单麦/左 A/右 B 延迟求和、MVDR 与 `250 Hz` 低频混叠对照，另附 3 段同增益入门 WAV | `node assets/readme/lab/export-lab.mjs --check`、`scripts/prepare_v3_real_samples.py --check` |
+| **实验室 2：DOA 定位沙盒** | [`assets/readme/lab/doa-lab.html`](../../../assets/readme/lab/doa-lab.html)（源 [`scripts/labs/doa_lab.js`](../../../scripts/labs/doa_lab.js)） | 第 4 章：接入 LOCATA Task 1/2、STARSS23 FOA、RealMAN 4 麦真实录音，交互对比 GCC-PHAT、SRP-PHAT、Capon/MUSIC 空间谱与 $d > \lambda/2$ 栅瓣 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 3：AEC 回声消除** | [`assets/readme/lab/aec-lab.html`](../../../assets/readme/lab/aec-lab.html)（源 [`scripts/labs/aec_lab.js`](../../../scripts/labs/aec_lab.js)） | 第 6 章：接入 Microsoft AEC-Challenge 真机双讲/远端单讲与 NKF-AEC 官方 Demo，实验双讲冻结、PBFDAF 循环混叠破坏开关与残余回声/ERLE | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 4：WPE 盲去混响** | [`assets/readme/lab/wpe-lab.html`](../../../assets/readme/lab/wpe-lab.html)（源 [`scripts/labs/wpe_lab.js`](../../../scripts/labs/wpe_lab.js)） | 第 7 章：接入 SLR28 实测大房间 RIR 渲染与 StoRM / SGMSE+ 官方配对，对照保护间隔 $\Delta$（含 $\Delta=0$ 反例）与滤波器阶数权衡 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 5：盲源语音分离** | [`assets/readme/lab/separation-lab.html`](../../../assets/readme/lab/separation-lab.html)（源 [`scripts/labs/separation_lab.js`](../../../scripts/labs/separation_lab.js)） | 第 8 章：接入 LOCATA Task 2、STARSS23 FOA 与 ArrayDPS 官方分离配对，实测 ICA 最大峰度旋转解混与 AuxIVA 跨频排列对齐 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 6：多目标声源追踪** | [`assets/readme/lab/tracking-lab.html`](../../../assets/readme/lab/tracking-lab.html)（源 [`scripts/labs/tracking_lab.js`](../../../scripts/labs/tracking_lab.js)） | 第 9 章：接入 LOCATA Task 3/4/5 行走/交叉/移动机器人真实录音，对照 Kalman/粒子滤波、GNN/JPDA 交叉身份保持与 $\pm 179^\circ$ 圆周均值 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 7：端到端前端管线** | [`assets/readme/lab/pipeline-lab.html`](../../../assets/readme/lab/pipeline-lab.html)（源 [`scripts/labs/pipeline_lab.js`](../../../scripts/labs/pipeline_lab.js)） | 第 10～11、14 章：接入 RealMAN、LibriWASN 3 手机原始 SRO、Vibravox 气骨导与 DEMAND 车舱真实录音，拆解级联延迟、帧移 RTF 假绿灯陷阱与 SRO 倒计时 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **零 Oracle 真实音频听诊室 v3（16 组 66 轨）** | [`assets/real_audio_clinic_v3/MANIFEST.json`](../../../assets/real_audio_clinic_v3/MANIFEST.json)（构建 [`scripts/make_real_audio_clinic_v3.py`](../../../scripts/make_real_audio_clinic_v3.py)，采集 [`fetch_real_audio_v3.py`](../../../scripts/fetch_real_audio_v3.py) / [`fetch_paper_demo_audio.py`](../../../scripts/fetch_paper_demo_audio.py) / [`prepare_v3_real_samples.py`](../../../scripts/prepare_v3_real_samples.py)） | 入门前哨、第 1～15 章：16 组（`G01`～`G15` 含 `G04-DOA`/`G04-BF`）66 条 16 kHz PCM16 真实 WAV + 66 张 `1200×510` WebP（13.02 MiB），0 Oracle / 0 合成 / 0 纯音 | `scripts/make_real_audio_clinic_v3.py --check`、`scripts/prepare_v3_real_samples.py --check` |
+| **真实音频听诊室兼容归档（12 组 53 段）** | [`assets/real_audio_clinic/MANIFEST.json`](../../../assets/real_audio_clinic/MANIFEST.json)（构建 [`scripts/make_real_audio_clinic.py`](../../../scripts/make_real_audio_clinic.py)） | 入门前哨、第 1～15 章：基于 AISHELL-3、LibriSpeech、SLR28 与 SADIE II 的 12 组 53 段兼容对比 WAV 与 WebP | `scripts/make_real_audio_clinic.py --check` |
 
-实验室 2～7（共 6 个打包型实验室）共享 [`scripts/labs/core/`](../../../scripts/labs/core/lab_dsp.js)（`lab_dsp.js`、`lab_ui.js`、`lab_style.css`），统一由 [`scripts/labs/build_labs.py`](../../../scripts/labs/build_labs.py) 打包为零外部依赖单文件 HTML。
+实验室 2～7（共 6 个打包型实验室）共享 [`scripts/labs/core/`](../../../scripts/labs/core/lab_dsp.js)（`lab_dsp.js` 零依赖多通道 WAV 解析与离线相对加载、`lab_ui.js`、`lab_style.css`），统一由 [`scripts/labs/build_labs.py`](../../../scripts/labs/build_labs.py) 打包为零外网依赖单文件 HTML，并与 `array-lab.html` 共同读取 [`assets/readme/lab/real_audio/`](../../../assets/readme/lab/real_audio/MANIFEST.json)（27 个真实 WAV / 23 条目 / 8.33 MiB）。
+
+### 扩展微玩具详情（`toy13`～`toy18` 与 `_real_audio.py`）
+
+在 `toy01`～`toy12` 基础上，根目录 `micro_toys/` 增补 6 个覆盖声学成像、分布式阵列与现代神经/生成机制的纯 NumPy 微玩具，并通过 [`micro_toys/_real_audio.py`](../../../micro_toys/_real_audio.py) 自动加载 [`micro_toys/real_samples/`](../../../micro_toys/real_samples/MANIFEST.json)（8 个真实物理 WAV / 1.81 MiB）：
+
+| 编号与脚本 | 对应章节 | 核心算法与物理/神经机制 | 故障破坏开关（`--break`）与校验 |
+|---|---|---|---|
+| `toy13` · [`toy13_acoustic_imaging_clean_sc.py`](../../../micro_toys/toy13_acoustic_imaging_clean_sc.py) | 第 12 章 | 64 麦 Vogel 黄金角螺旋阵、CSM 去主对角（DR）与 full-CSM CLEAN-SC 剥离 | `--break no_dr`、`--break wrong_golden_angle`；`--verify` / `--math-check` |
+| `toy14` · [`toy14_distributed_danse_sro.py`](../../../micro_toys/toy14_distributed_danse_sro.py) | 第 13 章 | 3 节点分布式 DANSE（`Q=1`）与在线 DWACD `+100 ppm` SRO 异步补偿 | `--break sro_uncompensated`、`--break wrong_cross_conj`；支持 `libriwasn_3phones_3ch.wav` |
+| `toy15` · [`toy15_diff_mvdr_wng.py`](../../../micro_toys/toy15_diff_mvdr_wng.py) | 第 5 章 | 8 麦紧间距 $O(M)$ 特征域二分搜索 WNG 约束稳健 MVDR | `--break no_wng_cap`、`--break mpdr_mismatch`；支持真实多麦 WAV |
+| `toy16` · [`toy16_upit_graph_pit.py`](../../../micro_toys/toy16_upit_graph_pit.py) | 第 8 / 15 章 | 3 说话人 $3!$ uPIT 排列匹配与目标缺席双态静音感知损失 | `--break naive_sisdr_silent`、`--break fixed_order`；`--verify` / `--math-check` |
+| `toy17` · [`toy17_causal_streaming_cache.py`](../../../micro_toys/toy17_causal_streaming_cache.py) | 第 10 章 | 严格因果扩张 Conv1D + GRU 显式移位状态缓存（流式与整句等价零误差） | `--break reset_cache`、`--break noncausal_pad`；支持 `locata_t1_4ch.wav` |
+| `toy18` · [`toy18_flow_matching_ode.py`](../../../micro_toys/toy18_flow_matching_ode.py) | 第 7 / 8 章 | 直线条件流匹配（OT-CFM / Rectified Flow）与 Euler ODE 少步采样 | `--break reverse_sign`、`--break high_curvature_1step`；`--verify` / `--math-check` |
+
+### 16 组零 Oracle 真实音频听诊室清单（`assets/real_audio_clinic_v3/`）
+
+由 [`scripts/make_real_audio_clinic_v3.py`](../../../scripts/make_real_audio_clinic_v3.py) 生成与校验的 16 组（66 条 16 kHz PCM16 真实 WAV + 66 张 `1200×510` WebP，共 13.02 MiB）逐组映射如下：
+
+| 组号与轨数 | 对应章节 | 真实物理 / 官方论文数据源 | 零 Oracle 盲算法与听感对照主题 |
+|---|---|---|---|
+| `G01`（3 轨） | 入门前哨、第 1 章 | LOCATA DICIT 4 麦真机原录 | 真实物理 4 麦对齐：单麦 vs 盲 GCC-PHAT 对齐求和 |
+| `G02`（4 轨） | 第 1 章 | SADIE II KU100 实测 HRIR × 真人声 | 物理实测响应渲染双耳空间线索（ITD / ILD / 听感定位） |
+| `G03`（4 轨） | 第 2 / 3 章 | 真实 48 kHz 高采录音 | 硬件反相自消与线性插值 vs 31 抽头 Sinc 重采样 |
+| `G04-DOA`（4 轨） | 第 4 章 | LOCATA / STARSS23 FOA / RealMAN | 真实多源盲测角与 3D SELD 空间声景 |
+| `G04-BF`（5 轨） | 第 5 章 | 真实多麦 + SpatialNet 官方 Demo | 盲 DSB、盲 MCRA-MVDR 与 SpatialNet 神经空间波束演进 |
+| `G05`（5 轨） | 第 6 章 | Microsoft AEC-Challenge + NKF-AEC / Align-ULCNet | 真机双讲与盲 PBFDAF、NKF-AEC、Align-ULCNet 对照 |
+| `G06`（5 轨） | 第 7 章 | SLR28 实测 RIR + `nara_wpe` + StoRM / SGMSE+ | 真实房间去混响（早反射 50 ms 与干声双口径） |
+| `G07`（5 轨） | 第 8 章 | LOCATA Task 2 + ArrayDPS 官方配对 | 真实会议重叠分离：盲 AuxIVA vs ArrayDPS 扩散分离 |
+| `G08`（5 轨） | 第 9 章 | LOCATA Task 3 / 4 / 5 真实移动实录 | 真实行走说话人与移动机器人阵列盲 SRP-Kalman 追踪 |
+| `G09`（4 轨） | 第 10 / 11 章 | URGENT 2025 官方 Demo + DEMAND 4 麦 | 真实退化语音增强、坏通道置零故障与盲 MSC 子阵自愈 |
+| `G10`（3 轨） | 第 13 章 | LibriWASN 3 部异步手机原始 SRO 实录 | 异步手机阵列未同步崩溃 vs 盲 DWACD + 盲 GEVD-DANSE |
+| `G11`（5 轨） | 第 14 章 | Vibravox 真同步气骨导 + EBEN 官方 BWE | 真骨导带宽扩展与 4 ms vs 32 ms WOLA 穿戴低延迟 |
+| `G12`（5 轨） | 第 15 章 | FlowSep / AudioSep 官方配对 + 真实双人录音 | 条件目标提取（TSE）与真实双人盲对照 |
+| `G13`（3 轨） | 第 12 章 | EPFL Pyramic 48 麦 / FAN-01 风机实录 | 真实声学成像空间聚焦与 Hilbert-SSB 故障特征听诊 |
+| `G14`（3 轨） | 第 9 / 10 / 11 章 | Inria DREGON 8 麦四旋翼自由飞行自噪声 | 真实机器人/无人机机载悬停自噪声 vs 盲时变协方差抑制 |
+| `G15`（3 轨） | 第 6 / 10 / 11 / 15 章 | 真实双讲重叠对话录音 | 全双工重叠打断：裸麦自打断 vs 盲 AEC + 谱平度防自打断门控 |
+
+### 九大工业终端方案与现代神经、生成及语音大模型覆盖专题（截至 2026-12-25）
+
+本节汇总第 11 章**九大工业终端五件套选型方案**、附录 B **66 项公开数据集与基准百科**，以及全书贯穿的截至 **2026-12-25** 现代神经、扩散、流匹配与语音大模型前端覆盖落点（独立于上方 388 行经典/上游锁表统计）：
+
+| 专题方向 | 全书主干落点 | 覆盖核心内容、终端方案或代表模型范式 | 配套真实音频与微玩具验证 |
+|---|---|---|---|
+| **九大工业终端五件套方案** | [第 11 章 `11_selection-guide.md`](../../../chapters/11_selection-guide.md) | 1. 智能音箱远场唤醒；2. 会议条形机与全向麦；3. 车载座舱多音区免提与 ICC；4. TWS 与开放式蓝牙耳机；5. AR/AI 智能眼镜；6. 医疗级双耳助听器；7. 工业声学相机与超声检漏；8. 具身人形机器人与无人机；9. 全双工原生 Speech LLM 前端（逐项交付阵列形态、延迟红线、算力功耗预算、主战算法组合、权威认证与失效风险） | `G09`、`G11`、`G13`、`G14`、`G15`、`pipeline-lab.html`、`toy11`、`toy17` |
+| **66 项公开数据集与基准百科** | [附录 B `17_appendix-guide.md`](../../../chapters/17_appendix-guide.md) | 系统索引 66 项涵盖定位/SELD、波束/会议转写、AEC、去混响、分离/TSE、可穿戴/骨导、分布式异步、声学成像、机器人自噪声与全双工评测的公开数据集与挑战赛基准（附许可、通道、声学条件与防泄露口径） | `fetch_real_audio_v3.py`（12 类 39 项实拉校验） |
+| **神经空频波束与复谱网格分离** | 第 5、8、15 章及 [增强研究](research/02_aec_wpe_separation.md) | TF-GridNet、TF-Locoformer、SpatialNet / OnlineSpatialNet、NBSS / NBC2、FT-JNF / McNet、VarArray、可微 MVDR 与 WNG 约束二分优化、uPIT 与目标缺席静音感知损失 | `G04-BF`、`G07`、`separation-lab.html`、`toy15`、`toy16` |
+| **混合神经回声消除与流式低延迟前端** | 第 6、10、14 章及 [工业部署研究](research/03_industrial_deployment.md) | NKF-AEC、Align-ULCNet、DeepVQE、LMPAN、GTCRN、FastEnhancer / `faster-enhancer.c`、EBEN 骨导带宽扩展与严格因果扩张 Conv1D + GRU 显式状态缓存 | `G05`、`G09`、`G11`、`aec-lab.html`、`toy17` |
+| **扩散模型、条件流匹配与生成式修复** | 第 7、8、15 章 | SGMSE+、StoRM、Stream.FM 流式流匹配、ArrayDPS / Uni-ArrayDPS 多通道扩散后验采样、FlowSep / AudioSep 条件目标提取、URGENT 2025 通用退化语音修复与 OT-CFM / Rectified Flow 少步采样 | `G06`、`G07`、`G09`、`G12`、`wpe-lab.html`、`toy18` |
+| **全双工原生 Speech LLM 语音前端** | 第 6、10、11、15 章 | 200–350 ms 口到口 TTFA 与 <20 ms 本地止音架构、盲 AEC + 谱平度防自打断门控、双讲重叠语义打断与多麦空间条件化接口 | `G15`、`pipeline-lab.html`、`toy11`、`toy12` |
 
 ## 章节代码练习、音频与测试映射
 
-全书共 **360 道稳定编号代码练习**（`E00-01`～`E17-13`，全部配有 [`solutions/`](../../../solutions/README.md) 独立题解）、**220 张编号图**（图 1～87 数值与实验图、图 88～126 概念与高难数学图解、图 127～180 教学直觉与排错图、图 181～220 2.0 直觉与机制图；另含双语房间图 `fig_room_results_{zh,en}.png` 与附录 B 封存 `ROOM_RESULTS.png`，中英成品目录各 221 张 PNG，其中 35 张图绑定数值核验 JSON 报告）、**283 段发布级配套 WAV**（31 套确定性合成共 279 段：主清单 27 组 109 段 + 30 套独立合成 170 段；加 1 套 4 段 DEMAND 实录，合计 32 套清单）与 **[真实音频听诊室（12 组 53 段真实语音/房间/噪声衍生对比）](../../../assets/real_audio_clinic/)**（另含首页 LOCATA 4 段独立归档）；上述音频由站点 `audio_index.json` 汇总为 **34 套清单、340 条入站音轨**（283 配套 + 53 听诊室 + 4 LOCATA），配套 **38 个**章节/练习双轨 CLI（连同入门演示共 **39 个** `--en` 零 CJK 入口）与 **12 个**纯 NumPy 教学微玩具（[`micro_toys/`](../../../micro_toys/README.md)）。运行命令与双轨 CLI 参数见[代码运行导航](../README.md)，完整音频参数与 `--check` 校验入口见[283 段音频清单](../README.md#audio-inventory)和[练习与音频实验手册](research/05_exercises_and_audio.md)。
+全书共 **360 道稳定编号代码练习**（`E00-01`～`E17-13`，全部配有 [`solutions/`](../../../solutions/README.md) 36 份双语独立分章题解并采用独立 `\tag{S{c}-k}` 公式命名空间）、**220 张编号图**（图 1～87 数值与实验图、图 88～126 概念与高难数学图解、图 127～180 教学直觉与排错图、图 181～220 直觉与机制图；另含双语房间图 `fig_room_results_{zh,en}.png` 与附录 B 封存 `ROOM_RESULTS.png`，中英成品目录各 221 张 PNG，其中 35 张图绑定数值核验 JSON 报告）、**283 段发布级配套 WAV**（31 套确定性合成共 279 段：主清单 27 组 109 段 + 30 套独立合成 170 段；加 1 套 4 段 DEMAND 实录，合计 32 套清单）、**[零 Oracle 真实音频听诊室 v3（16 组 66 轨真实物理与官方论文 Demo，13.02 MiB）](../../../assets/real_audio_clinic_v3/MANIFEST.json)** 与兼容保留的 **[旧版真实音频听诊室（12 组 53 段）](../../../assets/real_audio_clinic/MANIFEST.json)**（另含首页 LOCATA 4 段独立归档）；上述音频由站点 `audio_index.json` 汇总为 **35 套清单、406 条入站音轨**（283 配套 + 4 LOCATA + 53 旧版听诊室 + 66 轨 v3 听诊室），配套 **38 个**章节/练习双轨 CLI（连同入门演示共 **39 个** `--en` 零 CJK 入口）、**7 个离线真实音频浏览器实验室**（[`assets/readme/lab/real_audio/`](../../../assets/readme/lab/real_audio/MANIFEST.json) 27 WAV / 23 条目 / 8.33 MiB）与 **18 个**纯 NumPy 教学微玩具（[`micro_toys/`](../../../micro_toys/README.md)，配 [`real_samples/`](../../../micro_toys/real_samples/MANIFEST.json) 8 WAV / 1.81 MiB）。运行命令与双轨 CLI 参数见[代码运行导航](../README.md)，完整音频参数与 `--check` 校验入口见[283 段音频清单](../README.md#audio-inventory)和[练习与音频实验手册](research/05_exercises_and_audio.md)。
 
 | 章节与稳定 ID | 练习入口与配套音频/报告 | 回归测试 |
 |---|---|---|

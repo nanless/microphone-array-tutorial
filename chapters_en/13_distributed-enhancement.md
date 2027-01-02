@@ -4,31 +4,32 @@
 
 ---
 
-## 13. Distributed Microphone Collaborative Enhancement
+## 13. Distributed Wireless Arrays and Heterogeneous Multi-Device Neural Cooperation
 
 > **Chapter Navigation**
-> - **Skip-to-Delta Entry**: **First-time readers of wireless acoustic networks** should listen to Audio Clinic G10 in §13.1 first, then follow Track 1 across `§13.1–§13.9`, `§13.11`, and `§13.13–§13.15` (skip `[★★ Advanced]` proofs on a first pass). **Engineers familiar with MWF and clock sync** can jump straight to [§13.6](#sec-13-6) (DANSE lossless subspace condition), [§13.11](#sec-13-11) (TI-DANSE tree aggregation), [§13.13](#sec-13-13) (three clocks and broadcast transforms), and [§13.15](#sec-13-15) (blind DWACD SRO tracking and dropout fallback).
-> - **Three Time Tiers**: **Skim 20 min** (listen to Clinic G10 and study Figures 111, 167, and 112 plus the lossless theorem) | **Deep Read 60 min** (work the white/correlated compression examples and blind SRO derivation) | **Hands-On 105 min** (run `chapter13_exercises` for all 21 items and inspect all 17 verification WAVs).
-> - **Cross-Chapter Baton**: Building on multichannel Wiener filtering in [Chapter 5, §5.5.1](05_beamforming.md#sec-5-5-1) and crystal drift basics in [Chapter 10, §10.2](10_engineering-practice.md#sec-10-2), this chapter shows how wireless nodes broadcast a single compressed stream without losing centralized optimality, while closing the loop on tree aggregation, blind SRO tracking, and packet-loss fallback. Next, [Chapter 14](14_spatial-wearable-arrays.md) applies ultra-narrowband cross-device cooperation to ear-worn and head-mounted spatial arrays.
+> - **Skip-to-Delta Entry**: **First-time readers of wireless acoustic networks** should listen to the real asynchronous smartphone Clinic G10 in §13.1 first, then follow Track 1 across `§13.1–§13.9`, `§13.11`, and `§13.13–§13.15` (skip `[★★ Advanced]` proofs on a first pass). **Engineers familiar with MWF and clock sync** can jump straight to [§13.6](#sec-13-6) (DANSE lossless subspace theorem), [§13.11](#sec-13-11) (TI-DANSE and zero-overhead TI-DANSE$^+$), [§13.14](#sec-13-14) (active pruning and DASF/F-DASF), and [§13.15](#sec-13-15) (closed-loop Online DWACD, heterogeneous neural cooperation, and real-world benchmarks).
+> - **Three Time Tiers**: **Skim 25 min** (listen to Clinic G10 and review Figures 111, 167, 112, and the classical-vs-neural selection table) | **Deep Read 75 min** (work the white/correlated compression examples, blind DWACD derivation, and dithered quantization debiasing) | **Hands-On 120 min** (run `toy14_distributed_danse_sro.py` and `chapter13_exercises` for all 21 exercises alongside the deterministic verification WAVs).
+> - **Cross-Chapter Baton**: Building on multichannel Wiener filtering in [Chapter 5, §5.5.1](05_beamforming.md#sec-5-5-1) and crystal drift basics in [Chapter 10, §10.2](10_engineering-practice.md#sec-10-2), this chapter establishes how wireless nodes broadcast a single compressed stream without losing centralized optimality (DANSE, GEVD-DANSE, $rS$-DANSE$^+$, TI-DANSE$^+$, and DASF), then bridges to blind SRO tracking (Online DWACD), geometry-agnostic neural front-ends (TAC, VarArray, UniArray, FlexIO, MN-TANGO), and Compressed BSS. Next, [Chapter 14](14_spatial-wearable-arrays.md) applies ultra-narrowband cross-device cooperation to ear-worn and head-mounted spatial arrays.
 
-Picture three wireless audio devices—phones, smart speakers, or portable mics—resting along a conference table. The talker sits at one end while a loud projector and air vent hum beside Node 1. Node 1's two local mics leave noticeable rumble behind.
+Picture three consumer smartphones and a portable conference puck resting along a long table. The talker sits at one end while a projector fan hums steadily beside the first phone. Local microphones on a single device still leave audible fan rumble behind.
 
-Streaming every raw channel to a central hub quickly saturates wireless bandwidth. Independent crystal oscillators also introduce **sampling rate offsets (SRO)** that scramble cross-device phase within seconds. This chapter answers two central questions. First, how can each node broadcast only one compressed stream yet still achieve centralized noise reduction (**the DANSE lossless theorem**)? Second, without wired clock lock, how do we blindly track SRO (**DWACD**) and run active node selection and topology pruning?
+Streaming every raw channel to a central hub quickly saturates wireless airtime, while independent crystal oscillators introduce **sampling rate offsets (SRO)** that scramble cross-device phase within seconds. Modern ad-hoc meeting front-ends must answer two coupled questions: how classical linear compression achieves centralized optimality over single-stream broadcasts, and how blind clock sync, lightweight neural masks, and low-bitrate compression combine when heterogeneous devices join or leave on the fly.
 
 | Reading Track | Sections | Goal and Suggested Time |
 |---|---|---|
-| **Track 1 · Core Backbone (~60 min)** | `§13.1` (listen to Clinic G10 first) → `§13.2` → `§13.3–§13.6` (DANSE lossless theorem) → `§13.7–§13.9` (minimal worked examples and micro-code) → `§13.11` (topologies and TI-DANSE) → `§13.13–§13.15` (three clocks, node selection, blind SRO, and packet drops) | Hear cross-device gain first, then master single-stream lossless subspaces, DANSE updates, tree aggregation, active pruning, and blind SRO loops |
-| **Track 2 · `[★★ Advanced]` (Skip on First Pass)** | `§13.10` (sequential proof, basis-aligned $rS$-DANSE$^+$, and sparse async counterexample), `§13.12` (whitened GEVD-MWF and TI-dMWF), `§13.14` (unified DASF constraints) | Dive into block coordinate descent, basis alignment against cancellation, low-rank whitened reconstruction, and unified LCMV/PCA/CCA templates |
+| **Track 1 · Classical Linear Backbone (~45 min)** | `§13.1` (listen to Clinic G10 real phones first) → `§13.2–§13.6` (DANSE lossless theorem) → `§13.7–§13.9` (worked examples and zero-Oracle blind GEVD-DANSE code) → `§13.11` (TI-DANSE and TI-DANSE$^+$) → `§13.13–§13.15` (three clocks, active pruning, full DWACD) | Build ear-first intuition on real drifting phones, then master lossless compression, blind soft-VAD recursion, tree acceleration, and closed-loop SRO sync |
+| **Track 2 · Advanced Theory & Neural Frontiers (~45 min)** | `§13.10` ($rS$-DANSE$^+$ sign-flip anchor), `§13.12` (whitened GEVD-MWF), `§13.14` (six-algorithm DASF map and F-DASF), `§13.15` modern topics (TAC, VarArray, UniArray, FlexIO, MN-TANGO, Compressed BSS, and five real benchmarks) | Connect classical projected subspaces with 2020–2026 geometry-agnostic neural front-ends, INT8 binaural masking, and rate-distortion bounds |
 
 | Abbreviation / Symbol | Meaning and Book-Wide `N1–N10` Convention | Role in This Chapter |
 |---|---|---|
 | WASN / DANSE | Wireless Acoustic Sensor Network / Distributed Adaptive Node-Specific Signal Estimation | Each node fuses local mics with peer compressed streams for its own reference image |
 | MWF / GEVD | Multichannel Wiener Filter / Generalized Eigenvalue Decomposition | Centralized LMMSE benchmark and noise-whitened low-rank target estimator |
-| TI-DANSE / DASF | Topology-Independent Tree DANSE / Distributed Adaptive Signal Fusion | Breaks full-mesh scaling via tree sums; unifies MWF, LCMV, PCA, and CCA |
-| SRO / DWACD | Sampling Rate Offset ($\rho_{\mathrm{sro}} = (f_d - f_s)/f_s$) / Dynamic Weighted Average Coherence Drift | Quantifies crystal drift and estimates SRO blindly from cross-PSD phase slope |
-| $\vec x_u[k,\ell],\vec v,\mathbf R_{nn},\mathbf T_u$ | Node-$u$ observation; global additive noise and noise covariance; block-sparse compressor | Follows `N2`/`N5`/`N7`; $M_u$ local mics, $U$ nodes, $Q$ broadcast streams, $S$ sources |
+| TI-DANSE$^+$ / DASF | Multi-branch tree DANSE / Distributed Adaptive Signal Fusion | Retains all tree incoming branches for faster convergence; unifies MWF/LCMV/PCA/CCA |
+| SRO / DWACD | Sampling Rate Offset ($\rho_{\mathrm{sro}} = (f_d - f_s)/f_s$) / Dynamic Weighted Average Coherence Drift | Quantifies crystal drift and estimates SRO blindly from cross-coherence phase slope |
+| TAC / FlexIO / MN-TANGO | Permutation-equivariant aggregation / flexible-IO separation / quantized distributed binaural model | Representative modern geometry-agnostic and ultra-low-bitrate hybrid front-ends |
+| $\vec x_u[k,\ell],\vec v,\mathbf R_{nn},\mathbf T_u$ | Node-$u$ observation; additive noise and noise covariance; block-sparse compressor | Follows `N2`/`N5`/`N7`; $M_u$ local mics, $U$ nodes, $Q$ broadcasts, $S$ sources |
 
-> **Scope and Reproducibility**: This chapter opens with real Mandarin female speech under strong fan noise in **3-node distributed Audio Clinic G10**. Pure-NumPy kernels live in the [distributed core](../codes/chapters/ch13/core/distributed.py) and [DASF and sync module](../codes/chapters/ch13/core/dasf_and_ptp.py). Run `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises` to verify all 21 exercises. Three-phone LibriWASN recordings, upstream DWACD tests, and UDP dropout replays are documented in the [Industrial Deployment Manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md), while orthogonal projection and GEVD proofs live in [Math Toolbox Card M-02](../deep-dives_en/math-toolbox.md#card-m02).
+> **Scope and Reproducibility**: This chapter opens with zero-synthetic, zero-Oracle **real asynchronous 3-smartphone Audio Clinic G10 (LibriWASN)**. Companion hands-on code lives in [toy14_distributed_danse_sro.py](../micro_toys/toy14_distributed_danse_sro.py), the [distributed core](../codes/chapters/ch13/core/distributed.py), and the [DASF and sync module](../codes/chapters/ch13/core/dasf_and_ptp.py). Run `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises` to verify all 21 exercises; end-to-end phone replays and interactive cascades live in the [Industrial Deployment Manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md), the [Pipeline Interactive Lab](../assets/readme/lab/pipeline-lab.html), and [Math Toolbox Card M-02](../deep-dives_en/math-toolbox.md#card-m02).
 
 <a name="sec-13-1"></a>
 
@@ -36,30 +37,55 @@ Streaming every raw channel to a central hub quickly saturates wireless bandwidt
 
 #### Front-Page Listening Hook: Real Distributed Audio Clinic (G10)
 
-Before touching a single matrix, put on headphones and audition a **3-node wireless cooperative denoising comparison (Clinic G10, 16 kHz / 3.6 s, exported with shared group gain)**. A Mandarin female talker speaks across the room while Node 1 sits right next to a noisy fan. Remote Nodes 2 and 3 sit elsewhere in the room and **each broadcasts only $1$ compressed stream**:
+Before touching a single matrix, lower your headphone volume and audition our **zero-Oracle, zero-synthetic real asynchronous multi-phone Audio Clinic (Group G10, LibriWASN 16 kHz / 6.0 s, exported with shared group gain `1.1661`)**. All three clips come directly from three genuine unsynchronized smartphones (Pixel 7, Xiaomi, and Pixel 6a) in Paderborn University's open [LibriWASN](https://doi.org/10.5281/zenodo.7960972) corpus with raw crystal SRO intact; full verified metrics and licenses live in the [Clinic v3 metrics registry](../assets/real_audio_clinic_v3/MANIFEST.json) and [attribution notice](../assets/real_audio_clinic_v3/NOTICE.txt):
 
-| Audio Clip (Click to Play) | Processing Mode | Measured Output SNR | Listening Impression and Physical Diagnosis |
-|---|---|---:|---|
-| 1. [Node 1 Single-Mic Raw](../assets/real_audio_clinic/audio/g10_node1_raw.wav) | Direct single-mic pickup at Node 1 | **$-5.76\,\mathrm{dB}$** | Fan rumble near Node 1 nearly buries the voice |
-| 2. [Local 2-Mic Standalone MWF](../assets/real_audio_clinic/audio/g10_local_node_only.wav) | Node 1 local 2-mic MWF only | **$+19.98\,\mathrm{dB}$** | Gains $25.74\,\mathrm{dB}$ over single mic, yet narrow aperture leaves audible hum |
-| 3. [3-Node DANSE Cooperative Output](../assets/real_audio_clinic/audio/g10_danse_coop.wav) | Remote peers broadcast **$1$ stream** each | **$+29.25\,\mathrm{dB}$** | Adds another **$+9.27\,\mathrm{dB}$** over local 2-mic MWF ($+35.01\,\mathrm{dB}$ over raw); correlated hum vanishes |
+| Audio Clip (Click to Play) | Processing Mode and Blind Telemetry (Zero Oracle `Rs/Rn`) | Measured Metrics | Listening Impression and Physical Diagnosis |
+|---|---|---|---|
+| 1. [Node 1 Raw Smartphone Capture](../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav) | Pixel 7 standalone far-field pickup (`6.0 s`) | RMS `-20.14 dBFS` \| Peak `-1.00 dBFS` \| **SRMR `16.23 dB`** | Real room reverberation and steady computer fan noise with zero synthetic mixing |
+| 2. [Uncompensated SRO Blind DANSE](../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav) | Direct 3-phone blind DANSE without SRO sync ($Q=1$, 4 rounds, blind mean SPP `0.321`) | RMS `-20.79 dBFS` \| 2–6 kHz vs. Node 1 **`-0.68 dB`** | Drifting clocks break cross-device phase coherence over time, hollowing out high frequencies |
+| 3. [Blind DWACD Sync + Blind GEVD-DANSE](../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav) | Blind DWACD estimates cross-phone SRO **`-285.67 ppm`** (init offset `50.4` samples) and **`+124.94 ppm`** (init offset `-47.27` samples), resamples, and runs blind soft-VAD GEVD-DANSE ($Q=1$, 4 rounds) | RMS `-22.68 dBFS` \| **SRMR `16.23 → 16.42 dB`** | Suppresses far-field fan noise and improves clarity without any ground-truth covariances |
 
-That extra $+9.27\,\mathrm{dB}$ gain illustrates the two pillars of cross-device cooperation: remote nodes sit closer either to the talker (supplying clean speech) or to the noise source (supplying a correlated noise reference). Linking wireless devices into one wide virtual array, however, runs straight into two physical walls:
+![G10 Clip 1: LibriWASN Node 1 raw smartphone waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g10_libriwasn_node0_raw.webp)
+
+![G10 Clip 2: Uncompensated SRO cross-device blind DANSE drift degradation waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g10_unsync_danse_collapse.webp)
+
+![G10 Clip 3: Blind DWACD sync and blind soft-VAD GEVD-DANSE output waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g10_dwacd_sync_blind_danse.webp)
+
+> **Hands-On Micro-Toy and Interactive Lab**: Run the commands below to reproduce blind DWACD SRO estimation and $Q=1$ compressed broadcasts on the real three-phone LibriWASN clip, and inject two classic failure modes (uncompensated drift and flipped cross-spectrum conjugation); then explore end-to-end cascades in the [Pipeline Interactive Lab](../assets/readme/lab/pipeline-lab.html):
+>
+> ```bash
+> .venv/bin/python micro_toys/toy14_distributed_danse_sro.py --real-wav libriwasn_3phones_3ch.wav --en
+> .venv/bin/python micro_toys/toy14_distributed_danse_sro.py --break sro_uncompensated --en
+> .venv/bin/python micro_toys/toy14_distributed_danse_sro.py --break wrong_cross_conj --en
+> ```
+
+##### Controlled Single-Factor Zero-SRO Mechanism Reference (Archived Clinic)
+
+To separate **ideal synchronous compression bounds** from the **real asynchronous zero-Oracle smartphone trial** above, we keep the archived **controlled single-factor zero-SRO mechanism reference** (16 kHz / 3.6 s, shared group gain, zero crystal drift and known fixed transfer structure; strictly a controlled upper-bound illustration rather than an asynchronous wireless field test):
+
+| Controlled Mechanism Reference (Zero SRO) | Operating Setup | Controlled Output SNR | Pedagogical Scope |
+|---|---|---|---|
+| 1. [Controlled Reference: Node 1 Single Mic](../assets/real_audio_clinic/audio/g10_node1_raw.wav) | Node 1 single-mic pickup near fan | **$-5.76\,\mathrm{dB}$** | Controlled baseline with heavy mechanical rumble |
+| 2. [Controlled Reference: Local 2-Mic MWF](../assets/real_audio_clinic/audio/g10_local_node_only.wav) | Node 1 local 2-mic MWF only | **$+19.98\,\mathrm{dB}$** | Shows the spatial aperture limit of one small node |
+| 3. [Controlled Reference: Ideal-Sync 3-Node DANSE](../assets/real_audio_clinic/audio/g10_danse_coop.wav) | Zero-SRO peers broadcasting **$1$ stream** each | **$+29.25\,\mathrm{dB}$** | Isolates the $+9.27\,\mathrm{dB}$ theoretical single-stream ceiling under exact sync |
+
+Comparing both tables exposes the real engineering gap. Remote nodes help because they sit closer either to the talker or to an interferer, supplying cleaner speech or a correlated noise reference. Linking real wireless devices into one wide virtual array, however, runs directly into two physical walls:
 
 1. **Air-interface bandwidth wall**: Streaming every raw microphone to a hub scales airtime linearly with total channels $\sum_u M_u$.
-2. **Asynchronous crystal wall (SRO)**: Without a wired clock line, even a $100\,\mathrm{ppm}$ crystal offset rotates a $2.4\,\mathrm{kHz}$ wave by $180^\circ$ in two seconds. Constructive beamforming then turns into self-cancellation. Hardware clock and SRC fundamentals live in [Chapter 10, §10.2](10_engineering-practice.md#sec-10-2).
+2. **Asynchronous crystal wall (SRO)**: Without a wired clock line, even a $100\,\mathrm{ppm}$ crystal offset rotates a $2.4\,\mathrm{kHz}$ wave by $180^\circ$ in two seconds, turning constructive beamforming into self-cancellation. Hardware clock and SRC fundamentals live in [Chapter 10, §10.2](10_engineering-practice.md#sec-10-2).
 
 Figure 111 contrasts centralized raw backhaul against DANSE local linear compression and broadcast.
 
 ![Figure 111: Wireless Acoustic Sensor Network (WASN) centralized hub versus DANSE compressed-broadcast topology](../figures_en/fig111_wasn_danse_topology.png)
 
-In Figure 111(a), a centralized hub pulls all $M_u$ raw streams from every node, scaling traffic with $\sum_u M_u$. In Figure 111(b), **DANSE compressed broadcast** condenses each node's $M_u$ local channels into $Q$ streams ($\vec z_u = \mathbf F_u^H\vec x_u$) before transmission, slashing audio airtime by $Q/M_u$. Whenever §13.6's lossless condition holds, each node fuses its local mics with peer broadcasts to recover its own centralized-optimal reference image (such as preserving ear-specific binaural cues in hearing aids).
+In Figure 111(a), a centralized hub pulls all $M_u$ raw streams from every node, scaling traffic with $\sum_u M_u$. In Figure 111(b), **DANSE compressed broadcast** condenses each node's $M_u$ local channels into $Q$ streams ($\vec z_u = \mathbf F_u^H\vec x_u$) before transmission, slashing audio airtime by $Q/M_u$. Whenever §13.6's lossless condition holds, each node fuses its local mics with peer broadcasts to recover its own centralized-optimal reference image.
 
 | Cooperation Tier | Exchanged Data | Output Form and Key Boundary |
 |---|---|---|
 | Centralized full-channel fusion | All raw waveforms or global CSMs | Hub solves jointly; high backhaul cost and strict sample sync |
 | Best-device selection | Quality score and one winning stream | Discards cross-device spatial interference cancellation |
-| **Waveform-level distributed (this chapter)** | $Q$ locally linearly compressed streams | Each node recovers its own optimal image; needs lossless subspace and SRO sync |
+| **Waveform-level distributed (classical core)** | $Q$ locally linearly compressed streams | Each node recovers its own optimal image; needs lossless subspace and SRO sync |
+| **Feature/mask neural cooperation (modern)** | Compressed latents or $8\text{--}32\,\mathrm{kbit/s}$ masks | Slashes bitrate by another order of magnitude; tolerates topology churn with weaker HF phase nulling |
 | Post-ASR text fusion | Tokens, confidences, and timestamps | Merges transcripts only; yields no enhanced audio waveform |
 
 <a name="sec-13-2"></a>
@@ -103,7 +129,7 @@ J_u^\star&=\phi_{d_u}
 -\vec r_{xd_u}^H\mathbf R_{xx}^{-1}\vec r_{xd_u}.
 \end{aligned}\tag{13-4}$$
 
-One rule is essential in practice: **do not substitute noisy reference mic $x_{r_u}$ for clean $d_u$**. Otherwise Eq. (13-4) collapses to $\mathbf R_{xx}\vec w=\mathbf R_{xx}\vec e_{r_u}$, returning the trivial selector $\vec e_{r_u}$ with zero noise reduction. Real systems use VAD or neural masks to estimate speech-plus-noise $\hat{\mathbf R}_{xx}$ and noise-only $\hat{\mathbf R}_{nn}$, form target covariance $\hat{\mathbf R}_{ss}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$ (or §13.12's whitened GEVD rank-$S$ reconstruction), and extract column $r_u$ via $\vec r_{xd_u}=\hat{\mathbf R}_{ss}\vec e_{r_u}$.
+One rule is essential in practice: **do not substitute noisy reference mic $x_{r_u}$ for clean $d_u$**. Otherwise Eq. (13-4) collapses to $\mathbf R_{xx}\vec w=\mathbf R_{xx}\vec e_{r_u}$, returning the trivial selector $\vec e_{r_u}$ with zero noise reduction. Real systems use soft VAD or neural masks to estimate speech-plus-noise $\hat{\mathbf R}_{xx}$ and noise-only $\hat{\mathbf R}_{nn}$, form target covariance $\hat{\mathbf R}_{ss}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$ (or §13.12's whitened GEVD rank-$S$ reconstruction), and extract column $r_u$ via $\vec r_{xd_u}=\hat{\mathbf R}_{ss}\vec e_{r_u}$.
 
 <a name="sec-13-4"></a>
 
@@ -117,7 +143,11 @@ $$\begin{aligned}
 \phi_{d_u}&=\mathbb{E}[|c_u s|^2]=|c_u|^2\phi_s.
 \end{aligned}\tag{13-5}$$
 
-Define the global maximum output-SNR factor $q=\vec a^H\mathbf R_{nn}^{-1}\vec a > 0$. Checking $\mathbf R_{xx}(\mathbf R_{nn}^{-1}\vec a)=(\mathbf R_{nn}+\phi_s\vec a\vec a^H)\mathbf R_{nn}^{-1}\vec a=(1+\phi_s q)\vec a$ produces the centralized optimal weight, absolute MSE, and Normalized MSE (NMSE) for node $u$:
+Define the global maximum output-SNR factor $q=\vec a^H\mathbf R_{nn}^{-1}\vec a > 0$. Expanding $\mathbf R_{xx}$ on $\mathbf R_{nn}^{-1}\vec a$ gives:
+
+$$\mathbf R_{xx}(\mathbf R_{nn}^{-1}\vec a)=(\mathbf R_{nn}+\phi_s\vec a\vec a^H)\mathbf R_{nn}^{-1}\vec a=(1+\phi_s q)\vec a.$$
+
+Dividing by $(1+\phi_s q)$ and scaling by $\phi_s c_u^*$ yields the centralized optimal weight, absolute MSE, and Normalized MSE (NMSE) for node $u$:
 
 $$\begin{aligned}
 \vec w_u^\star&=\frac{\phi_s c_u^*}{1+\phi_s q}
@@ -131,13 +161,17 @@ Factoring Eq. (13-6) into three cascaded stages exposes the geometric secret beh
 
 $$\vec w_u^\star = \underbrace{\left(\frac{1}{q}\mathbf R_{nn}^{-1}\vec a\right)}_{\vec w_{\mathrm{MVDR}}\text{ (shared spatial beamformer)}} \cdot \underbrace{c_u^*}_{\text{node image scale}} \cdot \underbrace{\frac{\phi_s q}{1+\phi_s q}}_{\text{single-channel Wiener gain}}.$$
 
-**Every node's optimal weight $\vec w_u^\star$ is a complex scalar multiple of the exact same global vector $\mathbf R_{nn}^{-1}\vec a$.** Imagine a shared pot of soup where each diner seasons their own bowl ($c_u$). Rather than shipping raw ingredients, each remote node pre-blends its local channels along its slice of $\vec w_{\mathrm{MVDR}}$ and passes one concentrated stream $z_v=\vec f_v^H\vec x_v$. When ranking nodes, always compare **normalized error $\operatorname{NMSE}_u$** rather than absolute $J_u$; otherwise a closer mic with twice the reference amplitude looks $4\times$ worse because $J_u^\star\propto |c_u|^2$ (see [E13-01](#e13-01)).
+**Every node's optimal weight $\vec w_u^\star$ is a complex scalar multiple of the exact same global vector $\mathbf R_{nn}^{-1}\vec a$.** Extending to $Q$ independent targets ($\vec x=\mathbf A\vec s+\vec v$, node reference $\vec d_u=\mathbf E_u^H\mathbf A\vec s$), define $\mathbf B_u=\mathbf R_{ss}\mathbf A_u^H\mathbf E_u\in\mathbb{C}^{Q\times Q}$. Whenever $\mathbf B_u$ and $\mathbf B_v$ are nonsingular, any two nodes' centralized optimal filter matrices satisfy an exact linear basis relation:
+
+$$\mathbf W_v^\star = \mathbf R_{xx}^{-1}\mathbf A\mathbf B_v = \big(\mathbf R_{xx}^{-1}\mathbf A\mathbf B_u\big)\big(\mathbf B_u^{-1}\mathbf B_v\big) = \mathbf W_u^\star\,\mathbf M_{uv}.$$
+
+Partitioning by node blocks proves that node $u$'s optimal remote block at peer $v$ satisfies $\mathbf W_{u,v}^\star=\mathbf W_{vv}^\star\mathbf M_{vu}$. Thus peer $v$ need only broadcast $Q$ streams formed by its own local optimal block $\mathbf W_{vv}^\star$ to span the exact spatial subspace required by every other node. When ranking nodes, always compare **normalized error $\operatorname{NMSE}_u$** rather than absolute $J_u$; otherwise a closer mic with twice the reference amplitude looks $4\times$ worse because $J_u^\star\propto |c_u|^2$ (see [E13-01](#e13-01)).
 
 <a name="sec-13-5"></a>
 
 ### 13.5 Compressed Covariances and Effective Global Weights
 
-Under wireless constraints, each remote node $v$ compresses its $M_v$ local mics via $\mathbf F_v\in\mathbb{C}^{M_v\times Q}$ into $Q$ broadcast streams $\vec z_v=\mathbf F_v^H\vec x_v$. Node $u$ stacks its $M_u$ local mics and the $(U-1)Q$ incoming streams into a local vector $\tilde{\vec x}_u$ of dimension $L_u = M_u + (U-1)Q$. This mapping writes compactly through a block-sparse projection matrix $\mathbf T_u\in\mathbb{C}^{M\times L_u}$ (holding $\mathbf I_{M_u}$ on node $u$'s block and $\mathbf F_v$ on each peer block):
+Under wireless constraints, each remote node $v$ compresses its $M_v$ local mics via $\mathbf F_v\in\mathbb{C}^{M_v\times Q}$ into $Q$ broadcast streams $\vec z_v=\mathbf F_v^H\vec x_v$. Node $u$ stacks its $M_u$ local mics and the $(U-1)Q$ incoming streams into a local vector $\tilde{\vec x}_u$ of dimension $L_u = M_u + (U-1)Q$. This mapping writes compactly through a block-sparse projection matrix $\mathbf T_u\in\mathbb{C}^{M\times L_u}$:
 
 $$\begin{gathered}
 \tilde{\vec x}_u=[\vec x_u^\top,\vec z_{-u}^\top]^\top,\qquad
@@ -145,6 +179,20 @@ L_u=M_u+(U-1)Q,\\
 \tilde{\vec x}_u=\mathbf T_u^H\vec x,\qquad
 \mathbf T_u\in\mathbb{C}^{M\times L_u}.
 \end{gathered}\tag{13-7}$$
+
+For $U=3$ nodes observed at Node 1, the block-sparse compressor $\mathbf T_1$ passes Node 1's raw channels via $\mathbf I_{M_1}$ while compressing peers via $\mathbf F_2$ and $\mathbf F_3$:
+
+```text
+Global M-dim x         Block-sparse T_1 (M x L_1)             Local L_1-dim
++---------+           +---------+---------+---------+         +-----------+
+|  x_1    | M_1       | I_{M_1} |    0    |    0    |         | x_1 (raw) |
++---------+           +---------+---------+---------+         +-----------+
+|  x_2    | M_2  -->  |    0    |   F_2   |    0    |  T_1^H  | z_2 (Q)   |
++---------+           +---------+---------+---------+   -->   +-----------+
+|  x_3    | M_3       |    0    |    0    |   F_3   |         | z_3 (Q)   |
++---------+           +---------+---------+---------+         +-----------+
+                        M_1 cols   Q cols    Q cols            L_1=M_1+2Q
+```
 
 ![Figure 167: Three-node DANSE local compression broadcast topology, effective global weights, and wireless bandwidth savings](../figures_en/fig167_danse_compression_broadcast.png)
 
@@ -175,7 +223,15 @@ Watch the conjugation order in code: applying local gain $g_{uv}$ to broadcast $
 
 ### 13.6 The DANSE Lossless Compression Theorem
 
-How much MSE does compressing $M$ channels down to $L_u<M$ cost? Define the weight error $\vec e = \mathbf T_u\vec h - \vec w_u^\star$. Substituting into Eq. (13-3) and applying the centralized normal equation $\mathbf R_{xx}\vec w_u^\star=\vec r_{xd_u}$ cancels all linear cross-terms, leaving an exact orthogonal decomposition of excess MSE:
+How much MSE does compressing $M$ channels down to $L_u<M$ cost? Define the weight error $\vec e = \mathbf T_u\vec h - \vec w_u^\star$, substitute $\vec w = \vec w_u^\star + \vec e$ into Eq. (13-3), and expand:
+
+$$\begin{aligned}
+J_u(\vec w_u^\star+\vec e)-J_u(\vec w_u^\star)
+&=\vec e^H\mathbf R_{xx}\vec e
+ +2\operatorname{Re}\!\big(\vec e^H(\mathbf R_{xx}\vec w_u^\star-\vec r_{xd_u})\big).
+\end{aligned}$$
+
+Because the centralized normal equation $\mathbf R_{xx}\vec w_u^\star=\vec r_{xd_u}$ annihilates the linear cross-term, excess MSE admits an exact orthogonal decomposition:
 
 $$\begin{aligned}
 J_u(\vec w_u^\star+\vec e)-J_u(\vec w_u^\star)
@@ -186,7 +242,7 @@ When $\mathbf R_{xx}\succ 0$, excess MSE vanishes if and only if $\vec e=\vec 0$
 
 $$\vec w_u^\star\in\operatorname{range}(\mathbf T_u).\tag{13-11}$$
 
-**Geometric takeaway**: Linear compression confines feasible filters to the subspace $\operatorname{range}(\mathbf T_u)$. Whenever every remote slice of the centralized optimum $\vec w_u^\star$ lies inside the column space of that peer's broadcast matrix $\mathbf F_v$, compression incurs **zero LMMSE penalty**. Once $\vec w_u^\star$ leaves that subspace, even an exact local solve pays a hard penalty $\vec e^H\mathbf R_{xx}\vec e > 0$. Note that "lossless" applies strictly to this LMMSE target estimate—one scalar broadcast never lets a receiver reconstruct all raw remote waveforms.
+**Geometric takeaway and failure boundary**: Linear compression confines feasible filters to $\operatorname{range}(\mathbf T_u)$. Whenever every remote slice of $\vec w_u^\star$ lies inside the column space of that peer's broadcast matrix $\mathbf F_v$, compression incurs **zero LMMSE penalty**. Once simultaneous active talkers exceed broadcast rank ($S>Q$) or $\vec w_u^\star$ leaves that subspace, even an exact local solve pays $\vec e^H\mathbf R_{xx}\vec e > 0$. "Lossless" applies strictly to this LMMSE target estimate—one scalar broadcast never reconstructs all raw remote waveforms.
 
 <a name="sec-13-7"></a>
 
@@ -230,7 +286,7 @@ Figure 168 draws two bright lines. In Panel (a), under white noise, $Q=1$ (green
 
 <a name="sec-13-9"></a>
 
-### 13.9 Sequential DANSE: Minimal Worked Example and 12-Line Core Micro-Code
+### 13.9 Sequential DANSE: Minimal Worked Example and Blind Soft-VAD Pseudocode
 
 How does Node 2 discover $[11,-24]^\top$ without ever seeing the global noise covariance? **Sequential DANSE** ([Bertrand and Moonen 2010](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)) passes an update token round-robin across nodes. Partition node $u$'s local weights into local block $\vec f_u\in\mathbb{C}^{M_u\times 1}$ and peer-receiving block $\vec g_u\in\mathbb{C}^{(U-1)\times 1}$, keeping the outbound broadcast $z_u$ strictly separate from the enhanced output $\hat d_u$:
 
@@ -239,7 +295,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 \hat d_u&=\vec f_u^H\vec x_u+\vec g_u^H\vec z_{-u}.
 \end{aligned}\tag{13-12}$$
 
-**Why never broadcast the full enhanced output $\hat d_u$?** Re-transmitting $\hat d_u$ feeds neighbors' own signals back into the network, creating an acoustic feedback loop like two speakerphones placed side by side. Broadcasting only the pure local projection $z_u=\vec f_u^H\vec x_u$ preserves an acyclic subspace structure.
+**Why avoid broadcasting the full enhanced output $\hat d_u$?** Re-transmitting $\hat d_u$ feeds neighbors' own signals back into the network, creating an acoustic feedback loop like two speakerphones placed side by side. Broadcasting only the pure local projection $z_u=\vec f_u^H\vec x_u$ preserves an acyclic subspace structure.
 
 #### Worked Example (30-Second 2-Node, 4-Mic Sequential DANSE Trace)
 
@@ -254,23 +310,51 @@ Return to §13.7's white-noise 2-node, 4-mic system ($\vec a=[1,\,0.5,\,2,\,-0.5
 
 Watch Step 2 carefully to avoid a classic real-time bug: **between Node 2 switching its broadcast and Node 1 refreshing $g_1$, Node 1's live NMSE rebounds temporarily from $0.16$ to $0.22$**. Step 3 updates $g_1$ to $0.50$, locking both nodes onto the centralized optimum $2/13\approx 0.15$.
 
-**12-Line Core NumPy Micro-Code (DANSE Compressed Broadcast on Correlated Noise).** Run sequential token passing on §13.8's correlated-noise system and watch both nodes learn the optimal noise-probe blend autonomously (MSE drops $0.1538 \to 0.1251 \to 0.1159 = 8/69$):
+##### Zero-Oracle Blind Soft-VAD Covariance Recursion and Low-Rank GEVD-DANSE Pseudocode
+
+A real wireless node never observes an oracle global matrix $\mathbf R_{xx}$ or steering vector $\vec a$. Each node sees only its local STFT frames `X_local_frames`, peer broadcasts `Z_neigh_frames`, and a blind speech-presence posterior `vad_prob` $p[\ell]\in[0,1]$. The pure-NumPy routine below implements the genuine blind local update using convex soft-VAD recursion (preventing noise-covariance decay during active speech) and Cholesky-whitened GEVD (eliminating indefinite subtraction crashes):
 
 ```python
 import numpy as np
 
-a = np.array([1.0, 0.5, 2.0, -0.5])                                # Global transfer vector (2 nodes x 2 mics)
-R_nn = np.array([[1,0,.2,.8], [0,1,0,0], [.2,0,1,0], [.8,0,0,1]])  # Cross-node correlated noise covariance
-R_xx = np.outer(a, a) + R_nn                                       # Global observation covariance
-f = [np.array([1.0, 0.5]), np.array([2.0, -0.5])]                  # Initial broadcasts: local matched beams
-for step in range(8):
-    u, v = step % 2, 1 - (step % 2)                                # Round-robin token: Node 1 <-> Node 2
-    T = np.zeros((4, 3)); T[2*u:2*u+2, :2] = np.eye(2); T[2*v:2*v+2, 2] = f[v]
-    h = np.linalg.solve(T.T @ R_xx @ T, T.T @ a)                   # Local 3x3 Wiener solve, Eq. (13-8)
-    f[u] = h[:2]                                                   # Update local outbound compressor
-    w_eff = T @ h                                                  # Map to global weight, Eq. (13-9)
-    mse = 1.0 - 2.0 * (w_eff @ a) + w_eff @ R_xx @ w_eff           # Check Eq. (13-3): hits 0.1159 (=8/69)
+def danse_node_step_blind(
+    X_local_frames, Z_neigh_frames, vad_prob, F_u_prev,
+    lam_x=0.95, lam_n=0.98, R_tilde_xx=None, R_tilde_nn=None, eps_dl=1e-4,
+):
+    """Per-bin blind soft-VAD GEVD-DANSE step at node u (zero Oracle Rs/Rn)."""
+    X_tilde = np.vstack([X_local_frames, Z_neigh_frames])      # [L_u, T_blk]
+    L_u, T_blk = X_tilde.shape
+    M_u, Q = X_local_frames.shape[0], F_u_prev.shape[1]
+    if R_tilde_xx is None:
+        R_tilde_xx = eps_dl * np.eye(L_u, dtype=np.complex128)
+        R_tilde_nn = eps_dl * np.eye(L_u, dtype=np.complex128)
+    # 1. Convex soft-VAD recursion for local total and noise covariances
+    for t in range(T_blk):
+        xt = X_tilde[:, t:t + 1]
+        outer = xt @ xt.conj().T
+        p = float(vad_prob[t])
+        alpha_x = (1.0 - lam_x) * p
+        alpha_n = (1.0 - lam_n) * (1.0 - p)
+        R_tilde_xx = (1.0 - alpha_x) * R_tilde_xx + alpha_x * outer
+        R_tilde_nn = (1.0 - alpha_n) * R_tilde_nn + alpha_n * outer
+    # 2. Cholesky whitening and rank-Q generalized eigen-reconstruction
+    tr_scale = max(float(np.trace(R_tilde_nn).real) / L_u, 1e-12)
+    R_nn_reg = R_tilde_nn + eps_dl * tr_scale * np.eye(L_u)
+    L_chol = np.linalg.cholesky(R_nn_reg)
+    L_inv = np.linalg.inv(L_chol)
+    M_white = L_inv @ R_tilde_xx @ L_inv.conj().T
+    eigvals, eigvecs = np.linalg.eigh(0.5 * (M_white + M_white.conj().T))
+    idx = np.argsort(eigvals)[::-1][:Q]
+    lam_q = np.maximum(eigvals[idx], 1.0 + 1e-6)
+    U_q = eigvecs[:, idx]
+    Q_mat = L_chol @ U_q
+    W_tilde = (L_inv.conj().T @ U_q) @ np.diag(1.0 - 1.0 / lam_q) @ Q_mat[:Q, :].conj().T
+    F_u_new = W_tilde[:M_u, :]                                 # Broadcast local block only
+    d_hat_u = W_tilde.conj().T @ X_tilde
+    return d_hat_u, F_u_new, R_tilde_xx, R_tilde_nn
 ```
+
+Paired with front-end blind DWACD synchronization, this routine forms the exact backbone behind Clinic G10's real three-phone LibriWASN trial in §13.1. Under exact controlled covariances, eight sequential rounds on §13.8's correlated-noise system still converge monotonically from MSE $0.1538 \to 0.1251 \to 0.1159 = 8/69$ (see the [distributed core](../codes/chapters/ch13/core/distributed.py)).
 
 ![Figure 65: Error decomposition across centralized, local, and compressed broadcast directions](../figures_en/fig65_distributed_compression.png)
 
@@ -290,7 +374,7 @@ $$\begin{aligned}
 &=(1-\alpha_i)\vec f_u^i+\alpha_i\vec f_{u,\mathrm{new}}.
 \end{aligned}\tag{13-13}$$
 
-3. **Provably convergent basis-aligned $rS$-DANSE$^+$ `[★★ Advanced]`**: If an old broadcast happens to have opposite sign to the new solution ($-s$ vs. $+s$), naive half-step averaging cancels it to zero! [Bertrand and Moonen (2010, Part II)](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf) first solve a broadcast-only auxiliary equation $\hat{\mathbf G}_u^{i+1}=\mathbf R_{zz,i}^{-1}\mathbf R_{zd_u,i}$ to extract self-alignment block $\mathbf G_{uu}^{i+1}$, rotating and scaling the old broadcast into the new coordinate basis before blending:
+3. **Provably convergent basis-aligned $rS$-DANSE$^+$ `[★★ Advanced]`**: If an old broadcast happens to have opposite sign to the new solution ($-s$ vs. $+s$), naive half-step averaging cancels it to zero. [Bertrand and Moonen (2010, Part II)](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf) first solve a broadcast-only auxiliary equation $\hat{\mathbf G}_u^{i+1}=\mathbf R_{zz,i}^{-1}\mathbf R_{zd_u,i}$ to extract self-alignment block $\mathbf G_{uu}^{i+1}$, rotating and scaling the old broadcast into the new coordinate basis before blending:
 
 $$\begin{aligned}
 \mathbf F_u^{i+1}
@@ -306,7 +390,14 @@ $$\begin{gathered}
 \sum_{i=0}^{\infty}\alpha_i=\infty.
 \end{gathered}\tag{13-15}$$
 
-Figure 169 compares all four update protocols. Sequential round-robin (blue solid) descends monotonically, while unrelaxed simultaneous updates (red dashed) blow up under strong coupling. Basis-aligned $rS$-DANSE$^+$ (green dash-dot) and asynchronous $rA$-DANSE$^+$ (orange dotted) both converge smoothly. Remember: **asynchronous parameter updates ($rA$-DANSE$^+$) still require sample-synchronous audio clocks**. Starving any node so its effective step sum becomes finite also stalls convergence.
+##### Scalar Sign-Flip Hand Anchor and $rS$-DANSE$^+$ Alignment Mechanics
+
+Consider a minimal $U=2, Q=1$ sign flip: Node 1 broadcasts $z_1^i = +w_1 x_1$ on round $i$, and the next solve flips sign to $\hat w_1^{i+1} = -w_1$ (spanning the exact same 1D subspace). Naive half-step blending via Eq. (13-13) yields $0.5 w_1 + 0.5(-w_1) = 0$, **annihilating the broadcast completely**. In $rS$-DANSE$^+$, the auxiliary solve detects $G_{11}^{i+1}=-1$:
+
+- Aligning the old basis to the new frame via Eq. (13-14) gives $0.5(w_1\cdot(-1)) + 0.5(-w_1) = -w_1$;
+- Equivalently, right-multiplying the new iterate by $(G_{11}^{i+1})^{-1}$ gives $0.5 w_1 + 0.5((-w_1)/(-1)) = +w_1$.
+
+Both forms eliminate sign cancellation completely. Figure 169 compares all four update protocols. Sequential round-robin (blue solid) descends monotonically, while unrelaxed simultaneous updates (red dashed) blow up under strong coupling. Basis-aligned $rS$-DANSE$^+$ (green dash-dot) and asynchronous $rA$-DANSE$^+$ (orange dotted) both converge smoothly. Remember: **asynchronous parameter updates ($rA$-DANSE$^+$) still require sample-synchronous audio clocks**. Starving any node so its effective step sum becomes finite also stalls convergence.
 
 ![Figure 169: Excess MSE convergence trajectories and stability conditions across four DANSE update protocols](../figures_en/fig169_danse_update_convergence.png)
 
@@ -316,9 +407,11 @@ Figure 169 compares all four update protocols. Sequential round-robin (blue soli
 
 #### In-Network Tree Summation and Transmitter Coordinate Normalization (TI-DANSE)
 
-In a full mesh, node $u$'s local dimension $L_u=M_u+(U-1)Q$ grows linearly with node count $U$, pushing per-node solver cost to $O(U^3)$. Over an acyclic **spanning tree**, **TI-DANSE** ([Szurley et al. 2017](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)) accumulates partial sums $\sum_v\vec z_v$ up from leaves to root and broadcasts totals back down—needing only $2(U-1)$ directed messages per frame (see [E13-16](#e13-16)). Every peer contribution collapses into one $Q$-dimensional sum $\vec z_{-u,\mathrm{sum}}=\sum_{v\ne u}\vec z_v$, locking every node's local dimension permanently at **$M_u + Q$**.
+In a full mesh, node $u$'s local dimension $L_u=M_u+(U-1)Q$ grows linearly with node count $U$, pushing per-node solver cost to $O(U^3)$ and unicast link traffic to $O(U^2)$. Over an acyclic spanning tree $\mathcal T=(\mathcal V,\mathcal E)$, **TI-DANSE** ([Szurley et al. 2017](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)) passes **excluding-recipient partial sums** along each directed edge $(v\to u)$ to prevent acoustic feedback loops:
 
-Each node, however, holds its own receiving scale $\mathbf G_u\in\mathbb{C}^{Q\times Q}$. How can peers add signals on a tree without mixing currencies? Each transmitter converts its local filter into a shared "common currency" by right-multiplying by $\mathbf G_u^{-1}$ to form the normalized transmit matrix $\mathbf P_u=\mathbf F_u\mathbf G_u^{-1}$:
+$$\vec\eta_{v\to u} = \vec z_v + \sum_{w\in\mathcal N_v\setminus\{u\}}\vec\eta_{w\to v}, \qquad \vec z_{-u,\mathrm{sum}} = \sum_{v\in\mathcal N_u}\vec\eta_{v\to u} = \sum_{v\neq u}\vec z_v.$$
+
+This requires only $2(U-1)$ directed messages per frame (see [E13-16](#e13-16)) and locks every node's local dimension permanently at **$M_u + Q$**. To add signals on a tree without mixing scales, each transmitter converts its local filter into a shared global coordinate frame via $\mathbf P_u=\mathbf F_u\mathbf G_u^{-1}$ (adding diagonal loading $\mathbf P_u = \mathbf F_u(\mathbf G_u + \varepsilon_{\mathrm{dl}}\mathbf I_Q)^{-1}$ in code to prevent blow-up when $\|\mathbf G_u\|\to 0$):
 
 $$\begin{aligned}
 \hat{\vec d}_u
@@ -332,14 +425,30 @@ $$\begin{aligned}
 \mathbf P_u=\mathbf F_u\mathbf G_u^{-1}.
 \end{aligned}\tag{13-16}$$
 
+##### TI-DANSE$^+$ (IEEE TSIPN 2026): Zero-Traffic Multi-Branch Acceleration and Basis Switching
+
+Classic TI-DANSE collapses all incoming edges into one sum $\vec z_{-u,\mathrm{sum}}$, forcing all $U-1$ peers to share a single matrix gain $\mathbf G_u$ and slowing convergence. Didier et al. ([IEEE TSIPN 2026](https://doi.org/10.1109/TSIPN.2026.3674663); [arXiv:2506.02797](https://arxiv.org/html/2506.02797v2)) noticed that **node $u$ already receives $|\mathcal N_u|$ separate branch partial sums $\{\vec\eta_{v\to u}\}_{v\in\mathcal N_u}$ over its physical links**; adding them before solving throws away $|\mathcal N_u|-1$ free degrees of freedom.
+
+**TI-DANSE$^+$ delivers two upgrades at zero extra tree-edge audio bitrate**:
+
+1. **Retain all incoming neighbor branches**: The updating node stacks its local mics with all $|\mathcal N_u|$ branch streams into dimension $M_u + |\mathcal N_u|Q$:
+
+$$\tilde{\vec x}_u^+ = \big[\vec x_u^\top,\;\vec\eta_{v_1\to u}^\top,\;\dots,\;\vec\eta_{v_{|\mathcal N_u|}\to u}^\top\big]^\top, \qquad \mathbf H_u^+ = \big[\mathbf W_{uu}^\top,\;\mathbf G_{u,v_1}^\top,\;\dots,\;\mathbf G_{u,v_{|\mathcal N_u|}}^\top\big]^\top.$$
+
+After solving the local normal equation, node $u$ sends only tiny $Q\times Q$ alignment matrices $\mathbf G_{u,v_j}$ down each branch (peers right-multiply $\mathbf P_k\leftarrow \mathbf P_k\mathbf G_{u,v_j}$) and sets $\mathbf P_u\leftarrow \mathbf W_{uu}$.
+
+2. **Smooth covariance basis switching without cold reset**: When branch $v_j$ updates by $\mathbf G_{u,v_j}$, its incoming stream becomes $\vec\eta'_{v_j\to u}=\mathbf G_{u,v_j}^H\vec\eta_{v_j\to u}$. Rather than discarding historical frames, node $u$ transforms its stored covariance via $\mathbf C_{\mathrm{coord}}=\operatorname{blkdiag}(\mathbf I_{M_u},\mathbf G_{u,v_1},\dots)$ as $\tilde{\mathbf R}_{xx,u}^{\mathrm{new}}=\mathbf C_{\mathrm{coord}}^H\tilde{\mathbf R}_{xx,u}^{\mathrm{old}}\mathbf C_{\mathrm{coord}}$ (matching §13.13 Eq. (13-20)), closing most of the convergence gap toward full-mesh DANSE.
+
+**Tree failure boundaries**: A long chain of diameter $D_{\mathcal T}=U-1$ adds one hop of buffering per link ($5$ hops at $16\,\mathrm{ms}$ hop adds $80\,\mathrm{ms}$ end-to-end latency), and link drops require spanning-tree reconstruction with isolated branch statistics.
+
 Figure 170 compares link load, hop latency, and local solver dimension across three WASN topologies.
 
 ![Figure 170: Link count, hop latency, and local solver dimension across full-mesh, star, and tree TI-DANSE topologies](../figures_en/fig170_wasn_topology_comm_latency.png)
 
 Figure 170 makes topology trade-offs immediate:
-- **Panel (a) Full mesh**: Delivers 1-hop latency, yet link count scales as $O(U^2)$ and local dimension grows as $M_u+(U-1)Q$.
+- **Panel (a) Full mesh**: Delivers 1-hop latency, yet unicast links scale as $O(U^2)$ and local dimension grows as $M_u+(U-1)Q$.
 - **Panel (b) Star hub**: Trims links to $U-1$ at 2 hops, yet concentrates all $(U-1)$ forwarding streams at one bottleneck hub.
-- **Panel (c) Tree TI-DANSE**: Combines solid upward sums $\sum z_v$ and dashed downward broadcasts in $2(U-1)$ messages. Local dimension stays fixed at $M_u+Q$ via Eq. (13-16)'s $\mathbf P_u=\mathbf F_u\mathbf G_u^{-1}$.
+- **Panel (c) Tree TI-DANSE / TI-DANSE$^+$**: Uses $2(U-1)$ directed tree messages while holding local dimension at $M_u+Q$ (TI-DANSE) or $M_u+|\mathcal N_u|Q$ (TI-DANSE$^+$).
 
 #### Multi-Target Rank Floor: $S$ Independent Sources Require $Q\ge S$ Streams
 
@@ -372,7 +481,7 @@ $$\begin{aligned}
   \mathbf V_S^H\mathbf R_{nn}^{-1/2}.
 \end{aligned}\tag{13-18}$$
 
-Read Eq. (13-18) from right to left: whiten the input, project onto the $S$-dimensional target subspace, apply per-mode Wiener shrinkage $1-1/\lambda_j$, and unwhiten back to microphone coordinates (column $r_u$ gives node $u$'s filter). Implementations typically replace the matrix square root with Cholesky whitening $\mathbf R_{nn}=\mathbf L\mathbf L^H$, which shares identical generalized eigenvalues (see [Math Toolbox Card M-06](../deep-dives_en/math-toolbox.md#card-m06)). On the $2\times 2$ correlated-noise benchmark ($\vec a=[1,2]^\top$, $\phi_s=1$; see [E13-17](#e13-17)):
+Read Eq. (13-18) from right to left: whiten the input, project onto the $S$-dimensional target subspace, apply per-mode Wiener shrinkage $1-1/\lambda_j$, and unwhiten back to microphone coordinates (column $r_u$ gives node $u$'s filter). Implementations typically replace the matrix square root with Cholesky whitening $\mathbf R_{nn}=\mathbf L\mathbf L^H$, which shares identical generalized eigenvalues (see [Math Toolbox Card M-06](../deep-dives_en/math-toolbox.md#card-m06)). Applying Eq. (13-18) directly to node $u$'s compressed covariance pair $(\hat{\tilde{\mathbf R}}_{xx,u},\hat{\tilde{\mathbf R}}_{nn,u})$ yields the **GEVD-DANSE** step coded in §13.9. On the $2\times 2$ correlated-noise benchmark ($\vec a=[1,2]^\top$, $\phi_s=1$; see [E13-17](#e13-17)):
 
 $$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix},\tag{13-19}$$
 
@@ -383,10 +492,12 @@ Cholesky whitening gives $\lambda_1=5$ and $\lambda_2=1$, matching direct MWF wi
 | Extension | Core Modification | Best Fit and Operating Limit |
 |---|---|---|
 | **GEVD-DANSE** (Hassani et al. 2016) | Applies Eq. (13-18) low-rank reconstruction inside each local subspace | Robust under short windows and heavy noise; under-selecting rank $S$ clips speech |
-| **SRO-Aware DANSE** (Didier et al. 2023) | Embeds blind SRO tracking, whole-sample slips, and per-bin phase correction | Essential for unlocked wireless networks; needs gating on drops and jumps |
-| **TI-GEVD-DANSE / TI-DANSE$^+$** (Didier et al. 2024–2026) | Adds shared tree GEVD scaling, or root partial-sum fusion with versioned stats | Faster multi-hop convergence; topology changes must isolate old and new stats |
+| **SRO-Aware DANSE** (Didier et al. 2023; [arXiv:2211.02489](https://arxiv.org/html/2211.02489v2)) | Embeds blind SRO tracking, whole-sample slips, and per-bin phase correction | Essential for unlocked wireless networks; needs gating on drops and jumps |
+| **Distributed WPE** (Yang et al. 2023; [arXiv:2312.03034](https://arxiv.org/abs/2312.03034)) | Extends multichannel linear-prediction dereverberation to low-rate WASNs | Placed ahead of distributed beamformers in reverberant halls |
+| **TI-GEVD-DANSE** (EUSIPCO 2024; [arXiv:2407.14172](https://arxiv.org/abs/2407.14172)) | Performs shared-coordinate low-rank GEVD over spanning trees | Multi-hop noisy networks; requires consistent cross-edge scaling |
+| **TI-DANSE$^+$ / TI-dMWF** (Didier et al. 2025–2026; [arXiv:2506.02797](https://arxiv.org/html/2506.02797v2) / [arXiv:2607.05561](https://arxiv.org/abs/2607.05561)) | Retains all branch partial sums with smooth basis updates, or two-pass non-iterative tree solve | Fast multi-hop convergence; topology changes must isolate old and new stats |
 
-> **Frontier Pointer**: Emerging preprint extensions such as non-iterative two-pass tree solvers under global/strictly-local source splits (e.g., TI-dMWF, `TI-DANSE+`, and `F-DASF`) are tracked and audited quarterly in the [Living Ecosystem Yearbook (WASN Frontiers)](../ecosystem/frontiers_EN.md#sec-wasn-frontiers) rather than expanded inside the stable textbook core.
+> **Frontier Pointer**: Emerging preprint extensions such as non-iterative two-pass tree solvers under global/strictly-local source splits are tracked and audited quarterly in the [Living Ecosystem Yearbook (WASN Frontiers)](../ecosystem/frontiers_EN.md#sec-wasn-frontiers).
 
 Beyond unconstrained MWF, KU Leuven's **DASF framework** (see §13.14 Eq. (13-21) and [E13-20](#e13-20)) extends compressed signal broadcasting to LCMV, PCA, and CCA. Always separate this **signal-broadcast paradigm** (DANSE/DASF for waveform enhancement) from **parameter-diffusion schemes** (such as Diffusion LMS, which share scalar weights or DOAs without forming cross-node acoustic inner products).
 
@@ -438,6 +549,40 @@ $$\begin{aligned}
 \text{s.t.}\;(\mathbf T_u^H\mathbf C_{\mathrm c})^H\vec h_u=\vec g_{\mathrm c}.
 \end{aligned}\tag{13-21}$$
 
+The table below maps six canonical array algorithms onto this single DASF parent problem:
+
+| Target Algorithm | Global Observation $\vec x$ | Deterministic Block $\mathbf B$ | Objective $\varphi$ | Constraint $\eta_j$ |
+|---|---|---|---|---|
+| **MWF / DANSE** | Noisy array $\vec x$ | Target reference selector | $\mathbb{E}[\|\vec d-\mathbf W^H\vec x\|_2^2]$ | None |
+| **MVDR** | Noise $\vec v$ | Steering vector $\vec a\in\mathbb{C}^{M\times 1}$ | $\vec w^H\mathbf R_{vv}\vec w$ | $\vec w^H\vec a=1$ |
+| **LCMV** | Interference + noise $\vec v$ | Constraint matrix $\mathbf C_{\mathrm c}=[\vec a,\vec b_1,\dots]$ | $\vec w^H\mathbf R_{nn}\vec w$ | $\vec w^H\mathbf C_{\mathrm c}=\vec g_{\mathrm c}^H$ |
+| **GEVD / Max-SNR** | Mixture $\vec x$ and noise $\vec v$ | None | $-\operatorname{tr}((\mathbf W^H\mathbf R_{vv}\mathbf W)^{-1}(\mathbf W^H\mathbf R_{xx}\mathbf W))$ | $\mathbf W^H\mathbf R_{vv}\mathbf W=\mathbf I_R$ |
+| **Distributed PCA** | Zero-mean $\vec x$ | None | $-\operatorname{tr}(\mathbf W^H\mathbf R_{xx}\mathbf W)$ | $\mathbf W^H\mathbf W=\mathbf I_R$ |
+| **Distributed CCA** | Stacked views $[\vec x^\top,\vec y^\top]^\top$ | View partition indicator | $-\operatorname{Re}\operatorname{tr}(\mathbf W_1^H\mathbf R_{xy}\mathbf W_2)$ | $\mathbf W_1^H\mathbf R_{xx}\mathbf W_1=\mathbf W_2^H\mathbf R_{yy}\mathbf W_2=\mathbf I_R$ |
+
+##### Dynamic Root-Tree Cycle, F-DASF (2025) Interleaving, and Architecture Flow
+
+Over any connected graph, DASF rotates a four-step cycle: (1) pick an updating root $q$ and form a spanning tree directed toward $q$; (2) every non-root node compresses both audio $\hat{\vec x}_k^i=(\mathbf W_k^i)^H\vec x_k$ and constraint blocks $\hat{\mathbf B}_k^i=(\mathbf W_k^i)^H\mathbf B_k$ with the exact same matrix, summing upward to $q$; (3) root $q$ runs any off-the-shelf centralized solver on the isomorphic $\tilde M_q=M_q+|\mathcal N_q|R$ subproblem; (4) root $q$ returns tiny $R\times R$ updates $\mathbf G_{q,n}^{i+1}$ so branches update $\mathbf W_k^{i+1}=\mathbf W_k^i\mathbf G_{q,n}^{i+1}$.
+
+For fractional objectives such as Max-SNR $\min_{\mathbf W} f(\mathbf W^H\vec x)/g(\mathbf W^H\vec x)$, **F-DASF** (Musluoglu and Bertrand, [IEEE TSIPN 2025](https://doi.org/10.1109/TSIPN.2025.3546462); [arXiv:2309.06278](https://arxiv.org/abs/2309.06278)) interleaves **Dinkelbach iterations** directly into the outer DASF loop. Computing the scalar ratio $\lambda^{(i)}=f/g$ at the start of each round reduces the root solve to the denominator-free problem $\min_{\mathbf H_q}[f(\mathbf H_q^H\tilde{\vec x}_q^i)-\lambda^{(i)}g(\mathbf H_q^H\tilde{\vec x}_q^i)]$, cutting edge computation sharply.
+
+The diagram below unifies the classical linear distributed family from local compression to dynamic tree fusion:
+
+```text
+Node u local M_u mics x_u -> Linear compress F_u^H (M_u->Q, -83%~87.5%)
+                                   |
+       +---------------------------+---------------------------+
+       v                           v                           v
+[Full-Mesh DANSE]          [Tree Sums eta_{v->u}]       [Sync x_k & B_k]
+rS-DANSE+: G_uu^-1         TI-DANSE+: keeps |N_u|       DASF / F-DASF:
+aligns flipped bases       branches (0 extra bits)      Dinkelbach root
+       |                           |                           |
+       +-------------> Return QxQ matrices G_{u,vj} <----------+
+                                   |
+                                   v
+               Block-diagonal covariance transform (no reset)
+```
+
 Constrained DASF obeys a hard **degrees-of-freedom rule**: local dimension must strictly exceed constraint count ($L_u > P$). If $L_u = P$, the square constraint locks $\vec h_u$ rigidly and stalls iteration 1. Unlocking requires increasing broadcast streams $R$ and padding an orthonormal Gram–Schmidt column pool (verified in [E13-20](#e13-20)).
 
 #### 3. Bitrate, RAM, and Global Relative Residual Budgets
@@ -459,13 +604,13 @@ Aligning cumulative node solves on the 4-mic correlated-noise benchmark, Figure 
 
 <a name="sec-13-15"></a>
 
-### 13.15 Blind Wireless SRO Estimation (DWACD), Packet-Drop Fallback, and Physical Layers
+### 13.15 Blind Wireless SRO Estimation (DWACD), Packet-Drop Fallback, and Physical Layers (with Heterogeneous Neural Cooperation)
 
 Crystal drift $\rho_{\mathrm{sro}}=(f_d-f_s)/f_s$ and asynchronous SRC basics are covered in [Chapter 10, §10.2](10_engineering-practice.md#sec-10-2) (at $2.4\,\mathrm{kHz}$, a $100\,\mathrm{ppm}$ offset hits a $180^\circ$ null in $t_{\mathrm{null}}=1/(2f\rho_{\mathrm{sro}})\approx 2.08\,\mathrm{s}$; see [E13-19](#e13-19)). Consumer wireless gear lacks AES67/PTPv2 hardware clock lock, so nodes must run **blind reference-free SRO estimation and closed-loop compensation** directly from noisy audio.
 
 #### 1. Blind SRO Estimation Core: Cross-Frame Coherence Drift (DWACD)
 
-When a remote crystal runs fast ($\rho_{\mathrm{sro}}>0$), like a fast watch, it samples at earlier physical times $(1-\rho_{\mathrm{sro}})n/f_s$. Each hop $H$ adds a negative phase lag $-\mathrm{j}2\pi f_k\rho_{\mathrm{sro}} H/f_s$ to the remote spectrum. Under this book's cross-PSD convention $\hat G_{12}[k,\ell]=\hat{\mathbb{E}}[X_1[k,\ell]X_2^*[k,\ell]]$, conjugating flips the sign to positive. Multiplying two cross-PSDs separated by $L$ frames cancels the unknown static propagation delay $\tau_0$, leaving a clean phase ramp proportional to frequency $f_k$:
+When a remote crystal runs fast ($\rho_{\mathrm{sro}}>0$), like a fast watch, it samples at earlier physical times $(1-\rho_{\mathrm{sro}})n/f_s$. Each hop $H$ adds a negative phase lag $-\mathrm{j}2\pi f_k\rho_{\mathrm{sro}} H/f_s$ to the remote spectrum. Under this book's cross-PSD convention $\hat G_{12}[k,\ell]=\hat{\mathbb{E}}[X_1[k,\ell]X_2^*[k,\ell]]$, conjugating flips the sign to positive. Multiplying two cross-PSDs separated by $L$ frames cancels the unknown static propagation delay $\tau_0$ and initial sampling time offset (STO), leaving a clean phase ramp proportional to frequency $f_k$:
 
 $$\begin{aligned}
 \hat G_{12}[k,\ell]
@@ -477,10 +622,75 @@ P_k[\ell]
 \propto\exp\!\left(+\mathrm{j}2\pi f_k\frac{\rho_{\mathrm{sro}} L H}{f_s}\right).
 \end{aligned}\tag{13-23}$$
 
-**DWACD** (Gburrek et al., ICASSP 2022) extracts $\hat\rho_{\mathrm{sro}}$ via coherence-weighted slope fitting or peak search on $P_k[\ell]$ with VAD-gated reference updates. Highly reverberant rooms can also use **DXCP-PhaT** (Chinaev et al. 2021). Two engineering guardrails keep estimation accurate:
+##### Online DWACD Full Steps, Closed-Loop Sync Code, and Resampler Trade-Offs
 
-- **Joint activity gating**: Asymmetric silence across the two windows biases the speech centroid, pushing $+100\,\mathrm{ppm}$ up by $+20\%$ to $+120.1\,\mathrm{ppm}$. Enabling joint VAD gating keeps error within $0.35\,\mathrm{ppm}$ ([E13-21](#e13-21)).
-- **Double-plus WOLA-SRO compensation**: Split cumulative drift $\delta(\ell)=\rho_{\mathrm{sro}}\ell H$ into integer slip $m_\ell=\operatorname{round}(\delta(\ell))$ and fractional part $\Delta_\ell=\delta(\ell)-m_\ell\in[-0.5,0.5]$. Advance the read pointer by **$+m_\ell$** samples, and multiply each bin by **$\exp(+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell)$** (valid when $|\rho_{\mathrm{sro}}|N\ll 1$; switch to sample-level SRC if intra-frame drift grows larger).
+Raw cross-PSDs are dominated by strong $200\text{--}500\,\mathrm{Hz}$ vocal fundamentals ($30\,\mathrm{dB}$ louder than high frequencies), wasting the sharp phase resolution of $1\text{--}6\,\mathrm{kHz}$ bins. **Online DWACD** (Gburrek et al., ICASSP 2022; [arXiv:2110.12820](https://arxiv.org/abs/2110.12820)) resolves this via four steps (reaching $0.005\,\mathrm{ppm}$ precision in controlled wideband tests and $<0.05\text{--}1\,\mathrm{ppm}$ in real reverberant speech):
+
+1. **Complex coherence normalization**: Normalize cross-PSD to unit-disk scale $\Gamma_{12}[k,\ell] = \hat G_{12}[k,\ell] / (\sqrt{\hat\Phi_{11}[k,\ell]\hat\Phi_{22}[k,\ell]} + \varepsilon_{\mathrm{dl}})$ so every frequency bin weights naturally by spatial SNR.
+2. **Joint voice-activity and source-switch gating**: Set $g[\ell]=1$ only when both nodes are active at frames $\ell$ and $\ell-L$ (typically $LH/f_s \approx 2\text{--}4\,\mathrm{s}$) without a talker-location jump, preventing asymmetric silence from biasing $+100\,\mathrm{ppm}$ up to $+120.1\,\mathrm{ppm}$ ([E13-21](#e13-21)).
+3. **Exponential forgetting recursion**: Update $\bar P[k,\ell]=\alpha\bar P[k,\ell-1]+(1-\alpha)\Gamma_{12}[k,\ell]\Gamma_{12}^*[k,\ell-L]$ when $g[\ell]=1$, and freeze $\bar P$ during silence.
+4. **Wrap-free golden-section peak search**: Maximize $\operatorname{Re}\{\sum_{k=k_{\min}}^{k_{\max}}\bar P[k,\ell]\exp(-\mathrm{j}2\pi k\rho L H/N)\}$ via coarse grid scan followed by golden-section refinement, eliminating $2\pi$ unwrapping jumps.
+
+Highly reverberant rooms can also use **DXCP-PhaT** (Chinaev et al. 2021). The diagram and Python class below implement the closed-loop STFT integer-slip plus fractional-phase synchronizer (measuring residual drift on $\Phi_{ji}=\mathbb E[X_{\mathrm{sync}}X_{\mathrm{ref}}^*]$ with integral gain $K_I=0.01$ satisfying $K_I L < 1$ to prevent $L$-frame loop oscillation):
+
+```text
+Async Audio -> Coarse STO (GCC-PHAT) -> Integer Pointer Slip n_int
+                                                |
+   +------- Loop Update rho_hat & tau_acc <-----+
+   |                                            v
+[Golden Peak] <-- [Joint VAD/Switch Gate] <-- Phase Shift e^{+j2pikd/N}
+                                                |
+                                                v
+                                     Synced X_sync -> DANSE / Neural FE
+```
+
+```python
+class ClosedLoopDwacdSync:
+    """Closed-loop Online DWACD + STFT integer-slip and fractional-phase sync."""
+    def __init__(self, N=4096, H=1024, L_lag=32, alpha=0.96, k_min=16, k_max=1536):
+        self.N, self.H, self.L_lag, self.alpha = N, H, L_lag, alpha
+        self.k_min, self.k_max = k_min, k_max
+        self.rho_hat, self.tau_acc = 0.0, 0.0          # Dimensionless SRO and sample drift
+        self.gamma_ring = []
+        n_bins = N // 2 + 1
+        self.P_bar = np.zeros(n_bins, dtype=np.complex128)
+        self.Phi_ii = np.zeros(n_bins); self.Phi_jj = np.zeros(n_bins)
+        self.Phi_ji = np.zeros(n_bins, dtype=np.complex128)
+
+    def sync_and_update(self, x_ref_frame, x_node_buf, read_ptr, is_speech_active):
+        n_int = int(np.round(self.tau_acc))
+        delta = self.tau_acc - n_int                   # Fractional slip in [-0.5, 0.5]
+        x_node_frame = x_node_buf[read_ptr + n_int : read_ptr + n_int + self.N]
+        win = np.hanning(self.N)
+        X_ref = np.fft.rfft(x_ref_frame * win)
+        X_node = np.fft.rfft(x_node_frame * win)
+        k = np.arange(self.N // 2 + 1)
+        X_sync = X_node * np.exp(+1j * 2.0 * np.pi * k * delta / self.N)
+        beta = 0.90
+        self.Phi_ii = beta * self.Phi_ii + (1.0 - beta) * (np.abs(X_ref) ** 2)
+        self.Phi_jj = beta * self.Phi_jj + (1.0 - beta) * (np.abs(X_sync) ** 2)
+        self.Phi_ji = beta * self.Phi_ji + (1.0 - beta) * (X_sync * X_ref.conj())
+        gamma = self.Phi_ji / (np.sqrt(self.Phi_ii * self.Phi_jj) + 1e-12)
+        self.gamma_ring.append(gamma)
+        if len(self.gamma_ring) > self.L_lag:
+            gamma_old = self.gamma_ring.pop(0)
+            if is_speech_active:
+                self.P_bar = self.alpha * self.P_bar + (1.0 - self.alpha) * (gamma * gamma_old.conj())
+                d_rho = golden_section_peak(self.P_bar[self.k_min:self.k_max],
+                                            k[self.k_min:self.k_max], self.N, self.L_lag * self.H)
+                self.rho_hat += 0.01 * d_rho           # K_I * L_lag = 0.32 < 1 for stability
+        self.tau_acc += self.rho_hat * self.H
+        return X_ref, X_sync, self.rho_hat * 1e6
+```
+
+**STFT Phase-Rotation Compensation vs. Time-Domain Farrow / Sinc Resampling**:
+
+| Compensation Method | Mechanism | Compute & Latency | Physical Failure Limit |
+|---|---|---|---|
+| **STFT Integer Slip + Phase Shift** | Advance read pointer by $+m_\ell$; multiply bin $k$ by $\exp(+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell)$ | Minimal compute, zero extra time-domain delay | Requires intra-frame slip $|\rho_{\mathrm{sro}}|N\ll 1$; $500\,\mathrm{ppm}$ with $N=4096$ slips $2.05$ samples per frame, leaking across bins |
+| **Time-Domain Farrow / Windowed Sinc SRC** | Evaluate continuous sample times $(1+\hat\rho_{\mathrm{sro}})n$ via polynomial or sinc kernel | Moderate compute, half-filter group delay | Handles large SRO and long STFT frames; 2-point linear interpolation low-passes high frequencies |
+
+**DWACD failure boundary**: Under heavy reverberation ($T_{60}>0.8\,\mathrm{s}$) with rapid turn-taking ($<1\,\mathrm{s}$), frames $\ell$ and $\ell-L$ often span different talkers. Spatial transfer jumps then corrupt $P_k[\ell]$, requiring shorter $L$ or diarization gating.
 
 <a id="clock-recovery-recordings"></a>
 
@@ -509,7 +719,7 @@ Single-channel VoIP time-scaling buffers (like NetEQ) and neural PLC alter phase
 
 | Physical Transport | Payload and Jitter | Sync and Waveform Cooperation Fit |
 |---|---|---|
-| **BLE LE Audio (LC3/BIS)** | $16\text{--}320\,\mathrm{kbit/s}$, $10\text{--}30\,\mathrm{ms}$ isochronous frames | Ultra-low power for wearables; lossy LC3 alters linear phase, limiting coherent fusion |
+| **BLE LE Audio (LC3/BIS)** | $16\text{--}320\,\mathrm{kbit/s}$, $10\text{--}30\,\mathrm{ms}$ isochronous frames | Ultra-low power for wearables; lossy LC3 alters linear phase, fitting low-bitrate mask/feature fusion better |
 | **Wi-Fi (802.11)** | Tens to hundreds of $\mathrm{Mbit/s}$, $5\text{--}100\,\mathrm{ms}$ random jitter | Strong fit for uncompressed tabletop audio; needs software blind SRO (DWACD) and local fallback |
 | **UWB (802.15.4z)** | Sub-millisecond low-jitter impulse radio | Nanosecond timestamps and centimeter ranging make an ideal sync and geometry side channel |
 | **Wired AES67 / PTPv2** | $1.152\,\mathrm{Mbit/s}$ for $48\,\mathrm{kHz}$ PCM24 | Verify that ADCs truly hardware-lock to the grandmaster rather than just stamping PTP packets |
@@ -531,6 +741,131 @@ P_{\mathrm{ref}}=\sum_{n\in\mathcal I}D[n]^2,\qquad
 > **Companion Code and Synthetic Verification WAVs**: Pure-NumPy solvers live in the [distributed core](../codes/chapters/ch13/core/distributed.py), [DASF and sync module](../codes/chapters/ch13/core/dasf_and_ptp.py), and [distributed audio module](../codes/chapters/ch13/core/distributed_audio.py). Run `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises` to verify all 21 exercises. The complete $16\,\mathrm{kHz}$ deterministic multi-tone suite (all 17 WAVs plus the [audio checksum manifest](../codes/chapters/ch13/distributed_audio/MANIFEST.json) covering clean references, 4-ch observations, compressed fusion, PCM16 transport, SRO compensation, and dropout fallback) is linked below.
 >
 > [Node 1 Reference](../codes/chapters/ch13/distributed_audio/reference_node1.wav) | [Node 2 Reference](../codes/chapters/ch13/distributed_audio/reference_node2.wav) | [4-Ch Array White](../codes/chapters/ch13/distributed_audio/array_white.wav) | [4-Ch Array Correlated](../codes/chapters/ch13/distributed_audio/array_correlated.wav) | [Local White](../codes/chapters/ch13/distributed_audio/local_node1.wav) | [Remote Scalar Broadcast](../codes/chapters/ch13/distributed_audio/remote_scalar_white.wav) | [Central White](../codes/chapters/ch13/distributed_audio/central_white.wav) | [Compressed White](../codes/chapters/ch13/distributed_audio/compressed_white.wav) | [Central Correlated](../codes/chapters/ch13/distributed_audio/central_correlated.wav) | [Adapted Correlated](../codes/chapters/ch13/distributed_audio/compressed_correlated.wav) | [Stale Correlated](../codes/chapters/ch13/distributed_audio/stale_correlated.wav) | [Node 2 Central Correlated](../codes/chapters/ch13/distributed_audio/central_node2_correlated.wav) | [PCM16 Transport White](../codes/chapters/ch13/distributed_audio/transport_pcm16_white.wav) | [Clock Misaligned](../codes/chapters/ch13/distributed_audio/clock_misaligned_white.wav) | [Linear SRC](../codes/chapters/ch13/distributed_audio/clock_linear_corrected_white.wav) | [Drop Zero-Fill](../codes/chapters/ch13/distributed_audio/packet_zerofill_white.wav) | [Drop Local Fallback](../codes/chapters/ch13/distributed_audio/packet_local_fallback_white.wav). Full scripts and phone-recording recipes live in the [Industrial Deployment Manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md) and [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
+
+##### Modern Deep Distributed Enhancement: Geometry-Agnostic Architectures (TAC, VarArray, UniArray, Distributed SpatialNet)
+
+Classical DANSE and DASF rely on linear second-order statistics and tight cross-device phase alignment. Under heavy overlapping speech, ultra-low link budgets, or ad-hoc device churn, modern neural architectures push distributed front-ends toward **geometry-agnostic plug-and-play operation** and **compressed feature/mask collaboration**.
+
+**1. Permutation-Equivariant Cross-Device Aggregation: TAC / FaSNet-TAC and VarArray**
+
+When smartphones join or leave a conference table dynamically, the model must remain invariant to both **channel count $M$** and **channel ordering**. **TAC (Transform–Average–Concatenate)** (Luo et al., ICASSP 2020; [arXiv:1910.14104](https://arxiv.org/abs/1910.14104)) and **VarArray** (Yoshioka et al., ICASSP 2022; [arXiv:2110.05745](https://arxiv.org/abs/2110.05745)) replace fixed channel convolutions with a symmetric three-step operator on per-channel features $\mathbf H_m\in\mathbb{R}^{D\times T}$:
+
+$$\begin{aligned}
+\mathbf U_m &= \operatorname{PReLU}(\mathbf W_1\mathbf H_m + \vec b_1), \qquad
+\bar{\mathbf U} = \frac{1}{M}\sum_{m=1}^{M}\mathbf U_m,\\
+\mathbf V &= \operatorname{PReLU}(\mathbf W_2\bar{\mathbf U} + \vec b_2), \qquad
+\mathbf H'_m = \operatorname{LN}\!\Big(\mathbf H_m + \mathbf W_3\big[\mathbf U_m^\top,\;\mathbf V^\top\big]^\top + \vec b_3\Big).
+\end{aligned}\tag{13-26}$$
+
+**FaSNet-TAC** pairs time-domain cross-correlations with TAC for low-latency streaming filtering. **VarArray** interleaves per-channel temporal Conformer blocks with cross-channel TAC blocks, trained over randomized rooms, variable mic counts $M\sim\mathcal U\{2,\dots,M_{\max}\}$, and STO/SRO jitter using sliding-window uPIT/Graph-PIT continuous speech separation (CSS) loss:
+
+$$\mathcal L_{\mathrm{uPIT}} = \min_{\pi\in\mathcal P_S}\frac{1}{S}\sum_{s=1}^{S}\mathcal L_{\mathrm{sep}}\!\big(\hat{\vec s}_{\pi(s)},\;\vec s_s\big).\tag{13-27}$$
+
+**2. Breaking $O(M)$ Scaling: UniArray (2025) and Distributed SpatialNet / EaBNet Adaptation**
+
+Uniform averaging $\frac{1}{M}\sum$ in TAC has two practical limits: a distant low-SNR phone dilutes clean close-talker features, and per-channel Conformer compute scales linearly with $M$. Two modern designs address both limits:
+
+- **UniArray (Chen et al., 2025; [arXiv:2503.05110](https://arxiv.org/abs/2503.05110))**: Applies **Virtual Microphone Estimation (VME)** via permutation-invariant cross-channel attention to project arbitrary $M$ inputs onto a fixed virtual array $M_{\mathrm{virt}}$, followed by per-frequency **Spatial Dictionary Learning (SDL)**. Backbone compute then stays constant regardless of physical channel count $M$.
+- **Distributed SpatialNet / EaBNet and OnlineSpatialNet MIMO ([arXiv:2604.11179](https://arxiv.org/abs/2604.11179))**: Adapts narrowband cross-frame spatial clustering (SpatialNet) and embedded beamforming (EaBNet) to distributed nodes—each node performs local encoding or sub-array compression before transmitting low-rate features or direction-preserving MIMO neural covariances to the fusion node.
+
+```text
+[Track A: TAC / VarArray Equivariant]   [Track B: UniArray Fixed-Compute]
+Arbitrary M features H_m [B,M,D,T]      Arbitrary M spectra X [B,2M,F,T]
+        |                                       |
+        v (shared per-channel weights)          v VME invariant projection
+[Time Conformer] -> U_m                 Virtual array X_virt [B,2M_v,F,T]
+        |                                       | (decoupled from M)
+        v Mean pool (1/M) Sum U_m               v SDL per-bin spatial dict
+[Cross-Channel TAC Concat] -> H'_m      Fused spatial-spectral Z_0
+        |                                       |
+        v Pool -> S-stream Masks / MVDR         v Dual-path -> S spectra
+```
+
+##### 2025–2026 Heterogeneous Multi-Device Frontiers: FlexIO, MN-TANGO, and Compressed BSS
+
+**1. FlexIO (ICASSP 2026; [arXiv:2510.21485](https://arxiv.org/abs/2510.21485)): Flexible Input-Mic and Output-Speaker Architecture**
+
+Earlier geometry-agnostic networks varied input count $M$ while hard-coding output streams to 2 or 3 speakers. **FlexIO** (MERL) combines a permutation-invariant cross-channel communication layer with $S$ learnable output query prompts $\vec p_s$, allowing a **single checkpoint** to span $M\in\{1,\dots,5+\}$ inputs (including seamless $M=1$ single-mic fallback) and $S\in\{1,2,3+\}$ output targets:
+
+$$\hat{\mathbf S}_s = \mathcal D_{\theta}\!\Big(\operatorname{CrossAttn}\!\big(\vec p_s,\;\mathbf Z\big)\Big), \qquad \mathcal L_{\mathrm{FlexIO}} = \mathbb E_{(M,S)}\!\left[\min_{\pi\in\mathcal P_S}\frac{1}{S}\sum_{s=1}^{S}\mathcal L_{\mathrm{sep}}\!\big(\hat{\vec s}_{\pi(s)},\;\vec s_s\big)\right].\tag{13-28}$$
+
+This removes the burden of maintaining separate device-specific checkpoints. Its main boundary is reliance on an upstream speaker-count or routing signal: underestimating active talkers $S$ leaves extra voices merged inside the outputs.
+
+**2. MN-TANGO ([arXiv:2607.08645](https://arxiv.org/abs/2607.08645)) and RT-Tango ([arXiv:2607.01834](https://arxiv.org/abs/2607.01834)): 4.65 MMAC/s INT8 Quantized Distributed Binaural Enhancement**
+
+Targeting BLE hearing aids and ultra-low-power wearables, Benslimane, Serizel et al. (2026) introduced **MN-TANGO** and its streaming counterpart **RT-Tango**, proving a striking hybrid-system property: **temporal averaging inside a downstream analytic linear beamformer (BMWF/BMVDR) naturally absorbs aggressive INT8 quantization noise from an upstream neural mask estimator.**
+
+Each node runs an INT8 ERB-compressed grouped-recurrent causal mask estimator costing just **`4.65 MMAC/s`** and **`0.177 MB`** of weights. Peers exchange only low-frame-rate real masks over **`8–32 kbit/s`** (cutting airtime by 1–2 orders of magnitude below 4-mic PCM16 at $1024\,\mathrm{kbit/s}$ and linear DANSE at $256\,\mathrm{kbit/s}$). Downstream binaural spatial filters update covariances recursively from the shared masks $m_s[k,\ell], m_n[k,\ell]\in[0,1]$:
+
+$$\begin{aligned}
+\hat{\mathbf R}_{ss}[k,\ell] &= \lambda_s\hat{\mathbf R}_{ss}[k,\ell-1] + (1-\lambda_s)m_s[k,\ell]\,\vec x[k,\ell]\vec x^H[k,\ell],\\
+\hat{\mathbf R}_{nn}[k,\ell] &= \lambda_n\hat{\mathbf R}_{nn}[k,\ell-1] + (1-\lambda_n)m_n[k,\ell]\,\vec x[k,\ell]\vec x^H[k,\ell].
+\end{aligned}\tag{13-29}$$
+
+```text
+[FlexIO Dual-Flexible Model]          [MN-TANGO Hybrid Quantized Sync]
+Variable M in {1..5+} X [B,M,2,F,T]   Local low-latency STFT X_L, X_R
+        |                                     |
+        v Cross-Channel Comm Layer            v INT8 ERB RNN (4.65 MMAC/s)
+Fused Feature Z [B,D,F,T]             Local masks M_s, M_n (0.177 MB)
+        |  <-- S Prompts P_1..P_S             |  <-- Peer link (8-32 kbps)
+        v Prompt-Routed Backbone              v Analytic BMWF / BMVDR
+Exact S Outputs [B,S,2,F,T] -> iSTFT  2nd-order avg absorbs INT8 noise
+```
+
+**3. Low-Bitrate Compressed BSS (Weiss, *IEEE TSP* 2026; [arXiv:2611.23024](https://arxiv.org/abs/2611.23024))**
+
+When nodes must upload low-rate quantized waveforms ($R_u = 2\text{--}4\,\mathrm{bit/sample}$) for centralized blind source separation (BSS/ICA), deterministic quantization introduces signal-correlated error that corrupts off-diagonal covariances and higher-order cumulants, destroying identifiability. Weiss (2026) solves this using **dithered quantization** and derives the **rate-distortion Cramér–Rao lower bound (RD-CRLB)**:
+
+- **Dithered quantization and unbiased covariance recovery**: Add independent uniform dither $d_u\sim\mathcal U[-\Delta_u/2,\Delta_u/2]$ before quantizer $Q_{\Delta_u}$. Under subtractive dithering (shared PRNG seed), $\tilde x_u = Q_{\Delta_u}(x_u+d_u)-d_u = x_u+q_u$ satisfies Schuchman's condition: $q_u$ is strictly independent of $x_u$ and across nodes, with exact variance $\sigma_{q,u}^2=\Delta_u^2/12$ (non-subtractive TPDF dithering avoids seed sync with exact variance $\Delta_u^2/4$). Subtracting the known diagonal restores unbiased covariances (and fourth-order cumulants via $-\Delta_u^4/120$):
+
+$$\hat{\mathbf R}_{xx}^{\mathrm{debiased}} = \hat{\mathbf R}_{\tilde x\tilde x} - \operatorname{diag}\!\big(\sigma_{q,1}^2,\dots,\sigma_{q,M}^2\big).\tag{13-30}$$
+
+- **Gaussian rate-distortion floor and worked check**: Sending a Gaussian source of variance $\sigma_{x,u}^2$ at $R_u$ bits/sample obeys the fundamental distortion lower bound:
+
+$$D_u(R_u) \ge \sigma_{x,u}^2\,2^{-2R_u}.\tag{13-31}$$
+
+**Quick hand check**: For $\sigma_{x,u}^2=1$, $R_u=2\,\mathrm{bit}$ forces at least $2^{-4}=0.0625$ ($-12.0\,\mathrm{dB}$) coding noise, whereas $R_u=4\,\mathrm{bit}$ lowers it to $2^{-8}\approx 0.00391$ ($-24.1\,\mathrm{dB}$)—roughly $6.02\,\mathrm{dB}$ per bit. Embedding this diagonal bound into the Fisher information matrix yields the RD-CRLB on interference-to-signal ratio and dictates allocating total bits $\sum_u R_u\le R_{\mathrm{tot}}$ preferentially to high-SIR, spatially well-conditioned nodes. **Failure boundary**: Amplitude clipping violates Schuchman's condition and breaks Eq. (13-30); perceptual codecs (Opus, BLE LC3, EnCodec) rewrite phase and cannot feed coherent BSS or DANSE directly.
+
+**Engineering Selection Matrix Across Three Distributed Paradigms**:
+
+| Paradigm | Cross-Node Payload & Bitrate | HF Phase Coherence | Edge Compute | SRO Sensitivity | Best Product Fit |
+|---|---|---|---|---|---|
+| **Classical Linear (DANSE / TI-DANSE$^+$ / DASF)** | $Q$ compressed waveforms ($256\,\mathrm{kbit/s}$/stream) | Strong (exact spatial nulls) | Low (small linear solves) | High (needs DWACD/SRC) | Wi-Fi tabletop conference pucks, pro arrays |
+| **Equivariant Neural (TAC / VarArray / UniArray / FlexIO)** | Multichannel spectra or compressed latents | Moderate–strong (learned) | Moderate–high (GPU/NPU) | Moderate (aug or pre-sync) | Cloud/edge meeting hubs, ad-hoc multi-phone CSS |
+| **Quantized Hybrid (MN-TANGO / RT-Tango)** | Real masks or statistics ($8\text{--}32\,\mathrm{kbit/s}$) | Weak–moderate (local + binaural) | Ultra-low (`4.65 MMAC/s`) | Low–moderate | BLE binaural hearing aids, low-power glasses/TWS |
+
+##### Ad-Hoc Multi-Phone Meeting Front-End Pipeline and Real Asynchronous Benchmarks
+
+Connecting every classical and neural block yields the five-stage **ad-hoc heterogeneous multi-phone meeting front-end** (aligned with CHiME-8 DASR leaders STCON / NTT pipelines: [arXiv:2407.16447](https://arxiv.org/abs/2407.16447), [arXiv:2410.13411](https://arxiv.org/abs/2410.13411), [arXiv:2502.09859](https://arxiv.org/abs/2502.09859), and MOVER cross-system fusion: [arXiv:2508.05055](https://arxiv.org/abs/2508.05055)):
+
+```text
+[1. Heterogeneous Phones] -> [2. Coarse STO + Online DWACD Closed-Loop SRC]
+    (phones/tablets/pucks)                    |
+                                              v
+[4. Multi-Ch Diarization] <- [3. Active Node Selection (SNR-Rate-Loss)]
+    (TS-VAD / DiariZen)                       |
+        |                                     v
+        +-> Soft Masks -> [5. Dist-WPE + Blind GEVD-DANSE/GSS/NN -> ASR]
+```
+
+Stage 5 builds speaker-conditioned spatial covariances from diarization posteriors $m_s[k,\ell]$, while Stage 3 admits candidate peer $v$ only when its net utility exceeds the admission threshold:
+
+$$\hat{\mathbf R}_{xx}^{(s)}[k] = \frac{\sum_\ell m_s[k,\ell]\,\vec x[k,\ell]\vec x^H[k,\ell]}{\sum_\ell m_s[k,\ell] + \varepsilon_{\mathrm{dl}}},\tag{13-32}$$
+
+$$\mathcal U(v) = \Delta\mathrm{SNR}_{u\leftarrow v} - \gamma_{\mathrm{bw}} R_v - \gamma_{\mathrm{drop}} p_{\mathrm{loss},v} > \tau_{\mathrm{admit}}.\tag{13-33}$$
+
+Here $R_v$ is uplink rate, $p_{\mathrm{loss},v}$ is live packet-loss rate, and $\gamma_{\mathrm{bw}},\gamma_{\mathrm{drop}}$ weight airtime and reliability costs. Peers failing $\mathcal U(v)>\tau_{\mathrm{admit}}$ are pruned so noisy or lossy links never degrade the primary output.
+
+The table below summarizes five real-world asynchronous and multi-device benchmarks to guide evaluation and architecture selection:
+
+| Benchmark | Hardware & Topology | Measured SRO & Sync Regime | Acoustic Challenge | Engineering Evaluation Role |
+|---|---|---|---|---|
+| **LibriWASN** ([Zenodo 7960972](https://doi.org/10.5281/zenodo.7960972)) | Consumer phones (Pixel 7, 6a, Xiaomi) plus embedded multi-mic nodes | Real cross-device SRO from single to hundreds of ppm (e.g., `-285.7` / `+124.9 ppm` in G10); fully async | Dual rooms ($T_{60}\approx 200$ and $800\,\mathrm{ms}$) with real fan noise | Primary benchmark for blind DWACD sync and zero-Oracle blind GEVD-DANSE |
+| **DiPCo** ([Zenodo 8122551](https://doi.org/10.5281/zenodo.8122551)) | 5 cross-room 7-mic circular arrays at dinner parties (35 channels) | Unlocked hardware clocks with static offsets and mild SRO | Natural kitchen/living-room overlap and walking talkers | Tests cross-room active node pruning, noise probes, and multi-channel diarization |
+| **CHiME-8 DASR** (CHiME-6, DiPCo, Mixer 6, NOTSOFAR-1) | 4 distinct far-field array families with varying device counts | Mixes async multi-Kinect, multi-circular, heterogeneous mics, and single arrays | Cross-domain meeting transcription (tcpWER) without per-array retraining | Stress-tests TAC, VarArray, FlexIO generalization, and GSS+MOVER fusion |
+| **ASN-UPB** (Paderborn University open testbed) | Raspberry Pi plus multi-mic boards in ad-hoc wireless clusters (`paderwasn`) | Tens to hundreds of ppm crystal thermal drift plus Wi-Fi jitter | Open-office live capture with real packet transport | End-to-end live verification of WOLA, UDP dropout fallback, and closed-loop DWACD |
+| **NOTSOFAR-1** (Interspeech 2024) | Single tabletop 7-mic circular array (originally single-device, not async multi-device) | Hardware-synchronous within one device ($\rho_{\mathrm{sro}}=0$) | 30 real conference rooms, 4–8 speakers, heavy overlap | **Scope check**: Standalone tests single-array overlap only; pair inside CHiME-8 DASR for cross-device tests |
 
 <a name="sec-13-16"></a>
 
@@ -809,21 +1144,22 @@ This synthetic exercise isolates the drift phase slope and known activity gating
 
 ### 13.17 Primary References and Further Reading
 
-The following references and technical specifications underpin this chapter's distributed compressed-subspace theory, topology-independent extensions, sampling rate offset compensation, and streaming implementation boundaries:
+The following references, open datasets, and technical specifications underpin this chapter's distributed compressed-subspace theory, tree acceleration, blind clock sync, heterogeneous multi-device neural front-ends, and low-bitrate compression bounds:
 
-- Bertrand, A. & Moonen, M., *Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010; [Technical Report 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)) and *Part II: Simultaneous and Asynchronous Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010; [Technical Report 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)). Part I derives sequential updates; Part II presents basis-aligned simultaneous $rS$-DANSE$^+$ and asynchronous $rA$-DANSE$^+$. [§13.10](#sec-13-10) details per-iteration solvability and the sparse-update counterexample.
-- Bertrand, A. et al., IWAENC 2010 ([author PDF](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)): §§II-C and III detail online WOLA framing ($\sqrt{\text{Hann}}$ overlap), exponential covariance updates, and frequency-domain SDW-MWF implementation details.
-- Szurley, J., Bertrand, A., & Moonen, M., *Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, *IEEE Transactions on Signal and Information Processing over Networks* 3(1), 130–144, 2017 ([Technical Report 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)): introduces TI-DANSE via tree-based in-network summation and transmitter inverse-transform coordinate normalization $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ with convergence proofs.
-- Serizel, R., Moonen, M., Van Dijk, B., & Wouters, J. (2014) and Hassani, A., Bertrand, A., & Moonen, M., *GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, 2016 ([author manuscript](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)): derive noise-whitened GEVD low-rank target covariance reconstruction and sequential GEVD-DANSE convergence analysis.
-- Didier, P., van Waterschoot, T., Doclo, S., & Moonen, M., *Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks*, *IEEE Open Journal of Signal Processing* 4, 71–79, 2023 ([arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)): integrates cross-frame coherence-drift SRO tracking, per-bin phase compensation, and whole-sample slips into online DANSE.
-- Didier, P. et al., TI-GEVD-DANSE (EUSIPCO 2024, [author manuscript](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)) and TI-DANSE$^+$ ([2025 conference paper](https://arxiv.org/html/2506.20001v1); [2026 extended preprint](https://arxiv.org/html/2506.02797v2)): develop shared coordinate normalization for tree-based GEVD and root partial-sum fusion with broadcast-versioned statistics isolation; ongoing 2024–2027 distributed preprints (including TI-dMWF) are tracked in the [Living Ecosystem Yearbook (WASN Frontiers)](../ecosystem/frontiers_EN.md#sec-wasn-frontiers).
-- Musluoglu, C. & Bertrand, A. (*Part I*) and Musluoglu, C., Hovine, C., & Bertrand, A. (*Part II*), *A Unified Algorithmic Framework for Distributed Adaptive Signal Fusion*, *IEEE Transactions on Signal Processing* 71, 1863–1878 & 1879–1894, 2023; together with Markovich-Golan, S., Gannot, S., & Cohen, I., *IEEE Transactions on Audio, Speech, and Language Processing* 21(2), 343–356, 2013 (EUSIPCO 2012): unify distributed MWF, MVDR, GEVD, and constrained LCMV under the DASF projected-subspace framework and formulate distributed multi-constraint GSC/LCMV.
-- Cattivelli, F. S. & Sayed, A. H., *IEEE Transactions on Signal Processing* 58(3), 1035–1048, 2010; and Sayed, A. H., *Adaptation, Learning, and Optimization over Networks*, *Foundations and Trends in Machine Learning* 7(4–5), 311–801, 2014 ([DOI: 10.1561/2200000051](https://doi.org/10.1561/2200000051)): establish the Diffusion LMS parameter-fusion paradigm contrasted against signal-broadcast acoustic cooperation.
-- Blind SRO research and far-field meeting benchmarks: Gburrek, T., Schmalenstroeer, J., & Haeb-Umbach, R., ICASSP 2022 (WACD/DWACD); Chinaev, A., Thüne, P., & Enzner, G., *IEEE/ACM TASLP* 29, 1881–1896, 2021 (DXCP-PhaT); and the CHiME-5/6/7/8 (Barker et al. 2018; Watanabe et al. 2020; Cornell et al. 2023/2024) and NOTSOFAR-1 (Vinnikov et al., Interspeech 2024) far-field meeting benchmarks; NOTSOFAR-1 is originally a single-device task rather than an asynchronous multi-device evaluation.
+- Bertrand, A. & Moonen, M., *Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010; [Technical Report 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)) and *Part II: Simultaneous and Asynchronous Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010; [Technical Report 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)): establish sequential DANSE, basis-aligned simultaneous $rS$-DANSE$^+$, and asynchronous $rA$-DANSE$^+$.
+- Bertrand, A. et al., IWAENC 2010 ([author PDF](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)): details online WOLA framing and frequency-domain SDW-MWF implementation.
+- Szurley, J., Bertrand, A., & Moonen, M., *Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, *IEEE TSIPN* 3(1), 130–144, 2017 ([Technical Report 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)): introduces TI-DANSE via tree partial sums and transmitter inverse-transform coordinate normalization $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$.
+- Serizel, R. et al. (2014) and Hassani, A., Bertrand, A., & Moonen, M., *GEVD-Based Low-Rank Approximation for DANSE*, 2016 ([author manuscript](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)): derive noise-whitened GEVD low-rank reconstruction and sequential GEVD-DANSE convergence.
+- Didier, P., van Waterschoot, T., Doclo, S., & Moonen, M., *SRO Estimation and Compensation for DANSE*, *IEEE OJSP* 4, 71–79, 2023 ([arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)); Didier et al., TI-GEVD-DANSE (EUSIPCO 2024; [author manuscript](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf); [arXiv:2407.14172](https://arxiv.org/abs/2407.14172)), TI-DANSE$^+$ ([2025 conference paper](https://arxiv.org/html/2506.20001v1); [IEEE TSIPN 2026](https://doi.org/10.1109/TSIPN.2026.3674663); [arXiv:2506.02797v2](https://arxiv.org/html/2506.02797v2)), and TI-dMWF ([arXiv:2607.05561](https://arxiv.org/abs/2607.05561)); ongoing updates are tracked in the [Living Ecosystem Yearbook (WASN Frontiers)](../ecosystem/frontiers_EN.md#sec-wasn-frontiers).
+- Musluoglu, C., Hovine, C., & Bertrand, A., *DASF Part I/II*, *IEEE TSP* 71, 1863–1894, 2023 ([DOI: 10.1109/TSP.2023.3277738](https://doi.org/10.1109/TSP.2023.3277738)); Musluoglu, C. & Bertrand, A., *F-DASF*, *IEEE TSIPN* 2025 ([DOI: 10.1109/TSIPN.2025.3546462](https://doi.org/10.1109/TSIPN.2025.3546462); [arXiv:2309.06278](https://arxiv.org/abs/2309.06278)); Yang et al., *Distributed WPE* ([arXiv:2312.03034](https://arxiv.org/abs/2312.03034)); Markovich-Golan et al., *IEEE TASLP* 21(2), 343–356, 2013.
+- Cattivelli, F. S. & Sayed, A. H., *IEEE TSP* 58(3), 1035–1048, 2010; Sayed, A. H., *Foundations and Trends in ML* 7(4–5), 311–801, 2014 ([DOI: 10.1561/2200000051](https://doi.org/10.1561/2200000051)): establish the Diffusion LMS parameter-fusion paradigm.
+- Blind SRO estimation and open asynchronous datasets: Gburrek, T., Schmalenstroeer, J., & Haeb-Umbach, R., *Online WACD/DWACD*, ICASSP 2022 ([arXiv:2110.12820](https://arxiv.org/abs/2110.12820)); Chinaev, A. et al., *IEEE/ACM TASLP* 29, 1881–1896, 2021 (DXCP-PhaT); [LibriWASN 1.0.0](https://doi.org/10.5281/zenodo.7960972); [DiPCo](https://doi.org/10.5281/zenodo.8122551).
+- Geometry-agnostic neural front-ends, quantized cooperation, and Compressed BSS: Luo, Y. et al., *TAC / FaSNet-TAC*, ICASSP 2020 ([arXiv:1910.14104](https://arxiv.org/abs/1910.14104)); Yoshioka, T. et al., *VarArray*, ICASSP 2022 ([arXiv:2110.05745](https://arxiv.org/abs/2110.05745)); Chen, W. et al., *UniArray*, 2025 ([arXiv:2503.05110](https://arxiv.org/abs/2503.05110)); Masuyama, Y. et al., *FlexIO*, ICASSP 2026 ([arXiv:2510.21485](https://arxiv.org/abs/2510.21485)); OnlineSpatialNet MIMO neural covariance ([arXiv:2604.11179](https://arxiv.org/abs/2604.11179)); Benslimane, Z., Serizel, R. et al., *MN-TANGO* ([arXiv:2607.08645](https://arxiv.org/abs/2607.08645)) and *RT-Tango* ([arXiv:2607.01834](https://arxiv.org/abs/2607.01834)); Weiss, A., *Distributed BSS from Compressed Mixtures*, *IEEE TSP* 2026 ([arXiv:2611.23024](https://arxiv.org/abs/2611.23024)).
+- Heterogeneous multi-device meeting transcription benchmarks: CHiME-8 DASR and STCON / NTT / MOVER pipelines ([arXiv:2407.16447](https://arxiv.org/abs/2407.16447), [arXiv:2410.13411](https://arxiv.org/abs/2410.13411), [arXiv:2502.09859](https://arxiv.org/abs/2502.09859), [arXiv:2508.05055](https://arxiv.org/abs/2508.05055)); NOTSOFAR-1 (Vinnikov et al., Interspeech 2024; originally a single-device task).
 - Streaming transport standards, missing-data covariance, and companion manuals: RTP/RTCP timing and jitter specifications ([RFC 3550 §§5.1, 6.4.1](https://www.rfc-editor.org/rfc/rfc3550)); pairwise-complete non-PSD covariance caveats ([R `cor` documentation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html)); and this repository's [Industrial Deployment Manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md) and [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
 
-> **Cross-Chapter Baton**: Now that wireless nodes can exchange compressed single streams and track crystal drift, [Chapter 14: Spatial Sound Field Capture, Parametric Coding, and Wearable Arrays](14_spatial-wearable-arrays.md) moves to head-worn and ear-worn devices operating under tight cross-head RF and microsecond latency constraints.
+> **Cross-Chapter Baton**: Now that wireless nodes can exchange compressed single streams, track crystal drift blindly, and fuse heterogeneous neural masks, [Chapter 14: Spatial Sound Field Capture, Parametric Coding, and Wearable Arrays](14_spatial-wearable-arrays.md) moves to head-worn and ear-worn devices operating under tight cross-head RF and microsecond latency constraints.
 
 ---
 
-> 📄 Page Info: 9 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 9 numbered figures + 3 audio clinic spectrograms | [Back to Overview](00_overview.md)

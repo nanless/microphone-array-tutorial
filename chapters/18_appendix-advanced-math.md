@@ -13,14 +13,14 @@
 | **第 1～2 章**：复内积、正交投影、SI-SDR、三维弥散场 $\operatorname{sinc}$ | 见[第 0 章](00_math-foundations.md)与[附录 A](16_appendix-symbols-math.md) | [`M-01`](../deep-dives/math-toolbox.md#card-m01)、[`M-02`](../deep-dives/math-toolbox.md#card-m02)、[`M-12`](../deep-dives/math-toolbox.md#card-m12) | `E00-01`～`06` |
 | **第 3 章（§3.1、§3.3）**：稀疏协同阵 Khatri–Rao、Vandermonde、柱贝塞尔 | [§18.3.3](#sec-18-3-3)、[§18.6.1](#sec-18-6-1) | [`M-05`](../deep-dives/math-toolbox.md#card-m05)、[`M-07`](../deep-dives/math-toolbox.md#card-m07)、[`M-16`](../deep-dives/math-toolbox.md#card-m16) | [E00-10](00_math-foundations.md#e00-10) |
 | **第 4 章（§4.6–§4.8）**：Root-MUSIC、TLS-ESPRIT、子空间微扰、$\ell_1$ 软阈值、CRLB | [§18.2.2](#sec-18-2-2)、[§18.3.1](#sec-18-3-1)、[§18.4.3](#sec-18-4-3) | [`M-03`](../deep-dives/math-toolbox.md#card-m03)、[`M-09`](../deep-dives/math-toolbox.md#card-m09)、[`M-10`](../deep-dives/math-toolbox.md#card-m10)、[`M-15`](../deep-dives/math-toolbox.md#card-m15) | [E00-08](00_math-foundations.md#e00-08) |
-| **第 5 章（§5.3、§5.8–§5.9）**：SOCP/SDP 稳健波束、GEV、球谐展开与刚性球 | [§18.1.1](#sec-18-1-1)、[§18.4.2–§18.4.3](#sec-18-4-2)、[§18.6.2–§18.6.3](#sec-18-6-2) | [`M-06`](../deep-dives/math-toolbox.md#card-m06)、[`M-08`](../deep-dives/math-toolbox.md#card-m08)、[`M-15`](../deep-dives/math-toolbox.md#card-m15)、[`M-16`](../deep-dives/math-toolbox.md#card-m16) | [E00-16](00_math-foundations.md#e00-16) |
-| **第 6～7 章（§6.6、§7.2、§7.6）**：多相 Noble 恒等式、Bézout 互素逆、MM/IRLS 与矩阵微分 | [§18.2.2](#sec-18-2-2)、[§18.2.4](#sec-18-2-4)、[§18.3.2](#sec-18-3-2)、[§18.4.1](#sec-18-4-1)、[§18.4.4](#sec-18-4-4) | [`M-04`](../deep-dives/math-toolbox.md#card-m04)、[`M-14`](../deep-dives/math-toolbox.md#card-m14)、[`M-15`](../deep-dives/math-toolbox.md#card-m15) | [E00-12](00_math-foundations.md#e00-12) |
-| **第 8 章（§8.1、§8.3–§8.6）**：EM/ELBO、IS-NMF、重尾非高斯先验与 PIT 匈牙利指派 | [§18.4.1](#sec-18-4-1)、[§18.5.1–§18.5.3](#sec-18-5-1) | [`M-17`](../deep-dives/math-toolbox.md#card-m17) | [E00-15](00_math-foundations.md#e00-15) |
+| **第 5 章（§5.3、§5.8–§5.9）**：SOCP/SDP 稳健波束、GEV、球谐展开、刚性球与可微伴随反传 | [§18.1.1](#sec-18-1-1)、[§18.4.2–§18.4.3](#sec-18-4-2)、[§18.6.2–§18.6.3](#sec-18-6-2)（式(18-22)） | [`M-06`](../deep-dives/math-toolbox.md#card-m06)、[`M-08`](../deep-dives/math-toolbox.md#card-m08)、[`M-15`](../deep-dives/math-toolbox.md#card-m15)、[`M-16`](../deep-dives/math-toolbox.md#card-m16) | [E00-16](00_math-foundations.md#e00-16) |
+| **第 6～7 章（§6.6、§7.2、§7.6）**：多相 Noble 恒等式、Bézout 互素逆、MM/IRLS、矩阵微分与 OT-CFM | [§18.2.2](#sec-18-2-2)、[§18.2.4](#sec-18-2-4)、[§18.3.2](#sec-18-3-2)、[§18.4.1](#sec-18-4-1)、[§18.4.4](#sec-18-4-4)、[§18.6.3](#sec-18-6-3)（式(18-23)） | [`M-04`](../deep-dives/math-toolbox.md#card-m04)、[`M-14`](../deep-dives/math-toolbox.md#card-m14)、[`M-15`](../deep-dives/math-toolbox.md#card-m15) | [E00-12](00_math-foundations.md#e00-12) |
+| **第 8 章（§8.1、§8.3–§8.6）**：EM/ELBO、IS-NMF、重尾先验、PIT 匈牙利指派与流匹配梯度等价 | [§18.4.1](#sec-18-4-1)、[§18.5.1–§18.5.3](#sec-18-5-1)、[§18.6.3](#sec-18-6-3)（式(18-23)） | [`M-17`](../deep-dives/math-toolbox.md#card-m17) | [E00-15](00_math-foundations.md#e00-15) |
 | **第 9 章（§9.2–§9.4）**：$\mathrm{SO}(3)$/SLERP、EKF/UKF/PF/vMF/PHD、$\chi^2$ 门控与指派 | [§18.1.2–§18.1.3](#sec-18-1-2)、[§18.5.2–§18.5.4](#sec-18-5-2) | [`M-11`](../deep-dives/math-toolbox.md#card-m11)、[`M-13`](../deep-dives/math-toolbox.md#card-m13)、[`M-17`](../deep-dives/math-toolbox.md#card-m17)、[`M-18`](../deep-dives/math-toolbox.md#card-m18) | [E00-02](00_math-foundations.md#e00-02)、[E00-15](00_math-foundations.md#e00-15) |
 | **第 10～11 章（§10.2、§11.5）**：分数时延滚降、多相抽取、二项/Wilson 置信界与 Bonferroni | [§18.2.3–§18.2.4](#sec-18-2-3)、[§18.4.2](#sec-18-4-2)、[§18.5.4](#sec-18-5-4) | [`M-14`](../deep-dives/math-toolbox.md#card-m14)、[`M-18`](../deep-dives/math-toolbox.md#card-m18) | — |
 | **第 12 章（专题Ⅰ 声学成像）**：NNLS KKT、投影 Gauss–Seidel、CMF Khatri–Rao 与 SDP | [§18.3.3](#sec-18-3-3)、[§18.4.2–§18.4.3](#sec-18-4-2) | [`M-07`](../deep-dives/math-toolbox.md#card-m07)、[`M-15`](../deep-dives/math-toolbox.md#card-m15) | [E00-10](00_math-foundations.md#e00-10)、[E00-12](00_math-foundations.md#e00-12) |
 | **第 13 章（专题Ⅱ 分布式协同）**：生成树无环汇聚、迭代谱半径判据与松弛阻尼 | [§18.3.4](#sec-18-3-4) | [`M-06`](../deep-dives/math-toolbox.md#card-m06)、[`M-18`](../deep-dives/math-toolbox.md#card-m18) | — |
-| **第 14 章（专题Ⅲ 空间可穿戴）**：AmbiX 坐标桥、四元数 SLERP、MagLS 交替投影与球谐刚性球 | [§18.1](#sec-18-1)、[§18.4.3](#sec-18-4-3)、[§18.6.2–§18.6.3](#sec-18-6-2) | [`M-13`](../deep-dives/math-toolbox.md#card-m13)、[`M-15`](../deep-dives/math-toolbox.md#card-m15)、[`M-16`](../deep-dives/math-toolbox.md#card-m16) | [E00-01](00_math-foundations.md#e00-01)、[E00-16](00_math-foundations.md#e00-16) |
+| **第 14 章（专题Ⅲ 空间可穿戴）**：AmbiX 坐标桥、四元数 SLERP、MagLS、球谐刚性球与 Wigner-D 递归 | [§18.1](#sec-18-1)、[§18.4.3](#sec-18-4-3)、[§18.6.2–§18.6.3](#sec-18-6-2)（式(18-24)） | [`M-13`](../deep-dives/math-toolbox.md#card-m13)、[`M-15`](../deep-dives/math-toolbox.md#card-m15)、[`M-16`](../deep-dives/math-toolbox.md#card-m16) | [E00-01](00_math-foundations.md#e00-01)、[E00-16](00_math-foundations.md#e00-16) |
 | **第 15 章（专题Ⅳ 目标提取/日志）**：匈牙利最优指派（DER）与非高斯条件模型 | [§18.5.2–§18.5.3](#sec-18-5-2) | [`M-17`](../deep-dives/math-toolbox.md#card-m17) | [E00-15](00_math-foundations.md#e00-15) |
 
 > **适用范围与复现提示**：本附录含 7 张高阶机理配图（图 119、图 117、图 179、图 121、图 122、图 180、图 89），与[第 0 章](00_math-foundations.md)共用纯 NumPy 数值核与命令行核对入口（见[§0.6.3](00_math-foundations.md#sec-0-6-3)），经典参考文献统一收录于[§0.6.2](00_math-foundations.md#sec-0-6-2)。
@@ -1375,6 +1375,111 @@ e^{\mathrm{j}\kappa\vec u_s^\top\vec r}
 
 - **子图 (a) 低阶实球谐方向图截面（$l = 0, 1, 2$）**：蓝色同相正瓣（$+$）与红色反相负瓣（$-$）直观呈现零阶全向 $W$、一阶三轴正交偶极 $X, Y, Z$ 与二阶四极 $Y_2^0$ 的空间指向性，直接对应式(18-21)与 Ambisonics 空间编码基底。
 - **子图 (b) 球贝塞尔零陷与刚性球无零陷保护**：横轴为无量纲频率 $\kappa R = 2\pi fR/c$，纵轴为归一化径向幅值。开球零阶 $j_0(\kappa R)$（蓝色实线）在 $\kappa R = \pi$ 处精确过零形成空心圆盲区，一阶 $j_1$ 与二阶 $j_2$ 也周期过零；而红棕色粗线刚性球归一化幅值 $\lvert b_0^{\mathrm{rigid}}\rvert/(4\pi)$ 受式(18-20)朗斯基恒等式保护，在 $\kappa R = \pi$ 处仍保持约 $0.30$（精确值 $3.8116/(4\pi) \approx 0.3033$），全程平滑非零。
+
+##### 现代工具一：复数线性求解器 $\mathbf R\vec u=\vec a$ 的 Wirtinger 伴随反传定理
+
+在端到端可微波束形成（[第 5 章 §5.9 式(5-27)](05_beamforming.md#sec-5-9)）中，神经网络预测掩码并组装复协方差矩阵 $\mathbf R\in\mathbb C^{M\times M}$，前向通过线性方程 $\mathbf R\vec u=\vec a$ 解出复向量 $\vec u=\mathbf R^{-1}\vec a$，再把输出波形送入实值训练损失 $\mathcal L(\vec u,\vec u^*)\in\mathbb R$。直接对矩阵求逆展开求导既繁琐又易错，利用 Wirtinger 伴随微分只需三步即可写出精确反传公式并定界梯度爆炸。
+
+记上游传回的复共轭梯度为 $\vec g\triangleq \partial\mathcal L/\partial\vec u^*\in\mathbb C^M$（对应第 5 章式(5-27)中的 $\bar{\vec u}$），使实值损失的一阶微分为 $\mathrm d\mathcal L=2\operatorname{Re}(\vec g^H\mathrm d\vec u)$。对前向约束 $\mathbf R\vec u=\vec a$ 两边取微分，得 $(\mathrm d\mathbf R)\vec u+\mathbf R\,\mathrm d\vec u=\mathrm d\vec a$；在 $\mathbf R$ 可逆时左乘 $\mathbf R^{-1}$，解出 $\mathrm d\vec u=\mathbf R^{-1}\bigl(\mathrm d\vec a-(\mathrm d\mathbf R)\vec u\bigr)$。
+
+将 $\mathrm d\vec u$ 代入 $\mathrm d\mathcal L$，并把标量项 $\vec g^H\mathbf R^{-1}(\mathrm d\mathbf R)\vec u$ 写成迹并套用迹循环置换律 $\operatorname{tr}(\vec b^H(\mathrm d\mathbf R)\vec u)=\operatorname{tr}(\vec u\vec b^H\mathrm d\mathbf R)$（令 $\vec b=\mathbf R^{-H}\vec g$）：
+
+$$\begin{aligned}
+\mathrm d\mathcal L
+&= 2\operatorname{Re}\!\Bigl(\vec g^H\mathbf R^{-1}\mathrm d\vec a - \vec g^H\mathbf R^{-1}(\mathrm d\mathbf R)\vec u\Bigr)\\
+&= 2\operatorname{Re}\!\Bigl((\mathbf R^{-H}\vec g)^H\mathrm d\vec a - \operatorname{tr}\!\bigl(\vec u(\mathbf R^{-H}\vec g)^H\mathrm d\mathbf R\bigr)\Bigr).
+\end{aligned}$$
+
+对照 [§18.4.1](#sec-18-4-1) 的标准矩阵 Wirtinger 微分定义 $\mathrm d\mathcal L=2\operatorname{Re}\bigl((\partial\mathcal L/\partial\vec a^*)^H\mathrm d\vec a+\operatorname{tr}[(\partial\mathcal L/\partial\mathbf R^*)^H\mathrm d\mathbf R]\bigr)$，由 $\bigl(\vec u(\mathbf R^{-H}\vec g)^H\bigr)^H=(\mathbf R^{-H}\vec g)\vec u^H$ 直接读出对一般可逆矩阵 $\mathbf R$ 的伴随梯度与奇异值平方反比上界：
+
+$$\begin{aligned}
+\frac{\partial\mathcal L}{\partial\vec a^*} &= \mathbf R^{-H}\vec g,\\
+\frac{\partial\mathcal L}{\partial\mathbf R^*} &= -(\mathbf R^{-H}\vec g)\vec u^H = -\mathbf R^{-H}\vec g\,\vec a^H\mathbf R^{-H},\\
+\left\|\frac{\partial\mathcal L}{\partial\mathbf R^*}\right\|_F &= \|\mathbf R^{-H}\vec g\|_2\,\|\mathbf R^{-1}\vec a\|_2 \le \frac{\|\vec g\|_2\,\|\vec a\|_2}{\sigma_{\min}^2(\mathbf R)}.
+\end{aligned}\tag{18-22}$$
+
+上界由秩一矩阵 Frobenius 范数恒等式 $\|\vec p\vec q^H\|_F=\|\vec p\|_2\|\vec q\|_2$ 及谱范数不等式 $\|\mathbf R^{-1}\vec x\|_2\le \|\mathbf R^{-1}\|_2\|\vec x\|_2=\|\vec x\|_2/\sigma_{\min}(\mathbf R)$ 得到。当 $\mathbf R=\mathbf R^H\succ\mathbf 0$ 为厄米正定阵时，$\mathbf R^{-H}=\mathbf R^{-1}$ 且 $\sigma_{\min}(\mathbf R)=\lambda_{\min}(\mathbf R)$，式(18-22)精确收束为[第 5 章式(5-27)](05_beamforming.md#sec-5-9)；若需保持梯度在厄米子空间内，再对称化为 $\frac{1}{2}(\mathbf G+\mathbf G^H)$。相对输入功率尺度，该界随条件数平方 $\kappa_2^2(\mathbf R)$ 增长，这解释了为何病态协方差会在反传中按 $1/\lambda_{\min}^2$ 迅速触发 `NaN`（[附录 A §16.3.4](16_appendix-symbols-math.md#sec-16-3-4) 陷阱 1）。
+
+**极小 $2\times 2$ 数值自检**：取 $\mathbf R=\operatorname{diag}(1,10^{-2})$、$\vec a=[1,1]^\top$，设固定实值线性损失 $\mathcal L=2\operatorname{Re}(\vec g^H\vec u)$，其中上游梯度 $\vec g=[0,1]^\top$（与 $\lambda_{\min}$ 无关）。前向解得 $\vec u=\mathbf R^{-1}\vec a=[1,100]^\top$，伴随解得 $\mathbf R^{-H}\vec g=[0,100]^\top$，代入式(18-22)得：
+
+$$\frac{\partial\mathcal L}{\partial\mathbf R^*}
+= -\begin{bmatrix}0\\ 100\end{bmatrix}\begin{bmatrix}1 & 100\end{bmatrix}
+= \begin{bmatrix}0 & 0\\ -100 & -10^4\end{bmatrix}.$$
+
+右下角梯度幅值恰好等于 $1/\lambda_{\min}^2=10^4$，整体 Frobenius 范数 $\sqrt{100^2+10^8}\approx 1.00005\times 10^4$，紧贴式(18-22)上界 $\sqrt{2}\times 10^4$，与复数中心有限差分吻合至 $10^{-10}$ 相对误差。若把 $\lambda_{\min}$ 压低至 $10^{-4}$，单步梯度即冲至 $10^8$，超过 `FP16` 有限上限 $65504$ 而直接溢出。
+
+##### 现代工具二：条件流匹配（OT-CFM）边际速度场梯度等价定理
+
+生成式语音去混响与分离（[第 7 章 §7.6](07_wpe-dereverberation.md#sec-7-6)、[第 8 章 §8.6](08_speech-separation.md#sec-8-6)及[微玩具 Toy 18](../micro_toys/toy18_flow_matching_ode.py)）通过常微分方程 $\mathrm d\vec x_\tau/\mathrm d\tau=\vec v_\theta(\vec x_\tau,\tau\mid\vec y)$（$\tau\in[0,1]$）将先验噪声 $\vec x_0\sim p_0$ 输送到干净目标分布 $q(\vec x_1)$。为简洁起见，下面把条件观测 $\vec y$ 隐含于各分布中并简记 $\vec v_\theta(\vec x,\tau)$。
+
+实际训练的障碍在于：生成整条边际密度路径 $p_\tau(\vec x)=\int p_\tau(\vec x\mid\vec x_1)q(\vec x_1)\,\mathrm d\vec x_1$ 的真实**边际速度场** $\vec u_\tau(\vec x)$ 涉及对整个数据集的难算积分，无法直接拿来回归。条件流匹配（Lipman 等, ICLR 2023）的核心突破，是用单样本已知解析**条件速度场** $\vec u_\tau(\vec x\mid\vec x_1)$ 构造完全等价的随机回归目标。证明分为两步：
+
+1. **边际速度场生成边际密度路径**：设每条单样本条件路径 $p_\tau(\vec x\mid\vec x_1)$ 由已知条件速度场 $\vec u_\tau(\vec x\mid\vec x_1)$ 驱动，满足条件连续性方程 $\partial_\tau p_\tau(\vec x\mid\vec x_1)+\nabla_{\vec x}\cdot\bigl(p_\tau(\vec x\mid\vec x_1)\vec u_\tau(\vec x\mid\vec x_1)\bigr)=0$。在 $p_\tau(\vec x)>0$ 处定义边际速度场为后验条件期望：
+
+   $$\vec u_\tau(\vec x) \triangleq \int \vec u_\tau(\vec x\mid\vec x_1)\frac{p_\tau(\vec x\mid\vec x_1)q(\vec x_1)}{p_\tau(\vec x)}\,\mathrm d\vec x_1 = \mathbb E\!\bigl[\vec u_\tau(\vec x\mid\vec x_1)\mid \vec x_\tau=\vec x\bigr].$$
+
+   将 $p_\tau(\vec x)\vec u_\tau(\vec x)=\int p_\tau(\vec x\mid\vec x_1)\vec u_\tau(\vec x\mid\vec x_1)q(\vec x_1)\,\mathrm d\vec x_1$ 代入散度项，在正则可积条件下交换积分与微商，得 $\partial_\tau p_\tau(\vec x)+\nabla_{\vec x}\cdot\bigl(p_\tau(\vec x)\vec u_\tau(\vec x)\bigr)=\int\bigl[\partial_\tau p_\tau(\vec x\mid\vec x_1)+\nabla_{\vec x}\cdot(p_\tau(\vec x\mid\vec x_1)\vec u_\tau(\vec x\mid\vec x_1))\bigr]q(\vec x_1)\,\mathrm d\vec x_1=0$，证实 $\vec u_\tau(\vec x)$ 精确生成边际密度族 $p_\tau(\vec x)$。
+
+2. **边际损失与条件损失梯度严格等价**：对比难算的边际流损失 $\mathcal L_{\mathrm{FM}}(\theta)=\mathbb E_{\tau,\vec x\sim p_\tau}\bigl[\|\vec v_\theta(\vec x,\tau)-\vec u_\tau(\vec x)\|_2^2\bigr]$ 与易采样的条件流损失 $\mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{\tau,\vec x_1\sim q,\vec x\sim p_\tau(\cdot\mid\vec x_1)}\bigl[\|\vec v_\theta(\vec x,\tau)-\vec u_\tau(\vec x\mid\vec x_1)\|_2^2\bigr]$。展开二范数平方后逐项核对：
+   - **二次项相等**：因 $\vec x$ 的联合边缘分布正是 $p_\tau(\vec x)$，故 $\mathbb E_{\vec x_1,\vec x\sim p_\tau(\cdot\mid\vec x_1)}[\|\vec v_\theta(\vec x,\tau)\|_2^2]=\mathbb E_{\vec x\sim p_\tau}[\|\vec v_\theta(\vec x,\tau)\|_2^2]$；
+   - **交叉项相等（迭代期望塔法则）**：对固定 $\tau$，交换积分顺序并代入边际速度场定义：
+
+     $$\begin{aligned}
+     &\mathbb E_{\vec x_1,\vec x\sim p_\tau(\cdot\mid\vec x_1)}\!\bigl[\vec v_\theta(\vec x,\tau)^\top\vec u_\tau(\vec x\mid\vec x_1)\bigr]\\
+     &\quad = \int p_\tau(\vec x)\,\vec v_\theta(\vec x,\tau)^\top\left(\int \vec u_\tau(\vec x\mid\vec x_1)\frac{p_\tau(\vec x\mid\vec x_1)q(\vec x_1)}{p_\tau(\vec x)}\,\mathrm d\vec x_1\right)\mathrm d\vec x\\
+     &\quad = \mathbb E_{\vec x\sim p_\tau}\!\bigl[\vec v_\theta(\vec x,\tau)^\top\vec u_\tau(\vec x)\bigr];
+     \end{aligned}$$
+
+   - **剩余差项与参数 $\theta$ 无关**：两损失之差为条件方差非负常数 $C\triangleq\mathbb E_{\tau,\vec x_1,\vec x}[\|\vec u_\tau(\vec x\mid\vec x_1)\|_2^2]-\mathbb E_{\tau,\vec x}[\|\vec u_\tau(\vec x)\|_2^2]=\mathbb E[\|\vec u_\tau(\vec x\mid\vec x_1)-\vec u_\tau(\vec x)\|_2^2]\ge 0$，不含 $\theta$。
+
+对两式关于 $\theta$ 求梯度，便得到核心等价定理；若把条件变量推广为先验—目标耦合对 $\vec z=(\vec x_0,\vec x_1)\sim\pi(\vec x_0,\vec x_1)$，上述塔法则完全同构成立，并直接导出最优传输直线条件流（OT-CFM）：
+
+$$\begin{aligned}
+\mathcal L_{\mathrm{CFM}}(\theta) &= \mathcal L_{\mathrm{FM}}(\theta) + C\qquad(C\ge 0\text{ 与 }\theta\text{ 无关}),\\
+\nabla_\theta\mathcal L_{\mathrm{CFM}}(\theta) &= \nabla_\theta\mathcal L_{\mathrm{FM}}(\theta),\\
+\text{OT-CFM 直线路径：}\quad \vec x_\tau &= (1-\tau)\vec x_0 + \tau\vec x_1,\qquad \vec u_\tau(\vec x_\tau\mid\vec x_0,\vec x_1)=\vec x_1-\vec x_0.
+\end{aligned}\tag{18-23}$$
+
+式(18-23)表明：只需随机抽取样本对 $(\vec x_0,\vec x_1)$ 与 $\tau\sim\mathcal U(0,1)$ 并回归直线速度 $\vec x_1-\vec x_0$，随机梯度便无偏指向真实边际速度场的最优解；由于直线路径曲率趋零，推理端 $1$～$5$ 步欧拉积分即可逼近目标分布（对应[微玩具 Toy 18](../micro_toys/toy18_flow_matching_ode.py)的 1-NFE 实测对比）。
+
+**极小一维两点混合手算自检**：取独立耦合 $x_0\in\{0,2\}$（各概率 $1/2$）与 $x_1\in\{1,3\}$（概率 $1/4, 3/4$），固定 $\tau=0.5$。四组直线配对 $(x_0,x_1)$ 的中点 $x_{0.5}=\frac{1}{2}(x_0+x_1)$ 与速度 $u=x_1-x_0$ 为：$(0,1)\mapsto(0.5,+1)$（概率 $1/8$）、$(0,3)\mapsto(1.5,+3)$（概率 $3/8$）、$(2,1)\mapsto(1.5,-1)$（概率 $1/8$）、$(2,3)\mapsto(2.5,+1)$（概率 $3/8$）。
+
+在交叉点 $x=1.5$（总概率 $1/2$）处，后验边际速度为 $\bar u(1.5)=\frac{3}{4}\cdot 3+\frac{1}{4}\cdot(-1)=2.0$，条件方差贡献 $C=\frac{1}{2}\bigl[\frac{3}{4}(3-2)^2+\frac{1}{4}(-1-2)^2\bigr]=1.5$。对线性模型 $v_\theta(x)=\theta x$ 在 $\theta=1$ 处逐项核算：$\mathcal L_{\mathrm{FM}}(1)=\frac{1}{8}(0.5)^2+\frac{1}{2}(0.5)^2+\frac{3}{8}(1.5)^2=1.0$，而 $\mathcal L_{\mathrm{CFM}}(1)=\frac{1}{8}(0.5)^2+\frac{3}{8}(1.5)^2+\frac{1}{8}(2.5)^2+\frac{3}{8}(1.5)^2=2.5$，差值恒等于 $C=1.5$；两式导数 $\frac{\mathrm d\mathcal L_{\mathrm{FM}}}{\mathrm d\theta}\big|_{\theta=1}=\frac{\mathrm d\mathcal L_{\mathrm{CFM}}}{\mathrm d\theta}\big|_{\theta=1}=2.0$ 精确一致。
+
+##### 现代工具三：$\mathrm{SO}(3)$ 球谐旋转与 Wigner-D 块对角矩阵递归关系
+
+在高阶全景声（HOA）实时头部追踪（[第 14 章 §14.3](14_spatial-wearable-arrays.md#sec-14-3)）中，需要将 $(N_{\mathrm{sh}}+1)^2$ 维球谐声场系数向量 $\vec c=[\vec c_0^\top,\vec c_1^\top,\ldots,\vec c_{N_{\mathrm{sh}}}^\top]^\top$ 随三维刚体姿态 $\mathbf R\in\mathrm{SO}(3)$ 实时旋转。为什么无须先解码回扬声器再重新编码，而可以直接在球谐域做**分阶块对角矩阵乘法**？
+
+物理与群论根源在于球面拉普拉斯—贝尔特拉米算子 $\nabla_{S^2}^2$ 具有完全的旋转不变性：对任意 $\mathbf R\in\mathrm{SO}(3)$，把球谐基 $Y_l^m(\mathbf R^{-1}\vec u)$ 旋转后仍是同一特征值 $-l(l+1)$ 的特征函数，因此必完全落在同阶 $l$ 的 $(2l+1)$ 维子空间内，绝不向 $l'\neq l$ 的其他阶次泄露。利用 $Z$-$Y$-$Z$ 欧拉角分解 $\mathbf R(\alpha,\beta,\gamma)=\mathbf R_z(\alpha)\mathbf R_y(\beta)\mathbf R_z(\gamma)$，绕 $z$ 轴旋转仅对复球谐 $e^{\mathrm{j}m\alpha}$ 施加对角相移，核心非对角混合全部浓缩在绕 $y$ 轴旋转 $\beta$ 的实正交 **Wigner 小 $d$ 矩阵** $d_{m',m}^{(l)}(\beta)$ 中：
+
+$$\begin{aligned}
+\mathbf D(\alpha,\beta,\gamma) &= \operatorname{blkdiag}\!\bigl(\mathbf D^{(0)},\mathbf D^{(1)},\ldots,\mathbf D^{(N_{\mathrm{sh}})}\bigr),\\
+D_{m',m}^{(l)}(\alpha,\beta,\gamma) &= e^{-\mathrm{j}m'\alpha}\,d_{m',m}^{(l)}(\beta)\,e^{-\mathrm{j}m\gamma}\qquad(-l\le m',m\le l),\\
+\text{实球谐低阶块（ACN 序 }[W,Y,Z,X]\text{）：}\quad
+\mathbf R_{\mathrm{SH}}^{(0)} &= [1],\qquad
+\mathbf R_{\mathrm{SH}}^{(1)} = \mathbf P_{\mathrm{ACN}}\mathbf R\,\mathbf P_{\mathrm{ACN}}^\top,
+\end{aligned}\tag{18-24}$$
+
+其中置换矩阵 $\mathbf P_{\mathrm{ACN}}$ 将 AmbiX 笛卡尔序 $[X,Y,Z]^\top$ 映射到 ACN 一阶序 $[Y,Z,X]^\top$（满足 $[Y,Z,X]^\top=\mathbf P_{\mathrm{ACN}}[X,Y,Z]^\top$）。对高阶 $l\ge 2$ 实球谐旋转阵 $\mathbf R_{\mathrm{SH}}^{(l)}\in\mathbb R^{(2l+1)\times(2l+1)}$，直接调用高阶阶乘三角公式易发生数值溢出；工程主流采用 **Ivanic–Ruedenberg 递归**（1996），把 $l$ 阶球谐拆为 $l=1$ 与 $l-1$ 阶基的张量积耦合，由已算得的 $\mathbf R_{\mathrm{SH}}^{(1)}$ 与 $\mathbf R_{\mathrm{SH}}^{(l-1)}$ 按纯乘加递推每一元素：
+
+$$R_{m',m}^{(l)} = u_{m',m}^{(l)}\,U_{m',m}^{(l)} + v_{m',m}^{(l)}\,V_{m',m}^{(l)} + w_{m',m}^{(l)}\,W_{m',m}^{(l)}.$$
+
+上式中标量系数 $u,v,w$ 仅依赖整数下标 $(l,m',m)$（可离线预存查表），$U,V,W$ 仅由 $\mathbf R_{\mathrm{SH}}^{(1)}$ 与 $\mathbf R_{\mathrm{SH}}^{(l-1)}$ 乘加构成，全程零高阶三角求值，且各阶块天然满足正交性 $(\mathbf R_{\mathrm{SH}}^{(l)})^\top\mathbf R_{\mathrm{SH}}^{(l)}=\mathbf I_{2l+1}$。与 $(N_{\mathrm{sh}}+1)^2$ 维稠密矩阵相乘的 $O(N_{\mathrm{sh}}^4)$ 相比，块对角旋转仅需 $\sum_{l=0}^{N_{\mathrm{sh}}}(2l+1)^2=O(N_{\mathrm{sh}}^3)$ 次乘加；五阶 HOA（$36$ 通道）可把每帧旋转乘加量从 $1296$ 降至 $286$，节省超过 $4.5$ 倍。
+
+**极小一阶手算自检（$\beta=90^\circ$）**：一阶复球谐 Wigner 小 $d$ 矩阵（按 $m',m\in\{-1,0,+1\}$ 排列）的显式形式为：
+
+$$d^{(1)}(\beta)=\begin{bmatrix}
+\frac{1+\cos\beta}{2} & \frac{\sin\beta}{\sqrt{2}} & \frac{1-\cos\beta}{2}\\
+-\frac{\sin\beta}{\sqrt{2}} & \cos\beta & \frac{\sin\beta}{\sqrt{2}}\\
+\frac{1-\cos\beta}{2} & -\frac{\sin\beta}{\sqrt{2}} & \frac{1+\cos\beta}{2}
+\end{bmatrix},\qquad
+d^{(1)}(90^\circ)=\begin{bmatrix}
+\frac{1}{2} & \frac{1}{\sqrt{2}} & \frac{1}{2}\\
+-\frac{1}{\sqrt{2}} & 0 & \frac{1}{\sqrt{2}}\\
+\frac{1}{2} & -\frac{1}{\sqrt{2}} & \frac{1}{2}
+\end{bmatrix}.$$
+
+直接相乘即验得 $\bigl(d^{(1)}(90^\circ)\bigr)^\top d^{(1)}(90^\circ)=\mathbf I_3$（每列平方和 $\frac{1}{4}+\frac{1}{2}+\frac{1}{4}=1$、任意异列点积为零）。在实球谐 ACN 序 $[W,Y,Z,X]^\top$ 下，将式(18-2)的 $\mathbf R_y(90^\circ)$ 代入式(18-24)得 $\mathbf R_{\mathrm{SH}}^{(1)}=\mathbf P_{\mathrm{ACN}}\mathbf R_y(90^\circ)\mathbf P_{\mathrm{ACN}}^\top=\begin{bmatrix}1 & 0 & 0\\ 0 & 0 & -1\\ 0 & 1 & 0\end{bmatrix}$，使一阶通道 $[Y,Z,X]^\top\mapsto[Y,-X,Z]^\top$、零阶 $W$ 不变，与绕 $+y$ 轴旋转 $90^\circ$ 将 $+x$ 压向 $-z$、将 $+z$ 抬向 $+x$ 完全吻合；在头追被动逆旋转场景（[§14.3](14_spatial-wearable-arrays.md#sec-14-3)）中，只需逐块取转置 $(\mathbf R_{\mathrm{SH}}^{(l)})^\top$ 即可零求逆还原世界系声像。
 
 **配套练习双向直达表（第 0 章 `[★★★ 专题深化]` 题）**
 

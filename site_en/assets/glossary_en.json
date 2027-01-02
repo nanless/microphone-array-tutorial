@@ -642,6 +642,48 @@
       "meaning": "Corcos convective wind speed and spatial coherence ([§14.8](14_spatial-wearable-arrays.md#sec-14-8)); occluded in-ear-to-outer-mic self-voice transfer function ([§14.9](14_spatial-wearable-arrays.md#sec-14-9)); active hear-through processing latency ([§14.10](14_spatial-wearable-arrays.md#sec-14-10))",
       "summary": "Corcos convective wind speed and spatial coherence (§14.8); occluded in-ear-to-outer-mic self-voice transfer function (§14.9); active hear-…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\tau\\in[0,1]$, $\\vec v_\\theta(\\vec x_\\tau,\\tau\\mid\\vec y)$",
+      "plain": "tau 0,1 , vec v theta ( vec x tau , tau vec y)",
+      "meaning": "Continuous diffusion / flow-matching time axis $\\tau\\in[0,1]$ and conditional velocity field (same shape as target feature) evolving prior $\\vec x_0$ along $\\mathrm d\\vec x_\\tau/\\mathrm d\\tau=\\vec v_\\theta$ toward clean speech $\\vec x_1$; distinguish from TDOA $\\tau_{ij}$ by context ([§7.6](07_wpe-dereverberation.md#sec-7-6), [§8.6](08_speech-separation.md#sec-8-6), Eq. (18-23))",
+      "summary": "Continuous diffusion / flow-matching time axis τ∈[0,1] and conditional velocity field (same shape as target feature) evolving prior x_0 alo…",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\Delta_\\ell$, $\\mathbf h_\\ell$ (Mamba SSM)",
+      "plain": "Delta , h (Mamba SSM)",
+      "meaning": "Input-dependent discretization step $\\Delta_\\ell>0$ and fixed-size recurrent hidden state $\\mathbf h_\\ell$ `(B, D_model, D_state)` at frame $\\ell$ in Selective State-Space Models, enabling $O(1)$ per-frame streaming cache; subscript $\\ell$ separates $\\Delta_\\ell$ from WPE prediction delay $\\Delta$ ([§5.9](05_beamforming.md#sec-5-9), [§6.5.2](06_aec.md#sec-6-5-2))",
+      "summary": "Input-dependent discretization step Δ_ℓ>0 and fixed-size recurrent hidden state h_ℓ (B, D_model, D_state) at frame ℓ in Selective State-Spa…",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\eta_{\\mathrm{oa}}$ (Observation Addition floor)",
+      "plain": "eta oa (Observation Addition floor)",
+      "meaning": "Codec-preserving Observation Addition (OA) floor for full-duplex speech LLM front-ends (locally $\\gamma_{\\mathrm{oa}}$ in §6.5.2; typical `0.10–0.20`), mixing back linear residual via $\\hat S_{\\mathrm{oa}}=(1-\\eta_{\\mathrm{oa}})\\hat S_{\\mathrm{enh}}+\\eta_{\\mathrm{oa}}E$ or a gain floor to preserve plosive onsets and paralinguistics ([§6.5.2](06_aec.md#sec-6-5-2))",
+      "summary": "Codec-preserving Observation Addition (OA) floor for full-duplex speech LLM front-ends (locally γ_oa in §6.5.2; typical 0.10–0.20), mixing…",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\vec e_s$ (speaker / target embedding)",
+      "plain": "vec e s (speaker / target embedding)",
+      "meaning": "Unit-norm target speaker voiceprint or conditioning cue embedding `(D_emb,)` ($\\|\\vec e_s\\|_2=1$; locally $\\vec e_{\\mathrm{enroll}}$ in §6.5.3 and $\\vec e$ in §15.2), driving FiLM modulation and cosine gating ([§6.5.3](06_aec.md#sec-6-5-3), [§15.2](15_target-extraction-diarization.md#sec-15-2))",
+      "summary": "Unit-norm target speaker voiceprint or conditioning cue embedding (D_emb,) (‖e_s‖_2=1; locally e_enroll in §6.5.3 and e in §15.2), driving…",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "`[B, C, T, F]` & channel-order contract",
+      "plain": "B, C, T, F channel-order contract",
+      "meaning": "Standard 4D multichannel neural tensor layout (batch $B \\times$ channel $C \\times$ frame $T \\times$ bin $F$; real-only backends stack `[B, 2C, T, F]`); every module interface must declare physical mic ordering, `ref_mic`, and transpose mapping to single-clip NumPy `(C, F, T)` ([§5.9](05_beamforming.md#sec-5-9), [§10.4](10_engineering-practice.md#sec-10-4))",
+      "summary": "Standard 4D multichannel neural tensor layout (batch B × channel C × frame T × bin F; real-only backends stack [B, 2C, T, F]); every module…",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\mathbf D(\\alpha,\\beta,\\gamma)$, $\\mathbf D^{(l)}$, $d_{m',m}^{(l)}(\\beta)$",
+      "plain": "D( alpha , beta , gamma ) , D (l) , d m',m (l) ( beta )",
+      "meaning": "Block-diagonal Wigner-D rotation matrix $\\operatorname{blkdiag}(\\mathbf D^{(0)},\\ldots,\\mathbf D^{(N_{\\mathrm{sh}})})$ and real orthogonal Wigner small-$d$ matrix on $\\mathrm{SO}(3)$ (each order-$l$ block has size $(2l+1)\\times(2l+1)$ with zero cross-order leakage), driving real-time HOA head-tracking rotation ([§14.3](14_spatial-wearable-arrays.md#sec-14-3), Eq. (18-24))",
+      "summary": "Block-diagonal Wigner-D rotation matrix blkdiag(D⁽⁰⁾,…,D^((N_sh))) and real orthogonal Wigner small-d matrix on SO(3) (each order-l block h…",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
     }
   ],
   "terms": [
@@ -1549,20 +1591,78 @@
     },
     {
       "id": "term-056",
-      "term": "PIT (Permutation Invariant Training)",
-      "raw_term": "PIT (Permutation Invariant Training)",
+      "term": "PIT / uPIT (Permutation / Utterance-Level Permutation Invariant Training)",
+      "raw_term": "PIT / uPIT (Permutation / Utterance-Level Permutation Invariant Training)",
       "aliases": [
-        "Permutation Invariant Training",
-        "PIT"
+        "Permutation",
+        "Utterance-Level Permutation Invariant Training",
+        "PIT",
+        "uPIT"
       ],
       "category": "Adaptive Filtering, Enhancement, and Separation",
-      "summary": "Trains supervised separators by choosing the output-to-target permutation π with minimum loss per utterance; single-clip PIT does not maintain consistent speak…",
-      "full": "Trains supervised separators by choosing the output-to-target permutation $\\pi$ with minimum loss per utterance; single-clip PIT does not maintain consistent speaker slots across long streams (§8.1).",
-      "links": [],
+      "summary": "Trains supervised separators by picking the output-to-target permutation π with minimum loss; utterance-level uPIT locks one permutation across all frames of a…",
+      "full": "Trains supervised separators by picking the output-to-target permutation $\\pi$ with minimum loss; utterance-level uPIT locks one permutation across all frames of an utterance to stop frame swapping, but still requires an energy-floor loss on silent slots to prevent SI-SDR divergence (§8.1, [§8.6](08_speech-separation.md#sec-8-6), [§15.2](15_target-extraction-diarization.md#sec-15-2)).",
+      "links": [
+        {
+          "label": "§8.6",
+          "href": "08_speech-separation.html#sec-8-6"
+        },
+        {
+          "label": "§15.2",
+          "href": "15_target-extraction-diarization.html#sec-15-2"
+        }
+      ],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
       "id": "term-057",
+      "term": "OT-CFM (Optimal Transport Conditional Flow Matching)",
+      "raw_term": "OT-CFM (Optimal Transport Conditional Flow Matching)",
+      "aliases": [
+        "Optimal Transport Conditional Flow Matching",
+        "OT-CFM"
+      ],
+      "category": "Adaptive Filtering, Enhancement, and Separation",
+      "summary": "Builds straight probability paths x_τ=(1-τ)x_0+τ x_1 between prior noise x_0 and clean speech x_1, training v_θ(x_τ,τ| y) to regress constant velocity x_1-x_0…",
+      "full": "Builds straight probability paths $\\vec x_\\tau=(1-\\tau)\\vec x_0+\\tau\\vec x_1$ between prior noise $\\vec x_0$ and clean speech $\\vec x_1$, training $\\vec v_\\theta(\\vec x_\\tau,\\tau\\mid\\vec y)$ to regress constant velocity $\\vec x_1-\\vec x_0$ for few-step ($1$–$5$ NFE) Euler sampling ([§7.6](07_wpe-dereverberation.md#sec-7-6), [§8.6](08_speech-separation.md#sec-8-6), Eq. (18-23)).",
+      "links": [
+        {
+          "label": "§7.6",
+          "href": "07_wpe-dereverberation.html#sec-7-6"
+        },
+        {
+          "label": "§8.6",
+          "href": "08_speech-separation.html#sec-8-6"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-058",
+      "term": "Mamba SSM (Selective State-Space Model)",
+      "raw_term": "Mamba SSM (Selective State-Space Model)",
+      "aliases": [
+        "Selective State-Space Model",
+        "Mamba SSM",
+        "SSM"
+      ],
+      "category": "Adaptive Filtering, Enhancement, and Separation",
+      "summary": "Modulates continuous linear state dynamics via input-dependent step sizes Δ_ℓ, capturing long-range spatio-spectral context in O(T) compute with fixed O(1) per…",
+      "full": "Modulates continuous linear state dynamics via input-dependent step sizes $\\Delta_\\ell$, capturing long-range spatio-spectral context in $O(T)$ compute with fixed $O(1)$ per-frame hidden cache $\\mathbf h_\\ell$ for low-latency streaming beamformers and hybrid AEC ([§5.9](05_beamforming.md#sec-5-9), [§6.5.2](06_aec.md#sec-6-5-2)).",
+      "links": [
+        {
+          "label": "§5.9",
+          "href": "05_beamforming.html#sec-5-9"
+        },
+        {
+          "label": "§6.5.2",
+          "href": "06_aec.html#sec-6-5-2"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-059",
       "term": "CI-SDR (Convolutive-Invariant SDR)",
       "raw_term": "CI-SDR (Convolutive-Invariant SDR)",
       "aliases": [
@@ -1582,7 +1682,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-058",
+      "id": "term-060",
       "term": "DANSE",
       "raw_term": "DANSE",
       "aliases": [
@@ -1600,7 +1700,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-059",
+      "id": "term-061",
       "term": "GEVD (Generalized Eigenvalue Decomposition)",
       "raw_term": "GEVD (Generalized Eigenvalue Decomposition)",
       "aliases": [
@@ -1619,7 +1719,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-060",
+      "id": "term-062",
       "term": "Speaker Diarization",
       "raw_term": "Speaker Diarization",
       "aliases": [
@@ -1637,7 +1737,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-061",
+      "id": "term-063",
       "term": "DER (Diarization Error Rate)",
       "raw_term": "DER (Diarization Error Rate)",
       "aliases": [
@@ -1656,7 +1756,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-062",
+      "id": "term-064",
       "term": "EEND (End-to-End Neural Diarization)",
       "raw_term": "EEND (End-to-End Neural Diarization)",
       "aliases": [
@@ -1675,7 +1775,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-063",
+      "id": "term-065",
       "term": "TS-VAD (Target-Speaker VAD)",
       "raw_term": "TS-VAD (Target-Speaker VAD)",
       "aliases": [
@@ -1695,7 +1795,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-064",
+      "id": "term-066",
       "term": "SOT (Serialized Output Training)",
       "raw_term": "SOT (Serialized Output Training)",
       "aliases": [
@@ -1714,7 +1814,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-065",
+      "id": "term-067",
       "term": "DiCoW (Diarization-Conditioned Whisper)",
       "raw_term": "DiCoW (Diarization-Conditioned Whisper)",
       "aliases": [
@@ -1733,7 +1833,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-066",
+      "id": "term-068",
       "term": "Steering Vector $\\vec{a}(\\theta)$",
       "raw_term": "Steering Vector $\\vec{a}(\\theta)$",
       "aliases": [
@@ -1746,7 +1846,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-067",
+      "id": "term-069",
       "term": "ULA (Uniform Linear Array)",
       "raw_term": "ULA (Uniform Linear Array)",
       "aliases": [
@@ -1765,7 +1865,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-068",
+      "id": "term-070",
       "term": "UCA (Uniform Circular Array)",
       "raw_term": "UCA (Uniform Circular Array)",
       "aliases": [
@@ -1784,7 +1884,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-069",
+      "id": "term-071",
       "term": "Steering",
       "raw_term": "Steering",
       "aliases": [
@@ -1797,7 +1897,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-070",
+      "id": "term-072",
       "term": "Mainlobe and Sidelobe",
       "raw_term": "Mainlobe and Sidelobe",
       "aliases": [
@@ -1811,7 +1911,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-071",
+      "id": "term-073",
       "term": "Spatial Null",
       "raw_term": "Spatial Null",
       "aliases": [
@@ -1824,7 +1924,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-072",
+      "id": "term-074",
       "term": "Grating Lobe",
       "raw_term": "Grating Lobe",
       "aliases": [
@@ -1837,7 +1937,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-073",
+      "id": "term-075",
       "term": "White Noise Gain (WNG)",
       "raw_term": "White Noise Gain (WNG)",
       "aliases": [
@@ -1851,7 +1951,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-074",
+      "id": "term-076",
       "term": "Directivity Index (DI)",
       "raw_term": "Directivity Index (DI)",
       "aliases": [
@@ -1865,7 +1965,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-075",
+      "id": "term-077",
       "term": "HPBW (Half-Power Beamwidth)",
       "raw_term": "HPBW (Half-Power Beamwidth)",
       "aliases": [
@@ -1879,7 +1979,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-076",
+      "id": "term-078",
       "term": "SLL (Side-Lobe Level)",
       "raw_term": "SLL (Side-Lobe Level)",
       "aliases": [
@@ -1893,7 +1993,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-077",
+      "id": "term-079",
       "term": "CRLB / CRB (Cramér–Rao Lower Bound)",
       "raw_term": "CRLB / CRB (Cramér–Rao Lower Bound)",
       "aliases": [
@@ -1917,7 +2017,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-078",
+      "id": "term-080",
       "term": "DSB (Delay-and-Sum Beamformer)",
       "raw_term": "DSB (Delay-and-Sum Beamformer)",
       "aliases": [
@@ -1936,7 +2036,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-079",
+      "id": "term-081",
       "term": "MVDR (Minimum Variance Distortionless Response)",
       "raw_term": "MVDR (Minimum Variance Distortionless Response)",
       "aliases": [
@@ -1950,7 +2050,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-080",
+      "id": "term-082",
       "term": "MPDR (Minimum Power Distortionless Response)",
       "raw_term": "MPDR (Minimum Power Distortionless Response)",
       "aliases": [
@@ -1973,7 +2073,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-081",
+      "id": "term-083",
       "term": "LCMV (Linearly Constrained Minimum Variance)",
       "raw_term": "LCMV (Linearly Constrained Minimum Variance)",
       "aliases": [
@@ -1996,7 +2096,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-082",
+      "id": "term-084",
       "term": "GSC (Generalized Sidelobe Canceller)",
       "raw_term": "GSC (Generalized Sidelobe Canceller)",
       "aliases": [
@@ -2015,7 +2115,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-083",
+      "id": "term-085",
       "term": "MWF (Multichannel Wiener Filter)",
       "raw_term": "MWF (Multichannel Wiener Filter)",
       "aliases": [
@@ -2034,7 +2134,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-084",
+      "id": "term-086",
       "term": "SDW-MWF (Speech Distortion Weighted MWF)",
       "raw_term": "SDW-MWF (Speech Distortion Weighted MWF)",
       "aliases": [
@@ -2062,7 +2162,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-085",
+      "id": "term-087",
       "term": "Relative Transfer Function (RTF)",
       "raw_term": "Relative Transfer Function (RTF)",
       "aliases": [
@@ -2076,7 +2176,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-086",
+      "id": "term-088",
       "term": "Diagonal Loading",
       "raw_term": "Diagonal Loading",
       "aliases": [
@@ -2089,7 +2189,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-087",
+      "id": "term-089",
       "term": "Coherent Sources",
       "raw_term": "Coherent Sources",
       "aliases": [
@@ -2102,7 +2202,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-088",
+      "id": "term-090",
       "term": "Spatial Smoothing",
       "raw_term": "Spatial Smoothing",
       "aliases": [
@@ -2124,7 +2224,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-089",
+      "id": "term-091",
       "term": "Difference Coarray",
       "raw_term": "Difference Coarray",
       "aliases": [
@@ -2137,7 +2237,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-090",
+      "id": "term-092",
       "term": "GEV Beamformer",
       "raw_term": "GEV Beamformer",
       "aliases": [
@@ -2151,7 +2251,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-091",
+      "id": "term-093",
       "term": "BAN (Blind Analytic Normalization)",
       "raw_term": "BAN (Blind Analytic Normalization)",
       "aliases": [
@@ -2170,7 +2270,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-092",
+      "id": "term-094",
       "term": "GSS (Guided Source Separation)",
       "raw_term": "GSS (Guided Source Separation)",
       "aliases": [
@@ -2189,7 +2289,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-093",
+      "id": "term-095",
       "term": "WDO (W-Disjoint Orthogonality)",
       "raw_term": "WDO (W-Disjoint Orthogonality)",
       "aliases": [
@@ -2203,7 +2303,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-094",
+      "id": "term-096",
       "term": "FOA / HOA (First- and Higher-Order Ambisonics)",
       "raw_term": "FOA / HOA (First- and Higher-Order Ambisonics)",
       "aliases": [
@@ -2228,7 +2328,25 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-095",
+      "id": "term-097",
+      "term": "Wigner-D Matrix",
+      "raw_term": "Wigner-D Matrix",
+      "aliases": [
+        "Wigner-D Matrix"
+      ],
+      "category": "Beamforming and Array Metrics",
+      "summary": "Block-diagonal unitary/orthogonal matrix D(α,β,γ)=blkdiag(D⁽⁰⁾,…,D^((N_sh))) rotating spherical-harmonic coefficients under SO(3) without cross-order mixing, p…",
+      "full": "Block-diagonal unitary/orthogonal matrix $\\mathbf D(\\alpha,\\beta,\\gamma)=\\operatorname{blkdiag}(\\mathbf D^{(0)},\\ldots,\\mathbf D^{(N_{\\mathrm{sh}})})$ rotating spherical-harmonic coefficients under $\\mathrm{SO}(3)$ without cross-order mixing, powering real-time HOA head-tracking rendering ([§14.3](14_spatial-wearable-arrays.md#sec-14-3), Eq. (18-24)).",
+      "links": [
+        {
+          "label": "§14.3",
+          "href": "14_spatial-wearable-arrays.html#sec-14-3"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-098",
       "term": "DirAC (Directional Audio Coding)",
       "raw_term": "DirAC (Directional Audio Coding)",
       "aliases": [
@@ -2247,7 +2365,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-096",
+      "id": "term-099",
       "term": "BSM (Binaural Signal Matching)",
       "raw_term": "BSM (Binaural Signal Matching)",
       "aliases": [
@@ -2266,7 +2384,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-097",
+      "id": "term-100",
       "term": "MagLS (Magnitude Least-Squares)",
       "raw_term": "MagLS (Magnitude Least-Squares)",
       "aliases": [
@@ -2285,7 +2403,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-098",
+      "id": "term-101",
       "term": "IC (Interaural Coherence)",
       "raw_term": "IC (Interaural Coherence)",
       "aliases": [
@@ -2304,7 +2422,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-099",
+      "id": "term-102",
       "term": "Acoustic Distance Bubble",
       "raw_term": "Acoustic Distance Bubble",
       "aliases": [
@@ -2322,7 +2440,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-100",
+      "id": "term-103",
       "term": "CSM (Cross-Spectral Matrix)",
       "raw_term": "CSM (Cross-Spectral Matrix)",
       "aliases": [
@@ -2341,7 +2459,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-101",
+      "id": "term-104",
       "term": "PSF (Point Spread Function)",
       "raw_term": "PSF (Point Spread Function)",
       "aliases": [
@@ -2360,7 +2478,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-102",
+      "id": "term-105",
       "term": "DAMAS (Deconvolution Approach for the Mapping of Acoustic Sources)",
       "raw_term": "DAMAS (Deconvolution Approach for the Mapping of Acoustic Sources)",
       "aliases": [
@@ -2379,7 +2497,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-103",
+      "id": "term-106",
       "term": "CLEAN-SC (CLEAN Based on Spatial Source Coherence)",
       "raw_term": "CLEAN-SC (CLEAN Based on Spatial Source Coherence)",
       "aliases": [
@@ -2399,7 +2517,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-104",
+      "id": "term-107",
       "term": "CMF (Covariance Matrix Fitting)",
       "raw_term": "CMF (Covariance Matrix Fitting)",
       "aliases": [
@@ -2418,7 +2536,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-105",
+      "id": "term-108",
       "term": "NNLS (Non-Negative Least Squares)",
       "raw_term": "NNLS (Non-Negative Least Squares)",
       "aliases": [
@@ -2441,7 +2559,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-106",
+      "id": "term-109",
       "term": "TDOA (Time Difference of Arrival)",
       "raw_term": "TDOA (Time Difference of Arrival)",
       "aliases": [
@@ -2455,7 +2573,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-107",
+      "id": "term-110",
       "term": "DOA (Direction of Arrival)",
       "raw_term": "DOA (Direction of Arrival)",
       "aliases": [
@@ -2469,7 +2587,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-108",
+      "id": "term-111",
       "term": "IPD (Inter-channel Phase Difference)",
       "raw_term": "IPD (Inter-channel Phase Difference)",
       "aliases": [
@@ -2483,7 +2601,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-109",
+      "id": "term-112",
       "term": "ITD (Interaural Time Difference)",
       "raw_term": "ITD (Interaural Time Difference)",
       "aliases": [
@@ -2502,7 +2620,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-110",
+      "id": "term-113",
       "term": "ILD (Interaural Level Difference)",
       "raw_term": "ILD (Interaural Level Difference)",
       "aliases": [
@@ -2521,7 +2639,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-111",
+      "id": "term-114",
       "term": "HRTF (Head-Related Transfer Function)",
       "raw_term": "HRTF (Head-Related Transfer Function)",
       "aliases": [
@@ -2540,7 +2658,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-112",
+      "id": "term-115",
       "term": "Cocktail Party Effect",
       "raw_term": "Cocktail Party Effect",
       "aliases": [
@@ -2558,7 +2676,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-113",
+      "id": "term-116",
       "term": "GCC-PHAT",
       "raw_term": "GCC-PHAT",
       "aliases": [
@@ -2576,7 +2694,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-114",
+      "id": "term-117",
       "term": "SRP-PHAT (Steered-Response Power PHAT)",
       "raw_term": "SRP-PHAT (Steered-Response Power PHAT)",
       "aliases": [
@@ -2591,7 +2709,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-115",
+      "id": "term-118",
       "term": "Capon (Minimum Variance Spatial Spectrum)",
       "raw_term": "Capon (Minimum Variance Spatial Spectrum)",
       "aliases": [
@@ -2605,7 +2723,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-116",
+      "id": "term-119",
       "term": "MUSIC (Multiple Signal Classification)",
       "raw_term": "MUSIC (Multiple Signal Classification)",
       "aliases": [
@@ -2619,7 +2737,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-117",
+      "id": "term-120",
       "term": "ESPRIT (Estimation of Signal Parameters via Rotational Invariance Techniques)",
       "raw_term": "ESPRIT (Estimation of Signal Parameters via Rotational Invariance Techniques)",
       "aliases": [
@@ -2633,7 +2751,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-118",
+      "id": "term-121",
       "term": "SELD (Sound Event Localization and Detection)",
       "raw_term": "SELD (Sound Event Localization and Detection)",
       "aliases": [
@@ -2648,7 +2766,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-119",
+      "id": "term-122",
       "term": "ACCDOA (Activity-Coupled Cartesian DOA)",
       "raw_term": "ACCDOA (Activity-Coupled Cartesian DOA)",
       "aliases": [
@@ -2663,7 +2781,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-120",
+      "id": "term-123",
       "term": "GDOP (Geometric Dilution of Precision)",
       "raw_term": "GDOP (Geometric Dilution of Precision)",
       "aliases": [
@@ -2677,7 +2795,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-121",
+      "id": "term-124",
       "term": "VAD (Voice Activity Detection)",
       "raw_term": "VAD (Voice Activity Detection)",
       "aliases": [
@@ -2691,7 +2809,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-122",
+      "id": "term-125",
       "term": "Time-Frequency Mask",
       "raw_term": "Time-Frequency Mask",
       "aliases": [
@@ -2704,7 +2822,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-123",
+      "id": "term-126",
       "term": "Innovation",
       "raw_term": "Innovation",
       "aliases": [
@@ -2717,7 +2835,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-124",
+      "id": "term-127",
       "term": "EKF (Extended Kalman Filter)",
       "raw_term": "EKF (Extended Kalman Filter)",
       "aliases": [
@@ -2731,7 +2849,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-125",
+      "id": "term-128",
       "term": "UKF (Unscented Kalman Filter)",
       "raw_term": "UKF (Unscented Kalman Filter)",
       "aliases": [
@@ -2745,7 +2863,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-126",
+      "id": "term-129",
       "term": "JPDA (Joint Probabilistic Data Association)",
       "raw_term": "JPDA (Joint Probabilistic Data Association)",
       "aliases": [
@@ -2759,7 +2877,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-127",
+      "id": "term-130",
       "term": "MHT (Multiple Hypothesis Tracking)",
       "raw_term": "MHT (Multiple Hypothesis Tracking)",
       "aliases": [
@@ -2773,7 +2891,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-128",
+      "id": "term-131",
       "term": "LMB (Labeled Multi-Bernoulli Filter)",
       "raw_term": "LMB (Labeled Multi-Bernoulli Filter)",
       "aliases": [
@@ -2787,7 +2905,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-129",
+      "id": "term-132",
       "term": "TBD (Track-Before-Detect)",
       "raw_term": "TBD (Track-Before-Detect)",
       "aliases": [
@@ -2801,7 +2919,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-130",
+      "id": "term-133",
       "term": "Cone of Confusion",
       "raw_term": "Cone of Confusion",
       "aliases": [
@@ -2814,7 +2932,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-131",
+      "id": "term-134",
       "term": "Resampling (Particle Filter)",
       "raw_term": "Resampling (Particle Filter)",
       "aliases": [
@@ -2833,7 +2951,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-132",
+      "id": "term-135",
       "term": "PHD (Probability Hypothesis Density) Filter",
       "raw_term": "PHD (Probability Hypothesis Density) Filter",
       "aliases": [
@@ -2848,7 +2966,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-133",
+      "id": "term-136",
       "term": "OSPA (Optimal Subpattern Assignment)",
       "raw_term": "OSPA (Optimal Subpattern Assignment)",
       "aliases": [
@@ -2862,7 +2980,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-134",
+      "id": "term-137",
       "term": "AEC (Acoustic Echo Cancellation)",
       "raw_term": "AEC (Acoustic Echo Cancellation)",
       "aliases": [
@@ -2876,7 +2994,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-135",
+      "id": "term-138",
       "term": "DTD (Double-Talk Detection)",
       "raw_term": "DTD (Double-Talk Detection)",
       "aliases": [
@@ -2895,7 +3013,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-136",
+      "id": "term-139",
       "term": "ERLE (Echo Return Loss Enhancement)",
       "raw_term": "ERLE (Echo Return Loss Enhancement)",
       "aliases": [
@@ -2914,7 +3032,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-137",
+      "id": "term-140",
       "term": "WPE (Weighted Prediction Error)",
       "raw_term": "WPE (Weighted Prediction Error)",
       "aliases": [
@@ -2928,7 +3046,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-138",
+      "id": "term-141",
       "term": "SI-SDR (Scale-Invariant SDR)",
       "raw_term": "SI-SDR (Scale-Invariant SDR)",
       "aliases": [
@@ -2943,7 +3061,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-139",
+      "id": "term-142",
       "term": "STOI (Short-Time Objective Intelligibility)",
       "raw_term": "STOI (Short-Time Objective Intelligibility)",
       "aliases": [
@@ -2957,7 +3075,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-140",
+      "id": "term-143",
       "term": "PESQ (Perceptual Evaluation of Speech Quality)",
       "raw_term": "PESQ (Perceptual Evaluation of Speech Quality)",
       "aliases": [
@@ -2971,7 +3089,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-141",
+      "id": "term-144",
       "term": "WER (Word Error Rate)",
       "raw_term": "WER (Word Error Rate)",
       "aliases": [
@@ -2985,7 +3103,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-142",
+      "id": "term-145",
       "term": "cpWER (Concatenated Minimum-Permutation WER)",
       "raw_term": "cpWER (Concatenated Minimum-Permutation WER)",
       "aliases": [
@@ -3000,7 +3118,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-143",
+      "id": "term-146",
       "term": "tcpWER (Time-Constrained Minimum-Permutation WER)",
       "raw_term": "tcpWER (Time-Constrained Minimum-Permutation WER)",
       "aliases": [
@@ -3015,7 +3133,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-144",
+      "id": "term-147",
       "term": "ORC-WER (Optimal Reference Combination WER)",
       "raw_term": "ORC-WER (Optimal Reference Combination WER)",
       "aliases": [
@@ -3030,7 +3148,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-145",
+      "id": "term-148",
       "term": "sa-WER (Speaker-Attributed WER)",
       "raw_term": "sa-WER (Speaker-Attributed WER)",
       "aliases": [
@@ -3045,7 +3163,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-146",
+      "id": "term-149",
       "term": "SDR / SIR / SAR (BSS Eval Metrics)",
       "raw_term": "SDR / SIR / SAR (BSS Eval Metrics)",
       "aliases": [
@@ -3062,7 +3180,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-147",
+      "id": "term-150",
       "term": "SRO (Sampling Rate Offset)",
       "raw_term": "SRO (Sampling Rate Offset)",
       "aliases": [
@@ -3076,7 +3194,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-148",
+      "id": "term-151",
       "term": "PGA (Programmable Gain Amplifier)",
       "raw_term": "PGA (Programmable Gain Amplifier)",
       "aliases": [
@@ -3099,7 +3217,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-149",
+      "id": "term-152",
       "term": "xrun (Buffer Overrun / Underrun)",
       "raw_term": "xrun (Buffer Overrun / Underrun)",
       "aliases": [
@@ -3123,7 +3241,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-150",
+      "id": "term-153",
       "term": "AGC (Automatic Gain Control)",
       "raw_term": "AGC (Automatic Gain Control)",
       "aliases": [
@@ -3146,7 +3264,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-151",
+      "id": "term-154",
       "term": "Q1.15 (16-bit Signed Fixed-Point)",
       "raw_term": "Q1.15 (16-bit Signed Fixed-Point)",
       "aliases": [
@@ -3169,7 +3287,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-152",
+      "id": "term-155",
       "term": "MEMS Microphone",
       "raw_term": "MEMS Microphone",
       "aliases": [
@@ -3183,7 +3301,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-153",
+      "id": "term-156",
       "term": "PDM (Pulse Density Modulation)",
       "raw_term": "PDM (Pulse Density Modulation)",
       "aliases": [
@@ -3197,7 +3315,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-154",
+      "id": "term-157",
       "term": "I2S (Inter-IC Sound)",
       "raw_term": "I2S (Inter-IC Sound)",
       "aliases": [
@@ -3212,7 +3330,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-155",
+      "id": "term-158",
       "term": "TDM (Time-Division Multiplexing)",
       "raw_term": "TDM (Time-Division Multiplexing)",
       "aliases": [
@@ -3226,7 +3344,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-156",
+      "id": "term-159",
       "term": "dBA",
       "raw_term": "dBA",
       "aliases": [
@@ -3239,7 +3357,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-157",
+      "id": "term-160",
       "term": "AOP (Acoustic Overload Point)",
       "raw_term": "AOP (Acoustic Overload Point)",
       "aliases": [
@@ -3253,7 +3371,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-158",
+      "id": "term-161",
       "term": "Aperture",
       "raw_term": "Aperture",
       "aliases": [
@@ -3275,7 +3393,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-159",
+      "id": "term-162",
       "term": "Array Manifold",
       "raw_term": "Array Manifold",
       "aliases": [
@@ -3288,7 +3406,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-160",
+      "id": "term-163",
       "term": "AFE (Audio Front End)",
       "raw_term": "AFE (Audio Front End)",
       "aliases": [
@@ -3302,7 +3420,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-161",
+      "id": "term-164",
       "term": "Double-Talk",
       "raw_term": "Double-Talk",
       "aliases": [
@@ -3320,7 +3438,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-162",
+      "id": "term-165",
       "term": "MOS (Mean Opinion Score)",
       "raw_term": "MOS (Mean Opinion Score)",
       "aliases": [
@@ -3334,7 +3452,46 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-163",
+      "id": "term-166",
+      "term": "DNSMOS (Reference-Free Neural MOS Proxy)",
+      "raw_term": "DNSMOS (Reference-Free Neural MOS Proxy)",
+      "aliases": [
+        "Reference-Free Neural MOS Proxy",
+        "DNSMOS",
+        "MOS"
+      ],
+      "category": "Systems and Hardware",
+      "summary": "Neural predictor of speech quality, background suppression, and overall listening score (such as ITU-T P.835 sub-scores); it does not verify phonetic fidelity,…",
+      "full": "Neural predictor of speech quality, background suppression, and overall listening score (such as ITU-T P.835 sub-scores); it does not verify phonetic fidelity, so generative hallucinations can yield high DNSMOS alongside severe ASR WER degradation ([§10.5](10_engineering-practice.md#sec-10-5)).",
+      "links": [
+        {
+          "label": "§10.5",
+          "href": "10_engineering-practice.html#sec-10-5"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-167",
+      "term": "OA (Observation Addition Floor $\\eta_{\\mathrm{oa}}$)",
+      "raw_term": "OA (Observation Addition Floor $\\eta_{\\mathrm{oa}}$)",
+      "aliases": [
+        "Observation Addition Floor",
+        "OA"
+      ],
+      "category": "Systems and Hardware",
+      "summary": "Blends a small fraction η_oa (locally γ_oa) of linear residual or raw audio back after gating or neural enhancement to stop aggressive suppression from clippin…",
+      "full": "Blends a small fraction $\\eta_{\\mathrm{oa}}$ (locally $\\gamma_{\\mathrm{oa}}$) of linear residual or raw audio back after gating or neural enhancement to stop aggressive suppression from clipping plosive onsets and paralinguistic cues needed by full-duplex speech LLM codecs ([§6.5.2](06_aec.md#sec-6-5-2)).",
+      "links": [
+        {
+          "label": "§6.5.2",
+          "href": "06_aec.html#sec-6-5-2"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-168",
       "term": "CHiME",
       "raw_term": "CHiME",
       "aliases": [
@@ -3347,7 +3504,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-164",
+      "id": "term-169",
       "term": "KWS (Keyword Spotting)",
       "raw_term": "KWS (Keyword Spotting)",
       "aliases": [
@@ -3374,7 +3531,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-165",
+      "id": "term-170",
       "term": "BOM (Bill of Materials)",
       "raw_term": "BOM (Bill of Materials)",
       "aliases": [
@@ -3388,7 +3545,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-166",
+      "id": "term-171",
       "term": "HATS (Head and Torso Simulator)",
       "raw_term": "HATS (Head and Torso Simulator)",
       "aliases": [
@@ -3403,7 +3560,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-167",
+      "id": "term-172",
       "term": "NLP / RES (Nonlinear Processing / Residual Echo Suppression)",
       "raw_term": "NLP / RES (Nonlinear Processing / Residual Echo Suppression)",
       "aliases": [
@@ -3428,7 +3585,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-168",
+      "id": "term-173",
       "term": "PBFDAF",
       "raw_term": "PBFDAF",
       "aliases": [
@@ -3441,7 +3598,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-169",
+      "id": "term-174",
       "term": "IPNLMS",
       "raw_term": "IPNLMS",
       "aliases": [
@@ -3454,7 +3611,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-170",
+      "id": "term-175",
       "term": "CNG (Comfort Noise Generation)",
       "raw_term": "CNG (Comfort Noise Generation)",
       "aliases": [
@@ -3473,7 +3630,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-171",
+      "id": "term-176",
       "term": "pAEC (Personalized AEC)",
       "raw_term": "pAEC (Personalized AEC)",
       "aliases": [
@@ -3493,7 +3650,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-172",
+      "id": "term-177",
       "term": "Barge-In",
       "raw_term": "Barge-In",
       "aliases": [
@@ -3506,7 +3663,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-173",
+      "id": "term-178",
       "term": "TCLw (Weighted Terminal Coupling Loss)",
       "raw_term": "TCLw (Weighted Terminal Coupling Loss)",
       "aliases": [
@@ -3525,7 +3682,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-174",
+      "id": "term-179",
       "term": "OE (Occlusion Effect)",
       "raw_term": "OE (Occlusion Effect)",
       "aliases": [
@@ -3544,7 +3701,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-175",
+      "id": "term-180",
       "term": "Hear-Through",
       "raw_term": "Hear-Through",
       "aliases": [
@@ -3697,80 +3854,74 @@
         "math_order": "Per-bin Hermitian $\\in\\mathbb C^{M\\times M}$",
         "code_shape": "`(F, C, C)`",
         "scope": "Sample covariance, MVDR, MUSIC, and acoustic imaging CSM"
+      },
+      {
+        "notation": "Neural batched multichannel spectrum $\\mathcal X$",
+        "math_order": "(batch $B$, channel $C$, frame $T$, bin $F$)",
+        "code_shape": "`[B, C, T, F]` (real/imag stacked `[B, 2C, T, F]`)",
+        "scope": "Standard 4D batch layout for neural spatio-spectral, streaming Mamba, and differentiable hybrid models; explicitly declare mic order, `ref_mic`, and real/imag stacking axis across frameworks"
       }
     ],
     "pitfalls": [
       {
-        "api": "Complex weights & conjugation (`A.T` vs. `A.conj().T`)",
-        "trap": "`.T` drops conjugation and flips steering phases; plugging desired LCMV response $g_k=\\vec w^H\\vec c_k$ into $\\mathbf C^H\\vec w=\\vec f$ without conjugating mirrors complex phase targets",
-        "fix": "Always use `A.conj().T`; conjugate $\\vec w$ in $y=\\vec w^H\\vec x$; set $f_k=g_k^*$ in LCMV and test on a $2\\times 2$ complex example",
-        "ref": "[§16.3.2](#sec-16-3-2), [E16-10](#e16-10)"
+        "api": "1",
+        "trap": "Complex linear-solver autodiff $1/\\lambda_{\\min}^2$ gradient explosion",
+        "fix": "Differentiable MVDR/GEV backprop suddenly emits `NaN`, especially under `FP16` mixed precision",
+        "ref": "Adjoint gradient in Eq. (5-27) and Eq. (18-22) contains two factors of $\\mathbf R^{-1}$, scaling norm as $1/\\lambda_{\\min}^2$ as $\\lambda_{\\min}\\to 0$"
       },
       {
-        "api": "`np.fft.fftfreq` vs. `rfftfreq`",
-        "trap": "Upper bins of full DFT are negative frequencies (last bin $k=N-1$ is $-f_s/N$); even-$N$ Nyquist is $-f_s/2$ two-sided vs. $+f_s/2$ one-sided; `rfft` omits mirrored negative bins",
-        "fix": "Align signed frequencies via Eq. (16-1); for one-sided Parseval energy, weight DC and even-length Nyquist by $1$ and all mirrored interior bins by $2$",
-        "ref": "[E16-06](#e16-06)"
+        "api": "2",
+        "trap": "uPIT / absent-target silence SI-SDR gradient divergence",
+        "fix": "Loss spikes on silent slots or all-silent target clips, causing silent collapse or interferer leakage",
+        "ref": "At $\\vec s=\\vec 0$, standard SI-SDR denominator $\\|\\vec s\\|_2^2=0$ becomes singular, turning tiny residual energy into unbounded negative loss"
       },
       {
-        "api": "STFT axes `(C, F, T)` / `(F, C, T)` / `(F, T, C)`",
-        "trap": "Book STFT defaults to `(C, F, T)`, WPE/BSS often expect `(F, C, T)`, and per-bin snapshots use `(F, T, C)`; mismatched shapes silently confuse channels with frequencies",
-        "fix": "Transpose explicitly with `swapaxes` or `transpose`, and assert axis sizes against mic count and bin count",
-        "ref": "[§16.1](#sec-16-1), Fig. 177"
+        "api": "3",
+        "trap": "Unsupported `Complex64` ONNX ops on edge NPU/DSP",
+        "fix": "Exported ONNX/TFLite fails to compile on CMSIS-NN, HiFi DSP, or NPU, or silently falls back to slow CPU",
+        "ref": "Embedded toolchains and fixed-point compilers generally omit native complex tensors and dynamic `torch.stft/istft` operators"
       },
       {
-        "api": "`np.cov(X)` vs. sample second moment",
-        "trap": "`np.cov(X)` subtracts sample means and divides by $L-1$, differing from uncentered $\\frac{1}{L}\\mathbf X\\mathbf X^H$; centering also caps rank at $\\min(M,L-1)$",
-        "fix": "Compute `(X @ X.conj().T) / L` explicitly for uncentered second moments, and verify the $\\bar{\\vec x}\\bar{\\vec x}^H$ gap",
-        "ref": "[E16-02](#e16-02), Fig. 177"
+        "api": "4",
+        "trap": "Unmaintained or reset causal conv/GRU streaming state cache",
+        "fix": "Offline clip sounds clean, but frame-by-frame streaming clicks every chunk or drifts over long audio",
+        "ref": "Causal left-padding buffers and GRU/Mamba hidden states $\\mathbf h_\\ell$ are zero-reset per chunk instead of carried forward"
       },
       {
-        "api": "`np.linalg.eigh(A)` (`UPLO='L'` or `'U'`)",
-        "trap": "Reads only one triangle (lower by default) and zeroes diagonal imaginary parts silently without raising errors",
-        "fix": "Check Hermitian symmetry error $\\|\\hat{\\mathbf R}-\\hat{\\mathbf R}^H\\|_F$ against scale before eigendecomposition",
-        "ref": "[E16-13](#e16-13)"
+        "api": "5",
+        "trap": "`complex64` WPE long-silence zero-division locking permanent `NaN`",
+        "fix": "Online RLS-WPE freezes into permanent `NaN` or silence after several seconds of quiet and never recovers",
+        "ref": "Silence drives $\\sigma^2_{k,\\ell}\\to 0$ so inverse variance overflows, while 24-bit `complex64` mantissa loses positive definiteness above $\\kappa_2>10^7$"
       },
       {
-        "api": "`np.linalg.lstsq(A, b, rcond=...)`",
-        "trap": "Returns empty `residuals == []` whenever $m\\le p$ or the matrix is numerically rank-deficient, even with large true residual",
-        "fix": "Never interpret empty `residuals` as zero error; compute $\\|\\mathbf A\\hat{\\vec x}-\\vec b\\|_2$ explicitly and separate `rcond` from ridge $\\delta$",
-        "ref": "[E16-11](#e16-11)"
+        "api": "6",
+        "trap": "ARM64 negative-float-to-unsigned index cast out-of-bounds",
+        "fix": "DOA works on x86 hosts but collapses negative bearings to zero or skewed angles on ARM64 boards",
+        "ref": "Casting negative floats directly to `unsigned int` is C/C++ UB: ARM64 `fcvtzu` clamps negatives to `0`, whereas x86 wraps around"
       },
       {
-        "api": "`scipy.special.logsumexp(x, axis=...)`",
-        "trap": "Direct exponentiation of large log-scores (such as $\\log(e^{1000}+e^{999})$) overflows float64",
-        "fix": "Stabilize via $m+\\log\\sum_i e^{x_i-m}$ with $m=\\max_i x_i$ (giving $\\approx 1000.3133$); ensure each group has at least one finite entry",
-        "ref": "[Ch. 8 §8.4](08_speech-separation.md#sec-8-4)"
+        "api": "7",
+        "trap": "High DNSMOS masking generative phonetic hallucination that breaks WER",
+        "fix": "Diffusion/flow-matching models boost DNSMOS strongly yet degrade downstream ASR WER with plausible-sounding wrong words",
+        "ref": "Strong generative priors invent missing high-frequency consonants under low SNR; reference-free DNSMOS scores naturalness, not content fidelity"
       },
       {
-        "api": "`R.ravel()` vs. `R.ravel(order='F')`",
-        "trap": "NumPy flattens row-major (`'C'`) by default, swapping off-diagonal conjugates on Hermitian matrices and breaking Roth/Khatri–Rao identities",
-        "fix": "Pass `order='F'` for every $\\operatorname{vec}(\\cdot)$ call and preserve left conjugation in $\\mathbf A^*\\diamond\\mathbf A$",
-        "ref": "[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)"
+        "api": "8",
+        "trap": "Simulated RIR train-test leakage causing real-device degradation on RealMAN",
+        "fix": "Shoebox ISM synthetic test gains look strong, yet real conference rooms or RealMAN recordings degrade",
+        "ref": "Shared room dimensions, fixed geometry, or ideal point-source priors overfit synthetic RIR fingerprints and fail on real enclosure diffraction"
       },
       {
-        "api": "`scipy.signal.correlate(x1, x2)`",
-        "trap": "Conjugates the second input per Eq. (16-2); dropping conjugation in custom complex correlation cancels true delay peaks",
-        "fix": "Validate lag sign and conjugation on two shifted complex impulses; check $R_{21}[q]=R_{12}^*[-q]$",
-        "ref": "[E16-12](#e16-12)"
+        "api": "9",
+        "trap": "Sudden beam switching breaking upstream linear AEC echo path",
+        "fix": "In beamformer-before-AEC cascades, moving talkers trigger loud echo bursts lasting hundreds of milliseconds",
+        "ref": "Time-varying weights $\\vec w(\\ell)$ sit after the room path, abruptly altering effective echo response $h_{\\mathrm{eff}}=\\sum_m w_m^* h_m$ and invalidating LTI AEC"
       },
       {
-        "api": "Block FFT convolution & Cholesky whitening",
-        "trap": "Using $N<B+L_h-1$ causes circular wrap-around; dropping OLA tails breaks continuity; whitening only $\\vec b$ without $\\mathbf A$ distorts targets",
-        "fix": "Zero-pad and add tails in OLA; prepend $L_h-1$ history samples and discard the first $L_h-1$ outputs in OLSave; apply $\\mathbf W=\\mathbf L^{-1}$ to **both** $\\mathbf A$ and $\\vec b$",
-        "ref": "[E16-01](#e16-01), [E16-07](#e16-07), [E16-15](#e16-15)"
-      },
-      {
-        "api": "Acoular acoustic imaging conventions",
-        "trap": "Four `steer_type` modes (`true level`, `true location`, `classic`, `inverse`) normalize steering differently; fractional powers $\\mathbf R^{1/\\nu}$ in `BeamformerFunctional` (`gamma` $= \\nu$) break on negative eigenvalues from diagonal removal",
-        "fix": "Match `steer_type` to the metric, keep uncalibrated outputs out of $\\mathrm{Pa}^2$/dB SPL, set `r_diag=False` for functional beamforming, and align CSM conjugation with $e^{-\\mathrm{j}\\omega t}$",
-        "ref": "[§12.3](12_acoustic-imaging.md#sec-12-3), [§12.11](12_acoustic-imaging.md#sec-12-11)"
-      },
-      {
-        "api": "BSM / MagLS & spherical libraries (`SOFA` / `sph_harm_y`)",
-        "trap": "AmbiX/`SOFA` azimuth runs counterclockwise from $+x$ with ACN order `[W,Y,Z,X]`. SciPy's `sph_harm_y(n, m, theta, phi)` takes degree `n` (book $l$), order `m`, colatitude `theta`, and azimuth `phi` (deprecated `sph_harm` reversed both pairs). N3D, SN3D, and orthonormal bases differ by $\\sqrt{2l+1}$ and $\\sqrt{4\\pi}$; BSM fits $\\mathbf A^H\\vec w_e\\approx\\vec p_e^*$ with conjugated right-hand side",
-        "fix": "Convert angles via $\\alpha=\\pi/2-\\theta$ and $\\vartheta=\\pi/2-\\phi_{\\mathrm{el}}$ first; verify `sph_harm_y` argument order, ACN order, and scaling; switch BSM to MagLS at high frequencies using Rule N6 loading ($\\varepsilon/\\alpha_{\\mathrm{dl}}$)",
-        "ref": "[§14.2](14_spatial-wearable-arrays.md#sec-14-2), [§14.5–§14.6](14_spatial-wearable-arrays.md#sec-14-5)"
+        "api": "10",
+        "trap": "Uncompensated blind SRO causing periodic high-frequency cancellation",
+        "fix": "Asynchronous wireless devices start clean, then lose high frequencies periodically and collapse spatial coherence",
+        "ref": "Clock skew $\\rho_{\\mathrm{sro}}$ induces linear lag drift $\\rho_{\\mathrm{sro}}T$ and phase slip $2\\pi f\\rho_{\\mathrm{sro}}T$, hitting destructive cancellation every half cycle"
       }
     ]
   }

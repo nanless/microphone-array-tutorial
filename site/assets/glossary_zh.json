@@ -642,6 +642,48 @@
       "meaning": "Corcos 湍流风噪对流速度与空间相干度（[§14.8](14_spatial-wearable-arrays.md#sec-14-8)）；耳道闭塞内麦相对外麦的自语音传递函数（[§14.9](14_spatial-wearable-arrays.md#sec-14-9)）；主动通透端到端处理延迟（[§14.10](14_spatial-wearable-arrays.md#sec-14-10)）",
       "summary": "Corcos 湍流风噪对流速度与空间相干度（§14.8）；耳道闭塞内麦相对外麦的自语音传递函数（§14.9）；主动通透端到端处理延迟（§14.10）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\tau\\in[0,1]$，$\\vec v_\\theta(\\vec x_\\tau,\\tau\\mid\\vec y)$",
+      "plain": "tau 0,1 ， vec v theta ( vec x tau , tau vec y)",
+      "meaning": "扩散与条件流匹配（OT-CFM）的连续生成时间轴 $\\tau\\in[0,1]$ 与条件速度场网络输出（与待生成特征同形），推动样本从先验 $\\vec x_0$ 沿 $\\mathrm d\\vec x_\\tau/\\mathrm d\\tau=\\vec v_\\theta$ 演化至干净语音 $\\vec x_1$；注意与到达时间差 $\\tau_{ij}$ 按上下文区分（[§7.6](07_wpe-dereverberation.md#sec-7-6)、[§8.6](08_speech-separation.md#sec-8-6)、式(18-23)）",
+      "summary": "扩散与条件流匹配（OT-CFM）的连续生成时间轴 τ∈[0,1] 与条件速度场网络输出（与待生成特征同形），推动样本从先验 x_0 沿 dx_τ/dτ=v_θ 演化至干净语音 x_1；注意与到达时间差 τ_ij 按上下文区分（§7.6、§8.6、式(18-23)）",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\Delta_\\ell$，$\\mathbf h_\\ell$（Mamba SSM）",
+      "plain": "Delta ， h （Mamba SSM）",
+      "meaning": "选择性状态空间模型（Mamba SSM）在第 $\\ell$ 帧的输入依赖离散化步长 $\\Delta_\\ell>0$ 与固定维度递归隐态 $\\mathbf h_\\ell$（shape `(B, D_model, D_state)`），实现每帧 $O(1)$ 流式缓存更新；带下标 $\\ell$ 以区别于 WPE 保护延迟帧数 $\\Delta$（[§5.9](05_beamforming.md#sec-5-9)、[§6.5.2](06_aec.md#sec-6-5-2)）",
+      "summary": "选择性状态空间模型（Mamba SSM）在第 ℓ 帧的输入依赖离散化步长 Δ_ℓ>0 与固定维度递归隐态 h_ℓ（shape (B, D_model, D_state)），实现每帧 O(1) 流式缓存更新；带下标 ℓ 以区别于 WPE 保护延迟帧数 Δ（§5.9、§6.5.2）",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\eta_{\\mathrm{oa}}$（观测加回保真地板）",
+      "plain": "eta oa （观测加回保真地板）",
+      "meaning": "全双工语音大模型前端防毁神经音频 Codec 的观测加回（OA）保真地板（第 6 章 §6.5.2 局部亦记 $\\gamma_{\\mathrm{oa}}$，典型范围 `0.10～0.20`），按 $\\hat S_{\\mathrm{oa}}=(1-\\eta_{\\mathrm{oa}})\\hat S_{\\mathrm{enh}}+\\eta_{\\mathrm{oa}}E$ 或门控下限混回线性残差，保护词首清辅音与副语言线索（[§6.5.2](06_aec.md#sec-6-5-2)）",
+      "summary": "全双工语音大模型前端防毁神经音频 Codec 的观测加回（OA）保真地板（第 6 章 §6.5.2 局部亦记 γ_oa，典型范围 0.10～0.20），按 Ŝ_oa=(1-η_oa)Ŝ_enh+η_oaE 或门控下限混回线性残差，保护词首清辅音与副语言线索（§6.5.2）",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\vec e_s$（声纹 / 条件目标嵌入）",
+      "plain": "vec e s （声纹 / 条件目标嵌入）",
+      "meaning": "单位球面归一化的目标说话人声纹或条件线索嵌入向量（shape `(D_emb,)`，$\\|\\vec e_s\\|_2=1$），在个性化 AEC 与目标提取中亦记 $\\vec e_{\\mathrm{enroll}}$ 或 $\\vec e$，驱动 FiLM 调制与余弦门控（[§6.5.3](06_aec.md#sec-6-5-3)、[§15.2](15_target-extraction-diarization.md#sec-15-2)）",
+      "summary": "单位球面归一化的目标说话人声纹或条件线索嵌入向量（shape (D_emb,)，‖e_s‖_2=1），在个性化 AEC 与目标提取中亦记 e_enroll 或 e，驱动 FiLM 调制与余弦门控（§6.5.3、§15.2）",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "`[B, C, T, F]` 与音频通道序声明",
+      "plain": "B, C, T, F 与音频通道序声明",
+      "meaning": "多通道神经前端的标准四维批量张量顺序（批量 $B\\times$ 通道 $C\\times$ 帧 $T\\times$ 频点 $F$；实数后端常拆为 `[B, 2C, T, F]`）；接口契约须显式声明物理通道编号顺序、参考通道 `ref_mic` 及与 NumPy 单句 `(C, F, T)` 之间的转置映射（[§5.9](05_beamforming.md#sec-5-9)、[§10.4](10_engineering-practice.md#sec-10-4)）",
+      "summary": "多通道神经前端的标准四维批量张量顺序（批量 B× 通道 C× 帧 T× 频点 F；实数后端常拆为 [B, 2C, T, F]）；接口契约须显式声明物理通道编号顺序、参考通道 ref_mic 及与 NumPy 单句 (C, F, T) 之间的转置映射（§5.9、§10.4）",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
+    },
+    {
+      "symbol": "$\\mathbf D(\\alpha,\\beta,\\gamma)$，$\\mathbf D^{(l)}$，$d_{m',m}^{(l)}(\\beta)$",
+      "plain": "D( alpha , beta , gamma ) ， D (l) ， d m',m (l) ( beta )",
+      "meaning": "$\\mathrm{SO}(3)$ 球谐域旋转的块对角 Wigner-D 矩阵 $\\operatorname{blkdiag}(\\mathbf D^{(0)},\\ldots,\\mathbf D^{(N_{\\mathrm{sh}})})$ 与实正交 Wigner 小 $d$ 矩阵（第 $l$ 阶块尺寸 $(2l+1)\\times(2l+1)$，不跨阶串扰），用于高阶全景声实时头部追踪旋转（[§14.3](14_spatial-wearable-arrays.md#sec-14-3)、式(18-24)）",
+      "summary": "SO(3) 球谐域旋转的块对角 Wigner-D 矩阵 blkdiag(D⁽⁰⁾,…,D^((N_sh))) 与实正交 Wigner 小 d 矩阵（第 l 阶块尺寸 (2l+1)×(2l+1)，不跨阶串扰），用于高阶全景声实时头部追踪旋转（§14.3、式(18-24)）",
+      "anchor": "16_appendix-symbols-math.html#sec-16-1"
     }
   ],
   "terms": [
@@ -1560,20 +1602,78 @@
     },
     {
       "id": "term-056",
-      "term": "PIT（排列不变训练）",
-      "raw_term": "PIT（排列不变训练）",
+      "term": "PIT / uPIT（置换不变训练 / 整句级置换不变训练）",
+      "raw_term": "PIT / uPIT（置换不变训练 / 整句级置换不变训练）",
       "aliases": [
-        "排列不变训练",
-        "PIT"
+        "置换不变训练",
+        "整句级置换不变训练",
+        "PIT",
+        "uPIT"
       ],
       "category": "自适应滤波、增强与分离",
-      "summary": "监督分离网络的训练准则：在计算单句损失时遍历输出通道的全部排列 π，选取与真值参考源误差最小的一组排列回传梯度；单窗 PIT 本身不自动维持跨窗长录音的说话人通道固定（§8.1）",
-      "full": "监督分离网络的训练准则：在计算单句损失时遍历输出通道的全部排列 $\\pi$，选取与真值参考源误差最小的一组排列回传梯度；单窗 PIT 本身不自动维持跨窗长录音的说话人通道固定（§8.1）",
-      "links": [],
+      "summary": "监督分离网络的训练准则：计算单句损失时遍历输出通道的全部排列 π，选与参考源误差最小的一组回传梯度；整句级 uPIT 在全句共享同一最优排列以消除帧间跳轨，但在目标全程静音槽位仍须配能量地板损失防梯度发散（§8.1、§8.6、§15.2）",
+      "full": "监督分离网络的训练准则：计算单句损失时遍历输出通道的全部排列 $\\pi$，选与参考源误差最小的一组回传梯度；整句级 uPIT 在全句共享同一最优排列以消除帧间跳轨，但在目标全程静音槽位仍须配能量地板损失防梯度发散（§8.1、[§8.6](08_speech-separation.md#sec-8-6)、[§15.2](15_target-extraction-diarization.md#sec-15-2)）",
+      "links": [
+        {
+          "label": "§8.6",
+          "href": "08_speech-separation.html#sec-8-6"
+        },
+        {
+          "label": "§15.2",
+          "href": "15_target-extraction-diarization.html#sec-15-2"
+        }
+      ],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
       "id": "term-057",
+      "term": "OT-CFM（最优传输条件流匹配）",
+      "raw_term": "OT-CFM（最优传输条件流匹配）",
+      "aliases": [
+        "最优传输条件流匹配",
+        "OT-CFM"
+      ],
+      "category": "自适应滤波、增强与分离",
+      "summary": "Optimal Transport Conditional Flow Matching，在先验噪声 x_0 与干净目标 x_1 间构造直线概率路径 x_τ=(1-τ)x_0+τ x_1，训练网络 v_θ(x_τ,τ| y) 直接回归常值条件速度 x_1-x_0，可在少步（1～5 NFE）欧拉积分内采样重建语音（§7.…",
+      "full": "Optimal Transport Conditional Flow Matching，在先验噪声 $\\vec x_0$ 与干净目标 $\\vec x_1$ 间构造直线概率路径 $\\vec x_\\tau=(1-\\tau)\\vec x_0+\\tau\\vec x_1$，训练网络 $\\vec v_\\theta(\\vec x_\\tau,\\tau\\mid\\vec y)$ 直接回归常值条件速度 $\\vec x_1-\\vec x_0$，可在少步（$1$～$5$ NFE）欧拉积分内采样重建语音（[§7.6](07_wpe-dereverberation.md#sec-7-6)、[§8.6](08_speech-separation.md#sec-8-6)、式(18-23)）",
+      "links": [
+        {
+          "label": "§7.6",
+          "href": "07_wpe-dereverberation.html#sec-7-6"
+        },
+        {
+          "label": "§8.6",
+          "href": "08_speech-separation.html#sec-8-6"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-058",
+      "term": "Mamba SSM（选择性状态空间模型）",
+      "raw_term": "Mamba SSM（选择性状态空间模型）",
+      "aliases": [
+        "选择性状态空间模型",
+        "Mamba SSM",
+        "SSM"
+      ],
+      "category": "自适应滤波、增强与分离",
+      "summary": "以输入依赖的离散化步长 Δ_ℓ 动态调制连续线性状态方程，在线性复杂度 O(T) 与恒定每帧状态缓存 h_ℓ 下建模长程空谱依赖，是流式低延迟神经波束与混合 AEC 的重要骨干（§5.9、§6.5.2）",
+      "full": "以输入依赖的离散化步长 $\\Delta_\\ell$ 动态调制连续线性状态方程，在线性复杂度 $O(T)$ 与恒定每帧状态缓存 $\\mathbf h_\\ell$ 下建模长程空谱依赖，是流式低延迟神经波束与混合 AEC 的重要骨干（[§5.9](05_beamforming.md#sec-5-9)、[§6.5.2](06_aec.md#sec-6-5-2)）",
+      "links": [
+        {
+          "label": "§5.9",
+          "href": "05_beamforming.html#sec-5-9"
+        },
+        {
+          "label": "§6.5.2",
+          "href": "06_aec.html#sec-6-5-2"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-059",
       "term": "CI-SDR（卷积不变信号失真比）",
       "raw_term": "CI-SDR（卷积不变信号失真比）",
       "aliases": [
@@ -1592,7 +1692,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-058",
+      "id": "term-060",
       "term": "DANSE",
       "raw_term": "DANSE",
       "aliases": [
@@ -1610,7 +1710,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-059",
+      "id": "term-061",
       "term": "GEVD",
       "raw_term": "GEVD",
       "aliases": [
@@ -1628,7 +1728,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-060",
+      "id": "term-062",
       "term": "说话人日志（Speaker Diarization）",
       "raw_term": "说话人日志（Speaker Diarization）",
       "aliases": [
@@ -1647,7 +1747,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-061",
+      "id": "term-063",
       "term": "DER（说话人日志误差率）",
       "raw_term": "DER（说话人日志误差率）",
       "aliases": [
@@ -1666,7 +1766,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-062",
+      "id": "term-064",
       "term": "EEND（端到端神经日志）",
       "raw_term": "EEND（端到端神经日志）",
       "aliases": [
@@ -1685,7 +1785,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-063",
+      "id": "term-065",
       "term": "TS-VAD（目标说话人语音活动检测）",
       "raw_term": "TS-VAD（目标说话人语音活动检测）",
       "aliases": [
@@ -1704,7 +1804,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-064",
+      "id": "term-066",
       "term": "SOT（序列化输出训练）",
       "raw_term": "SOT（序列化输出训练）",
       "aliases": [
@@ -1723,7 +1823,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-065",
+      "id": "term-067",
       "term": "DiCoW（日志条件化 Whisper）",
       "raw_term": "DiCoW（日志条件化 Whisper）",
       "aliases": [
@@ -1742,7 +1842,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-066",
+      "id": "term-068",
       "term": "导向矢量 $\\vec{a}(\\theta)$",
       "raw_term": "导向矢量 $\\vec{a}(\\theta)$",
       "aliases": [
@@ -1755,7 +1855,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-067",
+      "id": "term-069",
       "term": "ULA（均匀线阵）",
       "raw_term": "ULA（均匀线阵）",
       "aliases": [
@@ -1774,7 +1874,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-068",
+      "id": "term-070",
       "term": "UCA（均匀圆阵）",
       "raw_term": "UCA（均匀圆阵）",
       "aliases": [
@@ -1793,7 +1893,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-069",
+      "id": "term-071",
       "term": "转向（steering）",
       "raw_term": "转向（steering）",
       "aliases": [
@@ -1807,7 +1907,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-070",
+      "id": "term-072",
       "term": "主瓣与旁瓣（Mainlobe / Sidelobe）",
       "raw_term": "主瓣与旁瓣（Mainlobe / Sidelobe）",
       "aliases": [
@@ -1822,7 +1922,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-071",
+      "id": "term-073",
       "term": "空间零陷（Spatial Null）",
       "raw_term": "空间零陷（Spatial Null）",
       "aliases": [
@@ -1836,7 +1936,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-072",
+      "id": "term-074",
       "term": "栅瓣（grating lobe）",
       "raw_term": "栅瓣（grating lobe）",
       "aliases": [
@@ -1850,7 +1950,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-073",
+      "id": "term-075",
       "term": "白噪声增益（White Noise Gain，WNG）",
       "raw_term": "白噪声增益（White Noise Gain，WNG）",
       "aliases": [
@@ -1865,7 +1965,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-074",
+      "id": "term-076",
       "term": "指向性指数（Directivity Index，DI）",
       "raw_term": "指向性指数（Directivity Index，DI）",
       "aliases": [
@@ -1880,7 +1980,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-075",
+      "id": "term-077",
       "term": "HPBW（半功率波束宽度）",
       "raw_term": "HPBW（半功率波束宽度）",
       "aliases": [
@@ -1894,7 +1994,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-076",
+      "id": "term-078",
       "term": "SLL（旁瓣电平）",
       "raw_term": "SLL（旁瓣电平）",
       "aliases": [
@@ -1908,7 +2008,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-077",
+      "id": "term-079",
       "term": "CRLB / CRB（克拉美－罗下界）",
       "raw_term": "CRLB / CRB（克拉美－罗下界）",
       "aliases": [
@@ -1932,7 +2032,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-078",
+      "id": "term-080",
       "term": "DSB（延迟求和波束形成器）",
       "raw_term": "DSB（延迟求和波束形成器）",
       "aliases": [
@@ -1951,7 +2051,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-079",
+      "id": "term-081",
       "term": "MVDR（最小方差无失真响应）",
       "raw_term": "MVDR（最小方差无失真响应）",
       "aliases": [
@@ -1965,7 +2065,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-080",
+      "id": "term-082",
       "term": "MPDR（最小功率无失真响应）",
       "raw_term": "MPDR（最小功率无失真响应）",
       "aliases": [
@@ -1988,7 +2088,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-081",
+      "id": "term-083",
       "term": "LCMV（线性约束最小方差波束形成器）",
       "raw_term": "LCMV（线性约束最小方差波束形成器）",
       "aliases": [
@@ -2011,7 +2111,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-082",
+      "id": "term-084",
       "term": "GSC（广义旁瓣相消器）",
       "raw_term": "GSC（广义旁瓣相消器）",
       "aliases": [
@@ -2030,7 +2130,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-083",
+      "id": "term-085",
       "term": "MWF（多通道维纳滤波）",
       "raw_term": "MWF（多通道维纳滤波）",
       "aliases": [
@@ -2049,7 +2149,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-084",
+      "id": "term-086",
       "term": "SDW-MWF（语音失真加权多通道维纳滤波）",
       "raw_term": "SDW-MWF（语音失真加权多通道维纳滤波）",
       "aliases": [
@@ -2076,7 +2176,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-085",
+      "id": "term-087",
       "term": "相对传递函数（RTF）",
       "raw_term": "相对传递函数（RTF）",
       "aliases": [
@@ -2090,7 +2190,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-086",
+      "id": "term-088",
       "term": "对角加载（diagonal loading）",
       "raw_term": "对角加载（diagonal loading）",
       "aliases": [
@@ -2104,7 +2204,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-087",
+      "id": "term-089",
       "term": "相干源（coherent sources）",
       "raw_term": "相干源（coherent sources）",
       "aliases": [
@@ -2118,7 +2218,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-088",
+      "id": "term-090",
       "term": "空间平滑（spatial smoothing）",
       "raw_term": "空间平滑（spatial smoothing）",
       "aliases": [
@@ -2141,7 +2241,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-089",
+      "id": "term-091",
       "term": "差分协同阵（difference coarray）",
       "raw_term": "差分协同阵（difference coarray）",
       "aliases": [
@@ -2155,7 +2255,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-090",
+      "id": "term-092",
       "term": "GEV 波束形成器",
       "raw_term": "GEV 波束形成器",
       "aliases": [
@@ -2169,7 +2269,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-091",
+      "id": "term-093",
       "term": "BAN（盲解析归一化）",
       "raw_term": "BAN（盲解析归一化）",
       "aliases": [
@@ -2188,7 +2288,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-092",
+      "id": "term-094",
       "term": "GSS（导引源分离）",
       "raw_term": "GSS（导引源分离）",
       "aliases": [
@@ -2207,7 +2307,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-093",
+      "id": "term-095",
       "term": "WDO（W-不重叠正交性）",
       "raw_term": "WDO（W-不重叠正交性）",
       "aliases": [
@@ -2221,7 +2321,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-094",
+      "id": "term-096",
       "term": "FOA / HOA（一阶与高阶全景声 / Ambisonics）",
       "raw_term": "FOA / HOA（一阶与高阶全景声 / Ambisonics）",
       "aliases": [
@@ -2247,7 +2347,25 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-095",
+      "id": "term-097",
+      "term": "Wigner-D 矩阵",
+      "raw_term": "Wigner-D 矩阵",
+      "aliases": [
+        "Wigner-D 矩阵"
+      ],
+      "category": "波束形成与阵列度量",
+      "summary": "描述三维刚体旋转 R∈ SO(3) 作用在球谐系数向量上的块对角酉/正交矩阵 D(α,β,γ)=blkdiag(D⁽⁰⁾,…,D^((N_sh)))，各阶 l 内部独立旋转而互不串扰，支撑高阶全景声实时头追渲染（§14.3、式(18-24)）",
+      "full": "描述三维刚体旋转 $\\mathbf R\\in\\mathrm{SO}(3)$ 作用在球谐系数向量上的块对角酉/正交矩阵 $\\mathbf D(\\alpha,\\beta,\\gamma)=\\operatorname{blkdiag}(\\mathbf D^{(0)},\\ldots,\\mathbf D^{(N_{\\mathrm{sh}})})$，各阶 $l$ 内部独立旋转而互不串扰，支撑高阶全景声实时头追渲染（[§14.3](14_spatial-wearable-arrays.md#sec-14-3)、式(18-24)）",
+      "links": [
+        {
+          "label": "§14.3",
+          "href": "14_spatial-wearable-arrays.html#sec-14-3"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-098",
       "term": "DirAC（定向音频编码）",
       "raw_term": "DirAC（定向音频编码）",
       "aliases": [
@@ -2266,7 +2384,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-096",
+      "id": "term-099",
       "term": "BSM（双耳信号匹配）",
       "raw_term": "BSM（双耳信号匹配）",
       "aliases": [
@@ -2285,7 +2403,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-097",
+      "id": "term-100",
       "term": "MagLS（幅度最小二乘）",
       "raw_term": "MagLS（幅度最小二乘）",
       "aliases": [
@@ -2304,7 +2422,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-098",
+      "id": "term-101",
       "term": "IC（双耳相干度）",
       "raw_term": "IC（双耳相干度）",
       "aliases": [
@@ -2323,7 +2441,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-099",
+      "id": "term-102",
       "term": "声学距离气泡（Acoustic Distance Bubble）",
       "raw_term": "声学距离气泡（Acoustic Distance Bubble）",
       "aliases": [
@@ -2342,7 +2460,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-100",
+      "id": "term-103",
       "term": "CSM（互谱矩阵）",
       "raw_term": "CSM（互谱矩阵）",
       "aliases": [
@@ -2361,7 +2479,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-101",
+      "id": "term-104",
       "term": "PSF（点扩散函数）",
       "raw_term": "PSF（点扩散函数）",
       "aliases": [
@@ -2380,7 +2498,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-102",
+      "id": "term-105",
       "term": "DAMAS（声源映射反卷积方法）",
       "raw_term": "DAMAS（声源映射反卷积方法）",
       "aliases": [
@@ -2399,7 +2517,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-103",
+      "id": "term-106",
       "term": "CLEAN-SC（基于空间源相干性的洁净反卷积）",
       "raw_term": "CLEAN-SC（基于空间源相干性的洁净反卷积）",
       "aliases": [
@@ -2418,7 +2536,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-104",
+      "id": "term-107",
       "term": "CMF（协方差矩阵拟合）",
       "raw_term": "CMF（协方差矩阵拟合）",
       "aliases": [
@@ -2437,7 +2555,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-105",
+      "id": "term-108",
       "term": "NNLS（非负最小二乘）",
       "raw_term": "NNLS（非负最小二乘）",
       "aliases": [
@@ -2460,7 +2578,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-106",
+      "id": "term-109",
       "term": "到达时间差（Time Difference of Arrival，TDOA）",
       "raw_term": "到达时间差（Time Difference of Arrival，TDOA）",
       "aliases": [
@@ -2475,7 +2593,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-107",
+      "id": "term-110",
       "term": "DOA（波达方向）",
       "raw_term": "DOA（波达方向）",
       "aliases": [
@@ -2489,7 +2607,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-108",
+      "id": "term-111",
       "term": "IPD（通道间相位差）",
       "raw_term": "IPD（通道间相位差）",
       "aliases": [
@@ -2503,7 +2621,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-109",
+      "id": "term-112",
       "term": "ITD（双耳时间差）",
       "raw_term": "ITD（双耳时间差）",
       "aliases": [
@@ -2522,7 +2640,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-110",
+      "id": "term-113",
       "term": "ILD（双耳声级差）",
       "raw_term": "ILD（双耳声级差）",
       "aliases": [
@@ -2541,7 +2659,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-111",
+      "id": "term-114",
       "term": "HRTF（头相关传递函数）",
       "raw_term": "HRTF（头相关传递函数）",
       "aliases": [
@@ -2560,7 +2678,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-112",
+      "id": "term-115",
       "term": "鸡尾酒会效应",
       "raw_term": "鸡尾酒会效应",
       "aliases": [
@@ -2578,7 +2696,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-113",
+      "id": "term-116",
       "term": "GCC-PHAT",
       "raw_term": "GCC-PHAT",
       "aliases": [
@@ -2596,7 +2714,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-114",
+      "id": "term-117",
       "term": "SRP-PHAT（可控响应功率）",
       "raw_term": "SRP-PHAT（可控响应功率）",
       "aliases": [
@@ -2610,7 +2728,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-115",
+      "id": "term-118",
       "term": "Capon（最小方差空间谱）",
       "raw_term": "Capon（最小方差空间谱）",
       "aliases": [
@@ -2624,7 +2742,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-116",
+      "id": "term-119",
       "term": "MUSIC（多重信号分类）",
       "raw_term": "MUSIC（多重信号分类）",
       "aliases": [
@@ -2638,7 +2756,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-117",
+      "id": "term-120",
       "term": "ESPRIT（基于旋转不变性的参数估计）",
       "raw_term": "ESPRIT（基于旋转不变性的参数估计）",
       "aliases": [
@@ -2652,7 +2770,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-118",
+      "id": "term-121",
       "term": "SELD（声事件定位与检测）",
       "raw_term": "SELD（声事件定位与检测）",
       "aliases": [
@@ -2667,7 +2785,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-119",
+      "id": "term-122",
       "term": "ACCDOA（活动耦合笛卡尔方向向量）",
       "raw_term": "ACCDOA（活动耦合笛卡尔方向向量）",
       "aliases": [
@@ -2681,7 +2799,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-120",
+      "id": "term-123",
       "term": "GDOP（几何精度因子）",
       "raw_term": "GDOP（几何精度因子）",
       "aliases": [
@@ -2695,7 +2813,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-121",
+      "id": "term-124",
       "term": "VAD（语音活动检测）",
       "raw_term": "VAD（语音活动检测）",
       "aliases": [
@@ -2709,7 +2827,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-122",
+      "id": "term-125",
       "term": "时频掩码（Time-Frequency Mask）",
       "raw_term": "时频掩码（Time-Frequency Mask）",
       "aliases": [
@@ -2723,7 +2841,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-123",
+      "id": "term-126",
       "term": "新息（innovation）",
       "raw_term": "新息（innovation）",
       "aliases": [
@@ -2737,7 +2855,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-124",
+      "id": "term-127",
       "term": "EKF（扩展卡尔曼滤波）",
       "raw_term": "EKF（扩展卡尔曼滤波）",
       "aliases": [
@@ -2751,7 +2869,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-125",
+      "id": "term-128",
       "term": "UKF（无迹卡尔曼滤波）",
       "raw_term": "UKF（无迹卡尔曼滤波）",
       "aliases": [
@@ -2765,7 +2883,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-126",
+      "id": "term-129",
       "term": "JPDA（联合概率数据关联）",
       "raw_term": "JPDA（联合概率数据关联）",
       "aliases": [
@@ -2779,7 +2897,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-127",
+      "id": "term-130",
       "term": "MHT（多假设跟踪）",
       "raw_term": "MHT（多假设跟踪）",
       "aliases": [
@@ -2793,7 +2911,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-128",
+      "id": "term-131",
       "term": "LMB（标签多伯努利滤波）",
       "raw_term": "LMB（标签多伯努利滤波）",
       "aliases": [
@@ -2807,7 +2925,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-129",
+      "id": "term-132",
       "term": "TBD（检测前追踪）",
       "raw_term": "TBD（检测前追踪）",
       "aliases": [
@@ -2821,7 +2939,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-130",
+      "id": "term-133",
       "term": "锥面模糊（cone of confusion）",
       "raw_term": "锥面模糊（cone of confusion）",
       "aliases": [
@@ -2835,7 +2953,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-131",
+      "id": "term-134",
       "term": "重采样（粒子滤波）",
       "raw_term": "重采样（粒子滤波）",
       "aliases": [
@@ -2854,7 +2972,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-132",
+      "id": "term-135",
       "term": "PHD（概率假设密度）滤波",
       "raw_term": "PHD（概率假设密度）滤波",
       "aliases": [
@@ -2869,7 +2987,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-133",
+      "id": "term-136",
       "term": "OSPA（最优子模式分配距离）",
       "raw_term": "OSPA（最优子模式分配距离）",
       "aliases": [
@@ -2883,7 +3001,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-134",
+      "id": "term-137",
       "term": "AEC（声学回声消除）",
       "raw_term": "AEC（声学回声消除）",
       "aliases": [
@@ -2897,7 +3015,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-135",
+      "id": "term-138",
       "term": "DTD（双讲检测）",
       "raw_term": "DTD（双讲检测）",
       "aliases": [
@@ -2916,7 +3034,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-136",
+      "id": "term-139",
       "term": "ERLE（回声返回损失增强）",
       "raw_term": "ERLE（回声返回损失增强）",
       "aliases": [
@@ -2935,7 +3053,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-137",
+      "id": "term-140",
       "term": "WPE（加权预测误差去混响）",
       "raw_term": "WPE（加权预测误差去混响）",
       "aliases": [
@@ -2949,7 +3067,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-138",
+      "id": "term-141",
       "term": "SI-SDR（尺度不变信号失真比）",
       "raw_term": "SI-SDR（尺度不变信号失真比）",
       "aliases": [
@@ -2963,7 +3081,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-139",
+      "id": "term-142",
       "term": "STOI（短时客观可懂度）",
       "raw_term": "STOI（短时客观可懂度）",
       "aliases": [
@@ -2977,7 +3095,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-140",
+      "id": "term-143",
       "term": "PESQ（感知语音质量客观评估）",
       "raw_term": "PESQ（感知语音质量客观评估）",
       "aliases": [
@@ -2991,7 +3109,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-141",
+      "id": "term-144",
       "term": "WER（词错误率）",
       "raw_term": "WER（词错误率）",
       "aliases": [
@@ -3005,7 +3123,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-142",
+      "id": "term-145",
       "term": "cpWER（拼接最小排列词错率）",
       "raw_term": "cpWER（拼接最小排列词错率）",
       "aliases": [
@@ -3019,7 +3137,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-143",
+      "id": "term-146",
       "term": "tcpWER（时间约束最小排列词错率）",
       "raw_term": "tcpWER（时间约束最小排列词错率）",
       "aliases": [
@@ -3033,7 +3151,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-144",
+      "id": "term-147",
       "term": "ORC-WER（最优参考组合词错率）",
       "raw_term": "ORC-WER（最优参考组合词错率）",
       "aliases": [
@@ -3047,7 +3165,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-145",
+      "id": "term-148",
       "term": "sa-WER（说话人归属词错率）",
       "raw_term": "sa-WER（说话人归属词错率）",
       "aliases": [
@@ -3062,7 +3180,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-146",
+      "id": "term-149",
       "term": "SDR / SIR / SAR（BSS Eval 分解指标）",
       "raw_term": "SDR / SIR / SAR（BSS Eval 分解指标）",
       "aliases": [
@@ -3079,7 +3197,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-147",
+      "id": "term-150",
       "term": "SRO（采样率偏移）",
       "raw_term": "SRO（采样率偏移）",
       "aliases": [
@@ -3093,7 +3211,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-148",
+      "id": "term-151",
       "term": "PGA（可编程增益放大器）",
       "raw_term": "PGA（可编程增益放大器）",
       "aliases": [
@@ -3116,7 +3234,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-149",
+      "id": "term-152",
       "term": "xrun（音频缓冲区欠载 / 溢出）",
       "raw_term": "xrun（音频缓冲区欠载 / 溢出）",
       "aliases": [
@@ -3140,7 +3258,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-150",
+      "id": "term-153",
       "term": "AGC（自动增益控制）",
       "raw_term": "AGC（自动增益控制）",
       "aliases": [
@@ -3163,7 +3281,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-151",
+      "id": "term-154",
       "term": "Q1.15（16 位有符号定点格式）",
       "raw_term": "Q1.15（16 位有符号定点格式）",
       "aliases": [
@@ -3186,7 +3304,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-152",
+      "id": "term-155",
       "term": "MEMS 麦克风",
       "raw_term": "MEMS 麦克风",
       "aliases": [
@@ -3200,7 +3318,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-153",
+      "id": "term-156",
       "term": "PDM（脉冲密度调制）",
       "raw_term": "PDM（脉冲密度调制）",
       "aliases": [
@@ -3214,7 +3332,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-154",
+      "id": "term-157",
       "term": "I2S（集成电路内置音频总线）",
       "raw_term": "I2S（集成电路内置音频总线）",
       "aliases": [
@@ -3228,7 +3346,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-155",
+      "id": "term-158",
       "term": "TDM（时分复用音频总线）",
       "raw_term": "TDM（时分复用音频总线）",
       "aliases": [
@@ -3242,7 +3360,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-156",
+      "id": "term-159",
       "term": "dBA",
       "raw_term": "dBA",
       "aliases": [
@@ -3255,7 +3373,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-157",
+      "id": "term-160",
       "term": "AOP（声学过载点）",
       "raw_term": "AOP（声学过载点）",
       "aliases": [
@@ -3269,7 +3387,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-158",
+      "id": "term-161",
       "term": "孔径（aperture）",
       "raw_term": "孔径（aperture）",
       "aliases": [
@@ -3292,7 +3410,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-159",
+      "id": "term-162",
       "term": "阵列流形（array manifold）",
       "raw_term": "阵列流形（array manifold）",
       "aliases": [
@@ -3306,7 +3424,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-160",
+      "id": "term-163",
       "term": "AFE（音频前端）",
       "raw_term": "AFE（音频前端）",
       "aliases": [
@@ -3320,7 +3438,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-161",
+      "id": "term-164",
       "term": "双讲（double-talk）",
       "raw_term": "双讲（double-talk）",
       "aliases": [
@@ -3339,7 +3457,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-162",
+      "id": "term-165",
       "term": "MOS（平均意见分）",
       "raw_term": "MOS（平均意见分）",
       "aliases": [
@@ -3353,7 +3471,45 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-163",
+      "id": "term-166",
+      "term": "DNSMOS（无参考神经语音质量代理分）",
+      "raw_term": "DNSMOS（无参考神经语音质量代理分）",
+      "aliases": [
+        "无参考神经语音质量代理分",
+        "DNSMOS"
+      ],
+      "category": "系统与硬件",
+      "summary": "基于深度神经网络训练的无参考语音质量、背景抑噪与整体听感评分代理（如 ITU-T P.835 分项）；不验证语音内容忠实度，生成式前端出现音素幻觉时可能呈现高 DNSMOS 与高 ASR WER 并存（§10.5）",
+      "full": "基于深度神经网络训练的无参考语音质量、背景抑噪与整体听感评分代理（如 ITU-T P.835 分项）；不验证语音内容忠实度，生成式前端出现音素幻觉时可能呈现高 DNSMOS 与高 ASR WER 并存（[§10.5](10_engineering-practice.md#sec-10-5)）",
+      "links": [
+        {
+          "label": "§10.5",
+          "href": "10_engineering-practice.html#sec-10-5"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-167",
+      "term": "OA（观测加回保真地板 $\\eta_{\\mathrm{oa}}$）",
+      "raw_term": "OA（观测加回保真地板 $\\eta_{\\mathrm{oa}}$）",
+      "aliases": [
+        "观测加回保真地板",
+        "OA"
+      ],
+      "category": "系统与硬件",
+      "summary": "Observation Addition，在线性增强或门控后端按比例 η_oa（亦记 γ_oa）混回少量原始或线性残差信号，避免过激门控与神经降噪削伤全双工语音大模型 Codec 依赖的词首清辅音与副语言细节（§6.5.2）",
+      "full": "Observation Addition，在线性增强或门控后端按比例 $\\eta_{\\mathrm{oa}}$（亦记 $\\gamma_{\\mathrm{oa}}$）混回少量原始或线性残差信号，避免过激门控与神经降噪削伤全双工语音大模型 Codec 依赖的词首清辅音与副语言细节（[§6.5.2](06_aec.md#sec-6-5-2)）",
+      "links": [
+        {
+          "label": "§6.5.2",
+          "href": "06_aec.html#sec-6-5-2"
+        }
+      ],
+      "anchor": "16_appendix-symbols-math.html#sec-16-2"
+    },
+    {
+      "id": "term-168",
       "term": "CHiME",
       "raw_term": "CHiME",
       "aliases": [
@@ -3366,7 +3522,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-164",
+      "id": "term-169",
       "term": "KWS（关键词唤醒）",
       "raw_term": "KWS（关键词唤醒）",
       "aliases": [
@@ -3393,7 +3549,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-165",
+      "id": "term-170",
       "term": "BOM（物料清单）",
       "raw_term": "BOM（物料清单）",
       "aliases": [
@@ -3407,7 +3563,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-166",
+      "id": "term-171",
       "term": "HATS（人工头与躯干模拟器）",
       "raw_term": "HATS（人工头与躯干模拟器）",
       "aliases": [
@@ -3422,7 +3578,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-167",
+      "id": "term-172",
       "term": "NLP / RES（非线性残余抑制）",
       "raw_term": "NLP / RES（非线性残余抑制）",
       "aliases": [
@@ -3446,7 +3602,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-168",
+      "id": "term-173",
       "term": "PBFDAF",
       "raw_term": "PBFDAF",
       "aliases": [
@@ -3459,7 +3615,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-169",
+      "id": "term-174",
       "term": "IPNLMS",
       "raw_term": "IPNLMS",
       "aliases": [
@@ -3472,7 +3628,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-170",
+      "id": "term-175",
       "term": "CNG（舒适噪声生成）",
       "raw_term": "CNG（舒适噪声生成）",
       "aliases": [
@@ -3491,7 +3647,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-171",
+      "id": "term-176",
       "term": "pAEC（个性化回声消除）",
       "raw_term": "pAEC（个性化回声消除）",
       "aliases": [
@@ -3510,7 +3666,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-172",
+      "id": "term-177",
       "term": "barge-in（语音打断）",
       "raw_term": "barge-in（语音打断）",
       "aliases": [
@@ -3524,7 +3680,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-173",
+      "id": "term-178",
       "term": "TCLw（加权终端耦合损耗）",
       "raw_term": "TCLw（加权终端耦合损耗）",
       "aliases": [
@@ -3543,7 +3699,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-174",
+      "id": "term-179",
       "term": "OE（耳道闭塞效应）",
       "raw_term": "OE（耳道闭塞效应）",
       "aliases": [
@@ -3562,7 +3718,7 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-2"
     },
     {
-      "id": "term-175",
+      "id": "term-180",
       "term": "主动通透（Hear-Through）",
       "raw_term": "主动通透（Hear-Through）",
       "aliases": [
@@ -3716,80 +3872,74 @@
         "math_order": "单频厄米方阵 $\\in\\mathbb C^{M\\times M}$",
         "code_shape": "`(F, C, C)`",
         "scope": "样本协方差、MVDR、MUSIC 与声学成像 CSM"
+      },
+      {
+        "notation": "深度前端批量多通道谱 $\\mathcal X$",
+        "math_order": "（批量 $B$，通道 $C$，帧 $T$，频点 $F$）",
+        "code_shape": "`[B, C, T, F]`（实虚展开 `[B, 2C, T, F]`）",
+        "scope": "现代神经空谱、流式 Mamba 与可微混合波束的批量四维约定；跨框架转换时须显式声明通道物理顺序、参考麦 `ref_mic` 与实虚拼接轴"
       }
     ],
     "pitfalls": [
       {
-        "api": "全书复权重与共轭极性（`A.T` vs `A.conj().T`）",
-        "trap": "NumPy 的 `.T` 不取共轭，直接套入复导向矢量或 LCMV 会反转相位；LCMV 约束 $\\mathbf C^H\\vec w=\\vec f$ 若把期望响应 $g_k=\\vec w^H\\vec c_k$ 不取共轭直接填入，复相位目标会被镜像翻转",
-        "fix": "复矩阵厄米转置一律用 `A.conj().T`；波束输出 $y=\\vec w^H\\vec x$ 对权重取共轭；LCMV 令 $f_k=g_k^*$ 并用最小 $2\\times 2$ 复算例核对输出相位",
-        "ref": "[§16.3.2](#sec-16-3-2)、[E16-10](#e16-10)"
+        "api": "1",
+        "trap": "复数线性求解器自动微分 $1/\\lambda_{\\min}^2$ 梯度爆炸",
+        "fix": "可微 MVDR/GEV 反传突现 `NaN`，`FP16` 混合精度下尤易复现",
+        "ref": "式(5-27)与式(18-22)伴随梯度含两次 $\\mathbf R^{-1}$，特征值趋零时梯度按 $1/\\lambda_{\\min}^2$ 二次放大"
       },
       {
-        "api": "`np.fft.fftfreq` vs `rfftfreq`",
-        "trap": "完整双边 DFT 后半区对应负频率（末格 $k=N-1$ 为 $-f_s/N$）；偶数 $N$ 的 Nyquist 格点双边记 $-f_s/2$、单边记 $+f_s/2$；实信号因共轭对称 $X[N-k]=X^*[k]$ 使 `rfft` 省去重复负半轴",
-        "fix": "按式(16-1)对齐正负频率，不要把末尾下标当高于 $f_s/2$ 的正频率；单边谱求帕塞瓦尔总能量时，自共轭且唯一的 DC 与偶长 Nyquist 乘 $1$，其余各带负频镜像的内部频点乘 $2$",
-        "ref": "[E16-06](#e16-06)"
+        "api": "2",
+        "trap": "uPIT / 目标缺席静音段 SI-SDR 梯度发散",
+        "fix": "含纯静音槽位或目标全程沉默切片时损失剧烈震荡，诱发静音塌缩或串台",
+        "ref": "目标 $\\vec s=\\vec 0$ 时标准 SI-SDR 分母 $\\|\\vec s\\|_2^2=0$ 奇异，极小预测噪底即可给出极大负分与失控梯度"
       },
       {
-        "api": "STFT 轴序 `(C, F, T)` / `(F, C, T)` / `(F, T, C)`",
-        "trap": "本教程默认 STFT 接口输出 `(C, F, T)`，WPE 与分离接口常期望 `(F, C, T)`，逐格快拍视图则为 `(F, T, C)`；混传会静默把通道维当频率维",
-        "fix": "跨模块传递时显式调用 `np.swapaxes(X, 0, 1)` 或 `np.transpose(X, (1, 2, 0))`，并断言各轴与物理麦数、频点数一致",
-        "ref": "[§16.1](#sec-16-1)、图 177"
+        "api": "3",
+        "trap": "端侧 NPU/DSP 不支持 `Complex64` 致 ONNX 算子断裂",
+        "fix": "导出的 ONNX/TFLite 在 CMSIS-NN、HiFi DSP 或 NPU 编译报错，或整段回退低速 CPU",
+        "ref": "嵌入式编译器与定点工具链普遍缺失复数张量与可变长 `torch.stft/istft` 原生算子"
       },
       {
-        "api": "`np.cov(X)` vs 样本二阶矩",
-        "trap": "`np.cov(X)` 默认沿样本轴先减样本均值并以 $L-1$ 为分母，与阵列处理常用的未中心化二阶矩 $\\frac{1}{L}\\mathbf X\\mathbf X^H$ 不同；少快拍减均值还会令秩受限于 $\\min(M,L-1)$",
-        "fix": "按模型决定是否去均值；未中心化二阶矩显式计算 `(X @ X.conj().T) / L`，并对照样本均值 $\\bar{\\vec x}$ 核验两者差值 $\\bar{\\vec x}\\bar{\\vec x}^H$",
-        "ref": "[E16-02](#e16-02)、图 177"
+        "api": "4",
+        "trap": "流式因果卷积 / GRU 跨块状态缓存未续算或误重置",
+        "fix": "离线整句正常，上线逐帧流式每隔一块出现周期“咔哒”声或长流隐态漂移",
+        "ref": "未跨块显式传递因果卷积左填充缓存与 GRU/Mamba 隐态 $\\mathbf h_\\ell$，逐块零重置截断历史上下文"
       },
       {
-        "api": "`np.linalg.eigh(A)`<br>`UPLO='L'` 或 `UPLO='U'`",
-        "trap": "仅读取 `UPLO` 选定的半三角（默认下三角），并把主对角线虚部视为零，不报错即返回有限特征值",
-        "fix": "先按矩阵尺度与容差核验厄米对称误差 $\\|\\hat{\\mathbf R}-\\hat{\\mathbf R}^H\\|_F$，再求谱并判断半正定性",
-        "ref": "[E16-13](#e16-13)"
+        "api": "5",
+        "trap": "`complex64` WPE 长静音除零致永不自愈 `NaN`",
+        "fix": "在线 RLS-WPE 经过数秒纯静音后输出永久变 `NaN` 或无声，开口无法恢复",
+        "ref": "静音段局部方差 $\\sigma^2_{k,\\ell}\\to 0$ 令逆方差溢出，`complex64` 在高条件数下失去正定性并锁死 `NaN`"
       },
       {
-        "api": "`np.linalg.lstsq(A, b, rcond=...)`",
-        "trap": "行数 $m\\le p$ 或数值不满秩时，返回的 `residuals` 字段恒为空数组 `[]`，即使真实残差非零",
-        "fix": "不要把 `residuals == []` 误判为零误差；始终显式复算 $\\|\\mathbf A\\hat{\\vec x}-\\vec b\\|_2$，并区分无量纲 `rcond` 与岭参数 $\\delta$",
-        "ref": "[E16-11](#e16-11)"
+        "api": "6",
+        "trap": "ARM64 负浮点索引强转无符号整数越界",
+        "fix": "x86 开发机测角正常，移植到 ARM64 后负方位角大面积偏折或查表归零",
+        "ref": "C/C++ 负浮点直转 `unsigned int` 属未定义行为：ARM64 `fcvtzu` 将负值钳位为 `0`，x86 则无符号回绕"
       },
       {
-        "api": "`scipy.special.logsumexp(x, axis=...)`",
-        "trap": "直接对有限对数分数求指数再相加，例如 $\\log(e^{1000}+e^{999})$，中间结果会溢出",
-        "fix": "沿候选项维度用 $m+\\log\\sum_i e^{x_i-m}$，其中 $m=\\max_i x_i$（上例约得 $1000.3133$）；含屏蔽项时先检查每组至少保留一个有限分数",
-        "ref": "[第 8 章 §8.4](08_speech-separation.md#sec-8-4)"
+        "api": "7",
+        "trap": "高 DNSMOS 掩盖生成式音素幻觉崩坏 WER",
+        "fix": "扩散/流匹配模型 DNSMOS 大幅上升，但送入 ASR 后词错率反而升高",
+        "ref": "强生成先验在低信噪比下臆造缺失辅音与词首，无参考 DNSMOS 只看自然度不检内容忠实度"
       },
       {
-        "api": "`R.ravel()` vs `R.ravel(order='F')`",
-        "trap": "NumPy 默认按行（C 序）展平，对复厄米矩阵会颠倒非对角共轭项，破坏 Roth 引理与 Khatri–Rao 字典",
-        "fix": "所有 $\\operatorname{vec}(\\cdot)$ 运算显式传 `order='F'`，并在 $\\mathbf A^*\\diamond\\mathbf A$ 中保留左因子共轭",
-        "ref": "[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)"
+        "api": "8",
+        "trap": "仿真 RIR 训测泄露致 RealMAN 真机反退化",
+        "fix": "鞋盒镜像法合成测试集增益突出，部署到 RealMAN 等实录场景反降噪失效",
+        "ref": "训测共用房间参数、固定几何或理想点源假设，模型过拟合合成 RIR 指纹而缺失真实衍射鲁棒性"
       },
       {
-        "api": "`scipy.signal.correlate(x1, x2)`",
-        "trap": "按式(16-2)对第二路取复共轭；手写复相关漏掉共轭会让对齐主峰因实虚部抵消而归零",
-        "fix": "用一对错位复脉冲校验滞后正负与共轭位置；交换输入满足 $R_{21}[q]=R_{12}^*[-q]$",
-        "ref": "[E16-12](#e16-12)"
+        "api": "9",
+        "trap": "切波束瞬间破坏上游线性 AEC 回声路径",
+        "fix": "“先波束后 AEC”级联下，每当声源移动切波束时扬声器回声骤然漏出",
+        "ref": "时变权重 $\\vec w(\\ell)$ 串在声学路径之后，使等效回声路径随切波束突变，破坏线性 AEC 平稳假设"
       },
       {
-        "api": "分块 FFT 卷积与 Cholesky 白化",
-        "trap": "对 $B$ 个新样本与 $L_h$ 抽头做重叠相加时，$N<B+L_h-1$ 会发生循环混叠，漏加尾部会丢失跨块响应；只白化观测 $\\vec b$ 而漏变 $\\mathbf A$ 会静默衰减目标",
-        "fix": "重叠相加（OLA）对各块补零并累加输出尾部；重叠保留（OLSave）读取 $L_h-1$ 点历史，丢弃每块循环卷积最前面的 $L_h-1$ 点再拼接有效输出；Cholesky 白化 $\\mathbf W=\\mathbf L^{-1}$ 须**同步左乘** $\\mathbf A$ 与 $\\vec b$",
-        "ref": "[E16-01](#e16-01)、[E16-07](#e16-07)、[E16-15](#e16-15)"
-      },
-      {
-        "api": "Acoular 声学成像接口约定",
-        "trap": "四类 `steer_type`（`true level`、`true location`、`classic`、`inverse`）的导向归一化口径不同；`BeamformerFunctional`（阶数 `gamma` 对应 $\\nu$）的分数幂 $\\mathbf R^{1/\\nu}$ 遇对角删除（DR）产生的负特征值会失效",
-        "fix": "按目标选对 `steer_type`，未经传声器灵敏度校准不把数字幅值标为 $\\mathrm{Pa}^2$ 或 dB SPL；函数波束保持 `r_diag=False` 并在前向核 $e^{-\\mathrm{j}\\omega t}$ 下对齐 CSM 共轭方向",
-        "ref": "[§12.3](12_acoustic-imaging.md#sec-12-3)、[§12.11](12_acoustic-imaging.md#sec-12-11)"
-      },
-      {
-        "api": "BSM / MagLS 与球谐库（AmbiX / `SOFA` / `sph_harm_y`）",
-        "trap": "AmbiX 与 `SOFA` 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN `[W,Y,Z,X]` 而非 `[W,X,Y,Z]`；SciPy 新接口 `sph_harm_y(n, m, theta, phi)` 依次接收全书阶次 $l$（SciPy 称 degree `n`）、次数 $m$（SciPy 称 order `m`）、余纬角 `theta`、方位角 `phi`（旧版 `sph_harm(m, n, theta, phi)` 已弃用且把阶次/次数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\\sqrt{2l+1}$ 与 $\\sqrt{4\\pi}$；BSM 线性方程 $\\mathbf A^H\\vec w_e\\approx\\vec p_e^*$ 右端须取共轭",
-        "fix": "入库前先按 $\\alpha=\\pi/2-\\theta$、$\\vartheta=\\pi/2-\\phi_{\\mathrm{el}}$ 换算角度，调用 `sph_harm_y` 核验 `(n, m, theta, phi)` 顺序、ACN 序与球谐归一化；BSM 高频出现幅度凹坑时切换 MagLS 释放绝对相位，岭加载遵循规范 N6（$\\varepsilon/\\alpha_{\\mathrm{dl}}$）",
-        "ref": "[§14.2](14_spatial-wearable-arrays.md#sec-14-2)、[§14.5～§14.6](14_spatial-wearable-arrays.md#sec-14-5)"
+        "api": "10",
+        "trap": "盲采样率偏移 SRO 未补偿致高频周期相消",
+        "fix": "异步无线设备协同拾音数十秒后高频周期性变闷，跨节点相干度坍塌",
+        "ref": "晶振偏移 $\\rho_{\\mathrm{sro}}$ 引入线性时延漂移 $\\rho_{\\mathrm{sro}}T$，在频点 $f$ 累积相移 $2\\pi f\\rho_{\\mathrm{sro}}T$ 触发反相相消"
       }
     ]
   }

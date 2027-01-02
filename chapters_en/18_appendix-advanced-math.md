@@ -13,14 +13,14 @@ This appendix organizes the textbook's **Gate 3** advanced mathematical tools by
 | **Ch. 1–2**: Complex inner products, projection, SI-SDR, 3D diffuse $\operatorname{sinc}$ | See [Chapter 0](00_math-foundations.md) & [Appendix A](16_appendix-symbols-math.md) | [`M-01`](../deep-dives_en/math-toolbox.md#card-m01), [`M-02`](../deep-dives_en/math-toolbox.md#card-m02), [`M-12`](../deep-dives_en/math-toolbox.md#card-m12) | `E00-01`–`06` |
 | **Ch. 3 (§3.1, §3.3)**: Coarray Khatri–Rao, Vandermonde, cylindrical Bessel | [§18.3.3](#sec-18-3-3), [§18.6.1](#sec-18-6-1) | [`M-05`](../deep-dives_en/math-toolbox.md#card-m05), [`M-07`](../deep-dives_en/math-toolbox.md#card-m07), [`M-16`](../deep-dives_en/math-toolbox.md#card-m16) | [E00-10](00_math-foundations.md#e00-10) |
 | **Ch. 4 (§4.6–§4.8)**: Root-MUSIC, TLS-ESPRIT, subspace perturbation, $\ell_1$ shrinkage, CRLB | [§18.2.2](#sec-18-2-2), [§18.3.1](#sec-18-3-1), [§18.4.3](#sec-18-4-3) | [`M-03`](../deep-dives_en/math-toolbox.md#card-m03), [`M-09`](../deep-dives_en/math-toolbox.md#card-m09), [`M-10`](../deep-dives_en/math-toolbox.md#card-m10), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15) | [E00-08](00_math-foundations.md#e00-08) |
-| **Ch. 5 (§5.3, §5.8–§5.9)**: SOCP/SDP robust BF, GEV, spherical harmonics & rigid sphere | [§18.1.1](#sec-18-1-1), [§18.4.2–§18.4.3](#sec-18-4-2), [§18.6.2–§18.6.3](#sec-18-6-2) | [`M-06`](../deep-dives_en/math-toolbox.md#card-m06), [`M-08`](../deep-dives_en/math-toolbox.md#card-m08), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15), [`M-16`](../deep-dives_en/math-toolbox.md#card-m16) | [E00-16](00_math-foundations.md#e00-16) |
-| **Ch. 6–7 (§6.6, §7.2, §7.6)**: Polyphase Noble identities, Bézout MINT, MM/IRLS, matrix calculus | [§18.2.2](#sec-18-2-2), [§18.2.4](#sec-18-2-4), [§18.3.2](#sec-18-3-2), [§18.4.1](#sec-18-4-1), [§18.4.4](#sec-18-4-4) | [`M-04`](../deep-dives_en/math-toolbox.md#card-m04), [`M-14`](../deep-dives_en/math-toolbox.md#card-m14), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15) | [E00-12](00_math-foundations.md#e00-12) |
-| **Ch. 8 (§8.1, §8.3–§8.6)**: EM/ELBO, IS-NMF, heavy-tail priors, PIT Hungarian assignment | [§18.4.1](#sec-18-4-1), [§18.5.1–§18.5.3](#sec-18-5-1) | [`M-17`](../deep-dives_en/math-toolbox.md#card-m17) | [E00-15](00_math-foundations.md#e00-15) |
+| **Ch. 5 (§5.3, §5.8–§5.9)**: SOCP/SDP robust BF, GEV, spherical harmonics, rigid sphere & differentiable adjoint | [§18.1.1](#sec-18-1-1), [§18.4.2–§18.4.3](#sec-18-4-2), [§18.6.2–§18.6.3](#sec-18-6-2) (Eq. (18-22)) | [`M-06`](../deep-dives_en/math-toolbox.md#card-m06), [`M-08`](../deep-dives_en/math-toolbox.md#card-m08), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15), [`M-16`](../deep-dives_en/math-toolbox.md#card-m16) | [E00-16](00_math-foundations.md#e00-16) |
+| **Ch. 6–7 (§6.6, §7.2, §7.6)**: Polyphase Noble identities, Bézout MINT, MM/IRLS, matrix calculus & OT-CFM | [§18.2.2](#sec-18-2-2), [§18.2.4](#sec-18-2-4), [§18.3.2](#sec-18-3-2), [§18.4.1](#sec-18-4-1), [§18.4.4](#sec-18-4-4), [§18.6.3](#sec-18-6-3) (Eq. (18-23)) | [`M-04`](../deep-dives_en/math-toolbox.md#card-m04), [`M-14`](../deep-dives_en/math-toolbox.md#card-m14), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15) | [E00-12](00_math-foundations.md#e00-12) |
+| **Ch. 8 (§8.1, §8.3–§8.6)**: EM/ELBO, IS-NMF, heavy-tail priors, PIT Hungarian & flow-matching equivalence | [§18.4.1](#sec-18-4-1), [§18.5.1–§18.5.3](#sec-18-5-1), [§18.6.3](#sec-18-6-3) (Eq. (18-23)) | [`M-17`](../deep-dives_en/math-toolbox.md#card-m17) | [E00-15](00_math-foundations.md#e00-15) |
 | **Ch. 9 (§9.2–§9.4)**: $\mathrm{SO}(3)$/SLERP, EKF/UKF/PF/vMF/PHD, $\chi^2$ gating, assignment | [§18.1.2–§18.1.3](#sec-18-1-2), [§18.5.2–§18.5.4](#sec-18-5-2) | [`M-11`](../deep-dives_en/math-toolbox.md#card-m11), [`M-13`](../deep-dives_en/math-toolbox.md#card-m13), [`M-17`](../deep-dives_en/math-toolbox.md#card-m17), [`M-18`](../deep-dives_en/math-toolbox.md#card-m18) | [E00-02](00_math-foundations.md#e00-02), [E00-15](00_math-foundations.md#e00-15) |
 | **Ch. 10–11 (§10.2, §11.5)**: Fractional-delay droop, polyphase decimation, binomial/Wilson, Bonferroni | [§18.2.3–§18.2.4](#sec-18-2-3), [§18.4.2](#sec-18-4-2), [§18.5.4](#sec-18-5-4) | [`M-14`](../deep-dives_en/math-toolbox.md#card-m14), [`M-18`](../deep-dives_en/math-toolbox.md#card-m18) | — |
 | **Ch. 12 (Topic I Imaging)**: NNLS KKT, projected Gauss–Seidel, CMF Khatri–Rao, SDP | [§18.3.3](#sec-18-3-3), [§18.4.2–§18.4.3](#sec-18-4-2) | [`M-07`](../deep-dives_en/math-toolbox.md#card-m07), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15) | [E00-10](00_math-foundations.md#e00-10), [E00-12](00_math-foundations.md#e00-12) |
 | **Ch. 13 (Topic II Distributed)**: Spanning-tree acyclic fusion, spectral-radius convergence, damping | [§18.3.4](#sec-18-3-4) | [`M-06`](../deep-dives_en/math-toolbox.md#card-m06), [`M-18`](../deep-dives_en/math-toolbox.md#card-m18) | — |
-| **Ch. 14 (Topic III Wearables)**: AmbiX frame bridge, SLERP, MagLS projections, rigid-sphere SH | [§18.1](#sec-18-1), [§18.4.3](#sec-18-4-3), [§18.6.2–§18.6.3](#sec-18-6-2) | [`M-13`](../deep-dives_en/math-toolbox.md#card-m13), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15), [`M-16`](../deep-dives_en/math-toolbox.md#card-m16) | [E00-01](00_math-foundations.md#e00-01), [E00-16](00_math-foundations.md#e00-16) |
+| **Ch. 14 (Topic III Wearables)**: AmbiX frame bridge, SLERP, MagLS, rigid-sphere SH & Wigner-D recursion | [§18.1](#sec-18-1), [§18.4.3](#sec-18-4-3), [§18.6.2–§18.6.3](#sec-18-6-2) (Eq. (18-24)) | [`M-13`](../deep-dives_en/math-toolbox.md#card-m13), [`M-15`](../deep-dives_en/math-toolbox.md#card-m15), [`M-16`](../deep-dives_en/math-toolbox.md#card-m16) | [E00-01](00_math-foundations.md#e00-01), [E00-16](00_math-foundations.md#e00-16) |
 | **Ch. 15 (Topic IV TSE / Diarization)**: Hungarian optimal assignment (DER), non-Gaussian models | [§18.5.2–§18.5.3](#sec-18-5-2) | [`M-17`](../deep-dives_en/math-toolbox.md#card-m17) | [E00-15](00_math-foundations.md#e00-15) |
 
 > **Scope and Reproducibility Note**: This appendix includes 7 mechanism figures (Figs. 119, 117, 179, 121, 122, 180, and 89). All numerical checks share pure NumPy kernels and CLI entry points with [Chapter 0](00_math-foundations.md) (see [§0.6.3](00_math-foundations.md#sec-0-6-3)), and classic references live in [§0.6.2](00_math-foundations.md#sec-0-6-2).
@@ -713,6 +713,111 @@ $$e^{\mathrm{j}\kappa\vec u_s^\top\vec r}
 ![Figure 89: Low-order real spherical harmonics and spherical Bessel vs. rigid-sphere radial gains](../figures_en/fig89_spherical_harmonics_bessel.png)
 
 Figure 89 connects both subsections visually: Panel (a) shows blue positive ($+$) and red negative ($-$) lobes of $W, X, Y, Z, Y_2^0$; Panel (b) contrasts open-sphere $j_0(\kappa R)$ hitting zero at $\kappa R=\pi$ against the smooth nonzero rigid-sphere gain $\lvert b_0^{\mathrm{rigid}}\rvert/(4\pi)\approx 0.3033$.
+
+##### Modern Tool 1: Wirtinger Adjoint Backpropagation for Complex Linear Solver $\mathbf R\vec u=\vec a$
+
+In end-to-end differentiable beamforming ([Ch. 5 §5.9 Eq. (5-27)](05_beamforming.md#sec-5-9)), a neural mask network assembles a complex covariance matrix $\mathbf R\in\mathbb C^{M\times M}$, solves $\mathbf R\vec u=\vec a$ for $\vec u=\mathbf R^{-1}\vec a$, and feeds the resulting audio into a real-valued loss $\mathcal L(\vec u,\vec u^*)\in\mathbb R$. Wirtinger adjoint calculus yields the exact backward rule and its squared-singularity bound in three steps without differentiating through matrix inversion explicitly.
+
+Let $\vec g\triangleq \partial\mathcal L/\partial\vec u^*\in\mathbb C^M$ denote the upstream conjugate gradient (written $\bar{\vec u}$ in Ch. 5 Eq. (5-27)), so $\mathrm d\mathcal L=2\operatorname{Re}(\vec g^H\mathrm d\vec u)$. Differentiating $\mathbf R\vec u=\vec a$ gives $(\mathrm d\mathbf R)\vec u+\mathbf R\,\mathrm d\vec u=\mathrm d\vec a$, hence $\mathrm d\vec u=\mathbf R^{-1}\bigl(\mathrm d\vec a-(\mathrm d\mathbf R)\vec u\bigr)$ whenever $\mathbf R$ is invertible.
+
+Substituting $\mathrm d\vec u$ into $\mathrm d\mathcal L$ and applying trace cyclicity $\operatorname{tr}(\vec b^H(\mathrm d\mathbf R)\vec u)=\operatorname{tr}(\vec u\vec b^H\mathrm d\mathbf R)$ with $\vec b=\mathbf R^{-H}\vec g$ gives:
+
+$$\begin{aligned}
+\mathrm d\mathcal L
+&= 2\operatorname{Re}\!\Bigl(\vec g^H\mathbf R^{-1}\mathrm d\vec a - \vec g^H\mathbf R^{-1}(\mathrm d\mathbf R)\vec u\Bigr)\\
+&= 2\operatorname{Re}\!\Bigl((\mathbf R^{-H}\vec g)^H\mathrm d\vec a - \operatorname{tr}\!\bigl(\vec u(\mathbf R^{-H}\vec g)^H\mathrm d\mathbf R\bigr)\Bigr).
+\end{aligned}$$
+
+Matching [§18.4.1](#sec-18-4-1)'s matrix Wirtinger form $\mathrm d\mathcal L=2\operatorname{Re}\bigl((\partial\mathcal L/\partial\vec a^*)^H\mathrm d\vec a+\operatorname{tr}[(\partial\mathcal L/\partial\mathbf R^*)^H\mathrm d\mathbf R]\bigr)$ via $\bigl(\vec u(\mathbf R^{-H}\vec g)^H\bigr)^H=(\mathbf R^{-H}\vec g)\vec u^H$ yields the general adjoint gradient and its squared singular-value bound:
+
+$$\begin{aligned}
+\frac{\partial\mathcal L}{\partial\vec a^*} &= \mathbf R^{-H}\vec g,\\
+\frac{\partial\mathcal L}{\partial\mathbf R^*} &= -(\mathbf R^{-H}\vec g)\vec u^H = -\mathbf R^{-H}\vec g\,\vec a^H\mathbf R^{-H},\\
+\left\|\frac{\partial\mathcal L}{\partial\mathbf R^*}\right\|_F &= \|\mathbf R^{-H}\vec g\|_2\,\|\mathbf R^{-1}\vec a\|_2 \le \frac{\|\vec g\|_2\,\|\vec a\|_2}{\sigma_{\min}^2(\mathbf R)}.
+\end{aligned}\tag{18-22}$$
+
+The norm identity uses $\|\vec p\vec q^H\|_F=\|\vec p\|_2\|\vec q\|_2$ and $\|\mathbf R^{-1}\vec x\|_2\le\|\vec x\|_2/\sigma_{\min}(\mathbf R)$. For Hermitian positive definite $\mathbf R=\mathbf R^H\succ\mathbf 0$, $\mathbf R^{-H}=\mathbf R^{-1}$ and $\sigma_{\min}(\mathbf R)=\lambda_{\min}(\mathbf R)$, matching [Ch. 5 Eq. (5-27)](05_beamforming.md#sec-5-9) directly (symmetrize as $\frac{1}{2}(\mathbf G+\mathbf G^H)$ when projecting onto Hermitian matrices). Relative to input scale, gradient norm grows as $\kappa_2^2(\mathbf R)$ and $1/\lambda_{\min}^2$, triggering rapid `NaN` overflow under ill-conditioned frames ([Appendix A §16.3.4](16_appendix-symbols-math.md#sec-16-3-4) Trap 1).
+
+**Minimal $2\times 2$ numerical check**: Take $\mathbf R=\operatorname{diag}(1,10^{-2})$, $\vec a=[1,1]^\top$, and real linear loss $\mathcal L=2\operatorname{Re}(\vec g^H\vec u)$ with fixed upstream gradient $\vec g=[0,1]^\top$. Forward and adjoint solves yield $\vec u=[1,100]^\top$ and $\mathbf R^{-H}\vec g=[0,100]^\top$, so Eq. (18-22) gives:
+
+$$\frac{\partial\mathcal L}{\partial\mathbf R^*}
+= -\begin{bmatrix}0\\ 100\end{bmatrix}\begin{bmatrix}1 & 100\end{bmatrix}
+= \begin{bmatrix}0 & 0\\ -100 & -10^4\end{bmatrix}.$$
+
+The bottom-right magnitude equals $1/\lambda_{\min}^2=10^4$ exactly, with Frobenius norm $\sqrt{100^2+10^8}\approx 1.00005\times 10^4\le\sqrt{2}\times 10^4$, matching complex central finite differences to $10^{-10}$ relative error. Lowering $\lambda_{\min}$ to $10^{-4}$ pushes the gradient to $10^8$, overflowing `FP16`'s $65504$ ceiling instantly.
+
+##### Modern Tool 2: Marginal Velocity Gradient Equivalence for Conditional Flow Matching (OT-CFM)
+
+Generative dereverberation and separation ([Ch. 7 §7.6](07_wpe-dereverberation.md#sec-7-6), [Ch. 8 §8.6](08_speech-separation.md#sec-8-6), and [Micro-Toy 18](../micro_toys/toy18_flow_matching_ode.py)) transport prior noise $\vec x_0\sim p_0$ to clean speech $q(\vec x_1)$ via an ODE $\mathrm d\vec x_\tau/\mathrm d\tau=\vec v_\theta(\vec x_\tau,\tau\mid\vec y)$ over $\tau\in[0,1]$. Below we absorb conditioning $\vec y$ into the distributions and write $\vec v_\theta(\vec x,\tau)$ for brevity.
+
+Training directly against the true **marginal velocity field** $\vec u_\tau(\vec x)$ that generates $p_\tau(\vec x)=\int p_\tau(\vec x\mid\vec x_1)q(\vec x_1)\,\mathrm d\vec x_1$ is intractable because it averages over the full dataset. Conditional Flow Matching (Lipman et al., ICLR 2023) replaces it with a tractable per-sample conditional velocity $\vec u_\tau(\vec x\mid\vec x_1)$ via two steps:
+
+1. **Marginal continuity equation**: Suppose each conditional path $p_\tau(\vec x\mid\vec x_1)$ satisfies $\partial_\tau p_\tau(\vec x\mid\vec x_1)+\nabla_{\vec x}\cdot\bigl(p_\tau(\vec x\mid\vec x_1)\vec u_\tau(\vec x\mid\vec x_1)\bigr)=0$. Where $p_\tau(\vec x)>0$, define the marginal field as the posterior conditional expectation:
+
+   $$\vec u_\tau(\vec x) \triangleq \int \vec u_\tau(\vec x\mid\vec x_1)\frac{p_\tau(\vec x\mid\vec x_1)q(\vec x_1)}{p_\tau(\vec x)}\,\mathrm d\vec x_1 = \mathbb E\!\bigl[\vec u_\tau(\vec x\mid\vec x_1)\mid \vec x_\tau=\vec x\bigr].$$
+
+   Substituting $p_\tau(\vec x)\vec u_\tau(\vec x)=\int p_\tau(\vec x\mid\vec x_1)\vec u_\tau(\vec x\mid\vec x_1)q(\vec x_1)\,\mathrm d\vec x_1$ and exchanging differentiation and integration under standard regularity conditions gives $\partial_\tau p_\tau(\vec x)+\nabla_{\vec x}\cdot\bigl(p_\tau(\vec x)\vec u_\tau(\vec x)\bigr)=0$, proving that $\vec u_\tau(\vec x)$ generates $p_\tau(\vec x)$ exactly.
+
+2. **Exact gradient equivalence**: Compare marginal loss $\mathcal L_{\mathrm{FM}}(\theta)=\mathbb E_{\tau,\vec x\sim p_\tau}\bigl[\|\vec v_\theta(\vec x,\tau)-\vec u_\tau(\vec x)\|_2^2\bigr]$ against conditional loss $\mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{\tau,\vec x_1\sim q,\vec x\sim p_\tau(\cdot\mid\vec x_1)}\bigl[\|\vec v_\theta(\vec x,\tau)-\vec u_\tau(\vec x\mid\vec x_1)\|_2^2\bigr]$. Expanding both squared norms shows:
+   - **Quadratic terms match**: Because the marginal distribution of $\vec x$ is $p_\tau(\vec x)$, $\mathbb E_{\vec x_1,\vec x\sim p_\tau(\cdot\mid\vec x_1)}[\|\vec v_\theta(\vec x,\tau)\|_2^2]=\mathbb E_{\vec x\sim p_\tau}[\|\vec v_\theta(\vec x,\tau)\|_2^2]$.
+   - **Cross terms match by the tower property**: Fixing $\tau$ and integrating out $\vec x_1$ first yields:
+
+     $$\begin{aligned}
+     &\mathbb E_{\vec x_1,\vec x\sim p_\tau(\cdot\mid\vec x_1)}\!\bigl[\vec v_\theta(\vec x,\tau)^\top\vec u_\tau(\vec x\mid\vec x_1)\bigr]\\
+     &\quad = \int p_\tau(\vec x)\,\vec v_\theta(\vec x,\tau)^\top\left(\int \vec u_\tau(\vec x\mid\vec x_1)\frac{p_\tau(\vec x\mid\vec x_1)q(\vec x_1)}{p_\tau(\vec x)}\,\mathrm d\vec x_1\right)\mathrm d\vec x\\
+     &\quad = \mathbb E_{\vec x\sim p_\tau}\!\bigl[\vec v_\theta(\vec x,\tau)^\top\vec u_\tau(\vec x)\bigr].
+     \end{aligned}$$
+
+   - **Residual gap is $\theta$-independent**: The difference equals the non-negative conditional variance $C\triangleq\mathbb E[\|\vec u_\tau(\vec x\mid\vec x_1)-\vec u_\tau(\vec x)\|_2^2]\ge 0$, which carries no dependence on $\theta$.
+
+Differentiating with respect to $\theta$ yields exact gradient equivalence. Replacing $\vec x_1$ by a coupled pair $\vec z=(\vec x_0,\vec x_1)\sim\pi(\vec x_0,\vec x_1)$ preserves the proof identically and yields Optimal Transport Conditional Flow Matching (OT-CFM):
+
+$$\begin{aligned}
+\mathcal L_{\mathrm{CFM}}(\theta) &= \mathcal L_{\mathrm{FM}}(\theta) + C\qquad(C\ge 0\text{ independent of }\theta),\\
+\nabla_\theta\mathcal L_{\mathrm{CFM}}(\theta) &= \nabla_\theta\mathcal L_{\mathrm{FM}}(\theta),\\
+\text{OT-CFM straight path:}\quad \vec x_\tau &= (1-\tau)\vec x_0 + \tau\vec x_1,\qquad \vec u_\tau(\vec x_\tau\mid\vec x_0,\vec x_1)=\vec x_1-\vec x_0.
+\end{aligned}\tag{18-23}$$
+
+Regressing constant straight-line velocities $\vec x_1-\vec x_0$ on random pairs $(\vec x_0,\vec x_1)$ and $\tau\sim\mathcal U(0,1)$ therefore supplies unbiased gradients for the true marginal flow. Low path curvature allows $1$–$5$-step Euler sampling at inference time (verified numerically in [Micro-Toy 18](../micro_toys/toy18_flow_matching_ode.py)).
+
+**Minimal 1D two-point mixture check**: Couple $x_0\in\{0,2\}$ (probabilities $1/2, 1/2$) independently with $x_1\in\{1,3\}$ (probabilities $1/4, 3/4$) at $\tau=0.5$. The four pairs give midpoints $x_{0.5}=\frac{1}{2}(x_0+x_1)$ and velocities $u=x_1-x_0$: $(0,1)\mapsto(0.5,+1)$ ($1/8$), $(0,3)\mapsto(1.5,+3)$ ($3/8$), $(2,1)\mapsto(1.5,-1)$ ($1/8$), and $(2,3)\mapsto(2.5,+1)$ ($3/8$).
+
+At the crossing point $x=1.5$ (total probability $1/2$), the marginal velocity is $\bar u(1.5)=\frac{3}{4}(3)+\frac{1}{4}(-1)=2.0$, giving conditional variance $C=\frac{1}{2}\bigl[\frac{3}{4}(3-2)^2+\frac{1}{4}(-1-2)^2\bigr]=1.5$. For linear model $v_\theta(x)=\theta x$ at $\theta=1$, direct sums yield $\mathcal L_{\mathrm{FM}}(1)=1.0$ and $\mathcal L_{\mathrm{CFM}}(1)=2.5$ (constant gap $C=1.5$), with identical exact derivatives $\frac{\mathrm d\mathcal L_{\mathrm{FM}}}{\mathrm d\theta}\big|_{\theta=1}=\frac{\mathrm d\mathcal L_{\mathrm{CFM}}}{\mathrm d\theta}\big|_{\theta=1}=2.0$.
+
+##### Modern Tool 3: $\mathrm{SO}(3)$ Spherical-Harmonic Rotation and Block-Diagonal Wigner-D Recursion
+
+Real-time head tracking in Higher-Order Ambisonics ([Ch. 14 §14.3](14_spatial-wearable-arrays.md#sec-14-3)) rotates an $(N_{\mathrm{sh}}+1)^2$-channel spherical-harmonic coefficient vector $\vec c=[\vec c_0^\top,\vec c_1^\top,\ldots,\vec c_{N_{\mathrm{sh}}}^\top]^\top$ under rigid head pose $\mathbf R\in\mathrm{SO}(3)$. Why can this rotation act directly as a **block-diagonal matrix multiply** in the spherical-harmonic domain without decoding to loudspeakers?
+
+Because the Laplace–Beltrami operator $\nabla_{S^2}^2$ on $S^2$ is rotationally invariant, any rotated harmonic $Y_l^m(\mathbf R^{-1}\vec u)$ retains the exact eigenvalue $-l(l+1)$ and stays strictly inside its $(2l+1)$-dimensional order-$l$ subspace, with zero leakage across orders $l'\neq l$. Factoring $\mathbf R(\alpha,\beta,\gamma)=\mathbf R_z(\alpha)\mathbf R_y(\beta)\mathbf R_z(\gamma)$ reduces $z$-rotations on complex harmonics to diagonal phase shifts, concentrating all off-diagonal coupling inside the real orthogonal **Wigner small-$d$ matrix** $d_{m',m}^{(l)}(\beta)$:
+
+$$\begin{aligned}
+\mathbf D(\alpha,\beta,\gamma) &= \operatorname{blkdiag}\!\bigl(\mathbf D^{(0)},\mathbf D^{(1)},\ldots,\mathbf D^{(N_{\mathrm{sh}})}\bigr),\\
+D_{m',m}^{(l)}(\alpha,\beta,\gamma) &= e^{-\mathrm{j}m'\alpha}\,d_{m',m}^{(l)}(\beta)\,e^{-\mathrm{j}m\gamma}\qquad(-l\le m',m\le l),\\
+\text{Low-order real SH (ACN }[W,Y,Z,X]\text{):}\quad
+\mathbf R_{\mathrm{SH}}^{(0)} &= [1],\qquad
+\mathbf R_{\mathrm{SH}}^{(1)} = \mathbf P_{\mathrm{ACN}}\mathbf R\,\mathbf P_{\mathrm{ACN}}^\top,
+\end{aligned}\tag{18-24}$$
+
+where permutation matrix $\mathbf P_{\mathrm{ACN}}$ maps AmbiX Cartesian order $[X,Y,Z]^\top$ to ACN order $[Y,Z,X]^\top$. For higher orders $l\ge 2$, direct factorial trigonometric formulas risk overflow; real-time renderers instead use the **Ivanic–Ruedenberg recursion** (1996), coupling order $1$ with order $l-1$ to generate each entry of real orthogonal block $\mathbf R_{\mathrm{SH}}^{(l)}\in\mathbb R^{(2l+1)\times(2l+1)}$ via pure multiply-adds:
+
+$$R_{m',m}^{(l)} = u_{m',m}^{(l)}\,U_{m',m}^{(l)} + v_{m',m}^{(l)}\,V_{m',m}^{(l)} + w_{m',m}^{(l)}\,W_{m',m}^{(l)}.$$
+
+Here scalar coefficients $u,v,w$ depend solely on integers $(l,m',m)$ (precomputed in lookup tables), while $U,V,W$ combine already-computed entries of $\mathbf R_{\mathrm{SH}}^{(1)}$ and $\mathbf R_{\mathrm{SH}}^{(l-1)}$, preserving orthogonality $(\mathbf R_{\mathrm{SH}}^{(l)})^\top\mathbf R_{\mathrm{SH}}^{(l)}=\mathbf I_{2l+1}$ with zero high-order trigonometric calls. Block-diagonal multiplication cuts per-frame cost from dense $O(N_{\mathrm{sh}}^4)$ to $\sum_{l=0}^{N_{\mathrm{sh}}}(2l+1)^2=O(N_{\mathrm{sh}}^3)$ (reducing 5th-order HOA from $1296$ to $286$ multiply-adds per frame, over $4.5\times$ faster).
+
+**Minimal order-1 hand check ($\beta=90^\circ$)**: For $l=1$ ($m',m\in\{-1,0,+1\}$), the closed-form complex Wigner small-$d$ matrix reads:
+
+$$d^{(1)}(\beta)=\begin{bmatrix}
+\frac{1+\cos\beta}{2} & \frac{\sin\beta}{\sqrt{2}} & \frac{1-\cos\beta}{2}\\
+-\frac{\sin\beta}{\sqrt{2}} & \cos\beta & \frac{\sin\beta}{\sqrt{2}}\\
+\frac{1-\cos\beta}{2} & -\frac{\sin\beta}{\sqrt{2}} & \frac{1+\cos\beta}{2}
+\end{bmatrix},\qquad
+d^{(1)}(90^\circ)=\begin{bmatrix}
+\frac{1}{2} & \frac{1}{\sqrt{2}} & \frac{1}{2}\\
+-\frac{1}{\sqrt{2}} & 0 & \frac{1}{\sqrt{2}}\\
+\frac{1}{2} & -\frac{1}{\sqrt{2}} & \frac{1}{2}
+\end{bmatrix}.$$
+
+Direct multiplication confirms $\bigl(d^{(1)}(90^\circ)\bigr)^\top d^{(1)}(90^\circ)=\mathbf I_3$. In real ACN order $[W,Y,Z,X]^\top$, plugging $\mathbf R_y(90^\circ)$ from Eq. (18-2) into Eq. (18-24) yields $\mathbf R_{\mathrm{SH}}^{(1)}=\mathbf P_{\mathrm{ACN}}\mathbf R_y(90^\circ)\mathbf P_{\mathrm{ACN}}^\top=\begin{bmatrix}1 & 0 & 0\\ 0 & 0 & -1\\ 0 & 1 & 0\end{bmatrix}$, mapping $[Y,Z,X]^\top\mapsto[Y,-X,Z]^\top$ while keeping $W$ invariant—matching $+x\mapsto -z$ and $+z\mapsto +x$ exactly. For passive head-tracking stabilization ([§14.3](14_spatial-wearable-arrays.md#sec-14-3)), transpose each orthogonal block $(\mathbf R_{\mathrm{SH}}^{(l)})^\top$ directly without inversion.
 
 **Two-Way Index to Chapter 0 `[★★★ Advanced Topic]` Exercises**:
 

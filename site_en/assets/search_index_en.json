@@ -4,12 +4,12 @@
   "counts": {
     "sec": 1139,
     "fig": 209,
-    "aud": 434,
-    "eq": 457,
+    "aud": 441,
+    "eq": 474,
     "ex": 360,
-    "term": 265
+    "term": 276
   },
-  "total": 2864,
+  "total": 2899,
   "items": [
     {
       "t": "sec",
@@ -15061,11 +15061,11 @@
     },
     {
       "t": "sec",
-      "id": "12_acoustic-imaging.html#sec-u-9985bf1348",
-      "title": "Welch One-Sided Spectra and the Incoherent-Source Model [★★ Advanced]",
+      "id": "12_acoustic-imaging.html#sec-u-c1e67b7204",
+      "title": "Welch One-Sided Spectra and the Incoherent-Source Model",
       "sub": "Chapter 12 · Acoustic Imaging & Noise Diagnostics",
-      "url": "12_acoustic-imaging.html#sec-u-9985bf1348",
-      "kw": "h4 Welch One-Sided Spectra and the Incoherent-Source Model ★★ Advanced",
+      "url": "12_acoustic-imaging.html#sec-u-c1e67b7204",
+      "kw": "h4 Welch One-Sided Spectra and the Incoherent-Source Model",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
     },
     {
@@ -15269,10 +15269,10 @@
     {
       "t": "sec",
       "id": "12_acoustic-imaging.html#sec-12-12",
-      "title": "12.12 Companion Code and Synthetic Listening Audio",
+      "title": "12.12 Companion Code, Micro-Toy, and Audio Assets",
       "sub": "Chapter 12 · Acoustic Imaging & Noise Diagnostics",
       "url": "12_acoustic-imaging.html#sec-12-12",
-      "kw": "h3 12.12 Companion Code and Synthetic Listening Audio",
+      "kw": "h3 12.12 Companion Code, Micro-Toy, and Audio Assets",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
     },
     {
@@ -15494,7 +15494,7 @@
     {
       "t": "eq",
       "id": "eq-12-5",
-      "title": "Eq. (12-5) · Welch One-Sided Spectra and the Incoherent-Source Model [★★ Advanced]",
+      "title": "Eq. (12-5) · Welch One-Sided Spectra and the Incoherent-Source Model",
       "sub": "For broadband signals, window each N-sample frame by a real window v[n] with energy U=Σ_(n=0)^(N-1)v[n]², and…",
       "url": "12_acoustic-imaging.html#eq-12-5",
       "kw": "12-5 (12-5) eq-12-5 R X k = 1 L =1 L vec X k, vec X k, H, S k = varepsilon k f s U R X k , R bin k = S k Delta f, Delta f= f s N .",
@@ -15503,7 +15503,7 @@
     {
       "t": "eq",
       "id": "eq-12-6",
-      "title": "Eq. (12-6) · Welch One-Sided Spectra and the Incoherent-Source Model [★★ Advanced]",
+      "title": "Eq. (12-6) · Welch One-Sided Spectra and the Incoherent-Source Model",
       "sub": "Substituting Eq. (12-1) into R=𝔼[xxᴴ] with uncorrelated source and noise (𝔼[svᴴ]=0) gives R = AR_ssAᴴ + R_nn.…",
       "url": "12_acoustic-imaging.html#eq-12-6",
       "kw": "12-6 (12-6) eq-12-6 R = j=1 J q j vec a j vec a j H+ R nn , q j =E |s j| 2 0.",
@@ -15693,7 +15693,7 @@
       "t": "eq",
       "id": "eq-12-27",
       "title": "Eq. (12-27) · Positive Semidefiniteness and the Diagonal-Removed CLEAN-SC Branch [★★ Advanced]",
-      "sub": "If diagonal removal is applied first, do not feed D_trim straight into Eq. (12-25). Zeroing the diagonal disc…",
+      "sub": "Define scalar μ_p = hᴴw_DR,p and rearrange to μ_ph = D_trimw_DR,p/B + D_hw_DR,p. Left-multiplying by w_DR,pᴴ…",
       "url": "12_acoustic-imaging.html#eq-12-27",
       "kw": "12-27 (12-27) eq-12-27 vec h= D trim vec w DR,p /B+ D vec h vec w DR,p 1+ vec w DR,p H D vec h vec w DR,p .",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15765,7 +15765,7 @@
       "t": "eq",
       "id": "eq-12-35",
       "title": "Eq. (12-35) · Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration",
-      "sub": "At M_a=0.2, downwind distance shrinks to L/1.2 while upwind stretches to L/0.8 (50% longer transit). Ignoring…",
+      "sub": "- ROSI retarded-time resampling derivation: Sijtsma, Oerlemans, and Holthusen (2001) track each candidate gri…",
       "url": "12_acoustic-imaging.html#eq-12-35",
       "kw": "12-35 (12-35) eq-12-35 t r = t e + | vec r m - vec p s(t e) | 2 c .",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15774,7 +15774,7 @@
       "t": "eq",
       "id": "eq-12-36",
       "title": "Eq. (12-36) · Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration",
-      "sub": "3. Spiral arrays, optical parallax, and ultrasonic leak detection: Commercial cameras use Underbrink logarith…",
+      "sub": "Here H=1 yields uniform areal density, H>1 clusters inner sensors to curb high-frequency sidelobes, and H<1 s…",
       "url": "12_acoustic-imaging.html#eq-12-36",
       "kw": "12-36 (12-36) eq-12-36 Delta x 1.22 , lambda z D = 1.22 , c ,z f D ,",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15783,7 +15783,7 @@
       "t": "eq",
       "id": "eq-12-37",
       "title": "Eq. (12-37) · Part A: Calibration, Wind-Tunnel Flow, Rotating Sources, and Optical Registration",
-      "sub": "3. Spiral arrays, optical parallax, and ultrasonic leak detection: Commercial cameras use Underbrink logarith…",
+      "sub": "Here H=1 yields uniform areal density, H>1 clusters inner sensors to curb high-frequency sidelobes, and H<1 s…",
       "url": "12_acoustic-imaging.html#eq-12-37",
       "kw": "12-37 (12-37) eq-12-37 vec u px K cam , R cam vec t cam , vec p j.",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15804,6 +15804,42 @@
       "sub": "- Exponential decay of evanescent waves: Apply a 2D spatial Fourier transform to surface pressure (z=0) to de…",
       "url": "12_acoustic-imaging.html#eq-12-39",
       "kw": "12-39 (12-39) eq-12-39 P(k x, k y, z) = P(k x, k y, 0) , exp ! (-z k x 2 + k y 2 - kappa 2 ), k x 2+k y 2 > kappa .",
+      "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-40",
+      "title": "Eq. (12-40) · Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection",
+      "sub": "- Euler normal velocity and k-space low-pass regularization: Under this book's forward Fourier kernel e^(-jωt…",
+      "url": "12_acoustic-imaging.html#eq-12-40",
+      "kw": "12-40 (12-40) eq-12-40 P(k x,k y,z s) = W k(k ) ,e + j k z Delta z ,P(k x,k y,z h), V z(k x,k y,z s) = k z rho 0 c , kappa , P(k x,k y,z s), W k(k ) = 1 - 1 2 e -(1 - k /k c)/ alpha k",
+      "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-41",
+      "title": "Eq. (12-41) · Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection",
+      "sub": "- Eliminating aperture wrap-around (SONAH) and modeling 3D curves (ESM): Standard 2D-FFT NAH requires an aper…",
+      "url": "12_acoustic-imaging.html#eq-12-41",
+      "kw": "12-41 (12-41) eq-12-41 vec p s = A s A h H ! ( A h A h H + varepsilon dl I ) -1 vec p h.",
+      "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-42",
+      "title": "Eq. (12-42) · Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection",
+      "sub": "The regularization parameter ε_dl is selected automatically via Generalized Cross-Validation (GCV) or the Mor…",
+      "url": "12_acoustic-imaging.html#eq-12-42",
+      "kw": "12-42 (12-42) eq-12-42 vec q eq = ( G h H G h + varepsilon dl I ) -1 G h H vec p h, vec p s = G s vec q eq , vec I n = 1 2 Re ! ( vec p s vec v n * ).",
+      "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
+    },
+    {
+      "t": "eq",
+      "id": "eq-12-43",
+      "title": "Eq. (12-43) · Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection",
+      "sub": "1. Sparse Bayesian Learning (SBL): Classical CMF requires manual tuning of the ℓ_1 power cap Λ in Eq. (12-24)…",
+      "url": "12_acoustic-imaging.html#eq-12-43",
+      "kw": "12-43 (12-43) eq-12-43 max vec gamma vec 0, ; sigma v 2>0 ; -L ( ln det Sigma x( vec gamma ) + tr ! ( Sigma x( vec gamma ) -1 R ) ).",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
     },
     {
@@ -15907,9 +15943,36 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav",
+      "title": "Reference Single Mic (Unfocused 48-Mic)",
+      "sub": "12. Acoustic Imaging and Noise Source Diagnostics · g13_imaging_single_mic_raw.wav · 16000 Hz · 1ch · 3.19s",
+      "url": "12_acoustic-imaging.html#sec-u-19e49140eb",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav g13_imaging_single_mic_raw.wav G13 wav audio Reference Single Mic (Unfocused 48-Mic)",
+      "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav",
+      "title": "16-Ch Diagonal-Removed CSM Blind Spatial Focus",
+      "sub": "12. Acoustic Imaging and Noise Source Diagnostics · g13_imaging_blind_focus.wav · 16000 Hz · 1ch · 3.19s",
+      "url": "12_acoustic-imaging.html#sec-u-19e49140eb",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav g13_imaging_blind_focus.wav G13 wav audio 16-Ch Diagonal-Removed CSM Blind Spatial Focus",
+      "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav",
+      "title": "Focused High-Band Hilbert-SSB Heterodyne (-2800 Hz)",
+      "sub": "12. Acoustic Imaging and Noise Source Diagnostics · g13_imaging_hilbert_ssb.wav · 16000 Hz · 1ch · 3.19s",
+      "url": "12_acoustic-imaging.html#sec-u-19e49140eb",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav g13_imaging_hilbert_ssb.wav G13 wav audio Focused High-Band Hilbert-SSB Heterodyne (-2800 Hz)",
+      "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
+    },
+    {
+      "t": "aud",
       "id": "imaging_audio/source_1.wav",
       "title": "Source 1",
-      "sub": "12.12 Companion Code and Synthetic Listening Audio · source_1.wav · 24000 Hz · 1ch · 2.00s",
+      "sub": "12.12 Companion Code, Micro-Toy, and Audio Assets · source_1.wav · 24000 Hz · 1ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/source_1.wav source_1.wav imaging wav audio Source 1",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15918,7 +15981,7 @@
       "t": "aud",
       "id": "imaging_audio/source_2_phase_code.wav",
       "title": "Source 2: Phase-Coded",
-      "sub": "12.12 Companion Code and Synthetic Listening Audio · source_2_phase_code.wav · 24000 Hz · 1ch · 2.00s",
+      "sub": "12.12 Companion Code, Micro-Toy, and Audio Assets · source_2_phase_code.wav · 24000 Hz · 1ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/source_2_phase_code.wav source_2_phase_code.wav imaging wav audio Source 2: Phase-Coded",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15927,7 +15990,7 @@
       "t": "aud",
       "id": "imaging_audio/source_2_coherent.wav",
       "title": "Source 2: Coherent Control",
-      "sub": "12.12 Companion Code and Synthetic Listening Audio · source_2_coherent.wav · 24000 Hz · 1ch · 2.00s",
+      "sub": "12.12 Companion Code, Micro-Toy, and Audio Assets · source_2_coherent.wav · 24000 Hz · 1ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/source_2_coherent.wav source_2_coherent.wav imaging wav audio Source 2: Coherent Control",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15936,7 +15999,7 @@
       "t": "aud",
       "id": "imaging_audio/array_phase_code.wav",
       "title": "2-Ch Array: Phase-Coded",
-      "sub": "12.12 Companion Code and Synthetic Listening Audio · array_phase_code.wav · 24000 Hz · 2ch · 2.00s",
+      "sub": "12.12 Companion Code, Micro-Toy, and Audio Assets · array_phase_code.wav · 24000 Hz · 2ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/array_phase_code.wav array_phase_code.wav imaging wav audio 2-Ch Array: Phase-Coded",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -15945,7 +16008,7 @@
       "t": "aud",
       "id": "imaging_audio/array_coherent.wav",
       "title": "2-Ch Array: Coherent Control",
-      "sub": "12.12 Companion Code and Synthetic Listening Audio · array_coherent.wav · 24000 Hz · 2ch · 2.00s",
+      "sub": "12.12 Companion Code, Micro-Toy, and Audio Assets · array_coherent.wav · 24000 Hz · 2ch · 2.00s",
       "url": "12_acoustic-imaging.html#sec-12-12",
       "kw": "imaging_audio/array_coherent.wav array_coherent.wav imaging wav audio 2-Ch Array: Coherent Control",
       "ch": "Chapter 12 · Acoustic Imaging & Noise Diagnostics"
@@ -16114,11 +16177,11 @@
     },
     {
       "t": "sec",
-      "id": "13_distributed-enhancement.html#sec-u-8f2e9f1b42",
-      "title": "13. Distributed Microphone Collaborative Enhancement",
+      "id": "13_distributed-enhancement.html#sec-u-ec87e25cc1",
+      "title": "13. Distributed Wireless Arrays and Heterogeneous Multi-Device Neural Cooperation",
       "sub": "Chapter 13 · Distributed Wireless Microphone Arrays",
-      "url": "13_distributed-enhancement.html#sec-u-8f2e9f1b42",
-      "kw": "h2 13. Distributed Microphone Collaborative Enhancement",
+      "url": "13_distributed-enhancement.html#sec-u-ec87e25cc1",
+      "kw": "h2 13. Distributed Wireless Arrays and Heterogeneous Multi-Device Neural Cooperation",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
     },
     {
@@ -16205,10 +16268,10 @@
     {
       "t": "sec",
       "id": "13_distributed-enhancement.html#sec-13-9",
-      "title": "13.9 Sequential DANSE: Minimal Worked Example and 12-Line Core Micro-Code",
+      "title": "13.9 Sequential DANSE: Minimal Worked Example and Blind Soft-VAD Pseudocode",
       "sub": "Chapter 13 · Distributed Wireless Microphone Arrays",
       "url": "13_distributed-enhancement.html#sec-13-9",
-      "kw": "h3 13.9 Sequential DANSE: Minimal Worked Example and 12-Line Core Micro-Code",
+      "kw": "h3 13.9 Sequential DANSE: Minimal Worked Example and Blind Soft-VAD Pseudocode",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
     },
     {
@@ -16331,10 +16394,10 @@
     {
       "t": "sec",
       "id": "13_distributed-enhancement.html#sec-13-15",
-      "title": "13.15 Blind Wireless SRO Estimation (DWACD), Packet-Drop Fallback, and Physical Layers",
+      "title": "13.15 Blind Wireless SRO Estimation (DWACD), Packet-Drop Fallback, and Physical Layers (with Heterogeneous Neural Cooperation)",
       "sub": "Chapter 13 · Distributed Wireless Microphone Arrays",
       "url": "13_distributed-enhancement.html#sec-13-15",
-      "kw": "h3 13.15 Blind Wireless SRO Estimation (DWACD), Packet-Drop Fallback, and Physical Layers",
+      "kw": "h3 13.15 Blind Wireless SRO Estimation (DWACD), Packet-Drop Fallback, and Physical Layers (with Heterogeneous Neural Cooperation)",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
     },
     {
@@ -16620,7 +16683,7 @@
       "t": "eq",
       "id": "eq-13-6",
       "title": "Eq. (13-6) · 13.4 Rank-One Model: Why One Shared Direction Suffices Globally",
-      "sub": "Define the global maximum output-SNR factor q=aᴴR_nn⁻¹a > 0. Checking R_xx(R_nn⁻¹a)=(R_nn+φ_saaᴴ)R_nn⁻¹a=(1+φ…",
+      "sub": "Dividing by (1+φ_s q) and scaling by φ_s c_u* yields the centralized optimal weight, absolute MSE, and Normal…",
       "url": "13_distributed-enhancement.html#eq-13-6",
       "kw": "13-6 (13-6) eq-13-6 vec w u = phi s c u * 1+ phi s q R nn -1 vec a, J u = |c u| 2 phi s 1+ phi s q , NMSE u = J u phi d u = 1 1+ phi s q .",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
@@ -16656,7 +16719,7 @@
       "t": "eq",
       "id": "eq-13-10",
       "title": "Eq. (13-10) · 13.6 The DANSE Lossless Compression Theorem",
-      "sub": "How much MSE does compressing M channels down to L_u<M cost? Define the weight error e = T_uh - w_u^⋆. Substi…",
+      "sub": "Because the centralized normal equation R_xxw_u^⋆=r_(xd_u) annihilates the linear cross-term, excess MSE admi…",
       "url": "13_distributed-enhancement.html#eq-13-10",
       "kw": "13-10 (13-10) eq-13-10 J u( vec w u + vec e)-J u( vec w u ) = vec e H R xx vec e 0.",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
@@ -16673,7 +16736,7 @@
     {
       "t": "eq",
       "id": "eq-13-12",
-      "title": "Eq. (13-12) · 13.9 Sequential DANSE: Minimal Worked Example and 12-Line Core Micro-Code",
+      "title": "Eq. (13-12) · 13.9 Sequential DANSE: Minimal Worked Example and Blind Soft-VAD Pseudocode",
       "sub": "How does Node 2 discover [11,-24]ᵀ without ever seeing the global noise covariance? Sequential DANSE (Bertran…",
       "url": "13_distributed-enhancement.html#eq-13-12",
       "kw": "13-12 (13-12) eq-13-12 z u = vec f u H vec x u, d u = vec f u H vec x u+ vec g u H vec z -u .",
@@ -16710,7 +16773,7 @@
       "t": "eq",
       "id": "eq-13-16",
       "title": "Eq. (13-16) · In-Network Tree Summation and Transmitter Coordinate Normalization (TI-DANSE)",
-      "sub": "Each node, however, holds its own receiving scale G_u∈ ℂ^(Q×Q). How can peers add signals on a tree without m…",
+      "sub": "This requires only 2(U-1) directed messages per frame (see E13-16) and locks every node's local dimension per…",
       "url": "13_distributed-enhancement.html#eq-13-16",
       "kw": "13-16 (13-16) eq-13-16 vec d u = F u H vec x u + G u H v u vec z v = G u H ! ( G u -H F u H vec x u + v u vec z v ), vec z u = P u H vec x u, P u= F u G u -1 .",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
@@ -16797,6 +16860,78 @@
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
     },
     {
+      "t": "eq",
+      "id": "eq-13-26",
+      "title": "Eq. (13-26) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "When smartphones join or leave a conference table dynamically, the model must remain invariant to both channe…",
+      "url": "13_distributed-enhancement.html#eq-13-26",
+      "kw": "13-26 (13-26) eq-13-26 U m = PReLU( W 1 H m + vec b 1), U = 1 M m=1 M U m, V = PReLU( W 2 U + vec b 2), H' m = LN ! ( H m + W 3 U m , ; V + vec b 3 ).",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-27",
+      "title": "Eq. (13-27) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "FaSNet-TAC pairs time-domain cross-correlations with TAC for low-latency streaming filtering. VarArray interl…",
+      "url": "13_distributed-enhancement.html#eq-13-27",
+      "kw": "13-27 (13-27) eq-13-27 L uPIT = min pi P S 1 S s=1 S L sep ! ( vec s pi (s) , ; vec s s ).",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-28",
+      "title": "Eq. (13-28) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "Earlier geometry-agnostic networks varied input count M while hard-coding output streams to 2 or 3 speakers.…",
+      "url": "13_distributed-enhancement.html#eq-13-28",
+      "kw": "13-28 (13-28) eq-13-28 S s = D theta ! (CrossAttn ! ( vec p s, ; Z ) ), L FlexIO = E (M,S) ! min pi P S 1 S s=1 S L sep ! ( vec s pi (s) , ; vec s s ) .",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-29",
+      "title": "Eq. (13-29) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "Each node runs an INT8 ERB-compressed grouped-recurrent causal mask estimator costing just 4.65 MMAC/s and 0.…",
+      "url": "13_distributed-enhancement.html#eq-13-29",
+      "kw": "13-29 (13-29) eq-13-29 R ss k, = lambda s R ss k, -1 + (1- lambda s)m s k, , vec x k, vec x H k, , R nn k, = lambda n R nn k, -1 + (1- lambda n)m n k, , vec x k, vec x H k, .",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-30",
+      "title": "Eq. (13-30) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "- Dithered quantization and unbiased covariance recovery: Add independent uniform dither d_u~ U[-Δ_u/2,Δ_u/2]…",
+      "url": "13_distributed-enhancement.html#eq-13-30",
+      "kw": "13-30 (13-30) eq-13-30 R xx debiased = R x x - diag ! ( sigma q,1 2, , sigma q,M 2 ).",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-31",
+      "title": "Eq. (13-31) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "- Gaussian rate-distortion floor and worked check: Sending a Gaussian source of variance σ_x,u² at R_u bits/s…",
+      "url": "13_distributed-enhancement.html#eq-13-31",
+      "kw": "13-31 (13-31) eq-13-31 D u(R u) sigma x,u 2 ,2 -2R u .",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-32",
+      "title": "Eq. (13-32) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "Stage 5 builds speaker-conditioned spatial covariances from diarization posteriors m_s[k,ℓ], while Stage 3 ad…",
+      "url": "13_distributed-enhancement.html#eq-13-32",
+      "kw": "13-32 (13-32) eq-13-32 R xx (s) k = m s k, , vec x k, vec x H k, m s k, + varepsilon dl ,",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-13-33",
+      "title": "Eq. (13-33) · 3. Wireless Physical Layers and 16-Bit Link Quantization Bounds",
+      "sub": "Stage 5 builds speaker-conditioned spatial covariances from diarization posteriors m_s[k,ℓ], while Stage 3 ad…",
+      "url": "13_distributed-enhancement.html#eq-13-33",
+      "kw": "13-33 (13-33) eq-13-33 U(v) = u v - gamma bw R v - gamma drop p loss,v > tau admit .",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
       "t": "fig",
       "id": "fig-111",
       "title": "Figure 111: Wireless Acoustic Sensor Network (WASN) centralized hub versus DANSE compressed-broadcast topology",
@@ -16879,29 +17014,56 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
+      "title": "Node 1 Raw Smartphone Capture",
+      "sub": "Front-Page Listening Hook: Real Distributed Audio Clinic (G10) · g10_libriwasn_node0_raw.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "13_distributed-enhancement.html#sec-u-11ee4624c6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav g10_libriwasn_node0_raw.wav G10 wav audio Node 1 Raw Smartphone Capture",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav",
+      "title": "Uncompensated SRO Blind DANSE",
+      "sub": "Front-Page Listening Hook: Real Distributed Audio Clinic (G10) · g10_unsync_danse_collapse.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "13_distributed-enhancement.html#sec-u-11ee4624c6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav g10_unsync_danse_collapse.wav G10 wav audio Uncompensated SRO Blind DANSE",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav",
+      "title": "Blind DWACD Sync + Blind GEVD-DANSE",
+      "sub": "Front-Page Listening Hook: Real Distributed Audio Clinic (G10) · g10_dwacd_sync_blind_danse.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "13_distributed-enhancement.html#sec-u-11ee4624c6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav g10_dwacd_sync_blind_danse.wav G10 wav audio Blind DWACD Sync + Blind GEVD-DANSE",
+      "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g10_node1_raw.wav",
-      "title": "Node 1 Single-Mic Raw",
+      "title": "Controlled Reference: Node 1 Single Mic",
       "sub": "Front-Page Listening Hook: Real Distributed Audio Clinic (G10) · g10_node1_raw.wav · 16000 Hz · 1ch · 3.60s",
       "url": "13_distributed-enhancement.html#sec-u-11ee4624c6",
-      "kw": "../assets/real_audio_clinic/audio/g10_node1_raw.wav g10_node1_raw.wav G10 wav audio Node 1 Single-Mic Raw",
+      "kw": "../assets/real_audio_clinic/audio/g10_node1_raw.wav g10_node1_raw.wav G10 wav audio Controlled Reference: Node 1 Single Mic",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g10_local_node_only.wav",
-      "title": "Local 2-Mic Standalone MWF",
+      "title": "Controlled Reference: Local 2-Mic MWF",
       "sub": "Front-Page Listening Hook: Real Distributed Audio Clinic (G10) · g10_local_node_only.wav · 16000 Hz · 1ch · 3.60s",
       "url": "13_distributed-enhancement.html#sec-u-11ee4624c6",
-      "kw": "../assets/real_audio_clinic/audio/g10_local_node_only.wav g10_local_node_only.wav G10 wav audio Local 2-Mic Standalone MWF",
+      "kw": "../assets/real_audio_clinic/audio/g10_local_node_only.wav g10_local_node_only.wav G10 wav audio Controlled Reference: Local 2-Mic MWF",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g10_danse_coop.wav",
-      "title": "3-Node DANSE Cooperative Output",
+      "title": "Controlled Reference: Ideal-Sync 3-Node DANSE",
       "sub": "Front-Page Listening Hook: Real Distributed Audio Clinic (G10) · g10_danse_coop.wav · 16000 Hz · 1ch · 3.60s",
       "url": "13_distributed-enhancement.html#sec-u-11ee4624c6",
-      "kw": "../assets/real_audio_clinic/audio/g10_danse_coop.wav g10_danse_coop.wav G10 wav audio 3-Node DANSE Cooperative Output",
+      "kw": "../assets/real_audio_clinic/audio/g10_danse_coop.wav g10_danse_coop.wav G10 wav audio Controlled Reference: Ideal-Sync 3-Node DANSE",
       "ch": "Chapter 13 · Distributed Wireless Microphone Arrays"
     },
     {
@@ -17841,6 +18003,24 @@
       "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
     },
     {
+      "t": "eq",
+      "id": "eq-14-28",
+      "title": "Eq. (14-28) · 1. Dual Hear-Through Paths and Microsecond Comb-Notch Limits",
+      "sub": "2–5 ms Ultra-Low-Latency Asymmetric WOLA (Breaking the Hearing-Aid Wall). A symmetric Hann window achieving 6…",
+      "url": "14_spatial-wearable-arrays.html#eq-14-28",
+      "kw": "14-28 (14-28) eq-14-28 w s n = 0, 0 n < N - M s , g n-(N-M s ) w a n , N - M s n < N,",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "eq",
+      "id": "eq-14-29",
+      "title": "Eq. (14-29) · 1. Dual Hear-Through Paths and Microsecond Comb-Notch Limits",
+      "sub": "Because w_a[n]w_s[n]≡ g[n-(N-M_s)], exact COLA reconstruction holds at hop H=M_s/2 while algorithmic latency…",
+      "url": "14_spatial-wearable-arrays.html#eq-14-29",
+      "kw": "14-29 (14-29) eq-14-29 T WOLA,asym = M s f s .",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
       "t": "fig",
       "id": "fig-218",
       "title": "Figure 218: First-Order Ambisonic directional petals and four-stage binaural BRIR externalization",
@@ -17941,6 +18121,87 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav",
+      "title": "Vibravox Real Synchronized Air Mic",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_vibravox_air_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav g11_vibravox_air_raw.wav G11 wav audio Vibravox Real Synchronized Air Mic",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav",
+      "title": "Vibravox Synchronized Bone Sensor",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_vibravox_bone_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav g11_vibravox_bone_raw.wav G11 wav audio Vibravox Synchronized Bone Sensor",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav",
+      "title": "Blind Welch RTF Air–Bone Fusion",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_blind_crossmodal_fusion.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav g11_blind_crossmodal_fusion.wav G11 wav audio Blind Welch RTF Air–Bone Fusion",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav",
+      "title": "EBEN Official Streaming Bone BWE",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_eben_demo_bwe_out.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav g11_eben_demo_bwe_out.wav G11 wav audio EBEN Official Streaming Bone BWE",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav",
+      "title": "Causal WOLA Latency Pair (L: 4 ms / R: 32 ms)",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_wearable_wola_4ms_vs_32ms.wav · 16000 Hz · 2ch · 4.50s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav g11_wearable_wola_4ms_vs_32ms.wav G11 wav audio Causal WOLA Latency Pair (L: 4 ms / R: 32 ms)",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav",
+      "title": "ITD only (0.505 ms right lead)",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g02_itd_only.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav g02_itd_only.wav G02 wav audio ITD only (0.505 ms right lead)",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav",
+      "title": "ILD only (4.43 dB head shadow)",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g02_ild_only.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav g02_ild_only.wav G02 wav audio ILD only (4.43 dB head shadow)",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav",
+      "title": "full ITD+ILD 60° right synergy",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g02_synergy_right.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav g02_synergy_right.wav G02 wav audio full ITD+ILD 60 right synergy",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav",
+      "title": "ITD/ILD cue conflict",
+      "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g02_conflict.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav g02_conflict.wav G02 wav audio ITD/ILD cue conflict",
+      "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav",
       "title": "pure BMVDR collapse",
       "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_bmvdr_collapse.wav · 16000 Hz · 2ch · 3.60s",
@@ -17960,28 +18221,28 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav",
-      "title": "outer air mic in heavy wind (-4.0 dB)",
+      "title": "controlled outer air mic in wind",
       "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_wind_outer_mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
-      "kw": "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav g11_wind_outer_mic.wav G11 wav audio outer air mic in heavy wind ( -4.0 ,dB )",
+      "kw": "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav g11_wind_outer_mic.wav G11 wav audio controlled outer air mic in wind",
       "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav",
-      "title": "muffled bone/in-ear sensor (+27.0 dB)",
+      "title": "controlled third-order low-pass bone proxy",
       "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_inner_bone_muffled.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
-      "kw": "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav g11_inner_bone_muffled.wav G11 wav audio muffled bone/in-ear sensor ( +27.0 ,dB )",
+      "kw": "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav g11_inner_bone_muffled.wav G11 wav audio controlled third-order low-pass bone proxy",
       "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav",
-      "title": "cross-modal air–bone fusion (+24.6 dB)",
+      "title": "controlled linear cross-modal fusion",
       "sub": "Front-Page Listening Hook: Three Wearable Pain Points in Headphones (G11 Tour) · g11_air_bone_fusion.wav · 16000 Hz · 1ch · 3.60s",
       "url": "14_spatial-wearable-arrays.html#sec-u-78bceb8706",
-      "kw": "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav g11_air_bone_fusion.wav G11 wav audio cross-modal air–bone fusion ( +24.6 ,dB )",
+      "kw": "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav g11_air_bone_fusion.wav G11 wav audio controlled linear cross-modal fusion",
       "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
     },
     {
@@ -18202,11 +18463,11 @@
     },
     {
       "t": "sec",
-      "id": "15_target-extraction-diarization.html#sec-u-a4b216dd22",
-      "title": "15. Conditional Target Extraction, Multichannel Diarization, and Far-Field Multimodal Front-Ends",
+      "id": "15_target-extraction-diarization.html#sec-u-89a8ab335f",
+      "title": "15. Conditional Target Extraction, Multichannel Diarization, and Full-Duplex Speech LLM Front-Ends",
       "sub": "Chapter 15 · Conditioned Target Extraction & Diarization",
-      "url": "15_target-extraction-diarization.html#sec-u-a4b216dd22",
-      "kw": "h2 15. Conditional Target Extraction, Multichannel Diarization, and Far-Field Multimodal Front-Ends",
+      "url": "15_target-extraction-diarization.html#sec-u-89a8ab335f",
+      "kw": "h2 15. Conditional Target Extraction, Multichannel Diarization, and Full-Duplex Speech LLM Front-Ends",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
@@ -18338,10 +18599,10 @@
     {
       "t": "sec",
       "id": "15_target-extraction-diarization.html#sec-15-6",
-      "title": "15.6 Visual Lip-ROI Multimodal Front-Ends and Three-Cue Synthesis",
+      "title": "15.6 Visual Lip-ROI, Text-Generative TSE, and Four-Modality Synthesis",
       "sub": "Chapter 15 · Conditioned Target Extraction & Diarization",
       "url": "15_target-extraction-diarization.html#sec-15-6",
-      "kw": "h3 15.6 Visual Lip-ROI Multimodal Front-Ends and Three-Cue Synthesis",
+      "kw": "h3 15.6 Visual Lip-ROI, Text-Generative TSE, and Four-Modality Synthesis",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
@@ -18364,20 +18625,20 @@
     },
     {
       "t": "sec",
-      "id": "15_target-extraction-diarization.html#sec-u-91d24c813d",
-      "title": "3. Complementary Three-Cue Synthesis (Voiceprint + Distance Bubble + Lip ROI)",
+      "id": "15_target-extraction-diarization.html#sec-u-51eb9ba903",
+      "title": "3. Complementary Four-Modality Synthesis (Voiceprint + Distance Bubble + Lip ROI + Text Semantics)",
       "sub": "Chapter 15 · Conditioned Target Extraction & Diarization",
-      "url": "15_target-extraction-diarization.html#sec-u-91d24c813d",
-      "kw": "h4 3. Complementary Three-Cue Synthesis (Voiceprint + Distance Bubble + Lip ROI)",
+      "url": "15_target-extraction-diarization.html#sec-u-51eb9ba903",
+      "kw": "h4 3. Complementary Four-Modality Synthesis (Voiceprint + Distance Bubble + Lip ROI + Text Semantics)",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
       "t": "sec",
       "id": "15_target-extraction-diarization.html#sec-15-7",
-      "title": "15.7 Meeting Transcription Architectures: Cascaded Versus End-to-End [★★ Advanced]",
+      "title": "15.7 Meeting Transcription Architectures, Benchmarks, and Full-Duplex Speech LLM Front-Ends [★★ Advanced]",
       "sub": "Chapter 15 · Conditioned Target Extraction & Diarization",
       "url": "15_target-extraction-diarization.html#sec-15-7",
-      "kw": "h3 15.7 Meeting Transcription Architectures: Cascaded Versus End-to-End ★★ Advanced",
+      "kw": "h3 15.7 Meeting Transcription Architectures, Benchmarks, and Full-Duplex Speech LLM Front-Ends ★★ Advanced",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
@@ -18555,7 +18816,7 @@
       "t": "eq",
       "id": "eq-15-1",
       "title": "Eq. (15-1) · 2. Conditioning the Backbone: Concat, FiLM, and Cross-Attention",
-      "sub": "- FiLM affine modulation (Perez et al. 2018; SpeakerBeam): Ideal for static voiceprints or fixed spatial cone…",
+      "sub": "- FiLM affine modulation (Perez et al. 2018; default in WeSep, Sound Bubbles, and AudioSep): Ideal for static…",
       "url": "15_target-extraction-diarization.html#eq-15-1",
       "kw": "15-1 (15-1) eq-15-1 vec gamma = W gamma vec e+ vec b gamma , vec beta = W beta vec e+ vec b beta ,",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
@@ -18573,7 +18834,7 @@
       "t": "eq",
       "id": "eq-15-3",
       "title": "Eq. (15-3) · 2. Conditioning the Backbone: Concat, FiLM, and Cross-Attention",
-      "sub": "- Cross-Attention: Built for time-varying lip tracks or pooling-free enrollment (such as USEF-TSE). Audio que…",
+      "sub": "- Frame-level Cross-Attention (USEF-TSE / CIENet): Built for time-varying lip tracks or pooling-free enrollme…",
       "url": "15_target-extraction-diarization.html#eq-15-3",
       "kw": "15-3 (15-3) eq-15-3 Z attn = H + V ,softmax ! ( K Q d k ).",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
@@ -18600,7 +18861,7 @@
       "t": "eq",
       "id": "eq-15-6",
       "title": "Eq. (15-6) · 3. Dual-State Floor Loss and the \"Silent Collapse\" Two-Way Trade-Off",
-      "sub": "When s_ref=0, the projection axis vanishes, Eq. (15-4) hits a 0/0 singularity (NaN), and scale invariance pro…",
+      "sub": "When s_ref=0, the projection axis vanishes, Eq. (15-4) hits a 0/0 singularity, and scale invariance provides…",
       "url": "15_target-extraction-diarization.html#eq-15-6",
       "kw": "15-6 (15-6) eq-15-6 L dual = -SI -SDR ( vec s, vec s ref ), | vec s ref | 2 2> varepsilon s, 10 log 10 ! (1+ | vec s | 2 2 E floor ), | vec s ref | 2 2 varepsilon s,",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
@@ -18618,7 +18879,7 @@
       "t": "eq",
       "id": "eq-15-8",
       "title": "Eq. (15-8) · 3. Dual-State Floor Loss and the \"Silent Collapse\" Two-Way Trade-Off",
-      "sub": "Watch the two-way trade-off of \"Silent Collapse\" (bottom of §15.4, Fig. 219(a)). Target-presence gating is a…",
+      "sub": "Watch the two-way trade-off of \"Silent Collapse\" (bottom of §15.4, Fig. 219(a)). Pushing the gate threshold o…",
       "url": "15_target-extraction-diarization.html#eq-15-8",
       "kw": "15-8 (15-8) eq-15-8 R 21,dB =10 log 10 ! ( | vec y 2 | 2 2 | vec y 1 | 2 2 ), vec y out = vec y 1+ vec y 2, R 21,dB < eta dB , vec y 1, R 21,dB eta dB .",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
@@ -18789,7 +19050,7 @@
       "t": "eq",
       "id": "eq-15-27",
       "title": "Eq. (15-27) · 15.5 Multichannel Spatial–Spectral TS-VAD and GSS Beamforming Loop",
-      "sub": "- Silence noise subtraction R̂_vv: Keeps Souden MVDR from \"protecting\" HVAC hum. Skipping subtraction shrinks…",
+      "sub": "- Silence noise subtraction R̂_vv: Keeps Souden MVDR from protecting HVAC hum. Skipping subtraction shrinks t…",
       "url": "15_target-extraction-diarization.html#eq-15-27",
       "kw": "15-27 (15-27) eq-15-27 m c, tar = gamma c, j c (1- gamma j, ), m c, int =1- gamma c, , m sil = j=1 K (1- gamma j, ),",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
@@ -18940,38 +19201,110 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav",
+      "title": "FlowSep official mixture (SRMR 1.59 dB)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_flowsep_demo_mix.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav g12_flowsep_demo_mix.wav G12 wav audio FlowSep official mixture (SRMR 1.59 dB)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav",
+      "title": "FlowSep text-conditioned extraction (SRMR lifted to 4.36 dB)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_flowsep_demo_target.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav g12_flowsep_demo_target.wav G12 wav audio FlowSep text-conditioned extraction (SRMR lifted to 4.36 dB)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav",
+      "title": "official paired target reference (SRMR 8.34 dB)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_flowsep_demo_contrast.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav g12_flowsep_demo_contrast.wav G12 wav audio official paired target reference (SRMR 8.34 dB)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav",
+      "title": "blind target stream (-20.48 dBFS)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_real_mix_blind_target.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav g12_real_mix_blind_target.wav G12 wav audio blind target stream (-20.48 dBFS)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav",
+      "title": "blind non-target interferer (-23.27 dBFS, 2.79 dB level contrast)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_real_mix_blind_nontarget.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav g12_real_mix_blind_nontarget.wav G12 wav audio blind non-target interferer (-23.27 dBFS, 2.79 dB level contrast)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "title": "raw mic without AEC (high self-barge-in risk)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g15_fullduplex_raw_mic.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav g15_fullduplex_raw_mic.wav G15 wav audio raw mic without AEC (high self-barge-in risk)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "title": "blind 160 ms AEC + OA 0.16 floor anti-self-barge-in gate (56.3% active retention)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g15_aec_plus_oa_bargein_gate.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav g15_aec_plus_oa_bargein_gate.wav G15 wav audio blind 160 ms AEC + OA 0.16 floor anti-self-barge-in gate (56.3% active retention)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "title": "over-aggressive 0.02 hard gate (active speech slashed to 37.4%, clipping onsets)",
+      "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g15_over_aggressive_gate_hurt.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav g15_over_aggressive_gate_hurt.wav G15 wav audio over-aggressive 0.02 hard gate (active speech slashed to 37.4%, clipping onsets)",
+      "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav",
-      "title": "raw two-talker mix",
+      "title": "controlled two-talker mix",
       "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_mix_target_silent_1p5s.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
-      "kw": "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav g12_mix_target_silent_1p5s.wav G12 wav audio raw two-talker mix",
+      "kw": "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav g12_mix_target_silent_1p5s.wav G12 wav audio controlled two-talker mix",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav",
-      "title": "pure SI-SDR output leaking at -33.5 dBFS",
+      "title": "unprotected silence-leak demo (-33.5 dBFS)",
       "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_tse_pure_sisdr_leak.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
-      "kw": "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav g12_tse_pure_sisdr_leak.wav G12 wav audio pure SI-SDR output leaking at -33.5 ,dBFS",
+      "kw": "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav g12_tse_pure_sisdr_leak.wav G12 wav audio unprotected silence-leak demo (-33.5 dBFS)",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav",
-      "title": "dual-state floor TSE quiet at -71.1 dBFS",
+      "title": "dual-state silence-floor demo (-71.1 dBFS)",
       "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_tse_silence_floor_clean.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
-      "kw": "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav g12_tse_silence_floor_clean.wav G12 wav audio dual-state floor TSE quiet at -71.1 ,dBFS",
+      "kw": "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav g12_tse_silence_floor_clean.wav G12 wav audio dual-state silence-floor demo (-71.1 dBFS)",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav",
-      "title": "160 ms visual lag clipping onset energy by -21.9 dB",
+      "title": "160 ms visual-lag onset-clipping demo (-21.9 dB onset drop)",
       "sub": "Front-Page Listening Hook: Two Classic TSE Failures (G12 Tour) · g12_av_lag_160ms_clipped.wav · 16000 Hz · 1ch · 4.00s",
       "url": "15_target-extraction-diarization.html#sec-u-e01a53fe8e",
-      "kw": "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav g12_av_lag_160ms_clipped.wav G12 wav audio 160 ms visual lag clipping onset energy by -21.9 ,dB",
+      "kw": "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav g12_av_lag_160ms_clipped.wav G12 wav audio 160 ms visual-lag onset-clipping demo (-21.9 dB onset drop)",
       "ch": "Chapter 15 · Conditioned Target Extraction & Diarization"
     },
     {
@@ -19660,11 +19993,11 @@
     },
     {
       "t": "sec",
-      "id": "17_appendix-guide.html#sec-u-2514d8e723",
-      "title": "Chapter 17 · Appendix B: Study Roadmap, Field Map, Triage, Exercises, and Reproducibility",
+      "id": "17_appendix-guide.html#sec-u-6ce5d34b72",
+      "title": "Chapter 17 · Appendix B: Field-Wide Dataset Encyclopedia, Simulation Infrastructure, Triage, and Reproducibility",
       "sub": "Chapter 17 · Appendix B: Literature Map, Triage & Exercises",
-      "url": "17_appendix-guide.html#sec-u-2514d8e723",
-      "kw": "h2 Chapter 17 · Appendix B: Study Roadmap, Field Map, Triage, Exercises, and Reproducibility",
+      "url": "17_appendix-guide.html#sec-u-6ce5d34b72",
+      "kw": "h2 Chapter 17 · Appendix B: Field-Wide Dataset Encyclopedia, Simulation Infrastructure, Triage, and Reproducibility",
       "ch": "Chapter 17 · Appendix B: Literature Map, Triage & Exercises"
     },
     {
@@ -19688,10 +20021,10 @@
     {
       "t": "sec",
       "id": "17_appendix-guide.html#sec-17-3",
-      "title": "17.3 Research Frontiers and Living Ecosystem Navigation",
+      "title": "17.3 Dynamic Simulation Infrastructure, Sim-to-Real Gap, Evaluation Pitfalls, and Frontiers",
       "sub": "Chapter 17 · Appendix B: Literature Map, Triage & Exercises",
       "url": "17_appendix-guide.html#sec-17-3",
-      "kw": "h3 17.3 Research Frontiers and Living Ecosystem Navigation",
+      "kw": "h3 17.3 Dynamic Simulation Infrastructure, Sim-to-Real Gap, Evaluation Pitfalls, and Frontiers",
       "ch": "Chapter 17 · Appendix B: Literature Map, Triage & Exercises"
     },
     {
@@ -20574,6 +20907,33 @@
       "sub": "The colatitude factor yields Legendre polynomials P_0(x)=1, P_1(x)=x, P_2(x)=1/2(3x²-1) (x=cosθ) obeying (l+1…",
       "url": "18_appendix-advanced-math.html#eq-18-21",
       "kw": "18-21 (18-21) eq-18-21 Y l m( vartheta , alpha ) = 2l+1 4 pi (l-m)! (l+m)! ,P l m( cos vartheta ) ,e jm alpha (m 0), m=-l l Y l m( vartheta 1, alpha 1) (Y l m( vartheta 2, alpha 2) ) ",
+      "ch": "Chapter 18 · Appendix C: Advanced Math Toolbox"
+    },
+    {
+      "t": "eq",
+      "id": "eq-18-22",
+      "title": "Eq. (18-22) · 18.6.3 Legendre Polynomials, Real/Complex Spherical Harmonics, and Gauss–Legendre Quadrature",
+      "sub": "Matching §18.4.1's matrix Wirtinger form dL=2Re((∂ L/∂ a*)ᴴda+tr[(∂ L/∂ R*)ᴴdR]) via (u(R⁻ᴴg)ᴴ)ᴴ=(R⁻ᴴg)uᴴ yie…",
+      "url": "18_appendix-advanced-math.html#eq-18-22",
+      "kw": "18-22 (18-22) eq-18-22 L vec a * = R -H vec g, L R * = -( R -H vec g) vec u H = - R -H vec g , vec a H R -H , | L R * | F = | R -H vec g | 2 , | R -1 vec a | 2 | vec g | 2 , | vec a |",
+      "ch": "Chapter 18 · Appendix C: Advanced Math Toolbox"
+    },
+    {
+      "t": "eq",
+      "id": "eq-18-23",
+      "title": "Eq. (18-23) · 18.6.3 Legendre Polynomials, Real/Complex Spherical Harmonics, and Gauss–Legendre Quadrature",
+      "sub": "Differentiating with respect to θ yields exact gradient equivalence. Replacing x_1 by a coupled pair z=(x_0,x…",
+      "url": "18_appendix-advanced-math.html#eq-18-23",
+      "kw": "18-23 (18-23) eq-18-23 L CFM ( theta ) = L FM ( theta ) + C (C 0 independent of theta ), theta L CFM ( theta ) = theta L FM ( theta ), OT-CFM straight path: vec x tau = (1- tau ) vec ",
+      "ch": "Chapter 18 · Appendix C: Advanced Math Toolbox"
+    },
+    {
+      "t": "eq",
+      "id": "eq-18-24",
+      "title": "Eq. (18-24) · 18.6.3 Legendre Polynomials, Real/Complex Spherical Harmonics, and Gauss–Legendre Quadrature",
+      "sub": "Because the Laplace–Beltrami operator ∇_(S²)² on S² is rotationally invariant, any rotated harmonic Y_l^m(R⁻¹…",
+      "url": "18_appendix-advanced-math.html#eq-18-24",
+      "kw": "18-24 (18-24) eq-18-24 D( alpha , beta , gamma ) = blkdiag ! ( D (0) , D (1) , , D (N sh ) ), D m',m (l) ( alpha , beta , gamma ) = e -jm' alpha ,d m',m (l) ( beta ) ,e -jm gamma (-l ",
       "ch": "Chapter 18 · Appendix C: Advanced Math Toolbox"
     },
     {
@@ -23259,150 +23619,6 @@
       "ch": "appendix_b"
     },
     {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
-      "title": "audio/g10_libriwasn_node0_raw.wav",
-      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav G10 wav audio",
-      "ch": "ch13"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav",
-      "title": "audio/g10_unsync_danse_collapse.wav",
-      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav G10 wav audio",
-      "ch": "ch13"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav",
-      "title": "audio/g10_dwacd_sync_blind_danse.wav",
-      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav G10 wav audio",
-      "ch": "ch13"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav",
-      "title": "audio/g11_vibravox_air_raw.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav",
-      "title": "audio/g11_vibravox_bone_raw.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav",
-      "title": "audio/g11_blind_crossmodal_fusion.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav",
-      "title": "audio/g11_eben_demo_bwe_out.wav",
-      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav",
-      "title": "audio/g11_wearable_wola_4ms_vs_32ms.wav",
-      "sub": "G11 · 16000 Hz · 2ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav G11 wav audio",
-      "ch": "ch14"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav",
-      "title": "audio/g12_flowsep_demo_mix.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav",
-      "title": "audio/g12_flowsep_demo_target.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav",
-      "title": "audio/g12_flowsep_demo_contrast.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav",
-      "title": "audio/g12_real_mix_blind_target.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav",
-      "title": "audio/g12_real_mix_blind_nontarget.wav",
-      "sub": "G12 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav G12 wav audio",
-      "ch": "ch15"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav",
-      "title": "audio/g13_imaging_single_mic_raw.wav",
-      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav G13 wav audio",
-      "ch": "ch12"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav",
-      "title": "audio/g13_imaging_blind_focus.wav",
-      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav G13 wav audio",
-      "ch": "ch12"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav",
-      "title": "audio/g13_imaging_hilbert_ssb.wav",
-      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav G13 wav audio",
-      "ch": "ch12"
-    },
-    {
       "t": "term",
       "id": "rule-N1",
       "title": "N1 Element Indexing",
@@ -24214,6 +24430,60 @@
     },
     {
       "t": "term",
+      "id": "sym-8917a1a3",
+      "title": "τ∈[0,1], v_θ(x_τ,τ| y)",
+      "sub": "Continuous diffusion / flow-matching time axis τ∈[0,1] and conditional velocity field (same shape as target feature) evolving prior x_0 alo…",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "tau 0,1 , vec v theta ( vec x tau , tau vec y) Continuous diffusion / flow-matching time axis tau 0,1 and conditional velocity ",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "sym-999fa1bb",
+      "title": "Δ_ℓ, h_ℓ (Mamba SSM)",
+      "sub": "Input-dependent discretization step Δ_ℓ>0 and fixed-size recurrent hidden state h_ℓ (B, D_model, D_state) at frame ℓ in Selective State-Spa…",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "Delta , h (Mamba SSM) Input-dependent discretization step Delta >0 and fixed-size recurrent hidden sta",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "sym-9b84ca81",
+      "title": "η_oa (Observation Addition floor)",
+      "sub": "Codec-preserving Observation Addition (OA) floor for full-duplex speech LLM front-ends (locally γ_oa in §6.5.2; typical 0.10–0.20), mixing…",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "eta oa (Observation Addition floor) Codec-preserving Observation Addition (OA) floor for full-duplex speech LLM fron",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "sym-dba2609f",
+      "title": "e_s (speaker / target embedding)",
+      "sub": "Unit-norm target speaker voiceprint or conditioning cue embedding (D_emb,) (‖e_s‖_2=1; locally e_enroll in §6.5.3 and e in §15.2), driving…",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "vec e s (speaker / target embedding) Unit-norm target speaker voiceprint or conditioning cue embedding `(D emb,)` ( |",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "sym-8daa9ab6",
+      "title": "[B, C, T, F] & channel-order contract",
+      "sub": "Standard 4D multichannel neural tensor layout (batch B × channel C × frame T × bin F; real-only backends stack [B, 2C, T, F]); every module…",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "B, C, T, F channel-order contract Standard 4D multichannel neural tensor layout (batch B channel C frame T bin F ;",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "sym-0c162326",
+      "title": "D(α,β,γ), D^((l)), d_(m',m)^((l))(β)",
+      "sub": "Block-diagonal Wigner-D rotation matrix blkdiag(D⁽⁰⁾,…,D^((N_sh))) and real orthogonal Wigner small-d matrix on SO(3) (each order-l block h…",
+      "url": "16_appendix-symbols-math.html#sec-16-1",
+      "kw": "D( alpha , beta , gamma ) , D (l) , d m',m (l) ( beta ) Block-diagonal Wigner-D rotation matrix blkdiag( D (0) , , D (N sh ) ) and real ",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
       "id": "term-001",
       "title": "STFT (Short-Time Fourier Transform)",
       "sub": "Slices a continuous waveform into overlapping windowed frames at fixed hop size and computes per-frame DFTs, forming a 2D complex time-frequency spectrum. Wind…",
@@ -24710,15 +24980,33 @@
     {
       "t": "term",
       "id": "term-056",
-      "title": "PIT (Permutation Invariant Training)",
-      "sub": "Trains supervised separators by choosing the output-to-target permutation π with minimum loss per utterance; single-clip PIT does not maintain consistent speak…",
+      "title": "PIT / uPIT (Permutation / Utterance-Level Permutation Invariant Training)",
+      "sub": "Trains supervised separators by picking the output-to-target permutation π with minimum loss; utterance-level uPIT locks one permutation across all frames of a…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
-      "kw": "Permutation Invariant Training PIT Adaptive Filtering, Enhancement, and Separation",
+      "kw": "Permutation Utterance-Level Permutation Invariant Training PIT uPIT Adaptive Filtering, Enhancement, and Separation",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
     },
     {
       "t": "term",
       "id": "term-057",
+      "title": "OT-CFM (Optimal Transport Conditional Flow Matching)",
+      "sub": "Builds straight probability paths x_τ=(1-τ)x_0+τ x_1 between prior noise x_0 and clean speech x_1, training v_θ(x_τ,τ| y) to regress constant velocity x_1-x_0…",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "Optimal Transport Conditional Flow Matching OT-CFM Adaptive Filtering, Enhancement, and Separation",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "term-058",
+      "title": "Mamba SSM (Selective State-Space Model)",
+      "sub": "Modulates continuous linear state dynamics via input-dependent step sizes Δ_ℓ, capturing long-range spatio-spectral context in O(T) compute with fixed O(1) per…",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "Selective State-Space Model Mamba SSM SSM Adaptive Filtering, Enhancement, and Separation",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "term-059",
       "title": "CI-SDR (Convolutive-Invariant SDR)",
       "sub": "Generalizes scalar SI-SDR projection to a short causal FIR Toeplitz subspace, tolerating benign fractional delays and mild spectral tilt while penalizing true…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24727,7 +25015,7 @@
     },
     {
       "t": "term",
-      "id": "term-058",
+      "id": "term-060",
       "title": "DANSE",
       "sub": "Distributed Adaptive Node-Specific Signal Estimation: nodes broadcast low-dimensional linearly compressed signals to neighbors and update receive weights h_u.…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24736,7 +25024,7 @@
     },
     {
       "t": "term",
-      "id": "term-059",
+      "id": "term-061",
       "title": "GEVD (Generalized Eigenvalue Decomposition)",
       "sub": "Jointly diagonalizes mixture and noise covariances in the whitened noise metric. GEVD-MWF uses dominant generalized eigenvectors for low-rank target covariance…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24745,7 +25033,7 @@
     },
     {
       "t": "term",
-      "id": "term-060",
+      "id": "term-062",
       "title": "Speaker Diarization",
       "sub": "Answers \"who spoke when\" over long recordings; hard single-label clustering faces a strict theoretical error floor during overlapping speech (Topic IV §15.4).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24754,7 +25042,7 @@
     },
     {
       "t": "term",
-      "id": "term-061",
+      "id": "term-063",
       "title": "DER (Diarization Error Rate)",
       "sub": "Sum of missed speech, false-alarm, and speaker-confusion durations divided by total reference speech duration (strictly positive); valid DER can exceed 100% un…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24763,7 +25051,7 @@
     },
     {
       "t": "term",
-      "id": "term-062",
+      "id": "term-064",
       "title": "EEND (End-to-End Neural Diarization)",
       "sub": "Frames diarization (including EEND-EDA attractors) as multi-label per-frame binary classification, directly overcoming the single-label overlap floor (Topic IV…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24772,7 +25060,7 @@
     },
     {
       "t": "term",
-      "id": "term-063",
+      "id": "term-065",
       "title": "TS-VAD (Target-Speaker VAD)",
       "sub": "Outputs simultaneous per-frame overlap activity posteriors for enrolled speakers from voiceprints and spatio-spectral cues, often feeding meeting GSS beamforme…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24781,7 +25069,7 @@
     },
     {
       "t": "term",
-      "id": "term-064",
+      "id": "term-066",
       "title": "SOT (Serialized Output Training)",
       "sub": "Decodes overlapping talkers sequentially inside one end-to-end ASR token stream using speaker-change tokens, skipping explicit multichannel audio separation (T…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24790,7 +25078,7 @@
     },
     {
       "t": "term",
-      "id": "term-065",
+      "id": "term-067",
       "title": "DiCoW (Diarization-Conditioned Whisper)",
       "sub": "Injects frame-level diarization activity masks into Whisper encoder features for target-conditioned multi-talker ASR (Topic IV §15.7).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24799,7 +25087,7 @@
     },
     {
       "t": "term",
-      "id": "term-066",
+      "id": "term-068",
       "title": "Steering Vector a(θ)",
       "sub": "Complex transfer-response column vector across mics relative to the reference point at a given frequency and source angle (or 3D point). Free-field far-field v…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24808,7 +25096,7 @@
     },
     {
       "t": "term",
-      "id": "term-067",
+      "id": "term-069",
       "title": "ULA (Uniform Linear Array)",
       "sub": "Microphones spaced equally along one line; algebraically simple, with cone-of-confusion symmetry around the axis and degraded angular resolution near endfire (…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24817,7 +25105,7 @@
     },
     {
       "t": "term",
-      "id": "term-068",
+      "id": "term-070",
       "title": "UCA (Uniform Circular Array)",
       "sub": "Microphones spaced equally on a circle, giving nearly uniform 360° azimuthal coverage suited to smart speakers and conference pucks (§3.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24826,7 +25114,7 @@
     },
     {
       "t": "term",
-      "id": "term-069",
+      "id": "term-071",
       "title": "Steering",
       "sub": "Compensating inter-channel propagation delays or phase shifts according to a candidate steering vector so the mainlobe points toward a chosen direction.",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24835,7 +25123,7 @@
     },
     {
       "t": "term",
-      "id": "term-070",
+      "id": "term-072",
       "title": "Mainlobe and Sidelobe",
       "sub": "The central high-gain lobe centered on the look direction versus secondary off-axis peaks; spatial tapering widens the mainlobe to lower sidelobes (Fig. 7a, §5…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24844,7 +25132,7 @@
     },
     {
       "t": "term",
-      "id": "term-071",
+      "id": "term-073",
       "title": "Spatial Null",
       "sub": "A deep response notch in the beampattern aimed by adaptive beamformers (MVDR, LCMV) toward directional interferers to cancel their power (Fig. 7a, §5.3).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24853,7 +25141,7 @@
     },
     {
       "t": "term",
-      "id": "term-072",
+      "id": "term-074",
       "title": "Grating Lobe",
       "sub": "Spatial aliasing replica equal in height to the mainlobe when element spacing violates spatial Nyquist at high frequency or large steering angles, making true…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24862,7 +25150,7 @@
     },
     {
       "t": "term",
-      "id": "term-073",
+      "id": "term-075",
       "title": "White Noise Gain (WNG)",
       "sub": "Ratio of output SNR to single-mic input SNR under spatially uncorrelated equal-power white noise. Under wᴴa=1 and unit-modulus steering, equal-weight DSB attai…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24871,7 +25159,7 @@
     },
     {
       "t": "term",
-      "id": "term-074",
+      "id": "term-076",
       "title": "Directivity Index (DI)",
       "sub": "Ratio in dB of beamformer power gain at look direction to mean power gain in an isotropic diffuse field; always specify 3D spherical vs. 2D horizontal integrat…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24880,7 +25168,7 @@
     },
     {
       "t": "term",
-      "id": "term-075",
+      "id": "term-077",
       "title": "HPBW (Half-Power Beamwidth)",
       "sub": "Angular span between the two -3 dB points flanking the mainlobe peak; report \"unclosed\" if either side stays above -3 dB across the scan range (§2.6, §5.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24889,7 +25177,7 @@
     },
     {
       "t": "term",
-      "id": "term-076",
+      "id": "term-078",
       "title": "SLL (Side-Lobe Level)",
       "sub": "Height in dB of the highest secondary local peak relative to the mainlobe peak; report \"no sidelobes\" if no local secondary peak exists (§2.6, §5.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24898,7 +25186,7 @@
     },
     {
       "t": "term",
-      "id": "term-077",
+      "id": "term-079",
       "title": "CRLB / CRB (Cramér–Rao Lower Bound)",
       "sub": "Theoretical variance floor for any unbiased parameter estimator under a specified likelihood model and regularity assumptions. Changing noise models, nuisance…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24907,7 +25195,7 @@
     },
     {
       "t": "term",
-      "id": "term-078",
+      "id": "term-080",
       "title": "DSB (Delay-and-Sum Beamformer)",
       "sub": "Data-independent spatial filter aligning channels to the target angle and summing with equal or tapered weights. Maximizes WNG and robustness to mismatch, but…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24916,7 +25204,7 @@
     },
     {
       "t": "term",
-      "id": "term-079",
+      "id": "term-081",
       "title": "MVDR (Minimum Variance Distortionless Response)",
       "sub": "Adaptive beamformer minimizing output noise (or interference-plus-noise) variance subject to wᴴa=1; reverberant rooms often replace free-field steering with ta…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24925,7 +25213,7 @@
     },
     {
       "t": "term",
-      "id": "term-080",
+      "id": "term-082",
       "title": "MPDR (Minimum Power Distortionless Response)",
       "sub": "Minimizes total observation power wᴴR_xxw subject to wᴴa=1. Matches MVDR for an exact rank-1 target uncorrelated with R_nn≻0, yet suffers target self-cancellat…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24934,7 +25222,7 @@
     },
     {
       "t": "term",
-      "id": "term-081",
+      "id": "term-083",
       "title": "LCMV (Linearly Constrained Minimum Variance)",
       "sub": "Minimizes output noise variance under multiple linear constraints Cᴴw=f (target distortionless plus explicit nulls); note conjugation f_k=g_k* and 1 DOF per in…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24943,7 +25231,7 @@
     },
     {
       "t": "term",
-      "id": "term-082",
+      "id": "term-084",
       "title": "GSC (Generalized Sidelobe Canceller)",
       "sub": "Splits linearly constrained beamforming into a fixed quiescent distortionless branch and an unconstrained adaptive sidelobe-cancelling branch behind blocking m…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24952,7 +25240,7 @@
     },
     {
       "t": "term",
-      "id": "term-083",
+      "id": "term-085",
       "title": "MWF (Multichannel Wiener Filter)",
       "sub": "Minimizes MSE between output and target speech image s_r=e_rᴴs at reference mic r; for a rank-1 point source, decomposes into distortionless MVDR plus a single…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24961,7 +25249,7 @@
     },
     {
       "t": "term",
-      "id": "term-084",
+      "id": "term-086",
       "title": "SDW-MWF (Speech Distortion Weighted MWF)",
       "sub": "Adds parameter μ_SDW>0 (Eq. (5-13)) to trade noise suppression against speech distortion; strictly positive definite R_nn ensures weights vanish as μ→∞ (§5.5.1…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24970,7 +25258,7 @@
     },
     {
       "t": "term",
-      "id": "term-085",
+      "id": "term-087",
       "title": "Relative Transfer Function (RTF)",
       "sub": "Complex ratio of each microphone's target acoustic transfer function to the reference microphone's transfer function; captures direct path plus early reflectio…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24979,7 +25267,7 @@
     },
     {
       "t": "term",
-      "id": "term-086",
+      "id": "term-088",
       "title": "Diagonal Loading",
       "sub": "Adds a positive diagonal term before inverting a covariance matrix to reduce condition number and boost mismatch robustness. Rule N6 separates absolute loading…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24988,7 +25276,7 @@
     },
     {
       "t": "term",
-      "id": "term-087",
+      "id": "term-089",
       "title": "Coherent Sources",
       "sub": "Sources whose per-bin signals are fixed complex multiples of one another (e.g., direct sound plus strong specular reflection), making source covariance rank-de…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -24997,7 +25285,7 @@
     },
     {
       "t": "term",
-      "id": "term-088",
+      "id": "term-090",
       "title": "Spatial Smoothing",
       "sub": "In Ch. 4, averages second-order subarray covariances along a ULA to decorrelate coherent sources at the cost of aperture (amplitude-squared units). In Ch. 3, c…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25006,7 +25294,7 @@
     },
     {
       "t": "term",
-      "id": "term-089",
+      "id": "term-091",
       "title": "Difference Coarray",
       "sub": "Set of all signed pairwise coordinate differences between physical mics. For uncorrelated stationary sources and matched gains, reshaping second-order correlat…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25015,7 +25303,7 @@
     },
     {
       "t": "term",
-      "id": "term-090",
+      "id": "term-092",
       "title": "GEV Beamformer",
       "sub": "Maximizes the generalized Rayleigh quotient (output SNR) via the principal generalized eigenvector of (R_ss,R_nn), usually paired with Blind Analytic Normaliza…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25024,7 +25312,7 @@
     },
     {
       "t": "term",
-      "id": "term-091",
+      "id": "term-093",
       "title": "BAN (Blind Analytic Normalization)",
       "sub": "Real scalar post-filter behind GEV beamforming that removes arbitrary eigenvector scale and restores array RMS magnitude gain; it fixes amplitude only, leaving…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25033,7 +25321,7 @@
     },
     {
       "t": "term",
-      "id": "term-092",
+      "id": "term-094",
       "title": "GSS (Guided Source Separation)",
       "sub": "Meeting separation framework (§8.4) using diarization activity bounds to guide cACGMM components, resolve cross-bin permutations, and compute mask-weighted tar…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25042,7 +25330,7 @@
     },
     {
       "t": "term",
-      "id": "term-093",
+      "id": "term-095",
       "title": "WDO (W-Disjoint Orthogonality)",
       "sub": "Assumes at most one speech source dominates each narrow STFT time-frequency bin—a condition strictly stronger than inner-product orthogonality (e.g., [1,1] and…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25051,7 +25339,7 @@
     },
     {
       "t": "term",
-      "id": "term-094",
+      "id": "term-096",
       "title": "FOA / HOA (First- and Higher-Order Ambisonics)",
       "sub": "Expands local 3D sound fields in spherical harmonics: FOA carries omnidirectional W and three dipoles X,Y,Z (ACN order [W,Y,Z,X]); HOA extends to order N_sh wi…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25060,7 +25348,16 @@
     },
     {
       "t": "term",
-      "id": "term-095",
+      "id": "term-097",
+      "title": "Wigner-D Matrix",
+      "sub": "Block-diagonal unitary/orthogonal matrix D(α,β,γ)=blkdiag(D⁽⁰⁾,…,D^((N_sh))) rotating spherical-harmonic coefficients under SO(3) without cross-order mixing, p…",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "Wigner-D Matrix Beamforming and Array Metrics",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "term-098",
       "title": "DirAC (Directional Audio Coding)",
       "sub": "Splits FOA sound fields per bin into directional and diffuse components by estimating active intensity, energy density, DOA, and diffuseness ψ∈[0,1] from press…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25069,7 +25366,7 @@
     },
     {
       "t": "term",
-      "id": "term-096",
+      "id": "term-099",
       "title": "BSM (Binaural Signal Matching)",
       "sub": "Fits complex weights of an irregular wearable array (e.g., smart glasses) directly to target-ear HRTFs via Aᴴw_e≈ p_e* (Topic III §14.5).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25078,7 +25375,7 @@
     },
     {
       "t": "term",
-      "id": "term-097",
+      "id": "term-100",
       "title": "MagLS (Magnitude Least-Squares)",
       "sub": "Relaxes high-frequency absolute phase matching via alternating projections to eliminate severe BSM magnitude notches when wearable spacing wraps spatial phase…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25087,7 +25384,7 @@
     },
     {
       "t": "term",
-      "id": "term-098",
+      "id": "term-101",
       "title": "IC (Interaural Coherence)",
       "sub": "Normalized cross-correlation magnitude between left and right binaural background outputs; binaural MVDR pushes IC→ 1 causing in-head collapse unless partially…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25096,7 +25393,7 @@
     },
     {
       "t": "term",
-      "id": "term-099",
+      "id": "term-102",
       "title": "Acoustic Distance Bubble",
       "sub": "Second-order spatial difference filter inside r_F=2D²/λ exploiting spherical wavefront curvature to null far-field sources along the same azimuth while passing…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25105,7 +25402,7 @@
     },
     {
       "t": "term",
-      "id": "term-100",
+      "id": "term-103",
       "title": "CSM (Cross-Spectral Matrix)",
       "sub": "Hermitian matrix R̂ averaging multichannel outer products in a fixed frequency band for acoustic imaging. Diagonal Removal (DR) suppresses uncorrelated wind/se…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25114,7 +25411,7 @@
     },
     {
       "t": "term",
-      "id": "term-101",
+      "id": "term-104",
       "title": "PSF (Point Spread Function)",
       "sub": "Spatial power-response matrix P_ij=| w_iᴴa_j|² of a fixed scan beamformer to a unit point source across all grid nodes, governing dirty-map blur and sidelobe l…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25123,7 +25420,7 @@
     },
     {
       "t": "term",
-      "id": "term-102",
+      "id": "term-105",
       "title": "DAMAS (Deconvolution Approach for the Mapping of Acoustic Sources)",
       "sub": "Solves non-negative linear system Pq≈ b (q≥0) via projected Gauss–Seidel iterations to strip PSF sidelobes and recover uncorrelated source powers (§12.5).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25132,7 +25429,7 @@
     },
     {
       "t": "term",
-      "id": "term-103",
+      "id": "term-106",
       "title": "CLEAN-SC (CLEAN Based on Spatial Source Coherence)",
       "sub": "Iteratively peels dominant peaks and their measured spatially coherent sidelobes directly from the CSM rather than an ideal free-field PSF, tolerating moderate…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25141,7 +25438,7 @@
     },
     {
       "t": "term",
-      "id": "term-104",
+      "id": "term-107",
       "title": "CMF (Covariance Matrix Fitting)",
       "sub": "Skips dirty-map projection to minimize ‖R̂-Adiag(q)Aᴴ‖_F² over q≥0, rewritten via Khatri–Rao dictionary as ‖vec(R̂)-(A*◇ A)q‖_2² (§12.7).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25150,7 +25447,7 @@
     },
     {
       "t": "term",
-      "id": "term-105",
+      "id": "term-108",
       "title": "NNLS (Non-Negative Least Squares)",
       "sub": "Convex quadratic problem minimizing ‖Hq-y‖_2² subject to q≥0, characterized by KKT complementary slackness; foundational to DAMAS, CMF, and spectral decomposit…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25159,7 +25456,7 @@
     },
     {
       "t": "term",
-      "id": "term-106",
+      "id": "term-109",
       "title": "TDOA (Time Difference of Arrival)",
       "sub": "Signed arrival-time difference τ_ij=t_i-t_j of a wavefront between mics i and j, serving as the core observable for far-field DOA and near-field hyperbolic loc…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25168,7 +25465,7 @@
     },
     {
       "t": "term",
-      "id": "term-107",
+      "id": "term-110",
       "title": "DOA (Direction of Arrival)",
       "sub": "Incoming wave angle relative to the array frame (1D azimuth or 2D azimuth-elevation). Compact consumer arrays see TDOAs of tens to hundreds of microseconds, ma…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25177,7 +25474,7 @@
     },
     {
       "t": "term",
-      "id": "term-108",
+      "id": "term-111",
       "title": "IPD (Inter-channel Phase Difference)",
       "sub": "Phase difference ∠(X_i X_j*) between two mics at one TF bin, typically fed as (cos IPD, sin IPD) into neural separators, TS-VAD, or VarArray front-ends to avoi…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25186,7 +25483,7 @@
     },
     {
       "t": "term",
-      "id": "term-109",
+      "id": "term-112",
       "title": "ITD (Interaural Time Difference)",
       "sub": "Left minus right ear arrival time (t_L-t_R, positive for right-side sources); low frequencies supply fine-structure ITD while high frequencies supply envelope…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25195,7 +25492,7 @@
     },
     {
       "t": "term",
-      "id": "term-110",
+      "id": "term-113",
       "title": "ILD (Interaural Level Difference)",
       "sub": "Right minus left ear sound level (L_R-L_L, positive for right-side sources); driven mainly by high-frequency head shadowing, plus 1/r² spread for close near-fi…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25204,7 +25501,7 @@
     },
     {
       "t": "term",
-      "id": "term-111",
+      "id": "term-114",
       "title": "HRTF (Head-Related Transfer Function)",
       "sub": "Direction-dependent filtering of incoming sound by the head, pinnae, and torso; pinna spectral notches provide critical cues for elevation and front-back disam…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25213,7 +25510,7 @@
     },
     {
       "t": "term",
-      "id": "term-112",
+      "id": "term-115",
       "title": "Cocktail Party Effect",
       "sub": "Human auditory ability to focus on one talker amid overlapping voices and noise; machine counterparts span directional beamforming, BSS, and TSE (Ch. 1, §8.1).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25222,7 +25519,7 @@
     },
     {
       "t": "term",
-      "id": "term-113",
+      "id": "term-116",
       "title": "GCC-PHAT",
       "sub": "Phase-Transform-weighted Generalized Cross-Correlation: normalizes nonzero cross-spectrum bins to unit magnitude before inverse FFT peak search within physical…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25231,7 +25528,7 @@
     },
     {
       "t": "term",
-      "id": "term-114",
+      "id": "term-117",
       "title": "SRP-PHAT (Steered-Response Power PHAT)",
       "sub": "Sums pairwise GCC-PHAT scores across a candidate bearing or 3D spatial grid to pick the global energy peak—a robust baseline localizer (§4.3).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25240,7 +25537,7 @@
     },
     {
       "t": "term",
-      "id": "term-115",
+      "id": "term-118",
       "title": "Capon (Minimum Variance Spatial Spectrum)",
       "sub": "High-resolution spatial spectrum 1/(aᴴR̂⁻¹a) requiring no prior source count, provided the covariance is invertible or diagonally loaded (§4.5).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25249,7 +25546,7 @@
     },
     {
       "t": "term",
-      "id": "term-116",
+      "id": "term-119",
       "title": "MUSIC (Multiple Signal Classification)",
       "sub": "Super-resolution localizer forming sharp pseudospectrum peaks where steering vectors lie orthogonal to the noise subspace; requires known K<M, full-rank source…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25258,7 +25555,7 @@
     },
     {
       "t": "term",
-      "id": "term-117",
+      "id": "term-120",
       "title": "ESPRIT (Estimation of Signal Parameters via Rotational Invariance Techniques)",
       "sub": "Extracts DOAs algebraically from eigenvalues of rotational operator Ψ linking two shift-invariant subarrays without grid search, trading generality for strict…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25267,7 +25564,7 @@
     },
     {
       "t": "term",
-      "id": "term-118",
+      "id": "term-121",
       "title": "SELD (Sound Event Localization and Detection)",
       "sub": "Jointly predicts active acoustic event classes and their 3D directions/distances (core DCASE benchmark, §17.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25276,7 +25573,7 @@
     },
     {
       "t": "term",
-      "id": "term-119",
+      "id": "term-122",
       "title": "ACCDOA (Activity-Coupled Cartesian DOA)",
       "sub": "Encodes class activity probability as the Euclidean norm of a 3D Cartesian direction vector, unifying SELD detection and localization into one regression head…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25285,7 +25582,7 @@
     },
     {
       "t": "term",
-      "id": "term-120",
+      "id": "term-123",
       "title": "GDOP (Geometric Dilution of Precision)",
       "sub": "Amplification factor converting timing jitter into position or bearing error; small apertures, near-collinear baselines, and endfire look directions inflate GD…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25294,7 +25591,7 @@
     },
     {
       "t": "term",
-      "id": "term-121",
+      "id": "term-124",
       "title": "VAD (Voice Activity Detection)",
       "sub": "Classifies speech presence frame by frame to gate DOA outputs and control target/noise covariance updates.",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25303,7 +25600,7 @@
     },
     {
       "t": "term",
-      "id": "term-122",
+      "id": "term-125",
       "title": "Time-Frequency Mask",
       "sub": "Per-bin gain or posterior weight on the STFT grid. Real masks in [0,1] weight covariance outer products or filter magnitudes directly; complex masks also modif…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25312,7 +25609,7 @@
     },
     {
       "t": "term",
-      "id": "term-123",
+      "id": "term-126",
       "title": "Innovation",
       "sub": "Measurement residual ν_t (actual minus predicted observation) in Kalman filtering, carrying new information scaled by the Kalman gain to update the state (§9.2…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25321,7 +25618,7 @@
     },
     {
       "t": "term",
-      "id": "term-124",
+      "id": "term-127",
       "title": "EKF (Extended Kalman Filter)",
       "sub": "Linearizes nonlinear state or observation models via first-order Jacobians around the current estimate; strong nonlinearities introduce truncation bias (§9.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25330,7 +25627,7 @@
     },
     {
       "t": "term",
-      "id": "term-125",
+      "id": "term-128",
       "title": "UKF (Unscented Kalman Filter)",
       "sub": "Propagates deterministic Sigma points directly through nonlinear transforms to recover mean and covariance with lower truncation error than EKF, while still re…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25339,7 +25636,7 @@
     },
     {
       "t": "term",
-      "id": "term-126",
+      "id": "term-129",
       "title": "JPDA (Joint Probabilistic Data Association)",
       "sub": "Updates a fixed number of nearby tracks via marginal posterior weights over valid measurement-to-track associations under clutter (§9.3).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25348,7 +25645,7 @@
     },
     {
       "t": "term",
-      "id": "term-127",
+      "id": "term-130",
       "title": "MHT (Multiple Hypothesis Tracking)",
       "sub": "Maintains and prunes multi-frame association hypothesis trees, deferring hard decisions until future frames resolve crossings and clutter (§9.3).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25357,7 +25654,7 @@
     },
     {
       "t": "term",
-      "id": "term-128",
+      "id": "term-131",
       "title": "LMB (Labeled Multi-Bernoulli Filter)",
       "sub": "Random Finite Set filter maintaining per-target identity labels, existence probabilities, and spatial densities to output continuous labeled tracks natively (§…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25366,7 +25663,7 @@
     },
     {
       "t": "term",
-      "id": "term-129",
+      "id": "term-132",
       "title": "TBD (Track-Before-Detect)",
       "sub": "Bypasses hard frame-level thresholding by accumulating weak spatial-spectrum likelihoods across frames in low-SNR scenes (§9.3).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25375,7 +25672,7 @@
     },
     {
       "t": "term",
-      "id": "term-130",
+      "id": "term-133",
       "title": "Cone of Confusion",
       "sub": "Rotational ambiguity around a 1D linear array axis where all angles sharing the same axial cosine yield identical delays—distinct from a 2D planar array's top-…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25384,7 +25681,7 @@
     },
     {
       "t": "term",
-      "id": "term-131",
+      "id": "term-134",
       "title": "Resampling (Particle Filter)",
       "sub": "When effective sample size N_eff drops too low, draws a fresh particle set with replacement proportional to normalized weights and resets weights to 1/N_p; sto…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25393,7 +25690,7 @@
     },
     {
       "t": "term",
-      "id": "term-132",
+      "id": "term-135",
       "title": "PHD (Probability Hypothesis Density) Filter",
       "sub": "Propagates the first-order intensity density D(x) of a Random Finite Set; integrating D(x) over a region gives the expected target count inside it. Local peak…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25402,7 +25699,7 @@
     },
     {
       "t": "term",
-      "id": "term-133",
+      "id": "term-136",
       "title": "OSPA (Optimal Subpattern Assignment)",
       "sub": "Unified multi-target tracking metric penalizing both localization angle/position error and cardinality error (missed or false targets) on one scale (§9.3.3, §1…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25411,7 +25708,7 @@
     },
     {
       "t": "term",
-      "id": "term-134",
+      "id": "term-137",
       "title": "AEC (Acoustic Echo Cancellation)",
       "sub": "Uses the known loudspeaker playback reference x[n] to adaptively identify the acoustic echo path and subtract estimated echo ŷ[n] from microphone capture d[n]…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25420,7 +25717,7 @@
     },
     {
       "t": "term",
-      "id": "term-135",
+      "id": "term-138",
       "title": "DTD (Double-Talk Detection)",
       "sub": "Detects simultaneous far-end playback and near-end speech to freeze or throttle linear AEC adaptation before near-end speech corrupts filter weights (§6.4).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25429,7 +25726,7 @@
     },
     {
       "t": "term",
-      "id": "term-136",
+      "id": "term-139",
       "title": "ERLE (Echo Return Loss Enhancement)",
       "sub": "Pure-echo power attenuation in dB within one evaluation window, normally measured during far-end single-talk. Never report total-signal power ratio as ERLE dur…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25438,7 +25735,7 @@
     },
     {
       "t": "term",
-      "id": "term-137",
+      "id": "term-140",
       "title": "WPE (Weighted Prediction Error)",
       "sub": "Linearly predicts and subtracts late reverberation tails in the STFT domain from frames beyond prediction delay Δ, alternating with early-speech variance updat…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25447,7 +25744,7 @@
     },
     {
       "t": "term",
-      "id": "term-138",
+      "id": "term-141",
       "title": "SI-SDR (Scale-Invariant SDR)",
       "sub": "Projects an estimate orthogonally onto dry reference speech via one scalar before computing signal-to-residual dB ratio; invariant to global gain, yet sensitiv…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25456,7 +25753,7 @@
     },
     {
       "t": "term",
-      "id": "term-139",
+      "id": "term-142",
       "title": "STOI (Short-Time Objective Intelligibility)",
       "sub": "Measures octave-band envelope correlation between clean and processed speech over 384 ms windows as a [0,1] intelligibility proxy (§10.5).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25465,7 +25762,7 @@
     },
     {
       "t": "term",
-      "id": "term-140",
+      "id": "term-143",
       "title": "PESQ (Perceptual Evaluation of Speech Quality)",
       "sub": "Intrusive ITU-T P.862 perceptual quality proxy (succeeded by P.863 POLQA); an objective predictor, never a substitute for human listening scores (§10.5).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25474,7 +25771,7 @@
     },
     {
       "t": "term",
-      "id": "term-141",
+      "id": "term-144",
       "title": "WER (Word Error Rate)",
       "sub": "Sum of ASR word substitutions, deletions, and insertions divided by total reference words—the primary end-to-end task metric for far-field speech recognition (…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25483,7 +25780,7 @@
     },
     {
       "t": "term",
-      "id": "term-142",
+      "id": "term-145",
       "title": "cpWER (Concatenated Minimum-Permutation WER)",
       "sub": "Concatenates each speaker's utterances into one stream and minimizes WER over all speaker permutations, testing accuracy and cross-utterance attribution jointl…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25492,7 +25789,7 @@
     },
     {
       "t": "term",
-      "id": "term-143",
+      "id": "term-146",
       "title": "tcpWER (Time-Constrained Minimum-Permutation WER)",
       "sub": "Adds a timestamp overlap collar to cpWER to block cross-session word matching across long recordings; core CHiME-8 metric (§10.5, §15.7).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25501,7 +25798,7 @@
     },
     {
       "t": "term",
-      "id": "term-144",
+      "id": "term-147",
       "title": "ORC-WER (Optimal Reference Combination WER)",
       "sub": "Finds the minimum-WER assignment of known reference utterances to output streams, isolating pure content separation without penalizing cross-utterance slot swa…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25510,7 +25807,7 @@
     },
     {
       "t": "term",
-      "id": "term-145",
+      "id": "term-148",
       "title": "sa-WER (Speaker-Attributed WER)",
       "sub": "Scores transcripts directly against fixed known speaker IDs without permutation search, suited to enrolled target-extraction systems (§15.7).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25519,7 +25816,7 @@
     },
     {
       "t": "term",
-      "id": "term-146",
+      "id": "term-149",
       "title": "SDR / SIR / SAR (BSS Eval Metrics)",
       "sub": "BSS Eval signal-to-distortion, interference, and artifact decomposition; classic bss_eval_sources permits short FIR reference alignment, so state library versi…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25528,7 +25825,7 @@
     },
     {
       "t": "term",
-      "id": "term-147",
+      "id": "term-150",
       "title": "SRO (Sampling Rate Offset)",
       "sub": "Relative clock rate mismatch ρ_sro=(f_d-f_s)/f_s (ppm, Rule N6) across independent crystals, causing linearly growing delay drift and phase rotation that break…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25537,7 +25834,7 @@
     },
     {
       "t": "term",
-      "id": "term-148",
+      "id": "term-151",
       "title": "PGA (Programmable Gain Amplifier)",
       "sub": "Analog pre-amplification stage between a microphone and ADC lifting millivolt signals into ADC dynamic range. Excess gain causes irreversible ADC clipping harm…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25546,7 +25843,7 @@
     },
     {
       "t": "term",
-      "id": "term-149",
+      "id": "term-152",
       "title": "xrun (Buffer Overrun / Underrun)",
       "sub": "Real-time audio driver glitch covering capture overrun (DMA overwrites unread frames) and playback underrun (DAC starves and inserts zeros). Either event shift…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25555,7 +25852,7 @@
     },
     {
       "t": "term",
-      "id": "term-150",
+      "id": "term-153",
       "title": "AGC (Automatic Gain Control)",
       "sub": "Dynamically adjusts output gain during speech activity to steady loudness and prevent clipping; requires silence-floor gating and should not precede linear LTI…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25564,7 +25861,7 @@
     },
     {
       "t": "term",
-      "id": "term-151",
+      "id": "term-154",
       "title": "Q1.15 (16-bit Signed Fixed-Point)",
       "sub": "Embedded DSP format with 1 sign bit and 15 fractional bits representing x=X/2¹⁵∈[-1, 1-2⁻¹⁵] for X∈[-32768,32767]. Products hold 30 fractional bits requiring w…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25573,7 +25870,7 @@
     },
     {
       "t": "term",
-      "id": "term-152",
+      "id": "term-155",
       "title": "MEMS Microphone",
       "sub": "Micro-Electro-Mechanical Systems silicon-diaphragm microphone offering compact packaging and tight reflow-solder consistency across consumer and automotive arr…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25582,7 +25879,7 @@
     },
     {
       "t": "term",
-      "id": "term-153",
+      "id": "term-156",
       "title": "PDM (Pulse Density Modulation)",
       "sub": "Oversampled (1–3.072 MHz) 1-bit digital microphone stream decimated on-chip via CIC and half-band filters to PCM; one data line multiplexes two mics via rising…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25591,7 +25888,7 @@
     },
     {
       "t": "term",
-      "id": "term-154",
+      "id": "term-157",
       "title": "I2S (Inter-IC Sound)",
       "sub": "Two-channel synchronous serial PCM bus using bit clock, word-select clock, and data line; larger arrays use multi-data-line I2S or TDM (§10.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25600,7 +25897,7 @@
     },
     {
       "t": "term",
-      "id": "term-155",
+      "id": "term-158",
       "title": "TDM (Time-Division Multiplexing)",
       "sub": "Synchronous serial bus packing multiple PCM mic channels (e.g., 4/8/16 slots) inside one frame sync cycle under a shared master clock (§10.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25609,7 +25906,7 @@
     },
     {
       "t": "term",
-      "id": "term-156",
+      "id": "term-159",
       "title": "dBA",
       "sub": "A-weighted sound pressure level applying the IEC filter that attenuates low frequencies to match ear sensitivity; never compare directly against unweighted lin…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25618,7 +25915,7 @@
     },
     {
       "t": "term",
-      "id": "term-157",
+      "id": "term-160",
       "title": "AOP (Acoustic Overload Point)",
       "sub": "Maximum input SPL at which microphone output THD reaches a datasheet limit (often 10% at 1 kHz and specified supply voltage, §10.2).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25627,7 +25924,7 @@
     },
     {
       "t": "term",
-      "id": "term-158",
+      "id": "term-161",
       "title": "Aperture",
       "sub": "Largest physical span D across an array. Conventional mainlobe width scales with λ/D (factor varies with layout, steering, and taper), though aperture alone do…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25636,7 +25933,7 @@
     },
     {
       "t": "term",
-      "id": "term-159",
+      "id": "term-162",
       "title": "Array Manifold",
       "sub": "Full collection of steering vectors across all candidate directions (or positions) at a given frequency—ideal free-field geometry (§2.3) or anechoic in-enclosu…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25645,7 +25942,7 @@
     },
     {
       "t": "term",
-      "id": "term-160",
+      "id": "term-163",
       "title": "AFE (Audio Front End)",
       "sub": "Signal-processing pipeline between microphone capture and downstream ASR, call codecs, or event detection, typically cascading AEC, WPE, beamforming, post-NS,…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25654,7 +25951,7 @@
     },
     {
       "t": "term",
-      "id": "term-161",
+      "id": "term-164",
       "title": "Double-Talk",
       "sub": "Simultaneous far-end loudspeaker playback and near-end speech entering the microphone. Residual e[n] carries strong near-end speech, so unthrottled AEC adaptat…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25663,7 +25960,7 @@
     },
     {
       "t": "term",
-      "id": "term-162",
+      "id": "term-165",
       "title": "MOS (Mean Opinion Score)",
       "sub": "Arithmetic mean of subjective quality ratings gathered under international protocols (ITU-T P.800 / P.808); reference-free neural MOS predictors are approximat…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25672,7 +25969,25 @@
     },
     {
       "t": "term",
-      "id": "term-163",
+      "id": "term-166",
+      "title": "DNSMOS (Reference-Free Neural MOS Proxy)",
+      "sub": "Neural predictor of speech quality, background suppression, and overall listening score (such as ITU-T P.835 sub-scores); it does not verify phonetic fidelity,…",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "Reference-Free Neural MOS Proxy DNSMOS MOS Systems and Hardware",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "term-167",
+      "title": "OA (Observation Addition Floor η_oa)",
+      "sub": "Blends a small fraction η_oa (locally γ_oa) of linear residual or raw audio back after gating or neural enhancement to stop aggressive suppression from clippin…",
+      "url": "16_appendix-symbols-math.html#sec-16-2",
+      "kw": "Observation Addition Floor OA Systems and Hardware",
+      "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
+    },
+    {
+      "t": "term",
+      "id": "term-168",
       "title": "CHiME",
       "sub": "Flagship international challenge series for distant multi-microphone speech recognition, separation, and enhancement (see Appendix B §17.2 and the ecosystem ye…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25681,7 +25996,7 @@
     },
     {
       "t": "term",
-      "id": "term-164",
+      "id": "term-169",
       "title": "KWS (Keyword Spotting)",
       "sub": "Lightweight real-time wake-word detector; see §10.3.3, §10.4.2, and §10.7 for standby vs. barge-in tap points, power budgets, and false-wake gates.",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25690,7 +26005,7 @@
     },
     {
       "t": "term",
-      "id": "term-165",
+      "id": "term-170",
       "title": "BOM (Bill of Materials)",
       "sub": "Complete list of production components and quantities; price BOM at target volume tiers, listing tooling, factory acoustic calibration, and software royalties…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25699,7 +26014,7 @@
     },
     {
       "t": "term",
-      "id": "term-166",
+      "id": "term-171",
       "title": "HATS (Head and Torso Simulator)",
       "sub": "Standardized electroacoustic mannequin with impedance ear simulators, pinnae, and torso diffraction; internal measurement mics reference eardrum SPL per ITU-T…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25708,7 +26023,7 @@
     },
     {
       "t": "term",
-      "id": "term-167",
+      "id": "term-172",
       "title": "NLP / RES (Nonlinear Processing / Residual Echo Suppression)",
       "sub": "Post-AEC spectral gain or neural mask removing nonlinear speaker harmonics, cabinet rattles, and path-jump residuals (§6.5, §6.8); distinguish NLP from Natural…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25717,7 +26032,7 @@
     },
     {
       "t": "term",
-      "id": "term-168",
+      "id": "term-173",
       "title": "PBFDAF",
       "sub": "Partitioned Block Frequency-Domain Adaptive Filter: splits a long echo tail into short blocks processed with OLSave FFT convolution and gradient updates, balan…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25726,7 +26041,7 @@
     },
     {
       "t": "term",
-      "id": "term-169",
+      "id": "term-174",
       "title": "IPNLMS",
       "sub": "Improved Proportionate NLMS: allocates step sizes proportionally to current tap magnitudes for fast convergence on sparse echo paths. Ch. 6 writes the mixing p…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25735,7 +26050,7 @@
     },
     {
       "t": "term",
-      "id": "term-170",
+      "id": "term-175",
       "title": "CNG (Comfort Noise Generation)",
       "sub": "Injects spectrally matched low-level stationary noise into silent segments suppressed by RES/NS so calls avoid abrupt dead-air pumping (§6.5).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25744,7 +26059,7 @@
     },
     {
       "t": "term",
-      "id": "term-171",
+      "id": "term-176",
       "title": "pAEC (Personalized AEC)",
       "sub": "Neural front-end conditioned on an enrolled user voiceprint to remove far-end echo and background talkers jointly; see §6.5 for local privacy controls.",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25753,7 +26068,7 @@
     },
     {
       "t": "term",
-      "id": "term-172",
+      "id": "term-177",
       "title": "Barge-In",
       "sub": "Speaking a wake word or command while the device plays loud TTS or music, requiring AEC to preserve near-end speech onsets for VAD and KWS (§6.5).",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25762,7 +26077,7 @@
     },
     {
       "t": "term",
-      "id": "term-173",
+      "id": "term-178",
       "title": "TCLw (Weighted Terminal Coupling Loss)",
       "sub": "Core certification metric measuring full-chain echo attenuation from loudspeaker drive to uplink output; check target standard clauses for test signals, warmup…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25771,7 +26086,7 @@
     },
     {
       "t": "term",
-      "id": "term-174",
+      "id": "term-179",
       "title": "OE (Occlusion Effect)",
       "sub": "Sealed ear canal boosts low-frequency bone-conducted self-voice while shielding out external wind turbulence, enabling cross-modal in-ear/outer-mic fusion (Top…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
@@ -25780,7 +26095,7 @@
     },
     {
       "t": "term",
-      "id": "term-175",
+      "id": "term-180",
       "title": "Hear-Through",
       "sub": "Real-time playback of equalized outer-mic ambient sound inside an earbud for situational awareness; demands sub-100 μ s latency to avoid speech-band comb filte…",
       "url": "16_appendix-symbols-math.html#sec-16-2",

@@ -3,7 +3,7 @@
 <meta name="description" content="进阶深度与数学急救手册总览：本目录承载《麦克风阵列信号处理》Layer 2 进阶深度与数学急救手册，集中收录全书高阶数学推导、长证明、进阶自适应滤波路线与多目标统计追踪理论。主线教材保持清晰流畅的教学节奏，需要深入完整证明、边界反例或工程…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>进阶深度与数学急救手册总览 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="d259d2224fb3"><style>
+<meta name="source-digest" content="9815c3756b28"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -389,25 +389,25 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tr>
 <td><a href="aec-advanced-filters.html">声学回声消除进阶 (<code>aec-advanced-filters.md</code>)</a></td>
 <td>第 6 章（前置第 9 章卡尔曼）</td>
-<td>重叠保存频域矩阵伴随投影完整证明、子带自适应滤波（SAF）、IPNLMS、仿射投影（APA）、递推最小二乘（RLS）、频域分块卡尔曼（PBFDKF）四步完整推导与 WebRTC AEC3 / SpeexDSP 变体对照</td>
+<td>重叠保存频域矩阵伴随投影完整证明、子带自适应滤波（SAF）、IPNLMS、仿射投影（APA）、递推最小二乘（RLS）、频域分块卡尔曼（PBFDKF）四步推导与闭式收敛界、WebRTC AEC3 主/影双滤波切换判据与 SpeexDSP 对照，以及 NKF-AEC / Align-ULCNet 复数梯度推导</td>
 </tr>
 <tr>
 <td><a href="doa-bf-advanced.html">协同阵、宽带/稀疏 DOA、CRLB 与鲁棒波束 (<code>doa-bf-advanced.md</code>)</a></td>
 <td>第 3、4、5 章</td>
-<td>嵌套/互质差分协同阵与空间平滑、宽带聚焦（CSSM / RSS / WAVES / TOPS）与直达筛选、SBL / FRIDA / 原子范数（ANM）与神经 SELD、窄带 ULA 与宽带 Knapp–Carter CRLB，以及 Cox KKT / SOCP / RCB / 宽带 FIB</td>
+<td>嵌套/互质差分协同阵与空间平滑、宽带聚焦（CSSM / RSS / WAVES / TOPS）与直达筛选、SBL / FRIDA / 原子范数（ANM）与神经 SELD（含 DCASE 2026 SAID）、窄带 ULA 与宽带 Knapp–Carter CRLB、Cox KKT / SOCP / RCB / 宽带 FIB，以及 FBSS 满秩范德蒙德证明与 WNG 特征域 $O(M)$ 二分加载严格单调性及 RCB 久期方程定理</td>
 </tr>
 <tr>
 <td><a href="separation-tracking-advanced.html">去混响、分离与声源追踪进阶 (<code>separation-tracking-advanced.md</code>)</a></td>
 <td>第 7、8、9 章</td>
-<td>MINT/CR 多通道逆滤波与复数加权 RLS-WPE、MNMF/FastMNMF/TRINICON/OverIVA 与 cACGMM 矩阵微扰单调性、Itô 随机微分方程 OU 离散化、UKF 四阶矩与 GM-PHD / LMB / OSPA / GOSPA</td>
+<td>MINT/CR 多通道逆滤波与复数加权 RLS-WPE、MNMF/FastMNMF/TRINICON/OverIVA 与 cACGMM 矩阵微扰单调性、Itô 随机微分方程 OU 离散化、UKF 四阶矩、GM-PHD / LMB / OSPA / GOSPA、Singer 机动模型、OOSM 含过程噪声一步回溯、FISST PGFL 闭式推导，以及 AuxIVA-IP / MDP 与 FastMNMF2 块坐标下降收敛定理</td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="阅读约定" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-b1a2ad80de">阅读约定</h2>
 <ul>
-<li><strong>统一符号契约（<code>N1–N10</code>）</strong>：全部手册严格遵循全书符号基准：阵元 1-based、加性噪声 $v_m[n]$、STFT 下标 $[k,\ell]$、Hadamard $\odot$ / Khatri–Rao $\diamond$ / Kronecker $\otimes$、绝对加载 $\varepsilon$ 与相对加载 $\alpha_{\mathrm{dl}}$。</li>
+<li><strong>统一符号契约（<code>N1–N10</code>）</strong>：全部手册严格遵循全书符号基准：阵元 1-based、加性噪声 $v_m[n]$、STFT 下标 $[k,\ell]$、Hadamard $\odot$ / Khatri–Rao $\diamond$ / Kronecker $\otimes$、绝对对角加载 $\varepsilon_{\mathrm{dl}}$、相对加载 $\alpha_{\mathrm{dl}}$ 与导向误差球半径 $\delta_{\mathrm{err}}$。</li>
 <li><strong>前置关系显式标注</strong>：<a href="aec-advanced-filters.html">声学回声消除进阶</a> 第 6 节 PBFDKF 推导以第 9 章线性卡尔曼框架与 <a href="math-toolbox.html#card-m11">数学急救卡 M-11</a> 为前置基础。</li>
-<li><strong>与 Layer 4 分离</strong>：易变的学术赛历、硬件料号、美元 BOM 与 2026 标准版次统一收录于 <a href="../ecosystem/frontiers.html">Layer 4 活体生态年鉴</a>。</li>
+<li><strong>与 Layer 4 分离</strong>：易变的学术赛历、商用芯片料号、九大工业终端美元 BOM、2026 国际标准版次与开源库状态统一收录于 <a href="../ecosystem/frontiers.html">Layer 4 活体生态年鉴</a>。</li>
 </ul><div class="pn"><span><a href="../index.html">← 教程首页</a></span><span><a href="math-toolbox.html" title="统一数学急救工具箱">下一篇 →</a></span></div>
 <footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">7 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-e02350e3e7">手册索引</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b1a2ad80de">阅读约定</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>

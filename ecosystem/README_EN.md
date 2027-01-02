@@ -12,8 +12,8 @@ This directory maintains **Layer 4** (fast-moving ecosystem data) of *Microphone
 
 | File | Language | Scope | Verification Date |
 |---|---|---|---|
-| [Living Ecosystem Yearbook (`frontiers_EN.md`)](frontiers_EN.md) | English | 2024–2027 research frontiers, CHiME-8/9/10 and DCASE 2023–2026 calendars, hardware part numbers, seven product envelopes, USD BOM ranges, 2026 ITU-T/ETSI edition tracker, and governance for 129 upstream Git repos | 2026-12-27 |
-| [Living Ecosystem Yearbook (Chinese, `frontiers.md`)](frontiers.md) | Chinese | Full Chinese counterpart of `frontiers_EN.md` with aligned URLs, dates, BOM ranges, standards, and upstream governance | 2026-12-27 |
+| [Living Ecosystem Yearbook (`frontiers_EN.md`)](frontiers_EN.md) | English | 2021–2027 challenge calendars and baselines (DCASE 2024–2026 SAID/STAIRS26, CHiME-8/9/10, URGENT 2025–2026, Clarity CEC/CPC, AEC Challenge, Full-Duplex-Bench, plus AEC/WASN trackers); commercial DSP/NPU part numbers (XU316, HiFi 5, A²B, BES, QCC, Orin) and nine industrial terminal USD BOM ranges; 2026 3GPP IVAS/TS 26.131–132, Teams Rooms v5.0+, ITU-T P.1100–1150, and ETSI TS 103 224 standards; core open-source library matrix and 129-repo governance | 2026-12-25 |
+| [Living Ecosystem Yearbook (Chinese, `frontiers.md`)](frontiers.md) | Chinese | Full Chinese counterpart of `frontiers_EN.md` with aligned URLs, verification date, nine-terminal BOM ranges, 2026 standards, open-source library matrix, and upstream governance | 2026-12-25 |
 
 ## Quarterly Rolling Update Policy
 

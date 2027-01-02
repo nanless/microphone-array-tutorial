@@ -7,7 +7,7 @@
   "common_export_gain": 1.0,
   "source_sha256": {
     "codes/chapters/ch02/core/stft_convolution.py": "0984d4710aebc02354ccc485f7f7a4985104d5076c8d1f91088241684406f783",
-    "codes/chapters/ch02/examples/generate_stft_convolution.py": "be1d05c61a0c98a8d80e1eb3fcbdeb2031c4abaec3da50aac190471368563e06",
+    "codes/chapters/ch02/examples/generate_stft_convolution.py": "e6ff483398169e3eacee0850ce68bb5680842252b52092ae4350943259f38081",
     "codes/chapters/ch02/core/spectral.py": "5ade0b101cc00615276b3b60c3659ece3e68ad614cd2cb2edeb568359f034059",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch00/core/audio_samples.py": "1a7aad90d08fb8c27511aa463a6cc6dd6d4d2d230b27ed82549531f1f18edaba",
@@ -17,7 +17,7 @@
     "python": "3.13.12",
     "numpy": "2.5.3",
     "byteorder": "little",
-    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
   },
   "parameters": {
     "source_samples": 32000,

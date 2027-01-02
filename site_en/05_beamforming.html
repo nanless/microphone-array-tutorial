@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 5 · Beamforming: 1. Chapter Goals and Dual-Track Reading Pace. Chapter 4 located which direction the talker is speaking from. This chapter answers the…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 5 · Beamforming · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1242,7 +1242,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-01">
 <summary>Hint and Full Solution (Vol. 3 · E05-01)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check the conjugate-transpose convention in $y=\vec w^H\vec x$ first, then verify amplitude and phase under $\vec w^H\vec a=1$.</li>
+<li><strong>Starting hint</strong>: Substitute $\mathbf R_{nn}=\mathbf I_2$ and $\mathbf C=\mathbf I_2$ into Eq. (5-11) to simplify $\vec w=\vec f$, then evaluate $\vec w^H\mathbf C$ under $y=\vec w^H\vec x$ for both $[1,+\mathrm{j}]^\top$ and its conjugate $[1,-\mathrm{j}]^\top$ to compare the imaginary-part sign.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-01">solutions_en/exercises/ch05.md#e05-01</a></li>
 </ul>
 </details>
@@ -1252,7 +1252,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-02">
 <summary>Hint and Full Solution (Vol. 3 · E05-02)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the closed-form constrained weights first, then substitute the true steering vector into $\vec w^H\vec a_{\mathrm{true}}$ to inspect mismatch versus loading.</li>
+<li><strong>Starting hint</strong>: Invert the $2\times 2$ matrix $\mathbf R_{nn}=\beta\vec a_i\vec a_i^H+\mathbf I_2$ in Eq. (5-7) to obtain $\vec w(\beta)$, then evaluate $B(30^\circ)=\vec w^H\vec a_i$ and solve $w_1^*+w_2^*e^{\mathrm{j}\pi\sin\theta}=0$ to track how the exact null moves with $\beta$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-02">solutions_en/exercises/ch05.md#e05-02</a></li>
 </ul>
 </details>
@@ -1262,7 +1262,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-03">
 <summary>Hint and Full Solution (Vol. 3 · E05-03)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Examine the diffuse coherence matrix inverse first, then compare the trade-off between white noise gain $\|\vec w\|_2^{-2}$ and directivity index.</li>
+<li><strong>Starting hint</strong>: Write the steering error as $\vec e=\vec a_{\mathrm{true}}-\vec a_0$, use $\vec w^H\vec a_0=1$ to reduce the deviation to $|\vec w^H\vec e|$, and apply the Cauchy–Schwarz inequality to tie the worst-case bound to $\|\vec w\|_2=1/\sqrt{G_{\mathrm{WNG}}}$ and the antiparallel perturbation achieving equality.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-03">solutions_en/exercises/ch05.md#e05-03</a></li>
 </ul>
 </details>
@@ -1273,7 +1273,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-04">
 <summary>Hint and Full Solution (Vol. 3 · E05-04)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Examine the diffuse coherence matrix inverse first, then compare the trade-off between white noise gain $\|\vec w\|_2^{-2}$ and directivity index.</li>
+<li><strong>Starting hint</strong>: Parameterize $\mathbf R_\varepsilon$ with $h=11+\varepsilon$, solve Eq. (5-7) for $\vec w_\varepsilon$ and $\|\vec w_\varepsilon\|_2^2$ in closed form, invert $\|\vec w_\varepsilon\|_2^2\le 1/1.6$ for the minimum $\varepsilon^\star$, and substitute $\vec w_{\varepsilon^\star}$ back into the unloaded $\mathbf R_{nn}$ to evaluate interference cost.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-04">solutions_en/exercises/ch05.md#e05-04</a></li>
 </ul>
 </details>
@@ -1287,7 +1287,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-05">
 <summary>Hint and Full Solution (Vol. 3 · E05-05)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the closed-form constrained weights first, then substitute the true steering vector into $\vec w^H\vec a_{\mathrm{true}}$ to inspect mismatch versus loading.</li>
+<li><strong>Starting hint</strong>: For part 1, form $\mathbf R_{uu}=\mathbf B^H\mathbf R_{nn}\mathbf B$ and $\vec r_{ud}=\mathbf B^H\mathbf R_{nn}\vec w_q$ to solve for $\vec h_{\mathrm{opt}}$ and verify $\mathbf B^H\vec a=\vec 0$; for part 2, solve $d-h^*u=0$ on the single frame, then use $\mathbb E[ud^*]=2\rho$ in the correlated model to derive $h_{\mathrm{opt}}$ and $\mathbb E[|e|^2]$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-05">solutions_en/exercises/ch05.md#e05-05</a></li>
 </ul>
 </details>
@@ -1298,7 +1298,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-06">
 <summary>Hint and Full Solution (Vol. 3 · E05-06)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check the conjugate-transpose convention in $y=\vec w^H\vec x$ first, then verify amplitude and phase under $\vec w^H\vec a=1$.</li>
+<li><strong>Starting hint</strong>: Compute one unconstrained LMS step $\vec v=\vec w_0-\mu_{\mathrm{step}}y^*\vec x$ to measure how far $\mathbf C^H\vec v$ drifts from $\vec f$, then apply $\mathbf P=\mathbf I-\mathbf C(\mathbf C^H\mathbf C)^{-1}\mathbf C^H$ plus $\vec w_q$ to restore the constraint hyperplane, keeping track of conjugation in $y^*$ and $\mathbf C^H$ for the complex case.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-06">solutions_en/exercises/ch05.md#e05-06</a></li>
 </ul>
 </details>
@@ -1313,7 +1313,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-07">
 <summary>Hint and Full Solution (Vol. 3 · E05-07)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the closed-form constrained weights first, then substitute the true steering vector into $\vec w^H\vec a_{\mathrm{true}}$ to inspect mismatch versus loading.</li>
+<li><strong>Starting hint</strong>: For part 1, expand the sum of pairwise squared differences $\hat{\mathbb E}[|x_i-x_j|^2]$ and match it to $A-C$; for part 2, invert the linear system in $(A,C)$ for $(\sigma_n^2,\phi_s)$ and inspect the $1/(1-\rho)$ error blow-up as $\rho\to 1$; for part 3, compute $\nu$, $\Lambda$, and $p_s$ via Eq. (5-23), then compare $G_{\mathrm{geo}}$ and $G_{\mathrm{arith}}$ using weighted AM–GM.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-07">solutions_en/exercises/ch05.md#e05-07</a></li>
 </ul>
 </details>
@@ -1323,7 +1323,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-08">
 <summary>Hint and Full Solution (Vol. 3 · E05-08)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check the conjugate-transpose convention in $y=\vec w^H\vec x$ first, then verify amplitude and phase under $\vec w^H\vec a=1$.</li>
+<li><strong>Starting hint</strong>: Show first that under exact match the target term $\eta|\vec w^H\vec a|^2=\eta$ is constant and leaves the optimal weights unchanged; under mismatch, recognize that $\mathbf I_2+\eta\vec b\vec b^H$ has the same structure as the interferer covariance in E05-02 and track how $\vec w^H\vec b$ collapses as $\eta$ grows.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-08">solutions_en/exercises/ch05.md#e05-08</a></li>
 </ul>
 </details>
@@ -1347,7 +1347,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-10">
 <summary>Hint and Full Solution (Vol. 3 · E05-10)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check blocking-matrix orthogonality $\mathbf B^H\vec a=\vec 0$ or binaural cue constraints first, then verify target leakage and cue preservation.</li>
+<li><strong>Starting hint</strong>: Analyze the two active intervals separately: during the interferer-only segment $[0,0.5)\ \mathrm{s}$, NLMS converges toward $h=0.75/0.25=3$, whereas in the target-only segment $[0.6,2.0)\ \mathrm{s}$, continued adaptation drives $h$ toward $0.98/0.02=49$ via the $0.02s$ leakage and cancels the target.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-10">solutions_en/exercises/ch05.md#e05-10</a></li>
 </ul>
 </details>
@@ -1361,7 +1361,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-11">
 <summary>Hint and Full Solution (Vol. 3 · E05-11)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the closed-form constrained weights first, then substitute the true steering vector into $\vec w^H\vec a_{\mathrm{true}}$ to inspect mismatch versus loading.</li>
+<li><strong>Starting hint</strong>: For part 1, compute $\mathbf R_{nn}^{-1}\vec a$ and $q=\vec a^H\mathbf R_{nn}^{-1}\vec a$ to verify that all four weight vectors are collinear (yielding identical output SNR) while differing sharply in total MSE $J_s+J_n$; for part 2, evaluate Eq. (5-26) for $r=1,2$ to check complex reference preservation, then contrast general Eq. (5-13) against the rank-$1$ trace formula on full-rank $\mathbf R_{ss}=\operatorname{diag}(2,1)$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-11">solutions_en/exercises/ch05.md#e05-11</a></li>
 </ul>
 </details>
@@ -1370,7 +1370,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <p>Verify two mathematical boundaries of §5.9 mask statistics:</p>
 <ol>
 <li><strong>Nonnegativity and Kish $N_{\mathrm{eff}}$</strong>: On orthogonal frames $\vec x_1=[1,0]^\top,\vec x_2=[0,1]^\top$ in Eq. (5-24) ($\varepsilon=10^{-12}$), explain why negative masks $[2,-1]$ must be rejected. Compare weight sum $W$, nonzero frame count, and effective sample size $N_{\mathrm{eff}}=(\sum_\ell m_\ell)^2/\sum_\ell m_\ell^2$ across $[1,1]$, $[1,0]$, and tiny equal masks $[c,c]$ with $0\lt c\ll\varepsilon$.</li>
-<li><strong>Per-channel square-root mask pre-filtering</strong>: On two identical frames $\vec x_1=\vec x_2=[1,1]^\top$ (true rank $1$), form $\vec z_\ell=\sqrt{\vec m_\ell}\odot\vec x_\ell$ before averaging outer products. Compare constant unequal masks $\vec m_1=\vec m_2=[1,1/4]^\top$ and alternating masks $\vec m_1=[1,1/4]^\top,\vec m_2=[1/4,1]^\top$ on RTF and covariance rank (see <a href="https://arxiv.org/html/2607.26623v1">Middelberg et al., accepted at IWAENC 2026, §3.1</a>).</li>
+<li><strong>Per-channel square-root mask pre-filtering</strong>: On two identical frames $\vec x_1=\vec x_2=[1,1]^\top$ (true rank $1$), form $\vec z_\ell=\sqrt{\vec m_\ell}\odot\vec x_\ell$ before averaging outer products. Compare constant unequal masks $\vec m_1=\vec m_2=[1,1/4]^\top$ and alternating masks $\vec m_1=[1,1/4]^\top,\vec m_2=[1/4,1]^\top$ on RTF and covariance rank (see <a href="https://arxiv.org/abs/2607.26623">Middelberg et al., accepted at IWAENC 2026, §3.1</a>).</li>
 </ol>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-12">
 <summary>Hint and Full Solution (Vol. 3 · E05-12)</summary>
@@ -1385,7 +1385,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-13">
 <summary>Hint and Full Solution (Vol. 3 · E05-13)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check the conjugate-transpose convention in $y=\vec w^H\vec x$ first, then verify amplitude and phase under $\vec w^H\vec a=1$.</li>
+<li><strong>Starting hint</strong>: Rewrite the worst-case ball constraint as $|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2\ge 1$, apply Cauchy–Schwarz ($|\vec w^H\vec a_0|\le\|\vec a_0\|_2\|\vec w\|_2$) to bound $\|\vec w\|_2$ and find the collinear optimum $\vec w=[t,t]^\top$, then compute nominal $G_{\mathrm{WNG}}$ from the full definition in Eq. (5-3) rather than $1/\|\vec w\|_2^2$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-13">solutions_en/exercises/ch05.md#e05-13</a></li>
 </ul>
 </details>
@@ -1399,7 +1399,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-14">
 <summary>Hint and Full Solution (Vol. 3 · E05-14)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check the conjugate-transpose convention in $y=\vec w^H\vec x$ first, then verify amplitude and phase under $\vec w^H\vec a=1$.</li>
+<li><strong>Starting hint</strong>: Substitute the symmetric 3-mic steering vector $\vec a(\phi)=[e^{-\mathrm{j}\phi},1,e^{+\mathrm{j}\phi}]^\top$ into $\vec w_V^H\vec a(\phi)$ and $\vec w_D^H\vec a(\phi)$ to see how symmetry cancels the first-order imaginary phase bias, then decompose total dual-tone MSE into target distortion power across both tones plus output noise power $\vec w^H\mathbf R_{nn}\vec w$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-14">solutions_en/exercises/ch05.md#e05-14</a></li>
 </ul>
 </details>
@@ -1422,7 +1422,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-16">
 <summary>Hint and Full Solution (Vol. 3 · E05-16)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Examine the diffuse coherence matrix inverse first, then compare the trade-off between white noise gain $\|\vec w\|_2^{-2}$ and directivity index.</li>
+<li><strong>Starting hint</strong>: Write the unequalized endfire cardioid response $B_{\mathrm{raw}}(f,0^\circ)=1-e^{-\mathrm{j}2\kappa d}$ with magnitude $2|\sin(\kappa d)|$, combine it with $\|\vec w_{\mathrm{raw}}\|_2^2=2$ to derive $G_{\mathrm{WNG}}(f)=2\sin^2(\kappa d)$, and then multiply Mic 2 by $e^{+\mathrm{j}\delta\phi}$ to compute the $180^\circ$ rear leakage relative to the nominal and actual forward gain.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-16">solutions_en/exercises/ch05.md#e05-16</a></li>
 </ul>
 </details>
@@ -1463,7 +1463,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-19">
 <summary>Hint and Full Solution (Vol. 3 · E05-19)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check blocking-matrix orthogonality $\mathbf B^H\vec a=\vec 0$ or binaural cue constraints first, then verify target leakage and cue preservation.</li>
+<li><strong>Starting hint</strong>: Take the three left/right weight pairs $(\vec w_{\mathrm L},\vec w_{\mathrm R})$ from E05-18 and evaluate $P_e=\|\vec w_e\|_2^2$, $C_{\mathrm{LR}}=\vec w_{\mathrm L}^H\vec w_{\mathrm R}$, and $|C_{\mathrm{LR}}|/\sqrt{P_{\mathrm L}P_{\mathrm R}}$ under $\mathbf R_{vv}=\mathbf I_3$ to see how spending degrees of freedom raises background interaural coherence.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-19">solutions_en/exercises/ch05.md#e05-19</a></li>
 </ul>
 </details>
@@ -1481,7 +1481,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch05.md#e05-20">
 <summary>Hint and Full Solution (Vol. 3 · E05-20)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check the conjugate-transpose convention in $y=\vec w^H\vec x$ first, then verify amplitude and phase under $\vec w^H\vec a=1$.</li>
+<li><strong>Starting hint</strong>: For part 1, reuse $\mathbf G=\mathbf C^H\mathbf C$ from E05-18 with constraint vector $[1,0]^\top$ to see why zeroing both ears makes the interferer ratio $0/0$; for part 2, conjugate the desired right-ear response $\vec w_{\mathrm R}^H\vec b=+\mathrm{j}/3$ to set $f_{2,\mathrm R}$ in Eq. (5-11); for part 3, listen on headphones for the $1500\ \mathrm{Hz}$ interferer collapsing to center, keeping anti-phase, or vanishing.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch05.html#e05-20">solutions_en/exercises/ch05.md#e05-20</a></li>
 </ul>
 </details>

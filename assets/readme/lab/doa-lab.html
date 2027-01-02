@@ -1414,6 +1414,668 @@ body.is-embed {
     }
   }
 
+  /* ---------- Offline Real Multi-Channel WAV Parser, Resampler & Bundle Loader ---------- */
+  const _realWavCache = new Map();
+  const _realWavResampledCache = new Map();
+  const _realManifestCache = new Map();
+
+  function _readAscii4(view, offset) {
+    return String.fromCharCode(
+      view.getUint8(offset),
+      view.getUint8(offset + 1),
+      view.getUint8(offset + 2),
+      view.getUint8(offset + 3)
+    );
+  }
+
+  function _isLoopbackHttpUrl(url) {
+    return /^https?:[/]{2}(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(url);
+  }
+
+  function _assertLocalRelativeAssetUrl(url, label) {
+    const what = label || "audio asset URL";
+    if (typeof url !== "string" || !url.trim()) {
+      throw new Error("Invalid " + what + ": expected non-empty relative path string");
+    }
+    const trimmed = url.trim();
+    if (_isLoopbackHttpUrl(trimmed)) {
+      return trimmed;
+    }
+    if (/^(?:https?:|ftp:|file:|data:|blob:|\/\/)/i.test(trimmed)) {
+      throw new Error("External or non-relative " + what + " is forbidden in offline lab mode: " + trimmed);
+    }
+    return trimmed;
+  }
+
+  function _dirOfUrl(url) {
+    const clean = url.split(/[?#]/)[0];
+    const slash = clean.lastIndexOf("/");
+    return slash >= 0 ? clean.slice(0, slash + 1) : "";
+  }
+
+  function _resolveRelativeAssetUrl(baseDir, rawPath, label) {
+    const rel = _assertLocalRelativeAssetUrl(rawPath, label);
+    if (!baseDir || rel.startsWith("/") || _isLoopbackHttpUrl(rel)) {
+      return rel;
+    }
+    const normBase = baseDir.replace(/^\.\//, "");
+    const normRel = rel.replace(/^\.\//, "");
+    if (normBase && normRel.startsWith(normBase)) {
+      return baseDir.startsWith("./") ? "./" + normRel : normRel;
+    }
+    return baseDir + normRel;
+  }
+
+  /**
+   * Parses a standard RIFF-WAV binary buffer (16-bit/24-bit/32-bit/8-bit PCM or
+   * 32-bit/64-bit IEEE float, including WAVE_FORMAT_EXTENSIBLE 0xFFFE) with arbitrary
+   * channel count M >= 1, skipping non-essential chunks (LIST, JUNK, fact, PEAK, etc.).
+   * Returns { sampleRate, numChannels, numFrames, bitsPerSample, audioFormat, durationSec, channels: Float32Array[] }.
+   */
+  function parseWavMultiChannel(arrayBuffer) {
+    let view;
+    if (arrayBuffer instanceof ArrayBuffer) {
+      view = new DataView(arrayBuffer);
+    } else if (ArrayBuffer.isView(arrayBuffer)) {
+      view = new DataView(arrayBuffer.buffer, arrayBuffer.byteOffset, arrayBuffer.byteLength);
+    } else {
+      throw new Error("parseWavMultiChannel expects an ArrayBuffer or TypedArray/Buffer");
+    }
+
+    const totalBytes = view.byteLength;
+    if (totalBytes < 12) {
+      throw new Error("WAV buffer too short (" + totalBytes + " bytes)");
+    }
+    if (_readAscii4(view, 0) !== "RIFF" || _readAscii4(view, 8) !== "WAVE") {
+      throw new Error("Invalid RIFF/WAVE header");
+    }
+
+    let fmtFound = false;
+    let audioFormat = 0;
+    let effectiveFormat = 0;
+    let numChannels = 0;
+    let sampleRate = 0;
+    let blockAlign = 0;
+    let bitsPerSample = 0;
+
+    let dataOffset = -1;
+    let dataByteLength = 0;
+
+    let offset = 12;
+    while (offset + 8 <= totalBytes) {
+      const chunkId = _readAscii4(view, offset);
+      const chunkSize = view.getUint32(offset + 4, true);
+      const dataStart = offset + 8;
+      const chunkEnd = Math.min(totalBytes, dataStart + chunkSize);
+
+      if (chunkId === "fmt ") {
+        if (chunkEnd - dataStart < 16) {
+          throw new Error("Truncated WAV fmt chunk");
+        }
+        audioFormat = view.getUint16(dataStart, true);
+        numChannels = view.getUint16(dataStart + 2, true);
+        sampleRate = view.getUint32(dataStart + 4, true);
+        blockAlign = view.getUint16(dataStart + 12, true);
+        bitsPerSample = view.getUint16(dataStart + 14, true);
+        effectiveFormat = audioFormat;
+
+        // Handle WAVE_FORMAT_EXTENSIBLE (0xFFFE) common in multi-channel recordings
+        if (audioFormat === 0xFFFE && chunkEnd - dataStart >= 40) {
+          const cbSize = view.getUint16(dataStart + 16, true);
+          if (cbSize >= 22) {
+            effectiveFormat = view.getUint16(dataStart + 24, true);
+          }
+        }
+        fmtFound = true;
+      } else if (chunkId === "data") {
+        dataOffset = dataStart;
+        dataByteLength = Math.max(0, chunkEnd - dataStart);
+      }
+
+      // RIFF chunks are 2-byte aligned (odd-length chunks have one trailing pad byte)
+      const nextOffset = dataStart + chunkSize + (chunkSize & 1);
+      if (nextOffset <= offset) {
+        break;
+      }
+      offset = nextOffset;
+    }
+
+    if (!fmtFound) {
+      throw new Error("WAV missing required 'fmt ' chunk");
+    }
+    if (dataOffset < 0) {
+      throw new Error("WAV missing required 'data' chunk");
+    }
+    if (numChannels < 1 || sampleRate <= 0) {
+      throw new Error("Invalid WAV format metadata (numChannels=" + numChannels + ", sampleRate=" + sampleRate + ")");
+    }
+    if (effectiveFormat !== 1 && effectiveFormat !== 3) {
+      throw new Error("Unsupported WAV audio format tag: " + effectiveFormat + " (expected 1=PCM or 3=IEEE Float)");
+    }
+
+    const bytesPerSample = bitsPerSample >> 3;
+    if (effectiveFormat === 1 && bitsPerSample !== 8 && bitsPerSample !== 16 && bitsPerSample !== 24 && bitsPerSample !== 32) {
+      throw new Error("Unsupported PCM bit depth: " + bitsPerSample);
+    }
+    if (effectiveFormat === 3 && bitsPerSample !== 32 && bitsPerSample !== 64) {
+      throw new Error("Unsupported IEEE float bit depth: " + bitsPerSample);
+    }
+
+    const minFrameBytes = numChannels * bytesPerSample;
+    const frameStride = blockAlign >= minFrameBytes ? blockAlign : minFrameBytes;
+    if (frameStride <= 0) {
+      throw new Error("Invalid WAV blockAlign/frameStride");
+    }
+    const numFrames = Math.floor(dataByteLength / frameStride);
+
+    const channels = new Array(numChannels);
+    for (let ch = 0; ch < numChannels; ch++) {
+      channels[ch] = new Float32Array(numFrames);
+    }
+
+    if (effectiveFormat === 1 && bitsPerSample === 16) {
+      const inv16 = 1.0 / 32768.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getInt16(pos, true) * inv16;
+          pos += 2;
+        }
+      }
+    } else if (effectiveFormat === 3 && bitsPerSample === 32) {
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getFloat32(pos, true);
+          pos += 4;
+        }
+      }
+    } else if (effectiveFormat === 1 && bitsPerSample === 24) {
+      const inv24 = 1.0 / 8388608.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          const b0 = view.getUint8(pos);
+          const b1 = view.getUint8(pos + 1);
+          const b2 = view.getUint8(pos + 2);
+          let val = b0 | (b1 << 8) | (b2 << 16);
+          if (val & 0x800000) val |= ~0xFFFFFF;
+          channels[ch][i] = val * inv24;
+          pos += 3;
+        }
+      }
+    } else if (effectiveFormat === 1 && bitsPerSample === 32) {
+      const inv32 = 1.0 / 2147483648.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getInt32(pos, true) * inv32;
+          pos += 4;
+        }
+      }
+    } else if (effectiveFormat === 1 && bitsPerSample === 8) {
+      const inv8 = 1.0 / 128.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = (view.getUint8(pos) - 128) * inv8;
+          pos += 1;
+        }
+      }
+    } else {
+      // effectiveFormat === 3 && bitsPerSample === 64
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getFloat64(pos, true);
+          pos += 8;
+        }
+      }
+    }
+
+    return {
+      sampleRate: sampleRate,
+      numChannels: numChannels,
+      numFrames: numFrames,
+      bitsPerSample: bitsPerSample,
+      audioFormat: effectiveFormat,
+      durationSec: numFrames / sampleRate,
+      channels: channels
+    };
+  }
+
+  /**
+   * Resamples a mono Float32Array/Float64Array from srcRate to dstRate using either
+   * anti-aliased Hann-windowed sinc ("sinc", default) or linear interpolation ("linear").
+   */
+  function resampleFloat32(samples, srcRate, dstRate, opts) {
+    const N = samples.length;
+    if (!dstRate || srcRate === dstRate || N === 0) {
+      return new Float32Array(samples);
+    }
+    const cfg = opts || {};
+    const method = cfg.method === "linear" ? "linear" : "sinc";
+    const ratio = srcRate / dstRate;
+    const outLen = Math.max(1, Math.round(N / ratio));
+    const out = new Float32Array(outLen);
+
+    if (method === "linear") {
+      const last = N - 1;
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const i0 = Math.floor(pos);
+        const i1 = i0 < last ? i0 + 1 : last;
+        const frac = pos - i0;
+        out[i] = samples[i0] * (1 - frac) + samples[i1] * frac;
+      }
+      return out;
+    }
+
+    // Bandlimited Hann-windowed sinc with low-pass scaling when downsampling
+    const cutoff = Math.min(1.0, dstRate / srcRate);
+    const halfTaps = Math.max(4, Math.round((cfg.halfTaps || 12) / cutoff));
+    const pi = Math.PI;
+    for (let i = 0; i < outLen; i++) {
+      const center = i * ratio;
+      const start = Math.max(0, Math.floor(center) - halfTaps);
+      const end = Math.min(N - 1, Math.floor(center) + halfTaps);
+      let acc = 0.0;
+      let wSum = 0.0;
+      for (let k = start; k <= end; k++) {
+        const x = center - k;
+        const xc = x * cutoff;
+        const sinc = Math.abs(xc) < 1e-12 ? 1.0 : Math.sin(pi * xc) / (pi * xc);
+        const u = x / (halfTaps + 1);
+        const win = Math.abs(u) >= 1.0 ? 0.0 : 0.5 * (1.0 + Math.cos(pi * u));
+        const w = sinc * win;
+        acc += samples[k] * w;
+        wSum += w;
+      }
+      out[i] = wSum > 1e-12 ? (acc / wSum) : 0.0;
+    }
+    return out;
+  }
+
+  function _resolveFetch(opts) {
+    if (opts && typeof opts.fetchImpl === "function") {
+      return opts.fetchImpl;
+    }
+    if (typeof root.fetch === "function") {
+      return root.fetch.bind(root);
+    }
+    if (typeof fetch === "function") {
+      return fetch;
+    }
+    throw new Error("No fetch implementation available in this runtime");
+  }
+
+  function _cloneWavPayload(payload, url, fromCache) {
+    const chClones = new Array(payload.channels.length);
+    for (let i = 0; i < payload.channels.length; i++) {
+      chClones[i] = new Float32Array(payload.channels[i]);
+    }
+    return {
+      url: url,
+      sampleRate: payload.sampleRate,
+      originalSampleRate: payload.originalSampleRate,
+      numChannels: payload.numChannels,
+      numFrames: payload.numFrames,
+      bitsPerSample: payload.bitsPerSample,
+      audioFormat: payload.audioFormat,
+      durationSec: payload.durationSec,
+      channels: chClones,
+      fromCache: fromCache
+    };
+  }
+
+  /**
+   * Loads a local/relative real multi-channel WAV recording via fetch(), parses it
+   * directly in JS (Node + browser compatible, no AudioContext required, zero external CDN),
+   * optionally resamples all channels to targetSampleRate, and caches in memory.
+   */
+  async function loadRealMultiChannelWav(url, targetSampleRate, opts) {
+    const cfg = opts || {};
+    const safeUrl = _assertLocalRelativeAssetUrl(url, "WAV URL");
+    const method = cfg.method === "linear" ? "linear" : "sinc";
+    const bypassCache = Boolean(cfg.bypassCache);
+    const dstRateKey = targetSampleRate ? String(Math.round(targetSampleRate)) : "native";
+    const resampledKey = safeUrl + "::" + dstRateKey + "::" + method;
+
+    if (!bypassCache && _realWavResampledCache.has(resampledKey)) {
+      const cached = await _realWavResampledCache.get(resampledKey);
+      return _cloneWavPayload(cached, safeUrl, true);
+    }
+
+    let rawPromise;
+    let rawFromCache = false;
+    if (!bypassCache && _realWavCache.has(safeUrl)) {
+      rawPromise = _realWavCache.get(safeUrl);
+      rawFromCache = true;
+    } else {
+      const fetchFn = _resolveFetch(cfg);
+      const fetchOpts = cfg.signal ? { signal: cfg.signal } : undefined;
+      rawPromise = Promise.resolve()
+        .then(function () {
+          return fetchFn(safeUrl, fetchOpts);
+        })
+        .then(function (resp) {
+          if (!resp || !resp.ok) {
+            const status = resp ? resp.status : "network_error";
+            throw new Error("Failed to fetch real WAV (" + status + "): " + safeUrl);
+          }
+          return resp.arrayBuffer();
+        })
+        .then(function (buf) {
+          const parsed = parseWavMultiChannel(buf);
+          parsed.originalSampleRate = parsed.sampleRate;
+          return parsed;
+        });
+      if (!bypassCache) {
+        _realWavCache.set(safeUrl, rawPromise);
+        rawPromise.catch(function () {
+          if (_realWavCache.get(safeUrl) === rawPromise) {
+            _realWavCache.delete(safeUrl);
+          }
+        });
+      }
+    }
+
+    const buildResampled = rawPromise.then(function (parsed) {
+      const dstRate = targetSampleRate ? Math.round(targetSampleRate) : parsed.sampleRate;
+      if (dstRate === parsed.sampleRate) {
+        return {
+          sampleRate: parsed.sampleRate,
+          originalSampleRate: parsed.sampleRate,
+          numChannels: parsed.numChannels,
+          numFrames: parsed.numFrames,
+          bitsPerSample: parsed.bitsPerSample,
+          audioFormat: parsed.audioFormat,
+          durationSec: parsed.durationSec,
+          channels: parsed.channels
+        };
+      }
+      const resampledChannels = new Array(parsed.numChannels);
+      for (let ch = 0; ch < parsed.numChannels; ch++) {
+        resampledChannels[ch] = resampleFloat32(parsed.channels[ch], parsed.sampleRate, dstRate, {
+          method: method,
+          halfTaps: cfg.halfTaps
+        });
+      }
+      const outFrames = resampledChannels[0] ? resampledChannels[0].length : 0;
+      return {
+        sampleRate: dstRate,
+        originalSampleRate: parsed.sampleRate,
+        numChannels: parsed.numChannels,
+        numFrames: outFrames,
+        bitsPerSample: parsed.bitsPerSample,
+        audioFormat: parsed.audioFormat,
+        durationSec: dstRate > 0 ? outFrames / dstRate : 0,
+        channels: resampledChannels
+      };
+    });
+
+    if (!bypassCache) {
+      _realWavResampledCache.set(resampledKey, buildResampled);
+      buildResampled.catch(function () {
+        if (_realWavResampledCache.get(resampledKey) === buildResampled) {
+          _realWavResampledCache.delete(resampledKey);
+        }
+      });
+    }
+
+    const resolved = await buildResampled;
+    return _cloneWavPayload(resolved, safeUrl, rawFromCache);
+  }
+
+  function _normalizeManifestEntry(rawEntry, labHint, baseDir, index) {
+    if (!rawEntry || typeof rawEntry !== "object") {
+      throw new Error("Invalid real_audio manifest entry at index " + index);
+    }
+    if (rawEntry.synthetic === true || rawEntry.is_synthetic === true) {
+      throw new Error("Synthetic audio entry is forbidden in real_audio manifest: " + (rawEntry.id || index));
+    }
+    const id = String(rawEntry.id || rawEntry.key || rawEntry.slug || ((labHint || "clip") + "_" + index));
+    const labSet = [];
+    function pushLab(name) {
+      if (typeof name === "string" && name.trim() && labSet.indexOf(name.trim()) === -1) {
+        labSet.push(name.trim());
+      }
+    }
+    pushLab(labHint);
+    pushLab(rawEntry.lab);
+    pushLab(rawEntry.lab_id);
+    if (Array.isArray(rawEntry.labs)) {
+      for (let i = 0; i < rawEntry.labs.length; i++) pushLab(rawEntry.labs[i]);
+    }
+
+    const filesMap = {};
+    const rawFilesObj = rawEntry.files || rawEntry.tracks || rawEntry.streams;
+    if (rawFilesObj && typeof rawFilesObj === "object" && !Array.isArray(rawFilesObj)) {
+      const roles = Object.keys(rawFilesObj);
+      for (let i = 0; i < roles.length; i++) {
+        const role = roles[i];
+        const val = rawFilesObj[role];
+        const relPath = typeof val === "string" ? val : (val && typeof val === "object" ? (val.file || val.path || val.wav || val.url) : null);
+        if (typeof relPath === "string" && relPath.trim()) {
+          filesMap[role] = _resolveRelativeAssetUrl(baseDir, relPath, "manifest files." + role);
+        }
+      }
+    }
+
+    const primaryRaw = rawEntry.file || rawEntry.path || rawEntry.wav || rawEntry.url || null;
+    let primaryUrl = null;
+    if (typeof primaryRaw === "string" && primaryRaw.trim()) {
+      primaryUrl = _resolveRelativeAssetUrl(baseDir, primaryRaw, "manifest entry file");
+    } else {
+      const preferredRoles = ["mic", "array", "mix", "input", "main"];
+      for (let i = 0; i < preferredRoles.length; i++) {
+        if (filesMap[preferredRoles[i]]) {
+          primaryUrl = filesMap[preferredRoles[i]];
+          break;
+        }
+      }
+      if (!primaryUrl) {
+        const anyRoles = Object.keys(filesMap);
+        if (anyRoles.length > 0) primaryUrl = filesMap[anyRoles[0]];
+      }
+    }
+
+    if (!primaryUrl && Object.keys(filesMap).length === 0) {
+      throw new Error("Real audio manifest entry '" + id + "' has no local WAV file path");
+    }
+
+    const sampleRate = Number(rawEntry.sampleRate || rawEntry.sample_rate || rawEntry.sample_rate_hz || 0);
+    const numChannels = Number(rawEntry.numChannels || rawEntry.num_channels || rawEntry.channels || 0);
+    const durationRaw = rawEntry.durationSec !== undefined
+      ? rawEntry.durationSec
+      : (rawEntry.duration_sec !== undefined ? rawEntry.duration_sec : rawEntry.duration_s);
+    const durationSec = durationRaw !== undefined && durationRaw !== null ? Number(durationRaw) : null;
+
+    const dataset = String(rawEntry.dataset || rawEntry.source_dataset || rawEntry.source || "").trim();
+    const license = String(rawEntry.license || rawEntry.spdx_license || "").trim();
+    const attribution = String(rawEntry.attribution || rawEntry.credit || "").trim();
+
+    return {
+      id: id,
+      lab: labSet.length > 0 ? labSet[0] : null,
+      labs: labSet,
+      labelZh: String(rawEntry.labelZh || rawEntry.label_zh || rawEntry.title_zh || rawEntry.name_zh || rawEntry.label || id),
+      labelEn: String(rawEntry.labelEn || rawEntry.label_en || rawEntry.title_en || rawEntry.name_en || rawEntry.label || id),
+      dataset: dataset,
+      license: license,
+      attribution: attribution,
+      numChannels: Number.isFinite(numChannels) && numChannels > 0 ? numChannels : 0,
+      sampleRate: Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 0,
+      durationSec: durationSec !== null && Number.isFinite(durationSec) ? durationSec : null,
+      url: primaryUrl,
+      files: filesMap,
+      metadata: rawEntry
+    };
+  }
+
+  /**
+   * Loads `real_audio/MANIFEST.json` and exposes verified, locally hosted real multi-channel
+   * or paired recordings (with dataset provenance, license, channel count, and sample rate)
+   * for direct selection in lab dropdowns. Rejects external audio URLs and synthetic entries.
+   */
+  async function loadRealAudioBundle(manifestUrl, opts) {
+    const cfg = typeof opts === "string" ? { labId: opts } : (opts || {});
+    const targetUrl = _assertLocalRelativeAssetUrl(manifestUrl || "real_audio/MANIFEST.json", "manifest URL");
+    const bypassCache = Boolean(cfg.bypassCache);
+
+    let manifestPromise;
+    if (!bypassCache && _realManifestCache.has(targetUrl)) {
+      manifestPromise = _realManifestCache.get(targetUrl);
+    } else {
+      const fetchFn = _resolveFetch(cfg);
+      const fetchOpts = cfg.signal ? { signal: cfg.signal } : undefined;
+      manifestPromise = Promise.resolve()
+        .then(function () {
+          return fetchFn(targetUrl, fetchOpts);
+        })
+        .then(function (resp) {
+          if (!resp || !resp.ok) {
+            const status = resp ? resp.status : "network_error";
+            throw new Error("Failed to fetch real audio manifest (" + status + "): " + targetUrl);
+          }
+          return resp.json();
+        })
+        .then(function (raw) {
+          if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+            throw new Error("Invalid real audio manifest JSON root: expected object");
+          }
+          const baseDir = _dirOfUrl(targetUrl);
+          const allEntries = [];
+          const labsMap = {};
+
+          function registerEntry(entry) {
+            allEntries.push(entry);
+            for (let i = 0; i < entry.labs.length; i++) {
+              const lid = entry.labs[i];
+              if (!labsMap[lid]) labsMap[lid] = [];
+              labsMap[lid].push(entry);
+            }
+          }
+
+          if (raw.labs && typeof raw.labs === "object" && !Array.isArray(raw.labs)) {
+            const labIds = Object.keys(raw.labs);
+            for (let i = 0; i < labIds.length; i++) {
+              const lid = labIds[i];
+              const list = raw.labs[lid];
+              if (!Array.isArray(list)) {
+                throw new Error("Manifest labs." + lid + " must be an array");
+              }
+              for (let j = 0; j < list.length; j++) {
+                registerEntry(_normalizeManifestEntry(list[j], lid, baseDir, j));
+              }
+            }
+          }
+
+          const flatList = raw.recordings || raw.items || raw.clips || raw.entries || raw.bundles;
+          if (Array.isArray(flatList)) {
+            for (let j = 0; j < flatList.length; j++) {
+              registerEntry(_normalizeManifestEntry(flatList[j], null, baseDir, j));
+            }
+          }
+
+          return {
+            manifestUrl: targetUrl,
+            baseDir: baseDir,
+            schemaVersion: raw.schema_version || raw.schemaVersion || 1,
+            labs: labsMap,
+            allEntries: allEntries
+          };
+        });
+
+      if (!bypassCache) {
+        _realManifestCache.set(targetUrl, manifestPromise);
+        manifestPromise.catch(function () {
+          if (_realManifestCache.get(targetUrl) === manifestPromise) {
+            _realManifestCache.delete(targetUrl);
+          }
+        });
+      }
+    }
+
+    const parsed = await manifestPromise;
+    const requestedLabId = cfg.labId ? String(cfg.labId) : null;
+    const entries = requestedLabId
+      ? (parsed.labs[requestedLabId] ? parsed.labs[requestedLabId].slice() : [])
+      : parsed.allEntries.slice();
+
+    return {
+      manifestUrl: parsed.manifestUrl,
+      baseDir: parsed.baseDir,
+      schemaVersion: parsed.schemaVersion,
+      labs: parsed.labs,
+      entries: entries,
+      allEntries: parsed.allEntries.slice(),
+      getLabEntries: function (labId) {
+        return parsed.labs[labId] ? parsed.labs[labId].slice() : [];
+      },
+      loadEntry: async function (entryOrId, targetSampleRate, loadOpts) {
+        const mergedLoadOpts = Object.assign({}, loadOpts || {});
+        if (!mergedLoadOpts.fetchImpl && cfg.fetchImpl) {
+          mergedLoadOpts.fetchImpl = cfg.fetchImpl;
+        }
+        let entry = null;
+        if (typeof entryOrId === "string") {
+          for (let i = 0; i < entries.length; i++) {
+            if (entries[i].id === entryOrId) {
+              entry = entries[i];
+              break;
+            }
+          }
+          if (!entry) {
+            for (let i = 0; i < parsed.allEntries.length; i++) {
+              if (parsed.allEntries[i].id === entryOrId) {
+                entry = parsed.allEntries[i];
+                break;
+              }
+            }
+          }
+        } else if (entryOrId && typeof entryOrId === "object") {
+          entry = entryOrId;
+        }
+        if (!entry) {
+          throw new Error("Real audio bundle entry not found: " + String(entryOrId));
+        }
+        const roles = Object.keys(entry.files || {});
+        if (roles.length > 0) {
+          const loadedPairs = await Promise.all(roles.map(function (role) {
+            return loadRealMultiChannelWav(entry.files[role], targetSampleRate, mergedLoadOpts)
+              .then(function (wav) { return [role, wav]; });
+          }));
+          const tracks = {};
+          for (let i = 0; i < loadedPairs.length; i++) {
+            tracks[loadedPairs[i][0]] = loadedPairs[i][1];
+          }
+          const primaryRole = tracks.mic ? "mic"
+            : (tracks.array ? "array"
+              : (tracks.mix ? "mix"
+                : (tracks.input ? "input" : roles[0])));
+          return {
+            entry: entry,
+            audio: tracks[primaryRole],
+            tracks: tracks
+          };
+        }
+        const wav = await loadRealMultiChannelWav(entry.url, targetSampleRate, mergedLoadOpts);
+        return {
+          entry: entry,
+          audio: wav,
+          tracks: { main: wav }
+        };
+      }
+    };
+  }
+
+  function clearRealAudioCache() {
+    _realWavCache.clear();
+    _realWavResampledCache.clear();
+    _realManifestCache.clear();
+  }
+
   function rms(signal) {
     if (!signal.length) return 0;
     let sum = 0;
@@ -1800,7 +2462,12 @@ body.is-embed {
     biquadResonator: biquadResonator,
     synthesizeSpeechLike: synthesizeSpeechLike,
     resampleLinear: resampleLinear,
+    resampleFloat32: resampleFloat32,
     loadAudioUrl: loadAudioUrl,
+    parseWavMultiChannel: parseWavMultiChannel,
+    loadRealMultiChannelWav: loadRealMultiChannelWav,
+    loadRealAudioBundle: loadRealAudioBundle,
+    clearRealAudioCache: clearRealAudioCache,
     rms: rms,
     db: db,
     encodeWav: encodeWav,
@@ -2755,8 +3422,11 @@ body.is-embed {
 </script>
 <script>
 /* P0 Interactive Lab: DOA Estimation & Spatial Spectrum Sandbox.
- * Compares GCC-PHAT, Bartlett/SRP, and MUSIC alongside covariance eigenvalues
- * on a uniform linear array with interactive 2D soundfield dragging.
+ * Defaults to real multi-channel recordings (LOCATA / RealMAN / STARSS23 / DEMAND)
+ * loaded locally via LabDSP.loadRealAudioBundle('real_audio/MANIFEST.json'),
+ * running broadband GCC-PHAT / SRP-PHAT and STFT covariance CBF / MVDR / MUSIC
+ * with real 4-channel listening comparison. Also retains an explicit ideal
+ * physical-geometry comparison mode for coherent-reflection / grating-lobe study.
  */
 (function (root) {
   "use strict";
@@ -2766,14 +3436,100 @@ body.is-embed {
 
   const LAB_ID = "doa";
   const SR = 16000;
-  const F0 = 3000.0; // Narrowband frequency for Bartlett / MUSIC (d/lambda = 0.394 < 0.5)
-  const SPACING_M = 0.045; // 4.5 cm inter-mic spacing (zero grating lobes across [-80, 80] deg)
+  const F0 = 2400.0;
+  const SPACING_M = 0.045;
   const SNAPSHOTS = 200;
   const ANGLE_MIN = -80;
   const ANGLE_MAX = 80;
   const ANGLE_STEP = 0.5;
+  const MANIFEST_URL = "real_audio/MANIFEST.json";
+
+  // Verified local real multi-channel WAV catalog (fallback if MANIFEST.json omits lab grouping)
+  const REAL_RECORDING_FALLBACKS = [
+    {
+      id: "locata_t1_4ch",
+      url: "real_audio/locata_t1_4ch.wav",
+      labelZh: "LOCATA Task 1 · DICIT 4 麦单静源实录",
+      labelEn: "LOCATA Task 1 · DICIT 4-Mic Static Single Source",
+      dataset: "LOCATA Challenge (Task 1, DICIT 4-mic linear sub-array)",
+      license: "ODC-By 1.0",
+      geometry: "ula",
+      defaultDCm: 4.0,
+      defaultKHat: 1,
+      noteZh: "真实会议室单说话人静止实录（4 麦线阵子阵，真实混响与直达波）。",
+      noteEn: "Real room recording of a single static speaker (4-mic linear sub-array with natural reverberation)."
+    },
+    {
+      id: "locata_t2_4ch",
+      url: "real_audio/locata_t2_4ch.wav",
+      labelZh: "LOCATA Task 2 · DICIT 4 麦双静源实录",
+      labelEn: "LOCATA Task 2 · DICIT 4-Mic Dual Static Sources",
+      dataset: "LOCATA Challenge (Task 2, DICIT 4-mic linear sub-array)",
+      license: "ODC-By 1.0",
+      geometry: "ula",
+      defaultDCm: 4.0,
+      defaultKHat: 2,
+      noteZh: "真实会议室双静源并发实录，建议设 K̂ = 2 对比 CBF/MVDR/MUSIC 的双峰分辨力。",
+      noteEn: "Real room recording of two simultaneous static talkers; set K̂ = 2 to compare dual-peak resolution."
+    },
+    {
+      id: "realman_static_4ch",
+      url: "real_audio/realman_static_4ch.wav",
+      labelZh: "RealMAN · 4 麦中文真实室内实录",
+      labelEn: "RealMAN · 4-Mic Mandarin Real Indoor Recording",
+      dataset: "RealMAN (Real Recorded and Annotated Microphone Array Dataset)",
+      license: "CC BY 4.0",
+      geometry: "ula",
+      defaultDCm: 4.5,
+      defaultKHat: 1,
+      noteZh: "真实中文普通话 4 麦室内阵列实录，可听见真实房间混响下波束增强效果。",
+      noteEn: "Real indoor Mandarin 4-mic array recording for live beamforming listening comparison."
+    },
+    {
+      id: "starss23_foa_4ch",
+      url: "real_audio/starss23_foa_4ch.wav",
+      labelZh: "STARSS23 · FOA 四通道真实立体声场",
+      labelEn: "STARSS23 · FOA 4-Ch Real Ambisonic Soundfield",
+      dataset: "STARSS23 (Sony-TAu Realistic Spatial Soundscapes 2023)",
+      license: "MIT / Non-Commercial Research",
+      geometry: "foa",
+      defaultDCm: 4.5,
+      defaultKHat: 1,
+      noteZh: "一阶 Ambisonics（FOA：W/Y/Z/X）真实立体声场，采用球谐导向矢量与声强谱分析。",
+      noteEn: "First-Order Ambisonics (FOA: W/Y/Z/X) real soundfield analyzed via spherical-harmonic steering."
+    },
+    {
+      id: "demand_omeeting_4ch",
+      url: "real_audio/demand_omeeting_4ch.wav",
+      labelZh: "DEMAND · 会议室 4 麦真实环境噪声",
+      labelEn: "DEMAND · Office Meeting Room 4-Mic Real Noise",
+      dataset: "DEMAND (Diverse Environments Multichannel Acoustic Noise Database)",
+      license: "CC BY-SA 3.0",
+      geometry: "ula",
+      defaultDCm: 5.0,
+      defaultKHat: 1,
+      noteZh: "真实会议室多通道扩散噪声场，适合观察无主导点源时空间谱与特征值分布。",
+      noteEn: "Real meeting-room multichannel diffuse noise showing flattened spectra and near-flat eigenvalues."
+    },
+    {
+      id: "demand_tcar_4ch",
+      url: "real_audio/demand_tcar_4ch.wav",
+      labelZh: "DEMAND · 车内行驶 4 麦真实噪声",
+      labelEn: "DEMAND · In-Car Driving 4-Mic Real Noise",
+      dataset: "DEMAND (Diverse Environments Multichannel Acoustic Noise Database)",
+      license: "CC BY-SA 3.0",
+      geometry: "ula",
+      defaultDCm: 5.0,
+      defaultKHat: 1,
+      noteZh: "真实行驶车厢 4 麦噪声实录，体现真实低频空间相干与非点源干扰特征。",
+      noteEn: "Real in-vehicle 4-mic cabin noise illustrating low-frequency spatial coherence."
+    }
+  ];
 
   const PARAM_SCHEMA = {
+    sourceMode: { type: "string", default: "real", options: ["real", "ideal"] },
+    clip: { type: "string", default: "locata_t1_4ch" },
+    winSec: { type: "number", default: -1, min: -1, max: 30 },
     theta1: { type: "number", default: -25, min: -80, max: 80 },
     s2On: { type: "boolean", default: false },
     theta2: { type: "number", default: 28, min: -80, max: 80 },
@@ -2781,44 +3537,56 @@ body.is-embed {
     snr: { type: "number", default: 18, min: -10, max: 30 },
     m: { type: "number", default: 6, min: 2, max: 8, integer: true },
     kHat: { type: "number", default: 1, min: 1, max: 4, integer: true },
-    f0: { type: "number", default: 3000, min: 1000, max: 6000, integer: true },
-    dCm: { type: "number", default: 4.5, min: 2.0, max: 12.0 }
+    f0: { type: "number", default: 2400, min: 800, max: 6000, integer: true },
+    dCm: { type: "number", default: 4.0, min: 2.0, max: 12.0 }
   };
 
   const PRESETS = [
     {
-      id: "single",
-      labelZh: "单源精确定位",
-      labelEn: "Single-Source Precision",
-      values: { theta1: -25, s2On: false, theta2: 28, coherent: false, snr: 18, m: 6, kHat: 1, f0: 3000, dCm: 4.5 }
+      id: "real_locata1",
+      labelZh: "真实单源：LOCATA T1",
+      labelEn: "Real Single: LOCATA T1",
+      values: { sourceMode: "real", clip: "locata_t1_4ch", winSec: -1, kHat: 1, f0: 2400, dCm: 4.0 }
+    },
+    {
+      id: "real_locata2",
+      labelZh: "真实双源：LOCATA T2",
+      labelEn: "Real Dual: LOCATA T2",
+      values: { sourceMode: "real", clip: "locata_t2_4ch", winSec: -1, kHat: 2, f0: 2400, dCm: 4.0 }
+    },
+    {
+      id: "real_mandarin",
+      labelZh: "真实中文：RealMAN 4麦",
+      labelEn: "Real Mandarin: RealMAN",
+      values: { sourceMode: "real", clip: "realman_static_4ch", winSec: -1, kHat: 1, f0: 2400, dCm: 4.5 }
+    },
+    {
+      id: "real_foa",
+      labelZh: "真实声场：STARSS23 FOA",
+      labelEn: "Real FOA: STARSS23",
+      values: { sourceMode: "real", clip: "starss23_foa_4ch", winSec: -1, kHat: 1, f0: 2400, dCm: 4.5 }
     },
     {
       id: "superres",
-      labelZh: "近距双源超分辨",
-      labelEn: "Close-Pair Super-Resolution",
-      values: { theta1: -8, s2On: true, theta2: 8, coherent: false, snr: 20, m: 6, kHat: 2, f0: 3000, dCm: 4.5 }
+      labelZh: "理论对照：近距超分辨",
+      labelEn: "Ideal Model: Super-Resolution",
+      values: { sourceMode: "ideal", theta1: -8, s2On: true, theta2: 8, coherent: false, snr: 20, m: 6, kHat: 2, f0: 3000, dCm: 4.5 }
     },
     {
       id: "coherent",
-      labelZh: "相干反射致 MUSIC 坍缩",
-      labelEn: "Coherent Reflection Collapse",
-      values: { theta1: -24, s2On: true, theta2: 32, coherent: true, snr: 20, m: 6, kHat: 2, f0: 3000, dCm: 4.5 }
-    },
-    {
-      id: "wrongk",
-      labelZh: "错估源数 K",
-      labelEn: "Mismatched Source Count K",
-      values: { theta1: -28, s2On: true, theta2: 24, coherent: false, snr: 18, m: 6, kHat: 1, f0: 3000, dCm: 4.5 }
+      labelZh: "理论对照：相干秩塌陷",
+      labelEn: "Ideal Model: Coherent Collapse",
+      values: { sourceMode: "ideal", theta1: -24, s2On: true, theta2: 32, coherent: true, snr: 20, m: 6, kHat: 2, f0: 3000, dCm: 4.5 }
     },
     {
       id: "aliasing",
-      labelZh: "空间混叠栅瓣警报：d > λ/2",
-      labelEn: "Spatial Aliasing Grating Lobes (d > λ/2)",
-      values: { theta1: -25, s2On: false, theta2: 28, coherent: false, snr: 20, m: 6, kHat: 1, f0: 4500, dCm: 9.0 }
+      labelZh: "理论对照：栅瓣混叠 d > λ/2",
+      labelEn: "Ideal Model: Grating Lobes (d > λ/2)",
+      values: { sourceMode: "ideal", theta1: -25, s2On: false, theta2: 28, coherent: false, snr: 20, m: 6, kHat: 1, f0: 4500, dCm: 9.0 }
     }
   ];
 
-  // Prebuild angle scan grid (-80..80 in 0.5 deg steps = 321 points)
+  // Angle scan grid (-80..80 in 0.5 deg steps = 321 points)
   const SCAN_DEGREES = [];
   const SCAN_RAD = [];
   for (let d = ANGLE_MIN; d <= ANGLE_MAX + 1e-9; d += ANGLE_STEP) {
@@ -2826,40 +3594,40 @@ body.is-embed {
     SCAN_RAD.push((d * Math.PI) / 180);
   }
 
-  // Pre-synthesize two distinct broadband speech-like dry waveforms (cached once)
-  const DRY_GCC_LEN = 4096; // 0.256 s for fast real-time GCC-PHAT
-  const DRY_AUDIO_SEC = 2.4;
-  const DRY_S1_AUDIO = DSP.synthesizeSpeechLike(SR, DRY_AUDIO_SEC, {
-    seed: 101,
-    f0Base: 138,
-    syllableRate: 3.1,
-    formants: [[520, 80, 0.58], [1420, 115, 0.34], [2580, 175, 0.22]]
-  });
-  const DRY_S2_AUDIO = DSP.synthesizeSpeechLike(SR, DRY_AUDIO_SEC, {
-    seed: 211,
-    f0Base: 225,
-    syllableRate: 4.3,
-    formants: [[710, 95, 0.52], [1880, 130, 0.36], [3020, 210, 0.24]]
-  });
-  // Broadband speech-envelope signals (active across 200-5500 Hz) for crisp GCC-PHAT TDOA estimation
-  function buildBroadbandSpeechBurst(seed, drySpeech) {
-    const out = new Float64Array(DRY_GCC_LEN);
+  /* ---------- Pure Physical Broadband Impulse/Noise Probe for Ideal Geometry Mode Only ---------- */
+  const IDEAL_GCC_LEN = 4096;
+  const IDEAL_AUDIO_LEN = Math.round(1.6 * SR);
+
+  function buildIdealBroadbandProbe(seed, length) {
+    // Band-limited deterministic test burst (explicitly NOT speech) for pure physical geometry GCC-PHAT
+    const out = new Float64Array(length);
     const rng = DSP.mulberry32(seed);
     let lp = 0;
-    for (let i = 0; i < DRY_GCC_LEN; i++) {
-      const env = 0.35 + 0.65 * Math.min(1, Math.abs(drySpeech[i]) * 2.5);
+    for (let i = 0; i < length; i++) {
+      const t = i / SR;
+      const cyc = (t * 2.5) % 1.0;
+      const env = cyc < 0.65 ? Math.sin((Math.PI * cyc) / 0.65) : 0.08;
       const w = DSP.randn(rng);
-      lp = 0.52 * lp + 0.48 * w;
-      out[i] = 0.65 * drySpeech[i] + 0.35 * env * lp;
+      lp = 0.45 * lp + 0.55 * w;
+      out[i] = 0.42 * env * lp;
     }
     return out;
   }
-  const DRY_S1_GCC = buildBroadbandSpeechBurst(5101, DRY_S1_AUDIO.subarray(800, 800 + DRY_GCC_LEN));
-  const DRY_S2_GCC = buildBroadbandSpeechBurst(6211, DRY_S2_AUDIO.subarray(1200, 1200 + DRY_GCC_LEN));
 
-  /* ---------- Core DOA Mathematical Computation ---------- */
+  let _idealProbe1 = null;
+  let _idealProbe2 = null;
+  function getIdealProbes() {
+    if (!_idealProbe1) {
+      _idealProbe1 = buildIdealBroadbandProbe(5101, IDEAL_AUDIO_LEN);
+      _idealProbe2 = buildIdealBroadbandProbe(6211, IDEAL_AUDIO_LEN);
+    }
+    return { p1: _idealProbe1, p2: _idealProbe2 };
+  }
+
+  /* ---------- Shared Subspace / Peak / MDL Math ---------- */
   function computeMdlSourceCount(eigenvaluesDesc, snapshots) {
     const M = eigenvaluesDesc.length;
+    const N = Math.max(8, snapshots);
     const logs = new Float64Array(M);
     for (let i = 0; i < M; i++) {
       logs[i] = Math.log(Math.max(eigenvaluesDesc[i], 1e-18));
@@ -2879,7 +3647,7 @@ body.is-embed {
       const amLog = Math.log(expSum / tailLen);
       const gmLog = logSum / tailLen;
       const gap = Math.max(0, amLog - gmLog);
-      const score = snapshots * tailLen * gap + 0.5 * k * (2 * M - k) * Math.log(snapshots);
+      const score = N * tailLen * gap + 0.5 * k * (2 * M - k) * Math.log(N);
       if (score < bestScore) {
         bestScore = score;
         bestK = k;
@@ -2915,7 +3683,6 @@ body.is-embed {
         }
       }
       if (!tooClose) {
-        // Parabolic refinement around peak
         const k = cand.idx;
         let xRef = cand.x;
         if (k > 0 && k < n - 1) {
@@ -2931,24 +3698,632 @@ body.is-embed {
     return picked;
   }
 
+  function steeringVectorForMode(isFoa, positions, freqHz, azimuthRad) {
+    if (isFoa) {
+      // ACN/SN3D First-Order Ambisonics [W, Y, Z, X] with broadside +x front, +theta right (-y)
+      const M = positions.length;
+      const re = new Float64Array(M);
+      const im = new Float64Array(M);
+      const invSqrt2 = Math.SQRT1_2;
+      if (M >= 1) re[0] = invSqrt2;
+      if (M >= 2) re[1] = -Math.sin(azimuthRad) * invSqrt2;
+      if (M >= 3) re[2] = 0.0;
+      if (M >= 4) re[3] = Math.cos(azimuthRad) * invSqrt2;
+      return { re: re, im: im };
+    }
+    return DSP.steeringVector(positions, freqHz, azimuthRad, { refIndex: 0 });
+  }
+
+  function evalSpectraFromEigen(eig, M, kEff, isFoa, positions, freqHz) {
+    const vals = eig.values;
+    const vecRe = eig.vecRe;
+    const vecIm = eig.vecIm;
+    let trace = 0;
+    for (let i = 0; i < M; i++) trace += Math.max(0, vals[i]);
+    const diagLoad = Math.max(0.03 * (trace / M), 1e-9);
+
+    const nAng = SCAN_DEGREES.length;
+    const cbfRaw = new Float64Array(nAng);
+    const mvdrRaw = new Float64Array(nAng);
+    const musicRaw = new Float64Array(nAng);
+
+    for (let idx = 0; idx < nAng; idx++) {
+      const sv = steeringVectorForMode(isFoa, positions, freqHz, SCAN_RAD[idx]);
+      const ar = sv.re;
+      const ai = sv.im;
+      let aNorm2 = 0;
+      for (let m = 0; m < M; m++) aNorm2 += ar[m] * ar[m] + ai[m] * ai[m];
+      aNorm2 = Math.max(aNorm2, 1e-12);
+
+      let cbfSum = 0;
+      let mvdrDen = 0;
+      let musicDen = 0;
+
+      for (let c = 0; c < M; c++) {
+        // proj = u_c^H a
+        let pRe = 0;
+        let pIm = 0;
+        for (let r = 0; r < M; r++) {
+          const ur = vecRe[r * M + c];
+          const ui = vecIm[r * M + c];
+          pRe += ur * ar[r] + ui * ai[r];
+          pIm += ur * ai[r] - ui * ar[r];
+        }
+        const proj2 = pRe * pRe + pIm * pIm;
+        const lam = Math.max(vals[c], 0);
+        cbfSum += lam * proj2;
+        mvdrDen += proj2 / (lam + diagLoad);
+        if (c >= kEff) musicDen += proj2;
+      }
+
+      cbfRaw[idx] = Math.max(cbfSum / (aNorm2 * aNorm2), 1e-15);
+      mvdrRaw[idx] = aNorm2 / Math.max(mvdrDen, 1e-15);
+      musicRaw[idx] = aNorm2 / Math.max(musicDen, 1e-12);
+    }
+
+    return { cbfRaw: cbfRaw, mvdrRaw: mvdrRaw, musicRaw: musicRaw };
+  }
+
+  /* ---------- Real Multi-Channel WAV DOA Engine (GCC-PHAT, SRP-PHAT, CBF, MVDR, MUSIC) ---------- */
+  function findMostActiveWindowStart(channels, sampleRate, winSec) {
+    const N = channels[0].length;
+    const winLen = Math.min(N, Math.round(winSec * sampleRate));
+    if (N <= winLen) return 0;
+    const step = Math.max(1, Math.round(0.1 * sampleRate));
+    let bestStart = 0;
+    let bestEnergy = -1;
+    for (let s = 0; s + winLen <= N; s += step) {
+      let e = 0;
+      for (let i = s; i < s + winLen; i += 4) {
+        const v = channels[0][i];
+        e += v * v;
+      }
+      if (e > bestEnergy) {
+        bestEnergy = e;
+        bestStart = s;
+      }
+    }
+    return bestStart / sampleRate;
+  }
+
+  function computeRealSrpAndGcc(segChannels, positions, sampleRate, isFoa, kHat) {
+    const M = segChannels.length;
+    const N = segChannels[0].length;
+    const nAng = SCAN_DEGREES.length;
+
+    if (isFoa) {
+      // Broadband First-Order Ambisonics steered cardioid energy & active intensity
+      const srpCurve = new Float64Array(nAng);
+      const gccCurve = new Float64Array(nAng);
+      const W = segChannels[0];
+      const Y = M > 1 ? segChannels[1] : new Float32Array(N);
+      const X = M > 3 ? segChannels[3] : (M > 2 ? segChannels[2] : new Float32Array(N));
+      let eW = 0, eX = 0, eY = 0, cWX = 0, cWY = 0, cXY = 0;
+      for (let n = 0; n < N; n++) {
+        const w = W[n], x = X[n], y = Y[n];
+        eW += w * w;
+        eX += x * x;
+        eY += y * y;
+        cWX += w * x;
+        cWY += w * y;
+        cXY += x * y;
+      }
+      const normI = Math.max(Math.hypot(cWX, cWY), 1e-12);
+      let srpMax = -Infinity;
+      let srpMin = Infinity;
+      for (let i = 0; i < nAng; i++) {
+        const cosT = Math.cos(SCAN_RAD[i]);
+        const sinT = Math.sin(SCAN_RAD[i]);
+        // Supercardioid-like directional power: E[(W + cosT*X - sinT*Y)^2]
+        const p = eW + cosT * cosT * eX + sinT * sinT * eY + 2 * cosT * cWX - 2 * sinT * cWY - 2 * cosT * sinT * cXY;
+        srpCurve[i] = p;
+        if (p > srpMax) srpMax = p;
+        if (p < srpMin) srpMin = p;
+        // Active intensity projection
+        gccCurve[i] = (cosT * cWX - sinT * cWY) / normI;
+      }
+      const span = Math.max(srpMax - srpMin, 1e-12);
+      for (let i = 0; i < nAng; i++) {
+        srpCurve[i] = (srpCurve[i] - srpMin) / span;
+      }
+      const peaks = findPeaks(SCAN_DEGREES, srpCurve, Math.max(1, kHat), 10, 0.45);
+      return {
+        srpCurve: srpCurve,
+        outerGccCurve: gccCurve,
+        peaks: peaks,
+        baseline: 0,
+        maxTauMs: 0,
+        numPairs: 1,
+        isFoa: true
+      };
+    }
+
+    // ULA real multi-channel SRP-PHAT across all M*(M-1)/2 pairs + outer pair GCC-PHAT
+    const frameLen = 1024;
+    const hop = 256;
+    const interp = 4;
+    const nfftInterp = frameLen * interp;
+    const half = frameLen >> 1;
+    const win = DSP.hannWindow(frameLen, false);
+    const numFrames = N >= frameLen ? Math.floor((N - frameLen) / hop) + 1 : 1;
+
+    // Precompute FFTs per channel per frame
+    const specRe = new Array(M);
+    const specIm = new Array(M);
+    const bufRe = new Float64Array(frameLen);
+    const bufIm = new Float64Array(frameLen);
+    const binLen = half + 1;
+    for (let m = 0; m < M; m++) {
+      specRe[m] = new Float64Array(numFrames * binLen);
+      specIm[m] = new Float64Array(numFrames * binLen);
+      const sig = segChannels[m];
+      for (let f = 0; f < numFrames; f++) {
+        const start = f * hop;
+        bufRe.fill(0);
+        bufIm.fill(0);
+        const lim = Math.min(frameLen, N - start);
+        for (let i = 0; i < lim; i++) bufRe[i] = sig[start + i] * win[i];
+        DSP.fftInPlace(bufRe, bufIm, false);
+        const off = f * binLen;
+        for (let k = 0; k <= half; k++) {
+          specRe[m][off + k] = bufRe[k];
+          specIm[m][off + k] = bufIm[k];
+        }
+      }
+    }
+
+    const srpCurve = new Float64Array(nAng);
+    const outerGccCurve = new Float64Array(nAng);
+    const G_re = new Float64Array(nfftInterp);
+    const G_im = new Float64Array(nfftInterp);
+    const srInterp = sampleRate * interp;
+    let numPairs = 0;
+
+    for (let p = 0; p < M - 1; p++) {
+      for (let q = p + 1; q < M; q++) {
+        numPairs++;
+        G_re.fill(0);
+        G_im.fill(0);
+        // Frame-averaged cross-power spectrum
+        const cRe = new Float64Array(binLen);
+        const cIm = new Float64Array(binLen);
+        let maxMag = 0;
+        for (let k = 0; k <= half; k++) {
+          let sr = 0, si = 0;
+          for (let f = 0; f < numFrames; f++) {
+            const idx = f * binLen + k;
+            const pr = specRe[p][idx], pi = specIm[p][idx];
+            const qr = specRe[q][idx], qi = specIm[q][idx];
+            // X_p * conj(X_q)
+            sr += pr * qr + pi * qi;
+            si += pi * qr - pr * qi;
+          }
+          cRe[k] = sr;
+          cIm[k] = si;
+          const mag = Math.hypot(sr, si);
+          if (mag > maxMag) maxMag = mag;
+        }
+        const floor = Math.max(0.02 * maxMag, 1e-18);
+        for (let k = 0; k <= half; k++) {
+          const freq = (k * sampleRate) / frameLen;
+          if (freq < 220 || freq > 5600) continue;
+          const mag = Math.hypot(cRe[k], cIm[k]) + floor;
+          const pr = cRe[k] / mag;
+          const pi = cIm[k] / mag;
+          G_re[k] = pr;
+          G_im[k] = pi;
+          if (k > 0 && k < half) {
+            G_re[nfftInterp - k] = pr;
+            G_im[nfftInterp - k] = -pi;
+          }
+        }
+        DSP.fftInPlace(G_re, G_im, true);
+
+        const pairBase = positions[q].x - positions[p].x;
+        const isOuter = (p === 0 && q === M - 1);
+        for (let i = 0; i < nAng; i++) {
+          const tau = (pairBase * Math.sin(SCAN_RAD[i])) / DSP.SPEED_OF_SOUND;
+          const lagIdx = tau * srInterp;
+          const i0 = Math.floor(lagIdx);
+          const frac = lagIdx - i0;
+          const idx0 = ((i0 % nfftInterp) + nfftInterp) % nfftInterp;
+          const idx1 = (idx0 + 1) % nfftInterp;
+          const val = G_re[idx0] * (1 - frac) + G_re[idx1] * frac;
+          srpCurve[i] += val;
+          if (isOuter) outerGccCurve[i] = val;
+        }
+      }
+    }
+
+    let srpPeak = -Infinity;
+    let gccPeak = -Infinity;
+    for (let i = 0; i < nAng; i++) {
+      if (srpCurve[i] > srpPeak) srpPeak = srpCurve[i];
+      if (outerGccCurve[i] > gccPeak) gccPeak = outerGccCurve[i];
+    }
+    const srpScale = srpPeak > 1e-9 ? 1.0 / srpPeak : 1.0;
+    const gccScale = gccPeak > 1e-9 ? 1.0 / gccPeak : 1.0;
+    for (let i = 0; i < nAng; i++) {
+      srpCurve[i] *= srpScale;
+      outerGccCurve[i] *= gccScale;
+    }
+
+    const baseline = positions[M - 1].x - positions[0].x;
+    const peaks = findPeaks(SCAN_DEGREES, srpCurve, Math.max(1, kHat), 8, 0.55);
+    return {
+      srpCurve: srpCurve,
+      outerGccCurve: outerGccCurve,
+      peaks: peaks,
+      baseline: baseline,
+      maxTauMs: (baseline / DSP.SPEED_OF_SOUND) * 1000,
+      numPairs: numPairs,
+      isFoa: false
+    };
+  }
+
+  function computeRealSubspace(segChannels, positions, sampleRate, state, isFoa) {
+    const M = segChannels.length;
+    const f0 = Number.isFinite(state.f0) ? state.f0 : F0;
+    const spacingM = Number.isFinite(state.dCm) ? (state.dCm / 100.0) : SPACING_M;
+    const fftSize = 512;
+    const hopSize = 128;
+    const stfts = [];
+    for (let m = 0; m < M; m++) {
+      stfts.push(DSP.stft(segChannels[m], { fftSize: fftSize, hopSize: hopSize }));
+    }
+    const numFrames = stfts[0].numFrames;
+    const numBins = stfts[0].numBins;
+
+    // Select active energy frames (top 70% or above -25 dB of max frame energy)
+    const frameE = new Float64Array(numFrames);
+    let maxFrameE = 0;
+    for (let f = 0; f < numFrames; f++) {
+      let e = 0;
+      const off = f * numBins;
+      for (let k = 6; k < numBins - 4; k++) {
+        const re = stfts[0].re[off + k];
+        const im = stfts[0].im[off + k];
+        e += re * re + im * im;
+      }
+      frameE[f] = e;
+      if (e > maxFrameE) maxFrameE = e;
+    }
+    const activeFrames = [];
+    const eThr = maxFrameE * 0.005;
+    for (let f = 0; f < numFrames; f++) {
+      if (frameE[f] >= eThr) activeFrames.push(f);
+    }
+    if (activeFrames.length < 4) {
+      activeFrames.length = 0;
+      for (let f = 0; f < numFrames; f++) activeFrames.push(f);
+    }
+
+    const kCenter = UI.clamp(Math.round((f0 * fftSize) / sampleRate), 4, numBins - 5);
+    const kMin = Math.max(4, kCenter - 3);
+    const kMax = Math.min(numBins - 4, kCenter + 3);
+    const kEff = Math.min(state.kHat, M - 1);
+
+    const nAng = SCAN_DEGREES.length;
+    const cbfAcc = new Float64Array(nAng);
+    const mvdrAcc = new Float64Array(nAng);
+    const musicAcc = new Float64Array(nAng);
+    const eigAcc = new Float64Array(M);
+    let weightSum = 0;
+
+    const R_re = new Float64Array(M * M);
+    const R_im = new Float64Array(M * M);
+    const xRe = new Float64Array(M);
+    const xIm = new Float64Array(M);
+
+    for (let k = kMin; k <= kMax; k++) {
+      R_re.fill(0);
+      R_im.fill(0);
+      for (let fi = 0; fi < activeFrames.length; fi++) {
+        const f = activeFrames[fi];
+        const idx = f * numBins + k;
+        for (let m = 0; m < M; m++) {
+          xRe[m] = stfts[m].re[idx];
+          xIm[m] = stfts[m].im[idx];
+        }
+        for (let i = 0; i < M; i++) {
+          for (let j = 0; j < M; j++) {
+            R_re[i * M + j] += xRe[i] * xRe[j] + xIm[i] * xIm[j];
+            R_im[i * M + j] += xIm[i] * xRe[j] - xRe[i] * xIm[j];
+          }
+        }
+      }
+      const invF = 1.0 / activeFrames.length;
+      let tr = 0;
+      for (let idx = 0; idx < M * M; idx++) {
+        R_re[idx] *= invF;
+        R_im[idx] *= invF;
+      }
+      for (let m = 0; m < M; m++) tr += R_re[m * M + m];
+      const normScale = tr > 1e-18 ? (M / tr) : 1.0;
+      for (let idx = 0; idx < M * M; idx++) {
+        R_re[idx] *= normScale;
+        R_im[idx] *= normScale;
+      }
+
+      const eig = DSP.hermitianEigen(R_re, R_im, M);
+      const binWeight = Math.max(tr, 1e-12);
+      weightSum += binWeight;
+      for (let m = 0; m < M; m++) eigAcc[m] += binWeight * Math.max(eig.values[m], 1e-12);
+
+      const freqHz = (k * sampleRate) / fftSize;
+      const sp = evalSpectraFromEigen(eig, M, kEff, isFoa, positions, freqHz);
+      for (let a = 0; a < nAng; a++) {
+        cbfAcc[a] += binWeight * sp.cbfRaw[a];
+        mvdrAcc[a] += binWeight * sp.mvdrRaw[a];
+        musicAcc[a] += binWeight * sp.musicRaw[a];
+      }
+    }
+
+    const invW = weightSum > 0 ? 1.0 / weightSum : 1.0;
+    for (let m = 0; m < M; m++) eigAcc[m] *= invW;
+
+    let maxCbf = 1e-15, maxMvdr = 1e-15;
+    for (let a = 0; a < nAng; a++) {
+      cbfAcc[a] *= invW;
+      mvdrAcc[a] *= invW;
+      musicAcc[a] *= invW;
+      if (cbfAcc[a] > maxCbf) maxCbf = cbfAcc[a];
+      if (mvdrAcc[a] > maxMvdr) maxMvdr = mvdrAcc[a];
+    }
+
+    const bartlettDb = new Float64Array(nAng);
+    const mvdrDb = new Float64Array(nAng);
+    const musicDb = new Float64Array(nAng);
+    let musicMinDb = Infinity;
+    let musicMaxDb = -Infinity;
+    for (let a = 0; a < nAng; a++) {
+      bartlettDb[a] = Math.max(-35, 10 * Math.log10(Math.max(cbfAcc[a] / maxCbf, 1e-6)));
+      mvdrDb[a] = Math.max(-35, 10 * Math.log10(Math.max(mvdrAcc[a] / maxMvdr, 1e-6)));
+      const mDb = UI.clamp(10 * Math.log10(Math.max(musicAcc[a], 1.0)), 0, 40);
+      musicDb[a] = mDb;
+      if (mDb < musicMinDb) musicMinDb = mDb;
+      if (mDb > musicMaxDb) musicMaxDb = mDb;
+    }
+
+    const noiseFloorEst = eigAcc[M - 1];
+    const mdlK = computeMdlSourceCount(eigAcc, Math.min(activeFrames.length, 60));
+    const peakCap = Math.max(1, state.kHat);
+    const bartPeaks = findPeaks(SCAN_DEGREES, bartlettDb, peakCap, 8, 10);
+    const mvdrPeaks = findPeaks(SCAN_DEGREES, mvdrDb, peakCap, 7, 12);
+    const musicPeaks = findPeaks(SCAN_DEGREES, musicDb, Math.max(kEff, peakCap), 7, 16);
+
+    const lambda = DSP.SPEED_OF_SOUND / f0;
+    const dOverLambda = isFoa ? 0 : (spacingM / lambda);
+    const rayleighDeg = isFoa ? 65.0 : ((0.89 * lambda / (M * spacingM)) * (180 / Math.PI));
+
+    return {
+      eigenvalues: eigAcc,
+      noiseVar: noiseFloorEst,
+      kEff: kEff,
+      mdlK: mdlK,
+      bartlettDb: bartlettDb,
+      mvdrDb: mvdrDb,
+      musicDb: musicDb,
+      musicSpanDb: musicMaxDb - musicMinDb,
+      bartPeaks: bartPeaks,
+      mvdrPeaks: mvdrPeaks,
+      musicPeaks: musicPeaks,
+      rayleighDeg: rayleighDeg,
+      f0: f0,
+      spacingM: spacingM,
+      lambda: lambda,
+      dOverLambda: dOverLambda,
+      gratingLobes: [],
+      activeFrameCount: activeFrames.length,
+      isFoa: isFoa
+    };
+  }
+
+  /* ---------- Build Playable Real-Audio Beamforming Comparison Tracks ---------- */
+  function buildRealAudioTracks(wavPayload, positions, steerDeg, isFoa) {
+    const M = wavPayload.channels.length;
+    const sr = wavPayload.sampleRate;
+    const maxSamples = Math.min(wavPayload.numFrames, Math.round(5.0 * sr));
+    const chs = [];
+    for (let m = 0; m < M; m++) chs.push(wavPayload.channels[m].subarray(0, maxSamples));
+
+    const steerRad = (steerDeg * Math.PI) / 180;
+    const dsb = new Float64Array(maxSamples);
+    let stereoL = chs[0];
+    let stereoR = chs[M - 1];
+
+    if (isFoa) {
+      const cosT = Math.cos(steerRad);
+      const sinT = Math.sin(steerRad);
+      const W = chs[0];
+      const Y = M > 1 ? chs[1] : new Float32Array(maxSamples);
+      const X = M > 3 ? chs[3] : (M > 2 ? chs[2] : new Float32Array(maxSamples));
+      const leftFoa = new Float32Array(maxSamples);
+      const rightFoa = new Float32Array(maxSamples);
+      for (let i = 0; i < maxSamples; i++) {
+        dsb[i] = 0.5 * W[i] + 0.5 * (cosT * X[i] - sinT * Y[i]);
+        leftFoa[i] = 0.65 * W[i] + 0.55 * Y[i];
+        rightFoa[i] = 0.65 * W[i] - 0.55 * Y[i];
+      }
+      stereoL = leftFoa;
+      stereoR = rightFoa;
+    } else {
+      const steerDelays = DSP.planeWaveDelays(positions, steerRad, { refIndex: 0 });
+      let maxDelay = -Infinity;
+      for (let m = 0; m < M; m++) if (steerDelays[m] > maxDelay) maxDelay = steerDelays[m];
+      for (let m = 0; m < M; m++) {
+        const compSamples = (maxDelay - steerDelays[m]) * sr;
+        const aligned = DSP.fractionalDelay(chs[m], compSamples, 6);
+        for (let i = 0; i < maxSamples; i++) dsb[i] += aligned[i] / M;
+      }
+    }
+
+    // Frequency-domain regularized MVDR beamforming on real 4-ch audio (FFT=512, hop=128)
+    const fftSize = 512;
+    const hop = 128;
+    const numBins = (fftSize >> 1) + 1;
+    const win = DSP.hannWindow(fftSize, false);
+    const stfts = [];
+    for (let m = 0; m < M; m++) stfts.push(DSP.stft(chs[m], { fftSize: fftSize, hopSize: hop, window: win }));
+    const numFrames = stfts[0].numFrames;
+
+    // Precompute MVDR weights per frequency bin via Hermitian eigendecomposition
+    const wRe = new Float64Array(numBins * M);
+    const wIm = new Float64Array(numBins * M);
+    const R_re = new Float64Array(M * M);
+    const R_im = new Float64Array(M * M);
+    const xRe = new Float64Array(M);
+    const xIm = new Float64Array(M);
+
+    for (let k = 0; k < numBins; k++) {
+      const freqHz = (k * sr) / fftSize;
+      const sv = steeringVectorForMode(isFoa, positions, freqHz, steerRad);
+      const ar = sv.re;
+      const ai = sv.im;
+      if (k === 0 || k === numBins - 1) {
+        for (let m = 0; m < M; m++) {
+          wRe[k * M + m] = ar[m] / M;
+          wIm[k * M + m] = ai[m] / M;
+        }
+        continue;
+      }
+      R_re.fill(0);
+      R_im.fill(0);
+      for (let f = 0; f < numFrames; f++) {
+        const idx = f * numBins + k;
+        for (let m = 0; m < M; m++) {
+          xRe[m] = stfts[m].re[idx];
+          xIm[m] = stfts[m].im[idx];
+        }
+        for (let i = 0; i < M; i++) {
+          for (let j = 0; j < M; j++) {
+            R_re[i * M + j] += xRe[i] * xRe[j] + xIm[i] * xIm[j];
+            R_im[i * M + j] += xIm[i] * xRe[j] - xRe[i] * xIm[j];
+          }
+        }
+      }
+      let tr = 0;
+      for (let m = 0; m < M; m++) tr += R_re[m * M + m];
+      const diag = Math.max(0.08 * (tr / M), 1e-9);
+      const eig = DSP.hermitianEigen(R_re, R_im, M);
+
+      // u = (R + diag I)^{-1} a = sum_c (u_c^H a / (lam_c + diag)) u_c
+      const uRe = new Float64Array(M);
+      const uIm = new Float64Array(M);
+      for (let c = 0; c < M; c++) {
+        let pRe = 0, pIm = 0;
+        for (let r = 0; r < M; r++) {
+          const vr = eig.vecRe[r * M + c];
+          const vi = eig.vecIm[r * M + c];
+          pRe += vr * ar[r] + vi * ai[r];
+          pIm += vr * ai[r] - vi * ar[r];
+        }
+        const invLam = 1.0 / (Math.max(eig.values[c], 0) + diag);
+        const sRe = pRe * invLam;
+        const sIm = pIm * invLam;
+        for (let r = 0; r < M; r++) {
+          const vr = eig.vecRe[r * M + c];
+          const vi = eig.vecIm[r * M + c];
+          uRe[r] += vr * sRe - vi * sIm;
+          uIm[r] += vr * sIm + vi * sRe;
+        }
+      }
+      let denom = 0;
+      for (let m = 0; m < M; m++) denom += ar[m] * uRe[m] + ai[m] * uIm[m];
+      denom = Math.max(denom, 1e-12);
+      for (let m = 0; m < M; m++) {
+        wRe[k * M + m] = uRe[m] / denom;
+        wIm[k * M + m] = uIm[m] / denom;
+      }
+    }
+
+    // OLA synthesis
+    const mvdr = new Float64Array(maxSamples);
+    const olaNorm = new Float64Array(maxSamples);
+    const bufRe = new Float64Array(fftSize);
+    const bufIm = new Float64Array(fftSize);
+    for (let f = 0; f < numFrames; f++) {
+      bufRe.fill(0);
+      bufIm.fill(0);
+      for (let k = 0; k < numBins; k++) {
+        const idx = f * numBins + k;
+        let yRe = 0, yIm = 0;
+        for (let m = 0; m < M; m++) {
+          const xr = stfts[m].re[idx];
+          const xi = stfts[m].im[idx];
+          const wr = wRe[k * M + m];
+          const wi = wIm[k * M + m];
+          // w^H x = (wr - j wi)(xr + j xi)
+          yRe += wr * xr + wi * xi;
+          yIm += wr * xi - wi * xr;
+        }
+        bufRe[k] = yRe;
+        bufIm[k] = yIm;
+        if (k > 0 && k < numBins - 1) {
+          bufRe[fftSize - k] = yRe;
+          bufIm[fftSize - k] = -yIm;
+        }
+      }
+      DSP.fftInPlace(bufRe, bufIm, true);
+      const start = f * hop;
+      const lim = Math.min(fftSize, maxSamples - start);
+      for (let i = 0; i < lim; i++) {
+        mvdr[start + i] += bufRe[i] * win[i];
+        olaNorm[start + i] += win[i] * win[i];
+      }
+    }
+    for (let i = 0; i < maxSamples; i++) {
+      if (olaNorm[i] > 1e-6) mvdr[i] /= olaNorm[i];
+    }
+
+    // Shared peak normalization across all tracks for honest loudness comparison
+    let peak = 0;
+    for (let i = 0; i < maxSamples; i++) {
+      const p = Math.max(Math.abs(chs[0][i]), Math.abs(dsb[i]), Math.abs(mvdr[i]), Math.abs(stereoL[i]), Math.abs(stereoR[i]));
+      if (p > peak) peak = p;
+    }
+    const g = peak > 1e-9 ? 0.86 / peak : 1.0;
+
+    const m1Out = new Float32Array(maxSamples);
+    const dsbOut = new Float32Array(maxSamples);
+    const mvdrOut = new Float32Array(maxSamples);
+    const stLOut = new Float32Array(maxSamples);
+    const stROut = new Float32Array(maxSamples);
+    for (let i = 0; i < maxSamples; i++) {
+      m1Out[i] = chs[0][i] * g;
+      dsbOut[i] = dsb[i] * g;
+      mvdrOut[i] = mvdr[i] * g;
+      stLOut[i] = stereoL[i] * g;
+      stROut[i] = stereoR[i] * g;
+    }
+
+    return [
+      { id: "m1", channels: [m1Out], sampleRate: sr },
+      { id: "dsb", channels: [dsbOut], sampleRate: sr },
+      { id: "mvdr", channels: [mvdrOut], sampleRate: sr },
+      { id: "stereo", channels: [stLOut, stROut], sampleRate: sr }
+    ];
+  }
+
+  /* ---------- Ideal Physical Geometry Model (Optional Comparison Mode) ---------- */
   function computeGccPhatOuterPair(state, positions) {
     const M = state.m;
     const baseline = positions[M - 1].x - positions[0].x;
     const maxTau = baseline / DSP.SPEED_OF_SOUND;
-    const N = DRY_GCC_LEN;
+    const N = IDEAL_GCC_LEN;
+    const probes = getIdealProbes();
+    const s1Src = probes.p1.subarray(0, N);
+    const s2Src = probes.p2.subarray(0, N);
 
     const az1 = (state.theta1 * Math.PI) / 180;
     const delays1 = DSP.planeWaveDelays(positions, az1, { refIndex: 0 });
-    const d1_0 = 0;
     const d1_end = delays1[M - 1] * SR;
 
     const x0 = new Float64Array(N);
     const xEnd = new Float64Array(N);
-
-    // Shift signals by positive offset so negative delays stay inside buffer
     const baseShift = 18;
-    const s1_m0 = DSP.fractionalDelay(DRY_S1_GCC, baseShift + d1_0);
-    const s1_me = DSP.fractionalDelay(DRY_S1_GCC, baseShift + d1_end);
+    const s1_m0 = DSP.fractionalDelay(s1Src, baseShift);
+    const s1_me = DSP.fractionalDelay(s1Src, baseShift + d1_end);
     for (let i = 0; i < N; i++) {
       x0[i] = s1_m0[i];
       xEnd[i] = s1_me[i];
@@ -2959,18 +4334,16 @@ body.is-embed {
       const delays2 = DSP.planeWaveDelays(positions, az2, { refIndex: 0 });
       const d2_end = delays2[M - 1] * SR;
       if (state.coherent) {
-        // Coherent mirror reflection: slightly delayed (6.5 ms) attenuated copy of source 1
         const reflDelaySamples = 0.0065 * SR;
-        const reflGain = 0.85;
-        const r_m0 = DSP.fractionalDelay(DRY_S1_GCC, baseShift + reflDelaySamples);
-        const r_me = DSP.fractionalDelay(DRY_S1_GCC, baseShift + reflDelaySamples + d2_end);
+        const r_m0 = DSP.fractionalDelay(s1Src, baseShift + reflDelaySamples);
+        const r_me = DSP.fractionalDelay(s1Src, baseShift + reflDelaySamples + d2_end);
         for (let i = 0; i < N; i++) {
-          x0[i] += reflGain * r_m0[i];
-          xEnd[i] += reflGain * r_me[i];
+          x0[i] += 0.85 * r_m0[i];
+          xEnd[i] += 0.85 * r_me[i];
         }
       } else {
-        const s2_m0 = DSP.fractionalDelay(DRY_S2_GCC, baseShift);
-        const s2_me = DSP.fractionalDelay(DRY_S2_GCC, baseShift + d2_end);
+        const s2_m0 = DSP.fractionalDelay(s2Src, baseShift);
+        const s2_me = DSP.fractionalDelay(s2Src, baseShift + d2_end);
         for (let i = 0; i < N; i++) {
           x0[i] += 0.85 * s2_m0[i];
           xEnd[i] += 0.85 * s2_me[i];
@@ -2978,7 +4351,6 @@ body.is-embed {
       }
     }
 
-    // Add spatially uncorrelated white Gaussian noise matching SNR relative to S1
     const s1Rms = DSP.rms(s1_m0);
     const noiseStd = s1Rms * Math.pow(10, -state.snr / 20);
     const rng = DSP.mulberry32(9103);
@@ -2987,13 +4359,11 @@ body.is-embed {
       xEnd[i] += noiseStd * DSP.randn(rng);
     }
 
-    // FFT-based GCC-PHAT with 4x frequency-domain zero padding for smooth sub-sample lag curve
     const nfft = 8192;
     const interp = 4;
     const nfftInterp = nfft * interp;
     const X0 = DSP.rfft(x0, nfft);
     const XE = DSP.rfft(xEnd, nfft);
-
     const G_re = new Float64Array(nfftInterp);
     const G_im = new Float64Array(nfftInterp);
     let maxMag = 0;
@@ -3010,7 +4380,6 @@ body.is-embed {
       if (m > maxMag) maxMag = m;
     }
     const floor = Math.max(0.015 * maxMag, 1e-18);
-    // Band-limit regularized PHAT weighting to speech band (200 Hz .. 5600 Hz)
     const half = nfft >> 1;
     for (let k = 0; k <= half; k++) {
       const freq = (k * SR) / nfft;
@@ -3025,10 +4394,8 @@ body.is-embed {
         G_im[nfftInterp - k] = -pi;
       }
     }
-
     DSP.fftInPlace(G_re, G_im, true);
 
-    // Map scan angles theta -> lag tau = (baseline * sin(theta)) / c -> sample index in G_re
     const srInterp = SR * interp;
     const curve = new Float64Array(SCAN_DEGREES.length);
     let peakVal = -Infinity;
@@ -3043,16 +4410,19 @@ body.is-embed {
       curve[i] = val;
       if (val > peakVal) peakVal = val;
     }
-    // Normalize peak to 1.0 for clean reading, preserving negative sidelobes
     const scale = peakVal > 1e-9 ? 1.0 / peakVal : 1.0;
     for (let i = 0; i < curve.length; i++) curve[i] *= scale;
 
     const peaks = findPeaks(SCAN_DEGREES, curve, state.s2On ? 2 : 1, 7, 0.55);
     return {
       curve: curve,
+      srpCurve: curve,
+      outerGccCurve: null,
       peaks: peaks,
       baseline: baseline,
-      maxTauMs: maxTau * 1000
+      maxTauMs: maxTau * 1000,
+      numPairs: 1,
+      isFoa: false
     };
   }
 
@@ -3119,71 +4489,24 @@ body.is-embed {
     const eig = DSP.hermitianEigen(R_re, R_im, M);
     const kEff = Math.min(state.kHat, M - 1);
     const mdlK = computeMdlSourceCount(eig.values, SNAPSHOTS);
-
-    // Precompute noise subspace projection P_n = U_n U_n^H
-    const Pn_re = new Float64Array(M * M);
-    const Pn_im = new Float64Array(M * M);
-    for (let i = 0; i < M; i++) {
-      for (let j = 0; j < M; j++) {
-        let re = 0;
-        let im = 0;
-        for (let c = kEff; c < M; c++) {
-          const uiRe = eig.vecRe[i * M + c];
-          const uiIm = eig.vecIm[i * M + c];
-          const ujRe = eig.vecRe[j * M + c];
-          const ujIm = eig.vecIm[j * M + c];
-          re += uiRe * ujRe + uiIm * ujIm;
-          im += uiIm * ujRe - uiRe * ujIm;
-        }
-        Pn_re[i * M + j] = re;
-        Pn_im[i * M + j] = im;
-      }
-    }
+    const sp = evalSpectraFromEigen(eig, M, kEff, false, positions, f0);
 
     const nAng = SCAN_DEGREES.length;
-    const bartlettRaw = new Float64Array(nAng);
-    const musicRaw = new Float64Array(nAng);
-    let maxBart = 1e-15;
-    let maxMusic = 1e-15;
-
-    for (let idx = 0; idx < nAng; idx++) {
-      const sv = DSP.steeringVector(positions, f0, SCAN_RAD[idx], { refIndex: 0 });
-      const ar = sv.re;
-      const ai = sv.im;
-
-      // Bartlett: a^H R a
-      let bSum = 0;
-      let mDen = 0;
-      for (let i = 0; i < M; i++) {
-        let rRe = 0;
-        let rIm = 0;
-        let pRe = 0;
-        let pIm = 0;
-        for (let j = 0; j < M; j++) {
-          const k = i * M + j;
-          rRe += R_re[k] * ar[j] - R_im[k] * ai[j];
-          rIm += R_re[k] * ai[j] + R_im[k] * ar[j];
-          pRe += Pn_re[k] * ar[j] - Pn_im[k] * ai[j];
-          pIm += Pn_re[k] * ai[j] + Pn_im[k] * ar[j];
-        }
-        bSum += ar[i] * rRe + ai[i] * rIm;
-        mDen += ar[i] * pRe + ai[i] * pIm;
-      }
-      const bVal = Math.max(bSum / (M * M), 1e-15);
-      const mVal = 1.0 / Math.max(mDen / M, 1e-12);
-      bartlettRaw[idx] = bVal;
-      musicRaw[idx] = mVal;
-      if (bVal > maxBart) maxBart = bVal;
-      if (mVal > maxMusic) maxMusic = mVal;
+    let maxBart = 1e-15, maxMvdr = 1e-15;
+    for (let i = 0; i < nAng; i++) {
+      if (sp.cbfRaw[i] > maxBart) maxBart = sp.cbfRaw[i];
+      if (sp.mvdrRaw[i] > maxMvdr) maxMvdr = sp.mvdrRaw[i];
     }
 
     const bartlettDb = new Float64Array(nAng);
+    const mvdrDb = new Float64Array(nAng);
     const musicDb = new Float64Array(nAng);
     let musicMinDb = Infinity;
     let musicMaxDb = -Infinity;
     for (let i = 0; i < nAng; i++) {
-      bartlettDb[i] = Math.max(-35, 10 * Math.log10(bartlettRaw[i] / maxBart));
-      const absMusicDb = UI.clamp(10 * Math.log10(musicRaw[i]), 0, 40);
+      bartlettDb[i] = Math.max(-35, 10 * Math.log10(sp.cbfRaw[i] / maxBart));
+      mvdrDb[i] = Math.max(-35, 10 * Math.log10(sp.mvdrRaw[i] / maxMvdr));
+      const absMusicDb = UI.clamp(10 * Math.log10(sp.musicRaw[i]), 0, 40);
       musicDb[i] = absMusicDb;
       if (absMusicDb < musicMinDb) musicMinDb = absMusicDb;
       if (absMusicDb > musicMaxDb) musicMaxDb = absMusicDb;
@@ -3201,9 +4524,7 @@ body.is-embed {
           const glSin = sVal + (k * lambda) / spacingM;
           if (glSin >= -0.985 && glSin <= 0.985) {
             const glDeg = (Math.asin(glSin) * 180) / Math.PI;
-            if (glDeg >= ANGLE_MIN && glDeg <= ANGLE_MAX) {
-              gratingLobes.push(glDeg);
-            }
+            if (glDeg >= ANGLE_MIN && glDeg <= ANGLE_MAX) gratingLobes.push(glDeg);
           }
         }
       }
@@ -3211,8 +4532,8 @@ body.is-embed {
 
     const peakCap = (state.s2On ? 2 : 1) + gratingLobes.length;
     const bartPeaks = findPeaks(SCAN_DEGREES, bartlettDb, peakCap, 6, 12);
+    const mvdrPeaks = findPeaks(SCAN_DEGREES, mvdrDb, peakCap, 6, 14);
     const musicPeaks = findPeaks(SCAN_DEGREES, musicDb, Math.max(kEff, peakCap), 5, 18);
-
     const rayleighDeg = (0.89 * lambda / (M * spacingM)) * (180 / Math.PI);
 
     return {
@@ -3221,20 +4542,44 @@ body.is-embed {
       kEff: kEff,
       mdlK: mdlK,
       bartlettDb: bartlettDb,
+      mvdrDb: mvdrDb,
       musicDb: musicDb,
       musicSpanDb: musicMaxDb - musicMinDb,
       bartPeaks: bartPeaks,
+      mvdrPeaks: mvdrPeaks,
       musicPeaks: musicPeaks,
       rayleighDeg: rayleighDeg,
       f0: f0,
       spacingM: spacingM,
       lambda: lambda,
       dOverLambda: dOverLambda,
-      gratingLobes: gratingLobes
+      gratingLobes: gratingLobes,
+      isFoa: false
     };
   }
 
   function evaluateErrors(peaks, state) {
+    if (state.sourceMode === "real") {
+      if (!peaks.length) {
+        return { primary: NaN, resolved: false, summaryZh: "无显著峰", summaryEn: "No peak" };
+      }
+      if (peaks.length === 1) {
+        return {
+          primary: peaks[0].x,
+          resolved: true,
+          summaryZh: "主峰 " + UI.fmtSigned(peaks[0].x, 1) + "°",
+          summaryEn: "Peak " + UI.fmtSigned(peaks[0].x, 1) + "°"
+        };
+      }
+      return {
+        primary: peaks[0].x,
+        secondary: peaks[1].x,
+        resolved: true,
+        summaryZh: UI.fmtSigned(peaks[0].x, 1) + "° / " + UI.fmtSigned(peaks[1].x, 1) + "°",
+        summaryEn: UI.fmtSigned(peaks[0].x, 1) + "° / " + UI.fmtSigned(peaks[1].x, 1) + "°"
+      };
+    }
+
     const trueAngles = state.s2On ? [state.theta1, state.theta2] : [state.theta1];
     if (!peaks.length) {
       return { primary: NaN, secondary: NaN, resolved: false, summaryZh: "无显著峰", summaryEn: "No peak" };
@@ -3260,7 +4605,6 @@ body.is-embed {
         summaryEn: "1 peak: " + UI.fmtSigned(peaks[0].x, 1) + "° (merged)"
       };
     }
-    // Pair top-2 peaks to [theta1, theta2] with minimum total angular error
     const p0 = peaks[0].x;
     const p1 = peaks[1].x;
     const directCost = Math.abs(p0 - trueAngles[0]) + Math.abs(p1 - trueAngles[1]);
@@ -3282,10 +4626,10 @@ body.is-embed {
     };
   }
 
-  /* ---------- Synthesize playable audio tracks for the current DOA scene ---------- */
-  function buildSceneAudioTracks(state, positions, steerDeg) {
+  function buildIdealAudioTracks(state, positions, steerDeg) {
     const M = state.m;
-    const N = DRY_S1_AUDIO.length;
+    const probes = getIdealProbes();
+    const N = IDEAL_AUDIO_LEN;
     const az1 = (state.theta1 * Math.PI) / 180;
     const delays1 = DSP.planeWaveDelays(positions, az1, { refIndex: 0 });
     const az2 = (state.theta2 * Math.PI) / 180;
@@ -3293,18 +4637,18 @@ body.is-embed {
 
     const baseShift = 20;
     const channels = [];
-    const s1Rms = DSP.rms(DRY_S1_AUDIO);
+    const s1Rms = DSP.rms(probes.p1);
     const noiseStd = s1Rms * Math.pow(10, -state.snr / 20);
     const rng = DSP.mulberry32(7331);
 
     for (let m = 0; m < M; m++) {
-      const sig = DSP.fractionalDelay(DRY_S1_AUDIO, baseShift + delays1[m] * SR, 6);
+      const sig = DSP.fractionalDelay(probes.p1, baseShift + delays1[m] * SR, 6);
       if (state.s2On) {
         if (state.coherent) {
-          const refl = DSP.fractionalDelay(DRY_S1_AUDIO, baseShift + 0.0065 * SR + delays2[m] * SR, 6);
+          const refl = DSP.fractionalDelay(probes.p1, baseShift + 0.0065 * SR + delays2[m] * SR, 6);
           for (let i = 0; i < N; i++) sig[i] += 0.85 * refl[i];
         } else {
-          const s2 = DSP.fractionalDelay(DRY_S2_AUDIO, baseShift + delays2[m] * SR, 6);
+          const s2 = DSP.fractionalDelay(probes.p2, baseShift + delays2[m] * SR, 6);
           for (let i = 0; i < N; i++) sig[i] += 0.85 * s2[i];
         }
       }
@@ -3312,7 +4656,6 @@ body.is-embed {
       channels.push(sig);
     }
 
-    // Delay-and-sum steered toward estimated DOA
     const steerRad = (steerDeg * Math.PI) / 180;
     const steerDelays = DSP.planeWaveDelays(positions, steerRad, { refIndex: 0 });
     let maxDelay = -Infinity;
@@ -3324,17 +4667,12 @@ body.is-embed {
       for (let i = 0; i < N; i++) dsb[i] += aligned[i] / M;
     }
 
-    // Shared gain across all tracks so volume comparison stays honest
     let peak = 0;
     for (let i = 0; i < N; i++) {
-      const a0 = Math.abs(channels[0][i]);
-      const aE = Math.abs(channels[M - 1][i]);
-      const aD = Math.abs(dsb[i]);
-      if (a0 > peak) peak = a0;
-      if (aE > peak) peak = aE;
-      if (aD > peak) peak = aD;
+      const p = Math.max(Math.abs(channels[0][i]), Math.abs(channels[M - 1][i]), Math.abs(dsb[i]));
+      if (p > peak) peak = p;
     }
-    const g = peak > 1e-9 ? 0.82 / peak : 1.0;
+    const g = peak > 1e-9 ? 0.78 / peak : 1.0;
     const m1Out = new Float32Array(N);
     const mEndOut = new Float32Array(N);
     const dsbOut = new Float32Array(N);
@@ -3347,12 +4685,13 @@ body.is-embed {
     return [
       { id: "m1", channels: [m1Out], sampleRate: SR },
       { id: "dsb", channels: [dsbOut], sampleRate: SR },
+      { id: "mvdr", channels: [dsbOut], sampleRate: SR },
       { id: "stereo", channels: [m1Out, mEndOut], sampleRate: SR }
     ];
   }
 
-  /* ---------- Interactive 2D Top-Down Soundfield Canvas ---------- */
-  function drawSoundfield(canvas, state, result, dragState) {
+  /* ---------- Interactive 2D Soundfield Canvas ---------- */
+  function drawSoundfield(canvas, state, result, dragState, recMeta) {
     const info = UI.setupCanvas(canvas, 290);
     const ctx = info.ctx;
     const w = info.w;
@@ -3363,11 +4702,9 @@ body.is-embed {
     const cy = h - 42;
     const maxR = Math.min(w * 0.44, h - 68);
 
-    // Subtle paper fill
     ctx.fillStyle = C.white;
     ctx.fillRect(0, 0, w, h);
 
-    // Angular sector grid (-80..80)
     const rings = [0.35, 0.68, 1.0];
     ctx.strokeStyle = C.grid;
     ctx.lineWidth = 1;
@@ -3398,160 +4735,234 @@ body.is-embed {
       ctx.fillText((deg > 0 ? "+" : "") + deg + "°", cx + lblR * sx, cy + lblR * cyDir);
     }
 
-    // Coherent mirror reflector wall visual cue
-    if (state.s2On && state.coherent) {
-      const r2 = (state.theta2 * Math.PI) / 180;
-      const wx = cx + maxR * 0.94 * Math.sin(r2);
-      const wy = cy - maxR * 0.94 * Math.cos(r2);
-      const tx = Math.cos(r2) * 24;
-      const ty = Math.sin(r2) * 24;
-      ctx.save();
-      ctx.strokeStyle = C.amber;
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(wx - tx, wy - ty);
-      ctx.lineTo(wx + tx, wy + ty);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Estimated MUSIC DOA rays (teal dashed)
-    const mPeaks = result.sub.musicPeaks;
-    for (let i = 0; i < mPeaks.length; i++) {
-      const rad = (mPeaks[i].x * Math.PI) / 180;
-      ctx.save();
-      ctx.strokeStyle = C.green;
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + maxR * 0.98 * Math.sin(rad), cy - maxR * 0.98 * Math.cos(rad));
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Source rays & draggable tokens
     const handles = [];
-    const srcList = [
-      { id: "s1", deg: state.theta1, color: C.blue, tag: "S1", rFrac: 0.78 }
-    ];
-    if (state.s2On) {
-      srcList.push({
-        id: "s2",
-        deg: state.theta2,
-        color: state.coherent ? C.amber : C.red,
-        tag: state.coherent ? UI.pick("反射", "Refl") : "S2",
-        rFrac: 0.78
-      });
-    }
 
-    for (let i = 0; i < srcList.length; i++) {
-      const s = srcList[i];
-      const rad = (s.deg * Math.PI) / 180;
-      const sx = cx + maxR * s.rFrac * Math.sin(rad);
-      const sy = cy - maxR * s.rFrac * Math.cos(rad);
-      handles.push({ id: s.id, x: sx, y: sy, r: 16 });
+    if (state.sourceMode === "real") {
+      // Real recording radar: show SRP-PHAT, MVDR, and MUSIC estimated arrival rays
+      const rayGroups = [
+        { peaks: result.gcc.peaks, color: C.blue, dash: [], tag: "SRP", rFrac: 0.90 },
+        { peaks: result.sub.mvdrPeaks, color: C.red, dash: [6, 3], tag: "MVDR", rFrac: 0.78 },
+        { peaks: result.sub.musicPeaks, color: C.green, dash: [3, 3], tag: "MUSIC", rFrac: 0.66 }
+      ];
+      for (let g = 0; g < rayGroups.length; g++) {
+        const grp = rayGroups[g];
+        for (let i = 0; i < grp.peaks.length; i++) {
+          const deg = grp.peaks[i].x;
+          const rad = (deg * Math.PI) / 180;
+          const ex = cx + maxR * grp.rFrac * Math.sin(rad);
+          const ey = cy - maxR * grp.rFrac * Math.cos(rad);
+          ctx.save();
+          ctx.strokeStyle = grp.color;
+          ctx.lineWidth = i === 0 ? 2.2 : 1.5;
+          if (grp.dash.length) ctx.setLineDash(grp.dash);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(ex, ey, i === 0 ? 5.5 : 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = grp.color;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = C.white;
+          ctx.stroke();
 
-      // Propagating wavefront arcs
-      ctx.save();
-      ctx.strokeStyle = s.color;
-      ctx.globalAlpha = 0.28;
-      ctx.lineWidth = 1.4;
-      const toArr = Math.atan2(cy - sy, cx - sx);
-      for (let k = 1; k <= 3; k++) {
-        ctx.beginPath();
-        ctx.arc(sx, sy, 14 + k * 14, toArr - 0.55, toArr + 0.55);
-        ctx.stroke();
+          if (i === 0) {
+            const pillTxt = grp.tag + " " + UI.fmtSigned(deg, 1) + "°";
+            ctx.font = "700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+            const tw = ctx.measureText(pillTxt).width + 8;
+            const px = UI.clamp(ex - tw / 2, 4, w - tw - 4);
+            const py = UI.clamp(ey - 18, 4, cy - 22);
+            ctx.fillStyle = "rgba(255,255,255,0.94)";
+            ctx.strokeStyle = grp.color;
+            ctx.lineWidth = 1;
+            ctx.fillRect(px, py, tw, 15);
+            ctx.strokeRect(px, py, tw, 15);
+            ctx.fillStyle = grp.color;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pillTxt, px + tw / 2, py + 7.5);
+          }
+          ctx.restore();
+        }
       }
-      ctx.restore();
+    } else {
+      // Ideal physical geometry mode with draggable S1/S2 tokens
+      if (state.s2On && state.coherent) {
+        const r2 = (state.theta2 * Math.PI) / 180;
+        const wx = cx + maxR * 0.94 * Math.sin(r2);
+        const wy = cy - maxR * 0.94 * Math.cos(r2);
+        const tx = Math.cos(r2) * 24;
+        const ty = Math.sin(r2) * 24;
+        ctx.save();
+        ctx.strokeStyle = C.amber;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(wx - tx, wy - ty);
+        ctx.lineTo(wx + tx, wy + ty);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Solid ray from source to array center
-      ctx.save();
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 2;
-      if (s.id === "s2" && state.coherent) ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(cx, cy);
-      ctx.stroke();
-      ctx.restore();
+      const mPeaks = result.sub.musicPeaks;
+      for (let i = 0; i < mPeaks.length; i++) {
+        const rad = (mPeaks[i].x * Math.PI) / 180;
+        ctx.save();
+        ctx.strokeStyle = C.green;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + maxR * 0.98 * Math.sin(rad), cy - maxR * 0.98 * Math.cos(rad));
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Token circle
-      const isHot = dragState.active === s.id;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(sx, sy, isHot ? 14.5 : 12.5, 0, Math.PI * 2);
-      ctx.fillStyle = s.color;
-      ctx.fill();
-      ctx.lineWidth = isHot ? 3 : 2;
-      ctx.strokeStyle = C.white;
-      ctx.stroke();
+      const srcList = [{ id: "s1", deg: state.theta1, color: C.blue, tag: "S1", rFrac: 0.78 }];
+      if (state.s2On) {
+        srcList.push({
+          id: "s2",
+          deg: state.theta2,
+          color: state.coherent ? C.amber : C.red,
+          tag: state.coherent ? UI.pick("反射", "Refl") : "S2",
+          rFrac: 0.78
+        });
+      }
 
-      ctx.fillStyle = C.white;
-      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(s.tag, sx, sy + 0.5);
+      for (let i = 0; i < srcList.length; i++) {
+        const s = srcList[i];
+        const rad = (s.deg * Math.PI) / 180;
+        const sx = cx + maxR * s.rFrac * Math.sin(rad);
+        const sy = cy - maxR * s.rFrac * Math.cos(rad);
+        handles.push({ id: s.id, x: sx, y: sy, r: 16 });
 
-      // Angle readout pill next to handle
-      const pillTxt = UI.fmtSigned(s.deg, 1) + "°";
-      ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-      const tw = ctx.measureText(pillTxt).width + 8;
-      const py = sy - 22;
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 1;
-      ctx.fillRect(sx - tw / 2, py - 8, tw, 15);
-      ctx.strokeRect(sx - tw / 2, py - 8, tw, 15);
-      ctx.fillStyle = s.color;
-      ctx.fillText(pillTxt, sx, py);
-      ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.4;
+        const toArr = Math.atan2(cy - sy, cx - sx);
+        for (let k = 1; k <= 3; k++) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 14 + k * 14, toArr - 0.55, toArr + 0.55);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2;
+        if (s.id === "s2" && state.coherent) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.restore();
+
+        const isHot = dragState.active === s.id;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, isHot ? 14.5 : 12.5, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.lineWidth = isHot ? 3 : 2;
+        ctx.strokeStyle = C.white;
+        ctx.stroke();
+
+        ctx.fillStyle = C.white;
+        ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(s.tag, sx, sy + 0.5);
+
+        const pillTxt = UI.fmtSigned(s.deg, 1) + "°";
+        ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const tw = ctx.measureText(pillTxt).width + 8;
+        const py = sy - 22;
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1;
+        ctx.fillRect(sx - tw / 2, py - 8, tw, 15);
+        ctx.strokeRect(sx - tw / 2, py - 8, tw, 15);
+        ctx.fillStyle = s.color;
+        ctx.fillText(pillTxt, sx, py);
+        ctx.restore();
+      }
     }
 
-    // ULA bar & microphones at y = cy
-    const M = state.m;
-    const barHalf = Math.min(w * 0.28, Math.max(44, (M - 1) * 18));
-    ctx.strokeStyle = C.graphite;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(cx - barHalf - 10, cy);
-    ctx.lineTo(cx + barHalf + 10, cy);
-    ctx.stroke();
-
-    for (let m = 0; m < M; m++) {
-      const frac = M === 1 ? 0 : (m / (M - 1)) * 2 - 1;
-      const mx = cx + frac * barHalf;
+    // Microphone array schematic at bottom
+    const M = result.positions.length;
+    const isFoa = Boolean(result.sub.isFoa);
+    if (isFoa) {
       ctx.beginPath();
-      ctx.arc(mx, cy, 5.2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
       ctx.fillStyle = C.graphite;
       ctx.fill();
-      ctx.lineWidth = 1.5;
       ctx.strokeStyle = C.white;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
-      if (m === 0 || m === M - 1 || M <= 5) {
-        ctx.fillStyle = C.muted;
-        ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
-        ctx.fillText("M" + (m + 1), mx, cy + 8);
+      ctx.fillStyle = C.white;
+      ctx.font = "700 8px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("FOA", cx, cy + 0.5);
+    } else {
+      const barHalf = Math.min(w * 0.28, Math.max(44, (M - 1) * 18));
+      ctx.strokeStyle = C.graphite;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - barHalf - 10, cy);
+      ctx.lineTo(cx + barHalf + 10, cy);
+      ctx.stroke();
+
+      for (let m = 0; m < M; m++) {
+        const frac = M === 1 ? 0 : (m / (M - 1)) * 2 - 1;
+        const mx = cx + frac * barHalf;
+        ctx.beginPath();
+        ctx.arc(mx, cy, 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = C.graphite;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = C.white;
+        ctx.stroke();
+        if (m === 0 || m === M - 1 || M <= 5) {
+          ctx.fillStyle = C.muted;
+          ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText("M" + (m + 1), mx, cy + 8);
+        }
       }
     }
 
-    // Bottom geometry caption inside canvas
     ctx.fillStyle = C.muted;
     ctx.font = "11px system-ui, -apple-system, 'PingFang SC', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     const dCmVal = Number.isFinite(state.dCm) ? state.dCm : (SPACING_M * 100);
     const aperCm = UI.fmt((M - 1) * dCmVal, 1);
-    ctx.fillText(
-      UI.pick(
-        "均匀线阵 M=" + M + "（间距 " + UI.fmt(dCmVal, 1) + " cm，总孔径 " + aperCm + " cm）· 可直接拖拽圆点改变来波方位",
-        "ULA M=" + M + " (" + UI.fmt(dCmVal, 1) + " cm spacing, aperture " + aperCm + " cm) · Drag source dots directly"
-      ),
-      cx,
-      h - 4
-    );
+    if (state.sourceMode === "real") {
+      const titleTxt = recMeta ? UI.pick(recMeta.labelZh, recMeta.labelEn) : "";
+      ctx.fillText(
+        isFoa
+          ? UI.pick("真实 FOA 4 通道声场 · " + titleTxt, "Real 4-Ch FOA Soundfield · " + titleTxt)
+          : UI.pick(
+              "真实 " + M + " 麦实录（d=" + UI.fmt(dCmVal, 1) + " cm，孔径 " + aperCm + " cm）· 蓝=SRP-PHAT / 红=MVDR / 绿=MUSIC",
+              "Real " + M + "-Mic Recording (d=" + UI.fmt(dCmVal, 1) + " cm, aperture " + aperCm + " cm) · Blue=SRP / Red=MVDR / Green=MUSIC"
+            ),
+        cx,
+        h - 4
+      );
+    } else {
+      ctx.fillText(
+        UI.pick(
+          "理想几何对照 M=" + M + "（间距 " + UI.fmt(dCmVal, 1) + " cm，总孔径 " + aperCm + " cm）· 可拖拽圆点改变来波方位",
+          "Ideal Geometry M=" + M + " (" + UI.fmt(dCmVal, 1) + " cm spacing, aperture " + aperCm + " cm) · Drag source dots"
+        ),
+        cx,
+        h - 4
+      );
+    }
 
     dragState.cx = cx;
     dragState.cy = cy;
@@ -3579,31 +4990,45 @@ body.is-embed {
       xFormat: function (v) { return (v > 0 ? "+" : "") + v + "°"; }
     });
 
-    // Ground truth vertical dashed lines (labels placed cleanly in top margin above plot box)
-    const markers = [
-      {
-        angle: state.theta1,
-        color: C.blue,
-        label: "θ₁=" + UI.fmtSigned(state.theta1, 0) + "°"
-      }
-    ];
-    if (state.s2On) {
-      markers.push({
-        angle: state.theta2,
-        color: state.coherent ? C.amber : C.red,
-        label: (state.coherent ? "R=" : "θ₂=") + UI.fmtSigned(state.theta2, 0) + "°"
-      });
-    }
-    for (let i = 0; i < markers.length; i++) {
-      UI.drawVerticalMarker(ctx, box, markers[i].angle, {
+    // Optional secondary comparison series (e.g. MVDR over Bartlett, or outer-pair GCC over SRP-PHAT)
+    if (opts.secondaryYs) {
+      UI.drawLineSeries(ctx, box, xs, opts.secondaryYs, {
         xMin: ANGLE_MIN,
         xMax: ANGLE_MAX,
-        color: markers[i].color,
-        dash: [4, 3]
+        yMin: opts.yMin,
+        yMax: opts.yMax,
+        color: opts.secondaryColor || C.red,
+        lineWidth: 1.9,
+        dash: opts.secondaryDash || null,
+        fillAlpha: 0
       });
     }
 
-    // Highlight spatial-aliasing grating lobes (when passed by narrowband Bartlett/MUSIC)
+    // Ground truth vertical dashed lines (only in ideal geometry mode)
+    const markers = [];
+    if (state.sourceMode === "ideal") {
+      markers.push({
+        angle: state.theta1,
+        color: C.blue,
+        label: "θ₁=" + UI.fmtSigned(state.theta1, 0) + "°"
+      });
+      if (state.s2On) {
+        markers.push({
+          angle: state.theta2,
+          color: state.coherent ? C.amber : C.red,
+          label: (state.coherent ? "R=" : "θ₂=") + UI.fmtSigned(state.theta2, 0) + "°"
+        });
+      }
+      for (let i = 0; i < markers.length; i++) {
+        UI.drawVerticalMarker(ctx, box, markers[i].angle, {
+          xMin: ANGLE_MIN,
+          xMax: ANGLE_MAX,
+          color: markers[i].color,
+          dash: [4, 3]
+        });
+      }
+    }
+
     if (opts.gratingLobes && opts.gratingLobes.length) {
       for (let g = 0; g < opts.gratingLobes.length; g++) {
         UI.drawVerticalMarker(ctx, box, opts.gratingLobes[g], {
@@ -3628,7 +5053,6 @@ body.is-embed {
       fillAlpha: 0.11
     });
 
-    // Highlight detected peaks as circles
     for (let i = 0; i < peaks.length; i++) {
       const px = UI.mapX(peaks[i].x, ANGLE_MIN, ANGLE_MAX, box);
       const py = UI.mapY(UI.clamp(peaks[i].y, opts.yMin, opts.yMax), opts.yMin, opts.yMax, box);
@@ -3643,70 +5067,104 @@ body.is-embed {
       ctx.restore();
     }
 
-    // Draw ground-truth angle pills in top headroom (y = 5..21) so they never overlap peaks or curves
-    ctx.save();
-    ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-    const pillH = 16;
-    const pillY = 5;
-    const placed = [];
-    for (let i = 0; i < markers.length; i++) {
-      const m = markers[i];
-      if (m.angle < ANGLE_MIN || m.angle > ANGLE_MAX) continue;
-      const anchorX = UI.mapX(m.angle, ANGLE_MIN, ANGLE_MAX, box);
-      const w = ctx.measureText(m.label).width + 10;
-      const x = UI.clamp(anchorX - w / 2, box.x, box.x + box.w - w);
-      placed.push({ anchorX: anchorX, x: x, w: w, color: m.color, label: m.label });
-    }
-    if (placed.length === 2) {
-      placed.sort(function (a, b) { return a.anchorX - b.anchorX; });
-      const gap = 6;
-      const overlap = (placed[0].x + placed[0].w + gap) - placed[1].x;
-      if (overlap > 0) {
-        const mid = (placed[0].anchorX + placed[1].anchorX) * 0.5;
-        let x0 = mid - gap * 0.5 - placed[0].w;
-        let x1 = mid + gap * 0.5;
-        if (x0 < box.x) {
-          x0 = box.x;
-          x1 = x0 + placed[0].w + gap;
-        }
-        if (x1 + placed[1].w > box.x + box.w) {
-          x1 = box.x + box.w - placed[1].w;
-          x0 = Math.max(box.x, x1 - gap - placed[0].w);
-        }
-        placed[0].x = x0;
-        placed[1].x = x1;
-      }
-    }
-    for (let i = 0; i < placed.length; i++) {
-      const p = placed[i];
-      const cxPill = p.x + p.w * 0.5;
-      // Short leader stem from pill bottom to top edge of plot frame
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = 1.2;
+    // Top-right mini legend when plotting two curves
+    if (opts.legendPrimary && opts.legendSecondary) {
+      ctx.save();
+      ctx.font = "650 10px system-ui, -apple-system, 'PingFang SC', sans-serif";
+      const t1 = opts.legendPrimary;
+      const t2 = opts.legendSecondary;
+      const w1 = ctx.measureText(t1).width;
+      const w2 = ctx.measureText(t2).width;
+      const totalW = 16 + w1 + 14 + 16 + w2 + 8;
+      let lx = Math.max(box.x, box.x + box.w - totalW);
+      const ly = 13;
+      ctx.strokeStyle = opts.color;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(cxPill, pillY + pillH);
-      ctx.lineTo(p.anchorX, box.y);
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + 12, ly);
       ctx.stroke();
-
-      ctx.fillStyle = "rgba(255,255,255,0.96)";
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = 1;
-      ctx.fillRect(p.x, pillY, p.w, pillH);
-      ctx.strokeRect(p.x, pillY, p.w, pillH);
-      ctx.fillStyle = p.color;
-      ctx.textAlign = "center";
+      ctx.fillStyle = C.ink;
+      ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText(p.label, cxPill, pillY + pillH * 0.5 + 0.5);
+      ctx.fillText(t1, lx + 15, ly);
+      lx += 16 + w1 + 12;
+
+      ctx.strokeStyle = opts.secondaryColor || C.red;
+      ctx.lineWidth = 1.9;
+      if (opts.secondaryDash) ctx.setLineDash(opts.secondaryDash);
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + 12, ly);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = C.ink;
+      ctx.fillText(t2, lx + 15, ly);
+      ctx.restore();
     }
-    ctx.restore();
+
+    // Draw ground-truth angle pills in top headroom (ideal mode)
+    if (markers.length) {
+      ctx.save();
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const pillH = 16;
+      const pillY = 5;
+      const placed = [];
+      for (let i = 0; i < markers.length; i++) {
+        const m = markers[i];
+        if (m.angle < ANGLE_MIN || m.angle > ANGLE_MAX) continue;
+        const anchorX = UI.mapX(m.angle, ANGLE_MIN, ANGLE_MAX, box);
+        const wPill = ctx.measureText(m.label).width + 10;
+        const x = UI.clamp(anchorX - wPill / 2, box.x, box.x + box.w - wPill);
+        placed.push({ anchorX: anchorX, x: x, w: wPill, color: m.color, label: m.label });
+      }
+      if (placed.length === 2) {
+        placed.sort(function (a, b) { return a.anchorX - b.anchorX; });
+        const gap = 6;
+        const overlap = (placed[0].x + placed[0].w + gap) - placed[1].x;
+        if (overlap > 0) {
+          const mid = (placed[0].anchorX + placed[1].anchorX) * 0.5;
+          let x0 = mid - gap * 0.5 - placed[0].w;
+          let x1 = mid + gap * 0.5;
+          if (x0 < box.x) { x0 = box.x; x1 = x0 + placed[0].w + gap; }
+          if (x1 + placed[1].w > box.x + box.w) {
+            x1 = box.x + box.w - placed[1].w;
+            x0 = Math.max(box.x, x1 - gap - placed[0].w);
+          }
+          placed[0].x = x0;
+          placed[1].x = x1;
+        }
+      }
+      for (let i = 0; i < placed.length; i++) {
+        const p = placed[i];
+        const cxPill = p.x + p.w * 0.5;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cxPill, pillY + pillH);
+        ctx.lineTo(p.anchorX, box.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255,255,255,0.96)";
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1;
+        ctx.fillRect(p.x, pillY, p.w, pillH);
+        ctx.strokeRect(p.x, pillY, p.w, pillH);
+        ctx.fillStyle = p.color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.label, cxPill, pillY + pillH * 0.5 + 0.5);
+      }
+      ctx.restore();
+    }
   }
 
-  function drawEigenPlot(canvas, state, sub) {
+  function drawEigenPlot(canvas, sub) {
     const info = UI.setupCanvas(canvas, 232);
     const ctx = info.ctx;
     const C = UI.COLORS;
-    const M = state.m;
     const vals = sub.eigenvalues;
+    const M = vals.length;
     const valsDb = [];
     let maxDb = -40;
     let minDb = 0;
@@ -3738,7 +5196,6 @@ body.is-embed {
       yLabel: "dB"
     });
 
-    // Noise floor horizontal dashed line
     const ny = UI.mapY(UI.clamp(noiseDb, yMin, yMax), yMin, yMax, box);
     ctx.save();
     ctx.strokeStyle = C.red;
@@ -3750,29 +5207,26 @@ body.is-embed {
     ctx.stroke();
     ctx.restore();
 
-    // Eigenvalue bars & collision-free top value labels (avoiding noise-floor red line)
     const slotW = box.w / M;
     const barW = Math.min(36, slotW * 0.58);
     const SUB_DIGITS = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
     ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
     for (let i = 0; i < M; i++) {
-      const cx = box.x + (i + 0.5) * slotW;
+      const cxBar = box.x + (i + 0.5) * slotW;
       const topY = UI.mapY(UI.clamp(valsDb[i], yMin, yMax), yMin, yMax, box);
       const barH = box.y + box.h - topY;
       const isSig = i < sub.kEff;
       ctx.fillStyle = isSig ? C.blue : "#9B968C";
-      ctx.fillRect(cx - barW / 2, topY, barW, barH);
+      ctx.fillRect(cxBar - barW / 2, topY, barW, barH);
 
       const valTxt = UI.fmt(valsDb[i], 1);
       const valW = ctx.measureText(valTxt).width;
       let valY = Math.max(box.y + 12, topY - 3);
       let insideBar = false;
-
       if (Math.abs(topY - ny) < 14) {
         const raisedY = Math.min(topY - 3, ny - 6);
-        if (raisedY >= box.y + 12) {
-          valY = raisedY;
-        } else if (barH >= 18 && barW >= valW + 4) {
+        if (raisedY >= box.y + 12) valY = raisedY;
+        else if (barH >= 18 && barW >= valW + 4) {
           insideBar = true;
           valY = Math.min(box.y + box.h - 4, topY + 13);
         }
@@ -3782,24 +5236,23 @@ body.is-embed {
       if (insideBar) {
         ctx.fillStyle = "#FFFFFF";
         ctx.textBaseline = "bottom";
-        ctx.fillText(valTxt, cx, valY);
+        ctx.fillText(valTxt, cxBar, valY);
       } else {
         if (Math.abs(topY - ny) < 14) {
           ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-          ctx.fillRect(cx - valW / 2 - 2, valY - 11, valW + 4, 12);
+          ctx.fillRect(cxBar - valW / 2 - 2, valY - 11, valW + 4, 12);
         }
         ctx.fillStyle = C.ink;
         ctx.textBaseline = "bottom";
-        ctx.fillText(valTxt, cx, valY);
+        ctx.fillText(valTxt, cxBar, valY);
       }
 
       const idxStr = String(i + 1).replace(/\d/g, function (d) { return SUB_DIGITS[Number(d)]; });
       ctx.fillStyle = isSig ? C.blueDeep : C.muted;
       ctx.textBaseline = "top";
-      ctx.fillText("λ" + idxStr, cx, box.y + box.h + 5);
+      ctx.fillText("λ" + idxStr, cxBar, box.y + box.h + 5);
     }
 
-    // Subspace split boundary line between kEff and kEff + 1
     if (sub.kEff > 0 && sub.kEff < M) {
       const splitX = box.x + sub.kEff * slotW;
       ctx.save();
@@ -3813,58 +5266,68 @@ body.is-embed {
       ctx.restore();
     }
 
-    // Noise floor badge anchored in the fixed top-right headroom strip above the plot box (zero bar/label overlap)
     ctx.save();
     ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    const noisePrefix = "σ";
-    const noiseSub = "v";
-    const noiseTail = "² = " + UI.fmt(noiseDb, 1) + " dB";
-    const wPre = ctx.measureText(noisePrefix).width;
-    ctx.font = "700 7.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-    const wSub = ctx.measureText(noiseSub).width;
-    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    const wTail = ctx.measureText(noiseTail).width;
-
-    const swatchW = 14;
-    const pillW = swatchW + 6 + wPre + wSub + wTail + 12;
+    const noiseLabel = UI.pick("基底 λₘ = ", "Floor λₘ = ") + UI.fmt(noiseDb, 1) + " dB";
+    const pillW = ctx.measureText(noiseLabel).width + 26;
     const pillH = 18;
     const pillX = Math.max(box.x, box.x + box.w - pillW);
     const pillY = 6;
-
     ctx.fillStyle = "rgba(253, 242, 238, 0.96)";
     ctx.strokeStyle = C.red;
     ctx.lineWidth = 1;
     ctx.fillRect(pillX, pillY, pillW, pillH);
     ctx.strokeRect(pillX, pillY, pillW, pillH);
 
-    // Dashed red swatch inside pill
     const cyPill = pillY + pillH * 0.5;
     ctx.strokeStyle = C.red;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 2]);
     ctx.beginPath();
     ctx.moveTo(pillX + 5, cyPill);
-    ctx.lineTo(pillX + 5 + swatchW, cyPill);
+    ctx.lineTo(pillX + 17, cyPill);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    let tx = pillX + 5 + swatchW + 5;
     ctx.fillStyle = C.red;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(noisePrefix, tx, cyPill + 0.5);
-    tx += wPre;
-    ctx.font = "700 7.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(noiseSub, tx, cyPill + 3.2);
-    tx += wSub;
-    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(noiseTail, tx, cyPill + 0.5);
+    ctx.fillText(noiseLabel, pillX + 21, cyPill + 0.5);
     ctx.restore();
   }
 
   /* ---------- Physical Diagnosis Message ---------- */
-  function buildDiagnosis(state, result) {
+  function buildDiagnosis(state, result, recMeta) {
+    if (state.sourceMode === "real") {
+      const srpP = result.gcc.peaks.length ? UI.fmtSigned(result.gcc.peaks[0].x, 1) + "°" : "—";
+      const mvdrP = result.sub.mvdrPeaks.length ? UI.fmtSigned(result.sub.mvdrPeaks[0].x, 1) + "°" : "—";
+      const musP = result.sub.musicPeaks.length ? UI.fmtSigned(result.sub.musicPeaks[0].x, 1) + "°" : "—";
+      const eigGap = result.sub.eigenvalues.length > 1
+        ? 10 * Math.log10(Math.max(result.sub.eigenvalues[0], 1e-12) / Math.max(result.sub.eigenvalues[result.sub.eigenvalues.length - 1], 1e-12))
+        : 0;
+      const isNoiseClip = recMeta && /demand/i.test(recMeta.id + " " + recMeta.dataset);
+      if (isNoiseClip) {
+        return {
+          tone: "is-warn",
+          zh: "真实扩散噪声实录（" + (recMeta ? recMeta.dataset : "DEMAND") + "）：无单一主导点声源，特征值跨度 λ₁/λₘ = " + UI.fmt(eigGap, 1) + " dB，空间谱趋于平缓且多算法峰位易受局部环境反射摆动，适合用于观察真实背景场特征。",
+          en: "Real diffuse noise recording (" + (recMeta ? recMeta.dataset : "DEMAND") + "): without a dominant point source, eigenvalue spread is λ₁/λₘ = " + UI.fmt(eigGap, 1) + " dB and spatial spectra broaden naturally."
+        };
+      }
+      if (result.sub.isFoa) {
+        return {
+          tone: "is-ok",
+          zh: "真实 FOA 四通道立体声场（" + (recMeta ? recMeta.dataset : "STARSS23") + "）：球谐宽带声强主峰 " + srpP + "，MVDR 峰 " + mvdrP + "，MUSIC 峰 " + musP + "（MDL 估计 K̂_MDL=" + result.sub.mdlK + "，λ₁/λₘ=" + UI.fmt(eigGap, 1) + " dB）。可在下方直接试听全向 W 与定向波束增强差异。",
+          en: "Real 4-Ch FOA soundfield (" + (recMeta ? recMeta.dataset : "STARSS23") + "): broadband intensity peak " + srpP + ", MVDR " + mvdrP + ", MUSIC " + musP + " (MDL K̂_MDL=" + result.sub.mdlK + ", λ₁/λₘ=" + UI.fmt(eigGap, 1) + " dB). Compare omnidirectional W vs. steered beamforming below."
+        };
+      }
+      return {
+        tone: "is-ok",
+        zh: "真实 4 通道物理录音实测（" + (recMeta ? recMeta.dataset : "") + "）：" + result.gcc.numPairs + " 对麦汇总 SRP-PHAT 主峰 " + srpP + "，STFT 子带 MVDR 主峰 " + mvdrP + "，MUSIC 主峰 " + musP + "（有效活跃帧 " + result.sub.activeFrameCount + "，λ₁/λₘ = " + UI.fmt(eigGap, 1) + " dB，MDL 建议 K̂_MDL = " + result.sub.mdlK + "）。拖动时间窗滑块可观察真实语音停顿与声源切换。",
+        en: "Real 4-channel physical recording (" + (recMeta ? recMeta.dataset : "") + "): " + result.gcc.numPairs + "-pair SRP-PHAT peak " + srpP + ", STFT MVDR " + mvdrP + ", MUSIC " + musP + " (" + result.sub.activeFrameCount + " active frames, λ₁/λₘ = " + UI.fmt(eigGap, 1) + " dB, MDL K̂_MDL = " + result.sub.mdlK + "). Drag the time-window slider to scan across utterances."
+      };
+    }
+
+    // Ideal physical geometry comparison mode diagnosis
     const kTrue = state.s2On ? 2 : 1;
     const sep = Math.abs(state.theta1 - state.theta2);
     const ray = result.sub.rayleighDeg;
@@ -3873,56 +5336,35 @@ body.is-embed {
       const glStr = result.sub.gratingLobes.map(function (a) { return UI.fmtSigned(a, 1) + "°"; }).join("、");
       return {
         tone: "is-b",
-        zh: "空间混叠栅瓣警报（d/λ = " + UI.fmt(result.sub.dOverLambda, 2) + " > 0.5，d = " + UI.fmt(state.dCm, 1) + " cm，f₀ = " + (state.f0 / 1000).toFixed(1) + " kHz）：超过半波长空间采样定理后，真实方向与假方向（" + glStr + "）的窄带导向矢量相位完全重合。不仅传统 Bartlett，连超分辨 MUSIC 也会同步长出等高幽灵假峰；只有跨多频点叠加的宽带 GCC-PHAT 能避开单频栅瓣。",
-        en: "Spatial aliasing alert (d/λ = " + UI.fmt(result.sub.dOverLambda, 2) + " > 0.5, d = " + UI.fmt(state.dCm, 1) + " cm, f₀ = " + (state.f0 / 1000).toFixed(1) + " kHz): beyond the half-wavelength spatial Nyquist limit, steering vectors repeat identically at " + glStr + ". Both Bartlett AND super-resolution MUSIC sprout equal-height ghost peaks, whereas broadband GCC-PHAT avoids single-frequency aliasing."
-      };
-    }
-    if (state.kHat >= state.m) {
-      return {
-        tone: "is-b",
-        zh: "当前设定源数 K̂=" + state.kHat + " 已达到或超过阵元数 M=" + state.m + "，噪声子空间维度 M−K̂≤0，MUSIC 无法构造正交投影；程序已自动封顶为 K_eff=" + result.sub.kEff + "。",
-        en: "Selected K̂=" + state.kHat + " meets or exceeds M=" + state.m + ", leaving zero noise subspace; MUSIC is clamped to K_eff=" + result.sub.kEff + "."
+        zh: "【理论几何对照】空间混叠栅瓣警报（d/λ = " + UI.fmt(result.sub.dOverLambda, 2) + " > 0.5，d = " + UI.fmt(state.dCm, 1) + " cm，f₀ = " + (state.f0 / 1000).toFixed(1) + " kHz）：超过半波长空间采样定理后，真实方向与假方向（" + glStr + "）的窄带导向矢量相位重合，CBF/MVDR/MUSIC 均同步出现幽灵假峰；宽带 GCC-PHAT 可避开单频栅瓣。",
+        en: "[Ideal Geometry] Spatial aliasing alert (d/λ = " + UI.fmt(result.sub.dOverLambda, 2) + " > 0.5): beyond λ/2 spacing, steering vectors repeat at " + glStr + ", causing ghost peaks in CBF, MVDR, and MUSIC while broadband GCC-PHAT avoids single-frequency aliasing."
       };
     }
     if (state.s2On && state.coherent) {
       return {
         tone: "is-warn",
-        zh: "相干反射触发秩塌陷：声源 2 是声源 1 的相干镜面反射，两列导向矢量线性合并为单个方向向量，协方差矩阵信号秩从 2 塌缩为 1（见特征值柱状图：仅 λ₁ 显著高于噪声底 σ_v²，MDL 估计 K̂_MDL=" + result.sub.mdlK + "）。经典窄带 MUSIC 的子空间正交假设失效，空间谱发生严重偏移或坍塌；工程中需配合前后向空间平滑（FBSS）或宽带聚焦。",
-        en: "Coherent reflection triggers rank collapse: source 2 is phase-locked to source 1, collapsing the signal subspace rank from 2 to 1 (only λ₁ rises above σ_v²; MDL estimates K̂_MDL=" + result.sub.mdlK + "). Classic narrowband MUSIC loses orthogonality and collapses; forward-backward spatial smoothing (FBSS) is required."
+        zh: "【理论几何对照】相干反射触发秩塌陷：声源 2 与声源 1 锁相相干，协方差矩阵信号秩从 2 塌缩为 1（仅 λ₁ 高于基底，MDL 估计 K̂_MDL=" + result.sub.mdlK + "），经典窄带 MUSIC 伪谱严重偏移或坍缩；工程中需配合前后向空间平滑（FBSS）或宽带聚焦。",
+        en: "[Ideal Geometry] Coherent reflection rank collapse: source 2 is phase-locked to source 1, collapsing signal rank from 2 to 1 (MDL K̂_MDL=" + result.sub.mdlK + ") and breaking classic MUSIC orthogonality."
       };
     }
     if (state.s2On && state.kHat < kTrue) {
       return {
         tone: "is-b",
-        zh: "源数低估（真实 K=2，设定 K̂=" + state.kHat + "）：第 2 个声源对应的强特征向量被错误划入噪声子空间 U_n，导致 MUSIC 伪谱分母在真实方向不再趋近于零，至少一个声源的尖峰被压扁或完全丢失。请对比右侧特征值谱（明显有 2 根柱子高出 σ_v²，MDL 建议 K̂_MDL=" + result.sub.mdlK + "）。",
-        en: "Source count underestimated (true K=2, set K̂=" + state.kHat + "): the second source eigenvector leaks into the noise subspace U_n, flattening or erasing true MUSIC peaks. Compare with the eigenvalue chart (two bars clearly exceed σ_v²; MDL suggests K̂_MDL=" + result.sub.mdlK + ")."
-      };
-    }
-    if (state.kHat > kTrue) {
-      return {
-        tone: "is-warn",
-        zh: "源数过估（真实 K=" + kTrue + "，设定 K̂=" + state.kHat + "）：噪声子空间被压缩，部分噪声特征向量进入信号子空间，MUSIC 容易在无声源方位产生额外伪峰；实际系统应参考特征值拐点或 MDL 准则（当前 K̂_MDL=" + result.sub.mdlK + "）。",
-        en: "Source count overestimated (true K=" + kTrue + ", set K̂=" + state.kHat + "): noise eigenvectors enter the signal subspace and can trigger spurious peaks. Use the eigenvalue knee or MDL (currently K̂_MDL=" + result.sub.mdlK + ")."
+        zh: "【理论几何对照】源数低估（真实 K=2，设定 K̂=" + state.kHat + "）：第 2 个声源的特征向量漏入噪声子空间 U_n，MUSIC 伪谱峰值被压扁或丢失（MDL 建议 K̂_MDL=" + result.sub.mdlK + "）。",
+        en: "[Ideal Geometry] Underestimated source count (true K=2, set K̂=" + state.kHat + "): second source leaks into noise subspace U_n, flattening MUSIC peaks (MDL suggests K̂_MDL=" + result.sub.mdlK + ")."
       };
     }
     if (state.s2On && sep < ray * 1.05) {
       return {
         tone: "is-ok",
-        zh: "超分辨演示：两声源夹角 Δθ=" + UI.fmt(sep, 1) + "°，小于当前孔径的瑞利半功率波束宽度（约 " + UI.fmt(ray, 1) + "°）。传统 Bartlett/SRP 受孔径衍射极限限制把两源混成一个宽峰；而在足够信噪比与非相干前提下，MUSIC 利用噪声子空间正交性仍能把两个近距峰值清晰劈开。",
-        en: "Super-resolution regime: source separation Δθ=" + UI.fmt(sep, 1) + "° is narrower than the Rayleigh beamwidth (~" + UI.fmt(ray, 1) + "°). Bartlett/SRP merges both targets into one broad lobe, whereas MUSIC exploits noise-subspace orthogonality to resolve both peaks."
-      };
-    }
-    if (state.snr <= 0) {
-      return {
-        tone: "is-warn",
-        zh: "低信噪比退化区（SNR=" + state.snr + " dB）：噪声基底逼近信号特征值，子空间边界变模糊，MUSIC 锐利优势迅速回落，甚至出现异常大误差；此时稳健的宽带 GCC-PHAT 与波束扫描往往更抗波动。",
-        en: "Low-SNR threshold regime (SNR=" + state.snr + " dB): the noise floor approaches the signal eigenvalues, eroding MUSIC's subspace margin while broadband GCC-PHAT and Bartlett degrade more gracefully."
+        zh: "【理论几何对照】超分辨演示：两声源夹角 Δθ=" + UI.fmt(sep, 1) + "° 小于瑞利波束宽（约 " + UI.fmt(ray, 1) + "°）。传统 CBF 把两源混成宽峰，而 MVDR 与 MUSIC 利用协方差结构与子空间正交性仍可清晰劈开双峰。",
+        en: "[Ideal Geometry] Super-resolution regime: Δθ=" + UI.fmt(sep, 1) + "° < Rayleigh BW (~" + UI.fmt(ray, 1) + "°). CBF merges both sources while MVDR and MUSIC resolve both peaks."
       };
     }
     return {
       tone: "is-ok",
-      zh: "常规非相干定位区（M=" + state.m + "，SNR=" + state.snr + " dB）：特征值谱中前 " + kTrue + " 个主特征值明显高出噪声基底（MDL 建议 K̂_MDL=" + result.sub.mdlK + "），GCC-PHAT、Bartlett 与 MUSIC 均能稳定锁定真实方位。",
-      en: "Well-conditioned incoherent regime (M=" + state.m + ", SNR=" + state.snr + " dB): the top " + kTrue + " eigenvalue(s) stand well above the noise floor (MDL suggests K̂_MDL=" + result.sub.mdlK + "), and GCC-PHAT, Bartlett, and MUSIC all lock accurately onto the true direction(s)."
+      zh: "【理论几何对照】非相干点源模型（M=" + state.m + "，SNR=" + state.snr + " dB）：用于直观验证公式边界；如需真实麦克风阵列物理数据，请切换上方音源回到「真实多通道录音」。",
+      en: "[Ideal Geometry] Incoherent point-source model (M=" + state.m + ", SNR=" + state.snr + " dB) for theoretical boundary study. Switch back to Real Multi-Channel Recordings above for physical audio."
     };
   }
 
@@ -3935,6 +5377,13 @@ body.is-embed {
     const state = UI.readParams(PARAM_SCHEMA);
     if (state.coherent && !state.s2On) state.s2On = true;
 
+    let catalog = REAL_RECORDING_FALLBACKS.slice();
+    let realBundle = null;
+    let loadedWavs = new Map();
+    let currentRealWav = null;
+    let realLoadStatus = { kind: "loading", messageZh: "正在加载本地真实多通道 WAV...", messageEn: "Loading local real multi-channel WAV..." };
+    let loadSeq = 0;
+
     let activePreset = detectPreset(state);
     let audioDirty = true;
     const dragState = { active: null, cx: 0, cy: 0, handles: [] };
@@ -3944,12 +5393,12 @@ body.is-embed {
       chapterPage: "04_doa-estimation.html",
       chapterLabelZh: "阅读第 4 章：声源定位（DOA）推导 →",
       chapterLabelEn: "Read Chapter 4: DOA Estimation →",
-      kickerZh: "第 4 章 · 交互式声学实验",
-      kickerEn: "Chapter 4 · Interactive Acoustic Lab",
+      kickerZh: "第 4 章 · 交互式声学实验（真实多通道录音驱动）",
+      kickerEn: "Chapter 4 · Interactive Acoustic Lab (Real Multi-Channel Audio)",
       titleZh: "DOA 声源定位与空间谱沙盒",
       titleEn: "DOA Estimation & Spatial Spectrum Sandbox",
-      leadZh: "拖拽 2D 声场里的声源或调节下方参数，实时对比宽带 GCC-PHAT、经典波束扫描 Bartlett/SRP 与子空间超分辨 MUSIC 的空间谱、定位误差与协方差特征值分布。",
-      leadEn: "Drag sources directly in the 2D soundfield or adjust the controls below to compare broadband GCC-PHAT, Bartlett/SRP, and MUSIC spatial spectra alongside sample-covariance eigenvalues.",
+      leadZh: "默认加载本地真实 4 通道麦克风阵列录音（LOCATA / RealMAN / STARSS23 / DEMAND），直接运行宽带 GCC-PHAT / SRP-PHAT 与 STFT 协方差 CBF / MVDR / MUSIC 空间谱估计并实听波束增强对比；亦支持切换纯物理理想几何模型对照相干塌陷与栅瓣边界。",
+      leadEn: "Loads real 4-channel microphone array recordings locally (LOCATA / RealMAN / STARSS23 / DEMAND) to run broadband GCC-PHAT / SRP-PHAT and STFT-covariance CBF / MVDR / MUSIC with live beamforming listening; also offers an explicit ideal-geometry comparison mode.",
       onLangChange: function () {
         syncAllLabels();
         render(false);
@@ -3958,6 +5407,34 @@ body.is-embed {
         UI.copyShareLink(btn, state, PARAM_SCHEMA);
       }
     });
+
+    // Real Recording Selector & Provenance Plaque Card (top)
+    const sourceCardTitle = UI.el("h2");
+    const sourceModeTag = UI.el("span", { class: "lab-tag is-ok" });
+    const modeBtnReal = UI.el("button", { type: "button", class: "lab-btn is-sm" });
+    const modeBtnIdeal = UI.el("button", { type: "button", class: "lab-btn is-sm" });
+    const modeSwitchRow = UI.el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center", marginBottom: "0.6rem" } }, [
+      modeBtnReal,
+      modeBtnIdeal
+    ]);
+
+    const recSelectLabel = UI.el("label", { for: "ctrl-real-clip", style: { fontWeight: "650", fontSize: "0.86rem" } });
+    const recSelect = UI.el("select", { id: "ctrl-real-clip", class: "lab-select", style: { flex: "1 1 280px", maxWidth: "460px" } });
+    const retryBtn = UI.el("button", { type: "button", class: "lab-btn is-sm", style: { display: "none" } });
+    const recRow = UI.el("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.55rem", alignItems: "center", marginBottom: "0.55rem" } }, [
+      recSelectLabel,
+      recSelect,
+      retryBtn
+    ]);
+
+    const plaqueBox = UI.el("div", { class: "lab-note is-a", style: { marginTop: "0.2rem" } });
+    const sourceCard = UI.el("section", { class: "lab-card accent-ok" }, [
+      UI.el("div", { class: "lab-card-head" }, [sourceCardTitle, sourceModeTag]),
+      modeSwitchRow,
+      recRow,
+      plaqueBox
+    ]);
+    shell.body.appendChild(sourceCard);
 
     // Preset bar
     const presetLabel = UI.el("span", { class: "lab-presets-label" });
@@ -3975,7 +5452,11 @@ body.is-embed {
           syncInputsFromState();
           UI.writeParams(state, PARAM_SCHEMA);
           audioDirty = true;
-          render(true);
+          if (state.sourceMode === "real") {
+            loadSelectedRealClip(false);
+          } else {
+            render(true);
+          }
         }
       });
       presetBtns[p.id] = btn;
@@ -3983,9 +5464,9 @@ body.is-embed {
     }
     shell.body.appendChild(presetBar);
 
-    // Main top grid: Controls (left) + 2D Soundfield & KPIs (right)
+    // Controls (left) + 2D Soundfield & KPIs (right)
     const ctrlTitle = UI.el("h2");
-    const ctrlTag = UI.el("span", { class: "lab-tag is-a", text: "f₀ = 3 kHz · d = 4.5 cm" });
+    const ctrlTag = UI.el("span", { class: "lab-tag is-a" });
 
     function makeRangeControl(id, min, max, step, accentClass) {
       const lbl = UI.el("label", { for: id });
@@ -3998,24 +5479,24 @@ body.is-embed {
         max: String(max),
         step: String(step)
       });
-      const ticks = UI.el("div", { class: "lab-control-ticks" }, [
-        UI.el("span", { text: String(min) }),
-        UI.el("span", { text: String(max) })
-      ]);
+      const tickMin = UI.el("span", { text: String(min) });
+      const tickMax = UI.el("span", { text: String(max) });
+      const ticks = UI.el("div", { class: "lab-control-ticks" }, [tickMin, tickMax]);
       const wrap = UI.el("div", { class: "lab-control" }, [
         UI.el("div", { class: "lab-control-head" }, [lbl, out]),
         input,
         ticks
       ]);
-      return { wrap: wrap, lbl: lbl, out: out, input: input, ticks: ticks };
+      return { wrap: wrap, lbl: lbl, out: out, input: input, ticks: ticks, tickMin: tickMin, tickMax: tickMax };
     }
 
+    const cWinSec = makeRangeControl("ctrl-winsec", 0, 4, 0.1, "is-ok");
     const cTheta1 = makeRangeControl("ctrl-theta1", -80, 80, 1, "");
     const cTheta2 = makeRangeControl("ctrl-theta2", -80, 80, 1, "is-b");
     const cSnr = makeRangeControl("ctrl-snr", -10, 30, 1, "is-ok");
     const cM = makeRangeControl("ctrl-m", 2, 8, 1, "");
     const cKHat = makeRangeControl("ctrl-khat", 1, 4, 1, "is-warn");
-    const cF0 = makeRangeControl("ctrl-f0", 1000, 6000, 100, "is-b");
+    const cF0 = makeRangeControl("ctrl-f0", 800, 6000, 100, "is-b");
     const cDCm = makeRangeControl("ctrl-d", 2.0, 12.0, 0.5, "is-b");
 
     const s2Check = UI.el("input", { id: "ctrl-s2on", type: "checkbox" });
@@ -4026,15 +5507,20 @@ body.is-embed {
     const cohText = UI.el("span");
     const cohToggle = UI.el("label", { class: "lab-toggle" }, [cohCheck, cohText]);
 
+    const idealOnlyWrap = UI.el("div", { class: "lab-controls" }, [
+      cTheta1.wrap,
+      s2Toggle,
+      cTheta2.wrap,
+      cohToggle,
+      cSnr.wrap,
+      cM.wrap
+    ]);
+
     const ctrlCard = UI.el("section", { class: "lab-card accent-a" }, [
       UI.el("div", { class: "lab-card-head" }, [ctrlTitle, ctrlTag]),
       UI.el("div", { class: "lab-controls" }, [
-        cTheta1.wrap,
-        s2Toggle,
-        cTheta2.wrap,
-        cohToggle,
-        cSnr.wrap,
-        cM.wrap,
+        cWinSec.wrap,
+        idealOnlyWrap,
         cKHat.wrap,
         cF0.wrap,
         cDCm.wrap
@@ -4045,7 +5531,7 @@ body.is-embed {
     const fieldTitle = UI.el("h2");
     const fieldTag = UI.el("span", { class: "lab-tag is-ok" });
     const fieldCanvas = UI.el("canvas");
-    const fieldWrap = UI.el("div", { class: "lab-canvas-wrap is-interactive" }, [fieldCanvas]);
+    const fieldWrap = UI.el("div", { class: "lab-canvas-wrap" }, [fieldCanvas]);
 
     const mGcc = makeMetricTile("is-a");
     const mBart = makeMetricTile("is-warn");
@@ -4063,7 +5549,7 @@ body.is-embed {
 
     shell.body.appendChild(UI.el("div", { class: "lab-grid-main" }, [ctrlCard, fieldCard]));
 
-    // Spectra 2x2 grid: GCC-PHAT, Bartlett, MUSIC, Eigenvalues
+    // Spectra 2x2 grid: SRP-PHAT/GCC-PHAT, CBF+MVDR, MUSIC, Eigenvalues
     const gccCard = makeChartCard("accent-a");
     const bartCard = makeChartCard("accent-warn");
     const musicCard = makeChartCard("accent-ok");
@@ -4074,7 +5560,7 @@ body.is-embed {
 
     // Audio listening & Technical model card
     const audioTitle = UI.el("h2");
-    const audioTag = UI.el("span", { class: "lab-tag", text: "16 kHz PCM · Web Audio" });
+    const audioTag = UI.el("span", { class: "lab-tag", text: "16 kHz Real WAV · Web Audio" });
     const audioSub = UI.el("p", { class: "lab-sub" });
     const audioSlot = UI.el("div");
 
@@ -4095,9 +5581,10 @@ body.is-embed {
     // Web Audio player
     let latestResult = null;
     const trackDefs = [
-      { id: "m1", labelZh: "单支麦原声（M1 混合）", labelEn: "Single Mic Raw (M1 Mix)" },
-      { id: "dsb", labelZh: "对准主峰增强（延迟求和）", labelEn: "Steered to Peak (Delay-and-Sum)" },
-      { id: "stereo", labelZh: "左右耳时差体验（左 M1 / 右端麦）", labelEn: "Stereo Arrival Lag (L: M1 / R: End Mic)" }
+      { id: "m1", labelZh: "原始单麦 M1（Ch1 原声）", labelEn: "Raw Single Mic (Ch1)" },
+      { id: "dsb", labelZh: "对准主峰 DSB（延迟求和）", labelEn: "Steered DSB (Delay-and-Sum)" },
+      { id: "mvdr", labelZh: "对准主峰 MVDR（频域正则化）", labelEn: "Steered MVDR (STFT Reg.)" },
+      { id: "stereo", labelZh: "双端立体声原声（空间时差）", labelEn: "Stereo Endpoints (Spatial Lag)" }
     ];
     let audioBar = null;
     const player = DSP.createAudioPlayer({
@@ -4106,15 +5593,32 @@ body.is-embed {
       onStateChange: function (st) { if (audioBar) audioBar.sync(st); },
       onTimeUpdate: function (cur, dur) { if (audioBar) audioBar.updateTime(cur, dur); }
     });
+
+    function getActiveRecMeta() {
+      for (let i = 0; i < catalog.length; i++) {
+        if (catalog[i].id === state.clip) return catalog[i];
+      }
+      return catalog[0];
+    }
+
     function ensureAudioFresh() {
       if (!audioDirty || !latestResult) return;
-      const steer = Number.isFinite(latestResult.musicEval.primary)
-        ? latestResult.musicEval.primary
-        : state.theta1;
-      const tracks = buildSceneAudioTracks(state, latestResult.positions, steer);
-      player.setTracks(tracks);
-      audioDirty = false;
+      const steer = Number.isFinite(latestResult.gccEval.primary)
+        ? latestResult.gccEval.primary
+        : (Number.isFinite(latestResult.musicEval.primary) ? latestResult.musicEval.primary : 0);
+      if (state.sourceMode === "real" && currentRealWav) {
+        const rec = getActiveRecMeta();
+        const isFoa = Boolean(latestResult.sub.isFoa);
+        const tracks = buildRealAudioTracks(currentRealWav, latestResult.positions, steer, isFoa, rec);
+        player.setTracks(tracks);
+        audioDirty = false;
+      } else if (state.sourceMode === "ideal") {
+        const tracks = buildIdealAudioTracks(state, latestResult.positions, steer);
+        player.setTracks(tracks);
+        audioDirty = false;
+      }
     }
+
     audioBar = UI.mountAudioBar(audioSlot, player, trackDefs, {
       downloadPrefix: "doa-lab",
       beforePlay: ensureAudioFresh
@@ -4145,24 +5649,117 @@ body.is-embed {
     function detectPreset(st) {
       for (let i = 0; i < PRESETS.length; i++) {
         const v = PRESETS[i].values;
-        if (
-          Math.abs(st.theta1 - v.theta1) < 0.5 &&
-          st.s2On === v.s2On &&
-          (!st.s2On || Math.abs(st.theta2 - v.theta2) < 0.5) &&
-          st.coherent === v.coherent &&
-          st.snr === v.snr &&
-          st.m === v.m &&
-          st.kHat === v.kHat &&
-          Math.abs((st.f0 || F0) - v.f0) < 50 &&
-          Math.abs((st.dCm || 4.5) - v.dCm) < 0.1
-        ) {
-          return PRESETS[i].id;
+        if (st.sourceMode !== v.sourceMode) continue;
+        if (st.sourceMode === "real") {
+          if (st.clip === v.clip && st.kHat === v.kHat) return PRESETS[i].id;
+        } else {
+          if (
+            Math.abs(st.theta1 - v.theta1) < 0.5 &&
+            st.s2On === v.s2On &&
+            (!st.s2On || Math.abs(st.theta2 - v.theta2) < 0.5) &&
+            st.coherent === v.coherent &&
+            st.snr === v.snr &&
+            st.m === v.m &&
+            st.kHat === v.kHat &&
+            Math.abs((st.f0 || F0) - v.f0) < 50 &&
+            Math.abs((st.dCm || 4.5) - v.dCm) < 0.1
+          ) {
+            return PRESETS[i].id;
+          }
         }
       }
       return null;
     }
 
+    function populateClipDropdown() {
+      recSelect.textContent = "";
+      for (let i = 0; i < catalog.length; i++) {
+        const rec = catalog[i];
+        const opt = UI.el("option", {
+          value: rec.id,
+          text: UI.pick(rec.labelZh, rec.labelEn)
+        });
+        recSelect.appendChild(opt);
+      }
+      if (!catalog.some(function (r) { return r.id === state.clip; })) {
+        state.clip = catalog[0].id;
+      }
+      recSelect.value = state.clip;
+    }
+
+    function updatePlaque() {
+      if (state.sourceMode === "ideal") {
+        sourceModeTag.className = "lab-tag is-warn";
+        sourceModeTag.textContent = UI.pick("纯物理理想几何对照模型", "Ideal Physical Geometry Model");
+        recRow.style.display = "none";
+        plaqueBox.className = "lab-note is-warn";
+        plaqueBox.textContent = UI.pick(
+          "当前为纯物理理想几何对照模式（复高斯快拍 + 宽带测试噪声脉冲，非真实人声录音），专门用于精确复现相干反射秩塌陷、错估源数 K̂ 与空间混叠栅瓣。点击上方「真实多通道录音」可随时回到真实 4 麦实录。",
+          "Currently in Ideal Physical Geometry mode (complex Gaussian snapshots + broadband noise test burst, NOT real speech) to isolate coherent rank collapse, K̂ mismatch, and grating lobes. Click 'Real Multi-Channel Recordings' to return to physical array audio."
+        );
+        return;
+      }
+
+      recRow.style.display = "flex";
+      const rec = getActiveRecMeta();
+      if (realLoadStatus.kind === "error") {
+        sourceModeTag.className = "lab-tag is-b";
+        sourceModeTag.textContent = UI.pick("本地真实音频未加载", "Real Audio Unavailable");
+        retryBtn.style.display = "inline-flex";
+        plaqueBox.className = "lab-note is-b";
+        plaqueBox.textContent = UI.pick(realLoadStatus.messageZh, realLoadStatus.messageEn);
+        return;
+      }
+      retryBtn.style.display = "none";
+      if (realLoadStatus.kind === "loading") {
+        sourceModeTag.className = "lab-tag is-a";
+        sourceModeTag.textContent = UI.pick("加载真实 WAV 中...", "Loading Real WAV...");
+        plaqueBox.className = "lab-note is-a";
+        plaqueBox.textContent = UI.pick(realLoadStatus.messageZh, realLoadStatus.messageEn);
+        return;
+      }
+
+      sourceModeTag.className = "lab-tag is-ok";
+      const chCount = currentRealWav ? currentRealWav.numChannels : 4;
+      const srVal = currentRealWav ? currentRealWav.sampleRate : SR;
+      const durVal = currentRealWav ? currentRealWav.durationSec : 0;
+      sourceModeTag.textContent = UI.pick(
+        "真实录音 · " + chCount + " 通道 · " + (srVal / 1000).toFixed(0) + " kHz · " + UI.fmt(durVal, 1) + " s",
+        "Real Audio · " + chCount + " ch · " + (srVal / 1000).toFixed(0) + " kHz · " + UI.fmt(durVal, 1) + " s"
+      );
+      plaqueBox.className = "lab-note is-a";
+      const ds = rec.dataset || "Verified Real Dataset";
+      const lic = rec.license || "Open Research License";
+      const desc = UI.pick(rec.noteZh || "", rec.noteEn || "");
+      plaqueBox.innerHTML =
+        "<strong>" + UI.escHtml(UI.pick("真实数据源：", "Dataset: ")) + "</strong>" + UI.escHtml(ds) +
+        " &nbsp;·&nbsp; <strong>" + UI.escHtml(UI.pick("许可协议：", "License: ")) + "</strong>" + UI.escHtml(lic) +
+        (desc ? "<br>" + UI.escHtml(desc) : "");
+    }
+
     function syncInputsFromState() {
+      const isReal = state.sourceMode === "real";
+      modeBtnReal.setAttribute("aria-pressed", String(isReal));
+      modeBtnIdeal.setAttribute("aria-pressed", String(!isReal));
+      idealOnlyWrap.style.display = isReal ? "none" : "flex";
+      cWinSec.wrap.style.display = isReal ? "flex" : "none";
+      fieldWrap.classList.toggle("is-interactive", !isReal);
+
+      if (currentRealWav && isReal) {
+        const maxWin = Math.max(0, Number((currentRealWav.durationSec - 0.8).toFixed(1)));
+        cWinSec.input.max = String(maxWin);
+        cWinSec.tickMax.textContent = UI.fmt(maxWin, 1) + "s";
+        const curWin = state.winSec >= 0 ? UI.clamp(state.winSec, 0, maxWin) : 0;
+        cWinSec.input.value = String(curWin);
+        cWinSec.out.textContent = UI.fmt(curWin, 1) + " s – " + UI.fmt(Math.min(currentRealWav.durationSec, curWin + 1.0), 1) + " s";
+      } else {
+        cWinSec.out.textContent = "0.0 s – 1.0 s";
+      }
+
+      const rec = getActiveRecMeta();
+      const isFoa = isReal && rec && rec.geometry === "foa";
+      cDCm.wrap.style.display = isFoa ? "none" : "flex";
+
       cTheta1.input.value = String(state.theta1);
       cTheta2.input.value = String(state.theta2);
       cTheta2.input.disabled = !state.s2On;
@@ -4173,6 +5770,9 @@ body.is-embed {
       cohToggle.classList.toggle("is-checked", state.coherent);
       cSnr.input.value = String(state.snr);
       cM.input.value = String(state.m);
+      cKHat.input.max = String(isReal ? 3 : Math.max(1, state.m - 1));
+      cKHat.tickMax.textContent = cKHat.input.max;
+      if (state.kHat > Number(cKHat.input.max)) state.kHat = Number(cKHat.input.max);
       cKHat.input.value = String(state.kHat);
       cF0.input.value = String(state.f0);
       cDCm.input.value = String(state.dCm);
@@ -4190,15 +5790,25 @@ body.is-embed {
         const id = PRESETS[i].id;
         presetBtns[id].setAttribute("aria-pressed", String(activePreset === id));
       }
+      updatePlaque();
     }
 
     function syncAllLabels() {
-      presetLabel.textContent = UI.pick("教学预设场景：", "Presets:");
+      sourceCardTitle.textContent = UI.pick("00 / 真实多通道录音样本与来源铭牌", "00 / Real Multi-Channel Recording & Provenance");
+      modeBtnReal.textContent = UI.pick("真实多通道录音（默认）", "Real Multi-Channel Audio (Default)");
+      modeBtnIdeal.textContent = UI.pick("纯物理理想几何对照（非真实录音）", "Ideal Physical Geometry (Non-Real Model)");
+      recSelectLabel.textContent = UI.pick("真实录音样本：", "Real Recording:");
+      retryBtn.textContent = UI.pick("重试加载", "Retry Load");
+      populateClipDropdown();
+
+      presetLabel.textContent = UI.pick("快捷场景：", "Quick Scenes:");
       for (let i = 0; i < PRESETS.length; i++) {
         const p = PRESETS[i];
         presetBtns[p.id].textContent = UI.pick(p.labelZh, p.labelEn);
       }
-      ctrlTitle.textContent = UI.pick("01 / 声场与阵列参数", "01 / Scene & Array Controls");
+
+      ctrlTitle.textContent = UI.pick("01 / 分析窗与阵列参数", "01 / Analysis Window & Array Controls");
+      cWinSec.lbl.textContent = UI.pick("真实录音分析窗口起始时刻（1.0 s 滑窗）", "Recording Analysis Window Start (1.0 s)");
       cTheta1.lbl.textContent = UI.pick("声源 1 方位角 θ₁", "Source 1 Azimuth θ₁");
       s2Text.textContent = UI.pick("启用第 2 个声源（或反射来波）", "Enable 2nd Source / Reflection");
       cTheta2.lbl.textContent = UI.pick("声源 2 / 反射方位角 θ₂", "Source 2 / Reflection θ₂");
@@ -4206,33 +5816,33 @@ body.is-embed {
       cSnr.lbl.textContent = UI.pick("传感器信噪比 SNR", "Sensor SNR");
       cM.lbl.textContent = UI.pick("均匀线阵阵元数 M", "ULA Microphones M");
       cKHat.lbl.textContent = UI.pick("MUSIC 设定源数 K̂", "MUSIC Assumed Sources K̂");
-      cF0.lbl.textContent = UI.pick("窄带分析频率 f₀", "Narrowband Freq f₀");
-      cDCm.lbl.textContent = UI.pick("阵元间距 d（超过 λ/2 触发混叠）", "Mic Spacing d (> λ/2 = Aliasing)");
+      cF0.lbl.textContent = UI.pick("STFT 窄带中心频率 f₀", "STFT Narrowband Center f₀");
+      cDCm.lbl.textContent = UI.pick("阵列有效间距 d（超过 λ/2 触发混叠）", "Effective Mic Spacing d (> λ/2 = Aliasing)");
 
-      fieldTitle.textContent = UI.pick("02 / 2D 俯视声场与定位汇总", "02 / 2D Top-Down Soundfield & Readout");
-      mGcc.label.textContent = UI.pick("GCC-PHAT 估计", "GCC-PHAT Est.");
-      mBart.label.textContent = UI.pick("Bartlett/SRP 估计", "Bartlett/SRP Est.");
-      mMusic.label.textContent = UI.pick("MUSIC 估计", "MUSIC Est.");
-      mRank.label.textContent = UI.pick("协方差特征值 / MDL", "Eigenvalues / MDL");
+      fieldTitle.textContent = UI.pick("02 / 2D 俯视声场与多算法估计汇总", "02 / 2D Soundfield & Multi-Method Estimates");
+      mGcc.label.textContent = UI.pick("SRP-PHAT / GCC 估计", "SRP-PHAT / GCC Est.");
+      mBart.label.textContent = UI.pick("CBF / MVDR 估计", "CBF / MVDR Est.");
+      mMusic.label.textContent = UI.pick("MUSIC 子空间估计", "MUSIC Subspace Est.");
+      mRank.label.textContent = UI.pick("特征值跨度 / MDL", "Eigenvalues / MDL");
 
-      gccCard.title.textContent = UI.pick("03 / GCC-PHAT 宽带互相关峰", "03 / Broadband GCC-PHAT Peak");
-      bartCard.title.textContent = UI.pick("04 / Bartlett (SRP) 传统波束空间谱", "04 / Bartlett (SRP) Spatial Spectrum");
-      musicCard.title.textContent = UI.pick("05 / MUSIC 子空间伪谱", "05 / MUSIC Subspace Pseudospectrum");
-      eigCard.title.textContent = UI.pick("06 / 样本协方差特征值谱（相干塌陷透视）", "06 / Covariance Eigenvalues (Rank View)");
+      gccCard.title.textContent = UI.pick("03 / 宽带 SRP-PHAT 与外侧麦对 GCC-PHAT", "03 / Broadband SRP-PHAT & Outer-Pair GCC-PHAT");
+      bartCard.title.textContent = UI.pick("04 / 经典波束 CBF (Bartlett) vs. MVDR (Capon)", "04 / CBF (Bartlett) vs. MVDR (Capon) Spectrum");
+      musicCard.title.textContent = UI.pick("05 / MUSIC 噪声子空间伪谱", "05 / MUSIC Noise-Subspace Pseudospectrum");
+      eigCard.title.textContent = UI.pick("06 / 样本协方差特征值谱（信号秩透视）", "06 / Sample-Covariance Eigenvalues (Rank View)");
 
-      audioTitle.textContent = UI.pick("07 / 阵列实时试听（可选）", "07 / Live Array Listening (Optional)");
+      audioTitle.textContent = UI.pick("07 / 真实 4 通道原声 vs. 波束增强实听对比", "07 / Real 4-Ch Raw vs. Steered Beamforming Listening");
       audioSub.textContent = UI.pick(
-        "用当前方位、阵元数与信噪比即时合成宽带语音混合信号，可无缝切换单麦、对准主峰的延迟求和以及左右两端立体声（体验到达时差）。",
-        "Synthesizes broadband speech mixtures for the active angles, M, and SNR. Switch seamlessly between M1, Delay-and-Sum steered to the peak, and L/R stereo endpoints."
+        "在当前加载的真实 4 通道 WAV 上直接对准主峰方位运行 DSB 与频域正则化 MVDR，四路音轨共用同一归一化增益以便诚实听辨。",
+        "Runs Delay-and-Sum and STFT regularized MVDR directly on the loaded 4-channel WAV steered to the detected peak, with one shared gain across all tracks."
       );
-      detailsSummary.textContent = UI.pick("实验物理模型与复算口径说明", "Physical Model & Calculation Notes");
+      detailsSummary.textContent = UI.pick("真实多通道信号处理链路与复算口径说明", "Real Multi-Channel Processing & Calculation Notes");
       detailsP1.textContent = UI.pick(
-        "坐标与导向矢量沿用第 3 章约定：0° 为线阵法线方向（正前方），正角偏向 +x 右侧，阵元间距 d = 4.5 cm，声速 c = 343 m/s。Bartlett 与 MUSIC 在 f₀ = 3000 Hz（d/λ = 0.394 < 0.5，无栅瓣混叠）下采集 N = 200 独立快拍构造样本协方差矩阵 R̂，采用复厄米特雅可比分解求特征值与噪声子空间，并同步计算 Wax–Kailath MDL 源数估计。",
-        "Coordinates follow Chapter 3: 0° is broadside (+y) and positive azimuth turns toward +x, with spacing d = 4.5 cm and c = 343 m/s. Bartlett and MUSIC form a 200-snapshot sample covariance at f₀ = 3000 Hz (d/λ = 0.394 < 0.5, grating-lobe free), compute Hermitian eigendecomposition via cyclic Jacobi, and evaluate Wax–Kailath MDL."
+        "真实录音模式默认经 LabDSP.loadRealAudioBundle('real_audio/MANIFEST.json') 离线读取 16 kHz PCM16 真实 4 通道录音。ULA 样本对所有 6 个麦对做分帧平均 PHAT 互相关累加得到 SRP-PHAT，并在中心频率 f₀ 附近 7 个 STFT 子带（512 点 FFT，128 点帧移）构造样本协方差矩阵 R̂，通过复厄米特雅可比分解同步计算 CBF、正则化 MVDR 与 MUSIC。",
+        "Real-audio mode loads local 16 kHz PCM16 4-channel recordings via LabDSP.loadRealAudioBundle('real_audio/MANIFEST.json'). ULA clips sum frame-averaged PHAT correlations across all 6 mic pairs for SRP-PHAT and form STFT sample covariances (512-pt FFT, 128-pt hop) around f₀ for CBF, regularized MVDR, and MUSIC."
       );
       detailsP2.textContent = UI.pick(
-        "GCC-PHAT 在 16 kHz 宽带多共振峰合成语音上，取最外侧阵元对 (M1, MM) 施加窗口化 sinc 分数延迟，经 4 倍频域零填充 IFFT 将物理时延 τ ∈ [−L/c, +L/c] 映射到方位角 θ = arcsin(cτ/L)。开启相干反射时，第二来波为源 1 的同相/固定相移镜面副本（幅值 0.88），直接触发窄带协方差矩阵秩塌陷。",
-        "GCC-PHAT operates on 16 kHz broadband formant-synthesized speech across outer pair (M1, MM) with windowed-sinc fractional delays and 4x zero-padded PHAT IFFT mapped via θ = arcsin(cτ/L). Enabling coherent reflection locks source 2 as a 0.88-amplitude mirror copy of source 1, triggering narrowband covariance rank collapse."
+        "STARSS23 FOA 样本采用一阶 Ambisonics（W/Y/Z/X）球谐导向矢量 [1, −sinθ, 0, cosθ]/√2 与声强矢量分析。切至「纯物理理想几何对照」时，仅用于演示相干反射秩塌陷与 d > λ/2 空间混叠栅瓣，不冒充真实录音。",
+        "STARSS23 FOA recordings use First-Order Ambisonics (W/Y/Z/X) spherical-harmonic steering [1, −sinθ, 0, cosθ]/√2 and active intensity. The optional Ideal Physical Geometry mode is strictly labeled for theoretical coherent-collapse and grating-lobe study."
       );
       audioBar.sync();
       syncInputsFromState();
@@ -4240,16 +5850,50 @@ body.is-embed {
 
     function render(markAudioDirty) {
       if (markAudioDirty) audioDirty = true;
-      const positions = DSP.ulaPositions(state.m, (state.dCm || 4.5) / 100.0);
-      const gcc = computeGccPhatOuterPair(state, positions);
-      const sub = computeNarrowbandSubspace(state, positions);
+
+      if (state.sourceMode === "real" && !currentRealWav) {
+        updatePlaque();
+        UI.notifyHeight(false);
+        return;
+      }
+
+      const rec = getActiveRecMeta();
+      let positions;
+      let gcc;
+      let sub;
+      if (state.sourceMode === "real") {
+        const M = currentRealWav.numChannels;
+        const isFoa = Boolean(rec && rec.geometry === "foa");
+        positions = DSP.ulaPositions(M, (state.dCm || 4.0) / 100.0);
+        const winLen = Math.min(currentRealWav.numFrames, Math.round(1.0 * currentRealWav.sampleRate));
+        const maxStart = Math.max(0, currentRealWav.numFrames - winLen);
+        const startSample = Math.min(maxStart, Math.max(0, Math.round(Math.max(0, state.winSec) * currentRealWav.sampleRate)));
+        const segCh = [];
+        for (let m = 0; m < M; m++) {
+          segCh.push(currentRealWav.channels[m].subarray(startSample, startSample + winLen));
+        }
+        gcc = computeRealSrpAndGcc(segCh, positions, currentRealWav.sampleRate, isFoa, state.kHat);
+        sub = computeRealSubspace(segCh, positions, currentRealWav.sampleRate, state, isFoa);
+      } else {
+        positions = DSP.ulaPositions(state.m, (state.dCm || 4.5) / 100.0);
+        gcc = computeGccPhatOuterPair(state, positions);
+        sub = computeNarrowbandSubspace(state, positions);
+      }
+
       const gccEval = evaluateErrors(gcc.peaks, state);
       const bartEval = evaluateErrors(sub.bartPeaks, state);
+      const mvdrEval = evaluateErrors(sub.mvdrPeaks, state);
       const musicEval = evaluateErrors(sub.musicPeaks, state);
 
-      const aliased = sub.dOverLambda > 0.5;
+      const aliased = !sub.isFoa && sub.dOverLambda > 0.5;
       ctrlTag.className = "lab-tag " + (aliased ? "is-b" : "is-a");
-      ctrlTag.textContent = "f₀ = " + (sub.f0 / 1000).toFixed(1) + " kHz · d = " + UI.fmt(state.dCm, 1) + " cm · d/λ = " + UI.fmt(sub.dOverLambda, 2) + (aliased ? UI.pick(" ⚠混叠", " ⚠Alias") : "");
+      ctrlTag.textContent = sub.isFoa
+        ? ("FOA · f₀ = " + (sub.f0 / 1000).toFixed(1) + " kHz")
+        : ("f₀ = " + (sub.f0 / 1000).toFixed(1) + " kHz · d = " + UI.fmt(state.dCm, 1) + " cm · d/λ = " + UI.fmt(sub.dOverLambda, 2) + (aliased ? UI.pick(" ⚠混叠", " ⚠Alias") : ""));
+
+      audioTag.textContent = state.sourceMode === "real"
+        ? UI.pick("真实 4 麦 WAV · 同增益对比", "Real 4-Ch WAV · Shared Gain")
+        : UI.pick("理想几何测试脉冲（非真实录音）", "Ideal Geometry Test Burst (Non-Real)");
 
       latestResult = {
         positions: positions,
@@ -4257,20 +5901,19 @@ body.is-embed {
         sub: sub,
         gccEval: gccEval,
         bartEval: bartEval,
+        mvdrEval: mvdrEval,
         musicEval: musicEval
       };
 
-      // Update tags & KPIs
-      fieldTag.textContent = UI.pick(
-        "瑞利波束宽 ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°",
-        "Rayleigh BW ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°"
-      );
+      fieldTag.textContent = sub.isFoa
+        ? UI.pick("一阶球谐 FOA", "1st-Order FOA")
+        : UI.pick("瑞利波束宽 ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°", "Rayleigh BW ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°");
 
       mGcc.value.textContent = UI.fmtSigned(gccEval.primary, 1) + "°";
       mGcc.sub.textContent = UI.pick(gccEval.summaryZh, gccEval.summaryEn);
 
-      mBart.value.textContent = UI.fmtSigned(bartEval.primary, 1) + "°";
-      mBart.sub.textContent = UI.pick(bartEval.summaryZh, bartEval.summaryEn);
+      mBart.value.textContent = UI.fmtSigned(mvdrEval.primary, 1) + "°";
+      mBart.sub.textContent = "CBF " + UI.fmtSigned(bartEval.primary, 1) + "° · MVDR " + UI.fmtSigned(mvdrEval.primary, 1) + "°";
 
       mMusic.value.textContent = UI.fmtSigned(musicEval.primary, 1) + "°";
       mMusic.sub.textContent = UI.pick(musicEval.summaryZh, musicEval.summaryEn);
@@ -4281,7 +5924,7 @@ body.is-embed {
       mRank.value.textContent = "MDL K̂ = " + sub.mdlK;
       mRank.sub.innerHTML = "λ<sub>1</sub>/λ<sub>2</sub> = " + UI.fmt(eigRatio, 1) + " dB · K<sub>eff</sub>=" + sub.kEff;
 
-      const diag = buildDiagnosis(state, latestResult);
+      const diag = buildDiagnosis(state, latestResult, rec);
       diagBox.className = "lab-note " + diag.tone;
       const diagText = UI.pick(diag.zh, diag.en)
         .replace(/&/g, "&amp;")
@@ -4293,35 +5936,40 @@ body.is-embed {
         .replace(/U_n/g, "U<sub>n</sub>");
       diagBox.innerHTML = diagText;
 
-      // Chart subtitles & tags
-      gccCard.tag.textContent = UI.pick(
-        "对 (M1, M" + state.m + ") · ±" + UI.fmt(gcc.maxTauMs, 2) + " ms",
-        "Pair (M1, M" + state.m + ") · ±" + UI.fmt(gcc.maxTauMs, 2) + " ms"
-      );
+      gccCard.tag.textContent = gcc.isFoa
+        ? UI.pick("FOA 声强 / 心形能量", "FOA Intensity / Cardioid")
+        : UI.pick(gcc.numPairs + " 麦对汇总 · ±" + UI.fmt(gcc.maxTauMs, 2) + " ms", gcc.numPairs + " pairs · ±" + UI.fmt(gcc.maxTauMs, 2) + " ms");
       gccCard.sub.textContent = UI.pick("峰值：", "Peaks: ") + UI.pick(gccEval.summaryZh, gccEval.summaryEn);
 
-      bartCard.tag.textContent = "HPBW ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°";
-      bartCard.sub.textContent = UI.pick("峰值：", "Peaks: ") + UI.pick(bartEval.summaryZh, bartEval.summaryEn);
+      bartCard.tag.textContent = "CBF vs. MVDR · HPBW ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°";
+      bartCard.sub.textContent = "CBF: " + UI.pick(bartEval.summaryZh, bartEval.summaryEn) + "  |  MVDR: " + UI.pick(mvdrEval.summaryZh, mvdrEval.summaryEn);
 
       musicCard.tag.innerHTML = "K<sub>eff</sub>=" + sub.kEff + " · ΔP=" + UI.fmt(sub.musicSpanDb, 1) + " dB";
       musicCard.sub.textContent = UI.pick("峰值：", "Peaks: ") + UI.pick(musicEval.summaryZh, musicEval.summaryEn);
 
-      eigCard.tag.textContent = UI.pick(
-        "蓝=信号子空间 · 灰=噪声子空间",
-        "Blue=Signal · Gray=Noise Subspace"
-      );
+      eigCard.tag.textContent = UI.pick("蓝=信号子空间 · 灰=噪声子空间", "Blue=Signal · Gray=Noise Subspace");
       eigCard.sub.innerHTML = UI.pick(
-        "有几根蓝柱高出红线，阵列就数出几个独立方向的声音；相干反射会把两根压成一根。（真实 K=" + (state.s2On ? 2 : 1) + (state.coherent ? "，相干秩=1" : "") + " · MDL 估计 K̂<sub>MDL</sub>=" + sub.mdlK + "）",
-        "Each blue bar rising above the red line counts one independent sound direction; coherent reflection collapses two bars into one. (True K=" + (state.s2On ? 2 : 1) + (state.coherent ? ", coherent rank=1" : "") + " · MDL K̂<sub>MDL</sub>=" + sub.mdlK + ")"
+        "主特征值高出基底越多，定向声源越清晰；扩散噪声或相干反射会压缩特征值落差。（当前 MDL K̂<sub>MDL</sub>=" + sub.mdlK + "）",
+        "Taller blue bars indicate dominant directional sources; diffuse noise or coherence compresses eigenvalue spread. (MDL K̂<sub>MDL</sub>=" + sub.mdlK + ")"
       );
 
-      // Draw canvases
-      drawSoundfield(fieldCanvas, state, latestResult, dragState);
+      drawSoundfield(fieldCanvas, state, latestResult, dragState, rec);
       drawSpectrumPlot(
         gccCard.canvas,
         SCAN_DEGREES,
-        gcc.curve,
-        { yMin: -0.4, yMax: 1.15, yTicks: [-0.4, 0, 0.5, 1.0], yLabel: "R_PHAT", color: UI.COLORS.blue },
+        gcc.srpCurve || gcc.curve,
+        {
+          yMin: -0.4,
+          yMax: 1.15,
+          yTicks: [-0.4, 0, 0.5, 1.0],
+          yLabel: gcc.isFoa ? "FOA" : "SRP-PHAT",
+          color: UI.COLORS.blue,
+          secondaryYs: gcc.outerGccCurve,
+          secondaryColor: UI.COLORS.muted,
+          secondaryDash: [4, 3],
+          legendPrimary: gcc.isFoa ? UI.pick("超心形能量", "Cardioid Power") : "SRP-PHAT",
+          legendSecondary: gcc.isFoa ? UI.pick("声强投影", "Intensity") : UI.pick("外侧对 GCC", "Outer GCC")
+        },
         state,
         gcc.peaks
       );
@@ -4329,23 +5977,163 @@ body.is-embed {
         bartCard.canvas,
         SCAN_DEGREES,
         sub.bartlettDb,
-        { yMin: -35, yMax: 4, yTicks: [-30, -20, -10, 0], yLabel: "dB", color: UI.COLORS.amber, gratingLobes: sub.gratingLobes },
+        {
+          yMin: -35,
+          yMax: 4,
+          yTicks: [-30, -20, -10, 0],
+          yLabel: "dB",
+          color: UI.COLORS.amber,
+          secondaryYs: sub.mvdrDb,
+          secondaryColor: UI.COLORS.red,
+          legendPrimary: "CBF (Bartlett)",
+          legendSecondary: "MVDR (Capon)",
+          gratingLobes: sub.gratingLobes
+        },
         state,
-        sub.bartPeaks
+        sub.mvdrPeaks
       );
       drawSpectrumPlot(
         musicCard.canvas,
         SCAN_DEGREES,
         sub.musicDb,
-        { yMin: 0, yMax: 44, yTicks: [0, 10, 20, 30, 40], yLabel: "dB", color: UI.COLORS.green, gratingLobes: sub.gratingLobes },
+        {
+          yMin: 0,
+          yMax: 44,
+          yTicks: [0, 10, 20, 30, 40],
+          yLabel: "dB",
+          color: UI.COLORS.green,
+          gratingLobes: sub.gratingLobes
+        },
         state,
         sub.musicPeaks
       );
-      drawEigenPlot(eigCard.canvas, state, sub);
+      drawEigenPlot(eigCard.canvas, sub);
 
-      // If audio is actively playing, refresh tracks smoothly
       if (player.getState().isPlaying) ensureAudioFresh();
       UI.notifyHeight(false);
+    }
+
+    function mergeManifestIntoCatalog(bundle) {
+      if (!bundle) return;
+      const list = bundle.getLabEntries("doa");
+      const srcEntries = list.length ? list : bundle.allEntries.filter(function (e) {
+        return (e.labs && (e.labs.indexOf("doa") !== -1 || e.labs.indexOf("array") !== -1)) ||
+          (e.url && /locata_|realman_|starss23_|demand_/i.test(e.url));
+      });
+      if (!srcEntries.length) return;
+
+      const byUrl = new Map();
+      for (let i = 0; i < REAL_RECORDING_FALLBACKS.length; i++) {
+        byUrl.set(REAL_RECORDING_FALLBACKS[i].url, REAL_RECORDING_FALLBACKS[i]);
+      }
+
+      const merged = [];
+      const seenUrls = new Set();
+      for (let i = 0; i < srcEntries.length; i++) {
+        const e = srcEntries[i];
+        if (!e.url) continue;
+        const fb = byUrl.get(e.url) || null;
+        const isFoa = /foa|starss/i.test(e.id + " " + e.url + " " + e.dataset);
+        merged.push({
+          id: fb ? fb.id : e.id,
+          manifestId: e.id,
+          url: e.url,
+          labelZh: e.labelZh || (fb ? fb.labelZh : e.id),
+          labelEn: e.labelEn || (fb ? fb.labelEn : e.id),
+          dataset: e.dataset || (fb ? fb.dataset : ""),
+          license: e.license || (fb ? fb.license : ""),
+          attribution: e.attribution || "",
+          geometry: (e.metadata && e.metadata.geometry) || (fb ? fb.geometry : (isFoa ? "foa" : "ula")),
+          defaultDCm: (e.metadata && Number(e.metadata.spacing_cm)) || (fb ? fb.defaultDCm : 4.5),
+          defaultKHat: (e.metadata && Number(e.metadata.num_sources)) || (fb ? fb.defaultKHat : 1),
+          noteZh: (e.metadata && e.metadata.note_zh) || (fb ? fb.noteZh : ""),
+          noteEn: (e.metadata && e.metadata.note_en) || (fb ? fb.noteEn : "")
+        });
+        seenUrls.add(e.url);
+      }
+      for (let i = 0; i < REAL_RECORDING_FALLBACKS.length; i++) {
+        if (!seenUrls.has(REAL_RECORDING_FALLBACKS[i].url)) {
+          merged.push(REAL_RECORDING_FALLBACKS[i]);
+        }
+      }
+      catalog = merged;
+      populateClipDropdown();
+    }
+
+    async function loadSelectedRealClip(keepWinSec) {
+      const seq = ++loadSeq;
+      const rec = getActiveRecMeta();
+      if (!rec) return;
+
+      if (loadedWavs.has(rec.url)) {
+        currentRealWav = loadedWavs.get(rec.url);
+        realLoadStatus = { kind: "ready", messageZh: "", messageEn: "" };
+        if (!keepWinSec || state.winSec < 0 || state.winSec > Math.max(0, currentRealWav.durationSec - 0.8)) {
+          state.winSec = Number(findMostActiveWindowStart(currentRealWav.channels, currentRealWav.sampleRate, 1.0).toFixed(1));
+        }
+        audioDirty = true;
+        syncInputsFromState();
+        render(true);
+        return;
+      }
+
+      realLoadStatus = {
+        kind: "loading",
+        messageZh: "正在从本地读取真实多通道录音：" + rec.url + " ...",
+        messageEn: "Loading real multi-channel recording from " + rec.url + " ..."
+      };
+      updatePlaque();
+
+      try {
+        let wav;
+        if (realBundle && rec.manifestId) {
+          const loaded = await realBundle.loadEntry(rec.manifestId, SR);
+          wav = loaded.audio;
+        } else {
+          wav = await DSP.loadRealMultiChannelWav(rec.url, SR);
+        }
+        if (seq !== loadSeq) return;
+        loadedWavs.set(rec.url, wav);
+        currentRealWav = wav;
+        realLoadStatus = { kind: "ready", messageZh: "", messageEn: "" };
+        if (!keepWinSec || state.winSec < 0 || state.winSec > Math.max(0, wav.durationSec - 0.8)) {
+          state.winSec = Number(findMostActiveWindowStart(wav.channels, wav.sampleRate, 1.0).toFixed(1));
+        }
+        audioDirty = true;
+        syncInputsFromState();
+        render(true);
+      } catch (err) {
+        if (seq !== loadSeq) return;
+        currentRealWav = null;
+        const isFileProto = typeof location !== "undefined" && location.protocol === "file:";
+        realLoadStatus = {
+          kind: "error",
+          messageZh: isFileProto
+            ? "浏览器当前在 file:// 协议下禁止 fetch 读取本地 real_audio/ 真实 WAV。请在仓库根目录启动本地预览服务：.venv/bin/python scripts/serve_site.py，再通过本地地址打开本页；或临时切换上方「纯物理理想几何对照」。"
+            : "未能读取本地真实多通道录音（" + rec.url + "：" + String(err && err.message ? err.message : err) + "）。请确认 real_audio/ 资产已就绪并通过 .venv/bin/python scripts/serve_site.py 预览。",
+          messageEn: isFileProto
+            ? "Browser blocks fetch() for local real_audio/ WAV files under file://. Run `.venv/bin/python scripts/serve_site.py` from the repo root and open via localhost, or switch to the Ideal Physical Geometry mode above."
+            : "Failed to load local real recording (" + rec.url + ": " + String(err && err.message ? err.message : err) + "). Verify real_audio/ assets and serve via `.venv/bin/python scripts/serve_site.py`."
+        };
+        updatePlaque();
+        UI.notifyHeight(true);
+      }
+    }
+
+    async function bootstrapRealBundle() {
+      try {
+        realBundle = await DSP.loadRealAudioBundle(MANIFEST_URL, { labId: "doa" });
+        mergeManifestIntoCatalog(realBundle);
+      } catch (_err) {
+        // Fallback to direct verified relative paths when MANIFEST.json is unavailable
+        realBundle = null;
+      }
+      if (state.sourceMode === "real") {
+        await loadSelectedRealClip(state.winSec >= 0);
+      } else {
+        syncAllLabels();
+        render(true);
+      }
     }
 
     function onParamChange() {
@@ -4355,14 +6143,53 @@ body.is-embed {
       render(true);
     }
 
-    cTheta1.input.addEventListener("input", function () {
-      state.theta1 = Number(cTheta1.input.value);
-      onParamChange();
+    // Event bindings
+    modeBtnReal.addEventListener("click", function () {
+      if (state.sourceMode === "real") return;
+      state.sourceMode = "real";
+      activePreset = detectPreset(state);
+      syncInputsFromState();
+      UI.writeParams(state, PARAM_SCHEMA);
+      loadSelectedRealClip(false);
     });
-    cTheta2.input.addEventListener("input", function () {
-      state.theta2 = Number(cTheta2.input.value);
-      onParamChange();
+
+    modeBtnIdeal.addEventListener("click", function () {
+      if (state.sourceMode === "ideal") return;
+      state.sourceMode = "ideal";
+      activePreset = detectPreset(state);
+      syncInputsFromState();
+      UI.writeParams(state, PARAM_SCHEMA);
+      render(true);
     });
+
+    recSelect.addEventListener("change", function () {
+      state.clip = recSelect.value;
+      const rec = getActiveRecMeta();
+      if (rec) {
+        state.dCm = rec.defaultDCm || 4.5;
+        state.kHat = rec.defaultKHat || 1;
+      }
+      state.winSec = -1;
+      state.sourceMode = "real";
+      activePreset = detectPreset(state);
+      UI.writeParams(state, PARAM_SCHEMA);
+      loadSelectedRealClip(false);
+    });
+
+    retryBtn.addEventListener("click", function () {
+      DSP.clearRealAudioCache();
+      loadedWavs.clear();
+      bootstrapRealBundle();
+    });
+
+    cWinSec.input.addEventListener("input", function () {
+      state.winSec = Number(cWinSec.input.value);
+      syncInputsFromState();
+      UI.writeParams(state, PARAM_SCHEMA);
+      render(false);
+    });
+    cTheta1.input.addEventListener("input", function () { state.theta1 = Number(cTheta1.input.value); onParamChange(); });
+    cTheta2.input.addEventListener("input", function () { state.theta2 = Number(cTheta2.input.value); onParamChange(); });
     s2Check.addEventListener("change", function () {
       state.s2On = s2Check.checked;
       if (!state.s2On) state.coherent = false;
@@ -4373,33 +6200,17 @@ body.is-embed {
       if (state.coherent && !state.s2On) state.s2On = true;
       onParamChange();
     });
-    cSnr.input.addEventListener("input", function () {
-      state.snr = Number(cSnr.input.value);
-      onParamChange();
-    });
-    cM.input.addEventListener("input", function () {
-      state.m = Math.round(Number(cM.input.value));
-      onParamChange();
-    });
-    cKHat.input.addEventListener("input", function () {
-      state.kHat = Math.round(Number(cKHat.input.value));
-      onParamChange();
-    });
-    cF0.input.addEventListener("input", function () {
-      state.f0 = Math.round(Number(cF0.input.value));
-      onParamChange();
-    });
-    cDCm.input.addEventListener("input", function () {
-      state.dCm = Number(cDCm.input.value);
-      onParamChange();
-    });
+    cSnr.input.addEventListener("input", function () { state.snr = Number(cSnr.input.value); onParamChange(); });
+    cM.input.addEventListener("input", function () { state.m = Math.round(Number(cM.input.value)); onParamChange(); });
+    cKHat.input.addEventListener("input", function () { state.kHat = Math.round(Number(cKHat.input.value)); onParamChange(); });
+    cF0.input.addEventListener("input", function () { state.f0 = Math.round(Number(cF0.input.value)); onParamChange(); });
+    cDCm.input.addEventListener("input", function () { state.dCm = Number(cDCm.input.value); onParamChange(); });
 
-    // Interactive pointer dragging on 2D soundfield canvas
+    // Interactive pointer dragging (ideal geometry mode)
     function pointerPos(ev) {
       const rect = fieldCanvas.getBoundingClientRect();
       return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
     }
-
     function updateDraggedAngle(pt) {
       const dx = pt.x - dragState.cx;
       const dy = dragState.cy - pt.y;
@@ -4409,18 +6220,15 @@ body.is-embed {
       else if (dragState.active === "s2") state.theta2 = deg;
       onParamChange();
     }
-
     fieldCanvas.addEventListener("pointerdown", function (ev) {
+      if (state.sourceMode !== "ideal") return;
       const pt = pointerPos(ev);
       let chosen = null;
       let bestDist = 26;
       for (let i = 0; i < dragState.handles.length; i++) {
         const h = dragState.handles[i];
         const dist = Math.hypot(pt.x - h.x, pt.y - h.y);
-        if (dist < bestDist) {
-          bestDist = dist;
-          chosen = h.id;
-        }
+        if (dist < bestDist) { bestDist = dist; chosen = h.id; }
       }
       if (!chosen) return;
       dragState.active = chosen;
@@ -4428,12 +6236,10 @@ body.is-embed {
       if (fieldCanvas.setPointerCapture) fieldCanvas.setPointerCapture(ev.pointerId);
       updateDraggedAngle(pt);
     });
-
     fieldCanvas.addEventListener("pointermove", function (ev) {
       if (!dragState.active) return;
       updateDraggedAngle(pointerPos(ev));
     });
-
     function endDrag(ev) {
       if (!dragState.active) return;
       dragState.active = null;
@@ -4443,11 +6249,9 @@ body.is-embed {
       }
       render(false);
     }
-
     fieldCanvas.addEventListener("pointerup", endDrag);
     fieldCanvas.addEventListener("pointercancel", endDrag);
 
-    // Re-render canvases cleanly on window resize
     let redrawTimer = null;
     root.addEventListener("resize", function () {
       if (redrawTimer) clearTimeout(redrawTimer);
@@ -4455,7 +6259,7 @@ body.is-embed {
     });
 
     syncAllLabels();
-    render(true);
+    bootstrapRealBundle();
   }
 
   if (typeof document !== "undefined") {
@@ -4466,12 +6270,14 @@ body.is-embed {
     }
   }
 
-  // Export testable pure math helpers if loaded in Node
   root.DOALabCore = {
     computeGccPhatOuterPair: computeGccPhatOuterPair,
     computeNarrowbandSubspace: computeNarrowbandSubspace,
+    computeRealSrpAndGcc: computeRealSrpAndGcc,
+    computeRealSubspace: computeRealSubspace,
     computeMdlSourceCount: computeMdlSourceCount,
     evaluateErrors: evaluateErrors,
+    REAL_RECORDING_FALLBACKS: REAL_RECORDING_FALLBACKS,
     PRESETS: PRESETS
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -3,7 +3,7 @@
 <meta name="description" content="第 8 章 · 语音分离：如果客厅左侧 -38° 的男声 A 与右侧 +42° 的女声 B 同时开口，麦克风录到的就是两路人声叠在一起的混合波形——这就是经典的“鸡尾酒会问题”。先用第 7 章的 MIMO-WPE 把数百毫秒的晚期混响剪短…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 8 章 · 语音分离 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="881463d6953f"><style>
+<meta name="source-digest" content="7ec8eb528585"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -520,7 +520,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>先听真声、再动手旋转拆人声</strong>：建议先试听下方 §8.1 的<strong>真实男女双人重叠听诊室（G07）</strong>，随即打开零安装浏览器交互实验室——<strong><a href="../assets/readme/lab/separation-lab.html">盲源分离交互实验室</a></strong>——亲手拖动解混旋转角把“胖钟”挤回“尖塔”并体验跨频排列锁，再运行<a href="../micro_toys/toy09_ica_kurtosis_perm.py">微玩具 toy09（ICA 峰度还原与跨频排列对齐）</a>做故障注入。纯 NumPy 教学代码位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08"><code>codes/chapters/ch08/</code></a>，开源库审计见<a href="research/02_aec_wpe_separation.html">分离源码研究手册</a>，高阶矩阵微扰与联合对角化证明归档于<a href="deep-dives/separation-tracking-advanced.html#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰">去混响与盲分离进阶手册</a>。</p>
+<p><strong>先听真声、再动手旋转拆人声</strong>：建议先试听下方 §8.1 的<strong>真实男女双人重叠听诊室（G07）</strong>，随即打开零安装浏览器交互实验室——<strong><a href="../assets/readme/lab/separation-lab.html">盲源分离交互实验室</a></strong>——亲手拖动解混旋转角把“胖钟”挤回“尖塔”并体验跨频排列锁，再运行<a href="../micro_toys/toy09_ica_kurtosis_perm.py">微玩具 toy09（ICA 峰度还原与跨频排列对齐）</a>做故障注入。纯 NumPy 教学代码位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08"><code>codes/chapters/ch08/</code></a>，开源库审计见<a href="research/02_aec_wpe_separation.html">分离源码研究手册</a>，高阶矩阵微扰与联合对角化证明归档于<a href="deep-dives/separation-tracking-advanced.html#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰">去混响与盲分离进阶手册</a>。进阶手册 §二 沿用原论文记法，将本章说话人数 $K$ 与统计总帧数 $T$ 分别记为 $N$（目标源数记 $N_{\mathrm{tar}}$，源索引 $n$）与 $L$，其余 STFT 下标 $[k,\ell]$ 保持一致。</p>
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-1">8.1 多说话人语音分离：鸡尾酒会问题</h2>
 <h3 id="sec-u-930289a3ad">首屏真声听诊与浏览器交互实验室</h3>
@@ -861,7 +861,7 @@ d_m[k,\ell]&=\sum_{c=1}^{K}\lambda_c[k,\ell]\,g_{c,m}[k],
 <p id="eq-8-16" class="equation-anchor">$$\mathbf W_{\mathrm{tar}}\mathbf C\mathbf U^H=\mathbf 0
 \;\Longleftrightarrow\;
 \mathbf J\mathbf C_1=\mathbf C_2.\tag{8-16}$$</p>
-<p>另一条支线 <strong>TRINICON</strong> 跳出 STFT 窄带近似，直接在时域优化长抽头 FIR 解混滤波器组，避开跨频排列难题但参数庞大、移动声源跟踪较重。MNMF / FastMNMF、OverIVA 舒尔补详证与 TRINICON 的完整进阶推导归档于<a href="deep-dives/separation-tracking-advanced.html#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰">去混响与盲分离进阶手册 §二</a>。</p>
+<p>另一条支线 <strong>TRINICON</strong> 跳出 STFT 窄带近似，直接在时域优化长抽头 FIR 解混滤波器组，避开跨频排列难题但参数庞大、移动声源跟踪较重。MNMF / FastMNMF、OverIVA 舒尔补详证与 TRINICON 的完整进阶推导归档于<a href="deep-dives/separation-tracking-advanced.html#二盲源分离进阶overivafastmnmftrinicon-与-cacgmm-矩阵微扰">去混响与盲分离进阶手册 §二</a>。跨层阅读时请对照符号映射：本章源数 $K$ 与总帧数 $T$ 在进阶手册 §二 中分别写作 $N$（目标源数记 $N_{\mathrm{tar}}$，源索引 $n$）与 $L$，STFT 唯一下标同为 $[k,\ell]$。</p>
 <h3 id="sec-u-293de11bb6">回投影与尺度恢复</h3>
 <p>频域盲分离输出的每一路都带着任意逐频复缩放，直接逆 STFT 会产生严重金属罐失真。确定混合下的标准修复是<strong>回投影（projection back，<a href="https://doi.org/10.1016/S0925-2312(00)00345-3">Murata 等，2001</a>）</strong>：令 $\hat{\mathbf A}[k]=\mathbf W^{-1}[k]$，选参考麦 $r_0$ 逐路乘上对应元素还原源图像尺度（验证见<a href="#e08-04">E08-04</a>、<a href="#e08-11">E08-11</a>）：</p>
 <p id="eq-8-17" class="equation-anchor">$$\tilde Y_c[k,\ell]=\hat A_{r_0,c}[k]\,Y_c[k,\ell].\tag{8-17}$$</p>

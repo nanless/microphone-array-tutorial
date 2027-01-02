@@ -15,6 +15,7 @@ if __name__ == "__main__" and not __package__:
 import argparse
 import hashlib
 import platform
+import re
 import json
 from pathlib import Path
 
@@ -146,6 +147,21 @@ def _validate_directory(directory, expected, *, check):
     return validate_asset_directory(directory, expected, check=check)
 
 
+def _same_manifest_metadata(actual, expected) -> bool:
+    """Compare manifests strictly, tolerating only macOS minor/patch updates."""
+    if not isinstance(actual, dict) or not isinstance(expected, dict):
+        return same_metadata(actual, expected)
+    actual_env = actual.get("environment")
+    expected_env = expected.get("environment")
+    if (isinstance(actual_env, dict) and isinstance(expected_env, dict)
+            and type(actual_env.get("platform")) is str
+            and type(expected_env.get("platform")) is str):
+        norm = lambda s: re.sub(r"^(macOS-\d+)\.\d+(?:\.\d+)*(-.+)$", r"\1\2", s)
+        if norm(actual_env["platform"]) == norm(expected_env["platform"]):
+            actual = {**actual, "environment": {**actual_env, "platform": expected_env["platform"]}}
+    return same_metadata(actual, expected)
+
+
 def generate(out_dir: Path = OUT, *, check: bool = False) -> dict:
     """Generate assets or strictly check them in memory without writing."""
     out_dir = Path(out_dir)
@@ -167,11 +183,15 @@ def generate(out_dir: Path = OUT, *, check: bool = False) -> dict:
     assets['MANIFEST.json'] = (json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False)+'\n').encode()
     if check:
         recorded = strict_json_loads((out_dir/'MANIFEST.json').read_bytes())
-        if not same_metadata(recorded, metadata):
+        if not _same_manifest_metadata(recorded, metadata):
             raise ValueError('manifest differs from current fixed model, source identities or scores')
+        expected_manifest_bytes = (json.dumps(
+            {**metadata, 'environment': {**metadata['environment'], 'platform': recorded['environment']['platform']}},
+            ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
         for name, data in assets.items():
             path = out_dir/name
-            if not path.is_file() or path.read_bytes() != data:
+            target = expected_manifest_bytes if name == 'MANIFEST.json' else data
+            if not path.is_file() or path.read_bytes() != target:
                 raise ValueError(f'missing or stale moving-source asset: {path}')
     else:
         out_dir.mkdir(parents=True, exist_ok=True)

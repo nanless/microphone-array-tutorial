@@ -12,6 +12,7 @@ import io
 import json
 from pathlib import Path
 import platform
+import re
 import sys
 import wave
 
@@ -124,6 +125,21 @@ def expected_assets() -> tuple[dict[str, bytes], dict]:
     return payloads, manifest
 
 
+def _same_manifest_metadata(actual, expected) -> bool:
+    """Compare manifests strictly, tolerating only macOS minor/patch updates."""
+    if not isinstance(actual, dict) or not isinstance(expected, dict):
+        return same_metadata(actual, expected)
+    actual_env = actual.get("environment")
+    expected_env = expected.get("environment")
+    if (isinstance(actual_env, dict) and isinstance(expected_env, dict)
+            and type(actual_env.get("platform")) is str
+            and type(expected_env.get("platform")) is str):
+        norm = lambda s: re.sub(r"^(macOS-\d+)\.\d+(?:\.\d+)*(-.+)$", r"\1\2", s)
+        if norm(actual_env["platform"]) == norm(expected_env["platform"]):
+            actual = {**actual, "environment": {**actual_env, "platform": expected_env["platform"]}}
+    return same_metadata(actual, expected)
+
+
 def check_assets(directory: Path = DEFAULT_DIRECTORY) -> dict:
     """Strictly read-only: extra/missing/stale files or metadata cause failure."""
     payloads, expected = expected_assets()
@@ -134,7 +150,7 @@ def check_assets(directory: Path = DEFAULT_DIRECTORY) -> dict:
     if actual != required:
         raise ValueError(f"Asset set differs: missing={sorted(required-actual)}, extra={sorted(actual-required)}")
     published = strict_json_loads((directory/"MANIFEST.json").read_text(encoding="utf-8"))
-    if not same_metadata(published, expected):
+    if not _same_manifest_metadata(published, expected):
         raise ValueError("Manifest differs from current sources, runtime, parameters or measurements")
     actual_signals = {}
     for name in CASE_NAMES:

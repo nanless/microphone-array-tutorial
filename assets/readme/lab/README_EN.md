@@ -4,7 +4,50 @@
 
 [English Course Website](https://nanless.github.io/microphone-array-tutorial/site_en/)
 
-This directory hosts **7 zero-install interactive acoustic labs** accompanying *Microphone Array Signal Processing: From Foundations to Industrial Practice*. Every lab is a self-contained single-file HTML page with **zero external audio dependencies, CDNs, or microphone permissions**—run it online or download and open locally. **Six labs include pure front-end synthesized audio audition** (`array`, `aec`, `wpe`, `separation`, and `pipeline` render shared-gain 16-bit WAV audio; `doa` synthesizes Web Audio waveforms), while `tracking-lab` is a pure visual trajectory simulation; only `array-lab.html` also ships with 3 static WAV clips exported from the same kernel (`single.wav`, `left.wav`, `right.wav`).
+This directory hosts **7 offline interactive acoustic labs** (`array-lab.html`, `doa-lab.html`, `aec-lab.html`, `wpe-lab.html`, `separation-lab.html`, `tracking-lab.html`, and `pipeline-lab.html`) accompanying *Microphone Array Signal Processing: From Foundations to Industrial Practice*. Every lab runs locally with **zero external CDN dependencies and zero remote audio URLs**. Both the shared front-end DSP loader ([`scripts/labs/core/lab_dsp.js`](../../../scripts/labs/core/lab_dsp.js)) and the build gate ([`scripts/labs/build_labs.py`](../../../scripts/labs/build_labs.py)) enforce a strict offline real-audio policy: external audio URLs, external CDNs, and synthetic manifest entries (`synthetic: true`) are rejected, and all 7 labs load real multichannel physical recordings and flagship paper demo pairs locally from `assets/readme/lab/real_audio/` via [`real_audio/MANIFEST.json`](real_audio/MANIFEST.json) (23 lab entries, 27 unique 16 kHz PCM16 WAV files, ~8.27 MiB).
+
+---
+
+## Local HTTP 206 Preview Server
+
+To allow same-origin `fetch()` loading of `real_audio/MANIFEST.json` and multichannel WAV assets -- and to support **HTTP `206 Partial Content`** range requests required for `<audio>` scrubbing -- serve the repository over local HTTP rather than `file://` using the zero-dependency preview server [`scripts/serve_site.py`](../../../scripts/serve_site.py):
+
+```bash
+# Default listener on http://127.0.0.1:8000/ (root redirects to /site/)
+.venv/bin/python scripts/serve_site.py
+
+# Launch directly into the English site, or customize host and port
+.venv/bin/python scripts/serve_site.py --lang en --open
+.venv/bin/python scripts/serve_site.py --bind 127.0.0.1 --port 8080
+```
+
+Once running, open any lab directly in your browser (append `?lang=en` for English):
+
+- `http://127.0.0.1:8000/assets/readme/lab/array-lab.html?lang=en`
+- `http://127.0.0.1:8000/assets/readme/lab/doa-lab.html?lang=en`
+- `http://127.0.0.1:8000/assets/readme/lab/aec-lab.html?lang=en`
+- `http://127.0.0.1:8000/assets/readme/lab/wpe-lab.html?lang=en`
+- `http://127.0.0.1:8000/assets/readme/lab/separation-lab.html?lang=en`
+- `http://127.0.0.1:8000/assets/readme/lab/tracking-lab.html?lang=en`
+- `http://127.0.0.1:8000/assets/readme/lab/pipeline-lab.html?lang=en`
+
+---
+
+## Real Physical Recording Sources & Licenses Across All 7 Labs
+
+Offline audio assets for all 7 labs live in `assets/readme/lab/real_audio/` (**23 lab entries, 27 unique 16 kHz 16-bit PCM WAV files**), covering 8 open-licensed real physical recording corpora and 3 flagship paper official demo pairs with zero synthetic speech substitutes and zero external CDNs. Upstream acquisition scripts live in [`scripts/fetch_real_audio_v3.py`](../../../scripts/fetch_real_audio_v3.py) and [`scripts/fetch_paper_demo_audio.py`](../../../scripts/fetch_paper_demo_audio.py); per-file SHA-256 digests, channel counts, sample rates, shared export gains, and attributions live in [`real_audio/MANIFEST.json`](real_audio/MANIFEST.json) and [`real_audio/NOTICE.txt`](real_audio/NOTICE.txt), and the master third-party license registry lives in [`codes/chapters/ch00/THIRD_PARTY_EN.md`](../../../codes/chapters/ch00/THIRD_PARTY_EN.md).
+
+| Lab File | Chapters | Offline Real Physical Recordings (`real_audio/`) | Flagship Paper Demo Pairs | Dataset / Demo Licenses | Key Controls & Breakage Demos |
+| --- | --- | --- | --- | --- | --- |
+| [`array-lab.html`](array-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) | [Quick-Start](../../../chapters_en/00a_quickstart.md), [Ch. 3](../../../chapters_en/03_array-geometry.md), [Ch. 5](../../../chapters_en/05_beamforming.md) | `locata_t1_4ch.wav` (LOCATA Task 1 4-ch), `realman_static_4ch.wav` (RealMAN in-car Mandarin 4-ch), `demand_omeeting_4ch.wav` & `demand_tcar_4ch.wav` (DEMAND meeting/car 4-ch); plus 3 introductory 4-mic geometry clips (`single.wav`, `left.wav`, `right.wav`) | -- | ODC-By-1.0, CC-BY-4.0 | High- vs. low-frequency rejection in 4-mic delay-and-sum; DSB vs. regularized MVDR HPBW/WNG trade-off; $d > \lambda/2$ grating lobes |
+| [`doa-lab.html`](doa-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en) | [Ch. 4: DOA Estimation](../../../chapters_en/04_doa-estimation.md) | `locata_t1_4ch.wav` (Task 1 single talker), `locata_t2_4ch.wav` (Task 2 dual overlap), `starss23_foa_4ch.wav` (STARSS23 spatial scene FOA 4-ch), `realman_static_4ch.wav` (RealMAN 4-ch) | -- | ODC-By-1.0, MIT, CC-BY-4.0 | Broadband GCC-PHAT, Bartlett/SRP, and MUSIC spectra; coherent-reflection rank collapse; $d > \lambda/2$ spatial aliasing alert |
+| [`aec-lab.html`](aec-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) | [Ch. 6: AEC](../../../chapters_en/06_aec.md) | Microsoft AEC-Challenge ICASSP 2022 real double-talk pair (`aec_dt_lpb.wav` + `aec_dt_mic.wav`) and far-end single-talk pair (`aec_stfe_lpb.wav` + `aec_stfe_mic.wav`) | **NKF-AEC** (ICASSP 2023; moving double-talk 3-track set: `nkf_aec_lpb.wav` / `nkf_aec_mic.wav` / `nkf_aec_out.wav`) | MIT/AS-IS, Academic Demo Attribution | NLMS vs. IPNLMS convergence; double-talk divergence without DTD; non-causal reference delay; PBFDAF skip-half-block circular aliasing breakage |
+| [`wpe-lab.html`](wpe-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) | [Ch. 7: WPE Dereverberation](../../../chapters_en/07_wpe-dereverberation.md) | `wpe_slr28_4ch.wav` (OpenSLR SLR28 measured large-room 4-ch RIR x AISHELL-3 Mandarin speech, `B_physical_measured_ir_render`) | **StoRM / SGMSE+** (IEEE/ACM TASLP 2023; matched triplet: `wpe_reverb_real.wav` / `wpe_storm_out.wav` / `wpe_clean_ref.wav`) | Apache-2.0, Academic Demo Attribution | Speech over-cancellation at $\Delta = 0$, clearing late tails while preserving timbre at $\Delta = 3$, and WLS variance weighting |
+| [`separation-lab.html`](separation-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/separation-lab.html?lang=en)<br>Source: [`separation_lab.js`](../../../scripts/labs/separation_lab.js) | [Ch. 8: Speech Separation](../../../chapters_en/08_speech-separation.md) | `locata_t2_4ch.wav` (LOCATA Task 2 dual-talker overlap 4-ch), `starss23_foa_4ch.wav` (STARSS23 multi-source overlap FOA 4-ch) | **ArrayDPS** (3-ch two-speaker 5-track set: `sep_mix_real.wav` / `sep_iva_s1..2.wav` / `sep_arraydps_s1..2.wav`) | ODC-By-1.0, MIT, Academic Demo Attribution | ICA unmixing rotation and excess kurtosis recovery; cross-frequency permutation swap (male low + female high) vs. AuxIVA envelope alignment |
+| [`tracking-lab.html`](tracking-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en) | [Ch. 9: Source Tracking](../../../chapters_en/09_source-tracking.md) | `locata_t3_moving_4ch.wav` (Task 3 walking talker 4-ch), `locata_t4_crossing_4ch.wav` (Task 4 crossing talkers 4-ch), `locata_t5_robot_4ch.wav` (Task 5 moving robot head self-rotation 4-ch) | -- | ODC-By-1.0 | CV / Langevin / IMM motion models, GNN vs. JPDA crossing IDSW, Mahalanobis gating, particle resampling, and $\pm 179^\circ$ circular vs. arithmetic mean |
+| [`pipeline-lab.html`](pipeline-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en) | [Ch. 10](../../../chapters_en/10_engineering-practice.md), [Ch. 11](../../../chapters_en/11_selection-guide.md), [Ch. 14](../../../chapters_en/14_spatial-wearable-arrays.md) | `realman_static_4ch.wav` (RealMAN in-car 4-ch), `libriwasn_3phones_3ch.wav` (LibriWASN 3 asynchronous smartphones with raw SRO preserved), `vibravox_air_bone_2ch.wav` (Vibravox synchronized air + forehead bone 2-ch), `demand_tcar_4ch.wav` (DEMAND car cabin 4-ch) | -- | CC-BY-4.0 | Cascade latency waterfall and hop-based RTF vs. False-Green Trap; `0-300 ppm` SRO clock drift with 4 kHz null countdown; hear-through comb coloration and head yaw |
+
+> **Attribution & License References**: Per-file lab provenance, shared export gains, and SHA-256 digests live in [`real_audio/NOTICE.txt`](real_audio/NOTICE.txt) and [`real_audio/MANIFEST.json`](real_audio/MANIFEST.json). Complete in-repo clinic provenance and master third-party licenses live in [`assets/real_audio_clinic/NOTICE.txt`](../../real_audio_clinic/NOTICE.txt) and [`codes/chapters/ch00/THIRD_PARTY_EN.md`](../../../codes/chapters/ch00/THIRD_PARTY_EN.md).
 
 ---
 
@@ -12,33 +55,19 @@ This directory hosts **7 zero-install interactive acoustic labs** accompanying *
 
 If you are new to microphone arrays, follow these three hands-on steps before reading the derivations:
 
-1. **Step 1 (30 s — Hear why multiple mics can listen selectively)**: open [`array-lab.html`](array-lab.html?lang=en), lower your volume, switch between **Single mic M1 → Steer left to A → Steer right to B**, then toggle the **250 Hz low-tone counterexample** to hear why long wavelengths resist cancellation.
-2. **Step 2 (1 min — Try the breakage switches)**:
+1. **Step 1 (30 s -- Hear why multiple mics can listen selectively)**: open [`array-lab.html`](array-lab.html?lang=en), lower your volume, switch between **Single mic M1 → Steer left to A → Steer right to B**, then toggle the **250 Hz low-tone counterexample** to hear why long wavelengths resist cancellation.
+2. **Step 2 (1 min -- Try the breakage switches)**:
    - In [`doa-lab.html`](doa-lab.html?lang=en), click **Spatial Aliasing Grating Lobes ($d > \lambda/2$)** to see both Bartlett and super-resolution MUSIC sprout equal-height ghost peaks;
-   - In [`aec-lab.html`](aec-lab.html?lang=en), click **Breakage: PBFDAF Circular Aliasing** to hear block-rate wrap-around distortion when forgetting to discard the circular-convolution half-block;
-   - In [`wpe-lab.html`](wpe-lab.html?lang=en), click **$\Delta = 0$ Counterexample** to hear direct speech vowels get canceled;
-   - In [`separation-lab.html`](separation-lab.html?lang=en), rotate $\theta$ to squeeze a fat Gaussian bell back into a super-Gaussian speech spike, then toggle **Permuted (Male Low + Female High)** versus **AuxIVA Envelope-Aligned** and audition both.
-3. **Step 3 (1 min — Inspect deployment traps)**: in [`tracking-lab.html`](tracking-lab.html?lang=en), click **$\pm 179^\circ$ Seam Disaster** to watch arithmetic averaging flip 180° backward while circular averaging stays locked; in [`pipeline-lab.html`](pipeline-lab.html?lang=en), click **False-Green Trap** and drag **Clock Drift SRO (ppm)** to inspect the 4 kHz phase-inversion countdown $t_{\mathrm{null}} = 1/(2f\varepsilon)$.
-
----
-
-## Overview of the 7 Interactive Labs
-
-| Lab File | Chapters | Key Controls & Breakage Demos | Recommended Phenomena to Observe & Hear |
-| --- | --- | --- | --- |
-| [`array-lab.html`](array-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) | [Quick-Start](../../../chapters_en/00a_quickstart.md), [Ch. 3](../../../chapters_en/03_array-geometry.md), [Ch. 5](../../../chapters_en/05_beamforming.md) | 4-mic steering mode (single / left A / right B) and 250 Hz low-tone toggle; continuous sandbox with $M \in [2,8]$, $d \in [1.5,12.0]\,\mathrm{cm}$, $f \in [500,8000]\,\mathrm{Hz}$, $\theta_0 \in [-75^\circ,75^\circ]$, $\alpha_{\mathrm{dl}} \in [0.001,1.0]$, and 3 presets | High-frequency vs. low-frequency rejection in 4-mic delay-and-sum; DSB vs. regularized MVDR trade-off between HPBW and WNG; $0\,\mathrm{dB}$ grating lobes when $d > \lambda/2$ |
-| [`doa-lab.html`](doa-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en) | [Ch. 4: DOA Estimation](../../../chapters_en/04_doa-estimation.md) | Draggable 2D source azimuths $\theta_1,\theta_2 \in [-80^\circ,80^\circ]$, second-source & coherent-reflection toggles, $\mathrm{SNR} \in [-10,30]\,\mathrm{dB}$, $M \in [2,8]$, $\hat{K} \in [1,4]$, adjustable frequency $f_0 \in [1,6]\,\mathrm{kHz}$ and spacing $d \in [2,12]\,\mathrm{cm}$, 5 presets (including **Spatial Aliasing Grating Lobes: $d > \lambda/2$**), and live audition | Broadband GCC-PHAT, Bartlett/SRP, and MUSIC spectra; close-pair super-resolution; MUSIC rank collapse under coherent reflections; simultaneous ghost peaks in Bartlett and MUSIC when $d > \lambda/2$ |
-| [`aec-lab.html`](aec-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) | [Ch. 6: AEC](../../../chapters_en/06_aec.md) | Adaptive filter (NLMS / IPNLMS), step size $\mu \in [0.05,1.2]$, length $L \in [32,128]$, DTD freeze toggle, speaker clipping distortion, reference delay offsets (`0 / -20 / +20`), **PBFDAF Skip Half-Block Discard (circular aliasing) breakage toggle**, 5 presets, and 4-track shared-gain WAV audition | Faster IPNLMS convergence on sparse RIRs; double-talk divergence without DTD; ERLE ceiling under clipping; non-causal reference failure; audible block-rate circular aliasing when skipping half-block discard |
-| [`wpe-lab.html`](wpe-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) | [Ch. 7: WPE Dereverberation](../../../chapters_en/07_wpe-dereverberation.md) | Reverberation time $T_{60} \in [0.15,0.90]\,\mathrm{s}$, prediction delay $\Delta \in [0,6]$ frames, taps $K \in [1,10]$, iterations (1–3), WLS toggle, 3 presets ($\Delta=3$ / $\Delta=0$ counterexample / $\Delta=6$), and 3-track shared-gain WAV audition | Speech over-cancellation at $\Delta = 0$; clearing late tails while preserving speech timbre at $\Delta = 3$; reduced dereverberation when $\Delta$ is oversized |
-| [`separation-lab.html`](separation-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/separation-lab.html?lang=en)<br>Source: [`separation_lab.js`](../../../scripts/labs/separation_lab.js) | [Ch. 8: Speech Separation](../../../chapters_en/08_speech-separation.md) | **Panel A**: unmixing rotation slider $\theta \in [0^\circ,90^\circ]$ + snap to true unmixing angle (`37°`) / fattest mix (`82°`); **Panel B**: one-click toggle between **Cross-Frequency Permutation Swap (male low + female high)** and **AuxIVA Envelope-Aligned Recovery** with 5-track WebAudio audition | Mixing pushes speech histograms toward a fat Gaussian bell; rotating to the true unmixing angle restores a super-Gaussian spike at peak excess kurtosis; audible permutation chimera vs. AuxIVA co-modulated recovery |
-| [`tracking-lab.html`](tracking-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en) | [Ch. 9: Source Tracking](../../../chapters_en/09_source-tracking.md) | Motion model (CV / Langevin / IMM), association (GNN vs. JPDA), noise $\sigma_\theta$, clutter density, Mahalanobis gate $\gamma$, process noise $q$, time probe, click-to-inject outliers, **Particle Filter Resampling toggle**, and **$\pm 179^\circ$ Seam Disaster (Arithmetic vs. Circular Mean)** demo | Crossing identity switches (IDSW) vs. unlabeled OSPA; Mahalanobis outlier rejection; IMM mode switching; particle weight degeneracy and systematic resampling; arithmetic mean flipping 180° across $\pm 180^\circ$ vs. circular mean |
-| [`pipeline-lab.html`](pipeline-lab.html)<br>[Launch Online (EN) →](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en) | [Ch. 10](../../../chapters_en/10_engineering-practice.md), [Ch. 11](../../../chapters_en/11_selection-guide.md), [Ch. 14](../../../chapters_en/14_spatial-wearable-arrays.md) | 4 product presets + **False-Green Trap** preset, $f_s / N / H$, module toggles, neural lookahead, compute time, **SRO Clock Drift (`0–300 ppm`) slider with 4 kHz null countdown $t_{\mathrm{null}}=1/(2f\varepsilon)$**; hear-through delay $\tau$, leakage, polarity inversion, head yaw, and WAV audition | Cascade latency waterfall and true hop-based RTF vs. misleading window-based RTF; 4 kHz phase inversion within seconds under clock drift; hear-through comb coloration and inverse head-rotation anchoring |
+   - In [`aec-lab.html`](aec-lab.html?lang=en), click **Breakage: PBFDAF Circular Aliasing** to hear block-rate wrap-around distortion and compare against real double-talk and NKF-AEC demo outputs;
+   - In [`wpe-lab.html`](wpe-lab.html?lang=en), click **$\Delta = 0$ Counterexample** to hear direct speech vowels get canceled, and compare against StoRM / SGMSE+ dereverberation pairs;
+   - In [`separation-lab.html`](separation-lab.html?lang=en), rotate $\theta$ to squeeze a fat Gaussian bell back into a super-Gaussian speech spike, then toggle **Permuted (Male Low + Female High)** versus **AuxIVA Envelope-Aligned** and ArrayDPS outputs.
+3. **Step 3 (1 min -- Inspect deployment traps)**: in [`tracking-lab.html`](tracking-lab.html?lang=en), click **$\pm 179^\circ$ Seam Disaster** to watch arithmetic averaging flip 180 deg backward while circular averaging stays locked; in [`pipeline-lab.html`](pipeline-lab.html?lang=en), click **False-Green Trap** and drag **Clock Drift SRO (ppm)** to inspect the 4 kHz phase-inversion countdown $t_{\mathrm{null}} = 1/(2f\varepsilon)$.
 
 ---
 
 ## Classic 4-Mic Listening Demo (`array-lab.html`)
 
-In the upper section of [`array-lab.html`](array-lab.html), four simulated, equally spaced microphones (`M1` to `M4`) sit in a row. Source **A** on the left plays sustained tones (`1000 / 3000 Hz`); source **B** on the right plays paired short taps (`3000 / 5000 Hz`). Turn your volume down first, then compare these three shared-gain mono WAV clips:
+In the upper section of [`array-lab.html`](array-lab.html), four equally spaced microphones (`M1` to `M4`) sit in a row to isolate pure delay-alignment geometry without background clutter. Source **A** on the left plays sustained tones (`1000 / 3000 Hz`); source **B** on the right plays paired short taps (`3000 / 5000 Hz`). Turn your volume down first, then compare these three shared-gain mono WAV clips:
 
 1. **[▶ Single mic M1](single.wav?raw=true)**: both rhythms remain at 100% reference power.
 2. **[▶ Delay-and-sum · Steer left to A](left.wav?raw=true)**: sustained tone A stays intact (100%); short pairs from B drop below `0.01%` power.
@@ -56,23 +85,23 @@ Averaging the four aligned channels preserves 100% of A while spreading opposite
 
 Assets in this directory are verified by two read-only check scripts from the repository root:
 
-1. **4-mic audio kernel & hero stills (`export-lab.mjs` exports and verifies `../listening-room-still.svg`, `../cover/room-still.svg`, and the 3 WAVs)**: both the browser player and the three pre-rendered WAV files (`single.wav`, `left.wav`, `right.wav`) execute the exact `<script id="lab-model">` kernel inside [`array-lab.html`](array-lab.html) with one shared export gain. From the repository root, run:
+1. **4-mic geometry kernel & hero stills (`export-lab.mjs`)**: the three introductory WAV files (`single.wav`, `left.wav`, `right.wav`) and both still SVGs (`../listening-room-still.svg`, `../cover/room-still.svg`) execute the exact `<script id="lab-model">` kernel inside [`array-lab.html`](array-lab.html) with one shared export gain. From the repository root, run:
 
 ```bash
-# Regenerate both still SVGs and the 3 WAV files
+# Regenerate both still SVGs and the 3 introductory WAV files
 node assets/readme/lab/export-lab.mjs
 
 # Read-only byte-identity check (modifies no files)
 node assets/readme/lab/export-lab.mjs --check
 ```
 
-2. **Bundling & checking the other 6 interactive labs ([`scripts/labs/build_labs.py`](../../../scripts/labs/build_labs.py))**: `doa-lab.html`, `aec-lab.html`, `wpe-lab.html`, `separation-lab.html`, `tracking-lab.html`, and `pipeline-lab.html` are bundled from `scripts/labs/core/` and their per-lab scripts (`scripts/labs/{doa,aec,wpe,separation,tracking,pipeline}_lab.js`, with `separation-lab.html` built from [`scripts/labs/separation_lab.js`](../../../scripts/labs/separation_lab.js)) into zero-dependency single-file HTML pages. Pass `--lab <id>` to bundle or check a single lab, and every build verifies that all primary and `extraChapters` links across all 7 labs exist:
+2. **Bundling & offline real-audio gate for the other 6 interactive labs ([`scripts/labs/build_labs.py`](../../../scripts/labs/build_labs.py))**: `doa-lab.html`, `aec-lab.html`, `wpe-lab.html`, `separation-lab.html`, `tracking-lab.html`, and `pipeline-lab.html` are bundled from `scripts/labs/core/` (including the pure-JS multichannel WAV parser `loadRealMultiChannelWav()` and manifest loader `loadRealAudioBundle()`) and their per-lab scripts into zero-CDN single-file HTML pages. Every build and `--check` validates all primary and `extraChapters` links across all 7 labs, blocks external audio URLs and CDNs, and -- whenever `real_audio/` is populated -- validates `real_audio/MANIFEST.json` RIFF/WAVE headers, SHA-256 digests, channel counts, sample rates, licenses, and zero-synthetic enforcement:
 
 ```bash
 # Rebuild all 6 bundled lab HTML files (add --lab <id>, e.g. --lab separation, for a single lab)
 .venv/bin/python scripts/labs/build_labs.py
 
-# Read-only byte-identity check (also supports --lab <id>)
+# Read-only byte-identity and offline-audio gate check (also supports --lab <id>)
 .venv/bin/python scripts/labs/build_labs.py --check
 ```
 
@@ -84,11 +113,10 @@ All 7 labs share one query-parameter and cross-frame messaging contract so they 
 
 - **Language (`?lang=zh` / `?lang=en`)**: defaults to Chinese; append `?lang=en` to launch directly in English (for example `separation-lab.html?lang=en`).
 - **Top-bar 7-lab switcher & direct chapter links**: in standalone mode (without `?embed=1`), all 7 labs render a consistent compact 7-lab switcher bar in the top navigation (highlighting the active lab with `aria-current="page"`, linking sibling labs via same-directory relative URLs, and preserving `?lang=en` in English mode). Each lab also links back to its source chapters (`array-lab.html` links Chapters 3 and 5; `pipeline-lab.html` links Chapters 10, 11, and 14).
-- **Compact embed mode (`?embed=1`)**: hides the standalone navigation bar (including the 7-lab switcher) and footer, tightens padding, and keeps compact language and share-link buttons in the header (for example `doa-lab.html?embed=1&lang=en`).
+- **Compact embed mode (`?embed=1`)**: hides the standalone navigation bar and footer, tightens padding, and keeps compact language and share-link buttons in the header (for example `doa-lab.html?embed=1&lang=en`).
 - **Shareable state**: clicking **Copy link** builds a URL preserving active sliders, switches, and language (stripping `embed=1`).
 - **Cross-frame `postMessage` protocol**:
   - `masp:lab:resize`: a `ResizeObserver` reports `{ type: "masp:lab:resize", labId, height }` to the host page for automatic iframe height fitting (`labId` values: `array`, `doa`, `aec`, `wpe`, `separation`, `tracking`, `pipeline`).
-  - `masp:audio:play` and `masp:audio:pause`: all **6 audio-enabled labs (`array`, `doa`, `aec`, `wpe`, `separation`, `pipeline`)** notify the host with `{ type: "masp:audio:play", labId }` when playback starts and listen for `{ type: "masp:audio:pause" }` (and hyphenated `masp-audio-pause`) to pause automatically so multiple labs on one page never talk over each other. `tracking-lab` is a pure visual trajectory simulation with no audio playback.
-- **Offline mode**: download any `*-lab.html` file and open it locally in a modern browser. Standalone downloads point navigation links to the published website; opening inside the full repository or course ZIP resolves to local course pages.
+  - `masp:audio:play` and `masp:audio:pause`: audio-enabled labs notify the host with `{ type: "masp:audio:play", labId }` when playback starts and listen for `{ type: "masp:audio:pause" }` (and hyphenated `masp-audio-pause`) to pause automatically so multiple labs on one page never talk over each other.
 
 Continue to [Chapter 5: Beamforming](../../../chapters_en/05_beamforming.md), [Chapter 8: Speech Separation](../../../chapters_en/08_speech-separation.md), or [return to the English README](../../../README_EN.md).

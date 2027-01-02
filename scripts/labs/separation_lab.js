@@ -1,8 +1,9 @@
-/* Interactive Lab — Chapter 8: Blind Speech Separation (ICA Kurtosis Rotation & AuxIVA Permutation Alignment).
- * Panel A: 2x2 ICA rotation slider ("fat Gaussian bell squeezed back into a super-Gaussian spike") with
- *          real-time amplitude histogram vs Gaussian reference and excess-kurtosis scan curve.
- * Panel B: Cross-frequency permutation mismatch (male low-band + female high-band chimera) vs AuxIVA
- *          co-modulated envelope alignment, with subband block map, envelope sync curves, and WebAudio audition.
+/* Interactive Lab — Chapter 8: Blind Speech Separation (Real Offline Audio: ICA Kurtosis Rotation,
+ * Browser AuxIVA & ArrayDPS Official Neural A/B).
+ * Panel A: 2x2 ICA rotation slider on real human speech ("fat Gaussian bell squeezed back into a
+ *          super-Gaussian spike") with real-time amplitude histogram vs Gaussian reference and kurtosis scan.
+ * Panel B: Real STFT 1.1 kHz cross-frequency permutation mismatch vs AuxIVA co-modulated envelope alignment
+ *          and ArrayDPS official neural separation A/B audition (plus live 2x2 AuxIVA on LOCATA Task 2 4ch).
  * Standard entry: window.MaspLabInit(rootEl, opts)
  */
 (function (root) {
@@ -13,13 +14,52 @@
 
   const LAB_ID = "separation";
   const SR = 16000;
-  const AUDIO_SEC = 3.0;
-  const AUDIO_LEN = Math.round(SR * AUDIO_SEC);
+  const N_FFT = 512;
+  const HOP = 128;
+  const N_BINS = (N_FFT >> 1) + 1;
+  const SPLIT_FREQ_HZ = 1100.0;
+  const SPLIT_BIN = Math.round((SPLIT_FREQ_HZ / SR) * N_FFT); // bin 35 (~1094 Hz)
+  const MAX_REAL_SEC = 5.0;
   const TRUE_ANGLE_DEG = 37.0;
   const WORST_ANGLE_DEG = 82.0; // TRUE_ANGLE_DEG + 45 deg => equal-weight mix (most Gaussian)
+  const REAL_MANIFEST_URL = "real_audio/MANIFEST.json";
+
+  const REAL_SAMPLES = {
+    arraydps_real: {
+      id: "arraydps_real",
+      files: {
+        mix: "real_audio/sep_mix_real.wav",
+        iva1: "real_audio/sep_iva_s1.wav",
+        iva2: "real_audio/sep_iva_s2.wav",
+        dps1: "real_audio/sep_arraydps_s1.wav",
+        dps2: "real_audio/sep_arraydps_s2.wav"
+      },
+      labelZh: "① ArrayDPS 官方真实多麦分离配对（混合 / AuxIVA / ArrayDPS 神经 A/B）",
+      labelEn: "1. ArrayDPS Official Multi-Mic Separation Pair (Mix / AuxIVA / Neural A/B)",
+      badgeZh: "真实多麦分离基准配对",
+      badgeEn: "Real Multi-Mic Separation Pair",
+      datasetZh: "ArrayDPS 官方多麦语音分离 Demo 配对（真实混合、经典 AuxIVA 与 ArrayDPS 神经分离对照）",
+      datasetEn: "ArrayDPS Official Multi-Mic Separation Demo Pair (Mix, Classic AuxIVA & Neural ArrayDPS)",
+      license: "Official Demo / Research"
+    },
+    locata_t2: {
+      id: "locata_t2",
+      files: {
+        array: "real_audio/locata_t2_4ch.wav"
+      },
+      labelZh: "② LOCATA Task 2 真实 4 麦双人重叠录音（浏览器实时运行 AuxIVA）",
+      labelEn: "2. LOCATA Task 2 Real 4-Ch Overlapping Recording (Live Browser AuxIVA)",
+      badgeZh: "真实 4 通道双人重叠录音 · 实时 AuxIVA",
+      badgeEn: "Real 4-Ch Overlapping Recording · Live AuxIVA",
+      datasetZh: "IEEE LOCATA Challenge Task 2 真实会议室双人同时说话 4 麦录音（浏览器现场跑 2×2 AuxIVA）",
+      datasetEn: "IEEE LOCATA Challenge Task 2 Real 4-Ch Room Recording of 2 Overlapping Speakers (Live 2×2 AuxIVA)",
+      license: "ODC-By 1.0"
+    }
+  };
 
   const PARAM_SCHEMA = {
-    theta: { type: "number", default: 0.0, min: 0.0, max: 90.0 },
+    sample: { type: "string", default: "arraydps_real", options: ["arraydps_real", "locata_t2"] },
+    theta: { type: "number", default: 37.0, min: 0.0, max: 90.0 },
     permMode: { type: "string", default: "permuted", options: ["permuted", "aligned"] },
     outCh: { type: "number", default: 1, min: 1, max: 2, integer: true }
   };
@@ -41,50 +81,330 @@
     },
     {
       id: "perm_bug",
-      labelZh: "③ 跨频排列错乱（高低频串台怪音）",
-      labelEn: "3. Permutation Swap (Chimera Bug)",
+      labelZh: "③ 跨频排列错乱（真实人声串台）",
+      labelEn: "3. Permutation Swap (Real Speech Chimera)",
       values: { theta: TRUE_ANGLE_DEG, permMode: "permuted", outCh: 1 },
       track: "perm1"
     },
     {
       id: "auxiva_ok",
-      labelZh: "④ AuxIVA 包络对齐（双人归位）",
-      labelEn: "4. AuxIVA Aligned (Clean Recovery)",
+      labelZh: "④ AuxIVA / 神经对齐归位",
+      labelEn: "4. AuxIVA / Neural Aligned",
       values: { theta: TRUE_ANGLE_DEG, permMode: "aligned", outCh: 1 },
       track: "iva1"
     }
   ];
 
+  // 8 frequency subbands for block visualization (3 low bands < 1.1 kHz, 5 high bands > 1.1 kHz)
+  const SUBBANDS = [
+    { label: "0.2–0.5k", isLow: true },
+    { label: "0.5–0.8k", isLow: true },
+    { label: "0.8–1.1k", isLow: true },
+    { label: "1.1–1.6k", isLow: false },
+    { label: "1.6–2.2k", isLow: false },
+    { label: "2.2–2.9k", isLow: false },
+    { label: "2.9–3.7k", isLow: false },
+    { label: "3.7–4.8k", isLow: false }
+  ];
+
+  const permCh1 = ["A", "A", "A", "B", "B", "B", "B", "B"];
+  const permCh2 = permCh1.map(function (owner) { return owner === "A" ? "B" : "A"; });
+  const alignCh1 = ["A", "A", "A", "A", "A", "A", "A", "A"];
+  const alignCh2 = ["B", "B", "B", "B", "B", "B", "B", "B"];
+  const SUBBAND_ASSIGNMENTS = {
+    permuted: [permCh1, permCh2],
+    aligned: [alignCh1, alignCh2]
+  };
+
   /* =========================================================================
-   * Panel A Math Core: Super-Gaussian Sparse Speech Sources & 2D ICA Rotation
+   * STFT / ISTFT & Live Browser 2x2 Frequency-Domain AuxIVA (Laplace Prior)
    * ========================================================================= */
-  function generateSparseSpeechSource(length, seed, f0Hz, bursts) {
-    const rng = DSP.mulberry32(seed);
-    const out = new Float64Array(length);
-    let phase = 0;
-    let lp = 0;
-    for (let n = 0; n < length; n++) {
-      const t = n / length; // normalized [0, 1)
-      let env = 0.0;
-      for (let b = 0; b < bursts.length; b++) {
-        const d = (t - bursts[b].c) / bursts[b].w;
-        if (Math.abs(d) < 3.5) {
-          // Sharp Laplacian-like burst envelope creates strong speech-like sparsity
-          env += bursts[b].a * Math.exp(-Math.abs(d) * 2.1);
+  const HANN = (function () {
+    const w = new Float64Array(N_FFT);
+    for (let n = 0; n < N_FFT; n++) {
+      w[n] = 0.5 * (1.0 - Math.cos((2.0 * Math.PI * n) / N_FFT));
+    }
+    return w;
+  })();
+
+  function computeStft(signal) {
+    const nFrames = signal.length >= N_FFT
+      ? Math.floor((signal.length - N_FFT) / HOP) + 1
+      : 1;
+    const re = new Float64Array(N_BINS * nFrames);
+    const im = new Float64Array(N_BINS * nFrames);
+    const bufRe = new Float64Array(N_FFT);
+    const bufIm = new Float64Array(N_FFT);
+    for (let t = 0; t < nFrames; t++) {
+      const off = t * HOP;
+      bufRe.fill(0);
+      bufIm.fill(0);
+      const lim = Math.min(N_FFT, signal.length - off);
+      for (let n = 0; n < lim; n++) bufRe[n] = signal[off + n] * HANN[n];
+      DSP.fftInPlace(bufRe, bufIm, false);
+      for (let f = 0; f < N_BINS; f++) {
+        re[f * nFrames + t] = bufRe[f];
+        im[f * nFrames + t] = bufIm[f];
+      }
+    }
+    return { re: re, im: im, nFrames: nFrames, nBins: N_BINS };
+  }
+
+  function computeIstft(specRe, specIm, nFrames, outLen) {
+    const out = new Float64Array(outLen);
+    const norm = new Float64Array(outLen);
+    const bufRe = new Float64Array(N_FFT);
+    const bufIm = new Float64Array(N_FFT);
+    for (let t = 0; t < nFrames; t++) {
+      bufRe[0] = specRe[t];
+      bufIm[0] = 0.0;
+      const nyqIdx = (N_BINS - 1) * nFrames + t;
+      bufRe[N_FFT >> 1] = specRe[nyqIdx];
+      bufIm[N_FFT >> 1] = 0.0;
+      for (let f = 1; f < (N_FFT >> 1); f++) {
+        const idx = f * nFrames + t;
+        const r = specRe[idx];
+        const im = specIm[idx];
+        bufRe[f] = r;
+        bufIm[f] = im;
+        bufRe[N_FFT - f] = r;
+        bufIm[N_FFT - f] = -im;
+      }
+      DSP.fftInPlace(bufRe, bufIm, true);
+      const off = t * HOP;
+      for (let n = 0; n < N_FFT; n++) {
+        const idx = off + n;
+        if (idx < outLen) {
+          const w = HANN[n];
+          out[idx] += bufRe[n] * w;
+          norm[idx] += w * w;
         }
       }
-      const fInst = f0Hz * (1.0 + 0.10 * Math.sin(2 * Math.PI * 3.0 * t));
-      phase += fInst / 4000.0;
-      if (phase >= 1.0) phase -= 1.0;
-      const pulse = Math.pow(1.0 - phase, 3.0) - 0.25 + 0.45 * Math.sin(2 * Math.PI * phase) + 0.25 * Math.sin(4 * Math.PI * phase);
-      const wn = DSP.randn(rng);
-      lp = 0.55 * lp + 0.45 * wn;
-      // Tiny background floor keeps near-zero peak realistic
-      out[n] = env * (0.78 * pulse + 0.22 * lp) + 0.015 * wn;
+    }
+    for (let i = 0; i < outLen; i++) {
+      if (norm[i] > 1e-8) out[i] /= norm[i];
     }
     return out;
   }
 
+  /**
+   * Splits a real waveform at 1.1 kHz via exact STFT/ISTFT into low and high bands
+   * so cross-frequency permutation chimeras are constructed directly on real human speech.
+   */
+  function splitRealSpeechBands(signal) {
+    const N = signal.length;
+    const st = computeStft(signal);
+    const nF = st.nFrames;
+    const lowRe = new Float64Array(N_BINS * nF);
+    const lowIm = new Float64Array(N_BINS * nF);
+    const hiRe = new Float64Array(N_BINS * nF);
+    const hiIm = new Float64Array(N_BINS * nF);
+
+    for (let f = 0; f < N_BINS; f++) {
+      const off = f * nF;
+      if (f < SPLIT_BIN) {
+        for (let t = 0; t < nF; t++) {
+          lowRe[off + t] = st.re[off + t];
+          lowIm[off + t] = st.im[off + t];
+        }
+      } else {
+        for (let t = 0; t < nF; t++) {
+          hiRe[off + t] = st.re[off + t];
+          hiIm[off + t] = st.im[off + t];
+        }
+      }
+    }
+    return {
+      low: computeIstft(lowRe, lowIm, nF, N),
+      high: computeIstft(hiRe, hiIm, nF, N)
+    };
+  }
+
+  /**
+   * Real-time 2x2 Frequency-Domain AuxIVA with Spherical Laplace Source Prior
+   * and Minimal Distortion Principle (MDP) back-projection onto reference mic 0.
+   * Directly separates real 2-channel/4-channel overlapping speech (LOCATA Task 2) in browser JS.
+   */
+  function runBrowserAuxIVA2ch(ch0, ch1, nIter) {
+    const iters = nIter || 14;
+    const N = Math.min(ch0.length, ch1.length);
+    const x0 = ch0.subarray(0, N);
+    const x1 = ch1.subarray(0, N);
+    const S0 = computeStft(x0);
+    const S1 = computeStft(x1);
+    const nF = S0.nFrames;
+    const nB = N_BINS;
+
+    // Demixing matrix W[f] = [[w00, w01], [w10, w11]] initialized to I_2
+    const w00r = new Float64Array(nB), w00i = new Float64Array(nB);
+    const w01r = new Float64Array(nB), w01i = new Float64Array(nB);
+    const w10r = new Float64Array(nB), w10i = new Float64Array(nB);
+    const w11r = new Float64Array(nB), w11i = new Float64Array(nB);
+    for (let f = 0; f < nB; f++) {
+      w00r[f] = 1.0;
+      w11r[f] = 1.0;
+    }
+
+    const y0r = new Float64Array(nB * nF), y0i = new Float64Array(nB * nF);
+    const y1r = new Float64Array(nB * nF), y1i = new Float64Array(nB * nF);
+    const r0 = new Float64Array(nF);
+    const r1 = new Float64Array(nF);
+    const phi0 = new Float64Array(nF);
+    const phi1 = new Float64Array(nF);
+
+    function updateY() {
+      for (let f = 0; f < nB; f++) {
+        const off = f * nF;
+        const a00r = w00r[f], a00i = w00i[f], a01r = w01r[f], a01i = w01i[f];
+        const a10r = w10r[f], a10i = w10i[f], a11r = w11r[f], a11i = w11i[f];
+        for (let t = 0; t < nF; t++) {
+          const i = off + t;
+          const x0r = S0.re[i], x0i = S0.im[i];
+          const x1r = S1.re[i], x1i = S1.im[i];
+          y0r[i] = (a00r * x0r - a00i * x0i) + (a01r * x1r - a01i * x1i);
+          y0i[i] = (a00r * x0i + a00i * x0r) + (a01r * x1i + a01i * x1r);
+          y1r[i] = (a10r * x0r - a10i * x0i) + (a11r * x1r - a11i * x1i);
+          y1i[i] = (a10r * x0i + a10i * x0r) + (a11r * x1i + a11i * x1r);
+        }
+      }
+    }
+
+    // Helper: invert 2x2 complex matrix [[a,b],[c,d]] and return column k of inverse
+    function solve2x2Col(ar, ai, br, bi, cr, ci, dr, di, colIdx) {
+      const detR = (ar * dr - ai * di) - (br * cr - bi * ci);
+      const detI = (ar * di + ai * dr) - (br * ci + bi * cr);
+      const det2 = detR * detR + detI * detI;
+      if (det2 < 1e-24 || !Number.isFinite(det2)) return null;
+      let n0r, n0i, n1r, n1i;
+      if (colIdx === 0) {
+        n0r = dr; n0i = di;
+        n1r = -cr; n1i = -ci;
+      } else {
+        n0r = -br; n0i = -bi;
+        n1r = ar; n1i = ai;
+      }
+      return {
+        u0r: (n0r * detR + n0i * detI) / det2,
+        u0i: (n0i * detR - n0r * detI) / det2,
+        u1r: (n1r * detR + n1i * detI) / det2,
+        u1i: (n1i * detR - n1r * detI) / det2
+      };
+    }
+
+    const invT = 1.0 / Math.max(1, nF);
+    for (let it = 0; it < iters; it++) {
+      updateY();
+
+      // Spherical broadband energy across frequencies (couples all bins to prevent permutation swap!)
+      r0.fill(0);
+      r1.fill(0);
+      for (let f = 1; f < nB - 1; f++) {
+        const off = f * nF;
+        for (let t = 0; t < nF; t++) {
+          const i = off + t;
+          r0[t] += y0r[i] * y0r[i] + y0i[i] * y0i[i];
+          r1[t] += y1r[i] * y1r[i] + y1i[i] * y1i[i];
+        }
+      }
+      for (let t = 0; t < nF; t++) {
+        phi0[t] = 1.0 / (2.0 * Math.sqrt(r0[t] + 1e-6));
+        phi1[t] = 1.0 / (2.0 * Math.sqrt(r1[t] + 1e-6));
+      }
+
+      for (let f = 1; f < nB - 1; f++) {
+        const off = f * nF;
+        for (let k = 0; k < 2; k++) {
+          const phi = k === 0 ? phi0 : phi1;
+          let v00 = 0.0, v11 = 0.0, v01r = 0.0, v01i = 0.0;
+          for (let t = 0; t < nF; t++) {
+            const w = phi[t];
+            const i = off + t;
+            const a0r = S0.re[i], a0i = S0.im[i];
+            const a1r = S1.re[i], a1i = S1.im[i];
+            v00 += w * (a0r * a0r + a0i * a0i);
+            v11 += w * (a1r * a1r + a1i * a1i);
+            // x0 * conj(x1)
+            v01r += w * (a0r * a1r + a0i * a1i);
+            v01i += w * (a0i * a1r - a0r * a1i);
+          }
+          v00 *= invT;
+          v11 *= invT;
+          v01r *= invT;
+          v01i *= invT;
+          const reg = 1e-5 * Math.max(v00 + v11, 1e-9) + 1e-10;
+          v00 += reg;
+          v11 += reg;
+          const v10r = v01r;
+          const v10i = -v01i;
+
+          // M = W * V_k
+          const m00r = w00r[f] * v00 + (w01r[f] * v10r - w01i[f] * v10i);
+          const m00i = w00i[f] * v00 + (w01r[f] * v10i + w01i[f] * v10r);
+          const m01r = (w00r[f] * v01r - w00i[f] * v01i) + w01r[f] * v11;
+          const m01i = (w00r[f] * v01i + w00i[f] * v01r) + w01i[f] * v11;
+
+          const m10r = w10r[f] * v00 + (w11r[f] * v10r - w11i[f] * v10i);
+          const m10i = w10i[f] * v00 + (w11r[f] * v10i + w11i[f] * v10r);
+          const m11r = (w10r[f] * v01r - w10i[f] * v01i) + w11r[f] * v11;
+          const m11i = (w10r[f] * v01i + w10i[f] * v01r) + w11i[f] * v11;
+
+          // u = (W V_k)^{-1} e_k; row k of W is u^H / sqrt(u^H V_k u)
+          const u = solve2x2Col(m00r, m00i, m01r, m01i, m10r, m10i, m11r, m11i, k);
+          if (!u) continue;
+          // q = u^H V_k u (real positive)
+          const vu0r = v00 * u.u0r + (v01r * u.u1r - v01i * u.u1i);
+          const vu0i = v00 * u.u0i + (v01r * u.u1i + v01i * u.u1r);
+          const vu1r = (v10r * u.u0r - v10i * u.u0i) + v11 * u.u1r;
+          const vu1i = (v10r * u.u0i + v10i * u.u0r) + v11 * u.u1i;
+          const quad = (u.u0r * vu0r + u.u0i * vu0i) + (u.u1r * vu1r + u.u1i * vu1i);
+          if (!(quad > 1e-18) || !Number.isFinite(quad)) continue;
+          const invNorm = 1.0 / Math.sqrt(quad);
+          // w_k^H = u^H * invNorm => row k entries are conj(u) * invNorm
+          if (k === 0) {
+            w00r[f] = u.u0r * invNorm;
+            w00i[f] = -u.u0i * invNorm;
+            w01r[f] = u.u1r * invNorm;
+            w01i[f] = -u.u1i * invNorm;
+          } else {
+            w10r[f] = u.u0r * invNorm;
+            w10i[f] = -u.u0i * invNorm;
+            w11r[f] = u.u1r * invNorm;
+            w11i[f] = -u.u1i * invNorm;
+          }
+        }
+      }
+    }
+
+    updateY();
+
+    // Minimal Distortion Principle (MDP) back-projection onto mic 0: scale y_k by (W^{-1})_{0, k}
+    for (let f = 1; f < nB - 1; f++) {
+      const a = solve2x2Col(w00r[f], w00i[f], w01r[f], w01i[f], w10r[f], w10i[f], w11r[f], w11i[f], 0);
+      const b = solve2x2Col(w00r[f], w00i[f], w01r[f], w01i[f], w10r[f], w10i[f], w11r[f], w11i[f], 1);
+      if (!a || !b) continue;
+      const g0r = a.u0r, g0i = a.u0i;
+      const g1r = b.u0r, g1i = b.u0i;
+      const off = f * nF;
+      for (let t = 0; t < nF; t++) {
+        const i = off + t;
+        const rA = y0r[i], iA = y0i[i];
+        const rB = y1r[i], iB = y1i[i];
+        y0r[i] = g0r * rA - g0i * iA;
+        y0i[i] = g0r * iA + g0i * rA;
+        y1r[i] = g1r * rB - g1i * iB;
+        y1i[i] = g1r * iB + g1i * rB;
+      }
+    }
+
+    return {
+      s1: computeIstft(y0r, y0i, nF, N),
+      s2: computeIstft(y1r, y1i, nF, N)
+    };
+  }
+
+  /* =========================================================================
+   * Panel A Math Core: Real Human Speech 2D Whitened ICA Rotation
+   * ========================================================================= */
   function standardizeZeroMeanUnitVar(arr) {
     const N = arr.length;
     let mean = 0;
@@ -101,20 +421,19 @@
     return res;
   }
 
-  function buildIcaDataset() {
-    const N = 6000;
-    const raw1 = generateSparseSpeechSource(N, 8101, 130, [
-      { c: 0.14, w: 0.040, a: 1.30 },
-      { c: 0.42, w: 0.036, a: 1.55 },
-      { c: 0.71, w: 0.042, a: 1.25 },
-      { c: 0.89, w: 0.030, a: 1.40 }
-    ]);
-    const raw2 = generateSparseSpeechSource(N, 8209, 235, [
-      { c: 0.26, w: 0.035, a: 1.45 },
-      { c: 0.55, w: 0.040, a: 1.35 },
-      { c: 0.81, w: 0.033, a: 1.50 },
-      { c: 0.06, w: 0.028, a: 1.15 }
-    ]);
+  function buildIcaDatasetFromRealSources(src1, src2) {
+    // Subsample/slice up to 16000 active samples from the real human speech sources
+    const totalN = Math.min(src1.length, src2.length);
+    const maxN = Math.min(totalN, 16000);
+    const stride = totalN > maxN ? Math.floor(totalN / maxN) : 1;
+    const N = Math.floor(totalN / stride);
+
+    const raw1 = new Float64Array(N);
+    const raw2 = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      raw1[i] = src1[i * stride];
+      raw2[i] = src2[i * stride];
+    }
 
     // Standardize and Gram-Schmidt orthogonalize so whitened covariance is exactly I_2
     const s1 = standardizeZeroMeanUnitVar(raw1);
@@ -126,7 +445,7 @@
     for (let i = 0; i < N; i++) s2Orth[i] = s2Tmp[i] - dot * s1[i];
     const s2 = standardizeZeroMeanUnitVar(s2Orth);
 
-    // Apply true orthogonal mixing rotation R(theta*)
+    // Apply orthogonal mixing rotation R(theta*)
     const rad = (TRUE_ANGLE_DEG * Math.PI) / 180;
     const c = Math.cos(rad);
     const s = Math.sin(rad);
@@ -137,7 +456,6 @@
       z2[i] = -s * s1[i] + c * s2[i];
     }
 
-    // Precompute excess kurtosis scan across [0, 90] deg in 1 deg steps
     const scanDeg = [];
     const scanKurt = [];
     let maxKurt = -Infinity;
@@ -176,10 +494,12 @@
     };
   }
 
-  const ICA_DATA = buildIcaDataset();
+  let activeIcaData = null;
 
-  function evaluateIcaRotation(thetaDeg) {
-    const N = ICA_DATA.N;
+  function evaluateIcaRotation(thetaDeg, customIcaData) {
+    const data = customIcaData || activeIcaData;
+    if (!data || !data.N) return null;
+    const N = data.N;
     const rad = (thetaDeg * Math.PI) / 180;
     const ct = Math.cos(rad);
     const st = Math.sin(rad);
@@ -188,7 +508,7 @@
     let m2 = 0;
     let m4 = 0;
     for (let i = 0; i < N; i++) {
-      const val = ct * ICA_DATA.z1[i] - st * ICA_DATA.z2[i];
+      const val = ct * data.z1[i] - st * data.z2[i];
       y1[i] = val;
       const v2 = val * val;
       m2 += v2;
@@ -198,18 +518,15 @@
     m4 /= N;
     const excessKurt = m4 / Math.max(m2 * m2, 1e-12) - 3.0;
 
-    // Effective mixing gains: y1 = cos(theta - theta*) * s1 - sin(theta - theta*) * s2
     const deltaRad = ((thetaDeg - TRUE_ANGLE_DEG) * Math.PI) / 180;
     const w1 = Math.cos(deltaRad);
     const w2 = -Math.sin(deltaRad);
     const p1 = w1 * w1;
     const p2 = w2 * w2;
-    // Pick whichever single source dominates y1 (since ICA has sign/order ambiguity)
     const domPow = Math.max(p1, p2);
     const intPow = Math.min(p1, p2);
     const sirDb = intPow < 1e-6 ? 45.0 : Math.min(45.0, 10 * Math.log10(domPow / intPow));
 
-    // Normalized amplitude histogram over [-4.2, +4.2], 49 bins
     const nBins = 49;
     const range = 4.2;
     const binW = (2 * range) / nBins;
@@ -227,7 +544,7 @@
       if (density[b] > maxDensity) maxDensity = density[b];
     }
     const centerDensity = density[nBins >> 1];
-    const gaussPeak = 1.0 / Math.sqrt(2 * Math.PI); // 0.3989
+    const gaussPeak = 1.0 / Math.sqrt(2 * Math.PI);
     const spikeRatio = centerDensity / gaussPeak;
 
     return {
@@ -245,88 +562,22 @@
   }
 
   /* =========================================================================
-   * Panel B Math Core: Band-Split Speech Synthesis & Permutation vs AuxIVA
+   * Panel B Math Core: Real Speech Envelope Co-Modulation & Band Permutation
    * ========================================================================= */
-  function synthBandSplitSpeaker(opts) {
-    const N = AUDIO_LEN;
-    const rng = DSP.mulberry32(opts.seed);
-    const glottal = new Float64Array(N);
-    const fric = new Float64Array(N);
-    const envCurve = new Float64Array(N);
-
-    let phase = 0;
-    let prevN = 0;
-    for (let n = 0; n < N; n++) {
-      const t = n / SR;
-      let env = 0;
-      for (let s = 0; s < opts.syllables.length; s++) {
-        const sy = opts.syllables[s];
-        if (t >= sy.t0 && t <= sy.t1) {
-          const u = (t - sy.t0) / (sy.t1 - sy.t0);
-          env = Math.max(env, Math.pow(Math.sin(Math.PI * u), 0.95));
-        }
-      }
-      envCurve[n] = env;
-
-      const f0 = opts.f0 * (1.0 + 0.11 * Math.sin(2 * Math.PI * opts.pitchRate * t + opts.phase0));
-      phase += f0 / SR;
-      if (phase >= 1.0) phase -= 1.0;
-
-      // Rich voiced glottal excitation
-      const saw = 2.0 * (1.0 - phase) - 1.0;
-      const pulse = Math.pow(1.0 - phase, 2.4) - 0.29;
-      glottal[n] = env * (0.62 * pulse + 0.38 * saw);
-
-      // Consonant high-frequency burst synchronized to the exact same speaker envelope
-      const wn = DSP.randn(rng);
-      const hp = wn - 0.85 * prevN;
-      prevN = wn;
-      fric[n] = env * opts.fricGain * hp;
-    }
-
-    // Low band (< 1.1 kHz): fundamental + F1 resonators
-    const low = new Float64Array(N);
-    for (let i = 0; i < opts.lowFormants.length; i++) {
-      const fm = opts.lowFormants[i];
-      const band = DSP.biquadResonator(glottal, SR, fm[0], fm[1]);
-      for (let n = 0; n < N; n++) low[n] += fm[2] * band[n];
-    }
-
-    // High band (> 1.1 kHz): F2 + F3 resonators + synchronized fricative energy
-    const high = new Float64Array(N);
-    for (let i = 0; i < opts.highFormants.length; i++) {
-      const fm = opts.highFormants[i];
-      const band = DSP.biquadResonator(glottal, SR, fm[0], fm[1]);
-      for (let n = 0; n < N; n++) high[n] += fm[2] * band[n];
-    }
-    const fricBand = DSP.biquadResonator(fric, SR, opts.fricCenterHz, 650);
-    for (let n = 0; n < N; n++) high[n] += 0.95 * fricBand[n];
-
-    // Balance low & high band RMS cleanly so swapping bands is unmistakably audible
-    const rLow = DSP.rms(low);
-    const rHigh = DSP.rms(high);
-    const scaleLow = rLow > 1e-9 ? (0.20 / rLow) : 1.0;
-    const scaleHigh = rHigh > 1e-9 ? (0.16 / rHigh) : 1.0;
-    for (let n = 0; n < N; n++) {
-      low[n] *= scaleLow;
-      high[n] *= scaleHigh;
-    }
-    return { low: low, high: high, env: envCurve };
-  }
-
   function computeShortTimeEnvelope(sig, winSamples, hopSamples) {
-    const nFrames = Math.floor((sig.length - winSamples) / hopSamples) + 1;
+    const nFrames = Math.max(1, Math.floor((sig.length - winSamples) / hopSamples) + 1);
     const env = new Float64Array(nFrames);
     const times = new Float64Array(nFrames);
     let maxVal = 1e-9;
     for (let f = 0; f < nFrames; f++) {
       const start = f * hopSamples;
       let sum = 0;
-      for (let i = 0; i < winSamples; i++) {
+      const lim = Math.min(winSamples, sig.length - start);
+      for (let i = 0; i < lim; i++) {
         const v = sig[start + i];
         sum += v * v;
       }
-      const val = Math.sqrt(sum / winSamples);
+      const val = Math.sqrt(sum / Math.max(1, lim));
       env[f] = val;
       times[f] = (start + 0.5 * winSamples) / SR;
       if (val > maxVal) maxVal = val;
@@ -356,125 +607,94 @@
     return (da > 1e-12 && db > 1e-12) ? (num / Math.sqrt(da * db)) : 0;
   }
 
-  function buildPermutationDataset() {
-    // Speaker A (Male, slow rhythmic cadence)
-    const male = synthBandSplitSpeaker({
-      seed: 8801,
-      f0: 116,
-      pitchRate: 1.2,
-      phase0: 0.2,
-      fricGain: 0.35,
-      fricCenterHz: 2650,
-      syllables: [
-        { t0: 0.08, t1: 0.66 },
-        { t0: 1.08, t1: 1.64 },
-        { t0: 2.06, t1: 2.62 }
-      ],
-      lowFormants: [[240, 65, 0.95], [610, 95, 0.80]],
-      highFormants: [[1480, 130, 0.85], [2480, 190, 0.65]]
-    });
+  function buildRealSeparationBundle(opts) {
+    const mixSig = opts.mix;
+    const iva1Sig = opts.iva1;
+    const iva2Sig = opts.iva2;
+    const dps1Sig = opts.dps1 || null;
+    const dps2Sig = opts.dps2 || null;
 
-    // Speaker B (Female, interleaved brisk cadence)
-    const female = synthBandSplitSpeaker({
-      seed: 8802,
-      f0: 252,
-      pitchRate: 2.1,
-      phase0: 1.5,
-      fricGain: 0.48,
-      fricCenterHz: 3550,
-      syllables: [
-        { t0: 0.56, t1: 1.04 },
-        { t0: 1.54, t1: 2.02 },
-        { t0: 2.48, t1: 2.92 }
-      ],
-      lowFormants: [[490, 80, 0.85], [880, 110, 0.90]],
-      highFormants: [[2120, 160, 0.92], [3320, 230, 0.78]]
-    });
+    const maxLen = Math.round(MAX_REAL_SEC * SR);
+    let N = Math.min(mixSig.length, iva1Sig.length, iva2Sig.length, maxLen);
+    if (dps1Sig) N = Math.min(N, dps1Sig.length);
+    if (dps2Sig) N = Math.min(N, dps2Sig.length);
 
-    const iva1 = new Float64Array(AUDIO_LEN);  // Male Low + Male High (Clean Male)
-    const iva2 = new Float64Array(AUDIO_LEN);  // Female Low + Female High (Clean Female)
-    const perm1 = new Float64Array(AUDIO_LEN); // Male Low + Female High (Chimera!)
-    const perm2 = new Float64Array(AUDIO_LEN); // Female Low + Male High (Chimera!)
-    const mix = new Float64Array(AUDIO_LEN);
+    const mix = new Float64Array(mixSig.subarray(0, N));
+    const iva1 = new Float64Array(iva1Sig.subarray(0, N));
+    const iva2 = new Float64Array(iva2Sig.subarray(0, N));
+    const dps1 = dps1Sig ? new Float64Array(dps1Sig.subarray(0, N)) : null;
+    const dps2 = dps2Sig ? new Float64Array(dps2Sig.subarray(0, N)) : null;
 
-    for (let n = 0; n < AUDIO_LEN; n++) {
-      iva1[n] = male.low[n] + male.high[n];
-      iva2[n] = female.low[n] + female.high[n];
-      perm1[n] = male.low[n] + female.high[n];
-      perm2[n] = female.low[n] + male.high[n];
-      mix[n] = 0.68 * (iva1[n] + iva2[n]);
+    // 使用最干净的两路真实语音做 1.1 kHz 跨频排列错乱拼接，确保读者听清真实的串台效应
+    const cleanA = dps1 || iva1;
+    const cleanB = dps2 || iva2;
+    const bandsA = splitRealSpeechBands(cleanA);
+    const bandsB = splitRealSpeechBands(cleanB);
+
+    const perm1 = new Float64Array(N);
+    const perm2 = new Float64Array(N);
+    for (let n = 0; n < N; n++) {
+      perm1[n] = bandsA.low[n] + bandsB.high[n];
+      perm2[n] = bandsB.low[n] + bandsA.high[n];
     }
 
-    // Shared export normalization gain across all 5 tracks for fair loudness comparison
+    // 所有音轨共享单一峰值缩放，保证 A/B 试听响度公平
+    const allArrays = [mix, perm1, perm2, iva1, iva2];
+    if (dps1) allArrays.push(dps1);
+    if (dps2) allArrays.push(dps2);
     let peak = 0;
-    const all = [mix, perm1, perm2, iva1, iva2];
-    for (let t = 0; t < all.length; t++) {
-      const arr = all[t];
+    for (let t = 0; t < allArrays.length; t++) {
+      const arr = allArrays[t];
       for (let n = 0; n < arr.length; n++) {
         const a = Math.abs(arr[n]);
         if (a > peak) peak = a;
       }
     }
-    const g = peak > 1e-9 ? (0.82 / peak) : 1.0;
-    for (let t = 0; t < all.length; t++) {
-      const arr = all[t];
+    const g = peak > 1e-9 ? (0.84 / peak) : 1.0;
+    for (let t = 0; t < allArrays.length; t++) {
+      const arr = allArrays[t];
       for (let n = 0; n < arr.length; n++) arr[n] *= g;
     }
 
-    // Compute short-time band envelopes (40 ms window, 16 ms hop)
     const win = Math.round(0.04 * SR);
     const hop = Math.round(0.016 * SR);
-    const eMaleLow = computeShortTimeEnvelope(male.low, win, hop);
-    const eMaleHigh = computeShortTimeEnvelope(male.high, win, hop);
-    const eFemaleLow = computeShortTimeEnvelope(female.low, win, hop);
-    const eFemaleHigh = computeShortTimeEnvelope(female.high, win, hop);
+    const eALow = computeShortTimeEnvelope(bandsA.low, win, hop);
+    const eAHigh = computeShortTimeEnvelope(bandsA.high, win, hop);
+    const eBLow = computeShortTimeEnvelope(bandsB.low, win, hop);
+    const eBHigh = computeShortTimeEnvelope(bandsB.high, win, hop);
 
-    // 8 frequency subbands for block visualization (3 low bands < 1.1 kHz, 5 high bands > 1.1 kHz)
-    const subbands = [
-      { label: "0.2–0.5k", isLow: true },
-      { label: "0.5–0.8k", isLow: true },
-      { label: "0.8–1.1k", isLow: true },
-      { label: "1.1–1.6k", isLow: false },
-      { label: "1.6–2.2k", isLow: false },
-      { label: "2.2–2.9k", isLow: false },
-      { label: "2.9–3.7k", isLow: false },
-      { label: "3.7–4.8k", isLow: false }
+    const tracks = [
+      { id: "mix", channels: [mix], sampleRate: SR },
+      { id: "perm1", channels: [perm1], sampleRate: SR },
+      { id: "perm2", channels: [perm2], sampleRate: SR },
+      { id: "iva1", channels: [iva1], sampleRate: SR },
+      { id: "iva2", channels: [iva2], sampleRate: SR }
     ];
+    if (dps1) tracks.push({ id: "dps1", channels: [dps1], sampleRate: SR });
+    if (dps2) tracks.push({ id: "dps2", channels: [dps2], sampleRate: SR });
 
-    // Permuted assignment (independent bin-wise ICA swaps all high bands above 1.1 kHz)
-    const permCh1 = ["A", "A", "A", "B", "B", "B", "B", "B"];
-    const permCh2 = permCh1.map(function (owner) { return owner === "A" ? "B" : "A"; });
-    const alignCh1 = ["A", "A", "A", "A", "A", "A", "A", "A"];
-    const alignCh2 = ["B", "B", "B", "B", "B", "B", "B", "B"];
+    const icaData = buildIcaDatasetFromRealSources(cleanA, cleanB);
 
     return {
-      tracks: [
-        { id: "mix", channels: [mix], sampleRate: SR },
-        { id: "perm1", channels: [perm1], sampleRate: SR },
-        { id: "perm2", channels: [perm2], sampleRate: SR },
-        { id: "iva1", channels: [iva1], sampleRate: SR },
-        { id: "iva2", channels: [iva2], sampleRate: SR }
-      ],
-      times: eMaleLow.times,
+      durationSec: N / SR,
+      hasNeuralDps: Boolean(dps1 && dps2),
+      tracks: tracks,
+      times: eALow.times,
       env: {
-        maleLow: eMaleLow.env,
-        maleHigh: eMaleHigh.env,
-        femaleLow: eFemaleLow.env,
-        femaleHigh: eFemaleHigh.env
+        aLow: eALow.env,
+        aHigh: eAHigh.env,
+        bLow: eBLow.env,
+        bHigh: eBHigh.env
       },
-      corrAligned1: pearsonCorr(eMaleLow.env, eMaleHigh.env),
-      corrAligned2: pearsonCorr(eFemaleLow.env, eFemaleHigh.env),
-      corrPerm1: pearsonCorr(eMaleLow.env, eFemaleHigh.env),
-      corrPerm2: pearsonCorr(eFemaleLow.env, eMaleHigh.env),
-      subbands: subbands,
-      assignments: {
-        permuted: [permCh1, permCh2],
-        aligned: [alignCh1, alignCh2]
-      }
+      corrAligned1: pearsonCorr(eALow.env, eAHigh.env),
+      corrAligned2: pearsonCorr(eBLow.env, eBHigh.env),
+      corrPerm1: pearsonCorr(eALow.env, eBHigh.env),
+      corrPerm2: pearsonCorr(eBLow.env, eAHigh.env),
+      subbands: SUBBANDS,
+      assignments: SUBBAND_ASSIGNMENTS,
+      icaData: icaData
     };
   }
-
-  const PERM_DATA = buildPermutationDataset();
 
   /* =========================================================================
    * Canvas Renderers (High-DPI via LabUI.setupCanvas)
@@ -487,6 +707,7 @@
     const C = UI.COLORS;
     const box = { x: 46, y: 26, w: w - 62, h: h - 62 };
 
+    if (!icaRes) return;
     const yMax = Math.max(1.25, Math.ceil((icaRes.maxDensity + 0.12) * 5) / 5);
     const yTicks = [0, 0.4, 0.8, 1.2];
     if (yMax > 1.4) yTicks.push(Number(yMax.toFixed(1)));
@@ -498,12 +719,11 @@
       yMax: yMax,
       xTicks: [-4, -2, 0, 2, 4],
       yTicks: yTicks,
-      xLabel: UI.pick("归一化输出幅度 y₁(θ) / σ", "Normalized Output Amplitude y₁(θ) / σ"),
+      xLabel: UI.pick("归一化输出幅度 y₁(θ) / σ（真实人声）", "Normalized Output Amplitude y₁(θ) / σ (Real Speech)"),
       yLabel: UI.pick("概率密度 p(y)", "Density p(y)"),
-      title: UI.pick("幅度分布直方图 vs 高斯钟形参考", "Amplitude Histogram vs Gaussian Bell")
+      title: UI.pick("真实人声幅度直方图 vs 高斯钟形参考", "Real-Speech Amplitude Histogram vs Gaussian Bell")
     });
 
-    // Determine bar color based on separation quality
     const isNearSpike = icaRes.sirDb >= 18;
     const barFill = isNearSpike ? "rgba(35, 114, 99, 0.72)" : "rgba(184, 74, 46, 0.62)";
     const barStroke = isNearSpike ? C.green : C.red;
@@ -529,7 +749,6 @@
       ctx.strokeRect(x0, yTop, Math.max(1, x1 - x0), yBot - yTop);
     }
 
-    // Standard Gaussian bell curve N(0, 1) dashed reference
     const gx = [];
     const gy = [];
     const invSqrt2Pi = 1.0 / Math.sqrt(2 * Math.PI);
@@ -549,10 +768,9 @@
       dash: [6, 4]
     });
 
-    // Callout badge inside top-right
     ctx.save();
     const badgeTxt = isNearSpike
-      ? UI.pick("尖刺冰锥 · 超高斯复原!", "Super-Gaussian Spike!")
+      ? UI.pick("尖刺冰锥 · 真实语音超高斯复原!", "Real-Speech Super-Gaussian Spike!")
       : UI.pick("向高斯胖钟靠拢（混合态）", "Closer to Gaussian Bell (Mixed)");
     ctx.font = "700 11px system-ui, -apple-system, 'PingFang SC', sans-serif";
     const tw = ctx.measureText(badgeTxt).width;
@@ -571,7 +789,7 @@
     ctx.restore();
   }
 
-  function drawKurtosisCanvas(canvas, icaRes) {
+  function drawKurtosisCanvas(canvas, icaRes, icaData) {
     const setup = UI.setupCanvas(canvas, 250);
     const ctx = setup.ctx;
     const w = setup.w;
@@ -579,10 +797,11 @@
     const C = UI.COLORS;
     const box = { x: 46, y: 26, w: w - 62, h: h - 62 };
 
+    if (!icaRes || !icaData) return;
     const yMin = -0.5;
-    const yMax = Math.ceil((ICA_DATA.maxKurt + 1.2) / 2) * 2;
+    const yMax = Math.max(4, Math.ceil((icaData.maxKurt + 1.2) / 2) * 2);
     const yTicks = [];
-    const step = yMax > 10 ? 3 : 2;
+    const step = yMax > 14 ? 4 : (yMax > 8 ? 3 : 2);
     for (let v = 0; v <= yMax; v += step) yTicks.push(v);
 
     UI.drawAxes(ctx, box, {
@@ -595,10 +814,9 @@
       xFormat: function (v) { return v + "°"; },
       xLabel: UI.pick("解混旋转角 θ (°)", "Unmixing Rotation Angle θ (°)"),
       yLabel: UI.pick("超额峰度 Kurt", "Excess Kurtosis"),
-      title: UI.pick("超额峰度扫描曲线（峰值 = 真实解混角）", "Excess Kurtosis Scan (Peak = True Unmixing)")
+      title: UI.pick("真实语音超额峰度扫描（峰值 = 真实解混角）", "Real-Speech Excess Kurtosis Scan (Peak = Unmixing)")
     });
 
-    // Gaussian baseline Kurt = 0
     const yZero = UI.mapY(0, yMin, yMax, box);
     ctx.save();
     ctx.strokeStyle = C.axis;
@@ -616,7 +834,6 @@
     ctx.fillText(UI.pick("高斯基准 Kurt=0", "Gaussian Kurt=0"), box.x + 6, yZero - 2);
     ctx.restore();
 
-    // Vertical markers for true unmixing angle and worst Gaussian-like mix
     UI.drawVerticalMarker(ctx, box, TRUE_ANGLE_DEG, {
       xMin: 0,
       xMax: 90,
@@ -633,8 +850,7 @@
       row: 0
     });
 
-    // Kurtosis curve
-    UI.drawLineSeries(ctx, box, ICA_DATA.scanDeg, ICA_DATA.scanKurt, {
+    UI.drawLineSeries(ctx, box, icaData.scanDeg, icaData.scanKurt, {
       xMin: 0,
       xMax: 90,
       yMin: yMin,
@@ -644,7 +860,6 @@
       fillAlpha: 0.12
     });
 
-    // Current slider dot
     const px = UI.mapX(icaRes.thetaDeg, 0, 90, box);
     const py = UI.mapY(UI.clamp(icaRes.excessKurt, yMin, yMax), yMin, yMax, box);
     ctx.save();
@@ -663,7 +878,6 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Label dot value
     const valTxt = "θ=" + UI.fmt(icaRes.thetaDeg, 1) + "°, κ=" + UI.fmt(icaRes.excessKurt, 2);
     ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     const tw = ctx.measureText(valTxt).width;
@@ -691,7 +905,7 @@
     const pad = { l: 84, r: 16, t: 32, b: 36 };
     const pw = Math.max(120, w - pad.l - pad.r);
     const ph = Math.max(80, h - pad.t - pad.b);
-    const bands = PERM_DATA.subbands;
+    const bands = SUBBANDS;
     const nBands = bands.length;
     const colW = pw / nBands;
     const rowGap = 14;
@@ -700,31 +914,28 @@
     ctx.fillStyle = C.white;
     ctx.fillRect(pad.l, pad.t, pw, ph);
 
-    // Title
     ctx.fillStyle = C.ink;
     ctx.font = "700 12.5px system-ui, -apple-system, 'PingFang SC', sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
       permMode === "aligned"
-        ? UI.pick("AuxIVA 跨频对齐结果：整行纯色归属同一说话人", "AuxIVA Aligned: Every Frequency Bin Locked to One Speaker")
-        : UI.pick("独立频点 ICA 排列错乱：高低频斑马拼盘（串台！）", "Independent-Bin ICA Permutation Swap: Low/High Chimera!"),
+        ? UI.pick("AuxIVA / 神经跨频对齐：整行纯色归属同一说话人", "AuxIVA / Neural Aligned: Every Frequency Bin Locked to One Speaker")
+        : UI.pick("独立频点 ICA 排列错乱：1.1 kHz 上下串台拼盘", "Independent-Bin ICA Permutation Swap: 1.1 kHz Low/High Chimera!"),
       pad.l,
       7
     );
 
-    const rows = PERM_DATA.assignments[permMode];
+    const rows = SUBBAND_ASSIGNMENTS[permMode];
     for (let r = 0; r < 2; r++) {
       const y = pad.t + r * (rowH + rowGap);
       const isSelected = (r + 1) === outCh;
 
-      // Row highlight frame if active channel
       if (isSelected) {
         ctx.fillStyle = "rgba(31, 90, 146, 0.08)";
         ctx.fillRect(4, y - 3, w - 8, rowH + 6);
       }
 
-      // Row label
       ctx.fillStyle = isSelected ? C.blueDeep : C.muted;
       ctx.font = (isSelected ? "700" : "600") + " 11.5px system-ui, -apple-system, 'PingFang SC', sans-serif";
       ctx.textAlign = "right";
@@ -748,19 +959,15 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(x, y, bw, rowH);
 
-        // Owner tag inside block
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "700 11px system-ui, -apple-system, 'PingFang SC', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const shortTag = owner === "A"
-          ? UI.pick("男A", "M-A")
-          : UI.pick("女B", "F-B");
+        const shortTag = owner === "A" ? UI.pick("人A", "S1") : UI.pick("人B", "S2");
         ctx.fillText(shortTag, x + bw * 0.5, y + rowH * 0.5);
       }
     }
 
-    // Highlight split line at 1.1 kHz (between band 2 and band 3)
     const splitX = pad.l + 3 * colW;
     ctx.save();
     ctx.strokeStyle = permMode === "permuted" ? C.amber : C.green;
@@ -772,7 +979,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // Frequency band tick labels
     ctx.fillStyle = C.muted;
     ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "center";
@@ -791,7 +997,7 @@
     );
   }
 
-  function drawEnvelopeSyncCanvas(canvas, permMode, outCh) {
+  function drawEnvelopeSyncCanvas(canvas, bundle, permMode, outCh) {
     const setup = UI.setupCanvas(canvas, 210);
     const ctx = setup.ctx;
     const w = setup.w;
@@ -799,66 +1005,71 @@
     const C = UI.COLORS;
     const box = { x: 46, y: 26, w: w - 62, h: h - 56 };
 
+    if (!bundle) return;
     let lowEnv, highEnv, corr, lowTag, highTag;
     if (permMode === "aligned") {
       if (outCh === 1) {
-        lowEnv = PERM_DATA.env.maleLow;
-        highEnv = PERM_DATA.env.maleHigh;
-        corr = PERM_DATA.corrAligned1;
-        lowTag = UI.pick("低频：男声 A", "Low: Male A");
-        highTag = UI.pick("高频：男声 A", "High: Male A");
+        lowEnv = bundle.env.aLow;
+        highEnv = bundle.env.aHigh;
+        corr = bundle.corrAligned1;
+        lowTag = UI.pick("低频：说话人 1", "Low: Spk 1");
+        highTag = UI.pick("高频：说话人 1", "High: Spk 1");
       } else {
-        lowEnv = PERM_DATA.env.femaleLow;
-        highEnv = PERM_DATA.env.femaleHigh;
-        corr = PERM_DATA.corrAligned2;
-        lowTag = UI.pick("低频：女声 B", "Low: Female B");
-        highTag = UI.pick("高频：女声 B", "High: Female B");
+        lowEnv = bundle.env.bLow;
+        highEnv = bundle.env.bHigh;
+        corr = bundle.corrAligned2;
+        lowTag = UI.pick("低频：说话人 2", "Low: Spk 2");
+        highTag = UI.pick("高频：说话人 2", "High: Spk 2");
       }
     } else {
       if (outCh === 1) {
-        lowEnv = PERM_DATA.env.maleLow;
-        highEnv = PERM_DATA.env.femaleHigh;
-        corr = PERM_DATA.corrPerm1;
-        lowTag = UI.pick("低频：男声 A", "Low: Male A");
-        highTag = UI.pick("高频：女声 B（串台！）", "High: Female B (Swapped!)");
+        lowEnv = bundle.env.aLow;
+        highEnv = bundle.env.bHigh;
+        corr = bundle.corrPerm1;
+        lowTag = UI.pick("低频：说话人 1", "Low: Spk 1");
+        highTag = UI.pick("高频：说话人 2（串台！）", "High: Spk 2 (Swapped!)");
       } else {
-        lowEnv = PERM_DATA.env.femaleLow;
-        highEnv = PERM_DATA.env.maleHigh;
-        corr = PERM_DATA.corrPerm2;
-        lowTag = UI.pick("低频：女声 B", "Low: Female B");
-        highTag = UI.pick("高频：男声 A（串台！）", "High: Male A (Swapped!)");
+        lowEnv = bundle.env.bLow;
+        highEnv = bundle.env.aHigh;
+        corr = bundle.corrPerm2;
+        lowTag = UI.pick("低频：说话人 2", "Low: Spk 2");
+        highTag = UI.pick("高频：说话人 1（串台！）", "High: Spk 1 (Swapped!)");
       }
     }
 
+    const dur = Math.max(0.5, bundle.durationSec);
+    const xTicks = [];
+    const step = dur > 4 ? 1.0 : 0.5;
+    for (let t = 0; t <= dur + 1e-6; t += step) xTicks.push(Number(t.toFixed(1)));
+
     UI.drawAxes(ctx, box, {
       xMin: 0,
-      xMax: AUDIO_SEC,
+      xMax: dur,
       yMin: 0,
       yMax: 1.15,
-      xTicks: [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+      xTicks: xTicks,
       yTicks: [0, 0.5, 1.0],
       xFormat: function (v) { return v.toFixed(1) + "s"; },
       xLabel: UI.pick("时间 t (s)", "Time t (s)"),
       yLabel: UI.pick("归一化包络", "Norm. Env."),
       title: UI.pick(
-        "输出通道 " + outCh + " 高低频能量包络对比（AuxIVA 靠同起同落对齐）",
-        "Output Ch " + outCh + " Low vs High Band Envelope Co-Modulation"
+        "输出通道 " + outCh + " 真实语音高低频包络对比（AuxIVA 靠同起同落对齐）",
+        "Output Ch " + outCh + " Real-Speech Low vs High Band Envelope Co-Modulation"
       )
     });
 
-    // Low band solid blue, High band dashed red/green
-    UI.drawLineSeries(ctx, box, PERM_DATA.times, lowEnv, {
+    UI.drawLineSeries(ctx, box, bundle.times, lowEnv, {
       xMin: 0,
-      xMax: AUDIO_SEC,
+      xMax: dur,
       yMin: 0,
       yMax: 1.15,
       color: C.blue,
       lineWidth: 2.3,
       fillAlpha: 0.14
     });
-    UI.drawLineSeries(ctx, box, PERM_DATA.times, highEnv, {
+    UI.drawLineSeries(ctx, box, bundle.times, highEnv, {
       xMin: 0,
-      xMax: AUDIO_SEC,
+      xMax: dur,
       yMin: 0,
       yMax: 1.15,
       color: permMode === "aligned" ? C.green : C.red,
@@ -867,7 +1078,6 @@
       fillAlpha: permMode === "aligned" ? 0.08 : 0.14
     });
 
-    // Top-right correlation pill
     ctx.save();
     const pillTxt = "r_env = " + UI.fmtSigned(corr, 2) + " · " + lowTag + " / " + highTag;
     ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -888,6 +1098,22 @@
     ctx.restore();
   }
 
+  function findManifestMeta(bundle, url) {
+    if (!bundle || !Array.isArray(bundle.allEntries)) return null;
+    const targetName = url.split("/").pop();
+    for (let i = 0; i < bundle.allEntries.length; i++) {
+      const entry = bundle.allEntries[i];
+      if (entry.url && entry.url.split("/").pop() === targetName) return entry;
+      if (entry.files) {
+        const keys = Object.keys(entry.files);
+        for (let j = 0; j < keys.length; j++) {
+          if (entry.files[keys[j]].split("/").pop() === targetName) return entry;
+        }
+      }
+    }
+    return null;
+  }
+
   /* =========================================================================
    * Standard Mount Entry: window.MaspLabInit(rootEl, opts)
    * ========================================================================= */
@@ -901,27 +1127,86 @@
     UI.initEmbed(LAB_ID);
 
     const state = UI.readParams(PARAM_SCHEMA);
+    if (!REAL_SAMPLES[state.sample]) state.sample = "arraydps_real";
     let activePreset = detectPreset(state);
+
+    let manifestBundle = null;
+    let loadStatus = "loading"; // "loading" | "ready" | "error"
+    let loadErrorMsg = "";
+    let loadSeq = 0;
+    const loadedBundles = {};
+    let currentBundle = null;
 
     const shell = UI.mountShell(rootEl, {
       labId: LAB_ID,
       chapterPage: "08_speech-separation.html",
       chapterLabelZh: "阅读第 8 章：盲源语音分离（ICA 与 AuxIVA）→",
       chapterLabelEn: "Read Chapter 8: Blind Speech Separation (ICA & AuxIVA) →",
-      kickerZh: "第 8 章 · 盲源语音分离交互实验室",
-      kickerEn: "Chapter 8 · Blind Speech Separation Interactive Lab",
-      titleZh: "盲源分离：ICA 尖塔旋转与 AuxIVA 跨频排列对齐",
-      titleEn: "Blind Source Separation: ICA Rotation & AuxIVA Permutation Alignment",
-      leadZh: "面板 A 拖动旋转角体验 ICA 如何把混合后的“圆胖高斯钟”挤回单人语音的“尖刺冰锥”；面板 B 一键切换并试听跨频排列错乱（男声低频+女声高频串台怪音）与 AuxIVA 包络对齐恢复。",
-      leadEn: "Panel A rotates a 2x2 unmixing angle to squeeze a Gaussian-like mixture back into a super-Gaussian speech spike; Panel B toggles and auditions cross-frequency permutation swaps versus AuxIVA co-modulated envelope alignment.",
+      kickerZh: "第 8 章 · 盲源语音分离交互实验室（真实离线录音）",
+      kickerEn: "Chapter 8 · Blind Speech Separation Lab (Real Offline Audio)",
+      titleZh: "盲源分离：ICA 尖塔旋转、AuxIVA 对齐与 ArrayDPS 实听",
+      titleEn: "Blind Source Separation: ICA Rotation, AuxIVA Alignment & ArrayDPS A/B",
+      leadZh: "基于真实 16 kHz 离线多麦录音：面板 A 在真实人声上旋转 ICA 把“圆胖高斯钟”挤回“尖刺冰锥”；面板 B 对比真实语音 1.1 kHz 跨频串台、AuxIVA（含 LOCATA Task 2 浏览器实时分离）与 ArrayDPS 官方神经输出。",
+      leadEn: "Runs directly on real 16 kHz offline multi-mic recordings: Panel A rotates a 2x2 ICA angle on real speech from Gaussian bell to super-Gaussian spike; Panel B compares real 1.1 kHz permutation swaps, AuxIVA (live on LOCATA Task 2), and ArrayDPS neural separation.",
       onLangChange: function () {
         syncAllLabels();
+        renderStatusBanner();
+        renderProvenance();
         renderAll();
       },
       onCopyLink: function (btn) {
         UI.copyShareLink(btn, state, PARAM_SCHEMA);
       }
     });
+
+    // Status / file:// error banner
+    const statusBanner = UI.el("div", { class: "lab-note is-a", style: { marginTop: "0", marginBottom: "0.85rem" } });
+    shell.body.appendChild(statusBanner);
+
+    // Real Recording Selector & Provenance Card
+    const sampleLabel = UI.el("span", { class: "lab-presets-label" });
+    const sampleBtns = {};
+    const sampleRow = UI.el("div", {
+      style: { display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center", marginBottom: "0.55rem" }
+    }, [sampleLabel]);
+
+    const sampleKeys = ["arraydps_real", "locata_t2"];
+    for (let i = 0; i < sampleKeys.length; i++) {
+      const sid = sampleKeys[i];
+      const btn = UI.el("button", {
+        type: "button",
+        class: "lab-btn is-sm",
+        "aria-pressed": String(state.sample === sid),
+        onClick: function () {
+          if (state.sample === sid && loadedBundles[sid]) return;
+          state.sample = sid;
+          UI.writeParams(state, PARAM_SCHEMA);
+          loadRealSample(sid);
+        }
+      });
+      sampleBtns[sid] = btn;
+      sampleRow.appendChild(btn);
+    }
+
+    const provBox = UI.el("div", {
+      style: {
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "0.4rem 0.65rem",
+        padding: "0.48rem 0.72rem",
+        borderRadius: "0.38rem",
+        background: "#EFF6F4",
+        border: "1px solid #C5DDD6",
+        fontSize: "0.82rem",
+        color: "#1F3B34"
+      }
+    });
+    const sampleCard = UI.el("section", { class: "lab-card accent-ok", style: { padding: "0.75rem 0.95rem" } }, [
+      sampleRow,
+      provBox
+    ]);
+    shell.body.appendChild(sampleCard);
 
     // Teaching presets bar
     const presetLabel = UI.el("span", { class: "lab-presets-label" });
@@ -949,7 +1234,7 @@
 
     /* ---------- PANEL A: ICA Rotation Lab ---------- */
     const pATitle = UI.el("h2");
-    const pATag = UI.el("span", { class: "lab-tag is-a", text: "θ* = 37.0° · 2×2 Whitened ICA" });
+    const pATag = UI.el("span", { class: "lab-tag is-a", text: "θ* = 37.0° · 2×2 Real-Speech ICA" });
     const pASub = UI.el("p", { class: "lab-sub" });
 
     const thetaLbl = UI.el("label", { for: "ctrl-ica-theta" });
@@ -1042,7 +1327,7 @@
     ]);
     shell.body.appendChild(panelACard);
 
-    /* ---------- PANEL B: Permutation Mismatch vs AuxIVA Alignment ---------- */
+    /* ---------- PANEL B: Permutation Mismatch vs AuxIVA & ArrayDPS ---------- */
     const pBTitle = UI.el("h2");
     const pBTag = UI.el("span", { class: "lab-tag is-b" });
     const pBSub = UI.el("p", { class: "lab-sub" });
@@ -1115,14 +1400,6 @@
     const audioSlot = UI.el("div");
     const permDiag = UI.el("p", { class: "lab-note" });
 
-    // Multi-track WebAudio player with cross-iframe mutex
-    const trackDefs = [
-      { id: "mix", labelZh: "双人混合原声（未分离）", labelEn: "2-Speaker Mix (Raw)" },
-      { id: "perm1", labelZh: "排列错乱 1（男低+女高怪音）", labelEn: "Permuted Ch1 (Male Low + Fem High)" },
-      { id: "perm2", labelZh: "排列错乱 2（女低+男高怪音）", labelEn: "Permuted Ch2 (Fem Low + Male High)" },
-      { id: "iva1", labelZh: "AuxIVA 对齐 1（完整男声）", labelEn: "AuxIVA Ch1 (Clean Male)" },
-      { id: "iva2", labelZh: "AuxIVA 对齐 2（完整女声）", labelEn: "AuxIVA Ch2 (Clean Female)" }
-    ];
     let audioBar = null;
     const player = DSP.createAudioPlayer({
       labId: LAB_ID,
@@ -1130,12 +1407,53 @@
       onStateChange: function (st) { if (audioBar) audioBar.sync(st); },
       onTimeUpdate: function (cur, dur) { if (audioBar) audioBar.updateTime(cur, dur); }
     });
-    player.setTracks(PERM_DATA.tracks);
-    player.selectTrack(state.permMode === "aligned" ? (state.outCh === 1 ? "iva1" : "iva2") : (state.outCh === 1 ? "perm1" : "perm2"));
 
-    audioBar = UI.mountAudioBar(audioSlot, player, trackDefs, {
-      downloadPrefix: "separation-lab"
-    });
+    function mountAudioTracksForSample(hasNeuralDps) {
+      audioSlot.textContent = "";
+      const isLiveLocata = state.sample === "locata_t2";
+      const trackDefs = [
+        {
+          id: "mix",
+          labelZh: isLiveLocata ? "LOCATA 实录混合（Ch0）" : "真实双人混合原声（Mix）",
+          labelEn: isLiveLocata ? "LOCATA Raw Mix (Ch0)" : "Real 2-Speaker Mix"
+        },
+        {
+          id: "perm1",
+          labelZh: "排列错乱 1（人1低+人2高）",
+          labelEn: "Permuted Ch1 (S1 Low + S2 High)"
+        },
+        {
+          id: "perm2",
+          labelZh: "排列错乱 2（人2低+人1高）",
+          labelEn: "Permuted Ch2 (S2 Low + S1 High)"
+        },
+        {
+          id: "iva1",
+          labelZh: isLiveLocata ? "浏览器实时 AuxIVA · 源 1" : "AuxIVA 分离 · 说话人 1",
+          labelEn: isLiveLocata ? "Live Browser AuxIVA · S1" : "AuxIVA · Speaker 1"
+        },
+        {
+          id: "iva2",
+          labelZh: isLiveLocata ? "浏览器实时 AuxIVA · 源 2" : "AuxIVA 分离 · 说话人 2",
+          labelEn: isLiveLocata ? "Live Browser AuxIVA · S2" : "AuxIVA · Speaker 2"
+        }
+      ];
+      if (hasNeuralDps) {
+        trackDefs.push({
+          id: "dps1",
+          labelZh: "ArrayDPS 神经分离 · 源 1",
+          labelEn: "ArrayDPS Neural · Speaker 1"
+        });
+        trackDefs.push({
+          id: "dps2",
+          labelZh: "ArrayDPS 神经分离 · 源 2",
+          labelEn: "ArrayDPS Neural · Speaker 2"
+        });
+      }
+      audioBar = UI.mountAudioBar(audioSlot, player, trackDefs, {
+        downloadPrefix: "separation-lab-" + state.sample
+      });
+    }
 
     const detailsSummary = UI.el("summary");
     const detailsP1 = UI.el("p");
@@ -1165,6 +1483,100 @@
       return null;
     }
 
+    function renderStatusBanner() {
+      if (loadStatus === "loading") {
+        statusBanner.hidden = false;
+        statusBanner.className = "lab-note is-a";
+        statusBanner.textContent = UI.pick(
+          "正在加载 16 kHz 离线真实多麦录音并运行分离分析（real_audio/）…",
+          "Loading real 16 kHz offline multi-mic recordings and running separation (real_audio/)…"
+        );
+      } else if (loadStatus === "error") {
+        statusBanner.hidden = false;
+        statusBanner.className = "lab-note is-b";
+        statusBanner.textContent = "";
+        const title = UI.el("strong", {
+          text: UI.pick(
+            "无法加载离线真实录音（检测到 file:// 本地直开或本地服务未启动）",
+            "Cannot Load Offline Real Audio (file:// Restriction or Local Server Not Running)"
+          )
+        });
+        const desc = UI.el("div", {
+          style: { marginTop: "0.25rem" },
+          text: UI.pick(
+            "浏览器安全策略禁止 file:// 页面通过 fetch() 读取本地 WAV 文件。本实验室严格使用真实录音，不会静默回退到合成假人声。请在仓库根目录启动本地预览服务后再经 HTTP 访问：",
+            "Browsers block fetch() on local WAV files over file://. This lab strictly uses real recordings and never silently falls back to synthetic speech. Start the local preview server from the repository root:"
+          )
+        });
+        const cmd = UI.el("code", {
+          style: {
+            display: "inline-block",
+            marginTop: "0.35rem",
+            padding: "0.22rem 0.55rem",
+            borderRadius: "0.3rem",
+            background: "#FFFFFF",
+            border: "1px solid #E2CEC6",
+            fontFamily: "var(--mono)"
+          },
+          text: "python scripts/serve_site.py"
+        });
+        const errDiv = loadErrorMsg ? UI.el("div", {
+          style: { marginTop: "0.3rem", fontSize: "0.78rem", opacity: "0.85" },
+          text: loadErrorMsg
+        }) : null;
+        const retryBtn = UI.el("button", {
+          type: "button",
+          class: "lab-btn is-sm",
+          style: { marginTop: "0.45rem" },
+          text: UI.pick("重试加载真实录音", "Retry Loading Real Audio"),
+          onClick: function () {
+            delete loadedBundles[state.sample];
+            loadRealSample(state.sample);
+          }
+        });
+        statusBanner.appendChild(title);
+        statusBanner.appendChild(desc);
+        statusBanner.appendChild(cmd);
+        if (errDiv) statusBanner.appendChild(errDiv);
+        statusBanner.appendChild(UI.el("div", {}, [retryBtn]));
+      } else {
+        statusBanner.hidden = true;
+      }
+      UI.notifyHeight(true);
+    }
+
+    function renderProvenance() {
+      const meta = REAL_SAMPLES[state.sample] || REAL_SAMPLES.arraydps_real;
+      const loaded = loadedBundles[state.sample];
+      const mEntry = loaded ? loaded.manifestEntry : null;
+      const datasetTxt = (mEntry && mEntry.dataset)
+        ? (UI.isEn() ? (mEntry.labelEn || meta.datasetEn) + " · " + mEntry.dataset : (mEntry.labelZh || meta.datasetZh) + " · " + mEntry.dataset)
+        : UI.pick(meta.datasetZh, meta.datasetEn);
+      const licTxt = (mEntry && mEntry.license) ? mEntry.license : meta.license;
+      const techInfo = loaded
+        ? (loaded.numChannels + " ch · " + (loaded.sampleRate / 1000).toFixed(0) + " kHz · " + loaded.bundle.durationSec.toFixed(2) + " s")
+        : "16 kHz PCM16";
+
+      provBox.textContent = "";
+      provBox.appendChild(UI.el("span", {
+        style: {
+          display: "inline-block",
+          padding: "0.1rem 0.5rem",
+          borderRadius: "999px",
+          background: state.sample === "locata_t2" ? "#1F5A92" : "#237263",
+          color: "#FFFFFF",
+          fontSize: "0.74rem",
+          fontWeight: "700"
+        },
+        text: UI.pick(meta.badgeZh, meta.badgeEn)
+      }));
+      provBox.appendChild(UI.el("span", { text: datasetTxt }));
+      provBox.appendChild(UI.el("span", {
+        style: { fontFamily: "var(--mono)", fontSize: "0.77rem", color: "#3D524C" },
+        text: "[" + licTxt + " · " + techInfo + "]"
+      }));
+    }
+
     function syncInputsFromState() {
       thetaInput.value = String(state.theta);
       thetaOut.textContent = UI.fmt(state.theta, 1) + "°";
@@ -1175,18 +1587,28 @@
       for (let i = 0; i < PRESETS.length; i++) {
         presetBtns[PRESETS[i].id].setAttribute("aria-pressed", String(activePreset === PRESETS[i].id));
       }
+      for (let i = 0; i < sampleKeys.length; i++) {
+        const sid = sampleKeys[i];
+        sampleBtns[sid].setAttribute("aria-pressed", String(state.sample === sid));
+      }
     }
 
     function syncAllLabels() {
+      sampleLabel.textContent = UI.pick("真实录音样本：", "Real Recording:");
+      for (let i = 0; i < sampleKeys.length; i++) {
+        const sid = sampleKeys[i];
+        sampleBtns[sid].textContent = UI.pick(REAL_SAMPLES[sid].labelZh, REAL_SAMPLES[sid].labelEn);
+      }
+
       presetLabel.textContent = UI.pick("教学预设：", "Presets:");
       for (let i = 0; i < PRESETS.length; i++) {
         presetBtns[PRESETS[i].id].textContent = UI.pick(PRESETS[i].labelZh, PRESETS[i].labelEn);
       }
 
-      pATitle.textContent = UI.pick("面板 A · ICA“胖钟挤回尖塔”实时旋转实验室", "Panel A · ICA Rotation: Squeezing a Fat Bell Back into a Spike");
+      pATitle.textContent = UI.pick("面板 A · 真实人声 ICA“胖钟挤回尖塔”旋转实验室", "Panel A · Real-Speech ICA Rotation: Fat Bell to Super-Gaussian Spike");
       pASub.textContent = UI.pick(
-        "单人语音有很多停顿和突发重音，幅度分布呈瘦尖重尾的超高斯“尖塔”；两路混合后，中心极限定理会把直方图拉向圆胖的“高斯钟”。拖动旋转角 θ，寻找超额峰度最高点即可盲拆声源。",
-        "Single-speaker speech has silences and sharp bursts, forming a tall super-Gaussian spike. Mixing two voices pushes the histogram toward a fat Gaussian bell; rotating θ to maximize excess kurtosis separates them blindly."
+        "真实单人语音充满静音停顿与突发爆破音，幅度分布呈瘦尖重尾的超高斯“尖塔”；两路真实人声混合后，中心极限定理会把直方图拉向圆胖高斯钟。拖动 θ 找到超额峰度最高点即可盲拆两路真实声源。",
+        "Real human speech has pauses and sharp transients, yielding a tall super-Gaussian spike. Mixing two real voices pushes the distribution toward a Gaussian bell; maximizing excess kurtosis over θ separates them blindly."
       );
       thetaLbl.textContent = UI.pick("解混旋转角 θ（0°～90°）", "Unmixing Rotation Angle θ (0°–90°)");
       btnSnapTrue.textContent = UI.pick("一键对齐真解混角（37.0° 尖塔峰值）", "Snap to True Angle (37.0° Spike)");
@@ -1197,37 +1619,46 @@
       mSir.label.textContent = UI.pick("分离纯度 SIR", "Separation SIR");
       mSpike.label.textContent = UI.pick("中心尖刺倍数", "Center Spike Ratio");
 
-      pBTitle.textContent = UI.pick("面板 B · 跨频排列错乱 vs AuxIVA 包络对齐实验室", "Panel B · Cross-Frequency Permutation Swap vs AuxIVA Alignment");
+      pBTitle.textContent = UI.pick("面板 B · 真实人声跨频排列错乱 vs AuxIVA 与 ArrayDPS 实听", "Panel B · Real-Speech Permutation Swap vs AuxIVA & ArrayDPS A/B");
       pBSub.textContent = UI.pick(
-        "逐频点独立做 ICA 只保证每个频点分开了，却不知道谁是通道 1、谁是通道 2，导致低频男声与高频女声被硬拼在一起。AuxIVA 借助同一说话人跨频能量“同起同落”的球形先验，把全部频点归位。",
-        "Bin-wise ICA separates each frequency independently without knowing speaker identity across bins, splicing male low-band with female high-band. AuxIVA couples all frequencies via a spherical co-modulated envelope prior."
+        "逐频点独立 ICA 在 1.1 kHz 处错配说话人标签时，会把两位真实说话人的低频基音与高频辅音强行嫁接；AuxIVA 利用跨频包络同起同落对齐全部频点，ArrayDPS 进一步以神经先验压制残余串扰。",
+        "When bin-wise ICA swaps speaker labels at 1.1 kHz, real voices turn into low/high chimeras. AuxIVA locks all frequency bins via co-modulated envelopes, while ArrayDPS adds neural multi-mic priors."
       );
-      btnPermuted.textContent = UI.pick("⚠ 排列错乱（男低+女高串台）", "⚠ Permuted (Low/High Swap)");
+      btnPermuted.textContent = UI.pick("⚠ 排列错乱（1.1 kHz 上下串台）", "⚠ Permuted (1.1 kHz Swap)");
       btnAligned.textContent = UI.pick("✓ AuxIVA 包络对齐恢复", "✓ AuxIVA Envelope-Aligned");
       btnCh1.textContent = UI.pick("查看通道 1", "Inspect Ch 1");
       btnCh2.textContent = UI.pick("查看通道 2", "Inspect Ch 2");
 
-      audioSub.textContent = UI.pick(
-        "实时试听对比（共享导出增益 16 kHz WAV，单声互斥）：先听「排列错乱 1」感受低沉男声与清脆女声高频错拍串台，再切到「AuxIVA 对齐 1」听完整男声清晰归位。",
-        "Live audition (shared-gain 16 kHz WAV, single-sound mutex): compare Permuted Ch1 (deep male lows spliced with female highs) against AuxIVA Ch1 (coherent full-band male speech)."
-      );
+      audioSub.textContent = state.sample === "locata_t2"
+        ? UI.pick(
+            "LOCATA Task 2 真实 4 麦双人重叠录音试听（共享导出增益 16 kHz WAV）：对比「原始实录混合」「排列错乱」与「浏览器现场 2×2 AuxIVA 分离输出」。",
+            "LOCATA Task 2 real 4-ch overlapping audition (shared-gain 16 kHz WAV): compare Raw Mix, Permuted Chimera, and Live Browser 2×2 AuxIVA outputs."
+          )
+        : UI.pick(
+            "ArrayDPS 官方真实多麦配对 A/B 试听（共享导出增益 16 kHz WAV）：先听「原始混合」与「排列错乱」，再对比传统「AuxIVA 分离」与「ArrayDPS 官方神经分离」。",
+            "ArrayDPS official real multi-mic A/B audition (shared-gain 16 kHz WAV): compare Raw Mix, Permuted Chimera, classic AuxIVA, and official ArrayDPS neural separation."
+          );
 
-      detailsSummary.textContent = UI.pick("实验数学模型与统计口径说明", "Mathematical Model & Statistical Notes");
+      detailsSummary.textContent = UI.pick("真实离线数据与浏览器 DSP 实跑说明", "Real Offline Audio & Browser DSP Notes");
       detailsP1.textContent = UI.pick(
-        "面板 A 构造两路长度 N = 6000、严格零均值单位方差且正交的稀疏超高斯模拟语音源 s₁, s₂，以真实混合角 θ* = 37° 构造白化观测 z = R(θ*)s。旋转解混输出 y₁(θ) = cos(θ−θ*)s₁ − sin(θ−θ*)s₂，超额峰度按四阶累积量 Kurt(y) = E[y⁴]/(E[y²])² − 3 实时计算。",
-        "Panel A generates two orthogonal unit-variance sparse super-Gaussian speech-like sources (N = 6000), mixed by R(θ*) at θ* = 37°. Rotating by θ yields y₁(θ) = cos(θ−θ*)s₁ − sin(θ−θ*)s₂, with excess kurtosis Kurt(y) = E[y⁴]/(E[y²])² − 3."
+        "面板 A 直接从当前加载的真实双人分离语料取样、零均值单位方差标准化并 Gram-Schmidt 白化，以 θ* = 37° 构造 2×2 正交白化混合观测 z = R(θ*)s，实时计算四阶累积量超额峰度 Kurt(y) = E[y⁴]/(E[y²])² − 3。",
+        "Panel A extracts real active human speech from the loaded recording, applies zero-mean unit-variance Gram-Schmidt whitening, mixes orthogonally at θ* = 37°, and computes live excess kurtosis Kurt(y) = E[y⁴]/(E[y²])² − 3."
       );
       detailsP2.textContent = UI.pick(
-        "面板 B 在 16 kHz 下合成错拍发声的低沉男声（f₀ ≈ 116 Hz）与明亮女声（f₀ ≈ 252 Hz），按 1.1 kHz 分为低频共振峰带与高频共振峰/清辅音带。排列错乱模式将两路高低频交叉拼接，跨频能量包络相关系数跌至负值；AuxIVA 球形先验联合优化整条频率矢量，使高低频包络相关系数回到 0.9 以上。",
-        "Panel B synthesizes interleaved male (f₀ ≈ 116 Hz) and female (f₀ ≈ 252 Hz) speech split at 1.1 kHz. Cross-splicing bands drives the cross-band envelope correlation negative; AuxIVA's spherical prior aligns all bins so envelope correlation exceeds 0.9."
+        "面板 B 对真实语音做 512 点 STFT（帧移 128）并在 1.1 kHz 切分构造真实串台样本；切换到 LOCATA Task 2 时，浏览器直接对真实 4 麦录音（取最大孔径对 Ch0/Ch3）现场迭代 14 轮 2×2 球形先验 AuxIVA 并执行最小失真原则（MDP）反投影。",
+        "Panel B splits real speech via 512-pt STFT (128 hop) at 1.1 kHz to synthesize genuine permutation chimeras; on LOCATA Task 2, the browser runs 14 iterations of 2×2 spherical-prior AuxIVA with MDP back-projection directly on the real 4-ch recording (Ch0/Ch3 pair)."
       );
 
-      audioBar.sync();
+      if (audioBar) audioBar.sync();
       syncInputsFromState();
     }
 
     function renderPanelA() {
-      const res = evaluateIcaRotation(state.theta);
+      if (!currentBundle || !currentBundle.icaData) return;
+      activeIcaData = currentBundle.icaData;
+      const res = evaluateIcaRotation(state.theta, activeIcaData);
+      if (!res) return;
+
       mAngle.value.textContent = UI.fmt(res.thetaDeg, 1) + "°";
       mAngle.sub.textContent = UI.pick(
         "距真角差 " + UI.fmt(Math.abs(res.thetaDeg - TRUE_ANGLE_DEG), 1) + "°",
@@ -1238,7 +1669,7 @@
       mKurt.sub.textContent = UI.pick("高斯参考 = 0.00", "Gaussian = 0.00");
 
       mSir.value.textContent = res.sirDb >= 40 ? "> 40 dB" : (UI.fmt(res.sirDb, 1) + " dB");
-      mSir.sub.textContent = UI.pick("主成分：源 " + res.dominantSource, "Dominant: Src " + res.dominantSource);
+      mSir.sub.textContent = UI.pick("主成分：真实源 " + res.dominantSource, "Dominant: Real S" + res.dominantSource);
 
       mSpike.value.textContent = UI.fmt(res.spikeRatio, 2) + "×";
       mSpike.sub.textContent = UI.pick("相对高斯峰顶 0.40", "vs Gaussian peak 0.40");
@@ -1246,59 +1677,175 @@
       if (res.sirDb >= 20) {
         icaDiag.className = "lab-note";
         icaDiag.textContent = UI.pick(
-          "已锁定单人声源（θ ≈ " + UI.fmt(res.thetaDeg, 1) + "°，SIR = " + (res.sirDb >= 40 ? "> 40" : UI.fmt(res.sirDb, 1)) + " dB）：直方图在零点拔高成瘦削尖刺（高斯峰顶的 " + UI.fmt(res.spikeRatio, 2) + " 倍），超额峰度攀升至 " + UI.fmt(res.excessKurt, 2) + "，成功把“胖钟”挤回“尖塔”。",
-          "Single speaker locked (θ ≈ " + UI.fmt(res.thetaDeg, 1) + "°, SIR = " + (res.sirDb >= 40 ? "> 40" : UI.fmt(res.sirDb, 1)) + " dB): the histogram sharpens to " + UI.fmt(res.spikeRatio, 2) + "× the Gaussian peak with excess kurtosis " + UI.fmt(res.excessKurt, 2) + "."
+          "已锁定单人真实语音（θ ≈ " + UI.fmt(res.thetaDeg, 1) + "°，SIR = " + (res.sirDb >= 40 ? "> 40" : UI.fmt(res.sirDb, 1)) + " dB）：真实人声直方图在零点拔高成瘦削尖刺（高斯峰顶的 " + UI.fmt(res.spikeRatio, 2) + " 倍），超额峰度攀升至 " + UI.fmt(res.excessKurt, 2) + "。",
+          "Single real speaker locked (θ ≈ " + UI.fmt(res.thetaDeg, 1) + "°, SIR = " + (res.sirDb >= 40 ? "> 40" : UI.fmt(res.sirDb, 1)) + " dB): the real-speech histogram sharpens to " + UI.fmt(res.spikeRatio, 2) + "× the Gaussian peak with excess kurtosis " + UI.fmt(res.excessKurt, 2) + "."
         );
       } else if (res.sirDb <= 4) {
         icaDiag.className = "lab-note is-b";
         icaDiag.textContent = UI.pick(
-          "严重混合态（SIR = " + UI.fmt(res.sirDb, 1) + " dB）：两路独立语音近乎等权叠加，中心极限定理让直方图变圆胖、贴近黑色虚线高斯钟形，超额峰度掉到谷底（" + UI.fmt(res.excessKurt, 2) + "）。尝试把滑块拉向 37° 观察尖塔重新立起。",
-          "Heavy mixture (SIR = " + UI.fmt(res.sirDb, 1) + " dB): nearly equal mixing pushes the histogram toward the dashed Gaussian bell, dropping excess kurtosis to " + UI.fmt(res.excessKurt, 2) + ". Drag θ toward 37° to recover the spike."
+          "严重混合态（SIR = " + UI.fmt(res.sirDb, 1) + " dB）：两路真实人声近乎等权叠加，中心极限定理让直方图贴近黑色虚线高斯钟形，超额峰度掉到谷底（" + UI.fmt(res.excessKurt, 2) + "）。把滑块拉向 37° 观察尖塔立起。",
+          "Heavy mixture (SIR = " + UI.fmt(res.sirDb, 1) + " dB): equal mixing pushes the histogram toward the dashed Gaussian bell (kurtosis " + UI.fmt(res.excessKurt, 2) + "). Drag θ toward 37° to recover the spike."
         );
       } else {
         icaDiag.className = "lab-note is-warn";
         icaDiag.textContent = UI.pick(
-          "部分分离态（SIR = " + UI.fmt(res.sirDb, 1) + " dB，超额峰度 = " + UI.fmt(res.excessKurt, 2) + "）：仍残留明显另一说话人串扰，直方图介于高斯胖钟与尖刺冰锥之间。继续朝峰度扫描曲线的最高点（37.0°）微调即可彻底消去串扰。",
-          "Partial separation (SIR = " + UI.fmt(res.sirDb, 1) + " dB, kurtosis = " + UI.fmt(res.excessKurt, 2) + "): crosstalk remains. Continue sliding θ toward the kurtosis peak at 37.0°."
+          "部分分离态（SIR = " + UI.fmt(res.sirDb, 1) + " dB，超额峰度 = " + UI.fmt(res.excessKurt, 2) + "）：仍残留另一位真实说话人串扰，继续朝峰度最高点（37.0°）微调。",
+          "Partial separation (SIR = " + UI.fmt(res.sirDb, 1) + " dB, kurtosis = " + UI.fmt(res.excessKurt, 2) + "): crosstalk remains. Slide θ toward the kurtosis peak at 37.0°."
         );
       }
 
       drawHistogramCanvas(histCanvas, res);
-      drawKurtosisCanvas(kurtCanvas, res);
+      drawKurtosisCanvas(kurtCanvas, res, activeIcaData);
     }
 
     function renderPanelB() {
+      if (!currentBundle) return;
       const ok = state.permMode === "aligned";
       const corr = ok
-        ? (state.outCh === 1 ? PERM_DATA.corrAligned1 : PERM_DATA.corrAligned2)
-        : (state.outCh === 1 ? PERM_DATA.corrPerm1 : PERM_DATA.corrPerm2);
+        ? (state.outCh === 1 ? currentBundle.corrAligned1 : currentBundle.corrAligned2)
+        : (state.outCh === 1 ? currentBundle.corrPerm1 : currentBundle.corrPerm2);
 
       pBTag.className = "lab-tag " + (ok ? "is-ok" : "is-b");
       pBTag.textContent = ok
-        ? UI.pick("AuxIVA 已对齐 · r_env = " + UI.fmtSigned(corr, 2), "AuxIVA Aligned · r_env = " + UI.fmtSigned(corr, 2))
+        ? UI.pick("跨频已对齐 · r_env = " + UI.fmtSigned(corr, 2), "Aligned · r_env = " + UI.fmtSigned(corr, 2))
         : UI.pick("排列错乱 · r_env = " + UI.fmtSigned(corr, 2), "Permuted · r_env = " + UI.fmtSigned(corr, 2));
 
       permDiag.className = "lab-note " + (ok ? "" : "is-b");
       if (ok) {
-        permDiag.textContent = UI.pick(
-          "AuxIVA 包络对齐生效：通道 " + state.outCh + " 的低频带与高频带包络同起同落（相关系数 r_env = " + UI.fmtSigned(corr, 2) + "），全部 8 个子带整齐归属同一位说话人。点击播放「AuxIVA 对齐 " + state.outCh + "」即可听到自然连贯的完整单人声。",
-          "AuxIVA alignment active: low- and high-band envelopes in Channel " + state.outCh + " rise and fall together (r_env = " + UI.fmtSigned(corr, 2) + "), locking all 8 subbands to one speaker. Play AuxIVA Ch " + state.outCh + " to hear coherent speech."
-        );
+        permDiag.textContent = state.sample === "locata_t2"
+          ? UI.pick(
+              "浏览器现场 2×2 AuxIVA 对齐完成（LOCATA Task 2 真实 4 麦录音）：通道 " + state.outCh + " 低频与高频能量包络同步起伏（r_env = " + UI.fmtSigned(corr, 2) + "）。注意真实混响房间中线性 2×2 AuxIVA 仍会残留少量房间尾音与串扰，这正是第 8 章引出多麦神经分离的动机。",
+              "Live browser 2×2 AuxIVA alignment on real LOCATA Task 2 4-ch audio: Channel " + state.outCh + " low/high envelopes co-modulate (r_env = " + UI.fmtSigned(corr, 2) + "). Notice residual room tail in real reverberant capture—motivating neural multi-mic separation."
+            )
+          : UI.pick(
+              "跨频包络对齐生效：通道 " + state.outCh + " 低高频包络同起同落（r_env = " + UI.fmtSigned(corr, 2) + "）。点击下方对比「AuxIVA 分离」与「ArrayDPS 神经分离」，亲耳感受统计盲分离与神经多麦分离在残余串扰抑制上的差距。",
+              "Cross-band envelope alignment active: Channel " + state.outCh + " low/high envelopes co-modulate (r_env = " + UI.fmtSigned(corr, 2) + "). Compare classic AuxIVA against official ArrayDPS neural separation in the audio bar above."
+            );
       } else {
         permDiag.textContent = UI.pick(
-          "跨频排列错乱警报：独立频点 ICA 把 1.1 kHz 以上的高频带错配给了另一位说话人（包络相关系数跌至 r_env = " + UI.fmtSigned(corr, 2) + "）。注意右图红线与蓝线此起彼伏——试听「排列错乱 " + state.outCh + "」，可以立刻听出低音与高音错拍串台的怪声！",
-          "Permutation mismatch alert: independent-bin ICA swapped bands above 1.1 kHz to the opposite speaker (r_env = " + UI.fmtSigned(corr, 2) + "). Notice the out-of-sync envelopes and audition Permuted Ch " + state.outCh + " to hear the chimera artifact."
+          "跨频排列错乱警报：将真实人声 1.1 kHz 以上高频带互换后，高低频包络失步（r_env = " + UI.fmtSigned(corr, 2) + "）。点击试听「排列错乱 " + state.outCh + "」，可直接听出两位真实说话人高低音拼接造成的怪异串台！",
+          "Permutation mismatch alert: swapping real speech above 1.1 kHz breaks low/high envelope sync (r_env = " + UI.fmtSigned(corr, 2) + "). Play Permuted Ch " + state.outCh + " to hear the real-voice chimera artifact."
         );
       }
 
       drawSubbandBlocksCanvas(blocksCanvas, state.permMode, state.outCh);
-      drawEnvelopeSyncCanvas(envCanvas, state.permMode, state.outCh);
+      drawEnvelopeSyncCanvas(envCanvas, currentBundle, state.permMode, state.outCh);
     }
 
     function renderAll() {
       renderPanelA();
       renderPanelB();
       UI.notifyHeight(false);
+    }
+
+    async function loadRealSample(sampleId) {
+      const seq = ++loadSeq;
+      const spec = REAL_SAMPLES[sampleId] || REAL_SAMPLES.arraydps_real;
+      state.sample = spec.id;
+      syncInputsFromState();
+      renderProvenance();
+
+      if (loadedBundles[spec.id]) {
+        currentBundle = loadedBundles[spec.id].bundle;
+        activeIcaData = currentBundle.icaData;
+        loadStatus = "ready";
+        loadErrorMsg = "";
+        mountAudioTracksForSample(currentBundle.hasNeuralDps);
+        player.setTracks(currentBundle.tracks);
+        player.selectTrack(state.permMode === "aligned" ? (state.outCh === 1 ? "iva1" : "iva2") : (state.outCh === 1 ? "perm1" : "perm2"));
+        syncAllLabels();
+        renderStatusBanner();
+        renderProvenance();
+        renderAll();
+        return;
+      }
+
+      loadStatus = "loading";
+      loadErrorMsg = "";
+      renderStatusBanner();
+
+      if (typeof DSP.loadRealMultiChannelWav !== "function") {
+        loadStatus = "error";
+        loadErrorMsg = "LabDSP.loadRealMultiChannelWav is unavailable.";
+        renderStatusBanner();
+        return;
+      }
+
+      try {
+        if (!manifestBundle && typeof DSP.loadRealAudioBundle === "function") {
+          try {
+            manifestBundle = await DSP.loadRealAudioBundle(REAL_MANIFEST_URL, { labId: LAB_ID });
+          } catch (_) {
+            manifestBundle = null;
+          }
+        }
+
+        let bundle = null;
+        let numChannels = 1;
+        let sampleRate = SR;
+        let primaryUrl = "";
+
+        if (spec.id === "arraydps_real") {
+          primaryUrl = spec.files.mix;
+          const res = await Promise.all([
+            DSP.loadRealMultiChannelWav(spec.files.mix, SR),
+            DSP.loadRealMultiChannelWav(spec.files.iva1, SR),
+            DSP.loadRealMultiChannelWav(spec.files.iva2, SR),
+            DSP.loadRealMultiChannelWav(spec.files.dps1, SR),
+            DSP.loadRealMultiChannelWav(spec.files.dps2, SR)
+          ]);
+          if (seq !== loadSeq) return;
+          numChannels = res[0].numChannels;
+          sampleRate = res[0].sampleRate;
+          bundle = buildRealSeparationBundle({
+            mix: res[0].channels[0],
+            iva1: res[1].channels[0],
+            iva2: res[2].channels[0],
+            dps1: res[3].channels[0],
+            dps2: res[4].channels[0]
+          });
+        } else {
+          primaryUrl = spec.files.array;
+          const arrWav = await DSP.loadRealMultiChannelWav(spec.files.array, SR);
+          if (seq !== loadSeq) return;
+          numChannels = arrWav.numChannels;
+          sampleRate = arrWav.sampleRate;
+          const chA = arrWav.channels[0];
+          const chB = arrWav.channels[arrWav.numChannels > 3 ? 3 : (arrWav.numChannels > 1 ? 1 : 0)];
+          const maxN = Math.min(chA.length, Math.round(MAX_REAL_SEC * SR));
+          const sepOut = runBrowserAuxIVA2ch(chA.subarray(0, maxN), chB.subarray(0, maxN), 14);
+          bundle = buildRealSeparationBundle({
+            mix: chA.subarray(0, maxN),
+            iva1: sepOut.s1,
+            iva2: sepOut.s2
+          });
+        }
+
+        loadedBundles[spec.id] = {
+          bundle: bundle,
+          numChannels: numChannels,
+          sampleRate: sampleRate,
+          manifestEntry: findManifestMeta(manifestBundle, primaryUrl)
+        };
+        currentBundle = bundle;
+        activeIcaData = bundle.icaData;
+        loadStatus = "ready";
+        loadErrorMsg = "";
+
+        mountAudioTracksForSample(bundle.hasNeuralDps);
+        player.setTracks(bundle.tracks);
+        player.selectTrack(state.permMode === "aligned" ? (state.outCh === 1 ? "iva1" : "iva2") : (state.outCh === 1 ? "perm1" : "perm2"));
+        syncAllLabels();
+        renderStatusBanner();
+        renderProvenance();
+        renderAll();
+      } catch (err) {
+        if (seq !== loadSeq) return;
+        loadStatus = "error";
+        loadErrorMsg = err && err.message ? String(err.message) : String(err);
+        currentBundle = null;
+        renderStatusBanner();
+      }
     }
 
     thetaInput.addEventListener("input", function () {
@@ -1316,11 +1863,13 @@
     });
 
     syncAllLabels();
-    renderAll();
+    renderProvenance();
+    loadRealSample(state.sample);
 
     return {
       id: LAB_ID,
       getState: function () { return Object.assign({}, state); },
+      loadSample: function (sid) { return loadRealSample(sid); },
       destroy: function () {
         if (player && typeof player.dispose === "function") player.dispose();
       }
@@ -1349,8 +1898,10 @@
   root.MaspLabInit = initSeparationLab;
   root.SeparationLabCore = {
     evaluateIcaRotation: evaluateIcaRotation,
-    ICA_DATA: ICA_DATA,
-    PERM_DATA: PERM_DATA,
+    buildIcaDatasetFromRealSources: buildIcaDatasetFromRealSources,
+    runBrowserAuxIVA2ch: runBrowserAuxIVA2ch,
+    buildRealSeparationBundle: buildRealSeparationBundle,
+    REAL_SAMPLES: REAL_SAMPLES,
     PRESETS: PRESETS,
     PARAM_SCHEMA: PARAM_SCHEMA,
     TRUE_ANGLE_DEG: TRUE_ANGLE_DEG
@@ -1361,6 +1912,10 @@
       init: initSeparationLab,
       MaspLabInit: initSeparationLab,
       evaluateIcaRotation: evaluateIcaRotation,
+      buildIcaDatasetFromRealSources: buildIcaDatasetFromRealSources,
+      runBrowserAuxIVA2ch: runBrowserAuxIVA2ch,
+      buildRealSeparationBundle: buildRealSeparationBundle,
+      REAL_SAMPLES: REAL_SAMPLES,
       PRESETS: PRESETS,
       PARAM_SCHEMA: PARAM_SCHEMA
     };

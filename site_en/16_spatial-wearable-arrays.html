@@ -4,7 +4,7 @@
 <meta name="description" content="Chapter 14 · Spatial Sound Fields &amp; Wearable Arrays: Earlier chapters aimed for one clean mono waveform. Step into 3D Ambisonic capture, XR headsets, smart…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 14 · Spatial Sound Fields & Wearable Arrays · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1053,7 +1053,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-06">
 <summary>Hint and Full Solution (Vol. 3 · E14-06)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.</li>
+<li><strong>Starting hint</strong>: Run one alternating phase-projection step from zero phase on Eq. (14-19) to verify exact magnitude matching, then track objective monotonicity and weighted magnitude MSE over 25 iterations on the $4\ \mathrm{kHz}$ 4-mic ring ($Q=12$).</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-06">solutions_en/exercises/ch14.md#e14-06</a></li>
 </ul>
 </details>
@@ -1063,7 +1063,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-07">
 <summary>Hint and Full Solution (Vol. 3 · E14-07)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.</li>
+<li><strong>Starting hint</strong>: Substitute $\mathbf W_\Omega=\operatorname{diag}(1,4,1)$ into the weighted Tikhonov BSM-LS solution for Eq. (14-19), and compare $\vec w$, white-noise norm $\|\vec w\|_2^2$, and frontal $|\hat p_2|$ at $\varepsilon=0$ versus $\varepsilon=2.0$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-07">solutions_en/exercises/ch14.md#e14-07</a></li>
 </ul>
 </details>
@@ -1073,7 +1073,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-08">
 <summary>Hint and Full Solution (Vol. 3 · E14-08)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.</li>
+<li><strong>Starting hint</strong>: Plug $\gamma_{\mathrm{in}}=0.2$ into Eqs. (14-21)–(14-22) to check pure BMVDR coherence collapse at $\beta=0$, then solve $\mathrm{IC}_{\mathrm{out}}(\beta)\le 0.5$ for $\beta_{\min}$ and evaluate the retained monaural SNR gain.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-08">solutions_en/exercises/ch14.md#e14-08</a></li>
 </ul>
 </details>
@@ -1083,7 +1083,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-09">
 <summary>Hint and Full Solution (Vol. 3 · E14-09)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.</li>
+<li><strong>Starting hint</strong>: Evaluate the Corcos exponential decay $\exp(-2\pi f\alpha_{\mathrm{long}}d/U_c)$ alongside the diffuse acoustic field $\operatorname{sinc}(2fd/c)$ at all five frequencies using $d=1.5\ \mathrm{cm}$, $U_c=3.0\ \mathrm{m/s}$, and $c=343\ \mathrm{m/s}$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-09">solutions_en/exercises/ch14.md#e14-09</a></li>
 </ul>
 </details>
@@ -1093,7 +1093,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-10">
 <summary>Hint and Full Solution (Vol. 3 · E14-10)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.</li>
+<li><strong>Starting hint</strong>: Plug $\vec h=[1,H_{\mathrm{occ}}]^\top$ and diagonal $\mathbf R_{nn}$ into Eqs. (14-24)–(14-25) for both frequencies to find the Wiener gain, $\vec g_{\mathrm{MMSE}}$, and $\mathrm{MSE}_{\mathrm{MMSE}}$, then contrast with the $1/H_{\mathrm{occ}}^2$ noise inflation of naive in-ear inversion at $4000\ \mathrm{Hz}$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-10">solutions_en/exercises/ch14.md#e14-10</a></li>
 </ul>
 </details>
@@ -1103,7 +1103,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-11">
 <summary>Hint and Full Solution (Vol. 3 · E14-11)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.</li>
+<li><strong>Starting hint</strong>: Form the equal-gain sum $1+e^{-\mathrm{j}2\pi f\tau_{\mathrm{proc}}}$, set $2\pi f\tau_{\mathrm{proc}}=(2k+1)\pi$ to list all notches in $[0,4500]\ \mathrm{Hz}$, and solve $2\pi f\tau_{\max}\le\pi/6$ at $f=2000\ \mathrm{Hz}$ for $\tau_{\max}$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-11">solutions_en/exercises/ch14.md#e14-11</a></li>
 </ul>
 </details>
@@ -1113,7 +1113,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-12">
 <summary>Hint and Full Solution (Vol. 3 · E14-12)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the phase superposition of direct leakage and electroacoustic hear-through, or compare air- and bone-conduction SNR under wind noise.</li>
+<li><strong>Starting hint</strong>: For uplink WOLA, compute $N/f_s$, $H/f_s$, $N/2+1$ bins, and $8$-byte <code>complex64</code> storage for $3\times 3$ covariances per bin; for the $96\ \mathrm{kHz}$ FIR, compute $1/f_s$ and $16\times f_s$ MAC/s.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-12">solutions_en/exercises/ch14.md#e14-12</a></li>
 </ul>
 </details>
@@ -1134,7 +1134,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-14">
 <summary>Hint and Full Solution (Vol. 3 · E14-14)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.</li>
+<li><strong>Starting hint</strong>: Use the 3-design first-, second-, and third-moment identities to eliminate source-direction dependence from $\sum_\ell d_\ell^2$ and $\vec r_E$, differentiate $\|\vec r_E(g_1)\|_2$ for optimal $g_1^\star$ at $D=2,3$, and compare rear power across Basic, $\max\text{-}r_E$, and in-phase modes.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-14">solutions_en/exercises/ch14.md#e14-14</a></li>
 </ul>
 </details>
@@ -1145,7 +1145,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-15">
 <summary>Hint and Full Solution (Vol. 3 · E14-15)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.</li>
+<li><strong>Starting hint</strong>: Convert <code>[30, 45, 1.5]</code> via AES69-2022 spherical formulas and inspect Cartesian-default vs. $+y$ left-ear sign errors; then map yaw lag $\Delta\theta=\dot\theta_{\mathrm{yaw}}\tau_{\mathrm{lag}}$ to FOA chord error and compare lookahead lag against sudden-stop overshoot.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-15">solutions_en/exercises/ch14.md#e14-15</a></li>
 </ul>
 </details>
@@ -1167,7 +1167,7 @@ h_l^{(2)}(\kappa R)\right]\\
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch14.md#e14-16">
 <summary>Hint and Full Solution (Vol. 3 · E14-16)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Check spatial cutoff $\kappa R$ and harmonic order first, then compare least-squares versus MagLS matching on binaural cues.</li>
+<li><strong>Starting hint</strong>: Convert $\kappa R$ to frequency via $f=c(\kappa R)/(2\pi R)$, verify $+20/+40\ \mathrm{dB/dec}$ unregularized low-frequency slopes for $l=1,2$, and compare regularized ($\varepsilon_{\mathrm{reg}}=0.05$) WNG and N3D noise amplification between $N_{\mathrm{sh}}=1$ and $N_{\mathrm{sh}}=2$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch14.html#e14-16">solutions_en/exercises/ch14.md#e14-16</a></li>
 </ul>
 </details>

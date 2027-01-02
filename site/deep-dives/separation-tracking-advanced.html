@@ -3,7 +3,7 @@
 <meta name="description" content="去混响、分离与声源追踪进阶：本手册作为第 7 章（WPE 去混响）、第 8 章（语音分离）与第 9 章（声源追踪）的进阶数学深度延伸，集中收录三组高阶推导与失效边界分析：多通道精确逆滤波（MINT / CR）与复数加权在线 RLS-WPE…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>去混响、分离与声源追踪进阶 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="881463d6953f"><style>
+<meta name="source-digest" content="7ec8eb528585"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -343,6 +343,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-1">3.1 非等间隔白加速度与 Itô 随机微分方程精确离散化（OU 过程）</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-2">3.2 EKF 曲率偏差与 UKF 四阶矩精确展开</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-3">3.3 多目标递推：GM-PHD、LMB 与 OSPA / GOSPA / MOTA</a></li>
+<li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-4">3.4 Singer 机动加速度动力学模型与小步长防相消离散化</a></li>
 <li><a href="separation-tracking-advanced.html#sec-u-033a03a708">核心参考文献</a></li>
 </ul>
 <div class="chap"><a href="../solutions/index.html">独立题解与排错库</a></div>
@@ -385,6 +386,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-1">3.1 非等间隔白加速度与 Itô 随机微分方程精确离散化（OU 过程）</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-2">3.2 EKF 曲率偏差与 UKF 四阶矩精确展开</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-3">3.3 多目标递推：GM-PHD、LMB 与 OSPA / GOSPA / MOTA</a></li>
+<li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-4">3.4 Singer 机动加速度动力学模型与小步长防相消离散化</a></li>
 <li><a href="separation-tracking-advanced.html#sec-u-033a03a708">核心参考文献</a></li>
 </ul></nav></details>
 <blockquote>
@@ -392,7 +394,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="去混响盲源分离与声源追踪进阶推导" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-87935972fd">去混响、盲源分离与声源追踪进阶推导</h1>
-<p>本手册作为第 7 章（WPE 去混响）、第 8 章（语音分离）与第 9 章（声源追踪）的进阶数学深度延伸，集中收录三组高阶推导与失效边界分析：多通道精确逆滤波（MINT / CR）与复数加权在线 RLS-WPE；满秩 MNMF / FastMNMF、TRINICON、OverIVA 与 cACGMM 矩阵微扰单调性证明；以及 Itô 随机微分方程精确离散化、UKF 四阶矩分析与 GM-PHD / LMB / OSPA / GOSPA 多目标追踪理论。基础矩阵微积分与统计引理详见<a href="math-toolbox.html">统一数学急救工具箱</a>。</p>
+<p>本手册作为第 7 章（WPE 去混响）、第 8 章（语音分离）与第 9 章（声源追踪）的进阶数学深度延伸，集中收录三组高阶推导与失效边界分析：多通道精确逆滤波（MINT / CR）与复数加权在线 RLS-WPE；满秩 MNMF / FastMNMF、TRINICON、OverIVA 与 cACGMM 矩阵微扰单调性证明；以及 Itô 随机微分方程精确离散化、UKF 四阶矩分析、GM-PHD / LMB / OSPA / GOSPA 多目标追踪与 Singer 机动加速度动力学模型。基础矩阵微积分与统计引理详见<a href="math-toolbox.html">统一数学急救工具箱</a>。</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="一去混响进阶mint--cr-多通道逆滤波与复数加权-rls-wpe" class="anchor-alias" aria-hidden="true"></span><span id="一去混响进阶mint-cr-多通道逆滤波与复数加权-rls-wpe" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-41063daa3c">一、去混响进阶：MINT / CR 多通道逆滤波与复数加权 RLS-WPE</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="11-多通道精确逆滤波mint与-sylvester-满秩边界" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1">1.1 多通道精确逆滤波（MINT）与 Sylvester 满秩边界</h3>
@@ -502,10 +504,104 @@ D_{\mathrm G}^p(X,Y) &= \min_{\mathcal M}\left[\sum_{(i,j)\in\mathcal M} d(x_i, 
 \end{aligned}\tag{C-13}$$</p>
 <p><strong>三项明账手算</strong>：取 $X = \{10^\circ, 50^\circ\}, Y = \{12^\circ, 90^\circ\}$（$p=1, c=10^\circ$）：定位距 $2^\circ$，另一对超距 $40^\circ > 10^\circ$；OSPA 经人数归一得 $(2+10)/2 = 6.0^\circ$（<a href="https://doi.org/10.1109/TSP.2008.920469">Schuhmacher et al., 2008</a>），GOSPA 拆成定位 $2^\circ$ + 漏检 $5^\circ$ + 虚警 $5^\circ = 12.0^\circ$（<a href="https://arxiv.org/abs/1601.05585">Rahmathullah et al., 2017</a>）。</p>
 <p>注意 OSPA/GOSPA 均在单帧无标签集合上评分：两帧 ID 互换时逐帧 OSPA/GOSPA 仍为 $0^\circ$，须配合 <code>MOTA</code> / <code>IDSW</code>（<a href="https://doi.org/10.1155/2008/246309">Bernardin &amp; Stiefelhagen, 2008</a>）或 <code>HOTA</code>（<a href="https://doi.org/10.1007/s11263-020-01375-2">Luiten et al., 2021</a>）联合审计轨迹身份。</p>
-<hr />
-<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="核心参考文献" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-033a03a708">核心参考文献</h2>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="34-singer-机动加速度动力学模型与小步长防相消离散化" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-4">3.4 Singer 机动加速度动力学模型与小步长防相消离散化</h3>
+<p>常速度（CV）模型在说话人急转弯、折返或突然停步时会滞后，常加速度（CA）模型在匀速或静默段又会把短暂加速外推过头。<a href="https://doi.org/10.1109/TAES.1970.310128">Singer（1970）</a> 将加速度建模为零均值、指数相关的一阶高斯—马尔可夫过程，用单个三维状态 $\vec x(t)=[\theta(t),\,\dot\theta(t),\,a(t)]^\top$ 平滑衔接 CV 与 CA 两端。</p>
+<p><strong>1. 连续随机微分方程与白噪声强度</strong></p>
+<p>设机动平均持续时间为 $\tau_m>0$（$\mathrm s$），对应衰减率 $\alpha=1/\tau_m$（$\mathrm s^{-1}$），加速度平稳方差为 $\sigma_m^2$（$\mathrm{deg}^2/\mathrm s^4$），使自相关函数满足 $R_{aa}(\tau)=\sigma_m^2 e^{-\alpha|\tau|}$。记角速度 $v(t)=\dot\theta(t)$，连续时间动力学写为：</p>
+<p>$$\dot\theta(t)=v(t),\qquad \dot v(t)=a(t),\qquad \dot a(t)=-\alpha\,a(t)+w(t),\tag{C-14}$$</p>
+<p>写成状态空间形式即 $\dot{\vec x}(t)=\mathbf A\vec x(t)+\mathbf G\,w(t)$，其中 $\mathbf A=\begin{bmatrix}0&1&0\\0&0&1\\0&0&-\alpha\end{bmatrix}$、$\mathbf G=[0,0,1]^\top$，连续白噪声 $w(t)$ 满足 $\mathbb{E}[w(t)w(\tau)]=2\alpha\sigma_m^2\,\delta(t-\tau)$（功率谱密度 $S_w=2\alpha\sigma_m^2$）。</p>
+<p>由 <a href="#31-非等间隔白加速度与-itô-随机微分方程精确离散化ou-过程">§3.1</a> 同样的积分因子法，解 $\dot a+\alpha a=w$ 得平稳方差 $\lim_{t\to\infty}\operatorname{Var}[a(t)]=S_w/(2\alpha)=\sigma_m^2$，正好反证白噪声强度因子必须取 $2\alpha\sigma_m^2$。</p>
+<p><strong>2. 离散状态转移矩阵 $\mathbf F_{\mathrm{Singer}}(T,\alpha)$ 零跳步推导</strong></p>
+<p>对步长 $T>0$，由矩阵指数 $\mathbf F_{\mathrm{Singer}}(T,\alpha)=e^{\mathbf A T}=\sum_{k=0}^\infty \frac{T^k}{k!}\mathbf A^k$ 展开。直接相乘可得 $\mathbf A^2=\begin{bmatrix}0&0&1\\0&0&-\alpha\\0&0&\alpha^2\end{bmatrix}$，归纳知对所有 $k\ge 2$ 均有 $\mathbf A^k=(-\alpha)^{k-2}\mathbf A^2$。将第三列幂级数分别按 $e^{-\alpha T}=\sum_{k=0}^\infty\frac{(-\alpha T)^k}{k!}$ 收拢：</p>
 <ul>
-<li>Miyoshi, M. &amp; Kaneda, Y. (1988), <em>Inverse Filtering of Room Acoustics</em>, <em>IEEE TASSP</em> 36(2), 145–152. <a href="https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf">PDF</a></li>
+<li>第三行第三列：$1+\sum_{k=1}^\infty\frac{(-\alpha T)^k}{k!}=e^{-\alpha T}$；</li>
+<li>第二行第三列：$\sum_{k=1}^\infty\frac{T^k}{k!}(-\alpha)^{k-1}=\frac{1-e^{-\alpha T}}{\alpha}$；</li>
+<li>第一行第三列：$\sum_{k=2}^\infty\frac{T^k}{k!}(-\alpha)^{k-2}=\frac{e^{-\alpha T}-1+\alpha T}{\alpha^2}$。</li>
+</ul>
+<p>将三列合写，组成精确离散状态转移矩阵（记无量纲步长 $u=\alpha T$）：</p>
+<p>$$\mathbf F_{\mathrm{Singer}}(T,\alpha)=\begin{bmatrix}
+1 & T & \dfrac{\alpha T-1+e^{-\alpha T}}{\alpha^2}\\[6pt]
+0 & 1 & \dfrac{1-e^{-\alpha T}}{\alpha}\\[6pt]
+0 & 0 & e^{-\alpha T}
+\end{bmatrix}.\tag{C-15}$$</p>
+<p>退化核验：令 $u=\alpha T\to 0$，利用 $e^{-u}=1-u+u^2/2-u^3/6+\cdots$ 得 $F_{13}\to T^2/2$、$F_{23}\to T$、$F_{33}\to 1$，精确退化为常加速度（CA）转移矩阵。</p>
+<p><strong>3. 精确离散过程噪声协方差 $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)$</strong></p>
+<p>脉冲响应向量为 $\vec g(s)=\mathbf F_{\mathrm{Singer}}(s,\alpha)\mathbf G=\bigl[\frac{\alpha s-1+e^{-\alpha s}}{\alpha^2},\,\frac{1-e^{-\alpha s}}{\alpha},\,e^{-\alpha s}\bigr]^\top$。</p>
+<p>按 Itô 等距在 $[0,T]$ 上积分 $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=2\alpha\sigma_m^2\int_0^T\vec g(s)\vec g(s)^\top\,\mathrm ds$，令变量代换 $x=\alpha s$（$\mathrm ds=\mathrm dx/\alpha$）逐项求定积分，得到对称正定闭式解：</p>
+<p>$$\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=
+\begin{bmatrix}
+q_{11} & q_{12} & q_{13}\\
+q_{12} & q_{22} & q_{23}\\
+q_{13} & q_{23} & q_{33}
+\end{bmatrix},\tag{C-16}$$</p>
+<p>其中记 $u=\alpha T$，六个独立上三角元素依次为：</p>
+<p>$$\begin{aligned}
+q_{11}&=\frac{\sigma_m^2}{\alpha^4}\!\left(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4u e^{-u}\right),\\
+q_{12}&=\frac{\sigma_m^2}{\alpha^3}\!\left(e^{-2u}+1-2e^{-u}+2u e^{-u}-2u+u^2\right),\\
+q_{13}&=\frac{\sigma_m^2}{\alpha^2}\!\left(1-e^{-2u}-2u e^{-u}\right),\\
+q_{22}&=\frac{\sigma_m^2}{\alpha^2}\!\left(4e^{-u}-3-e^{-2u}+2u\right),\\
+q_{23}&=\frac{\sigma_m^2}{\alpha}\!\left(1-e^{-u}\right)^2,\qquad
+q_{33}=\sigma_m^2\!\left(1-e^{-2u}\right).
+\end{aligned}\tag{C-17}$$</p>
+<p>半群与极限自检：式(C-15)～(C-17)严格满足 $\mathbf Q(2T)=\mathbf F(T)\mathbf Q(T)\mathbf F(T)^\top+\mathbf Q(T)$。保持 $S_w=2\alpha\sigma_m^2$ 令 $\alpha\to 0$ 精确退化为连续白加加速度（CA）协方差；保持 $q_{\mathrm{cv}}=2\sigma_m^2/\alpha$ 令 $\alpha\to\infty$，左上 $2\times 2$ 子块精确退化为式(C-9)。</p>
+<p><strong>4. 小无量纲步长 $u=\alpha T\lt 10^{-3}$ 的防灾难性相消泰勒展开</strong></p>
+<p>式(C-17)括号内的指数与多项式在 $u\ll 1$ 时前四阶几乎完全抵消：例如 IEEE 754 双精度下直接算 $q_{11}$ 括号，在 $u=10^{-3}$ 时相对误差高达 $13.2\%$，到 $u=10^{-4}$ 时甚至翻转成负值（$-1.14\times 10^{-17}$，真实值为 $+1.00\times 10^{-21}$），直接破坏 $\mathbf Q_{\mathrm{Singer}}$ 半正定性。工程在 $u=\alpha T\lt 10^{-3}$ 时须切换为以下显式泰勒展开（三项即可将 $u=10^{-3}$ 处 $q_{11}$ 的相对误差压至 $\lt 6\times 10^{-11}$、全部六个协方差元素均压至 $\lt 4\times 10^{-10}$）：</p>
+<p>$$\begin{aligned}
+F_{13}&=T^2\!\left(\frac{1}{2}-\frac{u}{6}+\frac{u^2}{24}-\frac{u^3}{120}\right),\qquad
+F_{23}=T\!\left(1-\frac{u}{2}+\frac{u^2}{6}-\frac{u^3}{24}\right),\\
+q_{11}&=2\alpha\sigma_m^2 T^5\!\left(\frac{1}{20}-\frac{u}{36}+\frac{5u^2}{504}\right),\qquad
+q_{12}=2\alpha\sigma_m^2 T^4\!\left(\frac{1}{8}-\frac{u}{12}+\frac{5u^2}{144}\right),\\
+q_{13}&=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{6}-\frac{u}{6}+\frac{11u^2}{120}\right),\qquad
+q_{22}=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{3}-\frac{u}{4}+\frac{7u^2}{60}\right),\\
+q_{23}&=2\alpha\sigma_m^2 T^2\!\left(\frac{1}{2}-\frac{u}{2}+\frac{7u^2}{24}\right),\qquad
+q_{33}=2\alpha\sigma_m^2 T\!\left(1-u+\frac{2u^2}{3}\right).
+\end{aligned}\tag{C-18}$$</p>
+<p><strong>5. 声源急转弯与停顿场景的参数标定参考</strong></p>
+<p>按 Singer 三元先验（零机动概率 $P_0$、峰值 $\pm a_{\max}$ 概率各 $P_{\max}$，其余区间均匀），稳态方差由 $\sigma_m^2=\frac{a_{\max}^2}{3}(1+4P_{\max}-P_0)$ 标定。针对距阵 $1.5\text{～}3\ \mathrm m$ 的室内说话人，常用标定区间如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（声学运动场景 / 平均机动时长 （s））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">声学运动场景</th>
+<th scope="col">平均机动时长 $\tau_m$（s）</th>
+<th scope="col">衰减率 $\alpha=1/\tau_m$（$\mathrm s^{-1}$）</th>
+<th scope="col">峰值角加速度 $a_{\max}$（$\mathrm{deg/s^2}$）</th>
+<th scope="col">建议 $\sigma_m$（$\mathrm{deg/s^2}$）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>坐姿微动 / 慢速转头</td>
+<td>$5\text{～}10$</td>
+<td>$0.1\text{～}0.2$</td>
+<td>$5\text{～}10$</td>
+<td>$1.4\text{～}2.8$（$P_0\approx 0.85$）</td>
+</tr>
+<tr>
+<td>常规踱步 / 缓弯行进</td>
+<td>$2\text{～}5$</td>
+<td>$0.2\text{～}0.5$</td>
+<td>$15\text{～}30$</td>
+<td>$7\text{～}14$（$P_0\approx 0.60$）</td>
+</tr>
+<tr>
+<td>急转弯 / 突然启停折返</td>
+<td>$0.5\text{～}1.5$</td>
+<td>$0.67\text{～}2.0$</td>
+<td>$45\text{～}90$</td>
+<td>$31\text{～}61$（$P_0\approx 0.20$）</td>
+</tr>
+</tbody>
+</table></div>
+<p>失效边界提示：Singer 模型在静默缺测期仅令加速度按 $e^{-\alpha T}$ 衰减，速度 $\dot\theta$ 仍按末值惯性滑行，不会像式(C-10)的 OU 阻尼速度模型那样把速度压回零；若说话人在急停后进入长时间静默，须叠加超时冻结门控或与 OU/静止模式组成 IMM 滤波器。</p>
+<hr />
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="核心参考文献" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-033a03a708">核心参考文献</h2>
+<ul>
+<li>
+<p>Singer, R. A. (1970), <em>Estimating Optimal Tracking Filter Performance for Manned Maneuvering Targets</em>, <em>IEEE Trans. Aerosp. Electron. Syst.</em> AES-6(4), 473–483. <a href="https://doi.org/10.1109/TAES.1970.310128">DOI</a></p>
+</li>
+<li>
+<p>Miyoshi, M. &amp; Kaneda, Y. (1988), <em>Inverse Filtering of Room Acoustics</em>, <em>IEEE TASSP</em> 36(2), 145–152. <a href="https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf">PDF</a></p>
+</li>
 <li>Drude, L., Heymann, J., Boeddeker, C. &amp; Haeb-Umbach, R. (2018), <em>NARA-WPE: A Python Package for Weighted Prediction Error Dereverberation in Numpy and Tensorflow for Online and Offline Processing</em>, <em>ITG 2018</em>. <a href="https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf">PDF</a></li>
 <li>Sekiguchi, K. et al. (2020), <em>Fast Multichannel Nonnegative Matrix Factorization with Directivity-Aware Jointly-Diagonalizable Spatial Covariance Matrices for Blind Source Separation</em>, <em>IEEE/ACM TASLP</em> 28, 2610–2625. <a href="https://doi.org/10.1109/TASLP.2020.3019181">DOI</a></li>
 <li>Scheibler, R. &amp; Ono, N. (2019), <em>Independent Vector Analysis with More Microphones Than Sources</em>, <em>WASPAA 2019</em>. <a href="https://arxiv.org/html/1905.07880v2">arXiv</a></li>
@@ -516,9 +612,9 @@ D_{\mathrm G}^p(X,Y) &= \min_{\mathcal M}\left[\sum_{(i,j)\in\mathcal M} d(x_i, 
 <li>Schuhmacher, D., Vo, B.-T. &amp; Vo, B.-N. (2008), <em>A Consistent Metric for Performance Evaluation of Multi-Object Filters</em>, <em>IEEE TSP</em> 56(8), 3447–3457. <a href="https://doi.org/10.1109/TSP.2008.920469">DOI</a>; Rahmathullah, A. S. et al. (2017), <em>Generalized Optimal Sub-Pattern Assignment Metric</em>, <em>FUSION 2017</em>. <a href="https://arxiv.org/abs/1601.05585">arXiv</a></li>
 </ul><div class="pn"><span><a href="doa-bf-advanced.html" title="协同阵、宽带/稀疏 DOA、CRLB 与鲁棒波束">← 上一篇</a></span><span><a href="index.html" title="进阶深度与数学急救手册总览">返回目录 →</a></span></div>
 <footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">7 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-41063daa3c">一、去混响进阶：MINT / CR 多通道逆滤波与复数加权 RLS-WPE</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 多通道精确逆滤波（MINT）与 Sylvester 满秩边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 交叉关系（CR）盲通道辨识与立体声 AEC 的孪生结构</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 复数加权在线 RLS-WPE 四步推导与静音防爆保护</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-a605d27a8e">二、盲源分离进阶：OverIVA、FastMNMF、TRINICON 与 cACGMM 矩阵微扰</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 MNMF 满秩模型、FastMNMF 联合对角化与 TRINICON</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 OverIVA 超定分离：舒尔补二阶正交与闭式背景块</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-3">2.3 cACGMM 矩阵微扰、MM 单调性与活动门控似然反例</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-3b55ea6592">三、声源追踪进阶：Itô 随机微分方程、UKF 四阶矩与 GM-PHD / OSPA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 非等间隔白加速度与 Itô 随机微分方程精确离散化（OU 过程）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 EKF 曲率偏差与 UKF 四阶矩精确展开</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3">3.3 多目标递推：GM-PHD、LMB 与 OSPA / GOSPA / MOTA</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-033a03a708">核心参考文献</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-41063daa3c">一、去混响进阶：MINT / CR 多通道逆滤波与复数加权 RLS-WPE</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 多通道精确逆滤波（MINT）与 Sylvester 满秩边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 交叉关系（CR）盲通道辨识与立体声 AEC 的孪生结构</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 复数加权在线 RLS-WPE 四步推导与静音防爆保护</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-a605d27a8e">二、盲源分离进阶：OverIVA、FastMNMF、TRINICON 与 cACGMM 矩阵微扰</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 MNMF 满秩模型、FastMNMF 联合对角化与 TRINICON</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 OverIVA 超定分离：舒尔补二阶正交与闭式背景块</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-3">2.3 cACGMM 矩阵微扰、MM 单调性与活动门控似然反例</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-3b55ea6592">三、声源追踪进阶：Itô 随机微分方程、UKF 四阶矩与 GM-PHD / OSPA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 非等间隔白加速度与 Itô 随机微分方程精确离散化（OU 过程）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 EKF 曲率偏差与 UKF 四阶矩精确展开</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3">3.3 多目标递推：GM-PHD、LMB 与 OSPA / GOSPA / MOTA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-4">3.4 Singer 机动加速度动力学模型与小步长防相消离散化</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-033a03a708">核心参考文献</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-u-033a03a708","sec-u-eb1a60d5bc"],["sec-u-3b55ea6592","sec-u-6f01573133"],["sec-u-41063daa3c","sec-u-d5b02898b4"],["sec-u-87935972fd","sec-u-8decb9129b"],["sec-u-a605d27a8e","sec-u-08b0d6fd3a"]]);
+  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-3-4","sec-3-4"],["sec-u-033a03a708","sec-u-eb1a60d5bc"],["sec-u-3b55ea6592","sec-u-6f01573133"],["sec-u-41063daa3c","sec-u-d5b02898b4"],["sec-u-87935972fd","sec-u-8decb9129b"],["sec-u-a605d27a8e","sec-u-08b0d6fd3a"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

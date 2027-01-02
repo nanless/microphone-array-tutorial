@@ -1,0 +1,199 @@
+REAL AUDIO LISTENING CLINIC v3.0 — ZERO-ORACLE PROVENANCE & ATTRIBUTION NOTICE
+==============================================================================
+
+All audio clips in this directory are generated strictly from genuine
+downloaded open-licensed multi-microphone / sensor recordings and official
+paper demo audio pairs, processed via zero-Oracle blind pure-NumPy DSP
+kernels in scripts/make_real_audio_clinic_v3.py.
+
+Groups built : 16 (G01, G02, G03, G04-DOA, G04-BF, G05, G06, G07, G08, G09, G10, G11, G12, G13, G14, G15)
+Clips built  : 66
+Unique source files referenced: 37
+
+Upstream Datasets & Official Demo Provenance:
+---------------------------------------------
+- [aec_challenge] Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback) | License: MIT/AS-IS (T1)
+  Groups     : G05, G15
+  URL / DOI  : https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_lpb.wav
+  Attribution: R. Cutler et al., Microsoft Research AEC-Challenge
+  Source file: aec_real_dt_lpb.wav (SHA-256: e26b2aab381e38b0606241a23acd8c26c3727d2df993b42fe66d860a14ccd0d5)
+- [aec_challenge] Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic) | License: MIT/AS-IS (T1)
+  Groups     : G05, G15
+  URL / DOI  : https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_mic.wav
+  Attribution: R. Cutler et al., Microsoft Research AEC-Challenge
+  Source file: aec_real_dt_mic.wav (SHA-256: 02474be225168086c8a78480071b35e9fee23e2e1e1fedf11fc9e3073333409c)
+- [arraydps_demo] ArrayDPS: Unsupervised Blind Speech Separation with a Diffusion Prior on Microphone Arrays | License: Academic-Demo-Attribution (T1)
+  Groups     : G07
+  URL / DOI  : https://arraydps.github.io/ArrayDPSDemo/demo_results/mixture/smswsj/1015_446c0415_442c040c.wav
+  Attribution: ArrayDPS Authors — Official Demo Page (arraydps.github.io/ArrayDPSDemo)
+  Source file: input_mixture.wav (SHA-256: c925ac5931981a1b9c0cd6372fedf173493c05bc1de58e5120966f08513b2e90)
+- [arraydps_demo] ArrayDPS: Unsupervised Blind Speech Separation with a Diffusion Prior on Microphone Arrays | License: Academic-Demo-Attribution (T1)
+  Groups     : G07
+  URL / DOI  : https://arraydps.github.io/ArrayDPSDemo/demo_results/arraydps/3ch_smswsj/1015_446c0415_442c040c/trial_0/s2.wav
+  Attribution: ArrayDPS Authors — Official Demo Page (arraydps.github.io/ArrayDPSDemo)
+  Source file: output_arraydps_s2.wav (SHA-256: 1aafdb7426720741d5737a720f1077c000065c83f5ac1017a7e7977d15f2ae96)
+- [demand] DEMAND 16k OMEETING (Real Meeting Room Background, ch01..ch04) | License: CC-BY-4.0 (T1)
+  Groups     : G09
+  URL / DOI  : https://zenodo.org/api/records/1227121/files/OMEETING_16k.zip/content
+  Attribution: J. Thiemann, N. Ito, E. Vincent (CC-BY-4.0 on Zenodo 1227121; in-repo NRIVER excerpt CC-BY-SA-3.0)
+  Source file: demand_omeeting_4ch.wav (SHA-256: 962f48c716c22c87017336045c00e48ddf631d4be28eb92a47a94cb086c81e1a)
+- [dregon] DREGON Free-Flight 8-ch Quadcopter Ego-Noise + Speech (room1, 44.1 kHz) | License: Inria-Academic-Open (T1)
+  Groups     : G14
+  URL / DOI  : https://dregon.inria.fr/?smd_process_download=1&download_id=318
+  Attribution: M. Strauss, P. Mordel, V. Miguet, A. Deleforge (Inria)
+  Source file: dregon_robot_egonoise.wav (SHA-256: 6e99d9d084e7e4aaebad317693e702932d8b8b75b8ebcde5ef02a9c37f9de053)
+- [eben_demo] EBEN: Extreme Bandwidth Extension Network Applied to Speech Signals Captured with Noise-Resilient Body-Conduction Microphones | License: MIT (T1)
+  Groups     : G11
+  URL / DOI  : https://jhauret.github.io/eben/audios/008_inear.wav
+  Attribution: Julien Hauret, Thomas Joubaud, Véronique Zimpfer, Éric Bavu (Cnam-LMSSC / ISL) — EBEN Official Demo Page
+  Source file: input_bone_inear.wav (SHA-256: fa2a19c3d86c2963e02cfb09fd6294965e7c6fa14cd685357c352e570296379d)
+- [eben_demo] EBEN: Extreme Bandwidth Extension Network Applied to Speech Signals Captured with Noise-Resilient Body-Conduction Microphones | License: MIT (T1)
+  Groups     : G11
+  URL / DOI  : https://jhauret.github.io/eben/audios/008_streaming.wav
+  Attribution: Julien Hauret, Thomas Joubaud, Véronique Zimpfer, Éric Bavu (Cnam-LMSSC / ISL) — EBEN Official Demo Page
+  Source file: output_eben_streaming.wav (SHA-256: 5d75b67094d1c32d15db8ac6079fbdf047a0d46ffb824d9c77ff11e6e872b1f8)
+- [flowsep_demo] FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison) | License: Academic-Demo-Attribution (T1)
+  Groups     : G12
+  URL / DOI  : https://audio-agi.github.io/FlowSep_demo/demos/mix/681591_1435070-hq-m-710644_15314137-hq.wav
+  Attribution: Audio-AGI / University of Surrey — FlowSep & AudioSep Official Demo Page
+  Source file: input_mixture.wav (SHA-256: 30adc055483c2cd2040d2f2f4e240a7bc93bffcd8536865120fa2abb63c031d0)
+- [flowsep_demo] FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison) | License: Academic-Demo-Attribution (T1)
+  Groups     : G12
+  URL / DOI  : https://audio-agi.github.io/FlowSep_demo/demos/FlowSep/681591_1435070-hq-m-710644_15314137-hq.wav
+  Attribution: Audio-AGI / University of Surrey — FlowSep & AudioSep Official Demo Page
+  Source file: output_flowsep.wav (SHA-256: 062cb416492fa54a826688ac3d55dc214f3956e83c94d2bc535603899bfded1b)
+- [flowsep_demo] FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison) | License: Academic-Demo-Attribution (T1)
+  Groups     : G12
+  URL / DOI  : https://audio-agi.github.io/FlowSep_demo/demos/ground_truth/681591_1435070-hq-m-710644_15314137-hq.wav
+  Attribution: Audio-AGI / University of Surrey — FlowSep & AudioSep Official Demo Page
+  Source file: ref_ground_truth.wav (SHA-256: 412fd47c65c636543fba0ba9f73cd7130f0ad63844bcff50b603cb7debc26b79)
+- [librispeech] LibriSpeech test-clean English Dry Speech (Female 3575-170457-0051) | License: CC-BY-4.0 (T1)
+  Groups     : G06
+  URL / DOI  : https://www.openslr.org/12 (test-clean/3575/170457/3575-170457-0051.flac)
+  Attribution: V. Panayotov, G. Chen, D. Povey, S. Khudanpur
+  Source file: en_female_1_3575-170457-0051.flac (SHA-256: d3c356176722ca068d7bf932fc054316fae97499cc7656cadd84cabdd4e767b5)
+- [librispeech] LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005) | License: CC-BY-4.0 (T1)
+  Groups     : G02
+  URL / DOI  : https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)
+  Attribution: V. Panayotov, G. Chen, D. Povey, S. Khudanpur
+  Source file: en_male_1_1320-122617-0005.flac (SHA-256: 4042ebefc5c7fc9173dc68bd52377dc4d2c17b68b5c5f1c9c5b7f9d04c305a51)
+- [libriwasn] LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel7_ntlab_asn_ID_0.wav] | License: CC-BY-4.0 (T1)
+  Groups     : G10
+  URL / DOI  : https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content
+  Attribution: J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)
+  Source file: libriwasn_phone1.wav (SHA-256: e256aa1c8e59c2e1239f25a7b0be0a0ac9805cbf7725026d940a85656ed28cfa)
+- [libriwasn] LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Xiaomi_ntlab_asn_ID_0.wav] | License: CC-BY-4.0 (T1)
+  Groups     : G10
+  URL / DOI  : https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content
+  Attribution: J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)
+  Source file: libriwasn_phone2.wav (SHA-256: 47d3dc12dc8ec7f41045e8f51187e88eecfb74de2141ac6f541d221742bf6693)
+- [libriwasn] LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel6a_ntlab_asn_ID_0.wav] | License: CC-BY-4.0 (T1)
+  Groups     : G10
+  URL / DOI  : https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content
+  Attribution: J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)
+  Source file: libriwasn_phone3.wav (SHA-256: cda615dc57dd677867f14f687714aa3a9c13883bbdb6739676a76002ce5429e7)
+- [locata] LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch) | License: ODC-By-1.0 (T1)
+  Groups     : G01, G03, G04-DOA
+  URL / DOI  : https://zenodo.org/api/records/3630471/files/dev.zip/content
+  Attribution: H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)
+  Source file: locata_t1_dicit_4ch.wav (SHA-256: 5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab)
+- [locata] LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch) | License: ODC-By-1.0 (T1)
+  Groups     : G04-DOA, G07, G12
+  URL / DOI  : https://zenodo.org/api/records/3630471/files/dev.zip/content
+  Attribution: H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)
+  Source file: locata_t2_dicit_4ch.wav (SHA-256: 4527b1be714d0880ad698e51625c40b727a40cb0f7b3bb38ab36228c93e501d6)
+- [locata] LOCATA Corpus Task 3 (Single Moving Walking Talker, 12-mic -> 4-ch) | License: ODC-By-1.0 (T1)
+  Groups     : G08
+  URL / DOI  : https://zenodo.org/api/records/3630471/files/dev.zip/content
+  Attribution: H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)
+  Source file: locata_t3_moving_4ch.wav (SHA-256: 498b78bac779cd2f0c6d75892ce26dd96bd7b8c848e389513bcb7d06f8f1f114)
+- [locata] LOCATA Corpus Task 4 (Dual Moving Crossing Talkers, 4-mic Dummy Head) | License: ODC-By-1.0 (T1)
+  Groups     : G08
+  URL / DOI  : https://zenodo.org/api/records/3630471/files/dev.zip/content
+  Attribution: H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)
+  Source file: locata_t4_crossing_4ch.wav (SHA-256: f553e956a3ba93ccb056e7285b45bb720d801f01ac78a7d152a864af400de5ad)
+- [locata] LOCATA Corpus Task 5 (Moving Robot Head Array Self-Rotation, 12-mic -> 4-ch) | License: ODC-By-1.0 (T1)
+  Groups     : G08
+  URL / DOI  : https://zenodo.org/api/records/3630471/files/dev.zip/content
+  Attribution: H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)
+  Source file: locata_t5_robot_4ch.wav (SHA-256: fdd8a6aa4b1237ae2a4a1137d948af2a10347004fc6f5504212ee55051c3f892)
+- [nkf_demo] Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering (NKF, 5.3K params) | License: Academic-Demo-Attribution (T1)
+  Groups     : G05
+  URL / DOI  : https://fjiang9.github.io/NKF-AEC/demo/test_wavs/blind_test_set_clean_doubletalk/QG4-PpzI-EmU-Qzb-7pSow_doubletalk_with_movement_mic.wav
+  Attribution: Fei Jiang et al. — NKF-AEC Official Demo Page (ICASSP 2023)
+  Source file: input_mic.wav (SHA-256: 8ffb99d5a4e449a0ff2cabc9c7a9a601d26b0c7da76df8a8eed4858e002e76af)
+- [nkf_demo] Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering (NKF, 5.3K params) | License: Academic-Demo-Attribution (T1)
+  Groups     : G05
+  URL / DOI  : https://fjiang9.github.io/NKF-AEC/demo/NKF/blind_test_set_clean_doubletalk/QG4-PpzI-EmU-Qzb-7pSow_doubletalk_with_movement.wav
+  Attribution: Fei Jiang et al. — NKF-AEC Official Demo Page (ICASSP 2023)
+  Source file: output_nkf.wav (SHA-256: bb97d8d18ef7040707f1034d1ce26888221ee431be67f819db00bc1ea37fc793)
+- [pyramic] Pyramic 48-ch MEMS Array Real Acoustic Imaging Recording (fq_sample1_spkr1_angle14) | License: CC-BY-4.0 (T1)
+  Groups     : G13
+  URL / DOI  : https://zenodo.org/api/records/1209563/files/pyramic_segmented_fq_sample1.tar.gz/content
+  Attribution: R. Scheibler, J. Azcarreta, R. Bezzam, I. Dokmanić (EPFL LCAV)
+  Source file: ch12_real_imaging.wav (SHA-256: 5b70a66321ad012c2bf375e530264e58ec15ad4189ac220c8057c524e472a71d)
+- [realman] RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3) | License: CC-BY-4.0 (T1)
+  Groups     : G04-DOA, G04-BF, G09
+  URL / DOI  : https://huggingface.co/datasets/AISHELL/RealMAN/resolve/main/test/ma_noisy_speech/OfficeRoom3.rar
+  Attribution: B. Yang et al., Audio Lab at Westlake University & AISHELL
+  Source file: realman_moving_4ch.wav (SHA-256: 4c035f9aaba462b96d6a4ed81aa677f10a858a9e2392a8a8b45292efe124de5e)
+- [sadie2] SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 0 deg, Elevation 0 deg) | License: Apache-2.0 (T1)
+  Groups     : G02
+  URL / DOI  : https://zenodo.org/api/records/12092466/files/D2.zip/content
+  Attribution: C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)
+  Source file: hrir_sadie_d2_azi_000.wav (SHA-256: eaf501cb4abb76c55cf312dd11d205b3bf55b66cb28dcd030bf809f0746688ad)
+- [sadie2] SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 60 deg, Elevation 0 deg) | License: Apache-2.0 (T1)
+  Groups     : G02
+  URL / DOI  : https://zenodo.org/api/records/12092466/files/D2.zip/content
+  Attribution: C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)
+  Source file: hrir_sadie_d2_azi_060.wav (SHA-256: 549e22dadaa80717d3b227fd56962e6316f9bb7c96c08a19855140350460edfe)
+- [sgmse_storm_demo] StoRM: A Diffusion-Based Stochastic Regeneration Model for Speech Enhancement and Dereverberation (with SGMSE+ comparison) | License: Academic-Demo-Attribution (T1)
+  Groups     : G06
+  URL / DOI  : https://www.inf.uni-hamburg.de/en/inst/ab/sp/publications/storm/derevdezipped/noisy/440c020a203090.mp3
+  Attribution: Jean-Marie Lemercier, Julius Richter, Simon Welker, Timo Gerkmann (SP-UHH) — StoRM Official Demo Page
+  Source file: input_reverb.wav (SHA-256: 9cd4d7bca0a77a16428b3c8ad384a603ab8f5ade6ef2a0eea23054ad89817501)
+- [sgmse_storm_demo] StoRM: A Diffusion-Based Stochastic Regeneration Model for Speech Enhancement and Dereverberation (with SGMSE+ comparison) | License: Academic-Demo-Attribution (T1)
+  Groups     : G06
+  URL / DOI  : https://www.inf.uni-hamburg.de/en/inst/ab/sp/publications/storm/derevdezipped/storm/440c020a203090.mp3
+  Attribution: Jean-Marie Lemercier, Julius Richter, Simon Welker, Timo Gerkmann (SP-UHH) — StoRM Official Demo Page
+  Source file: output_storm.wav (SHA-256: 7b1ff283d9fb67bf3077536ffeffeb6b8ab01941fca0b323fd76a1aa59188b01)
+- [slr28_reverb] OpenSLR SLR28 REVERB 2014 Real 8-ch Large Room RIR | License: Apache-2.0 (T1)
+  Groups     : G06
+  URL / DOI  : https://openslr.elda.org/resources/28/rirs_noises.zip
+  Attribution: T. Ko et al. (SLR28) / I. Szöke et al. (BUT ReverbDB) / J. Eaton et al. (ACE)
+  Source file: rir_large_8ch_RVB2014_largeroom1_far_angla.wav (SHA-256: 1986582572bcb25790fae11ff0c96c6eebb13741b49d247b2c6cc6aede7b38ca)
+- [spatialnet_demo] SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation, Denoising and Dereverberation | License: Academic-Demo-Attribution (T1)
+  Groups     : G04-BF
+  URL / DOI  : https://audio.westlake.edu.cn/examples/SpatialNet/Reverb_far_1_unp.wav
+  Attribution: Changsheng Quan, Xiaofei Li (Audio Lab, Westlake University) — SpatialNet Demo Page
+  Source file: input_unproc.wav (SHA-256: 102fe3350b81b762a3c811c0254b479b78d2d033e6ad2eeed287d2c0a67d0cba)
+- [spatialnet_demo] SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation, Denoising and Dereverberation | License: Academic-Demo-Attribution (T1)
+  Groups     : G04-BF
+  URL / DOI  : https://audio.westlake.edu.cn/examples/SpatialNet/Reverb_far_1_small.wav
+  Attribution: Changsheng Quan, Xiaofei Li (Audio Lab, Westlake University) — SpatialNet Demo Page
+  Source file: output_spatialnet_small.wav (SHA-256: 1ae90b49dbda74f1a18b878feffd15c41aecd86021ab5cf7ed5247dbf6d90800)
+- [starss23] STARSS23 (DCASE2023/24 Real 4-ch FOA Overlapping Multi-Event) | License: MIT (T1)
+  Groups     : G04-DOA
+  URL / DOI  : https://zenodo.org/api/records/7880637/files/foa_dev.zip/content
+  Attribution: K. Shimada, A. Politis et al. (Sony / Tampere University)
+  Source file: starss23_foa_4ch.wav (SHA-256: a8ce936428f9f60d3ceb7db4af612aab957b3df7fda4bef6c3dc0b81b56a62e1)
+- [urgent25_demo] INTERSPEECH 2025 URGENT Speech Enhancement Challenge Demo | License: Academic-Demo-Attribution (T1)
+  Groups     : G09
+  URL / DOI  : https://kohei0209.github.io/urgent25-demo/examples/fileid_8/audios_wav/T22%20(noisy).wav
+  Attribution: URGENT 2025 Challenge Organizers (kohei0209.github.io/urgent25-demo)
+  Source file: input_noisy.wav (SHA-256: 59aa50c1d9510ad12799fb1757d5fba691dd789a7a2c1341f4bc94e7c9045665)
+- [urgent25_demo] INTERSPEECH 2025 URGENT Speech Enhancement Challenge Demo | License: Academic-Demo-Attribution (T1)
+  Groups     : G09
+  URL / DOI  : https://kohei0209.github.io/urgent25-demo/examples/fileid_8/audios_wav/T2%20(hybrid).wav
+  Attribution: URGENT 2025 Challenge Organizers (kohei0209.github.io/urgent25-demo)
+  Source file: output_t2_hybrid.wav (SHA-256: 8f269ec2de9ea514d089b4ff0aeb9ac007642e6c898ba43a3f87980bbe8966a0)
+- [vibravox] Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.headset_microphone.bytes] | License: CC-BY-4.0 (T1)
+  Groups     : G11
+  URL / DOI  : https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet
+  Attribution: J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)
+  Source file: vibravox_air.wav (SHA-256: bc66419cbe72589a017acd75b970b76df6ddbdbc55cecf8534bfb73c9b05197d)
+- [vibravox] Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.forehead_accelerometer.bytes] | License: CC-BY-4.0 (T1)
+  Groups     : G11
+  URL / DOI  : https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet
+  Attribution: J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)
+  Source file: vibravox_bone.wav (SHA-256: 3cb2e8ccb893e976631466289f2b566edefa2562f1001fbe26cef075283e8573)

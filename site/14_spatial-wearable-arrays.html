@@ -3,7 +3,7 @@
 <meta name="description" content="第 14 章 · 空间声场与可穿戴阵列：前面各章大多追求同一条单声道输出：把远处说话人干干净净提成一路音频。一旦走进全景声录制、XR 头显、智能眼镜、真无线（TWS）耳机与双耳助听器，声音不仅要“听得清”，还要带着完整三维方位感、耳外包围…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 14 章 · 空间声场与可穿戴阵列 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="881463d6953f"><style>
+<meta name="source-digest" content="7ec8eb528585"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1006,7 +1006,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-01">
 <summary>查看思路提示与独立解答（卷三 · E14-01）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先回到「正四面体 A-format 到 SN3D B-format 编码矩阵与通道排序」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>思考切入点</strong>：直接用式(14-3)中 $\pm 1/\sqrt{3}$ 符号核算 $\vec 1_4^\top\mathbf U$ 与 $\mathbf U^\top\mathbf U$，再把 $\vec n_{\mathrm{src}}(\theta=45^\circ,\phi=0^\circ)$ 代入式(14-4)～(14-5)并把 <code>WXYZ</code> 重排为 <code>ACN</code> 序 <code>[W,Y,Z,X]</code>。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-01">solutions/exercises/ch14.md#e14-01</a></li>
 </ul>
 </details>
@@ -1016,7 +1016,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-02">
 <summary>查看思路提示与独立解答（卷三 · E14-02）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先回到「开球四面体阵列的模态零陷频率 $\kappa R = \pi$ 与空间混叠边界」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>思考切入点</strong>：先由 $\kappa R=2\pi fR/c$ 分别令其等于 $\pi$ 与 $1$ 解出 $f_{\mathrm{null}}$ 和 $f_{\mathrm{alias}}$，再利用低频球贝塞尔极限 $j_1(\kappa R)\approx\kappa R/3$ 估算 $100\ \mathrm{Hz}$ 的模态衰减与逆均衡提升。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-02">solutions/exercises/ch14.md#e14-02</a></li>
 </ul>
 </details>
@@ -1026,7 +1026,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-03">
 <summary>查看思路提示与独立解答（卷三 · E14-03）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先回到「三维声场旋转与佩戴者头部追踪逆旋转的区别」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>思考切入点</strong>：区分作用在 $[X,Y,Z]^\top$ 上的声场主动旋转 $\mathbf R_z(+90^\circ)$ 与头部追踪逆旋转 $\mathbf R_z^\top(+90^\circ)$，再直接乘出 $\mathbf R_y\mathbf R_z$ 与 $\mathbf R_z\mathbf R_y$ 核对不可交换性。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-03">solutions/exercises/ch14.md#e14-03</a></li>
 </ul>
 </details>
@@ -1036,7 +1036,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-04">
 <summary>查看思路提示与独立解答（卷三 · E14-04）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先回到「有功声强、无功声强与扩散度 $\psi \in [0, 1]$ 的边界验证」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>思考切入点</strong>：把三组 $(p,\vec v_{\mathrm{p}})$ 直接代入式(14-11)～(14-12)，区分 $p^*\vec v_{\mathrm{p}}$ 为纯实数、零向量与纯虚数时有功声强 $\vec I_a$、无功声强 $\vec I_r$ 及扩散度 $\psi$ 的边界取值。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-04">solutions/exercises/ch14.md#e14-04</a></li>
 </ul>
 </details>
@@ -1046,7 +1046,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-05">
 <summary>查看思路提示与独立解答（卷三 · E14-05）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先回到「DirAC 参数化空间音频主分量与扩散分量能量分解」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>思考切入点</strong>：先按 $(1-\psi)E$ 与 $\psi E$ 拆分定向流和扩散流能量，再对四相正交快拍逐帧求 $p^*\vec v_{\mathrm{p}}$ 的算术平均，观察等功率反向双波如何令净有功声强 $\mathbb{E}[\vec I_a]$ 归零。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-05">solutions/exercises/ch14.md#e14-05</a></li>
 </ul>
 </details>
@@ -1056,7 +1056,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-06">
 <summary>查看思路提示与独立解答（卷三 · E14-06）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先核对空间截止频率 $\kappa R$ 与球谐阶数，再比较最小二乘匹配与高频幅值最小二乘对双耳线索的影响。</li>
+<li><strong>思考切入点</strong>：从零相位初值代入式(14-19)执行 $1$ 步交替相位投影，核对合成幅度是否与目标完全一致，再在 $4\ \mathrm{kHz}$ 四麦圆阵 $Q=12$ 网格上追踪 $25$ 轮 BSM-MagLS 目标值单调下降与加权幅度误差。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-06">solutions/exercises/ch14.md#e14-06</a></li>
 </ul>
 </details>
@@ -1066,7 +1066,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-07">
 <summary>查看思路提示与独立解答（卷三 · E14-07）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先核对空间截止频率 $\kappa R$ 与球谐阶数，再比较最小二乘匹配与高频幅值最小二乘对双耳线索的影响。</li>
+<li><strong>思考切入点</strong>：将方向权重阵 $\mathbf W_\Omega=\operatorname{diag}(1,4,1)$ 代入式(14-19)加权正则最小二乘解，分别算出 $\varepsilon=0$ 与 $\varepsilon=2.0$ 下的权重向量 $\vec w$、范数平方 $\|\vec w\|_2^2$ 和正前方幅度 $|\hat p_2|$。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-07">solutions/exercises/ch14.md#e14-07</a></li>
 </ul>
 </details>
@@ -1076,7 +1076,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-08">
 <summary>查看思路提示与独立解答（卷三 · E14-08）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先核对空间截止频率 $\kappa R$ 与球谐阶数，再比较最小二乘匹配与高频幅值最小二乘对双耳线索的影响。</li>
+<li><strong>思考切入点</strong>：把 $\gamma_{\mathrm{in}}=0.2$ 代入式(14-21)～(14-22)，先验纯 BMVDR 在 $\beta=0$ 时的相干度坍缩，再令输出耳间相干度不超过 $0.5$ 解出最小混合系数 $\beta_{\min}$ 及保留的单耳信噪比增益。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-08">solutions/exercises/ch14.md#e14-08</a></li>
 </ul>
 </details>
@@ -1086,7 +1086,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-09">
 <summary>查看思路提示与独立解答（卷三 · E14-09）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先写出直达泄漏声与电声通透通路的相位叠加干涉，或对比气导与骨导在低频风噪下的信噪比。</li>
+<li><strong>思考切入点</strong>：将 $d=1.5\ \mathrm{cm}$、$U_c=3.0\ \mathrm{m/s}$、$\alpha_{\mathrm{long}}=0.14$ 与 $c=343\ \mathrm{m/s}$ 分别代入 Corcos 指数模型 $\exp(-2\pi f\alpha_{\mathrm{long}}d/U_c)$ 和扩散场 $\operatorname{sinc}(2fd/c)$，逐频比较风噪与声场相干度的衰减速率。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-09">solutions/exercises/ch14.md#e14-09</a></li>
 </ul>
 </details>
@@ -1097,7 +1097,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-10">
 <summary>查看思路提示与独立解答（卷三 · E14-10）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先写出直达泄漏声与电声通透通路的相位叠加干涉，或对比气导与骨导在低频风噪下的信噪比。</li>
+<li><strong>思考切入点</strong>：以导向向量 $\vec h=[1,H_{\mathrm{occ}}]^\top$ 与对角噪声阵 $\mathbf R_{nn}$ 代入式(14-24)～(14-25)，算出高低频两组的维纳增益、$\vec g_{\mathrm{MMSE}}$ 与 $\mathrm{MSE}_{\mathrm{MMSE}}$，再对照 $4000\ \mathrm{Hz}$ 单内麦 $1/H_{\mathrm{occ}}^2$ 的底噪放大。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-10">solutions/exercises/ch14.md#e14-10</a></li>
 </ul>
 </details>
@@ -1107,7 +1107,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-11">
 <summary>查看思路提示与独立解答（卷三 · E14-11）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先写出直达泄漏声与电声通透通路的相位叠加干涉，或对比气导与骨导在低频风噪下的信噪比。</li>
+<li><strong>思考切入点</strong>：写出漏声与电声等幅叠加响应 $1+e^{-\mathrm{j}2\pi f\tau_{\mathrm{proc}}}$，令相位差为奇数倍 $\pi$ 列出 $[0,4500]\ \mathrm{Hz}$ 全部陷波频点，再由 $2\pi f\tau_{\max}\le\pi/6$ 在 $2000\ \mathrm{Hz}$ 处反解 $\tau_{\max}$。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-11">solutions/exercises/ch14.md#e14-11</a></li>
 </ul>
 </details>
@@ -1117,7 +1117,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-12">
 <summary>查看思路提示与独立解答（卷三 · E14-12）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先写出直达泄漏声与电声通透通路的相位叠加干涉，或对比气导与骨导在低频风噪下的信噪比。</li>
+<li><strong>思考切入点</strong>：对上行链路依次核算窗长 $N/f_s$、帧周期 $H/f_s$、非负频点数 $N/2+1$ 及 $3\times 3$ <code>complex64</code> 协方差阵字节数；对本地通透 FIR 核算 $96\ \mathrm{kHz}$ 采样周期与 $16\times f_s$ 每秒乘加量。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-12">solutions/exercises/ch14.md#e14-12</a></li>
 </ul>
 </details>
@@ -1128,7 +1128,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-13">
 <summary>查看思路提示与独立解答（卷三 · E14-13）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先回到「6 组可穿戴合成音频的解析期望、双精度浮点与 16 位 PCM 三层对账」对应的核心模型与物理前提，按题干给定参数逐步推导并检验边界条件。</li>
+<li><strong>思考切入点</strong>：先在稳态窗 <code>[1600, 30400)</code> 上核对四路信号的解析、<code>float64</code> 与 PCM16 三层均方误差，再从因果有限延迟与窗端斜坡截断的角度追查 <code>wearable_hearthrough_comb</code> 微小尾差的来源。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-13">solutions/exercises/ch14.md#e14-13</a></li>
 </ul>
 </details>
@@ -1140,7 +1140,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-14">
 <summary>查看思路提示与独立解答（卷三 · E14-14）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先核对空间截止频率 $\kappa R$ 与球谐阶数，再比较最小二乘匹配与高频幅值最小二乘对双耳线索的影响。</li>
+<li><strong>思考切入点</strong>：利用球面 3-design 的一、二、三阶矩恒等式化简 $\sum_\ell d_\ell^2$ 与能量矢量 $\vec r_E$，对 $\|\vec r_E(g_1)\|_2$ 求导得 $D=2,3$ 最优权重 $g_1^\star$，再对照 Basic、$\max\text{-}r_E$ 与同相解码的后方馈送功率。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-14">solutions/exercises/ch14.md#e14-14</a></li>
 </ul>
 </details>
@@ -1152,7 +1152,7 @@ H_{\mathrm{total}}(f)&=g_{\mathrm{leak}}+g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-15">
 <summary>查看思路提示与独立解答（卷三 · E14-15）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先核对空间截止频率 $\kappa R$ 与球谐阶数，再比较最小二乘匹配与高频幅值最小二乘对双耳线索的影响。</li>
+<li><strong>思考切入点</strong>：按 AES69-2022 球面转直角公式算 <code>[30, 45, 1.5]</code> 并逐项对照接收矩阵坐标类型与 $+y$ 左耳符号，再由角滞后 $\Delta\theta=\dot\theta_{\mathrm{yaw}}\tau_{\mathrm{lag}}$ 计算 FOA 弦长误差并比较前瞻预测的稳态滞后与急停超调。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-15">solutions/exercises/ch14.md#e14-15</a></li>
 </ul>
 </details>
@@ -1174,7 +1174,7 @@ h_l^{(2)}(\kappa R)\right]\\
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch14.md#e14-16">
 <summary>查看思路提示与独立解答（卷三 · E14-16）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先核对空间截止频率 $\kappa R$ 与球谐阶数，再比较最小二乘匹配与高频幅值最小二乘对双耳线索的影响。</li>
+<li><strong>思考切入点</strong>：先由 $f=c(\kappa R)/(2\pi R)$ 换算各测试频率并核对刚性球 $l=1,2$ 低频逆均衡的 $+20/+40\ \mathrm{dB/dec}$ 斜率，再代入 $\varepsilon_{\mathrm{reg}}=0.05$ 径向滤波比较一阶 FOA 与二阶 HOA 的 WNG 及 N3D 均通道底噪放大。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch14.html#e14-16">solutions/exercises/ch14.md#e14-16</a></li>
 </ul>
 </details>

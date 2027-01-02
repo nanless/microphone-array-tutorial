@@ -165,14 +165,14 @@
   "quantization": "signed little-endian PCM16; nearest-even; no dither; decoded amplitude=int16/32768",
   "source_sha256": {
     "codes/chapters/appendix_a/core/weighted_audio.py": "41932a345bf79f75d067d7a52215e3cec2e35e73dd1009b26f22626b41fe45f7",
-    "codes/chapters/appendix_a/examples/generate_weighted_audio.py": "a1e3d8e7ff5650c76e563715b748dd9914a715b80610bd8e8fcb49b42b650097",
+    "codes/chapters/appendix_a/examples/generate_weighted_audio.py": "2ae6f15bf036877731e3547e47008c8e8a88a8f9eee50f54237d2d11b37349a4",
     "codes/chapters/ch00/core/audio_samples.py": "1a7aad90d08fb8c27511aa463a6cc6dd6d4d2d230b27ed82549531f1f18edaba",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
   },
   "environment": {
     "python": "3.13.12",
     "numpy": "2.5.3",
-    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
   },
   "files": {
     "weighted_target.wav": {

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "script_sha256": "5173270ad143c74db8aa7f936e61acd3c9b5af155c3d84d47e0dcff71c878529",
-  "audio_manifest_sha256": "fda6967786a3bb6bf6f5c3596b61a092f79f316269cc3cd7884b5531f9dd53a7",
+  "audio_manifest_sha256": "336ccf53a6ae56a94b3f51d778c41f61834b20cae17a2606ca6c8f063b98086b",
   "scope": "known short FIRs and equal-power tones; no real room, blind estimation or listening test",
   "score_window": [
     1600,

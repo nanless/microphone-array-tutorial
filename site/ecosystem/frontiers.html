@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="ecosystem/frontiers" data-asset-prefix="../assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="活体生态年鉴：前沿、硬件 BOM 与标准：本年鉴属于全书 Layer 4 易变生态层（半衰期约 3～18 个月），不进入正式印刷分卷，专门承接随年份快速演化的四大活体资产：（1）2024–2027 学术前沿与挑战赛赛历（CHiME-8 /…">
+<meta name="description" content="活体生态年鉴：前沿、硬件 BOM 与标准：本年鉴属于全书 Layer 4 易变生态层（半衰期约 3～18 个月），不进入正式印刷分卷，专门承接随年份快速演化的四大活体资产：（1）2021–2027 学术前沿与挑战赛赛历（覆盖 CHiME-…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>活体生态年鉴：前沿、硬件 BOM 与标准 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="881463d6953f"><style>
+<meta name="source-digest" content="7ec8eb528585"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -331,6 +331,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="frontiers.html#sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-3">1.3 声学回声消除（AEC）与全双工打断实证前沿（2021–2026）</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-4">1.4 分布式无线阵列（WASN）与自组织多设备前沿（2021–2026）</a></li>
 <li><a href="frontiers.html#sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</a></li>
@@ -370,6 +372,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="frontiers.html#sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-3">1.3 声学回声消除（AEC）与全双工打断实证前沿（2021–2026）</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-4">1.4 分布式无线阵列（WASN）与自组织多设备前沿（2021–2026）</a></li>
 <li><a href="frontiers.html#sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</a></li>
@@ -384,7 +388,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="麦克风阵列活体生态年鉴前沿动态硬件-bom标准追踪与开源治理" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-d33574a007">麦克风阵列活体生态年鉴：前沿动态、硬件 BOM、标准追踪与开源治理</h1>
-<p>本年鉴属于全书 <strong>Layer 4 易变生态层（半衰期约 3～18 个月）</strong>，<strong>不进入正式印刷分卷</strong>，专门承接随年份快速演化的四大活体资产：（1）2024–2027 学术前沿与挑战赛赛历（CHiME-8 / 9 / 10、DCASE 2023–2026）；（2）典型硬件料号、七类终端预算与美元 BOM 参考表；（3）ITU-T / ETSI / 行业认证 2026 最新标准版次追踪；（4）主流开源工具链与本仓 129 个 Git 上游仓及 2 个归档源的长期维护契约。</p>
+<p>本年鉴属于全书 <strong>Layer 4 易变生态层（半衰期约 3～18 个月）</strong>，<strong>不进入正式印刷分卷</strong>，专门承接随年份快速演化的四大活体资产：（1）2021–2027 学术前沿与挑战赛赛历（覆盖 CHiME-8 / 9 / 10、DCASE 与 AEC Challenge，含 AEC 与 WASN 专题）；（2）典型硬件料号、七类终端预算与美元 BOM 参考表；（3）ITU-T / ETSI / 行业认证 2026 最新标准版次追踪；（4）主流开源工具链与本仓 129 个 Git 上游仓及 2 个归档源的长期维护契约。</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="一20242027-研究前沿与挑战赛赛历" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="11-国际挑战赛最新赛历chime-8--9--10-与-dcase-20232026" class="anchor-alias" aria-hidden="true"></span><span id="11-国际挑战赛最新赛历chime-8-9-10-与-dcase-20232026" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</h3>
@@ -497,14 +501,203 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<p><strong>神经网络前端泛化失配四类工程对策</strong>：针对阵列物理失配、混响分布偏移与任务域失配，生产链路普遍组合：（1）多拓扑增广加少量目标整机微调；（2）解耦神经掩码预测与解析 MVDR/GSS 滤波；（3）置换对称结构（TAC）配随机丢通道正则；（4）上机标定与低置信度平滑回退至稳健解析波束。</p>
+<p><strong>神经网络前端泛化失配四类工程对策</strong>：针对阵列物理失配、混响分布偏移与任务域失配，生产链路普遍组合：（1）多拓扑增广加少量目标整机微调；（2）解耦神经掩码预测与解析 MVDR/GSS 滤波；（3）置换对称结构（TAC）配随机丢通道正则；（4）上机标定与低置信度平滑回退至稳健解析波束。针对第 6 章的 AEC 与全双工打断实证谱系，见下方 <a href="#sec-aec-frontiers">§1.3</a>；针对第 13 章的分布式无线阵列 WASN 前沿（含非迭代两趟树求解 <code>TI-dMWF</code>、<code>TI-DANSE+</code> 与 <code>F-DASF</code>），见下方 <a href="#sec-wasn-frontiers">§1.4</a>。</p>
+<p><a id="sec-aec-frontiers" name="sec-aec-frontiers"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="13-声学回声消除aec与全双工打断实证前沿20212026" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-3">1.3 声学回声消除（AEC）与全双工打断实证前沿（2021–2026）</h3>
+<p>自 2021 年微软发起四届 AEC Challenge 起，工业与学术评估已从单讲纯线性 ERLE 全面转向<strong>真实终端非线性失真、强双讲自然度、自动主观打分 AECMOS 与下游 ASR / 全双工打断联合验收</strong>。下两表汇总截至 2026-12-25 经实网核验的赛事基准与代表架构谱系。</p>
+<p><strong>表 1.3a：Microsoft AEC Challenge（2021–2023）、AECMOS 与全双工打断基准</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（基准 / 指标 / 权威文献与口径）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">基准 / 指标</th>
+<th scope="col">权威文献与口径</th>
+<th scope="col">数据与延迟约束</th>
+<th scope="col">核心评测与代表结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ICASSP 2021 AEC Challenge</strong></td>
+<td>Sridhar 等（<a href="https://arxiv.org/abs/2009.04972"><code>arXiv:2009.04972</code></a>）</td>
+<td>$16\ \mathrm{kHz}$，$>2500$ 台真实设备录音 + 合成集</td>
+<td>实证单靠 ERLE / PESQ 与人类 P.808 MOS 相关性极低；冠军为 PercepNet-AEC</td>
+</tr>
+<tr>
+<td><strong>Interspeech 2021 AEC Challenge</strong></td>
+<td>Cutler 等（<em>Proc. INTERSPEECH 2021</em>, pp. 4748–4752）</td>
+<td>$16\ \mathrm{kHz}$，扩至 $>5000$ 台真实设备</td>
+<td>强化复杂背景噪、强混响与跨终端泛化评估，沿用 P.808 主观听测</td>
+</tr>
+<tr>
+<td><strong>ICASSP 2022 AEC Challenge</strong></td>
+<td>Cutler 等（<a href="https://arxiv.org/abs/2202.13290"><code>arXiv:2202.13290</code></a>）</td>
+<td>升级至 $48\ \mathrm{kHz}$ 全频带，$>10000$ 台真实设备</td>
+<td>纳入移动端强非线性与 <strong>ASR WAcc</strong>，按 P.808 MOS + AECMOS + WAcc 联合排名</td>
+</tr>
+<tr>
+<td><strong>ICASSP 2023 AEC Challenge</strong></td>
+<td>Cutler 等（<a href="https://arxiv.org/abs/2309.12553"><code>arXiv:2309.12553</code></a>，<em>IEEE OJSP</em>）</td>
+<td>$48\ \mathrm{kHz}$，算法加缓冲总延迟 $\le 20\ \mathrm{ms}$</td>
+<td>分 Track 1 通用与 Track 2 个性化（15～25 s 注册）；ByteAudio-18 双冠，DeepVQE-S 获 <code>0.821</code></td>
+</tr>
+<tr>
+<td><strong>AECMOS</strong></td>
+<td>Purin 等（<a href="https://arxiv.org/abs/2110.03010"><code>arXiv:2110.03010</code></a>，ICASSP 2022）</td>
+<td>无参考三路 <code>(lpb, mic, enh)</code> Conv+GRU 打分器</td>
+<td>区分 Echo MOS 与 Other/Deg MOS；官方 ONNX 覆盖 $16\ \mathrm{kHz}$（513 频点）与 $48\ \mathrm{kHz}$（1537 频点）</td>
+</tr>
+<tr>
+<td><strong>Full-Duplex-Bench</strong></td>
+<td>Lin 等（<a href="https://arxiv.org/abs/2503.04721"><code>arXiv:2503.04721</code></a>，ASRU 2025；v1.5 <a href="https://arxiv.org/abs/2507.23159"><code>2507.23159</code></a>）</td>
+<td>全双工语音大模型重叠对话与插话基准</td>
+<td>量化停止延迟、抢话让权（Yield）与背书保持（Keep）分类准确率及重叠态语义保持</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>表 1.3b：2021–2026 神经与混合 AEC 代表架构谱系（全核验流式规格）</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（代表方法 / 文献与来源）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">代表方法</th>
+<th scope="col">文献与来源</th>
+<th scope="col">核心技术机制</th>
+<th scope="col">延迟、体量与实测算力口径</th>
+<th scope="col">适用边界与注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DTLN-aec</strong></td>
+<td>Westhausen &amp; Meyer（<a href="https://arxiv.org/abs/2010.14337"><code>arXiv:2010.14337</code></a>，ICASSP 2021；MIT <a href="https://github.com/breizhn/DTLN-aec"><code>breizhn/DTLN-aec</code></a>）</td>
+<td>STFT 幅度掩蔽 + 可学习时域 Conv1D 编码双级因果 LSTM</td>
+<td>$16\ \mathrm{kHz}$ 32 ms 窗 / 8 ms 移；1.8M / 3.9M / 10.4M 参数；512 版单帧 0.97 ms（i5-6600K）</td>
+<td>开箱即用纯神经基线；缺显式延迟跟踪，大未知延迟下易退化</td>
+</tr>
+<tr>
+<td><strong>PercepNet-AEC</strong></td>
+<td>Valin 等（<a href="https://arxiv.org/abs/2102.05245"><code>arXiv:2102.05245</code></a>，ICASSP 2021 冠军）</td>
+<td>线性 AEC 前端 + ERB 临界带 Conv/GRU 后滤 + 基音梳状滤波</td>
+<td>10 ms 帧移（算法延迟 $\le 40\ \mathrm{ms}$）；单核 x86 CPU 占约 4%～5.5%（均值约 5.2%）</td>
+<td>线性打底配感知临界带后滤，有效抑制逐频点音乐噪声</td>
+</tr>
+<tr>
+<td><strong>NKF</strong></td>
+<td>Yang &amp; Jiang 等（<a href="https://arxiv.org/abs/2207.11388"><code>arXiv:2207.11388</code></a>；<a href="https://github.com/fjiang9/NKF-AEC"><code>fjiang9/NKF-AEC</code></a>）；综述 Seidel 等（<a href="https://arxiv.org/abs/2501.16367"><code>arXiv:2501.16367</code></a>，<em>IEEE SPM</em> 2025）</td>
+<td>逐频共享复数 GRU（KGNet，$L=4$，18 隐单元）隐式追踪协方差并直接输出复卡尔曼增益</td>
+<td>$16\ \mathrm{kHz}$ 64 ms 窗 / 16 ms 移；仅 <strong>5.3K</strong> 参数，单核 CPU <strong>RTF = 0.09</strong></td>
+<td>路径突变与双讲重收敛兼顾；强非线性削波仍须级联轻量 RES</td>
+</tr>
+<tr>
+<td><strong>Meta-AF</strong></td>
+<td>Casebeer 等，<a href="https://arxiv.org/abs/2204.11942"><code>arXiv:2204.11942</code></a>（<em>TASLP</em> 2023）；<a href="https://github.com/adobe-research/MetaAF"><code>adobe-research/MetaAF</code></a></td>
+<td>保留线性 PBFDAF 物理结构，用 TBPTT 元学习跨频共享 fGRU 在线更新律</td>
+<td>取决于底层 PBFDAF 块移（典型 8～16 ms）；轻量跨频优化器</td>
+<td>统一覆盖 AEC / WPE / 波束形成，且支持无干净标签自监督训练</td>
+</tr>
+<tr>
+<td><strong>Align-CRUSE</strong></td>
+<td>Indenbom &amp; Ristea 等（<a href="https://arxiv.org/abs/2208.11308"><code>arXiv:2208.11308</code></a>，ICASSP 2023）</td>
+<td>在轻量 CRUSE U-Net 内置交叉注意力软对齐，替代脆弱外部互相关延迟搜索</td>
+<td>$16\ \mathrm{kHz}$ 20 ms 窗 / 10 ms 移，总算法延迟 <strong>20 ms</strong></td>
+<td>对未知大延迟与延迟抖动鲁棒，但内部无可查物理抽头</td>
+</tr>
+<tr>
+<td><strong>DeepVQE / DeepVQE-S</strong></td>
+<td>Indenbom 等（<a href="https://arxiv.org/abs/2306.03177"><code>arXiv:2306.03177</code></a>，Interspeech 2023）</td>
+<td>单网联合 AEC+NS+DR：Cross-Attention <code>AlignBlock</code>（支持至 1 s 滞后）+ $3\times 3$ 因果复数卷积掩码 CCM</td>
+<td>20 ms 延迟；Full 7.5M（3.66 ms/帧），<strong>DeepVQE-S 仅 0.59M（0.14 ms/帧，RTF ≈ 0.014）</strong></td>
+<td>已部署于 Microsoft Teams，在 ICASSP 2023 盲测取得 <code>0.821</code> 综合分</td>
+</tr>
+<tr>
+<td><strong>pAEC / E3Net</strong></td>
+<td>Eskimez &amp; Yoshioka 等（<a href="https://arxiv.org/abs/2211.02773"><code>arXiv:2211.02773</code></a>，ICASSP 2023）</td>
+<td>将冻结 128 维目标声纹（映射至 768 维）与远端参考共同注入 4 层因果 LSTM 联合去回声与旁人干扰</td>
+<td>20 ms 窗 / 10 ms 移（延迟 $\le 20\ \mathrm{ms}$）；单模型免去 PSE+AEC 级联双倍缓冲</td>
+<td>声纹低置信或未注册区须平滑回退常规 AEC，防误砍主讲人</td>
+</tr>
+<tr>
+<td><strong>Align-ULCNet</strong></td>
+<td>Shetu &amp; Habets 等（<a href="https://arxiv.org/abs/2410.13620"><code>arXiv:2410.13620</code></a>，Fraunhofer IIS，CC BY 4.0）</td>
+<td>线性/卡尔曼前端 + 双分支编码 + 潜空间交叉注意力时间对齐（TA）+ 通道采样特征重排（C-SamFR）</td>
+<td>仅 <strong>0.69M 参数 / 100 MMACs</strong>；严格因果低延迟流式</td>
+<td>混合版实测 EMOS Echo ≈ 4.60、Noise ≈ 4.77，适嵌入式端侧</td>
+</tr>
+<tr>
+<td><strong>EchoFree</strong></td>
+<td>X. Li 等（<a href="https://arxiv.org/abs/2508.06271"><code>arXiv:2508.06271</code></a>，2025）</td>
+<td>线性自适应前端 + Bark 感知频带轻量 U-Net 后滤 + 两阶段自监督特征蒸馏</td>
+<td>仅 <strong>278K 参数 / 30 MMACs</strong>，严格因果端侧流式</td>
+<td>以极小算力逼近轻型端侧 AECMOS 表现</td>
+</tr>
+<tr>
+<td><strong>约束递归混合 VS-TF NLMS</strong></td>
+<td>H. Zhang、M. Yu、D. Yu 等（<a href="https://arxiv.org/abs/2610.09655"><code>arXiv:2610.09655</code></a>，IWAENC 2026）</td>
+<td>多输出轻量网联合控制变步长/变转移因子 NLMS 与后置增强，用滤波输出上界约束稳定递归联训</td>
+<td>仅 <strong>约 253K 参数</strong>，端到端流式混合架构</td>
+<td>破解自适应滤波与神经网络递归联训易梯度爆炸发散的痛点</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>全双工语音大模型打断工程要点</strong>：外放场景下，全双工语音大模型（如 <a href="https://arxiv.org/abs/2410.00037">Moshi</a>、<a href="https://arxiv.org/abs/2411.00774">Freeze-Omni</a>）极易因微量泄漏回声误触发“自打断死循环”。生产链路普遍采用“客户端 WebRTC AEC3 或轻量移动全双工 AEC（<a href="https://arxiv.org/abs/2508.07561"><code>arXiv:2508.07561</code></a>）+ 声学 VAD + 语义轮次检测”分层协同，并注意单用 DNSMOS 无法识别清晰的漏出回声，回归验收须配齐 AECMOS 与下游 ASR WER。</p>
+<p><a id="sec-wasn-frontiers" name="sec-wasn-frontiers"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="14-分布式无线阵列wasn与自组织多设备前沿20212026" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-4">1.4 分布式无线阵列（WASN）与自组织多设备前沿（2021–2026）</h3>
+<p>2021–2026 年的分布式无线声学传感器网络（WASN）演进聚焦三条主线：一是任意连通图与树形拓扑上的无损、提速与非迭代分布式滤波；二是面向真实硬件晶振漂移的在线盲采样率偏移同步——代表工作包括 <code>DWACD</code>（<a href="https://arxiv.org/abs/2110.12820"><code>arXiv:2110.12820</code></a>）与真实异步语料 <code>LibriWASN</code>（<a href="https://arxiv.org/abs/2308.10682"><code>arXiv:2308.10682</code></a>，实测硬件 SRO 跨越 $-40$～$+416\ \mathrm{ppm}$）；三是阵列几何无关神经分离与低比特率压缩协作。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（代表工作 / 文献与发表状态）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">代表工作</th>
+<th scope="col">文献与发表状态</th>
+<th scope="col">核心机制与通信/计算特性</th>
+<th scope="col">适用前提与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>TI-dMWF</code></strong></td>
+<td>2026 预印本（<a href="https://arxiv.org/abs/2607.05561"><code>arXiv:2607.05561</code></a>，<em>预印本</em>）</td>
+<td>面向任意无环树拓扑的<strong>非迭代两趟树求解</strong>分布式多通道维纳滤波，免去多轮迭代收敛等待</td>
+<td>严格依赖 Remark 1 二分源模型：每个声源须被全网共同观测或仅局部可见于单一节点；部分子集可见源不满足原最优性证明</td>
+</tr>
+<tr>
+<td><strong><code>TI-DANSE+</code></strong></td>
+<td>Didier 等，<a href="https://arxiv.org/abs/2506.02797"><code>arXiv:2506.02797</code></a>（<em>IEEE TSIPN</em> 2026），DOI <a href="https://doi.org/10.1109/TSIPN.2026.3674663"><code>10.1109/TSIPN.2026.3674663</code></a></td>
+<td>更新节点保留各邻接树分支的部分和而非混为单一总和（局部维数 $M_u+\lvert\mathcal N_u\rvert Q$），不增加树边 $2(U-1)Q$ 通信流量即大幅加速收敛，并规范广播改版后的协方差坐标切换；配套含 <code>TI-GEVD-DANSE</code>（<a href="https://arxiv.org/abs/2407.14172"><code>2407.14172</code></a>）与 <code>SRO-DANSE</code>（<a href="https://arxiv.org/abs/2211.02489"><code>2211.02489</code></a>）</td>
+<td>需维护树形路由与广播版本号；换根或断边时须隔离新旧统计坐标</td>
+</tr>
+<tr>
+<td><strong><code>F-DASF</code></strong></td>
+<td>Musluoglu &amp; Bertrand，<a href="https://arxiv.org/abs/2309.06278"><code>arXiv:2309.06278</code></a>（<em>IEEE TSIPN</em> 2025），DOI <a href="https://doi.org/10.1109/TSIPN.2025.3546462"><code>10.1109/TSIPN.2025.3546462</code></a></td>
+<td>承接通用树形压缩框架 <code>DASF</code>（<a href="https://arxiv.org/abs/2208.08867"><code>2208.08867</code></a> / <a href="https://arxiv.org/abs/2208.09088"><code>2208.09088</code></a>，<em>IEEE TSP</em> 2023），将 Dinkelbach 分数更新与节点轮转交错，把 Max-SNR / GEVD 分数目标化为低算力凸二次子问题</td>
+<td>要求节点局部压缩维数大于有效约束数，并满足规范性收敛条件</td>
+</tr>
+<tr>
+<td><strong><code>FlexIO</code></strong></td>
+<td>Masuyama、Saijo、Delcroix 等（<a href="https://arxiv.org/abs/2510.21485"><code>arXiv:2510.21485</code></a>，MERL，ICASSP 2026）</td>
+<td>通过阵列无关跨通道通信层与 Prompt 输出路由，单模型同时支持可变输入麦数（$1$～$5+$ 麦）与可变输出说话人数（$1$～$3+$ 人）；同期路线含 <code>UniArray</code>（<a href="https://arxiv.org/abs/2503.05110"><code>2503.05110</code></a>）与 <code>OnlineSpatialNet</code>（<a href="https://arxiv.org/abs/2403.07675"><code>2403.07675</code></a>）</td>
+<td>跨设备集中推理仍受帧对齐抖动制约，异步场景须前置 SRO/STO 同步</td>
+</tr>
+<tr>
+<td><strong><code>MN-TANGO</code></strong></td>
+<td>Benslimane &amp; Serizel 等（<a href="https://arxiv.org/abs/2607.08645"><code>arXiv:2607.08645</code></a>，2026；流式 <code>RT-Tango</code> <a href="https://arxiv.org/abs/2607.01834"><code>2607.01834</code></a>）</td>
+<td>量化分布式双耳增强：验证下游线性空间滤波可吸收上游神经掩码器的量化误差，结合 INT8 量化与 ERB 压缩实现 <strong>4.65 MMAC/s</strong> 算力与 <strong>0.177 MB</strong> 体积</td>
+<td>适用于低功耗助听器与 BLE 节点；节点间仍须维持空间协方差帧同步</td>
+</tr>
+<tr>
+<td><strong><code>Compressed BSS</code></strong></td>
+<td>A. Weiss（<a href="https://arxiv.org/abs/2611.23024"><code>arXiv:2611.23024</code></a>，<em>IEEE TSP</em> 2026）</td>
+<td>面向低码率有损压缩混合的分布式盲源分离，给出可辨识条件、高斯率失真 CRLB 干扰信号比下界及抖动量化协方差/累积量去偏算法</td>
+<td>需显式建模量化噪声方差（如抖动量化），盲目套用感知语音编解码器会破坏线性相位</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>分布式协同选型边界</strong>：波形级相干降噪优先选用线性压缩框架（<code>TI-DANSE+</code> / <code>F-DASF</code> / <code>TI-dMWF</code>）并前置 <code>DWACD</code> 闭环同步；极低功耗双耳链路可采用 <code>MN-TANGO</code> 一类“量化神经掩码 + 空间滤波”混合形态；跨房间真实异构会议转写则宜采用 <code>CHiME-8 DASR</code>（<a href="https://arxiv.org/abs/2407.16447"><code>arXiv:2407.16447</code></a>）与 <code>MOVER</code>（<a href="https://arxiv.org/abs/2508.05055"><code>arXiv:2508.05055</code></a>）的设备选择 + 日志引导分离流水线。</p>
 <hr />
-<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="二典型硬件料号总线规格与美元-bom-参考表" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</h2>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="二典型硬件料号总线规格与美元-bom-参考表" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</h2>
 <blockquote>
 <p><strong>价格与料号时效声明（核验日期：2026-12-27）</strong>：下列器件型号与美元 BOM 拆解用于展示结构性成本比例与硬件选型硬约束（按消费电子十万级出货量级估算），不构成实时供应商报价；量产立项前须按当季代理商报价与整机实测复核。</p>
 </blockquote>
-<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="21-代表性电声器件总线与-dsp-生态参考" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（器件 / 生态类别 / 代表料号或参考平台）" aria-description="可横向滚动"><table>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="21-代表性电声器件总线与-dsp-生态参考" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（器件 / 生态类别 / 代表料号或参考平台）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">器件 / 生态类别</th>
@@ -546,8 +739,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="22-七类产品形态硬约束包络与消费级美元-bom-参考表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（产品形态 / 阵列与总线）" aria-description="可横向滚动"><table>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="22-七类产品形态硬约束包络与消费级美元-bom-参考表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（产品形态 / 阵列与总线）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">产品形态</th>
@@ -610,7 +803,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <p><strong>四类主流消费/会议终端音频前端美元 BOM 参考拆解</strong>（十万级出货量级教学估算；产线终检 EOL 治具、认证费与 NRE 另计）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（音频前端 BOM 科目 / 6 麦智能音箱）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（音频前端 BOM 科目 / 6 麦智能音箱）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">音频前端 BOM 科目</th>
@@ -665,11 +858,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <hr />
-<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="三itu-t-与行业声学评测标准-2026-版次追踪" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</h2>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="三itu-t-与行业声学评测标准-2026-版次追踪" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</h2>
 <blockquote>
 <p><strong>核验日期：2026-12-27</strong>。正式产品合规签收前，务必前往 ITU-T / ETSI 官网核对目标地区的最新生效条款编号与测量条件。</p>
 </blockquote>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（标准编号 / 当前追踪版次 / 状态）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（标准编号 / 当前追踪版次 / 状态）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">标准编号</th>
@@ -730,9 +923,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <hr />
-<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="四开源工具链与上游-129-仓维护契约" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</h2>
-<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="41-核心开源音频与阵列工具库速查" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 核心开源音频与阵列工具库速查</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（开源库 / 源码许可）" aria-description="可横向滚动"><table>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="四开源工具链与上游-129-仓维护契约" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</h2>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="41-核心开源音频与阵列工具库速查" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 核心开源音频与阵列工具库速查</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（开源库 / 源码许可）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">开源库</th>
@@ -792,7 +985,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="42-上游-129-个-git-仓与-2-个归档源的季度治理策略" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</h3>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="42-上游-129-个-git-仓与-2-个归档源的季度治理策略" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</h3>
 <p>本仓库通过严格只读锁定清单管理外部学术与工业代码参考，截至 <strong>2026-12-27</strong> 涵盖 <strong>129 个 Git 上游仓库</strong>与 <strong>2 个非 Git 归档源</strong>。前者登记于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a>，基线核验日期 <code>2026-11-17</code>，配 32 条稀疏排除规则以剔除 LFS/模型权重/大音频；后者登记于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/ARCHIVE_SOURCES.lock.json"><code>codes/chapters/ch00/ARCHIVE_SOURCES.lock.json</code></a>。</p>
 <p><strong>季度滚动更新策略（Quarterly Rolling Update Policy）</strong>：</p>
 <ol>
@@ -801,9 +994,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>代码、权重与数据三轨分离许可</strong>：新增或升级上游条目时，必须分别核对源码许可证、预训练权重条款与基准数据集协议，并在本年鉴顶部刷新 <code>核验日期</code>。</li>
 </ol><div class="pn"><span><a href="index.html" title="活体生态年鉴目录">← 上一篇</a></span><span><a href="index.html" title="活体生态年鉴目录">返回目录 →</a></span></div>
 <footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">7 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 核心开源音频与阵列工具库速查</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-c3b0da67ba">一、2024–2027 研究前沿与挑战赛赛历</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 国际挑战赛最新赛历（CHiME-8 / 9 / 10 与 DCASE 2023–2026）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 九大前沿研究方向速览（2024–2027）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 声学回声消除（AEC）与全双工打断实证前沿（2021–2026）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-4">1.4 分布式无线阵列（WASN）与自组织多设备前沿（2021–2026）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-5a938a9eac">二、典型硬件料号、总线规格与美元 BOM 参考表</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 代表性电声器件、总线与 DSP 生态参考</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 七类产品形态硬约束包络与消费级美元 BOM 参考表</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b4f6102504">三、ITU-T 与行业声学评测标准 2026 版次追踪</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-6ac33fa0f8">四、开源工具链与上游 129 仓维护契约</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 核心开源音频与阵列工具库速查</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 上游 129 个 Git 仓与 2 个归档源的季度治理策略</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-u-5a938a9eac","sec-u-45913e26a3"],["sec-u-6ac33fa0f8","sec-u-54743f46de"],["sec-u-b4f6102504","sec-u-ada29556af"],["sec-u-c3b0da67ba","sec-u-abc834dc8e"],["sec-u-d33574a007","sec-u-d5f3c577a2"]]);
+  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-1-4","sec-1-4"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-u-5a938a9eac","sec-u-45913e26a3"],["sec-u-6ac33fa0f8","sec-u-54743f46de"],["sec-u-b4f6102504","sec-u-ada29556af"],["sec-u-c3b0da67ba","sec-u-abc834dc8e"],["sec-u-d33574a007","sec-u-d5f3c577a2"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

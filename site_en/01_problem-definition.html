@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en" data-lang="en" data-page-id="01_problem-definition" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Chapter 1 · Problem Formulation &amp; Binaural Cues: Before reading a single equation, lower your headphone volume and play these three 16 kHz real Mandarin…">
+<meta name="description" content="Chapter 1 · Problem Formulation &amp; Binaural Cues: Before reading a single equation, lower your headphone volume and play these three 16 kHz 4-mic noisy…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 1 · Problem Formulation & Binaural Cues · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -423,7 +423,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 - <strong>Cross-Chapter Handoff</strong>: Builds on the two-mic intuition in the <a href="00a_quickstart.html">Quick-Start</a> and the decibel/variance tools in <a href="00_math-foundations.html#sec-0-1">Chapter 0 Gate 1A</a>. This chapter settles the multichannel noise ledger, sensor scales, and binaural cues. <a href="02_basics-signal-model.html">Chapter 2</a> next turns staggered arrival times into frequency-domain steering vectors and the STFT signal model.</p>
 </blockquote>
 <span id="sec-u-b81e91d2ac" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-bf255d4ad0">Opening 30-Second Real-Audio Check: Hear Why Alignment Matters</h2>
-<p>Before reading a single equation, lower your headphone volume and play these three 16 kHz real Mandarin male-speech recordings in order (<strong>Real-Audio Clinic G01</strong>, shared export gain; attribution and licenses in the <a href="../assets/real_audio_clinic/NOTICE.txt">clinic notice</a>):</p>
+<p>Before reading a single equation, lower your headphone volume and play these three 16 kHz 4-mic noisy real-speech test clips in order (<strong>Real-Audio Clinic G01</strong>: real Mandarin male speech propagated with geometric array delays and mixed with real ambient and room noise; shared export gain; attribution and licenses in the <a href="../assets/real_audio_clinic/NOTICE.txt">clinic notice</a>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Audio Clip (G01 · Shared Export Gain) / Measured SNR)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
@@ -660,7 +660,7 @@ $$</p>
 </code></pre>
 <p><strong>Failure boundary</strong>: The $10\log_{10}M$ gain requires exact delay alignment, equal-variance uncorrelated noise, and non-opposing weights simultaneously. Breaking any one—a 1-sample offset (<a href="#e01-05">E01-05</a>), correlated noise (<a href="#e01-01">E01-01</a>), or weights $(2,-1)$ (<a href="#e01-09">E01-09</a>)—shrinks the gain or turns it negative.</p>
 <h3 id="sec-1-1-7">1.1.7 Why Four Microphones Sometimes Miss +6 dB: Correlation and Road Map</h3>
-<p>You may have noticed a subtle clue in Clinic G01: real-room four-mic alignment gained $+4.82\ \mathrm{dB}$, not the ideal $+6.02\ \mathrm{dB}$. In Toy 01, swapping white noise for a 150 Hz air-conditioner hum dropped the gain to zero.</p>
+<p>You may have noticed a subtle clue in Clinic G01: four-mic alignment gained $+4.82\ \mathrm{dB}$ in that noisy real-speech test, not the ideal $+6.02\ \mathrm{dB}$. In Toy 01, swapping white noise for a 150 Hz air-conditioner hum dropped the gain to zero.</p>
 <p>One physical idea explains both: <strong>four-mic averaging earns $+6\ \mathrm{dB}$ only when each mic's noise fluctuates independently and cancels out.</strong> When all four mics hear the same correlated sound field—such as directional low-frequency hum or long-wavelength room reverberation—noise adds in phase too, and averaging stops helping.</p>
 <p>Quantitatively, if four equal-power noises share pairwise correlation $\rho$, equal-average noise power becomes $(1+3\rho)/4$. Ideal $+6.02\ \mathrm{dB}$ at $\rho=0$ drops to $+2.04\ \mathrm{dB}$ at $\rho=0.5$ and collapses to $0.00\ \mathrm{dB}$ at $\rho=1$. Notice also that four-channel uniform correlation obeys $\rho\ge -1/3$: four people cannot all disagree pairwise beyond $-1/3$ (proved in <a href="#e01-01">E01-01</a>).</p>
 <p>Engineers therefore split array gain into separate yardsticks for different noise fields. <strong>White Noise Gain (WNG)</strong> tracks independent circuit self-noise amplification, while <strong>Directivity Index (DI)</strong> measures suppression of isotropic room reverberation (labeled at the bottom of Figure 135). We defer their full matrix formulas to <a href="02_basics-signal-model.html#sec-2-6">Chapter 2 §2.6</a> and explore the WNG–DI trade-off for compact superdirective and adaptive arrays in <a href="05_beamforming.html#sec-5-3">Chapter 5 §5.3–§5.4</a>.</p>
@@ -811,7 +811,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-01">
 <summary>Hint and Full Solution (Vol. 3 · E01-01)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.</li>
+<li><strong>Starting hint</strong>: Expand the equal-average noise variance into $4$ diagonal variance terms and $12$ pairwise covariance terms to obtain $(1+3\rho)/4$, then evaluate noise power and SNR gain at $\rho=0, 0.5, 1$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-01">solutions_en/exercises/ch01.md#e01-01</a></li>
 </ul>
 </details>
@@ -821,7 +821,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-02">
 <summary>Hint and Full Solution (Vol. 3 · E01-02)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the signal-to-noise power ratio first, separating uniform gain scaling and total mixture power from true SNR.</li>
+<li><strong>Starting hint</strong>: Compute mean-square powers before and after scaling via Eq. (1-1) and convert the ratio with $10\log_{10}$, then check how the common factor $0.5^2$ cancels in the SNR ratio.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-02">solutions_en/exercises/ch01.md#e01-02</a></li>
 </ul>
 </details>
@@ -831,7 +831,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-03">
 <summary>Hint and Full Solution (Vol. 3 · E01-03)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.</li>
+<li><strong>Starting hint</strong>: Substitute $w_2=1-w_1$ to turn $w_1^2 P_{v_1}+w_2^2 P_{v_2}$ into a quadratic in $w_1$, then differentiate (or complete the square) to find the inverse-variance optimal weights.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-03">solutions_en/exercises/ch01.md#e01-03</a></li>
 </ul>
 </details>
@@ -841,7 +841,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-04">
 <summary>Hint and Full Solution (Vol. 3 · E01-04)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.</li>
+<li><strong>Starting hint</strong>: Evaluate $P_{(v_1+v_2)/2}=\frac{1}{4}(P_1+P_2+2C_{12})$ over all $4$ samples and over the first $3$ samples to see why the finite-window cross-product $C_{12}$ stops vanishing after truncation.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-04">solutions_en/exercises/ch01.md#e01-04</a></li>
 </ul>
 </details>
@@ -872,7 +872,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-07">
 <summary>Hint and Full Solution (Vol. 3 · E01-07)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Write the signal-to-noise power ratio first, separating uniform gain scaling and total mixture power from true SNR.</li>
+<li><strong>Starting hint</strong>: Expand mixture power $P_x=P_s+P_v+2C_{sv}$ across all three interferers to track the cross-term, then verify that infinitely many $(s,v)$ pairs reconstruct the same observed waveform $x$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-07">solutions_en/exercises/ch01.md#e01-07</a></li>
 </ul>
 </details>
@@ -891,7 +891,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-08">
 <summary>Hint and Full Solution (Vol. 3 · E01-08)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Distinguish free-field delay from the Woodworth around-head path, and see how per-band transfer and source spectrum combine into wideband ILD.</li>
+<li><strong>Starting hint</strong>: Compute right-minus-left ILD from both $20\log_{10}(A_R/A_L)$ and $10\log_{10}(A_R^2/A_L^2)$, compare scaling both channels vs. only the right channel, and listen to the five stereo clips to verify ITD–ILD independence.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-08">solutions_en/exercises/ch01.md#e01-08</a></li>
 </ul>
 </details>
@@ -901,7 +901,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-09">
 <summary>Hint and Full Solution (Vol. 3 · E01-09)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Expand the summed noise variance including cross-channel correlation terms first, then check when independence holds.</li>
+<li><strong>Starting hint</strong>: Evaluate target response $w_1+w_2$ and uncorrelated noise power $w_1^2+w_2^2$ for each weight pair, noting that squaring a negative weight still adds positive power in $\mathrm{WNG}=|w_1+w_2|^2/(w_1^2+w_2^2)$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-09">solutions_en/exercises/ch01.md#e01-09</a></li>
 </ul>
 </details>
@@ -927,7 +927,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch01.md#e01-10">
 <summary>Hint and Full Solution (Vol. 3 · E01-10)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Distinguish free-field delay from the Woodworth around-head path, and see how per-band transfer and source spectrum combine into wideband ILD.</li>
+<li><strong>Starting hint</strong>: Write two-tap responses $H_{L,R}(f)=1\pm 0.5e^{-\mathrm{j}2\pi f/f_s}$ to obtain per-bin ILD and IPD at $1\ \mathrm{kHz}$ and $7\ \mathrm{kHz}$, weight both tones by source power for broadband ILD, and check zero-division boundaries at $S(f)=0$ or $H_L(f)=0$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch01.html#e01-10">solutions_en/exercises/ch01.md#e01-10</a></li>
 </ul>
 </details>

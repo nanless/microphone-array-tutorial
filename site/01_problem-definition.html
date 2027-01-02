@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="01_problem-definition" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="第 1 章 · 问题定义与双耳启示：在看任何公式前，先戴上耳机调低音量，按顺序对比下面三段 16 kHz 普通话男声实录（真实音频听诊室 G01，同组共用同一导出增益，数据署名与许可见听诊室数据说明）：">
+<meta name="description" content="第 1 章 · 问题定义与双耳启示：在看任何公式前，先戴上耳机调低音量，按顺序对比下面三段 16 kHz 普通话男声 4 麦加噪实声测试样本（真实音频听诊室 G01，同组共用同一导出增益）。本组样本由真实单麦人声经几何时延传播并混合真实环…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 1 章 · 问题定义与双耳启示 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="881463d6953f"><style>
+<meta name="source-digest" content="7ec8eb528585"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -418,12 +418,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-5cd90bfd4e">1. 从一个生活场景出发：问题定义</h1>
 <blockquote>
 <p><strong>章首导航</strong>
-- <strong>按基础直跳</strong>：<strong>零基础读者</strong>请先花 30 秒听完下方 G01 真实录音，再顺读 §1.1～§1.2（标 <code>[★★ 进阶选读]</code> 的 §1.1.5 首遍可跳过）；<strong>语音 / DSP 邻域工程师</strong>可直跳 <a href="#sec-1-1-5">§1.1.5</a>（硅麦 <code>dB(A)</code> 低频盲区）、<a href="#sec-1-1-6">§1.1.6</a>（四麦 +6 dB 与微玩具）与 <a href="#sec-1-2-2">§1.2.2</a>（双耳绕圈歧义）。
+- <strong>按基础直跳</strong>：<strong>零基础读者</strong>请先花 30 秒听完下方 G01 听诊室样本，再顺读 §1.1～§1.2（标 <code>[★★ 进阶选读]</code> 的 §1.1.5 首遍可跳过）；<strong>语音 / DSP 邻域工程师</strong>可直跳 <a href="#sec-1-1-5">§1.1.5</a>（硅麦 <code>dB(A)</code> 低频盲区）、<a href="#sec-1-1-6">§1.1.6</a>（四麦 +6 dB 与微玩具）与 <a href="#sec-1-2-2">§1.2.2</a>（双耳绕圈歧义）。
 - <strong>三档参考耗时</strong>：速览 <strong>15 分钟</strong>（听 G01/G02 + 抓核心图与结论）｜ 精读 <strong>45 分钟</strong>（手算全部算例与公式）｜ 动手 <strong>75 分钟</strong>（跑通 Toy 01 与基础习题 <code>E01-01</code>～<code>E01-09</code>）。
 - <strong>跨章接力棒</strong>：承接<a href="00a_quickstart.html">入门前哨</a>的两麦直觉与<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a>的分贝/方差预备；本章讲透多麦对齐降噪的物理账本与人类双耳定位机制；下一站<a href="02_basics-signal-model.html">第 2 章</a>将把“到达有先有后”正式写成频域导向矢量与 STFT 信号模型。</p>
 </blockquote>
 <h2 id="sec-u-b81e91d2ac">开篇 30 秒实听：先用耳朵听懂“为什么要对齐”</h2>
-<p>在看任何公式前，先戴上耳机调低音量，按顺序对比下面三段 16 kHz 普通话男声实录（<strong>真实音频听诊室 G01</strong>，同组共用同一导出增益，数据署名与许可见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室数据说明</a>）：</p>
+<p>在看任何公式前，先戴上耳机调低音量，按顺序对比下面三段 16 kHz 普通话男声 4 麦加噪实声测试样本（<strong>真实音频听诊室 G01</strong>，同组共用同一导出增益）。本组样本由真实单麦人声经几何时延传播并混合真实环境与房间底噪构成，数据署名与许可见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室数据说明</a>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（试听音频（G01 · 同组共增益） / 实测 SNR）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
@@ -658,7 +658,7 @@ $$</p>
 </code></pre>
 <p><strong>失效边界</strong>：$10\log_{10}M$ 收益依赖三条前提同时成立——目标各路时延精确对齐、各路噪声互不相关且等方差、未采用大幅值正负相减权重。任何一条被打破（如差 1 个采样点见 <a href="#e01-05">E01-05</a>、噪声相关见 <a href="#e01-01">E01-01</a>、用 $(2,-1)$ 相减权重见 <a href="#e01-09">E01-09</a>），增益都会缩水甚至跌成负值。</p>
 <h3 id="sec-1-1-7">1.1.7 为什么四麦有时拿不到 +6 dB：相关性与后文路标</h3>
-<p>刚才在开篇 G01 实录里，你可能已经注意到一个细节：4 麦精确对齐后，真实房间里净赚的是 $+4.82\ \mathrm{dB}$，而不是理想的 $+6.02\ \mathrm{dB}$；在刚才跑完的 Toy 01 里，把随机白噪换成 150 Hz 低频空调嗡声后，降噪收益甚至直接归零。</p>
+<p>刚才在开篇 G01 听诊室测试里，你可能已经注意到一个细节：4 麦精确对齐后，在这组 4 麦加噪实声测试中净增的是 $+4.82\ \mathrm{dB}$，而不是理想的 $+6.02\ \mathrm{dB}$；在刚才跑完的 Toy 01 里，把随机白噪换成 150 Hz 低频空调嗡声后，降噪收益甚至直接归零。</p>
 <p>原因用生活直觉一句话就能说透：<strong>四麦同相相加能赚 $+6\ \mathrm{dB}$，靠的是“四只麦各自的底噪各跳各的、互相抵消”</strong>。如果四只麦克风听到的是同一股高度相似的环境噪声（例如从同一个方向灌进来的低频空调嗡声，或波长很长的室内混响），四路噪声也跟着一起同相叠加，平均自然就抵消不了。</p>
 <p>定量来看，设四路等功率噪声的两两相关系数为 $\rho$，等权平均后的输出噪声功率变为 $(1+3\rho)/4$：完全独立（$\rho=0$）时净赚 $+6.02\ \mathrm{dB}$；相关系数升到 $\rho=0.5$ 时收益腰斩至 $+2.04\ \mathrm{dB}$；四路完全一致（$\rho=1$）时收益彻底归零（$0.00\ \mathrm{dB}$）。顺带一提，四路等相关系数存在物理下界 $\rho\ge -1/3$——就像四个人站在一起，不可能两两之间全都唱反调（详细配方法验算见练习 <a href="#e01-01">E01-01</a>）。</p>
 <p>因此，工程上会针对不同声场把阵列增益拆成几把独立尺子：监控传感器独立电路底噪是否被放大的<strong>白噪声增益（WNG）</strong>，以及衡量压制四面八方房间混响能力的<strong>指向性指数（DI）</strong>（图 135 底部已标出分工）。我们不在第 1 章堆砌复杂的矩阵定义，这两把尺子的完整数学表达将在<a href="02_basics-signal-model.html#sec-2-6">第 2 章 §2.6</a>建立，而如何在紧凑阵列上权衡 WNG 与 DI、设计超指向与自适应波束，将在<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3–§5.4</a>展开。</p>
@@ -812,7 +812,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-01">
 <summary>查看思路提示与独立解答（卷三 · E01-01）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先展开加权求和后的总噪声方差（含两两互相关项），再判断通道独立假设何时成立。</li>
+<li><strong>思考切入点</strong>：将四路等权平均的噪声总方差展开为 $4$ 个对角自方差项与 $12$ 个跨通道协方差项（得 $(1+3\rho)/4$），再依次代入 $\rho=0,0.5,1$ 对比输出底噪与 SNR 增益。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-01">solutions/exercises/ch01.md#e01-01</a></li>
 </ul>
 </details>
@@ -822,7 +822,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-02">
 <summary>查看思路提示与独立解答（卷三 · E01-02）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先写出信号功率与噪声功率之比，区分整体幅度缩放、混合总能量与真实信噪比三者。</li>
+<li><strong>思考切入点</strong>：先用式(1-1)算出缩放前后的均方功率并按 $10\log_{10}$ 换算电平变化，再把公共因子 $0.5^2$ 代入信噪比分子分母检验是否约消。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-02">solutions/exercises/ch01.md#e01-02</a></li>
 </ul>
 </details>
@@ -832,7 +832,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-03">
 <summary>查看思路提示与独立解答（卷三 · E01-03）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先展开加权求和后的总噪声方差（含两两互相关项），再判断通道独立假设何时成立。</li>
+<li><strong>思考切入点</strong>：由 $w_2=1-w_1$ 将输出噪声功率 $w_1^2 P_{v_1}+w_2^2 P_{v_2}$ 化为关于 $w_1$ 的一元二次函数，对 $w_1$ 求导（或配方）即可得到反比于噪声功率的最优权重。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-03">solutions/exercises/ch01.md#e01-03</a></li>
 </ul>
 </details>
@@ -842,7 +842,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-04">
 <summary>查看思路提示与独立解答（卷三 · E01-04）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先展开加权求和后的总噪声方差（含两两互相关项），再判断通道独立假设何时成立。</li>
+<li><strong>思考切入点</strong>：按恒等式 $P_{(v_1+v_2)/2}=\frac{1}{4}(P_1+P_2+2C_{12})$ 分别核算 $4$ 点与前 $3$ 点样本，观察截断后有限样本交叉乘积均值 $C_{12}$ 为何不再为零。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-04">solutions/exercises/ch01.md#e01-04</a></li>
 </ul>
 </details>
@@ -873,7 +873,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-07">
 <summary>查看思路提示与独立解答（卷三 · E01-07）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先写出信号功率与噪声功率之比，区分整体幅度缩放、混合总能量与真实信噪比三者。</li>
+<li><strong>思考切入点</strong>：展开混合功率 $P_x=P_s+P_v+2C_{sv}$ 核对三种干扰的交叉项差异，再反向检验由单一混合波形 $x=s+v$ 拆分出 $(s,v)$ 时存在无穷多组解。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-07">solutions/exercises/ch01.md#e01-07</a></li>
 </ul>
 </details>
@@ -892,7 +892,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-08">
 <summary>查看思路提示与独立解答（卷三 · E01-08）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先区分自由场传播时差与绕头 Woodworth 路径，并检查分频带声级差与源谱加权如何共同决定宽带 ILD。</li>
+<li><strong>思考切入点</strong>：按右减左约定分别用幅度比 $20\log_{10}(A_R/A_L)$ 与功率比 $10\log_{10}(A_R^2/A_L^2)$ 核算 ILD，再对照两路同步缩放与仅缩放右路的结果，并结合五段双声道音频检验时间差与声级差的独立性。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-08">solutions/exercises/ch01.md#e01-08</a></li>
 </ul>
 </details>
@@ -902,7 +902,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-09">
 <summary>查看思路提示与独立解答（卷三 · E01-09）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先展开加权求和后的总噪声方差（含两两互相关项），再判断通道独立假设何时成立。</li>
+<li><strong>思考切入点</strong>：分别核算两组权重的目标和 $w_1+w_2$ 与独立底噪输出功率 $w_1^2+w_2^2$，注意负权重取平方后仍贡献正功率，从而导出 $\mathrm{WNG}=|w_1+w_2|^2/(w_1^2+w_2^2)$。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-09">solutions/exercises/ch01.md#e01-09</a></li>
 </ul>
 </details>
@@ -928,7 +928,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-10">
 <summary>查看思路提示与独立解答（卷三 · E01-10）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先区分自由场传播时差与绕头 Woodworth 路径，并检查分频带声级差与源谱加权如何共同决定宽带 ILD。</li>
+<li><strong>思考切入点</strong>：先写出两抽头 FIR 复频响 $H_{L,R}(f)=1\pm 0.5e^{-\mathrm{j}2\pi f/f_s}$ 求出 $1\ \mathrm{kHz}$ 与 $7\ \mathrm{kHz}$ 的逐频 ILD/IPD，再将两频分量按各自源谱功率加权求和比较全带 ILD，并排查 $S(f)=0$ 或 $H_L(f)=0$ 的除零边界。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-10">solutions/exercises/ch01.md#e01-10</a></li>
 </ul>
 </details>

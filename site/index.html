@@ -3,7 +3,7 @@
 <meta name="description" content="麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、去混响（WPE）、语音分离、声源追踪与实时工程实践，含 7 大浏览器互动实验室、340 段配套音频、220 张编号图与纯 NumPy 复算代码。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>从入门到工业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="881463d6953f"><style>
+<meta name="source-digest" content="7ec8eb528585"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1538,9 +1538,9 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 </thead>
 <tbody>
 <tr>
-<td><strong>Layer 1 · 核心教材主干（卷一、卷二）</strong></td>
+<td><strong>Layer 1 · 核心教材主干（卷一、卷二；附录入卷三）</strong></td>
 <td><code>chapters/</code>（21 篇）</td>
-<td><strong>卷一（基础与核心）</strong>：导读、入门前哨、按需数学热身第 0 章与第 1～9 章核心算法。<br><strong>卷二（工程与专题）</strong>：第 10 章实时工程、第 12～15 章四篇扩展专题、压轴总选型第 11 章与附录 A/B/C。</td>
+<td><strong>卷一（基础原理与核心任务）</strong>：导读、入门前哨、按需数学热身第 0 章与第 1～9 章核心算法，共 12 篇。<br><strong>卷二（实时工程、前沿专题与系统选型）</strong>：按自然章序收录第 10 章实时工程、第 11 章总结与选型指南与第 12～15 章四篇扩展专题，共 6 篇；阅读时仍推荐学完扩展专题后压轴精读第 11 章。附录 A/B/C 共 3 篇归入卷三作为速查手册合印。</td>
 </tr>
 <tr>
 <td><strong>Layer 2 · 进阶深度与数学急救</strong></td>
@@ -1550,7 +1550,7 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <tr>
 <td><strong>Layer 3 · 独立题解卷与排错（卷三）</strong></td>
 <td><a href="solutions/index.html"><code>../solutions/README.md</code></a></td>
-<td>全部 <strong>360 道标准题解</strong>（<code>E00-01</code>～<code>E17-13</code>）与按坏声音反查根因的<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>；正文只保留题干与折叠切入提示。</td>
+<td>卷三合印全部 <strong>360 道标准题解</strong>（<code>E00-01</code>～<code>E17-13</code>）与<a href="16_appendix-symbols-math.html">附录 A</a>/<a href="17_appendix-guide.html">B</a>/<a href="18_appendix-advanced-math.html">C</a> 速查手册，并配套按坏声音反查根因的<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>；正文只保留题干与折叠切入提示。</td>
 </tr>
 <tr>
 <td><strong>Layer 4 · 活体生态年鉴（不入印刷卷）</strong></td>
@@ -1952,7 +1952,7 @@ python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python scripts/serve_site.py --open
 </code></pre>
-<p>全仓 38 个练习 CLI（连同 <code>quickstart_two_mic</code> 共 39 个支持 <code>--en</code> 的双语入口）统一提供 <code>--list</code>、<code>--exercise &lt;ID&gt;</code>、<code>--en</code> 与 <code>--json</code> 参数，覆盖全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>），索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>。离线阅读支持便携三卷精装 PDF（卷一基础与核心 / 卷二工程与专题 / 卷三独立习题全解与速查），可前往 <a href="https://github.com/nanless/microphone-array-tutorial/releases/latest">GitHub Releases</a> 获取。</p>
+<p>全仓 38 个练习 CLI（连同 <code>quickstart_two_mic</code> 共 39 个支持 <code>--en</code> 的双语入口）统一提供 <code>--list</code>、<code>--exercise &lt;ID&gt;</code>、<code>--en</code> 与 <code>--json</code> 参数，覆盖全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>），索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>。离线阅读支持便携三卷精装 PDF（卷一：基础原理与核心任务 / 卷二：实时工程、前沿专题与系统选型 / 卷三：独立习题全解与速查手册），可前往 <a href="https://github.com/nanless/microphone-array-tutorial/releases/tag/v2.1.0">GitHub Releases · v2.1.0</a> 获取。</p>
 <p><a id="audio-assets"></a></p>
 <h3 id="sec-u-93676db70e">配套音频与试听总览</h3>
 <p>下表汇总全仓试听与互动实验入口。试听前请先调低音量；逐套清单参数见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>与<a href="research/05_exercises_and_audio.html">音频实验手册</a>：</p>

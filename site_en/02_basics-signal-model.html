@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 2 · Acoustic Propagation &amp; Array Signal Model: Array algorithms encode source direction inside microsecond arrival-time offsets. Lower your volume and…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 2 · Acoustic Propagation & Array Signal Model · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -677,7 +677,7 @@ T_{60} &= \frac{24\ln 10}{c}\frac{V}{A} \approx 0.161\,\frac{V}{A}\ \text{(s)}.
 <h3 id="sec-2-4-3">2.4.3 Direct-to-Reverberant Ratio and Critical Distance</h3>
 <p>While $T_{60}$ measures tail length, <strong>Direct-to-Reverberant Ratio (DRR)</strong> compares direct energy $E_d$ against reverberant energy $E_r$: $\mathrm{DRR}=10\log_{10}(E_d/E_r)$. Direct intensity falls as $1/(4\pi r^2)$ while diffuse energy stays roughly uniform at $E_r=4W/(cA)$. Equating both ($\mathrm{DRR}=0\ \mathrm{dB}$) with Eq. (2-3) defines the <strong>critical distance</strong> $d_c$ (for source directivity factor $Q_{\mathrm{dir}}$, with $Q_{\mathrm{dir}}=1$ omnidirectional):</p>
 <p id="eq-2-4" class="equation-anchor">$$d_c\approx 0.057\sqrt{\frac{Q_{\mathrm{dir}}\,V}{T_{60}}}\ \text{(m)}.\tag{2-4}$$</p>
-<p>Check a $5\ \mathrm{m}\times 4\ \mathrm{m}\times 2.8\ \mathrm{m}$ living room ($V=56\ \mathrm{m^3}$, $S=90.4\ \mathrm{m^2}$, $A=18\ \mathrm{m^2}$). Sabine gives $T_{60}\approx 0.50\ \mathrm{s}$ (Eyring $0.45\ \mathrm{s}$). An omnidirectional source ($Q_{\mathrm{dir}}=1$) hits <strong>$d_c\approx 0.60\ \mathrm{m}$</strong>, and a directional talker ($Q_{\mathrm{dir}}=4$) reaches <strong>$1.20\ \mathrm{m}$</strong>. At 3 meters, reverberation outweighs direct sound severalfold. Because $T_{60}$ and DRR vary independently, stepping closer raises DRR by $6\ \mathrm{dB}$ and sounds much drier at the exact same $T_{60}$ (listen in <a href="#e02-11">E02-11</a>).</p>
+<p>Check a $5\ \mathrm{m}\times 4\ \mathrm{m}\times 2.8\ \mathrm{m}$ living room ($V=56\ \mathrm{m^3}$, $S=90.4\ \mathrm{m^2}$, $A=18\ \mathrm{m^2}$). Sabine gives $T_{60}\approx 0.50\ \mathrm{s}$ (Eyring $0.45\ \mathrm{s}$). An omnidirectional source ($Q_{\mathrm{dir}}=1$) hits <strong>$d_c\approx 0.60\ \mathrm{m}$</strong>, and a directional talker ($Q_{\mathrm{dir}}=4$) reaches <strong>$1.20\ \mathrm{m}$</strong>. At 3 meters, reverberation outweighs direct sound severalfold. Because $T_{60}$ and DRR vary independently, stepping closer raises DRR by $6\ \mathrm{dB}$ and sounds much drier at the exact same $T_{60}$ (see the numerical DRR/$T_{60}$ comparison across three configurations in <a href="#e02-11">E02-11</a>).</p>
 <p>Diffuse-field theory also has a low-frequency floor—the <strong>Schroeder frequency</strong> $f_{\mathrm{Sch}}\approx 2000\sqrt{T_{60}/V}\ \mathrm{(Hz)}$ (<a href="https://doi.org/10.1121/1.414868">Schroeder, JASA 1996</a>). Our $56\ \mathrm{m^3}$ room gives $f_{\mathrm{Sch}}\approx 189\ \mathrm{Hz}$ (car cabins reach $300\text{--}500\ \mathrm{Hz}$). Below $f_{\mathrm{Sch}}$, discrete room standing waves dominate.</p>
 <p>To extract $T_{60}$ from a measured RIR, use <strong>Schroeder backward integration</strong> (<a href="https://doi.org/10.1121/1.1909343">Schroeder, 1965</a>): integrate remaining energy $E_{\mathrm{rem}}(t)=\int_t^\infty h^2(\tau)\,\mathrm{d}\tau$ and plot $D(t)=10\log_{10}[E_{\mathrm{rem}}(t)/E_{\mathrm{rem}}(t_0)]$ (discrete checks in <a href="#e02-11">E02-11</a> and <a href="solutions/exercises/ch02.html#e02-11">Vol. 3 Solutions</a>). Because noise floors cut off the decay before $-60\ \mathrm{dB}$, ISO 3382-2 measures the linear slope across $-5$ to $-25\ \mathrm{dB}$ and multiplies by $3$ to get <strong>$T_{20}$</strong> (not the time to fall $20\ \mathrm{dB}$; likewise $T_{30}$ scales $-5$ to $-35\ \mathrm{dB}$ by $2$).</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig136_schroeder_t60_critical_dist.png"><img alt="Figure 136: Schroeder backward-integration T60/T20 decay and critical distance dc comparison" src="../figures_en/fig136_schroeder_t60_critical_dist.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
@@ -914,7 +914,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-01">
 <summary>Hint and Full Solution (Vol. 3 · E02-01)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Recall that bin-wise STFT multiplication corresponds to circular convolution, then check zero-padding length and analysis–synthesis window overlap.</li>
+<li><strong>Starting hint</strong>: Compute frame counts without endpoint padding vs. with half-window ($N_w/2=128$) padding on both ends, then note that intra-frame zero-padding to $512$ interpolates bins without narrowing the window mainlobe.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch02.html#e02-01">solutions_en/exercises/ch02.md#e02-01</a></li>
 </ul>
 </details>
@@ -924,7 +924,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-02">
 <summary>Hint and Full Solution (Vol. 3 · E02-02)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Lock the steering vector $\vec a(\theta)$ under the chapter sign convention first, then evaluate covariance or array-factor integrals.</li>
+<li><strong>Starting hint</strong>: Write the two-channel phasor $\vec x=\sqrt{2}[1,e^{-\mathrm{j}30^\circ}]^\top$ for Mic 1 leading Mic 2 by $30^\circ$, compute the zero-mean two-snapshot outer product and eigenvalues, and check how swapping channels conjugates the off-diagonal phase.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch02.html#e02-02">solutions_en/exercises/ch02.md#e02-02</a></li>
 </ul>
 </details>
@@ -934,13 +934,13 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-03">
 <summary>Hint and Full Solution (Vol. 3 · E02-03)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Recall that bin-wise STFT multiplication corresponds to circular convolution, then check zero-padding length and analysis–synthesis window overlap.</li>
+<li><strong>Starting hint</strong>: Check whether the periodic Hann window's zero endpoint $g[0]=0$ makes the WOLA denominator $D_g[0]$ vanish under <code>center=False</code> (violating NOLA), and see how half-window padding under <code>center=True</code> restores boundary coverage.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch02.html#e02-03">solutions_en/exercises/ch02.md#e02-03</a></li>
 </ul>
 </details>
 <p><a id="e02-04"></a></p>
 <span id="sec-u-b11ac4532c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bc3ef80669">E02-04: Does a Nonzero Mask Sum Guarantee an Invertible Covariance?</h3>
-<p>Given three two-channel snapshots $[1,0]^\top$, $[0,1]^\top$, and $[1,1]^\top$, evaluate $\sum_t q_t\vec x_t\vec x_t^H/\sum_t q_t$ under masks $[1,0,1]$ vs. $[1,0,0]$. Check whether doubling the first mask to $[2,0,2]$ alters the result.</p>
+<p>At a fixed bin $k$, given three two-channel snapshots $[1,0]^\top$, $[0,1]^\top$, and $[1,1]^\top$, evaluate $\sum_\ell q_\ell\vec x_\ell\vec x_\ell^H/\sum_\ell q_\ell$ (with $\vec x_\ell=\vec x[k,\ell]$ and $q_\ell=q[k,\ell]$) under masks $[1,0,1]$ vs. $[1,0,0]$. Check whether doubling the first mask to $[2,0,2]$ alters the result.</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-04">
 <summary>Hint and Full Solution (Vol. 3 · E02-04)</summary>
 <ul>
@@ -950,17 +950,17 @@ r_m&=r-\vec u^\top\vec q_m
 </details>
 <p><a id="e02-05"></a></p>
 <span id="sec-u-8a6156878d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-40f12f0a20">E02-05: Why Is Recursive Covariance Biased Low at Startup?</h3>
-<p>For constant snapshot $\vec x=[1,2]^\top$ initialized at $\mathbf S_0=\mathbf 0$ under $\mathbf S_t=0.5\mathbf S_{t-1}+0.5\vec x\vec x^H$, compute unnormalized $\mathbf S_t$, cumulative weight $b_t$, and normalized $\mathbf S_t/b_t$ across steps $t=1,2,3$.</p>
+<p>At a fixed bin $k$ with constant snapshot $\vec x=[1,2]^\top$ initialized at $\mathbf S_0=\mathbf 0$ under $\mathbf S_\ell=0.5\mathbf S_{\ell-1}+0.5\vec x\vec x^H$ (with STFT frame index $\ell$), compute unnormalized $\mathbf S_\ell$, cumulative weight $b_\ell$, and normalized $\mathbf S_\ell/b_\ell$ across frames $\ell=1,2,3$.</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-05">
 <summary>Hint and Full Solution (Vol. 3 · E02-05)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Iterate both $\mathbf S_t$ and cumulative weight $b_t$ from zero for $t=1,2,3$, then compare unnormalized $\mathbf S_t$ against normalized $\mathbf S_t/b_t$ relative to $\vec x\vec x^H$.</li>
+<li><strong>Starting hint</strong>: Iterate both $\mathbf S_\ell$ and cumulative weight $b_\ell$ from zero for $\ell=1,2,3$, then compare unnormalized $\mathbf S_\ell$ against normalized $\mathbf S_\ell/b_\ell$ relative to $\vec x\vec x^H$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch02.html#e02-05">solutions_en/exercises/ch02.md#e02-05</a></li>
 </ul>
 </details>
 <p><a id="e02-06"></a></p>
 <span id="sec-u-e81def45ae" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-597f00fe95">E02-06: Does a Tiny Mask Value Mean No Data Exists?</h3>
-<p>Extending <a href="#e02-04">E02-04</a> on snapshots $[1,0]^\top, [0,1]^\top, [1,1]^\top$ to unnormalized soft masks, test $q_t=c\,[1,0,1]$ for $c\in\{10^{-4},1,10^4\}$ on normalized $\hat{\mathbf R}$ and distortionless MVDR weights. Explain why direct accumulation risks numerical errors when masks are uniformly tiny or huge, and how to separate uniformly tiny positive weights from all-zero empty frames.</p>
+<p>Extending <a href="#e02-04">E02-04</a> at fixed bin $k$ on snapshots $[1,0]^\top, [0,1]^\top, [1,1]^\top$ to unnormalized soft masks, test frame weights $[q_1,q_2,q_3]=c\,[1,0,1]$ (writing $q_\ell=q[k,\ell]$) for $c\in\{10^{-4},1,10^4\}$ on normalized $\hat{\mathbf R}$ and distortionless MVDR weights. Explain why direct accumulation risks numerical errors when masks are uniformly tiny or huge, and how to separate uniformly tiny positive weights from all-zero empty frames.</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-06">
 <summary>Hint and Full Solution (Vol. 3 · E02-06)</summary>
 <ul>
@@ -970,11 +970,11 @@ r_m&=r-\vec u^\top\vec q_m
 </details>
 <p><a id="e02-07"></a></p>
 <span id="sec-u-9a0f5dcad3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-031c71fe68">E02-07: Under the Same Forgetting Factor, Why Does Changing Hop Size Slow Tracking Down?</h3>
-<p>Under $\mathbf S_t=\alpha\mathbf S_{t-1}+(1-\alpha)\mathbf Q_t$ at fixed $\alpha=0.98$, compare the $1/e$ time constant $\tau_{\mathrm{ema}}$ across update intervals $\Delta t_{\mathrm{upd}}=8\ \mathrm{ms}$ vs. $16\ \mathrm{ms}$. Then compute the $\alpha$ needed in each case to hold $\tau_{\mathrm{ema}}=0.4\ \mathrm{s}$.</p>
+<p>At a fixed bin $k$, under frame-indexed recursion $\mathbf S_\ell=\alpha\mathbf S_{\ell-1}+(1-\alpha)\mathbf Q_\ell$ (with snapshot outer product $\mathbf Q_\ell=\vec x[k,\ell]\vec x[k,\ell]^H$) at fixed $\alpha=0.98$, compare the $1/e$ time constant $\tau_{\mathrm{ema}}$ across update intervals $\Delta t_{\mathrm{upd}}=8\ \mathrm{ms}$ vs. $16\ \mathrm{ms}$. Then compute the $\alpha$ needed in each case to hold $\tau_{\mathrm{ema}}=0.4\ \mathrm{s}$.</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-07">
 <summary>Hint and Full Solution (Vol. 3 · E02-07)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Link discrete decay $\alpha^n = 1/e$ to physical elapsed time $n\Delta t_{\mathrm{upd}}$, then solve for $\tau_{\mathrm{ema}}$ and $\alpha$.</li>
+<li><strong>Starting hint</strong>: Link discrete decay $\alpha^{\Delta\ell} = 1/e$ to physical elapsed time $\Delta\ell\,\Delta t_{\mathrm{upd}}$, then solve for $\tau_{\mathrm{ema}}$ and $\alpha$.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch02.html#e02-07">solutions_en/exercises/ch02.md#e02-07</a></li>
 </ul>
 </details>
@@ -994,7 +994,7 @@ r_m&=r-\vec u^\top\vec q_m
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions_en/exercises/ch02.md#e02-09">
 <summary>Hint and Full Solution (Vol. 3 · E02-09)</summary>
 <ul>
-<li><strong>Starting hint</strong>: Lock the steering vector $\vec a(\theta)$ under the chapter sign convention first, then compare exact distances and $r_1/r_m$ amplitude ratios.</li>
+<li><strong>Starting hint</strong>: Compute exact source-to-mic distances $r_m$, then compare spherical amplitude ratios $r/r_m$ and phase deviations against plane-wave steering—especially at $90^\circ$ endfire where phase error vanishes while amplitude mismatch peaks.</li>
 <li><strong>Full derivation and check</strong>: See <a href="solutions/exercises/ch02.html#e02-09">solutions_en/exercises/ch02.md#e02-09</a></li>
 </ul>
 </details>

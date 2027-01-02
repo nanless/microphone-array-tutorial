@@ -3,7 +3,7 @@
 <meta name="description" content="Open bilingual textbook on Microphone Array Signal Processing: DOA localization, beamforming, AEC, WPE dereverberation, speech separation, source tracking, and real-time deployment, with 7 interactive browser labs, 340 audio clips, 220 figures, and pure-NumPy code.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>From Fundamentals to Industrial Practice · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1538,9 +1538,9 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 </thead>
 <tbody>
 <tr>
-<td><strong>Layer 1 · Core Textbook Backbone (Vols. 1 &amp; 2)</strong></td>
+<td><strong>Layer 1 · Core Textbook Backbone (Vols. 1 &amp; 2; Appendices in Vol. 3)</strong></td>
 <td><code>chapters_en/</code> (21 files)</td>
-<td><strong>Vol. 1 (Foundations &amp; Core)</strong>: Overview, Quick-Start, on-demand Math Warm-Up (Ch. 0), and Chapters 1–9.<br><strong>Vol. 2 (Engineering &amp; Special Topics)</strong>: Chapter 10 Real-Time Engineering, Chapters 12–15 Special Topics, capstone Chapter 11, and Appendices A–C.</td>
+<td><strong>Vol. 1 (Foundations &amp; Core Tasks)</strong>: Overview, Quick-Start, on-demand Math Warm-Up (Ch. 0), and Chapters 1–9 (12 files).<br><strong>Vol. 2 (Real-Time Engineering, Topics &amp; Selection)</strong>: Chapters 10–15 in numerical order—Chapter 10 Real-Time Engineering, Chapter 11 Summary &amp; Selection Guide, and Chapters 12–15 Special Topics (6 files; reading Chapter 11 last as a capstone is still recommended). Appendices A–C (3 files) are bound into Vol. 3 as reference sheets.</td>
 </tr>
 <tr>
 <td><strong>Layer 2 · Deep Dives &amp; Math First-Aid</strong></td>
@@ -1550,7 +1550,7 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <tr>
 <td><strong>Layer 3 · Standalone Solutions &amp; Triage (Vol. 3)</strong></td>
 <td><a href="solutions/index.html"><code>../solutions/README_EN.md</code></a></td>
-<td>All <strong>360 exercise solutions</strong> (<code>E00-01</code>–<code>E17-13</code>) and the ear-first <a href="solutions/cheatsheets/symptom_troubleshooting.html">Symptom Troubleshooting Cheatsheet</a>. Chapters keep only problem statements and collapsible hints.</td>
+<td>Vol. 3 binds all <strong>360 exercise solutions</strong> (<code>E00-01</code>–<code>E17-13</code>) together with <a href="16_appendix-symbols-math.html">Appendices A</a>, <a href="17_appendix-guide.html">B</a>, and <a href="18_appendix-advanced-math.html">C</a>, paired online with the ear-first <a href="solutions/cheatsheets/symptom_troubleshooting.html">Symptom Troubleshooting Cheatsheet</a>. Chapters keep only problem statements and collapsible hints.</td>
 </tr>
 <tr>
 <td><strong>Layer 4 · Living Ecosystem Yearbook (Web Only)</strong></td>
@@ -1952,7 +1952,7 @@ python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python scripts/serve_site.py --lang en --open
 </code></pre>
-<p>All 38 exercise CLIs (39 bilingual <code>--en</code> entry points including <code>quickstart_two_mic</code>) accept <code>--list</code>, <code>--exercise &lt;ID&gt;</code>, <code>--en</code>, and <code>--json</code> across all 360 exercises (<code>E00-01</code>–<code>E17-13</code>), indexed in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a>. For offline reading, download the portable three-volume PDF set (Vol. 1 Foundations &amp; Core, Vol. 2 Engineering &amp; Special Topics, Vol. 3 Solutions &amp; Cheatsheets) from <a href="https://github.com/nanless/microphone-array-tutorial/releases/latest">GitHub Releases</a>.</p>
+<p>All 38 exercise CLIs (39 bilingual <code>--en</code> entry points including <code>quickstart_two_mic</code>) accept <code>--list</code>, <code>--exercise &lt;ID&gt;</code>, <code>--en</code>, and <code>--json</code> across all 360 exercises (<code>E00-01</code>–<code>E17-13</code>), indexed in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a>. For offline reading, download the portable three-volume PDF set (Vol. 1: Foundations &amp; Core Tasks, Vol. 2: Real-Time Engineering, Topics &amp; Selection, Vol. 3: Solutions &amp; Reference Cheatsheets) from <a href="https://github.com/nanless/microphone-array-tutorial/releases/tag/v2.1.0">GitHub Releases · v2.1.0</a>.</p>
 <p><a id="audio-assets"></a></p>
 <span id="sec-u-93676db70e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a4e7481c32">Companion Audio &amp; Listening Overview</h3>
 <p>The table below collects every listening and browser-lab resource. Lower playback volume before listening; per-manifest details appear in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a> and the <a href="research/05_exercises_and_audio.html">Audio Experiment Manual</a>:</p>

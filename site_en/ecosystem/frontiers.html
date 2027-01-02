@@ -3,7 +3,7 @@
 <meta name="description" content="Living Ecosystem Yearbook: Frontiers, BOM &amp; Standards: This yearbook forms Layer 4 (fast-moving ecosystem, 3–18 month half-life) of the tutorial and is…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Living Ecosystem Yearbook: Frontiers, BOM & Standards · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -331,6 +331,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="frontiers.html#sec-u-abc834dc8e">1. 2024–2027 Research Frontiers and Challenge Schedules</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-1">1.1 International Challenge Calendar (CHiME-8 / 9 / 10 and DCASE 2023–2026)</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-2">1.2 Nine Active Research Frontiers (2024–2027)</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-3">1.3 Acoustic Echo Cancellation (AEC) and Full-Duplex Barge-in Frontiers (2021–2026)</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-4">1.4 Distributed Wireless Acoustic Sensor Networks (WASN) and Ad-Hoc Multi-Device Frontiers (2021–2026)</a></li>
 <li><a href="frontiers.html#sec-u-45913e26a3">2. Reference Hardware Part Numbers, Buses, and USD BOM Budgets</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-1">2.1 Reference Electroacoustic Parts, Buses, and DSP Runtimes</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-2">2.2 Seven Product Envelopes and Reference USD BOM Breakdown</a></li>
@@ -370,6 +372,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="frontiers.html#sec-u-abc834dc8e">1. 2024–2027 Research Frontiers and Challenge Schedules</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-1">1.1 International Challenge Calendar (CHiME-8 / 9 / 10 and DCASE 2023–2026)</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-2">1.2 Nine Active Research Frontiers (2024–2027)</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-3">1.3 Acoustic Echo Cancellation (AEC) and Full-Duplex Barge-in Frontiers (2021–2026)</a></li>
+<li>&nbsp;&nbsp;<a href="frontiers.html#sec-1-4">1.4 Distributed Wireless Acoustic Sensor Networks (WASN) and Ad-Hoc Multi-Device Frontiers (2021–2026)</a></li>
 <li><a href="frontiers.html#sec-u-45913e26a3">2. Reference Hardware Part Numbers, Buses, and USD BOM Budgets</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-1">2.1 Reference Electroacoustic Parts, Buses, and DSP Runtimes</a></li>
 <li>&nbsp;&nbsp;<a href="frontiers.html#sec-2-2">2.2 Seven Product Envelopes and Reference USD BOM Breakdown</a></li>
@@ -385,7 +389,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="microphone-array-living-ecosystem-yearbook-frontiers-hardware-bom-standards-and-open-source-governance" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-d5f3c577a2">Microphone Array Living Ecosystem Yearbook: Frontiers, Hardware BOM, Standards, and Open-Source Governance</h1>
 <p>This yearbook forms <strong>Layer 4 (fast-moving ecosystem, 3–18 month half-life)</strong> of the tutorial and is <strong>excluded from printed volumes</strong>.</p>
-<p>It tracks four rapidly changing domains: 2024–2027 research frontiers and challenge schedules (CHiME and DCASE), reference hardware part numbers and USD BOM budgets, 2026 ITU-T and industry certification editions, and governance for core open-source libraries plus the 129 upstream Git repositories and 2 archived sources tracked by this project.</p>
+<p>It tracks four rapidly changing domains: 2021–2027 research frontiers and challenge schedules (CHiME, DCASE, Microsoft AEC Challenge 2021–2023, plus AEC full-duplex barge-in and distributed WASN trackers), reference hardware part numbers and USD BOM budgets, 2026 ITU-T and industry certification editions, and governance for core open-source libraries plus the 129 upstream Git repositories and 2 archived sources tracked by this project.</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="1-20242027-research-frontiers-and-challenge-schedules" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-abc834dc8e">1. 2024–2027 Research Frontiers and Challenge Schedules</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="11-international-challenge-calendar-chime-8--9--10-and-dcase-20232026" class="anchor-alias" aria-hidden="true"></span><span id="11-international-challenge-calendar-chime-8-9-10-and-dcase-20232026" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1">1.1 International Challenge Calendar (CHiME-8 / 9 / 10 and DCASE 2023–2026)</h3>
@@ -498,14 +502,203 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<p><strong>Four engineering defenses against neural generalization mismatch</strong>: Combine (1) multi-topology augmentation plus small-set target-device fine-tuning; (2) decoupling neural masks from analytic MVDR/GSS beamformers; (3) permutation-symmetric layers (TAC) with channel dropout; and (4) calibration plus smooth fallback to analytic beamformers under low confidence.</p>
+<p><strong>Four engineering defenses against neural generalization mismatch</strong>: Combine (1) multi-topology augmentation plus small-set target-device fine-tuning; (2) decoupling neural masks from analytic MVDR/GSS beamformers; (3) permutation-symmetric layers (TAC) with channel dropout; and (4) calibration plus smooth fallback to analytic beamformers under low confidence. For Chapter 6's 2021–2026 AEC and full-duplex barge-in tracker, see <a href="#sec-aec-frontiers">§1.3</a>; for Chapter 13's distributed WASN frontiers (including non-iterative two-pass <code>TI-dMWF</code>, <code>TI-DANSE+</code>, and <code>F-DASF</code>), see <a href="#sec-wasn-frontiers">§1.4</a>.</p>
+<p><a id="sec-aec-frontiers" name="sec-aec-frontiers"></a></p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="13-acoustic-echo-cancellation-aec-and-full-duplex-barge-in-frontiers-20212026" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-3">1.3 Acoustic Echo Cancellation (AEC) and Full-Duplex Barge-in Frontiers (2021–2026)</h3>
+<p>Since Microsoft launched the four-edition AEC Challenge in 2021, evaluation has shifted from single-talk linear ERLE to real-device nonlinearity, double-talk fidelity, automated perceptual scoring (AECMOS), and downstream ASR or full-duplex barge-in sign-off. The tables below summarize verified challenge benchmarks and representative 2021–2026 architectures (verified as of 2026-12-25).</p>
+<p><strong>Table 1.3a: Microsoft AEC Challenge (2021–2023), AECMOS, and Full-Duplex Barge-in Benchmarks</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Benchmark / Metric / Authoritative Reference)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Benchmark / Metric</th>
+<th scope="col">Authoritative Reference</th>
+<th scope="col">Dataset &amp; Latency Rules</th>
+<th scope="col">Core Scoring &amp; Key Takeaways</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ICASSP 2021 AEC Challenge</strong></td>
+<td>Sridhar et al. (<a href="https://arxiv.org/abs/2009.04972"><code>arXiv:2009.04972</code></a>)</td>
+<td>$16\ \mathrm{kHz}$, $>2500$ real devices + synthetic</td>
+<td>Showed ERLE and PESQ correlate poorly with human P.808 MOS; winner: PercepNet-AEC</td>
+</tr>
+<tr>
+<td><strong>Interspeech 2021 AEC Challenge</strong></td>
+<td>Cutler et al. (<em>Proc. INTERSPEECH 2021</em>, pp. 4748–4752)</td>
+<td>$16\ \mathrm{kHz}$, expanded to $>5000$ real devices</td>
+<td>Emphasized background noise, strong reverberation, and cross-device generalization under P.808 MOS</td>
+</tr>
+<tr>
+<td><strong>ICASSP 2022 AEC Challenge</strong></td>
+<td>Cutler et al. (<a href="https://arxiv.org/abs/2202.13290"><code>arXiv:2202.13290</code></a>)</td>
+<td>Fullband $48\ \mathrm{kHz}$, $>10000$ real devices</td>
+<td>Added mobile nonlinearity and <strong>ASR WAcc</strong>, ranking jointly on P.808 MOS, AECMOS, and WAcc</td>
+</tr>
+<tr>
+<td><strong>ICASSP 2023 AEC Challenge</strong></td>
+<td>Cutler et al. (<a href="https://arxiv.org/abs/2309.12553"><code>arXiv:2309.12553</code></a>, <em>IEEE OJSP</em>)</td>
+<td>$48\ \mathrm{kHz}$, algorithmic + buffer latency $\le 20\ \mathrm{ms}$</td>
+<td>Split Track 1 generic and Track 2 personalized (15–25 s enrollment); ByteAudio-18 won both, DeepVQE-S scored <code>0.821</code></td>
+</tr>
+<tr>
+<td><strong>AECMOS</strong></td>
+<td>Purin et al. (<a href="https://arxiv.org/abs/2110.03010"><code>arXiv:2110.03010</code></a>, ICASSP 2022)</td>
+<td>Non-intrusive 3-input <code>(lpb, mic, enh)</code> Conv+GRU</td>
+<td>Predicts Echo MOS and Other/Deg MOS; official ONNX weights cover $16\ \mathrm{kHz}$ (513 bins) and $48\ \mathrm{kHz}$ (1537 bins)</td>
+</tr>
+<tr>
+<td><strong>Full-Duplex-Bench</strong></td>
+<td>Lin et al. (<a href="https://arxiv.org/abs/2503.04721"><code>arXiv:2503.04721</code></a>, ASRU 2025; v1.5 <a href="https://arxiv.org/abs/2507.23159"><code>2507.23159</code></a>)</td>
+<td>Full-duplex speech-LLM barge-in &amp; overlap benchmark</td>
+<td>Measures stop latency, barge-in yield vs. backchannel keep accuracy, and overlap semantic retention</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Table 1.3b: Representative 2021–2026 Neural and Hybrid AEC Architectures (Verified Streaming Specs)</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Model / Method / Reference &amp; Source)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Model / Method</th>
+<th scope="col">Reference &amp; Source</th>
+<th scope="col">Core Mechanism</th>
+<th scope="col">Latency, Size &amp; Compute Basis</th>
+<th scope="col">Practical Boundaries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DTLN-aec</strong></td>
+<td>Westhausen &amp; Meyer (<a href="https://arxiv.org/abs/2010.14337"><code>arXiv:2010.14337</code></a>, ICASSP 2021; MIT <a href="https://github.com/breizhn/DTLN-aec"><code>breizhn/DTLN-aec</code></a>)</td>
+<td>Two-stage causal LSTM: STFT magnitude masking plus learned Conv1D time-domain encoder</td>
+<td>$16\ \mathrm{kHz}$ 32 ms window / 8 ms hop; 1.8M / 3.9M / 10.4M params; 512-unit: 0.97 ms/frame (i5-6600K)</td>
+<td>Ready-to-run pure neural baseline; lacks explicit delay tracking and degrades under large bulk lags</td>
+</tr>
+<tr>
+<td><strong>PercepNet-AEC</strong></td>
+<td>Valin et al. (<a href="https://arxiv.org/abs/2102.05245"><code>arXiv:2102.05245</code></a>, ICASSP 2021 winner)</td>
+<td>Linear AEC front-end + ERB critical-band Conv/GRU post-filter + pitch comb filtering</td>
+<td>10 ms hop ($\le 40\ \mathrm{ms}$ algorithmic latency); ~4%–5.5% (~5.2%) of one x86 CPU core</td>
+<td>Linear base plus perceptual ERB post-filtering avoids per-bin musical noise</td>
+</tr>
+<tr>
+<td><strong>NKF</strong></td>
+<td>Yang &amp; Jiang et al. (<a href="https://arxiv.org/abs/2207.11388"><code>arXiv:2207.11388</code></a>; <a href="https://github.com/fjiang9/NKF-AEC"><code>fjiang9/NKF-AEC</code></a>); survey Seidel et al. (<a href="https://arxiv.org/abs/2501.16367"><code>arXiv:2501.16367</code></a>, <em>IEEE SPM</em> 2025)</td>
+<td>Per-bin shared complex GRU (<code>KGNet</code>, $L=4$, 18 hidden units) implicitly tracks covariances and outputs complex Kalman gain</td>
+<td>$16\ \mathrm{kHz}$ 64 ms window / 16 ms hop; <strong>5.3K</strong> params, single-core CPU <strong>RTF = 0.09</strong></td>
+<td>Strong path-shift and double-talk recovery; heavy clipping still benefits from lightweight RES</td>
+</tr>
+<tr>
+<td><strong>Meta-AF</strong></td>
+<td>Casebeer et al. (<a href="https://arxiv.org/abs/2204.11942"><code>arXiv:2204.11942</code></a>, <em>IEEE/ACM TASLP</em> 2023; <a href="https://github.com/adobe-research/MetaAF"><code>adobe-research/MetaAF</code></a>)</td>
+<td>Keeps linear PBFDAF physics while meta-learning a cross-bin fGRU optimizer via TBPTT</td>
+<td>Set by underlying PBFDAF hop (typically 8–16 ms); lightweight shared optimizer</td>
+<td>Covers AEC, WPE, and beamforming uniformly; supports self-supervised online training</td>
+</tr>
+<tr>
+<td><strong>Align-CRUSE</strong></td>
+<td>Indenbom &amp; Ristea et al. (<a href="https://arxiv.org/abs/2208.11308"><code>arXiv:2208.11308</code></a>, ICASSP 2023)</td>
+<td>Built-in cross-attention soft alignment inside a lightweight CRUSE U-Net replacing brittle external lag search</td>
+<td>$16\ \mathrm{kHz}$ 20 ms window / 10 ms hop; <strong>20 ms</strong> algorithmic latency</td>
+<td>Resilient to large or drifting bulk delays, though without explicit inspectable FIR taps</td>
+</tr>
+<tr>
+<td><strong>DeepVQE / DeepVQE-S</strong></td>
+<td>Indenbom et al. (<a href="https://arxiv.org/abs/2306.03177"><code>arXiv:2306.03177</code></a>, Interspeech 2023)</td>
+<td>Unified AEC+NS+DR: Cross-Attention <code>AlignBlock</code> (up to 1 s lag) + $3\times 3$ causal Complex Convolving Mask (CCM)</td>
+<td>20 ms latency; Full 7.5M (3.66 ms/frame), <strong>DeepVQE-S 0.59M (0.14 ms/frame, RTF ≈ 0.014)</strong></td>
+<td>Deployed in Microsoft Teams; scored <code>0.821</code> on ICASSP 2023 blind test</td>
+</tr>
+<tr>
+<td><strong>pAEC / E3Net</strong></td>
+<td>Eskimez &amp; Yoshioka et al. (<a href="https://arxiv.org/abs/2211.02773"><code>arXiv:2211.02773</code></a>, ICASSP 2023)</td>
+<td>Injects frozen 128-dim target voiceprint (projected to 768-dim) plus far-end reference into 4 causal LSTM blocks</td>
+<td>20 ms window / 10 ms hop ($\le 20\ \mathrm{ms}$ latency); avoids doubled PSE+AEC cascade buffering</td>
+<td>Requires fallback to generic AEC under low speaker confidence to protect target speech</td>
+</tr>
+<tr>
+<td><strong>Align-ULCNet</strong></td>
+<td>Shetu &amp; Habets et al. (<a href="https://arxiv.org/abs/2410.13620"><code>arXiv:2410.13620</code></a>, Fraunhofer IIS, CC BY 4.0)</td>
+<td>Linear/Kalman front-end + dual encoders + latent cross-attention time alignment (TA) + C-SamFR</td>
+<td><strong>0.69M params / 100 MMACs</strong>; strictly causal low-latency streaming</td>
+<td>Hybrid achieves EMOS Echo ≈ 4.60 and Noise ≈ 4.77 for embedded devices</td>
+</tr>
+<tr>
+<td><strong>EchoFree</strong></td>
+<td>X. Li et al. (<a href="https://arxiv.org/abs/2508.06271"><code>arXiv:2508.06271</code></a>, 2025)</td>
+<td>Linear adaptive front-end + Bark-band lightweight U-Net post-filter + two-stage SSL distillation</td>
+<td><strong>278K params / 30 MMACs</strong>; strictly causal edge streaming</td>
+<td>Matches heavier edge baselines on AECMOS at a fraction of compute</td>
+</tr>
+<tr>
+<td><strong>Constrained Recursive Hybrid VS-TF NLMS</strong></td>
+<td>H. Zhang, M. Yu, D. Yu et al. (<a href="https://arxiv.org/abs/2610.09655"><code>arXiv:2610.09655</code></a>, IWAENC 2026)</td>
+<td>Multi-output network jointly controls variable-step/transfer-factor NLMS and post-filter under filter-output upper-bound constraints</td>
+<td><strong>~253K params</strong>; end-to-end streaming hybrid</td>
+<td>Solves gradient explosion and filter divergence during joint recursive training</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Full-duplex speech-LLM barge-in note</strong>: In speakerphone mode, full-duplex models such as <a href="https://arxiv.org/abs/2410.00037">Moshi</a> and <a href="https://arxiv.org/abs/2411.00774">Freeze-Omni</a> can enter self-interruption loops from faint residual echo. Production stacks pair client WebRTC AEC3 or small-footprint mobile full-duplex AEC (<a href="https://arxiv.org/abs/2508.07561"><code>arXiv:2508.07561</code></a>) with acoustic VAD and semantic turn-taking. Because DNSMOS misrates clean leaked echo as good speech, regression suites should track both AECMOS and downstream ASR WER.</p>
+<p><a id="sec-wasn-frontiers" name="sec-wasn-frontiers"></a></p>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="14-distributed-wireless-acoustic-sensor-networks-wasn-and-ad-hoc-multi-device-frontiers-20212026" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-4">1.4 Distributed Wireless Acoustic Sensor Networks (WASN) and Ad-Hoc Multi-Device Frontiers (2021–2026)</h3>
+<p>Recent WASN research advances along three tracks: topology-independent or non-iterative distributed filtering, blind online sampling-rate-offset (SRO) synchronization (e.g., <code>DWACD</code> <a href="https://arxiv.org/abs/2110.12820"><code>arXiv:2110.12820</code></a> and the real asynchronous <code>LibriWASN</code> corpus <a href="https://arxiv.org/abs/2308.10682"><code>arXiv:2308.10682</code></a> spanning $-40$ to $+416\ \mathrm{ppm}$ hardware SRO), and geometry-agnostic or rate-constrained neural collaboration.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Method / Work / Reference &amp; Venue Status)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Method / Work</th>
+<th scope="col">Reference &amp; Venue Status</th>
+<th scope="col">Core Mechanism &amp; Compute/Bandwidth Profile</th>
+<th scope="col">Key Assumptions &amp; Boundaries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>TI-dMWF</code></strong></td>
+<td>2026 preprint (<a href="https://arxiv.org/abs/2607.05561"><code>arXiv:2607.05561</code></a>, <em>preprint</em>)</td>
+<td><strong>Non-iterative two-pass tree solver</strong> for distributed multichannel Wiener filtering, avoiding multi-round iterative convergence</td>
+<td>Relies strictly on Remark 1's bipartite source split: every source must be globally observed by all nodes or strictly local to one node; partial-subset sources fall outside the optimality proof</td>
+</tr>
+<tr>
+<td><strong><code>TI-DANSE+</code></strong></td>
+<td>Didier, van Waterschoot, Doclo &amp; Moonen (<a href="https://arxiv.org/abs/2506.02797"><code>arXiv:2506.02797</code></a>, <em>IEEE TSIPN</em> vol. 12, 2026, DOI <a href="https://doi.org/10.1109/TSIPN.2026.3674663"><code>10.1109/TSIPN.2026.3674663</code></a>)</td>
+<td>Retains per-neighbor subtree partial sums at the updating node (local dimension $M_u+\lvert\mathcal N_u\rvert Q$) without increasing the $2(U-1)Q$ tree-edge traffic, accelerating convergence with broadcast-version coordinate handling; paired with <code>TI-GEVD-DANSE</code> (<a href="https://arxiv.org/abs/2407.14172"><code>2407.14172</code></a>) and <code>SRO-DANSE</code> (<a href="https://arxiv.org/abs/2211.02489"><code>2211.02489</code></a>)</td>
+<td>Requires tree routing and broadcast version tracking; isolate old and new covariance bases after root switches or link drops</td>
+</tr>
+<tr>
+<td><strong><code>F-DASF</code></strong></td>
+<td>Musluoglu &amp; Bertrand (<a href="https://arxiv.org/abs/2309.06278"><code>arXiv:2309.06278</code></a>, <em>IEEE TSIPN</em> vol. 11, 2025, DOI <a href="https://doi.org/10.1109/TSIPN.2025.3546462"><code>10.1109/TSIPN.2025.3546462</code></a>)</td>
+<td>Extends unified tree-fusion <code>DASF</code> (<a href="https://arxiv.org/abs/2208.08867"><code>2208.08867</code></a> / <a href="https://arxiv.org/abs/2208.09088"><code>2208.09088</code></a>, <em>IEEE TSP</em> 2023) by interleaving Dinkelbach updates with node turns, reducing Max-SNR / GEVD objectives to convex quadratic subproblems</td>
+<td>Requires local compressed dimension above active constraint count plus regularity conditions</td>
+</tr>
+<tr>
+<td><strong><code>FlexIO</code></strong></td>
+<td>Masuyama, Saijo, Delcroix et al. (<a href="https://arxiv.org/abs/2510.21485"><code>arXiv:2510.21485</code></a>, MERL, ICASSP 2026)</td>
+<td>Array-agnostic cross-channel communication plus prompt routing supporting both variable input mics ($1$–$5+$) and variable output talkers ($1$–$3+$); alongside <code>UniArray</code> (<a href="https://arxiv.org/abs/2503.05110"><code>2503.05110</code></a>) and <code>OnlineSpatialNet</code> (<a href="https://arxiv.org/abs/2403.07675"><code>2403.07675</code></a>)</td>
+<td>Centralized cross-device inference remains sensitive to asynchronous frame jitter without prior SRO/STO alignment</td>
+</tr>
+<tr>
+<td><strong><code>MN-TANGO</code></strong></td>
+<td>Benslimane &amp; Serizel et al. (<a href="https://arxiv.org/abs/2607.08645"><code>arXiv:2607.08645</code></a>, 2026; streaming <code>RT-Tango</code> <a href="https://arxiv.org/abs/2607.01834"><code>2607.01834</code></a>)</td>
+<td>Quantized distributed binaural enhancement showing downstream spatial filtering absorbs neural masker quantization error; INT8 + ERB achieves <strong>4.65 MMAC/s</strong> and <strong>0.177 MB</strong></td>
+<td>Built for low-power hearing aids and BLE links; nodes still need aligned covariance frames</td>
+</tr>
+<tr>
+<td><strong><code>Compressed BSS</code></strong></td>
+<td>A. Weiss (<a href="https://arxiv.org/abs/2611.23024"><code>arXiv:2611.23024</code></a>, <em>IEEE TSP</em> 2026)</td>
+<td>Distributed blind source separation from lossy compressed mixtures, deriving identifiability, Gaussian rate-distortion CRLBs on ISR, and dithered-quantization debiasing</td>
+<td>Requires explicit quantization noise modeling; generic perceptual speech codecs distort linear phase</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Distributed architecture boundary</strong>: Use linear compression (<code>TI-DANSE+</code>, <code>F-DASF</code>, <code>TI-dMWF</code>) fronted by closed-loop <code>DWACD</code> when waveform-coherent enhancement is required; use quantized neural-mask + spatial-filter hybrids (<code>MN-TANGO</code>) under tight wearable power budgets; and use device selection plus diarization-guided separation (<code>CHiME-8 DASR</code> <a href="https://arxiv.org/abs/2407.16447"><code>arXiv:2407.16447</code></a> and <code>MOVER</code> <a href="https://arxiv.org/abs/2508.05055"><code>arXiv:2508.05055</code></a>) for cross-room meeting transcription.</p>
 <hr />
-<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="2-reference-hardware-part-numbers-buses-and-usd-bom-budgets" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-45913e26a3">2. Reference Hardware Part Numbers, Buses, and USD BOM Budgets</h2>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="2-reference-hardware-part-numbers-buses-and-usd-bom-budgets" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-45913e26a3">2. Reference Hardware Part Numbers, Buses, and USD BOM Budgets</h2>
 <blockquote>
 <p><strong>Timeliness Disclaimer (Verified 2026-12-27)</strong>: Part numbers and USD BOM ranges below illustrate structural cost ratios at ~100k consumer volume, not live distributor quotes. Re-verify pricing and datasheet revisions before mass-production freeze.</p>
 </blockquote>
-<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="21-reference-electroacoustic-parts-buses-and-dsp-runtimes" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 Reference Electroacoustic Parts, Buses, and DSP Runtimes</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Category / Reference Parts / Platforms)" aria-description="Scrollable horizontally"><table>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="21-reference-electroacoustic-parts-buses-and-dsp-runtimes" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 Reference Electroacoustic Parts, Buses, and DSP Runtimes</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Category / Reference Parts / Platforms)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Category</th>
@@ -547,8 +740,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="22-seven-product-envelopes-and-reference-usd-bom-breakdown" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 Seven Product Envelopes and Reference USD BOM Breakdown</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Product Form Factor / Array &amp; Bus)" aria-description="Scrollable horizontally"><table>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="22-seven-product-envelopes-and-reference-usd-bom-breakdown" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 Seven Product Envelopes and Reference USD BOM Breakdown</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Product Form Factor / Array &amp; Bus)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Product Form Factor</th>
@@ -611,7 +804,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <p><strong>Reference Audio Front-End USD BOM Breakdown</strong> (100k-unit volume estimate; excludes EOL fixtures, certification fees, and NRE):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Front-End BOM Line Item / 6-Mic Smart Speaker)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Front-End BOM Line Item / 6-Mic Smart Speaker)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Front-End BOM Line Item</th>
@@ -666,11 +859,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <hr />
-<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="3-itu-t-and-industry-acoustic-standards-tracker-2026-editions" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ada29556af">3. ITU-T and Industry Acoustic Standards Tracker (2026 Editions)</h2>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="3-itu-t-and-industry-acoustic-standards-tracker-2026-editions" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ada29556af">3. ITU-T and Industry Acoustic Standards Tracker (2026 Editions)</h2>
 <blockquote>
 <p><strong>Verification Date: 2026-12-27</strong>. Always confirm the latest in-force clause numbers and measurement conditions on ITU-T and ETSI portals before formal compliance sign-off.</p>
 </blockquote>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Standard / Tracked Edition / Status)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Standard / Tracked Edition / Status)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Standard</th>
@@ -731,9 +924,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <hr />
-<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="4-open-source-toolchain-and-upstream-129-repo-governance" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-54743f46de">4. Open-Source Toolchain and Upstream 129-Repo Governance</h2>
-<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="41-core-open-source-audio-and-array-libraries" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 Core Open-Source Audio and Array Libraries</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Library / Code License)" aria-description="Scrollable horizontally"><table>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="4-open-source-toolchain-and-upstream-129-repo-governance" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-54743f46de">4. Open-Source Toolchain and Upstream 129-Repo Governance</h2>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="41-core-open-source-audio-and-array-libraries" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 Core Open-Source Audio and Array Libraries</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Library / Code License)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Library</th>
@@ -793,7 +986,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="42-quarterly-maintenance-policy-for-129-upstream-git-repos-and-2-archives" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 Quarterly Maintenance Policy for 129 Upstream Git Repos and 2 Archives</h3>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="42-quarterly-maintenance-policy-for-129-upstream-git-repos-and-2-archives" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 Quarterly Maintenance Policy for 129 Upstream Git Repos and 2 Archives</h3>
 <p>External code references are tracked under read-only lockfiles covering <strong>129 upstream Git repositories</strong> (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a>, baseline verified <code>2026-11-17</code>, with 32 sparse-checkout exclusion rules omitting LFS/weights/large audio) and <strong>2 non-Git archive sources</strong> (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/ARCHIVE_SOURCES.lock.json"><code>codes/chapters/ch00/ARCHIVE_SOURCES.lock.json</code></a>).</p>
 <p><strong>Quarterly Rolling Update Policy</strong>:</p>
 <ol>
@@ -802,9 +995,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>Three-Track License Separation</strong>: Audit source code, pretrained weights, and benchmark datasets independently on every upgrade, then refresh the top-level <code>Verification Date</code> header.</li>
 </ol><div class="pn"><span><a href="index.html" title="Living Ecosystem Yearbook Index">← Previous</a></span><span><a href="index.html" title="Living Ecosystem Yearbook Index">Section Index →</a></span></div>
 <footer class="foot"><a href="../index.html">Home</a> · <a href="../index.html#course-labs">7 Interactive Labs</a> · <a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-abc834dc8e">1. 2024–2027 Research Frontiers and Challenge Schedules</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 International Challenge Calendar (CHiME-8 / 9 / 10 and DCASE 2023–2026)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 Nine Active Research Frontiers (2024–2027)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-45913e26a3">2. Reference Hardware Part Numbers, Buses, and USD BOM Budgets</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 Reference Electroacoustic Parts, Buses, and DSP Runtimes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 Seven Product Envelopes and Reference USD BOM Breakdown</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-ada29556af">3. ITU-T and Industry Acoustic Standards Tracker (2026 Editions)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-54743f46de">4. Open-Source Toolchain and Upstream 129-Repo Governance</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 Core Open-Source Audio and Array Libraries</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 Quarterly Maintenance Policy for 129 Upstream Git Repos and 2 Archives</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-abc834dc8e">1. 2024–2027 Research Frontiers and Challenge Schedules</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 International Challenge Calendar (CHiME-8 / 9 / 10 and DCASE 2023–2026)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 Nine Active Research Frontiers (2024–2027)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 Acoustic Echo Cancellation (AEC) and Full-Duplex Barge-in Frontiers (2021–2026)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-4">1.4 Distributed Wireless Acoustic Sensor Networks (WASN) and Ad-Hoc Multi-Device Frontiers (2021–2026)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-45913e26a3">2. Reference Hardware Part Numbers, Buses, and USD BOM Budgets</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 Reference Electroacoustic Parts, Buses, and DSP Runtimes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 Seven Product Envelopes and Reference USD BOM Breakdown</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-ada29556af">3. ITU-T and Industry Acoustic Standards Tracker (2026 Editions)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-54743f46de">4. Open-Source Toolchain and Upstream 129-Repo Governance</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 Core Open-Source Audio and Array Libraries</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 Quarterly Maintenance Policy for 129 Upstream Git Repos and 2 Archives</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-u-45913e26a3","sec-u-5a938a9eac"],["sec-u-54743f46de","sec-u-6ac33fa0f8"],["sec-u-abc834dc8e","sec-u-c3b0da67ba"],["sec-u-ada29556af","sec-u-b4f6102504"],["sec-u-d5f3c577a2","sec-u-d33574a007"]]);
+  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-1-4","sec-1-4"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-u-45913e26a3","sec-u-5a938a9eac"],["sec-u-54743f46de","sec-u-6ac33fa0f8"],["sec-u-abc834dc8e","sec-u-c3b0da67ba"],["sec-u-ada29556af","sec-u-b4f6102504"],["sec-u-d5f3c577a2","sec-u-d33574a007"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en" data-lang="en" data-page-id="micro_toys/index" data-asset-prefix="../assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Microphone Array Micro-Toys: microtoys/ provides 12 standalone, pure-NumPy teaching micro-toys accompanying Microphone Array Signal Processing: From First…">
+<meta name="description" content="Microphone Array Micro-Toys: microtoys/ provides 18 standalone, pure-NumPy teaching micro-toys (toy01-toy18) plus a shared zero-dependency real-WAV loader…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Microphone Array Micro-Toys · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -328,7 +328,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap cur" aria-current="page">Microphone Array Micro-Toys</div>
 <ul>
 <li><a href="index.html#sec-u-e0a53566a1">3-Step Workflow</a></li>
-<li><a href="index.html#sec-u-0485e0971f">Complete Catalog of 12 Micro-Toys</a></li>
+<li><a href="index.html#sec-u-93ae0882f4">Complete Catalog of 18 Micro-Toys</a></li>
+<li><a href="index.html#sec-u-5653fe84b3">Re-Running Micro-Toys on Real Physical Recordings (--mode real / --real-wav)</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-f38f782f85">Search Priority in realaudio.py</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-4b94d4d680">One-Line Real-Audio Commands</a></li>
 <li><a href="index.html#sec-u-fe37b0f4c3">Shared CLI Options</a></li>
 <li><a href="index.html#sec-u-34cb5c0b56">Automated Test Suite</a></li>
 </ul>
@@ -361,35 +364,38 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
 <li><a href="index.html#sec-u-e0a53566a1">3-Step Workflow</a></li>
-<li><a href="index.html#sec-u-0485e0971f">Complete Catalog of 12 Micro-Toys</a></li>
+<li><a href="index.html#sec-u-93ae0882f4">Complete Catalog of 18 Micro-Toys</a></li>
+<li><a href="index.html#sec-u-5653fe84b3">Re-Running Micro-Toys on Real Physical Recordings (--mode real / --real-wav)</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-f38f782f85">Search Priority in realaudio.py</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-4b94d4d680">One-Line Real-Audio Commands</a></li>
 <li><a href="index.html#sec-u-fe37b0f4c3">Shared CLI Options</a></li>
 <li><a href="index.html#sec-u-34cb5c0b56">Automated Test Suite</a></li>
 </ul></nav></details>
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="microphone-array-micro-toys" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-5273becc16">Microphone Array Micro-Toys</h1>
-<p><code>micro_toys/</code> provides <strong>12 standalone, pure-NumPy teaching micro-toys</strong> accompanying <em>Microphone Array Signal Processing: From First Principles to Industrial Practice</em>. Every script depends only on the Python standard library and <code>numpy</code>, stays within 90-160 lines, keeps its core algorithm to 5-15 readable lines, and runs in under one second.</p>
-<p>Use this directory to see acoustic physics and classic implementation pitfalls directly in the terminal before diving into full derivations or the comprehensive chapter verification code under <code>codes/chapters/</code>.</p>
+<p><code>micro_toys/</code> provides <strong>18 standalone, pure-NumPy teaching micro-toys</strong> (<code>toy01</code>-<code>toy18</code>) plus a shared zero-dependency real-WAV loader (<a href="../../micro_toys/_real_audio.py"><code>_real_audio.py</code></a>) accompanying <em>Microphone Array Signal Processing: From First Principles to Industrial Practice</em>. Every script depends only on the Python standard library (including <code>wave</code>) and <code>numpy</code>, stays within 139-179 lines, keeps its core algorithm to 4-38 readable lines, and runs in under 1.5 seconds.</p>
+<p>Use this directory to observe acoustic physics, quantitative contrasts, and classic implementation pitfalls directly in the terminal before working through full derivations or the comprehensive chapter verification code under <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md"><code>codes/chapters/</code></a>.</p>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="3-step-workflow" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-e0a53566a1">3-Step Workflow</h2>
-<p>Every script shares the same CLI contract:</p>
+<p>Every script follows the same CLI workflow:</p>
 <ol>
-<li><strong>Run the baseline</strong>: Execute <code>--mode baseline</code> (default) to observe the expected physical behavior and hand-checkable metrics.
+<li><strong>Run the baseline</strong>: Execute <code>--mode baseline</code> (default) to observe the sound physical configuration and hand-checkable metrics.
    <code>bash
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --mode baseline --en</code></li>
-<li><strong>Break it on purpose</strong>: Inject a specific physics or coding fault via <code>--break &lt;fault&gt;</code> (flipped delay sign, dropped conjugation, un-smoothed coherent MUSIC, 3 deg MPDR mismatch, etc.) and inspect how the metrics collapse.
+<li><strong>Break it on purpose</strong>: Inject a specific physics or coding fault via <code>--break &lt;fault&gt;</code> (flipped delay sign, dropped conjugation, keeping the CSM diagonal, uncompensated SRO drift, naive SI-SDR on silent targets, etc.) and inspect how the metrics collapse.
    <code>bash
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --break mpdr_3deg --en</code></li>
-<li><strong>Fill in and verify</strong>: Run <code>--student</code> to locate the 5-15 core lines to rewrite yourself, clear that function body, implement your own version, and run <code>--verify</code> (exit code <code>0</code> on pass, non-zero on failure).
+<li><strong>Fill in and verify</strong>: Run <code>--student</code> to locate the target function name and line range, clear its body, write your own implementation, and run <code>--verify</code> (exit code <code>0</code> on pass, non-zero on failure; <code>toy13</code>-<code>toy18</code> also accept <code>--math-check</code> as an alias).
    <code>bash
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --student --en
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --verify --en</code></li>
 </ol>
-<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="complete-catalog-of-12-micro-toys" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-0485e0971f">Complete Catalog of 12 Micro-Toys</h2>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="complete-catalog-of-18-micro-toys" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-93ae0882f4">Complete Catalog of 18 Micro-Toys</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (# / Script)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">#</th>
 <th scope="col">Script</th>
 <th scope="col">Chapter(s)</th>
-<th scope="col">Core Topic</th>
+<th scope="col">Core Physics Topic &amp; Measured Contrast</th>
 <th scope="col">Recommended <code>--break</code> Commands</th>
 </tr>
 </thead>
@@ -398,126 +404,216 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td style="text-align: right;">01</td>
 <td><a href="../../micro_toys/toy01_two_mic_align.py"><code>toy01_two_mic_align.py</code></a></td>
 <td>Quickstart / Ch.01</td>
-<td>Two-mic delay-and-sum alignment and <code>+3.01 dB</code> independent noise halving</td>
+<td>Two-mic delay-and-sum alignment and <code>+3.01 dB</code> independent noise halving; flipped sign cancels the target, correlated noise removes the gain</td>
 <td><code>--break wrong_sign</code>, <code>--break correlated_noise</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">02</td>
 <td><a href="../../micro_toys/toy02_steering_conjugate.py"><code>toy02_steering_conjugate.py</code></a></td>
 <td>Ch.02</td>
-<td>Steering vector conjugation <code>w^H a = 1</code> vs <code>w^T a = 0</code> self-cancel and broadband linear phase</td>
+<td>Steering vector conjugation <code>w^H a = 1.0000</code> vs dropped conjugate <code>w^T a = 0.0000</code> self-cancel and broadband linear phase</td>
 <td><code>--break drop_conj</code>, <code>--break phase_warp</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">03</td>
 <td><a href="../../micro_toys/toy03_spatial_aliasing.py"><code>toy03_spatial_aliasing.py</code></a></td>
 <td>Ch.03</td>
-<td>4-mic ULA spatial aliasing grating lobes and 3-frequency broadband debunking</td>
+<td>4-mic ULA spatial aliasing <code>0.00 dB</code> grating lobes and 3-frequency broadband debunking</td>
 <td><code>--break wide_spacing</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">04</td>
 <td><a href="../../micro_toys/toy04_gcc_phat_vs_cc.py"><code>toy04_gcc_phat_vs_cc.py</code></a></td>
 <td>Ch.04</td>
-<td>GCC-PHAT sharp needle vs plain CC wide loaf and noisy deadband amplification</td>
+<td>GCC-PHAT sharp needle (zero error, FWHM <code>&lt;= 2</code>) vs plain CC wide loaf and noisy deadband amplification</td>
 <td><code>--break no_phat</code>, <code>--break noisy_deadband</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">05</td>
 <td><a href="../../micro_toys/toy05_music_spatial_smooth.py"><code>toy05_music_spatial_smooth.py</code></a></td>
 <td>Ch.04</td>
-<td>4-mic coherent MUSIC rank collapse, <code>eigh</code> ascending slice bug, and 2-line forward smoothing</td>
+<td>4-mic coherent source (<code>-20 deg</code> / <code>+25 deg</code>) MUSIC rank collapse, <code>eigh</code> ascending slice bug, and 2-line forward smoothing</td>
 <td><code>--break coherent_sources</code>, <code>--break wrong_order</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">06</td>
 <td><a href="../../micro_toys/toy06_mvdr_self_cancel.py"><code>toy06_mvdr_self_cancel.py</code></a></td>
 <td>Ch.05</td>
-<td>Noise-only MVDR vs 30 dB MPDR 3-deg self-cancellation (<code>-23.25 dB</code>) and diagonal loading</td>
+<td>Noise-only MVDR (<code>-0.03 dB</code>) vs 30 dB MPDR 3-deg self-cancellation (<code>-23.25 dB</code>) and zero-loading WNG collapse (<code>-22.22 dB</code>)</td>
 <td><code>--break mpdr_3deg</code>, <code>--break zero_loading</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">07</td>
 <td><a href="../../micro_toys/toy07_aec_pbfdaf_doubletalk.py"><code>toy07_aec_pbfdaf_doubletalk.py</code></a></td>
 <td>Ch.06</td>
-<td>AEC phase mismatch, 4-point FFT overlap-save, and NLMS double-talk divergence</td>
+<td>90-deg raw subtraction (<code>+3.01 dB</code>), 4-point FFT overlap-save (<code>[7.0, 10.0]</code> vs wrong first half <code>[9.0, 4.0]</code>), and NLMS double-talk kick (<code>0.5 -&gt; 5.5</code>)</td>
 <td><code>--break keep_first_half</code>, <code>--break no_dtd</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">08</td>
 <td><a href="../../micro_toys/toy08_wpe_irls_guard.py"><code>toy08_wpe_irls_guard.py</code></a></td>
 <td>Ch.07</td>
-<td>WPE IRLS variance weighting (<code>5.25 -&gt; 0.50</code>) and prediction guard delay Delta</td>
+<td>WPE IRLS variance weighting (<code>5.25 -&gt; 0.50</code>) and speech over-cancellation when guard delay Delta is too small</td>
 <td><code>--break delta1</code>, <code>--break no_weighting</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">09</td>
 <td><a href="../../micro_toys/toy09_ica_kurtosis_perm.py"><code>toy09_ica_kurtosis_perm.py</code></a></td>
 <td>Ch.08</td>
-<td>ICA max-kurtosis rotation (<code>36.9 deg</code>) and cross-band permutation alignment</td>
+<td>ICA max-kurtosis rotation (<code>36.9 deg</code>), Gaussian unidentifiability, and cross-band permutation alignment</td>
 <td><code>--break perm_swap</code>, <code>--break gaussian_source</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">10</td>
 <td><a href="../../micro_toys/toy10_kf_pf_circular.py"><code>toy10_kf_pf_circular.py</code></a></td>
 <td>Ch.09</td>
-<td>Kalman trust seesaw, systematic particle resampling, and circular mean at +-179 deg</td>
+<td>Kalman trust seesaw, systematic particle resampling, and circular mean at +-179 deg preventing 180-deg flip</td>
 <td><code>--break linear_mean_179</code>, <code>--break no_resample</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">11</td>
 <td><a href="../../micro_toys/toy11_realtime_three_killers.py"><code>toy11_realtime_three_killers.py</code></a></td>
 <td>Ch.10 / 06 / 13</td>
-<td>Real-time three killers: WOLA delay, 100 ppm SRO drift, and BF-before-AEC jump</td>
+<td>Real-time three killers: WOLA latency, 100 ppm SRO high-frequency nulling, and BF-before-AEC path jump</td>
 <td><code>--break sro_100ppm</code>, <code>--break bf_before_aec</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">12</td>
 <td><a href="../../micro_toys/toy12_spatial_tse_bubble.py"><code>toy12_spatial_tse_bubble.py</code></a></td>
 <td>Ch.13 / 14 / 15</td>
-<td>Near-field acoustic bubble vs far-field failure and 3D speaker cosine gating</td>
+<td>Near-field spherical-wave acoustic bubble vs far-field failure and 3D speaker cosine gating</td>
 <td><code>--break farfield_model</code>, <code>--break wrong_embedding</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><a href="../../micro_toys/toy13_acoustic_imaging_clean_sc.py"><code>toy13_acoustic_imaging_clean_sc.py</code></a></td>
+<td>Ch.12</td>
+<td>64-mic Vogel golden-angle spiral, CSM diagonal removal (DR), and CLEAN-SC: baseline PSF PSLR <code>+21.32 dB</code>, weak-source contrast <code>+108.21 dB</code>, CLEAN-SC dynamic range <code>+90.07 dB</code>; keeping the diagonal drops contrast to <code>+2.58 dB</code>, 4-spoke periodic grid drops PSLR to <code>+4.44 dB</code></td>
+<td><code>--break no_dr</code>, <code>--break wrong_golden_angle</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><a href="../../micro_toys/toy14_distributed_danse_sro.py"><code>toy14_distributed_danse_sro.py</code></a></td>
+<td>Ch.13</td>
+<td>3-node (2 mics/node) <code>Q=1</code> distributed DANSE and online DWACD <code>+100 ppm</code> SRO tracking: baseline estimates <code>+100.11 ppm</code>, coherence <code>1.0000</code>, SINR <code>+18.19 dB</code> (<code>0.00 dB</code> gap vs centralized MWF); uncompensated SRO drops SINR to <code>+4.43 dB</code>, missing cross-conjugate collapses it to <code>-3.92 dB</code></td>
+<td><code>--break sro_uncompensated</code>, <code>--break wrong_cross_conj</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><a href="../../micro_toys/toy15_diff_mvdr_wng.py"><code>toy15_diff_mvdr_wng.py</code></a></td>
+<td>Ch.05</td>
+<td>8-mic compact ULA (<code>d=2 cm</code>, <code>f=400 Hz</code>) <code>O(M)</code> eigendomain bisection WNG-constrained MVDR: baseline <code>delta*=1.74381</code> pins <code>WNG=+0.00 dB</code> and SINR <code>+22.01 dB</code>; uncapped WNG plunges to <code>-49.12 dB</code> (SINR <code>-4.15 dB</code>), 3-deg MPDR mismatch drops target gain to <code>-16.13 dB</code></td>
+<td><code>--break no_wng_cap</code>, <code>--break mpdr_mismatch</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td><a href="../../micro_toys/toy16_upit_graph_pit.py"><code>toy16_upit_graph_pit.py</code></a></td>
+<td>Ch.08 / 15</td>
+<td>3-speaker <code>3!</code> uPIT permutation matching and dual-mode silence-aware loss: baseline matches <code>(2, 0, 1)</code> at <code>+21.88 dB</code> SI-SDR with target-absent grad norm <code>8.68</code> (<code>-120.00 dB</code> leak); fixed order drops to <code>-56.16 dB</code>, naive SI-SDR on silence spikes grad norm to <code>8599.89</code> (<code>-16.70 dB</code> leak)</td>
+<td><code>--break naive_sisdr_silent</code>, <code>--break fixed_order</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td><a href="../../micro_toys/toy17_causal_streaming_cache.py"><code>toy17_causal_streaming_cache.py</code></a></td>
+<td>Ch.10</td>
+<td>Strictly causal dilated Conv1D + GRU explicit shift cache: baseline stream-vs-batch max error <code>0.000e+00</code> (<code>&lt; 1e-12</code>), zero future leak; chunk cache reset pushes error to <code>0.489</code> (boundary jump ratio <code>2.263</code>), symmetric padding leaks <code>0.5076</code> from future frames</td>
+<td><code>--break reset_cache</code>, <code>--break noncausal_pad</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td><a href="../../micro_toys/toy18_flow_matching_ode.py"><code>toy18_flow_matching_ode.py</code></a></td>
+<td>Ch.07 / 08</td>
+<td>Straight-line OT-CFM (Rectified Flow) and Euler ODE sampling: baseline <code>1-NFE</code> MSE <code>0.0002</code> (<code>5/20-NFE</code> <code>&lt; 0.0001</code>); negated ODE sign blows <code>20-NFE</code> MSE up to <code>89.02</code>, curved path pushes <code>1-NFE</code> MSE to <code>156.69</code> (<code>20-NFE</code> <code>0.0896</code>)</td>
+<td><code>--break reverse_sign</code>, <code>--break high_curvature_1step</code></td>
 </tr>
 </tbody>
 </table></div>
-<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="shared-cli-options" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-fe37b0f4c3">Shared CLI Options</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Flag / Behavior)" aria-description="Scrollable horizontally"><table>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="re-running-micro-toys-on-real-physical-recordings---mode-real----real-wav" class="anchor-alias" aria-hidden="true"></span><span id="re-running-micro-toys-on-real-physical-recordings---mode-real---real-wav" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5653fe84b3">Re-Running Micro-Toys on Real Physical Recordings (<code>--mode real</code> / <code>--real-wav</code>)</h2>
+<p>All 18 scripts accept real physical PCM WAV recordings instead of synthetic waveforms, with two clear CLI patterns:</p>
+<ul id="audio-locata" data-audio-group="locata">
+<li><strong><code>toy01</code>-<code>toy12</code></strong>: Support both <code>--mode real</code> (auto-selecting a built-in real recording from the repository) and <code>--real-wav &lt;path&gt;</code> (loading a specific PCM WAV clip and automatically enabling real-audio mode), combinable with <code>--break &lt;fault&gt;</code>. All 12 scripts search <a href="../../micro_toys/real_samples/NOTICE.txt"><code>micro_toys/real_samples/</code></a> first; if unavailable, <code>toy01</code>-<code>toy06</code> fall back to <a href="../../assets/readme/cases/locata/before.wav"><code>assets/readme/cases/locata/before.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="assets/readme/cases/locata/before.wav" src="../../assets/readme/cases/locata/before.wav">Use the WAV link above to download.</audio> and DEMAND recordings, while <code>toy07</code>-<code>toy12</code> fall back to scenario-matched clips under <a href="../../assets/real_audio_clinic/NOTICE.txt"><code>assets/real_audio_clinic/audio/</code></a> (such as <code>g06_dry_ref.wav</code>, <code>g06_reverb_1mic.wav</code>, <code>g07_sep_male_a.wav</code>, <code>g08_single_mic_moving.wav</code>, and <code>g09_clean_ref.wav</code>).</li>
+<li><strong><code>toy13</code>-<code>toy18</code></strong>: Use the shared zero-dependency read-only loader <a href="../../micro_toys/_real_audio.py"><code>_real_audio.py</code></a> (stdlib <code>wave</code> + <code>numpy</code>, supporting 8/16/24/32-bit mono and multichannel PCM WAVs, returning <code>(sample_rate, float64_audio, provenance)</code> and printing a provenance line). Running <code>--mode baseline</code> automatically detects clips in <a href="../../micro_toys/real_samples/NOTICE.txt"><code>micro_toys/real_samples/</code></a> via <code>maybe_load_real_wav()</code>, or pass <code>--real-wav &lt;path_or_name&gt;</code> to target a specific recording.</li>
+</ul>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="search-priority-in-realaudiopy" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f38f782f85">Search Priority in <code>_real_audio.py</code></h3>
+<p>When <code>resolve_real_wav(name)</code> or <code>--real-wav &lt;name&gt;</code> runs, <a href="../../micro_toys/_real_audio.py"><code>_real_audio.py</code></a> resolves clips in the following strict order (supporting full paths, repository-relative paths, subpaths, and filename-stem prefixes):</p>
+<ol id="audio-locata-2" data-audio-group="locata">
+<li><strong>Direct path</strong>: Checks the literal path, repository-root relative path, and <code>assets/readme/cases/&lt;name&gt;</code> (for example <code>locata/before.wav</code>).</li>
+<li><strong><code>micro_toys/real_samples/</code> (highest-priority built-in real sample pack)</strong>: Ships <strong>8 real 16 kHz PCM16 physical WAV clips</strong> (~1.80 MiB total, searched first by all 18 toys), covering LOCATA Task 1 (<code>locata_t1_4ch.wav</code>, 4-ch), DEMAND OMEETING (<code>demand_omeeting_4ch.wav</code>, 4-ch), Microsoft AEC-Challenge real double-talk (<code>aec_dt_lpb.wav</code> / <code>aec_dt_mic.wav</code>), StoRM reverberant input (<code>wpe_reverb_real.wav</code>), LibriWASN 3 asynchronous smartphones with raw SRO preserved (<code>libriwasn_3phones_3ch.wav</code>, 3-ch), EPFL Pyramic 8-ch imaging subset (<code>ch12_pyramic_8ch.wav</code>), and Inria DREGON quadcopter ego-noise (<code>dregon_egonoise_4ch.wav</code>, 4-ch). Full checksums and licenses live in <a href="../../micro_toys/real_samples/MANIFEST.json"><code>real_samples/MANIFEST.json</code></a> and <a href="../../micro_toys/real_samples/NOTICE.txt"><code>real_samples/NOTICE.txt</code></a>.</li>
+<li><strong><code>assets/real_audio_clinic/audio/</code> (Real Audio Listening Clinic)</strong>: Real processed and reference WAV clips; full source provenance and licenses are listed in <a href="../../assets/real_audio_clinic/NOTICE.txt"><code>assets/real_audio_clinic/NOTICE.txt</code></a>.</li>
+<li><strong><code>assets/readme/cases/locata/</code> (LOCATA array recordings)</strong>: Includes <a href="../../assets/readme/cases/locata/before.wav"><code>before.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="before.wav" src="../../assets/readme/cases/locata/before.wav">Use the WAV link above to download.</audio> (48 kHz real array capture); attribution and license details live in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt"><code>assets/readme/cases/locata/NOTICE.txt</code></a>.</li>
+<li><strong><code>codes/chapters/ch02/real_audio/</code> (DEMAND ambient noise)</strong>: Includes mono <a href="../../site/real_audio/demand_nriver_ch01_10s.wav"><code>demand_nriver_ch01_10s.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_demand" aria-label="demand_nriver_ch01_10s.wav" src="../../site/real_audio/demand_nriver_ch01_10s.wav">Use the WAV link above to download.</audio> and 16-channel <a href="../../site/real_audio/demand_nriver_16ch_10s.wav"><code>demand_nriver_16ch_10s.wav</code></a>, resolvable by prefix short name <code>demand_nriver_ch01.wav</code>; attribution lives in <a href="../../site/real_audio/ATTRIBUTION.txt"><code>codes/chapters/ch02/real_audio/ATTRIBUTION.txt</code></a>.</li>
+</ol>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="one-line-real-audio-commands" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4b94d4d680">One-Line Real-Audio Commands</h3>
+<pre><code class="language-bash"># toy01-toy12: run directly on micro_toys/real_samples/ or built-in recordings (combinable with --break)
+.venv/bin/python micro_toys/toy01_two_mic_align.py --mode real --en
+.venv/bin/python micro_toys/toy07_aec_pbfdaf_doubletalk.py --mode real --break no_dtd --en
+.venv/bin/python micro_toys/toy08_wpe_irls_guard.py --mode real --real-wav micro_toys/real_samples/wpe_reverb_real.wav --en
+
+# toy13-toy18: load real WAV clips via _real_audio.py by short name from real_samples/ or repo assets
+.venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --real-wav ch12_pyramic_8ch.wav --en
+.venv/bin/python micro_toys/toy14_distributed_danse_sro.py --real-wav libriwasn_3phones_3ch.wav --en
+.venv/bin/python micro_toys/toy17_causal_streaming_cache.py --real-wav locata_t1_4ch.wav --en
+</code></pre>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="shared-cli-options" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-fe37b0f4c3">Shared CLI Options</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Flag / Applies To)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Flag</th>
+<th scope="col">Applies To</th>
 <th scope="col">Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>--mode baseline</code></td>
+<td>All 18</td>
 <td>Default mode; runs the sound configuration and prints metrics plus a one-line physical takeaway</td>
 </tr>
 <tr>
+<td><code>--mode real</code></td>
+<td><code>toy01</code>-<code>toy12</code></td>
+<td>Auto-loads a real physical WAV from <code>micro_toys/real_samples/</code> or built-in repository recordings</td>
+</tr>
+<tr>
+<td><code>--real-wav &lt;path&gt;</code></td>
+<td>All 18</td>
+<td>Loads a specified real PCM WAV (<code>toy13</code>-<code>toy18</code> also resolve short names and prefixes via <code>_real_audio.py</code>)</td>
+</tr>
+<tr>
 <td><code>--break &lt;fault&gt;</code></td>
+<td>All 18</td>
 <td>Injects the named physics or coding fault and prints the degraded metrics with diagnosis</td>
 </tr>
 <tr>
 <td><code>--student</code></td>
-<td>Prints fill-in exercise instructions, target function lines, and hints</td>
+<td>All 18</td>
+<td>Prints fill-in exercise instructions, target function names, line ranges, and hints</td>
 </tr>
 <tr>
 <td><code>--verify</code></td>
+<td>All 18</td>
 <td>Runs built-in independent physical assertions (exit code <code>0</code> on pass, non-zero on failure)</td>
 </tr>
 <tr>
+<td><code>--math-check</code></td>
+<td><code>toy13</code>-<code>toy18</code></td>
+<td>Alias for <code>--verify</code> covering math assertions and positive-exponent steering conventions</td>
+</tr>
+<tr>
 <td><code>--en</code></td>
+<td>All 18</td>
 <td>Outputs English-only text with zero CJK or full-width punctuation characters</td>
 </tr>
 </tbody>
 </table></div>
-<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="automated-test-suite" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-34cb5c0b56">Automated Test Suite</h2>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="automated-test-suite" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-34cb5c0b56">Automated Test Suite</h2>
+<p>The following command runs <code>test_micro_toys_part1.py</code>, <code>test_micro_toys_part2.py</code>, and <code>test_micro_toys_v3.py</code> (19 unit tests covering all 18 scripts, baseline-vs-fault physics contrasts, positive-exponent steering conventions, <code>--en</code> purity, and <code>_real_audio.py</code> WAV loading):</p>
 <pre><code class="language-bash">.venv/bin/python -m unittest discover -s tests -p 'test_micro_toys*.py' -v
 </code></pre><div class="pn"><span><a href="../index.html">← Course Home</a></span><span><a href="index.html" title="Microphone Array Micro-Toys">Section Index →</a></span></div>
 <footer class="foot"><a href="../index.html">Home</a> · <a href="../index.html#course-labs">7 Interactive Labs</a> · <a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-e0a53566a1">3-Step Workflow</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-0485e0971f">Complete Catalog of 12 Micro-Toys</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-fe37b0f4c3">Shared CLI Options</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-34cb5c0b56">Automated Test Suite</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-e0a53566a1">3-Step Workflow</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-93ae0882f4">Complete Catalog of 18 Micro-Toys</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-5653fe84b3">Re-Running Micro-Toys on Real Physical Recordings (--mode real / --real-wav)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f38f782f85">Search Priority in realaudio.py</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4b94d4d680">One-Line Real-Audio Commands</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-fe37b0f4c3">Shared CLI Options</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-34cb5c0b56">Automated Test Suite</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["sec-u-0485e0971f","sec-u-85faafb591"],["sec-u-34cb5c0b56","sec-u-179b4972e4"],["sec-u-5273becc16","sec-u-fbd6c4b157"],["sec-u-e0a53566a1","sec-u-2a4c1e639f"],["sec-u-fe37b0f4c3","sec-u-8e2dc2d859"]]);
+  const peerFragments = new Map([["sec-u-34cb5c0b56","sec-u-179b4972e4"],["sec-u-4b94d4d680","sec-u-366bb2d2ad"],["sec-u-5273becc16","sec-u-fbd6c4b157"],["sec-u-5653fe84b3","sec-u-41dc915c1d"],["sec-u-93ae0882f4","sec-u-e5854ed342"],["sec-u-e0a53566a1","sec-u-2a4c1e639f"],["sec-u-f38f782f85","sec-u-7c4bdc9729"],["sec-u-fe37b0f4c3","sec-u-8e2dc2d859"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

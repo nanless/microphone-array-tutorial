@@ -163,6 +163,7 @@ AUDIO_MANIFEST_SPECS: list[tuple[str, str, str, str]] = [
     ("codes/chapters/appendix_b/room_audio", "room_audio", "appendix_b", "room"),
     ("assets/readme/cases/locata", "../assets/readme/cases/locata", "home", "locata"),
     ("assets/real_audio_clinic", "../assets/real_audio_clinic", "clinic", "real_audio_clinic"),
+    ("assets/real_audio_clinic_v3", "../assets/real_audio_clinic_v3", "clinic_v3", "real_audio_clinic_v3"),
 ]
 
 
@@ -948,8 +949,12 @@ def build_audio_index(root: Path) -> dict[str, object]:
                         break
 
             metrics = _extract_compact_metrics(rec, extra_m)
-            # Drop non-metric descriptive fields if present in real_audio_clinic records
-            for drop_k in ("id", "image", "image_sha256", "wav_bytes", "image_bytes", "fs", "title_zh", "title_en", "listen_note_zh", "listen_note_en"):
+            # Drop non-metric descriptive fields if present in real_audio_clinic(_v3) records
+            for drop_k in (
+                "id", "image", "plot_file", "audio_file", "image_sha256",
+                "wav_bytes", "image_bytes", "fs", "title_zh", "title_en",
+                "listen_note_zh", "listen_note_en", "provenance", "source_tier",
+            ):
                 metrics.pop(drop_k, None)
 
             plot_meta = rec.get("plot_meta")
@@ -962,24 +967,38 @@ def build_audio_index(root: Path) -> dict[str, object]:
                     "image": "../assets/readme/cases/locata/levels.svg",
                     "image_en": "../assets/readme/cases/locata/levels-en.svg",
                 }
-            elif site_prefix == "../assets/real_audio_clinic" and isinstance(plot_meta, dict):
-                img_rel = str(rec.get("image") or "").lstrip("/")
-                x0_pct = float(plot_meta.get("plot_x0_pct", 0.0))
-                x1_pct = float(plot_meta.get("plot_x1_pct", 100.0))
-                plot_meta = {
-                    **plot_meta,
-                    "image": f"{site_prefix}/{img_rel}" if img_rel else "",
-                    "plot_box": [round(x0_pct / 100.0, 5), round(x1_pct / 100.0, 5)],
-                    "t_min": 0.0,
-                    "t_max": round(float(duration_s or 0.0), 4),
-                    "per_track": True,
-                }
+            elif site_prefix in ("../assets/real_audio_clinic", "../assets/real_audio_clinic_v3"):
+                img_rel = str(rec.get("image") or rec.get("plot_file") or "").lstrip("/")
+                if isinstance(plot_meta, dict):
+                    x0_pct = float(plot_meta.get("plot_x0_pct", 0.0))
+                    x1_pct = float(plot_meta.get("plot_x1_pct", 100.0))
+                    plot_meta = {
+                        **plot_meta,
+                        "image": f"{site_prefix}/{img_rel}" if img_rel else "",
+                        "plot_box": [round(x0_pct / 100.0, 5), round(x1_pct / 100.0, 5)],
+                        "t_min": 0.0,
+                        "t_max": round(float(duration_s or 0.0), 4),
+                        "per_track": True,
+                    }
+                elif img_rel:
+                    plot_meta = {
+                        "image": f"{site_prefix}/{img_rel}",
+                        "plot_box": [0.0, 1.0],
+                        "t_min": 0.0,
+                        "t_max": round(float(duration_s or 0.0), 4),
+                        "per_track": True,
+                    }
 
             limits_txt = (group_obj.get("limits") if isinstance(group_obj, dict) else None) or top_limits
             origin_txt = origin_override if origin_override is not None else top_origin
             real_flag = bool(
                 is_real
-                or site_prefix in ("../assets/real_audio_clinic", "../assets/readme/cases/locata", "real_audio")
+                or site_prefix in (
+                    "../assets/real_audio_clinic",
+                    "../assets/real_audio_clinic_v3",
+                    "../assets/readme/cases/locata",
+                    "real_audio",
+                )
             )
             ch_list_out = list(chapters) if chapters else ([ch_code] if ch_code else [])
             entry_obj: dict[str, object] = {
@@ -1003,6 +1022,13 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 "origin": str(origin_txt)[:200] if origin_txt else "",
                 "limits": str(limits_txt)[:280] if limits_txt else "",
             }
+            if rec.get("provenance") is not None:
+                entry_obj["provenance"] = rec["provenance"]
+            source_tier = rec.get("source_tier")
+            if not source_tier and isinstance(rec.get("provenance"), dict):
+                source_tier = rec["provenance"].get("source_tier")
+            if isinstance(source_tier, str) and source_tier.strip():
+                entry_obj["source_tier"] = source_tier.strip()
             for tkey in ("title_zh", "title_en"):
                 tval = rec.get(tkey)
                 if isinstance(tval, str) and tval.strip():
@@ -1042,21 +1068,47 @@ def build_audio_index(root: Path) -> dict[str, object]:
             for fname in data["files_sha256"]:
                 if str(fname).endswith(".wav"):
                     register_file(str(fname), {}, group=default_group, ch_code=chapter, wav_disk_path=folder / str(fname), is_real=True)
-        elif isinstance(data.get("clips"), list):
-            # assets/real_audio_clinic/MANIFEST.json (12 groups, 53 real audio clips + 53 WebP plots)
+        elif isinstance(data.get("clips"), list) or (
+            isinstance(data.get("groups"), list)
+            and any(isinstance(g, dict) and isinstance(g.get("clips"), list) for g in data["groups"])
+        ):
+            # assets/real_audio_clinic/MANIFEST.json (v2) & assets/real_audio_clinic_v3/MANIFEST.json (v3)
             groups_by_id: dict[str, dict[str, object]] = {}
             if isinstance(data.get("groups"), list):
                 for gobj in data["groups"]:
-                    if isinstance(gobj, dict) and gobj.get("group"):
-                        groups_by_id[str(gobj["group"])] = gobj
-            sources_map = data.get("sources") if isinstance(data.get("sources"), dict) else {}
-            for clip in data["clips"]:
-                if not isinstance(clip, dict) or not clip.get("file"):
+                    if isinstance(gobj, dict):
+                        gid_key = gobj.get("group") or gobj.get("id")
+                        if gid_key:
+                            groups_by_id[str(gid_key)] = gobj
+            sources_map: dict[str, object] = {}
+            if isinstance(data.get("sources"), dict):
+                sources_map.update(data["sources"])
+            if isinstance(data.get("upstream_registry"), dict):
+                for rk, rv in data["upstream_registry"].items():
+                    sources_map.setdefault(str(rk), rv)
+
+            clip_records: list[tuple[dict[str, object], dict[str, object] | None, str]] = []
+            if isinstance(data.get("clips"), list):
+                for clip in data["clips"]:
+                    if isinstance(clip, dict):
+                        grp = str(clip.get("group") or default_group)
+                        clip_records.append((clip, groups_by_id.get(grp), grp))
+            elif isinstance(data.get("groups"), list):
+                for gobj in data["groups"]:
+                    if not isinstance(gobj, dict) or not isinstance(gobj.get("clips"), list):
+                        continue
+                    grp = str(gobj.get("group") or gobj.get("id") or default_group)
+                    for clip in gobj["clips"]:
+                        if isinstance(clip, dict):
+                            clip_records.append((clip, gobj, grp))
+
+            for clip, gobj, grp in clip_records:
+                fname = str(clip.get("file") or clip.get("audio_file") or "").lstrip("/")
+                if not fname:
                     continue
-                fname = str(clip["file"])
-                grp = str(clip.get("group") or default_group)
-                gobj = groups_by_id.get(grp)
                 ch_list = clip.get("chapters")
+                if not (isinstance(ch_list, list) and ch_list) and isinstance(gobj, dict):
+                    ch_list = gobj.get("chapters")
                 if isinstance(ch_list, list) and ch_list:
                     norm_chapters = [
                         str(c) if str(c).startswith(("ch", "appendix", "home")) else f"ch{c}"
@@ -1066,14 +1118,31 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 else:
                     norm_chapters = [chapter]
                     ch_code = chapter
+
                 origin_parts: list[str] = []
+
+                def _add_origin(val: object) -> None:
+                    if isinstance(val, str):
+                        s = val.strip()
+                        if s and s not in origin_parts:
+                            origin_parts.append(s)
+
                 if isinstance(gobj, dict) and isinstance(gobj.get("source_keys"), list):
                     for sk in gobj["source_keys"]:
                         sinfo = sources_map.get(str(sk))
-                        if isinstance(sinfo, dict) and sinfo.get("dataset"):
-                            ds = str(sinfo["dataset"])
-                            if ds not in origin_parts:
-                                origin_parts.append(ds)
+                        if isinstance(sinfo, dict):
+                            _add_origin(sinfo.get("dataset") or sinfo.get("name") or sinfo.get("title") or str(sk))
+                prov = clip.get("provenance")
+                if isinstance(prov, dict):
+                    if isinstance(prov.get("upstream_sources"), list):
+                        for us in prov["upstream_sources"]:
+                            if isinstance(us, dict):
+                                _add_origin(us.get("dataset") or us.get("source_key") or us.get("name") or us.get("id"))
+                            elif isinstance(us, str):
+                                _add_origin(us)
+                    _add_origin(prov.get("dataset") or prov.get("source"))
+                elif isinstance(prov, str):
+                    _add_origin(prov)
                 origin_str = "; ".join(origin_parts)
                 register_file(
                     fname,
@@ -1527,6 +1596,15 @@ def _normalize_md_audio_href(href: str) -> str | None:
     m3 = re.search(r"assets/real_audio_clinic/([a-z0-9_./-]+\.wav)$", path)
     if m3:
         return f"../assets/real_audio_clinic/{m3.group(1)}"
+    m4 = re.search(r"assets/real_audio_clinic_v3/([A-Za-z0-9_./-]+\.wav)$", path)
+    if m4:
+        return f"../assets/real_audio_clinic_v3/{m4.group(1)}"
+    m5 = re.search(r"assets/readme/lab/real_audio/([A-Za-z0-9_./-]+\.wav)$", path)
+    if m5:
+        return f"../assets/readme/lab/real_audio/{m5.group(1)}"
+    m6 = re.search(r"micro_toys/real_samples/([A-Za-z0-9_./-]+\.wav)$", path)
+    if m6:
+        return f"../micro_toys/real_samples/{m6.group(1)}"
     return None
 
 

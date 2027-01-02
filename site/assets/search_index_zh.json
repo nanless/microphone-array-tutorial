@@ -4,12 +4,12 @@
   "counts": {
     "sec": 1134,
     "fig": 209,
-    "aud": 351,
+    "aud": 417,
     "eq": 413,
     "ex": 360,
     "term": 265
   },
-  "total": 2732,
+  "total": 2798,
   "items": [
     {
       "t": "sec",
@@ -1068,7 +1068,7 @@
       "t": "eq",
       "id": "eq-0-4",
       "title": "式 (0-4) · 0.2.1 近远场分界一句话直觉",
-      "sub": "当声源离孔径为 D 的阵列足够远，球面波到达阵面各点的弯曲程差小于八分之一波长（相位差 ≤ π/4）时，可把球面波安全地当成平行推进的平面波，这个工程分界称为夫琅禾费远场距离：",
+      "sub": "当声源离孔径为 D 的中心对称阵列足够远，球面波从阵心到最远边缘阵元的弯曲程差 Δ r ≈ (D/2)²/2r = D²/8r 不超过十六分之一波长（Δ r ≤ λ/16，对应相位差 ≤ π/8 = 22.5°）时，可…",
       "url": "00_math-foundations.html#eq-0-4",
       "kw": "0-4 (0-4) eq-0-4 r F = 2D 2 lambda = 2D 2 f c .",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -2814,7 +2814,7 @@
       "t": "ex",
       "id": "e02-04",
       "title": "E02-04：掩码总和非零，协方差就可逆吗？",
-      "sub": "两通道的三帧快拍为 [1,0]ᵀ、[0,1]ᵀ、[1,1]ᵀ。按 Σ_t q_tx_tx_tᴴ/Σ_t q_t 计算加权二阶矩，分别取掩码 [1,0,1] 和 [1,0,0]。再将第一组权重全部乘 2，结果是否改变？",
+      "sub": "固定频点 k，两通道的三帧快拍为 [1,0]ᵀ、[0,1]ᵀ、[1,1]ᵀ。按 Σ_ℓ q_ℓ x_ℓ x_ℓᴴ/Σ_ℓ q_ℓ（其中 x_ℓ=x[k,ℓ]、q_ℓ=q[k,ℓ]）计算加权二阶矩，分别取掩码 [1,0,1] 和 [1,0,0]。再将第一组权重…",
       "url": "02_basics-signal-model.html#e02-04",
       "kw": "E02-04 e02-04 E02-04：掩码总和非零，协方差就可逆吗？",
       "ch": "第 2 章 · 声音到达阵列时发生了什么"
@@ -2823,7 +2823,7 @@
       "t": "ex",
       "id": "e02-05",
       "title": "E02-05：递归协方差启动时为何偏小？",
-      "sub": "固定快拍 x=[1,2]ᵀ，从零矩阵开始，使用 S_t=0.5S_(t-1)+0.5xxᴴ。计算前三步的矩阵和累计权重，再按累计权重归一化。",
+      "sub": "固定频点 k 与快拍 x=[1,2]ᵀ，从零矩阵开始，使用 S_ℓ=0.5S_(ℓ-1)+0.5xxᴴ（其中 ℓ 为 STFT 帧指标）。计算前三步（ℓ=1,2,3）的矩阵 S_ℓ 和累计权重 b_ℓ，再按累计权重归一化。",
       "url": "02_basics-signal-model.html#e02-05",
       "kw": "E02-05 e02-05 E02-05：递归协方差启动时为何偏小？",
       "ch": "第 2 章 · 声音到达阵列时发生了什么"
@@ -2832,7 +2832,7 @@
       "t": "ex",
       "id": "e02-06",
       "title": "E02-06：掩码很小，是否意味着没有数据？",
-      "sub": "沿用 E02-04 的三帧 [1,0]ᵀ、[0,1]ᵀ、[1,1]ᵀ，把正比例缩放推广到跨数量级的未归一化软掩码：令帧权重为 q_t=c [1,0,1]，分别取 c∈10⁻⁴,1,10⁴ 验证归一化加权二阶矩与无失真 MVDR 权重的不变性。进一步说明：当未…",
+      "sub": "沿用 E02-04 的固定频点 k 三帧快拍 [1,0]ᵀ、[0,1]ᵀ、[1,1]ᵀ，把正比例缩放推广到跨数量级的未归一化软掩码：令三帧权重为 [q_1,q_2,q_3]=c [1,0,1]（记 q_ℓ=q[k,ℓ]），分别取 c∈10⁻⁴,1,10⁴ 验…",
       "url": "02_basics-signal-model.html#e02-06",
       "kw": "E02-06 e02-06 E02-06：掩码很小，是否意味着没有数据？",
       "ch": "第 2 章 · 声音到达阵列时发生了什么"
@@ -2841,7 +2841,7 @@
       "t": "ex",
       "id": "e02-07",
       "title": "E02-07：同一个遗忘因子，为什么换帧移后响应变慢？",
-      "sub": "每次实际更新采用 S_t=α S_(t-1)+(1-α)Q_t，Q_t 是当前快拍外积。固定 α=0.98，比较更新间隔 Δ t_upd=8 ms 和 16 ms 时，旧状态的贡献衰减到初始值 1/e 所需的时间常数 τ_ema。若希望两者都具有 τ_ema…",
+      "sub": "固定频点 k，每次帧更新采用 S_ℓ=α S_(ℓ-1)+(1-α)Q_ℓ（ℓ 为帧下标，Q_ℓ=x[k,ℓ]x[k,ℓ]ᴴ）。取 α=0.98，比较更新间隔 Δ t_upd=8 ms 与 16 ms 时，旧状态衰减至 1/e 的时间常数 τ_ema；若要求…",
       "url": "02_basics-signal-model.html#e02-07",
       "kw": "E02-07 e02-07 E02-07：同一个遗忘因子，为什么换帧移后响应变慢？",
       "ch": "第 2 章 · 声音到达阵列时发生了什么"
@@ -2868,7 +2868,7 @@
       "t": "ex",
       "id": "e02-10",
       "title": "E02-10：球面平均与水平圆周平均为何得到不同 DI？",
-      "sub": "取 4 元半波长均匀线阵，正横指向，等权 w_m=1/4。令 u 为入射方向在阵列轴上的方向余弦，归一化响应为 B(u)=1/4Σ_(m=0)³e^(jπmu)，目标响应 B(0)=1。请分别计算三维球面各向同性声场与二维水平圆周各向同性声场下的平均功率响应…",
+      "sub": "取 4 元半波长均匀线阵，正横指向，等权 w_m=1/4。令 u 为入射方向在阵列轴上的方向余弦，归一化响应为 B(u)=1/4Σ_(i=0)³e^(jπiu)（采用 0 起点求和索引 i=m-1），目标响应 B(0)=1。请分别计算三维球面各向同性声场与二…",
       "url": "02_basics-signal-model.html#e02-10",
       "kw": "E02-10 e02-10 E02-10：球面平均与水平圆周平均为何得到不同 DI？",
       "ch": "第 2 章 · 声音到达阵列时发生了什么"
@@ -3750,7 +3750,7 @@
       "t": "ex",
       "id": "e03-08",
       "title": "E03-08：六个通道一起比较，仍会有完全相同的相位吗？",
-      "sub": "取算例 3-4 的六麦均匀圆环：半径 r=0.0375 m，水平坐标为 r(cos mπ/3,sin mπ/3)（m=0,…,5），以 m=0 处的 (r,0) 为参考麦。先求精确临界混叠频率 f_(*)=c/(√3r)，检查该频率下的水平 θ=0° 与 1…",
+      "sub": "取算例 3-4 的六麦均匀圆环：半径 r=0.0375 m，按 0 起点极角循环索引 i=m-1∈0,…,5（对应物理麦 m=1,…,6），水平坐标为 r(cos iπ/3,sin iπ/3)，以麦 1（i=0 处的 (r,0)）为参考麦。先求精确临界混叠频…",
       "url": "03_array-geometry.html#e03-08",
       "kw": "E03-08 e03-08 E03-08：六个通道一起比较，仍会有完全相同的相位吗？",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3786,7 +3786,7 @@
       "t": "ex",
       "id": "e03-12",
       "title": "E03-12：1% 增益误差怎样变成后方残留？",
-      "sub": "本题对应算例 3-3 的 d=1 cm 双麦一阶差分器，配套四份 16 kHz、时长 2 s（32000 点）的可试听合成音频；此处沿用算例 3-3 的 1 起点记号 x_1,x_2，后续 E03-16～E03-18 恢复零起点 x_0,x_1。",
+      "sub": "本题对应算例 3-3 的 d=1 cm 双麦一阶差分器，配套四份 16 kHz、时长 2 s（32000 点）的可试听合成音频。",
       "url": "03_array-geometry.html#e03-12",
       "kw": "E03-12 e03-12 E03-12：1% 增益误差怎样变成后方残留？",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3804,7 +3804,7 @@
       "t": "ex",
       "id": "e03-14",
       "title": "E03-14：从共面镜像到近共面满秩，离面高度怎样决定法向灵敏度？",
-      "sub": "四只同步理想麦克风位于 (0,0,0)、(0.04,0,0)、(0,0.04,0)、(0,0,h) m，以麦 0 为参考；上下镜像候选方向为 u_(±)=(0.3,0.4,±√(0.75))ᵀ，以 u_(+) 为真实方向。",
+      "sub": "四只同步理想麦克风位于 (0,0,0)、(0.04,0,0)、(0,0.04,0)、(0,0,h) m，以麦 1 为参考；上下镜像候选方向为 u_(±)=(0.3,0.4,±√(0.75))ᵀ，以 u_(+) 为真实方向。",
       "url": "03_array-geometry.html#e03-14",
       "kw": "E03-14 e03-14 E03-14：从共面镜像到近共面满秩，离面高度怎样决定法向灵敏度？",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3822,7 +3822,7 @@
       "t": "ex",
       "id": "e03-16",
       "title": "E03-16：已知方向能把麦克风位置与固定时延分开吗？",
-      "sub": "两只理想全向麦克风中，参考麦 0 位于原点，待标定麦 1 位于未知三维基线 b=(b_x,b_y,b_z)ᵀ（m），且麦 1 的采集通道比麦 0 多出恒定的固定相对时延 δ_t（δ_t>0 表示额外滞后，采样时钟无频率漂移），声速 c=343 m/s。",
+      "sub": "两只理想全向麦克风中，参考麦 1 位于原点，待标定麦 2 位于未知三维基线 b=(b_x,b_y,b_z)ᵀ（m），且麦 2 的采集通道比麦 1 多出恒定的固定相对时延 δ_t（δ_t>0 表示额外滞后，采样时钟无频率漂移），声速 c=343 m/s。",
       "url": "03_array-geometry.html#e03-16",
       "kw": "E03-16 e03-16 E03-16：已知方向能把麦克风位置与固定时延分开吗？",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3831,7 +3831,7 @@
       "t": "ex",
       "id": "e03-17",
       "title": "E03-17：刚性外壳为什么会让自由场导向矢量算偏角度？",
-      "sub": "将两只理想全向麦克风对径平齐嵌入半径 a=5 cm=0.05 m（直径 2a=10 cm）的刚性球壳表面：麦 0 位于 (-a,0,0)，麦 1 位于 (+a,0,0)，声速 c=343 m/s。水平远场平面波从 θ∈20°,30°,45°,60° 入射。",
+      "sub": "将两只理想全向麦克风对径平齐嵌入半径 a=5 cm=0.05 m（直径 2a=10 cm）的刚性球壳表面：麦 1 位于 (-a,0,0)，麦 2 位于 (+a,0,0)，声速 c=343 m/s。水平远场平面波从 θ∈20°,30°,45°,60° 入射。",
       "url": "03_array-geometry.html#e03-17",
       "kw": "E03-17 e03-17 E03-17：刚性外壳为什么会让自由场导向矢量算偏角度？",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3840,7 +3840,7 @@
       "t": "ex",
       "id": "e03-18",
       "title": "E03-18：1 kHz 灵敏度配对合格，为什么 100 Hz 相位会差出 24.6°？",
-      "sub": "两颗间距 d=2 cm=0.02 m 的微型 MEMS 麦克风组成一阶心形差分阵列（声速 c=343 m/s）。密封完好的前麦 0 声孔—背腔一阶高通截止频率为 f_c0=25 Hz；后麦 1 因泡棉密封垫圈存在微米级装配缝隙，等效声学漏气高通极点上移至 f…",
+      "sub": "两颗间距 d=2 cm=0.02 m 的微型 MEMS 麦克风组成一阶心形差分阵列（声速 c=343 m/s）。密封完好的前麦 1 声孔—背腔一阶高通截止频率为 f_c1=25 Hz；后麦 2 因泡棉密封垫圈存在微米级装配缝隙，等效声学漏气高通极点上移至 f…",
       "url": "03_array-geometry.html#e03-18",
       "kw": "E03-18 e03-18 E03-18：1 kHz 灵敏度配对合格，为什么 100 Hz 相位会差出 24.6°？",
       "ch": "第 3 章 · 阵列几何形态"
@@ -7960,10 +7960,10 @@
     },
     {
       "t": "sec",
-      "id": "07_wpe-dereverberation.html#sec-u-45146547fc",
-      "title": "先破第二道门槛：为什么必须乘逆方差权重 1/σ²[k,ℓ]？",
+      "id": "07_wpe-dereverberation.html#sec-u-dd6d9970d0",
+      "title": "先破第二道门槛：为什么必须乘逆方差权重 1/σ²_k,ℓ？",
       "sub": "第 7 章 · 去混响（WPE）",
-      "url": "07_wpe-dereverberation.html#sec-u-45146547fc",
+      "url": "07_wpe-dereverberation.html#sec-u-dd6d9970d0",
       "kw": "h4 先破第二道门槛：为什么必须乘逆方差权重 1/ sigma 2 k, ？",
       "ch": "第 7 章 · 去混响（WPE）"
     },
@@ -8727,8 +8727,8 @@
       "t": "fig",
       "id": "fig-206",
       "title": "图206：2 帧拔河：大象元音绑架 OLS vs WPE 逆方差翻盘天平",
-      "sub": "先破第二道门槛：为什么必须乘逆方差权重 1/σ²[k,ℓ]？ · fig206_wpe_ols_vs_irls_seesaw.png",
-      "url": "07_wpe-dereverberation.html#sec-u-45146547fc",
+      "sub": "先破第二道门槛：为什么必须乘逆方差权重 1/σ²_k,ℓ？ · fig206_wpe_ols_vs_irls_seesaw.png",
+      "url": "07_wpe-dereverberation.html#sec-u-dd6d9970d0",
       "kw": "fig206_wpe_ols_vs_irls_seesaw.png fig206 图206 figure 206 图206：2 帧拔河：大象元音绑架 OLS vs WPE 逆方差翻盘天平",
       "ch": "第 7 章 · 去混响（WPE）"
     },
@@ -11247,7 +11247,7 @@
       "t": "eq",
       "id": "eq-9-18",
       "title": "式 (9-18) · 9.2.5 运动模型切换与非线性观测选型骨架 [★★ 进阶选读]",
-      "sub": "移动设备三维追踪须统一单位方向向量参考系。设水平方位 θ（+y 向 +x 为正）、俯仰角 φ_el（朝 +z 为正），阵列系到世界系旋转矩阵 R_WA∈ SO(3)，则单位向量转换、径向滤除切平面投影与立体角面积元（β…",
+      "sub": "4. 三维姿态旋转、切平面投影与球面 vMF 共轭更新 [★★★ 专题深化]。 移动设备三维追踪须统一单位方向向量参考系。设水平方位 θ（+y 向 +x 为正）、俯仰角 φ_el（朝 +z 为正），阵列系到世界系旋转矩…",
       "url": "09_source-tracking.html#eq-9-18",
       "kw": "9-18 (9-18) eq-9-18 vec u A = cos phi el sin theta cos phi el cos theta sin phi el , vec u W = R WA vec u A , J= I- vec u vec u | vec v | 2 , C u J C v J , d Omega = cos beta , d t",
       "ch": "第 9 章 · 声源追踪"
@@ -11274,7 +11274,7 @@
       "t": "eq",
       "id": "eq-9-21",
       "title": "式 (9-21) · 绕开 N! 关联爆炸：PHD“曲线下面积数人数 + 观测分蛋糕”",
-      "sub": "PHD / CPHD 本身无身份标签；LMB / δ-GLMB 为每个潜在目标绑定唯一出生标签 ℓ⁽ⁱ⁾=(t_b,k) 与存在概率 r⁽ⁱ⁾∈[0,1]。对单候选声源收到空观测 Z=varnothing，贝叶斯存在更…",
+      "sub": "带标签单伯努利空观测更新与检测前追踪（TBD） [★★★ 专题深化]。 PHD / CPHD 本身无身份标签；LMB / δ-GLMB 为每个潜在目标绑定唯一出生标签 ℓ⁽ⁱ⁾=(t_b,k) 与存在概率 r⁽ⁱ⁾∈[…",
       "url": "09_source-tracking.html#eq-9-21",
       "kw": "9-21 (9-21) eq-9-21 r += (存在 Z= )= r(1-p D) 1-rp D .",
       "ch": "第 9 章 · 声源追踪"
@@ -12390,7 +12390,7 @@
       "t": "eq",
       "id": "eq-10-17",
       "title": "式 (10-17) · 10.4.1 从浮点原型到芯片：真实动态范围标尺与定点量化",
-      "sub": "两列 Q1.15 码字 X_i,H_i∈[-32768,32767] 做内积时，单乘积 X_iH_i 属 Q2.30，须在 64 位宽累加器中无损求和，仅在末尾右移 15 位做一次最近偶数舍入与 16 位饱和（复算见…",
+      "sub": "Q1.15 宽累加器乘加规则与饱和取整 [★★ 进阶选读]（衔接 E10-05）：两列 Q1.15 码字 X_i,H_i∈[-32768,32767] 做内积时，单乘积 X_iH_i 属 Q2.30，须在 64 位宽累…",
       "url": "10_engineering-practice.html#eq-10-17",
       "kw": "10-17 (10-17) eq-10-17 A= i X i H i, y real =A/2 30 , Y=sat 16 ! (rne(A/2 15 ) ).",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
@@ -22213,6 +22213,600 @@
       "url": "research/05_exercises_and_audio.html",
       "kw": "room_audio/seeded_2_direct.wav seeded_2 wav audio",
       "ch": "appendix_b"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav",
+      "title": "audio/g01_single_mic.wav",
+      "sub": "G01 · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav G01 wav audio",
+      "ch": "ch00a"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav",
+      "title": "audio/g01_unaligned_4mic.wav",
+      "sub": "G01 · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav G01 wav audio",
+      "ch": "ch00a"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav",
+      "title": "audio/g01_aligned_4mic.wav",
+      "sub": "G01 · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav G01 wav audio",
+      "ch": "ch00a"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav",
+      "title": "audio/g02_itd_only.wav",
+      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav G02 wav audio",
+      "ch": "ch01"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav",
+      "title": "audio/g02_ild_only.wav",
+      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav G02 wav audio",
+      "ch": "ch01"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav",
+      "title": "audio/g02_synergy_right.wav",
+      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav G02 wav audio",
+      "ch": "ch01"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav",
+      "title": "audio/g02_conflict.wav",
+      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav G02 wav audio",
+      "ch": "ch01"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav",
+      "title": "audio/g03_real_2mic_normal.wav",
+      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav G03 wav audio",
+      "ch": "ch02"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav",
+      "title": "audio/g03_real_2mic_polarity_flip.wav",
+      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav G03 wav audio",
+      "ch": "ch02"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav",
+      "title": "audio/g03_linear_interp_half.wav",
+      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav G03 wav audio",
+      "ch": "ch02"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav",
+      "title": "audio/g03_sinc31_interp_half.wav",
+      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav G03 wav audio",
+      "ch": "ch02"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav",
+      "title": "audio/g04doa_locata_t1_single.wav",
+      "sub": "G04-DOA · 16000 Hz · 1ch · 3.2307s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav G04-DOA wav audio",
+      "ch": "ch04"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav",
+      "title": "audio/g04doa_locata_t2_dual.wav",
+      "sub": "G04-DOA · 16000 Hz · 1ch · 4.2s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav G04-DOA wav audio",
+      "ch": "ch04"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav",
+      "title": "audio/g04doa_starss23_foa_3d.wav",
+      "sub": "G04-DOA · 16000 Hz · 2ch · 4.2s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav G04-DOA wav audio",
+      "ch": "ch04"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav",
+      "title": "audio/g04doa_realman_indoor.wav",
+      "sub": "G04-DOA · 16000 Hz · 1ch · 3.453s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav G04-DOA wav audio",
+      "ch": "ch04"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav",
+      "title": "audio/g04bf_single_mic_raw.wav",
+      "sub": "G04-BF · 16000 Hz · 1ch · 3.453s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav G04-BF wav audio",
+      "ch": "ch05"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav",
+      "title": "audio/g04bf_blind_dsb.wav",
+      "sub": "G04-BF · 16000 Hz · 1ch · 3.453s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav G04-BF wav audio",
+      "ch": "ch05"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav",
+      "title": "audio/g04bf_blind_mcra_mvdr.wav",
+      "sub": "G04-BF · 16000 Hz · 1ch · 3.453s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav G04-BF wav audio",
+      "ch": "ch05"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav",
+      "title": "audio/g04bf_spatialnet_demo_in.wav",
+      "sub": "G04-BF · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav G04-BF wav audio",
+      "ch": "ch05"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav",
+      "title": "audio/g04bf_spatialnet_demo_out.wav",
+      "sub": "G04-BF · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav G04-BF wav audio",
+      "ch": "ch05"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav",
+      "title": "audio/g05_real_mic_doubletalk.wav",
+      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav G05 wav audio",
+      "ch": "ch06"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav",
+      "title": "audio/g05_blind_pbfdaf_no_dtd.wav",
+      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav G05 wav audio",
+      "ch": "ch06"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav",
+      "title": "audio/g05_blind_pbfdaf_vss_res.wav",
+      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav G05 wav audio",
+      "ch": "ch06"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav",
+      "title": "audio/g05_neural_aec_demo_in.wav",
+      "sub": "G05 · 16000 Hz · 1ch · 5.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav G05 wav audio",
+      "ch": "ch06"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav",
+      "title": "audio/g05_neural_aec_demo_out.wav",
+      "sub": "G05 · 16000 Hz · 1ch · 5.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav G05 wav audio",
+      "ch": "ch06"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav",
+      "title": "audio/g06_reverb_mic0.wav",
+      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav G06 wav audio",
+      "ch": "ch07"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav",
+      "title": "audio/g06_blind_wpe_d3.wav",
+      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav G06 wav audio",
+      "ch": "ch07"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav",
+      "title": "audio/g06_blind_wpe_d1_overdamage.wav",
+      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav G06 wav audio",
+      "ch": "ch07"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav",
+      "title": "audio/g06_gen_demo_in.wav",
+      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav G06 wav audio",
+      "ch": "ch07"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav",
+      "title": "audio/g06_gen_demo_out.wav",
+      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav G06 wav audio",
+      "ch": "ch07"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav",
+      "title": "audio/g07_real_overlap_mix.wav",
+      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav G07 wav audio",
+      "ch": "ch08"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav",
+      "title": "audio/g07_blind_auxiva_s1.wav",
+      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav G07 wav audio",
+      "ch": "ch08"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav",
+      "title": "audio/g07_blind_auxiva_s2.wav",
+      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav G07 wav audio",
+      "ch": "ch08"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav",
+      "title": "audio/g07_arraydps_demo_in.wav",
+      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav G07 wav audio",
+      "ch": "ch08"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav",
+      "title": "audio/g07_arraydps_demo_out.wav",
+      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav G07 wav audio",
+      "ch": "ch08"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav",
+      "title": "audio/g08_t3_walk_fixed0.wav",
+      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav G08 wav audio",
+      "ch": "ch09"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav",
+      "title": "audio/g08_t3_walk_frame_srp.wav",
+      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav G08 wav audio",
+      "ch": "ch09"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav",
+      "title": "audio/g08_t3_walk_kalman_3state.wav",
+      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav G08 wav audio",
+      "ch": "ch09"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav",
+      "title": "audio/g08_t4_crossing_track.wav",
+      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav G08 wav audio",
+      "ch": "ch09"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav",
+      "title": "audio/g08_t5_robot_array_motion.wav",
+      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav G08 wav audio",
+      "ch": "ch09"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
+      "title": "audio/g09_urgent25_degraded_in.wav",
+      "sub": "G09 · 16000 Hz · 1ch · 3.9777s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav G09 wav audio",
+      "ch": "ch10"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
+      "title": "audio/g09_urgent25_enhanced_out.wav",
+      "sub": "G09 · 16000 Hz · 1ch · 3.9777s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav G09 wav audio",
+      "ch": "ch10"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
+      "title": "audio/g09_bad_mic_stale_mvdr.wav",
+      "sub": "G09 · 16000 Hz · 1ch · 3.453s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav G09 wav audio",
+      "ch": "ch10"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
+      "title": "audio/g09_bad_mic_msc_healed.wav",
+      "sub": "G09 · 16000 Hz · 1ch · 3.453s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav G09 wav audio",
+      "ch": "ch10"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
+      "title": "audio/g10_libriwasn_node0_raw.wav",
+      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav G10 wav audio",
+      "ch": "ch13"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav",
+      "title": "audio/g10_unsync_danse_collapse.wav",
+      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav G10 wav audio",
+      "ch": "ch13"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav",
+      "title": "audio/g10_dwacd_sync_blind_danse.wav",
+      "sub": "G10 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav G10 wav audio",
+      "ch": "ch13"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav",
+      "title": "audio/g11_vibravox_air_raw.wav",
+      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav G11 wav audio",
+      "ch": "ch14"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav",
+      "title": "audio/g11_vibravox_bone_raw.wav",
+      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav G11 wav audio",
+      "ch": "ch14"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav",
+      "title": "audio/g11_blind_crossmodal_fusion.wav",
+      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav G11 wav audio",
+      "ch": "ch14"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav",
+      "title": "audio/g11_eben_demo_bwe_out.wav",
+      "sub": "G11 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav G11 wav audio",
+      "ch": "ch14"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav",
+      "title": "audio/g11_wearable_wola_4ms_vs_32ms.wav",
+      "sub": "G11 · 16000 Hz · 2ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav G11 wav audio",
+      "ch": "ch14"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav",
+      "title": "audio/g12_flowsep_demo_mix.wav",
+      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav G12 wav audio",
+      "ch": "ch15"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav",
+      "title": "audio/g12_flowsep_demo_target.wav",
+      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav G12 wav audio",
+      "ch": "ch15"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav",
+      "title": "audio/g12_flowsep_demo_contrast.wav",
+      "sub": "G12 · 16000 Hz · 1ch · 5.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav G12 wav audio",
+      "ch": "ch15"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav",
+      "title": "audio/g12_real_mix_blind_target.wav",
+      "sub": "G12 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav G12 wav audio",
+      "ch": "ch15"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav",
+      "title": "audio/g12_real_mix_blind_nontarget.wav",
+      "sub": "G12 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav G12 wav audio",
+      "ch": "ch15"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav",
+      "title": "audio/g13_imaging_single_mic_raw.wav",
+      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav G13 wav audio",
+      "ch": "ch12"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav",
+      "title": "audio/g13_imaging_blind_focus.wav",
+      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav G13 wav audio",
+      "ch": "ch12"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav",
+      "title": "audio/g13_imaging_hilbert_ssb.wav",
+      "sub": "G13 · 16000 Hz · 1ch · 3.1934s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav G13 wav audio",
+      "ch": "ch12"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
+      "title": "audio/g14_dregon_8ch_raw.wav",
+      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav G14 wav audio",
+      "ch": "ch10"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
+      "title": "audio/g14_dregon_static_mvdr.wav",
+      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav G14 wav audio",
+      "ch": "ch10"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
+      "title": "audio/g14_dregon_timevarying_mvdr.wav",
+      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav G14 wav audio",
+      "ch": "ch10"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "title": "audio/g15_fullduplex_raw_mic.wav",
+      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav G15 wav audio",
+      "ch": "ch06"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "title": "audio/g15_aec_plus_oa_bargein_gate.wav",
+      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav G15 wav audio",
+      "ch": "ch06"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "title": "audio/g15_over_aggressive_gate_hurt.wav",
+      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
+      "url": "research/05_exercises_and_audio.html",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav G15 wav audio",
+      "ch": "ch06"
     },
     {
       "t": "term",

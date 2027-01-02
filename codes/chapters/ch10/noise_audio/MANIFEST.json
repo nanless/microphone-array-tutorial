@@ -303,7 +303,7 @@
   "quantization": "signed little-endian PCM16; nearest-even; no dither; decoded amplitude=int16/32768",
   "source_sha256": {
     "codes/chapters/ch10/core/noise_mismatch.py": "d04f564ddad4490a8b8cc3040e670f48a03dca78b2b04e68c27dc078cfb56d40",
-    "codes/chapters/ch10/examples/generate_noise_mismatch.py": "f97abf810ed50b7c0ba02a774ac72d0e590939a6a63b0b4fc8c43a06e31be009",
+    "codes/chapters/ch10/examples/generate_noise_mismatch.py": "2a2f62db2c4543c9f2c5e720da60433a1c968da51bc60dccfc0e621d30c1006d",
     "codes/chapters/ch10/core/noise_suppression.py": "fbef0765d532c7dfbd17f53e3cdd4799fb4457982344a0f0298b2137f9fd9de3",
     "codes/chapters/ch02/core/spectral.py": "5ade0b101cc00615276b3b60c3659ece3e68ad614cd2cb2edeb568359f034059",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
@@ -313,7 +313,7 @@
   "environment": {
     "python": "3.13.12",
     "numpy": "2.5.3",
-    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
   },
   "files": {
     "noise_reference.wav": {

@@ -6,7 +6,7 @@
     "scripts/make_tracking_figures.py": "0d37f4a773987e5d37076dfb26442de1989a37dae59cdd39144a27ffb764e4ac",
     "codes/chapters/ch09/core/lifecycle.py": "c5c235c3776e5e34dc96738bb6699a02f101d026247e996b225aadc8839da1e2",
     "codes/chapters/ch09/examples/tracking_lifecycle_demo.py": "bef3b160d6bb652a1f15199100bae52e0bcf42ff59fffbab09fe195a244d6e6a",
-    "codes/chapters/ch09/examples/chapter09_tracking_audio.py": "bb128dbb499063a87849d1b8d2db86cc39dae966c69a792d1734b2dc21433aa3",
+    "codes/chapters/ch09/examples/chapter09_tracking_audio.py": "7518a4db88caf694a8fd2514aa3456613296f3377c141e994f13e7ccc427d7a7",
     "codes/chapters/ch09/core/tracking_audio.py": "17d87071aa098de3d162c64101ccc77d936d54e1298832b1a2ff5c03944ca247",
     "codes/chapters/ch09/core/moving_source.py": "4ccc164ebc8daa82394591f28f4ce83d31ff3929e8e2e237736cae59168a177a",
     "codes/chapters/ch09/core/tracking.py": "6442e2cad3284207fc9f4b0e617d05e97e7faa69b35fd7b0f76373dafa38ccc1",
@@ -24,7 +24,7 @@
   "input_sha256": {
     "source.wav": "a0720d594ebcd089305c83dcad5da694a8c82134592b02de4eabf0fd464b8d5e",
     "array_noisy.wav": "5b53f0f4e44df1ef62f86a540bd423a375ba15c7215f60bcada3e8e53a2fcf12",
-    "MANIFEST.json": "ca0bab9c01b0db487af095b6932a6d2ef67cb47d5b0ced33fcedc89454fe29e2"
+    "MANIFEST.json": "31ed2f5caf31e57e5d1c73312231a19ca23b8c4ad3ac342495b558bd56376d9c"
   },
   "analysis_scores": {
     "frame_count": 197,

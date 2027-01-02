@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="micro_toys/index" data-asset-prefix="../assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="麦克风阵列微玩具（Micro-Toys）：microtoys/ 收录与《麦克风阵列信号处理：从入门到工业实践》正文配套的 12 个纯 NumPy 教学微玩具。每个脚本均严格自包含（仅依赖 Python 标准库与 numpy），控制在 90…">
+<meta name="description" content="麦克风阵列微玩具（Micro-Toys）：microtoys/ 收录与《麦克风阵列信号处理：从入门到工业实践》配套的 18 个纯 NumPy 教学微玩具（toy01～toy18）与 1 个共享真实音频只读加载器 realaudio.py…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>麦克风阵列微玩具（Micro-Toys） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="881463d6953f"><style>
+<meta name="source-digest" content="7ec8eb528585"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -328,7 +328,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap cur" aria-current="page">麦克风阵列微玩具（Micro-Toys）</div>
 <ul>
 <li><a href="index.html#sec-u-2a4c1e639f">三步上手方法</a></li>
-<li><a href="index.html#sec-u-85faafb591">全部 12 个微玩具清单</a></li>
+<li><a href="index.html#sec-u-e5854ed342">全部 18 个微玩具清单</a></li>
+<li><a href="index.html#sec-u-41dc915c1d">用真实物理录音复跑微玩具（--mode real / --real-wav）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-7c4bdc9729">realaudio.py 与仓内真实样本检索优先级</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-366bb2d2ad">一键实跑示例</a></li>
 <li><a href="index.html#sec-u-8e2dc2d859">统一 CLI 选项速查</a></li>
 <li><a href="index.html#sec-u-179b4972e4">批量自动化测试</a></li>
 </ul>
@@ -361,36 +364,39 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="index.html#sec-u-2a4c1e639f">三步上手方法</a></li>
-<li><a href="index.html#sec-u-85faafb591">全部 12 个微玩具清单</a></li>
+<li><a href="index.html#sec-u-e5854ed342">全部 18 个微玩具清单</a></li>
+<li><a href="index.html#sec-u-41dc915c1d">用真实物理录音复跑微玩具（--mode real / --real-wav）</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-7c4bdc9729">realaudio.py 与仓内真实样本检索优先级</a></li>
+<li>&nbsp;&nbsp;<a href="index.html#sec-u-366bb2d2ad">一键实跑示例</a></li>
 <li><a href="index.html#sec-u-8e2dc2d859">统一 CLI 选项速查</a></li>
 <li><a href="index.html#sec-u-179b4972e4">批量自动化测试</a></li>
 </ul></nav></details>
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="麦克风阵列微玩具micro-toys" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-fbd6c4b157">麦克风阵列微玩具（Micro-Toys）</h1>
-<p><code>micro_toys/</code> 收录与《麦克风阵列信号处理：从入门到工业实践》正文配套的 <strong>12 个纯 NumPy 教学微玩具</strong>。每个脚本均严格自包含（仅依赖 Python 标准库与 <code>numpy</code>），控制在 90～160 行，核心算法保持 5～15 行可读实现，单次运行耗时通常低于 1 秒。</p>
-<p>本目录用于让初学者先亲眼看见物理现象与常见实现错误，再回到教材正文推导公式，与 <code>codes/chapters/</code> 中面向全书复现与严格契约验收的参考代码库互不重叠。</p>
+<p><code>micro_toys/</code> 收录与《麦克风阵列信号处理：从入门到工业实践》配套的 <strong>18 个纯 NumPy 教学微玩具</strong>（<code>toy01</code>～<code>toy18</code>）与 1 个共享真实音频只读加载器 <a href="../../micro_toys/_real_audio.py"><code>_real_audio.py</code></a>。全部脚本仅依赖 Python 标准库（含 <code>wave</code>）与 <code>numpy</code>，单文件控制在 139～179 行，核心算法保持 4～38 行可读实现，单次运行耗时通常低于 1.5 秒。</p>
+<p>本目录用于让读者先在终端里直接观察物理现象、数值反差与典型编码缺陷，再回到教材正文推导公式，与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md"><code>codes/chapters/</code></a> 中面向全书复现与严格契约验收的参考代码库互不重叠。</p>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="三步上手方法" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2a4c1e639f">三步上手方法</h2>
-<p>所有 12 个脚本均遵循同一套命令行接口，建议按以下三步逐个完成：</p>
+<p>全部 18 个脚本遵循一致的命令行交互流程，建议按以下三步逐个完成：</p>
 <ol>
-<li><strong>跑通基线（Baseline）</strong>：先运行默认 <code>--mode baseline</code>，记录正常物理效果与口算级对比指标。
+<li><strong>跑通基线（Baseline）</strong>：先运行默认 <code>--mode baseline</code>，记录正常物理配置下的对比指标与物理结论。
    <code>bash
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --mode baseline</code></li>
-<li><strong>一键破坏（Break）</strong>：用 <code>--break &lt;fault&gt;</code> 主动注入典型物理或实现缺陷（如写反符号、漏写复共轭、跳过空间平滑、高信噪比含目标 MPDR 偏角），对照崩塌后的数字与故障诊断。
+<li><strong>一键破坏（Break）</strong>：用 <code>--break &lt;fault&gt;</code> 主动注入典型物理或实现缺陷（如写反时延符号、漏写复共轭、保留 CSM 主对角线、未补偿采样率偏移、目标缺席时直接套用传统 SI-SDR 等），观察崩塌后的数字与故障诊断。
    <code>bash
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --break mpdr_3deg</code></li>
-<li><strong>挖空重写与自检（Student &amp; Verify）</strong>：运行 <code>--student</code> 查看需要亲手补全的核心函数与行号提示，清空核心函数体并自行重写后，运行 <code>--verify</code> 一键核验（返回码 <code>0</code> 表示全部物理断言通过）。
+<li><strong>挖空重写与自检（Student &amp; Verify）</strong>：运行 <code>--student</code> 查看目标核心函数名与行号提示，清空函数体自行重写后，运行 <code>--verify</code> 一键核验（返回码 <code>0</code> 表示全部物理断言通过；<code>toy13</code>～<code>toy18</code> 同时接受 <code>--math-check</code> 等价别名）。
    <code>bash
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --student
    .venv/bin/python micro_toys/toy06_mvdr_self_cancel.py --verify</code></li>
 </ol>
-<p>如需全英文终端输出，在任意命令末尾追加 <code>--en</code> 即可。</p>
-<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="全部-12-个微玩具清单" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-85faafb591">全部 12 个微玩具清单</h2>
+<p>如需纯英文终端输出，在任意命令末尾追加 <code>--en</code> 即可。</p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="全部-18-个微玩具清单" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-e5854ed342">全部 18 个微玩具清单</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（编号 / 脚本文件）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">编号</th>
 <th scope="col">脚本文件</th>
 <th scope="col">对应章节</th>
-<th scope="col">核心物理与算法主题</th>
+<th scope="col">核心物理主题与实测反差</th>
 <th scope="col">推荐破坏命令（<code>--break</code>）</th>
 </tr>
 </thead>
@@ -399,126 +405,216 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td style="text-align: right;">01</td>
 <td><a href="../../micro_toys/toy01_two_mic_align.py"><code>toy01_two_mic_align.py</code></a></td>
 <td>入门前哨 / 第 1 章</td>
-<td>两麦延迟对齐平均与 <code>+3.01 dB</code> 独立噪声减半</td>
+<td>两麦延迟对齐平均与 <code>+3.01 dB</code> 独立噪声减半；符号写反触发目标自消，相关噪声使增益归零</td>
 <td><code>--break wrong_sign</code>、<code>--break correlated_noise</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">02</td>
 <td><a href="../../micro_toys/toy02_steering_conjugate.py"><code>toy02_steering_conjugate.py</code></a></td>
 <td>第 2 章</td>
-<td>导向矢量共轭内积 <code>w^H a = 1</code> 与漏共轭 <code>w^T a = 0</code> 自消、宽带线性相位</td>
+<td>导向矢量共轭内积 <code>w^H a = 1.0000</code> 与漏共轭 <code>w^T a = 0.0000</code> 自消、宽带线性相位对齐</td>
 <td><code>--break drop_conj</code>、<code>--break phase_warp</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">03</td>
 <td><a href="../../micro_toys/toy03_spatial_aliasing.py"><code>toy03_spatial_aliasing.py</code></a></td>
 <td>第 3 章</td>
-<td>4 麦均匀线阵空间混叠栅瓣与三频平均打假</td>
+<td>4 麦均匀线阵空间混叠 <code>0.00 dB</code> 等高栅瓣与三频宽带平均打假</td>
 <td><code>--break wide_spacing</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">04</td>
 <td><a href="../../micro_toys/toy04_gcc_phat_vs_cc.py"><code>toy04_gcc_phat_vs_cc.py</code></a></td>
 <td>第 4 章</td>
-<td>低频占优语音下 GCC-PHAT 细针、普通 CC 宽馒头与纯噪死频段放大</td>
+<td>低频占优语音下 GCC-PHAT 细针（零误差、半高宽 <code>&lt;= 2</code>）、普通 CC 宽馒头与纯噪死频段放大</td>
 <td><code>--break no_phat</code>、<code>--break noisy_deadband</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">05</td>
 <td><a href="../../micro_toys/toy05_music_spatial_smooth.py"><code>toy05_music_spatial_smooth.py</code></a></td>
 <td>第 4 章</td>
-<td>4 麦相干源 MUSIC 秩坍缩、<code>eigh</code> 升序切片与 2 行前向空间平滑</td>
+<td>4 麦相干源（<code>-20°</code> / <code>+25°</code>）MUSIC 秩坍缩、<code>eigh</code> 升序切片反转与 2 行前向空间平滑</td>
 <td><code>--break coherent_sources</code>、<code>--break wrong_order</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">06</td>
 <td><a href="../../micro_toys/toy06_mvdr_self_cancel.py"><code>toy06_mvdr_self_cancel.py</code></a></td>
 <td>第 5 章</td>
-<td>纯噪 MVDR vs 30 dB 含目标 MPDR 偏 3° 自消（<code>-23.25 dB</code>）与对角加载</td>
+<td>纯噪 MVDR（<code>-0.03 dB</code>）vs 30 dB 含目标 MPDR 偏 3° 自消（<code>-23.25 dB</code>）与零对角加载 WNG 坍塌（<code>-22.22 dB</code>）</td>
 <td><code>--break mpdr_3deg</code>、<code>--break zero_loading</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">07</td>
 <td><a href="../../micro_toys/toy07_aec_pbfdaf_doubletalk.py"><code>toy07_aec_pbfdaf_doubletalk.py</code></a></td>
 <td>第 6 章</td>
-<td>AEC 相位失配、4 点 FFT 重叠保留与 NLMS 双讲发散</td>
+<td>90° 直接相减功率翻倍（<code>+3.01 dB</code>）、4 点 FFT 重叠保留（<code>[7.0, 10.0]</code> vs 误留前半块 <code>[9.0, 4.0]</code>）与 NLMS 双讲权重踢飞（<code>0.5 -&gt; 5.5</code>）</td>
 <td><code>--break keep_first_half</code>、<code>--break no_dtd</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">08</td>
 <td><a href="../../micro_toys/toy08_wpe_irls_guard.py"><code>toy08_wpe_irls_guard.py</code></a></td>
 <td>第 7 章</td>
-<td>WPE 迭代重加权方差估计（<code>5.25 -&gt; 0.50</code>）与保护延迟 $\Delta$</td>
+<td>WPE 迭代重加权方差估计（<code>5.25 -&gt; 0.50</code>）与保护延迟 $\Delta$ 过小致直达语音过消</td>
 <td><code>--break delta1</code>、<code>--break no_weighting</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">09</td>
 <td><a href="../../micro_toys/toy09_ica_kurtosis_perm.py"><code>toy09_ica_kurtosis_perm.py</code></a></td>
 <td>第 8 章</td>
-<td>ICA 最大峰度旋转（<code>36.9°</code>）与跨频带排列对齐</td>
+<td>ICA 最大峰度旋转（<code>36.9°</code>）、高斯源不可分与跨频带排列对齐</td>
 <td><code>--break perm_swap</code>、<code>--break gaussian_source</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">10</td>
 <td><a href="../../micro_toys/toy10_kf_pf_circular.py"><code>toy10_kf_pf_circular.py</code></a></td>
 <td>第 9 章</td>
-<td>卡尔曼信任跷跷板、粒子系统重采样与 $\pm 179^\circ$ 圆周均值</td>
+<td>卡尔曼信任跷跷板、粒子系统重采样防退化与 $\pm 179^\circ$ 圆周均值防 180° 甩飞</td>
 <td><code>--break linear_mean_179</code>、<code>--break no_resample</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">11</td>
 <td><a href="../../micro_toys/toy11_realtime_three_killers.py"><code>toy11_realtime_three_killers.py</code></a></td>
 <td>第 10 / 6 / 13 章</td>
-<td>实时三大杀手：WOLA 延迟、100 ppm 采样率偏移与先波束后 AEC 突变</td>
+<td>实时三大杀手：WOLA 算法延迟、100 ppm 采样率偏移致高频归零与先波束后 AEC 路径突变</td>
 <td><code>--break sro_100ppm</code>、<code>--break bf_before_aec</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">12</td>
 <td><a href="../../micro_toys/toy12_spatial_tse_bubble.py"><code>toy12_spatial_tse_bubble.py</code></a></td>
 <td>第 13 / 14 / 15 章</td>
-<td>近场距离声学气泡 vs 远场模型失效与三维声纹余弦门控</td>
+<td>近场球面波声学气泡 vs 远场平面波模型失效与三维声纹余弦门控</td>
 <td><code>--break farfield_model</code>、<code>--break wrong_embedding</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><a href="../../micro_toys/toy13_acoustic_imaging_clean_sc.py"><code>toy13_acoustic_imaging_clean_sc.py</code></a></td>
+<td>第 12 章</td>
+<td>64 麦 Vogel 黄金角螺旋阵、CSM 去对角（DR）与 CLEAN-SC 剥离：基线 PSF PSLR <code>+21.32 dB</code>、弱源峰底比 <code>+108.21 dB</code>、CLEAN-SC 动态范围 <code>+90.07 dB</code>；不去对角峰底比跌至 <code>+2.58 dB</code>，4 辐条规则布阵 PSLR 跌至 <code>+4.44 dB</code></td>
+<td><code>--break no_dr</code>、<code>--break wrong_golden_angle</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><a href="../../micro_toys/toy14_distributed_danse_sro.py"><code>toy14_distributed_danse_sro.py</code></a></td>
+<td>第 13 章</td>
+<td>3 节点（每节点 2 麦）<code>Q=1</code> 分布式 DANSE 与在线 DWACD <code>+100 ppm</code> SRO 补偿：基线估计 <code>+100.11 ppm</code>、跨节点相干度 <code>1.0000</code>、SINR <code>+18.19 dB</code>（与集中式 MWF 差距 <code>0.00 dB</code>）；未补偿跌至 <code>+4.43 dB</code>，互谱漏共轭发散至 <code>-3.92 dB</code></td>
+<td><code>--break sro_uncompensated</code>、<code>--break wrong_cross_conj</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><a href="../../micro_toys/toy15_diff_mvdr_wng.py"><code>toy15_diff_mvdr_wng.py</code></a></td>
+<td>第 5 章</td>
+<td>8 麦紧间距（<code>d=2 cm</code>、<code>f=400 Hz</code>）<code>O(M)</code> 特征域二分搜索 WNG 约束稳健 MVDR：基线 <code>delta*=1.74381</code> 锁定 <code>WNG=+0.00 dB</code>、输出 SINR <code>+22.01 dB</code>；无约束 WNG 跌至 <code>-49.12 dB</code>（SINR <code>-4.15 dB</code>），含目标 MPDR 3° 失配目标增益跌至 <code>-16.13 dB</code></td>
+<td><code>--break no_wng_cap</code>、<code>--break mpdr_mismatch</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td><a href="../../micro_toys/toy16_upit_graph_pit.py"><code>toy16_upit_graph_pit.py</code></a></td>
+<td>第 8 / 15 章</td>
+<td>3 说话人 <code>3!</code> uPIT 排列匹配与目标缺席双态静音感知损失：基线匹配 <code>(2, 0, 1)</code>、平均 SI-SDR <code>+21.88 dB</code>、静音梯度范数 <code>8.68</code>（残留 <code>-120.00 dB</code>）；固定顺序跌至 <code>-56.16 dB</code>，传统 SI-SDR 静音梯度飙至 <code>8599.89</code>（残留 <code>-16.70 dB</code>）</td>
+<td><code>--break naive_sisdr_silent</code>、<code>--break fixed_order</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td><a href="../../micro_toys/toy17_causal_streaming_cache.py"><code>toy17_causal_streaming_cache.py</code></a></td>
+<td>第 10 章</td>
+<td>严格因果扩张 Conv1D + GRU 显式移位状态缓存：基线流式与整句最大误差 <code>0.000e+00</code>（<code>&lt; 1e-12</code>）、未来帧泄漏 <code>0.0000</code>；分块清缓存误差升至 <code>0.489</code>（边界跳变比 <code>2.263</code>），对称补零未来帧泄漏 <code>0.5076</code></td>
+<td><code>--break reset_cache</code>、<code>--break noncausal_pad</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td><a href="../../micro_toys/toy18_flow_matching_ode.py"><code>toy18_flow_matching_ode.py</code></a></td>
+<td>第 7 / 8 章</td>
+<td>直线条件流匹配（OT-CFM / Rectified Flow）与 Euler ODE 少步采样：基线直线流 <code>1-NFE</code> MSE <code>0.0002</code>（<code>5/20-NFE</code> <code>&lt; 0.0001</code>）；积分反号 <code>20-NFE</code> MSE 升至 <code>89.02</code>，高曲率轨道 <code>1-NFE</code> MSE 飙至 <code>156.69</code>（<code>20-NFE</code> <code>0.0896</code>）</td>
+<td><code>--break reverse_sign</code>、<code>--break high_curvature_1step</code></td>
 </tr>
 </tbody>
 </table></div>
-<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="统一-cli-选项速查" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8e2dc2d859">统一 CLI 选项速查</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（参数 / 作用）" aria-description="可横向滚动"><table>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="用真实物理录音复跑微玩具--mode-real----real-wav" class="anchor-alias" aria-hidden="true"></span><span id="用真实物理录音复跑微玩具--mode-real---real-wav" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-41dc915c1d">用真实物理录音复跑微玩具（<code>--mode real</code> / <code>--real-wav</code>）</h2>
+<p>全部 18 个脚本均支持脱离纯合成波形、直接接入真实物理 WAV 录音复跑对比，但两批脚本的命令行入口有所区分：</p>
+<ul id="audio-locata" data-audio-group="locata">
+<li><strong><code>toy01</code>～<code>toy12</code></strong>：直接支持 <code>--mode real</code>（自动选取仓内默认真实录音）以及 <code>--real-wav &lt;路径&gt;</code>（指定任意本地 PCM WAV，同时自动启用真实录音模式），并可与 <code>--break &lt;fault&gt;</code> 组合观察真实语音上的故障退化。全部 12 个脚本均优先读取 <a href="../../micro_toys/real_samples/NOTICE.txt"><code>micro_toys/real_samples/</code></a> 中的真实物理 WAV；未命中时，<code>toy01</code>～<code>toy06</code> 回落至 <a href="../../assets/readme/cases/locata/before.wav"><code>assets/readme/cases/locata/before.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="assets/readme/cases/locata/before.wav" src="../../assets/readme/cases/locata/before.wav">请使用上方 WAV 链接下载。</audio> 与 DEMAND 实测录音，<code>toy07</code>～<code>toy12</code> 回落至 <a href="../../assets/real_audio_clinic/NOTICE.txt"><code>assets/real_audio_clinic/audio/</code></a> 中与各自场景匹配的真实语音（如 <code>g06_dry_ref.wav</code>、<code>g06_reverb_1mic.wav</code>、<code>g07_sep_male_a.wav</code>、<code>g08_single_mic_moving.wav</code>、<code>g09_clean_ref.wav</code>）。</li>
+<li><strong><code>toy13</code>～<code>toy18</code></strong>：统一调用共享零依赖只读加载器 <a href="../../micro_toys/_real_audio.py"><code>_real_audio.py</code></a>（仅用标准库 <code>wave</code> 与 <code>numpy</code>，支持 8/16/24/32-bit PCM 单通道与多通道 WAV，返回 <code>(sample_rate, float64_audio, provenance)</code> 并在终端打印音频溯源标签）。运行 <code>--mode baseline</code> 时会自动通过 <code>maybe_load_real_wav()</code> 检测 <a href="../../micro_toys/real_samples/NOTICE.txt"><code>micro_toys/real_samples/</code></a> 中的真实物理 WAV，也可传入 <code>--real-wav &lt;路径或短名&gt;</code> 显式指定任意录音。</li>
+</ul>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="realaudiopy-与仓内真实样本检索优先级" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7c4bdc9729"><code>_real_audio.py</code> 与仓内真实样本检索优先级</h3>
+<p>当调用 <code>resolve_real_wav(name)</code> 或 <code>--real-wav &lt;name&gt;</code> 时，<a href="../../micro_toys/_real_audio.py"><code>_real_audio.py</code></a> 按以下严格顺序解析音频文件（支持完整路径、相对仓库根路径、子路径或文件名前缀短名）：</p>
+<ol id="audio-locata-2" data-audio-group="locata">
+<li><strong>直接路径</strong>：先查绝对/相对当前目录路径，再查仓库根目录下的相对路径及 <code>assets/readme/cases/&lt;name&gt;</code>（如 <code>locata/before.wav</code>）。</li>
+<li><strong><code>micro_toys/real_samples/</code>（最高优先级仓内真实多麦样本目录）</strong>：内置 <strong>8 个 16 kHz PCM16 真实物理录音</strong>（共约 1.80 MiB，全部 18 个脚本优先从此目录自动检测），涵盖 LOCATA Task 1（<code>locata_t1_4ch.wav</code>，4 麦）、DEMAND OMEETING（<code>demand_omeeting_4ch.wav</code>，4 麦）、Microsoft AEC-Challenge 真实双讲配对（<code>aec_dt_lpb.wav</code> / <code>aec_dt_mic.wav</code>）、StoRM 官方混响输入（<code>wpe_reverb_real.wav</code>）、LibriWASN 3 部异步手机原始 SRO 实录（<code>libriwasn_3phones_3ch.wav</code>，3 通道）、EPFL Pyramic 声学成像 8 通道子集（<code>ch12_pyramic_8ch.wav</code>）与 Inria DREGON 四旋翼飞行自噪声（<code>dregon_egonoise_4ch.wav</code>，4 麦）；完整校验和与许可见 <a href="../../micro_toys/real_samples/MANIFEST.json"><code>real_samples/MANIFEST.json</code></a> 与 <a href="../../micro_toys/real_samples/NOTICE.txt"><code>real_samples/NOTICE.txt</code></a>。</li>
+<li><strong><code>assets/real_audio_clinic/audio/</code>（真实音频听诊室）</strong>：仓内真实处理与对照 WAV，来源与许可记录在 <a href="../../assets/real_audio_clinic/NOTICE.txt"><code>assets/real_audio_clinic/NOTICE.txt</code></a>。</li>
+<li><strong><code>assets/readme/cases/locata/</code>（LOCATA 实测阵列录音）</strong>：如 <a href="../../assets/readme/cases/locata/before.wav"><code>before.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="before.wav" src="../../assets/readme/cases/locata/before.wav">请使用上方 WAV 链接下载。</audio>（48 kHz 实录阵列语音），许可与归属见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt"><code>assets/readme/cases/locata/NOTICE.txt</code></a>。</li>
+<li><strong><code>codes/chapters/ch02/real_audio/</code>（DEMAND 实测环境噪声）</strong>：包含单通道 <a href="../real_audio/demand_nriver_ch01_10s.wav"><code>demand_nriver_ch01_10s.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_demand" aria-label="demand_nriver_ch01_10s.wav" src="../real_audio/demand_nriver_ch01_10s.wav">请使用上方 WAV 链接下载。</audio> 与 16 通道 <a href="../real_audio/demand_nriver_16ch_10s.wav"><code>demand_nriver_16ch_10s.wav</code></a>，支持前缀短名 <code>demand_nriver_ch01.wav</code> 自动匹配，归属见 <a href="../real_audio/ATTRIBUTION.txt"><code>codes/chapters/ch02/real_audio/ATTRIBUTION.txt</code></a>。</li>
+</ol>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="一键实跑示例" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-366bb2d2ad">一键实跑示例</h3>
+<pre><code class="language-bash"># toy01–toy12：一键在 micro_toys/real_samples/ 或仓内真实录音上复跑（可叠加 --break）
+.venv/bin/python micro_toys/toy01_two_mic_align.py --mode real
+.venv/bin/python micro_toys/toy07_aec_pbfdaf_doubletalk.py --mode real --break no_dtd
+.venv/bin/python micro_toys/toy08_wpe_irls_guard.py --mode real --real-wav micro_toys/real_samples/wpe_reverb_real.wav
+
+# toy13–toy18：经 _real_audio.py 按短名加载 real_samples/ 或其他仓内真实物理 WAV
+.venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --real-wav ch12_pyramic_8ch.wav
+.venv/bin/python micro_toys/toy14_distributed_danse_sro.py --real-wav libriwasn_3phones_3ch.wav
+.venv/bin/python micro_toys/toy17_causal_streaming_cache.py --real-wav locata_t1_4ch.wav
+</code></pre>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="统一-cli-选项速查" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8e2dc2d859">统一 CLI 选项速查</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（参数 / 适用脚本）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">参数</th>
+<th scope="col">适用脚本</th>
 <th scope="col">作用</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>--mode baseline</code></td>
+<td>全部 18 个</td>
 <td>默认模式，运行正确物理配置并打印指标对比表与物理结论</td>
 </tr>
 <tr>
+<td><code>--mode real</code></td>
+<td><code>toy01</code>～<code>toy12</code></td>
+<td>自动加载 <code>micro_toys/real_samples/</code> 或仓内默认真实物理 WAV 并运行对比</td>
+</tr>
+<tr>
+<td><code>--real-wav &lt;path&gt;</code></td>
+<td>全部 18 个</td>
+<td>指定真实 PCM WAV 路径（<code>toy13</code>～<code>toy18</code> 经 <code>_real_audio.py</code> 同时支持短名与前缀匹配）</td>
+</tr>
+<tr>
 <td><code>--break &lt;fault&gt;</code></td>
+<td>全部 18 个</td>
 <td>注入指定物理或编码故障，输出指标崩塌数字与诊断说明</td>
 </tr>
 <tr>
 <td><code>--student</code></td>
-<td>打印挖空练习指引，标明核心函数位置与实现提示</td>
+<td>全部 18 个</td>
+<td>打印挖空练习指引，标明核心函数名、行号区间与实现提示</td>
 </tr>
 <tr>
 <td><code>--verify</code></td>
+<td>全部 18 个</td>
 <td>运行内置独立物理断言；全部通过返回码 <code>0</code>，失败返回非 <code>0</code></td>
 </tr>
 <tr>
+<td><code>--math-check</code></td>
+<td><code>toy13</code>～<code>toy18</code></td>
+<td>与 <code>--verify</code> 等价的数学与正指数导向矢量约定复核入口</td>
+</tr>
+<tr>
 <td><code>--en</code></td>
-<td>切换纯英文终端输出（无汉字与全角标点）</td>
+<td>全部 18 个</td>
+<td>切换纯英文终端输出（零汉字与全角标点）</td>
 </tr>
 </tbody>
 </table></div>
-<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="批量自动化测试" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-179b4972e4">批量自动化测试</h2>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="批量自动化测试" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-179b4972e4">批量自动化测试</h2>
+<p>以下命令统一执行 <code>test_micro_toys_part1.py</code>、<code>test_micro_toys_part2.py</code> 与 <code>test_micro_toys_v3.py</code>（共 19 项单元测试，覆盖全部 18 个微玩具的基线、故障反差、正指数约定、英文纯度及 <code>_real_audio.py</code> 真实 WAV 读取）：</p>
 <pre><code class="language-bash">.venv/bin/python -m unittest discover -s tests -p 'test_micro_toys*.py' -v
 </code></pre><div class="pn"><span><a href="../index.html">← 教程首页</a></span><span><a href="index.html" title="麦克风阵列微玩具（Micro-Toys）">返回目录 →</a></span></div>
 <footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">7 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-2a4c1e639f">三步上手方法</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-85faafb591">全部 12 个微玩具清单</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-8e2dc2d859">统一 CLI 选项速查</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-179b4972e4">批量自动化测试</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-2a4c1e639f">三步上手方法</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-e5854ed342">全部 18 个微玩具清单</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-41dc915c1d">用真实物理录音复跑微玩具（--mode real / --real-wav）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7c4bdc9729">realaudio.py 与仓内真实样本检索优先级</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-366bb2d2ad">一键实跑示例</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-8e2dc2d859">统一 CLI 选项速查</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-179b4972e4">批量自动化测试</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["sec-u-179b4972e4","sec-u-34cb5c0b56"],["sec-u-2a4c1e639f","sec-u-e0a53566a1"],["sec-u-85faafb591","sec-u-0485e0971f"],["sec-u-8e2dc2d859","sec-u-fe37b0f4c3"],["sec-u-fbd6c4b157","sec-u-5273becc16"]]);
+  const peerFragments = new Map([["sec-u-179b4972e4","sec-u-34cb5c0b56"],["sec-u-2a4c1e639f","sec-u-e0a53566a1"],["sec-u-366bb2d2ad","sec-u-4b94d4d680"],["sec-u-41dc915c1d","sec-u-5653fe84b3"],["sec-u-7c4bdc9729","sec-u-f38f782f85"],["sec-u-8e2dc2d859","sec-u-fe37b0f4c3"],["sec-u-e5854ed342","sec-u-93ae0882f4"],["sec-u-fbd6c4b157","sec-u-5273becc16"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

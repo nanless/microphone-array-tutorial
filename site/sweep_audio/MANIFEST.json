@@ -5,7 +5,7 @@
   "common_export_gain": 1.0,
   "source_sha256": {
     "codes/chapters/ch02/core/deconvolution.py": "c9228f5d1a5b3be937b0953927d599f6dc894f70c1e863f113c99c6965b4dd8e",
-    "codes/chapters/ch02/examples/generate_sweep_audio.py": "f3103b6d6aec25cba7063ca509e61ce1e0a348e5dfcef2f3e30391b9b8f5f44e",
+    "codes/chapters/ch02/examples/generate_sweep_audio.py": "f43ece9a38c7f62e0b0303ecb5b74522f85e767ede9f021d45569ec71ab953df",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch00/core/audio_samples.py": "1a7aad90d08fb8c27511aa463a6cc6dd6d4d2d230b27ed82549531f1f18edaba",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
@@ -14,7 +14,7 @@
     "python": "3.13.12",
     "numpy": "2.5.3",
     "byteorder": "little",
-    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
   },
   "parameters": {
     "source_samples": 32000,

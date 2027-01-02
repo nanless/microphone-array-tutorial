@@ -1414,6 +1414,668 @@ body.is-embed {
     }
   }
 
+  /* ---------- Offline Real Multi-Channel WAV Parser, Resampler & Bundle Loader ---------- */
+  const _realWavCache = new Map();
+  const _realWavResampledCache = new Map();
+  const _realManifestCache = new Map();
+
+  function _readAscii4(view, offset) {
+    return String.fromCharCode(
+      view.getUint8(offset),
+      view.getUint8(offset + 1),
+      view.getUint8(offset + 2),
+      view.getUint8(offset + 3)
+    );
+  }
+
+  function _isLoopbackHttpUrl(url) {
+    return /^https?:[/]{2}(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(url);
+  }
+
+  function _assertLocalRelativeAssetUrl(url, label) {
+    const what = label || "audio asset URL";
+    if (typeof url !== "string" || !url.trim()) {
+      throw new Error("Invalid " + what + ": expected non-empty relative path string");
+    }
+    const trimmed = url.trim();
+    if (_isLoopbackHttpUrl(trimmed)) {
+      return trimmed;
+    }
+    if (/^(?:https?:|ftp:|file:|data:|blob:|\/\/)/i.test(trimmed)) {
+      throw new Error("External or non-relative " + what + " is forbidden in offline lab mode: " + trimmed);
+    }
+    return trimmed;
+  }
+
+  function _dirOfUrl(url) {
+    const clean = url.split(/[?#]/)[0];
+    const slash = clean.lastIndexOf("/");
+    return slash >= 0 ? clean.slice(0, slash + 1) : "";
+  }
+
+  function _resolveRelativeAssetUrl(baseDir, rawPath, label) {
+    const rel = _assertLocalRelativeAssetUrl(rawPath, label);
+    if (!baseDir || rel.startsWith("/") || _isLoopbackHttpUrl(rel)) {
+      return rel;
+    }
+    const normBase = baseDir.replace(/^\.\//, "");
+    const normRel = rel.replace(/^\.\//, "");
+    if (normBase && normRel.startsWith(normBase)) {
+      return baseDir.startsWith("./") ? "./" + normRel : normRel;
+    }
+    return baseDir + normRel;
+  }
+
+  /**
+   * Parses a standard RIFF-WAV binary buffer (16-bit/24-bit/32-bit/8-bit PCM or
+   * 32-bit/64-bit IEEE float, including WAVE_FORMAT_EXTENSIBLE 0xFFFE) with arbitrary
+   * channel count M >= 1, skipping non-essential chunks (LIST, JUNK, fact, PEAK, etc.).
+   * Returns { sampleRate, numChannels, numFrames, bitsPerSample, audioFormat, durationSec, channels: Float32Array[] }.
+   */
+  function parseWavMultiChannel(arrayBuffer) {
+    let view;
+    if (arrayBuffer instanceof ArrayBuffer) {
+      view = new DataView(arrayBuffer);
+    } else if (ArrayBuffer.isView(arrayBuffer)) {
+      view = new DataView(arrayBuffer.buffer, arrayBuffer.byteOffset, arrayBuffer.byteLength);
+    } else {
+      throw new Error("parseWavMultiChannel expects an ArrayBuffer or TypedArray/Buffer");
+    }
+
+    const totalBytes = view.byteLength;
+    if (totalBytes < 12) {
+      throw new Error("WAV buffer too short (" + totalBytes + " bytes)");
+    }
+    if (_readAscii4(view, 0) !== "RIFF" || _readAscii4(view, 8) !== "WAVE") {
+      throw new Error("Invalid RIFF/WAVE header");
+    }
+
+    let fmtFound = false;
+    let audioFormat = 0;
+    let effectiveFormat = 0;
+    let numChannels = 0;
+    let sampleRate = 0;
+    let blockAlign = 0;
+    let bitsPerSample = 0;
+
+    let dataOffset = -1;
+    let dataByteLength = 0;
+
+    let offset = 12;
+    while (offset + 8 <= totalBytes) {
+      const chunkId = _readAscii4(view, offset);
+      const chunkSize = view.getUint32(offset + 4, true);
+      const dataStart = offset + 8;
+      const chunkEnd = Math.min(totalBytes, dataStart + chunkSize);
+
+      if (chunkId === "fmt ") {
+        if (chunkEnd - dataStart < 16) {
+          throw new Error("Truncated WAV fmt chunk");
+        }
+        audioFormat = view.getUint16(dataStart, true);
+        numChannels = view.getUint16(dataStart + 2, true);
+        sampleRate = view.getUint32(dataStart + 4, true);
+        blockAlign = view.getUint16(dataStart + 12, true);
+        bitsPerSample = view.getUint16(dataStart + 14, true);
+        effectiveFormat = audioFormat;
+
+        // Handle WAVE_FORMAT_EXTENSIBLE (0xFFFE) common in multi-channel recordings
+        if (audioFormat === 0xFFFE && chunkEnd - dataStart >= 40) {
+          const cbSize = view.getUint16(dataStart + 16, true);
+          if (cbSize >= 22) {
+            effectiveFormat = view.getUint16(dataStart + 24, true);
+          }
+        }
+        fmtFound = true;
+      } else if (chunkId === "data") {
+        dataOffset = dataStart;
+        dataByteLength = Math.max(0, chunkEnd - dataStart);
+      }
+
+      // RIFF chunks are 2-byte aligned (odd-length chunks have one trailing pad byte)
+      const nextOffset = dataStart + chunkSize + (chunkSize & 1);
+      if (nextOffset <= offset) {
+        break;
+      }
+      offset = nextOffset;
+    }
+
+    if (!fmtFound) {
+      throw new Error("WAV missing required 'fmt ' chunk");
+    }
+    if (dataOffset < 0) {
+      throw new Error("WAV missing required 'data' chunk");
+    }
+    if (numChannels < 1 || sampleRate <= 0) {
+      throw new Error("Invalid WAV format metadata (numChannels=" + numChannels + ", sampleRate=" + sampleRate + ")");
+    }
+    if (effectiveFormat !== 1 && effectiveFormat !== 3) {
+      throw new Error("Unsupported WAV audio format tag: " + effectiveFormat + " (expected 1=PCM or 3=IEEE Float)");
+    }
+
+    const bytesPerSample = bitsPerSample >> 3;
+    if (effectiveFormat === 1 && bitsPerSample !== 8 && bitsPerSample !== 16 && bitsPerSample !== 24 && bitsPerSample !== 32) {
+      throw new Error("Unsupported PCM bit depth: " + bitsPerSample);
+    }
+    if (effectiveFormat === 3 && bitsPerSample !== 32 && bitsPerSample !== 64) {
+      throw new Error("Unsupported IEEE float bit depth: " + bitsPerSample);
+    }
+
+    const minFrameBytes = numChannels * bytesPerSample;
+    const frameStride = blockAlign >= minFrameBytes ? blockAlign : minFrameBytes;
+    if (frameStride <= 0) {
+      throw new Error("Invalid WAV blockAlign/frameStride");
+    }
+    const numFrames = Math.floor(dataByteLength / frameStride);
+
+    const channels = new Array(numChannels);
+    for (let ch = 0; ch < numChannels; ch++) {
+      channels[ch] = new Float32Array(numFrames);
+    }
+
+    if (effectiveFormat === 1 && bitsPerSample === 16) {
+      const inv16 = 1.0 / 32768.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getInt16(pos, true) * inv16;
+          pos += 2;
+        }
+      }
+    } else if (effectiveFormat === 3 && bitsPerSample === 32) {
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getFloat32(pos, true);
+          pos += 4;
+        }
+      }
+    } else if (effectiveFormat === 1 && bitsPerSample === 24) {
+      const inv24 = 1.0 / 8388608.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          const b0 = view.getUint8(pos);
+          const b1 = view.getUint8(pos + 1);
+          const b2 = view.getUint8(pos + 2);
+          let val = b0 | (b1 << 8) | (b2 << 16);
+          if (val & 0x800000) val |= ~0xFFFFFF;
+          channels[ch][i] = val * inv24;
+          pos += 3;
+        }
+      }
+    } else if (effectiveFormat === 1 && bitsPerSample === 32) {
+      const inv32 = 1.0 / 2147483648.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getInt32(pos, true) * inv32;
+          pos += 4;
+        }
+      }
+    } else if (effectiveFormat === 1 && bitsPerSample === 8) {
+      const inv8 = 1.0 / 128.0;
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = (view.getUint8(pos) - 128) * inv8;
+          pos += 1;
+        }
+      }
+    } else {
+      // effectiveFormat === 3 && bitsPerSample === 64
+      for (let i = 0; i < numFrames; i++) {
+        let pos = dataOffset + i * frameStride;
+        for (let ch = 0; ch < numChannels; ch++) {
+          channels[ch][i] = view.getFloat64(pos, true);
+          pos += 8;
+        }
+      }
+    }
+
+    return {
+      sampleRate: sampleRate,
+      numChannels: numChannels,
+      numFrames: numFrames,
+      bitsPerSample: bitsPerSample,
+      audioFormat: effectiveFormat,
+      durationSec: numFrames / sampleRate,
+      channels: channels
+    };
+  }
+
+  /**
+   * Resamples a mono Float32Array/Float64Array from srcRate to dstRate using either
+   * anti-aliased Hann-windowed sinc ("sinc", default) or linear interpolation ("linear").
+   */
+  function resampleFloat32(samples, srcRate, dstRate, opts) {
+    const N = samples.length;
+    if (!dstRate || srcRate === dstRate || N === 0) {
+      return new Float32Array(samples);
+    }
+    const cfg = opts || {};
+    const method = cfg.method === "linear" ? "linear" : "sinc";
+    const ratio = srcRate / dstRate;
+    const outLen = Math.max(1, Math.round(N / ratio));
+    const out = new Float32Array(outLen);
+
+    if (method === "linear") {
+      const last = N - 1;
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const i0 = Math.floor(pos);
+        const i1 = i0 < last ? i0 + 1 : last;
+        const frac = pos - i0;
+        out[i] = samples[i0] * (1 - frac) + samples[i1] * frac;
+      }
+      return out;
+    }
+
+    // Bandlimited Hann-windowed sinc with low-pass scaling when downsampling
+    const cutoff = Math.min(1.0, dstRate / srcRate);
+    const halfTaps = Math.max(4, Math.round((cfg.halfTaps || 12) / cutoff));
+    const pi = Math.PI;
+    for (let i = 0; i < outLen; i++) {
+      const center = i * ratio;
+      const start = Math.max(0, Math.floor(center) - halfTaps);
+      const end = Math.min(N - 1, Math.floor(center) + halfTaps);
+      let acc = 0.0;
+      let wSum = 0.0;
+      for (let k = start; k <= end; k++) {
+        const x = center - k;
+        const xc = x * cutoff;
+        const sinc = Math.abs(xc) < 1e-12 ? 1.0 : Math.sin(pi * xc) / (pi * xc);
+        const u = x / (halfTaps + 1);
+        const win = Math.abs(u) >= 1.0 ? 0.0 : 0.5 * (1.0 + Math.cos(pi * u));
+        const w = sinc * win;
+        acc += samples[k] * w;
+        wSum += w;
+      }
+      out[i] = wSum > 1e-12 ? (acc / wSum) : 0.0;
+    }
+    return out;
+  }
+
+  function _resolveFetch(opts) {
+    if (opts && typeof opts.fetchImpl === "function") {
+      return opts.fetchImpl;
+    }
+    if (typeof root.fetch === "function") {
+      return root.fetch.bind(root);
+    }
+    if (typeof fetch === "function") {
+      return fetch;
+    }
+    throw new Error("No fetch implementation available in this runtime");
+  }
+
+  function _cloneWavPayload(payload, url, fromCache) {
+    const chClones = new Array(payload.channels.length);
+    for (let i = 0; i < payload.channels.length; i++) {
+      chClones[i] = new Float32Array(payload.channels[i]);
+    }
+    return {
+      url: url,
+      sampleRate: payload.sampleRate,
+      originalSampleRate: payload.originalSampleRate,
+      numChannels: payload.numChannels,
+      numFrames: payload.numFrames,
+      bitsPerSample: payload.bitsPerSample,
+      audioFormat: payload.audioFormat,
+      durationSec: payload.durationSec,
+      channels: chClones,
+      fromCache: fromCache
+    };
+  }
+
+  /**
+   * Loads a local/relative real multi-channel WAV recording via fetch(), parses it
+   * directly in JS (Node + browser compatible, no AudioContext required, zero external CDN),
+   * optionally resamples all channels to targetSampleRate, and caches in memory.
+   */
+  async function loadRealMultiChannelWav(url, targetSampleRate, opts) {
+    const cfg = opts || {};
+    const safeUrl = _assertLocalRelativeAssetUrl(url, "WAV URL");
+    const method = cfg.method === "linear" ? "linear" : "sinc";
+    const bypassCache = Boolean(cfg.bypassCache);
+    const dstRateKey = targetSampleRate ? String(Math.round(targetSampleRate)) : "native";
+    const resampledKey = safeUrl + "::" + dstRateKey + "::" + method;
+
+    if (!bypassCache && _realWavResampledCache.has(resampledKey)) {
+      const cached = await _realWavResampledCache.get(resampledKey);
+      return _cloneWavPayload(cached, safeUrl, true);
+    }
+
+    let rawPromise;
+    let rawFromCache = false;
+    if (!bypassCache && _realWavCache.has(safeUrl)) {
+      rawPromise = _realWavCache.get(safeUrl);
+      rawFromCache = true;
+    } else {
+      const fetchFn = _resolveFetch(cfg);
+      const fetchOpts = cfg.signal ? { signal: cfg.signal } : undefined;
+      rawPromise = Promise.resolve()
+        .then(function () {
+          return fetchFn(safeUrl, fetchOpts);
+        })
+        .then(function (resp) {
+          if (!resp || !resp.ok) {
+            const status = resp ? resp.status : "network_error";
+            throw new Error("Failed to fetch real WAV (" + status + "): " + safeUrl);
+          }
+          return resp.arrayBuffer();
+        })
+        .then(function (buf) {
+          const parsed = parseWavMultiChannel(buf);
+          parsed.originalSampleRate = parsed.sampleRate;
+          return parsed;
+        });
+      if (!bypassCache) {
+        _realWavCache.set(safeUrl, rawPromise);
+        rawPromise.catch(function () {
+          if (_realWavCache.get(safeUrl) === rawPromise) {
+            _realWavCache.delete(safeUrl);
+          }
+        });
+      }
+    }
+
+    const buildResampled = rawPromise.then(function (parsed) {
+      const dstRate = targetSampleRate ? Math.round(targetSampleRate) : parsed.sampleRate;
+      if (dstRate === parsed.sampleRate) {
+        return {
+          sampleRate: parsed.sampleRate,
+          originalSampleRate: parsed.sampleRate,
+          numChannels: parsed.numChannels,
+          numFrames: parsed.numFrames,
+          bitsPerSample: parsed.bitsPerSample,
+          audioFormat: parsed.audioFormat,
+          durationSec: parsed.durationSec,
+          channels: parsed.channels
+        };
+      }
+      const resampledChannels = new Array(parsed.numChannels);
+      for (let ch = 0; ch < parsed.numChannels; ch++) {
+        resampledChannels[ch] = resampleFloat32(parsed.channels[ch], parsed.sampleRate, dstRate, {
+          method: method,
+          halfTaps: cfg.halfTaps
+        });
+      }
+      const outFrames = resampledChannels[0] ? resampledChannels[0].length : 0;
+      return {
+        sampleRate: dstRate,
+        originalSampleRate: parsed.sampleRate,
+        numChannels: parsed.numChannels,
+        numFrames: outFrames,
+        bitsPerSample: parsed.bitsPerSample,
+        audioFormat: parsed.audioFormat,
+        durationSec: dstRate > 0 ? outFrames / dstRate : 0,
+        channels: resampledChannels
+      };
+    });
+
+    if (!bypassCache) {
+      _realWavResampledCache.set(resampledKey, buildResampled);
+      buildResampled.catch(function () {
+        if (_realWavResampledCache.get(resampledKey) === buildResampled) {
+          _realWavResampledCache.delete(resampledKey);
+        }
+      });
+    }
+
+    const resolved = await buildResampled;
+    return _cloneWavPayload(resolved, safeUrl, rawFromCache);
+  }
+
+  function _normalizeManifestEntry(rawEntry, labHint, baseDir, index) {
+    if (!rawEntry || typeof rawEntry !== "object") {
+      throw new Error("Invalid real_audio manifest entry at index " + index);
+    }
+    if (rawEntry.synthetic === true || rawEntry.is_synthetic === true) {
+      throw new Error("Synthetic audio entry is forbidden in real_audio manifest: " + (rawEntry.id || index));
+    }
+    const id = String(rawEntry.id || rawEntry.key || rawEntry.slug || ((labHint || "clip") + "_" + index));
+    const labSet = [];
+    function pushLab(name) {
+      if (typeof name === "string" && name.trim() && labSet.indexOf(name.trim()) === -1) {
+        labSet.push(name.trim());
+      }
+    }
+    pushLab(labHint);
+    pushLab(rawEntry.lab);
+    pushLab(rawEntry.lab_id);
+    if (Array.isArray(rawEntry.labs)) {
+      for (let i = 0; i < rawEntry.labs.length; i++) pushLab(rawEntry.labs[i]);
+    }
+
+    const filesMap = {};
+    const rawFilesObj = rawEntry.files || rawEntry.tracks || rawEntry.streams;
+    if (rawFilesObj && typeof rawFilesObj === "object" && !Array.isArray(rawFilesObj)) {
+      const roles = Object.keys(rawFilesObj);
+      for (let i = 0; i < roles.length; i++) {
+        const role = roles[i];
+        const val = rawFilesObj[role];
+        const relPath = typeof val === "string" ? val : (val && typeof val === "object" ? (val.file || val.path || val.wav || val.url) : null);
+        if (typeof relPath === "string" && relPath.trim()) {
+          filesMap[role] = _resolveRelativeAssetUrl(baseDir, relPath, "manifest files." + role);
+        }
+      }
+    }
+
+    const primaryRaw = rawEntry.file || rawEntry.path || rawEntry.wav || rawEntry.url || null;
+    let primaryUrl = null;
+    if (typeof primaryRaw === "string" && primaryRaw.trim()) {
+      primaryUrl = _resolveRelativeAssetUrl(baseDir, primaryRaw, "manifest entry file");
+    } else {
+      const preferredRoles = ["mic", "array", "mix", "input", "main"];
+      for (let i = 0; i < preferredRoles.length; i++) {
+        if (filesMap[preferredRoles[i]]) {
+          primaryUrl = filesMap[preferredRoles[i]];
+          break;
+        }
+      }
+      if (!primaryUrl) {
+        const anyRoles = Object.keys(filesMap);
+        if (anyRoles.length > 0) primaryUrl = filesMap[anyRoles[0]];
+      }
+    }
+
+    if (!primaryUrl && Object.keys(filesMap).length === 0) {
+      throw new Error("Real audio manifest entry '" + id + "' has no local WAV file path");
+    }
+
+    const sampleRate = Number(rawEntry.sampleRate || rawEntry.sample_rate || rawEntry.sample_rate_hz || 0);
+    const numChannels = Number(rawEntry.numChannels || rawEntry.num_channels || rawEntry.channels || 0);
+    const durationRaw = rawEntry.durationSec !== undefined
+      ? rawEntry.durationSec
+      : (rawEntry.duration_sec !== undefined ? rawEntry.duration_sec : rawEntry.duration_s);
+    const durationSec = durationRaw !== undefined && durationRaw !== null ? Number(durationRaw) : null;
+
+    const dataset = String(rawEntry.dataset || rawEntry.source_dataset || rawEntry.source || "").trim();
+    const license = String(rawEntry.license || rawEntry.spdx_license || "").trim();
+    const attribution = String(rawEntry.attribution || rawEntry.credit || "").trim();
+
+    return {
+      id: id,
+      lab: labSet.length > 0 ? labSet[0] : null,
+      labs: labSet,
+      labelZh: String(rawEntry.labelZh || rawEntry.label_zh || rawEntry.title_zh || rawEntry.name_zh || rawEntry.label || id),
+      labelEn: String(rawEntry.labelEn || rawEntry.label_en || rawEntry.title_en || rawEntry.name_en || rawEntry.label || id),
+      dataset: dataset,
+      license: license,
+      attribution: attribution,
+      numChannels: Number.isFinite(numChannels) && numChannels > 0 ? numChannels : 0,
+      sampleRate: Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 0,
+      durationSec: durationSec !== null && Number.isFinite(durationSec) ? durationSec : null,
+      url: primaryUrl,
+      files: filesMap,
+      metadata: rawEntry
+    };
+  }
+
+  /**
+   * Loads `real_audio/MANIFEST.json` and exposes verified, locally hosted real multi-channel
+   * or paired recordings (with dataset provenance, license, channel count, and sample rate)
+   * for direct selection in lab dropdowns. Rejects external audio URLs and synthetic entries.
+   */
+  async function loadRealAudioBundle(manifestUrl, opts) {
+    const cfg = typeof opts === "string" ? { labId: opts } : (opts || {});
+    const targetUrl = _assertLocalRelativeAssetUrl(manifestUrl || "real_audio/MANIFEST.json", "manifest URL");
+    const bypassCache = Boolean(cfg.bypassCache);
+
+    let manifestPromise;
+    if (!bypassCache && _realManifestCache.has(targetUrl)) {
+      manifestPromise = _realManifestCache.get(targetUrl);
+    } else {
+      const fetchFn = _resolveFetch(cfg);
+      const fetchOpts = cfg.signal ? { signal: cfg.signal } : undefined;
+      manifestPromise = Promise.resolve()
+        .then(function () {
+          return fetchFn(targetUrl, fetchOpts);
+        })
+        .then(function (resp) {
+          if (!resp || !resp.ok) {
+            const status = resp ? resp.status : "network_error";
+            throw new Error("Failed to fetch real audio manifest (" + status + "): " + targetUrl);
+          }
+          return resp.json();
+        })
+        .then(function (raw) {
+          if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+            throw new Error("Invalid real audio manifest JSON root: expected object");
+          }
+          const baseDir = _dirOfUrl(targetUrl);
+          const allEntries = [];
+          const labsMap = {};
+
+          function registerEntry(entry) {
+            allEntries.push(entry);
+            for (let i = 0; i < entry.labs.length; i++) {
+              const lid = entry.labs[i];
+              if (!labsMap[lid]) labsMap[lid] = [];
+              labsMap[lid].push(entry);
+            }
+          }
+
+          if (raw.labs && typeof raw.labs === "object" && !Array.isArray(raw.labs)) {
+            const labIds = Object.keys(raw.labs);
+            for (let i = 0; i < labIds.length; i++) {
+              const lid = labIds[i];
+              const list = raw.labs[lid];
+              if (!Array.isArray(list)) {
+                throw new Error("Manifest labs." + lid + " must be an array");
+              }
+              for (let j = 0; j < list.length; j++) {
+                registerEntry(_normalizeManifestEntry(list[j], lid, baseDir, j));
+              }
+            }
+          }
+
+          const flatList = raw.recordings || raw.items || raw.clips || raw.entries || raw.bundles;
+          if (Array.isArray(flatList)) {
+            for (let j = 0; j < flatList.length; j++) {
+              registerEntry(_normalizeManifestEntry(flatList[j], null, baseDir, j));
+            }
+          }
+
+          return {
+            manifestUrl: targetUrl,
+            baseDir: baseDir,
+            schemaVersion: raw.schema_version || raw.schemaVersion || 1,
+            labs: labsMap,
+            allEntries: allEntries
+          };
+        });
+
+      if (!bypassCache) {
+        _realManifestCache.set(targetUrl, manifestPromise);
+        manifestPromise.catch(function () {
+          if (_realManifestCache.get(targetUrl) === manifestPromise) {
+            _realManifestCache.delete(targetUrl);
+          }
+        });
+      }
+    }
+
+    const parsed = await manifestPromise;
+    const requestedLabId = cfg.labId ? String(cfg.labId) : null;
+    const entries = requestedLabId
+      ? (parsed.labs[requestedLabId] ? parsed.labs[requestedLabId].slice() : [])
+      : parsed.allEntries.slice();
+
+    return {
+      manifestUrl: parsed.manifestUrl,
+      baseDir: parsed.baseDir,
+      schemaVersion: parsed.schemaVersion,
+      labs: parsed.labs,
+      entries: entries,
+      allEntries: parsed.allEntries.slice(),
+      getLabEntries: function (labId) {
+        return parsed.labs[labId] ? parsed.labs[labId].slice() : [];
+      },
+      loadEntry: async function (entryOrId, targetSampleRate, loadOpts) {
+        const mergedLoadOpts = Object.assign({}, loadOpts || {});
+        if (!mergedLoadOpts.fetchImpl && cfg.fetchImpl) {
+          mergedLoadOpts.fetchImpl = cfg.fetchImpl;
+        }
+        let entry = null;
+        if (typeof entryOrId === "string") {
+          for (let i = 0; i < entries.length; i++) {
+            if (entries[i].id === entryOrId) {
+              entry = entries[i];
+              break;
+            }
+          }
+          if (!entry) {
+            for (let i = 0; i < parsed.allEntries.length; i++) {
+              if (parsed.allEntries[i].id === entryOrId) {
+                entry = parsed.allEntries[i];
+                break;
+              }
+            }
+          }
+        } else if (entryOrId && typeof entryOrId === "object") {
+          entry = entryOrId;
+        }
+        if (!entry) {
+          throw new Error("Real audio bundle entry not found: " + String(entryOrId));
+        }
+        const roles = Object.keys(entry.files || {});
+        if (roles.length > 0) {
+          const loadedPairs = await Promise.all(roles.map(function (role) {
+            return loadRealMultiChannelWav(entry.files[role], targetSampleRate, mergedLoadOpts)
+              .then(function (wav) { return [role, wav]; });
+          }));
+          const tracks = {};
+          for (let i = 0; i < loadedPairs.length; i++) {
+            tracks[loadedPairs[i][0]] = loadedPairs[i][1];
+          }
+          const primaryRole = tracks.mic ? "mic"
+            : (tracks.array ? "array"
+              : (tracks.mix ? "mix"
+                : (tracks.input ? "input" : roles[0])));
+          return {
+            entry: entry,
+            audio: tracks[primaryRole],
+            tracks: tracks
+          };
+        }
+        const wav = await loadRealMultiChannelWav(entry.url, targetSampleRate, mergedLoadOpts);
+        return {
+          entry: entry,
+          audio: wav,
+          tracks: { main: wav }
+        };
+      }
+    };
+  }
+
+  function clearRealAudioCache() {
+    _realWavCache.clear();
+    _realWavResampledCache.clear();
+    _realManifestCache.clear();
+  }
+
   function rms(signal) {
     if (!signal.length) return 0;
     let sum = 0;
@@ -1800,7 +2462,12 @@ body.is-embed {
     biquadResonator: biquadResonator,
     synthesizeSpeechLike: synthesizeSpeechLike,
     resampleLinear: resampleLinear,
+    resampleFloat32: resampleFloat32,
     loadAudioUrl: loadAudioUrl,
+    parseWavMultiChannel: parseWavMultiChannel,
+    loadRealMultiChannelWav: loadRealMultiChannelWav,
+    loadRealAudioBundle: loadRealAudioBundle,
+    clearRealAudioCache: clearRealAudioCache,
     rms: rms,
     db: db,
     encodeWav: encodeWav,
@@ -2756,24 +3423,66 @@ body.is-embed {
 <script>
 /*
  * scripts/labs/aec_lab.js
- * 第 6 章 · AEC 回声消除、双讲冻结与削波交互声学实验室
- * 依赖约定：无缝适配 window.LabDSP 与 window.LabUI（含 mountShell / initEmbed / postMessage 互斥协议），
- * 同时内置零依赖纯 JS 算法核与 UI 回退实现，既可经 build_labs.py 独立打包也可通过 window.MaspLabInit(rootEl, opts) 挂载。
+ * 第 6 章 · AEC 回声消除、双讲冻结与真实录音对比实验室
+ * 默认通过 LabDSP.loadRealAudioBundle('real_audio/MANIFEST.json') 加载三组真实配对录音：
+ *   1) AEC-Challenge 真机双讲 (aec_dt_lpb + aec_dt_mic)
+ *   2) AEC-Challenge 真机远端单讲 (aec_stfe_lpb + aec_stfe_mic)
+ *   3) NKF-AEC 官方论文移动双讲 Demo (nkf_aec_lpb + nkf_aec_mic + nkf_aec_out)
+ * 直接在真实录音上运行多分区频域 PBFDAF / IPNLMS / NLMS 与因果 DTD 冻结，
+ * 并在 NKF-AEC 样本下同步展示与试听官方论文神经卡尔曼滤波输出。
  */
 (function (global) {
   "use strict";
 
   const LAB_ID = "aec";
   const FS = 16000;
-  const DURATION_SEC = 3.0;
-  const N_SAMPLES = Math.round(FS * DURATION_SEC); // 48000
-  const DT_START_SEC = 1.0;
-  const DT_END_SEC = 2.1;
-  const DT_START = Math.round(DT_START_SEC * FS);
-  const DT_END = Math.round(DT_END_SEC * FS);
-  const TRUE_RIR_LEN = 64;
+  const MANIFEST_URL = "real_audio/MANIFEST.json";
 
-  // ---------- 1. 宿主适配与内置容错工具 ----------
+  // Locked verified real paired WAV catalog (relative offline paths only)
+  const REAL_PAIR_FALLBACKS = [
+    {
+      id: "aec_dt",
+      labelZh: "AEC-Challenge · 真机双讲实录（Double-Talk）",
+      labelEn: "AEC-Challenge · Real Device Double-Talk",
+      dataset: "Microsoft AEC-Challenge (Real Double-Talk)",
+      license: "CC BY 4.0",
+      files: {
+        lpb: "real_audio/aec_dt_lpb.wav",
+        mic: "real_audio/aec_dt_mic.wav"
+      },
+      noteZh: "真实消费级终端双讲录音：远端回声与近端真人语音同时重叠，重点检验 DTD 冻结保护与双讲期残差干净度。",
+      noteEn: "Real-device double-talk recording with overlapping far-end echo and near-end human speech; tests DTD freeze protection."
+    },
+    {
+      id: "aec_stfe",
+      labelZh: "AEC-Challenge · 真机远端单讲实录（Far-End Single-Talk）",
+      labelEn: "AEC-Challenge · Real Device Far-End Single-Talk",
+      dataset: "Microsoft AEC-Challenge (Real Far-End Single-Talk)",
+      license: "CC BY 4.0",
+      files: {
+        lpb: "real_audio/aec_stfe_lpb.wav",
+        mic: "real_audio/aec_stfe_mic.wav"
+      },
+      noteZh: "真实设备远端单讲录音（无近端人声）：观测 ERLE 直接等价于真实回声抑制深度，适合对比 PBFDAF、IPNLMS 与 NLMS 的收敛极限。",
+      noteEn: "Real-device far-end single-talk recording (no near-end voice): observed ERLE directly reflects echo suppression depth."
+    },
+    {
+      id: "nkf_aec",
+      labelZh: "NKF-AEC · 官方论文移动双讲 Demo（含神经输出对照）",
+      labelEn: "NKF-AEC · Official Paper Moving Double-Talk (+ Neural Output)",
+      dataset: "NKF-AEC Official Paper Demo (Zhang et al., ICASSP 2023)",
+      license: "MIT / Official Paper Demo",
+      files: {
+        lpb: "real_audio/nkf_aec_lpb.wav",
+        mic: "real_audio/nkf_aec_mic.wav",
+        out: "real_audio/nkf_aec_out.wav"
+      },
+      noteZh: "包含论文官方神经卡尔曼滤波输出（nkf_aec_out.wav）：可直接在下方曲线与音频播放器中与经典线性 PBFDAF/NLMS 残差逐帧 A/B 对比。",
+      noteEn: "Includes official Neural Kalman Filter output (nkf_aec_out.wav) for direct ERLE curve and A/B listening comparison against linear AEC."
+    }
+  ];
+
+  // ---------- 1. 宿主适配与容错工具 ----------
   function getUI() {
     return (global && global.LabUI) ? global.LabUI : {};
   }
@@ -2791,28 +3500,6 @@ body.is-embed {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
-  }
-
-  function createPRNG(seed) {
-    const dsp = getDSP();
-    if (typeof dsp.createPRNG === "function") return dsp.createPRNG(seed);
-    if (typeof dsp.mulberry32 === "function") return dsp.mulberry32(seed);
-    let a = (seed >>> 0) || 1;
-    return function () {
-      a |= 0;
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  function randn(rng) {
-    let u = 0;
-    let v = 0;
-    while (u <= 1e-12) u = rng();
-    while (v <= 1e-12) v = rng();
-    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
   }
 
   function clamp(v, lo, hi) {
@@ -2887,330 +3574,454 @@ body.is-embed {
     return { ctx, w, h };
   }
 
-  // ---------- 2. 确定性声学信号与核心 AEC 仿真引擎 ----------
-  function applyFormantBank(excitation, fs, formants) {
-    const n = excitation.length;
-    const out = new Float64Array(n);
-    for (let k = 0; k < formants.length; k++) {
-      const f0 = formants[k].f;
-      const bw = formants[k].bw;
-      const amp = formants[k].amp;
-      const r = Math.exp(-Math.PI * bw / fs);
-      const a1 = -2.0 * r * Math.cos(2.0 * Math.PI * f0 / fs);
-      const a2 = r * r;
-      const b0 = (1.0 - r * r) * 0.5;
-      let y1 = 0.0, y2 = 0.0, x1 = 0.0, x2 = 0.0;
-      for (let i = 0; i < n; i++) {
-        const x0 = excitation[i];
-        const y0 = b0 * (x0 - x2) - a1 * y1 - a2 * y2;
-        out[i] += amp * y0;
-        x2 = x1; x1 = x0; y2 = y1; y1 = y0;
+  // ---------- 2. 真实录音粗延迟估计与多算法因果 AEC 核心 ----------
+  function fftInPlaceFallback(re, im, inverse) {
+    const dsp = getDSP();
+    if (typeof dsp.fftInPlace === "function") return dsp.fftInPlace(re, im, inverse);
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let tmp = re[i]; re[i] = re[j]; re[j] = tmp;
+        tmp = im[i]; im[i] = im[j]; im[j] = tmp;
       }
     }
-    return out;
-  }
-
-  function synthesizeSpeechLike(fs, length, seed, config) {
-    const rng = createPRNG(seed);
-    const exc = new Float64Array(length);
-    let phase = 0.0;
-    let pink = 0.0;
-    for (let i = 0; i < length; i++) {
-      const t = i / fs;
-      let env = 0.0;
-      for (let s = 0; s < config.syllables.length; s++) {
-        const seg = config.syllables[s];
-        const u = t - seg.t0;
-        if (u > 0.0 && u < seg.dur) {
-          const attack = Math.min(1.0, u / 0.022);
-          const release = Math.min(1.0, (seg.dur - u) / 0.030);
-          env = Math.max(env, Math.sin(0.5 * Math.PI * Math.min(attack, release)));
+    const sign = inverse ? 1 : -1;
+    for (let len = 2; len <= n; len <<= 1) {
+      const half = len >> 1;
+      const angle = (sign * 2 * Math.PI) / len;
+      const wStepRe = Math.cos(angle);
+      const wStepIm = Math.sin(angle);
+      for (let i = 0; i < n; i += len) {
+        let wRe = 1.0, wIm = 0.0;
+        for (let j = 0; j < half; j++) {
+          const uRe = re[i + j], uIm = im[i + j];
+          const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+          const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+          re[i + j] = uRe + vRe;
+          im[i + j] = uIm + vIm;
+          re[i + j + half] = uRe - vRe;
+          im[i + j + half] = uIm - vIm;
+          const nextRe = wRe * wStepRe - wIm * wStepIm;
+          wIm = wRe * wStepIm + wIm * wStepRe;
+          wRe = nextRe;
         }
       }
-      if (env <= 0.0) continue;
-      const f0 = config.f0Base + config.f0Span * Math.sin(2.0 * Math.PI * config.f0Rate * t + config.phase0);
-      phase += f0 / fs;
-      if (phase >= 1.0) phase -= 1.0;
-      const glottal = (phase < 0.08) ? (1.0 - phase / 0.08) : -0.09;
-      const white = randn(rng);
-      pink = 0.65 * pink + 0.35 * white;
-      exc[i] = env * (config.voicedMix * glottal + config.noiseMix * pink);
     }
-    const shaped = applyFormantBank(exc, fs, config.formants);
-    let sumSq = 0.0;
-    let activeCount = 0;
-    for (let i = 0; i < length; i++) {
-      if (Math.abs(shaped[i]) > 1e-6) {
-        sumSq += shaped[i] * shaped[i];
-        activeCount++;
+    if (inverse) {
+      for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+    }
+    return { re, im };
+  }
+
+  /**
+   * Estimates bulk acoustic + hardware round-trip delay (samples: mic lags lpb by lag >= 0)
+   * using FFT-based regularized GCC-PHAT over the recording.
+   */
+  function estimateBulkDelay(far, mic, fs) {
+    const N = Math.min(far.length, mic.length, Math.round(6.0 * fs));
+    if (N < 512) return 0;
+    let nfft = 1;
+    while (nfft < N * 2 && nfft < 65536) nfft <<= 1;
+    const useLen = Math.min(N, nfft >> 1);
+    const xRe = new Float64Array(nfft);
+    const xIm = new Float64Array(nfft);
+    const dRe = new Float64Array(nfft);
+    const dIm = new Float64Array(nfft);
+    for (let i = 0; i < useLen; i++) {
+      xRe[i] = far[i];
+      dRe[i] = mic[i];
+    }
+    fftInPlaceFallback(xRe, xIm, false);
+    fftInPlaceFallback(dRe, dIm, false);
+
+    // Cross-spectrum D(k) * conj(X(k)) -> peak at positive lag when mic is delayed relative to far
+    const gRe = new Float64Array(nfft);
+    const gIm = new Float64Array(nfft);
+    let maxMag = 0;
+    for (let k = 0; k < nfft; k++) {
+      const re = dRe[k] * xRe[k] + dIm[k] * xIm[k];
+      const im = dIm[k] * xRe[k] - dRe[k] * xIm[k];
+      const m = Math.hypot(re, im);
+      gRe[k] = re;
+      gIm[k] = im;
+      if (m > maxMag) maxMag = m;
+    }
+    const floor = Math.max(0.02 * maxMag, 1e-18);
+    for (let k = 0; k < nfft; k++) {
+      const m = Math.hypot(gRe[k], gIm[k]) + floor;
+      // Regularized GCC-PHAT sharply locks onto the direct acoustic echo arrival peak
+      gRe[k] /= m;
+      gIm[k] /= m;
+    }
+    fftInPlaceFallback(gRe, gIm, true);
+
+    const maxPosLag = Math.min(Math.round(0.32 * fs), (nfft >> 1) - 1);
+    const maxNegLag = Math.min(Math.round(0.10 * fs), (nfft >> 1) - 1);
+    let bestLag = 0;
+    let bestVal = -Infinity;
+    for (let lag = -maxNegLag; lag <= maxPosLag; lag++) {
+      const idx = (lag + nfft) % nfft;
+      const v = Math.abs(gRe[idx]);
+      if (v > bestVal) {
+        bestVal = v;
+        bestLag = lag;
       }
     }
-    const rms = activeCount > 0 ? Math.sqrt(sumSq / activeCount) : 1.0;
-    const scale = rms > 1e-12 ? (config.targetRms / rms) : 0.0;
-    for (let i = 0; i < length; i++) shaped[i] *= scale;
-    return shaped;
+    return bestLag;
   }
-
-  // 构建真实稀疏声学回声路径 h[0..63]（主峰在 ℓ=10，便于对比 IPNLMS 稀疏加速与非因果截断）
-  function buildTrueEchoPath() {
-    const h = new Float64Array(TRUE_RIR_LEN);
-    const rng = createPRNG(20260601);
-    h[10] = 0.68;
-    h[11] = -0.22;
-    h[12] = 0.10;
-    h[19] = -0.32;
-    h[20] = 0.12;
-    h[29] = 0.22;
-    h[30] = -0.08;
-    h[42] = -0.15;
-    h[53] = 0.09;
-    for (let l = 13; l < TRUE_RIR_LEN; l++) {
-      const decay = Math.exp(-(l - 10) / 18.0);
-      h[l] += 0.010 * decay * randn(rng);
-    }
-    return h;
-  }
-
-  const BASE_ASSETS = (function () {
-    // 远端语音：覆盖 0–3.0 s，低沉语调 + 宽带纹理，充分激励自适应滤波器
-    const farSyllables = [
-      { t0: 0.02, dur: 0.45 },
-      { t0: 0.50, dur: 0.48 },
-      { t0: 1.01, dur: 0.51 },
-      { t0: 1.55, dur: 0.53 },
-      { t0: 2.11, dur: 0.42 },
-      { t0: 2.55, dur: 0.42 }
-    ];
-    const farEnd = synthesizeSpeechLike(FS, N_SAMPLES, 6001, {
-      syllables: farSyllables,
-      f0Base: 132,
-      f0Span: 22,
-      f0Rate: 1.3,
-      phase0: 0.2,
-      voicedMix: 0.42,
-      noiseMix: 0.78,
-      targetRms: 0.22,
-      formants: [
-        { f: 520, bw: 135, amp: 0.92 },
-        { f: 1420, bw: 210, amp: 0.78 },
-        { f: 2680, bw: 320, amp: 0.56 }
-      ]
-    });
-
-    // 近端语音：仅在 1.00–2.10 s 双讲期活跃，音色清亮且能量略强于回声，极易辨识
-    const nearSyllables = [
-      { t0: 1.02, dur: 0.32 },
-      { t0: 1.38, dur: 0.34 },
-      { t0: 1.75, dur: 0.32 }
-    ];
-    const nearEnd = synthesizeSpeechLike(FS, N_SAMPLES, 6002, {
-      syllables: nearSyllables,
-      f0Base: 264,
-      f0Span: 44,
-      f0Rate: 2.7,
-      phase0: 1.1,
-      voicedMix: 0.78,
-      noiseMix: 0.25,
-      targetRms: 0.24,
-      formants: [
-        { f: 780, bw: 95, amp: 0.96 },
-        { f: 2060, bw: 170, amp: 0.80 },
-        { f: 3280, bw: 240, amp: 0.54 }
-      ]
-    });
-
-    // 真实麦克风底噪（约 -52 dB，稳态 ERLE 上限约 30–34 dB）
-    const noiseRng = createPRNG(6003);
-    const micNoise = new Float64Array(N_SAMPLES);
-    for (let i = 0; i < N_SAMPLES; i++) {
-      micNoise[i] = 0.0020 * randn(noiseRng);
-    }
-
-    const hTrue = buildTrueEchoPath();
-    return { farEnd, nearEnd, micNoise, hTrue };
-  })();
 
   function normalizeParams(raw) {
     const p = raw || {};
-    const algo = (p.algo === "nlms" || p.algo === "ipnlms") ? p.algo : "ipnlms";
-    const mu = clamp(Number(p.mu !== undefined ? p.mu : 0.65), 0.05, 1.2);
-    const filterLen = Math.round(clamp(Number(p.filterLen !== undefined ? p.filterLen : 64), 32, 128));
+    const algo = (p.algo === "pbfdaf" || p.algo === "nlms" || p.algo === "ipnlms") ? p.algo : "pbfdaf";
+    const mu = clamp(Number(p.mu !== undefined ? p.mu : 0.45), 0.05, 1.0);
+    const filterLen = Math.round(clamp(Number(p.filterLen !== undefined ? p.filterLen : 512), 64, 1024));
     const dtdEnabled = p.dtdEnabled !== undefined ? Boolean(p.dtdEnabled) : true;
     const clipEnabled = p.clipEnabled !== undefined ? Boolean(p.clipEnabled) : false;
-    const clipStrength = clamp(Number(p.clipStrength !== undefined ? p.clipStrength : 0.75), 0.0, 1.0);
+    const clipStrength = clamp(Number(p.clipStrength !== undefined ? p.clipStrength : 0.65), 0.0, 1.0);
     let delayOffset = Math.round(Number(p.delayOffset !== undefined ? p.delayOffset : 0));
-    if (delayOffset < -20) delayOffset = -20;
-    if (delayOffset > 20) delayOffset = 20;
+    if (delayOffset < -80) delayOffset = -80;
+    if (delayOffset > 80) delayOffset = 80;
     const pbfdafNoDiscard = Boolean(p.pbfdafNoDiscard);
     return { algo, mu, filterLen, dtdEnabled, clipEnabled, clipStrength, delayOffset, pbfdafNoDiscard };
   }
 
-  // 主仿真核：严格因果 NLMS/IPNLMS + 无死锁 Benesty NCC/能量比因果 DTD（支持 PBFDAF 循环混叠破坏演示）
-  function runAecSimulation(rawParams) {
-    const params = normalizeParams(rawParams);
-    const { algo, mu, filterLen, dtdEnabled, clipEnabled, clipStrength, delayOffset, pbfdafNoDiscard } = params;
-    const xRefRaw = BASE_ASSETS.farEnd;
-    const sNear = BASE_ASSETS.nearEnd;
-    const vNoise = BASE_ASSETS.micNoise;
-    const hTrue = BASE_ASSETS.hTrue;
+  /**
+   * Partitioned Block Frequency-Domain Adaptive Filter (PBFDAF, overlap-save)
+   * with causal Benesty correlation/energy DTD and optional circular-aliasing breakage mode.
+   */
+  function runPbfdaf(xFeed, dMic, params, fs) {
+    const N = xFeed.length;
+    const B = 64;
+    const Nfft = B * 2; // 128
+    const K = B + 1;    // 65 unique bins
+    const P = Math.max(1, Math.ceil(params.filterLen / B));
+    const L = P * B;
 
-    // 1. 功放非线性削波（仅作用于扬声器路径，参考端仍为线性信号）
-    const xSpk = new Float64Array(N_SAMPLES);
-    const effectiveClip = clipEnabled ? clipStrength : 0.0;
-    if (effectiveClip > 1e-4) {
-      const drive = 1.0 + 7.5 * effectiveClip;
-      let pRaw = 0.0;
-      let pClip = 0.0;
-      for (let n = 0; n < N_SAMPLES; n++) {
-        const c = Math.tanh(drive * xRefRaw[n]) / drive;
-        xSpk[n] = c;
-        pRaw += xRefRaw[n] * xRefRaw[n];
-        pClip += c * c;
+    const W_re = new Array(P);
+    const W_im = new Array(P);
+    const X_re = new Array(P);
+    const X_im = new Array(P);
+    for (let p = 0; p < P; p++) {
+      W_re[p] = new Float64Array(K);
+      W_im[p] = new Float64Array(K);
+      X_re[p] = new Float64Array(K);
+      X_im[p] = new Float64Array(K);
+    }
+
+    // Scale-invariant energy baselines for real-world recordings of any loudness
+    let meanX2 = 0, meanD2 = 0;
+    for (let i = 0; i < N; i++) {
+      meanX2 += xFeed[i] * xFeed[i];
+      meanD2 += dMic[i] * dMic[i];
+    }
+    meanX2 = Math.max(meanX2 / Math.max(1, N), 1e-8);
+    meanD2 = Math.max(meanD2 / Math.max(1, N), 1e-8);
+
+    const psd = new Float64Array(K);
+    psd.fill(meanX2 * Nfft * 0.5);
+    const xPrev = new Float64Array(B);
+    const fftRe = new Float64Array(Nfft);
+    const fftIm = new Float64Array(Nfft);
+    const yRe = new Float64Array(Nfft);
+    const yIm = new Float64Array(Nfft);
+    const eRe = new Float64Array(Nfft);
+    const eIm = new Float64Array(Nfft);
+
+    const eOut = new Float64Array(N);
+    const yHat = new Float64Array(N);
+    const frozenFlag = new Uint8Array(N);
+
+    const gammaPsd = 0.85;
+    const regEps = meanX2 * Nfft * 0.12;
+    const xActiveThr = meanX2 * 0.03;
+    const alphaEnv = 0.84;
+    let pD = meanD2 * 0.1, pY = meanD2 * 0.01, rDY = 0.0, pX = meanX2 * 0.1, pErrBase = meanD2 * 0.2;
+    let hangBlocks = 0;
+    const hangMaxBlocks = Math.max(3, Math.round((0.065 * fs) / B));
+    let consecFrozen = 0;
+    const maxConsecFrozen = Math.max(20, Math.round((0.9 * fs) / B));
+    let locked = false;
+    let lockCount = 0;
+    let frozenSamples = 0;
+
+    const numBlocks = Math.ceil(N / B);
+    for (let blk = 0; blk < numBlocks; blk++) {
+      const start = blk * B;
+      const curLen = Math.min(B, N - start);
+
+      // Shift partition history X[P-1] <- ... <- X[0]
+      const oldRe = X_re[P - 1];
+      const oldIm = X_im[P - 1];
+      for (let p = P - 1; p > 0; p--) {
+        X_re[p] = X_re[p - 1];
+        X_im[p] = X_im[p - 1];
       }
-      const matchGain = pClip > 1e-12 ? Math.sqrt(pRaw / pClip) : 1.0;
-      for (let n = 0; n < N_SAMPLES; n++) xSpk[n] *= matchGain;
-    } else {
-      xSpk.set(xRefRaw);
-    }
+      X_re[0] = oldRe;
+      X_im[0] = oldIm;
 
-    // 2. 真实声学回声 y[n] = (hTrue * xSpk)[n]
-    const yEcho = new Float64Array(N_SAMPLES);
-    for (let n = 0; n < N_SAMPLES; n++) {
-      let acc = 0.0;
-      const maxL = Math.min(TRUE_RIR_LEN, n + 1);
-      for (let l = 0; l < maxL; l++) {
-        acc += hTrue[l] * xSpk[n - l];
+      // Build 2B overlap-save input block [xPrev, xCur]
+      fftRe.fill(0);
+      fftIm.fill(0);
+      for (let i = 0; i < B; i++) fftRe[i] = xPrev[i];
+      for (let i = 0; i < curLen; i++) {
+        const xv = xFeed[start + i];
+        fftRe[B + i] = xv;
+        xPrev[i] = xv;
       }
-      yEcho[n] = acc;
-    }
+      for (let i = curLen; i < B; i++) xPrev[i] = 0;
 
-    // 3. 麦克风混合信号 d[n] = yEcho[n] + sNear[n] + vNoise[n]
-    const dMic = new Float64Array(N_SAMPLES);
-    for (let n = 0; n < N_SAMPLES; n++) {
-      dMic[n] = yEcho[n] + sNear[n] + vNoise[n];
-    }
+      fftInPlaceFallback(fftRe, fftIm, false);
+      for (let k = 0; k < K; k++) {
+        X_re[0][k] = fftRe[k];
+        X_im[0][k] = fftIm[k];
+      }
 
-    // 4. 供给 AEC 的参考信号 xFeed[n]（带参考对齐误差偏移）
-    const xFeed = new Float64Array(N_SAMPLES);
-    for (let n = 0; n < N_SAMPLES; n++) {
-      const srcIdx = n + delayOffset;
-      xFeed[n] = (srcIdx >= 0 && srcIdx < N_SAMPLES) ? xRefRaw[srcIdx] : 0.0;
-    }
+      // Frequency-domain filtering Y(k) = sum_p W_p(k) X_p(k)
+      yRe.fill(0);
+      yIm.fill(0);
+      for (let k = 0; k < K; k++) {
+        let sr = 0, si = 0;
+        for (let p = 0; p < P; p++) {
+          const wr = W_re[p][k], wi = W_im[p][k];
+          const xr = X_re[p][k], xi = X_im[p][k];
+          sr += wr * xr - wi * xi;
+          si += wr * xi + wi * xr;
+        }
+        yRe[k] = sr;
+        yIm[k] = si;
+        if (k > 0 && k < B) {
+          yRe[Nfft - k] = sr;
+          yIm[Nfft - k] = -si;
+        }
+      }
+      fftInPlaceFallback(yRe, yIm, true);
 
-    // 参考坐标系下的等效真实冲激响应（含 [-20..-1] 非因果盲区与 [0..] 因果区）
-    const nonCausalLen = 20;
-    const hNonCausal = new Float64Array(nonCausalLen);
-    const hAlignedLen = Math.max(filterLen, TRUE_RIR_LEN + 20);
-    const hAligned = new Float64Array(hAlignedLen);
-    for (let l = 0; l < TRUE_RIR_LEN; l++) {
-      const shifted = l + delayOffset;
-      if (shifted >= 0 && shifted < hAlignedLen) {
-        hAligned[shifted] = hTrue[l];
-      } else if (shifted < 0 && shifted >= -nonCausalLen) {
-        hNonCausal[shifted + nonCausalLen] = hTrue[l];
+      // Overlap-save output extraction (normal: discard first B; breakage bug: take first B circularly aliased!)
+      const outOffset = params.pbfdafNoDiscard ? 0 : B;
+      let blkD = 0, blkY = 0, blkDY = 0, blkX = 0, blkE = 0;
+      for (let i = 0; i < curLen; i++) {
+        const dVal = dMic[start + i];
+        const yVal = yRe[outOffset + i];
+        const eVal = dVal - yVal;
+        const xVal = xFeed[start + i];
+        yHat[start + i] = yVal;
+        eOut[start + i] = eVal;
+        blkD += dVal * dVal;
+        blkY += yVal * yVal;
+        blkDY += dVal * yVal;
+        blkX += xVal * xVal;
+        blkE += eVal * eVal;
+      }
+      const invLen = 1.0 / Math.max(1, curLen);
+      blkD *= invLen; blkY *= invLen; blkDY *= invLen; blkX *= invLen; blkE *= invLen;
+
+      pD = alphaEnv * pD + (1 - alphaEnv) * blkD;
+      pY = alphaEnv * pY + (1 - alphaEnv) * blkY;
+      rDY = alphaEnv * rDY + (1 - alphaEnv) * blkDY;
+      pX = alphaEnv * pX + (1 - alphaEnv) * blkX;
+
+      const ncc = (pD > 1e-9 && pY > 1e-9) ? (rDY / Math.sqrt(pD * pY)) : 0;
+      if (!locked && blk > 14 && ncc > 0.68 && pY > 0.28 * pD) {
+        lockCount++;
+        if (lockCount > 6) locked = true;
+      }
+
+      let isFrozen = false;
+      if (params.dtdEnabled) {
+        let trigger = false;
+        const nearOnly = (pX < meanX2 * 0.025 && pD > meanD2 * 0.12);
+        if (locked) {
+          const corrDrop = (pD > meanD2 * 0.10 && ncc < 0.45 && pD > 1.85 * pY);
+          const errJump = (blkE > Math.max(meanD2 * 0.18, 12.0 * pErrBase)) && (pD > 1.55 * pY) && (ncc < 0.62);
+          if (corrDrop || errJump || nearOnly) trigger = true;
+        } else if (nearOnly) {
+          trigger = true;
+        }
+        if (trigger && consecFrozen < maxConsecFrozen) hangBlocks = hangMaxBlocks;
+        if (hangBlocks > 0) {
+          isFrozen = true;
+          hangBlocks--;
+          consecFrozen++;
+        } else {
+          consecFrozen = 0;
+        }
+      }
+
+      if (isFrozen) {
+        for (let i = 0; i < curLen; i++) frozenFlag[start + i] = 1;
+        frozenSamples += curLen;
+        continue;
+      }
+
+      if (blkX > xActiveThr) {
+        pErrBase = 0.94 * pErrBase + 0.06 * blkE;
+      } else {
+        continue;
+      }
+
+      // Error block FFT: zero-padded first half [0..B-1], error in second half [B..2B-1]
+      eRe.fill(0);
+      eIm.fill(0);
+      for (let i = 0; i < curLen; i++) eRe[B + i] = eOut[start + i];
+      fftInPlaceFallback(eRe, eIm, false);
+
+      // Update per-bin PSD and normalized partition weights
+      for (let k = 0; k < K; k++) {
+        let binP = 0;
+        for (let p = 0; p < P; p++) {
+          binP += X_re[p][k] * X_re[p][k] + X_im[p][k] * X_im[p][k];
+        }
+        psd[k] = gammaPsd * psd[k] + (1 - gammaPsd) * binP;
+      }
+
+      const muEff = params.mu * 0.55;
+      for (let p = 0; p < P; p++) {
+        fftRe.fill(0);
+        fftIm.fill(0);
+        for (let k = 0; k < K; k++) {
+          const step = muEff / (psd[k] + regEps * P);
+          const xr = X_re[p][k], xi = X_im[p][k];
+          const er = eRe[k], ei = eIm[k];
+          // conj(X) * E
+          const gr = step * (xr * er + xi * ei);
+          const gi = step * (xr * ei - xi * er);
+          fftRe[k] = gr;
+          fftIm[k] = gi;
+          if (k > 0 && k < B) {
+            fftRe[Nfft - k] = gr;
+            fftIm[Nfft - k] = -gi;
+          }
+        }
+
+        if (params.pbfdafNoDiscard) {
+          // Unconstrained update (causes circular wrap-around aliasing)
+          for (let k = 0; k < K; k++) {
+            W_re[p][k] += fftRe[k];
+            W_im[p][k] += fftIm[k];
+          }
+        } else {
+          // Overlap-save gradient constraint: IFFT -> zero second half -> FFT
+          fftInPlaceFallback(fftRe, fftIm, true);
+          for (let i = B; i < Nfft; i++) fftRe[i] = 0;
+          fftIm.fill(0);
+          fftInPlaceFallback(fftRe, fftIm, false);
+          for (let k = 0; k < K; k++) {
+            W_re[p][k] += fftRe[k];
+            W_im[p][k] += fftIm[k];
+          }
+        }
       }
     }
 
-    // 5. 逐样本因果自适应滤波 + 因果 Benesty 相关性/能量比双讲检测
-    const w = new Float64Array(filterLen);
-    const gains = new Float64Array(filterLen);
-    const xBuf = new Float64Array(filterLen);
-    const eOut = new Float64Array(N_SAMPLES);
-    const yHat = new Float64Array(N_SAMPLES);
-    const echoResid = new Float64Array(N_SAMPLES);
-    const frozenFlag = new Uint8Array(N_SAMPLES);
+    // Reconstruct time-domain estimated impulse response wHat[0..filterLen-1]
+    const wHat = new Float64Array(params.filterLen);
+    for (let p = 0; p < P; p++) {
+      fftRe.fill(0);
+      fftIm.fill(0);
+      for (let k = 0; k < K; k++) {
+        fftRe[k] = W_re[p][k];
+        fftIm[k] = W_im[p][k];
+        if (k > 0 && k < B) {
+          fftRe[Nfft - k] = W_re[p][k];
+          fftIm[Nfft - k] = -W_im[p][k];
+        }
+      }
+      fftInPlaceFallback(fftRe, fftIm, true);
+      for (let i = 0; i < B; i++) {
+        const idx = p * B + i;
+        if (idx < params.filterLen) wHat[idx] = fftRe[i];
+      }
+    }
 
-    // 安全的参考能量门限与正则化（避免远端停顿时底噪被极小分母放大炸飞权重）
-    const regEps = 0.015;
-    const xActiveMinEnergy = 0.025; // 约 -22 dB 相对活跃参考向量能量
-    const kappa = 0.0;
-    const uniformGain = (1.0 - kappa) / (2.0 * filterLen);
-    const propCoeff = (1.0 + kappa) * 0.5;
+    return { eOut, yHat, wHat, frozenFlag, frozenSamples, effectiveLen: L };
+  }
+
+  /**
+   * Time-domain causal NLMS / IPNLMS on real recordings.
+   */
+  function runTimeDomainAec(xFeed, dMic, params, fs) {
+    const N = xFeed.length;
+    const L = params.filterLen;
+    const w = new Float64Array(L);
+    const gains = new Float64Array(L);
+    const xBuf = new Float64Array(L);
+    const eOut = new Float64Array(N);
+    const yHat = new Float64Array(N);
+    const frozenFlag = new Uint8Array(N);
+
+    let meanX2 = 0, meanD2 = 0;
+    for (let i = 0; i < N; i++) {
+      meanX2 += xFeed[i] * xFeed[i];
+      meanD2 += dMic[i] * dMic[i];
+    }
+    meanX2 = Math.max(meanX2 / Math.max(1, N), 1e-8);
+    meanD2 = Math.max(meanD2 / Math.max(1, N), 1e-8);
+
+    const regEps = meanX2 * L * 0.08;
+    const xActiveMin = meanX2 * L * 0.03;
+    const uniformGain = 0.5 / L;
+    const propCoeff = 0.5;
     const gainFloor = 1e-4;
 
-    // 因果 Benesty NCC + 能量比 + 自适应基线过冲保护 DTD（无死锁、削波下不误冻）
-    const alphaEnv = 0.965; // ~1.8 ms 时间常数
-    const alphaBase = 0.996; // 慢速跟踪单讲基线误差（适配功放非线性底噪而不误冻）
-    let pD = 1e-6;
-    let pYhat = 1e-6;
-    let rDY = 0.0;
-    let pX = 1e-6;
-    let pErrBase = 0.002;
+    const alphaEnv = 0.965;
+    const alphaBase = 0.996;
+    let pD = meanD2 * 0.1, pY = meanD2 * 0.01, rDY = 0.0, pX = meanX2 * 0.1, pErrBase = meanD2 * 0.2;
     let hangCount = 0;
-    const hangSamples = Math.round(0.085 * FS); // 85 ms 挂起覆盖双讲音节缝隙
-    let filterReady = false;
-    let readyCounter = 0;
+    const hangSamples = Math.round(0.065 * fs);
+    let locked = false;
+    let lockCounter = 0;
+    let frozenSamples = 0;
 
-    let frozenInDt = 0;
-    let frozenTotal = 0;
+    let head = 0;
+    let xEnergy = 0;
+    for (let n = 0; n < N; n++) {
+      const oldest = xBuf[head];
+      const xNew = xFeed[n];
+      xEnergy += xNew * xNew - oldest * oldest;
+      if (xEnergy < 0) xEnergy = 0;
+      xBuf[head] = xNew;
 
-    const blockB = 64;
-    for (let n = 0; n < N_SAMPLES; n++) {
-      if (pbfdafNoDiscard) {
-        // PBFDAF 重叠保留法“忘记丢前半块”等价于 B 点块内循环卷积（块尾未来样本折返污染块首）
-        const blkStart = Math.floor(n / blockB) * blockB;
-        const posInBlk = n - blkStart;
-        for (let l = 0; l < filterLen; l++) {
-          const wrapped = ((posInBlk - l) % blockB + blockB) % blockB;
-          const idx = blkStart + wrapped;
-          xBuf[l] = idx < N_SAMPLES ? xFeed[idx] : 0.0;
-        }
-      } else {
-        for (let l = filterLen - 1; l > 0; l--) {
-          xBuf[l] = xBuf[l - 1];
-        }
-        xBuf[0] = xFeed[n];
-      }
-
-      let pred = 0.0;
-      let xEnergy = 0.0;
-      for (let l = 0; l < filterLen; l++) {
-        const xv = xBuf[l];
-        pred += w[l] * xv;
-        xEnergy += xv * xv;
+      let pred = 0;
+      let idx = head;
+      for (let l = 0; l < L; l++) {
+        pred += w[l] * xBuf[idx];
+        idx--;
+        if (idx < 0) idx = L - 1;
       }
 
       const dVal = dMic[n];
       const err = dVal - pred;
       yHat[n] = pred;
       eOut[n] = err;
-      echoResid[n] = yEcho[n] - pred;
 
-      // 更新因果能量与相关性平滑量
-      pD = alphaEnv * pD + (1.0 - alphaEnv) * (dVal * dVal);
-      pYhat = alphaEnv * pYhat + (1.0 - alphaEnv) * (pred * pred);
-      rDY = alphaEnv * rDY + (1.0 - alphaEnv) * (dVal * pred);
-      pX = alphaEnv * pX + (1.0 - alphaEnv) * (xBuf[0] * xBuf[0]);
+      pD = alphaEnv * pD + (1 - alphaEnv) * (dVal * dVal);
+      pY = alphaEnv * pY + (1 - alphaEnv) * (pred * pred);
+      rDY = alphaEnv * rDY + (1 - alphaEnv) * (dVal * pred);
+      pX = alphaEnv * pX + (1 - alphaEnv) * (xNew * xNew);
 
-      // 判定滤波器是否已初步锁定回声路径（至少 0.20 s 且相关性稳定高）
-      const nccDY = (pD > 1e-5 && pYhat > 1e-5) ? (rDY / Math.sqrt(pD * pYhat)) : 0.0;
-      if (!filterReady && n > 3000 && nccDY > 0.82 && pYhat > 0.42 * pD) {
-        readyCounter++;
-        if (readyCounter > 350) filterReady = true;
+      const ncc = (pD > 1e-9 && pY > 1e-9) ? (rDY / Math.sqrt(pD * pY)) : 0;
+      if (!locked && n > 2400 && ncc > 0.68 && pY > 0.28 * pD) {
+        lockCounter++;
+        if (lockCounter > 300) locked = true;
       }
 
       let isFrozen = false;
-      if (dtdEnabled) {
+      if (params.dtdEnabled) {
         let trigger = false;
-        if (filterReady) {
-          // 1) 自适应基线瞬时残差突跳保护：相对当前单讲基线误差突然暴涨且相关性下降
-          const instJump = (err * err > Math.max(0.0012, 16.0 * pErrBase)) && (dVal * dVal > 0.0012) && (pD > 1.05 * pYhat);
-          // 2) Benesty 相关性下跌 + 麦克风能量抬升
-          const corrDrop = (pD > 0.0018 && nccDY < 0.80 && pD > 1.25 * pYhat);
-          // 3) 远端停顿但麦克风存在活跃近端语音
-          const nearOnly = (pX < 0.0008 && pD > 0.0018);
-          if (instJump || corrDrop || nearOnly) {
+        const nearOnly = (pX < meanX2 * 0.025 && pD > meanD2 * 0.12);
+        if (locked) {
+          if ((pD > meanD2 * 0.10 && ncc < 0.45 && pD > 1.85 * pY) ||
+              (err * err > Math.max(meanD2 * 0.22, 14.0 * pErrBase) && pD > 1.55 * pY && ncc < 0.62) ||
+              nearOnly) {
             trigger = true;
           }
-        } else {
-          // 未锁定前采用保守 Geigel 能量门限
-          if (pD > 1.65 * (pX + 0.002) && pD > 0.006) {
-            trigger = true;
-          }
+        } else if (nearOnly) {
+          trigger = true;
         }
-        if (trigger) {
-          hangCount = hangSamples;
-        }
+        if (trigger) hangCount = hangSamples;
         if (hangCount > 0) {
           isFrozen = true;
           hangCount--;
@@ -3219,154 +4030,223 @@ body.is-embed {
 
       if (isFrozen) {
         frozenFlag[n] = 1;
-        frozenTotal++;
-        if (n >= DT_START && n < DT_END) frozenInDt++;
-        continue;
-      }
-
-      // 仅在非冻结、活跃单讲期更新单讲基线误差水平（削波场景会自动适应非线性残差底而不误冻）
-      if (xEnergy >= xActiveMinEnergy) {
-        pErrBase = alphaBase * pErrBase + (1.0 - alphaBase) * (err * err);
-      }
-
-      // 远端停顿静音期不做权重更新（防止底噪破坏已收敛的回声模型）
-      if (xEnergy < xActiveMinEnergy) continue;
-
-      if (algo === "nlms") {
-        const step = (mu * err) / (xEnergy + regEps);
-        for (let l = 0; l < filterLen; l++) {
-          w[l] += step * xBuf[l];
-        }
-      } else {
-        // IPNLMS (Benesty & Huang 2004)
-        let l1Norm = 0.0;
-        for (let l = 0; l < filterLen; l++) {
-          l1Norm += Math.abs(w[l]);
-        }
-        const denomGain = 2.0 * l1Norm + gainFloor;
-        let weightedEnergy = 0.0;
-        for (let l = 0; l < filterLen; l++) {
-          const g = uniformGain + propCoeff * Math.abs(w[l]) / denomGain;
-          gains[l] = g;
-          weightedEnergy += g * xBuf[l] * xBuf[l];
-        }
-        const ipEps = uniformGain * regEps;
-        const step = (mu * err) / (weightedEnergy + ipEps);
-        for (let l = 0; l < filterLen; l++) {
-          w[l] += step * gains[l] * xBuf[l];
+        frozenSamples++;
+      } else if (xEnergy >= xActiveMin) {
+        pErrBase = alphaBase * pErrBase + (1 - alphaBase) * (err * err);
+        if (params.algo === "nlms") {
+          const step = (params.mu * err) / (xEnergy + regEps);
+          let k = head;
+          for (let l = 0; l < L; l++) {
+            w[l] += step * xBuf[k];
+            k--;
+            if (k < 0) k = L - 1;
+          }
+        } else {
+          let l1 = 0;
+          for (let l = 0; l < L; l++) l1 += Math.abs(w[l]);
+          const denomGain = 2.0 * l1 + gainFloor;
+          let wEnergy = 0;
+          let k = head;
+          for (let l = 0; l < L; l++) {
+            const g = uniformGain + propCoeff * Math.abs(w[l]) / denomGain;
+            gains[l] = g;
+            const xv = xBuf[k];
+            wEnergy += g * xv * xv;
+            k--;
+            if (k < 0) k = L - 1;
+          }
+          const step = (params.mu * err) / (wEnergy + uniformGain * regEps);
+          k = head;
+          for (let l = 0; l < L; l++) {
+            w[l] += step * gains[l] * xBuf[k];
+            k--;
+            if (k < 0) k = L - 1;
+          }
         }
       }
+
+      head++;
+      if (head >= L) head = 0;
     }
 
-    // 6. 分帧 ERLE 曲线（50 ms 窗，25 ms 帧移）
-    const winLen = Math.round(0.05 * FS);
-    const hopLen = Math.round(0.025 * FS);
-    const nFrames = Math.floor((N_SAMPLES - winLen) / hopLen) + 1;
+    return { eOut, yHat, wHat: w, frozenFlag, frozenSamples, effectiveLen: L };
+  }
+
+  /**
+   * Main real-recording AEC runner.
+   * Accepts real signals { farEnd, mic, nkfOut (optional), sampleRate }.
+   */
+  function runAecSimulation(rawParams, realSignals) {
+    const params = normalizeParams(rawParams);
+    if (!realSignals || !realSignals.farEnd || !realSignals.mic) {
+      throw new Error("Real paired farEnd & mic recordings are required.");
+    }
+    const fs = realSignals.sampleRate || FS;
+    const maxN = Math.min(realSignals.farEnd.length, realSignals.mic.length, Math.round(10.0 * fs));
+    const farRaw = new Float64Array(maxN);
+    const micRaw = new Float64Array(maxN);
+    for (let i = 0; i < maxN; i++) {
+      farRaw[i] = realSignals.farEnd[i];
+      micRaw[i] = realSignals.mic[i];
+    }
+
+    let nkfOut = null;
+    if (realSignals.nkfOut && realSignals.nkfOut.length > 0) {
+      nkfOut = new Float64Array(maxN);
+      const copyN = Math.min(maxN, realSignals.nkfOut.length);
+      for (let i = 0; i < copyN; i++) nkfOut[i] = realSignals.nkfOut[i];
+    }
+
+    // Estimate true hardware + acoustic bulk delay (can be negative on real drivers!),
+    // leaving 32-sample (2 ms) causal pre-margin so the direct echo peak lands cleanly inside causal taps.
+    const detectedLag = Number.isFinite(realSignals.bulkDelaySamples)
+      ? realSignals.bulkDelaySamples
+      : estimateBulkDelay(farRaw, micRaw, fs);
+    const autoShift = detectedLag - 32;
+    // Positive delayOffset shifts reference further ahead; negative pushes direct peak into non-causal zone
+    const totalShift = autoShift - params.delayOffset;
+
+    const xFeed = new Float64Array(maxN);
+    for (let n = 0; n < maxN; n++) {
+      const src = n - totalShift;
+      xFeed[n] = (src >= 0 && src < maxN) ? farRaw[src] : 0.0;
+    }
+
+    // Optional nonlinear distortion mismatch demonstration on reference path
+    if (params.clipEnabled && params.clipStrength > 1e-4) {
+      const drive = 1.0 + 7.5 * params.clipStrength;
+      let pRaw = 0, pClip = 0;
+      for (let n = 0; n < maxN; n++) {
+        const c = Math.tanh(drive * xFeed[n]) / drive;
+        pRaw += xFeed[n] * xFeed[n];
+        pClip += c * c;
+        xFeed[n] = c;
+      }
+      const matchG = pClip > 1e-12 ? Math.sqrt(pRaw / pClip) : 1.0;
+      for (let n = 0; n < maxN; n++) xFeed[n] *= matchG;
+    }
+
+    const coreRes = params.algo === "pbfdaf"
+      ? runPbfdaf(xFeed, micRaw, params, fs)
+      : runTimeDomainAec(xFeed, micRaw, params, fs);
+
+    // Frame-by-frame ERLE (50 ms window, 25 ms hop)
+    const winLen = Math.round(0.05 * fs);
+    const hopLen = Math.round(0.025 * fs);
+    const nFrames = Math.max(1, Math.floor((maxN - winLen) / hopLen) + 1);
     const times = new Float64Array(nFrames);
     const erleObs = new Float64Array(nFrames);
-    const erleTrueEcho = new Float64Array(nFrames);
+    const erleNkf = nkfOut ? new Float64Array(nFrames) : null;
     const frameFrozenRatio = new Float64Array(nFrames);
+
+    const activeErles = [];
+    const activeNkfErles = [];
+    let sumDActive = 0, sumEActive = 0, sumNkfActive = 0;
 
     for (let f = 0; f < nFrames; f++) {
       const start = f * hopLen;
-      times[f] = (start + 0.5 * winLen) / FS;
-      let sumD = 0.0, sumE = 0.0, sumY = 0.0, sumEr = 0.0, fz = 0;
-      for (let i = 0; i < winLen; i++) {
-        const idx = start + i;
-        sumD += dMic[idx] * dMic[idx];
-        sumE += eOut[idx] * eOut[idx];
-        sumY += yEcho[idx] * yEcho[idx];
-        sumEr += echoResid[idx] * echoResid[idx];
-        fz += frozenFlag[idx];
+      const end = Math.min(maxN, start + winLen);
+      times[f] = (start + 0.5 * (end - start)) / fs;
+      let sumD = 0, sumE = 0, sumX = 0, sumNkf = 0, fz = 0;
+      for (let i = start; i < end; i++) {
+        sumD += micRaw[i] * micRaw[i];
+        sumE += coreRes.eOut[i] * coreRes.eOut[i];
+        sumX += xFeed[i] * xFeed[i];
+        fz += coreRes.frozenFlag[i];
+        if (nkfOut) sumNkf += nkfOut[i] * nkfOut[i];
       }
+      const frameActive = (sumD > 1e-4 && sumX > 1e-4);
       const floor = 1e-9;
-      erleObs[f] = (sumD > 1e-4) ? clamp(10.0 * Math.log10((sumD + floor) / (sumE + floor)), -15.0, 42.0) : 0.0;
-      erleTrueEcho[f] = (sumY > 1e-4) ? clamp(10.0 * Math.log10((sumY + floor) / (sumEr + floor)), -15.0, 42.0) : 0.0;
-      frameFrozenRatio[f] = fz / winLen;
-    }
-
-    // 7. 汇总教学指标
-    function calcSegmentErle(sigNum, sigDen, i0, i1) {
-      let pNum = 0.0;
-      let pDen = 0.0;
-      for (let i = i0; i < i1; i++) {
-        pNum += sigNum[i] * sigNum[i];
-        pDen += sigDen[i] * sigDen[i];
+      const curErle = frameActive ? clamp(10 * Math.log10((sumD + floor) / (sumE + floor)), -10, 42) : 0;
+      erleObs[f] = curErle;
+      frameFrozenRatio[f] = fz / Math.max(1, end - start);
+      if (frameActive && times[f] >= 0.35) {
+        activeErles.push(curErle);
+        sumDActive += sumD;
+        sumEActive += sumE;
       }
-      if (pNum < 1e-9) return 0.0;
-      return clamp(10.0 * Math.log10((pNum + 1e-12) / (pDen + 1e-12)), -15.0, 45.0);
+      if (nkfOut) {
+        const curNkf = frameActive ? clamp(10 * Math.log10((sumD + floor) / (sumNkf + floor)), -10, 42) : 0;
+        erleNkf[f] = curNkf;
+        if (frameActive && times[f] >= 0.35) {
+          activeNkfErles.push(curNkf);
+          sumNkfActive += sumNkf;
+        }
+      }
     }
 
-    const erlePreDt = calcSegmentErle(dMic, eOut, Math.round(0.45 * FS), DT_START);
-    const erleDuringDtTrue = calcSegmentErle(yEcho, echoResid, DT_START, DT_END);
-    const erlePostDt = calcSegmentErle(dMic, eOut, Math.round(2.15 * FS), N_SAMPLES);
+    activeErles.sort((a, b) => a - b);
+    const meanErleDb = sumDActive > 1e-9 ? clamp(10 * Math.log10((sumDActive + 1e-12) / (sumEActive + 1e-12)), -10, 45) : 0;
+    const p90ErleDb = activeErles.length ? activeErles[Math.min(activeErles.length - 1, Math.floor(activeErles.length * 0.9))] : 0;
+    const nkfMeanErleDb = (nkfOut && sumDActive > 1e-9)
+      ? clamp(10 * Math.log10((sumDActive + 1e-12) / (sumNkfActive + 1e-12)), -10, 45)
+      : null;
 
-    // 归一化失配度 NPM = 10*log10(||h_true_full - w||^2 / ||h_true_full||^2)
-    let hNormSq = 0.0;
-    let diffSq = 0.0;
-    for (let l = 0; l < nonCausalLen; l++) {
-      hNormSq += hNonCausal[l] * hNonCausal[l];
-      diffSq += hNonCausal[l] * hNonCausal[l];
+    // Locate dominant tap in estimated impulse response wHat
+    let peakTapIdx = 0;
+    let peakTapVal = 0;
+    for (let l = 0; l < coreRes.wHat.length; l++) {
+      const a = Math.abs(coreRes.wHat[l]);
+      if (a > peakTapVal) { peakTapVal = a; peakTapIdx = l; }
     }
-    const maxCompare = Math.max(hAlignedLen, filterLen);
-    for (let l = 0; l < maxCompare; l++) {
-      const hv = l < hAlignedLen ? hAligned[l] : 0.0;
-      const wv = l < filterLen ? w[l] : 0.0;
-      hNormSq += hv * hv;
-      const d = hv - wv;
-      diffSq += d * d;
-    }
-    const npmDb = clamp(10.0 * Math.log10((diffSq + 1e-12) / (hNormSq + 1e-12)), -45.0, 20.0);
 
-    // 双讲期近端语音保真度（归一化同相相关性 %）
-    let dotNS = 0.0, pS = 0.0, pEdt = 0.0;
-    for (let i = DT_START; i < DT_END; i++) {
-      dotNS += sNear[i] * eOut[i];
-      pS += sNear[i] * sNear[i];
-      pEdt += eOut[i] * eOut[i];
-    }
-    const nearPreservationPct = (pS > 1e-12 && pEdt > 1e-12)
-      ? clamp((Math.max(0.0, dotNS) / Math.sqrt(pS * pEdt)) * 100.0, 0.0, 100.0)
-      : 0.0;
-
-    const dtFreezePct = clamp((frozenInDt / Math.max(1, DT_END - DT_START)) * 100.0, 0.0, 100.0);
+    const freezePct = clamp((coreRes.frozenSamples / Math.max(1, maxN)) * 100.0, 0, 100);
 
     let diagCode = "healthy";
-    if (pbfdafNoDiscard) {
+    if (params.pbfdafNoDiscard && params.algo === "pbfdaf") {
       diagCode = "circular_aliasing";
-    } else if (delayOffset < -8) {
+    } else if (params.delayOffset < -20) {
       diagCode = "noncausal";
-    } else if (effectiveClip >= 0.25) {
+    } else if (params.clipEnabled && params.clipStrength >= 0.25) {
       diagCode = "nonlinear_clip";
-    } else if (!dtdEnabled && erleDuringDtTrue < 12.0) {
-      diagCode = "dt_diverge";
-    } else if (filterLen < 48 || (delayOffset > 10 && filterLen < 72)) {
+    } else if (!params.dtdEnabled) {
+      diagCode = "dt_no_freeze";
+    } else if (params.filterLen <= 128 && meanErleDb < 6.0) {
       diagCode = "under_modeled";
-    } else if (mu > 1.05) {
-      diagCode = "high_mu";
+    } else if (nkfOut) {
+      diagCode = "nkf_compare";
     }
 
-    let globalPeak = 0.0;
-    for (let i = 0; i < N_SAMPLES; i++) {
-      const m = Math.max(Math.abs(xRefRaw[i]), Math.abs(sNear[i]), Math.abs(dMic[i]), Math.abs(eOut[i]));
+    // Shared gain across all tracks for honest A/B loudness comparison
+    let globalPeak = 0;
+    for (let i = 0; i < maxN; i++) {
+      let m = Math.max(Math.abs(farRaw[i]), Math.abs(micRaw[i]), Math.abs(coreRes.eOut[i]));
+      if (nkfOut) m = Math.max(m, Math.abs(nkfOut[i]));
       if (m > globalPeak) globalPeak = m;
     }
     const audioGain = globalPeak > 1e-9 ? (0.86 / globalPeak) : 1.0;
 
     return {
       params,
-      signals: { farEnd: xRefRaw, nearEnd: sNear, mic: dMic, residual: eOut },
+      sampleRate: fs,
+      numSamples: maxN,
+      durationSec: maxN / fs,
+      hasNkfOut: Boolean(nkfOut),
+      signals: {
+        farEnd: farRaw,
+        mic: micRaw,
+        residual: coreRes.eOut,
+        nkfOut: nkfOut
+      },
       audioGain,
-      curves: { times, erleObs, erleTrueEcho, frameFrozenRatio },
-      taps: { hNonCausal, hAligned, wHat: w, nonCausalLen },
+      curves: { times, erleObs, erleNkf, frameFrozenRatio },
+      taps: {
+        wHat: coreRes.wHat,
+        peakTapIdx,
+        peakTapMs: (peakTapIdx / fs) * 1000,
+        detectedLagSamples: detectedLag,
+        detectedLagMs: (detectedLag / fs) * 1000,
+        autoShiftSamples: autoShift
+      },
       metrics: {
-        erlePreDt,
-        erleDuringDtTrue,
-        erlePostDt,
-        npmDb,
-        nearPreservationPct,
-        dtFreezePct,
-        frozenRatioTotal: frozenTotal / N_SAMPLES,
+        meanErleDb,
+        p90ErleDb,
+        nkfMeanErleDb,
+        detectedLagSamples: detectedLag,
+        detectedLagMs: (detectedLag / fs) * 1000,
+        peakTapIdx,
+        peakTapMs: (peakTapIdx / fs) * 1000,
+        freezePct,
         diagCode
       }
     };
@@ -3375,186 +4255,198 @@ body.is-embed {
   // ---------- 3. 双语文案词典 ----------
   const COPY = {
     zh: {
-      eyebrow: "第 6 章 · 声学回声消除交互实验室",
-      title: "AEC 回声消除、双讲冻结与功放削波",
-      subtitle: "16 kHz / 3.0 s 实时仿真：0.0～1.0 s 远端单讲收敛，1.0～2.1 s 双讲考验，2.1～3.0 s 恢复单讲。拖动参数并切换四路音频，直观比较线性收敛、双讲发散、削波触顶与非因果截断。",
+      eyebrow: "第 6 章 · 声学回声消除交互实验室（真实录音配对）",
+      title: "AEC 真实录音回声消除、双讲冻结与神经模型对照",
+      subtitle: "默认加载真实设备远端+近端麦配对录音（AEC-Challenge 双讲/单讲 与 NKF-AEC 官方论文移动双讲 Demo），实时运行多分区频域 PBFDAF / IPNLMS / NLMS 与因果 DTD 冻结，并在 NKF-AEC 样本下直接对比官方论文神经输出曲线与听感。",
       chapterLabel: "阅读第 6 章：声学回声消除 →",
+      sourceCardTitle: "00 / 真实录音配对选择与数据源铭牌",
+      clipLabel: "真实录音配对：",
+      retryBtn: "重试加载",
       presetLabel: "教学预设",
       presetSep: "：",
       presets: [
-        { id: "normal", label: "正常单讲 + 双讲冻结" },
-        { id: "no_dtd", label: "关闭 DTD：双讲权重发散" },
-        { id: "clip", label: "功放削波：ERLE 触顶失效" },
-        { id: "noncausal", label: "参考延迟错位：非因果截断" },
+        { id: "real_dt", label: "AEC-Challenge 真机双讲（PBFDAF + DTD）" },
+        { id: "real_stfe", label: "AEC-Challenge 真机远端单讲" },
+        { id: "real_nkf", label: "NKF-AEC 论文移动双讲（含神经输出对比）" },
+        { id: "no_dtd", label: "关闭 DTD：观察双讲发散" },
+        { id: "noncausal", label: "人为滞后 -48 样本：非因果截断" },
         { id: "pbfdaf_wrap", label: "破坏演示：PBFDAF 忘记丢前半块" }
       ],
-      algoLabel: "自适应算法",
-      algoNlms: "NLMS（均匀步长）",
-      algoIpnlms: "IPNLMS（稀疏比例加速）",
+      algoLabel: "线性自适应算法",
+      algoPbfdaf: "PBFDAF（多分区频域重叠保留，推荐）",
+      algoIpnlms: "IPNLMS（时域稀疏比例加速）",
+      algoNlms: "NLMS（经典时域均匀步长）",
       muLabel: "步长 μ",
-      lenLabel: "滤波器长度 L",
+      lenLabel: "滤波器尾长 L",
       lenUnit: "抽头",
-      delayLabel: "参考对齐偏移",
-      delayNeg: "-20 样本（参考滞后 / 非因果）",
-      delayZero: "0 样本（精确因果对齐）",
-      delayPos: "+20 样本（参考超前 / 尾部延后）",
-      dtdLabel: "双讲检测冻结（DTD）",
+      delayLabel: "人为参考对齐偏差（叠加在自动粗对齐上）",
+      delayNeg48: "-48 样本（-3.0 ms，非因果截断）",
+      delayNeg20: "-20 样本（-1.25 ms，部分非因果）",
+      delayZero: "0 样本（自动粗对齐基准）",
+      delayPos32: "+32 样本（+2.0 ms，主峰后移）",
+      dtdLabel: "因果双讲检测冻结（DTD）",
       dtdOn: "开启冻结",
       dtdOff: "关闭冻结",
-      clipLabel: "功放软削波（tanh 非线性）",
+      clipLabel: "附加非线性失配（tanh 软削波注入）",
       pbfdafBugLabel: "PBFDAF 破坏开关（循环混叠）",
-      pbfdafBugOn: "忘记丢前半块（开启污染）",
-      pbfdafBugOff: "正常丢前半块（线性卷积）",
-      audioSection: "音频 A/B 实时试听（同增益 16-bit WAV，切换保持播放进度）",
+      pbfdafBugOn: "忘记丢前半块（开启循环污染）",
+      pbfdafBugOff: "正常重叠保留（线性卷积）",
+      audioSection: "真实录音 A/B 实时试听（同增益 16-bit WAV，切换保持播放进度）",
       tracks: [
-        { id: "farEnd", label: "远端播放参考 x[n]" },
-        { id: "nearEnd", label: "近端干净人声 s[n]" },
-        { id: "mic", label: "麦克风混合拾音 d[n]" },
-        { id: "residual", label: "消回声输出 e[n]" }
+        { id: "farEnd", label: "远端播放参考 lpb x[n]" },
+        { id: "mic", label: "麦克风实录混合 mic d[n]" },
+        { id: "residual", label: "线性 AEC 残差输出 e[n]" },
+        { id: "nkfOut", label: "NKF-AEC 官方论文神经输出" }
       ],
-      audioTip: "提示：请先调低音量。对比「麦克风混合」与「AEC 输出残差」，在 1.0～2.1 s 双讲段重点留意近端清亮语音是否清晰保留。",
-      metricPre: "双讲前稳态 ERLE",
-      metricDtEcho: "双讲期真实回声抑制",
-      metricPost: "双讲后恢复 ERLE",
-      metricNpm: "路径失配度 NPM",
-      metricNear: "双讲近端语音保真",
-      metricFreeze: "双讲期 DTD 冻结率",
-      hintPre: "越高回声越干净",
-      hintDt: "越高双讲越稳健",
-      hintPost: "越高恢复越彻底",
-      hintNpm: "越负拟合越准",
-      hintNear: "越近 100% 越保真",
-      hintFreeze: "双讲期宜近 100%",
-      chartErleTitle: "① ERLE 随时间收敛曲线（阴影区为 1.0～2.1 s 双讲期）",
-      chartErleSub: "实线：观测 ERLE = 10 log10(E[d²]/E[e²])；虚线：真实回声分量抑制量（不含近端语音）；顶部浅橙条带为 DTD 触发冻结时段。",
-      chartTapsTitle: "② 真实回声路径 h[ℓ] vs 估计抽头 ŵ[ℓ]",
-      chartTapsSub: "翠绿杆为参考坐标系下的真实多径回声响应，蓝线为自适应滤波器最终估计抽头。左端浅红区（ℓ < 0）代表因果滤波器无法触及的非因果盲区。",
-      tapEndPrefix: "滤波器终点 L=",
-      chartWaveTitle: "③ 麦克风混合波形 d[n] vs 线性残差波形 e[n]",
-      chartWaveSub: "上轨：麦克风拾取混合信号（远端回声 + 1.0～2.1 s 近端语音）；下轨：AEC 线性抵消后的输出残差。播放时红色竖线同步指示当前时刻。",
-      legendObsErle: "观测 ERLE",
-      legendTrueErle: "真实回声抑制",
+      audioTip: "提示：请先调低音量。在「麦克风实录」与「线性 AEC 残差」之间切换试听；切到 NKF-AEC 样本后，可进一步对比第 4 路「NKF-AEC 官方论文神经输出」。",
+      metricMeanErle: "线性 AEC 活跃平均 ERLE",
+      metricP90Erle: "线性 AEC 峰值 ERLE (P90)",
+      metricLag: "自动检测往返延迟",
+      metricPeakTap: "估计回声主峰位置",
+      metricFreeze: "DTD 冻结时间占比",
+      metricCompareNkf: "NKF-AEC 论文神经输出衰减",
+      metricCompareLin: "当前算法 / 覆盖尾长",
+      hintMean: "全活跃段能量抑制比",
+      hintP90: "单讲稳态收敛深度",
+      hintLag: "FFT 互相关粗对齐",
+      hintPeak: "估得直达回声抽头",
+      hintFreeze: "双讲保护触发比例",
+      hintNkf: "官方论文 Demo 参考",
+      hintLin: "真实房间路径建模窗口",
+      chartErleTitle: "① 真实录音分帧 ERLE 收敛曲线（50 ms 窗）",
+      chartErleSub: "蓝实线：当前线性 AEC 观测 ERLE；顶部浅橙条带为因果 DTD 冻结时段。切至 NKF-AEC 样本时同步叠加绿实线（官方论文神经卡尔曼滤波输出）。",
+      chartTapsTitle: "② 估计的真实房间回声路径冲激响应 ŵ[ℓ]",
+      chartTapsSub: "从真实配对录音收敛得到的线性滤波器抽头（含主反射峰标注）。真实房间无人工真值 h_true；负偏移时左端浅红区代表非因果盲区。",
+      tapEndPrefix: "尾长 L=",
+      chartWaveTitle: "③ 麦克风实录 d[n] vs. 线性 AEC 残差 e[n]（NKF 样本附论文输出轨）",
+      chartWaveSub: "上轨为真机麦克风实录，下轨为线性 AEC 实时消回声输出（NKF-AEC 样本额外绘制第 3 轨官方神经输出）。播放时红色竖线同步指示当前时刻。",
+      legendObsErle: "线性 AEC 观测 ERLE",
+      legendNkfErle: "NKF-AEC 论文神经输出",
       legendFreeze: "DTD 冻结",
-      legendHTrue: "真实路径 h[ℓ]",
-      legendWHat: "估计抽头 ŵ[ℓ]",
-      legendNonCausal: "非因果盲区 (ℓ < 0)",
+      legendWHat: "估计冲激响应 ŵ[ℓ]",
+      legendPeakTap: "主回声峰",
       axisTime: "时间 (s)",
       axisErle: "ERLE (dB)",
       axisTap: "抽头索引 ℓ（样本）",
-      phase1: "远端单讲",
-      phase2: "双讲期",
-      phase3: "恢复单讲",
-      waveMicTag: "麦克风混合 d[n]",
-      waveResTag: "AEC 残差 e[n]",
+      waveMicTag: "麦克风实录 mic d[n]",
+      waveResTag: "线性 AEC 残差 e[n]",
+      waveNkfTag: "NKF-AEC 论文神经输出",
       diag: {
-        healthy: "状态正常：单讲阶段快速收敛至高 ERLE，双讲期 DTD 及时冻结权重，保住了近端清亮语音且双讲结束后无需漫长重收敛。",
-        dt_diverge: "双讲发散：关闭 DTD 后，近端语音被自适应算法误当成误差去拟合，权重剧烈偏离真实路径，双讲期真实回声抑制崩塌且双讲结束后出现残余回声爆发。",
-        nonlinear_clip: "功放非线性触顶：扬声器 tanh 软削顶产生了参考信号中不存在的奇次谐波，线性 FIR 滤波器再怎么调步长，ERLE 也会在低位触顶失效。",
-        noncausal: "非因果截断：参考信号滞后 20 样本，真实直达回声主峰落入 ℓ < 0 的未来区。因果 FIR 滤波器只能拟合残余拖尾，主峰完全无法消除。",
-        circular_aliasing: "PBFDAF 循环混叠污染：频域分块重叠保留法（Overlap-Save）若忘记丢弃受循环卷积污染的前半块，块尾部的信号会周期性折返混入块首（B=64 样本）。线性回声估计被循环折返破坏，ERLE 暴跌，试听输出会出现明显块边界杂音。",
-        under_modeled: "滤波长度偏短：当前抽头数 L 未能覆盖真实回声路径的延迟尾部，未被建模的反射能量直接构成 ERLE 天花板。",
-        high_mu: "步长偏激进：μ 接近上限虽可加快初期下降，但稳态失调增大且在噪声下更易抖动，建议调回 0.40～0.80 区间。"
+        healthy: "真实录音线性收敛正常：自动粗对齐锁定了真机往返延迟，线性滤波器有效压低了远端回声并在双讲期由 DTD 保护近端人声。可切换不同样本与算法（PBFDAF / IPNLMS / NLMS）对比差异。",
+        nkf_compare: "NKF-AEC 论文对照模式：实录中说话人与终端存在移动与双讲非线性残差。观察图 ① 绿线与蓝线及试听第 4 路音频，可直观感受神经卡尔曼滤波（NKF）相比纯线性自适应滤波器在动态路径追踪与残余回声抑制上的优势。",
+        dt_no_freeze: "已关闭 DTD 双讲冻结：在真机双讲段，近端人声会直接进入误差项拉偏滤波器权重，导致近端语音被错误抵消或双讲结束后回声反弹。",
+        nonlinear_clip: "附加功放非线性失配：对参考信号注入 tanh 软削顶失真后，谐波分量无法被线性滤波器建模，ERLE 显著触顶回落。",
+        noncausal: "非因果截断生效：人为滞后参考信号导致真实直达回声主峰滑入 ℓ < 0 的未来区，因果滤波器无法预测未到达的参考样本，回声消除明显失效。",
+        circular_aliasing: "PBFDAF 循环混叠破坏：忘记丢弃重叠保留法的前半块并取消梯度投影约束，使 64 样本块尾循环折返污染块首，ERLE 急剧恶化并伴随明显块边界杂音。",
+        under_modeled: "滤波尾长偏短：当前抽头数 L 仅覆盖较短房间反射尾，真实房间中后期混响回声未被建模而构成残余底噪。建议拉大 L 至 512～1024 抽头。"
       }
     },
     en: {
-      eyebrow: "Chapter 6 · Acoustic Echo Cancellation Interactive Lab",
-      title: "AEC Convergence, Double-Talk Freeze & Amplifier Clipping",
-      subtitle: "16 kHz / 3.0 s real-time simulation: 0.0–1.0 s far-end single-talk, 1.0–2.1 s double-talk, 2.1–3.0 s recovery. Adjust parameters and A/B listen across four tracks.",
+      eyebrow: "Chapter 6 · Acoustic Echo Cancellation Interactive Lab (Real Paired Recordings)",
+      title: "Real-Audio AEC Convergence, Double-Talk Freeze & Neural Comparison",
+      subtitle: "Loads real paired far-end + microphone recordings (AEC-Challenge double-talk/single-talk and the official NKF-AEC moving double-talk demo) to run partitioned-block PBFDAF / IPNLMS / NLMS and causal DTD freeze, with direct NKF-AEC neural output comparison.",
       chapterLabel: "Read Chapter 6: Acoustic Echo Cancellation →",
+      sourceCardTitle: "00 / Real Paired Recording Selector & Provenance",
+      clipLabel: "Real Recording Pair:",
+      retryBtn: "Retry Load",
       presetLabel: "Teaching Presets",
       presetSep: ":",
       presets: [
-        { id: "normal", label: "Single-Talk + DTD Freeze" },
-        { id: "no_dtd", label: "DTD Off: Weight Divergence" },
-        { id: "clip", label: "Amp Clipping: ERLE Ceiling" },
-        { id: "noncausal", label: "Delay Offset: Non-Causal Cut" },
+        { id: "real_dt", label: "AEC-Challenge Real Double-Talk (PBFDAF + DTD)" },
+        { id: "real_stfe", label: "AEC-Challenge Real Far-End Single-Talk" },
+        { id: "real_nkf", label: "NKF-AEC Moving Double-Talk (+ Neural Ref)" },
+        { id: "no_dtd", label: "DTD Off: Double-Talk Divergence" },
+        { id: "noncausal", label: "-48 Sample Lag: Non-Causal Cut" },
         { id: "pbfdaf_wrap", label: "Breakage: PBFDAF Circular Aliasing" }
       ],
-      algoLabel: "Adaptive Algorithm",
-      algoNlms: "NLMS (Uniform Step)",
-      algoIpnlms: "IPNLMS (Proportionate)",
+      algoLabel: "Linear Adaptive Algorithm",
+      algoPbfdaf: "PBFDAF (Partitioned Freq-Domain, Recommended)",
+      algoIpnlms: "IPNLMS (Time-Domain Proportionate)",
+      algoNlms: "NLMS (Classic Time-Domain)",
       muLabel: "Step Size μ",
-      lenLabel: "Filter Length L",
+      lenLabel: "Filter Tail Length L",
       lenUnit: "taps",
-      delayLabel: "Reference Alignment Offset",
-      delayNeg: "-20 samples (Non-causal)",
-      delayZero: "0 samples (Exact causal)",
-      delayPos: "+20 samples (Ref leading)",
-      dtdLabel: "Double-Talk Freeze (DTD)",
+      delayLabel: "Manual Reference Offset (on top of auto-align)",
+      delayNeg48: "-48 samples (-3.0 ms, Non-causal cut)",
+      delayNeg20: "-20 samples (-1.25 ms, Partial non-causal)",
+      delayZero: "0 samples (Auto bulk-aligned)",
+      delayPos32: "+32 samples (+2.0 ms, Delayed peak)",
+      dtdLabel: "Causal Double-Talk Freeze (DTD)",
       dtdOn: "Freeze On",
       dtdOff: "Freeze Off",
-      clipLabel: "Amplifier Soft Clipping (tanh)",
+      clipLabel: "Extra Nonlinear Mismatch (tanh Soft Clip)",
       pbfdafBugLabel: "PBFDAF Bug (Circular Aliasing)",
       pbfdafBugOn: "Skip Half-Block Discard (Corrupt)",
-      pbfdafBugOff: "Discard Half-Block (Linear Conv)",
-      audioSection: "Real-Time A/B Audio (Shared-Gain 16-bit WAV, Preserves Playback Time)",
+      pbfdafBugOff: "Normal Overlap-Save (Linear Conv)",
+      audioSection: "Real-Audio A/B Listening (Shared-Gain 16-bit WAV, Preserves Playback Time)",
       tracks: [
-        { id: "farEnd", label: "Far-End Playback x[n]" },
-        { id: "nearEnd", label: "Clean Near-End Voice s[n]" },
-        { id: "mic", label: "Mic Mix (Echo+Voice) d[n]" },
-        { id: "residual", label: "Echo-Cancelled Output e[n]" }
+        { id: "farEnd", label: "Far-End Loopback lpb x[n]" },
+        { id: "mic", label: "Real Mic Capture mic d[n]" },
+        { id: "residual", label: "Linear AEC Residual e[n]" },
+        { id: "nkfOut", label: "NKF-AEC Official Neural Output" }
       ],
-      audioTip: "Tip: lower your volume first. Switch between Mic Mix and AEC Residual during 1.0–2.1 s to hear near-end speech preservation.",
-      metricPre: "Pre-DT Steady ERLE",
-      metricDtEcho: "True Echo Supp. (DT)",
-      metricPost: "Post-DT Recovery ERLE",
-      metricNpm: "Misalignment NPM",
-      metricNear: "Near-End Fidelity",
-      metricFreeze: "DT Freeze Coverage",
-      hintPre: "Higher = cleaner echo",
-      hintDt: "Higher = stabler DT",
-      hintPost: "Higher = full recovery",
-      hintNpm: "More negative = better",
-      hintNear: "Closer to 100% = better",
-      hintFreeze: "Near 100% during DT",
-      chartErleTitle: "1 / ERLE Convergence Over Time (Shaded: 1.0–2.1 s Double-Talk)",
-      chartErleSub: "Solid: observed ERLE = 10 log10(E[d²]/E[e²]); dashed: true echo-component suppression; top amber bar marks active DTD freeze.",
-      chartTapsTitle: "2 / True Echo Path h[ℓ] vs Estimated Filter Taps ŵ[ℓ]",
-      chartTapsSub: "Teal stems show the aligned true multipath RIR; blue curve shows estimated taps. Left light-red shaded region (ℓ < 0) is the unreachable non-causal zone.",
-      tapEndPrefix: "Filter end L=",
-      chartWaveTitle: "3 / Microphone Mix d[n] vs Linear AEC Residual e[n]",
-      chartWaveSub: "Top track: microphone capture (echo + near-end speech during 1.0–2.1 s); bottom track: linear AEC output residual.",
-      legendObsErle: "Observed ERLE",
-      legendTrueErle: "True Echo Supp.",
+      audioTip: "Tip: lower volume first. Switch between Real Mic Capture and Linear AEC Residual; on the NKF-AEC clip, compare track 4 (Official Neural Output) directly.",
+      metricMeanErle: "Linear AEC Active ERLE",
+      metricP90Erle: "Linear AEC Peak ERLE (P90)",
+      metricLag: "Auto-Detected Round-Trip Lag",
+      metricPeakTap: "Est. Direct Echo Peak",
+      metricFreeze: "DTD Freeze Coverage",
+      metricCompareNkf: "NKF-AEC Neural Suppression",
+      metricCompareLin: "Active Engine / Tail Span",
+      hintMean: "Active-frame energy ratio",
+      hintP90: "Steady single-talk depth",
+      hintLag: "FFT cross-corr bulk align",
+      hintPeak: "Dominant estimated tap",
+      hintFreeze: "Double-talk protection",
+      hintNkf: "Official paper demo output",
+      hintLin: "Real room path span",
+      chartErleTitle: "1 / Framewise ERLE Convergence on Real Audio (50 ms window)",
+      chartErleSub: "Blue solid: linear AEC observed ERLE; top amber bar: causal DTD freeze. On NKF-AEC, green solid overlays the official Neural Kalman Filter output.",
+      chartTapsTitle: "2 / Estimated Real Room Echo Impulse Response ŵ[ℓ]",
+      chartTapsSub: "Converged linear filter taps estimated from the real recording pair (with direct peak marker; no synthetic h_true).",
+      tapEndPrefix: "Tail L=",
+      chartWaveTitle: "3 / Real Mic Capture d[n] vs. Linear AEC Residual e[n] (+ NKF Output)",
+      chartWaveSub: "Top: real microphone capture; middle/bottom: linear AEC output (and 3rd lane for official NKF-AEC neural output when available).",
+      legendObsErle: "Linear AEC ERLE",
+      legendNkfErle: "NKF-AEC Neural Output",
       legendFreeze: "DTD Freeze",
-      legendHTrue: "True Path h[ℓ]",
-      legendWHat: "Estimated ŵ[ℓ]",
-      legendNonCausal: "Non-Causal (ℓ < 0)",
+      legendWHat: "Estimated Taps ŵ[ℓ]",
+      legendPeakTap: "Main Echo Peak",
       axisTime: "Time (s)",
       axisErle: "ERLE (dB)",
       axisTap: "Tap Index ℓ (samples)",
-      phase1: "Far-End Only",
-      phase2: "Double-Talk",
-      phase3: "Recovery",
-      waveMicTag: "Mic Mix d[n]",
-      waveResTag: "AEC Residual e[n]",
+      waveMicTag: "Real Mic d[n]",
+      waveResTag: "Linear AEC e[n]",
+      waveNkfTag: "NKF-AEC Neural Out",
       diag: {
-        healthy: "Healthy tracking: rapid convergence during single-talk, timely DTD weight freeze during double-talk preserving near-end speech, and instant recovery afterward.",
-        dt_diverge: "Double-talk divergence: with DTD disabled, near-end speech corrupts the adaptive weights, collapsing echo suppression and causing bursts after double-talk.",
-        nonlinear_clip: "Nonlinear clipping ceiling: speaker tanh saturation creates odd harmonics absent from the linear reference, capping linear FIR ERLE.",
-        noncausal: "Non-causal truncation: a -20 sample reference lag pushes the direct echo peak into ℓ < 0, where a causal FIR filter cannot predict it.",
-        circular_aliasing: "PBFDAF circular aliasing: forgetting to discard the circular-convolution half-block in overlap-save wraps block-tail samples back into the block start (B=64), collapsing ERLE and injecting audible block-rate artifacts.",
-        under_modeled: "Insufficient filter length: L does not span the delayed reflection tail, leaving unmodeled echo energy as an ERLE ceiling.",
-        high_mu: "Aggressive step size: high μ increases steady-state misadjustment and sensitivity to noise. Consider 0.40–0.80."
+        healthy: "Healthy linear tracking on real audio: auto bulk alignment locks onto device latency, PBFDAF/IPNLMS suppresses echo while DTD shields near-end speech during double-talk.",
+        nkf_compare: "NKF-AEC paper comparison: moving speaker and residual nonlinearities challenge pure linear filters. Compare the green curve and track 4 against the blue linear residual to hear and see the neural Kalman gain.",
+        dt_no_freeze: "DTD disabled: during real double-talk, near-end human voice enters the error signal and perturbs adaptive weights, causing speech distortion and echo bursts.",
+        nonlinear_clip: "Nonlinear mismatch active: tanh distortion injects harmonics absent from the linear model, capping linear AEC ERLE.",
+        noncausal: "Non-causal truncation: shifting the reference backward pushes the direct echo peak into ℓ < 0 where a causal FIR/PBFDAF filter cannot cancel it.",
+        circular_aliasing: "PBFDAF circular aliasing bug: keeping the contaminated half-block and skipping gradient projection wraps block-tail samples into block starts (B=64), collapsing ERLE with audible block artifacts.",
+        under_modeled: "Short tail length: L covers too little of the real room reverberation tail; raise L to 512–1024 taps for better room coverage."
       }
     }
   };
 
   const PRESETS = {
-    normal:      { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: 0,   pbfdafNoDiscard: false },
-    no_dtd:      { algo: "nlms",   mu: 0.85, filterLen: 64, dtdEnabled: false, clipEnabled: false, clipStrength: 0.75, delayOffset: 0,   pbfdafNoDiscard: false },
-    clip:        { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: true,  clipStrength: 0.85, delayOffset: 0,   pbfdafNoDiscard: false },
-    noncausal:   { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: -20, pbfdafNoDiscard: false },
-    pbfdaf_wrap: { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: 0,   pbfdafNoDiscard: true  }
+    real_dt:     { clip: "aec_dt",   algo: "pbfdaf", mu: 0.45, filterLen: 512, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.65, delayOffset: 0,   pbfdafNoDiscard: false },
+    real_stfe:   { clip: "aec_stfe", algo: "pbfdaf", mu: 0.50, filterLen: 512, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.65, delayOffset: 0,   pbfdafNoDiscard: false },
+    real_nkf:    { clip: "nkf_aec",  algo: "pbfdaf", mu: 0.45, filterLen: 512, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.65, delayOffset: 0,   pbfdafNoDiscard: false },
+    no_dtd:      { clip: "aec_dt",   algo: "pbfdaf", mu: 0.60, filterLen: 512, dtdEnabled: false, clipEnabled: false, clipStrength: 0.65, delayOffset: 0,   pbfdafNoDiscard: false },
+    noncausal:   { clip: "aec_stfe", algo: "pbfdaf", mu: 0.45, filterLen: 512, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.65, delayOffset: -48, pbfdafNoDiscard: false },
+    pbfdaf_wrap: { clip: "aec_stfe", algo: "pbfdaf", mu: 0.45, filterLen: 512, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.65, delayOffset: 0,   pbfdafNoDiscard: true  }
   };
 
   const PARAM_SCHEMA = {
-    algo:      { type: "string",  default: "ipnlms", options: ["ipnlms", "nlms"] },
-    mu:        { type: "number",  default: 0.65, min: 0.05, max: 1.20 },
-    L:         { type: "number",  default: 64,   min: 32,   max: 128, integer: true },
+    clip:      { type: "string",  default: "aec_dt" },
+    algo:      { type: "string",  default: "pbfdaf", options: ["pbfdaf", "ipnlms", "nlms"] },
+    mu:        { type: "number",  default: 0.45, min: 0.05, max: 1.00 },
+    L:         { type: "number",  default: 512,  min: 64,   max: 1024, integer: true },
     dtd:       { type: "boolean", default: true },
-    clip:      { type: "number",  default: 0,    min: 0,    max: 1.00 },
-    delay:     { type: "number",  default: 0,    min: -20,  max: 20,  integer: true },
+    clipAmt:   { type: "number",  default: 0,    min: 0,    max: 1.00 },
+    delay:     { type: "number",  default: 0,    min: -80,  max: 80,   integer: true },
     noDiscard: { type: "boolean", default: false }
   };
 
@@ -3596,6 +4488,27 @@ body.is-embed {
   margin-bottom: 0.85rem;
   box-shadow: 0 4px 14px rgba(28, 30, 33, 0.04);
 }
+.masp-aec-lab .aec-card.accent-ok { border-top-color: var(--ok); }
+.masp-aec-lab .aec-source-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.45rem 0.8rem; margin-bottom: 0.55rem; }
+.masp-aec-lab .aec-source-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-bottom: 0.55rem; }
+.masp-aec-lab .aec-source-row select { flex: 1 1 280px; max-width: 480px; }
+.masp-aec-lab .aec-plaque {
+  padding: 0.58rem 0.82rem;
+  border-radius: 0.4rem;
+  background: #EEF4FA;
+  border: 1px solid #CADBEB;
+  border-left: 3.5px solid var(--a);
+  font-size: 0.86rem;
+  color: #1E242B;
+  line-height: 1.52;
+}
+.masp-aec-lab .aec-plaque.is-err { background: #FDF2EE; border-color: #E7C6BA; border-left-color: var(--b); }
+.masp-aec-lab .aec-badge {
+  display: inline-flex; align-items: center; padding: 0.14rem 0.52rem; border-radius: 999px;
+  background: #EFF6F4; border: 1px solid #B7D8D1; color: var(--ok);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.77rem; font-weight: 680;
+}
+.masp-aec-lab .aec-badge.is-err { background: #FDF2EE; border-color: #E8C0B4; color: var(--b); }
 .masp-aec-lab .aec-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.85rem; }
 .masp-aec-lab .aec-preset-tag { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-right: 0.2rem; }
 .masp-aec-lab button.aec-btn {
@@ -3606,7 +4519,7 @@ body.is-embed {
   background: var(--soft);
   color: var(--ink);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.14s ease;
@@ -3614,6 +4527,7 @@ body.is-embed {
 .masp-aec-lab button.aec-btn:hover { border-color: var(--a); color: var(--a); }
 .masp-aec-lab button.aec-btn[aria-pressed="true"] { background: var(--a); color: #FFFFFF; border-color: var(--a); font-weight: 700; }
 .masp-aec-lab button.aec-btn.warn[aria-pressed="true"] { background: var(--b); border-color: var(--b); }
+.masp-aec-lab button.aec-btn.ok[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
 .masp-aec-lab .aec-ctrl-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
@@ -3633,7 +4547,7 @@ body.is-embed {
   background: var(--soft);
   color: var(--ink);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.83rem;
 }
 .masp-aec-lab .aec-toggle-row { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
 .masp-aec-lab .aec-check {
@@ -3658,7 +4572,7 @@ body.is-embed {
 }
 .masp-aec-lab .aec-kpi { background: var(--soft); border: 1px solid var(--line); border-radius: 0.42rem; padding: 0.55rem 0.7rem; }
 .masp-aec-lab .aec-kpi-label { font-size: 0.77rem; color: var(--muted); line-height: 1.3; }
-.masp-aec-lab .aec-kpi-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 750; color: var(--ink); margin-top: 0.12rem; }
+.masp-aec-lab .aec-kpi-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 1.12rem; font-weight: 750; color: var(--ink); margin-top: 0.12rem; }
 .masp-aec-lab .aec-kpi-val.good { color: var(--ok); }
 .masp-aec-lab .aec-kpi-val.warn { color: var(--b); }
 .masp-aec-lab .aec-kpi-val.info { color: var(--a); }
@@ -3706,22 +4620,18 @@ body.is-embed {
     const wrapW = canvas.parentElement ? Math.max(280, canvas.parentElement.clientWidth - 12) : 540;
     const targetH = 252;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 46, r: 16, t: 46, b: 36 };
+    const pad = { l: 46, r: 16, t: 36, b: 36 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
     ctx.fillStyle = "#FAF8F3";
     ctx.fillRect(0, 0, w, h);
 
+    const dur = Math.max(0.5, sim.durationSec);
     const yMin = -5;
     const yMax = 38;
-    const xMap = (sec) => pad.l + (sec / DURATION_SEC) * pw;
+    const xMap = (sec) => pad.l + (sec / dur) * pw;
     const yMap = (db) => pad.t + ph - ((clamp(db, yMin, yMax) - yMin) / (yMax - yMin)) * ph;
-
-    const dtX0 = xMap(DT_START_SEC);
-    const dtX1 = xMap(DT_END_SEC);
-    ctx.fillStyle = "rgba(184, 74, 46, 0.10)";
-    ctx.fillRect(dtX0, pad.t, dtX1 - dtX0, ph);
 
     ctx.strokeStyle = "#E4DFD4";
     ctx.lineWidth = 1;
@@ -3743,10 +4653,11 @@ body.is-embed {
     ctx.lineTo(pad.l + pw, yMap(0));
     ctx.stroke();
 
+    const xStep = dur > 6 ? 1.0 : 0.5;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    for (let s = 0; s <= 3.0; s += 0.5) {
-      const xx = xMap(s);
+    for (let s = 0; s <= dur + 1e-6; s += xStep) {
+      const xx = xMap(Math.min(s, dur));
       ctx.strokeStyle = "#EAE5DB";
       ctx.beginPath();
       ctx.moveTo(xx, pad.t);
@@ -3756,43 +4667,33 @@ body.is-embed {
       ctx.fillText(s.toFixed(1), xx, pad.t + ph + 5);
     }
 
-    const { times, erleObs, erleTrueEcho, frameFrozenRatio } = sim.curves;
+    const { times, erleObs, erleNkf, frameFrozenRatio } = sim.curves;
     for (let f = 0; f < times.length; f++) {
       if (frameFrozenRatio[f] > 0.35) {
-        const x0 = xMap(Math.max(0, times[f] - 0.014));
-        const x1 = xMap(Math.min(DURATION_SEC, times[f] + 0.014));
-        ctx.fillStyle = "rgba(196, 123, 26, 0.84)";
+        const x0 = xMap(Math.max(0, times[f] - 0.015));
+        const x1 = xMap(Math.min(dur, times[f] + 0.015));
+        ctx.fillStyle = "rgba(196, 123, 26, 0.85)";
         ctx.fillRect(x0, pad.t + 2, Math.max(2, x1 - x0), 5);
       }
     }
 
-    ctx.save();
-    ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = "rgba(184, 74, 46, 0.55)";
-    ctx.beginPath();
-    ctx.moveTo(dtX0, pad.t);
-    ctx.lineTo(dtX0, pad.t + ph);
-    ctx.moveTo(dtX1, pad.t);
-    ctx.lineTo(dtX1, pad.t + ph);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.save();
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = "#237263";
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    for (let f = 0; f < times.length; f++) {
-      const xx = xMap(times[f]);
-      const yy = yMap(erleTrueEcho[f]);
-      if (f === 0) ctx.moveTo(xx, yy);
-      else ctx.lineTo(xx, yy);
+    // Optional NKF-AEC official neural output curve (green solid)
+    if (erleNkf) {
+      ctx.strokeStyle = "#237263";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let f = 0; f < times.length; f++) {
+        const xx = xMap(times[f]);
+        const yy = yMap(erleNkf[f]);
+        if (f === 0) ctx.moveTo(xx, yy);
+        else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
-    ctx.restore();
 
+    // Linear AEC observed ERLE curve (blue solid)
     ctx.strokeStyle = "#1F5A92";
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     for (let f = 0; f < times.length; f++) {
       const xx = xMap(times[f]);
@@ -3802,7 +4703,7 @@ body.is-embed {
     }
     ctx.stroke();
 
-    if (playheadSec > 0 && playheadSec < DURATION_SEC) {
+    if (playheadSec > 0 && playheadSec < dur) {
       const px = xMap(playheadSec);
       ctx.strokeStyle = "#B84A2E";
       ctx.lineWidth = 1.6;
@@ -3816,47 +4717,32 @@ body.is-embed {
     ctx.lineWidth = 1;
     ctx.strokeRect(pad.l, pad.t, pw, ph);
 
-    // Phase labels placed in the dedicated top headroom strip above the plot box (never crossed by negative ERLE curves)
-    const phaseY = pad.t - 11;
-    ctx.font = "650 10.5px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#5A554D";
-    ctx.fillText(t.phase1, xMap(0.5), phaseY);
-    const p2w = ctx.measureText(t.phase2).width + 10;
-    ctx.fillStyle = "rgba(184, 74, 46, 0.12)";
-    ctx.fillRect(xMap(1.55) - p2w * 0.5, phaseY - 8, p2w, 16);
-    ctx.fillStyle = "#B84A2E";
-    ctx.fillText(t.phase2, xMap(1.55), phaseY);
-    ctx.fillStyle = "#5A554D";
-    ctx.fillText(t.phase3, xMap(2.55), phaseY);
-
+    // Legend
     ctx.font = "600 11px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     let lx = pad.l;
-    const ly = 13;
+    const ly = 15;
     ctx.strokeStyle = "#1F5A92";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(lx, ly);
-    ctx.lineTo(lx + 16, ly);
+    ctx.lineTo(lx + 15, ly);
     ctx.stroke();
     ctx.fillStyle = "#1C1E21";
-    ctx.fillText(t.legendObsErle, lx + 20, ly);
-    lx += ctx.measureText(t.legendObsErle).width + 32;
+    ctx.fillText(t.legendObsErle, lx + 19, ly);
+    lx += ctx.measureText(t.legendObsErle).width + 30;
 
-    ctx.save();
-    ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = "#237263";
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.lineTo(lx + 16, ly);
-    ctx.stroke();
-    ctx.restore();
-    ctx.fillText(t.legendTrueErle, lx + 20, ly);
-    lx += ctx.measureText(t.legendTrueErle).width + 32;
+    if (erleNkf) {
+      ctx.strokeStyle = "#237263";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + 15, ly);
+      ctx.stroke();
+      ctx.fillText(t.legendNkfErle, lx + 19, ly);
+      lx += ctx.measureText(t.legendNkfErle).width + 30;
+    }
 
     if (lx + 65 < w) {
       ctx.fillStyle = "rgba(196, 123, 26, 0.85)";
@@ -3881,71 +4767,43 @@ body.is-embed {
 
   function drawTapsChart(canvas, sim, t) {
     const wrapW = canvas.parentElement ? Math.max(260, canvas.parentElement.clientWidth - 12) : 420;
-    const targetH = 238;
+    const targetH = 252;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 42, r: 14, t: 30, b: 36 };
+    const pad = { l: 44, r: 14, t: 34, b: 36 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
     ctx.fillStyle = "#FAF8F3";
     ctx.fillRect(0, 0, w, h);
 
-    const { hNonCausal, hAligned, wHat, nonCausalLen } = sim.taps;
+    const wHat = sim.taps.wHat;
+    const L = wHat.length;
     const showNonCausal = sim.params.delayOffset < 0;
-    const xMin = showNonCausal ? -nonCausalLen : 0;
-    const xMax = Math.max(sim.params.filterLen, 72);
+    const ncWidth = showNonCausal ? Math.abs(sim.params.delayOffset) : 0;
+    const xMin = showNonCausal ? -ncWidth : 0;
+    const xMax = Math.max(L, 64);
 
-    let yPeak = 0.8;
-    for (let i = 0; i < hNonCausal.length; i++) yPeak = Math.max(yPeak, Math.abs(hNonCausal[i]));
-    for (let i = 0; i < Math.min(xMax, hAligned.length); i++) yPeak = Math.max(yPeak, Math.abs(hAligned[i]));
-    for (let i = 0; i < wHat.length; i++) yPeak = Math.max(yPeak, Math.abs(wHat[i]));
-    yPeak = Math.min(1.5, Math.max(0.8, yPeak * 1.15));
+    let yPeak = 0.05;
+    for (let i = 0; i < L; i++) {
+      const a = Math.abs(wHat[i]);
+      if (a > yPeak) yPeak = a;
+    }
+    yPeak *= 1.18;
 
     const xMap = (idx) => pad.l + ((idx - xMin) / (xMax - xMin)) * pw;
-    const yMap = (val) => pad.t + ph * 0.5 - (clamp(val, -yPeak, yPeak) / yPeak) * (ph * 0.46);
+    const yMap = (val) => pad.t + ph * 0.5 - (clamp(val, -yPeak, yPeak) / yPeak) * (ph * 0.45);
 
     if (showNonCausal) {
       const zeroX = xMap(0);
-      ctx.fillStyle = "rgba(184, 74, 46, 0.11)";
+      ctx.fillStyle = "rgba(184, 74, 46, 0.12)";
       ctx.fillRect(pad.l, pad.t, zeroX - pad.l, ph);
-      ctx.strokeStyle = "rgba(184, 74, 46, 0.65)";
+      ctx.strokeStyle = "rgba(184, 74, 46, 0.7)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(zeroX, pad.t);
       ctx.lineTo(zeroX, pad.t + ph);
       ctx.stroke();
     }
-
-    const lenX = xMap(sim.params.filterLen);
-    if (sim.params.filterLen < xMax) {
-      ctx.save();
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = "#8A8275";
-      ctx.beginPath();
-      ctx.moveTo(lenX, pad.t);
-      ctx.lineTo(lenX, pad.t + ph);
-      ctx.stroke();
-      ctx.restore();
-    }
-    // Draw filter-end cutoff label at top of L line
-    ctx.save();
-    ctx.font = "650 10px system-ui, sans-serif";
-    const endLbl = t.tapEndPrefix + sim.params.filterLen;
-    const endW = ctx.measureText(endLbl).width + 8;
-    const endH = 15;
-    let endBoxX = lenX - endW * 0.5;
-    if (endBoxX + endW > pad.l + pw - 2) endBoxX = Math.min(lenX - endW - 4, pad.l + pw - endW - 2);
-    if (endBoxX < pad.l + 2) endBoxX = pad.l + 2;
-    ctx.fillStyle = "rgba(250, 248, 243, 0.94)";
-    ctx.strokeStyle = "#B8B0A2";
-    ctx.lineWidth = 0.9;
-    ctx.fillRect(endBoxX, pad.t + 4, endW, endH);
-    ctx.strokeRect(endBoxX, pad.t + 4, endW, endH);
-    ctx.fillStyle = "#4A463F";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(endLbl, endBoxX + endW * 0.5, pad.t + 4 + endH * 0.5 + 0.5);
-    ctx.restore();
 
     ctx.strokeStyle = "#C5BEB0";
     ctx.lineWidth = 1;
@@ -3954,20 +4812,11 @@ body.is-embed {
     ctx.lineTo(pad.l + pw, yMap(0));
     ctx.stroke();
 
+    const stepTick = xMax > 600 ? 128 : (xMax > 256 ? 64 : 32);
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "#5A554D";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    const yTicks = [-0.6, 0, 0.6];
-    for (let k = 0; k < yTicks.length; k++) {
-      if (Math.abs(yTicks[k]) <= yPeak) {
-        ctx.fillText(yTicks[k].toFixed(1), pad.l - 5, yMap(yTicks[k]));
-      }
-    }
-
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    const stepTick = xMax - xMin > 90 ? 20 : 16;
     for (let idx = Math.ceil(xMin / stepTick) * stepTick; idx <= xMax; idx += stepTick) {
       const xx = xMap(idx);
       ctx.strokeStyle = "#ECE7DD";
@@ -3979,48 +4828,18 @@ body.is-embed {
       ctx.fillText(String(idx), xx, pad.t + ph + 5);
     }
 
-    const y0 = yMap(0);
-    if (showNonCausal) {
-      ctx.strokeStyle = "#B84A2E";
-      ctx.fillStyle = "#B84A2E";
-      ctx.lineWidth = 1.6;
-      for (let i = 0; i < nonCausalLen; i++) {
-        const v = hNonCausal[i];
-        if (Math.abs(v) < 0.004) continue;
-        const xx = xMap(i - nonCausalLen);
-        const yy = yMap(v);
-        ctx.beginPath();
-        ctx.moveTo(xx, y0);
-        ctx.lineTo(xx, yy);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(xx, yy, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    const yLbl = Number((yPeak * 0.8).toPrecision(2));
+    for (const v of [-yLbl, 0, yLbl]) {
+      ctx.fillText(v === 0 ? "0" : v.toFixed(2), pad.l - 5, yMap(v));
     }
 
-    ctx.strokeStyle = "#237263";
-    ctx.fillStyle = "#237263";
-    ctx.lineWidth = 1.6;
-    const hShow = Math.min(xMax, hAligned.length);
-    for (let l = 0; l < hShow; l++) {
-      const v = hAligned[l];
-      if (Math.abs(v) < 0.004) continue;
-      const xx = xMap(l);
-      const yy = yMap(v);
-      ctx.beginPath();
-      ctx.moveTo(xx, y0);
-      ctx.lineTo(xx, yy);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(xx, yy, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
+    // Estimated wHat waveform
     ctx.strokeStyle = "#1F5A92";
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    for (let l = 0; l < wHat.length; l++) {
+    for (let l = 0; l < L; l++) {
       const xx = xMap(l);
       const yy = yMap(wHat[l]);
       if (l === 0) ctx.moveTo(xx, yy);
@@ -4028,77 +4847,87 @@ body.is-embed {
     }
     ctx.stroke();
 
+    // Dominant peak marker
+    const pkX = xMap(sim.taps.peakTapIdx);
+    const pkY = yMap(wHat[sim.taps.peakTapIdx]);
+    ctx.save();
+    ctx.strokeStyle = "#237263";
+    ctx.setLineDash([3, 2]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pkX, pad.t);
+    ctx.lineTo(pkX, pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#237263";
+    ctx.beginPath();
+    ctx.arc(pkX, pkY, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     ctx.strokeStyle = "#C5BEB0";
     ctx.lineWidth = 1;
     ctx.strokeRect(pad.l, pad.t, pw, ph);
 
+    // Legend & tail badge
     ctx.font = "600 11px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    let lx = pad.l;
-    const ly = 14;
-    ctx.fillStyle = "#237263";
-    ctx.beginPath();
-    ctx.arc(lx + 4, ly, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#1C1E21";
-    ctx.fillText(t.legendHTrue, lx + 12, ly);
-    lx += ctx.measureText(t.legendHTrue).width + 22;
-
+    const ly = 15;
     ctx.strokeStyle = "#1F5A92";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.lineTo(lx + 14, ly);
+    ctx.moveTo(pad.l, ly);
+    ctx.lineTo(pad.l + 14, ly);
     ctx.stroke();
-    ctx.fillText(t.legendWHat, lx + 18, ly);
-    lx += ctx.measureText(t.legendWHat).width + 24;
-
-    if (showNonCausal && lx + 60 < w) {
-      ctx.fillStyle = "rgba(184, 74, 46, 0.22)";
-      ctx.fillRect(lx, ly - 5, 11, 10);
-      ctx.fillStyle = "#B84A2E";
-      ctx.fillText(t.legendNonCausal, lx + 15, ly);
-    }
+    ctx.fillStyle = "#1C1E21";
+    ctx.fillText(t.legendWHat, pad.l + 18, ly);
+    const lx2 = pad.l + 18 + ctx.measureText(t.legendWHat).width + 18;
+    ctx.fillStyle = "#237263";
+    ctx.beginPath();
+    ctx.arc(lx2 + 3, ly, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1C1E21";
+    ctx.fillText(t.legendPeakTap + " (" + sim.taps.peakTapIdx + " / " + sim.taps.peakTapMs.toFixed(1) + " ms)", lx2 + 10, ly);
 
     ctx.fillStyle = "#5A554D";
     ctx.font = "11px system-ui, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";
-    ctx.fillText(t.axisTap, pad.l + pw, h - 4);
+    ctx.fillText(t.axisTap + " · " + t.tapEndPrefix + L + " (" + ((L / sim.sampleRate) * 1000).toFixed(0) + " ms)", pad.l + pw, h - 4);
   }
 
   function drawWaveformChart(canvas, sim, t, playheadSec) {
     const wrapW = canvas.parentElement ? Math.max(280, canvas.parentElement.clientWidth - 12) : 820;
-    const targetH = 190;
+    const hasNkf = sim.hasNkfOut && sim.signals.nkfOut;
+    const targetH = hasNkf ? 248 : 190;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
     const pad = { l: 46, r: 16, t: 12, b: 28 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
-    const gap = 12;
-    const laneH = (ph - gap) * 0.5;
+    const gap = 10;
+    const laneCount = hasNkf ? 3 : 2;
+    const laneH = (ph - gap * (laneCount - 1)) / laneCount;
 
     ctx.fillStyle = "#FAF8F3";
     ctx.fillRect(0, 0, w, h);
 
-    const xMap = (sec) => pad.l + (sec / DURATION_SEC) * pw;
-    const dtX0 = xMap(DT_START_SEC);
-    const dtX1 = xMap(DT_END_SEC);
-
-    let peak = 0.2;
+    const dur = Math.max(0.5, sim.durationSec);
+    const xMap = (sec) => pad.l + (sec / dur) * pw;
+    const N = sim.numSamples;
     const mic = sim.signals.mic;
     const res = sim.signals.residual;
-    for (let i = 0; i < N_SAMPLES; i += 4) {
-      const a = Math.abs(mic[i]);
-      const b = Math.abs(res[i]);
+    const nkf = sim.signals.nkfOut;
+
+    let peak = 0.08;
+    for (let i = 0; i < N; i += 4) {
+      let a = Math.max(Math.abs(mic[i]), Math.abs(res[i]));
+      if (hasNkf) a = Math.max(a, Math.abs(nkf[i]));
       if (a > peak) peak = a;
-      if (b > peak) peak = b;
     }
     peak *= 1.08;
 
     function drawLane(sig, topY, color, label) {
-      ctx.fillStyle = "rgba(184, 74, 46, 0.09)";
-      ctx.fillRect(dtX0, topY, dtX1 - dtX0, laneH);
       const midY = topY + laneH * 0.5;
       ctx.strokeStyle = "#E0DAD0";
       ctx.lineWidth = 1;
@@ -4110,34 +4939,38 @@ body.is-embed {
       const cols = Math.max(1, Math.floor(pw));
       ctx.fillStyle = color;
       for (let col = 0; col < cols; col++) {
-        const i0 = Math.floor((col / cols) * N_SAMPLES);
-        const i1 = Math.max(i0 + 1, Math.floor(((col + 1) / cols) * N_SAMPLES));
-        let lo = 0.0, hi = 0.0;
+        const i0 = Math.floor((col / cols) * N);
+        const i1 = Math.max(i0 + 1, Math.floor(((col + 1) / cols) * N));
+        let lo = 0, hi = 0;
         for (let i = i0; i < i1; i++) {
           const v = sig[i];
           if (v < lo) lo = v;
           if (v > hi) hi = v;
         }
-        const yTop = midY - (hi / peak) * (laneH * 0.46);
-        const yBot = midY - (lo / peak) * (laneH * 0.46);
+        const yTop = midY - (hi / peak) * (laneH * 0.45);
+        const yBot = midY - (lo / peak) * (laneH * 0.45);
         ctx.fillRect(pad.l + col, yTop, 1.15, Math.max(1.0, yBot - yTop));
       }
 
       ctx.strokeStyle = "#C5BEB0";
       ctx.strokeRect(pad.l, topY, pw, laneH);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-      ctx.fillRect(pad.l + 6, topY + 5, 118, 17);
-      ctx.fillStyle = color;
       ctx.font = "650 11px system-ui, sans-serif";
+      const tw = ctx.measureText(label).width + 12;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.fillRect(pad.l + 5, topY + 4, tw, 17);
+      ctx.fillStyle = color;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText(label, pad.l + 10, topY + 13.5);
+      ctx.fillText(label, pad.l + 10, topY + 12.5);
     }
 
     drawLane(mic, pad.t, "#5A554D", t.waveMicTag);
     drawLane(res, pad.t + laneH + gap, "#1F5A92", t.waveResTag);
+    if (hasNkf) {
+      drawLane(nkf, pad.t + (laneH + gap) * 2, "#237263", t.waveNkfTag);
+    }
 
-    if (playheadSec > 0 && playheadSec < DURATION_SEC) {
+    if (playheadSec > 0 && playheadSec < dur) {
       const px = xMap(playheadSec);
       ctx.strokeStyle = "#B84A2E";
       ctx.lineWidth = 1.6;
@@ -4147,12 +4980,14 @@ body.is-embed {
       ctx.stroke();
     }
 
+    const xStep = dur > 6 ? 1.0 : 0.5;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "#5A554D";
     ctx.textBaseline = "top";
-    for (let s = 0; s <= 3.0; s += 0.5) {
-      ctx.textAlign = Math.abs(s - DURATION_SEC) < 1e-6 ? "right" : "center";
-      ctx.fillText(s.toFixed(1) + "s", xMap(s), pad.t + ph + 5);
+    for (let s = 0; s <= dur + 1e-6; s += xStep) {
+      const ss = Math.min(s, dur);
+      ctx.textAlign = Math.abs(ss - dur) < 0.08 ? "right" : "center";
+      ctx.fillText(ss.toFixed(1) + "s", xMap(ss), pad.t + ph + 5);
     }
   }
 
@@ -4161,6 +4996,7 @@ body.is-embed {
     if (!rootEl) return null;
     ensureStyles();
     const ui = getUI();
+    const dsp = getDSP();
     const options = opts || {};
 
     let lang = "zh";
@@ -4172,23 +5008,31 @@ body.is-embed {
       try { ui.initEmbed(LAB_ID); } catch (_) {}
     }
 
-    const state = Object.assign({}, PRESETS.normal);
+    const state = Object.assign({}, PRESETS.real_dt);
     if (typeof location !== "undefined") {
       const qs = new URLSearchParams(location.search);
-      if (qs.get("algo") === "nlms" || qs.get("algo") === "ipnlms") state.algo = qs.get("algo");
-      if (qs.has("mu")) state.mu = clamp(Number(qs.get("mu")), 0.05, 1.2);
-      if (qs.has("L")) state.filterLen = Math.round(clamp(Number(qs.get("L")), 32, 128));
+      if (qs.get("clip")) state.clip = qs.get("clip");
+      if (qs.get("algo") === "pbfdaf" || qs.get("algo") === "nlms" || qs.get("algo") === "ipnlms") state.algo = qs.get("algo");
+      if (qs.has("mu")) state.mu = clamp(Number(qs.get("mu")), 0.05, 1.0);
+      if (qs.has("L")) state.filterLen = Math.round(clamp(Number(qs.get("L")), 64, 1024));
       if (qs.has("dtd")) state.dtdEnabled = qs.get("dtd") !== "0" && qs.get("dtd") !== "false";
-      if (qs.has("clip")) {
-        const c = Number(qs.get("clip"));
+      if (qs.has("clipAmt")) {
+        const c = Number(qs.get("clipAmt"));
         if (Number.isFinite(c)) {
           state.clipEnabled = c > 0;
           if (c > 0) state.clipStrength = clamp(c, 0.1, 1.0);
         }
       }
-      if (qs.has("delay")) state.delayOffset = Math.round(clamp(Number(qs.get("delay")), -20, 20));
+      if (qs.has("delay")) state.delayOffset = Math.round(clamp(Number(qs.get("delay")), -80, 80));
       if (qs.has("noDiscard")) state.pbfdafNoDiscard = qs.get("noDiscard") === "1" || qs.get("noDiscard") === "true";
     }
+
+    let catalog = REAL_PAIR_FALLBACKS.slice();
+    let realBundle = null;
+    const loadedPairs = new Map();
+    let currentPairData = null;
+    let loadStatus = { kind: "loading", msgZh: "正在加载真实配对录音...", msgEn: "Loading real paired recordings..." };
+    let loadSeq = 0;
 
     function detectPreset(st) {
       const ids = Object.keys(PRESETS);
@@ -4196,12 +5040,12 @@ body.is-embed {
         const id = ids[i];
         const p = PRESETS[id];
         if (
+          st.clip === p.clip &&
           st.algo === p.algo &&
           Math.abs(st.mu - p.mu) < 1e-3 &&
           st.filterLen === p.filterLen &&
           st.dtdEnabled === p.dtdEnabled &&
           st.clipEnabled === p.clipEnabled &&
-          (!st.clipEnabled || Math.abs(st.clipStrength - p.clipStrength) < 1e-3) &&
           st.delayOffset === p.delayOffset &&
           Boolean(st.pbfdafNoDiscard) === Boolean(p.pbfdafNoDiscard)
         ) {
@@ -4223,15 +5067,23 @@ body.is-embed {
       return COPY[lang] || COPY.zh;
     }
 
+    function getActiveClipMeta() {
+      for (let i = 0; i < catalog.length; i++) {
+        if (catalog[i].id === state.clip) return catalog[i];
+      }
+      return catalog[0];
+    }
+
     function syncUrlState() {
       if (typeof history !== "undefined" && typeof location !== "undefined" && history.replaceState) {
         try {
           const url = new URL(location.href);
+          url.searchParams.set("clip", state.clip);
           url.searchParams.set("algo", state.algo);
           url.searchParams.set("mu", state.mu.toFixed(2));
           url.searchParams.set("L", String(state.filterLen));
           url.searchParams.set("dtd", state.dtdEnabled ? "1" : "0");
-          url.searchParams.set("clip", state.clipEnabled ? state.clipStrength.toFixed(2) : "0");
+          url.searchParams.set("clipAmt", state.clipEnabled ? state.clipStrength.toFixed(2) : "0");
           url.searchParams.set("delay", String(state.delayOffset));
           url.searchParams.set("noDiscard", state.pbfdafNoDiscard ? "1" : "0");
           history.replaceState(null, "", url.toString());
@@ -4254,17 +5106,19 @@ body.is-embed {
         onLangChange: function (newLang) {
           lang = newLang === "en" ? "en" : "zh";
           mountBodyDom();
-          recompute(true);
+          if (currentPairData) recompute(true);
+          else updateSourcePlaque();
         },
         onCopyLink: function (btn) {
           syncUrlState();
           if (typeof ui.copyShareLink === "function") {
             ui.copyShareLink(btn, {
+              clip: state.clip,
               algo: state.algo,
               mu: state.mu,
               L: state.filterLen,
               dtd: state.dtdEnabled,
-              clip: state.clipEnabled ? state.clipStrength : 0,
+              clipAmt: state.clipEnabled ? state.clipStrength : 0,
               delay: state.delayOffset,
               noDiscard: Boolean(state.pbfdafNoDiscard)
             }, PARAM_SCHEMA);
@@ -4274,11 +5128,11 @@ body.is-embed {
       bodyContainer = shell.body;
     }
 
-    let labRoot, elAlgo, elMu, elLen, elDelay, elDtd, elDtdText, elClip, elClipStr, elPbfdafBug, elPbfdafBugText, elAudio, cvErle, cvTaps, cvWave;
+    let labRoot, elClipSelect, elRetryBtn, elBadge, elPlaque, elAlgo, elMu, elLen, elDelay, elDtd, elDtdText, elClip, elClipStr, elPbfdafBug, elPbfdafBugText, elAudio, cvErle, cvTaps, cvWave;
     let rafId = 0;
 
-    function q(sel) { return labRoot.querySelector(sel); }
-    function qAll(sel) { return Array.from(labRoot.querySelectorAll(sel)); }
+    function q(sel) { return labRoot ? labRoot.querySelector(sel) : null; }
+    function qAll(sel) { return labRoot ? Array.from(labRoot.querySelectorAll(sel)) : []; }
 
     function revokeAllBlobs() {
       if (typeof URL === "undefined" || typeof URL.revokeObjectURL !== "function") return;
@@ -4290,9 +5144,51 @@ body.is-embed {
       });
     }
 
+    function updateSourcePlaque() {
+      if (!elPlaque || !elBadge) return;
+      const meta = getActiveClipMeta();
+      if (loadStatus.kind === "error") {
+        elBadge.className = "aec-badge is-err";
+        elBadge.textContent = lang === "en" ? "Real Audio Unavailable" : "真实录音未加载";
+        elPlaque.className = "aec-plaque is-err";
+        elPlaque.textContent = lang === "en" ? loadStatus.msgEn : loadStatus.msgZh;
+        if (elRetryBtn) elRetryBtn.style.display = "inline-flex";
+        return;
+      }
+      if (elRetryBtn) elRetryBtn.style.display = "none";
+      if (loadStatus.kind === "loading") {
+        elBadge.className = "aec-badge";
+        elBadge.textContent = lang === "en" ? "Loading WAV Pair..." : "加载真实录音对...";
+        elPlaque.className = "aec-plaque";
+        elPlaque.textContent = lang === "en" ? loadStatus.msgEn : loadStatus.msgZh;
+        return;
+      }
+      const dur = currentPairData ? (currentPairData.farEnd.length / currentPairData.sampleRate).toFixed(1) : "—";
+      const hasNkf = Boolean(currentPairData && currentPairData.nkfOut);
+      elBadge.className = "aec-badge";
+      elBadge.textContent = lang === "en"
+        ? ("Real Paired WAV · " + (hasNkf ? "3 tracks (incl. NKF)" : "2 tracks (lpb+mic)") + " · 16 kHz · " + dur + " s")
+        : ("真实配对 WAV · " + (hasNkf ? "三轨含 NKF 神经参考" : "双轨 lpb+mic") + " · 16 kHz · " + dur + " s");
+      elPlaque.className = "aec-plaque";
+      const ds = meta.dataset || "Verified Real AEC Dataset";
+      const lic = meta.license || "Open Research License";
+      const note = lang === "en" ? (meta.noteEn || "") : (meta.noteZh || "");
+      elPlaque.innerHTML =
+        "<strong>" + escHtml(lang === "en" ? "Dataset: " : "真实数据源：") + "</strong>" + escHtml(ds) +
+        " &nbsp;·&nbsp; <strong>" + escHtml(lang === "en" ? "License: " : "许可协议：") + "</strong>" + escHtml(lic) +
+        (note ? "<br>" + escHtml(note) : "");
+    }
+
     function loadTrack(trackKey, seekSec, autoPlay) {
+      if (trackKey === "nkfOut" && (!currentSim || !currentSim.hasNkfOut)) {
+        trackKey = "residual";
+      }
       activeTrack = trackKey;
       qAll("[data-track]").forEach((btn) => {
+        const isNkfBtn = btn.dataset.track === "nkfOut";
+        if (isNkfBtn) {
+          btn.style.display = (currentSim && currentSim.hasNkfOut) ? "inline-flex" : "none";
+        }
         btn.setAttribute("aria-pressed", btn.dataset.track === activeTrack ? "true" : "false");
       });
       const url = blobUrls[activeTrack];
@@ -4314,8 +5210,9 @@ body.is-embed {
       const wasPlaying = preservePlayback && !elAudio.paused;
       const prevTime = preservePlayback ? elAudio.currentTime : 0;
       revokeAllBlobs();
-      ["farEnd", "nearEnd", "mic", "residual"].forEach((key) => {
-        const bytes = encodeWav16(currentSim.signals[key], FS, currentSim.audioGain);
+      const keys = currentSim.hasNkfOut ? ["farEnd", "mic", "residual", "nkfOut"] : ["farEnd", "mic", "residual"];
+      keys.forEach((key) => {
+        const bytes = encodeWav16(currentSim.signals[key], currentSim.sampleRate, currentSim.audioGain);
         const blob = new Blob([bytes], { type: "audio/wav" });
         blobUrls[key] = URL.createObjectURL(blob);
       });
@@ -4323,12 +5220,14 @@ body.is-embed {
     }
 
     function syncControlsFromState() {
+      if (!labRoot) return;
       const t = getCopy();
+      if (elClipSelect) elClipSelect.value = state.clip;
       elAlgo.value = state.algo;
       elMu.value = state.mu.toFixed(2);
       q('[data-out="mu"]').textContent = state.mu.toFixed(2);
       elLen.value = String(state.filterLen);
-      q('[data-out="filterLen"]').textContent = state.filterLen + " " + t.lenUnit + " (" + ((state.filterLen / FS) * 1000).toFixed(1) + " ms)";
+      q('[data-out="filterLen"]').textContent = state.filterLen + " " + t.lenUnit + " (" + ((state.filterLen / FS) * 1000).toFixed(0) + " ms)";
       elDelay.value = String(state.delayOffset);
       elDtd.checked = state.dtdEnabled;
       elDtdText.textContent = state.dtdEnabled ? t.dtdOn : t.dtdOff;
@@ -4338,8 +5237,10 @@ body.is-embed {
       q('[data-out="clipStrength"]').textContent = state.clipEnabled ? (Math.round(state.clipStrength * 100) + "%") : (lang === "en" ? "Off" : "关闭");
       if (elPbfdafBug) {
         elPbfdafBug.checked = Boolean(state.pbfdafNoDiscard);
+        elPbfdafBug.disabled = state.algo !== "pbfdaf";
         elPbfdafBugText.textContent = state.pbfdafNoDiscard ? t.pbfdafBugOn : t.pbfdafBugOff;
       }
+      updateSourcePlaque();
     }
 
     function updatePresetHighlight() {
@@ -4354,19 +5255,34 @@ body.is-embed {
       const m = currentSim.metrics;
       const setKpi = (key, text, cls) => {
         const el = q('[data-kpi="' + key + '"]');
+        if (!el) return;
         el.textContent = text;
         el.className = "aec-kpi-val" + (cls ? (" " + cls) : "");
       };
-      setKpi("pre", m.erlePreDt.toFixed(1) + " dB", m.erlePreDt >= 18 ? "good" : (m.erlePreDt < 10 ? "warn" : "info"));
-      setKpi("dt", m.erleDuringDtTrue.toFixed(1) + " dB", m.erleDuringDtTrue >= 16 ? "good" : (m.erleDuringDtTrue < 10 ? "warn" : "info"));
-      setKpi("post", m.erlePostDt.toFixed(1) + " dB", m.erlePostDt >= 18 ? "good" : (m.erlePostDt < 10 ? "warn" : "info"));
-      setKpi("npm", m.npmDb.toFixed(1) + " dB", m.npmDb <= -12 ? "good" : (m.npmDb > -5 ? "warn" : "info"));
-      setKpi("near", m.nearPreservationPct.toFixed(1) + "%", m.nearPreservationPct >= 88 ? "good" : (m.nearPreservationPct < 70 ? "warn" : "info"));
-      setKpi("freeze", m.dtFreezePct.toFixed(0) + "%", state.dtdEnabled ? "info" : "warn");
+      setKpi("mean", m.meanErleDb.toFixed(1) + " dB", m.meanErleDb >= 10 ? "good" : (m.meanErleDb < 4 ? "warn" : "info"));
+      setKpi("p90", m.p90ErleDb.toFixed(1) + " dB", m.p90ErleDb >= 14 ? "good" : (m.p90ErleDb < 6 ? "warn" : "info"));
+      setKpi("lag", m.detectedLagMs.toFixed(1) + " ms", "info");
+      setKpi("peak", m.peakTapIdx + " (" + m.peakTapMs.toFixed(1) + " ms)", "info");
+      setKpi("freeze", m.freezePct.toFixed(0) + "%", state.dtdEnabled ? "info" : "warn");
+
+      const cmpLabel = q('[data-kpi-label="compare"]');
+      const cmpHint = q('[data-kpi-hint="compare"]');
+      if (currentSim.hasNkfOut && Number.isFinite(m.nkfMeanErleDb)) {
+        const delta = m.nkfMeanErleDb - m.meanErleDb;
+        if (cmpLabel) cmpLabel.textContent = t.metricCompareNkf;
+        if (cmpHint) cmpHint.textContent = (delta >= 0 ? "+" : "") + delta.toFixed(1) + " dB vs. linear";
+        setKpi("compare", m.nkfMeanErleDb.toFixed(1) + " dB", "good");
+      } else {
+        if (cmpLabel) cmpLabel.textContent = t.metricCompareLin;
+        if (cmpHint) cmpHint.textContent = t.hintLin;
+        setKpi("compare", state.algo.toUpperCase() + " · " + ((state.filterLen / FS) * 1000).toFixed(0) + " ms", "info");
+      }
 
       const diagEl = q("[data-diag]");
-      diagEl.textContent = t.diag[m.diagCode] || t.diag.healthy;
-      diagEl.classList.toggle("is-warn", m.diagCode !== "healthy");
+      if (diagEl) {
+        diagEl.textContent = t.diag[m.diagCode] || t.diag.healthy;
+        diagEl.classList.toggle("is-warn", m.diagCode !== "healthy" && m.diagCode !== "nkf_compare");
+      }
 
       const playSec = elAudio ? elAudio.currentTime : 0;
       drawErleChart(cvErle, currentSim, t, playSec);
@@ -4388,11 +5304,162 @@ body.is-embed {
 
     function recompute(preserveAudio) {
       syncControlsFromState();
-      currentSim = runAecSimulation(state);
+      if (!currentPairData) {
+        notifyEmbedHeight();
+        return;
+      }
+      currentSim = runAecSimulation(state, currentPairData);
       renderMetricsAndCharts();
       rebuildAudioBlobs(preserveAudio);
       syncUrlState();
       notifyEmbedHeight();
+    }
+
+    function resolvePairRoleUrls(entry, fallbackMeta) {
+      const files = (entry && entry.files) ? entry.files : {};
+      const roles = Object.keys(files);
+      function findRole(regex) {
+        for (let i = 0; i < roles.length; i++) {
+          if (regex.test(roles[i])) return files[roles[i]];
+        }
+        return null;
+      }
+      const lpb = findRole(/^(?:lpb|far|farend|loopback|ref_far|reference|speaker)$/i) || (fallbackMeta && fallbackMeta.files.lpb) || null;
+      const mic = findRole(/^(?:mic|near|nearend|mix|input|captured)$/i) || (fallbackMeta && fallbackMeta.files.mic) || null;
+      const out = findRole(/^(?:out|nkf|neural|enhanced|ref_out|output)$/i) || (fallbackMeta && fallbackMeta.files.out) || null;
+      return { lpb, mic, out };
+    }
+
+    function mergeManifestIntoCatalog(bundle) {
+      if (!bundle) return;
+      const list = bundle.getLabEntries("aec");
+      const srcEntries = list.length ? list : bundle.allEntries.filter((e) =>
+        (e.labs && e.labs.indexOf("aec") !== -1) ||
+        (e.url && /aec_|nkf_aec/i.test(e.url)) ||
+        (e.files && Object.values(e.files).some((u) => /aec_|nkf_aec/i.test(u)))
+      );
+      if (!srcEntries.length) return;
+
+      const fbById = new Map();
+      REAL_PAIR_FALLBACKS.forEach((f) => fbById.set(f.id, f));
+      const merged = [];
+      const seen = new Set();
+
+      for (let i = 0; i < srcEntries.length; i++) {
+        const e = srcEntries[i];
+        const joinedUrls = [e.url || ""].concat(Object.values(e.files || {})).join(" ");
+        let matchedFb = fbById.get(e.id) || null;
+        if (!matchedFb) {
+          if (/nkf_aec/i.test(joinedUrls)) matchedFb = fbById.get("nkf_aec");
+          else if (/aec_stfe/i.test(joinedUrls)) matchedFb = fbById.get("aec_stfe");
+          else if (/aec_dt/i.test(joinedUrls)) matchedFb = fbById.get("aec_dt");
+        }
+        const pairUrls = resolvePairRoleUrls(e, matchedFb);
+        if (!pairUrls.lpb || !pairUrls.mic) continue;
+        const id = matchedFb ? matchedFb.id : e.id;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        merged.push({
+          id,
+          manifestId: e.id,
+          labelZh: e.labelZh || (matchedFb ? matchedFb.labelZh : id),
+          labelEn: e.labelEn || (matchedFb ? matchedFb.labelEn : id),
+          dataset: e.dataset || (matchedFb ? matchedFb.dataset : ""),
+          license: e.license || (matchedFb ? matchedFb.license : ""),
+          files: pairUrls,
+          noteZh: (e.metadata && e.metadata.note_zh) || (matchedFb ? matchedFb.noteZh : ""),
+          noteEn: (e.metadata && e.metadata.note_en) || (matchedFb ? matchedFb.noteEn : "")
+        });
+      }
+      REAL_PAIR_FALLBACKS.forEach((fb) => {
+        if (!seen.has(fb.id)) merged.push(fb);
+      });
+      if (merged.length) {
+        catalog = merged;
+        if (elClipSelect) {
+          elClipSelect.innerHTML = catalog.map((c) =>
+            `<option value="${escHtml(c.id)}">${escHtml(lang === "en" ? c.labelEn : c.labelZh)}</option>`
+          ).join("");
+          elClipSelect.value = state.clip;
+        }
+      }
+    }
+
+    async function loadSelectedRealPair() {
+      const seq = ++loadSeq;
+      const meta = getActiveClipMeta();
+      if (!meta) return;
+
+      if (loadedPairs.has(meta.id)) {
+        currentPairData = loadedPairs.get(meta.id);
+        loadStatus = { kind: "ready", msgZh: "", msgEn: "" };
+        recompute(false);
+        return;
+      }
+
+      loadStatus = {
+        kind: "loading",
+        msgZh: "正在加载本地真实配对 WAV：" + meta.files.lpb + " + " + meta.files.mic + (meta.files.out ? (" + " + meta.files.out) : "") + " ...",
+        msgEn: "Loading local paired WAVs: " + meta.files.lpb + " + " + meta.files.mic + (meta.files.out ? (" + " + meta.files.out) : "") + " ..."
+      };
+      updateSourcePlaque();
+
+      try {
+        const loader = typeof dsp.loadRealMultiChannelWav === "function" ? dsp.loadRealMultiChannelWav : null;
+        if (!loader) throw new Error("LabDSP.loadRealMultiChannelWav is not available");
+
+        const tasks = [
+          loader(meta.files.lpb, FS),
+          loader(meta.files.mic, FS)
+        ];
+        if (meta.files.out) tasks.push(loader(meta.files.out, FS));
+        const res = await Promise.all(tasks);
+        if (seq !== loadSeq) return;
+
+        const farCh = res[0].channels[0];
+        const micCh = res[1].channels[0];
+        const nkfCh = res[2] ? res[2].channels[0] : null;
+        const bulkDelaySamples = estimateBulkDelay(farCh, micCh, FS);
+        const pairData = {
+          id: meta.id,
+          sampleRate: FS,
+          farEnd: farCh,
+          mic: micCh,
+          nkfOut: nkfCh,
+          bulkDelaySamples
+        };
+        loadedPairs.set(meta.id, pairData);
+        currentPairData = pairData;
+        loadStatus = { kind: "ready", msgZh: "", msgEn: "" };
+        recompute(false);
+      } catch (err) {
+        if (seq !== loadSeq) return;
+        currentPairData = null;
+        const isFileProto = typeof location !== "undefined" && location.protocol === "file:";
+        loadStatus = {
+          kind: "error",
+          msgZh: isFileProto
+            ? "当前处于 file:// 协议，浏览器禁止 fetch 读取本地 real_audio/ 真实配对录音。请在仓库根目录运行 .venv/bin/python scripts/serve_site.py 并通过本地 HTTP 服务打开本页。"
+            : "未能读取真实录音配对（" + meta.files.lpb + "：" + String(err && err.message ? err.message : err) + "）。请确认 real_audio/ 文件完整并运行 .venv/bin/python scripts/serve_site.py 预览。",
+          msgEn: isFileProto
+            ? "Browser blocks fetch() for local real_audio/ WAV files under file://. Start the local server via `.venv/bin/python scripts/serve_site.py` and open over localhost."
+            : "Failed to load real paired WAVs (" + meta.files.lpb + ": " + String(err && err.message ? err.message : err) + "). Verify real_audio/ assets and run `.venv/bin/python scripts/serve_site.py`."
+        };
+        updateSourcePlaque();
+        notifyEmbedHeight();
+      }
+    }
+
+    async function bootstrapRealAudio() {
+      if (typeof dsp.loadRealAudioBundle === "function") {
+        try {
+          realBundle = await dsp.loadRealAudioBundle(MANIFEST_URL, { labId: "aec" });
+          mergeManifestIntoCatalog(realBundle);
+        } catch (_) {
+          realBundle = null;
+        }
+      }
+      await loadSelectedRealPair();
     }
 
     function tickPlayhead() {
@@ -4421,16 +5488,32 @@ body.is-embed {
       bodyContainer.innerHTML = `
         <div class="masp-aec-lab${useShell ? "" : " is-standalone"}" data-lab-id="${escHtml(LAB_ID)}">
           ${headerHtml}
+          <section class="aec-card accent-ok">
+            <div class="aec-source-head">
+              <h3 class="aec-chart-title" style="margin:0;">${escHtml(t.sourceCardTitle)}</h3>
+              <span class="aec-badge" data-source-badge>—</span>
+            </div>
+            <div class="aec-source-row">
+              <label for="aec-real-clip" style="font-weight:650;font-size:0.86rem;">${escHtml(t.clipLabel)}</label>
+              <select id="aec-real-clip" data-ctrl="clip" aria-label="${escHtml(t.clipLabel)}">
+                ${catalog.map((c) => `<option value="${escHtml(c.id)}">${escHtml(lang === "en" ? c.labelEn : c.labelZh)}</option>`).join("")}
+              </select>
+              <button type="button" class="aec-btn" data-retry style="display:none;">${escHtml(t.retryBtn)}</button>
+            </div>
+            <div class="aec-plaque" data-source-plaque></div>
+          </section>
+
           <section class="aec-card">
             <div class="aec-presets" role="group" aria-label="${escHtml(t.presetLabel)}">
               <span class="aec-preset-tag">${escHtml(t.presetLabel + t.presetSep)}</span>
-              ${t.presets.map((p) => `<button type="button" class="aec-btn${p.id !== "normal" ? " warn" : ""}" data-preset="${escHtml(p.id)}" aria-pressed="${p.id === activePreset ? "true" : "false"}">${escHtml(p.label)}</button>`).join("")}
+              ${t.presets.map((p) => `<button type="button" class="aec-btn${(p.id === "no_dtd" || p.id === "noncausal" || p.id === "pbfdaf_wrap") ? " warn" : (p.id === "real_nkf" ? " ok" : "")}" data-preset="${escHtml(p.id)}" aria-pressed="${p.id === activePreset ? "true" : "false"}">${escHtml(p.label)}</button>`).join("")}
             </div>
 
             <div class="aec-ctrl-grid">
               <div class="aec-ctrl">
                 <div class="aec-ctrl-head"><span>${escHtml(t.algoLabel)}</span></div>
                 <select data-ctrl="algo" aria-label="${escHtml(t.algoLabel)}">
+                  <option value="pbfdaf">${escHtml(t.algoPbfdaf)}</option>
                   <option value="ipnlms">${escHtml(t.algoIpnlms)}</option>
                   <option value="nlms">${escHtml(t.algoNlms)}</option>
                 </select>
@@ -4441,7 +5524,7 @@ body.is-embed {
                   <span>${escHtml(t.muLabel)}</span>
                   <output class="aec-ctrl-val" data-out="mu"></output>
                 </div>
-                <input type="range" data-ctrl="mu" min="0.05" max="1.20" step="0.05">
+                <input type="range" data-ctrl="mu" min="0.05" max="1.00" step="0.05">
               </div>
 
               <div class="aec-ctrl">
@@ -4449,15 +5532,16 @@ body.is-embed {
                   <span>${escHtml(t.lenLabel)}</span>
                   <output class="aec-ctrl-val" data-out="filterLen"></output>
                 </div>
-                <input type="range" data-ctrl="filterLen" min="32" max="128" step="8">
+                <input type="range" data-ctrl="filterLen" min="64" max="1024" step="64">
               </div>
 
               <div class="aec-ctrl">
                 <div class="aec-ctrl-head"><span>${escHtml(t.delayLabel)}</span></div>
                 <select data-ctrl="delayOffset" aria-label="${escHtml(t.delayLabel)}">
                   <option value="0">${escHtml(t.delayZero)}</option>
-                  <option value="-20">${escHtml(t.delayNeg)}</option>
-                  <option value="20">${escHtml(t.delayPos)}</option>
+                  <option value="-20">${escHtml(t.delayNeg20)}</option>
+                  <option value="-48">${escHtml(t.delayNeg48)}</option>
+                  <option value="32">${escHtml(t.delayPos32)}</option>
                 </select>
               </div>
 
@@ -4499,12 +5583,12 @@ body.is-embed {
 
           <section class="aec-card">
             <div class="aec-metrics">
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricPre)}</div><div class="aec-kpi-val" data-kpi="pre">—</div><div class="aec-kpi-hint">${escHtml(t.hintPre)}</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricDtEcho)}</div><div class="aec-kpi-val" data-kpi="dt">—</div><div class="aec-kpi-hint">${escHtml(t.hintDt)}</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricPost)}</div><div class="aec-kpi-val" data-kpi="post">—</div><div class="aec-kpi-hint">${escHtml(t.hintPost)}</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricNpm)}</div><div class="aec-kpi-val" data-kpi="npm">—</div><div class="aec-kpi-hint">${escHtml(t.hintNpm)}</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricNear)}</div><div class="aec-kpi-val" data-kpi="near">—</div><div class="aec-kpi-hint">${escHtml(t.hintNear)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricMeanErle)}</div><div class="aec-kpi-val" data-kpi="mean">—</div><div class="aec-kpi-hint">${escHtml(t.hintMean)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricP90Erle)}</div><div class="aec-kpi-val" data-kpi="p90">—</div><div class="aec-kpi-hint">${escHtml(t.hintP90)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricLag)}</div><div class="aec-kpi-val" data-kpi="lag">—</div><div class="aec-kpi-hint">${escHtml(t.hintLag)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricPeakTap)}</div><div class="aec-kpi-val" data-kpi="peak">—</div><div class="aec-kpi-hint">${escHtml(t.hintPeak)}</div></div>
               <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricFreeze)}</div><div class="aec-kpi-val" data-kpi="freeze">—</div><div class="aec-kpi-hint">${escHtml(t.hintFreeze)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label" data-kpi-label="compare">${escHtml(t.metricCompareLin)}</div><div class="aec-kpi-val" data-kpi="compare">—</div><div class="aec-kpi-hint" data-kpi-hint="compare">${escHtml(t.hintLin)}</div></div>
             </div>
             <div class="aec-diag" data-diag></div>
           </section>
@@ -4512,7 +5596,7 @@ body.is-embed {
           <section class="aec-card">
             <h3 class="aec-chart-title">${escHtml(t.audioSection)}</h3>
             <div class="aec-audio-bar" role="group" aria-label="${escHtml(t.audioSection)}">
-              ${t.tracks.map((tr) => `<button type="button" class="aec-btn" data-track="${escHtml(tr.id)}" aria-pressed="${tr.id === activeTrack ? "true" : "false"}">${escHtml(tr.label)}</button>`).join("")}
+              ${t.tracks.map((tr) => `<button type="button" class="aec-btn${tr.id === "nkfOut" ? " ok" : ""}" data-track="${escHtml(tr.id)}" aria-pressed="${tr.id === activeTrack ? "true" : "false"}">${escHtml(tr.label)}</button>`).join("")}
             </div>
             <audio controls preload="auto" data-audio></audio>
             <p class="aec-audio-tip">${escHtml(t.audioTip)}</p>
@@ -4540,6 +5624,10 @@ body.is-embed {
       `;
 
       labRoot = bodyContainer.querySelector(".masp-aec-lab");
+      elClipSelect = q('[data-ctrl="clip"]');
+      elRetryBtn = q("[data-retry]");
+      elBadge = q("[data-source-badge]");
+      elPlaque = q("[data-source-plaque]");
       elAlgo = q('[data-ctrl="algo"]');
       elMu = q('[data-ctrl="mu"]');
       elLen = q('[data-ctrl="filterLen"]');
@@ -4555,19 +5643,42 @@ body.is-embed {
       cvTaps = q('[data-canvas="taps"]');
       cvWave = q('[data-canvas="wave"]');
 
+      if (elClipSelect) {
+        elClipSelect.addEventListener("change", () => {
+          state.clip = elClipSelect.value;
+          activePreset = detectPreset(state);
+          updatePresetHighlight();
+          syncUrlState();
+          loadSelectedRealPair();
+        });
+      }
+
+      if (elRetryBtn) {
+        elRetryBtn.addEventListener("click", () => {
+          if (typeof dsp.clearRealAudioCache === "function") dsp.clearRealAudioCache();
+          loadedPairs.clear();
+          bootstrapRealAudio();
+        });
+      }
+
       qAll("[data-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const pid = btn.dataset.preset;
           if (!PRESETS[pid]) return;
+          const prevClip = state.clip;
           Object.assign(state, PRESETS[pid]);
           activePreset = pid;
           updatePresetHighlight();
-          recompute(true);
+          if (state.clip !== prevClip || !currentPairData) {
+            loadSelectedRealPair();
+          } else {
+            recompute(true);
+          }
         });
       });
 
       const onManualEdit = () => {
-        activePreset = "";
+        activePreset = detectPreset(state);
         updatePresetHighlight();
         recompute(true);
       };
@@ -4652,7 +5763,8 @@ body.is-embed {
     }
 
     mountBodyDom();
-    recompute(false);
+    syncControlsFromState();
+    bootstrapRealAudio();
 
     return {
       id: LAB_ID,
@@ -4670,7 +5782,6 @@ body.is-embed {
     };
   }
 
-  // 自动挂载独立 HTML 宿主（兼容 build_labs.py 生成的 <div id="lab-root" data-lab-id="aec">）
   function autoMount() {
     if (typeof document === "undefined") return;
     const el = document.getElementById("lab-root");
@@ -4686,10 +5797,25 @@ body.is-embed {
 
   if (typeof global !== "undefined") {
     global.MaspLabInit = initAecLab;
-    global.MaspAecLab = { init: initAecLab, runSimulation: runAecSimulation, PRESETS, FS, N_SAMPLES };
+    global.MaspAecLab = {
+      init: initAecLab,
+      runSimulation: runAecSimulation,
+      estimateBulkDelay,
+      REAL_PAIR_FALLBACKS,
+      PRESETS,
+      FS
+    };
   }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { init: initAecLab, MaspLabInit: initAecLab, runSimulation: runAecSimulation, PRESETS, FS, N_SAMPLES };
+    module.exports = {
+      init: initAecLab,
+      MaspLabInit: initAecLab,
+      runSimulation: runAecSimulation,
+      estimateBulkDelay,
+      REAL_PAIR_FALLBACKS,
+      PRESETS,
+      FS
+    };
   }
 })(typeof window !== "undefined" ? window : globalThis);
 </script>

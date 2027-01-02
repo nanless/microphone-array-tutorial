@@ -1,15 +1,63 @@
 /*!
- * MASP Interactive Lab — Chapter 9: Multi-Target Source Tracking, Mahalanobis Gating & Crossing IDSW
- * Zero external dependencies; compatible with window.LabDSP / window.LabUI if present.
+ * MASP Interactive Lab — Chapter 9: Multi-Target Source Tracking, Real LOCATA 4ch SRP-PHAT,
+ * Mahalanobis Gating, JPDA/GNN, Particle Filter Resampling & ±179° Wrap-Seam Demo.
+ * Loads real 16 kHz 4-channel offline LOCATA recordings via LabDSP.loadRealMultiChannelWav.
  * Standard entry: window.MaspLabInit(rootEl, opts)
  */
 (function (global) {
   'use strict';
 
   var STYLE_ID = 'masp-tracking-lab-css';
+  var LAB_ID = 'tracking';
+  var SR = 16000;
+  var SPEED_OF_SOUND = 343.0;
+  var DT = 0.1; // 100 ms frame step (10 Hz tracking rate)
+  var SRP_NFFT = 1024;
+  var SRP_SPACING_M = 0.05; // 5 cm compact 4-mic linear baseline
+  var MAX_REAL_SEC = 10.0;
+  var REAL_MANIFEST_URL = 'real_audio/MANIFEST.json';
+
+  var REAL_SAMPLES = {
+    locata_t3: {
+      id: 'locata_t3',
+      file: 'real_audio/locata_t3_moving_4ch.wav',
+      numTracks: 1,
+      labelZh: '① LOCATA Task 3 · 真人行走（4ch 实录）',
+      labelEn: '1. LOCATA Task 3 · Moving Human Speaker (4ch Real)',
+      badgeZh: '真实 4 通道单人行走录音',
+      badgeEn: 'Real 4-Ch Moving Speaker',
+      datasetZh: 'IEEE LOCATA Challenge Task 3（单人步行移动说话，4 麦实录）',
+      datasetEn: 'IEEE LOCATA Challenge Task 3 (Single Moving Human Speaker, 4-Ch Real)',
+      license: 'ODC-By 1.0'
+    },
+    locata_t4: {
+      id: 'locata_t4',
+      file: 'real_audio/locata_t4_crossing_4ch.wav',
+      numTracks: 2,
+      labelZh: '② LOCATA Task 4 · 双人交叉（4ch 实录）',
+      labelEn: '2. LOCATA Task 4 · Dual Crossing Speakers (4ch Real)',
+      badgeZh: '真实 4 通道双人交叉录音',
+      badgeEn: 'Real 4-Ch Dual Crossing',
+      datasetZh: 'IEEE LOCATA Challenge Task 4（双人移动交叉说话，4 麦实录 · 对比 GNN vs JPDA）',
+      datasetEn: 'IEEE LOCATA Challenge Task 4 (Two Moving/Crossing Speakers, 4-Ch Real · GNN vs JPDA)',
+      license: 'ODC-By 1.0'
+    },
+    locata_t5: {
+      id: 'locata_t5',
+      file: 'real_audio/locata_t5_robot_4ch.wav',
+      numTracks: 1,
+      labelZh: '③ LOCATA Task 5 · 机器人自转（4ch 实录）',
+      labelEn: '3. LOCATA Task 5 · Rotating Robot Array (4ch Real)',
+      badgeZh: '真实 4 通道机器人平台自转',
+      badgeEn: 'Real 4-Ch Rotating Robot',
+      datasetZh: 'IEEE LOCATA Challenge Task 5（移动机器人麦克风阵列自转，相对方位快速变化）',
+      datasetEn: 'IEEE LOCATA Challenge Task 5 (Rotating Robot Microphone Array, Fast Relative Azimuth)',
+      license: 'ODC-By 1.0'
+    }
+  };
 
   // ---------------------------------------------------------------------------
-  // Utility & HTML Escaping (compatible with window.LabUI)
+  // Utility & HTML Escaping
   // ---------------------------------------------------------------------------
   function escHtml(str) {
     if (global.LabUI && typeof global.LabUI.escHtml === 'function') {
@@ -32,15 +80,13 @@
   }
 
   function wrapAngleDeg(deg) {
-    var d = ((deg + 180) % 360 + 360) % 360 - 180;
-    return d;
+    return ((deg + 180) % 360 + 360) % 360 - 180;
   }
 
   function angleDiffDeg(a, b) {
     return wrapAngleDeg(a - b);
   }
 
-  // Deterministic PRNG (Mulberry32) + Box-Muller Gaussian
   function createRng(seed) {
     var s = (seed >>> 0) || 1;
     function next() {
@@ -57,6 +103,316 @@
     return { next: next, randn: randn };
   }
 
+  function fftInPlace(re, im, inverse) {
+    if (global.LabDSP && typeof global.LabDSP.fftInPlace === 'function') {
+      return global.LabDSP.fftInPlace(re, im, inverse);
+    }
+    var n = re.length;
+    for (var i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        var tr = re[i]; re[i] = re[j]; re[j] = tr;
+        var ti = im[i]; im[i] = im[j]; im[j] = ti;
+      }
+    }
+    var sign = inverse ? 1.0 : -1.0;
+    for (var len = 2; len <= n; len <<= 1) {
+      var half = len >> 1;
+      var angle = (sign * 2.0 * Math.PI) / len;
+      var wStepRe = Math.cos(angle);
+      var wStepIm = Math.sin(angle);
+      for (var k = 0; k < n; k += len) {
+        var wRe = 1.0, wIm = 0.0;
+        for (var m = 0; m < half; m++) {
+          var uRe = re[k + m], uIm = im[k + m];
+          var vRe = re[k + m + half] * wRe - im[k + m + half] * wIm;
+          var vIm = re[k + m + half] * wIm + im[k + m + half] * wRe;
+          re[k + m] = uRe + vRe;
+          im[k + m] = uIm + vIm;
+          re[k + m + half] = uRe - vRe;
+          im[k + m + half] = uIm - vIm;
+          var nr = wRe * wStepRe - wIm * wStepIm;
+          wIm = wRe * wStepIm + wIm * wStepRe;
+          wRe = nr;
+        }
+      }
+    }
+    if (inverse) {
+      for (var p = 0; p < n; p++) {
+        re[p] /= n;
+        im[p] /= n;
+      }
+    }
+    return { re: re, im: im };
+  }
+
+  function encodeWav16(samples, sampleRate) {
+    if (global.LabDSP && typeof global.LabDSP.encodeWav === 'function') {
+      return global.LabDSP.encodeWav(samples, sampleRate);
+    }
+    var n = samples.length;
+    var bytes = new Uint8Array(44 + n * 2);
+    var view = new DataView(bytes.buffer);
+    function ws(off, s) { for (var i = 0; i < s.length; i++) bytes[off + i] = s.charCodeAt(i); }
+    ws(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true); ws(36, 'data'); view.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var q = Math.round(clamp(samples[i], -1, 1) * 32767);
+      view.setInt16(44 + i * 2, clamp(q, -32768, 32767), true);
+    }
+    return bytes;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Real 4-Channel Broadband Frame-by-Frame SRP-PHAT Front-End
+  // ---------------------------------------------------------------------------
+  var SRP_ANGLES = (function () {
+    var arr = [];
+    for (var deg = -90; deg <= 90; deg += 2) arr.push(deg);
+    return arr; // 91 angles
+  })();
+
+  var SRP_HANN = (function () {
+    var w = new Float64Array(SRP_NFFT);
+    for (var i = 0; i < SRP_NFFT; i++) {
+      w[i] = 0.5 * (1.0 - Math.cos((2.0 * Math.PI * i) / (SRP_NFFT - 1)));
+    }
+    return w;
+  })();
+
+  /**
+   * Computes frame-by-frame broadband SRP-PHAT spatial spectrum and real DOA peaks
+   * directly from a real multi-channel 16 kHz LOCATA WAV recording.
+   */
+  function extractRealSrpPhatFrames(channels, sampleRate, numTracks) {
+    var sr = sampleRate || SR;
+    var M = Math.min(channels.length, 4);
+    var maxSamples = Math.min(channels[0].length, Math.round(MAX_REAL_SEC * sr));
+    var hopSamples = Math.round(DT * sr);
+    var nSteps = Math.max(10, Math.floor((maxSamples - SRP_NFFT) / hopSamples) + 1);
+    var durationSec = (nSteps - 1) * DT;
+
+    // 4-mic linear positions centered at 0
+    var posX = [];
+    for (var m = 0; m < M; m++) posX.push((m - 0.5 * (M - 1)) * SRP_SPACING_M);
+
+    var pairs = [];
+    for (var a = 0; a < M; a++) {
+      for (var b = a + 1; b < M; b++) {
+        pairs.push({ a: a, b: b, dx: posX[a] - posX[b] });
+      }
+    }
+
+    var nAng = SRP_ANGLES.length;
+    var sinTable = new Float64Array(nAng);
+    for (var ai = 0; ai < nAng; ai++) sinTable[ai] = Math.sin((SRP_ANGLES[ai] * Math.PI) / 180.0);
+
+    var fLowBin = Math.max(1, Math.round((300.0 / sr) * SRP_NFFT));
+    var fHighBin = Math.min((SRP_NFFT >> 1) - 1, Math.round((4000.0 / sr) * SRP_NFFT));
+
+    // Pre-pass: compute per-frame RMS to derive adaptive speech activity (VAD) threshold
+    var frameRms = new Float64Array(nSteps);
+    var rmsList = [];
+    for (var k0 = 0; k0 < nSteps; k0++) {
+      var st0 = k0 * hopSamples;
+      var sumE = 0;
+      for (var i0 = 0; i0 < SRP_NFFT; i0++) {
+        var v0 = channels[0][st0 + i0];
+        sumE += v0 * v0;
+      }
+      var r = Math.sqrt(sumE / SRP_NFFT);
+      frameRms[k0] = r;
+      rmsList.push(r);
+    }
+    rmsList.sort(function (x, y) { return x - y; });
+    var medRms = rmsList[Math.floor(rmsList.length * 0.55)] || 1e-4;
+    var p15Rms = rmsList[Math.floor(rmsList.length * 0.15)] || 1e-5;
+    var vadThresh = Math.max(1e-4, Math.min(medRms * 0.30, p15Rms * 2.4 + 1e-4));
+
+    var specRe = [];
+    var specIm = [];
+    for (var mc = 0; mc < M; mc++) {
+      specRe.push(new Float64Array(SRP_NFFT));
+      specIm.push(new Float64Array(SRP_NFFT));
+    }
+    var gccRe = new Float64Array(SRP_NFFT);
+    var gccIm = new Float64Array(SRP_NFFT);
+
+    var times = [];
+    var srpMaps = [];
+    var rawFramesObs = [];
+    var dropoutWindows = [];
+    var inDropout = false;
+    var dropStart = 0;
+
+    for (var k = 0; k < nSteps; k++) {
+      var t = Number((k * DT).toFixed(2));
+      times.push(t);
+      var offset = k * hopSamples;
+      var active = frameRms[k] >= vadThresh;
+
+      if (!active && !inDropout) {
+        inDropout = true;
+        dropStart = t;
+      } else if (active && inDropout) {
+        if (t - dropStart >= 0.35) {
+          dropoutWindows.push({ tStart: dropStart, tEnd: t });
+        }
+        inDropout = false;
+      }
+
+      // FFT each channel
+      for (var m2 = 0; m2 < M; m2++) {
+        var rBuf = specRe[m2];
+        var iBuf = specIm[m2];
+        var ch = channels[m2];
+        for (var n = 0; n < SRP_NFFT; n++) {
+          rBuf[n] = ch[offset + n] * SRP_HANN[n];
+          iBuf[n] = 0.0;
+        }
+        fftInPlace(rBuf, iBuf, false);
+      }
+
+      var srp = new Float32Array(nAng);
+      for (var p = 0; p < pairs.length; p++) {
+        var pa = pairs[p].a;
+        var pb = pairs[p].b;
+        var dx = pairs[p].dx;
+        var ra = specRe[pa], ia = specIm[pa];
+        var rb = specRe[pb], ib = specIm[pb];
+
+        gccRe.fill(0.0);
+        gccIm.fill(0.0);
+        for (var f = fLowBin; f <= fHighBin; f++) {
+          var cr = ra[f] * rb[f] + ia[f] * ib[f];
+          var ci = ia[f] * rb[f] - ra[f] * ib[f];
+          var mag = Math.hypot(cr, ci) + 1e-8;
+          var wr = cr / mag;
+          var wi = ci / mag;
+          gccRe[f] = wr;
+          gccIm[f] = wi;
+          gccRe[SRP_NFFT - f] = wr;
+          gccIm[SRP_NFFT - f] = -wi;
+        }
+        fftInPlace(gccRe, gccIm, true);
+
+        for (var aIdx = 0; aIdx < nAng; aIdx++) {
+          var lagSamples = (-dx * sinTable[aIdx] / SPEED_OF_SOUND) * sr;
+          var lagInt = Math.floor(lagSamples);
+          var frac = lagSamples - lagInt;
+          var idx0 = ((lagInt % SRP_NFFT) + SRP_NFFT) % SRP_NFFT;
+          var idx1 = (idx0 + 1) % SRP_NFFT;
+          srp[aIdx] += (1.0 - frac) * gccRe[idx0] + frac * gccRe[idx1];
+        }
+      }
+
+      // Normalize SRP map to [0, 1] for heatmap visualization
+      var minS = Infinity, maxS = -Infinity;
+      for (var s1 = 0; s1 < nAng; s1++) {
+        if (srp[s1] < minS) minS = srp[s1];
+        if (srp[s1] > maxS) maxS = srp[s1];
+      }
+      var normMap = new Float32Array(nAng);
+      var span = Math.max(1e-6, maxS - minS);
+      for (var s2 = 0; s2 < nAng; s2++) {
+        normMap[s2] = (srp[s2] - minS) / span;
+      }
+      srpMaps.push(normMap);
+
+      // Peak picking for real DOA detections (only on voice-active frames)
+      var dets = [];
+      if (active) {
+        var candidates = [];
+        for (var idx = 1; idx < nAng - 1; idx++) {
+          if (srp[idx] >= srp[idx - 1] && srp[idx] >= srp[idx + 1]) {
+            // Parabolic sub-bin interpolation
+            var yL = srp[idx - 1], yC = srp[idx], yR = srp[idx + 1];
+            var den = (yL - 2 * yC + yR);
+            var delta = Math.abs(den) > 1e-12 ? clamp(0.5 * (yL - yR) / den, -0.5, 0.5) : 0;
+            candidates.push({
+              deg: clamp(SRP_ANGLES[idx] + delta * 2.0, -89.0, 89.0),
+              score: normMap[idx]
+            });
+          }
+        }
+        if (candidates.length === 0) {
+          var bestI = 0;
+          for (var bi = 1; bi < nAng; bi++) if (srp[bi] > srp[bestI]) bestI = bi;
+          candidates.push({ deg: SRP_ANGLES[bestI], score: normMap[bestI] });
+        }
+        candidates.sort(function (u, v) { return v.score - u.score; });
+
+        var maxPeaks = numTracks >= 2 ? 3 : 2;
+        var minSepDeg = 14.0;
+        for (var ci = 0; ci < candidates.length && dets.length < maxPeaks; ci++) {
+          var cand = candidates[ci];
+          if (dets.length > 0 && cand.score < (numTracks >= 2 ? 0.58 : 0.72)) break;
+          var tooClose = false;
+          for (var di = 0; di < dets.length; di++) {
+            if (Math.abs(cand.deg - dets[di].z) < minSepDeg) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (!tooClose) {
+            dets.push({
+              z: cand.deg,
+              score: cand.score,
+              isClutter: dets.length >= numTracks,
+              isCustom: false,
+              isSrpReal: true
+            });
+          }
+        }
+      }
+      rawFramesObs.push(dets);
+    }
+
+    if (inDropout && durationSec - dropStart >= 0.35) {
+      dropoutWindows.push({ tStart: dropStart, tEnd: durationSec });
+    }
+
+    // Determine real initial track angle(s) from the earliest strong active SRP-PHAT frames
+    var initTracks = [];
+    var firstAng = 0.0;
+    for (var fi = 0; fi < rawFramesObs.length; fi++) {
+      if (rawFramesObs[fi].length > 0) {
+        firstAng = rawFramesObs[fi][0].z;
+        break;
+      }
+    }
+    initTracks.push({ id: 'A', initTheta: firstAng, initVel: 0.0 });
+
+    if (numTracks >= 2) {
+      var secondAng = clamp(-firstAng, -60, 60);
+      for (var fi2 = 0; fi2 < Math.min(25, rawFramesObs.length); fi2++) {
+        for (var oi = 0; oi < rawFramesObs[fi2].length; oi++) {
+          if (Math.abs(rawFramesObs[fi2][oi].z - firstAng) >= 18.0) {
+            secondAng = rawFramesObs[fi2][oi].z;
+            fi2 = 9999;
+            break;
+          }
+        }
+      }
+      initTracks.push({ id: 'B', initTheta: secondAng, initVel: 0.0 });
+    }
+
+    return {
+      times: times,
+      nSteps: nSteps,
+      durationSec: durationSec,
+      srpMaps: srpMaps,
+      rawFramesObs: rawFramesObs,
+      dropoutWindows: dropoutWindows,
+      initTracks: initTracks
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // 2x2 Matrix & Linear Algebra Core for Angle-Velocity Tracking
   // State vector x = [theta_deg, omega_deg_s]^T, H = [1, 0]
@@ -71,7 +427,6 @@
   }
 
   function mat2MulT(A, B) {
-    // A * B^T
     return [
       A[0] * B[0] + A[1] * B[1],
       A[0] * B[2] + A[1] * B[3],
@@ -88,7 +443,6 @@
     var p01 = 0.5 * (P[1] + P[2]);
     var p00 = Math.max(1e-4, isFiniteNum(P[0]) ? P[0] : 1.0);
     var p11 = Math.max(1e-4, isFiniteNum(P[3]) ? P[3] : 1.0);
-    // Ensure positive semi-definiteness: p01^2 <= p00 * p11 * (1 - eps)
     var maxOff = Math.sqrt(p00 * p11) * 0.999;
     p01 = clamp(isFiniteNum(p01) ? p01 : 0, -maxOff, maxOff);
     return [p00, p01, p01, p11];
@@ -97,7 +451,6 @@
   function buildMotionModel(modelType, dt, qAcc) {
     var q = Math.max(0.5, qAcc);
     if (modelType === 'langevin') {
-      // Ward, Lehmann & Williamson (2003), Ch.9 Eq. (9-14)
       var beta = 1.25;
       var a = Math.exp(-beta * dt);
       var vBar = Math.max(6.0, 1.35 * q);
@@ -112,7 +465,6 @@
       return { F: F, Q: mat2SymClamp(Q) };
     }
     if (modelType === 'dwell') {
-      // Stationary / strong damping mode for IMM
       var betaD = 3.8;
       var aD = Math.exp(-betaD * dt);
       var vBarD = Math.max(1.8, 0.25 * q);
@@ -126,7 +478,6 @@
       ];
       return { F: FD, Q: mat2SymClamp(QD) };
     }
-    // Constant Velocity (CV)
     var q2 = q * q;
     var Fcv = [1.0, dt, 0.0, 1.0];
     var Qcv = [
@@ -154,7 +505,6 @@
     var K0 = PPred[0] / S;
     var K1 = PPred[2] / S;
     var xPost = [xPred[0] + K0 * nu, xPred[1] + K1 * nu];
-    // Joseph-form stabilized 2x2 update for H = [1, 0]
     var I_KH = [1.0 - K0, 0.0, -K1, 1.0];
     var tmp = mat2MulT(mat2Mul(I_KH, PPred), I_KH);
     var KRK = [K0 * K0 * R, K0 * K1 * R, K1 * K0 * R, K1 * K1 * R];
@@ -164,7 +514,6 @@
     return { x: xPost, P: PPost, nu: nu, S: S, nis: nis, K: [K0, K1], likelihood: Math.max(1e-15, likelihood) };
   }
 
-  // Moment-matching Gaussian mixture reduction (Lemma 9-1, Eq. 9-18)
   function momentMatch(weights, means, covs) {
     var wSum = 0;
     for (var i = 0; i < weights.length; i++) wSum += weights[i];
@@ -193,12 +542,12 @@
   // Track Filter Wrapper: CV / Langevin / IMM
   // ---------------------------------------------------------------------------
   function createTrack(id, initTheta, initVel, filterType) {
-    var initP = [9.0, 0.0, 0.0, 36.0];
+    var initP = [25.0, 0.0, 0.0, 49.0];
     if (filterType === 'imm') {
       return {
         id: id,
         filterType: 'imm',
-        mu: [0.45, 0.55], // [dwell, cv_maneuver]
+        mu: [0.45, 0.55],
         modes: [
           { type: 'dwell', x: [initTheta, initVel], P: initP.slice() },
           { type: 'cv', x: [initTheta, initVel], P: initP.slice() }
@@ -260,7 +609,6 @@
     track.PPred = pred.P;
   }
 
-  // Update track with weighted soft measurements: [{z, beta}], plus miss weight beta0
   function updateTrackWeighted(track, weightedObs, beta0, R) {
     if (track.filterType === 'imm') {
       var modePosts = [];
@@ -294,7 +642,6 @@
       }
 
       if (weightedObs.length === 0) {
-        // Pure coasting: preserve predicted mode probabilities
         track.mu = [track.predC[0], track.predC[1]];
       } else {
         var u0 = track.predC[0] * modeLikes[0];
@@ -313,7 +660,6 @@
       return;
     }
 
-    // Single-model CV / Langevin update (handles both GNN hard and JPDA soft)
     var cw = [];
     var cm = [];
     var cc = [];
@@ -336,186 +682,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Scenario Generators (Deterministic Ground Truth + Measurements)
-  // ---------------------------------------------------------------------------
-  var DT = 0.1;
-  var NUM_STEPS = 101; // 0.0s .. 10.0s
-
-  function generateScenarioTruth(scenarioId) {
-    var times = [];
-    var truths = []; // array of target descriptors
-    var dropoutWindows = []; // [{tStart, tEnd, targetIndex}]
-
-    for (var k = 0; k < NUM_STEPS; k++) {
-      times.push(Number((k * DT).toFixed(2)));
-    }
-
-    if (scenarioId === 'dual_crossing') {
-      var tA = [];
-      var tB = [];
-      for (var i = 0; i < NUM_STEPS; i++) {
-        var t = times[i];
-        // Smooth opposing trajectories crossing at t = 5.0 s around 0 deg
-        var thetaA = -54.0 + 10.8 * t + 3.2 * Math.sin(0.55 * t);
-        var thetaB = 54.0 - 10.8 * t - 2.6 * Math.sin(0.55 * t);
-        tA.push({ theta: thetaA, active: true });
-        tB.push({ theta: thetaB, active: true });
-      }
-      truths.push({
-        id: 'A',
-        initTheta: tA[0].theta,
-        initVel: (tA[1].theta - tA[0].theta) / DT,
-        frames: tA
-      });
-      truths.push({
-        id: 'B',
-        initTheta: tB[0].theta,
-        initVel: (tB[1].theta - tB[0].theta) / DT,
-        frames: tB
-      });
-    } else if (scenarioId === 'dropout_coast') {
-      // Target moves -48 -> +16 deg over 0..4.0s, pauses/silences 4.0..5.5s (1.5s dropout),
-      // then resumes from +18 -> +44 deg over 5.5..10.0s
-      var tC = [];
-      for (var j = 0; j < NUM_STEPS; j++) {
-        var tc = times[j];
-        var angle;
-        var active = true;
-        if (tc <= 4.0) {
-          angle = -48.0 + 16.0 * tc;
-        } else if (tc < 5.5) {
-          // Physically slows and stops during speech pause
-          var u = tc - 4.0;
-          angle = 16.0 + 3.5 * (1.0 - Math.exp(-2.2 * u));
-          active = false;
-        } else {
-          var u2 = tc - 5.5;
-          angle = 19.37 + 5.8 * u2;
-        }
-        tC.push({ theta: angle, active: active });
-      }
-      truths.push({
-        id: 'A',
-        initTheta: tC[0].theta,
-        initVel: 16.0,
-        frames: tC
-      });
-      dropoutWindows.push({ tStart: 4.0, tEnd: 5.5, targetIndex: 0 });
-    } else {
-      // 'single_reflect': single speaker moving, pausing, reversing with wall reflections
-      var tS = [];
-      for (var m = 0; m < NUM_STEPS; m++) {
-        var ts = times[m];
-        var ang;
-        if (ts < 3.5) {
-          ang = -52.0 + 26.0 * ts; // -52 -> +39
-        } else if (ts < 5.0) {
-          // Brief pause near whiteboard
-          ang = 39.0 + 2.0 * Math.sin(Math.PI * (ts - 3.5) / 1.5);
-        } else {
-          ang = 39.0 - 14.5 * (ts - 5.0); // +39 -> -33.5
-        }
-        tS.push({ theta: ang, active: true });
-      }
-      truths.push({
-        id: 'A',
-        initTheta: tS[0].theta,
-        initVel: 26.0,
-        frames: tS
-      });
-    }
-
-    return { times: times, truths: truths, dropoutWindows: dropoutWindows };
-  }
-
-  function generateMeasurements(scenarioId, base, params, customOutliers) {
-    var rng = createRng((params.seed || 2026) * 97 + (scenarioId === 'dual_crossing' ? 17 : scenarioId === 'dropout_coast' ? 31 : 7));
-    var sigma = clamp(params.sigmaTheta, 1.0, 15.0);
-    var clutterRate = clamp(params.clutterDensity, 0.0, 2.5); // expected clutter detections per frame
-    var framesObs = [];
-
-    for (var k = 0; k < NUM_STEPS; k++) {
-      var t = base.times[k];
-      var obsList = [];
-
-      // True target measurements
-      for (var ti = 0; ti < base.truths.length; ti++) {
-        var tr = base.truths[ti];
-        var f = tr.frames[k];
-        if (!f.active) continue;
-
-        // Small detection miss chance outside dropout (except crossing frames where we keep clean observability)
-        var noise = rng.randn() * sigma;
-        // In dual_crossing, inject a realistic acoustic crossing ambiguity around t = 4.9..5.2s
-        if (scenarioId === 'dual_crossing' && Math.abs(t - 5.0) <= 0.16) {
-          // Slight symmetric pull that exposes GNN hard-assignment ambiguity when sigma >= 2.5
-          var pull = (ti === 0 ? -1.0 : 1.0) * Math.min(3.8, 0.65 * sigma);
-          noise = pull + rng.randn() * (0.45 * sigma);
-        }
-        var z = clamp(f.theta + noise, -89.5, 89.5);
-        obsList.push({
-          z: z,
-          isClutter: false,
-          isCustom: false,
-          truthId: tr.id
-        });
-      }
-
-      // Deterministic wall-reflection bursts for single_reflect so the effect is vivid
-      if (scenarioId === 'single_reflect' && clutterRate > 0.05) {
-        if ((k >= 16 && k <= 24 && k % 2 === 0) || (k >= 62 && k <= 72 && k % 2 === 0)) {
-          var srcTheta = base.truths[0].frames[k].theta;
-          // Mirror reflection across side wall at +72 or -72 deg
-          var mirrorZ = clamp(-srcTheta * 0.85 + (k < 40 ? 22 : -18) + rng.randn() * 3.0, -86, 86);
-          if (Math.abs(mirrorZ - srcTheta) > 16) {
-            obsList.push({ z: mirrorZ, isClutter: true, isCustom: false, isReflection: true, truthId: null });
-          }
-        }
-      }
-
-      // Poisson random clutter
-      var L = Math.exp(-clutterRate);
-      var p = 1.0;
-      var nClutter = 0;
-      while (nClutter < 6) {
-        p *= rng.next();
-        if (p <= L) break;
-        nClutter++;
-      }
-      for (var c = 0; c < nClutter; c++) {
-        var cz = -86.0 + 172.0 * rng.next();
-        obsList.push({ z: cz, isClutter: true, isCustom: false, truthId: null });
-      }
-
-      // User-clicked custom reflection outliers assigned to nearest frame
-      if (customOutliers && customOutliers.length > 0) {
-        for (var u = 0; u < customOutliers.length; u++) {
-          if (customOutliers[u].frameIdx === k) {
-            obsList.push({
-              z: clamp(customOutliers[u].theta, -89, 89),
-              isClutter: true,
-              isCustom: true,
-              truthId: null
-            });
-          }
-        }
-      }
-
-      // Deliberately reverse observation arrival order near crossing to stress GNN tie/swap
-      if (scenarioId === 'dual_crossing' && k >= 49 && k <= 52 && obsList.length >= 2) {
-        var tmp = obsList[0];
-        obsList[0] = obsList[1];
-        obsList[1] = tmp;
-      }
-
-      framesObs.push(obsList);
-    }
-
-    return framesObs;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Data Association: GNN (Global Nearest Neighbor) & JPDA (Soft Marginal Weights)
+  // Data Association: GNN & JPDA
   // ---------------------------------------------------------------------------
   function associateGNN(tracks, obsList, R, gamma) {
     var T = tracks.length;
@@ -533,8 +700,6 @@
       nisMat.push(row);
     }
 
-    // Exact minimum augmented cost for T <= 2
-    // Cost of assigning track i to obs j is nisMat[i][j] (if <= gamma), or miss cost = gamma
     var bestAssign = new Array(T).fill(-1);
     var bestCost = T * gamma + 1e-9;
 
@@ -546,7 +711,6 @@
         }
       }
     } else if (T === 2) {
-      // Enumerate all pairs (a0, a1) in {-1, 0..M-1}^2 with a0 !== a1 when both >= 0
       for (var a0 = -1; a0 < M; a0++) {
         var c0 = a0 === -1 ? gamma : nisMat[0][a0];
         if (a0 !== -1 && c0 > gamma) continue;
@@ -617,18 +781,14 @@
       gatedIdx.push(gList);
     }
 
-    // Detection probability & spatial clutter density per degree
     var Pd = 0.90;
     var Pg = 0.98;
     var lambdaC = Math.max(0.002, (clutterDensity + 0.15) / 180.0);
 
-    // Enumerate valid joint association events A = (a_0, ..., a_{T-1}), a_i in {-1} U gatedIdx[i]
     var events = [];
     if (T === 1) {
       var opts0 = [-1].concat(gatedIdx[0]);
-      for (var k0 = 0; k0 < opts0.length; k0++) {
-        events.push([opts0[k0]]);
-      }
+      for (var k0 = 0; k0 < opts0.length; k0++) events.push([opts0[k0]]);
     } else if (T === 2) {
       var o0 = [-1].concat(gatedIdx[0]);
       var o1 = [-1].concat(gatedIdx[1]);
@@ -669,11 +829,8 @@
       sumW += w;
     }
     if (sumW <= 1e-18) sumW = 1.0;
-    for (var e3 = 0; e3 < events.length; e3++) {
-      eventProbs[e3] /= sumW;
-    }
+    for (var e3 = 0; e3 < events.length; e3++) eventProbs[e3] /= sumW;
 
-    // Marginalize per track
     var trackWeights = [];
     var obsAccepted = new Array(M).fill(false);
 
@@ -711,90 +868,121 @@
     };
   }
 
-  // ---------------------------------------------------------------------------
-  // Metrics: OSPA (Eq. 9-37), RMSE, IDSW, Gate Rejection Rate
-  // ---------------------------------------------------------------------------
-  function computeFrameOSPA(truthAngles, estAngles, cutoffC) {
-    var m = truthAngles.length;
+  function computeFrameOSPA(refAngles, estAngles, cutoffC) {
+    var m = refAngles.length;
     var n = estAngles.length;
     if (m === 0 && n === 0) return 0.0;
     if (m === 0 || n === 0) return cutoffC;
-
-    // For m, n <= 2, exact optimal assignment
     var nMax = Math.max(m, n);
     var p = 2;
     var bestSum = Infinity;
-
     if (m === 1 && n === 1) {
-      var d = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[0], estAngles[0])));
+      var d = Math.min(cutoffC, Math.abs(angleDiffDeg(refAngles[0], estAngles[0])));
       bestSum = d * d;
     } else if (m === 2 && n === 2) {
-      var d00 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[0], estAngles[0])));
-      var d11 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[1], estAngles[1])));
-      var d01 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[0], estAngles[1])));
-      var d10 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[1], estAngles[0])));
+      var d00 = Math.min(cutoffC, Math.abs(angleDiffDeg(refAngles[0], estAngles[0])));
+      var d11 = Math.min(cutoffC, Math.abs(angleDiffDeg(refAngles[1], estAngles[1])));
+      var d01 = Math.min(cutoffC, Math.abs(angleDiffDeg(refAngles[0], estAngles[1])));
+      var d10 = Math.min(cutoffC, Math.abs(angleDiffDeg(refAngles[1], estAngles[0])));
       bestSum = Math.min(d00 * d00 + d11 * d11, d01 * d01 + d10 * d10);
     } else {
-      // One has 1, other has 2
-      var small = m < n ? truthAngles : estAngles;
-      var big = m < n ? estAngles : truthAngles;
+      var small = m < n ? refAngles : estAngles;
+      var big = m < n ? estAngles : refAngles;
       var da = Math.min(cutoffC, Math.abs(angleDiffDeg(small[0], big[0])));
       var db = Math.min(cutoffC, Math.abs(angleDiffDeg(small[0], big[1])));
       bestSum = Math.min(da * da, db * db) + cutoffC * cutoffC;
     }
-
     return Math.pow(bestSum / nMax, 1.0 / p);
   }
 
   // ---------------------------------------------------------------------------
-  // Full Simulation Runner
+  // Full Real-Audio Tracking Runner (SRP-PHAT -> Kalman/Langevin/IMM + GNN/JPDA)
   // ---------------------------------------------------------------------------
-  function runSimulation(params, customOutliers) {
-    var scenarioId = params.scenario || 'dual_crossing';
-    var filterType = params.filterType || 'cv';
-    var assocType = params.assocType || 'gnn';
-    var sigmaTheta = clamp(Number(params.sigmaTheta) || 4.0, 1.0, 15.0);
-    var gamma = clamp(Number(params.gamma) || 9.0, 1.5, 16.0);
-    var qAcc = clamp(Number(params.processNoise) || 12.0, 2.0, 45.0);
-    var clutterDensity = clamp(Number(params.clutterDensity) || 0.45, 0.0, 2.5);
+  function runTrackingOnRealSrp(realSrp, params, customOutliers) {
+    if (!realSrp || !realSrp.nSteps) return null;
+    var scenarioId = params.scenario || 'locata_t3';
+    var filterType = params.filterType || 'imm';
+    var assocType = params.assocType || 'jpda';
+    var sigmaTheta = clamp(Number(params.sigmaTheta) || 6.0, 1.0, 18.0);
+    var gamma = clamp(Number(params.gamma) || 9.0, 1.5, 20.0);
+    var qAcc = clamp(Number(params.processNoise) || 14.0, 2.0, 45.0);
+    var clutterDensity = clamp(Number(params.clutterDensity) || 0.0, 0.0, 2.0);
     var R = sigmaTheta * sigmaTheta;
-
-    var base = generateScenarioTruth(scenarioId);
-    var framesObs = generateMeasurements(scenarioId, base, {
-      sigmaTheta: sigmaTheta,
-      clutterDensity: clutterDensity,
-      seed: params.seed || 2026
-    }, customOutliers || []);
+    var rng = createRng((params.seed || 2026) * 97 + 13);
 
     var tracks = [];
-    for (var ti = 0; ti < base.truths.length; ti++) {
-      var tr = base.truths[ti];
-      tracks.push(createTrack(tr.id, tr.initTheta, tr.initVel, filterType));
+    for (var ti = 0; ti < realSrp.initTracks.length; ti++) {
+      var it = realSrp.initTracks[ti];
+      tracks.push(createTrack(it.id, it.initTheta, it.initVel, filterType));
     }
 
     var history = [];
-    var sqErrSum = 0.0;
-    var sqErrCount = 0;
+    var innovSqSum = 0.0;
+    var innovCount = 0;
     var ospaSum = 0.0;
     var ospaCount = 0;
-    var totalClutter = 0;
-    var rejectedClutter = 0;
-    var totalTrueObs = 0;
-    var rejectedTrueObs = 0;
     var totalObsAll = 0;
     var rejectedObsAll = 0;
+    var totalSrpDets = 0;
+    var acceptedSrpDets = 0;
+    var totalExtraClutter = 0;
+    var rejectedExtraClutter = 0;
+    var idswEvents = [];
+    var prevTrackOrderSign = null;
 
-    // Track-to-truth identity matching for IDSW detection
-    var prevAssignedTruth = new Array(tracks.length).fill(null);
-    var idswEvents = []; // [{frameIdx, t, trackIdx, theta, fromId, toId}]
+    for (var k = 0; k < realSrp.nSteps; k++) {
+      var t = realSrp.times[k];
+      var obsList = [];
+      var realDets = realSrp.rawFramesObs[k] || [];
+      for (var rd = 0; rd < realDets.length; rd++) {
+        obsList.push({
+          z: realDets[rd].z,
+          score: realDets[rd].score,
+          isClutter: false,
+          isCustom: false,
+          isSrpReal: true
+        });
+      }
 
-    for (var k = 0; k < NUM_STEPS; k++) {
-      var t = base.times[k];
-      var obsList = framesObs[k];
+      // Optional extra stress-test clutter (default 0.0 => 100% pure real SRP-PHAT detections)
+      if (clutterDensity > 0.001) {
+        var L = Math.exp(-clutterDensity);
+        var p = 1.0;
+        var nClutter = 0;
+        while (nClutter < 5) {
+          p *= rng.next();
+          if (p <= L) break;
+          nClutter++;
+        }
+        for (var c = 0; c < nClutter; c++) {
+          obsList.push({
+            z: -86.0 + 172.0 * rng.next(),
+            score: 0.4,
+            isClutter: true,
+            isCustom: false,
+            isSrpReal: false
+          });
+        }
+      }
+
+      // User-clicked reflection outliers
+      if (customOutliers && customOutliers.length > 0) {
+        for (var u = 0; u < customOutliers.length; u++) {
+          if (customOutliers[u].frameIdx === k) {
+            obsList.push({
+              z: clamp(customOutliers[u].theta, -89, 89),
+              score: 0.5,
+              isClutter: true,
+              isCustom: true,
+              isSrpReal: false
+            });
+          }
+        }
+      }
 
       if (k > 0) {
-        for (var p = 0; p < tracks.length; p++) {
-          predictTrack(tracks[p], DT, qAcc);
+        for (var pr = 0; pr < tracks.length; pr++) {
+          predictTrack(tracks[pr], DT, qAcc);
         }
       } else {
         for (var p0 = 0; p0 < tracks.length; p0++) {
@@ -814,7 +1002,6 @@
         ? associateJPDA(tracks, obsList, R, gamma, clutterDensity)
         : associateGNN(tracks, obsList, R, gamma);
 
-      // Snapshot pre-update predictions for Mahalanobis ellipse inspector
       var predSnapshots = tracks.map(function (tr, idx) {
         return {
           id: tr.id,
@@ -826,14 +1013,18 @@
         };
       });
 
-      // Perform track update
-      for (var u = 0; u < tracks.length; u++) {
-        var tw = assoc.trackWeights[u];
-        updateTrackWeighted(tracks[u], tw.weightedObs, tw.beta0, R);
+      for (var uIdx = 0; uIdx < tracks.length; uIdx++) {
+        var tw = assoc.trackWeights[uIdx];
+        for (var wj = 0; wj < tw.weightedObs.length; wj++) {
+          var nu = angleDiffDeg(tw.weightedObs[wj].z, tracks[uIdx].xPred[0]);
+          innovSqSum += tw.weightedObs[wj].beta * nu * nu;
+          innovCount += tw.weightedObs[wj].beta;
+        }
+        updateTrackWeighted(tracks[uIdx], tw.weightedObs, tw.beta0, R);
       }
 
-      // Gating statistics
       var obsRecords = [];
+      var realAnglesForOspa = [];
       for (var j = 0; j < obsList.length; j++) {
         var o = obsList[j];
         var inGate = assoc.obsInAnyGate[j];
@@ -843,107 +1034,77 @@
         }
         totalObsAll++;
         if (!inGate) rejectedObsAll++;
-        if (o.isClutter) {
-          totalClutter++;
-          if (!inGate) rejectedClutter++;
+        if (o.isSrpReal) {
+          totalSrpDets++;
+          if (inGate) acceptedSrpDets++;
+          if (realAnglesForOspa.length < tracks.length) realAnglesForOspa.push(o.z);
         } else {
-          totalTrueObs++;
-          if (!inGate) rejectedTrueObs++;
+          totalExtraClutter++;
+          if (!inGate) rejectedExtraClutter++;
         }
         obsRecords.push({
           z: o.z,
           isClutter: o.isClutter,
           isCustom: o.isCustom,
-          isReflection: !!o.isReflection,
+          isSrpReal: o.isSrpReal,
           inGate: inGate,
           accepted: assoc.obsAccepted[j],
           minNis: minNis
         });
       }
 
-      // Compute frame metrics (active truths vs track estimates)
-      var truthAngles = [];
-      var truthIds = [];
-      for (var ti2 = 0; ti2 < base.truths.length; ti2++) {
-        truthAngles.push(base.truths[ti2].frames[k].theta);
-        truthIds.push(base.truths[ti2].id);
-      }
       var estAngles = tracks.map(function (tr) { return tr.x[0]; });
-      var frameOspa = computeFrameOSPA(truthAngles, estAngles, 20.0);
-      ospaSum += frameOspa;
-      ospaCount++;
+      if (realAnglesForOspa.length > 0) {
+        ospaSum += computeFrameOSPA(realAnglesForOspa, estAngles, 25.0);
+        ospaCount++;
+      }
 
-      // Optimal 1-to-1 match between estimated tracks and truths for IDSW & RMSE
-      var matchedTruthIdx = new Array(tracks.length).fill(-1);
-      if (tracks.length === 1 && truthAngles.length === 1) {
-        matchedTruthIdx[0] = 0;
-        var err0 = angleDiffDeg(estAngles[0], truthAngles[0]);
-        sqErrSum += err0 * err0;
-        sqErrCount++;
-      } else if (tracks.length === 2 && truthAngles.length === 2) {
-        var e00 = Math.abs(angleDiffDeg(estAngles[0], truthAngles[0]));
-        var e11 = Math.abs(angleDiffDeg(estAngles[1], truthAngles[1]));
-        var e01 = Math.abs(angleDiffDeg(estAngles[0], truthAngles[1]));
-        var e10 = Math.abs(angleDiffDeg(estAngles[1], truthAngles[0]));
-        // Only update identity attribution when truths are separated (> 3.5 deg) to avoid crossing jitter false counts
-        var truthSep = Math.abs(angleDiffDeg(truthAngles[0], truthAngles[1]));
-        if (e00 * e00 + e11 * e11 <= e01 * e01 + e10 * e10) {
-          matchedTruthIdx = [0, 1];
-        } else {
-          matchedTruthIdx = [1, 0];
-        }
-        // RMSE against own original track identity (exposes IDSW penalty!)
-        sqErrSum += e00 * e00 + e11 * e11;
-        sqErrCount += 2;
-
-        if (truthSep > 3.5) {
-          for (var tk = 0; tk < 2; tk++) {
-            var curId = truthIds[matchedTruthIdx[tk]];
-            if (prevAssignedTruth[tk] !== null && prevAssignedTruth[tk] !== curId) {
-              idswEvents.push({
-                frameIdx: k,
-                t: t,
-                trackIdx: tk,
-                theta: estAngles[tk],
-                fromId: prevAssignedTruth[tk],
-                toId: curId
-              });
-            }
-            prevAssignedTruth[tk] = curId;
+      // Crossing / order flip event detection for 2-track real recording (LOCATA Task 4)
+      if (tracks.length === 2) {
+        var diffAB = estAngles[0] - estAngles[1];
+        if (Math.abs(diffAB) > 6.0) {
+          var curSign = diffAB >= 0 ? 1 : -1;
+          if (prevTrackOrderSign !== null && curSign !== prevTrackOrderSign) {
+            idswEvents.push({
+              frameIdx: k,
+              t: t,
+              theta: 0.5 * (estAngles[0] + estAngles[1]),
+              fromId: 'A',
+              toId: 'B'
+            });
           }
+          prevTrackOrderSign = curSign;
         }
       }
 
       history.push({
         k: k,
         t: t,
-        truths: base.truths.map(function (tr) {
-          return { id: tr.id, theta: tr.frames[k].theta, active: tr.frames[k].active };
-        }),
-        estimates: tracks.map(function (tr, idx) {
+        estimates: tracks.map(function (tr) {
           return {
             id: tr.id,
             theta: tr.x[0],
             vel: tr.x[1],
             sigmaTheta: Math.sqrt(Math.max(1e-6, tr.P[0])),
             P: tr.P.slice(),
-            mu: tr.mu ? tr.mu.slice() : null,
-            matchedTruthId: matchedTruthIdx[idx] >= 0 ? truthIds[matchedTruthIdx[idx]] : tr.id
+            mu: tr.mu ? tr.mu.slice() : null
           };
         }),
         preds: predSnapshots,
-        observations: obsRecords,
-        ospa: frameOspa
+        observations: obsRecords
       });
     }
 
-    var rmse = sqErrCount > 0 ? Math.sqrt(sqErrSum / sqErrCount) : 0.0;
+    var innovRms = innovCount > 0 ? Math.sqrt(innovSqSum / innovCount) : 0.0;
     var meanOspa = ospaCount > 0 ? ospaSum / ospaCount : 0.0;
-    var clutterRejectRate = totalClutter > 0 ? (100.0 * rejectedClutter / totalClutter) : 0.0;
     var allRejectRate = totalObsAll > 0 ? (100.0 * rejectedObsAll / totalObsAll) : 0.0;
+    var srpLockRate = totalSrpDets > 0 ? (100.0 * acceptedSrpDets / totalSrpDets) : 0.0;
 
     return {
       scenario: scenarioId,
+      durationSec: realSrp.durationSec,
+      nSteps: realSrp.nSteps,
+      srpMaps: realSrp.srpMaps,
       params: {
         sigmaTheta: sigmaTheta,
         gamma: gamma,
@@ -952,20 +1113,22 @@
         filterType: filterType,
         assocType: assocType
       },
-      times: base.times,
-      dropoutWindows: base.dropoutWindows,
+      times: realSrp.times,
+      dropoutWindows: realSrp.dropoutWindows,
       history: history,
       idswEvents: idswEvents,
       metrics: {
-        rmseDeg: rmse,
+        innovRmsDeg: innovRms,
         ospaDeg: meanOspa,
-        idswCount: idswEvents.length,
-        clutterRejectRate: clutterRejectRate,
+        crossingCount: idswEvents.length,
         allRejectRate: allRejectRate,
-        totalClutter: totalClutter,
-        rejectedClutter: rejectedClutter,
-        totalTrueObs: totalTrueObs,
-        rejectedTrueObs: rejectedTrueObs
+        srpLockRate: srpLockRate,
+        totalObsAll: totalObsAll,
+        rejectedObsAll: rejectedObsAll,
+        totalSrpDets: totalSrpDets,
+        acceptedSrpDets: acceptedSrpDets,
+        totalExtraClutter: totalExtraClutter,
+        rejectedExtraClutter: rejectedExtraClutter
       }
     };
   }
@@ -982,10 +1145,17 @@
       '.trk-kicker{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--t-red);margin-bottom:2px;}',
       '.trk-title{font-size:19px;font-weight:750;color:#14171A;letter-spacing:-.015em;}',
       '.trk-sub{font-size:13px;color:var(--t-muted);margin-top:3px;}',
-      '.trk-presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}',
+      '.trk-status{padding:11px 14px;border-radius:8px;margin-bottom:12px;border:1px solid #C9D9E8;border-left:4px solid var(--t-blue);background:#EEF4FA;font-size:13px;}',
+      '.trk-status.is-error{border-color:#E7BEB0;border-left-color:var(--t-red);background:#FDF2EE;color:#5C2214;}',
+      '.trk-status code{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:5px;background:#FFFFFF;border:1px solid #E2CEC6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#181B1F;}',
+      '.trk-prov{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 11px;border-radius:7px;background:#EFF6F4;border:1px solid #C5DDD6;font-size:12.5px;color:#1F3B34;margin-bottom:12px;}',
+      '.trk-prov-badge{display:inline-block;padding:2px 9px;border-radius:999px;background:#237263;color:#FFFFFF;font-size:11.5px;font-weight:700;}',
+      '.trk-prov-meta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#3D524C;}',
+      '.trk-presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;}',
       '.trk-btn{min-height:34px;padding:5px 12px;border-radius:6px;border:1px solid var(--t-line2);background:var(--t-panel);color:var(--t-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .14s,border-color .14s,color .14s;}',
       '.trk-btn:hover{border-color:var(--t-blue);color:var(--t-blue);}',
       '.trk-btn[aria-pressed="true"],.trk-btn.active{background:var(--t-blue);border-color:var(--t-blue);color:#FFFFFF;}',
+      '.trk-btn.ok[aria-pressed="true"]{background:var(--t-green);border-color:var(--t-green);color:#FFFFFF;}',
       '.trk-btn.secondary{background:var(--t-soft);font-size:12px;min-height:30px;padding:4px 10px;}',
       '.trk-btn.danger:hover{border-color:var(--t-red);color:var(--t-red);}',
       '.trk-controls{background:var(--t-panel);border:1px solid var(--t-line);border-radius:8px;padding:12px 14px;margin-bottom:12px;}',
@@ -1007,6 +1177,8 @@
       '.trk-canvas-wrap{position:relative;width:100%;flex:1 1 auto;min-height:310px;}',
       '.trk-canvas-wrap.small{min-height:205px;flex:0 0 auto;}',
       '.trk-canvas{display:block;width:100%;height:100%;border-radius:6px;border:1px solid #E4DFD4;background:#FCFBF8;cursor:crosshair;}',
+      '.trk-audio-strip{margin-top:9px;padding:8px 10px;border-radius:7px;background:var(--t-soft);border:1px solid var(--t-line);display:flex;flex-direction:column;gap:5px;}',
+      '.trk-audio-strip audio{width:100%;display:block;height:36px;}',
       '.trk-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;}',
       '.trk-kpi{background:var(--t-soft);border:1px solid var(--t-line);border-radius:7px;padding:8px 10px;}',
       '.trk-kpi-label{font-size:11px;color:var(--t-muted);font-weight:600;}',
@@ -1049,16 +1221,15 @@
   // ---------------------------------------------------------------------------
   var TEXT = {
     zh: {
-      kicker: '第 9 章 · 多目标声源追踪互动实验室',
-      title: '多目标声源追踪、马氏门控与交叉 IDSW 仿真画布',
-      sub: '点击主画布任意位置可注入临时反射野点；对比 CV / 阻尼 Langevin / IMM 与 GNN / JPDA 在野点、交叉与静默滑行下的真实行为。',
-      presets: [
-        { id: 'single_reflect', label: '① 单源折返 + 强反射野点' },
-        { id: 'dual_crossing', label: '② 双源迎面交叉（观察 GNN IDSW）' },
-        { id: 'dropout_coast', label: '③ 中途静默 1.5 s 滑行与重捕获' }
-      ],
-      sigmaLabel: '观测噪声 σ_θ',
-      clutterLabel: '杂波 / 反射密度 λ',
+      kicker: '第 9 章 · 多目标声源追踪互动实验室（真实 LOCATA 4 麦实录）',
+      title: '真实 4 麦 SRP-PHAT 声源追踪、马氏门控与交叉 IDSW 画布',
+      sub: '浏览器直接对真实 LOCATA 4 通道离线录音逐帧计算宽带 SRP-PHAT 空间谱峰值，再输入 CV / 阻尼 Langevin / IMM 与 GNN / JPDA 追踪；点击主画布可实时注入反射野点。',
+      loadingMsg: '正在加载 LOCATA 4 通道 16 kHz 真实录音并计算逐帧 SRP-PHAT 空间谱（real_audio/）…',
+      fileOriginTitle: '无法加载离线 LOCATA 真实录音（检测到 file:// 本地直开或本地服务未启动）',
+      fileOriginBody: '浏览器禁止 file:// 页面通过 fetch() 读取本地 WAV 文件。本实验室严格在真实 4 麦录音上运行 SRP-PHAT 追踪，不会静默回退到伪造轨迹。请在仓库根目录启动本地预览服务后再经 HTTP 访问：',
+      retryBtn: '重试加载 LOCATA 录音',
+      sigmaLabel: '滤波器观测噪声 σ_θ',
+      clutterLabel: '附加压测杂波 λ',
       gammaLabel: '马氏门控阈值 γ (NIS)',
       qLabel: '运动过程噪声 q',
       filterLabel: '运动与滤波模型',
@@ -1072,35 +1243,34 @@
         { id: 'gnn', label: 'GNN 硬指派' },
         { id: 'jpda', label: 'JPDA 软权重' }
       ],
-      mainTitle: '角度–时间轨迹与 ±2σ 不确定度带',
-      mainHint: '左键点击画布注入反射野点 · 拖动右侧时间探针检查任意帧门控截面',
+      mainTitle: '真实 SRP-PHAT 热力脊 + 滤波轨迹与 ±2σ 不确定度带',
+      mainHint: '左键点击画布注入反射野点 · 播放录音或拖动探针同步检查每帧马氏门控',
+      audioLabel: '真实 LOCATA 4 麦同步回放（Ch0 参考通道，播放时紫色探针实时联动）',
       ellipseTitle: '单帧马氏门控椭圆 (θ, dθ/dt)',
-      ellipseHint: '椭圆内为可信预测门限，落于门外的反射点会被直接拒收',
+      ellipseHint: '椭圆内为可信预测门限，落于门外的反射野点会被直接拒收',
       probeLabel: '检查时刻 t',
       btnClearOutliers: '清除自定义野点',
-      btnReseed: '换一组随机噪声',
-      kpiRmse: '轨道 RMSE',
+      btnReseed: '刷新压测杂波',
+      kpiInnov: '新息跟踪残差 RMS',
       kpiOspa: 'OSPA 集合距离',
-      ospaSub: '不看标签的集合位置误差 (c=20°)',
-      kpiIdsw: 'IDSW 身份交换',
-      kpiRej: '杂波门控拒收率',
-      legTruth: '真值轨迹（虚线）',
+      ospaSub: '滤波轨道 vs 真实 SRP 峰值 (c=25°)',
+      kpiCross: '轨道交叉 / 互换',
+      kpiRej: '门控拒收率',
+      legHeat: '真实 SRP-PHAT 热力脊',
       legEstA: '轨迹 A（实线 + ±2σ）',
       legEstB: '轨迹 B（实线 + ±2σ）',
-      legObs: '门内观测点',
+      legObs: '门内真实 SRP 峰值',
       legRej: '门外被拒野点 (×)',
       legCustom: '手动注入野点 (◆)',
-      legIdsw: 'IDSW 身份交换点',
+      legIdsw: '交叉 / 顺序翻转点',
       axisTime: '时间 t (s)',
       axisAngle: '方位角 θ (°)',
       axisVel: '角速度 dθ/dt (°/s)',
-      dropoutTag: '静默 1.5 s（无观测）',
-      noClutter: '无杂波样本',
-      trueMissed: '真值误拒',
+      dropoutTag: '真实静默停顿',
       btnTogglePf: '粒子滤波重采样可视化',
       btnToggleSeam: '④ ±179° 跨接缝惨案：算术平均 vs 圆周平均',
       pfTitle: '粒子滤波（PF）权重退化 vs 系统重采样快照',
-      pfHint: '上行：加权更新后仅少数粒子扛起权重（退化）；下行：系统重采样复制高权粒子并淘汰死粒子',
+      pfHint: '上行：真实 SRP 似然更新后权重退化；下行：系统重采样复制高权粒子并淘汰死粒子',
       seamTitle: '±179° 跨接缝算术平均惨案 vs 圆周平均救场',
       seamHint: '拖动真值中心角跨过 ±180° 接缝：红箭头（算术平均）瞬间甩飞 180°，绿箭头（圆周平均 atan2）稳稳命中',
       seamCenterLabel: '观测簇真值中心角',
@@ -1109,16 +1279,15 @@
       seamCircLabel: '圆周平均 atan2(Σsin, Σcos)'
     },
     en: {
-      kicker: 'Chapter 9 · Multi-Target Source Tracking Interactive Lab',
-      title: 'Multi-Target Tracking, Mahalanobis Gating & Crossing IDSW Canvas',
-      sub: 'Click anywhere on the main canvas to inject a reflection outlier; compare CV / Langevin / IMM and GNN / JPDA under clutter, crossing, and 1.5 s speech dropout.',
-      presets: [
-        { id: 'single_reflect', label: '1. Single Turnaround + Strong Reflections' },
-        { id: 'dual_crossing', label: '2. Dual Crossing (GNN IDSW)' },
-        { id: 'dropout_coast', label: '3. 1.5 s Dropout Coast & Re-capture' }
-      ],
-      sigmaLabel: 'Measurement Noise σ_θ',
-      clutterLabel: 'Clutter / Reflection Rate λ',
+      kicker: 'Chapter 9 · Multi-Target Source Tracking Lab (Real LOCATA 4-Ch Audio)',
+      title: 'Real 4-Ch SRP-PHAT Tracking, Mahalanobis Gating & Crossing Canvas',
+      sub: 'Computes frame-by-frame broadband SRP-PHAT peaks directly from real 4-channel offline LOCATA recordings, feeding CV / Langevin / IMM and GNN / JPDA trackers; click canvas to inject reflection outliers.',
+      loadingMsg: 'Loading real 4-ch 16 kHz LOCATA audio and computing frame-by-frame SRP-PHAT (real_audio/)…',
+      fileOriginTitle: 'Cannot Load Offline LOCATA Real Audio (file:// Restriction or Server Not Running)',
+      fileOriginBody: 'Browsers block fetch() on local WAV files over file://. This lab strictly tracks real 4-ch LOCATA audio and never falls back to fake synthetic tracks. Start the local server from the repo root:',
+      retryBtn: 'Retry Loading LOCATA Audio',
+      sigmaLabel: 'Filter Meas. Noise σ_θ',
+      clutterLabel: 'Extra Stress Clutter λ',
       gammaLabel: 'Mahalanobis Gate γ (NIS)',
       qLabel: 'Process Noise q',
       filterLabel: 'Motion Filter',
@@ -1132,35 +1301,34 @@
         { id: 'gnn', label: 'GNN Hard' },
         { id: 'jpda', label: 'JPDA Soft' }
       ],
-      mainTitle: 'Angle–Time Trajectories & ±2σ Uncertainty Bands',
-      mainHint: 'Click canvas to inject reflection outlier · Scrub frame probe on right to inspect gating ellipse',
+      mainTitle: 'Real SRP-PHAT Energy Ridge + Filtered Tracks & ±2σ Bands',
+      mainHint: 'Click canvas to inject reflection outlier · Play audio or scrub probe to inspect frame gating',
+      audioLabel: 'Real LOCATA 4-Ch Synchronized Playback (Ch0 Reference, Synced Time Probe)',
       ellipseTitle: 'Mahalanobis Gate Ellipse (θ, dθ/dt)',
-      ellipseHint: 'Points inside the gate update the track; outliers outside are rejected',
+      ellipseHint: 'Points inside the gate update the track; reflection outliers outside are rejected',
       probeLabel: 'Inspect time t',
       btnClearOutliers: 'Clear Custom Outliers',
-      btnReseed: 'New Noise Seed',
-      kpiRmse: 'Track RMSE',
-      kpiOspa: 'OSPA Distance',
-      ospaSub: 'Unlabeled set error (c=20°)',
-      kpiIdsw: 'ID Switches (IDSW)',
-      kpiRej: 'Clutter Gate Rejection',
-      legTruth: 'Ground truth (dashed)',
+      btnReseed: 'Reseed Stress Clutter',
+      kpiInnov: 'Innovation RMS',
+      kpiOspa: 'OSPA Set Distance',
+      ospaSub: 'Tracks vs Real SRP Peaks (c=25°)',
+      kpiCross: 'Track Crossings',
+      kpiRej: 'Gate Rejection Rate',
+      legHeat: 'Real SRP-PHAT Ridge',
       legEstA: 'Track A (solid + ±2σ)',
       legEstB: 'Track B (solid + ±2σ)',
-      legObs: 'Gated observation',
-      legRej: 'Rejected outlier (×)',
-      legCustom: 'User outlier (◆)',
-      legIdsw: 'IDSW event',
+      legObs: 'Gated Real SRP Peak',
+      legRej: 'Rejected Outlier (×)',
+      legCustom: 'User Outlier (◆)',
+      legIdsw: 'Crossing / Flip',
       axisTime: 'Time t (s)',
       axisAngle: 'Azimuth θ (°)',
       axisVel: 'Angular Rate dθ/dt (°/s)',
-      dropoutTag: '1.5 s Silence (No obs)',
-      noClutter: 'No clutter',
-      trueMissed: 'True missed',
+      dropoutTag: 'Real Speech Pause',
       btnTogglePf: 'Particle Filter Resampling View',
       btnToggleSeam: '4. ±179° Seam Disaster: Arithmetic vs Circular Mean',
       pfTitle: 'Particle Filter Weight Degeneracy vs Systematic Resampling',
-      pfHint: 'Top: after likelihood update most particles fade out (degeneracy); Bottom: systematic resampling duplicates strong particles',
+      pfHint: 'Top: weight degeneracy after real SRP likelihood update; Bottom: systematic resampling duplicates strong particles',
       seamTitle: '±179° Wrap-Seam Disaster: Arithmetic Mean vs Circular Mean',
       seamHint: 'Drag cluster center across ±180°: red arithmetic mean flips backward by 180°, while green circular mean (atan2) stays locked',
       seamCenterLabel: 'Cluster True Center Angle',
@@ -1194,35 +1362,61 @@
     var pw = W - pad.l - pad.r;
     var ph = H - pad.t - pad.b;
 
-    function xOfT(t) { return pad.l + (t / 10.0) * pw; }
-    function yOfDeg(deg) { return pad.t + ((90.0 - clamp(deg, -90, 90)) / 180.0) * ph; }
-
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#FCFBF8';
     ctx.fillRect(0, 0, W, H);
 
-    // Dropout silence region shading
+    if (!sim || !sim.history.length) return null;
+    var maxT = Math.max(0.5, sim.durationSec || 5.0);
+    function xOfT(t) { return pad.l + (t / maxT) * pw; }
+    function yOfDeg(deg) { return pad.t + ((90.0 - clamp(deg, -90, 90)) / 180.0) * ph; }
+
+    // 0) Real SRP-PHAT background energy ridge heatmap (warm amber-blue subtle tint)
+    if (sim.srpMaps && sim.srpMaps.length > 0 && typeof document !== 'undefined') {
+      var nK = sim.srpMaps.length;
+      var nA = SRP_ANGLES.length;
+      var off = document.createElement('canvas');
+      off.width = nK;
+      off.height = nA;
+      var octx = off.getContext('2d');
+      var img = octx.createImageData(nK, nA);
+      var data = img.data;
+      for (var k0 = 0; k0 < nK; k0++) {
+        var row = sim.srpMaps[k0];
+        for (var a0 = 0; a0 < nA; a0++) {
+          var v = Math.pow(clamp(row[a0], 0, 1), 2.2);
+          var rY = nA - 1 - a0; // +90 deg at top
+          var pIdx = (rY * nK + k0) * 4;
+          data[pIdx]     = Math.round(252 - v * 36);
+          data[pIdx + 1] = Math.round(251 - v * 72);
+          data[pIdx + 2] = Math.round(248 - v * 128);
+          data[pIdx + 3] = Math.round(v * 145);
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(off, pad.l, pad.t, pw, ph);
+      ctx.restore();
+    }
+
+    // Real voice-activity pause windows
     for (var d = 0; d < sim.dropoutWindows.length; d++) {
       var dw = sim.dropoutWindows[d];
       var x1 = xOfT(dw.tStart);
       var x2 = xOfT(dw.tEnd);
       ctx.fillStyle = 'rgba(138, 130, 117, 0.14)';
-      ctx.fillRect(x1, pad.t, x2 - x1, ph);
-      ctx.strokeStyle = 'rgba(138, 130, 117, 0.45)';
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(x1, pad.t); ctx.lineTo(x1, pad.t + ph);
-      ctx.moveTo(x2, pad.t); ctx.lineTo(x2, pad.t + ph);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#5A554D';
-      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(tStr.dropoutTag, 0.5 * (x1 + x2), pad.t + 14);
+      ctx.fillRect(x1, pad.t, Math.max(2, x2 - x1), ph);
+      if (x2 - x1 > 44) {
+        ctx.fillStyle = '#5A554D';
+        ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(tStr.dropoutTag, 0.5 * (x1 + x2), pad.t + 12);
+      }
     }
 
     // Grid lines
-    ctx.strokeStyle = '#E8E3D9';
+    ctx.strokeStyle = 'rgba(215, 208, 196, 0.72)';
     ctx.lineWidth = 1;
     var yTicks = [-90, -60, -30, 0, 30, 60, 90];
     ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -1240,17 +1434,17 @@
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    for (var ti = 0; ti <= 10; ti += 2) {
+    var tStep = maxT > 6 ? 2 : 1;
+    for (var ti = 0; ti <= maxT + 1e-6; ti += tStep) {
       var xx = xOfT(ti);
       ctx.beginPath();
       ctx.moveTo(xx, pad.t);
       ctx.lineTo(xx, pad.t + ph);
       ctx.stroke();
-      ctx.fillText(ti + 's', xx, pad.t + ph + 5);
+      ctx.fillText(ti.toFixed(0) + 's', xx, pad.t + ph + 5);
     }
 
-    // Zero line emphasis
-    ctx.strokeStyle = '#D4CEC1';
+    ctx.strokeStyle = '#CFC8BA';
     ctx.beginPath();
     ctx.moveTo(pad.l, yOfDeg(0));
     ctx.lineTo(pad.l + pw, yOfDeg(0));
@@ -1259,9 +1453,9 @@
     // Probe time vertical cursor
     var probeT = sim.times[clamp(probeIdx, 0, sim.times.length - 1)];
     var px = xOfT(probeT);
-    ctx.strokeStyle = 'rgba(106, 76, 147, 0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(106, 76, 147, 0.75)';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 3]);
     ctx.beginPath();
     ctx.moveTo(px, pad.t);
     ctx.lineTo(px, pad.t + ph);
@@ -1269,10 +1463,10 @@
     ctx.setLineDash([]);
 
     var trackColors = ['#1F5A92', '#237263'];
-    var trackBands = ['rgba(31, 90, 146, 0.16)', 'rgba(35, 114, 99, 0.16)'];
+    var trackBands = ['rgba(31, 90, 146, 0.17)', 'rgba(35, 114, 99, 0.17)'];
     var nTracks = sim.history[0].estimates.length;
 
-    // 1) Draw ±2sigma uncertainty bands
+    // 1) ±2sigma uncertainty bands
     for (var tr = 0; tr < nTracks; tr++) {
       ctx.fillStyle = trackBands[tr % 2];
       ctx.beginPath();
@@ -1293,24 +1487,7 @@
       ctx.fill();
     }
 
-    // 2) Draw ground truth dashed trajectories
-    for (var tr2 = 0; tr2 < sim.history[0].truths.length; tr2++) {
-      ctx.strokeStyle = '#3B3D42';
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      for (var kt = 0; kt < sim.history.length; kt++) {
-        var th = sim.history[kt].truths[tr2].theta;
-        var xt = xOfT(sim.history[kt].t);
-        var yt = yOfDeg(th);
-        if (kt === 0) ctx.moveTo(xt, yt);
-        else ctx.lineTo(xt, yt);
-      }
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // 3) Draw observations (gated dots vs rejected red crosses vs user diamonds)
+    // 2) Observations (real SRP-PHAT peaks vs rejected outliers vs user diamonds)
     for (var ko = 0; ko < sim.history.length; ko++) {
       var hFrame = sim.history[ko];
       var xo = xOfT(hFrame.t);
@@ -1318,7 +1495,6 @@
         var obs = hFrame.observations[jo];
         var yo = yOfDeg(obs.z);
         if (obs.isCustom) {
-          // User-injected outlier: amber/red diamond + optional red X if rejected
           ctx.save();
           ctx.translate(xo, yo);
           ctx.rotate(Math.PI / 4);
@@ -1337,7 +1513,6 @@
             ctx.stroke();
           }
         } else if (!obs.inGate) {
-          // Rejected outlier: red cross
           ctx.strokeStyle = '#B84A2E';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
@@ -1345,20 +1520,19 @@
           ctx.moveTo(xo + 3.5, yo - 3.5); ctx.lineTo(xo - 3.5, yo + 3.5);
           ctx.stroke();
         } else {
-          // Gated observation dot
-          ctx.fillStyle = obs.isClutter ? 'rgba(181, 116, 26, 0.78)' : 'rgba(60, 68, 78, 0.58)';
+          ctx.fillStyle = obs.isSrpReal ? 'rgba(30, 38, 48, 0.72)' : 'rgba(181, 116, 26, 0.80)';
           ctx.beginPath();
-          ctx.arc(xo, yo, obs.isClutter ? 3.2 : 2.6, 0, Math.PI * 2);
+          ctx.arc(xo, yo, obs.isSrpReal ? 2.8 : 3.2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
 
-    // 4) Draw filtered solid track lines
+    // 3) Filtered solid track lines
     var endBadges = [];
     for (var tr3 = 0; tr3 < nTracks; tr3++) {
       ctx.strokeStyle = trackColors[tr3 % 2];
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       for (var ke = 0; ke < sim.history.length; ke++) {
         var ePt = sim.history[ke].estimates[tr3];
@@ -1394,30 +1568,30 @@
       ctx.fillText(endBadges[bi].text, pad.l + pw + 5, endBadges[bi].y);
     }
 
-    // 5) Highlight IDSW markers vividly
-    var drawnIdswSlots = {};
+    // 4) Crossing markers
+    var drawnSlots = {};
     for (var s = 0; s < sim.idswEvents.length; s++) {
       var ev = sim.idswEvents[s];
       var sx = xOfT(ev.t);
       var sy = yOfDeg(ev.theta);
       ctx.fillStyle = '#B84A2E';
       ctx.beginPath();
-      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 5.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       var bucket = Math.round(ev.t * 2);
-      if (!drawnIdswSlots[bucket]) {
-        drawnIdswSlots[bucket] = true;
+      if (!drawnSlots[bucket]) {
+        drawnSlots[bucket] = true;
         var labelY = sy > pad.t + 36 ? sy - 16 : sy + 20;
-        var tagText = 'IDSW ' + ev.fromId + '→' + ev.toId;
-        ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-        var tw = ctx.measureText(tagText).width + 10;
+        var tagText = 'CROSS';
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        var tw = ctx.measureText(tagText).width + 8;
         var bx = clamp(sx - tw * 0.5, pad.l + 2, pad.l + pw - tw - 2);
         ctx.fillStyle = '#B84A2E';
-        ctx.fillRect(bx, labelY - 9, tw, 17);
+        ctx.fillRect(bx, labelY - 8, tw, 16);
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1425,7 +1599,6 @@
       }
     }
 
-    // Axis titles
     ctx.fillStyle = '#4B4842';
     ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
@@ -1440,12 +1613,11 @@
     ctx.fillText(tStr.axisAngle, 0, 0);
     ctx.restore();
 
-    // Return coordinate mapper for click-to-inject outlier
     return {
       pad: pad,
       pw: pw,
       ph: ph,
-      tOfX: function (x) { return clamp(((x - pad.l) / pw) * 10.0, 0, 10); },
+      tOfX: function (x) { return clamp(((x - pad.l) / pw) * maxT, 0, maxT); },
       degOfY: function (y) { return clamp(90.0 - ((y - pad.t) / ph) * 180.0, -89, 89); }
     };
   }
@@ -1457,14 +1629,14 @@
     var pw = W - pad.l - pad.r;
     var ph = H - pad.t - pad.b;
 
-    var frame = sim.history[clamp(probeIdx, 0, sim.history.length - 1)];
-    var gamma = sim.params.gamma;
-
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#FCFBF8';
     ctx.fillRect(0, 0, W, H);
+    if (!sim || !sim.history.length) return;
 
-    // Center view around mean of tracks at this frame
+    var frame = sim.history[clamp(probeIdx, 0, sim.history.length - 1)];
+    var gamma = sim.params.gamma;
+
     var cTheta = 0, cVel = 0;
     for (var i = 0; i < frame.preds.length; i++) {
       cTheta += frame.preds[i].xPred[0];
@@ -1473,12 +1645,11 @@
     cTheta /= frame.preds.length;
     cVel /= frame.preds.length;
 
-    var spanTheta = 36.0; // +/- 36 deg window
-    var spanVel = 36.0;   // +/- 36 deg/s window
+    var spanTheta = 40.0;
+    var spanVel = 40.0;
     function xOfTh(th) { return pad.l + ((th - (cTheta - spanTheta)) / (2 * spanTheta)) * pw; }
     function yOfVl(vl) { return pad.t + (((cVel + spanVel) - vl) / (2 * spanVel)) * ph; }
 
-    // Grid
     ctx.strokeStyle = '#ECE7DD';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1489,20 +1660,17 @@
     var colors = ['#1F5A92', '#237263'];
     var fills = ['rgba(31, 90, 146, 0.14)', 'rgba(35, 114, 99, 0.14)'];
 
-    // Draw each track's 1D innovation gate band + 2D state covariance ellipse (scaled by sqrt(gamma))
     for (var ti = 0; ti < frame.preds.length; ti++) {
       var pr = frame.preds[ti];
       var th0 = pr.xPred[0];
       var vl0 = pr.xPred[1];
       var P = pr.PPred;
 
-      // 1D Mahalanobis gate strip in angle space [th0 - sqrt(gamma*S), th0 + sqrt(gamma*S)]
       var gL = clamp(xOfTh(th0 - pr.gateHalfWidth), pad.l, pad.l + pw);
       var gR = clamp(xOfTh(th0 + pr.gateHalfWidth), pad.l, pad.l + pw);
       ctx.fillStyle = fills[ti % 2];
       ctx.fillRect(gL, pad.t, Math.max(1, gR - gL), ph);
 
-      // 2x2 eigen-decomposition of P for state covariance ellipse
       var trP = P[0] + P[3];
       var diffP = P[0] - P[3];
       var disc = Math.sqrt(Math.max(0, diffP * diffP + 4 * P[1] * P[1]));
@@ -1528,14 +1696,12 @@
       ctx.closePath();
       ctx.stroke();
 
-      // Predicted center dot
       ctx.fillStyle = colors[ti % 2];
       ctx.beginPath();
       ctx.arc(clamp(xOfTh(th0), pad.l, pad.l + pw), clamp(yOfVl(vl0), pad.t, pad.t + ph), 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Plot current frame observations as vertical dashed lines (angle-only measurement z)
     for (var j = 0; j < frame.observations.length; j++) {
       var obs = frame.observations[j];
       var ox = xOfTh(obs.z);
@@ -1549,14 +1715,12 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Marker at top
       ctx.fillStyle = obs.inGate ? '#237263' : '#B84A2E';
       ctx.beginPath();
       ctx.arc(ox, pad.t + 8, 3.3, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Ticks & axis labels
     ctx.strokeStyle = '#D4CEC1';
     ctx.lineWidth = 1;
     ctx.strokeRect(pad.l, pad.t, pw, ph);
@@ -1600,7 +1764,6 @@
     var priorMean = pred0 ? pred0.xPred[0] : 0;
     var priorStd = Math.max(4.5, pred0 ? Math.sqrt(pred0.PPred[0]) * 1.45 : 8.0);
 
-    // Pick closest gated observation if present; else use track 0 estimate
     var obsZ = frame.estimates[0] ? frame.estimates[0].theta : priorMean;
     var bestDist = Infinity;
     for (var j = 0; j < frame.observations.length; j++) {
@@ -1616,7 +1779,7 @@
     var Np = 36;
     var rng = createRng((seed || 2026) + k * 7919);
     var particles = [];
-    var likStd = Math.max(1.8, sim.params.sigmaTheta * 0.72);
+    var likStd = Math.max(2.0, sim.params.sigmaTheta * 0.72);
     var wSum = 0;
     for (var i = 0; i < Np; i++) {
       var th = priorMean + priorStd * rng.randn();
@@ -1632,7 +1795,6 @@
     }
     var nEff = 1.0 / Math.max(wSqSum, 1e-12);
 
-    // Systematic resampling
     var cdf = new Float64Array(Np);
     var acc = 0;
     for (var c = 0; c < Np; c++) {
@@ -1647,7 +1809,6 @@
     for (var m = 0; m < Np; m++) {
       var u = u0 + m / Np;
       while (idx < Np - 1 && u > cdf[idx]) idx++;
-      // Small roughening jitter so duplicated children remain visually distinct
       var jitter = 0.35 * rng.randn();
       resampled.push({ parentIdx: idx, theta: particles[idx].theta + jitter, w: 1.0 / Np });
     }
@@ -1687,7 +1848,6 @@
     var yTopBase = pad.t + ph * 0.44;
     var yBotBase = pad.t + ph * 0.88;
 
-    // Observation vertical marker
     var ox = xOf(snap.obsZ);
     ctx.strokeStyle = '#237263';
     ctx.lineWidth = 1.6;
@@ -1698,7 +1858,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Parent -> child resampling lineage lines
     ctx.strokeStyle = 'rgba(31, 90, 146, 0.22)';
     ctx.lineWidth = 1;
     for (var m = 0; m < snap.resampled.length; m++) {
@@ -1710,7 +1869,6 @@
       ctx.stroke();
     }
 
-    // Horizontal baselines
     ctx.strokeStyle = '#DDD7CB';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1718,7 +1876,6 @@
     ctx.moveTo(pad.l, yBotBase); ctx.lineTo(pad.l + pw, yBotBase);
     ctx.stroke();
 
-    // Top row: Before resampling (stems + circles scaled by weight)
     var maxW = 0;
     for (var i2 = 0; i2 < snap.particles.length; i2++) {
       if (snap.particles[i2].w > maxW) maxW = snap.particles[i2].w;
@@ -1743,7 +1900,6 @@
       ctx.fill();
     }
 
-    // Bottom row: After systematic resampling (uniform weights 1/Np)
     var uniStemH = maxStemH * 0.36;
     for (var m2 = 0; m2 < snap.resampled.length; m2++) {
       var rc = snap.resampled[m2];
@@ -1761,7 +1917,6 @@
       ctx.fill();
     }
 
-    // Row captions & Neff badge
     ctx.font = '700 10.5px system-ui, -apple-system, "PingFang SC", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
@@ -1786,7 +1941,6 @@
     ctx.textAlign = 'right';
     ctx.fillText('z = ' + snap.obsZ.toFixed(1) + '° (t=' + snap.t.toFixed(1) + 's)', pad.l + pw - 6, pad.t + 4);
 
-    // Axis frame & angle ticks
     ctx.strokeStyle = '#D4CEC1';
     ctx.lineWidth = 1;
     ctx.strokeRect(pad.l, pad.t, pw, ph);
@@ -1837,13 +1991,11 @@
     var cy = H * 0.52;
     var R = Math.min(W * 0.34, H * 0.37);
 
-    // Angle convention: 0 deg = UP (front), +90 = RIGHT, ±180 = DOWN (seam!)
     function ptAt(deg, radius) {
       var rad = (deg * Math.PI) / 180.0;
       return { x: cx + radius * Math.sin(rad), y: cy - radius * Math.cos(rad) };
     }
 
-    // Outer circle & crosshairs
     ctx.strokeStyle = '#DDD7CB';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -1857,7 +2009,6 @@
     ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
     ctx.stroke();
 
-    // Seam cut warning line at ±180° (bottom)
     ctx.strokeStyle = '#B84A2E';
     ctx.lineWidth = 1.6;
     ctx.setLineDash([4, 3]);
@@ -1867,7 +2018,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Cardinal labels
     ctx.fillStyle = '#5A554D';
     ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
@@ -1883,7 +2033,6 @@
     ctx.textAlign = 'right';
     ctx.fillText('-90°', cx - R - 6, cy);
 
-    // Sample points on circumference
     for (var i = 0; i < stats.samples.length; i++) {
       var p = ptAt(stats.samples[i], R);
       ctx.fillStyle = '#1F5A92';
@@ -1907,7 +2056,6 @@
       ctx.lineTo(tip.x, tip.y);
       ctx.stroke();
 
-      // Arrowhead
       var ah = 9;
       var ux = Math.sin(rad), uy = -Math.cos(rad);
       var px = -uy, py = ux;
@@ -1939,56 +2087,57 @@
     drawArrow(stats.circDeg, R * 0.94, '#237263', isEn ? 'Circ' : '圆周');
   }
 
-  // ---------------------------------------------------------------------------
-  // Diagnostic Explanation Text
-  // ---------------------------------------------------------------------------
   function buildInsightText(sim, isEn) {
+    if (!sim) return '';
     var m = sim.metrics;
     var p = sim.params;
     if (isEn) {
-      if (sim.scenario === 'dual_crossing') {
-        if (m.idswCount > 0) {
-          return 'Crossing IDSW detected (' + m.idswCount + '×): OSPA remains low (' + m.ospaDeg.toFixed(2) + '°) because unlabeled positions stay close to truth, while track-labeled RMSE jumps to ' + m.rmseDeg.toFixed(2) + '°. Try switching GNN → JPDA Soft or tightening σ_θ.';
-        }
-        return 'No IDSW under current settings (' + p.assocType.toUpperCase() + ' + ' + p.filterType.toUpperCase() + '). Notice how JPDA widens the ±2σ uncertainty band honestly across the crossing zone instead of overconfidently snapping to a single hypothesis.';
+      if (sim.scenario === 'locata_t4') {
+        return 'LOCATA Task 4 real 4-ch dual crossing: SRP-PHAT extracted ' + m.totalSrpDets + ' real detections (' + m.srpLockRate.toFixed(0) + '% locked inside gate γ=' + p.gamma.toFixed(1) + '). Compare GNN Hard vs JPDA Soft—JPDA widens the ±2σ band honestly when both human speakers cross.';
       }
-      if (sim.scenario === 'dropout_coast') {
-        return p.filterType === 'cv'
-          ? 'During the 1.5 s silence (t = 4.0–5.5 s), Constant-Velocity coasting drifts past the stopped speaker by inertia; switch to Damped Langevin or IMM to brake smoothly and re-capture cleanly.'
-          : 'With ' + p.filterType.toUpperCase() + ', angular velocity damps during the 1.5 s silence while the ±2σ band expands to prepare for reliable re-capture at t = 5.5 s.';
+      if (sim.scenario === 'locata_t5') {
+        return 'LOCATA Task 5 real 4-ch rotating robot array: continuous platform yaw sweeps the relative source azimuth rapidly. Increase process noise q or switch to IMM/CV to avoid lag while keeping Mahalanobis gate γ rejecting wall reflections.';
       }
-      return 'Mahalanobis gate γ = ' + p.gamma.toFixed(1) + ' rejected ' + m.rejectedClutter + '/' + m.totalClutter + ' reflection/clutter points (' + m.clutterRejectRate.toFixed(0) + '%), with ' + m.rejectedTrueObs + ' true observations missed. Click the plot near or far from the track to test gating in real time.';
+      return 'LOCATA Task 3 real 4-ch walking speaker: SRP-PHAT detected ' + m.totalSrpDets + ' active voice peaks (' + m.srpLockRate.toFixed(0) + '% gated). Notice how the filter coasts across real speech pauses and rejects wall reflections / user-clicked outliers outside γ=' + p.gamma.toFixed(1) + '.';
     }
+    if (sim.scenario === 'locata_t4') {
+      return 'LOCATA Task 4 真实 4 麦双人交叉：宽带 SRP-PHAT 共提取 ' + m.totalSrpDets + ' 个真实方位峰值（门控锁定率 ' + m.srpLockRate.toFixed(0) + '%，新息残差 ' + m.innovRmsDeg.toFixed(1) + '°）。切换「GNN 硬指派」与「JPDA 软权重」，观察双人近距离交错时不确定度带如何诚实展宽并抑制硬跳变。';
+    }
+    if (sim.scenario === 'locata_t5') {
+      return 'LOCATA Task 5 真实 4 麦机器人自转：载体连续旋转带来高角速度变化（共捕获 ' + m.totalSrpDets + ' 个真实 SRP 峰值，门控拒收率 ' + m.allRejectRate.toFixed(0) + '%）。增大过程噪声 q 或切换「IMM 切换 / CV 卡尔曼」可显著减小拐弯滞后。';
+    }
+    return 'LOCATA Task 3 真实 4 麦行人移动：逐帧 SRP-PHAT 在真实混响房间中提取 ' + m.totalSrpDets + ' 个峰值（门控锁定率 ' + m.srpLockRate.toFixed(0) + '%）。说话停顿期自动进入滑行外推并展宽 ±2σ 门限，重新开口即稳健重捕获；点击画布任意位置可注入额外反射野点测试门控。';
+  }
 
-    if (sim.scenario === 'dual_crossing') {
-      if (m.idswCount > 0) {
-        return '已触发交叉身份交换（IDSW ' + m.idswCount + ' 次）：注意无标签 OSPA 仅为 ' + m.ospaDeg.toFixed(2) + '°（集合位置几乎重合），但按原轨道标签核算的 RMSE 跃升至 ' + m.rmseDeg.toFixed(2) + '°——这正是第 9 章强调“OSPA 必须与 IDSW 联用”的经典陷阱。可切换「JPDA 软权重」观察交叉区不确定度带如何诚实展宽并抑制硬跳变。';
+  function findManifestMeta(bundle, url) {
+    if (!bundle || !Array.isArray(bundle.allEntries)) return null;
+    var targetName = url.split('/').pop();
+    for (var i = 0; i < bundle.allEntries.length; i++) {
+      var entry = bundle.allEntries[i];
+      if (entry.url && entry.url.split('/').pop() === targetName) return entry;
+      if (entry.files) {
+        var keys = Object.keys(entry.files);
+        for (var j = 0; j < keys.length; j++) {
+          if (entry.files[keys[j]].split('/').pop() === targetName) return entry;
+        }
       }
-      return '当前配置（' + (p.assocType === 'jpda' ? 'JPDA 软权重' : 'GNN 硬指派') + ' + ' + p.filterType.toUpperCase() + '）平稳度过交叉区（IDSW = 0，RMSE = ' + m.rmseDeg.toFixed(2) + '°）。可切回「GNN 硬指派」或略微增大观测噪声 σ_θ 复现经典交叉互换。';
     }
-    if (sim.scenario === 'dropout_coast') {
-      if (p.filterType === 'cv') {
-        return '在 t = 4.0～5.5 s 的 1.5 s 静默无观测区，CV 匀速模型因速度惯性继续向前冲出停步说话人的真实方位（RMSE = ' + m.rmseDeg.toFixed(2) + '°）。切换至「阻尼 Langevin」或「IMM 切换」，可直观看到速度按 e^(-βh) 自然刹停并在 5.5 s 重新开口时稳健重捕获。';
-      }
-      return '当前「' + (p.filterType === 'imm' ? 'IMM 交互多模型' : '阻尼 Langevin') + '」在 1.5 s 静默期内自动衰减速度惯性，并同步放宽 ±2σ 不确定度门限，在 t = 5.5 s 重新开口时顺利重捕获目标（RMSE = ' + m.rmseDeg.toFixed(2) + '°）。';
-    }
-    return '马氏门控阈值 γ = ' + p.gamma.toFixed(1) + ' 共拒收杂波与反射野点 ' + m.rejectedClutter + '/' + m.totalClutter + ' 个（拒收率 ' + m.clutterRejectRate.toFixed(0) + '%），真值误拒 ' + m.rejectedTrueObs + ' 次。点击轨迹附近或远离轨迹的画布区域，可实时体验“落入门内拉偏轨迹 vs 落于门外红叉拒收”。';
+    return null;
   }
 
   // ---------------------------------------------------------------------------
   // Lab Schema & Mount Entry
   // ---------------------------------------------------------------------------
-  var LAB_ID = 'tracking';
   var PARAM_SCHEMA = {
-    scenario: { type: 'string', default: 'dual_crossing', options: ['single_reflect', 'dual_crossing', 'dropout_coast'] },
-    sigmaTheta: { type: 'number', default: 4.5, min: 1.0, max: 15.0 },
-    clutterDensity: { type: 'number', default: 0.30, min: 0.0, max: 2.0 },
-    gamma: { type: 'number', default: 9.0, min: 1.5, max: 16.0 },
-    processNoise: { type: 'number', default: 10.0, min: 2.0, max: 40.0 },
-    filterType: { type: 'string', default: 'cv', options: ['cv', 'langevin', 'imm'] },
-    assocType: { type: 'string', default: 'gnn', options: ['gnn', 'jpda'] },
+    scenario: { type: 'string', default: 'locata_t3', options: ['locata_t3', 'locata_t4', 'locata_t5'] },
+    sigmaTheta: { type: 'number', default: 6.0, min: 1.0, max: 18.0 },
+    clutterDensity: { type: 'number', default: 0.0, min: 0.0, max: 2.0 },
+    gamma: { type: 'number', default: 9.0, min: 1.5, max: 20.0 },
+    processNoise: { type: 'number', default: 14.0, min: 2.0, max: 45.0 },
+    filterType: { type: 'string', default: 'imm', options: ['cv', 'langevin', 'imm'] },
+    assocType: { type: 'string', default: 'jpda', options: ['gnn', 'jpda'] },
     seed: { type: 'number', default: 2026, min: 1, max: 99991, integer: true },
-    probeIdx: { type: 'number', default: 50, min: 0, max: NUM_STEPS - 1, integer: true },
+    probeIdx: { type: 'number', default: 20, min: 0, max: 120, integer: true },
     pf: { type: 'boolean', default: false },
     seam: { type: 'boolean', default: false },
     seamCenter: { type: 'number', default: 180, min: -180, max: 180, integer: true }
@@ -1999,6 +2148,7 @@
     injectStyles();
 
     var UI = global.LabUI || null;
+    var DSP = global.LabDSP || null;
     var options = opts || {};
 
     var lang = 'zh';
@@ -2021,9 +2171,9 @@
     var tStr = TEXT[lang] || TEXT.zh;
 
     var presetDefaults = {
-      single_reflect: { sigmaTheta: 3.5, clutterDensity: 0.70, gamma: 9.0, processNoise: 14.0, filterType: 'imm', assocType: 'gnn', probeIdx: 20 },
-      dual_crossing: { sigmaTheta: 4.5, clutterDensity: 0.30, gamma: 9.0, processNoise: 10.0, filterType: 'cv', assocType: 'gnn', probeIdx: 50 },
-      dropout_coast: { sigmaTheta: 3.0, clutterDensity: 0.25, gamma: 9.0, processNoise: 12.0, filterType: 'cv', assocType: 'gnn', probeIdx: 55 }
+      locata_t3: { sigmaTheta: 6.0, clutterDensity: 0.0, gamma: 9.0, processNoise: 12.0, filterType: 'imm', assocType: 'gnn', probeIdx: 18 },
+      locata_t4: { sigmaTheta: 7.0, clutterDensity: 0.0, gamma: 10.0, processNoise: 14.0, filterType: 'langevin', assocType: 'jpda', probeIdx: 24 },
+      locata_t5: { sigmaTheta: 6.5, clutterDensity: 0.0, gamma: 11.0, processNoise: 22.0, filterType: 'imm', assocType: 'gnn', probeIdx: 20 }
     };
 
     var urlSearch = (typeof location !== 'undefined' && location.search)
@@ -2035,8 +2185,8 @@
 
     var initialScenario = options.scenario
       || (parsedParams ? parsedParams.scenario : null)
-      || 'dual_crossing';
-    if (!presetDefaults[initialScenario]) initialScenario = 'dual_crossing';
+      || 'locata_t3';
+    if (!REAL_SAMPLES[initialScenario]) initialScenario = 'locata_t3';
 
     var def = presetDefaults[initialScenario];
     var state = {
@@ -2055,7 +2205,6 @@
       customOutliers: []
     };
 
-    // Apply any explicit URL parameter overrides on top of the scenario preset
     if (urlSearch && parsedParams) {
       var schemaKeys = Object.keys(PARAM_SCHEMA);
       for (var sk = 0; sk < schemaKeys.length; sk++) {
@@ -2073,11 +2222,26 @@
     var ellCanvas = null;
     var pfCanvas = null;
     var seamCanvas = null;
+    var audioEl = null;
     var lastMapper = null;
     var lastSim = null;
+    var manifestBundle = null;
+    var loadStatus = 'loading';
+    var loadErrorMsg = '';
+    var loadSeq = 0;
+    var loadedCache = {};
+    var currentAudioUrl = null;
+    var rafId = 0;
 
     function qs(sel) { return bodyContainer.querySelector(sel); }
     function qsa(sel) { return bodyContainer.querySelectorAll(sel); }
+
+    function revokeAudioUrl() {
+      if (currentAudioUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        try { URL.revokeObjectURL(currentAudioUrl); } catch (_) {}
+      }
+      currentAudioUrl = null;
+    }
 
     function syncUrlAndHeight() {
       if (UI && typeof UI.writeParams === 'function') {
@@ -2088,12 +2252,68 @@
       }
     }
 
+    function renderStatusBanner() {
+      var box = qs('[data-status-box]');
+      if (!box) return;
+      if (loadStatus === 'loading') {
+        box.hidden = false;
+        box.className = 'trk-status';
+        box.textContent = tStr.loadingMsg;
+      } else if (loadStatus === 'error') {
+        box.hidden = false;
+        box.className = 'trk-status is-error';
+        box.innerHTML =
+          '<strong>' + escHtml(tStr.fileOriginTitle) + '</strong><br>' +
+          escHtml(tStr.fileOriginBody) + '<br>' +
+          '<code>python scripts/serve_site.py</code>' +
+          (loadErrorMsg ? '<div style="margin-top:5px;font-size:11.5px;opacity:0.85;">' + escHtml(loadErrorMsg) + '</div>' : '') +
+          '<div style="margin-top:7px;"><button type="button" class="trk-btn secondary" data-action="retry-load">' + escHtml(tStr.retryBtn) + '</button></div>';
+        var retry = box.querySelector('[data-action="retry-load"]');
+        if (retry) {
+          retry.addEventListener('click', function () {
+            delete loadedCache[state.scenario];
+            loadRealScenario(state.scenario);
+          });
+        }
+      } else {
+        box.hidden = true;
+        box.textContent = '';
+      }
+      if (UI && typeof UI.notifyHeight === 'function') UI.notifyHeight(true);
+    }
+
+    function renderProvenance() {
+      var prov = qs('[data-provenance]');
+      if (!prov) return;
+      var meta = REAL_SAMPLES[state.scenario] || REAL_SAMPLES.locata_t3;
+      var loaded = loadedCache[state.scenario];
+      var mEntry = loaded ? loaded.manifestEntry : null;
+      var datasetTxt = (mEntry && mEntry.dataset)
+        ? ((isEn ? (mEntry.labelEn || meta.datasetEn) : (mEntry.labelZh || meta.datasetZh)) + ' · ' + mEntry.dataset)
+        : (isEn ? meta.datasetEn : meta.datasetZh);
+      var licTxt = (mEntry && mEntry.license) ? mEntry.license : meta.license;
+      var techInfo = loaded
+        ? (loaded.numChannels + ' ch · ' + (loaded.sampleRate / 1000).toFixed(0) + ' kHz · ' + loaded.srp.durationSec.toFixed(1) + ' s (' + loaded.srp.nSteps + ' fr @ 10 Hz)')
+        : '4 ch · 16 kHz PCM16';
+      prov.innerHTML =
+        '<span class="trk-prov-badge">' + escHtml(isEn ? meta.badgeEn : meta.badgeZh) + '</span>' +
+        '<span>' + escHtml(datasetTxt) + '</span>' +
+        '<span class="trk-prov-meta">[' + escHtml(licTxt) + ' · ' + escHtml(techInfo) + ']</span>';
+    }
+
     function syncControlUI() {
+      var maxProbe = lastSim ? Math.max(0, lastSim.nSteps - 1) : 60;
+      state.probeIdx = clamp(state.probeIdx, 0, maxProbe);
+      var probeEl = qs('[data-in="probe"]');
+      if (probeEl) {
+        probeEl.max = String(maxProbe);
+        probeEl.value = String(state.probeIdx);
+      }
+
       qs('[data-in="sigma"]').value = state.sigmaTheta;
       qs('[data-in="clutter"]').value = state.clutterDensity;
       qs('[data-in="gamma"]').value = state.gamma;
       qs('[data-in="q"]').value = state.processNoise;
-      qs('[data-in="probe"]').value = state.probeIdx;
 
       qs('[data-out="sigma"]').textContent = state.sigmaTheta.toFixed(1) + '°';
       qs('[data-out="clutter"]').textContent = state.clutterDensity.toFixed(2) + (isEn ? ' /frame' : ' /帧');
@@ -2122,6 +2342,7 @@
       if (seamIn) seamIn.value = String(state.seamCenter);
       var seamOut = qs('[data-out="seam-center"]');
       if (seamOut) seamOut.textContent = (state.seamCenter > 0 ? '+' : '') + state.seamCenter + '°';
+      renderProvenance();
     }
 
     function renderSeamCard() {
@@ -2152,29 +2373,34 @@
     }
 
     function recomputeAndRender(writeUrl) {
+      var loaded = loadedCache[state.scenario];
+      if (!loaded) {
+        syncControlUI();
+        renderStatusBanner();
+        return;
+      }
+      lastSim = runTrackingOnRealSrp(loaded.srp, state, state.customOutliers);
       syncControlUI();
-      lastSim = runSimulation(state, state.customOutliers);
-      var m = lastSim.metrics;
+      renderStatusBanner();
 
-      qs('[data-out="rmse"]').textContent = m.rmseDeg.toFixed(2) + '°';
+      var m = lastSim.metrics;
+      qs('[data-out="rmse"]').textContent = m.innovRmsDeg.toFixed(2) + '°';
       qs('[data-out="rmse-sub"]').textContent = state.filterType.toUpperCase() + ' · ' + state.assocType.toUpperCase();
       qs('[data-out="ospa"]').textContent = m.ospaDeg.toFixed(2) + '°';
-      qs('[data-out="idsw"]').textContent = String(m.idswCount);
-      qs('[data-out="idsw-sub"]').textContent = m.idswCount > 0
-        ? (isEn ? 'Identity swapped!' : '发生跨轨身份交换')
-        : (isEn ? 'Identity preserved' : '轨迹身份保持连续');
-      qs('[data-out="rej"]').textContent = m.totalClutter > 0 ? m.clutterRejectRate.toFixed(0) + '%' : '—';
-      qs('[data-out="rej-sub"]').textContent = m.totalClutter > 0
-        ? (m.rejectedClutter + '/' + m.totalClutter + ' · ' + tStr.trueMissed + ' ' + m.rejectedTrueObs)
-        : tStr.noClutter;
+      qs('[data-out="idsw"]').textContent = String(m.crossingCount);
+      qs('[data-out="idsw-sub"]').textContent = lastSim.history[0].estimates.length === 2
+        ? (m.crossingCount > 0 ? (isEn ? 'Track order crossed' : '双轨发生交叉/翻序') : (isEn ? 'Tracks separated' : '双轨保持分离'))
+        : (isEn ? 'Single-track lock' : '单目标连续跟踪');
+      qs('[data-out="rej"]').textContent = m.totalObsAll > 0 ? m.allRejectRate.toFixed(0) + '%' : '—';
+      qs('[data-out="rej-sub"]').textContent = m.rejectedObsAll + '/' + m.totalObsAll + (isEn ? ' rejected' : ' 拒收');
 
       var idswCard = qs('[data-kpi="idsw"]');
-      idswCard.classList.toggle('warn', m.idswCount > 0);
-      idswCard.classList.toggle('ok', m.idswCount === 0);
+      idswCard.classList.toggle('warn', m.crossingCount > 0);
+      idswCard.classList.toggle('ok', m.crossingCount === 0);
 
       var rmseCard = qs('[data-kpi="rmse"]');
-      rmseCard.classList.toggle('warn', m.rmseDeg > 12.0);
-      rmseCard.classList.toggle('ok', m.rmseDeg <= 5.0);
+      rmseCard.classList.toggle('warn', m.innovRmsDeg > 14.0);
+      rmseCard.classList.toggle('ok', m.innovRmsDeg <= 8.0);
 
       qs('[data-out="insight"]').textContent = buildInsightText(lastSim, isEn);
       updateProbeOnly();
@@ -2185,9 +2411,106 @@
       }
     }
 
+    function loadAudioIntoPlayer(ch0, sr) {
+      if (!audioEl || typeof Blob === 'undefined' || typeof URL === 'undefined') return;
+      revokeAudioUrl();
+      var maxN = Math.min(ch0.length, Math.round(MAX_REAL_SEC * sr));
+      var slice = ch0.subarray(0, maxN);
+      var peak = 0;
+      for (var i = 0; i < slice.length; i++) {
+        var a = Math.abs(slice[i]);
+        if (a > peak) peak = a;
+      }
+      var scaled = new Float32Array(slice.length);
+      var gain = peak > 1e-9 ? (0.85 / peak) : 1.0;
+      for (var j = 0; j < slice.length; j++) scaled[j] = slice[j] * gain;
+      var wavBytes = encodeWav16(scaled, sr);
+      currentAudioUrl = URL.createObjectURL(new Blob([wavBytes], { type: 'audio/wav' }));
+      audioEl.src = currentAudioUrl;
+      audioEl.load();
+    }
+
+    async function loadRealScenario(scenarioId) {
+      var seq = ++loadSeq;
+      var spec = REAL_SAMPLES[scenarioId] || REAL_SAMPLES.locata_t3;
+      state.scenario = spec.id;
+
+      if (loadedCache[spec.id]) {
+        loadStatus = 'ready';
+        loadErrorMsg = '';
+        loadAudioIntoPlayer(loadedCache[spec.id].ch0, loadedCache[spec.id].sampleRate);
+        recomputeAndRender(false);
+        return;
+      }
+
+      loadStatus = 'loading';
+      loadErrorMsg = '';
+      syncControlUI();
+      renderStatusBanner();
+
+      if (!DSP || typeof DSP.loadRealMultiChannelWav !== 'function') {
+        loadStatus = 'error';
+        loadErrorMsg = 'LabDSP.loadRealMultiChannelWav is unavailable.';
+        renderStatusBanner();
+        return;
+      }
+
+      try {
+        if (!manifestBundle && typeof DSP.loadRealAudioBundle === 'function') {
+          try {
+            manifestBundle = await DSP.loadRealAudioBundle(REAL_MANIFEST_URL, { labId: LAB_ID });
+          } catch (_) {
+            manifestBundle = null;
+          }
+        }
+        var wav = await DSP.loadRealMultiChannelWav(spec.file, SR);
+        if (seq !== loadSeq) return;
+
+        var srp = extractRealSrpPhatFrames(wav.channels, wav.sampleRate, spec.numTracks);
+        loadedCache[spec.id] = {
+          srp: srp,
+          ch0: wav.channels[0],
+          numChannels: wav.numChannels,
+          sampleRate: wav.sampleRate,
+          manifestEntry: findManifestMeta(manifestBundle, spec.file)
+        };
+        loadStatus = 'ready';
+        loadErrorMsg = '';
+        loadAudioIntoPlayer(wav.channels[0], wav.sampleRate);
+        recomputeAndRender(false);
+      } catch (err) {
+        if (seq !== loadSeq) return;
+        loadStatus = 'error';
+        loadErrorMsg = err && err.message ? String(err.message) : String(err);
+        lastSim = null;
+        renderStatusBanner();
+      }
+    }
+
+    function tickAudioProbe() {
+      if (!audioEl || audioEl.paused || audioEl.ended) {
+        rafId = 0;
+        return;
+      }
+      if (lastSim) {
+        var idx = clamp(Math.round(audioEl.currentTime / DT), 0, lastSim.nSteps - 1);
+        if (idx !== state.probeIdx) {
+          state.probeIdx = idx;
+          var probeEl = qs('[data-in="probe"]');
+          if (probeEl) probeEl.value = String(idx);
+          updateProbeOnly();
+        }
+      }
+      if (typeof global.requestAnimationFrame === 'function') {
+        rafId = global.requestAnimationFrame(tickAudioProbe);
+      }
+    }
+
     function mountBody() {
-      var presetBtnsHtml = tStr.presets.map(function (pr) {
-        return '<button type="button" class="trk-btn" data-preset="' + escHtml(pr.id) + '" aria-pressed="' + (state.scenario === pr.id ? 'true' : 'false') + '">' + escHtml(pr.label) + '</button>';
+      var sampleIds = ['locata_t3', 'locata_t4', 'locata_t5'];
+      var presetBtnsHtml = sampleIds.map(function (sid) {
+        var s = REAL_SAMPLES[sid];
+        return '<button type="button" class="trk-btn ok" data-preset="' + escHtml(sid) + '" aria-pressed="' + (state.scenario === sid ? 'true' : 'false') + '">' + escHtml(isEn ? s.labelEn : s.labelZh) + '</button>';
       }).join('');
 
       var filterBtnsHtml = tStr.filters.map(function (fl) {
@@ -2211,15 +2534,17 @@
       bodyContainer.innerHTML = [
         '<div class="trk-lab" role="region" aria-label="' + escHtml(tStr.title) + '">',
         headerHtml,
-        '  <div class="trk-presets" role="group" aria-label="presets">' + presetBtnsHtml +
+        '  <div class="trk-status" data-status-box hidden></div>',
+        '  <div class="trk-presets" role="group" aria-label="real-recordings">' + presetBtnsHtml +
         '<button type="button" class="trk-btn" data-action="toggle-pf" aria-pressed="' + (state.pf ? 'true' : 'false') + '">' + escHtml(tStr.btnTogglePf) + '</button>' +
         '<button type="button" class="trk-btn danger" data-action="toggle-seam" aria-pressed="' + (state.seam ? 'true' : 'false') + '">' + escHtml(tStr.btnToggleSeam) + '</button>' +
         '</div>',
+        '  <div class="trk-prov" data-provenance></div>',
         '  <div class="trk-controls">',
         '    <div class="trk-sliders-row">',
         '      <div class="trk-ctrl">',
         '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.sigmaLabel).replace('σ_θ', 'σ<sub>θ</sub>') + '</span><span class="trk-val" data-out="sigma"></span></div>',
-        '        <input type="range" data-in="sigma" min="1" max="15" step="0.5" value="' + escHtml(state.sigmaTheta) + '">',
+        '        <input type="range" data-in="sigma" min="1" max="18" step="0.5" value="' + escHtml(state.sigmaTheta) + '">',
         '      </div>',
         '      <div class="trk-ctrl">',
         '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.clutterLabel) + '</span><span class="trk-val" data-out="clutter"></span></div>',
@@ -2227,11 +2552,11 @@
         '      </div>',
         '      <div class="trk-ctrl">',
         '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.gammaLabel) + '</span><span class="trk-val" data-out="gamma"></span></div>',
-        '        <input type="range" data-in="gamma" min="1.5" max="16.0" step="0.5" value="' + escHtml(state.gamma) + '">',
+        '        <input type="range" data-in="gamma" min="1.5" max="20.0" step="0.5" value="' + escHtml(state.gamma) + '">',
         '      </div>',
         '      <div class="trk-ctrl">',
         '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.qLabel) + '</span><span class="trk-val" data-out="q"></span></div>',
-        '        <input type="range" data-in="q" min="2" max="40" step="1" value="' + escHtml(state.processNoise) + '">',
+        '        <input type="range" data-in="q" min="2" max="45" step="1" value="' + escHtml(state.processNoise) + '">',
         '      </div>',
         '    </div>',
         '    <div class="trk-modes-row">',
@@ -2252,15 +2577,19 @@
         '        <div class="trk-hint">' + escHtml(tStr.mainHint) + '</div>',
         '      </div>',
         '      <div class="trk-canvas-wrap"><canvas class="trk-canvas" data-canvas="main"></canvas></div>',
+        '      <div class="trk-audio-strip">',
+        '        <div class="trk-hint" style="font-weight:600;color:#26292E;">' + escHtml(tStr.audioLabel) + '</div>',
+        '        <audio controls preload="auto" data-el="audio"></audio>',
+        '      </div>',
         '      <div class="trk-toolbar">',
         '        <button type="button" class="trk-btn secondary danger" data-action="clear-outliers">' + escHtml(tStr.btnClearOutliers) + ' (<span data-out="outlier-count">0</span>)</button>',
         '        <button type="button" class="trk-btn secondary" data-action="reseed">' + escHtml(tStr.btnReseed) + '</button>',
         '      </div>',
         '      <div class="trk-legend">',
-        '        <span class="trk-leg-item"><span class="trk-swatch" style="border-top:2px dashed #3B3D42;height:0;"></span>' + escHtml(tStr.legTruth) + '</span>',
+        '        <span class="trk-leg-item"><span class="trk-swatch" style="background:linear-gradient(90deg,#F5E4C3,#D69D52);height:8px;"></span>' + escHtml(tStr.legHeat) + '</span>',
         '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#1F5A92;"></span>' + escHtml(tStr.legEstA) + '</span>',
         '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#237263;"></span>' + escHtml(tStr.legEstB) + '</span>',
-        '        <span class="trk-leg-item"><span class="trk-dot" style="background:rgba(60,68,78,0.65);"></span>' + escHtml(tStr.legObs) + '</span>',
+        '        <span class="trk-leg-item"><span class="trk-dot" style="background:rgba(30,38,48,0.75);"></span>' + escHtml(tStr.legObs) + '</span>',
         '        <span class="trk-leg-item"><span style="color:#B84A2E;font-weight:700;">×</span>' + escHtml(tStr.legRej) + '</span>',
         '        <span class="trk-leg-item"><span style="color:#D97706;font-weight:700;">◆</span>' + escHtml(tStr.legCustom) + '</span>',
         '        <span class="trk-leg-item"><span class="trk-dot" style="background:#B84A2E;"></span>' + escHtml(tStr.legIdsw) + '</span>',
@@ -2268,9 +2597,9 @@
         '    </div>',
         '    <div class="trk-card">',
         '      <div class="trk-metrics">',
-        '        <div class="trk-kpi" data-kpi="rmse"><div class="trk-kpi-label">' + escHtml(tStr.kpiRmse) + '</div><div class="trk-kpi-num" data-out="rmse">—</div><div class="trk-kpi-sub" data-out="rmse-sub"></div></div>',
+        '        <div class="trk-kpi" data-kpi="rmse"><div class="trk-kpi-label">' + escHtml(tStr.kpiInnov) + '</div><div class="trk-kpi-num" data-out="rmse">—</div><div class="trk-kpi-sub" data-out="rmse-sub"></div></div>',
         '        <div class="trk-kpi" data-kpi="ospa"><div class="trk-kpi-label">' + escHtml(tStr.kpiOspa) + '</div><div class="trk-kpi-num" data-out="ospa">—</div><div class="trk-kpi-sub">' + escHtml(tStr.ospaSub) + '</div></div>',
-        '        <div class="trk-kpi" data-kpi="idsw"><div class="trk-kpi-label">' + escHtml(tStr.kpiIdsw) + '</div><div class="trk-kpi-num" data-out="idsw">—</div><div class="trk-kpi-sub" data-out="idsw-sub"></div></div>',
+        '        <div class="trk-kpi" data-kpi="idsw"><div class="trk-kpi-label">' + escHtml(tStr.kpiCross) + '</div><div class="trk-kpi-num" data-out="idsw">—</div><div class="trk-kpi-sub" data-out="idsw-sub"></div></div>',
         '        <div class="trk-kpi" data-kpi="rej"><div class="trk-kpi-label">' + escHtml(tStr.kpiRej) + '</div><div class="trk-kpi-num" data-out="rej">—</div><div class="trk-kpi-sub" data-out="rej-sub"></div></div>',
         '      </div>',
         '      <div class="trk-card-head" style="margin-bottom:3px;">',
@@ -2281,7 +2610,7 @@
         '      <div class="trk-canvas-wrap small"><canvas class="trk-canvas" data-canvas="ellipse"></canvas></div>',
         '      <div class="trk-probe-row">',
         '        <span>' + escHtml(tStr.probeLabel) + '</span>',
-        '        <input type="range" data-in="probe" min="0" max="' + (NUM_STEPS - 1) + '" step="1" value="' + escHtml(state.probeIdx) + '">',
+        '        <input type="range" data-in="probe" min="0" max="100" step="1" value="' + escHtml(state.probeIdx) + '">',
         '      </div>',
         '    </div>',
         '  </div>',
@@ -2318,11 +2647,39 @@
       ellCanvas = qs('[data-canvas="ellipse"]');
       pfCanvas = qs('[data-canvas="pf"]');
       seamCanvas = qs('[data-canvas="seam"]');
+      audioEl = qs('[data-el="audio"]');
 
-      // Event Bindings (strictly addEventListener, zero inline onclick)
+      if (audioEl) {
+        audioEl.addEventListener('play', function () {
+          try {
+            if (global.parent && global.parent !== global) {
+              global.parent.postMessage({ type: 'masp:audio:play', labId: LAB_ID }, '*');
+            }
+          } catch (_) {}
+          if (!rafId && typeof global.requestAnimationFrame === 'function') {
+            rafId = global.requestAnimationFrame(tickAudioProbe);
+          }
+        });
+        audioEl.addEventListener('pause', function () {
+          if (rafId && typeof global.cancelAnimationFrame === 'function') {
+            global.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        });
+        audioEl.addEventListener('seeked', function () {
+          if (lastSim) {
+            state.probeIdx = clamp(Math.round(audioEl.currentTime / DT), 0, lastSim.nSteps - 1);
+            var probeEl = qs('[data-in="probe"]');
+            if (probeEl) probeEl.value = String(state.probeIdx);
+            updateProbeOnly();
+          }
+        });
+      }
+
       qsa('[data-preset]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var pid = btn.getAttribute('data-preset');
+          if (!REAL_SAMPLES[pid]) return;
           state.scenario = pid;
           state.customOutliers = [];
           var d = presetDefaults[pid];
@@ -2335,7 +2692,8 @@
             state.assocType = d.assocType;
             state.probeIdx = d.probeIdx;
           }
-          recomputeAndRender(true);
+          syncUrlAndHeight();
+          loadRealScenario(pid);
         });
       });
 
@@ -2409,9 +2767,8 @@
         syncUrlAndHeight();
       });
 
-      // Click main canvas to inject reflection outlier and jump probe to that frame
       mainCanvas.addEventListener('click', function (ev) {
-        if (!lastMapper) return;
+        if (!lastMapper || !lastSim) return;
         var rect = mainCanvas.getBoundingClientRect();
         var cx = ev.clientX - rect.left;
         var cy = ev.clientY - rect.top;
@@ -2421,7 +2778,7 @@
         }
         var tClick = lastMapper.tOfX(cx);
         var degClick = lastMapper.degOfY(cy);
-        var frameIdx = clamp(Math.round(tClick / DT), 0, NUM_STEPS - 1);
+        var frameIdx = clamp(Math.round(tClick / DT), 0, lastSim.nSteps - 1);
         state.customOutliers.push({ frameIdx: frameIdx, theta: degClick });
         state.probeIdx = frameIdx;
         recomputeAndRender(true);
@@ -2445,7 +2802,13 @@
           isEn = lang === 'en';
           tStr = TEXT[lang] || TEXT.zh;
           mountBody();
-          recomputeAndRender(false);
+          if (loadStatus === 'ready' && loadedCache[state.scenario]) {
+            loadAudioIntoPlayer(loadedCache[state.scenario].ch0, loadedCache[state.scenario].sampleRate);
+            recomputeAndRender(false);
+          } else {
+            syncControlUI();
+            renderStatusBanner();
+          }
         },
         onCopyLink: function (btn) {
           UI.copyShareLink(btn, state, PARAM_SCHEMA);
@@ -2454,18 +2817,31 @@
       bodyContainer = shell.body;
     }
 
+    var onExternalAudio = function (ev) {
+      var data = ev && ev.data;
+      if (!data || typeof data !== 'object' || !audioEl) return;
+      var isPauseEvt = data.type === 'masp:audio:pause' || data.type === 'masp-audio-pause';
+      if (isPauseEvt && (!data.labId || data.labId !== LAB_ID)) {
+        if (!audioEl.paused) audioEl.pause();
+      }
+    };
+
     var onResize = function () { updateProbeOnly(); };
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('resize', onResize);
+      global.addEventListener('message', onExternalAudio);
     }
 
     mountBody();
-    recomputeAndRender(false);
+    loadRealScenario(state.scenario);
 
     return {
       destroy: function () {
+        revokeAudioUrl();
+        if (rafId && typeof global.cancelAnimationFrame === 'function') global.cancelAnimationFrame(rafId);
         if (typeof global.removeEventListener === 'function') {
           global.removeEventListener('resize', onResize);
+          global.removeEventListener('message', onExternalAudio);
         }
       },
       getState: function () { return Object.assign({}, state); },
@@ -2473,7 +2849,6 @@
     };
   }
 
-  // Auto-mount standalone HTML host (<div id="lab-root" data-lab-id="tracking">)
   function autoMount() {
     if (typeof document === 'undefined') return;
     var el = document.getElementById('lab-root');
@@ -2490,7 +2865,6 @@
     }
   }
 
-  // Register standard entry and named registry
   global.MaspLabs = global.MaspLabs || {};
   global.MaspLabs.tracking = initTrackingLab;
   global.MaspLabInit = initTrackingLab;
@@ -2500,7 +2874,10 @@
       init: initTrackingLab,
       MaspLabInit: initTrackingLab,
       PARAM_SCHEMA: PARAM_SCHEMA,
-      runSimulation: runSimulation,
+      REAL_SAMPLES: REAL_SAMPLES,
+      extractRealSrpPhatFrames: extractRealSrpPhatFrames,
+      runSimulation: runTrackingOnRealSrp,
+      runTrackingOnRealSrp: runTrackingOnRealSrp,
       computeFrameOSPA: computeFrameOSPA,
       escHtml: escHtml
     };

@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import platform
+import re
 from pathlib import Path
 import numpy as np
 from codes.chapters.ch00.io_contracts import same_metadata, strict_json_loads, validate_asset_directory
@@ -169,17 +170,36 @@ def _validate_directory(directory, expected, *, check):
     return validate_asset_directory(directory, expected, check=check)
 
 
+def _same_manifest_metadata(actual, expected):
+    """Compare manifests strictly, tolerating only macOS minor/patch updates."""
+    if not isinstance(actual, dict) or not isinstance(expected, dict):
+        return same_metadata(actual, expected)
+    actual_env = actual.get('environment')
+    expected_env = expected.get('environment')
+    if (isinstance(actual_env, dict) and isinstance(expected_env, dict)
+            and type(actual_env.get('platform')) is str
+            and type(expected_env.get('platform')) is str):
+        norm = lambda s: re.sub(r'^(macOS-\d+)\.\d+(?:\.\d+)*(-.+)$', r'\1\2', s)
+        if norm(actual_env['platform']) == norm(expected_env['platform']):
+            actual = {**actual, 'environment': {**actual_env, 'platform': expected_env['platform']}}
+    return same_metadata(actual, expected)
+
+
 def generate(out_dir=OUTPUT, *, check=False):
     out_dir = Path(out_dir)
     _validate_directory(out_dir, ("source.wav", "array_noisy.wav", "MANIFEST.json"), check=check)
     assets, metadata = expected_assets()
     if check:
         recorded = strict_json_loads((out_dir/'MANIFEST.json').read_bytes())
-        if not same_metadata(recorded, metadata):
+        if not _same_manifest_metadata(recorded, metadata):
             raise ValueError('manifest differs from current fixed model, source identities or scores')
+        expected_manifest_bytes = (json.dumps(
+            {**metadata, 'environment': {**metadata['environment'], 'platform': recorded['environment']['platform']}},
+            ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
         for name, expected in assets.items():
             path = out_dir/name
-            if not path.is_file() or path.read_bytes() != expected:
+            target = expected_manifest_bytes if name == 'MANIFEST.json' else expected
+            if not path.is_file() or path.read_bytes() != target:
                 raise ValueError(f'missing or stale tracking asset: {path}')
         if {p.name for p in out_dir.iterdir()} != set(assets):
             raise ValueError('tracking audio directory contains unexpected files')

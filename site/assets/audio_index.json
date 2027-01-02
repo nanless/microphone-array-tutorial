@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "manifest_count": 34,
-  "count": 340,
+  "manifest_count": 35,
+  "count": 406,
   "items": {
     "audio/wpe_predictable_target.wav": {
       "path": "audio/wpe_predictable_target.wav",
@@ -10934,6 +10934,5159 @@
       "limits": "",
       "title_zh": "视觉唇动滞后 160 ms（1.50–1.66 s 词首辅音被生生切掉）",
       "title_en": "160 ms Visual-Lag Gate (Word-Initial Consonants Clipped)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g01_single_mic.wav",
+      "group": "G01",
+      "chapter": "ch00a",
+      "chapters": [
+        "ch00a",
+        "ch01"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 22.388299,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -15.77,
+        "peak_dbfs": -1.0,
+        "hf_2_6khz_vs_mic0_db": 0.0,
+        "srmr_clarity_db": 13.85
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g01_single_mic.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_single_channel_extract",
+        "blind_params": {
+          "selected_channels": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "ref_channel": 0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "单麦原始物理直录（DICIT 参考通道）",
+      "title_en": "Single-Mic Physical Recording (DICIT Reference)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g01_unaligned_4mic.wav",
+      "group": "G01",
+      "chapter": "ch00a",
+      "chapters": [
+        "ch00a",
+        "ch01"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 22.388299,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -17.87,
+        "peak_dbfs": -3.67,
+        "hf_2_6khz_vs_mic0_db": -3.69,
+        "srmr_clarity_db": 13.95
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g01_unaligned_4mic.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "unaligned_4mic_average",
+        "blind_params": {
+          "selected_channels": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "未对齐 4 麦直接相加（高频梳状发闷）",
+      "title_en": "Unaligned 4-Mic Direct Sum (HF Comb Roll-off)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g01_aligned_4mic.wav",
+      "group": "G01",
+      "chapter": "ch00a",
+      "chapters": [
+        "ch00a",
+        "ch01"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 22.388299,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -17.56,
+        "peak_dbfs": -2.32,
+        "hf_2_6khz_vs_mic0_db": -1.2,
+        "blind_delays_samples": [
+          0.0,
+          13.1907,
+          26.8593,
+          32.9212
+        ],
+        "srmr_clarity_db": 13.8
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g01_aligned_4mic.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_gcc_phat_sinc31_dsb",
+        "blind_params": {
+          "selected_channels": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "max_tau_s": 0.004,
+          "sinc_taps": 31
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲 GCC-PHAT 对齐 4 麦相加（真实房间增益）",
+      "title_en": "Blind GCC-PHAT Aligned 4-Mic Sum (Real Room Gain)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g02_itd_only.wav",
+      "group": "G02",
+      "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
+      "fs": 16000,
+      "channels": 2,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "gain": 6.326442,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -19.27,
+        "peak_dbfs": -4.0,
+        "itd_ms": 0.505,
+        "ild_r_minus_l_db": 0.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g02_itd_only.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); SADIE II Database (Subject D2 KU100 HRIR); LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005); SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimu",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "B_physical_measured_ir_render",
+        "allow_real_clipping": false,
+        "algorithm": "measured_ku100_hrir_itd_isolation",
+        "blind_params": {
+          "measured_itd_ms": 0.505
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "librispeech",
+            "dataset": "LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005)",
+            "source_url": "https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "V. Panayotov, G. Chen, D. Povey, S. Khudanpur",
+            "local_file": "en_male_1_1320-122617-0005.flac",
+            "sha256": "4042ebefc5c7fc9173dc68bd52377dc4d2c17b68b5c5f1c9c5b7f9d04c305a51"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 60 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_060.wav",
+            "sha256": "549e22dadaa80717d3b227fd56962e6316f9bb7c96c08a19855140350460edfe"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 0 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_000.wav",
+            "sha256": "eaf501cb4abb76c55cf312dd11d205b3bf55b66cb28dcd030bf809f0746688ad"
+          }
+        ]
+      },
+      "source_tier": "B_physical_measured_ir_render",
+      "title_zh": "仅双耳时间差 ITD（右耳领先，耳机听诊）",
+      "title_en": "ITD Only (Right Ear Leads; Headphones)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g02_ild_only.wav",
+      "group": "G02",
+      "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
+      "fs": 16000,
+      "channels": 2,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "gain": 6.326442,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.29,
+        "peak_dbfs": -1.0,
+        "itd_ms": 0.0,
+        "ild_r_minus_l_db": 4.43
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g02_ild_only.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); SADIE II Database (Subject D2 KU100 HRIR); LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005); SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimu",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "B_physical_measured_ir_render",
+        "allow_real_clipping": false,
+        "algorithm": "measured_ku100_hrir_ild_isolation",
+        "blind_params": {
+          "aligned_itd_samples": -8.079
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "librispeech",
+            "dataset": "LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005)",
+            "source_url": "https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "V. Panayotov, G. Chen, D. Povey, S. Khudanpur",
+            "local_file": "en_male_1_1320-122617-0005.flac",
+            "sha256": "4042ebefc5c7fc9173dc68bd52377dc4d2c17b68b5c5f1c9c5b7f9d04c305a51"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 60 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_060.wav",
+            "sha256": "549e22dadaa80717d3b227fd56962e6316f9bb7c96c08a19855140350460edfe"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 0 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_000.wav",
+            "sha256": "eaf501cb4abb76c55cf312dd11d205b3bf55b66cb28dcd030bf809f0746688ad"
+          }
+        ]
+      },
+      "source_tier": "B_physical_measured_ir_render",
+      "title_zh": "仅双耳声级差 ILD（实测头影高频衰减）",
+      "title_en": "ILD Only (Measured Head-Shadow Level Cue)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g02_synergy_right.wav",
+      "group": "G02",
+      "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
+      "fs": 16000,
+      "channels": 2,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "gain": 6.326442,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.29,
+        "peak_dbfs": -1.0,
+        "itd_ms": 0.505,
+        "ild_r_minus_l_db": 4.42
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g02_synergy_right.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); SADIE II Database (Subject D2 KU100 HRIR); LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005); SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimu",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "B_physical_measured_ir_render",
+        "allow_real_clipping": false,
+        "algorithm": "measured_ku100_hrir_full_convolution",
+        "blind_params": {
+          "azimuth_deg": 60.0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "librispeech",
+            "dataset": "LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005)",
+            "source_url": "https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "V. Panayotov, G. Chen, D. Povey, S. Khudanpur",
+            "local_file": "en_male_1_1320-122617-0005.flac",
+            "sha256": "4042ebefc5c7fc9173dc68bd52377dc4d2c17b68b5c5f1c9c5b7f9d04c305a51"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 60 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_060.wav",
+            "sha256": "549e22dadaa80717d3b227fd56962e6316f9bb7c96c08a19855140350460edfe"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 0 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_000.wav",
+            "sha256": "eaf501cb4abb76c55cf312dd11d205b3bf55b66cb28dcd030bf809f0746688ad"
+          }
+        ]
+      },
+      "source_tier": "B_physical_measured_ir_render",
+      "title_zh": "ITD + ILD 一致协同（完整 KU100 60° 右偏外化）",
+      "title_en": "ITD + ILD Synergy (Full Measured KU100 Right 60°)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g02_conflict.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g02_conflict.wav",
+      "group": "G02",
+      "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
+      "fs": 16000,
+      "channels": 2,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "gain": 6.326442,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.29,
+        "peak_dbfs": -1.05,
+        "itd_ms": 0.505,
+        "ild_r_minus_l_db": -4.43
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g02_conflict.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); SADIE II Database (Subject D2 KU100 HRIR); LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005); SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimu",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "B_physical_measured_ir_render",
+        "allow_real_clipping": false,
+        "algorithm": "measured_ku100_hrir_cue_conflict",
+        "blind_params": {
+          "itd_dir": "right",
+          "ild_dir": "left"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "librispeech",
+            "dataset": "LibriSpeech test-clean English Dry Speech (Male 1320-122617-0005)",
+            "source_url": "https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "V. Panayotov, G. Chen, D. Povey, S. Khudanpur",
+            "local_file": "en_male_1_1320-122617-0005.flac",
+            "sha256": "4042ebefc5c7fc9173dc68bd52377dc4d2c17b68b5c5f1c9c5b7f9d04c305a51"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 60 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_060.wav",
+            "sha256": "549e22dadaa80717d3b227fd56962e6316f9bb7c96c08a19855140350460edfe"
+          },
+          {
+            "registry_key": "sadie2",
+            "dataset": "SADIE II Subject D2 KU100 Real HRIR (48 kHz, Azimuth 0 deg, Elevation 0 deg)",
+            "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "C. Armstrong, L. Thresh, D. Murphy, G. Kearney (University of York)",
+            "local_file": "hrir_sadie_d2_azi_000.wav",
+            "sha256": "eaf501cb4abb76c55cf312dd11d205b3bf55b66cb28dcd030bf809f0746688ad"
+          }
+        ]
+      },
+      "source_tier": "B_physical_measured_ir_render",
+      "title_zh": "ITD 与 ILD 线索冲突（右时差 vs 左声级撕裂）",
+      "title_en": "Cue Conflict (Right ITD vs Left ILD)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g03_real_2mic_normal.wav",
+      "group": "G03",
+      "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 24.223228,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -16.43,
+        "peak_dbfs": -1.01,
+        "native_fs_hz": 48000,
+        "level_vs_normal_db": 0.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g03_real_2mic_normal.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "real_adjacent_pair_inphase_sum",
+        "blind_params": {
+          "native_fs_hz": 48000,
+          "blind_tau_samples": 13.191
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "真实相邻双麦正常同相叠加（48→16 kHz）",
+      "title_en": "Real Adjacent 2-Mic Normal Sum (48->16 kHz)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g03_real_2mic_polarity_flip.wav",
+      "group": "G03",
+      "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 24.223228,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -24.84,
+        "peak_dbfs": -9.03,
+        "level_vs_normal_db": -8.41
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g03_real_2mic_polarity_flip.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "real_adjacent_pair_polarity_inverted",
+        "blind_params": {
+          "inverted_channel": 1
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "单路硬件极性反相叠加（直达声暴跌，留房间散射残余）",
+      "title_en": "Inverted-Polarity Sum (Direct Speech Collapse, Room Residue)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g03_linear_interp_half.wav",
+      "group": "G03",
+      "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 24.223228,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -16.46,
+        "peak_dbfs": -1.06,
+        "hf_4_7p5khz_db": -6.53
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g03_linear_interp_half.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "two_point_linear_fractional_delay",
+        "blind_params": {
+          "delay_samples": 0.5
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "半采样线性插值（4–7.5 kHz 唇齿音明显变暗）",
+      "title_en": "Half-Sample Linear Interp (4–7.5 kHz HF Roll-off)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g03_sinc31_interp_half.wav",
+      "group": "G03",
+      "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 24.223228,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -16.43,
+        "peak_dbfs": -1.0,
+        "hf_4_7p5khz_db": -0.02
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g03_sinc31_interp_half.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "windowed_sinc_fractional_delay",
+        "blind_params": {
+          "delay_samples": 0.5,
+          "num_taps": 31,
+          "window": "hamming"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "31 抽头加窗 Sinc 半采样插值（全频带清脆保真）",
+      "title_en": "31-Tap Windowed-Sinc Half-Sample Interp (Flat Passband)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04doa_locata_t1_single.wav",
+      "group": "G04-DOA",
+      "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51691,
+      "duration_s": 3.2307,
+      "gain": 10.953806,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -21.98,
+        "peak_dbfs": -7.21,
+        "blind_srp_deg": 50.0,
+        "blind_fbss_music_deg": 45.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04doa_locata_t1_single.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.2307,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); STARSS23: Sony-TAu Realistic Spatial Soundscapes 2023; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; LOCATA Corpus Task 1 (Single Static Source, D",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_srp_phat_and_fbss_music",
+        "blind_params": {
+          "channels": 4,
+          "band_hz": [
+            300,
+            3500
+          ]
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 1 (Single Static Source, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t1_dicit_4ch.wav",
+            "sha256": "5d535001ad6ce88f8620e4a86baf031c3683170a9774e11e0b292d0a1b190bab"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "LOCATA Task 1 单源室内真录（盲 SRP-PHAT / FBSS-MUSIC）",
+      "title_en": "LOCATA Task 1 Real Room Single Source (Blind SRP / MUSIC)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04doa_locata_t2_dual.wav",
+      "group": "G04-DOA",
+      "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 67200,
+      "duration_s": 4.2,
+      "gain": 10.953806,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.74,
+        "peak_dbfs": -1.0,
+        "blind_music_dual_peaks_deg": [
+          -17.0,
+          -26.0
+        ]
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04doa_locata_t2_dual.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.2,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); STARSS23: Sony-TAu Realistic Spatial Soundscapes 2023; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; LOCATA Corpus Task 2 (Dual Static Overlapping",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_fbss_music_2src",
+        "blind_params": {
+          "source_count": 2
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t2_dicit_4ch.wav",
+            "sha256": "4527b1be714d0880ad698e51625c40b727a40cb0f7b3bb38ab36228c93e501d6"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "LOCATA Task 2 双源同时发声（盲 FBSS-MUSIC 双峰解析）",
+      "title_en": "LOCATA Task 2 Dual Simultaneous Talkers (Blind MUSIC Peaks)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04doa_starss23_foa_3d.wav",
+      "group": "G04-DOA",
+      "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
+      "fs": 16000,
+      "channels": 2,
+      "samples": 67200,
+      "duration_s": 4.2,
+      "gain": 10.953806,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -38.66,
+        "peak_dbfs": -25.87,
+        "blind_foa_azimuth_deg": -159.37,
+        "blind_foa_elevation_deg": 78.33
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04doa_starss23_foa_3d.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.2,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); STARSS23: Sony-TAu Realistic Spatial Soundscapes 2023; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; STARSS23 (DCASE2023/24 Real 4-ch FOA Overlapp",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_foa_active_intensity_vector",
+        "blind_params": {
+          "foa_channels": 4,
+          "convention": "ACN_SN3D"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "starss23",
+            "dataset": "STARSS23 (DCASE2023/24 Real 4-ch FOA Overlapping Multi-Event)",
+            "source_url": "https://zenodo.org/api/records/7880637/files/foa_dev.zip/content",
+            "license": "MIT",
+            "license_tier": "T1",
+            "attribution": "K. Shimada, A. Politis et al. (Sony / Tampere University)",
+            "local_file": "starss23_foa_4ch.wav",
+            "sha256": "a8ce936428f9f60d3ceb7db4af612aab957b3df7fda4bef6c3dc0b81b56a62e1"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "STARSS23 4 通道 FOA 3D 声景（立体声双耳虚拟心形监听）",
+      "title_en": "STARSS23 4-Ch FOA 3D Soundscape (Virtual Cardioid Stereo)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04doa_realman_indoor.wav",
+      "group": "G04-DOA",
+      "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 55248,
+      "duration_s": 3.453,
+      "gain": 10.953806,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -26.15,
+        "peak_dbfs": -10.08,
+        "blind_srp_deg": 2.0,
+        "blind_fbss_music_deg": 2.0,
+        "srp_music_diff_deg": 0.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04doa_realman_indoor.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.453,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); STARSS23: Sony-TAu Realistic Spatial Soundscapes 2023; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; RealMAN Test Moving Multichannel Mandarin (Of",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_srp_and_fbss_music_reverberant",
+        "blind_params": {
+          "channels": 4
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "realman",
+            "dataset": "RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+            "source_url": "https://huggingface.co/datasets/AISHELL/RealMAN/resolve/main/test/ma_noisy_speech/OfficeRoom3.rar",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "B. Yang et al., Audio Lab at Westlake University & AISHELL",
+            "local_file": "realman_moving_4ch.wav",
+            "sha256": "4c035f9aaba462b96d6a4ed81aa677f10a858a9e2392a8a8b45292efe124de5e"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "RealMAN 真实室内混响多麦（SRP-PHAT vs FBSS-MUSIC）",
+      "title_en": "RealMAN Real Reverberant Indoor Array (SRP vs FBSS-MUSIC)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04bf_single_mic_raw.wav",
+      "group": "G04-BF",
+      "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 55248,
+      "duration_s": 3.453,
+      "gain": 1.755794,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -17.21,
+        "peak_dbfs": -1.13,
+        "srmr_clarity_db": 13.42
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04bf_single_mic_raw.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.453,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "RealMAN: Real-Recorded and Annotated Microphone Array Dataset; WestlakeU SpatialNet / NBSS Official Demo; RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_single_mic",
+        "blind_params": {
+          "channels_available": 4
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "realman",
+            "dataset": "RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+            "source_url": "https://huggingface.co/datasets/AISHELL/RealMAN/resolve/main/test/ma_noisy_speech/OfficeRoom3.rar",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "B. Yang et al., Audio Lab at Westlake University & AISHELL",
+            "local_file": "realman_moving_4ch.wav",
+            "sha256": "4c035f9aaba462b96d6a4ed81aa677f10a858a9e2392a8a8b45292efe124de5e"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "原始单麦直录（RealMAN/LOCATA 基准）",
+      "title_en": "Raw Single-Mic Recording (Baseline)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04bf_blind_dsb.wav",
+      "group": "G04-BF",
+      "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 55248,
+      "duration_s": 3.453,
+      "gain": 1.755794,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -16.99,
+        "peak_dbfs": -1.0,
+        "blind_delays_samples": [
+          0.0,
+          0.7925,
+          0.9703,
+          0.8625
+        ],
+        "srmr_clarity_db": 13.26
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04bf_blind_dsb.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.453,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "RealMAN: Real-Recorded and Annotated Microphone Array Dataset; WestlakeU SpatialNet / NBSS Official Demo; RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_gcc_phat_dsb",
+        "blind_params": {
+          "channels": 4
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "realman",
+            "dataset": "RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+            "source_url": "https://huggingface.co/datasets/AISHELL/RealMAN/resolve/main/test/ma_noisy_speech/OfficeRoom3.rar",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "B. Yang et al., Audio Lab at Westlake University & AISHELL",
+            "local_file": "realman_moving_4ch.wav",
+            "sha256": "4c035f9aaba462b96d6a4ed81aa677f10a858a9e2392a8a8b45292efe124de5e"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲 GCC-PHAT 延迟求和 DSB（0 Oracle）",
+      "title_en": "Blind GCC-PHAT Delay-and-Sum (0 Oracle)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04bf_blind_mcra_mvdr.wav",
+      "group": "G04-BF",
+      "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 55248,
+      "duration_s": 3.453,
+      "gain": 1.755794,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -17.4,
+        "peak_dbfs": -1.89,
+        "mean_spp": 0.376,
+        "diag_load": 0.02,
+        "steering_mode": "blind_gevd_rtf",
+        "srmr_clarity_db": 14.05
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04bf_blind_mcra_mvdr.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.453,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "RealMAN: Real-Recorded and Annotated Microphone Array Dataset; WestlakeU SpatialNet / NBSS Official Demo; RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_mcra_spp_gevd_rtf_mvdr",
+        "blind_params": {
+          "mean_spp": 0.376,
+          "diag_load": 0.02,
+          "steering_mode": "blind_gevd_rtf"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "realman",
+            "dataset": "RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+            "source_url": "https://huggingface.co/datasets/AISHELL/RealMAN/resolve/main/test/ma_noisy_speech/OfficeRoom3.rar",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "B. Yang et al., Audio Lab at Westlake University & AISHELL",
+            "local_file": "realman_moving_4ch.wav",
+            "sha256": "4c035f9aaba462b96d6a4ed81aa677f10a858a9e2392a8a8b45292efe124de5e"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲 MCRA-SPP 噪协方差 + 盲 RTF MVDR（0 Oracle）",
+      "title_en": "Blind MCRA-SPP + Blind RTF MVDR (0 Oracle)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04bf_spatialnet_demo_in.wav",
+      "group": "G04-BF",
+      "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.755794,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -17.78,
+        "peak_dbfs": -1.13,
+        "srmr_clarity_db": 14.49
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04bf_spatialnet_demo_in.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "RealMAN: Real-Recorded and Annotated Microphone Array Dataset; WestlakeU SpatialNet / NBSS Official Demo; SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation,",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_paper_demo_input",
+        "blind_params": {
+          "demo_file": "input_unproc.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "spatialnet_demo",
+            "dataset": "SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation, Denoising and Dereverberation",
+            "source_url": "https://audio.westlake.edu.cn/examples/SpatialNet/Reverb_far_1_unp.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Changsheng Quan, Xiaofei Li (Audio Lab, Westlake University) — SpatialNet Demo Page",
+            "local_file": "input_unproc.wav",
+            "sha256": "102fe3350b81b762a3c811c0254b479b78d2d033e6ad2eeed287d2c0a67d0cba"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "SpatialNet / NBSS 官方真录 Demo 原始输入",
+      "title_en": "SpatialNet / NBSS Official Demo Input"
+    },
+    "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g04bf_spatialnet_demo_out.wav",
+      "group": "G04-BF",
+      "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.755794,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -22.41,
+        "peak_dbfs": -1.13,
+        "srmr_clarity_db": 16.39
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g04bf_spatialnet_demo_out.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "RealMAN: Real-Recorded and Annotated Microphone Array Dataset; WestlakeU SpatialNet / NBSS Official Demo; SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation,",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_spatialnet_nbss_inference",
+        "blind_params": {
+          "demo_file": "output_spatialnet_small.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "spatialnet_demo",
+            "dataset": "SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation, Denoising and Dereverberation",
+            "source_url": "https://audio.westlake.edu.cn/examples/SpatialNet/Reverb_far_1_small.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Changsheng Quan, Xiaofei Li (Audio Lab, Westlake University) — SpatialNet Demo Page",
+            "local_file": "output_spatialnet_small.wav",
+            "sha256": "1ae90b49dbda74f1a18b878feffd15c41aecd86021ab5cf7ed5247dbf6d90800"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "SpatialNet / NBSS 官方神经空间滤波配对输出",
+      "title_en": "SpatialNet / NBSS Official Neural Spatial Filter Output"
+    },
+    "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g05_real_mic_doubletalk.wav",
+      "group": "G05",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -21.89,
+        "peak_dbfs": -1.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g05_real_mic_doubletalk.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; NKF-AEC / Align-ULCNet Official Demo; Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic); Microsoft AEC-Challenge ICASSP2022 Blind ",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": true,
+        "algorithm": "raw_real_aec_capture",
+        "blind_params": {
+          "lpb_file": "aec_real_dt_lpb.wav",
+          "mic_file": "aec_real_dt_mic.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_mic.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_mic.wav",
+            "sha256": "02474be225168086c8a78480071b35e9fee23e2e1e1fedf11fc9e3073333409c"
+          },
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_lpb.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_lpb.wav",
+            "sha256": "e26b2aab381e38b0606241a23acd8c26c3727d2df993b42fe66d860a14ccd0d5"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "真机麦克风双讲原录（含真实长尾与非线性）",
+      "title_en": "Real Device Microphone Double-Talk Raw"
+    },
+    "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g05_blind_pbfdaf_no_dtd.wav",
+      "group": "G05",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -26.09,
+        "peak_dbfs": -4.11,
+        "filter_ms": 160.0,
+        "partitions": 20,
+        "bulk_lag_samples": 3415,
+        "blind_dtd_throttled_ratio": 0.0,
+        "blind_erle_db": 4.88
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g05_blind_pbfdaf_no_dtd.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; NKF-AEC / Align-ULCNet Official Demo; Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic); Microsoft AEC-Challenge ICASSP2022 Blind ",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_pbfdaf_unprotected",
+        "blind_params": {
+          "filter_ms": 160.0,
+          "partitions": 20,
+          "bulk_lag_samples": 3415,
+          "blind_dtd_enabled": false,
+          "blind_res_enabled": false,
+          "blind_dtd_throttled_ratio": 0.0,
+          "blind_erle_db": 4.88
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_mic.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_mic.wav",
+            "sha256": "02474be225168086c8a78480071b35e9fee23e2e1e1fedf11fc9e3073333409c"
+          },
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_lpb.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_lpb.wav",
+            "sha256": "e26b2aab381e38b0606241a23acd8c26c3727d2df993b42fe66d860a14ccd0d5"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "160 ms PBFDAF（关闭盲双讲保护——同参真发散）",
+      "title_en": "160 ms PBFDAF (No Blind DTD — Same-Param Divergence)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g05_blind_pbfdaf_vss_res.wav",
+      "group": "G05",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -34.4,
+        "peak_dbfs": -12.34,
+        "filter_ms": 160.0,
+        "partitions": 20,
+        "bulk_lag_samples": 3415,
+        "blind_dtd_throttled_ratio": 0.092,
+        "blind_erle_db": 14.44
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g05_blind_pbfdaf_vss_res.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; NKF-AEC / Align-ULCNet Official Demo; Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic); Microsoft AEC-Challenge ICASSP2022 Blind ",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_pbfdaf_vss_dtd_res",
+        "blind_params": {
+          "filter_ms": 160.0,
+          "partitions": 20,
+          "bulk_lag_samples": 3415,
+          "blind_dtd_enabled": true,
+          "blind_res_enabled": true,
+          "blind_dtd_throttled_ratio": 0.092,
+          "blind_erle_db": 14.44
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_mic.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_mic.wav",
+            "sha256": "02474be225168086c8a78480071b35e9fee23e2e1e1fedf11fc9e3073333409c"
+          },
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_lpb.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_lpb.wav",
+            "sha256": "e26b2aab381e38b0606241a23acd8c26c3727d2df993b42fe66d860a14ccd0d5"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "160 ms 盲变步长/盲双讲检测 PBFDAF + 盲 RES（0 Oracle）",
+      "title_en": "160 ms Blind VSS/DTD PBFDAF + Blind RES (0 Oracle)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g05_neural_aec_demo_in.wav",
+      "group": "G05",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 80000,
+      "duration_s": 5.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -23.77,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 19.85
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g05_neural_aec_demo_in.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; NKF-AEC / Align-ULCNet Official Demo; Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering (NKF, 5.3K params)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": true,
+        "algorithm": "official_aec_demo_input",
+        "blind_params": {
+          "demo_file": "input_mic.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "nkf_demo",
+            "dataset": "Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering (NKF, 5.3K params)",
+            "source_url": "https://fjiang9.github.io/NKF-AEC/demo/test_wavs/blind_test_set_clean_doubletalk/QG4-PpzI-EmU-Qzb-7pSow_doubletalk_with_movement_mic.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Fei Jiang et al. — NKF-AEC Official Demo Page (ICASSP 2023)",
+            "local_file": "input_mic.wav",
+            "sha256": "8ffb99d5a4e449a0ff2cabc9c7a9a601d26b0c7da76df8a8eed4858e002e76af"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "NKF-AEC / Align-ULCNet 官方 Demo 真实输入",
+      "title_en": "NKF-AEC / Align-ULCNet Official Demo Input"
+    },
+    "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g05_neural_aec_demo_out.wav",
+      "group": "G05",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 80000,
+      "duration_s": 5.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -24.33,
+        "peak_dbfs": -2.44,
+        "srmr_clarity_db": 19.89
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g05_neural_aec_demo_out.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; NKF-AEC / Align-ULCNet Official Demo; Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering (NKF, 5.3K params)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_nkf_align_ulcnet_inference",
+        "blind_params": {
+          "demo_file": "output_nkf.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "nkf_demo",
+            "dataset": "Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering (NKF, 5.3K params)",
+            "source_url": "https://fjiang9.github.io/NKF-AEC/demo/NKF/blind_test_set_clean_doubletalk/QG4-PpzI-EmU-Qzb-7pSow_doubletalk_with_movement.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Fei Jiang et al. — NKF-AEC Official Demo Page (ICASSP 2023)",
+            "local_file": "output_nkf.wav",
+            "sha256": "bb97d8d18ef7040707f1034d1ce26888221ee431be67f819db00bc1ea37fc793"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "NKF-AEC / Align-ULCNet 官方神经 AEC 配对输出",
+      "title_en": "NKF-AEC / Align-ULCNet Official Neural AEC Output"
+    },
+    "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g06_reverb_mic0.wav",
+      "group": "G06",
+      "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -16.38,
+        "peak_dbfs": -1.0,
+        "si_sdr_early50_db": 4.43,
+        "si_sdr_dry_db": -12.33,
+        "srmr_clarity_db": 18.54
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g06_reverb_mic0.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES / BUT ReverbDB / ACE; SGMSE+ / StoRM / Stream.FM Official Demo (UHH SP); LibriSpeech test-clean English Dry Speech (Female 3575-170457",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "B_physical_measured_ir_render",
+        "allow_real_clipping": false,
+        "algorithm": "measured_rir_direct_aligned_convolve",
+        "blind_params": {
+          "channels": 4,
+          "direct_peak_idx": 2187
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "librispeech",
+            "dataset": "LibriSpeech test-clean English Dry Speech (Female 3575-170457-0051)",
+            "source_url": "https://www.openslr.org/12 (test-clean/3575/170457/3575-170457-0051.flac)",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "V. Panayotov, G. Chen, D. Povey, S. Khudanpur",
+            "local_file": "en_female_1_3575-170457-0051.flac",
+            "sha256": "d3c356176722ca068d7bf932fc054316fae97499cc7656cadd84cabdd4e767b5"
+          },
+          {
+            "registry_key": "slr28_reverb",
+            "dataset": "OpenSLR SLR28 REVERB 2014 Real 8-ch Large Room RIR",
+            "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "T. Ko et al. (SLR28) / I. Szöke et al. (BUT ReverbDB) / J. Eaton et al. (ACE)",
+            "local_file": "rir_large_8ch_RVB2014_largeroom1_far_angla.wav",
+            "sha256": "1986582572bcb25790fae11ff0c96c6eebb13741b49d247b2c6cc6aede7b38ca"
+          }
+        ]
+      },
+      "source_tier": "B_physical_measured_ir_render",
+      "title_zh": "真实实测 RIR 混响参考麦（主峰精确对齐）",
+      "title_en": "Measured Room RIR Reverberant Mic 0 (Direct-Peak Aligned)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g06_blind_wpe_d3.wav",
+      "group": "G06",
+      "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -23.53,
+        "peak_dbfs": -3.99,
+        "si_sdr_early50_db": -1.86,
+        "si_sdr_dry_db": -4.67,
+        "srmr_clarity_db": 18.87
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g06_blind_wpe_d3.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES / BUT ReverbDB / ACE; SGMSE+ / StoRM / Stream.FM Official Demo (UHH SP); LibriSpeech test-clean English Dry Speech (Female 3575-170457",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "B_physical_measured_ir_render",
+        "allow_real_clipping": false,
+        "algorithm": "nara_wpe.wpe",
+        "blind_params": {
+          "taps": 10,
+          "delay": 3,
+          "iterations": 3
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "librispeech",
+            "dataset": "LibriSpeech test-clean English Dry Speech (Female 3575-170457-0051)",
+            "source_url": "https://www.openslr.org/12 (test-clean/3575/170457/3575-170457-0051.flac)",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "V. Panayotov, G. Chen, D. Povey, S. Khudanpur",
+            "local_file": "en_female_1_3575-170457-0051.flac",
+            "sha256": "d3c356176722ca068d7bf932fc054316fae97499cc7656cadd84cabdd4e767b5"
+          },
+          {
+            "registry_key": "slr28_reverb",
+            "dataset": "OpenSLR SLR28 REVERB 2014 Real 8-ch Large Room RIR",
+            "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "T. Ko et al. (SLR28) / I. Szöke et al. (BUT ReverbDB) / J. Eaton et al. (ACE)",
+            "local_file": "rir_large_8ch_RVB2014_largeroom1_far_angla.wav",
+            "sha256": "1986582572bcb25790fae11ff0c96c6eebb13741b49d247b2c6cc6aede7b38ca"
+          }
+        ]
+      },
+      "source_tier": "B_physical_measured_ir_render",
+      "title_zh": "盲 nara_wpe.wpe 去混响（Δ=3, K=10，保早去晚）",
+      "title_en": "Blind nara_wpe.wpe Dereverberation (Delta=3, K=10)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g06_blind_wpe_d1_overdamage.wav",
+      "group": "G06",
+      "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -32.51,
+        "peak_dbfs": -12.46,
+        "si_sdr_early50_db": -4.12,
+        "si_sdr_dry_db": -4.52,
+        "srmr_clarity_db": 17.48
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g06_blind_wpe_d1_overdamage.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES / BUT ReverbDB / ACE; SGMSE+ / StoRM / Stream.FM Official Demo (UHH SP); LibriSpeech test-clean English Dry Speech (Female 3575-170457",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "B_physical_measured_ir_render",
+        "allow_real_clipping": false,
+        "algorithm": "nara_wpe.wpe",
+        "blind_params": {
+          "taps": 10,
+          "delay": 1,
+          "iterations": 3
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "librispeech",
+            "dataset": "LibriSpeech test-clean English Dry Speech (Female 3575-170457-0051)",
+            "source_url": "https://www.openslr.org/12 (test-clean/3575/170457/3575-170457-0051.flac)",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "V. Panayotov, G. Chen, D. Povey, S. Khudanpur",
+            "local_file": "en_female_1_3575-170457-0051.flac",
+            "sha256": "d3c356176722ca068d7bf932fc054316fae97499cc7656cadd84cabdd4e767b5"
+          },
+          {
+            "registry_key": "slr28_reverb",
+            "dataset": "OpenSLR SLR28 REVERB 2014 Real 8-ch Large Room RIR",
+            "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+            "license": "Apache-2.0",
+            "license_tier": "T1",
+            "attribution": "T. Ko et al. (SLR28) / I. Szöke et al. (BUT ReverbDB) / J. Eaton et al. (ACE)",
+            "local_file": "rir_large_8ch_RVB2014_largeroom1_far_angla.wav",
+            "sha256": "1986582572bcb25790fae11ff0c96c6eebb13741b49d247b2c6cc6aede7b38ca"
+          }
+        ]
+      },
+      "source_tier": "B_physical_measured_ir_render",
+      "title_zh": "过短保护间隔 Δ=1 盲 WPE 反例（伤及元音谐波）",
+      "title_en": "Too-Short Guard Delay Delta=1 Blind WPE (Vowel Damage)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g06_gen_demo_in.wav",
+      "group": "G06",
+      "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -19.48,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 18.48
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g06_gen_demo_in.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES / BUT ReverbDB / ACE; SGMSE+ / StoRM / Stream.FM Official Demo (UHH SP); StoRM: A Diffusion-Based Stochastic Regeneration Model for Sp",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_dereverb_demo_input",
+        "blind_params": {
+          "demo_file": "input_reverb.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "sgmse_storm_demo",
+            "dataset": "StoRM: A Diffusion-Based Stochastic Regeneration Model for Speech Enhancement and Dereverberation (with SGMSE+ comparison)",
+            "source_url": "https://www.inf.uni-hamburg.de/en/inst/ab/sp/publications/storm/derevdezipped/noisy/440c020a203090.mp3",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Jean-Marie Lemercier, Julius Richter, Simon Welker, Timo Gerkmann (SP-UHH) — StoRM Official Demo Page",
+            "local_file": "input_reverb.wav",
+            "sha256": "9cd4d7bca0a77a16428b3c8ad384a603ab8f5ade6ef2a0eea23054ad89817501"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "SGMSE+ / StoRM / Stream.FM 官方 Demo 混响输入",
+      "title_en": "SGMSE+ / StoRM / Stream.FM Official Demo Reverberant Input"
+    },
+    "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g06_gen_demo_out.wav",
+      "group": "G06",
+      "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -20.52,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 19.27
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g06_gen_demo_out.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriSpeech ASR Corpus (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES / BUT ReverbDB / ACE; SGMSE+ / StoRM / Stream.FM Official Demo (UHH SP); StoRM: A Diffusion-Based Stochastic Regeneration Model for Sp",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_sgmse_storm_streamfm_inference",
+        "blind_params": {
+          "demo_file": "output_storm.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "sgmse_storm_demo",
+            "dataset": "StoRM: A Diffusion-Based Stochastic Regeneration Model for Speech Enhancement and Dereverberation (with SGMSE+ comparison)",
+            "source_url": "https://www.inf.uni-hamburg.de/en/inst/ab/sp/publications/storm/derevdezipped/storm/440c020a203090.mp3",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Jean-Marie Lemercier, Julius Richter, Simon Welker, Timo Gerkmann (SP-UHH) — StoRM Official Demo Page",
+            "local_file": "output_storm.wav",
+            "sha256": "7b1ff283d9fb67bf3077536ffeffeb6b8ab01941fca0b323fd76a1aa59188b01"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "SGMSE+ / StoRM / Stream.FM 官方生成式去混响配对输出",
+      "title_en": "SGMSE+ / StoRM / Stream.FM Official Generative Output"
+    },
+    "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g07_real_overlap_mix.wav",
+      "group": "G07",
+      "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.88,
+        "peak_dbfs": -1.0,
+        "channels_used": [
+          0,
+          3
+        ]
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g07_real_overlap_mix.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); ArrayDPS / Uni-ArrayDPS Official Demo; LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_overlap_capture",
+        "blind_params": {
+          "channels_used": [
+            0,
+            3
+          ]
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t2_dicit_4ch.wav",
+            "sha256": "4527b1be714d0880ad698e51625c40b727a40cb0f7b3bb38ab36228c93e501d6"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "真实双人重叠混合原录（参考麦）",
+      "title_en": "Real Dual-Speaker Overlapping Mixture (Ref Mic)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g07_blind_auxiva_s1.wav",
+      "group": "G07",
+      "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -23.83,
+        "peak_dbfs": -3.95,
+        "output_abs_corr": 0.0767,
+        "srmr_clarity_db": 12.58
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g07_blind_auxiva_s1.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); ArrayDPS / Uni-ArrayDPS Official Demo; LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_auxiva_ip_mdp",
+        "blind_params": {
+          "n_sources": 2,
+          "n_iter": 25,
+          "n_fft": 1024,
+          "hop": 256
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t2_dicit_4ch.wav",
+            "sha256": "4527b1be714d0880ad698e51625c40b727a40cb0f7b3bb38ab36228c93e501d6"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "纯盲 AuxIVA-IP 分离流 1（0 Oracle 掩码）",
+      "title_en": "Purely Blind AuxIVA-IP Separated Stream 1"
+    },
+    "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g07_blind_auxiva_s2.wav",
+      "group": "G07",
+      "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -21.01,
+        "peak_dbfs": -1.95,
+        "output_abs_corr": 0.0767,
+        "srmr_clarity_db": 14.02
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g07_blind_auxiva_s2.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); ArrayDPS / Uni-ArrayDPS Official Demo; LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_auxiva_ip_mdp",
+        "blind_params": {
+          "n_sources": 2,
+          "n_iter": 25,
+          "n_fft": 1024,
+          "hop": 256
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t2_dicit_4ch.wav",
+            "sha256": "4527b1be714d0880ad698e51625c40b727a40cb0f7b3bb38ab36228c93e501d6"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "纯盲 AuxIVA-IP 分离流 2（0 Oracle 掩码）",
+      "title_en": "Purely Blind AuxIVA-IP Separated Stream 2"
+    },
+    "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g07_arraydps_demo_in.wav",
+      "group": "G07",
+      "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.56,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 15.96
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g07_arraydps_demo_in.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); ArrayDPS / Uni-ArrayDPS Official Demo; ArrayDPS: Unsupervised Blind Speech Separation with a Diffusion Prior on Microphone Arrays",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_arraydps_demo_input",
+        "blind_params": {
+          "demo_file": "input_mixture.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "arraydps_demo",
+            "dataset": "ArrayDPS: Unsupervised Blind Speech Separation with a Diffusion Prior on Microphone Arrays",
+            "source_url": "https://arraydps.github.io/ArrayDPSDemo/demo_results/mixture/smswsj/1015_446c0415_442c040c.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "ArrayDPS Authors — Official Demo Page (arraydps.github.io/ArrayDPSDemo)",
+            "local_file": "input_mixture.wav",
+            "sha256": "c925ac5931981a1b9c0cd6372fedf173493c05bc1de58e5120966f08513b2e90"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "ArrayDPS / Uni-ArrayDPS 官方 Demo 重叠输入",
+      "title_en": "ArrayDPS / Uni-ArrayDPS Official Demo Mixture"
+    },
+    "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g07_arraydps_demo_out.wav",
+      "group": "G07",
+      "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -22.07,
+        "peak_dbfs": -3.91,
+        "srmr_clarity_db": 16.2
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g07_arraydps_demo_out.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); ArrayDPS / Uni-ArrayDPS Official Demo; ArrayDPS: Unsupervised Blind Speech Separation with a Diffusion Prior on Microphone Arrays",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_arraydps_inference",
+        "blind_params": {
+          "demo_file": "output_arraydps_s2.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "arraydps_demo",
+            "dataset": "ArrayDPS: Unsupervised Blind Speech Separation with a Diffusion Prior on Microphone Arrays",
+            "source_url": "https://arraydps.github.io/ArrayDPSDemo/demo_results/arraydps/3ch_smswsj/1015_446c0415_442c040c/trial_0/s2.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "ArrayDPS Authors — Official Demo Page (arraydps.github.io/ArrayDPSDemo)",
+            "local_file": "output_arraydps_s2.wav",
+            "sha256": "1aafdb7426720741d5737a720f1077c000065c83f5ac1017a7e7977d15f2ae96"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "ArrayDPS / Uni-ArrayDPS 官方扩散后验分离输出",
+      "title_en": "ArrayDPS / Uni-ArrayDPS Official Separated Output"
+    },
+    "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g08_t3_walk_fixed0.wav",
+      "group": "G08",
+      "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 88000,
+      "duration_s": 5.5,
+      "gain": 17.11112,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -32.24,
+        "peak_dbfs": -13.01,
+        "srmr_clarity_db": 16.45
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g08_t3_walk_fixed0.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 3 (Single Moving Walking Talker, 12-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "fixed_broadside_dsb",
+        "blind_params": {
+          "fixed_az_deg": 0.0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 3 (Single Moving Walking Talker, 12-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t3_moving_4ch.wav",
+            "sha256": "498b78bac779cd2f0c6d75892ce26dd96bd7b8c848e389513bcb7d06f8f1f114"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "LOCATA Task 3 真人走动（固定 0° 波束，走偏变闷）",
+      "title_en": "LOCATA Task 3 Walking Speaker (Fixed 0° Beam)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g08_t3_walk_frame_srp.wav",
+      "group": "G08",
+      "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 88000,
+      "duration_s": 5.5,
+      "gain": 17.11112,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -32.16,
+        "peak_dbfs": -13.15,
+        "raw_step_jitter_deg": 5.2
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g08_t3_walk_frame_srp.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 3 (Single Moving Walking Talker, 12-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_framewise_srp_dsb",
+        "blind_params": {
+          "n_track_frames": 67,
+          "raw_srp_az_start_end_deg": [
+            -20.0,
+            12.0
+          ],
+          "kf_az_start_end_deg": [
+            -20.0,
+            -4.0
+          ],
+          "raw_step_jitter_deg": 5.2,
+          "kf_step_jitter_deg": 2.0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 3 (Single Moving Walking Talker, 12-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t3_moving_4ch.wav",
+            "sha256": "498b78bac779cd2f0c6d75892ce26dd96bd7b8c848e389513bcb7d06f8f1f114"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "Task 3 无追踪逐帧 SRP-PHAT 指向（停顿/反射抖动跳峰）",
+      "title_en": "Task 3 Framewise SRP-PHAT Without Tracker (Jitter)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g08_t3_walk_kalman_3state.wav",
+      "group": "G08",
+      "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 88000,
+      "duration_s": 5.5,
+      "gain": 17.11112,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -32.16,
+        "peak_dbfs": -13.09,
+        "n_track_frames": 67,
+        "raw_srp_az_start_end_deg": [
+          -20.0,
+          12.0
+        ],
+        "kf_az_start_end_deg": [
+          -20.0,
+          -4.0
+        ],
+        "raw_step_jitter_deg": 5.2,
+        "kf_step_jitter_deg": 2.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g08_t3_walk_kalman_3state.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 3 (Single Moving Walking Talker, 12-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_srp_kalman_3state_dsb",
+        "blind_params": {
+          "n_track_frames": 67,
+          "raw_srp_az_start_end_deg": [
+            -20.0,
+            12.0
+          ],
+          "kf_az_start_end_deg": [
+            -20.0,
+            -4.0
+          ],
+          "raw_step_jitter_deg": 5.2,
+          "kf_step_jitter_deg": 2.0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 3 (Single Moving Walking Talker, 12-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t3_moving_4ch.wav",
+            "sha256": "498b78bac779cd2f0c6d75892ce26dd96bd7b8c848e389513bcb7d06f8f1f114"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "Task 3 盲 SRP-PHAT + 恒速卡尔曼三态追踪波束（平滑锁人）",
+      "title_en": "Task 3 Blind SRP-PHAT + 3-State Kalman Tracked Beam"
+    },
+    "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g08_t4_crossing_track.wav",
+      "group": "G08",
+      "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 88000,
+      "duration_s": 5.5,
+      "gain": 17.11112,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -21.03,
+        "peak_dbfs": -2.78,
+        "n_track_frames": 67,
+        "raw_srp_az_start_end_deg": [
+          2.0,
+          10.0
+        ],
+        "kf_az_start_end_deg": [
+          2.5,
+          10.0
+        ],
+        "raw_step_jitter_deg": 4.22,
+        "kf_step_jitter_deg": 1.79
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g08_t4_crossing_track.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 4 (Dual Moving Crossing Talkers, 4-mic Dummy Head)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_srp_kalman_3state_dsb",
+        "blind_params": {
+          "n_track_frames": 67,
+          "raw_srp_az_start_end_deg": [
+            2.0,
+            10.0
+          ],
+          "kf_az_start_end_deg": [
+            2.5,
+            10.0
+          ],
+          "raw_step_jitter_deg": 4.22,
+          "kf_step_jitter_deg": 1.79
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 4 (Dual Moving Crossing Talkers, 4-mic Dummy Head)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t4_crossing_4ch.wav",
+            "sha256": "f553e956a3ba93ccb056e7285b45bb720d801f01ac78a7d152a864af400de5ad"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "LOCATA Task 4 双人真实走动交叉（卡尔曼定向追踪听诊）",
+      "title_en": "LOCATA Task 4 Real Dual Crossing Speakers (Kalman Track)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g08_t5_robot_array_motion.wav",
+      "group": "G08",
+      "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 88000,
+      "duration_s": 5.5,
+      "gain": 17.11112,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -24.05,
+        "peak_dbfs": -1.0,
+        "n_track_frames": 67,
+        "raw_srp_az_start_end_deg": [
+          -10.0,
+          -26.0
+        ],
+        "kf_az_start_end_deg": [
+          -8.9,
+          -25.8
+        ],
+        "raw_step_jitter_deg": 6.09,
+        "kf_step_jitter_deg": 1.77
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g08_t5_robot_array_motion.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 5 (Moving Robot Head Array Self-Rotation, 12-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_srp_kalman_3state_dsb",
+        "blind_params": {
+          "n_track_frames": 67,
+          "raw_srp_az_start_end_deg": [
+            -10.0,
+            -26.0
+          ],
+          "kf_az_start_end_deg": [
+            -8.9,
+            -25.8
+          ],
+          "raw_step_jitter_deg": 6.09,
+          "kf_step_jitter_deg": 1.77
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 5 (Moving Robot Head Array Self-Rotation, 12-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t5_robot_4ch.wav",
+            "sha256": "fdd8a6aa4b1237ae2a4a1137d948af2a10347004fc6f5504212ee55051c3f892"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "LOCATA Task 5 移动机器人头阵列自转真录（动态追踪对照）",
+      "title_en": "LOCATA Task 5 Moving Robot Array Self-Rotation Capture"
+    },
+    "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g09_urgent25_degraded_in.wav",
+      "group": "G09",
+      "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 63644,
+      "duration_s": 3.9777,
+      "gain": 1.518618,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -15.0,
+        "peak_dbfs": -2.39,
+        "srmr_clarity_db": 13.91
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g09_urgent25_degraded_in.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.9777,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "URGENT 2025 Challenge Official Demo; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; DEMAND: Diverse Environments Multichannel Acoustic Noise Database; INTERSPEECH 2025 URGENT Speech En",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": true,
+        "algorithm": "official_urgent25_demo_input",
+        "blind_params": {
+          "demo_file": "input_noisy.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "urgent25_demo",
+            "dataset": "INTERSPEECH 2025 URGENT Speech Enhancement Challenge Demo",
+            "source_url": "https://kohei0209.github.io/urgent25-demo/examples/fileid_8/audios_wav/T22%20(noisy).wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "URGENT 2025 Challenge Organizers (kohei0209.github.io/urgent25-demo)",
+            "local_file": "input_noisy.wav",
+            "sha256": "59aa50c1d9510ad12799fb1757d5fba691dd789a7a2c1341f4bc94e7c9045665"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "URGENT 2025 官方真实多退化输入",
+      "title_en": "URGENT 2025 Official Real Degraded Input"
+    },
+    "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g09_urgent25_enhanced_out.wav",
+      "group": "G09",
+      "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 63644,
+      "duration_s": 3.9777,
+      "gain": 1.518618,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.12,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 18.88
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g09_urgent25_enhanced_out.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.9777,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "URGENT 2025 Challenge Official Demo; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; DEMAND: Diverse Environments Multichannel Acoustic Noise Database; INTERSPEECH 2025 URGENT Speech En",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_urgent25_inference",
+        "blind_params": {
+          "demo_file": "output_t2_hybrid.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "urgent25_demo",
+            "dataset": "INTERSPEECH 2025 URGENT Speech Enhancement Challenge Demo",
+            "source_url": "https://kohei0209.github.io/urgent25-demo/examples/fileid_8/audios_wav/T2%20(hybrid).wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "URGENT 2025 Challenge Organizers (kohei0209.github.io/urgent25-demo)",
+            "local_file": "output_t2_hybrid.wav",
+            "sha256": "8f269ec2de9ea514d089b4ff0aeb9ac007642e6c898ba43a3f87980bbe8966a0"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "URGENT 2025 官方通用增强配对输出",
+      "title_en": "URGENT 2025 Official Enhanced Output"
+    },
+    "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g09_bad_mic_stale_mvdr.wav",
+      "group": "G09",
+      "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 55248,
+      "duration_s": 3.453,
+      "gain": 1.518618,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -18.4,
+        "peak_dbfs": -2.39,
+        "dead_ch": 0,
+        "srmr_clarity_db": 10.89
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g09_bad_mic_stale_mvdr.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.453,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "URGENT 2025 Challenge Official Demo; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; DEMAND: Diverse Environments Multichannel Acoustic Noise Database; RealMAN Test Moving Multichannel ",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "stale_mvdr_under_dead_mic",
+        "blind_params": {
+          "dead_channel_index": 0,
+          "detected_healthy_indices": [
+            1,
+            2,
+            3
+          ],
+          "channel_mean_msc": [
+            0.0,
+            0.1752,
+            0.2076,
+            0.1791
+          ]
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "realman",
+            "dataset": "RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+            "source_url": "https://huggingface.co/datasets/AISHELL/RealMAN/resolve/main/test/ma_noisy_speech/OfficeRoom3.rar",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "B. Yang et al., Audio Lab at Westlake University & AISHELL",
+            "local_file": "realman_moving_4ch.wav",
+            "sha256": "4c035f9aaba462b96d6a4ed81aa677f10a858a9e2392a8a8b45292efe124de5e"
+          },
+          {
+            "registry_key": "demand",
+            "dataset": "DEMAND 16k OMEETING (Real Meeting Room Background, ch01..ch04)",
+            "source_url": "https://zenodo.org/api/records/1227121/files/OMEETING_16k.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Thiemann, N. Ito, E. Vincent (CC-BY-4.0 on Zenodo 1227121; in-repo NRIVER excerpt CC-BY-SA-3.0)",
+            "local_file": "demand_omeeting_4ch.wav",
+            "sha256": "962f48c716c22c87017336045c00e48ddf631d4be28eb92a47a94cb086c81e1a"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "4 麦 Ch0 断路置零后沿用旧 MVDR 权重（目标声严重受损）",
+      "title_en": "Dead Ch0 Mic Under Stale MVDR Weights (Degraded Target)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g09_bad_mic_msc_healed.wav",
+      "group": "G09",
+      "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 55248,
+      "duration_s": 3.453,
+      "gain": 1.518618,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -19.34,
+        "peak_dbfs": -3.13,
+        "dead_channel_index": 0,
+        "detected_healthy_indices": [
+          1,
+          2,
+          3
+        ],
+        "channel_mean_msc": [
+          0.0,
+          0.1752,
+          0.2076,
+          0.1791
+        ],
+        "srmr_clarity_db": 11.2
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g09_bad_mic_msc_healed.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.453,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "URGENT 2025 Challenge Official Demo; RealMAN: Real-Recorded and Annotated Microphone Array Dataset; DEMAND: Diverse Environments Multichannel Acoustic Noise Database; RealMAN Test Moving Multichannel ",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_msc_subarray_mvdr_heal",
+        "blind_params": {
+          "dead_channel_index": 0,
+          "detected_healthy_indices": [
+            1,
+            2,
+            3
+          ],
+          "channel_mean_msc": [
+            0.0,
+            0.1752,
+            0.2076,
+            0.1791
+          ]
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "realman",
+            "dataset": "RealMAN Test Moving Multichannel Mandarin (OfficeRoom3 CH0..CH3)",
+            "source_url": "https://huggingface.co/datasets/AISHELL/RealMAN/resolve/main/test/ma_noisy_speech/OfficeRoom3.rar",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "B. Yang et al., Audio Lab at Westlake University & AISHELL",
+            "local_file": "realman_moving_4ch.wav",
+            "sha256": "4c035f9aaba462b96d6a4ed81aa677f10a858a9e2392a8a8b45292efe124de5e"
+          },
+          {
+            "registry_key": "demand",
+            "dataset": "DEMAND 16k OMEETING (Real Meeting Room Background, ch01..ch04)",
+            "source_url": "https://zenodo.org/api/records/1227121/files/OMEETING_16k.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Thiemann, N. Ito, E. Vincent (CC-BY-4.0 on Zenodo 1227121; in-repo NRIVER excerpt CC-BY-SA-3.0)",
+            "local_file": "demand_omeeting_4ch.wav",
+            "sha256": "962f48c716c22c87017336045c00e48ddf631d4be28eb92a47a94cb086c81e1a"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲 MSC 相关性剔除坏麦 → 健康 3 麦子阵重算自愈",
+      "title_en": "Blind MSC Bad-Mic Rejection -> Healthy 3-Mic Self-Healing"
+    },
+    "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g10_libriwasn_node0_raw.wav",
+      "group": "G10",
+      "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.166057,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -20.14,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 16.23
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g10_libriwasn_node0_raw.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriWASN Asynchronous Real Multi-Device Corpus; LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel7_ntlab_asn_ID_0.wav]",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_asynchronous_device_capture",
+        "blind_params": {
+          "device_file": "libriwasn_phone1.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "libriwasn",
+            "dataset": "LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel7_ntlab_asn_ID_0.wav]",
+            "source_url": "https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)",
+            "local_file": "libriwasn_phone1.wav",
+            "sha256": "e256aa1c8e59c2e1239f25a7b0be0a0ac9805cbf7725026d940a85656ed28cfa"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "节点 1 手机原始远场录音（LibriWASN）",
+      "title_en": "Node 1 Raw Smartphone Capture (LibriWASN)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g10_unsync_danse_collapse.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g10_unsync_danse_collapse.wav",
+      "group": "G10",
+      "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.166057,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -20.79,
+        "peak_dbfs": -1.78,
+        "nodes": 3,
+        "broadcast_channels_per_node_Q": 1,
+        "danse_rounds": 4,
+        "blind_mean_spp": 0.321,
+        "hf_2_6khz_vs_node0_db": -0.68
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g10_unsync_danse_collapse.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriWASN Asynchronous Real Multi-Device Corpus; LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel7_ntlab_asn_ID_0.wav]; LibriWASN_200_0L ses",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_gevd_danse_unsynchronized",
+        "blind_params": {
+          "nodes": 3,
+          "broadcast_channels_per_node_Q": 1,
+          "danse_rounds": 4,
+          "blind_mean_spp": 0.321
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "libriwasn",
+            "dataset": "LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel7_ntlab_asn_ID_0.wav]",
+            "source_url": "https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)",
+            "local_file": "libriwasn_phone1.wav",
+            "sha256": "e256aa1c8e59c2e1239f25a7b0be0a0ac9805cbf7725026d940a85656ed28cfa"
+          },
+          {
+            "registry_key": "libriwasn",
+            "dataset": "LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Xiaomi_ntlab_asn_ID_0.wav]",
+            "source_url": "https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)",
+            "local_file": "libriwasn_phone2.wav",
+            "sha256": "47d3dc12dc8ec7f41045e8f51187e88eecfb74de2141ac6f541d221742bf6693"
+          },
+          {
+            "registry_key": "libriwasn",
+            "dataset": "LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel6a_ntlab_asn_ID_0.wav]",
+            "source_url": "https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)",
+            "local_file": "libriwasn_phone3.wav",
+            "sha256": "cda615dc57dd677867f14f687714aa3a9c13883bbdb6739676a76002ce5429e7"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "未补偿 SRO 跨设备盲 DANSE 融合（晶振漂移梳状退化）",
+      "title_en": "Uncompensated SRO Cross-Device Blind DANSE (Drift Degradation)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g10_dwacd_sync_blind_danse.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g10_dwacd_sync_blind_danse.wav",
+      "group": "G10",
+      "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.166057,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -22.68,
+        "peak_dbfs": -5.04,
+        "nodes": 3,
+        "broadcast_channels_per_node_Q": 1,
+        "danse_rounds": 4,
+        "blind_mean_spp": 0.321,
+        "hf_2_6khz_vs_node0_db": -1.58,
+        "srmr_clarity_db": 16.42
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g10_dwacd_sync_blind_danse.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "LibriWASN Asynchronous Real Multi-Device Corpus; LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel7_ntlab_asn_ID_0.wav]; LibriWASN_200_0L ses",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_dwacd_sro_plus_blind_gevd_danse",
+        "blind_params": {
+          "sro_estimates": [
+            {
+              "device_idx": 1,
+              "blind_sro_ppm": -285.67,
+              "init_offset_samples": 50.4
+            },
+            {
+              "device_idx": 2,
+              "blind_sro_ppm": 124.94,
+              "init_offset_samples": -47.27
+            }
+          ],
+          "nodes": 3,
+          "broadcast_channels_per_node_Q": 1,
+          "danse_rounds": 4,
+          "blind_mean_spp": 0.321
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "libriwasn",
+            "dataset": "LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel7_ntlab_asn_ID_0.wav]",
+            "source_url": "https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)",
+            "local_file": "libriwasn_phone1.wav",
+            "sha256": "e256aa1c8e59c2e1239f25a7b0be0a0ac9805cbf7725026d940a85656ed28cfa"
+          },
+          {
+            "registry_key": "libriwasn",
+            "dataset": "LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Xiaomi_ntlab_asn_ID_0.wav]",
+            "source_url": "https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)",
+            "local_file": "libriwasn_phone2.wav",
+            "sha256": "47d3dc12dc8ec7f41045e8f51187e88eecfb74de2141ac6f541d221742bf6693"
+          },
+          {
+            "registry_key": "libriwasn",
+            "dataset": "LibriWASN_200_0L session8 (3 Real Asynchronous Smartphones: Pixel7/Xiaomi/Pixel6a, Raw SRO Preserved) [Pixel6a_ntlab_asn_ID_0.wav]",
+            "source_url": "https://zenodo.org/api/records/7960972/files/LibriWASN_200_0L.zip/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Schmalenstroeer, T. Gburrek, R. Haeb-Umbach (Paderborn University)",
+            "local_file": "libriwasn_phone3.wav",
+            "sha256": "cda615dc57dd677867f14f687714aa3a9c13883bbdb6739676a76002ce5429e7"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲 DWACD SRO 同步 + 盲软 VAD GEVD-DANSE（0 Oracle Rs/Rn）",
+      "title_en": "Blind DWACD SRO Sync + Blind Soft-VAD GEVD-DANSE (0 Oracle)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g11_vibravox_air_raw.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g11_vibravox_air_raw.wav",
+      "group": "G11",
+      "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -19.3,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 14.01
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g11_vibravox_air_raw.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Vibravox Multi-Sensor Speech Corpus (Air + Bone / In-Ear); EBEN Official Bone-Conduction Bandwidth Extension Demo; Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-E",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_vibravox_air_capture",
+        "blind_params": {
+          "file": "vibravox_air.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "vibravox",
+            "dataset": "Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.headset_microphone.bytes]",
+            "source_url": "https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)",
+            "local_file": "vibravox_air.wav",
+            "sha256": "bc66419cbe72589a017acd75b970b76df6ddbdbc55cecf8534bfb73c9b05197d"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "Vibravox 真实同步气导参考麦（CC BY 4.0）",
+      "title_en": "Vibravox Real Synchronized Air Mic (CC BY 4.0)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g11_vibravox_bone_raw.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g11_vibravox_bone_raw.wav",
+      "group": "G11",
+      "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -17.44,
+        "peak_dbfs": -3.54,
+        "hf_2_6khz_vs_air_db": -2.97
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g11_vibravox_bone_raw.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Vibravox Multi-Sensor Speech Corpus (Air + Bone / In-Ear); EBEN Official Bone-Conduction Bandwidth Extension Demo; Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-E",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_vibravox_bone_capture",
+        "blind_params": {
+          "file": "vibravox_bone.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "vibravox",
+            "dataset": "Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.forehead_accelerometer.bytes]",
+            "source_url": "https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)",
+            "local_file": "vibravox_bone.wav",
+            "sha256": "3cb2e8ccb893e976631466289f2b566edefa2562f1001fbe26cef075283e8573"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "Vibravox 同步真实物理骨导/耳内麦（零假低通！）",
+      "title_en": "Vibravox Genuine Synchronized Bone/In-Ear Sensor (Zero Fake LPF)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g11_blind_crossmodal_fusion.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g11_blind_crossmodal_fusion.wav",
+      "group": "G11",
+      "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -23.16,
+        "peak_dbfs": -5.37,
+        "bone_active_frame_ratio": 0.495,
+        "crossover_hz": 1400.0,
+        "srmr_clarity_db": 12.95
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g11_blind_crossmodal_fusion.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Vibravox Multi-Sensor Speech Corpus (Air + Bone / In-Ear); EBEN Official Bone-Conduction Bandwidth Extension Demo; Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-E",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_welch_rtf_air_bone_fusion",
+        "blind_params": {
+          "bone_active_frame_ratio": 0.495,
+          "crossover_hz": 1400.0,
+          "nonparametric_rtf_estimated_blindly": true
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "vibravox",
+            "dataset": "Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.headset_microphone.bytes]",
+            "source_url": "https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)",
+            "local_file": "vibravox_air.wav",
+            "sha256": "bc66419cbe72589a017acd75b970b76df6ddbdbc55cecf8534bfb73c9b05197d"
+          },
+          {
+            "registry_key": "vibravox",
+            "dataset": "Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.forehead_accelerometer.bytes]",
+            "source_url": "https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)",
+            "local_file": "vibravox_bone.wav",
+            "sha256": "3cb2e8ccb893e976631466289f2b566edefa2562f1001fbe26cef075283e8573"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲非参数相对传函气骨导跨模态融合（0 Oracle H_occ）",
+      "title_en": "Blind Non-Parametric Cross-Modal Air+Bone Fusion (0 Oracle)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g11_eben_demo_bwe_out.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g11_eben_demo_bwe_out.wav",
+      "group": "G11",
+      "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -17.51,
+        "peak_dbfs": -1.47,
+        "hf_2_6khz_gain_vs_in_db": 23.77
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g11_eben_demo_bwe_out.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Vibravox Multi-Sensor Speech Corpus (Air + Bone / In-Ear); EBEN Official Bone-Conduction Bandwidth Extension Demo; EBEN: Extreme Bandwidth Extension Network Applied to Speech Signals Captured with Noi",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_eben_bwe_inference",
+        "blind_params": {
+          "demo_in": "input_bone_inear.wav",
+          "demo_out": "output_eben_streaming.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "eben_demo",
+            "dataset": "EBEN: Extreme Bandwidth Extension Network Applied to Speech Signals Captured with Noise-Resilient Body-Conduction Microphones",
+            "source_url": "https://jhauret.github.io/eben/audios/008_streaming.wav",
+            "license": "MIT",
+            "license_tier": "T1",
+            "attribution": "Julien Hauret, Thomas Joubaud, Véronique Zimpfer, Éric Bavu (Cnam-LMSSC / ISL) — EBEN Official Demo Page",
+            "local_file": "output_eben_streaming.wav",
+            "sha256": "5d75b67094d1c32d15db8ac6079fbdf047a0d46ffb824d9c77ff11e6e872b1f8"
+          },
+          {
+            "registry_key": "eben_demo",
+            "dataset": "EBEN: Extreme Bandwidth Extension Network Applied to Speech Signals Captured with Noise-Resilient Body-Conduction Microphones",
+            "source_url": "https://jhauret.github.io/eben/audios/008_inear.wav",
+            "license": "MIT",
+            "license_tier": "T1",
+            "attribution": "Julien Hauret, Thomas Joubaud, Véronique Zimpfer, Éric Bavu (Cnam-LMSSC / ISL) — EBEN Official Demo Page",
+            "local_file": "input_bone_inear.wav",
+            "sha256": "fa2a19c3d86c2963e02cfb09fd6294965e7c6fa14cd685357c352e570296379d"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "EBEN 官方单骨导神经带宽扩展配对输出",
+      "title_en": "EBEN Official Single-Bone Bandwidth Extension Output"
+    },
+    "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g11_wearable_wola_4ms_vs_32ms.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g11_wearable_wola_4ms_vs_32ms.wav",
+      "group": "G11",
+      "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
+      "fs": 16000,
+      "channels": 2,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -23.16,
+        "peak_dbfs": -5.37,
+        "left_algo_latency_ms": 4.0,
+        "right_algo_latency_ms": 32.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g11_wearable_wola_4ms_vs_32ms.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Vibravox Multi-Sensor Speech Corpus (Air + Bone / In-Ear); EBEN Official Bone-Conduction Bandwidth Extension Demo; Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-E",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "causal_wola_4ms_vs_32ms",
+        "blind_params": {
+          "left_win_ms": 4.0,
+          "right_win_ms": 32.0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "vibravox",
+            "dataset": "Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.headset_microphone.bytes]",
+            "source_url": "https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)",
+            "local_file": "vibravox_air.wav",
+            "sha256": "bc66419cbe72589a017acd75b970b76df6ddbdbc55cecf8534bfb73c9b05197d"
+          },
+          {
+            "registry_key": "vibravox",
+            "dataset": "Vibravox speech_clean test-00007 row 0 (Synchronized Air + Forehead Bone + Rigid In-Ear) [audio.forehead_accelerometer.bytes]",
+            "source_url": "https://huggingface.co/datasets/Cnam-LMSSC/vibravox/resolve/main/speech_clean/test-00007-of-00030.parquet",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "J. Hauret, T. Joubaud, V. Zimpfer, É. Bavu (CNAM-LMSSC)",
+            "local_file": "vibravox_bone.wav",
+            "sha256": "3cb2e8ccb893e976631466289f2b566edefa2562f1001fbe26cef075283e8573"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "穿戴助听因果 WOLA 延迟对照（左 4 ms 助听红线 / 右 32 ms 常规帧）",
+      "title_en": "Wearable Causal WOLA Latency Pair (L: 4 ms Hearing-Aid / R: 32 ms)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_mix.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g12_flowsep_demo_mix.wav",
+      "group": "G12",
+      "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 80000,
+      "duration_s": 5.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -14.74,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 1.59
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g12_flowsep_demo_mix.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "FlowSep / AudioSep Official Conditional Extraction Demo; LOCATA Challenge Corpus (Tasks 1–5); FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_flowsep_audiosep_input",
+        "blind_params": {
+          "demo_file": "input_mixture.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "flowsep_demo",
+            "dataset": "FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison)",
+            "source_url": "https://audio-agi.github.io/FlowSep_demo/demos/mix/681591_1435070-hq-m-710644_15314137-hq.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Audio-AGI / University of Surrey — FlowSep & AudioSep Official Demo Page",
+            "local_file": "input_mixture.wav",
+            "sha256": "30adc055483c2cd2040d2f2f4e240a7bc93bffcd8536865120fa2abb63c031d0"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "FlowSep / AudioSep 官方 Demo 多事件真实混合输入",
+      "title_en": "FlowSep / AudioSep Official Demo Mixture Input"
+    },
+    "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_target.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g12_flowsep_demo_target.wav",
+      "group": "G12",
+      "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 80000,
+      "duration_s": 5.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -32.07,
+        "peak_dbfs": -11.41,
+        "srmr_clarity_db": 4.36
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g12_flowsep_demo_target.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "FlowSep / AudioSep Official Conditional Extraction Demo; LOCATA Challenge Corpus (Tasks 1–5); FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_flowsep_audiosep_inference",
+        "blind_params": {
+          "demo_file": "output_flowsep.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "flowsep_demo",
+            "dataset": "FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison)",
+            "source_url": "https://audio-agi.github.io/FlowSep_demo/demos/FlowSep/681591_1435070-hq-m-710644_15314137-hq.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Audio-AGI / University of Surrey — FlowSep & AudioSep Official Demo Page",
+            "local_file": "output_flowsep.wav",
+            "sha256": "062cb416492fa54a826688ac3d55dc214f3956e83c94d2bc535603899bfded1b"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "FlowSep / AudioSep 官方自然语言条件目标提取输出",
+      "title_en": "FlowSep / AudioSep Official Text-Conditioned Target Output"
+    },
+    "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g12_flowsep_demo_contrast.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g12_flowsep_demo_contrast.wav",
+      "group": "G12",
+      "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 80000,
+      "duration_s": 5.0,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -25.18,
+        "peak_dbfs": -11.93,
+        "srmr_clarity_db": 8.34
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g12_flowsep_demo_contrast.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 5.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "FlowSep / AudioSep Official Conditional Extraction Demo; LOCATA Challenge Corpus (Tasks 1–5); FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_official_paper_demo",
+        "allow_real_clipping": false,
+        "algorithm": "official_flowsep_audiosep_contrast",
+        "blind_params": {
+          "demo_file": "ref_ground_truth.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "flowsep_demo",
+            "dataset": "FlowSep: Language-Queried Sound Separation with Rectified Flow Matching (with AudioSep comparison)",
+            "source_url": "https://audio-agi.github.io/FlowSep_demo/demos/ground_truth/681591_1435070-hq-m-710644_15314137-hq.wav",
+            "license": "Academic-Demo-Attribution",
+            "license_tier": "T1",
+            "attribution": "Audio-AGI / University of Surrey — FlowSep & AudioSep Official Demo Page",
+            "local_file": "ref_ground_truth.wav",
+            "sha256": "412fd47c65c636543fba0ba9f73cd7130f0ad63844bcff50b603cb7debc26b79"
+          }
+        ]
+      },
+      "source_tier": "A_official_paper_demo",
+      "title_zh": "FlowSep 官方配对目标源参考轨（听诊保真对照）",
+      "title_en": "FlowSep Official Paired Target Reference (Fidelity Contrast)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_target.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g12_real_mix_blind_target.wav",
+      "group": "G12",
+      "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -20.48,
+        "peak_dbfs": -1.0,
+        "rms_dbfs_pre_export": -25.5
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g12_real_mix_blind_target.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "FlowSep / AudioSep Official Conditional Extraction Demo; LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_auxiva_target_selection",
+        "blind_params": {
+          "n_sources": 2,
+          "n_iter": 20
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t2_dicit_4ch.wav",
+            "sha256": "4527b1be714d0880ad698e51625c40b727a40cb0f7b3bb38ab36228c93e501d6"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "真实双人混合盲分离目标说话人流（0 Oracle）",
+      "title_en": "Real Multi-Talker Blind Target Stream (0 Oracle)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g12_real_mix_blind_nontarget.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g12_real_mix_blind_nontarget.wav",
+      "group": "G12",
+      "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 1.782502,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -23.27,
+        "peak_dbfs": -3.45,
+        "rms_dbfs_pre_export": -28.29
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g12_real_mix_blind_nontarget.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "FlowSep / AudioSep Official Conditional Extraction Demo; LOCATA Challenge Corpus (Tasks 1–5); LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_auxiva_nontarget_contrast",
+        "blind_params": {
+          "n_sources": 2,
+          "n_iter": 20
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "locata",
+            "dataset": "LOCATA Corpus Task 2 (Dual Static Overlapping, DICIT 15-mic -> 4-ch)",
+            "source_url": "https://zenodo.org/api/records/3630471/files/dev.zip/content",
+            "license": "ODC-By-1.0",
+            "license_tier": "T1",
+            "attribution": "H. W. Löllmann et al., IEEE/ACM TASLP 2020 (LOCATA Challenge)",
+            "local_file": "locata_t2_dicit_4ch.wav",
+            "sha256": "4527b1be714d0880ad698e51625c40b727a40cb0f7b3bb38ab36228c93e501d6"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "真实双人混合对应非目标干扰说话人流（对照轨）",
+      "title_en": "Real Multi-Talker Non-Target Interferer Stream (Contrast)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g13_imaging_single_mic_raw.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g13_imaging_single_mic_raw.wav",
+      "group": "G13",
+      "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51095,
+      "duration_s": 3.1934,
+      "gain": 12.377447,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -36.35,
+        "peak_dbfs": -15.87,
+        "total_channels": 48
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g13_imaging_single_mic_raw.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.1934,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Pyramic 48-Channel MEMS Acoustic Array Corpus; Pyramic 48-ch MEMS Array Real Acoustic Imaging Recording (fq_sample1_spkr1_angle14)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_imaging_array_mic0",
+        "blind_params": {
+          "total_channels": 48
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "pyramic",
+            "dataset": "Pyramic 48-ch MEMS Array Real Acoustic Imaging Recording (fq_sample1_spkr1_angle14)",
+            "source_url": "https://zenodo.org/api/records/1209563/files/pyramic_segmented_fq_sample1.tar.gz/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "R. Scheibler, J. Azcarreta, R. Bezzam, I. Dokmanić (EPFL LCAV)",
+            "local_file": "ch12_real_imaging.wav",
+            "sha256": "5b70a66321ad012c2bf375e530264e58ec15ad4189ac220c8057c524e472a71d"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "多麦声学相机参考单麦原录（未聚焦全向混叠）",
+      "title_en": "Acoustic Camera Reference Single Mic (Unfocused)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g13_imaging_blind_focus.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g13_imaging_blind_focus.wav",
+      "group": "G13",
+      "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51095,
+      "duration_s": 3.1934,
+      "gain": 12.377447,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -25.83,
+        "peak_dbfs": -5.03,
+        "used_channels": 16,
+        "total_channels": 48,
+        "focus_band_hz": [
+          1000.0,
+          6500.0
+        ],
+        "ssb_downshift_hz": 2800.0,
+        "band_1_6p5khz_vs_mic0_db": 11.22
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g13_imaging_blind_focus.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.1934,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Pyramic 48-Channel MEMS Acoustic Array Corpus; Pyramic 48-ch MEMS Array Real Acoustic Imaging Recording (fq_sample1_spkr1_angle14)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_diagonal_removed_csm_focus",
+        "blind_params": {
+          "used_channels": 16,
+          "total_channels": 48,
+          "focus_band_hz": [
+            1000.0,
+            6500.0
+          ],
+          "ssb_downshift_hz": 2800.0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "pyramic",
+            "dataset": "Pyramic 48-ch MEMS Array Real Acoustic Imaging Recording (fq_sample1_spkr1_angle14)",
+            "source_url": "https://zenodo.org/api/records/1209563/files/pyramic_segmented_fq_sample1.tar.gz/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "R. Scheibler, J. Azcarreta, R. Bezzam, I. Dokmanić (EPFL LCAV)",
+            "local_file": "ch12_real_imaging.wav",
+            "sha256": "5b70a66321ad012c2bf375e530264e58ec15ad4189ac220c8057c524e472a71d"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "对角去零 CSM 盲波束空间聚焦听诊",
+      "title_en": "Diagonal-Removed CSM Blind Spatial Focus"
+    },
+    "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g13_imaging_hilbert_ssb.wav",
+      "group": "G13",
+      "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 51095,
+      "duration_s": 3.1934,
+      "gain": 12.377447,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -27.77,
+        "peak_dbfs": -1.0,
+        "ssb_downshift_hz": 2800.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g13_imaging_hilbert_ssb.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 3.1934,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Pyramic 48-Channel MEMS Acoustic Array Corpus; Pyramic 48-ch MEMS Array Real Acoustic Imaging Recording (fq_sample1_spkr1_angle14)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_focus_plus_hilbert_ssb",
+        "blind_params": {
+          "used_channels": 16,
+          "total_channels": 48,
+          "focus_band_hz": [
+            1000.0,
+            6500.0
+          ],
+          "ssb_downshift_hz": 2800.0
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "pyramic",
+            "dataset": "Pyramic 48-ch MEMS Array Real Acoustic Imaging Recording (fq_sample1_spkr1_angle14)",
+            "source_url": "https://zenodo.org/api/records/1209563/files/pyramic_segmented_fq_sample1.tar.gz/content",
+            "license": "CC-BY-4.0",
+            "license_tier": "T1",
+            "attribution": "R. Scheibler, J. Azcarreta, R. Bezzam, I. Dokmanić (EPFL LCAV)",
+            "local_file": "ch12_real_imaging.wav",
+            "sha256": "5b70a66321ad012c2bf375e530264e58ec15ad4189ac220c8057c524e472a71d"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "聚焦后高频段 Hilbert-SSB 单边带外差下变频听诊",
+      "title_en": "Focused High-Band Hilbert-SSB Heterodyne Audibilization"
+    },
+    "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g14_dregon_8ch_raw.wav",
+      "group": "G14",
+      "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11",
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 8.144599,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -19.83,
+        "peak_dbfs": -1.0,
+        "srmr_clarity_db": 15.81
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g14_dregon_8ch_raw.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "DREGON Drone Ego-Noise & Speech 8-Mic Corpus; DREGON Free-Flight 8-ch Quadcopter Ego-Noise + Speech (room1, 44.1 kHz)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "raw_dregon_mic0",
+        "blind_params": {
+          "channels": 8
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "dregon",
+            "dataset": "DREGON Free-Flight 8-ch Quadcopter Ego-Noise + Speech (room1, 44.1 kHz)",
+            "source_url": "https://dregon.inria.fr/?smd_process_download=1&download_id=318",
+            "license": "Inria-Academic-Open",
+            "license_tier": "T1",
+            "attribution": "M. Strauss, P. Mordel, V. Miguet, A. Deleforge (Inria)",
+            "local_file": "dregon_robot_egonoise.wav",
+            "sha256": "6e99d9d084e7e4aaebad317693e702932d8b8b75b8ebcde5ef02a9c37f9de053"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "DREGON 四旋翼机载 8 麦真实悬停参考麦",
+      "title_en": "DREGON 8-Mic Drone Hover Raw Reference Mic"
+    },
+    "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g14_dregon_static_mvdr.wav",
+      "group": "G14",
+      "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11",
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 8.144599,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -19.88,
+        "peak_dbfs": -1.15,
+        "rms_change_vs_raw_db": -0.05,
+        "srmr_clarity_db": 16.02
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g14_dregon_static_mvdr.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "DREGON Drone Ego-Noise & Speech 8-Mic Corpus; DREGON Free-Flight 8-ch Quadcopter Ego-Noise + Speech (room1, 44.1 kHz)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_static_mvdr",
+        "blind_params": {
+          "init_window_s": 0.5,
+          "channels": 8,
+          "alpha_noise_track": 0.92,
+          "diag_load": 0.03
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "dregon",
+            "dataset": "DREGON Free-Flight 8-ch Quadcopter Ego-Noise + Speech (room1, 44.1 kHz)",
+            "source_url": "https://dregon.inria.fr/?smd_process_download=1&download_id=318",
+            "license": "Inria-Academic-Open",
+            "license_tier": "T1",
+            "attribution": "M. Strauss, P. Mordel, V. Miguet, A. Deleforge (Inria)",
+            "local_file": "dregon_robot_egonoise.wav",
+            "sha256": "6e99d9d084e7e4aaebad317693e702932d8b8b75b8ebcde5ef02a9c37f9de053"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "静态固定噪协方差 MVDR（旋翼转速漂移时穿透失效）",
+      "title_en": "Static Noise-Covariance MVDR (Drifting Rotor Leakage)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g14_dregon_timevarying_mvdr.wav",
+      "group": "G14",
+      "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11",
+        "ch09"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 72000,
+      "duration_s": 4.5,
+      "gain": 8.144599,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -20.78,
+        "peak_dbfs": -2.64,
+        "alpha_noise_track": 0.92,
+        "diag_load": 0.03,
+        "rms_change_vs_raw_db": -0.95,
+        "srmr_clarity_db": 15.16
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g14_dregon_timevarying_mvdr.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 4.5,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "DREGON Drone Ego-Noise & Speech 8-Mic Corpus; DREGON Free-Flight 8-ch Quadcopter Ego-Noise + Speech (room1, 44.1 kHz)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_timevarying_spp_mvdr",
+        "blind_params": {
+          "channels": 8,
+          "alpha_noise_track": 0.92,
+          "diag_load": 0.03
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "dregon",
+            "dataset": "DREGON Free-Flight 8-ch Quadcopter Ego-Noise + Speech (room1, 44.1 kHz)",
+            "source_url": "https://dregon.inria.fr/?smd_process_download=1&download_id=318",
+            "license": "Inria-Academic-Open",
+            "license_tier": "T1",
+            "attribution": "M. Strauss, P. Mordel, V. Miguet, A. Deleforge (Inria)",
+            "local_file": "dregon_robot_egonoise.wav",
+            "sha256": "6e99d9d084e7e4aaebad317693e702932d8b8b75b8ebcde5ef02a9c37f9de053"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲时变噪协方差跟踪 MVDR（动态追猎旋翼自噪）",
+      "title_en": "Blind Time-Varying Covariance MVDR (Tracking Rotor Ego-Noise)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g15_fullduplex_raw_mic.wav",
+      "group": "G15",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06",
+        "ch10",
+        "ch11",
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.401111,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -19.76,
+        "peak_dbfs": -1.0
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g15_fullduplex_raw_mic.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic); Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": true,
+        "algorithm": "raw_fullduplex_mic",
+        "blind_params": {
+          "lpb_file": "aec_real_dt_lpb.wav",
+          "mic_file": "aec_real_dt_mic.wav"
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_mic.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_mic.wav",
+            "sha256": "02474be225168086c8a78480071b35e9fee23e2e1e1fedf11fc9e3073333409c"
+          },
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_lpb.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_lpb.wav",
+            "sha256": "e26b2aab381e38b0606241a23acd8c26c3727d2df993b42fe66d860a14ccd0d5"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "无 AEC 原始麦裸流（远端播报直接触发自打断）",
+      "title_en": "Raw Mic Without AEC (Self-Barge-In Loop Risk)"
+    },
+    "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g15_aec_plus_oa_bargein_gate.wav",
+      "group": "G15",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06",
+        "ch10",
+        "ch11",
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.401111,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -21.38,
+        "peak_dbfs": -3.12,
+        "filter_ms": 160.0,
+        "partitions": 20,
+        "bulk_lag_samples": 3415,
+        "blind_dtd_throttled_ratio": 0.445,
+        "blind_erle_db": 2.56,
+        "mode": "linear_aec_plus_oa_gate",
+        "observation_addition_floor": 0.16,
+        "hangover_frames": 10,
+        "blind_bargein_active_ratio": 0.563,
+        "far_active_frame_ratio": 0.3
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g15_aec_plus_oa_bargein_gate.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic); Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_pbfdaf_plus_energy_sfm_oa_gate",
+        "blind_params": {
+          "filter_ms": 160.0,
+          "partitions": 20,
+          "bulk_lag_samples": 3415,
+          "blind_dtd_enabled": true,
+          "blind_res_enabled": false,
+          "blind_dtd_throttled_ratio": 0.445,
+          "blind_erle_db": 2.56,
+          "mode": "linear_aec_plus_oa_gate",
+          "observation_addition_floor": 0.16,
+          "hangover_frames": 10,
+          "blind_bargein_active_ratio": 0.563,
+          "far_active_frame_ratio": 0.3
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_mic.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_mic.wav",
+            "sha256": "02474be225168086c8a78480071b35e9fee23e2e1e1fedf11fc9e3073333409c"
+          },
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_lpb.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_lpb.wav",
+            "sha256": "e26b2aab381e38b0606241a23acd8c26c3727d2df993b42fe66d860a14ccd0d5"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "盲 160 ms AEC + 能量/谱平坦度防自打断门控 + OA 保真",
+      "title_en": "Blind 160 ms AEC + Energy/SFM Anti-Self-Barge-In Gate + OA"
+    },
+    "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav": {
+      "path": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "folder": "../assets/real_audio_clinic_v3",
+      "file": "audio/g15_over_aggressive_gate_hurt.wav",
+      "group": "G15",
+      "chapter": "ch06",
+      "chapters": [
+        "ch06",
+        "ch10",
+        "ch11",
+        "ch15"
+      ],
+      "fs": 16000,
+      "channels": 1,
+      "samples": 96000,
+      "duration_s": 6.0,
+      "gain": 1.401111,
+      "rms": null,
+      "peak": null,
+      "windows": [],
+      "metrics": {
+        "rms_dbfs": -21.96,
+        "peak_dbfs": -3.12,
+        "filter_ms": 160.0,
+        "partitions": 20,
+        "bulk_lag_samples": 3415,
+        "blind_dtd_throttled_ratio": 0.445,
+        "blind_erle_db": 2.56,
+        "mode": "aggressive_res_gate",
+        "observation_addition_floor": 0.02,
+        "hangover_frames": 2,
+        "blind_bargein_active_ratio": 0.374,
+        "far_active_frame_ratio": 0.3
+      },
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5,
+        "image": "../assets/real_audio_clinic_v3/plots/g15_over_aggressive_gate_hurt.webp",
+        "plot_box": [
+          0.068,
+          0.973
+        ],
+        "t_min": 0.0,
+        "t_max": 6.0,
+        "per_track": true
+      },
+      "is_real": true,
+      "origin": "Microsoft AEC-Challenge Real Device Recordings; Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic); Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+      "limits": "",
+      "provenance": {
+        "is_synthetic": false,
+        "uses_oracle_ground_truth": false,
+        "source_tier": "A_physical_recording",
+        "allow_real_clipping": false,
+        "algorithm": "blind_pbfdaf_plus_aggressive_gate",
+        "blind_params": {
+          "filter_ms": 160.0,
+          "partitions": 20,
+          "bulk_lag_samples": 3415,
+          "blind_dtd_enabled": true,
+          "blind_res_enabled": false,
+          "blind_dtd_throttled_ratio": 0.445,
+          "blind_erle_db": 2.56,
+          "mode": "aggressive_res_gate",
+          "observation_addition_floor": 0.02,
+          "hangover_frames": 2,
+          "blind_bargein_active_ratio": 0.374,
+          "far_active_frame_ratio": 0.3
+        },
+        "upstream_sources": [
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Near-end Mic)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_mic.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_mic.wav",
+            "sha256": "02474be225168086c8a78480071b35e9fee23e2e1e1fedf11fc9e3073333409c"
+          },
+          {
+            "registry_key": "aec_challenge",
+            "dataset": "Microsoft AEC-Challenge ICASSP2022 Blind Real Doubletalk (Far-end Loopback)",
+            "source_url": "https://media.githubusercontent.com/media/microsoft/AEC-Challenge/main/datasets/blind_test_set_icassp2022/doubletalk/01a6abc2-a056-4e5e-88fc-e4eb511f2099_doubletalk_lpb.wav",
+            "license": "MIT/AS-IS",
+            "license_tier": "T1",
+            "attribution": "R. Cutler et al., Microsoft Research AEC-Challenge",
+            "local_file": "aec_real_dt_lpb.wav",
+            "sha256": "e26b2aab381e38b0606241a23acd8c26c3727d2df993b42fe66d860a14ccd0d5"
+          }
+        ]
+      },
+      "source_tier": "A_physical_recording",
+      "title_zh": "过激硬门控反例（回声虽静但切伤词首与轻声副语言）",
+      "title_en": "Over-Aggressive Hard Gate (Clips Onsets & Paralinguistics)"
     }
   }
 }

@@ -652,7 +652,7 @@
     }
   },
   "source_sha256": {
-    "codes/chapters/ch09/examples/moving_source_audio.py": "ac5d2bf510c6f45bc909094055a5e3ec063a0c86da78a55b10f46c86d805cbd5",
+    "codes/chapters/ch09/examples/moving_source_audio.py": "0fdd234ba6abfe7fb3441d7a54c28ff9c44b1c067bea6c5d91b267e9c1cd031d",
     "codes/chapters/ch09/core/moving_source.py": "4ccc164ebc8daa82394591f28f4ce83d31ff3929e8e2e237736cae59168a177a",
     "codes/chapters/ch00/core/audio_samples.py": "1a7aad90d08fb8c27511aa463a6cc6dd6d4d2d230b27ed82549531f1f18edaba",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
@@ -661,7 +661,7 @@
   "environment": {
     "python": "3.13.12",
     "numpy": "2.5.3",
-    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
   },
   "truth_time_axis": "emission-event clock: path position at u and both microphone travel times for this same u; not simultaneous receiver samples",
   "propagation_scope": "assigned retarded-time 1/r pressure model; no moving-monopole radiation-amplitude correction"

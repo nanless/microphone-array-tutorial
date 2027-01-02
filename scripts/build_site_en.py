@@ -148,7 +148,13 @@ def source_digest_en() -> str:
         ROOT, SRC_EN, RESEARCH_EN, [name for name, _ in RESEARCH_EN_PAGES])
     paths += [src for src, *_ in build_site.COMPANION_PAGES_EN if src.is_file()]
     paths += [src for src, *_ in build_site.COMPANION_PAGES_ZH if src.is_file()]
-    paths += sorted(p for p in build_site.MICRO_TOYS_ROOT.glob("toy*.py") if p.is_file())
+    paths += sorted(p for p in build_site.MICRO_TOYS_ROOT.glob("*.py") if p.is_file())
+    if build_site.MICRO_TOYS_REAL_SAMPLES_ROOT.is_dir():
+        paths += sorted(p for p in build_site.MICRO_TOYS_REAL_SAMPLES_ROOT.rglob("*") if p.is_file())
+    if build_site.LAB_REAL_AUDIO_ROOT.is_dir():
+        paths += sorted(p for p in build_site.LAB_REAL_AUDIO_ROOT.rglob("*") if p.is_file())
+    if build_site.CLINIC_V3_AUDIO_ROOT.is_dir():
+        paths += sorted(p for p in build_site.CLINIC_V3_AUDIO_ROOT.rglob("*") if p.is_file())
     paths += [
         p for p in (
             ROOT / "scripts" / "make_v2_intuition_figures.py",
@@ -206,6 +212,9 @@ def rewrite_images_en(html: str, source_path: Path, current: str) -> str:
         ):
             rel_clinic = target.relative_to(build_site.CLINIC_AUDIO_ROOT.resolve()).as_posix()
             output = "../assets/real_audio_clinic/" + rel_clinic
+        elif target is not None and build_site.is_allowed_clinic_v3_asset(target):
+            rel_clinic_v3 = target.relative_to(build_site.CLINIC_V3_AUDIO_ROOT.resolve()).as_posix()
+            output = "../assets/real_audio_clinic_v3/" + rel_clinic_v3
         else:
             return match.group(0)
         relative = os.path.relpath(output, Path(current).parent).replace(os.sep, "/")
@@ -292,6 +301,10 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
         ):
             relative = os.path.relpath("../micro_toys/" + target.name, Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if build_site.is_allowed_real_audio_extra_asset(target, build_site.MICRO_TOYS_REAL_SAMPLES_ROOT):
+            rel_sample = target.relative_to(build_site.MICRO_TOYS_REAL_SAMPLES_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../micro_toys/real_samples/" + rel_sample, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         if target.parent in {FIGURES_EN.resolve(), (ROOT / "figures").resolve()} and target.suffix.lower() == ".png":
             en_name = "fig_room_results_en.png" if target.name == "fig_room_results_zh.png" else target.name
             relative = os.path.relpath("../figures_en/" + en_name, Path(current).parent).replace(os.sep, "/")
@@ -318,6 +331,14 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
             rel_clinic = target.relative_to(build_site.CLINIC_AUDIO_ROOT.resolve()).as_posix()
             relative = os.path.relpath("../assets/real_audio_clinic/" + rel_clinic, Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if build_site.is_allowed_clinic_v3_asset(target):
+            rel_clinic_v3 = target.relative_to(build_site.CLINIC_V3_AUDIO_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../assets/real_audio_clinic_v3/" + rel_clinic_v3, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if build_site.is_allowed_real_audio_extra_asset(target, build_site.LAB_REAL_AUDIO_ROOT):
+            rel_lab_audio = target.relative_to(build_site.LAB_REAL_AUDIO_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../assets/readme/lab/real_audio/" + rel_lab_audio, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         return build_site.repository_url(parsed, target)
 
     html = build_site.rewrite_href_targets(html, transform)
@@ -327,7 +348,10 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
     audio_re = re.compile(
         rf"^(?:(?:\.\./)+site/(?:{audio_folders})/[a-z0-9_]+\.wav"
         rf"|(?:\.\./)+assets/readme/cases/locata/[a-z0-9_]+\.wav"
-        rf"|(?:\.\./)+assets/real_audio_clinic/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.wav)$"
+        rf"|(?:\.\./)+assets/real_audio_clinic/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.wav"
+        rf"|(?:\.\./)+assets/real_audio_clinic_v3/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.wav"
+        rf"|(?:\.\./)+assets/readme/lab/real_audio/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.wav"
+        rf"|(?:\.\./)+micro_toys/real_samples/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.wav)$"
     )
     main_groups = build_site.main_audio_groups()
 

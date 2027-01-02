@@ -653,6 +653,77 @@
     height: 3.5px;
     border-radius: 2px;
   }
+
+  /* Real multi-channel WAV listening section */
+  .real-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
+    margin: 0.45rem 0 0.6rem;
+  }
+  .real-bar label {
+    font-weight: 650;
+    font-size: 0.87rem;
+    color: var(--ink-soft);
+  }
+  .real-select {
+    flex: 1 1 260px;
+    max-width: 460px;
+    min-height: 36px;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--panel-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.86rem;
+  }
+  .real-plaque {
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--a-soft);
+    border: 1px solid #CADBEB;
+    border-left: 3.5px solid var(--a);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #1F262E;
+    margin-bottom: 0.65rem;
+  }
+  .real-plaque.is-err {
+    background: var(--b-soft);
+    border-color: #E7C6BA;
+    border-left-color: var(--b);
+    color: #6B2716;
+  }
+  .real-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.05fr) minmax(0, 0.95fr);
+    gap: 0.85rem;
+    align-items: start;
+  }
+  .real-sliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 0.85rem;
+    margin-bottom: 0.6rem;
+  }
+  .real-wave-box {
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.42rem;
+    padding: 0.45rem 0.5rem;
+    min-width: 0;
+  }
+  .real-wave-box canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 820px) {
+    .real-grid { grid-template-columns: 1fr; }
+    .real-sliders { grid-template-columns: 1fr; }
+  }
   .lab-swatch.is-dash {
     height: 0;
     border-top: 2px dashed currentColor;
@@ -744,9 +815,9 @@
   <header class="lab-header">
     <div class="lab-header-row">
       <div>
-        <p class="kicker" data-label="eyebrow">麦克风阵列 · 零安装互动实验</p>
+        <p class="kicker" data-label="eyebrow">麦克风阵列 · 零安装互动实验（真实多通道录音驱动）</p>
         <h1 data-label="title">四支麦，听哪边？</h1>
-        <p class="lab-lead" data-label="intro">上半部分在浏览器里模拟四支麦克风的时延对齐与试听：左边 A 是长音，右边 B 是 3 kHz 和 5 kHz 组成的敲击音。下半部分提供连续阵列波束方向图沙盒，实时对比 DSB 与正则化 MVDR 的主瓣宽度、白噪增益和空间混叠栅瓣。</p>
+        <p class="lab-lead" data-label="intro">首屏直接加载本地真实 4 通道实录（LOCATA / RealMAN / DEMAND）运行延迟求和（DSB）与频域正则化 MVDR 实时波束试听；中部保留四麦整数时延对齐与 250 Hz 波长反例解析；下部提供连续波束方向图与空间混叠沙盒。</p>
       </div>
       <div class="lab-embed-actions">
         <button id="copy-link-embed" type="button" class="is-sm" data-label="copyLink">复制当前参数链接</button>
@@ -755,9 +826,58 @@
     </div>
   </header>
 
+  <section class="lab-card accent-ok" aria-labelledby="real-title">
+    <div class="card-head">
+      <h2 id="real-title" data-label="realTitle">00 / 真实 4 通道录音阵列波束实听（默认演示：LOCATA / RealMAN / DEMAND）</h2>
+      <span class="lab-tag is-ok" id="real-badge">加载真实 WAV 中...</span>
+    </div>
+    <div class="real-bar">
+      <label for="real-clip-select" data-label="realSelectLbl">真实录音样本：</label>
+      <select id="real-clip-select" class="real-select" aria-label="真实录音样本"></select>
+      <button id="real-auto-steer" type="button" class="is-sm" data-label="realAutoSteer">自动对准 GCC 主峰</button>
+      <button id="real-retry" type="button" class="is-sm" style="display:none" data-label="realRetry">重试加载</button>
+    </div>
+    <div id="real-plaque" class="real-plaque" aria-live="polite"></div>
+
+    <div class="real-grid">
+      <div>
+        <div class="real-sliders">
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="real-theta" data-label="realThetaLbl">波束指向角 θ₀</label>
+              <output id="out-real-theta" for="real-theta">0°</output>
+            </div>
+            <input id="real-theta" class="lab-range is-ok" type="range" min="-75" max="75" step="1" value="0">
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="real-d" data-label="realDLbl">有效阵元间距 d</label>
+              <output id="out-real-d" for="real-d">4.0 cm</output>
+            </div>
+            <input id="real-d" class="lab-range is-b" type="range" min="2.0" max="10.0" step="0.5" value="4.0">
+          </div>
+        </div>
+        <div class="actions" role="group" aria-labelledby="real-title">
+          <button type="button" data-real-track="m1" data-label="realTrM1" aria-pressed="false">单麦 M1 原声</button>
+          <button type="button" data-real-track="dsb" data-label="realTrDsb" aria-pressed="true">4 麦 DSB 波束输出</button>
+          <button type="button" data-real-track="mvdr" data-label="realTrMvdr" aria-pressed="false">4 麦正则化 MVDR</button>
+        </div>
+        <audio id="real-audio" controls preload="metadata" aria-labelledby="real-title"></audio>
+        <p id="real-metrics-line" class="sub" style="margin-top:0.3rem"></p>
+      </div>
+      <div class="real-wave-box">
+        <div class="canvas-title">
+          <span data-label="realWaveTitle">真实单麦原声 vs. 4 麦波束输出波形</span>
+          <span class="lab-tag is-a" id="real-gcc-tag">GCC-PHAT: —</span>
+        </div>
+        <canvas id="real-wave-canvas" width="460" height="176" role="img" aria-label="Real multi-channel waveform comparison"></canvas>
+      </div>
+    </div>
+  </section>
+
   <div class="grid-two">
     <section class="lab-card accent-a" aria-labelledby="control-title">
-      <h2 id="control-title" data-label="try">01 / 选择拾音模式并试听</h2>
+      <h2 id="control-title" data-label="try">01 / 理论四麦整数时延对照与 250 Hz 波长反例</h2>
       <div class="actions" role="group" aria-labelledby="control-title">
         <button type="button" data-mode="single" data-label="single" aria-pressed="true">单支麦 M1</button>
         <button type="button" data-mode="left" data-label="left" aria-pressed="false">对准左边 A</button>
@@ -1087,10 +1207,21 @@ const Lab = (() => {
     readCh5: "第 5 章：波束形成推导 →",
     copyLink: "复制当前参数链接",
     copiedLink: "已复制参数链接",
-    eyebrow: "麦克风阵列 · 零安装互动实验",
+    eyebrow: "麦克风阵列 · 零安装互动实验（真实多通道录音驱动）",
     title: "四支麦，听哪边？",
-    intro: "上半部分在浏览器里模拟四支麦克风的时延对齐与试听：左边 A 是长音，右边 B 是 3 kHz 和 5 kHz 组成的敲击音。下半部分提供连续阵列波束方向图沙盒，实时对比 DSB 与正则化 MVDR 的主瓣宽度、白噪增益和空间混叠栅瓣。",
-    try: "01 / 选择拾音模式并试听",
+    intro: "首屏直接加载本地真实 4 通道实录（LOCATA / RealMAN / DEMAND）运行延迟求和（DSB）与频域正则化 MVDR 实时波束试听；中部保留四麦整数时延对齐与 250 Hz 波长反例解析；下部提供连续波束方向图与空间混叠沙盒。",
+    realTitle: "00 / 真实 4 通道录音阵列波束实听（默认演示：LOCATA / RealMAN / DEMAND）",
+    realSelectLbl: "真实录音样本：",
+    realAutoSteer: "自动对准 GCC 主峰",
+    realRetry: "重试加载",
+    realThetaLbl: "波束指向角 θ₀",
+    realDLbl: "有效阵元间距 d",
+    realTrM1: "单麦 M1 原声",
+    realTrDsb: "4 麦 DSB 波束输出",
+    realTrMvdr: "4 麦正则化 MVDR",
+    realWaveTitle: "真实单麦原声 vs. 4 麦波束输出波形",
+    realWaveAria: "真实多通道波形对比",
+    try: "01 / 理论四麦整数时延对照与 250 Hz 波长反例",
     single: "单支麦 M1",
     left: "对准左边 A",
     right: "对准右边 B",
@@ -1179,10 +1310,21 @@ const Lab = (() => {
     readCh5: "Ch. 5: Beamforming →",
     copyLink: "Copy link",
     copiedLink: "Link copied",
-    eyebrow: "Microphone Arrays · Zero-Install Interactive Lab",
+    eyebrow: "Microphone Arrays · Zero-Install Interactive Lab (Real Multi-Channel Audio)",
     title: "Which side should four mics listen to?",
-    intro: "The upper section simulates four-microphone delay-and-sum audio in the browser: A on the left plays sustained tones and B on the right plays 3 & 5 kHz paired taps. The lower sandbox plots continuous polar and Cartesian beam patterns for DSB and regularized MVDR, showing HPBW, white noise gain (WNG), and spatial aliasing grating lobes.",
-    try: "01 / Pick a steering mode and listen",
+    intro: "The top panel loads real 4-channel array recordings locally (LOCATA / RealMAN / DEMAND) to compare raw single-mic audio against live Delay-and-Sum (DSB) and regularized MVDR beamforming. Below are the exact 4-mic integer-delay teaching model (250 Hz counterexample) and continuous beam-pattern sandbox.",
+    realTitle: "00 / Real 4-Channel Array Beamforming Listening (Default: LOCATA / RealMAN / DEMAND)",
+    realSelectLbl: "Real Recording:",
+    realAutoSteer: "Auto-Steer to GCC Peak",
+    realRetry: "Retry Load",
+    realThetaLbl: "Steering Angle θ₀",
+    realDLbl: "Effective Spacing d",
+    realTrM1: "Single Mic M1 Raw",
+    realTrDsb: "4-Mic DSB Output",
+    realTrMvdr: "4-Mic Reg. MVDR",
+    realWaveTitle: "Real Raw Mic vs. 4-Mic Beamformed Waveform",
+    realWaveAria: "Real multi-channel waveform comparison",
+    try: "01 / Theoretical 4-Mic Integer-Delay Model & 250 Hz Counterexample",
     single: "Single mic M1",
     left: "Steer left to A",
     right: "Steer right to B",
@@ -1339,6 +1481,8 @@ const Lab = (() => {
   });
 
   audioEl.addEventListener("play", () => {
+    const ra = byId("real-audio");
+    if (ra && !ra.paused) ra.pause();
     try {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: "masp:audio:play", labId: LAB_ID }, "*");
@@ -1354,6 +1498,8 @@ const Lab = (() => {
     if (data.type === "masp:audio:pause" || data.type === "masp-audio-pause") {
       if (!data.labId || data.labId !== LAB_ID) {
         if (!audioEl.paused) audioEl.pause();
+        const ra = byId("real-audio");
+        if (ra && !ra.paused) ra.pause();
       }
     }
   });
@@ -2331,10 +2477,15 @@ const Lab = (() => {
     byId("beam-legend").setAttribute("aria-label", labels.legendAria);
     byId("polar-canvas").setAttribute("aria-label", labels.polarAria);
     byId("cart-canvas").setAttribute("aria-label", labels.cartAria);
+    const rwCv = byId("real-wave-canvas");
+    if (rwCv) rwCv.setAttribute("aria-label", labels.realWaveAria);
+    const rcSel = byId("real-clip-select");
+    if (rcSel) rcSel.setAttribute("aria-label", labels.realSelectLbl);
     document.querySelectorAll("[data-label]").forEach(node => {
       const key = node.dataset.label;
       if (labels[key] !== undefined) node.textContent = labels[key];
     });
+    if (typeof syncRealLanguage === "function") syncRealLanguage();
     const siteDir = isEnglish ? "site_en/" : "site/";
     for (const link of document.querySelectorAll("[data-course-page]")) {
       link.href = new URL(siteDir + link.dataset.coursePage, courseRoot).href;
@@ -2406,9 +2557,735 @@ const Lab = (() => {
   copyBtn.addEventListener("click", () => copyLinkHandler(copyBtn));
   copyBtnEmbed.addEventListener("click", () => copyLinkHandler(copyBtnEmbed));
 
+  /* ---------- Offline Real Multi-Channel WAV Loader & 4-Mic Beamformer ---------- */
+  const REAL_AUDIO_FALLBACKS = [
+    {
+      id: "locata_t1_4ch",
+      url: "real_audio/locata_t1_4ch.wav",
+      labelZh: "LOCATA Task 1 · DICIT 4 麦单静源实录",
+      labelEn: "LOCATA Task 1 · DICIT 4-Mic Static Source",
+      dataset: "LOCATA Challenge (Task 1, DICIT 4-mic linear sub-array)",
+      license: "ODC-By-1.0",
+      defaultDCm: 4.0
+    },
+    {
+      id: "realman_static_4ch",
+      url: "real_audio/realman_static_4ch.wav",
+      labelZh: "RealMAN · 4 麦中文真实室内实录",
+      labelEn: "RealMAN · 4-Mic Mandarin Real Indoor Recording",
+      dataset: "RealMAN (Real Recorded and Annotated Microphone Array Dataset)",
+      license: "CC-BY-4.0",
+      defaultDCm: 4.5
+    },
+    {
+      id: "demand_omeeting_4ch",
+      url: "real_audio/demand_omeeting_4ch.wav",
+      labelZh: "DEMAND · 会议室 4 麦真实环境噪声",
+      labelEn: "DEMAND · Office Meeting Room 4-Mic Real Noise",
+      dataset: "DEMAND (Diverse Environments Multichannel Acoustic Noise Database)",
+      license: "CC-BY-4.0",
+      defaultDCm: 5.0
+    },
+    {
+      id: "demand_tcar_4ch",
+      url: "real_audio/demand_tcar_4ch.wav",
+      labelZh: "DEMAND · 车内行驶 4 麦真实噪声",
+      labelEn: "DEMAND · In-Car Driving 4-Mic Real Noise",
+      dataset: "DEMAND (Diverse Environments Multichannel Acoustic Noise Database)",
+      license: "CC-BY-4.0",
+      defaultDCm: 5.0
+    }
+  ];
+
+  let realCatalog = REAL_AUDIO_FALLBACKS.slice();
+  const realWavCache = new Map();
+  let realCurrentWav = null;
+  let realActiveClipId = realCatalog[0].id;
+  let realActiveTrack = "dsb";
+  let realThetaDeg = 0;
+  let realDCm = 4.0;
+  let realGccEstDeg = 0;
+  let realRendered = null;
+  const realBlobUrls = {};
+  let realLoadState = { kind: "loading", msgZh: "正在加载真实 4 通道 WAV...", msgEn: "Loading real 4-channel WAV..." };
+
+  function parseWavMultiChannel(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const totalBytes = view.byteLength;
+    const ascii4 = off => String.fromCharCode(
+      view.getUint8(off), view.getUint8(off + 1), view.getUint8(off + 2), view.getUint8(off + 3)
+    );
+    if (totalBytes < 12 || ascii4(0) !== "RIFF" || ascii4(8) !== "WAVE") {
+      throw new Error("Invalid RIFF/WAVE header");
+    }
+    let fmtFound = false, audioFormat = 1, numChannels = 0, sampleRate = 0, blockAlign = 0, bitsPerSample = 16;
+    let dataOffset = -1, dataLen = 0, offset = 12;
+    while (offset + 8 <= totalBytes) {
+      const id = ascii4(offset);
+      const sz = view.getUint32(offset + 4, true);
+      const start = offset + 8;
+      const end = Math.min(totalBytes, start + sz);
+      if (id === "fmt " && end - start >= 16) {
+        audioFormat = view.getUint16(start, true);
+        numChannels = view.getUint16(start + 2, true);
+        sampleRate = view.getUint32(start + 4, true);
+        blockAlign = view.getUint16(start + 12, true);
+        bitsPerSample = view.getUint16(start + 14, true);
+        if (audioFormat === 0xFFFE && end - start >= 40) {
+          audioFormat = view.getUint16(start + 24, true);
+        }
+        fmtFound = true;
+      } else if (id === "data") {
+        dataOffset = start;
+        dataLen = Math.max(0, end - start);
+      }
+      const next = start + sz + (sz & 1);
+      if (next <= offset) break;
+      offset = next;
+    }
+    if (!fmtFound || dataOffset < 0 || numChannels < 1 || sampleRate <= 0) {
+      throw new Error("Incomplete WAV metadata");
+    }
+    const bps = bitsPerSample >> 3;
+    const stride = blockAlign >= numChannels * bps ? blockAlign : numChannels * bps;
+    const numFrames = Math.floor(dataLen / stride);
+    const channels = Array.from({ length: numChannels }, () => new Float32Array(numFrames));
+    if (audioFormat === 1 && bitsPerSample === 16) {
+      for (let i = 0; i < numFrames; i++) {
+        let p = dataOffset + i * stride;
+        for (let c = 0; c < numChannels; c++) { channels[c][i] = view.getInt16(p, true) / 32768.0; p += 2; }
+      }
+    } else if (audioFormat === 3 && bitsPerSample === 32) {
+      for (let i = 0; i < numFrames; i++) {
+        let p = dataOffset + i * stride;
+        for (let c = 0; c < numChannels; c++) { channels[c][i] = view.getFloat32(p, true); p += 4; }
+      }
+    } else if (audioFormat === 1 && bitsPerSample === 24) {
+      for (let i = 0; i < numFrames; i++) {
+        let p = dataOffset + i * stride;
+        for (let c = 0; c < numChannels; c++) {
+          let v = view.getUint8(p) | (view.getUint8(p + 1) << 8) | (view.getUint8(p + 2) << 16);
+          if (v & 0x800000) v |= ~0xFFFFFF;
+          channels[c][i] = v / 8388608.0;
+          p += 3;
+        }
+      }
+    } else {
+      throw new Error("Unsupported WAV format: " + audioFormat + "/" + bitsPerSample + "bit");
+    }
+    return { sampleRate, numChannels, numFrames, durationSec: numFrames / sampleRate, channels };
+  }
+
+  function fftInPlaceLocal(re, im, inverse) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let t = re[i]; re[i] = re[j]; re[j] = t;
+        t = im[i]; im[i] = im[j]; im[j] = t;
+      }
+    }
+    const sign = inverse ? 1 : -1;
+    for (let len = 2; len <= n; len <<= 1) {
+      const half = len >> 1;
+      const ang = (sign * 2 * Math.PI) / len;
+      const wSr = Math.cos(ang), wSi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let wr = 1, wi = 0;
+        for (let j = 0; j < half; j++) {
+          const ur = re[i + j], ui = im[i + j];
+          const vr = re[i + j + half] * wr - im[i + j + half] * wi;
+          const vi = re[i + j + half] * wi + im[i + j + half] * wr;
+          re[i + j] = ur + vr; im[i + j] = ui + vi;
+          re[i + j + half] = ur - vr; im[i + j + half] = ui - vi;
+          const nr = wr * wSr - wi * wSi;
+          wi = wr * wSi + wi * wSr; wr = nr;
+        }
+      }
+    }
+    if (inverse) {
+      for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+    }
+  }
+
+  function fractionalDelayLocal(sig, delaySamples) {
+    const N = sig.length;
+    const out = new Float64Array(N);
+    const K = 6;
+    const intD = Math.floor(delaySamples);
+    const frac = delaySamples - intD;
+    const ker = new Float64Array(2 * K + 1);
+    let wSum = 0;
+    for (let k = -K; k <= K; k++) {
+      const x = k - frac;
+      const sinc = Math.abs(x) < 1e-12 ? 1.0 : Math.sin(Math.PI * x) / (Math.PI * x);
+      const win = 0.5 * (1 + Math.cos((Math.PI * x) / (K + 1)));
+      ker[k + K] = sinc * win;
+      wSum += ker[k + K];
+    }
+    for (let i = 0; i < ker.length; i++) ker[i] /= wSum;
+    for (let n = 0; n < N; n++) {
+      const base = n - intD;
+      let acc = 0;
+      for (let k = -K; k <= K; k++) {
+        const idx = base - k;
+        if (idx >= 0 && idx < N) acc += sig[idx] * ker[k + K];
+      }
+      out[n] = acc;
+    }
+    return out;
+  }
+
+  function estimateRealGccAzimuth(wav, dMeters) {
+    const M = wav.numChannels;
+    if (M < 2) return 0;
+    const sr = wav.sampleRate;
+    const N = Math.min(wav.numFrames, Math.round(2.0 * sr));
+    const nfft = 4096;
+    const interp = 4;
+    const nfftI = nfft * interp;
+    const half = nfft >> 1;
+    const x0 = wav.channels[0];
+    const xE = wav.channels[M - 1];
+    const r0 = new Float64Array(nfft), i0 = new Float64Array(nfft);
+    const rE = new Float64Array(nfft), iE = new Float64Array(nfft);
+    const offset = Math.max(0, Math.floor((N - nfft) * 0.5));
+    const lim = Math.min(nfft, N - offset);
+    for (let i = 0; i < lim; i++) {
+      const w = 0.5 * (1 - Math.cos((2 * Math.PI * i) / Math.max(1, lim - 1)));
+      r0[i] = x0[offset + i] * w;
+      rE[i] = xE[offset + i] * w;
+    }
+    fftInPlaceLocal(r0, i0, false);
+    fftInPlaceLocal(rE, iE, false);
+    const gr = new Float64Array(nfftI), gi = new Float64Array(nfftI);
+    let maxM = 0;
+    const cRe = new Float64Array(half + 1), cIm = new Float64Array(half + 1);
+    for (let k = 0; k <= half; k++) {
+      const re = r0[k] * rE[k] + i0[k] * iE[k];
+      const im = i0[k] * rE[k] - r0[k] * iE[k];
+      cRe[k] = re; cIm[k] = im;
+      const m = Math.hypot(re, im);
+      if (m > maxM) maxM = m;
+    }
+    const floor = Math.max(0.02 * maxM, 1e-18);
+    for (let k = 0; k <= half; k++) {
+      const f = (k * sr) / nfft;
+      if (f < 250 || f > 5500) continue;
+      const m = Math.hypot(cRe[k], cIm[k]) + floor;
+      gr[k] = cRe[k] / m; gi[k] = cIm[k] / m;
+      if (k > 0 && k < half) { gr[nfftI - k] = gr[k]; gi[nfftI - k] = -gi[k]; }
+    }
+    fftInPlaceLocal(gr, gi, true);
+    const baseline = (M - 1) * dMeters;
+    const srI = sr * interp;
+    let bestDeg = 0, bestVal = -Infinity;
+    for (let deg = -75; deg <= 75; deg += 1) {
+      const tau = (baseline * Math.sin((deg * Math.PI) / 180)) / SPEED_OF_SOUND;
+      const pos = tau * srI;
+      const j0 = ((Math.floor(pos) % nfftI) + nfftI) % nfftI;
+      const val = gr[j0];
+      if (val > bestVal) { bestVal = val; bestDeg = deg; }
+    }
+    return bestDeg;
+  }
+
+  function solveComplexLinear(Ar, Ai, br, bi) {
+    const n = br.length;
+    const Mr = Array.from({ length: n }, (_, i) => {
+      const row = new Float64Array(n + 1);
+      for (let j = 0; j < n; j++) row[j] = Ar[i * n + j];
+      row[n] = br[i];
+      return row;
+    });
+    const Mi = Array.from({ length: n }, (_, i) => {
+      const row = new Float64Array(n + 1);
+      for (let j = 0; j < n; j++) row[j] = Ai[i * n + j];
+      row[n] = bi[i];
+      return row;
+    });
+    for (let i = 0; i < n; i++) {
+      let piv = i, maxAbs = Math.hypot(Mr[i][i], Mi[i][i]);
+      for (let r = i + 1; r < n; r++) {
+        const v = Math.hypot(Mr[r][i], Mi[r][i]);
+        if (v > maxAbs) { maxAbs = v; piv = r; }
+      }
+      if (piv !== i) {
+        const tr = Mr[i]; Mr[i] = Mr[piv]; Mr[piv] = tr;
+        const ti = Mi[i]; Mi[i] = Mi[piv]; Mi[piv] = ti;
+      }
+      const dr = Mr[i][i], di = Mi[i][i];
+      const den = Math.max(dr * dr + di * di, 1e-18);
+      for (let j = i; j <= n; j++) {
+        const nr = (Mr[i][j] * dr + Mi[i][j] * di) / den;
+        const ni = (Mi[i][j] * dr - Mr[i][j] * di) / den;
+        Mr[i][j] = nr; Mi[i][j] = ni;
+      }
+      for (let r = 0; r < n; r++) {
+        if (r === i) continue;
+        const fr = Mr[r][i], fi = Mi[r][i];
+        if (fr === 0 && fi === 0) continue;
+        for (let j = i; j <= n; j++) {
+          Mr[r][j] -= fr * Mr[i][j] - fi * Mi[i][j];
+          Mi[r][j] -= fr * Mi[i][j] + fi * Mr[i][j];
+        }
+      }
+    }
+    const xr = new Float64Array(n), xi = new Float64Array(n);
+    for (let i = 0; i < n; i++) { xr[i] = Mr[i][n]; xi[i] = Mi[i][n]; }
+    return { re: xr, im: xi };
+  }
+
+  function processRealBeamforming(wav, thetaDeg, dCm) {
+    const M = Math.min(wav.numChannels, 8);
+    const sr = wav.sampleRate;
+    const N = Math.min(wav.numFrames, Math.round(5.0 * sr));
+    const chs = Array.from({ length: M }, (_, m) => wav.channels[m].subarray(0, N));
+    const dM = dCm / 100.0;
+    const sinT = Math.sin((thetaDeg * Math.PI) / 180.0);
+
+    // 1) Time-domain Delay-and-Sum (DSB)
+    const delays = new Float64Array(M);
+    let maxD = -Infinity;
+    for (let m = 0; m < M; m++) {
+      delays[m] = -(m * dM * sinT) / SPEED_OF_SOUND;
+      if (delays[m] > maxD) maxD = delays[m];
+    }
+    const dsb = new Float64Array(N);
+    for (let m = 0; m < M; m++) {
+      const aligned = fractionalDelayLocal(chs[m], (maxD - delays[m]) * sr);
+      for (let i = 0; i < N; i++) dsb[i] += aligned[i] / M;
+    }
+
+    // 2) Frequency-domain regularized MVDR on real 4-ch STFT
+    const fftSize = 512, hop = 128, bins = (fftSize >> 1) + 1;
+    const win = new Float64Array(fftSize);
+    for (let i = 0; i < fftSize; i++) win[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / fftSize));
+    const numFrames = N >= fftSize ? Math.floor((N - fftSize) / hop) + 1 : 1;
+    const specRe = Array.from({ length: M }, () => new Float64Array(numFrames * bins));
+    const specIm = Array.from({ length: M }, () => new Float64Array(numFrames * bins));
+    const bufRe = new Float64Array(fftSize), bufIm = new Float64Array(fftSize);
+
+    for (let m = 0; m < M; m++) {
+      for (let f = 0; f < numFrames; f++) {
+        bufRe.fill(0); bufIm.fill(0);
+        const start = f * hop;
+        const lim = Math.min(fftSize, N - start);
+        for (let i = 0; i < lim; i++) bufRe[i] = chs[m][start + i] * win[i];
+        fftInPlaceLocal(bufRe, bufIm, false);
+        const off = f * bins;
+        for (let k = 0; k < bins; k++) { specRe[m][off + k] = bufRe[k]; specIm[m][off + k] = bufIm[k]; }
+      }
+    }
+
+    const wRe = new Float64Array(bins * M), wIm = new Float64Array(bins * M);
+    const Rr = new Float64Array(M * M), Ri = new Float64Array(M * M);
+    const ar = new Float64Array(M), ai = new Float64Array(M);
+    for (let k = 0; k < bins; k++) {
+      const freq = (k * sr) / fftSize;
+      for (let m = 0; m < M; m++) {
+        const ph = -2 * Math.PI * freq * delays[m];
+        ar[m] = Math.cos(ph); ai[m] = Math.sin(ph);
+      }
+      if (k === 0 || k === bins - 1) {
+        for (let m = 0; m < M; m++) { wRe[k * M + m] = ar[m] / M; wIm[k * M + m] = ai[m] / M; }
+        continue;
+      }
+      Rr.fill(0); Ri.fill(0);
+      for (let f = 0; f < numFrames; f++) {
+        const idx = f * bins + k;
+        for (let p = 0; p < M; p++) {
+          const pr = specRe[p][idx], pi = specIm[p][idx];
+          for (let q = 0; q < M; q++) {
+            const qr = specRe[q][idx], qi = specIm[q][idx];
+            Rr[p * M + q] += pr * qr + pi * qi;
+            Ri[p * M + q] += pi * qr - pr * qi;
+          }
+        }
+      }
+      let tr = 0;
+      for (let m = 0; m < M; m++) tr += Rr[m * M + m];
+      const load = Math.max(0.08 * (tr / M), 1e-9);
+      for (let m = 0; m < M; m++) Rr[m * M + m] += load;
+      const u = solveComplexLinear(Rr, Ri, ar, ai);
+      let den = 0;
+      for (let m = 0; m < M; m++) den += ar[m] * u.re[m] + ai[m] * u.im[m];
+      den = Math.max(den, 1e-12);
+      for (let m = 0; m < M; m++) {
+        wRe[k * M + m] = u.re[m] / den;
+        wIm[k * M + m] = u.im[m] / den;
+      }
+    }
+
+    const mvdr = new Float64Array(N);
+    const ola = new Float64Array(N);
+    for (let f = 0; f < numFrames; f++) {
+      bufRe.fill(0); bufIm.fill(0);
+      for (let k = 0; k < bins; k++) {
+        const idx = f * bins + k;
+        let yr = 0, yi = 0;
+        for (let m = 0; m < M; m++) {
+          const xr = specRe[m][idx], xi = specIm[m][idx];
+          const wr = wRe[k * M + m], wi = wIm[k * M + m];
+          yr += wr * xr + wi * xi;
+          yi += wr * xi - wi * xr;
+        }
+        bufRe[k] = yr; bufIm[k] = yi;
+        if (k > 0 && k < bins - 1) { bufRe[fftSize - k] = yr; bufIm[fftSize - k] = -yi; }
+      }
+      fftInPlaceLocal(bufRe, bufIm, true);
+      const start = f * hop;
+      const lim = Math.min(fftSize, N - start);
+      for (let i = 0; i < lim; i++) {
+        mvdr[start + i] += bufRe[i] * win[i];
+        ola[start + i] += win[i] * win[i];
+      }
+    }
+    for (let i = 0; i < N; i++) if (ola[i] > 1e-6) mvdr[i] /= ola[i];
+
+    const energy = arr => {
+      let s = 0;
+      for (let i = 0; i < arr.length; i++) s += arr[i] * arr[i];
+      return s / Math.max(1, arr.length);
+    };
+    const eM1 = energy(chs[0]);
+    const eDsb = energy(dsb);
+    const eMvdr = energy(mvdr);
+    const dsbRelDb = 10 * Math.log10(Math.max(eDsb, 1e-12) / Math.max(eM1, 1e-12));
+    const mvdrRelDb = 10 * Math.log10(Math.max(eMvdr, 1e-12) / Math.max(eM1, 1e-12));
+
+    let peak = 0;
+    for (let i = 0; i < N; i++) {
+      const p = Math.max(Math.abs(chs[0][i]), Math.abs(dsb[i]), Math.abs(mvdr[i]));
+      if (p > peak) peak = p;
+    }
+    const g = peak > 1e-9 ? 0.86 / peak : 1.0;
+    const scaleArr = src => {
+      const dst = new Float32Array(N);
+      for (let i = 0; i < N; i++) dst[i] = src[i] * g;
+      return dst;
+    };
+    return {
+      sampleRate: sr,
+      m1: scaleArr(chs[0]),
+      dsb: scaleArr(dsb),
+      mvdr: scaleArr(mvdr),
+      dsbRelDb,
+      mvdrRelDb
+    };
+  }
+
+  function encodeMonoWav(samples, sampleRate) {
+    const bytes = new Uint8Array(44 + 2 * samples.length);
+    const view = new DataView(bytes.buffer);
+    const tag = (off, s) => { for (let i = 0; i < s.length; i++) bytes[off + i] = s.charCodeAt(i); };
+    tag(0, "RIFF"); view.setUint32(4, bytes.length - 8, true); tag(8, "WAVE");
+    tag(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    tag(36, "data"); view.setUint32(40, samples.length * 2, true);
+    for (let n = 0; n < samples.length; n++) {
+      const s = Math.round(clamp(samples[n], -1, 1) * 32767);
+      view.setInt16(44 + 2 * n, Math.max(-32768, Math.min(32767, s)), true);
+    }
+    return bytes;
+  }
+
+  function drawRealWaveCanvas() {
+    const canvas = byId("real-wave-canvas");
+    if (!canvas || !realRendered) return;
+    const { ctx, w, h } = prepareCanvas(canvas, 176);
+    ctx.fillStyle = COLORS.white;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 10, r: 10, t: 8, b: 10 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const gap = 8;
+    const laneH = (ph - gap) * 0.5;
+    const activeSig = realActiveTrack === "mvdr" ? realRendered.mvdr : realRendered.dsb;
+    const activeLbl = realActiveTrack === "mvdr"
+      ? (isEnglish ? "4-Mic Reg. MVDR" : "4 麦正则化 MVDR")
+      : (isEnglish ? "4-Mic DSB" : "4 麦延迟求和 DSB");
+    const m1Lbl = isEnglish ? "Single Mic M1 Raw" : "单麦 M1 原声";
+
+    function drawLane(sig, topY, color, lbl) {
+      const midY = topY + laneH * 0.5;
+      ctx.strokeStyle = COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, midY); ctx.lineTo(pad.l + pw, midY);
+      ctx.stroke();
+      const cols = Math.max(1, Math.floor(pw));
+      const N = sig.length;
+      ctx.fillStyle = color;
+      for (let col = 0; col < cols; col++) {
+        const i0 = Math.floor((col / cols) * N);
+        const i1 = Math.max(i0 + 1, Math.floor(((col + 1) / cols) * N));
+        let lo = 0, hi = 0;
+        for (let i = i0; i < i1; i++) {
+          const v = sig[i];
+          if (v < lo) lo = v;
+          if (v > hi) hi = v;
+        }
+        const yT = midY - hi * (laneH * 0.44);
+        const yB = midY - lo * (laneH * 0.44);
+        ctx.fillRect(pad.l + col, yT, 1.1, Math.max(1, yB - yT));
+      }
+      ctx.strokeStyle = COLORS.axis;
+      ctx.strokeRect(pad.l + 0.5, topY + 0.5, pw - 1, laneH - 1);
+      ctx.font = "650 10.5px system-ui, sans-serif";
+      const tw = ctx.measureText(lbl).width + 10;
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.fillRect(pad.l + 4, topY + 4, tw, 15);
+      ctx.fillStyle = color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(lbl, pad.l + 9, topY + 11.5);
+    }
+
+    drawLane(realRendered.m1, pad.t, COLORS.muted, m1Lbl);
+    drawLane(activeSig, pad.t + laneH + gap, realActiveTrack === "mvdr" ? COLORS.red : COLORS.blue, activeLbl);
+  }
+
+  function getRealMeta() {
+    return realCatalog.find(c => c.id === realActiveClipId) || realCatalog[0];
+  }
+
+  function updateRealPlaque() {
+    const badge = byId("real-badge");
+    const plaque = byId("real-plaque");
+    const retry = byId("real-retry");
+    const meta = getRealMeta();
+    if (!badge || !plaque) return;
+    if (realLoadState.kind === "error") {
+      badge.className = "lab-tag is-b";
+      badge.textContent = isEnglish ? "Real WAV Unavailable" : "真实 WAV 未加载";
+      plaque.className = "real-plaque is-err";
+      plaque.textContent = isEnglish ? realLoadState.msgEn : realLoadState.msgZh;
+      if (retry) retry.style.display = "inline-flex";
+      return;
+    }
+    if (retry) retry.style.display = "none";
+    if (realLoadState.kind === "loading" || !realCurrentWav) {
+      badge.className = "lab-tag is-a";
+      badge.textContent = isEnglish ? "Loading Real WAV..." : "加载真实 WAV 中...";
+      plaque.className = "real-plaque";
+      plaque.textContent = isEnglish ? realLoadState.msgEn : realLoadState.msgZh;
+      return;
+    }
+    badge.className = "lab-tag is-ok";
+    badge.textContent = isEnglish
+      ? `Real WAV · ${realCurrentWav.numChannels} ch · ${(realCurrentWav.sampleRate / 1000).toFixed(0)} kHz · ${realCurrentWav.durationSec.toFixed(1)} s`
+      : `真实 WAV · ${realCurrentWav.numChannels} 通道 · ${(realCurrentWav.sampleRate / 1000).toFixed(0)} kHz · ${realCurrentWav.durationSec.toFixed(1)} s`;
+    plaque.className = "real-plaque";
+    plaque.innerHTML =
+      `<strong>${escHtml(isEnglish ? "Dataset: " : "真实数据源：")}</strong>${escHtml(meta.dataset)} &nbsp;·&nbsp; ` +
+      `<strong>${escHtml(isEnglish ? "License: " : "许可协议：")}</strong>${escHtml(meta.license)}`;
+  }
+
+  function populateRealDropdown() {
+    const sel = byId("real-clip-select");
+    if (!sel) return;
+    sel.innerHTML = realCatalog.map(c =>
+      `<option value="${escHtml(c.id)}">${escHtml(isEnglish ? c.labelEn : c.labelZh)}</option>`
+    ).join("");
+    sel.value = realActiveClipId;
+  }
+
+  function syncRealLanguage() {
+    populateRealDropdown();
+    updateRealPlaque();
+    updateRealMetricsLine();
+    drawRealWaveCanvas();
+  }
+
+  function updateRealMetricsLine() {
+    const el = byId("real-metrics-line");
+    const gccTag = byId("real-gcc-tag");
+    if (gccTag) {
+      gccTag.textContent = `GCC-PHAT: ${realGccEstDeg > 0 ? "+" : ""}${realGccEstDeg}°`;
+    }
+    if (!el || !realRendered) return;
+    el.textContent = isEnglish
+      ? `Shared-gain 16-bit WAV · Steered to ${realThetaDeg > 0 ? "+" : ""}${realThetaDeg}° (GCC peak ${realGccEstDeg > 0 ? "+" : ""}${realGccEstDeg}°) · Relative output energy vs. M1: DSB ${fmtSignedDb(realRendered.dsbRelDb)}, MVDR ${fmtSignedDb(realRendered.mvdrRelDb)}.`
+      : `同增益 16-bit WAV · 当前指向 ${realThetaDeg > 0 ? "+" : ""}${realThetaDeg}°（GCC 估计主峰 ${realGccEstDeg > 0 ? "+" : ""}${realGccEstDeg}°）· 相对单麦 M1 输出能量：DSB ${fmtSignedDb(realRendered.dsbRelDb)}，MVDR ${fmtSignedDb(realRendered.mvdrRelDb)}。`;
+  }
+
+  function selectRealAudioTrack(trackId, preserveTime) {
+    realActiveTrack = trackId;
+    document.querySelectorAll("[data-real-track]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.realTrack === realActiveTrack));
+    });
+    const ra = byId("real-audio");
+    const url = realBlobUrls[realActiveTrack];
+    if (!ra || !url) return;
+    const wasPlaying = preserveTime && !ra.paused;
+    const curSec = preserveTime ? ra.currentTime : 0;
+    ra.src = url;
+    const onMeta = () => {
+      ra.removeEventListener("loadedmetadata", onMeta);
+      if (curSec > 0 && Number.isFinite(ra.duration)) {
+        ra.currentTime = Math.min(curSec, Math.max(0, ra.duration - 0.05));
+      }
+      if (wasPlaying) ra.play().catch(() => {});
+    };
+    ra.addEventListener("loadedmetadata", onMeta);
+    ra.load();
+    drawRealWaveCanvas();
+  }
+
+  function recomputeRealAudio(preservePlayback) {
+    if (!realCurrentWav) return;
+    byId("real-theta").value = String(realThetaDeg);
+    byId("out-real-theta").textContent = (realThetaDeg > 0 ? "+" : "") + realThetaDeg + "°";
+    byId("real-d").value = realDCm.toFixed(1);
+    byId("out-real-d").textContent = realDCm.toFixed(1) + " cm";
+
+    realRendered = processRealBeamforming(realCurrentWav, realThetaDeg, realDCm);
+    for (const k of ["m1", "dsb", "mvdr"]) {
+      if (realBlobUrls[k]) URL.revokeObjectURL(realBlobUrls[k]);
+      realBlobUrls[k] = URL.createObjectURL(new Blob([encodeMonoWav(realRendered[k], realRendered.sampleRate)], { type: "audio/wav" }));
+    }
+    updateRealMetricsLine();
+    selectRealAudioTrack(realActiveTrack, preservePlayback);
+  }
+
+  async function loadRealClipById(clipId) {
+    realActiveClipId = clipId;
+    const meta = getRealMeta();
+    if (!meta) return;
+    if (realWavCache.has(meta.url)) {
+      realCurrentWav = realWavCache.get(meta.url);
+      realDCm = meta.defaultDCm || 4.0;
+      realGccEstDeg = estimateRealGccAzimuth(realCurrentWav, realDCm / 100.0);
+      realThetaDeg = realGccEstDeg;
+      realLoadState = { kind: "ready", msgZh: "", msgEn: "" };
+      updateRealPlaque();
+      recomputeRealAudio(false);
+      notifyHeight(true);
+      return;
+    }
+    realLoadState = {
+      kind: "loading",
+      msgZh: `正在加载本地真实 4 通道 WAV：${meta.url} ...`,
+      msgEn: `Loading local real 4-channel WAV: ${meta.url} ...`
+    };
+    updateRealPlaque();
+    try {
+      const resp = await fetch(meta.url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const buf = await resp.arrayBuffer();
+      const wav = parseWavMultiChannel(buf);
+      realWavCache.set(meta.url, wav);
+      realCurrentWav = wav;
+      realDCm = meta.defaultDCm || 4.0;
+      realGccEstDeg = estimateRealGccAzimuth(wav, realDCm / 100.0);
+      realThetaDeg = realGccEstDeg;
+      realLoadState = { kind: "ready", msgZh: "", msgEn: "" };
+      updateRealPlaque();
+      recomputeRealAudio(false);
+      notifyHeight(true);
+    } catch (err) {
+      realCurrentWav = null;
+      const isFile = location.protocol === "file:";
+      realLoadState = {
+        kind: "error",
+        msgZh: isFile
+          ? "当前处于 file:// 协议，浏览器禁止 fetch 读取本地 real_audio/ 真实 WAV。请在仓库根目录运行 python scripts/serve_site.py 启动本地预览服务后访问本页（下方理论四麦模型与波束方向图沙盒仍可离线使用）。"
+          : `未能读取 ${meta.url}（${err && err.message ? err.message : err}）。请运行 python scripts/serve_site.py 启动本地预览服务并确认 real_audio/ 文件完整。`,
+        msgEn: isFile
+          ? "Opened via file:// where fetch() for local real_audio/ WAVs is blocked. Start the local server with `python scripts/serve_site.py` to load real recordings (the theoretical 4-mic model and beam sandbox below still work offline)."
+          : `Failed to fetch ${meta.url} (${err && err.message ? err.message : err}). Run \`python scripts/serve_site.py\` and check real_audio/ assets.`
+      };
+      updateRealPlaque();
+      notifyHeight(true);
+    }
+  }
+
+  async function bootstrapRealLab() {
+    try {
+      const resp = await fetch("real_audio/MANIFEST.json");
+      if (resp.ok) {
+        const raw = await resp.json();
+        const labEntries = (raw && raw.labs && Array.isArray(raw.labs.array) && raw.labs.array.length)
+          ? raw.labs.array
+          : (raw && Array.isArray(raw.recordings) ? raw.recordings : []);
+        if (labEntries.length) {
+          const byUrl = new Map(REAL_AUDIO_FALLBACKS.map(r => [r.url, r]));
+          const merged = [];
+          const seen = new Set();
+          for (const item of labEntries) {
+            const p = item && (item.file || item.path || item.wav || item.url);
+            if (!p || typeof p !== "string") continue;
+            const norm = p.startsWith("real_audio/") ? p : ("real_audio/" + p.replace(/^\.\//, ""));
+            if (!/locata_|realman_|demand_/i.test(norm)) continue;
+            const fb = byUrl.get(norm);
+            if (seen.has(norm)) continue;
+            seen.add(norm);
+            merged.push({
+              id: fb ? fb.id : (item.id || norm),
+              url: norm,
+              labelZh: item.label_zh || item.labelZh || (fb ? fb.labelZh : item.id),
+              labelEn: item.label_en || item.labelEn || (fb ? fb.labelEn : item.id),
+              dataset: item.dataset || (fb ? fb.dataset : ""),
+              license: item.license || (fb ? fb.license : ""),
+              defaultDCm: (item.spacing_cm ? Number(item.spacing_cm) : (fb ? fb.defaultDCm : 4.5))
+            });
+          }
+          for (const fb of REAL_AUDIO_FALLBACKS) {
+            if (!seen.has(fb.url)) merged.push(fb);
+          }
+          if (merged.length) realCatalog = merged;
+        }
+      }
+    } catch (_e) {
+      // Fallback to verified local real_audio/*.wav paths
+    }
+    populateRealDropdown();
+    await loadRealClipById(realActiveClipId);
+  }
+
+  byId("real-clip-select").addEventListener("change", () => {
+    loadRealClipById(byId("real-clip-select").value);
+  });
+  byId("real-retry").addEventListener("click", () => {
+    realWavCache.clear();
+    bootstrapRealLab();
+  });
+  byId("real-auto-steer").addEventListener("click", () => {
+    if (!realCurrentWav) return;
+    realGccEstDeg = estimateRealGccAzimuth(realCurrentWav, realDCm / 100.0);
+    realThetaDeg = realGccEstDeg;
+    recomputeRealAudio(true);
+  });
+  byId("real-theta").addEventListener("input", () => {
+    realThetaDeg = Math.round(clamp(Number(byId("real-theta").value), -75, 75));
+    recomputeRealAudio(true);
+  });
+  byId("real-d").addEventListener("input", () => {
+    realDCm = Number(clamp(Number(byId("real-d").value), 2.0, 10.0).toFixed(1));
+    if (realCurrentWav) realGccEstDeg = estimateRealGccAzimuth(realCurrentWav, realDCm / 100.0);
+    recomputeRealAudio(true);
+  });
+  document.querySelectorAll("[data-real-track]").forEach(btn => {
+    btn.addEventListener("click", () => selectRealAudioTrack(btn.dataset.realTrack, true));
+  });
+  byId("real-audio").addEventListener("play", () => {
+    if (!audioEl.paused) audioEl.pause();
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "masp:audio:play", labId: LAB_ID }, "*");
+      }
+    } catch (_err) {}
+  });
+
   renderLanguage();
   paintClassic({ audioChanged: true });
   drawBeamVisuals();
+  bootstrapRealLab();
   setTimeout(() => notifyHeight(true), 60);
 })();
 </script>

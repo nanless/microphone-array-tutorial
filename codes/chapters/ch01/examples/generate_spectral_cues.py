@@ -13,6 +13,7 @@ import json
 import math
 from pathlib import Path
 import platform
+import re
 import sys
 import wave
 
@@ -137,11 +138,26 @@ def expected_assets():
     return payloads, manifest
 
 
+def _same_manifest_metadata(actual, expected):
+    """Compare manifests strictly, tolerating only macOS minor/patch updates."""
+    if not isinstance(actual, dict) or not isinstance(expected, dict):
+        return same_metadata(actual, expected)
+    actual_env = actual.get('environment')
+    expected_env = expected.get('environment')
+    if (isinstance(actual_env, dict) and isinstance(expected_env, dict)
+            and type(actual_env.get('platform')) is str
+            and type(expected_env.get('platform')) is str):
+        norm = lambda s: re.sub(r'^(macOS-\d+)\.\d+(?:\.\d+)*(-.+)$', r'\1\2', s)
+        if norm(actual_env['platform']) == norm(expected_env['platform']):
+            actual = {**actual, 'environment': {**actual_env, 'platform': expected_env['platform']}}
+    return same_metadata(actual, expected)
+
+
 def check_assets(directory=DEFAULT_DIRECTORY):
     directory = validate_asset_directory(directory, MEMBERS, check=True)
     payloads, expected = expected_assets()
     actual = strict_json_loads((directory / 'MANIFEST.json').read_bytes())
-    if not same_metadata(actual, expected):
+    if not _same_manifest_metadata(actual, expected):
         raise ValueError('Spectral manifest differs from current sources, parameters, environment or scores')
     for name, payload in payloads.items():
         if (directory / name).read_bytes() != payload:

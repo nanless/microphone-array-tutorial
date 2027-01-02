@@ -230,14 +230,53 @@ COURSE_HOME_FILES = ("index.html",)
 SITE_ASSETS_ROOT = ROOT / "scripts" / "site_assets"
 SITE_ASSET_FILES = ("style.css", "app.js", "search.js", "glossary.js", "audio_compare.js")
 LAB_ROOT = ROOT / "assets" / "readme" / "lab"
+LAB_REAL_AUDIO_ROOT = LAB_ROOT / "real_audio"
 LOCATA_AUDIO_ROOT = ROOT / "assets" / "readme" / "cases" / "locata"
 CLINIC_AUDIO_ROOT = ROOT / "assets" / "real_audio_clinic"
+CLINIC_V3_AUDIO_ROOT = ROOT / "assets" / "real_audio_clinic_v3"
 SOLUTIONS_ROOT = ROOT / "solutions"
 SOLUTIONS_EN_ROOT = ROOT / "solutions_en"
 DEEP_DIVES_ROOT = ROOT / "deep-dives"
 DEEP_DIVES_EN_ROOT = ROOT / "deep-dives_en"
 ECOSYSTEM_ROOT = ROOT / "ecosystem"
 MICRO_TOYS_ROOT = ROOT / "micro_toys"
+MICRO_TOYS_REAL_SAMPLES_ROOT = MICRO_TOYS_ROOT / "real_samples"
+CLINIC_V3_ALLOWED_SUFFIXES = {".wav", ".webp"}
+CLINIC_V3_ALLOWED_FILES = {"MANIFEST.json", "NOTICE.txt"}
+REAL_AUDIO_EXTRA_ALLOWED_SUFFIXES = {".wav"}
+REAL_AUDIO_EXTRA_ALLOWED_FILES = {"MANIFEST.json", "NOTICE.txt"}
+
+
+def is_allowed_clinic_v3_asset(target: Path) -> bool:
+    """Allow WAV/WebP/MANIFEST.json/NOTICE.txt (and LICENSE*.txt) under assets/real_audio_clinic_v3/."""
+    if not CLINIC_V3_AUDIO_ROOT.is_dir():
+        return False
+    root_resolved = CLINIC_V3_AUDIO_ROOT.resolve()
+    return (
+        target.is_relative_to(root_resolved)
+        and target.is_file()
+        and (
+            target.suffix.lower() in CLINIC_V3_ALLOWED_SUFFIXES
+            or target.name in CLINIC_V3_ALLOWED_FILES
+            or (target.name.startswith("LICENSE") and target.suffix.lower() == ".txt")
+        )
+    )
+
+
+def is_allowed_real_audio_extra_asset(target: Path, root_dir: Path) -> bool:
+    """Allow WAV/MANIFEST.json/NOTICE.txt (and LICENSE*.txt) under lab/real_audio or micro_toys/real_samples."""
+    if not root_dir.is_dir():
+        return False
+    root_resolved = root_dir.resolve()
+    return (
+        target.is_relative_to(root_resolved)
+        and target.is_file()
+        and (
+            target.suffix.lower() in REAL_AUDIO_EXTRA_ALLOWED_SUFFIXES
+            or target.name in REAL_AUDIO_EXTRA_ALLOWED_FILES
+            or (target.name.startswith("LICENSE") and target.suffix.lower() == ".txt")
+        )
+    )
 RESEARCH = [
     ("README.md", "源码研究导读"),
     ("01_spatial_and_tracking.md", "空间处理与追踪源码研究"),
@@ -1638,7 +1677,9 @@ def source_digest():
     paths += [RESEARCH_EN_ROOT / name for name, _ in RESEARCH]
     paths += [src for src, *_ in COMPANION_PAGES_ZH if src.is_file()]
     paths += [src for src, *_ in COMPANION_PAGES_EN if src.is_file()]
-    paths += sorted((p for p in MICRO_TOYS_ROOT.glob("toy*.py") if p.is_file()), key=path_order)
+    paths += sorted((p for p in MICRO_TOYS_ROOT.glob("*.py") if p.is_file()), key=path_order)
+    if MICRO_TOYS_REAL_SAMPLES_ROOT.is_dir():
+        paths += sorted((p for p in MICRO_TOYS_REAL_SAMPLES_ROOT.rglob("*") if p.is_file()), key=path_order)
     paths += [main_audio_manifest_path(CODE_CHAPTERS)]
     paths += sorted(main_audio_sources(), key=path_order)
     for asset_root in (REAL_AUDIO_ROOT, ROOM_AUDIO_ROOT, MOVING_AUDIO_ROOT,
@@ -1652,10 +1693,14 @@ def source_digest():
     paths += sorted((p for p in (ROOT / "scripts" / "i18n").glob("*.json") if p.is_file()), key=path_order)
     paths += sorted((p for p in LAB_ROOT.glob("*-lab.html") if p.is_file()), key=path_order)
     paths += [LAB_ROOT / name for name in ("single.wav", "left.wav", "right.wav") if (LAB_ROOT / name).is_file()]
+    if LAB_REAL_AUDIO_ROOT.is_dir():
+        paths += sorted((p for p in LAB_REAL_AUDIO_ROOT.rglob("*") if p.is_file()), key=path_order)
     paths += [LOCATA_AUDIO_ROOT / name for name in
               ("MANIFEST.json", "NOTICE.txt", "before.wav", "after.wav", "mvdr.wav", "focus.wav", "levels.svg")]
     if CLINIC_AUDIO_ROOT.is_dir():
         paths += sorted((p for p in CLINIC_AUDIO_ROOT.rglob("*") if p.is_file()), key=path_order)
+    if CLINIC_V3_AUDIO_ROOT.is_dir():
+        paths += sorted((p for p in CLINIC_V3_AUDIO_ROOT.rglob("*") if p.is_file()), key=path_order)
     paths += [Path(__file__), ROOT / "scripts" / "build_site_data.py",
               ROOT / "scripts" / "build_markdown_helpers.py",
               INLINE_LAYOUT_PATH,
@@ -1918,12 +1963,22 @@ def audio_group_for_path(wav_path, main_groups=None):
     clean = wav_path.split("#")[0].split("?")[0]
     if "assets/readme/cases/locata/" in clean:
         return "locata"
+    if "assets/real_audio_clinic_v3/" in clean:
+        rel = clean.split("assets/real_audio_clinic_v3/", 1)[1]
+        parts = [p for p in rel.split("/") if p]
+        if len(parts) >= 2 and parts[0] != "audio":
+            return re.sub(r"[^a-z0-9_]+", "_", parts[0].lower()).strip("_") or "real_audio_clinic_v3"
+        return "real_audio_clinic_v3"
     if "assets/real_audio_clinic/" in clean:
         rel = clean.split("assets/real_audio_clinic/", 1)[1]
         parts = [p for p in rel.split("/") if p]
         if len(parts) >= 2 and parts[0] != "audio":
             return re.sub(r"[^a-z0-9_]+", "_", parts[0].lower()).strip("_") or "real_audio_clinic"
         return "real_audio_clinic"
+    if "assets/readme/lab/real_audio/" in clean:
+        return "lab_real_audio"
+    if "micro_toys/real_samples/" in clean:
+        return "micro_toys_real_samples"
     clean = re.sub(r"^(?:\.\./)+site/", "", clean)
     clean = re.sub(r"^(?:\.\./)+", "", clean)
     parts = clean.split("/")
@@ -2492,6 +2547,9 @@ def rewrite_room_image_src(html, source_path, current):
               and target.is_file()):
             rel_clinic = target.relative_to(CLINIC_AUDIO_ROOT.resolve()).as_posix()
             output = "../assets/real_audio_clinic/" + rel_clinic
+        elif target is not None and is_allowed_clinic_v3_asset(target):
+            rel_clinic_v3 = target.relative_to(CLINIC_V3_AUDIO_ROOT.resolve()).as_posix()
+            output = "../assets/real_audio_clinic_v3/" + rel_clinic_v3
         else:
             return match.group(0)
         relative = os.path.relpath(output, Path(current).parent).replace(os.sep, "/")
@@ -2587,6 +2645,10 @@ def rewrite_site_links(html, source_path):
         if (target.parent == MICRO_TOYS_ROOT.resolve()
                 and target.suffix.lower() == ".py" and target.is_file()):
             relative = os.path.relpath("../micro_toys/" + target.name, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if is_allowed_real_audio_extra_asset(target, MICRO_TOYS_REAL_SAMPLES_ROOT):
+            rel_sample = target.relative_to(MICRO_TOYS_REAL_SAMPLES_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../micro_toys/real_samples/" + rel_sample, Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         if target.parent == (ROOT / "figures").resolve() and target.suffix.lower() == ".png" and target.is_file():
             relative = os.path.relpath("../figures/" + target.name, Path(current).parent).replace(os.sep, "/")
@@ -2699,6 +2761,14 @@ def rewrite_site_links(html, source_path):
             rel_clinic = target.relative_to(CLINIC_AUDIO_ROOT.resolve()).as_posix()
             relative = os.path.relpath("../assets/real_audio_clinic/" + rel_clinic, Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if is_allowed_clinic_v3_asset(target):
+            rel_clinic_v3 = target.relative_to(CLINIC_V3_AUDIO_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../assets/real_audio_clinic_v3/" + rel_clinic_v3, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if is_allowed_real_audio_extra_asset(target, LAB_REAL_AUDIO_ROOT):
+            rel_lab_audio = target.relative_to(LAB_REAL_AUDIO_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../assets/readme/lab/real_audio/" + rel_lab_audio, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         return repository_url(parsed, target)
 
     html = rewrite_href_targets(html, transform)
@@ -2719,6 +2789,9 @@ def rewrite_site_links(html, source_path):
             )
             or re.fullmatch(r"(?:\.\./)+assets/readme/cases/locata/[a-z0-9_]+\.wav", parsed.path)
             or re.fullmatch(r"(?:\.\./)+assets/real_audio_clinic/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.wav", parsed.path)
+            or re.fullmatch(r"(?:\.\./)+assets/real_audio_clinic_v3/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.wav", parsed.path)
+            or re.fullmatch(r"(?:\.\./)+assets/readme/lab/real_audio/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.wav", parsed.path)
+            or re.fullmatch(r"(?:\.\./)+micro_toys/real_samples/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.wav", parsed.path)
         )
         if parsed.scheme or parsed.query or parsed.fragment or not allowed_wav:
             return match.group(0)

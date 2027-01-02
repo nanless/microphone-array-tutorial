@@ -3,7 +3,7 @@
 <meta name="description" content="Advanced Dereverberation, Separation &amp; Tracking: This handbook provides the extended derivations and failure boundaries for Chapters 7, 8, and 9. It covers…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Advanced Dereverberation, Separation & Tracking · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -343,6 +343,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-1">3.1 Variable-Step Motion and Exact Itô Discretization (OU Process)</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-2">3.2 EKF Curvature Bias and UKF Fourth-Order Moment Proof</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-3">3.3 Multi-Target Filtering: GM-PHD, LMB, and OSPA / GOSPA / MOTA</a></li>
+<li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-4">3.4 Singer Maneuvering Acceleration Model and Small-Step Cancellation-Safe Discretization</a></li>
 <li><a href="separation-tracking-advanced.html#sec-u-eb1a60d5bc">Primary References</a></li>
 </ul>
 <div class="chap"><a href="../solutions/index.html">Standalone Solutions & Cheatsheet</a></div>
@@ -385,6 +386,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-1">3.1 Variable-Step Motion and Exact Itô Discretization (OU Process)</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-2">3.2 EKF Curvature Bias and UKF Fourth-Order Moment Proof</a></li>
 <li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-3">3.3 Multi-Target Filtering: GM-PHD, LMB, and OSPA / GOSPA / MOTA</a></li>
+<li>&nbsp;&nbsp;<a href="separation-tracking-advanced.html#sec-3-4">3.4 Singer Maneuvering Acceleration Model and Small-Step Cancellation-Safe Discretization</a></li>
 <li><a href="separation-tracking-advanced.html#sec-u-eb1a60d5bc">Primary References</a></li>
 </ul></nav></details>
 <blockquote>
@@ -392,7 +394,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="advanced-dereverberation-speech-separation-and-multi-target-tracking" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-8decb9129b">Advanced Dereverberation, Speech Separation, and Multi-Target Tracking</h1>
-<p>This handbook provides the extended derivations and failure boundaries for Chapters 7, 8, and 9. It covers multichannel exact inverse filtering (MINT and Cross-Relation) and complex weighted online RLS-WPE, full-rank MNMF/FastMNMF, TRINICON, OverIVA, and cACGMM matrix-perturbation monotonicity, plus Itô SDE discretization for Ornstein–Uhlenbeck motion, UKF fourth-order moment accuracy, and GM-PHD/LMB/OSPA/GOSPA multi-target tracking. Supporting matrix calculus and statistical lemmas appear in the <a href="math-toolbox.html">Unified Mathematical Toolbox</a>.</p>
+<p>This handbook provides the extended derivations and failure boundaries for Chapters 7, 8, and 9. It covers multichannel exact inverse filtering (MINT and Cross-Relation) and complex weighted online RLS-WPE, full-rank MNMF/FastMNMF, TRINICON, OverIVA, and cACGMM matrix-perturbation monotonicity, plus Itô SDE discretization for Ornstein–Uhlenbeck motion, UKF fourth-order moment accuracy, GM-PHD/LMB/OSPA/GOSPA multi-target tracking, and the Singer maneuvering acceleration model. Supporting matrix calculus and statistical lemmas appear in the <a href="math-toolbox.html">Unified Mathematical Toolbox</a>.</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="1-advanced-dereverberation-mint-cross-relation-and-online-rls-wpe" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-d5b02898b4">1. Advanced Dereverberation: MINT, Cross-Relation, and Online RLS-WPE</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="11-multichannel-inverse-theorem-mint-and-sylvester-rank-boundaries" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1">1.1 Multichannel Inverse Theorem (MINT) and Sylvester Rank Boundaries</h3>
@@ -472,10 +474,102 @@ D_{\mathrm G}^p(X,Y) &= \min_{\mathcal M}\left[\sum_{(i,j)\in\mathcal M} d(x_i, 
 \end{aligned}\tag{C-13}$$</p>
 <p><strong>Three-term check</strong>: For $X = \{10^\circ, 50^\circ\}$ and $Y = \{12^\circ, 90^\circ\}$ ($p=1, c=10^\circ$), localization error is $2^\circ$ and the second pair exceeds $c$. OSPA divides by $n = 2$ to give $6.0^\circ$ (<a href="https://doi.org/10.1109/TSP.2008.920469">Schuhmacher et al., 2008</a>), while GOSPA sums localization ($2^\circ$), missed ($5^\circ$), and false ($5^\circ$) into $12.0^\circ$ (<a href="https://arxiv.org/abs/1601.05585">Rahmathullah et al., 2017</a>).</p>
 <p>Because OSPA and GOSPA score unlabeled single-frame sets, always report <code>MOTA</code>/<code>IDSW</code> (<a href="https://doi.org/10.1155/2008/246309">Bernardin &amp; Stiefelhagen, 2008</a>) or <code>HOTA</code> (<a href="https://doi.org/10.1007/s11263-020-01375-2">Luiten et al., 2021</a>) to catch track swaps.</p>
-<hr />
-<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="primary-references" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-eb1a60d5bc">Primary References</h2>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="34-singer-maneuvering-acceleration-model-and-small-step-cancellation-safe-discretization" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-4">3.4 Singer Maneuvering Acceleration Model and Small-Step Cancellation-Safe Discretization</h3>
+<p>Constant-velocity (CV) models lag when a talker makes a sharp turn or stops abruptly, whereas constant-acceleration (CA) models overshoot during steady walks or pauses. <a href="https://doi.org/10.1109/TAES.1970.310128">Singer (1970)</a> bridges both regimes inside a single 3-D state $\vec x(t)=[\theta(t),\,\dot\theta(t),\,a(t)]^\top$ by modeling acceleration as a zero-mean exponentially correlated Gauss–Markov process.</p>
+<p><strong>1. Continuous-Time SDE and White-Noise Spectral Density</strong></p>
+<p>Let $\tau_m>0$ ($\mathrm s$) be the mean maneuver duration, $\alpha=1/\tau_m$ ($\mathrm s^{-1}$) the maneuver decay rate, and $\sigma_m^2$ ($\mathrm{deg}^2/\mathrm s^4$) the stationary acceleration variance so that $R_{aa}(\tau)=\sigma_m^2 e^{-\alpha|\tau|}$. Denoting angular velocity by $v(t)=\dot\theta(t)$, the continuous dynamics read:</p>
+<p>$$\dot\theta(t)=v(t),\qquad \dot v(t)=a(t),\qquad \dot a(t)=-\alpha\,a(t)+w(t),\tag{C-14}$$</p>
+<p>or $\dot{\vec x}(t)=\mathbf A\vec x(t)+\mathbf G\,w(t)$ with $\mathbf A=\begin{bmatrix}0&1&0\\0&0&1\\0&0&-\alpha\end{bmatrix}$, $\mathbf G=[0,0,1]^\top$, and continuous white noise $\mathbb{E}[w(t)w(\tau)]=2\alpha\sigma_m^2\,\delta(t-\tau)$ ($S_w=2\alpha\sigma_m^2$). Applying the integrating factor from <a href="#31-variable-step-motion-and-exact-itô-discretization-ou-process">§3.1</a> gives $\lim_{t\to\infty}\operatorname{Var}[a(t)]=S_w/(2\alpha)=\sigma_m^2$, confirming the noise intensity $2\alpha\sigma_m^2$.</p>
+<p><strong>2. Step-by-Step Derivation of $\mathbf F_{\mathrm{Singer}}(T,\alpha)$</strong></p>
+<p>Expand $\mathbf F_{\mathrm{Singer}}(T,\alpha)=e^{\mathbf A T}=\sum_{k=0}^\infty\frac{T^k}{k!}\mathbf A^k$. Direct multiplication gives $\mathbf A^2=\begin{bmatrix}0&0&1\\0&0&-\alpha\\0&0&\alpha^2\end{bmatrix}$ and by induction $\mathbf A^k=(-\alpha)^{k-2}\mathbf A^2$ for all $k\ge 2$. Summing each entry of the third column against $e^{-\alpha T}=\sum_{k=0}^\infty\frac{(-\alpha T)^k}{k!}$ yields:</p>
 <ul>
-<li>Miyoshi, M. &amp; Kaneda, Y. (1988), <em>Inverse Filtering of Room Acoustics</em>, <em>IEEE TASSP</em> 36(2), 145–152. <a href="https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf">PDF</a></li>
+<li>Entry $(3,3)$: $1+\sum_{k=1}^\infty\frac{(-\alpha T)^k}{k!}=e^{-\alpha T}$;</li>
+<li>Entry $(2,3)$: $\sum_{k=1}^\infty\frac{T^k}{k!}(-\alpha)^{k-1}=\frac{1-e^{-\alpha T}}{\alpha}$;</li>
+<li>Entry $(1,3)$: $\sum_{k=2}^\infty\frac{T^k}{k!}(-\alpha)^{k-2}=\frac{e^{-\alpha T}-1+\alpha T}{\alpha^2}$.</li>
+</ul>
+<p>Collecting all entries gives the exact discrete state-transition matrix:</p>
+<p>$$\mathbf F_{\mathrm{Singer}}(T,\alpha)=\begin{bmatrix}
+1 & T & \dfrac{\alpha T-1+e^{-\alpha T}}{\alpha^2}\\[6pt]
+0 & 1 & \dfrac{1-e^{-\alpha T}}{\alpha}\\[6pt]
+0 & 0 & e^{-\alpha T}
+\end{bmatrix}.\tag{C-15}$$</p>
+<p>Limit check: as $u=\alpha T\to 0$, expanding $e^{-u}=1-u+u^2/2-u^3/6+\cdots$ gives $F_{13}\to T^2/2$, $F_{23}\to T$, and $F_{33}\to 1$, recovering the exact constant-acceleration (CA) transition matrix.</p>
+<p><strong>3. Exact Discrete Process-Noise Covariance $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)$</strong></p>
+<p>With impulse response $\vec g(s)=\mathbf F_{\mathrm{Singer}}(s,\alpha)\mathbf G=\bigl[\frac{\alpha s-1+e^{-\alpha s}}{\alpha^2},\,\frac{1-e^{-\alpha s}}{\alpha},\,e^{-\alpha s}\bigr]^\top$, Itô isometry integrates $\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=2\alpha\sigma_m^2\int_0^T\vec g(s)\vec g(s)^\top\,\mathrm ds$. Substituting $x=\alpha s$ ($\mathrm ds=\mathrm dx/\alpha$) and integrating term-by-term gives the symmetric PSD closed form:</p>
+<p>$$\mathbf Q_{\mathrm{Singer}}(T,\alpha,\sigma_m^2)=
+\begin{bmatrix}
+q_{11} & q_{12} & q_{13}\\
+q_{12} & q_{22} & q_{23}\\
+q_{13} & q_{23} & q_{33}
+\end{bmatrix},\tag{C-16}$$</p>
+<p>where, letting $u=\alpha T$, the six upper-triangular entries are:</p>
+<p>$$\begin{aligned}
+q_{11}&=\frac{\sigma_m^2}{\alpha^4}\!\left(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4u e^{-u}\right),\\
+q_{12}&=\frac{\sigma_m^2}{\alpha^3}\!\left(e^{-2u}+1-2e^{-u}+2u e^{-u}-2u+u^2\right),\\
+q_{13}&=\frac{\sigma_m^2}{\alpha^2}\!\left(1-e^{-2u}-2u e^{-u}\right),\\
+q_{22}&=\frac{\sigma_m^2}{\alpha^2}\!\left(4e^{-u}-3-e^{-2u}+2u\right),\\
+q_{23}&=\frac{\sigma_m^2}{\alpha}\!\left(1-e^{-u}\right)^2,\qquad
+q_{33}=\sigma_m^2\!\left(1-e^{-2u}\right).
+\end{aligned}\tag{C-17}$$</p>
+<p>Consistency checks: Eqs. (C-15)–(C-17) satisfy $\mathbf Q(2T)=\mathbf F(T)\mathbf Q(T)\mathbf F(T)^\top+\mathbf Q(T)$ identically. Holding $S_w=2\alpha\sigma_m^2$ fixed as $\alpha\to 0$ recovers the white-jerk CA covariance; holding $q_{\mathrm{cv}}=2\sigma_m^2/\alpha$ fixed as $\alpha\to\infty$ reduces the top-left $2\times 2$ block to Eq. (C-9).</p>
+<p><strong>4. Cancellation-Safe Taylor Expansion for Small Steps ($u=\alpha T\lt 10^{-3}$)</strong></p>
+<p>For $u\ll 1$, terms through $O(u^4)$ inside Eq. (C-17) cancel nearly identically: evaluating the $q_{11}$ bracket directly in IEEE 754 float64 suffers $13.2\%$ relative error at $u=10^{-3}$ and flips negative ($-1.14\times 10^{-17}$ vs. true $+1.00\times 10^{-21}$) at $u=10^{-4}$, destroying positive semidefiniteness. Switch to the following Taylor expansions whenever $u=\alpha T\lt 10^{-3}$ (three terms keep the relative error of $q_{11}$ below $6\times 10^{-11}$ and all six covariance entries below $4\times 10^{-10}$ at $u=10^{-3}$):</p>
+<p>$$\begin{aligned}
+F_{13}&=T^2\!\left(\frac{1}{2}-\frac{u}{6}+\frac{u^2}{24}-\frac{u^3}{120}\right),\qquad
+F_{23}=T\!\left(1-\frac{u}{2}+\frac{u^2}{6}-\frac{u^3}{24}\right),\\
+q_{11}&=2\alpha\sigma_m^2 T^5\!\left(\frac{1}{20}-\frac{u}{36}+\frac{5u^2}{504}\right),\qquad
+q_{12}=2\alpha\sigma_m^2 T^4\!\left(\frac{1}{8}-\frac{u}{12}+\frac{5u^2}{144}\right),\\
+q_{13}&=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{6}-\frac{u}{6}+\frac{11u^2}{120}\right),\qquad
+q_{22}=2\alpha\sigma_m^2 T^3\!\left(\frac{1}{3}-\frac{u}{4}+\frac{7u^2}{60}\right),\\
+q_{23}&=2\alpha\sigma_m^2 T^2\!\left(\frac{1}{2}-\frac{u}{2}+\frac{7u^2}{24}\right),\qquad
+q_{33}=2\alpha\sigma_m^2 T\!\left(1-u+\frac{2u^2}{3}\right).
+\end{aligned}\tag{C-18}$$</p>
+<p><strong>5. Parameter Calibration for Acoustic Sharp Turns and Abrupt Stops</strong></p>
+<p>Under Singer's ternary maneuver prior (zero acceleration with probability $P_0$, peak $\pm a_{\max}$ each with probability $P_{\max}$, uniform otherwise), $\sigma_m^2=\frac{a_{\max}^2}{3}(1+4P_{\max}-P_0)$. Typical ranges for indoor talkers $1.5$–$3\ \mathrm m$ from an array are:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Acoustic Motion Regime / Mean Duration (s))" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Acoustic Motion Regime</th>
+<th scope="col">Mean Duration $\tau_m$ (s)</th>
+<th scope="col">Decay Rate $\alpha=1/\tau_m$ ($\mathrm s^{-1}$)</th>
+<th scope="col">Peak Accel. $a_{\max}$ ($\mathrm{deg/s^2}$)</th>
+<th scope="col">Suggested $\sigma_m$ ($\mathrm{deg/s^2}$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seated posture shift / slow head turn</td>
+<td>$5$–$10$</td>
+<td>$0.1$–$0.2$</td>
+<td>$5$–$10$</td>
+<td>$1.4$–$2.8$ ($P_0\approx 0.85$)</td>
+</tr>
+<tr>
+<td>Steady walk / gentle turn</td>
+<td>$2$–$5$</td>
+<td>$0.2$–$0.5$</td>
+<td>$15$–$30$</td>
+<td>$7$–$14$ ($P_0\approx 0.60$)</td>
+</tr>
+<tr>
+<td>Sharp turn / abrupt stop-and-go</td>
+<td>$0.5$–$1.5$</td>
+<td>$0.67$–$2.0$</td>
+<td>$45$–$90$</td>
+<td>$31$–$61$ ($P_0\approx 0.20$)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Failure boundary: during prolonged silence, Singer damps acceleration $a(t)$ by $e^{-\alpha T}$ but lets velocity $\dot\theta(t)$ keep coasting (unlike OU Eq. (C-10), which damps velocity itself toward zero). Pair Singer with pause-timeout freezing or combine it with an OU/stationary mode inside an IMM filter when long silent stops are common.</p>
+<hr />
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="primary-references" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-eb1a60d5bc">Primary References</h2>
+<ul>
+<li>
+<p>Singer, R. A. (1970), <em>Estimating Optimal Tracking Filter Performance for Manned Maneuvering Targets</em>, <em>IEEE Trans. Aerosp. Electron. Syst.</em> AES-6(4), 473–483. <a href="https://doi.org/10.1109/TAES.1970.310128">DOI</a></p>
+</li>
+<li>
+<p>Miyoshi, M. &amp; Kaneda, Y. (1988), <em>Inverse Filtering of Room Acoustics</em>, <em>IEEE TASSP</em> 36(2), 145–152. <a href="https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf">PDF</a></p>
+</li>
 <li>Drude, L., Heymann, J., Boeddeker, C. &amp; Haeb-Umbach, R. (2018), <em>NARA-WPE: A Python Package for Weighted Prediction Error Dereverberation in Numpy and Tensorflow for Online and Offline Processing</em>, <em>ITG 2018</em>. <a href="https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf">PDF</a></li>
 <li>Sekiguchi, K. et al. (2020), <em>Fast Multichannel Nonnegative Matrix Factorization with Directivity-Aware Jointly-Diagonalizable Spatial Covariance Matrices for Blind Source Separation</em>, <em>IEEE/ACM TASLP</em> 28, 2610–2625. <a href="https://doi.org/10.1109/TASLP.2020.3019181">DOI</a></li>
 <li>Scheibler, R. &amp; Ono, N. (2019), <em>Independent Vector Analysis with More Microphones Than Sources</em>, <em>WASPAA 2019</em>. <a href="https://arxiv.org/html/1905.07880v2">arXiv</a></li>
@@ -486,9 +580,9 @@ D_{\mathrm G}^p(X,Y) &= \min_{\mathcal M}\left[\sum_{(i,j)\in\mathcal M} d(x_i, 
 <li>Schuhmacher, D., Vo, B.-T. &amp; Vo, B.-N. (2008), <em>A Consistent Metric for Performance Evaluation of Multi-Object Filters</em>, <em>IEEE TSP</em> 56(8), 3447–3457. <a href="https://doi.org/10.1109/TSP.2008.920469">DOI</a>; Rahmathullah, A. S. et al. (2017), <em>Generalized Optimal Sub-Pattern Assignment Metric</em>, <em>FUSION 2017</em>. <a href="https://arxiv.org/abs/1601.05585">arXiv</a></li>
 </ul><div class="pn"><span><a href="doa-bf-advanced.html" title="Coarrays, Wideband/Sparse DOA, CRLB &amp; Robust BF">← Previous</a></span><span><a href="index.html" title="Advanced Deep Dives &amp; Math Toolbox Index">Section Index →</a></span></div>
 <footer class="foot"><a href="../index.html">Home</a> · <a href="../index.html#course-labs">7 Interactive Labs</a> · <a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-d5b02898b4">1. Advanced Dereverberation: MINT, Cross-Relation, and Online RLS-WPE</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 Multichannel Inverse Theorem (MINT) and Sylvester Rank Boundaries</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 Cross-Relation (CR) Blind Identification and Stereophonic AEC Duality</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 Complex Weighted Online RLS-WPE and Silence-Windup Protection</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-08b0d6fd3a">2. Advanced Separation: OverIVA, FastMNMF, TRINICON, and cACGMM Perturbation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 Full-Rank MNMF, FastMNMF Joint Diagonalization, and TRINICON</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 OverIVA: Schur-Complement Orthogonality and Closed-Form Background Block</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-3">2.3 cACGMM Matrix Perturbation, MM Monotonicity, and Activity-Gating Pitfall</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-6f01573133">3. Advanced Tracking: Itô SDEs, UKF Fourth-Order Moments, and GM-PHD / OSPA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 Variable-Step Motion and Exact Itô Discretization (OU Process)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 EKF Curvature Bias and UKF Fourth-Order Moment Proof</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3">3.3 Multi-Target Filtering: GM-PHD, LMB, and OSPA / GOSPA / MOTA</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-eb1a60d5bc">Primary References</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-d5b02898b4">1. Advanced Dereverberation: MINT, Cross-Relation, and Online RLS-WPE</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 Multichannel Inverse Theorem (MINT) and Sylvester Rank Boundaries</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 Cross-Relation (CR) Blind Identification and Stereophonic AEC Duality</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 Complex Weighted Online RLS-WPE and Silence-Windup Protection</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-08b0d6fd3a">2. Advanced Separation: OverIVA, FastMNMF, TRINICON, and cACGMM Perturbation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 Full-Rank MNMF, FastMNMF Joint Diagonalization, and TRINICON</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 OverIVA: Schur-Complement Orthogonality and Closed-Form Background Block</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-3">2.3 cACGMM Matrix Perturbation, MM Monotonicity, and Activity-Gating Pitfall</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-6f01573133">3. Advanced Tracking: Itô SDEs, UKF Fourth-Order Moments, and GM-PHD / OSPA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 Variable-Step Motion and Exact Itô Discretization (OU Process)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 EKF Curvature Bias and UKF Fourth-Order Moment Proof</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3">3.3 Multi-Target Filtering: GM-PHD, LMB, and OSPA / GOSPA / MOTA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-4">3.4 Singer Maneuvering Acceleration Model and Small-Step Cancellation-Safe Discretization</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-eb1a60d5bc">Primary References</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-u-08b0d6fd3a","sec-u-a605d27a8e"],["sec-u-6f01573133","sec-u-3b55ea6592"],["sec-u-8decb9129b","sec-u-87935972fd"],["sec-u-d5b02898b4","sec-u-41063daa3c"],["sec-u-eb1a60d5bc","sec-u-033a03a708"]]);
+  const peerFragments = new Map([["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-3-4","sec-3-4"],["sec-u-08b0d6fd3a","sec-u-a605d27a8e"],["sec-u-6f01573133","sec-u-3b55ea6592"],["sec-u-8decb9129b","sec-u-87935972fd"],["sec-u-d5b02898b4","sec-u-41063daa3c"],["sec-u-eb1a60d5bc","sec-u-033a03a708"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

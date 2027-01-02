@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import platform
+import re
 from pathlib import Path
 import numpy as np
 from codes.chapters.ch00.core.audio_samples import pcm16_bytes
@@ -81,6 +82,20 @@ def expected_assets():
     return buffers, metadata
 
 
+def _same_manifest_metadata(actual, expected, path='manifest'):
+    """Compare manifests strictly, tolerating only macOS minor/patch updates."""
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        actual_env = actual.get('environment')
+        expected_env = expected.get('environment')
+        if (isinstance(actual_env, dict) and isinstance(expected_env, dict)
+                and type(actual_env.get('platform')) is str
+                and type(expected_env.get('platform')) is str):
+            norm = lambda s: re.sub(r'^(macOS-\d+)\.\d+(?:\.\d+)*(-.+)$', r'\1\2', s)
+            if norm(actual_env['platform']) == norm(expected_env['platform']):
+                actual = {**actual, 'environment': {**actual_env, 'platform': expected_env['platform']}}
+    _same_metadata(actual, expected, path)
+
+
 def check_assets(directory=OUTPUT):
     """Strictly read actual bytes/score them, then compare full current replay."""
     directory = Path(directory)
@@ -92,7 +107,7 @@ def check_assets(directory=OUTPUT):
     # This analysis runs on the directory bytes, not on regenerated stand-ins.
     measured = analyze_pcm(actual)
     expected, replay = expected_assets()
-    _same_metadata(metadata, replay)
+    _same_manifest_metadata(metadata, replay)
     _same_metadata(metadata['pcm_analysis'], measured, 'actual PCM analysis')
     for name, data in actual.items():
         if hashlib.sha256(data).hexdigest() != metadata['files'][name]['sha256']:

@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 0 · Mathematical &amp; Signal Analysis Foundations: The book-wide symbol table and bilingual glossary live in Appendix A.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 0 · Mathematical & Signal Analysis Foundations · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="9f228151165e"><style>
+<meta name="source-digest" content="51db5bf85a99"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -519,7 +519,7 @@ $$</p>
 <hr />
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-0-2">0.2 Warm-Up Cards 2 &amp; 3: Phasors, STFT, and Conjugate Inner Products (Pairs with Chapters 2–3)</h2>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-2-1">0.2.1 One-Line Intuition for the Near-Field / Far-Field Boundary</h3>
-<p>When a source sits far enough from an aperture of size $D$ that spherical wavefront curvature across the array stays below $\lambda/8$ (phase error $\le \pi/4$), we can safely model it as a flat plane wave. That threshold is the <strong>Fraunhofer far-field distance</strong>:</p>
+<p>When a source sits far enough from a centered aperture of size $D$ that the center-to-edge spherical wavefront path error $\Delta r \approx \frac{(D/2)^2}{2r} = \frac{D^2}{8r}$ stays within $\lambda/16$ (phase error $\le \pi/8 = 22.5^\circ$), we can safely model it as a flat plane wave. That threshold is the <strong>Fraunhofer far-field distance</strong>:</p>
 <p id="eq-0-4" class="equation-anchor">$$
 r_{\mathrm{F}} = \frac{2D^2}{\lambda} = \frac{2D^2 f}{c}. \tag{0-4}
 $$</p>

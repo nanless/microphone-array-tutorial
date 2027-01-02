@@ -3,7 +3,7 @@
 <meta name="description" content="第 2 章 · 信号模型习题全解：参考解答：窗长为 8000×0.032=256 点（32 ms），帧移为 8000×0.008=64 点（8 ms），相邻帧重叠率 (256-64)/256=75\%。本例的非居中末帧恰好完整，cente…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 2 章 · 信号模型习题全解 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="ac221396933c"><style>
+<meta name="source-digest" content="d259d2224fb3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -661,7 +661,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     1,&k\in\mathcal{E},\\
     2,&k\notin\mathcal{E},
     \end{cases}
-    \end{aligned}\tag{2-16}$$</p>
+    \end{aligned}\tag{S2-1}$$</p>
 <p>其中自共轭端点集在 $N$ 为奇数时为 $\mathcal{E}=\{0\}$，在 $N$ 为偶数时为 $\mathcal{E}=\{0,N/2\}$。代入本题 $N_x=N=4$，加权和为 $1\times0^2+2\times2^2+1\times0^2=8$，除以 $N N_x=16$ 得 $P_x=8/16=0.5$。</p>
 </li>
 <li>
@@ -717,7 +717,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </li>
 </ol>
 <p>把 $[1,0,-1,0]$ 尾部补 $4$ 个零做 $8$ 点实 FFT，单边谱为 $[0,1+\mathrm{j},2,1-\mathrm{j},0]$，加权模方和为 $2\times(2+4+2)=16$，除以 $N N_x=8\times4=32$ 仍精确等于原均方值 $0.5$。若误除以 $N^2=64$，算出的 $0.25$ 就把补零也当成静音时长摊薄了。</p>
-<p>最后一行 $N=3$ 为奇数，不存在 Nyquist 频点，单边谱 $[0,1.5+\mathrm{j}\sqrt{3}/2]$ 末项模方为 $3$，权重仍取 $c_1=2$ 才得 $6/(3\times3)=2/3$。功率谱密度（PSD）带有“每 $\mathrm{Hz}$”量纲，矩形窗不减均值时的单边周期图为 $S_{xx}[k]=c_k|X_+[k]|^2/(f_s N_x)$，乘上频点间距 $f_s/N$ 求和即回到式(2-16)，可对照 <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfft.html">NumPy <code>rfft</code></a> 与 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html">SciPy <code>periodogram</code></a> 文档。</p>
+<p>最后一行 $N=3$ 为奇数，不存在 Nyquist 频点，单边谱 $[0,1.5+\mathrm{j}\sqrt{3}/2]$ 末项模方为 $3$，权重仍取 $c_1=2$ 才得 $6/(3\times3)=2/3$。功率谱密度（PSD）带有“每 $\mathrm{Hz}$”量纲，矩形窗不减均值时的单边周期图为 $S_{xx}[k]=c_k|X_+[k]|^2/(f_s N_x)$，乘上频点间距 $f_s/N$ 求和即回到式(S2-1)，可对照 <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfft.html">NumPy <code>rfft</code></a> 与 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html">SciPy <code>periodogram</code></a> 文档。</p>
 <p><a id="e02-09"></a></p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e02-09相位误差很小能否忽略幅度差" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9410592b12">E02-09：相位误差很小，能否忽略幅度差？</h3>
 <ul>
@@ -799,7 +799,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>$$\begin{aligned}
     E[n]&=\sum_{q=n}^{N_h-1}|h[q]|^2,\\
     D[n]&=10\log_{10}\frac{E[n]}{E[n_0]}.
-    \end{aligned}\tag{2-17}$$</p>
+    \end{aligned}\tag{S2-2}$$</p>
 <p>反射尾幅度包络 $\exp[-3\ln(10)t/T_{60}]$ 平方后化作 $\bigl(e^{-3\ln(10)t/T_{60}}\bigr)^2 = e^{-6\ln(10)t/T_{60}} = \bigl(e^{\ln 10}\bigr)^{-6t/T_{60}} = 10^{-6t/T_{60}}$，在 $t=T_{60}$ 处恰好衰减到 $10^{-6}$（即 $-60\ \mathrm{dB}$）。</p>
 <p>因此 $T_{60}$ 独立控制衰减斜率，而缩放整条反射尾的总乘子则独立控制 $E_r/E_d$：$0\ \mathrm{dB}$ 对应 $E_r=E_d$，$6\ \mathrm{dB}$ 对应 $E_r=10^{-0.6}E_d\approx0.251189E_d$。在 $f_s=16\ \mathrm{kHz}$、尾长 $1.2\ \mathrm{s}$、固定高斯种子 <code>2026092802</code> 下，两种归一化起点的 $-60\ \mathrm{dB}$ 交点对比如下：</p>
 </li>
@@ -1013,7 +1013,7 @@ w_b[q]&=g[q]\sum_{p=0}^{Q-1}h[p]\,u[b+q-p],\\
 v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\,g[q-p],\\
 w_b[q]-v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\\
 &\quad \times\bigl(g[q]-g[q-p]\bigr).
-\end{aligned}\tag{2-18}$$</p>
+\end{aligned}\tag{S2-3}$$</p>
 <p>症结就在 $g[q]-g[q-p]\ne0$（窗外 $g$ 取零）：延迟了 $p$ 点的反射原本来自较早的源样本 $u[b+q-p]$，先卷积再加窗乘的是当前窗值 $g[q]$，而先加窗再滤波乘的却是旧位置窗值 $g[q-p]$。例如 $b=0,q=2$ 时，$w_0[2]=g[2](u[2]+\frac12 u[0])=3.5$，而 $v_0[2]=g[2]u[2]+\frac12 g[0]u[0]=3$，因为 $g[0]=0$ 已提前抹掉了源首点 $u[0]=1$。</p>
 <p>三组六点输出的图形对比参见正文 <a href="../../02_basics-signal-model.html#sec-2-5-1">§2.5.1 图 45</a>。若要在频域精确实现长 FIR 线性卷积，工程上需采用保留完整 $N_w+Q-1$ 非零卷积尾的重叠相加法或分区块频域自适应滤波（详见第 6 章 <a href="../../06_aec.html#sec-6-2-1">§6.2.1</a>）。</p>
 <p><strong>配套音频对比</strong>：随仓合成音频在 $16\ \mathrm{kHz}$ 下将 2 秒四频和弦短音送入直达 $1$ 加延迟 $320$ 点（$20\ \mathrm{ms}$）、幅度 $0.5$ 的单次反射滤波（$512$ 点周期 Hann 窗、$128$ 点帧移、<code>center=True</code>）：</p>
@@ -1029,7 +1029,7 @@ e[n]&=\hat x[n]-x_{\mathrm{full}}[n],\qquad
 \mathrm{MSE}=\frac1N\sum_{n=0}^{N-1}e^2[n],\\
 \varepsilon_E&=\frac{\sum_{n=0}^{N-1}e^2[n]}
 {\sum_{n=0}^{N-1}x_{\mathrm{full}}^2[n]}.
-\end{aligned}\tag{2-19}$$</p>
+\end{aligned}\tag{S2-4}$$</p>
 <p>由于 $320$ 点反射延迟已占 $512$ 点分析窗长的 $62.5\%$，逐帧 MTF 乘法近似相对完整卷积的 $\mathrm{MSE}\approx6.30\times10^{-4}$、相对误差能量高达 $\varepsilon_E\approx17.9\%$（未滤波往返相对完整卷积的 $\mathrm{MSE}\approx7.07\times10^{-4}$ 源于未叠加反射）。这清晰量化了超过短窗极限后 MTF 向 CTF 过渡的必要性，配套代码与完整明细见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/stft_convolution.py">STFT 卷积核心模块</a>与<a href="../../research/05_exercises_and_audio.html">音频实验手册</a>。</p>
 <p><a id="e02-15"></a></p>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e02-15噪声为空间白噪声为何仍看不到源特征值" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b0f832bfcb">E02-15：噪声为空间白噪声，为何仍看不到源特征值？</h3>
@@ -1119,8 +1119,8 @@ e[n]&=\hat x[n]-x_{\mathrm{full}}[n],\qquad
     \mathbf C_{sv}&=\mathbb{E}[\vec s\vec v^H],\\
     \mathbf R_{xx}&=\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}
     +\mathbf A\mathbf C_{sv}+\mathbf C_{sv}^H\mathbf A^H.
-    \end{aligned}\tag{2-20}$$</p>
-<p>本题 $K=1$、$\mathbf R_{ss}=[1]$，纯信号项 $\vec a\vec a^H$ 为全 $1$ 矩阵 $\mathbf J=\begin{bmatrix}1&1\\1&1\end{bmatrix}$；两项交叉项 $\vec a\mathbf C_{sv}$ 与 $\mathbf C_{sv}^H\vec a^H$ 各等于 $-\frac12\mathbf J$，合起来正好是 $-\mathbf J$。代入式(2-20)得</p>
+    \end{aligned}\tag{S2-5}$$</p>
+<p>本题 $K=1$、$\mathbf R_{ss}=[1]$，纯信号项 $\vec a\vec a^H$ 为全 $1$ 矩阵 $\mathbf J=\begin{bmatrix}1&1\\1&1\end{bmatrix}$；两项交叉项 $\vec a\mathbf C_{sv}$ 与 $\mathbf C_{sv}^H\vec a^H$ 各等于 $-\frac12\mathbf J$，合起来正好是 $-\mathbf J$。代入式(S2-5)得</p>
 <p>$$\mathbf R_{xx}=\mathbf J+\mathbf I_2-\mathbf J=\mathbf I_2.$$</p>
 </li>
 </ol>
@@ -1138,7 +1138,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 \mathrm{ENBW}_{\mathrm{bins}}
 &=\frac{N\sum_q g^2[q]}{\bigl(\sum_q g[q]\bigr)^2}
 =\frac{U_g}{G_g^2}.
-\end{aligned}\tag{2-21}$$</p>
+\end{aligned}\tag{S2-6}$$</p>
 <ol>
 <li><strong>算出八点周期 Hann 窗的三个常数</strong>：记 $a=(2-\sqrt{2})/4$、$b=(2+\sqrt{2})/4$，八点窗系数为 $g=[0,a,1/2,b,1,b,1/2,a]$。利用 $a+b=1$ 与 $a^2+b^2=3/4$，得 $\sum_q g[q]=4$、$\sum_q g^2[q]=1+2\times\frac14+2\times\frac34=3$。因此 $G_g=4/8=1/2$，$U_g=3/8=0.375$，$\mathrm{ENBW}_{\mathrm{bins}}=(3/8)/(1/4)=1.5$（物理带宽 $1.5\,f_s/N$），可见 $G_g^2=1/4\ne U_g=3/8$。</li>
 <li><strong>纯音峰值幅度按 $G_g$ 同相累加</strong>：输入 $x[q]=\cos(2\pi\times2q/8)=[1,0,-1,0,1,0,-1,0]$（原均方值 $0.5$），乘窗后 $z=[0,0,-1/2,0,1,0,-1/2,0]$，在 $k=2$ 处 $Z[2]=2$。除以窗系数和 $\sum_q g[q]=NG_g=4$ 并乘单边双倍系数 $2$，由 $2|Z[2]|/(NG_g)=4/4=1$ 恢复真实余弦幅度 $1$。</li>
@@ -1230,20 +1230,20 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
     \widehat H[k]&=\mathop{\arg\min}_{z\in\mathbb{C}}
     \Bigl(|U[k]z-X[k]|^2+\varepsilon|z|^2\Bigr),\\
     \widehat H[k]&=\frac{U^*[k]X[k]}{|U[k]|^2+\varepsilon}.
-    \end{aligned}\tag{2-22}$$</p>
-<p>不用复梯度也能用高中配方法零门槛证明式(2-22)：简记 $U=U[k]$、$X=X[k]$ 与正实数 $D=|U|^2+\varepsilon>0$，将目标函数展开并配成绝对值平方：</p>
+    \end{aligned}\tag{S2-7}$$</p>
+<p>不用复梯度也能用高中配方法零门槛证明式(S2-7)：简记 $U=U[k]$、$X=X[k]$ 与正实数 $D=|U|^2+\varepsilon>0$，将目标函数展开并配成绝对值平方：</p>
 <p>$$\begin{aligned}
     |Uz-X|^2+\varepsilon|z|^2
     &= D|z|^2 - U^*Xz - UX^*z^* + |X|^2 \\
     &= D\left|z-\frac{U^*X}{D}\right|^2
     + |X|^2 - \frac{|U^*X|^2}{D}.
     \end{aligned}$$</p>
-<p>右侧后两项与待求量 $z$ 无关，第一项恒非负，当且仅当 $z=U^*X/D$ 时取零，于是唯一最小值解正是式(2-22)。式中绝对正则参数 $\varepsilon\ge0$ 与 $|U[k]|^2$ 同量纲，后续扫频采用相对参数 $\varepsilon=\rho\max_k|U[k]|^2$。将 $X[k]=U[k]H[k]+V[k]$ 代回式(2-22)，可把收缩偏差与噪声增益清晰拆开：</p>
+<p>右侧后两项与待求量 $z$ 无关，第一项恒非负，当且仅当 $z=U^*X/D$ 时取零，于是唯一最小值解正是式(S2-7)。式中绝对正则参数 $\varepsilon\ge0$ 与 $|U[k]|^2$ 同量纲，后续扫频采用相对参数 $\varepsilon=\rho\max_k|U[k]|^2$。将 $X[k]=U[k]H[k]+V[k]$ 代回式(S2-7)，可把收缩偏差与噪声增益清晰拆开：</p>
 <p>$$\begin{aligned}
     \widehat H[k]&=\gamma_k H[k]
     +\frac{U^*[k]V[k]}{|U[k]|^2+\varepsilon},\\
     \gamma_k&=\frac{|U[k]|^2}{|U[k]|^2+\varepsilon}.
-    \end{aligned}\tag{2-23}$$</p>
+    \end{aligned}\tag{S2-8}$$</p>
 <p>代入无噪表中的例子与 $\varepsilon=1/4$，四个 $|U[k]|^2$ 依次为 $9/4,5/4,1/4,5/4$，收缩因子 $\gamma_k$ 依次为 $9/10,5/6,1/2,5/6$，故 $\widehat H=[27/20,5/12,3/4,5/12]$；做 $4$ 点逆 DFT 算得 $\widehat h=[11/15,\,3/20,\,19/60,\,3/20]$。第 $4$ 个抽头变成非零 $3/20$，因为逐频无约束求逆允许 $4$ 点循环空间里的四个抽头自由取值。</p>
 </li>
 <li>
@@ -1263,8 +1263,8 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
     L_s&=\frac{T_s}{\ln(f_2/f_1)},\qquad
     \varphi(t)=2\pi f_1 L_s\left(e^{t/L_s}-1\right),\\
     u[n]&=A_s\,a[n]\sin\varphi(n/f_s).
-    \end{aligned}\tag{2-24}$$</p>
-<p>与 §2.4.4 的时域反褶谐波分离滤波器不同，本配套音频实验对纯线性两抽头 FIR 直接施加式(2-22)的逐频循环 Tikhonov 正则求逆，以单独隔离尾部截断、后加噪声与 16 位 PCM 量化三类误差。</p>
+    \end{aligned}\tag{S2-9}$$</p>
+<p>与 §2.4.4 的时域反褶谐波分离滤波器不同，本配套音频实验对纯线性两抽头 FIR 直接施加式(S2-7)的逐频循环 Tikhonov 正则求逆，以单独隔离尾部截断、后加噪声与 16 位 PCM 量化三类误差。</p>
 <p>实验在 $f_s=16\ \mathrm{kHz}$ 下生成 $2\ \mathrm{s}$（$32000$ 点）从 $f_1=100\ \mathrm{Hz}$ 扫到 $f_2=6000\ \mathrm{Hz}$ 的测试信号（幅度 $A_s=0.2$，首尾 $10\ \mathrm{ms}$ 渐变），送入两抽头路径 $h[0]=0.8, h[160]=0.25$（完整响应含 $160$ 点反射尾共 $32160$ 点）。配套四份合成音频与清单如下：</p>
 <ul>
 <li><a href="../../sweep_audio/sweep_source.wav">扫频激励</a><audio class="audio-sample" controls preload="none" data-audio-group="sweep" aria-label="扫频激励" src="../../sweep_audio/sweep_source.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -1277,7 +1277,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <p>$$\begin{aligned}
     \varepsilon_h&=\frac{1}{\sum_{n=0}^{N_{\mathrm{FFT}}-1}|h[n]|^2}\\
     &\quad \times\sum_{n=0}^{N_{\mathrm{FFT}}-1}|\widehat h[n]-h[n]|^2.
-    \end{aligned}\tag{2-25}$$</p>
+    \end{aligned}\tag{S2-10}$$</p>
 <p>下表精选四组关键对照，完整 12 组浮点与 16 位 PCM 诊断明细见<a href="../../research/05_exercises_and_audio.html">音频实验手册</a>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（实验条件 / 相对正则）" aria-description="可横向滚动"><table>
 <thead>
@@ -1367,12 +1367,12 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 P(Y)&=\mathcal{S}(\mathcal{T}Y),\\
 P(P(Y))&=P(Y),\\
 Y=P(Y)&\ \Longleftrightarrow\ Y\in\operatorname{ran}(\mathcal S).
-\end{aligned}\tag{2-26}$$</p>
+\end{aligned}\tag{S2-11}$$</p>
 <p>这里 $\operatorname{ran}(\mathcal S)$ 表示所有实际波形可产生的 STFT 谱，最后一行给出一致性的判据。因为 $\mathcal{T}Y=\widehat x$ 已经是一条合法实波形，第二轮再做 $\mathcal{S}(\mathcal{T}P(Y))$ 就不会再变了。按 E02-08 的完整双边 DFT 能量配对权重 $c=[1,2,1]$ 定义两幅单边谱的平方距离：</p>
 <p>$$\begin{aligned}
 D(Y,Z)&=\sum_\ell\sum_{k=0}^{2}
 c_k|Y[k,\ell]-Z[k,\ell]|^2.
-\end{aligned}\tag{2-27}$$</p>
+\end{aligned}\tag{S2-12}$$</p>
 <p>原指定谱能量为 $D(Y,0)=2\times2^2=8$，投影后一致谱能量为 $D(P(Y),0)=1+2+1=4$，被正交投影滤除的不一致冲突能量也是 $D(Y,P(Y))=1+2+1=4$，恰好满足勾股定理 $8=4+4$。</p>
 <p>这一最小二乘一致性投影源自 <a href="https://doi.org/10.1109/TASSP.1984.1164317">Griffin 与 Lim 1984，§II 式(4)～(6)</a>（<a href="https://dub.ucsd.edu/CATbox/Reader/GriffinLimMSTFT.pdf">论文全文</a>），也可对照 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.istft.html">SciPy <code>istft</code> 文档</a>。配套验证代码位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/stft_consistency.py">STFT 一致性核心模块</a>，第 8 章还将利用这一投影改进神经网络语音分离输出。</p>
 <p><a id="e02-19"></a></p>
@@ -1396,7 +1396,7 @@ c_k|Y[k,\ell]-Z[k,\ell]|^2.
     &=\frac{1}{2\pi}\int_0^{2\pi}
     e^{\mathrm{j}\kappa d\cos\alpha}\,\mathrm{d}\alpha
     =J_0(\kappa d).
-    \end{aligned}\tag{2-28}$$</p>
+    \end{aligned}\tag{S2-13}$$</p>
 <p>初次见到零阶贝塞尔函数 $J_0(x)$，可以把它想象成石子投入平静池塘激起的同心涟漪横截面：在中心 $x=0$ 处等于 $1$，向外像衰减余弦波一样上下起伏、振幅越来越小，只是首次过零点提前到了 $2.4048$（而非 $\operatorname{sinc}$ 的 $\pi\approx 3.1416$）。</p>
 <p>在低频 $\kappa d\ll1$ 处作二阶泰勒展开，三维为 $1-(\kappa d)^2/6+O((\kappa d)^4)$，二维为 $1-(\kappa d)^2/4+O((\kappa d)^4)$。因为扁平座舱顶棚与地毯吸走了高俯仰反射，声能集中在水平面，水平平均 $\mathbb{E}[\cos^2\alpha]=1/2$ 大于三维球面平均 $\mathbb{E}[\cos^2\vartheta]=1/3$，故跨麦退相关比球面模型更快。</p>
 </li>
@@ -1412,7 +1412,7 @@ c_k|Y[k,\ell]-Z[k,\ell]|^2.
     Q_{\mathrm{2D}}(\vec w)
     &=\frac{|\vec w^H\vec a|^2}
     {\vec w^H\mathbf{\Gamma}_{\mathrm{2D}}\vec w}.
-    \end{aligned}\tag{2-29}$$</p>
+    \end{aligned}\tag{S2-14}$$</p>
 <p>在低频极限 $\kappa d\to0^+$ 下，任意一阶端射无失真方向图可写为 $B(\vartheta)=\alpha+(1-\alpha)\cos\vartheta$（满足 $B(0)=1$）。由 $\mathbb{E}_{\mathrm{3D}}[\cos^2\vartheta]=1/3$ 与 $\mathbb{E}_{\mathrm{2D}}[\cos^2\alpha]=1/2$，其三维与二维输出噪声功率分别为 $P_{\mathrm{3D}}(\alpha)=\alpha^2+\frac{1}{3}(1-\alpha)^2$ 与 $P_{\mathrm{2D}}(\alpha)=\alpha^2+\frac{1}{2}(1-\alpha)^2$。</p>
 <p>分别对 $\alpha$ 求导并令导数为零：由 $2\alpha-\frac{2}{3}(1-\alpha)=0$ 解得三维最优 $\alpha=1/4$，对应超心形零点 $\arccos(-1/3)\approx109.47^\circ$、$P_{\mathrm{out,3D}}=1/4$ 与 $\mathrm{DI}_{\mathrm{3D}}=6.02\ \mathrm{dB}$。</p>
 <p>将其放入二维柱面场时，实际功率升至 $P_{\mathrm{2D}}(1/4)=\frac{1}{16}+\frac{9}{32}=\frac{11}{32}=\mathbf{0.34375}$，额外漏入 <strong>$+1.38\ \mathrm{dB}$</strong> 混响噪声，真实二维 DI 降至 $10\log_{10}(32/11)\approx\mathbf{4.64\ \mathrm{dB}}$。</p>
@@ -1476,7 +1476,7 @@ c_k|Y[k,\ell]-Z[k,\ell]|^2.
     h_{\mathrm{wsinc}}[n]
     &=w[n]\,\operatorname{sinc}(n-D)\\
     &\quad \Big/\sum_{q=0}^{K_{\mathrm{tap}}-1}w[q]\,\operatorname{sinc}(q-D).
-    \end{aligned}\tag{2-30}$$</p>
+    \end{aligned}\tag{S2-15}$$</p>
 <p>将 $\eta=0.5$ 代入第一行并提出半角相位因子，便得到第二行：$\frac{1}{2}(1+e^{-\mathrm{j}\Omega_{\mathrm{d}}}) = e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}\frac{e^{\mathrm{j}\Omega_{\mathrm{d}}/2}+e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}}{2} = e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}\cos(\Omega_{\mathrm{d}}/2)$。</p>
 <p>因子 $\cos(\Omega_{\mathrm{d}}/2)$ 揭示了根源：半采样线性插值的相位 $e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}$ 虽然准确，幅度却被乘上了随频率单调衰减的余弦低通因子。</p>
 <p>用四点补零核 $h_{\mathrm{lin},4}=[1/2,1/2,0,0]$ 手算验证，其四点 DFT 为 $[1,\,0.5-0.5\mathrm{j},\,0,\,0.5+0.5\mathrm{j}]$。直流 $x=[1,1,1,1]$ 输出不变（$0\ \mathrm{dB}$）；$8\ \mathrm{kHz}$ 交替序列 $[1,-1,1,-1]$ 相邻相加恒为零（<strong>$-\infty\ \mathrm{dB}$ 凹口</strong>）。</p>

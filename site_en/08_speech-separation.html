@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 8 · Multichannel Speech Separation: When Male Speaker A on the left (-38°) and Female Speaker B on the right (+42°) talk at once in a living room…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 8 · Multichannel Speech Separation · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -351,7 +351,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-71260d62e0">AuxIVA: The Envelope Rope and the Sum-Swap Decoupling Step</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-f090c059a4">Iterative Source Steering (ISS) [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-0ac3254f9e">ILRMA: The Timbre Zipper and the Square-Root Intuition</a></li>
-<li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-17103743fc">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-29954fe127">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-d402cb5fc7">Projection Back and Scale Restoration</a></li>
 <li><a href="08_speech-separation.html#sec-8-4">8.4 GSS: Spatial Clustering from CGMM to cACGMM and Activity-Guided Separation</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-1">8.4.1 From CGMM to cACGMM: The Unit-Sphere Normalization Step</a></li>
@@ -434,7 +434,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-71260d62e0">AuxIVA: The Envelope Rope and the Sum-Swap Decoupling Step</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-f090c059a4">Iterative Source Steering (ISS) [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-0ac3254f9e">ILRMA: The Timbre Zipper and the Square-Root Intuition</a></li>
-<li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-17103743fc">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-29954fe127">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-d402cb5fc7">Projection Back and Scale Restoration</a></li>
 <li><a href="08_speech-separation.html#sec-8-4">8.4 GSS: Spatial Clustering from CGMM to cACGMM and Activity-Guided Separation</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-1">8.4.1 From CGMM to cACGMM: The Unit-Sphere Normalization Step</a></li>
@@ -491,13 +491,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <blockquote>
 <p><strong>Chapter Navigation</strong></p>
 <ul>
-<li><strong>Skip-to-Delta</strong>: <strong>Beginners</strong> should spend one minute listening to Group G07 below, open the Blind Source Separation Interactive Lab to squeeze the Gaussian bell back into a speech spire, then follow Track 1 through <code>§8.1→§8.3</code> core, <code>§8.4</code>, <code>§8.5</code>, and <code>§8.6</code> (skip <code>[★★ Advanced]</code> ISS/FastMNMF/OverIVA and consistency projections on a first pass). <strong>Engineers already familiar with ICA or neural separation</strong> can jump straight to <a href="#sec-8-3">§8.3</a> (four permutation locks and projection back), <a href="#sec-8-4">§8.4</a> (CGMM→cACGMM and activity-guided GSS), <a href="#sec-8-5">§8.5</a> (SI-SDR orthogonal projection traps), and <a href="#sec-8-6">§8.6</a> (TF-GridNet and CSS polarity/gain stitching).</li>
-<li><strong>Three time budgets</strong>: Skim <strong>45 min</strong> (listen to G07 + interactive lab + Figures 209/210/211 selection map) | Deep read <strong>2.5 h</strong> (work ICA/AuxIVA/cACGMM derivations and numerical examples) | Hands-on <strong>5 h</strong> (run <code>toy09</code>, the pure-NumPy GSS loop, and all 27 exercises).</li>
-<li><strong>Cross-chapter handoff</strong>: Building on <a href="07_wpe-dereverberation.html">Chapter 7</a>'s MIMO-WPE trimming late reverberation back within one STFT frame so the narrowband mixture model holds, this chapter separates simultaneous overlapping talkers via non-Gaussianity, spherical clustering, and deep architectures. Static separation still assumes talkers stay put; <a href="09_source-tracking.html">Chapter 9</a> next introduces Kalman and particle filtering to track moving, pausing talkers continuously over time.</li>
+<li><strong>Skip-to-Delta</strong>: <strong>Beginners</strong> should spend one minute listening to Group G07's zero-Oracle multi-mic clinic below, open the Blind Source Separation Interactive Lab to squeeze the Gaussian bell back into a speech spire, then follow Track 1 through <code>§8.1→§8.3</code> core, <code>§8.4</code>, <code>§8.5</code>, and <code>§8.6</code> (skip <code>[★★ Advanced]</code> ISS/FastMNMF2/OverIVA and consistency projections on a first pass). <strong>Engineers already familiar with ICA or neural separation</strong> can jump straight to <a href="#sec-8-3">§8.3</a> (AuxIVA-IP/ISS, ILRMA, FastMNMF2, and OverIVA full loops), <a href="#sec-8-4">§8.4</a> (CGMM→cACGMM, safe log-sum-exp E-step, and activity-guided GSS), <a href="#sec-8-5">§8.5</a> (SI-SDR orthogonal projection traps and modern meeting benchmarks), and <a href="#sec-8-6">§8.6</a> (uPIT silent loss, TF-GridNet/TF-Locoformer/TIGER, ArrayDPS generative refinement, and Conformer-CSS/Graph-PIT).</li>
+<li><strong>Three time budgets</strong>: Skim <strong>60 min</strong> (listen to real G07 + interactive lab + Figures 209/210/211 selection map) | Deep read <strong>3.5 h</strong> (work classical BSS/GSS derivations, modern neural tensor flows, and all numerical examples) | Hands-on <strong>6 h</strong> (run <code>toy09</code>/<code>toy16</code>/<code>toy18</code>, the pure-NumPy GSS loop, and all 27 exercises).</li>
+<li><strong>Cross-chapter handoff</strong>: Building on <a href="07_wpe-dereverberation.html">Chapter 7</a>'s MIMO-WPE trimming late reverberation back within one STFT frame so the narrowband mixture model holds, this chapter separates simultaneous overlapping talkers via non-Gaussianity, spherical clustering, discriminative and generative neural architectures, and long-meeting CSS. Static separation still assumes talkers stay put; <a href="09_source-tracking.html">Chapter 9</a> next introduces Kalman and particle filtering to track moving, pausing talkers continuously over time.</li>
 </ul>
 </blockquote>
 <p>When Male Speaker A on the left ($-38^\circ$) and Female Speaker B on the right ($+42^\circ$) talk at once in a living room, every microphone captures both voices overlapped together—the classic <strong>cocktail party problem</strong>. Running MIMO-WPE from <a href="07_wpe-dereverberation.html">Chapter 7</a> first trims long late reverberation back inside a single STFT frame so the narrowband linear mixture model holds. This chapter then splits overlapping talkers into clean, independent voice streams.</p>
-<p>By the end of this chapter, you will hear real two-talker separation and band-permutation artifacts directly. You will master the <strong>"peaky spire to wide bell + four permutation locks"</strong> principle of blind separation, and trace the full engineering arc from statistical BSS (ICA / AuxIVA / ILRMA) and spatial clustering (CGMM → cACGMM / GSS) to modern deep architectures (Conv-TasNet / TF-GridNet) and Continuous Speech Separation (CSS).</p>
+<p>By the end of this chapter, you will hear real zero-Oracle multi-microphone separation alongside diffusion posterior sampling directly. You will master the <strong>"peaky spire to wide bell + four permutation locks"</strong> principle of blind separation, and trace the full engineering arc from statistical BSS (FD-ICA / AuxIVA-IP &amp; ISS / ILRMA / FastMNMF2 / OverIVA / TRINICON) and spatial clustering (CGMM → cACGMM / GSS) to modern discriminative architectures (Conv-TasNet / DPRNN / SepFormer / MossFormer2 / TF-GridNet / TF-Locoformer / SPMamba / TIGER), physics-guided generative separation (DiffSep / FlowSep / FLOSS / ArrayDPS / Uni-ArrayDPS), and Continuous Speech Separation (CSS / Graph-PIT).</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Reading Track / Sections)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -509,50 +509,101 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tbody>
 <tr>
 <td><strong>Track 1 · Core Backbone (Read Straight Through)</strong></td>
-<td><code>§8.1</code> → <code>§8.2</code> → <code>§8.3</code> core (ICA → AuxIVA → ILRMA → projection back) → <code>§8.4.1</code> &amp; <code>§8.4.3</code>–<code>§8.4.5</code> → <code>§8.5</code> → <code>§8.6</code> core (masks, PIT, Conv-TasNet / TF-GridNet, CSS) → <code>§8.7</code></td>
-<td>Hear real two-talker overlap and all three permutation failures; master the four permutation locks, CGMM-to-cACGMM ladder, neural architectures, and CSS stitching</td>
+<td><code>§8.1</code> → <code>§8.2</code> → <code>§8.3</code> core (ICA → AuxIVA → ILRMA → projection back) → <code>§8.4.1</code> &amp; <code>§8.4.3</code>–<code>§8.4.5</code> → <code>§8.5</code> → <code>§8.6</code> core (masks, uPIT, Conv-TasNet / TF-GridNet / TIGER, ArrayDPS, CSS / Graph-PIT) → <code>§8.7</code></td>
+<td>Hear real two-talker overlap and all three permutation failures; master the four permutation locks, CGMM-to-cACGMM ladder, neural tensor flows, and CSS stitching</td>
 </tr>
 <tr>
 <td><strong>Track 2 · <code>[★★ Advanced]</code> (Skip on First Pass)</strong></td>
-<td><code>§8.3</code> (ISS, MNMF / FastMNMF, OverIVA, TRINICON), <code>§8.4.2</code> (activity-constrained cACGMM EM), <code>§8.6</code> (mixture &amp; STFT consistency)</td>
-<td>Study inversion-free rank-one updates, joint diagonalization, overdetermined orthogonal complements, spherical EM, and consistency projection order</td>
+<td><code>§8.3</code> (ISS proof, MNMF / FastMNMF2, OverIVA, TRINICON), <code>§8.4.2</code> (safe activity-constrained cACGMM EM), <code>§8.6</code> (mixture &amp; STFT consistency)</td>
+<td>Study inversion-free rank-one updates, full-band shared joint diagonalization, overdetermined orthogonal complements, safe spherical EM, and consistency projection order</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Listen first, then rotate the mixture yourself</strong>: Start with the real two-talker clinic in §8.1 (Group G07). Then launch the zero-install browser lab—<strong><a href="../assets/readme/lab/separation-lab.html?lang=en">Blind Source Separation Interactive Lab</a></strong>—to drag the unmixing angle, squeeze the Gaussian bell back into a speech spire, and toggle cross-frequency permutation locking. Run <a href="../micro_toys/toy09_ica_kurtosis_perm.py">Micro-Toy toy09 (ICA Kurtosis and Permutation Alignment)</a> for fault injection. Pure-NumPy code lives in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08"><code>codes/chapters/ch08/</code></a>, open-source audits live in the <a href="research/02_aec_wpe_separation.html">Separation Source Research Manual</a>, and extended matrix proofs live in the <a href="deep-dives/separation-tracking-advanced.html#2-advanced-separation-overiva-fastmnmf-trinicon-and-cacgmm-perturbation">Advanced Dereverberation and Separation Handbook</a> (notation note: Section 2 of the handbook follows source-paper symbols, writing this chapter's speaker count $K$ and frame count $T$ as $N$—or target count $N_{\mathrm{tar}}$, source index $n$—and $L$, while keeping STFT index $[k,\ell]$ identical).</p>
+<p><strong>Listen first, then experiment hands-on</strong>: Start with the zero-Oracle real multi-microphone clinic in §8.1 (Group G07). Then launch the zero-install browser lab—<strong><a href="../assets/readme/lab/separation-lab.html?lang=en">Blind Source Separation Interactive Lab</a></strong>—to drag the unmixing angle, squeeze the Gaussian bell back into a speech spire, and toggle cross-frequency permutation locking. Run <a href="../micro_toys/toy09_ica_kurtosis_perm.py">Micro-Toy toy09 (ICA Kurtosis and Permutation Alignment)</a>, <a href="../micro_toys/toy16_upit_graph_pit.py">Micro-Toy toy16 (uPIT and Dual-Mode Silence-Aware Loss)</a>, and <a href="../micro_toys/toy18_flow_matching_ode.py">Micro-Toy toy18 (Conditional Flow Matching and Euler ODE)</a> for fault injection. Pure-NumPy code lives in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08"><code>codes/chapters/ch08/</code></a>, open-source audits live in the <a href="research/02_aec_wpe_separation.html">Separation Source Research Manual</a>, and extended matrix proofs live in the <a href="deep-dives/separation-tracking-advanced.html#2-advanced-separation-overiva-fastmnmf-trinicon-and-cacgmm-perturbation">Advanced Dereverberation and Separation Handbook</a> (notation note: Section 2 of the handbook writes this chapter's speaker count $K$ and frame count $T$ as $N$—or target count $N_{\mathrm{tar}}$, source index $n$—and $L$, while keeping STFT index $[k,\ell]$ identical).</p>
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-1">8.1 Multi-Speaker Speech Separation: The Cocktail Party Problem</h2>
 <span id="sec-u-930289a3ad" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ef3a1f4f8b">Real-Voice Clinic and Interactive Lab</h3>
-<p>Dereverberation strips delayed reflections coming from the <strong>same source</strong> across time. Speech separation disentangles <strong>different sources</strong> overlapping at the same time and frequency. Imagine a four-microphone array on a living-room table with Male Speaker A at $-38^\circ$ and Female Speaker B at $+42^\circ$ talking together.</p>
-<p>Before reading any equations, audition <strong>Real-Speech Overlap Clinic Group G07</strong> (real Mandarin voices plus real room noise, $16\ \mathrm{kHz}$, shared clipping-free gain; lower your volume first). Higher SI-SDR indicates cleaner separation (defined in §8.5):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Group G07 Clip (Left Male A + Right Female B ) / Processing Mechanism)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<p>Dereverberation strips delayed reflections coming from the <strong>same source</strong> across time. Speech separation disentangles <strong>different sources</strong> overlapping at the same time and frequency. Real-room overlap is far harder than dry synthetic sums because wall reflections smear inter-microphone phase differences and real deployments have no Oracle access to clean reference masks.</p>
+<p>Before reading any equations, put on headphones, lower your volume, and audition <strong>Real-Audio Clinic v3 · Group G07 Zero-Oracle Multi-Mic Separation</strong> ($16\ \mathrm{kHz}$, shared clipping-free export gain <code>1.78</code>, Tier-A physical recordings and official paper outputs with zero synthetic mixing and zero Oracle masks; full measured metrics live in the <a href="../assets/real_audio_clinic_v3/MANIFEST.json">measured metrics index</a> and provenance/licenses live in the <a href="../assets/real_audio_clinic_v3/NOTICE.txt">Real-Audio Clinic v3 Data Notice</a>). The first three clips come from <a href="https://doi.org/10.5281/zenodo.3630471">LOCATA Challenge</a> Task 2 physical DICIT-array dual-talker room recordings (channels <code>[0, 3]</code>, <code>4.50 s</code>), while the last two come from the <a href="https://arraydps.github.io/ArrayDPSDemo/">ArrayDPS Official Demo Page</a> 3-mic SMS-WSJ meeting mixture and unsupervised diffusion posterior output (<code>4.50 s</code>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Group G07 Zero-Oracle Clip () / Source &amp; Blind Processing)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
 <thead>
 <tr>
-<th scope="col">Group G07 Clip (Left Male A $-38^\circ$ + Right Female B $+42^\circ$)</th>
-<th scope="col">Processing Mechanism</th>
-<th scope="col" style="text-align: right;">Measured SI-SDR (vs. Target)</th>
+<th scope="col">Group G07 Zero-Oracle Clip ($16\ \mathrm{kHz},\ 4.50\ \mathrm{s}$)</th>
+<th scope="col">Source &amp; Blind Processing</th>
+<th scope="col">Measured SRMR / RMS</th>
 <th scope="col">Listening &amp; Physical Diagnosis</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. <a href="../assets/real_audio_clinic/audio/g07_overlap_mix.wav">Male + Female Overlapping Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Male + Female Overlapping Mix" src="../assets/real_audio_clinic/audio/g07_overlap_mix.wav">Use the WAV link above to download.</audio></td>
-<td>Raw 4-mic reference channel mixture</td>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav">Real Dual-Speaker Overlap Mix <code>g07_real_overlap_mix.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Real Dual-Speaker Overlap Mix g07_real_overlap_mix.wav" src="../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav">Use the WAV link above to download.</audio></td>
+<td>LOCATA Task 2 physical two-talker ref mic (ch <code>[0, 3]</code>)</td>
+<td>RMS <code>-18.88 dBFS</code> / Peak <code>-1.00 dBFS</code></td>
+<td>Genuine reverberant room capture with two simultaneous talkers</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav">Blind AuxIVA-IP Stream 1 <code>g07_blind_auxiva_s1.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Blind AuxIVA-IP Stream 1 g07_blind_auxiva_s1.wav" src="../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav">Use the WAV link above to download.</audio></td>
+<td>25-iter blind spherical-Laplace AuxIVA-IP + MDP</td>
+<td>SRMR <strong><code>12.58 dB</code></strong> / <code>|corr|</code> <strong><code>0.0767</code></strong></td>
+<td>Unsupervised separation of stream 1 showing real-room BSS ceiling</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav">Blind AuxIVA-IP Stream 2 <code>g07_blind_auxiva_s2.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Blind AuxIVA-IP Stream 2 g07_blind_auxiva_s2.wav" src="../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav">Use the WAV link above to download.</audio></td>
+<td>Paired stream 2 from same 25-iter blind AuxIVA-IP</td>
+<td>SRMR <strong><code>14.02 dB</code></strong> / <code>|corr|</code> <strong><code>0.0767</code></strong></td>
+<td>Inter-stream correlation drops to <code>0.0767</code> with realistic residual crosstalk</td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav">ArrayDPS Official Mixture <code>g07_arraydps_demo_in.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ArrayDPS Official Mixture g07_arraydps_demo_in.wav" src="../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav">Use the WAV link above to download.</audio></td>
+<td>ArrayDPS official 3-mic SMS-WSJ meeting ref mic</td>
+<td>SRMR <strong><code>15.96 dB</code></strong> / RMS <code>-18.56 dBFS</code></td>
+<td>Reverberant multi-mic overlapping mixture with dense masking</td>
+</tr>
+<tr>
+<td>5. <a href="../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav">ArrayDPS Diffusion Output <code>g07_arraydps_demo_out.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ArrayDPS Diffusion Output g07_arraydps_demo_out.wav" src="../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav">Use the WAV link above to download.</audio></td>
+<td>Unsupervised speech diffusion prior + array likelihood</td>
+<td>SRMR <strong><code>16.20 dB</code></strong> / RMS <code>-22.07 dBFS</code></td>
+<td>Natural vocal timbre guided by array physics without metallic artifacts</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inspect the five paired waveform and spectrogram plots below to see time-frequency sparsification and harmonic preservation across both methods:</p>
+<p><img alt="G07 Real Dual-Speaker Overlapping Mixture (LOCATA Task 2 Ref Mic) Waveform and Spectrogram" src="../assets/real_audio_clinic_v3/plots/g07_real_overlap_mix.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G07 Blind AuxIVA-IP Separated Stream 1 (SRMR 12.58 dB, inter-stream corr 0.0767) Waveform and Spectrogram" src="../assets/real_audio_clinic_v3/plots/g07_blind_auxiva_s1.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G07 Blind AuxIVA-IP Separated Stream 2 (SRMR 14.02 dB, inter-stream corr 0.0767) Waveform and Spectrogram" src="../assets/real_audio_clinic_v3/plots/g07_blind_auxiva_s2.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G07 ArrayDPS Official 3-Mic Overlapping Mixture (SRMR 15.96 dB) Waveform and Spectrogram" src="../assets/real_audio_clinic_v3/plots/g07_arraydps_demo_in.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G07 ArrayDPS Official Unsupervised Diffusion Posterior Output (SRMR 16.20 dB) Waveform and Spectrogram" src="../assets/real_audio_clinic_v3/plots/g07_arraydps_demo_out.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<blockquote>
+<p><strong>Honest Scope Note on Legacy Fault-Contrast Clips</strong>: The five Mandarin male-plus-female clips below remain bundled as a <strong>controlled pedagogical contrast</strong>. Note candidly that this legacy set is an anechoic two-microphone ideal-mask self-mix rather than a real four-mic room capture—Clips 4 and 5 deliberately inject a 1.2 kHz band swap and 0.6 s sign flips. Treat it strictly as an ear-training aid for band permutation and CSS polarity clicks, while anchoring real-world claims in the zero-Oracle Group G07 above (SI-SDR is defined in §8.5):</p>
+</blockquote>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Controlled Fault-Contrast Clip (2-Mic Anechoic Contrast: Male A + Female B ) / Construction Mechanism)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">Controlled Fault-Contrast Clip (2-Mic Anechoic Contrast: Male A $-38^\circ$ + Female B $+42^\circ$)</th>
+<th scope="col">Construction Mechanism</th>
+<th scope="col" style="text-align: right;">Measured SI-SDR (vs. Target)</th>
+<th scope="col">Pedagogical Fault Diagnosis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic/audio/g07_overlap_mix.wav">Male + Female Mix (Contrast)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Male + Female Mix (Contrast)" src="../assets/real_audio_clinic/audio/g07_overlap_mix.wav">Use the WAV link above to download.</audio></td>
+<td>2-mic anechoic equal-loudness mix</td>
 <td style="text-align: right;">Male $-0.02\ \mathrm{dB}$ / Female $-0.02\ \mathrm{dB}$</td>
-<td>Both talkers overlap at equal loudness and mask each other</td>
+<td>Equal-loudness overlap baseline for fault audition</td>
 </tr>
 <tr>
-<td>2. <a href="../assets/real_audio_clinic/audio/g07_sep_male_a.wav">Mask-MVDR Output: Male A</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Mask-MVDR Output: Male A" src="../assets/real_audio_clinic/audio/g07_sep_male_a.wav">Use the WAV link above to download.</audio></td>
-<td>Spatial covariance locks Male A and nulls Female B</td>
+<td>2. <a href="../assets/real_audio_clinic/audio/g07_sep_male_a.wav">Ideal-Mask Output: Male A (Contrast)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Ideal-Mask Output: Male A (Contrast)" src="../assets/real_audio_clinic/audio/g07_sep_male_a.wav">Use the WAV link above to download.</audio></td>
+<td>Controlled ideal-mask Male A extraction</td>
 <td style="text-align: right;"><strong>$+13.21\ \mathrm{dB}$</strong> ($+13.23\ \mathrm{dB}$ gain)</td>
-<td>Left male voice stands out cleanly while female voice drops sharply</td>
+<td>Clean left-side male reference without faults</td>
 </tr>
 <tr>
-<td>3. <a href="../assets/real_audio_clinic/audio/g07_sep_female_b.wav">Mask-MVDR Output: Female B</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Mask-MVDR Output: Female B" src="../assets/real_audio_clinic/audio/g07_sep_female_b.wav">Use the WAV link above to download.</audio></td>
-<td>Target and interference masks swapped</td>
+<td>3. <a href="../assets/real_audio_clinic/audio/g07_sep_female_b.wav">Ideal-Mask Output: Female B (Contrast)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Ideal-Mask Output: Female B (Contrast)" src="../assets/real_audio_clinic/audio/g07_sep_female_b.wav">Use the WAV link above to download.</audio></td>
+<td>Controlled ideal-mask Female B extraction</td>
 <td style="text-align: right;"><strong>$+17.27\ \mathrm{dB}$</strong> ($+17.29\ \mathrm{dB}$ gain)</td>
-<td>Right female voice emerges clearly with deep male suppression</td>
+<td>Clean right-side female reference without faults</td>
 </tr>
 <tr>
 <td>4. <a href="../assets/real_audio_clinic/audio/g07_perm_inversion.wav">Band Permutation Swap (1.2 kHz Split)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Band Permutation Swap (1.2 kHz Split)" src="../assets/real_audio_clinic/audio/g07_perm_inversion.wav">Use the WAV link above to download.</audio></td>
@@ -568,10 +619,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<p>Right after hearing Clip 4's band-swapped spectrum, launch the <strong><a href="../assets/readme/lab/separation-lab.html?lang=en">Blind Source Separation Interactive Lab</a></strong>. Rotate the unmixing angle to watch the histogram and excess-kurtosis curve sharpen from a wide Gaussian bell back into tall speech spires, then toggle the cross-frequency permutation lock to see band misalignment disappear.</p>
+<p>Right after auditioning both sets, launch the <strong><a href="../assets/readme/lab/separation-lab.html?lang=en">Blind Source Separation Interactive Lab</a></strong>. Rotate the unmixing angle to watch the histogram and excess-kurtosis curve sharpen from a wide Gaussian bell back into tall speech spires, then toggle the cross-frequency permutation lock to see band misalignment disappear.</p>
 <span id="sec-u-1fbe990281" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-574e58f43b">Minimal Terminology and <code>N1–N10</code> Unified Notation</h3>
 <p>Under the bookwide <code>N1–N10</code> symbol charter, STFT indices use <strong><code>[k,\ell]</code></strong> (bin $k$ first, frame $\ell$ second). <strong>Speaker count is unified as $K$</strong> (source index $c=1,\dots,K$, reserving $N$ strictly for FFT length), NMF spectral rank is $R$, and absolute loading or floor constants use $\varepsilon$.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Symbol or Term / Unified Meaning in This Chapter)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Symbol or Term / Unified Meaning in This Chapter)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Symbol or Term</th>
@@ -613,7 +664,7 @@ h_{mc}[\tau]\,s_c[n-\tau]+v_m[n].\tag{8-1}$$</p>
 <ul>
 <li><strong>Determined ($K=M$)</strong>: Two mics capturing two talkers. The square mixing matrix is invertible when steering columns are linearly independent; AuxIVA and ILRMA target this regime.</li>
 <li><strong>Overdetermined ($K\lt M$)</strong>: Four or eight mics capturing two talkers. Extra channels suppress diffuse noise (OverIVA or mask-MVDR). Avoid blind PCA truncation, which can discard a quieter speaker in heavy noise.</li>
-<li><strong>Underdetermined ($K>M$)</strong>: One phone mic ($M=1$) capturing two talkers, or two mics capturing three. No square inverse exists; separation requires full-rank spatial covariances (MNMF), sparse masks, or deep neural networks.</li>
+<li><strong>Underdetermined ($K>M$)</strong>: One phone mic ($M=1$) capturing two talkers, or two mics capturing three. No square inverse exists; separation requires full-rank spatial covariances (MNMF / FastMNMF2), sparse masks, or deep neural networks.</li>
 </ul>
 <span id="sec-u-b3164d992a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-99c64b37fc">Narrowband Model, Spatial Statistics, and Mask Roles</h3>
 <p>Transforming Eq. (8-1) to the STFT domain—assuming the window covers the dominant RIR energy after Chapter 7 MIMO-WPE—turns convolution into a per-bin linear mixture:</p>
@@ -628,8 +679,8 @@ a_m(f,\theta)&=e^{\mathrm{j}(m-1)\phi},\qquad
 <p>Real rooms distort $\mathbf A[k]$ with reflections and sensor mismatches, motivating adaptive <strong>Spatial Covariance Matrix (SCM)</strong> estimation (for zero-mean sources uncorrelated with noise):</p>
 <p id="eq-8-4" class="equation-anchor">$$\mathbf R_{xx}[k]=\mathbb{E}\bigl[\vec X[k,\ell]\vec X^H[k,\ell]\bigr]
 \approx\mathbf A[k]\mathbf R_{ss}[k]\mathbf A^H[k]+\mathbf R_{vv}[k].\tag{8-4}$$</p>
-<p>Whenever you read "time-frequency mask," check which of three distinct roles it plays: (1) <strong>direct single-channel masking</strong>, multiplying $M_c[k,\ell]X_{r_0}[k,\ell]$ before iSTFT; (2) <strong>multichannel covariance weighting</strong>, using nonnegative real $\gamma_c[k,\ell]$ to accumulate SCMs for linear MVDR without altering phase; or (3) <strong>post-beamformer masking</strong>. The table below summarizes all three paradigms in this chapter (mask formulas appear in §8.6):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Separation Paradigm / Representative Methods)" aria-description="Scrollable horizontally"><table>
+<p>Whenever you read "time-frequency mask," check which of three distinct roles it plays: (1) <strong>direct single-channel masking</strong>, multiplying $M_c[k,\ell]X_{r_0}[k,\ell]$ before iSTFT; (2) <strong>multichannel covariance weighting</strong>, using nonnegative real $\gamma_c[k,\ell]$ to accumulate SCMs for linear MVDR without altering phase; or (3) <strong>post-beamformer masking</strong>. The table below summarizes all four paradigms in this chapter (mask formulas appear in §8.6):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Separation Paradigm / Representative Methods)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Separation Paradigm</th>
@@ -641,27 +692,33 @@ a_m(f,\theta)&=e^{\mathrm{j}(m-1)\phi},\qquad
 <tbody>
 <tr>
 <td>Classical BSS (§8.3)</td>
-<td>ICA, AuxIVA, ILRMA, MNMF</td>
-<td>Statistical independence plus envelope coupling or low-rank spectral bases</td>
-<td>Training-free; square methods need $K=M$ and multi-second statistics</td>
+<td>FD-ICA, AuxIVA, ILRMA, FastMNMF2, OverIVA</td>
+<td>Statistical independence plus envelope coupling, low-rank bases, or joint diagonalization</td>
+<td>Training-free; square methods need $K=M$ and multi-second static windows</td>
 </tr>
 <tr>
 <td>Activity-guided clustering (§8.4)</td>
-<td>CGMM → cACGMM + MVDR (GSS)</td>
+<td>CGMM → cACGMM + Souden-MVDR (GSS)</td>
 <td>Activity timestamps lock permutations; spherical clustering estimates masks</td>
 <td>Training-free separator, strong in heavy reverb; needs activity logs</td>
 </tr>
 <tr>
-<td>Deep separation &amp; CSS (§8.6)</td>
-<td>Conv-TasNet, TF-GridNet, CSS</td>
-<td>Supervised neural mapping to masks, complex spectra, or waveforms</td>
-<td>Handles mono underdetermined overlap and low latency; domain-bound</td>
+<td>Discriminative deep &amp; CSS (§8.6)</td>
+<td>Conv-TasNet, MossFormer2, TF-GridNet, TF-Locoformer, TIGER, Graph-PIT</td>
+<td>End-to-end mapping to spectra/masks/waveforms plus sliding-window stitching</td>
+<td>Handles mono underdetermined overlap, low latency, and long meetings; domain-bound</td>
+</tr>
+<tr>
+<td>Physics-guided generative (§8.6)</td>
+<td>DiffSep, FlowSep, FLOSS, ArrayDPS, Uni-ArrayDPS</td>
+<td>Diffusion/flow speech prior guided by multichannel physical mixture likelihood</td>
+<td>High perceptual naturalness, zero-shot array generalization; high multi-step latency</td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-u-b62335d281" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-32cbc8b4fc">The Three Permutation Ambiguities at a Glance</h3>
 <p>A living-room mixture never tags Left Male A as "Slot 1" and Right Female B as "Slot 2." This single root cause—<strong>permutation ambiguity</strong>—resurfaces in three distinct forms across the chapter:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Permutation Type / Where It Happens)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Permutation Type / Where It Happens)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Permutation Type</th>
@@ -674,31 +731,31 @@ a_m(f,\theta)&=e^{\mathrm{j}(m-1)\phi},\qquad
 <tr>
 <td><strong>1. Frequency-band permutation</strong></td>
 <td>Per-bin blind separation (FD-ICA)</td>
-<td>Low bands keep Male A while high bands swap to Female B (G07 Clip 4, $+5.58\ \mathrm{dB}$)</td>
-<td>AuxIVA envelope rope, ILRMA timbre zipper (§8.3), GSS schedule pins (§8.4)</td>
+<td>Low bands keep Male A while high bands swap to Female B (Contrast Clip 4, $+5.58\ \mathrm{dB}$)</td>
+<td>AuxIVA envelope rope, ILRMA timbre zipper, FastMNMF2 shared spatial weights (§8.3), GSS schedule pins (§8.4)</td>
 </tr>
 <tr>
 <td><strong>2. Training-slot permutation</strong></td>
 <td>Supervised neural training</td>
 <td>Network separates cleanly into swapped heads; fixed-index loss punishes it</td>
-<td>Permutation Invariant Training PIT / utterance-level uPIT (§8.6)</td>
+<td>Permutation Invariant Training PIT / utterance-level uPIT / Graph-PIT (§8.6)</td>
 </tr>
 <tr>
 <td><strong>3. Cross-chunk permutation</strong></td>
 <td>Long-meeting sliding windows (CSS)</td>
-<td>Chunk 1 puts A in Slot 1, Chunk 2 flips Slot 1 to B or flips sign (G07 Clip 5)</td>
+<td>Chunk 1 puts A in Slot 1, Chunk 2 flips Slot 1 to B or flips sign (Contrast Clip 5)</td>
 <td>Overlap correlation matching + polarity/gain calibration + cross-fading (§8.6)</td>
 </tr>
 </tbody>
 </table></div>
 <p>Keep this three-way map handy. Every algorithm below unlocks one specific row.</p>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-2">8.2 Ordering of Processing Modules</h2>
-<p>Full-duplex multi-microphone front-ends follow <a href="10_engineering-practice.html#sec-10-1">Chapter 10 §10.1 Fig. 22</a>: <strong>Capture → Linear AEC → MIMO-WPE (port <code>X_wpe</code>) → Spatial Separation or Beamforming → Per-Stream Post-Processing (RES/NLP + NS/AGC) → ASR</strong>. All three routes in this chapter tap <strong><code>X_wpe</code></strong> under two core rules:</p>
+<p>Full-duplex multi-microphone front-ends follow <a href="10_engineering-practice.html#sec-10-1">Chapter 10 §10.1 Fig. 22</a>: <strong>Capture → Linear AEC → MIMO-WPE (port <code>X_wpe</code>) → Spatial Separation or Beamforming → Per-Stream Post-Processing (RES/NLP + NS/AGC) → ASR</strong>. All routes in this chapter tap <strong><code>X_wpe</code></strong> under two core rules:</p>
 <ol>
-<li><strong>Dereverberate before spatial separation</strong>: Trimming late tails with WPE restores narrowband Eq. (8-2) and tightens directional clusters.</li>
+<li><strong>Dereverberate before spatial separation</strong>: Trimming late tails with WPE restores narrowband Eq. (8-2) and tightens directional clusters. Modern end-to-end multichannel neural models (such as Multi-Channel TF-GridNet and SpatialNet) can perform joint dereverberation directly on raw multichannel STFTs in moderate rooms, yet preceding WPE remains valuable in heavy reverberation ($T_{60}>0.7\ \mathrm{s}$) and in all classical BSS/GSS pipelines.</li>
 <li><strong>Keep linear spatial separation ahead of per-stream nonlinearities</strong>: Independent per-mic nonlinear gains corrupt inter-channel amplitude and phase ratios, breaking spatial nulls. Place RES, NS, and AGC after separation on single streams.</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Separation Route / Position in Fig. 22)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Separation Route / Position in Fig. 22)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Separation Route</th>
@@ -710,7 +767,7 @@ a_m(f,\theta)&=e^{\mathrm{j}(m-1)\phi},\qquad
 <tr>
 <td>Classical BSS (§8.3)</td>
 <td>Multi-stream trunk after <code>X_wpe</code></td>
-<td>Unmixes multichannel spectra; requires projection back before post-processing</td>
+<td>Unmixes multichannel spectra; requires projection back or MWF before post-processing</td>
 </tr>
 <tr>
 <td>Guided Separation (§8.4)</td>
@@ -718,8 +775,8 @@ a_m(f,\theta)&=e^{\mathrm{j}(m-1)\phi},\qquad
 <td>Uses activity logs to estimate soft masks, then builds SCMs on unnormalized <code>X_wpe</code></td>
 </tr>
 <tr>
-<td>Deep Separation &amp; CSS (§8.6)</td>
-<td>Multi-stream bypass after <code>X_wpe</code></td>
+<td>Deep, Generative &amp; CSS (§8.6)</td>
+<td>Bypass after <code>X_wpe</code> (or raw multi-mic)</td>
 <td>Predicts multi-stream masks/spectra/waveforms; needs chunk stitching and single-talker bypass</td>
 </tr>
 </tbody>
@@ -727,7 +784,7 @@ a_m(f,\theta)&=e^{\mathrm{j}(m-1)\phi},\qquad
 <span id="sec-8-1-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-3">8.3 Classical Blind Source Separation: Spires, Bells, and Four Permutation Locks</h2>
 <p>Blind source separation receives neither clean references nor speaker angles—only the mixed multichannel recording. Figure 102 places classical statistical BSS and modern neural separation onto one two-dimensional map of spatial modeling versus spectral priors.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig102_bss_hierarchy.png"><img alt="Figure 102: Two-dimensional taxonomy of speech separation algorithms across spatial modeling and source spectral priors" src="../figures_en/fig102_bss_hierarchy.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Read Figure 102 diagonally: the lower-left quadrant (FD-ICA → AuxIVA → ILRMA → MNMF/FastMNMF) spans <strong>training-free statistical separation</strong> that progressively adds cross-frequency envelopes, low-rank NMF timbre, and full-rank spatial covariances. The upper-right quadrant (cACGMM/GSS → neural masks/TF-GridNet → end-to-end waveforms) brings fine time-frequency priors and data-driven learning to underdetermined and heavy-overlap scenes.</p>
+<p>Read Figure 102 diagonally: the lower-left quadrant (FD-ICA → AuxIVA → ILRMA → MNMF/FastMNMF2) spans <strong>training-free statistical separation</strong> that progressively adds cross-frequency envelopes, low-rank NMF timbre, and full-rank jointly diagonalized spatial covariances. The upper-right quadrant (cACGMM/GSS → neural masks/TF-GridNet → end-to-end waveforms and diffusion priors) brings fine time-frequency priors and data-driven learning to underdetermined and heavy-overlap scenes.</p>
 <span id="sec-u-f451a9f622" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0f2420c457">Core Threshold 8: Why Squeezing a Mixture Back into a Spire Separates Voices</h3>
 <p>Beginners always ask the same sharp question about ICA: <strong>without knowing the room or speaker locations, how can an algorithm tell a clean single voice apart from a mixture?</strong> The answer comes from the <strong>Central Limit Theorem</strong>. Adding independent random variables always pushes their histogram toward a smooth Gaussian bell curve.</p>
 <p><strong>Two-dice mental check</strong>:</p>
@@ -757,8 +814,9 @@ scores = [abs(kurt(np.cos(np.radians(d))*mix[0] + np.sin(np.radians(d))*mix[1]))
         + abs(kurt(-np.sin(np.radians(d))*mix[0] + np.cos(np.radians(d))*mix[1])) for d in degs]
 print(f&quot;Max-kurtosis angle: {degs[int(np.argmax(scores))]:.2f} deg (true 36.87 deg)&quot;)
 </code></pre>
-<p>Run <a href="../micro_toys/toy09_ica_kurtosis_perm.py">Micro-Toy toy09 (ICA Kurtosis and Permutation Alignment)</a> in your terminal to inject Gaussian unidentifiability and broken permutation alignment:</p>
+<p>Run <a href="../micro_toys/toy09_ica_kurtosis_perm.py">Micro-Toy toy09 (ICA Kurtosis and Permutation Alignment)</a> in your terminal to test synthetic baselines, real two-talker recordings, and both failure modes:</p>
 <pre><code class="language-bash">.venv/bin/python micro_toys/toy09_ica_kurtosis_perm.py --en --verify                # Baseline: 36.9 deg + aligned bands
+.venv/bin/python micro_toys/toy09_ica_kurtosis_perm.py --en --mode real             # Real speech: kurtosis &amp; band corr
 .venv/bin/python micro_toys/toy09_ica_kurtosis_perm.py --en --break gaussian_source # Fault 1: Gaussian sources stay flat
 .venv/bin/python micro_toys/toy09_ica_kurtosis_perm.py --en --break perm_swap       # Fault 2: cross-band lock off -&gt; swap
 </code></pre>
@@ -769,7 +827,14 @@ y_c[k,\ell]=\vec w_c^H[k]\,\vec x[k,\ell].\tag{8-5}$$</p>
 <p>Why is whitening (decorrelation) alone not enough? Independent standard Gaussian sources have circular density contours that stay identical under any unitary rotation, leaving rotation angles unidentifiable (four-point proof in <a href="#e08-17">E08-17</a>; <a href="https://www.cs.helsinki.fi/u/ahyvarin/papers/bookfinal_ICA.pdf">Hyvärinen et al. ICA book §7.4</a>). Non-Gaussian heavy tails, time-varying envelopes, or temporal correlation break that rotational symmetry.</p>
 <p>Information theory quantifies independence via <strong>mutual information</strong>. A complex linear map $\vec y=\mathbf W\vec x$ scales $2M$-dimensional real volume in $\mathbb R^{2M}$ by $|\det\mathbf W|^2$ (just as $y=wx$ scales 2-D area by $|w|^2$), shifting differential entropy by $2\ln|\det\mathbf W|$:</p>
 <p>$$I(y_1,\dots,y_M)=\sum_{c=1}^{M}H(y_c)-H(\vec x)-2\ln|\det\mathbf W|.$$</p>
-<p>Replacing $H(y_c)$ with a heavy-tailed negative log-prior $-\ln p(y_c)$ turns minimum mutual information into maximum likelihood. The prior squeezes each channel into a speech spire while the volume barrier $-2\ln|\det\mathbf W|$ prevents rows from collapsing onto one speaker. Classical FD-ICA aligns bins afterward using DOA phases and envelope correlation (<a href="https://doi.org/10.1109/TSA.2004.832994">Sawada et al., 2004</a>).</p>
+<p>Replacing $H(y_c)$ with a heavy-tailed negative log-prior $-\ln p(y_c)$ turns minimum mutual information into maximum likelihood. The prior squeezes each channel into a speech spire while the volume barrier $-2\ln|\det\mathbf W|$ prevents rows from collapsing onto one speaker.</p>
+<h5>FD-ICA Frequency-Bin Permutation Ambiguity and Two-Stage Post-Alignment</h5>
+<p>Early <strong>FD-ICA (Frequency-Domain ICA)</strong> optimizes $\mathbf W[k]$ independently at each bin $k$. Even if every bin separates perfectly, slot $1$ at $500\ \mathrm{Hz}$ and slot $1$ at $2500\ \mathrm{Hz}$ need not belong to the same talker. Classical repair applies two-stage alignment (<a href="https://doi.org/10.1109/TSA.2004.832994">Sawada et al., 2004</a>):</p>
+<ol>
+<li><strong>Stage 1: DOA spatial clustering</strong>: Extract relative inter-mic phase ratios from columns of $\hat{\mathbf A}[k]=\mathbf W^{-1}[k]$, estimate each column's arrival angle $\hat\theta_c[k]$, and cluster directions across bins. This works well below spatial aliasing ($d \lt  \lambda/2$) but becomes ambiguous at high frequencies.</li>
+<li><strong>Stage 2: Cross-frequency envelope correlation</strong>: Measure Pearson correlation between amplitude envelopes $e_c[k,\ell]=|y_c[k,\ell]|$ across neighboring and harmonic bins, propagating high-confidence low-band labels upward into aliased high bands.</li>
+</ol>
+<p><strong>FD-ICA failure boundary</strong>: When speakers stand close together or heavy reverberation distorts high-frequency $\hat{\mathbf A}[k]$, post-hoc alignment still leaks swapped high bands. That motivates building permutation locks directly into the joint objective in AuxIVA and ILRMA.</p>
 <span id="sec-u-c873276c33" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-71260d62e0">AuxIVA: The Envelope Rope and the Sum-Swap Decoupling Step</h3>
 <p><strong>AuxIVA (Auxiliary-function-based Independent Vector Analysis, <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono, WASPAA 2011</a>)</strong> upgrades scalar $y_c[k,\ell]$ to a broadband vector $\bar{\vec y}_c[\ell]=[y_c[0,\ell],\dots,y_c[F-1,\ell]]^\top$ with spherical complex Laplace prior $\exp(-2r_c[\ell])$. Broadband norm $r_c[\ell]=\|\bar{\vec y}_c[\ell]\|_2$ acts as an envelope rope tying all bins inside one square root, giving the average negative log-likelihood:</p>
 <p id="eq-8-6" class="equation-anchor">$$\begin{aligned}
@@ -778,10 +843,10 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{c=1}^{M}\sum_{\ell=1}^{T}r_c[\ell]
 -2\sum_{k=0}^{F-1}\ln\lvert\det\mathbf W[k]\rvert.
 \end{aligned}\tag{8-6}$$</p>
 <p><strong>Two-bin alignment hand check</strong>: Suppose bin $k_1$ carries two-frame envelopes $[2,0.5]$ and $[0.5,2]$, and bin $k_2$ carries the exact same pair. Swapping rows leaves $|\det\mathbf W|$ unchanged, so alignment minimizes total broadband norm. Aligned co-modulation gives $2\sqrt{2}+1/\sqrt{2}=5/\sqrt{2}$ per frame, totaling $5\sqrt{2}\approx\mathbf{7.071}$. Swapping $k_2$'s slots turns all four norms into $\sqrt{2^2+0.5^2}=\sqrt{4.25}$, raising cost to $4\sqrt{4.25}\approx\mathbf{8.246}>7.071$. The unsupervised objective picks the aligned pairing automatically!</p>
-<p><strong>Key derivation: tangent majorization and the sum-swap magic step.</strong> The coupled square root $\sqrt{\sum_k |y_c[k,\ell]|^2}$ binds every frequency bin together. Two clean moves decouple it into step-size-free closed-form updates:</p>
+<p><strong>Key derivation: tangent majorization and the sum-swap magic step.</strong> The coupled square root $\sqrt{\sum_k |y_c[k,\ell]|^2}$ binds every frequency bin together. Three clean steps yield step-size-free closed-form Majorization-Minimization updates:</p>
 <ol>
 <li>
-<p><strong>Cap the square root with a tangent line</strong>: Using $2\sqrt{u}\le u/\sqrt{u_0}+\sqrt{u_0}$ (equality iff $u=u_0$) at previous envelope $\sqrt{u_0}=r_c^{\mathrm{old}}[\ell]>0$:</p>
+<p><strong>Cap the square root with a tangent line</strong>: Using $2\sqrt{u}\le u/\sqrt{u_0}+\sqrt{u_0}$ (equality iff $u=u_0$) at previous envelope $\sqrt{u_0}=\max(r_c^{\mathrm{old}}[\ell],\varepsilon_r)>0$:</p>
 <p>$$\frac{2}{T}\sum_{\ell=1}^{T}\sqrt{\sum_{k=0}^{F-1}\bigl|\vec w_c^H[k]\vec x[k,\ell]\bigr|^2}
     \le\frac{1}{T}\sum_{\ell=1}^{T}\frac{1}{r_c^{\mathrm{old}}[\ell]}
     \sum_{k=0}^{F-1}\bigl|\vec w_c^H[k]\vec x[k,\ell]\bigr|^2+\mathrm{const}.$$</p>
@@ -808,7 +873,7 @@ r_c[\ell]&=\sqrt{\sum_{k=0}^{F-1}|y_c[k,\ell]|^2},\qquad
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig151_auxiva_ilrma_overiva_models.png"><img alt="Figure 151: Comparison of AuxIVA cross-frequency envelope coupling, ILRMA low-rank spectral bases, and OverIVA background subspace" src="../figures_en/fig151_auxiva_ilrma_overiva_models.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Compare all three panels of Figure 151 (where source count $N$ and activation $\mathbf V_n$ correspond to $K$ and $\mathbf H_c$ in text). Panel (a) shows AuxIVA tying bands with broadband envelope $r_c[\ell]$. Panel (b) shows ILRMA handling synchronized speech via low-rank spectral bases $\mathbf T_c$, and panel (c) shows OverIVA absorbing extra noise via a closed-form background block.</p>
 <span id="sec-u-e74683306c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f090c059a4" data-track-tier="2">Iterative Source Steering (ISS) [★★ Advanced]</h3>
-<p>Forming $\mathbf V_c[k]$ and inverting $M$ matrices in IP costs $O(TM^3+M^4)$ per bin per sweep. <strong>ISS (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053556">Scheibler &amp; Ono, ICASSP 2020</a>)</strong> treats output channel $p$ as a pivot and applies weighted Gram–Schmidt rank-one updates to all $M$ rows at once—cutting cost to $O(TM^2+M^3)$ with zero matrix inversion (see <a href="#e08-27">E08-27</a>):</p>
+<p>Forming $\mathbf V_c[k]$ and inverting $M$ matrices in IP costs $O(TM^3+M^4)$ per bin per sweep. <strong>ISS (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053556">Scheibler &amp; Ono, ICASSP 2020</a>)</strong> treats output channel $p$ as a pivot and applies a rank-one update across all $M$ rows at once: $\mathbf W[k]\leftarrow\mathbf W[k]-\vec v_p\vec w_p^H[k]$. Applying the matrix determinant lemma $\det(\mathbf W-\vec v_p\vec w_p^H)=(1-v_{pp})\det\mathbf W$ and setting each Wirtinger derivative w.r.t. $v_{cp}^*$ to zero yields both off-diagonal and diagonal closed-form branches—cutting cost to $O(TM^2+M^3)$ with zero matrix inversion (see <a href="#e08-27">E08-27</a>):</p>
 <p id="eq-8-8" class="equation-anchor">$$\begin{aligned}
 v_{cp}&=\begin{cases}
 \dfrac{\sum_{\ell=1}^{T} r_c[\ell]^{-1}\,y_c[k,\ell]\,y_p^*[k,\ell]}
@@ -819,6 +884,7 @@ v_{cp}&=\begin{cases}
 \mathbf W[k]&\leftarrow\mathbf W[k]-\vec v_p\vec w_p^H[k],\qquad
 \vec y[k,\ell]\leftarrow\vec y[k,\ell]-\vec v_p\,y_p[k,\ell].
 \end{aligned}\tag{8-8}$$</p>
+<p>While per-sweep descent matches IP closely at $M=2$, ISS avoids ill-conditioned matrix solves at $M\ge 4$, runs dramatically faster, and extends seamlessly to overdetermined arrays.</p>
 <span id="sec-u-80d98c0504" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0ac3254f9e">ILRMA: The Timbre Zipper and the Square-Root Intuition</h3>
 <p>When Male A and Female B start and stop on the exact same timestamps, AuxIVA's envelope rope loses leverage. <strong>ILRMA (<a href="https://doi.org/10.1109/TASLP.2016.2577880">Kitamura et al., 2016</a>)</strong> applies the second lock—a <strong>low-rank NMF timbre zipper</strong>—modeling speaker $c$'s power spectrogram via $R$ nonnegative spectral bases $\mathbf T_c\in\mathbb R_+^{F\times R}$ and temporal activations $\mathbf H_c\in\mathbb R_+^{R\times T}$ (<a href="#e08-08">E08-08</a>):</p>
 <p id="eq-8-9" class="equation-anchor">$$\lambda_c[k,\ell]=\sum_{r=1}^{R} T_{c,kr}H_{c,r\ell}.\tag{8-9}$$</p>
@@ -838,14 +904,90 @@ v_{cp}&=\begin{cases}
 <p><strong>Why does a square root $\sqrt{\cdot}$ wrap the multiplicative update?</strong> The IS divergence balances convex $P/\lambda$ against concave $\ln\lambda$. Applying Jensen's inequality to $1/\sum_r T_{kr}H_{r\ell}$ and a tangent bound to $\ln\lambda$ reduces the auxiliary cost for a single entry $x=T_{kr}>0$ to the elementary AM-GM form</p>
 <p>$$g(x)=\frac{c_1}{x}+c_2 x,\qquad c_1=(T_{kr}^{\mathrm{old}})^2[\mathbf U\mathbf H^\top]_{kr},\quad c_2=[\mathbf D\mathbf H^\top]_{kr}.$$</p>
 <p>By AM-GM, $\frac{c_1}{x}+c_2 x\ge 2\sqrt{c_1 c_2}$, with equality at $\frac{c_1}{x}=c_2 x$—giving the unique minimizer <strong>$x^\star=\sqrt{c_1/c_2}=T_{kr}^{\mathrm{old}}\sqrt{[\mathbf U\mathbf H^\top]_{kr}/[\mathbf D\mathbf H^\top]_{kr}}$</strong>! That exact balance produces the square root (initialize strictly positive with a small floor to prevent zero lock-in).</p>
-<span id="sec-u-a6bff7f2b2" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-17103743fc" data-track-tier="2">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]</h3>
+<h5>Nonstationary-Speech Limits of ILRMA and Unified Alternating Pseudocode</h5>
+<p>Why does ILRMA easily outperform AuxIVA on structured music and clear two-talker dialogue yet hit a ceiling on highly nonstationary speech and long reverberation? First, human pitch and formants glide rapidly across syllables: setting NMF rank $R$ too low ($R=1$) underfits vocal diversity, while setting $R$ too high ($R\ge 20$) decouples frequency bins and weakens the permutation zipper (speech typically uses $R=2$). Second, omitting per-iteration power rescaling across the full <code>(F, T)</code> axes causes floating-point underflow or overflow between $\mathbf W[k]$ and $\mathbf T_c$.</p>
+<p>The diagram below unifies the alternating tensor flow across AuxIVA, ILRMA, OverIVA, and FastMNMF2:</p>
+<pre><code class="language-text">Multi-mic STFT X: [F, M, T]
+  |
+  v
+[Init] W[k] or Q[k] = I_M; NMF T:(K,F,R), H:(K,R,T), g:(K,M)
+  |
+  +---------------------------------------------------------------+
+  v                                                               |
+[Source Spectral Model Update]                                    |
+  - AuxIVA:    Broadband norm r_c[l] = sqrt(sum_k |Y_c[k,l]|^2)   |
+  - ILRMA / FastMNMF2: IS-NMF update T_c -&gt; refresh Lambda -&gt; H_c |
+  |                                                               |
+  v                                                               |
+[Spatial Demixing / Diagonalizer Update]                          |
+  - AuxIVA / ILRMA: IP or inversion-free ISS on W[k] and Y[k,l]   |
+  - OverIVA:        Update top K rows W_tar + refresh ortho J[k]  |
+  - FastMNMF2:      Update full-band shared g_c + IP on Q[k]      |
+  |                                                               |
+  v                                                               |
+[Full-(F,T) Scale Renormalization] -&gt; Rescale W/Q, Y, T, g        |
+  |                                                               |
+  +--- Until iter or convergence ---------------------------------+
+  | Converged
+  v
+[Scale Restoration] AuxIVA/ILRMA: Reg. MDP | FastMNMF2: Diag MWF
+</code></pre>
+<p>Below is runnable pure-NumPy pseudocode for <strong>ILRMA with inversion-free ISS, full-axis <code>(F, T)</code> rescaling, and regularized MDP projection back</strong>:</p>
+<pre><code class="language-python">def ilrma_iss_separate(X, n_basis=2, n_iter=40, ref_mic=0, eps=1e-10, seed=2026):
+    &quot;&quot;&quot;Determined mix (M=K): X complex128 (F, M, T) -&gt; ref-mic source images (F, M, T).&quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    F, M, T = X.shape
+    Y = X.copy()                                         # Initial W = I_M =&gt; Y = X
+    W = np.broadcast_to(np.eye(M, dtype=np.complex128), (F, M, M)).copy()
+    T_nmf = rng.uniform(0.1, 1.0, size=(M, F, n_basis))
+    H_nmf = rng.uniform(0.1, 1.0, size=(M, n_basis, T))
+    Lambda = np.maximum(np.einsum(&quot;mfr,mrt-&gt;mft&quot;, T_nmf, H_nmf), eps)
+
+    for _ in range(n_iter):
+        P_y = np.maximum(np.abs(Y.transpose(1, 0, 2)) ** 2, eps)
+        # 1) IS-NMF multiplicative update: T -&gt; refresh Lambda -&gt; H
+        inv_L = 1.0 / Lambda
+        T_nmf *= np.sqrt(np.einsum(&quot;mft,mrt-&gt;mfr&quot;, P_y * inv_L * inv_L, H_nmf) /
+                         np.maximum(np.einsum(&quot;mft,mrt-&gt;mfr&quot;, inv_L, H_nmf), eps))
+        Lambda = np.maximum(np.einsum(&quot;mfr,mrt-&gt;mft&quot;, T_nmf, H_nmf), eps)
+        inv_L = 1.0 / Lambda
+        H_nmf *= np.sqrt(np.einsum(&quot;mft,mfr-&gt;mrt&quot;, P_y * inv_L * inv_L, T_nmf) /
+                         np.maximum(np.einsum(&quot;mft,mfr-&gt;mrt&quot;, inv_L, T_nmf), eps))
+        Lambda = np.maximum(np.einsum(&quot;mfr,mrt-&gt;mft&quot;, T_nmf, H_nmf), eps)
+
+        # 2) Inversion-free ISS spatial update (pivot p = 0..M-1)
+        w_aux = 1.0 / Lambda
+        for p in range(M):
+            Yp = Y[:, p, :]
+            denom = np.maximum(np.einsum(&quot;mft,ft-&gt;mf&quot;, w_aux, np.abs(Yp) ** 2), eps)
+            numer = np.einsum(&quot;mft,fmt,ft-&gt;mf&quot;, w_aux, Y, np.conj(Yp))
+            v = numer / denom
+            v[p, :] = 1.0 - 1.0 / np.sqrt(np.maximum(denom[p, :] / T, eps))
+            Y -= v.T[:, :, None] * Yp[:, None, :]
+            W -= v.T[:, :, None] * W[:, p : p + 1, :]
+
+        # 3) Full-(F, T) scale renormalization to prevent overflow/underflow
+        scales = np.sqrt(np.maximum(np.mean(np.abs(Y) ** 2, axis=(0, 2)), eps))
+        Y /= scales[None, :, None]
+        W /= scales[None, :, None]
+        T_nmf /= (scales ** 2)[:, None, None]
+        Lambda /= (scales ** 2)[:, None, None]
+
+    # 4) Regularized MDP projection back to reference mic
+    Y_out = np.zeros_like(Y)
+    for k in range(F):
+        W_inv = np.linalg.solve(W[k] + 1e-10 * np.eye(M), np.eye(M))
+        Y_out[k] = W_inv[ref_mic, :][:, None] * Y[k]
+    return Y_out
+</code></pre>
+<span id="sec-u-1bf0a688f0" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-29954fe127" data-track-tier="2">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]</h3>
 <p>For <strong>underdetermined mixtures ($K>M$)</strong> or diffuse reverberant sources, square demixing breaks down. <strong>Full-rank MNMF (<a href="https://doi.org/10.1109/TASL.2013.2239990">Sawada et al., 2013</a>)</strong> models each source image as $\vec c_c[k,\ell]\sim\mathcal{CN}(\vec 0,\lambda_c[k,\ell]\mathbf G_c[k])$ with total covariance $\mathbf R[k,\ell]=\sum_{c=1}^K\lambda_c[k,\ell]\mathbf G_c[k]$, then reconstructs each source via Multichannel Wiener Filtering (MWF; single-bin limits in <a href="#e08-14">E08-14</a>):</p>
 <p id="eq-8-12" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{MNMF}}&=\sum_{k,\ell}\Bigl(\ln\det\mathbf R[k,\ell]
 +\vec x^H[k,\ell]\mathbf R[k,\ell]^{-1}\vec x[k,\ell]\Bigr),
 \end{aligned}\tag{8-12}$$</p>
 <p id="eq-8-13" class="equation-anchor">$$\hat{\vec c}_c[k,\ell]=\mathbf R_c[k,\ell]\mathbf R[k,\ell]^{-1}\vec x[k,\ell].\tag{8-13}$$</p>
-<p>Full-rank MNMF requires an $O(M^3)$ inversion at every time-frequency bin. <strong>FastMNMF (<a href="https://doi.org/10.1109/TASLP.2020.3019181">Sekiguchi et al., 2020</a>)</strong> constrains all $\mathbf G_c[k]$ at bin $k$ to be jointly diagonalized by one shared invertible matrix $\mathbf Q[k]$, turning matrix inversions into scalar divisions and cutting 16-mic cost by $54\times$ (Figure 152; three-matrix limit in <a href="#e08-18">E08-18</a>, Jacobian check in <a href="#e08-19">E08-19</a>):</p>
+<p>Full-rank MNMF requires an $O(M^3)$ inversion at every time-frequency bin. <strong>FastMNMF / FastMNMF2 (<a href="https://doi.org/10.1109/TASLP.2020.3019181">Sekiguchi et al., 2020</a>)</strong> constrains all $\mathbf G_c[k]$ at bin $k$ to be jointly diagonalized by one shared invertible matrix $\mathbf Q[k]$, turning matrix inversions into scalar divisions at $O(M^2)$ cost and cutting 16-mic compute by $54\times$ (Figure 152; three-matrix limit in <a href="#e08-18">E08-18</a>, Jacobian check in <a href="#e08-19">E08-19</a>):</p>
 <p id="eq-8-14" class="equation-anchor">$$\begin{aligned}
 \mathbf Q[k]\mathbf G_c[k]\mathbf Q^H[k]&=\operatorname{diag}(\vec g_c[k]),\qquad
 \tilde{\vec x}[k,\ell]=\mathbf Q[k]\vec x[k,\ell],\\
@@ -855,29 +997,91 @@ d_m[k,\ell]&=\sum_{c=1}^{K}\lambda_c[k,\ell]\,g_{c,m}[k],
 -2T\sum_{k=0}^{F-1}\ln\lvert\det\mathbf Q[k]\rvert.\tag{8-15}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig152_fastmnmf_joint_diag.png"><img alt="Figure 152: FastMNMF shared joint congruence diagonalization and compute scaling versus array size" src="../figures_en/fig152_fastmnmf_joint_diag.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Panel (a) of Figure 152 shows shared $\mathbf Q[k]$ compressing dense spatial matrices into diagonal vectors $\vec g_c[k]$. Panel (b) compares 3-source compute across array sizes, delivering a $25\times$ speedup at $8$ mics and $54\times$ at $16$ mics.</p>
+<h5>FastMNMF2 Full-Band Shared Spatial Weights and Underdetermined MWF</h5>
+<p>First-generation FastMNMF allowed per-bin diagonal weights $\vec g_c[k]$, leaving cross-frequency alignment weakly coupled through NMF activations. <strong>FastMNMF2</strong> ties the spatial weights into a <strong>frequency-independent nonnegative vector</strong> $\tilde{\vec g}_c\in\mathbb R_+^M$ (with $d_m[k,\ell]=\sum_{c=1}^K \lambda_c[k,\ell]\tilde g_{c,m}$), locking every speaker's bins together while solving underdetermined ($K>M$) and reverberant full-rank mixtures directly:</p>
+<p>$$\tilde g_{c,m}\leftarrow \tilde g_{c,m}\sqrt{\frac{\sum_{k,\ell}\lambda_c[k,\ell]\,|\tilde x_m[k,\ell]|^2\,d_m^{-2}[k,\ell]}{\sum_{k,\ell}\lambda_c[k,\ell]\,d_m^{-1}[k,\ell]}},$$</p>
+<p>$$\hat{\vec s}_c[k,\ell]=\mathbf Q^{-1}[k]\operatorname{diag}\!\left(\frac{\lambda_c[k,\ell]\,\tilde{\vec g}_c}{\vec d[k,\ell]}\right)\mathbf Q[k]\vec x[k,\ell].$$</p>
+<p>Each sweep alternates IS-NMF updates of $\tilde{\vec g}_c$, $\mathbf T_c$, $\mathbf H_c$ with IP updates of $\mathbf Q[k]$ using weighted covariance $\mathbf V_m[k]=\frac{1}{T}\sum_\ell \vec x[k,\ell]\vec x^H[k,\ell]/d_m[k,\ell]$, enforcing $\operatorname{tr}(\mathbf Q[k]\mathbf Q^H[k])=M$ and $\sum_m \tilde g_{c,m}=1$ (absorbing scale factors into $\mathbf T_c$).</p>
 <p>For <strong>overdetermined mixtures ($M>K$)</strong>, truncating channels with PCA can discard a quiet target in loud noise (<a href="#e08-23">E08-23</a>). <strong>OverIVA (<a href="https://arxiv.org/html/1905.07880v2">Scheibler &amp; Ono, 2019</a>)</strong> retains all $M$ channels by splitting $\mathbf W$ into $K\times M$ target rows $\mathbf W_{\mathrm{tar}}$ and an $M_{\mathrm{bg}}\times M$ stationary Gaussian background block $\mathbf U=[\mathbf J,\ -\mathbf I_{M_{\mathrm{bg}}}]$ ($M_{\mathrm{bg}}=M-K$).</p>
-<p>With empirical covariance $\mathbf C=\frac{1}{T}\sum_\ell\vec x_\ell\vec x_\ell^H$ and row partition $\mathbf C\mathbf W_{\mathrm{tar}}^H=[\mathbf C_1^\top,\mathbf C_2^\top]^\top$, Schur-complement elimination forces second-order orthogonality between targets and background:</p>
+<p>With empirical covariance $\mathbf C=\frac{1}{T}\sum_\ell\vec x[k,\ell]\vec x^H[k,\ell]$ and row partition $\mathbf C\mathbf W_{\mathrm{tar}}^H=[\mathbf C_1^\top,\mathbf C_2^\top]^\top$ (equivalently $\mathbf W_{\mathrm{tar}}\mathbf C=[\mathbf E_1,\mathbf E_2]$ with $\mathbf E_1\in\mathbb C^{K\times K}$), Schur-complement elimination forces second-order orthogonality between targets and background:</p>
 <p id="eq-8-16" class="equation-anchor">$$\mathbf W_{\mathrm{tar}}\mathbf C\mathbf U^H=\mathbf 0
 \;\Longleftrightarrow\;
 \mathbf J\mathbf C_1=\mathbf C_2.\tag{8-16}$$</p>
-<p>Another branch, <strong>TRINICON</strong>, skips the STFT narrowband approximation and optimizes long time-domain FIR unmixing filters directly—avoiding band permutation at the price of heavier tracking on moving talkers. Extended derivations for MNMF, FastMNMF, OverIVA, and TRINICON live in the <a href="deep-dives/separation-tracking-advanced.html#2-advanced-separation-overiva-fastmnmf-trinicon-and-cacgmm-perturbation">Advanced Dereverberation and Separation Handbook</a> (cross-layer notation map: this chapter's source count $K$ and frame count $T$ correspond to $N$—or target count $N_{\mathrm{tar}}$, source index $n$—and $L$ in Section 2 of the handbook, while STFT indices remain $[k,\ell]$).</p>
+<p>This yields the closed-form background block $\mathbf J[k]=\mathbf C_2\mathbf C_1^{-1}=\mathbf E_2^H(\mathbf E_1^H)^{-1}$ (using column pivoting or tiny diagonal loading on $\mathbf E_1$ when ill-conditioned). Each sweep assembles $[\mathbf W_{\mathrm{tar}};\ \mathbf U]$, runs IP on only the $K$ target rows, and refreshes $\mathbf J[k]$—leveraging all $M$ microphones for noise cancellation without wasting work on background rows.</p>
+<p>Another branch, <strong>TRINICON (Triple-N ICA for Convolutive Mixtures)</strong>, bypasses the STFT narrowband approximation by unifying non-Gaussianity, nonstationarity, and nonwhiteness in a broadband time-domain FIR demixing objective. It avoids bin permutation naturally, yet requires many FIR taps in long reverb and tracks moving speakers slowly. Extended derivations for MNMF, FastMNMF2, OverIVA, and TRINICON live in the <a href="deep-dives/separation-tracking-advanced.html#2-advanced-separation-overiva-fastmnmf-trinicon-and-cacgmm-perturbation">Advanced Dereverberation and Separation Handbook</a>.</p>
 <span id="sec-u-293de11bb6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d402cb5fc7">Projection Back and Scale Restoration</h3>
-<p>Per-bin blind separation leaves arbitrary complex frequency scaling on every output stream, producing severe metallic distortion if inverted directly. For determined mixtures, <strong>projection back (<a href="https://doi.org/10.1016/S0925-2312(00)00345-3">Murata et al., 2001</a>)</strong> sets $\hat{\mathbf A}[k]=\mathbf W^{-1}[k]$ and restores the physical source-image scale at reference mic $r_0$ (<a href="#e08-04">E08-04</a>, <a href="#e08-11">E08-11</a>):</p>
+<p>Per-bin blind separation leaves arbitrary complex frequency scaling on every output stream, producing severe metallic distortion if inverted directly. For determined mixtures, <strong>Minimum Distortion Principle projection back (MDP, <a href="https://doi.org/10.1016/S0925-2312(00)00345-3">Murata et al., 2001</a>)</strong> sets $\hat{\mathbf A}[k]=(\mathbf W[k]+\varepsilon\mathbf I_M)^{-1}$ (adding tiny Tikhonov regularization against near-singular bin spikes) and restores the physical source-image scale at reference mic $r_0$ (<a href="#e08-04">E08-04</a>, <a href="#e08-11">E08-11</a>):</p>
 <p id="eq-8-17" class="equation-anchor">$$\tilde Y_c[k,\ell]=\hat A_{r_0,c}[k]\,Y_c[k,\ell].\tag{8-17}$$</p>
 <p>Remember that $\sum_c\tilde Y_c=X_{r_0}$ is an algebraic identity of matrix inversion, not proof of clean separation. If mic $r_0$ sits in a deep acoustic null for speaker $c$, choose a cleaner reference channel for that speaker.</p>
-<p><strong>Classical BSS cheat sheet</strong>: Pick <strong>AuxIVA (IP/ISS)</strong> for determined training-free mixes, <strong>OverIVA</strong> when $M>K$, <strong>ILRMA</strong> for synchronized or harmonic talkers, and <strong>FastMNMF</strong> for underdetermined or heavily reverberant scenes. On $3\ \mathrm{s}$ of $8\ \mathrm{kHz}$ audio ($F=129,T=372$), two-mic AuxIVA needs only $516$ complex parameters and finishes in a few hundred milliseconds on CPU.</p>
+<p><strong>Classical BSS Family Selection Guide</strong>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Classical Method / Regime)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Classical Method</th>
+<th scope="col">Regime</th>
+<th scope="col">Permutation Lock</th>
+<th scope="col">Per-Bin Strength</th>
+<th scope="col">Primary Failure Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FD-ICA</strong></td>
+<td>$K=M$</td>
+<td>Post-hoc DOA + envelope alignment</td>
+<td>Simple per-bin decoupling</td>
+<td>High-frequency aliasing and reverb cause swapped bins</td>
+</tr>
+<tr>
+<td><strong>AuxIVA-IP / ISS</strong></td>
+<td>$K=M$</td>
+<td>Broadband envelope rope $r_c[\ell]$</td>
+<td>Fast, training-free; ISS $O(TM^2)$</td>
+<td>Fails on synchronized start/stop; static-source assumption</td>
+</tr>
+<tr>
+<td><strong>ILRMA</strong></td>
+<td>$K=M$</td>
+<td>Low-rank NMF timbre zipper ($R\approx 2$)</td>
+<td>Faster convergence, cleaner timbre</td>
+<td>Large $R$ breaks lock; degrades in long reverb</td>
+</tr>
+<tr>
+<td><strong>OverIVA</strong></td>
+<td>$M>K$</td>
+<td>Target IVA + orthogonal noise block</td>
+<td>Uses all $M$ mics without PCA loss</td>
+<td>Needs target count $K$; weaker on nonstationary noise</td>
+</tr>
+<tr>
+<td><strong>FastMNMF2</strong></td>
+<td>Any (incl. $K>M$)</td>
+<td>Shared $\mathbf Q[k]$ + full-band $\tilde{\vec g}_c$</td>
+<td>Full-rank SCM in reverb, underdetermined</td>
+<td>Approximate joint diagonalization mismatch for $K\ge 3$</td>
+</tr>
+<tr>
+<td><strong>TRINICON</strong></td>
+<td>Broadband FIR</td>
+<td>Time-domain FIR avoids bin swaps</td>
+<td>Unifies non-Gaussian/nonstationary/nonwhite</td>
+<td>Large FIR tap count; slow adaptation to moving talkers</td>
+</tr>
+</tbody>
+</table></div>
+<p>On $3\ \mathrm{s}$ of $8\ \mathrm{kHz}$ audio ($F=129,T=372$), two-mic AuxIVA needs only $516$ complex parameters and finishes in a few hundred milliseconds on CPU.</p>
 <span id="sec-8-1-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-4">8.4 GSS: Spatial Clustering from CGMM to cACGMM and Activity-Guided Separation</h2>
-<p>In reverberant dinner parties (such as CHiME-5/6) with rapid interruptions and kitchen noise, purely blind methods still suffer band swaps. <strong>Guided Source Separation (GSS, <a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker et al., CHiME-5 2018</a>)</strong> deploys Figure 209's third lock—<strong>external speaker activity logs (schedule pins)</strong>—to anchor cluster indices across all bins, then estimates soft masks via directional clustering for MVDR beamforming.</p>
+<p>In reverberant dinner parties (CHiME-5/6) and high-overlap meetings (AliMeeting / NOTSOFAR-1) with rapid interruptions and ambient noise, purely blind methods still suffer band swaps. <strong>Guided Source Separation (GSS, <a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker et al., CHiME-5 2018</a>)</strong> deploys Figure 209's third lock—<strong>external speaker activity logs (schedule pins)</strong>—to anchor cluster indices across all bins, then estimates soft masks via directional clustering for MVDR beamforming.</p>
 <p>Start with the three-lane architecture in Figure 37, noting the vital split: <strong>Lane 2 finds directions; Lane 3 preserves raw amplitude.</strong></p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig37_gss_flow.png"><img alt="Figure 37: Three-lane data flow of Guided Source Separation covering activity guidance, spherical clustering, and raw-power preservation" src="../figures_en/fig37_gss_flow.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Read Figure 37 from top to bottom across its three lanes:</p>
 <ul>
 <li><strong>Lane 1 · External activity guidance (who speaks when)</strong>: Diarization timestamps mark each speaker's active intervals, paired with an always-active background noise class so silent frames never corrupt speaker clusters.</li>
-<li><strong>Lane 2 · Spherical directional clustering (target and interference masks)</strong>: Multichannel spectra (optionally WPE-dereverberated) are unit-normalized to strip loudness and retain inter-mic phase differences, then clustered by activity-gated cACGMM into soft posterior masks.</li>
-<li><strong>Lane 3 · Raw-magnitude preservation and beamforming</strong>: Keep an <strong>unnormalized</strong> copy of the multichannel spectra, weight it with Lane 2's masks to build true-power SCMs, and apply loaded MVDR weights to the raw spectra for clean target extraction.</li>
+<li><strong>Lane 2 · Spherical directional clustering (target and interference masks)</strong>: Multichannel spectra (after WPE dereverberation) are unit-normalized to strip loudness and retain inter-mic phase differences, then clustered by activity-gated cACGMM into soft posterior masks.</li>
+<li><strong>Lane 3 · Raw-magnitude preservation and beamforming</strong>: Keep an <strong>unnormalized</strong> copy of the multichannel spectra, weight it with Lane 2's masks to build true-power SCMs, and apply Souden-MVDR weights to the raw spectra for clean target extraction.</li>
 </ul>
 <h3 id="sec-8-4-1">8.4.1 From CGMM to cACGMM: The Unit-Sphere Normalization Step</h3>
-<p>Why does GSS normalize every multichannel vector to unit length before clustering instead of running a Gaussian mixture directly on raw spectra? Walking up the <strong>CGMM → cACGMM ladder</strong> makes the reason crystal clear:</p>
+<p>Why does GSS normalize every multichannel vector to unit length before clustering instead of running a Gaussian mixture directly on raw spectra? Walking up the <strong>CGMM → cACGMM ladder</strong> makes the reason straightforward:</p>
 <ol>
 <li><strong>Step 1: CGMM (Complex Gaussian Mixture Model)</strong>. Modeling raw vectors as power-scaled Gaussians $\vec Y[k,\ell]\mid j\sim\mathcal{CN}(\vec 0,\ \phi_j[k,\ell]\mathbf R_j[k])$ runs into massive speech dynamic range—stressed vowels sit tens of decibels above soft fricatives. One speaker's points stretch out from the origin into a <strong>long radial ray</strong>, forcing EM to estimate per-bin scalar powers $\phi_j[k,\ell]$ alongside every covariance $\mathbf R_j[k]$.</li>
 <li><strong>Bridge step: Unit-sphere normalization</strong>. Divide every non-silent vector ($\|\vec Y[k,\ell]\|_2>\varepsilon_E$) by its own norm onto the complex unit sphere: $\vec z[k,\ell]=\vec Y[k,\ell]/\|\vec Y[k,\ell]\|_2$.</li>
@@ -893,7 +1097,7 @@ p\bigl(\vec z[k,\ell]\mid\mathbf B_j[k]\bigr)
 \|\vec z[k,\ell]\|_2=1.
 \end{aligned}\tag{8-18}$$</p>
 <p>Here $\mathbf B_j[k]\succ\mathbf 0$ is class $j$'s scale-invariant shape matrix (normalized to $\operatorname{tr}(\mathbf B_j)=M$ solely to remove arbitrary scaling, not acoustic power).</p>
-<p>Now add binary speaker activity gates $a_j[\ell]\in\{0,1\}$ plus constant background gate $a_0[\ell]\equiv 1$. Whenever Male A speaks solo for even one second ($a_2[\ell]=0$), the gate pins every frequency bin to "Male A's cluster," wiping out cross-frequency permutation. Lane 3 then completes <strong>MIMO-WPE → activity-gated cACGMM → raw-power SCM → MVDR</strong>.</p>
+<p>Now add binary speaker activity gates $a_j[\ell]\in\{0,1\}$ plus constant background gate $a_0[\ell]\equiv 1$. Whenever Male A speaks solo for even one second ($a_2[\ell]=0$), the gate pins every frequency bin to "Male A's cluster," wiping out cross-frequency permutation. Lane 3 then completes <strong>MIMO-WPE → activity-gated cACGMM → raw-power SCM → Souden-MVDR</strong>.</p>
 <h3 id="sec-8-4-2" data-track-tier="2">8.4.2 Activity-Constrained EM Iterations [★★ Advanced]</h3>
 <p>EM alternates between assigning frame masks $\gamma_j$ and refining cluster shapes $\mathbf B_j$ on the unit sphere:</p>
 <ul>
@@ -920,9 +1124,88 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 =\sum_\ell\ln\!\left(\sum_j a_j[\ell]\pi_j p_j(\vec z_\ell)\right)
 -\sum_\ell\ln\!\left(\sum_j a_j[\ell]\pi_j\right).\tag{8-21}$$</p>
 <p>Because the second term also depends on $\pi_j$, naive mean updates $\pi_j\leftarrow\frac{1}{T}\sum_\ell\gamma_{j,\ell}$ do not always increase Eq. (8-21) monotonically (three-frame counterexample in <a href="#e08-12">E08-12</a>).</p>
+<h5>Production GSS Context Expansion, Safe log-sum-exp E-Step, and Pseudocode</h5>
+<p>In real meetings (CHiME-6/8 and NOTSOFAR-1), a short $1.5\ \mathrm{s}$ utterance lacks enough solo frames to estimate $\mathbf B_j[k]$ reliably. Production GSS pads each target segment $[t_s,t_e]$ with $15\ \mathrm{s}$ of left and right context:</p>
+<pre><code class="language-text">Long Multi-Mic Meeting + RTTM -&gt; Slice [t_s - 15s, t_e + 15s] context
+  |
+  +-&gt; [Lane 1: MIMO-WPE] Dereverberated X_wpe: [F, M, T_ext]
+  |        |                                      |
+  |        v                                      | (Keep unnormalized!)
+  |   [Unit-Sphere Norm] Z = X_wpe / ||X_wpe||_2  |
+  |        |                                      |
+  |        v                                      |
+  +-&gt; [Lane 2: Activity-Gated cACGMM EM (20 it)]  |
+  |     * Safe E-step: Set inactive log_s = -inf  |
+  |       BEFORE log-sum-exp over active classes! |
+  |     * Safe M-step: Update B_j -&gt; Hermitianize |
+  |       -&gt; trace=M + shrink to I_M (if &lt;M, I_M) |
+  |        |                                      |
+  |        v Soft mask gamma_{j*}: [F, T_ext]     |
+  +-&gt; [Lane 3: Build R_tar, R_int on raw X_wpe] &lt;-+
+           |
+           v
+      [Max Posterior-SNR Ref Mic r* + Souden-MVDR] -&gt; Crop [t_s, t_e]
+</code></pre>
+<p>One classic <strong>numerical underflow bug</strong> occurs in the E-step: if you subtract the global maximum log-score across all classes before multiplying by activity mask $a_j[\ell]$, an <strong>inactive class</strong> with a huge log-likelihood can shift every active class so far negative that <code>exp</code> underflows to <code>0.0</code>, producing <code>0/0</code> <code>NaN</code> posteriors. Always <strong>set inactive class log-scores to $-\infty$ first, then apply <code>log-sum-exp</code> strictly over active support</strong>:</p>
+<p>$$L_j[k,\ell]=\begin{cases}
+\ln\pi_j[k]-\ln\det\mathbf B_j[k]-M\ln\!\bigl(\vec z^H[k,\ell]\mathbf B_j^{-1}[k]\vec z[k,\ell]\bigr),& a_j[\ell]=1,\\
+-\infty,& a_j[\ell]=0,
+\end{cases}$$</p>
+<p>$$\gamma_j[k,\ell]=\frac{\exp\!\bigl(L_j[k,\ell]-\max_i L_i[k,\ell]\bigr)}{\sum_i\exp\!\bigl(L_i[k,\ell]-\max_m L_m[k,\ell]\bigr)}.$$</p>
+<p>Below is runnable pure-NumPy pseudocode for the safe cACGMM EM core (including non-silent bin filtering, low-sample fallback to $\mathbf I_M$, and shrinkage regularization):</p>
+<pre><code class="language-python">def gss_cacgmm_em_safe(X_wpe, activity, n_iter=20, shrink=1e-3, eps=1e-10):
+    &quot;&quot;&quot;X_wpe: complex128 (F, M, T); activity: bool (K_all, T), last row = noise.&quot;&quot;&quot;
+    F, M, T = X_wpe.shape
+    K_all = activity.shape[0]
+    norms = np.maximum(np.sqrt(np.sum(np.abs(X_wpe) ** 2, axis=1, keepdims=True)), eps)
+    Z = X_wpe / norms
+    valid_tf = norms[:, 0, :] &gt; 1e-6
+
+    I_M = np.eye(M, dtype=np.complex128)
+    B = np.broadcast_to(I_M, (F, K_all, M, M)).copy()
+    pi_w = np.ones((F, K_all), dtype=np.float64) / K_all
+
+    for _ in range(n_iter):
+        # 1) Safe E-step: mask inactive log-scores to -inf BEFORE log-sum-exp
+        log_s = np.full((F, K_all, T), -np.inf, dtype=np.float64)
+        for k in range(F):
+            Zk = Z[k]
+            for j in range(K_all):
+                idx = np.where(activity[j])[0]
+                if len(idx) == 0:
+                    continue
+                _, logdet = np.linalg.slogdet(B[k, j])
+                BiZ = np.linalg.solve(B[k, j], Zk[:, idx])
+                quad = np.maximum(np.real(np.sum(np.conj(Zk[:, idx]) * BiZ, axis=0)), eps)
+                log_s[k, j, idx] = np.log(max(pi_w[k, j], eps)) - np.real(logdet) - M * np.log(quad)
+
+        max_ls = np.max(log_s, axis=1, keepdims=True)
+        max_ls = np.where(np.isfinite(max_ls), max_ls, 0.0)
+        exp_ls = np.exp(log_s - max_ls)
+        gamma = exp_ls / np.maximum(np.sum(exp_ls, axis=1, keepdims=True), eps)
+
+        # 2) Safe M-step: fixed-point update + Hermitianize + trace norm + fallback
+        for k in range(F):
+            Zk = Z[k]
+            for j in range(K_all):
+                gw = gamma[k, j] * valid_tf[k]
+                w_sum = float(np.sum(gw))
+                pi_w[k, j] = max(w_sum / max(int(np.sum(valid_tf[k])), 1), 1e-4)
+                if w_sum &lt; M:
+                    B[k, j] = I_M.copy()
+                    continue
+                BiZ = np.linalg.solve(B[k, j], Zk)
+                quad = np.maximum(np.real(np.sum(np.conj(Zk) * BiZ, axis=0)), eps)
+                wt = gw / quad
+                B_new = (M / w_sum) * ((Zk * wt[None, :]) @ Zk.conj().T)
+                B_new = 0.5 * (B_new + B_new.conj().T)
+                B_new = (M / max(float(np.real(np.trace(B_new))), eps)) * B_new
+                B[k, j] = (1.0 - shrink) * B_new + shrink * I_M
+    return gamma
+</code></pre>
 <h3 id="sec-8-4-3">8.4.3 Activity-Gating Hand Check and Label-Error Counterexample</h3>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig153_cacgmm_sphere_gss_error.png"><img alt="Figure 153: Unit-sphere directional clustering in cACGMM and GSS bleeding caused by missed diarization labels" src="../figures_en/fig153_cacgmm_sphere_gss_error.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Figure 153 reveals how diarization errors propagate. Panel (a) displays real spherical clusters. Panel (b) shows that if Female B is missed from $3.0$ to $4.2\ \mathrm{s}$ ($a_B=0$), hard multiplicative gating forces her voice into Male A's slot and chops her onset. Production pipelines pad active regions by $\pm 1$–$2\ \mathrm{s}$ or add a soft prior floor.</p>
+<p>Figure 153 reveals how diarization errors propagate. Panel (a) displays real spherical clusters. Panel (b) shows that if Female B is missed from $3.0$ to $4.2\ \mathrm{s}$ ($a_B=0$), the safe E-step sets her log-score to $-\infty$, forcing target posterior $\gamma_B\equiv 0$ and interference posterior $1-\gamma_B\equiv 1$. <strong>Her genuine speech is not only excluded from $\hat{\mathbf R}_{\mathrm{tar}}$, it is accumulated directly into $\hat{\mathbf R}_{\mathrm{int}}$ so MVDR places a deep spatial null right onto her voice and chops her words to silence!</strong> Production pipelines mitigate this by dilating RTTM boundaries by $\pm 0.25$–$1.0\ \mathrm{s}$ and keeping a small soft prior floor near segment edges without dropping activity gating entirely.</p>
 <p><strong>Three-frame miss and false-alarm check</strong>: Order classes as (Speaker 1, Speaker 2, background) with $\vec\pi=[0.4,0.4,0.2]^\top$ and directional densities $[8,1,1]$, $[1,8,1]$, $[1,1,1]$ (truth: Speaker 1 solo, Speaker 2 solo, silence). Accurate labels give Speaker 1 posterior $3.2/3.4\approx 0.9412$ on frame 1 and $0$ on frame 3. Missing $a_1=0$ on frame 1 zeroes out the posterior despite density $8$. Falsely setting $a_1=1$ on silent frame 3 awards pure noise a $2/3$ target weight and pollutes the target SCM (code in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/gss_activity_error_demo.py">activity-gating demo</a>; DER metrics in <a href="15_target-extraction-diarization.html#sec-15-4">Chapter 15 §15.4</a>).</p>
 <h3 id="sec-8-4-4">8.4.4 Mask-Weighted Covariances, Beamformer Weights, and Effective Sample Count</h3>
 <p>Back in Lane 3 of Figure 37, combine soft masks $\gamma[k,\ell]$ with <strong>unnormalized</strong> dereverberated spectra $\vec Y[k,\ell]$ to form target and interference SCMs, while monitoring Kish's effective sample count $N_{\mathrm{eff}}[k]$ to catch single-frame dominance (<a href="#e08-05">E08-05</a>):</p>
@@ -936,7 +1219,7 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 <p>Normalizing the principal eigenvector at mic $1$ gives RTF $\vec h_{\mathrm{rtf}}=[1,1]^\top$ and MVDR weights $\vec w=[0.5,0.5]^\top$. This passes the in-phase target cleanly ($\vec w^H\vec Y_1=1$) and nulls the out-of-phase interferer completely ($\vec w^H\vec Y_2=0$). Strong anisotropic interference leaking into $\gamma$ can tilt the principal eigenvector and cause target cancellation.</p>
 <h3 id="sec-8-4-5">8.4.5 Runnable cACGMM–SCM–MVDR Teaching Pipeline</h3>
 <p>Our <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/gss_teaching.py">GSS teaching core module</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/examples/gss_teaching_demo.py">GSS demo script</a> run a pure-NumPy two-mic <code>cACGMM → masked SCM → MVDR</code> loop ($16\ \mathrm{kHz}$, $2\ \mathrm{s}$ synthetic two-talker mix, target active on $[0.2,1.45)\ \mathrm{s}$):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Matched Evaluation Window / Zero-Mean SI-SDR ())" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Matched Evaluation Window / Zero-Mean SI-SDR ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Matched Evaluation Window</th>
@@ -962,7 +1245,7 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 </tr>
 </tbody>
 </table></div>
-<p id="audio-gss" data-audio-group="gss">Audition the five shared-gain WAV clips (lower volume first; index in the <a href="../site/gss_audio/MANIFEST.json">GSS audio manifest</a>): <a href="../site/gss_audio/source_1.wav">Source 1</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Source 1" src="../site/gss_audio/source_1.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/source_2.wav">Source 2</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Source 2" src="../site/gss_audio/source_2.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/mixture.wav">2-Mic Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="2-Mic Mix" src="../site/gss_audio/mixture.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/enhanced_correct.wav">Correct-Label Output</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Correct-Label Output" src="../site/gss_audio/enhanced_correct.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/enhanced_missed.wav">Missed-Label Output</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Missed-Label Output" src="../site/gss_audio/enhanced_missed.wav">Use the WAV link above to download.</audio>. For GPU-accelerated meeting batches, see <a href="https://github.com/desh2608/gss">GPU-GSS</a>.</p>
+<p id="audio-gss" data-audio-group="gss">Audition the five shared-gain controlled synthetic WAV clips (lower volume first; index in the <a href="../site/gss_audio/MANIFEST.json">GSS audio manifest</a>): <a href="../site/gss_audio/source_1.wav">Source 1</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Source 1" src="../site/gss_audio/source_1.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/source_2.wav">Source 2</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Source 2" src="../site/gss_audio/source_2.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/mixture.wav">2-Mic Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="2-Mic Mix" src="../site/gss_audio/mixture.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/enhanced_correct.wav">Correct-Label Output</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Correct-Label Output" src="../site/gss_audio/enhanced_correct.wav">Use the WAV link above to download.</audio> | <a href="../site/gss_audio/enhanced_missed.wav">Missed-Label Output</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="Missed-Label Output" src="../site/gss_audio/enhanced_missed.wav">Use the WAV link above to download.</audio>. For GPU-accelerated meeting batches, see <a href="https://github.com/desh2608/gss">GPU-GSS</a>.</p>
 <span id="sec-8-1-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-5">8.5 Separation Metrics and Dataset Conventions</h2>
 <span id="sec-u-ad41b5b20b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5266694ca1">SI-SDR Orthogonal Geometry and CI-SDR</h3>
 <p>Classical waveform SNR penalizes harmless volume scaling (halving amplitude drops SNR from $+\infty$ to $+6.02\ \mathrm{dB}$). <strong>Scale-Invariant Signal-to-Distortion Ratio (SI-SDR, <a href="https://www.merl.com/publications/docs/TR2019-013.pdf">Le Roux et al., ICASSP 2019</a>)</strong> projects zero-mean estimate $\hat{\vec s}$ orthogonally onto reference $\vec s$, defining target $\vec s_{\mathrm{tar}}=\alpha\vec s$ and perpendicular distortion $\hat{\vec s}-\vec s_{\mathrm{tar}}$—geometrically $10\log_{10}(\cot^2\phi)$:</p>
@@ -985,55 +1268,75 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 {\|\hat{\vec s}_{\mathrm{pad}}-\vec s_{\mathrm{tar}}\|_2^2}.
 \end{aligned}\tag{8-25}$$</p>
 <span id="sec-u-c5f64d076f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7195cdda06" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-547fe50bc9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-082fdbcb64">Public Benchmarks Quick Reference</h3>
-<p>Never compare decibel scores across different corpora; each benchmark isolates a distinct regime:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Dataset / Primary Task)" aria-description="Scrollable horizontally"><table>
+<p>Avoid comparing decibel scores across different corpora or mismatched training setups—keep dynamic mixing (DM) separate from fixed-mix scores, <code>mix_clean</code> separate from noisy <code>mix_both</code>, and dry anechoic targets separate from reverberant direct targets. The table below maps ten core separation and meeting CSS benchmarks:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Dataset / Array &amp; Rate)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Dataset</th>
-<th scope="col">Primary Task</th>
-<th scope="col">Construction &amp; Key Protocol</th>
+<th scope="col">Array &amp; Rate</th>
+<th scope="col">Primary Task &amp; Key Protocol</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>WSJ0-2mix / 3mix</strong></td>
-<td>Clean, anechoic overlap sandbox</td>
-<td>$8\ \mathrm{kHz}$ dry read speech summed directly (<a href="https://www.merl.com/publications/TR2016-003">Hershey et al., 2016</a>)</td>
+<td>Mono, $8/16\ \mathrm{kHz}$</td>
+<td>Clean, anechoic overlap sandbox (<a href="https://www.merl.com/publications/TR2016-003">Hershey et al., 2016</a>)</td>
 </tr>
 <tr>
 <td><strong>WHAMR!</strong></td>
-<td>Noisy reverberant two-talker separation</td>
-<td>WSJ0-2mix with real noise and three reverb tiers up to $1.0\ \mathrm{s}$ (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053327">WHAMR! paper</a>)</td>
+<td>$1/2$-mic, $8/16\ \mathrm{kHz}$</td>
+<td>Real cafeteria noise plus reverb up to $1.0\ \mathrm{s}$; declare dry vs. reverberant target (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053327">WHAMR! paper</a>)</td>
 </tr>
 <tr>
-<td><strong>LibriMix</strong></td>
-<td>Scalable dry/noisy open benchmark</td>
-<td>Built from LibriSpeech + WHAM! at $8/16\ \mathrm{kHz}$ (<a href="https://arxiv.org/abs/2005.11262">LibriMix</a>)</td>
+<td><strong>LibriMix / SparseLibriMix</strong></td>
+<td>Mono, $8/16\ \mathrm{kHz}$</td>
+<td>Open LibriSpeech + WHAM! corpus; Sparse covers <code>0%–100%</code> overlap (<a href="https://arxiv.org/abs/2005.11262">LibriMix</a>)</td>
+</tr>
+<tr>
+<td><strong>SMS-WSJ</strong></td>
+<td>$6$-mic UCA, $8/16\ \mathrm{kHz}$</td>
+<td>Simulated multichannel reverberant overlap ($T_{60}\in[0.2,0.5]\ \mathrm{s}$); SI-SDR &amp; WER</td>
+</tr>
+<tr>
+<td><strong>EchoSet</strong></td>
+<td>Mono, $16\ \mathrm{kHz}$</td>
+<td>3-D occlusion and material-reflection reverberant separation (released with <a href="https://arxiv.org/abs/2410.01469">TIGER</a>)</td>
 </tr>
 <tr>
 <td><strong>REVERB</strong></td>
-<td>Far-field single-talker dereverb &amp; ASR</td>
-<td>Three simulated $T_{60}$ tiers plus real $1/2/8$-mic meeting rooms</td>
+<td>$1/2/8$-mic, $16\ \mathrm{kHz}$</td>
+<td>Far-field single-talker dereverberation and ASR across simulated and real rooms</td>
 </tr>
 <tr>
 <td><strong>CHiME-5 / 6</strong></td>
-<td>Real multi-mic dinner-party ASR</td>
-<td>Six $4$-mic arrays in homes; CHiME-6 aligns clocks and drops (<a href="https://www.chimechallenge.org/challenges/chime5/overview">official site</a>)</td>
+<td>$6\times 4$-mic, $16\ \mathrm{kHz}$</td>
+<td>Real multi-mic dinner-party ASR; CHiME-6 realigns clocks and drops (<a href="https://www.chimechallenge.org/challenges/chime5/overview">official site</a>)</td>
 </tr>
 <tr>
 <td><strong>LibriCSS</strong></td>
-<td>Continuous meeting separation &amp; ASR</td>
-<td>$7$-mic circular array, $10\ \mathrm{h}$ playback across <code>0S/0L/10%–40%</code> overlap (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053426">paper</a>)</td>
+<td>$7$-mic UCA, $16\ \mathrm{kHz}$</td>
+<td>$10\ \mathrm{h}$ continuous meeting-room playback across <code>0S/0L/10%–40%</code> overlap (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053426">paper</a>)</td>
+</tr>
+<tr>
+<td><strong>AMI / AliMeeting</strong></td>
+<td>$8$-mic UCA, $16\ \mathrm{kHz}$</td>
+<td>Real workplace meetings (~100 h English / 118.75 h Mandarin, AliMeeting 40%–42% overlap)</td>
+</tr>
+<tr>
+<td><strong>NOTSOFAR-1</strong></td>
+<td>$7$-mic UCA + mono, $16\ \mathrm{kHz}$</td>
+<td>CHiME-8 Task 2 real office meetings (~300 sessions + 1000 h measured-ATF sim); <code>tcpWER</code> (<a href="https://arxiv.org/abs/2401.08887">paper</a>)</td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-8-1-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-033765bc26" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2280f8610a" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-6">8.6 Deep Speech Separation, PIT, and Continuous Speech Separation (CSS)</h2>
-<p>Single-microphone ($M=1$) and dense-overlap scenes exceed the degrees of freedom of linear spatial filters and require deep neural priors. This section covers time-frequency mask ceilings, <strong>PIT / uPIT</strong> for supervised slot ambiguity, the two modern industrial workhorses (<strong>Conv-TasNet</strong> and <strong>TF-GridNet</strong>), and <strong>Continuous Speech Separation (CSS)</strong> with dual consistency projections.</p>
+<p>Single-microphone ($M=1$) and dense-overlap scenes exceed the degrees of freedom of linear spatial filters and require deep neural priors. This section unfolds across three pillars: (1) <strong>discriminative neural separation</strong> (mask ceilings, uPIT and target-absent silence-aware loss, and full tensor/compute breakdowns from Conv-TasNet to TF-GridNet, TF-Locoformer, SPMamba, and TIGER); (2) <strong>physics-guided generative separation</strong> (DiffSep, FlowSep, FLOSS, ArrayDPS, and Uni-ArrayDPS); and (3) <strong>long-meeting Continuous Speech Separation (CSS) with Graph-PIT</strong>.</p>
 <span id="sec-u-7f4e7e08b9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6cf484f771" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-28bc4f3b72" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cd03083692">Time-Frequency Mask Ceilings and Multichannel Spatial Features</h3>
 <p>Speech roughly obeys <strong>W-Disjoint Orthogonality (WDO)</strong> in the STFT plane, enabling single-channel spectral masking:</p>
 <p id="eq-8-26" class="equation-anchor">$$\hat S_c[k,\ell]=M_c[k,\ell]\,X[k,\ell].\tag{8-26}$$</p>
 <p>For mixture $X=S_c+V_{\bar c}\ne 0$, five canonical oracle masks step upward in magnitude and phase freedom:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Mask / Oracle Formula)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Mask / Oracle Formula)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Mask</th>
@@ -1097,11 +1400,23 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 \sum_{c=1}^{K}\mathcal L\bigl(\hat s_c,\ s_{\pi(c)}\bigr).\tag{8-28}$$</p>
 <p><strong>$2\times 2$ hand check</strong>: For pairwise loss matrix $\mathbf L=[0.4,3.1;\ 2.8,0.6]$, direct pairing totals $0.4+0.6=1.0$ while swapped pairing totals $3.1+2.8=5.9$, so PIT selects direct pairing with loss $1.0$. Taking a pointwise minimum forms a downward nonconvex ridge (like $\min(x,-x)=-|x|$) lacking convex subgradients at ties, so autodiff simply routes gradients through the winning branch $(\hat s_c,s_{\pi^\star(c)})$.</p>
 <p>Always use <strong>utterance-level uPIT</strong> rather than frame-level PIT. Per-frame switching flips slots rapidly during pauses and quiet consonants, whereas uPIT locks one permutation $\pi^\star$ across the whole utterance, forcing consistent speaker tracking (cross-chunk swaps fall to CSS below; see <a href="#e08-02">E08-02</a>, <a href="#e08-06">E08-06</a>).</p>
+<h5>Target-Absent Silent Gradient Explosion in uPIT and Dual-Mode Silence-Aware Loss</h5>
+<p>When a $C=3$ separator processes a clip with only one or two active speakers, empty output slots pair with zero references $\vec s_c=\vec 0$. Standard negative SI-SDR loses its target projection norm $\|\vec s_{\mathrm{tar}}\|_2^2=0$, so its gradient degenerates to $\nabla_{\hat{\vec s}}\mathcal L\propto\hat{\vec s}/(\|\hat{\vec s}\|_2^2+\varepsilon)$. As residual leakage drops to $-60\ \mathrm{dB}$, the denominator approaches $\varepsilon$ and the gradient norm spikes by four orders of magnitude, destabilizing training!</p>
+<p>The standard fix is a <strong>dual-mode silence-aware loss</strong>. Active slots ($\|\vec s_c\|_2^2>0$) keep clipped negative SI-SDR (typically clipped at $-30\ \mathrm{dB}$), while absent slots ($\|\vec s_c\|_2^2=0$) switch to a mixture-referenced energy floor ($\tau=10^{-3}$ corresponding to $-30\ \mathrm{dB}$):</p>
+<p>$$\mathcal L_{\mathrm{silent}}(\hat{\vec s},\vec x)
+=10\log_{10}\!\left(\frac{\|\hat{\vec s}\|_2^2+\tau\|\vec x\|_2^2}{\|\vec x\|_2^2}\right),\qquad
+\nabla_{\hat{\vec s}}\mathcal L_{\mathrm{silent}}
+=\frac{20}{\ln 10}\,\frac{\hat{\vec s}}{\|\hat{\vec s}\|_2^2+\tau\|\vec x\|_2^2}.$$</p>
+<p>When leakage vanishes, $\tau\|\vec x\|_2^2$ anchors the denominator so gradients decay smoothly to zero. Run <a href="../micro_toys/toy16_upit_graph_pit.py">Micro-Toy toy16 (3-Speaker uPIT and Dual-Mode Silence-Aware Loss)</a> to observe both fixed-order failure and silent gradient spikes firsthand:</p>
+<pre><code class="language-bash">.venv/bin/python micro_toys/toy16_upit_graph_pit.py --en --verify                   # Verify uPIT + smooth silent grad
+.venv/bin/python micro_toys/toy16_upit_graph_pit.py --en --break fixed_order        # Fault 1: fixed order collapses SI-SDR
+.venv/bin/python micro_toys/toy16_upit_graph_pit.py --en --break naive_sisdr_silent # Fault 2: naive SI-SDR gradient spike
+</code></pre>
 <span id="sec-u-6c941d4d61" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-09aab03b23">Two Industrial Neural Workhorses: Time-Domain Conv-TasNet vs. Multichannel TF-GridNet</h3>
-<p>Rather than memorizing dozens of acronyms, master the <strong>two flagship architectures</strong> that define modern speech separation: time-domain <strong>Conv-TasNet</strong> and multichannel time-frequency <strong>TF-GridNet</strong>.</p>
+<p>Master the <strong>two foundational architectures</strong>—time-domain <strong>Conv-TasNet</strong> and multichannel time-frequency <strong>TF-GridNet</strong>—then follow their modern descendants through 2026.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig211_neural_separation_architectures.png"><img alt="Figure 211: Modern neural speech separation workhorses contrasting time-domain Conv-TasNet against multichannel time-frequency TF-GridNet" src="../figures_en/fig211_neural_separation_architectures.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Walk through both architectures side by side using Figure 211:</p>
-<p><strong>1. Time-Domain Workhorse · Conv-TasNet (Figure 211(a), <a href="https://doi.org/10.1109/TASLP.2019.2915167">Luo &amp; Mesgarani, 2019</a>)</strong></p>
+<p>Walk through both foundations side by side using Figure 211:</p>
+<p><strong>1. Time-Domain Foundation · Conv-TasNet (Figure 211(a), <a href="https://doi.org/10.1109/TASLP.2019.2915167">Luo &amp; Mesgarani, 2019</a>)</strong></p>
 <p>Conv-TasNet replaces fixed long STFT windows with a learned short 1-D latent encoder-decoder:</p>
 <p id="eq-8-29" class="equation-anchor">$$\vec h=E_\theta(\vec x),\qquad
 \hat{\vec s}_c=D_\theta(\vec m_c\odot\vec h).\tag{8-29}$$</p>
@@ -1109,46 +1424,177 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 <li><strong>1-D Encoder ($2\ \mathrm{ms}$ window)</strong>: A $16$–$32$-sample 1-D convolution maps waveforms straight into a nonnegative latent basis, sidestepping STFT phase limits and cutting algorithmic latency to $2\ \mathrm{ms}$.</li>
 <li><strong>Dilated 1-D TCN Separator</strong>: Stacks depthwise-separable convolutions with exponentially growing dilations ($1,2,4,8,\dots$) to achieve multi-second receptive fields at low parameter count, outputting $K$ masks $\vec m_c$.</li>
 <li><strong>Elementwise Masking + 1-D Transposed-Conv Decoder</strong>: Reconstructs waveforms directly and trains end-to-end with uPIT and negative SI-SDR.</li>
-<li><strong>Strengths and limits</strong>: Fast and ultra-low-latency on clean close-talk mixtures (use causal layer norm <code>cLN</code> for streaming). Lacking an explicit frequency axis, it degrades faster in heavy far-field reverberation and multichannel phase fusion (later extended by DPRNN, SepFormer, and MossFormer2).</li>
+<li><strong>Strengths and limits</strong>: Fast and ultra-low-latency on clean close-talk mixtures (streaming replaces global layer norm with causal <code>cLN</code> and causal padding, though WSJ0-2mix drops from <code>15.3 dB</code> to <code>~10.6 dB</code>). Lacking an explicit frequency axis, it degrades faster in heavy far-field reverberation and multichannel phase fusion than TF-grid models.</li>
 </ul>
-<p><strong>2. Multichannel Reverberant Workhorse · TF-GridNet (Figure 211(b), <a href="https://doi.org/10.1109/TASLP.2023.3304482">Wang et al., 2023</a>)</strong></p>
-<p>In far-field meeting rooms, the STFT grid is a huge asset: harmonics line up cleanly, reverberation decays per subband, and inter-mic phase sits directly in complex spectra. TF-GridNet stacks $B$ <strong>three-stage alternating blocks</strong> over the STFT grid:</p>
+<p><strong>2. Multichannel Reverberant Foundation · TF-GridNet (Figure 211(b), <a href="https://doi.org/10.1109/TASLP.2023.3304482">Wang et al., 2023</a>)</strong></p>
+<p>In far-field meeting rooms, the STFT grid is a huge asset: harmonics line up cleanly, reverberation decays per subband, and inter-mic phase sits directly in complex spectra. TF-GridNet performs <strong>Complex Spectral Mapping (CSM)</strong> directly rather than bounded masking, stacking $B=6$ three-stage alternating blocks:</p>
 <ul>
-<li><strong>Input</strong>: Concatenates real and imaginary STFT components from all $M$ mics into $2M$ channels, ingesting full spatial phase without hand-picking mic pairs.</li>
-<li><strong>Stage 1 (Intra-frame full-band BiLSTM)</strong>: Scans across frequency on every frame, linking fundamentals, harmonics, and spatial phase to prevent band permutation.</li>
+<li><strong>Input</strong>: Concatenates real and imaginary STFT components from all $M$ mics into <code>[B, 2M, T, F]</code>, ingesting full spatial phase without hand-picking mic pairs.</li>
+<li><strong>Stage 1 (Intra-frame full-band BiLSTM)</strong>: Applies <code>Unfold(k=4, s=1)</code> and BiLSTM across frequency on every frame, linking fundamentals, harmonics, and spatial phase to eliminate band swaps.</li>
 <li><strong>Stage 2 (Subband temporal BiLSTM)</strong>: Scans across time at each bin, tracking long speech trajectories and suppressing subband reverberation tails.</li>
-<li><strong>Stage 3 (Cross-frame self-attention)</strong>: Compresses global frame summaries for cross-frame attention, anchoring speaker identity across an utterance via solo segments.</li>
-<li><strong>Output</strong>: Predicts $K$ complex target spectra at the reference mic for iSTFT, or feeds analytic MVDR in MISO-BF-MISO pipelines. Streaming deployments make time scans and attention causal (see TF-Locoformer and Online SpatialNet).</li>
+<li><strong>Stage 3 (Cross-frame self-attention)</strong>: Compresses channels to $E=4$ via pointwise conv into <code>[B, T, E·F]</code> for multi-head attention, anchoring speaker identity across an utterance via solo segments.</li>
+<li><strong>Output</strong>: Uses <code>Deconv2d</code> to predict $K$ clean complex target spectra <code>[B, 2K, T, F]</code> at the reference mic for iSTFT, or feeds analytic MVDR in two-stage beamforming pipelines.</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Selection Criterion / Time-Domain (Conv-TasNet Family))" aria-description="Scrollable horizontally"><table>
+<h5>Time-Domain Evolution and RNN-Free Hybrid Attention: DPRNN, SepFormer, MossFormer2, and SepReformer</h5>
+<p>To surpass Conv-TasNet's receptive field, time-domain separators evolved through four milestones (tensor shapes shown for $8\ \mathrm{kHz},\ 4\ \mathrm{s}$ mono input):</p>
+<pre><code class="language-text">Mono mix x: [B, 1, 32000] -&gt; Conv1d(k=16, s=8, N=256/512) -&gt; W: [B, N, 3999]
+  |
+  +-&gt; [DPRNN (~2.6M)]       Chunk [B, 256, K, S] -&gt; Intra/Inter BiLSTM
+  |
+  +-&gt; [SepFormer (~26.0M)]  Chunk [B, 256, 250, 33] -&gt; 2x(8 Intra + 8 Inter)
+  |
+  +-&gt; [MossFormer2 (55.7M)] Chunk-free 24 hybrid blocks (parallel, no RNN):
+  |     Branch A: Local quad-attn (256) + O(L) linear attn + SiLU gate
+  |     Branch B: Dilated depthwise FSMN + GCU gate + DenseNet skips
+  |
+  +-&gt; [SepReformer (ESSD)]  Multi-scale encoder -&gt; early split C flows
+                            -&gt; lightweight shared decoder upsampling
+  |
+  v
+Masking W * M_c (or decode) -&gt; ConvTranspose1d -&gt; s_hat: [B, C, 32000]
+</code></pre>
+<ul>
+<li><strong>DPRNN (<a href="https://arxiv.org/abs/1910.06379">Luo et al., ICASSP 2020</a>)</strong> and <strong>SepFormer (<a href="https://arxiv.org/abs/2010.13154">Subakan et al., ICASSP 2021</a>)</strong>: 50%-overlap chunking splits long sequences into local intra-chunk and global inter-chunk paths. Paired with <strong>Dynamic Mixing (DM)</strong>—randomly resampling speakers, speed perturbations, and gains each epoch—mono WSJ0-2mix climbs from <code>18.8 dB</code> to <code>22.3–22.4 dB</code> (Adam, initial <code>lr=1.5e-4</code>, gradient clip <code>5.0</code>, <code>200 epochs</code>).</li>
+<li><strong>MossFormer2 (<a href="https://arxiv.org/abs/2312.11825">Zhao et al., ICASSP 2024</a>)</strong>: Eliminates chunking and serial BiLSTM bottlenecks by combining local quadratic attention, $O(L)$ global linear attention, and an RNN-free gated dilated FSMN branch. Trained on one V100 GPU, it hits <strong><code>24.1 dB</code></strong> on WSJ0-2mix, <strong><code>18.1 dB</code></strong> on WHAM!, and <strong><code>21.7 dB</code></strong> on Libri2Mix; streaming requires causal FSMN convolutions and causal prefix-sum linear attention.</li>
+<li><strong>SepReformer (<a href="https://arxiv.org/abs/2405.11468">Shin et al., NeurIPS 2024</a>)</strong>: Uses an Early Split with Shared Decoder (ESSD) design that separates speaker streams early inside a multi-scale downsampling encoder and reconstructs them through a shared lightweight decoder, pushing WSJ0-2mix (+DM) to <strong><code>25.1–25.4 dB</code></strong>.</li>
+</ul>
+<h5>Multichannel TF Leaders and Efficient Compression: TF-GridNet, TF-Locoformer, SpatialNet, SPMamba, and TIGER</h5>
+<p>In reverberant multi-mic scenes, time-frequency grids dominate. <strong>Multi-Channel TF-GridNet</strong> follows this three-path tensor flow:</p>
+<pre><code class="language-text">M-mic STFT RI X: [B, 2M, T, F] -&gt; Conv2d(3x3) + gLN -&gt; Z: [B, D=48, T, F]
+  |
+  v Repeat B=6 three-path blocks (with residuals):
+    (1) Intra (F):   Unfold(k=4,s=1) -&gt; [B*T, F', 4D] -&gt; BiLSTM -&gt; Deconv1d
+    (2) Subband (T): Unfold(k=4,s=1) -&gt; [B*F, T', 4D] -&gt; BiLSTM -&gt; Deconv1d
+    (3) Cross-frame: Pointwise Conv E=4 -&gt; [B, T, E*F] -&gt; 4-head MHSA
+  |
+  v Deconv2d(3x3, 48-&gt;2K) -&gt; S_hat: [B, 2K, T, F] -&gt; iSTFT -&gt; [B, K, L]
+</code></pre>
+<p>TF-GridNet trains with a scale-preserving composite loss (<code>Wav+Mag+MC</code>) under uPIT ($16\ \mathrm{kHz}$ <code>32 ms</code> window / <code>8 ms</code> hop <code>sqrt-Hann</code>, Adam <code>lr=1e-3</code>, clip <code>1.0</code>), preserving absolute level while avoiding pure SI-SDR silence singularities:</p>
+<p>$$\mathcal L_{\mathrm{GridNet}}
+=\min_{\pi\in\mathcal S_K}\frac{1}{K}\sum_{c=1}^{K}
+\left(\frac{\|\hat{\vec s}_{\pi(c)}-\vec s_c\|_1}{\|\vec x\|_1}
++\frac{\bigl\||\hat{\mathbf S}_{\pi(c)}|-|\mathbf S_c|\bigr\|_1}{\||\mathbf X|\|_1}
++\frac{\|\operatorname{RI}(\hat{\mathbf S}_{\pi(c)})-\operatorname{RI}(\mathbf S_c)\|_1}{\|\operatorname{RI}(\mathbf X)\|_1}\right).$$</p>
+<p>Full-bandwidth TF-GridNet costs <code>14M–16M</code> parameters and <code>300–450 GMACs/s</code> (multichannel 4 s benchmark: <code>14.7M / 462 G MACs</code>), with $O(T^2)$ cross-frame attention memory. Three breakthroughs address this directly:</p>
+<ol>
+<li><strong>TF-Locoformer (<a href="https://arxiv.org/abs/2408.03440">Saijo et al., IWAENC 2024</a>)</strong>: Replaces serial BiLSTMs along both <code>[B·T, F, D]</code> and <code>[B·F, T, D]</code> with parallel <strong>Macaron Conv-SwiGLU + RoPE self-attention</strong> (<code>RMSGroupNorm</code> preserves inter-channel energy; S/M/L sizes <code>5.0M</code> / <code>15.0M</code> / <code>22.5M</code>). Local Conv-SwiGLU ($K=4$, widened to $K=8$ on WHAMR!) restores local bias while RoPE improves length generalization, achieving <strong><code>25.1 dB</code></strong> on WSJ0-2mix (+DM) and <strong><code>18.5 dB</code></strong> on noisy reverberant WHAMR!.</li>
+<li><strong>SpatialNet and OnlineSpatialNet (<a href="https://arxiv.org/abs/2307.16516">Quan &amp; Li, TASLP 2024</a>; <a href="https://arxiv.org/abs/2403.07675">IEEE SPL 2024</a>)</strong>: Alternates per-frame cross-band blocks (naturally zero-lookahead causal, capturing inter-band phase slopes) with per-bin narrowband blocks (implicit spatial covariance clustering) on <code>[B, F, T, 2M]</code>. Offline <code>SpatialNet-large</code> (<code>6.5M–7.3M</code>) reaches <strong><code>25.1 dB</code> SI-SDR / <code>6.70%</code> WER</strong> on 6-mic SMS-WSJ. Streaming <strong><code>oSpatialNet-Mamba</code></strong> (<code>1.4M</code>, <code>18.4 GFLOPs/s</code>) swaps narrowband attention for causal selective SSMs, running at zero lookahead (<code>32 ms</code> STFT window) with $O(1)$ state memory while tracking moving speakers swiftly.</li>
+<li><strong>Selective State Spaces and Sub-Million Edge Compression (SPMamba / Mamba-TasNet &amp; TIGER)</strong>:
+   - <strong>SPMamba (<a href="https://arxiv.org/abs/2404.02063">Li et al., 2024</a>)</strong> and <strong>Mamba-TasNet (<a href="https://arxiv.org/abs/2403.18257">Jiang et al., 2024</a>)</strong> replace BiLSTM or Transformer cores with bidirectional selective SSMs ($h_t=\bar{\mathbf A}_t h_{t-1}+\bar{\mathbf B}_t x_t$), cutting sequence complexity from $O(L^2)$ to $O(L)$. SPMamba achieves <code>22.5 dB</code> SI-SNRi on WSJ0-2mix with only <code>6.1M</code> parameters. Keep one distinction firm: bidirectional Mamba is still offline; only <strong>unidirectional causal Mamba</strong> unlocks constant $O(1)$ streaming state cache.
+   - <strong>TIGER (<a href="https://arxiv.org/abs/2410.01469">Xu et al., ICLR 2025</a>)</strong> eliminates TF-GridNet's wasted compute across hundreds of linear high-frequency bins via psychoacoustic nonlinear frequency band-splitting, interleaved Multi-Scale Selective Attention (MSA), and lightweight Full-Frequency-Frame Attention ($F^3A$). At just <strong><code>0.76M–0.82M</code></strong> parameters and <strong><code>7.65–10.57 GMACs/s</code></strong> (<code>&gt;94%</code> parameter and <code>~95.3%</code> MAC reduction vs. TF-GridNet), TIGER matches heavy TF-GridNet on Libri2Mix, LRS2-2Mix, and 3-D reverberant EchoSet.</li>
+</ol>
+<p>The leaderboard below compares flagship discriminative models under their exact published protocols:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Model / Domain / Ch)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
-<th scope="col">Selection Criterion</th>
-<th scope="col">Time-Domain (Conv-TasNet Family)</th>
-<th scope="col">Multichannel TF Grid (TF-GridNet Family)</th>
+<th scope="col">Model</th>
+<th scope="col">Domain / Ch</th>
+<th scope="col" style="text-align: right;">Params</th>
+<th scope="col">Streaming &amp; State Cache</th>
+<th scope="col">Published Benchmark Results (SI-SDRi / SI-SDR)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Algorithmic latency</td>
-<td>Ultra-low ($2$–$4\ \mathrm{ms}$ short window)</td>
-<td>Bounded by STFT window/hop ($16$–$32\ \mathrm{ms}$ window, $4$–$16\ \mathrm{ms}$ hop)</td>
+<td><strong>Conv-TasNet</strong></td>
+<td>Time / Mono</td>
+<td style="text-align: right;"><code>~5.1M</code></td>
+<td>Causal <code>cLN</code> + ring buffer, <code>2 ms</code> latency</td>
+<td>WSJ0-2mix <code>15.3 dB</code> (+DM <code>15.6</code>; causal <code>~10.6</code>)</td>
 </tr>
 <tr>
-<td>Far-field reverb &amp; array phase</td>
-<td>No explicit frequency axis; drops in heavy reverb</td>
-<td>Matches harmonics, reverb decay, and array phase; far-field leader</td>
+<td><strong>DPRNN</strong></td>
+<td>Time / Mono</td>
+<td style="text-align: right;"><code>~2.6M</code></td>
+<td>Chunk-bounded latency (<code>32–128 ms</code>)</td>
+<td>WSJ0-2mix <code>18.8 dB</code></td>
 </tr>
 <tr>
-<td>Compute scaling</td>
-<td>Short stride creates long sequences (eased by dual-path/SSM)</td>
-<td>Scales linearly with bins $F$; edge models use Mel subband compression</td>
+<td><strong>SepFormer</strong></td>
+<td>Time / Mono</td>
+<td style="text-align: right;"><code>~26.0M</code></td>
+<td>Offline; $O(L^2)$ inter-chunk attention</td>
+<td>WSJ0-2mix <code>20.4 dB</code> (+DM <strong><code>22.3–22.4 dB</code></strong>)</td>
+</tr>
+<tr>
+<td><strong>MossFormer2</strong></td>
+<td>Time / Mono</td>
+<td style="text-align: right;"><code>37.8M / 55.7M</code></td>
+<td>Parallel offline; causal FSMN + prefix sum</td>
+<td>WSJ0-2mix <strong><code>24.1 dB</code></strong> / Libri2Mix <code>21.7</code> / WHAMR! <code>17.0</code></td>
+</tr>
+<tr>
+<td><strong>TF-GridNet</strong></td>
+<td>TF / Mono &amp; Multi</td>
+<td style="text-align: right;"><code>14M–16M</code></td>
+<td>Offline; causal LSTM + windowed KV cache</td>
+<td>WSJ0-2mix (no DM) <strong><code>23.5 dB</code></strong>; 6-mic SMS-WSJ 2-stage <strong><code>22.8 dB</code></strong></td>
+</tr>
+<tr>
+<td><strong>TF-Locoformer</strong></td>
+<td>TF / Mono &amp; Multi</td>
+<td style="text-align: right;"><code>5.0M / 15.0M / 22.5M</code></td>
+<td>Offline; causal time conv + sliding attn</td>
+<td>WSJ0-2mix-L (+DM) <strong><code>25.1 dB</code></strong>; WHAMR!-M <strong><code>18.5 dB</code></strong>; Libri2Mix <code>22.1</code></td>
+</tr>
+<tr>
+<td><strong>SpatialNet / oSpatialNet</strong></td>
+<td>TF / Multi</td>
+<td style="text-align: right;"><code>1.4M–7.3M</code></td>
+<td><code>oSpatialNet-Mamba</code> 0-lookahead <code>32 ms</code>, $O(1)$</td>
+<td>6-mic SMS-WSJ <strong><code>25.1 dB</code></strong> (WER <code>6.70%</code>); moving <code>10.7 dB</code></td>
+</tr>
+<tr>
+<td><strong>SPMamba</strong></td>
+<td>TF / Mono</td>
+<td style="text-align: right;"><code>~6.1M</code></td>
+<td>Offline bi-Mamba; uni-Mamba $O(1)$ state</td>
+<td>WSJ0-2mix <code>22.5 dB</code> / WHAM! <code>17.4</code> / Libri2Mix <code>19.9</code></td>
+</tr>
+<tr>
+<td><strong>TIGER</strong></td>
+<td>Band-TF / Mono</td>
+<td style="text-align: right;"><strong><code>0.76M–0.82M</code></strong></td>
+<td><code>7.65–10.57 GMACs/s</code> (<code>~95.3%</code> fewer MACs)</td>
+<td>Matches or rivals TF-GridNet on Libri2Mix / LRS2-2Mix / EchoSet</td>
 </tr>
 </tbody>
 </table></div>
 <p>Estimate streaming narrowband/cross-band backbone compute via Eq. (8-30), with frame rate $R=f_s/H$, $B$ blocks, $F$ bands, and $K_{\mathrm{proj}}$ projections of size $D\times D$ per block (<a href="#e08-26">E08-26</a>; Mel-subband benchmarks in <a href="https://www.isca-archive.org/interspeech_2025/yang25k_interspeech.pdf">Yang et al., Interspeech 2025</a>):</p>
 <p id="eq-8-30" class="equation-anchor">$$\mathrm{MAC/s}=R\cdot B\cdot F\cdot K_{\mathrm{proj}}D^2,\qquad R=\frac{f_s}{H}.\tag{8-30}$$</p>
-<p>Recursive peeling (OR-PIT, RSAN) handles variable talker counts but accumulates latency and residual error sequentially. Production meeting front-ends instead prefer fixed-slot <strong>Continuous Speech Separation (CSS)</strong> below.</p>
+<p>Recursive peeling (OR-PIT, RSAN) handles variable talker counts but accumulates latency and residual error sequentially. Production meeting front-ends instead prefer fixed-slot <strong>Continuous Speech Separation (CSS)</strong> and <strong>Graph-PIT</strong> below.</p>
+<h5>Generative and Physics-Guided Multi-Mic Separation: DiffSep, FlowSep, FLOSS, ArrayDPS, and Uni-ArrayDPS</h5>
+<p>Discriminative models regress posterior expectations under MSE or SI-SDR, often over-smoothing lost high-frequency fricatives in heavy reverb or low SNR. Generative separators sample realistic speech detail via score-based SDEs or <strong>Conditional Flow Matching</strong>:</p>
+<ul>
+<li><strong>DiffSep (<a href="https://arxiv.org/abs/2210.17327">Scheibler et al., ICASSP 2023</a>)</strong>: Formulates a forward SDE drifting clean sources toward the mixture and recovers natural speech via reverse score sampling.</li>
+<li><strong>FlowSep (<a href="https://arxiv.org/abs/2409.07614">Yuan et al., 2024</a>)</strong> and <strong>FLOSS (<a href="https://arxiv.org/abs/2505.16119">Scheibler et al., 2025</a>)</strong>: Learn constant velocity fields $v_\theta(\vec x_t,t,\vec y)\approx\vec x_1-\vec x_0$ along straight optimal-transport paths $\vec x_t=(1-t)\vec x_0+t\vec x_1$, collapsing dozens of stochastic steps into few-step Euler ODE integration. FLOSS augments a mono mixture $\vec x$ with $(K-1)$ auxiliary Gaussian noise channels under a permutation-equivariant velocity field, enforcing exact mixture consistency $\sum_{c=1}^K \hat{\vec s}_c\equiv\vec x$ by construction. Run <a href="../micro_toys/toy18_flow_matching_ode.py">Micro-Toy toy18 (Conditional Flow Matching and Euler ODE)</a> to compare straight rectified flows against curved paths:</li>
+</ul>
+<pre><code class="language-bash">.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --verify                     # Straight flow 1/5/20-NFE check
+.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --break reverse_sign         # Fault 1: sign flip diverges
+.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --break high_curvature_1step # Fault 2: curved 1-NFE drift
+</code></pre>
+<p>Pure single-channel generative separation still suffers one notorious flaw: <strong>unconstrained sampling can hallucinate phonemes or swap speaker timbres during dense overlap</strong>. <strong>ArrayDPS (<a href="https://arxiv.org/abs/2505.05657">Xu et al., ICML 2025</a>)</strong> and its training-free refiner <strong>Uni-ArrayDPS (<a href="https://arxiv.org/abs/2603.24810">Xu et al., 2026</a>)</strong> solve this by decoupling an <strong>array-agnostic single-channel speech diffusion prior</strong> from <strong>test-time multichannel physical mixture likelihood</strong>:</p>
+<pre><code class="language-text">Unknown-Array Multi-Mic Mix Y: [M, F, T] (+ optional front-end estimate)
+  |  (Single pretrained prior: mono clean-speech score s_theta(X_tau, tau))
+  v
+Reverse diffusion steps tau = T_diff .. 1:
+  (1) Tweedie denoising: predict clean spectra X_hat_0^(c) from X_tau^(c)
+  (2) Online spatial M-step: estimate mixing A[k] &amp; noise cov Phi_n[k]
+      (Uni-ArrayDPS initializes Phi_n[k] from residual: training-free!)
+  (3) Physical mixture likelihood gradient (blocks speaker timbre swaps!):
+      grad log p(Y|X_tau) ~= -grad ||Y - sum_c A[k] X_hat_0^(c)||^2_Phi^-1
+  (4) Combine prior score + likelihood step -&gt; X_{tau-1}^(c) -&gt; iSTFT output
+</code></pre>
+<p>At each reverse step $\tau$, the posterior score sums the learned vocal prior and the physical array measurement likelihood:</p>
+<p>$$\nabla_{\vec S_\tau}\log p(\vec S_\tau\mid\vec Y)
+=\underbrace{\vec s_\theta(\vec S_\tau,\tau)}_{\text{single-speaker diffusion prior}}
++\underbrace{\zeta_\tau\,\nabla_{\vec S_\tau}\log p(\vec Y\mid\vec S_\tau)}_{\text{multichannel spatial likelihood}}.$$</p>
+<p>Because the likelihood term forces every separated stream to reconstruct the observed multichannel mixture $\vec Y$ through the physical mixing matrix, sampling resists speaker swapping and generalizes zero-shot to arbitrary microphone counts and geometries. Official demo measurements confirm two complementary roles:</p>
+<ul>
+<li><strong>ArrayDPS unsupervised blind separation (<a href="https://arraydps.github.io/ArrayDPSDemo/">Official Demo</a>)</strong>: On a 3-mic SMS-WSJ meeting clip (<code>7.03 s</code>, $8\ \mathrm{kHz}$ resampled to $16\ \mathrm{kHz}$), classical IVA leaves audible crosstalk, whereas ArrayDPS separates our G07 audition clip <code>g07_arraydps_demo_in.wav</code> (SRMR <code>15.96 dB</code>) into <code>g07_arraydps_demo_out.wav</code> (SRMR <code>16.20 dB</code>, output stream RMS <code>0.0146 / 0.0137</code> tracking clean reference <code>0.0148 / 0.0141</code>).</li>
+<li><strong>Uni-ArrayDPS training-free refinement (<a href="https://xzwy.github.io/Uni-ArrayDPS/">Official Demo</a>)</strong>: Placed after a discriminative SpatialNet separator on a multichannel two-talker clip (<code>4.00 s</code>, $16\ \mathrm{kHz}$), zero-training diffusion refinement removes dull discriminative smoothing and pulls stream amplitudes closer to clean targets (RMS <code>0.1182 / 0.0539</code> vs. clean <code>0.1255 / 0.0566</code>, improving over unrefined SpatialNet's <code>0.1198 / 0.0617</code>).</li>
+</ul>
+<p><strong>Generative engineering boundary</strong>: Multi-step posterior sampling (dozens of NFEs with likelihood backpropagation at each step) carries high offline compute and latency, making it unsuitable for low-latency real-time calls. Its sweet spot is offline high-fidelity meeting post-processing or accelerated few-step flow matching (FlowSep / FLOSS).</p>
 <span id="sec-u-d0f906c6eb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e8b30f5c0a">Continuous Speech Separation (CSS): Sliding Windows and Polarity/Gain Calibration</h3>
 <p>Real meetings run for hours with $0$, $1$, or $2$ active talkers at any moment. <strong>Continuous Speech Separation (CSS, <a href="https://arxiv.org/abs/2001.11482">LibriCSS paper §2</a>)</strong> converts a short-clip separator into a streaming front-end, routing long audio into $2$ (or $3$) overlap-free tracks with at most one active speaker per track at a time (Figure 103).</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig103_css_window_stitching.png"><img alt="Figure 103: Sliding-window processing and overlap slot stitching in Continuous Speech Separation (CSS)" src="../figures_en/fig103_css_window_stitching.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
@@ -1158,14 +1604,84 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 C_{ij}&=\frac{|\vec u_i^\top\vec v_j|}{\|\vec u_i\|_2\|\vec v_j\|_2},\\
 \hat\pi&=\arg\max_{\pi\in\mathcal S_K}\frac{1}{K}\sum_{i=1}^{K}C_{i,\pi(i)}.
 \end{aligned}\tag{8-31}$$</p>
-<p><strong>Always calibrate polarity and gain right after matching slots!</strong> Because SI-SDR ignores sign flips, matched chunks can still arrive with opposite polarity and trigger G07 Clip 5's audible clicks or zero-crossing dropouts during cross-fading. Remove DC first, fit scalar $g_c$ between previous overlap $\vec p_c$ and matched current overlap $\vec c_{\hat\pi(c)}$, then apply normalized overlap-add (<a href="#e08-16">E08-16</a>, <a href="#e08-24">E08-24</a>):</p>
+<p><strong>Always calibrate polarity and gain right after matching slots!</strong> Because SI-SDR ignores sign flips, matched chunks can still arrive with opposite polarity and trigger Contrast Clip 5's audible clicks or zero-crossing dropouts during cross-fading. Remove DC first, fit scalar $g_c$ between previous overlap $\vec p_c$ and matched current overlap $\vec c_{\hat\pi(c)}$, then apply normalized overlap-add (<a href="#e08-16">E08-16</a>, <a href="#e08-24">E08-24</a>):</p>
 <p id="eq-8-32" class="equation-anchor">$$g_c=\frac{\vec c_{\hat\pi(c)}^\top\vec p_c}{\|\vec c_{\hat\pi(c)}\|_2^2},\qquad
 \vec c_c^{\mathrm{cal}}=g_c\,\vec c_{\hat\pi(c)},\tag{8-32}$$</p>
 <p id="eq-8-33" class="equation-anchor">$$\hat s_c[n]=\frac{\sum_b w_b[n]\,y_{bc}[n]}{\sum_b w_b[n]}\qquad\Bigl(\sum_b w_b[n]>0\Bigr).\tag{8-33}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig38_css_overlap.png"><img alt="Figure 38: Overlap correlation matching recovering continuous envelopes across swapped CSS chunks" src="../figures_en/fig38_css_overlap.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig71_css_polarity_gain.png"><img alt="Figure 71: Polarity and gain jump correction and relative error comparison after CSS slot alignment" src="../figures_en/fig71_css_polarity_gain.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figures 38 and 71 verify both failure modes directly. Naive stitching drops SI-SDR from $+20.00\ \mathrm{dB}$ to $-3.34\ \mathrm{dB}$ in Figure 38, whereas overlap matching restores it cleanly. In Figure 71, a $-2\times$ sign jump drives uncalibrated envelope $1-3r$ straight through zero at $r=1/3$; scalar calibration Eq. (8-32) drives error in both windows to zero.</p>
-<p>When feeding CSS tracks into multi-stream ASR, score anonymous streams with <strong><code>ORC-WER</code></strong>, diarized tracks with <strong><code>cpWER</code> / <code>tcpWER</code></strong>, and enrolled speaker identities with <strong><code>sa-WER</code></strong> (definitions in <a href="10_engineering-practice.html#sec-10-5">Chapter 10 §10.5</a>; meeting pipelines in <a href="15_target-extraction-diarization.html#sec-15-7">Chapter 15 §15.7</a>).</p>
+<h5>Long-Meeting Conformer-CSS, Graph-PIT Coloring, and Meeting Benchmarks</h5>
+<p>Standard uPIT requires total speakers inside a training clip to stay within fixed output heads ($K\le C$, typically 2–3). Yet an hour-long meeting hosts 6–8 speakers taking turns, even though at most 2–3 overlap at any instant. <strong>Graph-PIT (<a href="https://arxiv.org/abs/2103.00560">von Neumann et al., Interspeech 2021</a>)</strong> removes the total-speaker ceiling through graph coloring.</p>
+<p>Represent every utterance in a long clip as a vertex $V$ and connect overlapping utterances with an edge $E$, forming an <strong>overlap conflict graph $G=(V,E)$</strong>. Any non-overlapping utterances can share the same output channel $c\in\{1,\dots,C\}$! Training optimizes over all valid graph $C$-colorings $\phi:V\to\{1,\dots,C\}$:</p>
+<p>$$\mathcal L_{\mathrm{Graph\text{-}PIT}}
+=\min_{\phi\in\mathcal C_{\mathrm{valid}}(G)}\sum_{c=1}^{C}
+\mathcal L\!\left(\hat{\vec s}_c,\;\sum_{u:\,\phi(u)=c}\vec s_u\right).$$</p>
+<p>Combined with <strong>Conformer-CSS (<a href="https://arxiv.org/abs/2008.05773">Chen et al., ICASSP 2021</a>)</strong> and mask-based MVDR, this anchors modern CHiME-8 NOTSOFAR-1 meeting cascades:</p>
+<pre><code class="language-text">Continuous Multi-Mic Meeting [M=7, T_total] (open speakers, dynamic turns)
+  |
+  v [Stage 1: Sliding Window (2.4 s = 0.8 s hist + 0.8 s out + 0.8 s look)]
+    Features: Multi-mic STFT + cos/sin IPD (or TF-CorrNet PHAT-beta corr)
+  |
+  v [Stage 2: Conformer-CSS / TF-GridNet Backbone + Mask MVDR]
+    Per-window C=2/3 speech masks + 1 noise mask -&gt; C overlap-free tracks
+  |
+  v [Stage 3: Overlap Matching + Polarity/Gain Cal + Single-Talker Bypass]
+    pi* = argmin_{pi in S_C} sum_c ||O_L^(n)[pi(c)] - O_R^(n-1)[c]||_1
+  |
+  v [Stage 4: CHiME-8 Cascade Loop]
+    CSS streams -&gt; Diarization / JDS -&gt; Multi-mic GPU-GSS (+/-15 s context)
+                -&gt; Fine-tuned ASR (Whisper/Conformer) -&gt; Timestamped tcpWER
+</code></pre>
+<ul>
+<li><strong>Latency evolution</strong>: Classic sliding Conformer-CSS incurs <strong><code>800 ms–1.6 s</code></strong> algorithmic latency due to its $0.8\ \mathrm{s}$ future lookahead. Streaming 2025 multichannel front-ends—<strong>TF-CorrNet (<a href="https://arxiv.org/abs/2509.16481">arXiv:2509.16481</a>)</strong> with $\mathrm{PHAT}\text{-}\beta$ spatial correlation features, <strong>TFACM (<a href="https://arxiv.org/abs/2505.13094">arXiv:2505.13094</a>)</strong>, and causal <code>oSpatialNet-Mamba</code>—cut real-time separation latency down to <strong><code>16–64 ms</code></strong>.</li>
+<li><strong>Real meeting benchmark summary</strong> (score anonymous streams with <code>ORC-WER</code>, diarized tracks with <code>cpWER / tcpWER</code>, and enrolled identities with <code>sa-WER</code>; see <a href="10_engineering-practice.html#sec-10-5">Chapter 10 §10.5</a> and <a href="15_target-extraction-diarization.html#sec-15-7">Chapter 15 §15.7</a>):</li>
+</ul>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Meeting Benchmark / Array &amp; Overlap Profile)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Meeting Benchmark</th>
+<th scope="col">Array &amp; Overlap Profile</th>
+<th scope="col">Representative Pipeline</th>
+<th scope="col">Published Metric</th>
+<th scope="col">Key Engineering Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LibriCSS</strong></td>
+<td>$7$-mic UCA, room playback <code>0S–OV40</code></td>
+<td>Conformer-CSS + MVDR / Graph-PIT / TF-CorrNet</td>
+<td>Single-digit WER even at <code>OV40</code></td>
+<td>Single-talker <code>0S/0L</code> needs bypass gating against fricative splitting</td>
+</tr>
+<tr>
+<td><strong>AliMeeting</strong></td>
+<td>$8$-mic UCA, real Mandarin <code>40%–42%</code> overlap</td>
+<td>GPU-GSS ($\pm 15\ \mathrm{s}$ context + WPE) + strong diarization</td>
+<td>$>15$ percentage-point WER drop vs. mono</td>
+<td>Diarization recall directly governs GSS word-clipping risk</td>
+</tr>
+<tr>
+<td><strong>NOTSOFAR-1</strong> (CHiME-8)</td>
+<td>$7$-mic UCA vs. mono, real office 4–8 talkers</td>
+<td>Official baseline (<code>dev-set-1</code>)</td>
+<td>Mono <code>46.8%</code> → 7-mic <strong><code>32.4%</code></strong> tcpWER</td>
+<td>Spatial array alone cuts <code>14.4</code> percentage points at baseline</td>
+</tr>
+<tr>
+<td><strong>NOTSOFAR-1</strong> (CHiME-8)</td>
+<td>Same (<code>eval</code> split)</td>
+<td>Dual-track winner <a href="https://arxiv.org/abs/2409.02041">USTC-NERCSLIP</a> (CSS + JDS + GSS + Whisper)</td>
+<td>Mono <code>22.2%</code> / 7-mic <strong><code>10.8%</code></strong> tcpWER</td>
+<td>"CSS → diarization → linear GPU-GSS → strong ASR" leads offline meetings</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>End-to-End Architecture Decision Guide</strong>:
+- <strong>Zero training data / zero domain distortion</strong>: Pick <strong>AuxIVA-ISS / ILRMA</strong> for determined mixes, <strong>OverIVA</strong> when $M>K$, <strong>FastMNMF2</strong> for underdetermined or heavy reverb, and <strong>WPE + GPU-GSS</strong> when diarization timestamps exist.
+- <strong>Ultra-low-latency streaming ($\lt 32\ \mathrm{ms}$)</strong>: Pick <strong>TIGER (<code>0.76M</code>)</strong> or causal <strong>Conv-TasNet</strong> for mono edge devices, and <strong><code>oSpatialNet-Mamba</code> (<code>1.4M</code>, <code>32 ms</code>)</strong> or <strong>TF-CorrNet / TFACM</strong> for multichannel arrays.
+- <strong>Offline meeting accuracy and high-fidelity mastering</strong>: Pick <strong>TF-Locoformer / SepReformer / MossFormer2</strong> for mono, <strong>Multi-Channel TF-GridNet / SpatialNet</strong> for multichannel, <strong>Conformer-CSS (Graph-PIT) + GPU-GSS</strong> for long meetings, and <strong>Uni-ArrayDPS</strong> for training-free offline generative refinement.</p>
 <span id="sec-u-b8b015a142" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e4d71adf7d" data-track-tier="2">Mixture Consistency and STFT Consistency [★★ Advanced]</h3>
 <p>Neural complex outputs $\widehat y_1,\dots,\widehat y_K$ may neither sum to mixture $x$ nor agree across overlapping STFT frames. Under positive uncertainty weights $v_c>0$, minimizing weighted squared edits yields the closed-form <strong>mixture-consistency projection $\mathcal P_{\mathrm{mix}}$</strong> (<a href="https://arxiv.org/pdf/1811.08521">Wisdom et al., 2019</a>; <a href="#e08-20">E08-20</a>):</p>
 <p id="eq-8-34" class="equation-anchor">$$\min_{\{y_c\}}\ \frac{1}{2}\sum_{c=1}^{K}\frac{|y_c-\widehat y_c|^2}{v_c}\quad
@@ -1177,9 +1693,9 @@ C_{ij}&=\frac{|\vec u_i^\top\vec v_j|}{\|\vec u_i\|_2\|\vec v_j\|_2},\\
 <span id="sec-u-fa5741debb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bec53698e5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-51209198a6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-06e210079c">Preview of Conditional Extraction: Voiceprint and Text Queries</h3>
 <p>When a product wants only the enrolled device owner (<strong>Target Speaker Extraction, TSE</strong>, e.g., <a href="https://doi.org/10.1109/JSTSP.2019.2922820">SpeakerBeam</a>) or a sound described in natural language (<strong>AudioSep</strong>, <a href="https://doi.org/10.1109/TASLP.2024.3520017">paper</a> conditioned on CLAP text embeddings), identity conditioning eliminates anonymous slot ambiguity naturally. Full conditional extraction and meeting diarization cascades follow in <a href="15_target-extraction-diarization.html">Chapter 15</a>.</p>
 <span id="sec-8-1-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0659bbe9f2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aab8f154be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3bddd6c4ce" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0bb1c49b59" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-7">8.7 Teaching Code and Reference Reproduction</h2>
-<p>Our <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/separation.py">speech separation teaching core</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/separation_metrics_streaming.py">streaming metrics module</a> implement SI-SDR, CI-SDR, PIT, masked SCM, two-mic MVDR fallback, activity gating, and single-talker bypass in pure NumPy. Four deployment rules prevent subtle bugs: (1) apply projection back to raw BSS outputs; (2) build GSS SCMs on unnormalized <code>X_wpe</code>; (3) calibrate polarity and gain with single-talker bypass in CSS; and (4) place nonlinear enhancement after spatial filtering.</p>
+<p>Our <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/separation.py">speech separation teaching core</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/separation_metrics_streaming.py">streaming metrics module</a> implement SI-SDR, CI-SDR, PIT, masked SCM, two-mic MVDR fallback, activity gating, and single-talker bypass in pure NumPy. Six deployment checks prevent subtle bugs: (1) apply regularized MDP projection back to raw BSS outputs; (2) rescale ILRMA across both <code>(F, T)</code> axes every iteration; (3) mask inactive GSS log-scores to $-\infty$ before <code>log-sum-exp</code> and build SCMs on unnormalized <code>X_wpe</code>; (4) switch absent uPIT slots to dual-mode silence-aware loss; (5) calibrate CSS polarity/gain with single-talker bypass; and (6) keep nonlinear post-processing after spatial filtering.</p>
 <p>The <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/examples/reproduce_auxiva_reference.py">AuxIVA reference script</a> runs <code>ssspy</code> (30 IP passes + projection back) on two contrasting two-mic instantaneous mixtures, verifying §8.3's identifiability boundary directly:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Two-Mic Instantaneous Mixture / Input SI-SDR ())" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Two-Mic Instantaneous Mixture / Input SI-SDR ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Two-Mic Instantaneous Mixture</th>
@@ -1206,10 +1722,16 @@ C_{ij}&=\frac{|\vec u_i^\top\vec v_j|}{\|\vec u_i\|_2\|\vec v_j\|_2},\\
 </tr>
 </tbody>
 </table></div>
-<p>Reproduce chapter experiments with <code>.venv/bin/python -m codes.chapters.ch08.chapter08_experiments</code>. Library API audits and licenses live in the <a href="research/02_aec_wpe_separation.html#bss">Separation Source Research Manual</a> and the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">upstream source lockfile</a>.</p>
+<p>Reproduce chapter experiments and companion micro-toys with:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch08.chapter08_experiments
+.venv/bin/python micro_toys/toy09_ica_kurtosis_perm.py --en --mode real
+.venv/bin/python micro_toys/toy16_upit_graph_pit.py --en --verify
+.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --verify
+</code></pre>
+<p>Library API audits and licenses live in the <a href="research/02_aec_wpe_separation.html#bss">Separation Source Research Manual</a> and the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">upstream source lockfile</a>.</p>
 <span id="sec-8-1-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-8">8.8 Exercises and Reproducible Checks</h2>
 <p>This chapter provides $27$ reproducible exercises (<code>E08-01</code>–<code>E08-27</code>) plus three self-check questions. All IDs stay in canonical order; follow the tiered roadmap below across study passes:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Study Tier / Recommended Exercises)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Study Tier / Recommended Exercises)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Study Tier</th>
@@ -1617,16 +2139,16 @@ p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
 </ul>
 </details>
 <blockquote>
-<p><strong>End-of-Chapter Handoff</strong>: This chapter disentangled simultaneous overlapping talkers through non-Gaussian spires, four cross-frequency permutation locks, spherical cACGMM clustering, and neural separation with CSS stitching. Those models mostly assume talkers remain stationary over an analysis window; in real rooms, people pace, pause, and trigger false wall reflections. <a href="09_source-tracking.html">Chapter 9: Source Tracking</a> next builds the book's canonical Kalman and particle filtering foundation to turn jittery single-frame snapshots into continuous multi-target tracks.</p>
+<p><strong>End-of-Chapter Handoff</strong>: This chapter disentangled simultaneous overlapping talkers through non-Gaussian spires, four cross-frequency permutation locks, spherical cACGMM clustering, discriminative and generative neural separation, and long-meeting CSS/Graph-PIT stitching. Those models mostly assume talkers remain stationary over an analysis window; in real rooms, people pace, pause, and trigger false wall reflections. <a href="09_source-tracking.html">Chapter 9: Source Tracking</a> next builds the book's canonical Kalman and particle filtering foundation to turn jittery single-frame snapshots into continuous multi-target tracks.</p>
 </blockquote>
 <hr />
 <blockquote>
-<p>📄 Chapter Info: 14 figures (plus cross-reference to Fig. 22) | <a href="index.html">Home</a></p>
+<p>📄 Chapter Info: 14 numbered figures + 5 real-audio clinic plots (plus cross-reference to Fig. 22) | <a href="index.html">Home</a></p>
 </blockquote><div class="pn"><span><a href="07_wpe-dereverberation.html">← Previous Chapter</a></span><span><a href="09_source-tracking.html">Next Chapter →</a></span></div>
 <footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">7 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-8-1">8.1 Multi-Speaker Speech Separation: The Cocktail Party Problem</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ef3a1f4f8b">Real-Voice Clinic and Interactive Lab</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-574e58f43b">Minimal Terminology and N1–N10 Unified Notation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a50ef89479">Convolutive Mixtures and Three Algebraic Regimes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-99c64b37fc">Narrowband Model, Spatial Statistics, and Mask Roles</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-32cbc8b4fc">The Three Permutation Ambiguities at a Glance</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-2">8.2 Ordering of Processing Modules</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-3">8.3 Classical Blind Source Separation: Spires, Bells, and Four Permutation Locks</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0f2420c457">Core Threshold 8: Why Squeezing a Mixture Back into a Spire Separates Voices</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8e44a5d5ab">10-Line Rotation-Kurtosis Snippet and toy09 Fault Injection</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1143ab1dcd">ICA Identifiability and the Minimum Mutual Information Bridge</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-71260d62e0">AuxIVA: The Envelope Rope and the Sum-Swap Decoupling Step</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f090c059a4">Iterative Source Steering (ISS) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0ac3254f9e">ILRMA: The Timbre Zipper and the Square-Root Intuition</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-17103743fc">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d402cb5fc7">Projection Back and Scale Restoration</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-4">8.4 GSS: Spatial Clustering from CGMM to cACGMM and Activity-Guided Separation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-1">8.4.1 From CGMM to cACGMM: The Unit-Sphere Normalization Step</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-2">8.4.2 Activity-Constrained EM Iterations [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-3">8.4.3 Activity-Gating Hand Check and Label-Error Counterexample</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-4">8.4.4 Mask-Weighted Covariances, Beamformer Weights, and Effective Sample Count</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-5">8.4.5 Runnable cACGMM–SCM–MVDR Teaching Pipeline</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-5">8.5 Separation Metrics and Dataset Conventions</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-5266694ca1">SI-SDR Orthogonal Geometry and CI-SDR</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-082fdbcb64">Public Benchmarks Quick Reference</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-6">8.6 Deep Speech Separation, PIT, and Continuous Speech Separation (CSS)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-cd03083692">Time-Frequency Mask Ceilings and Multichannel Spatial Features</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a03684d8a6">Permutation Invariant Training (PIT / uPIT)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-09aab03b23">Two Industrial Neural Workhorses: Time-Domain Conv-TasNet vs. Multichannel TF-GridNet</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e8b30f5c0a">Continuous Speech Separation (CSS): Sliding Windows and Polarity/Gain Calibration</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e4d71adf7d">Mixture Consistency and STFT Consistency [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-06e210079c">Preview of Conditional Extraction: Voiceprint and Text Queries</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-7">8.7 Teaching Code and Reference Reproduction</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-8">8.8 Exercises and Reproducible Checks</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-53b78d8038">Self-Check Questions</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-8-1">8.1 Multi-Speaker Speech Separation: The Cocktail Party Problem</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ef3a1f4f8b">Real-Voice Clinic and Interactive Lab</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-574e58f43b">Minimal Terminology and N1–N10 Unified Notation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a50ef89479">Convolutive Mixtures and Three Algebraic Regimes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-99c64b37fc">Narrowband Model, Spatial Statistics, and Mask Roles</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-32cbc8b4fc">The Three Permutation Ambiguities at a Glance</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-2">8.2 Ordering of Processing Modules</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-3">8.3 Classical Blind Source Separation: Spires, Bells, and Four Permutation Locks</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0f2420c457">Core Threshold 8: Why Squeezing a Mixture Back into a Spire Separates Voices</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8e44a5d5ab">10-Line Rotation-Kurtosis Snippet and toy09 Fault Injection</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1143ab1dcd">ICA Identifiability and the Minimum Mutual Information Bridge</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-71260d62e0">AuxIVA: The Envelope Rope and the Sum-Swap Decoupling Step</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f090c059a4">Iterative Source Steering (ISS) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0ac3254f9e">ILRMA: The Timbre Zipper and the Square-Root Intuition</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-29954fe127">Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d402cb5fc7">Projection Back and Scale Restoration</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-4">8.4 GSS: Spatial Clustering from CGMM to cACGMM and Activity-Guided Separation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-1">8.4.1 From CGMM to cACGMM: The Unit-Sphere Normalization Step</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-2">8.4.2 Activity-Constrained EM Iterations [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-3">8.4.3 Activity-Gating Hand Check and Label-Error Counterexample</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-4">8.4.4 Mask-Weighted Covariances, Beamformer Weights, and Effective Sample Count</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-5">8.4.5 Runnable cACGMM–SCM–MVDR Teaching Pipeline</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-5">8.5 Separation Metrics and Dataset Conventions</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-5266694ca1">SI-SDR Orthogonal Geometry and CI-SDR</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-082fdbcb64">Public Benchmarks Quick Reference</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-6">8.6 Deep Speech Separation, PIT, and Continuous Speech Separation (CSS)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-cd03083692">Time-Frequency Mask Ceilings and Multichannel Spatial Features</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a03684d8a6">Permutation Invariant Training (PIT / uPIT)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-09aab03b23">Two Industrial Neural Workhorses: Time-Domain Conv-TasNet vs. Multichannel TF-GridNet</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e8b30f5c0a">Continuous Speech Separation (CSS): Sliding Windows and Polarity/Gain Calibration</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e4d71adf7d">Mixture Consistency and STFT Consistency [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-06e210079c">Preview of Conditional Extraction: Voiceprint and Text Queries</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-7">8.7 Teaching Code and Reference Reproduction</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-8">8.8 Exercises and Reproducible Checks</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-53b78d8038">Self-Check Questions</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e08-01","e08-01"],["e08-02","e08-02"],["e08-03","e08-03"],["e08-04","e08-04"],["e08-05","e08-05"],["e08-06","e08-06"],["e08-07","e08-07"],["e08-08","e08-08"],["e08-09","e08-09"],["e08-10","e08-10"],["e08-11","e08-11"],["e08-12","e08-12"],["e08-13","e08-13"],["e08-14","e08-14"],["e08-15","e08-15"],["e08-16","e08-16"],["e08-17","e08-17"],["e08-18","e08-18"],["e08-19","e08-19"],["e08-20","e08-20"],["e08-21","e08-21"],["e08-22","e08-22"],["e08-23","e08-23"],["e08-24","e08-24"],["e08-25","e08-25"],["e08-26","e08-26"],["e08-27","e08-27"],["eq-8-1","eq-8-1"],["eq-8-10","eq-8-10"],["eq-8-11","eq-8-11"],["eq-8-12","eq-8-12"],["eq-8-13","eq-8-13"],["eq-8-14","eq-8-14"],["eq-8-15","eq-8-15"],["eq-8-16","eq-8-16"],["eq-8-17","eq-8-17"],["eq-8-18","eq-8-18"],["eq-8-19","eq-8-19"],["eq-8-2","eq-8-2"],["eq-8-20","eq-8-20"],["eq-8-21","eq-8-21"],["eq-8-22","eq-8-22"],["eq-8-23","eq-8-23"],["eq-8-24","eq-8-24"],["eq-8-25","eq-8-25"],["eq-8-26","eq-8-26"],["eq-8-27","eq-8-27"],["eq-8-28","eq-8-28"],["eq-8-29","eq-8-29"],["eq-8-3","eq-8-3"],["eq-8-30","eq-8-30"],["eq-8-31","eq-8-31"],["eq-8-32","eq-8-32"],["eq-8-33","eq-8-33"],["eq-8-34","eq-8-34"],["eq-8-35","eq-8-35"],["eq-8-36","eq-8-36"],["eq-8-37","eq-8-37"],["eq-8-38","eq-8-38"],["eq-8-4","eq-8-4"],["eq-8-5","eq-8-5"],["eq-8-6","eq-8-6"],["eq-8-7","eq-8-7"],["eq-8-8","eq-8-8"],["eq-8-9","eq-8-9"],["sec-8-1","sec-8-1"],["sec-8-2","sec-8-2"],["sec-8-3","sec-8-3"],["sec-8-4","sec-8-4"],["sec-8-4-1","sec-8-4-1"],["sec-8-4-2","sec-8-4-2"],["sec-8-4-3","sec-8-4-3"],["sec-8-4-4","sec-8-4-4"],["sec-8-4-5","sec-8-4-5"],["sec-8-5","sec-8-5"],["sec-8-6","sec-8-6"],["sec-8-7","sec-8-7"],["sec-8-8","sec-8-8"],["sec-u-06e210079c","sec-u-51209198a6"],["sec-u-0756a463e7","sec-u-68f23c2dfd"],["sec-u-082fdbcb64","sec-u-547fe50bc9"],["sec-u-09aab03b23","sec-u-6c941d4d61"],["sec-u-0ac3254f9e","sec-u-80d98c0504"],["sec-u-0f2420c457","sec-u-f451a9f622"],["sec-u-1143ab1dcd","sec-u-b669295539"],["sec-u-17103743fc","sec-u-a6bff7f2b2"],["sec-u-24ad4d9745","sec-u-db0a4b288d"],["sec-u-30e854bbe4","sec-u-75f6ca65fa"],["sec-u-32cbc8b4fc","sec-u-b62335d281"],["sec-u-37c45fa145","sec-u-af1ec9689a"],["sec-u-3846ed627b","sec-u-88897ec969"],["sec-u-40642d2187","sec-u-101a87657b"],["sec-u-485e483a5c","sec-u-a88a31a5cb"],["sec-u-5266694ca1","sec-u-ad41b5b20b"],["sec-u-53b78d8038","sec-u-9e8ec1ff16"],["sec-u-5749250c95","sec-u-7c0095c9a8"],["sec-u-574e58f43b","sec-u-1fbe990281"],["sec-u-654c060069","sec-u-3040d26235"],["sec-u-698d11ee1a","sec-u-7a64fb0483"],["sec-u-71260d62e0","sec-u-c873276c33"],["sec-u-7bcbc03fe9","sec-u-ac6be39cf8"],["sec-u-8614943529","sec-u-b8f4955f4d"],["sec-u-8d9c1db95a","sec-u-e28a1b1b00"],["sec-u-8e13cf0eeb","sec-u-f11b5fe4a2"],["sec-u-8e44a5d5ab","sec-u-ac0d5e7fc0"],["sec-u-90aac667ad","sec-u-e8f50aa774"],["sec-u-94fffc0f16","sec-u-711ec0579a"],["sec-u-99c64b37fc","sec-u-b3164d992a"],["sec-u-9fb40387f3","sec-u-1c78bfb118"],["sec-u-a03684d8a6","sec-u-2d201d8da7"],["sec-u-a50ef89479","sec-u-f005148cde"],["sec-u-af0e534b25","sec-u-9de4e54866"],["sec-u-bc6cf5c7d1","sec-u-40b779f072"],["sec-u-c3fc09e1f9","sec-u-0a539cc7dd"],["sec-u-ca25f9ce0f","sec-u-0005fcb8d2"],["sec-u-cd03083692","sec-u-28bc4f3b72"],["sec-u-d402cb5fc7","sec-u-293de11bb6"],["sec-u-db0b75406a","sec-u-aac6b2c6ee"],["sec-u-e4d71adf7d","sec-u-b8b015a142"],["sec-u-e6674a4193","sec-u-51249d9ff5"],["sec-u-e8b30f5c0a","sec-u-d0f906c6eb"],["sec-u-ee5337019a","sec-u-671fa28787"],["sec-u-ee66378e10","sec-u-c568f912b5"],["sec-u-ef3a1f4f8b","sec-u-930289a3ad"],["sec-u-ef9fc22996","sec-u-da79957d25"],["sec-u-f090c059a4","sec-u-e74683306c"],["sec-u-f28ca75bf1","sec-u-12eaa5464b"],["sec-u-f2b2e14011","sec-u-305c26b041"]]);
+  const peerFragments = new Map([["e08-01","e08-01"],["e08-02","e08-02"],["e08-03","e08-03"],["e08-04","e08-04"],["e08-05","e08-05"],["e08-06","e08-06"],["e08-07","e08-07"],["e08-08","e08-08"],["e08-09","e08-09"],["e08-10","e08-10"],["e08-11","e08-11"],["e08-12","e08-12"],["e08-13","e08-13"],["e08-14","e08-14"],["e08-15","e08-15"],["e08-16","e08-16"],["e08-17","e08-17"],["e08-18","e08-18"],["e08-19","e08-19"],["e08-20","e08-20"],["e08-21","e08-21"],["e08-22","e08-22"],["e08-23","e08-23"],["e08-24","e08-24"],["e08-25","e08-25"],["e08-26","e08-26"],["e08-27","e08-27"],["eq-8-1","eq-8-1"],["eq-8-10","eq-8-10"],["eq-8-11","eq-8-11"],["eq-8-12","eq-8-12"],["eq-8-13","eq-8-13"],["eq-8-14","eq-8-14"],["eq-8-15","eq-8-15"],["eq-8-16","eq-8-16"],["eq-8-17","eq-8-17"],["eq-8-18","eq-8-18"],["eq-8-19","eq-8-19"],["eq-8-2","eq-8-2"],["eq-8-20","eq-8-20"],["eq-8-21","eq-8-21"],["eq-8-22","eq-8-22"],["eq-8-23","eq-8-23"],["eq-8-24","eq-8-24"],["eq-8-25","eq-8-25"],["eq-8-26","eq-8-26"],["eq-8-27","eq-8-27"],["eq-8-28","eq-8-28"],["eq-8-29","eq-8-29"],["eq-8-3","eq-8-3"],["eq-8-30","eq-8-30"],["eq-8-31","eq-8-31"],["eq-8-32","eq-8-32"],["eq-8-33","eq-8-33"],["eq-8-34","eq-8-34"],["eq-8-35","eq-8-35"],["eq-8-36","eq-8-36"],["eq-8-37","eq-8-37"],["eq-8-38","eq-8-38"],["eq-8-4","eq-8-4"],["eq-8-5","eq-8-5"],["eq-8-6","eq-8-6"],["eq-8-7","eq-8-7"],["eq-8-8","eq-8-8"],["eq-8-9","eq-8-9"],["sec-8-1","sec-8-1"],["sec-8-2","sec-8-2"],["sec-8-3","sec-8-3"],["sec-8-4","sec-8-4"],["sec-8-4-1","sec-8-4-1"],["sec-8-4-2","sec-8-4-2"],["sec-8-4-3","sec-8-4-3"],["sec-8-4-4","sec-8-4-4"],["sec-8-4-5","sec-8-4-5"],["sec-8-5","sec-8-5"],["sec-8-6","sec-8-6"],["sec-8-7","sec-8-7"],["sec-8-8","sec-8-8"],["sec-u-06e210079c","sec-u-51209198a6"],["sec-u-0756a463e7","sec-u-68f23c2dfd"],["sec-u-082fdbcb64","sec-u-547fe50bc9"],["sec-u-09aab03b23","sec-u-6c941d4d61"],["sec-u-0ac3254f9e","sec-u-80d98c0504"],["sec-u-0f2420c457","sec-u-f451a9f622"],["sec-u-1143ab1dcd","sec-u-b669295539"],["sec-u-24ad4d9745","sec-u-db0a4b288d"],["sec-u-29954fe127","sec-u-1bf0a688f0"],["sec-u-30e854bbe4","sec-u-75f6ca65fa"],["sec-u-32cbc8b4fc","sec-u-b62335d281"],["sec-u-37c45fa145","sec-u-af1ec9689a"],["sec-u-3846ed627b","sec-u-88897ec969"],["sec-u-40642d2187","sec-u-101a87657b"],["sec-u-485e483a5c","sec-u-a88a31a5cb"],["sec-u-5266694ca1","sec-u-ad41b5b20b"],["sec-u-53b78d8038","sec-u-9e8ec1ff16"],["sec-u-5749250c95","sec-u-7c0095c9a8"],["sec-u-574e58f43b","sec-u-1fbe990281"],["sec-u-654c060069","sec-u-3040d26235"],["sec-u-698d11ee1a","sec-u-7a64fb0483"],["sec-u-71260d62e0","sec-u-c873276c33"],["sec-u-7bcbc03fe9","sec-u-ac6be39cf8"],["sec-u-8614943529","sec-u-b8f4955f4d"],["sec-u-8d9c1db95a","sec-u-e28a1b1b00"],["sec-u-8e13cf0eeb","sec-u-f11b5fe4a2"],["sec-u-8e44a5d5ab","sec-u-ac0d5e7fc0"],["sec-u-90aac667ad","sec-u-e8f50aa774"],["sec-u-94fffc0f16","sec-u-711ec0579a"],["sec-u-99c64b37fc","sec-u-b3164d992a"],["sec-u-9fb40387f3","sec-u-1c78bfb118"],["sec-u-a03684d8a6","sec-u-2d201d8da7"],["sec-u-a50ef89479","sec-u-f005148cde"],["sec-u-af0e534b25","sec-u-9de4e54866"],["sec-u-bc6cf5c7d1","sec-u-40b779f072"],["sec-u-c3fc09e1f9","sec-u-0a539cc7dd"],["sec-u-ca25f9ce0f","sec-u-0005fcb8d2"],["sec-u-cd03083692","sec-u-28bc4f3b72"],["sec-u-d402cb5fc7","sec-u-293de11bb6"],["sec-u-db0b75406a","sec-u-aac6b2c6ee"],["sec-u-e4d71adf7d","sec-u-b8b015a142"],["sec-u-e6674a4193","sec-u-51249d9ff5"],["sec-u-e8b30f5c0a","sec-u-d0f906c6eb"],["sec-u-ee5337019a","sec-u-671fa28787"],["sec-u-ee66378e10","sec-u-c568f912b5"],["sec-u-ef3a1f4f8b","sec-u-930289a3ad"],["sec-u-ef9fc22996","sec-u-da79957d25"],["sec-u-f090c059a4","sec-u-e74683306c"],["sec-u-f28ca75bf1","sec-u-12eaa5464b"],["sec-u-f2b2e14011","sec-u-305c26b041"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

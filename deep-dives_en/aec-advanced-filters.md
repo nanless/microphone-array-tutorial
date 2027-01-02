@@ -6,7 +6,7 @@
 
 # Advanced Acoustic Echo Cancellation: Matrix Projections, Adaptive Filter Families, and PBFDKF
 
-> **Prerequisite Notice**: This manual provides the mathematical and engineering extensions for Chapter 6 (Acoustic Echo Cancellation). It covers overlap-save frequency-domain adjoint proofs, subband adaptive filtering (SAF), proportionate adaptation (PNLMS/IPNLMS), affine projection (APA), recursive least squares (RLS), partitioned-block frequency-domain Kalman filtering (PBFDKF), and industrial engine comparisons (SpeexDSP and WebRTC AEC3). **Section 6 (PBFDKF) explicitly requires the Chapter 9 linear Kalman state-space framework and [Math Card M-11](math-toolbox.md#card-m11) (Joseph-stabilized covariance updates)**; read the Chapter 9 predict-innovate-update cycle before studying the PBFDKF derivation.
+> **Prerequisite & Division of Scope with Chapter 6**: This manual serves as the mathematical and engineering depth extension for Chapter 6 (Acoustic Echo Cancellation). **Chapter 6 focuses on physical intuition, pipeline architecture, and practical tuning, whereas this handbook gathers complete long-form theorem proofs, optimal convergence bounds, and hybrid neural-physical complex gradient derivations.** It covers overlap-save frequency-domain adjoint proofs, subband adaptive filtering (SAF), proportionate adaptation (PNLMS/IPNLMS), affine projection (APA), recursive least squares (RLS), partitioned-block frequency-domain Kalman filtering (PBFDKF) closed-form convergence, WebRTC AEC3 / SpeexDSP switching criteria, and NKF-AEC / Align-ULCNet complex gradients. Notation follows the global charter `N1–N10` (1-based array indexing $m=1,\dots,M$, positive-exponent steering vectors, STFT indexing $[k,\ell]$, calligraphic objectives $\mathcal J$, and typed regularization constants; block index $m$ is retained locally in Sections 2–6 to match the Chapter 6 overlap-save equations). **Section 6 (PBFDKF) explicitly builds on the Chapter 9 linear Kalman state-space framework and [Math Card M-11](math-toolbox.md#card-m11) (Joseph-stabilized covariance updates)**; read the Chapter 9 predict-innovate-update cycle before studying the PBFDKF derivation.
 
 ---
 
@@ -52,7 +52,7 @@ $$\begin{aligned}
 
 Because $\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\neq\mathbf I_{2N}$, $\mathbf C$ couples all frequency bins, so $\vec E_m\neq\vec D_m-\vec Q_m$ in general. Omitting $\mathbf C$ injects discarded circular-convolution samples as false gradients even at exact convergence.
 
-Writing the $p$-th partition linear convolution operator as $\mathbf A_{p,m}=\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\mathbf F\mathbf U$, the negative gradient of block residual energy $J_m=\frac{1}{2}\|\vec e_m\|_2^2$ with respect to real taps $\vec w_p\in\mathbb{R}^N$ is $-\nabla_{\vec w_p}J_m=\mathbf A_{p,m}^H\vec e_m$:
+Writing the $p$-th partition linear convolution operator as $\mathbf A_{p,m}=\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\mathbf F\mathbf U$, the negative gradient of block residual energy $\mathcal J_m=\frac{1}{2}\|\vec e_m\|_2^2$ with respect to real taps $\vec w_p\in\mathbb{R}^N$ is $-\nabla_{\vec w_p}\mathcal J_m=\mathbf A_{p,m}^H\vec e_m$:
 
 $$\begin{aligned}
 \mathbf A_{p,m}^H\vec e_m
@@ -99,7 +99,7 @@ Both off-diagonal cross-terms $G_{01}=(1-z_b^{-1})/2$ and $G_{10}=(z_b^{-1}-1)/2
 
 For an unknown $L$-tap FIR, the full 2-band adaptive update uses $2\times 2\times K$ weights ($K=\lfloor L/2\rfloor+1$) normalized by joint input energy across both subbands:
 
-$$\hat d_{\mathrm{sb},i}=\sum_{j=0}^{1}\sum_{k=0}^{K-1}W_{i,j,k}U_{j,k},\qquad D=\varepsilon+\sum_{j=0}^{1}\sum_{k=0}^{K-1}U_{j,k}^2,\qquad W_{i,j,k}^{+}=W_{i,j,k}+\mu\frac{(d_{\mathrm{sb},i}-\hat d_{\mathrm{sb},i})U_{j,k}}{D}.\tag{A-5}$$
+$$\hat d_{\mathrm{sb},i}=\sum_{j=0}^{1}\sum_{k=0}^{K-1}W_{i,j,k}U_{j,k},\qquad D=\varepsilon_{\mathrm{nlms}}+\sum_{j=0}^{1}\sum_{k=0}^{K-1}U_{j,k}^2,\qquad W_{i,j,k}^{+}=W_{i,j,k}+\mu\frac{(d_{\mathrm{sb},i}-\hat d_{\mathrm{sb},i})U_{j,k}}{D}.\tag{A-5}$$
 
 Because $4K$ cross-band parameters exceed the original $L$ taps, industrial systems adopt two alternatives:
 
@@ -148,7 +148,7 @@ At $\rho=0.98$ ($1-\rho^2=0.0396$), orthogonal noise variance is amplified by $2
 
 For an aligned real $L$-tap FIR, RLS minimizes the exponentially weighted cost with forgetting factor $0<\lambda\le 1$ and initial regularization $\delta>0$ (matching [MathWorks `dsp.RLSFilter`](https://www.mathworks.com/help/dsp/ref/dsp.rlsfilter-system-object.html)):
 
-$$J_n(\vec w)=\sum_{i=0}^{n}\lambda^{n-i}(d[i]-\vec w^\top\vec x_i)^2+\lambda^{n+1}\delta\|\vec w-\vec w_{-1}\|_2^2.$$
+$$\mathcal J_n(\vec w)=\sum_{i=0}^{n}\lambda^{n-i}(d[i]-\vec w^\top\vec x_i)^2+\lambda^{n+1}\delta\|\vec w-\vec w_{-1}\|_2^2.$$
 
 The normal equations $\mathbf R_n\vec w_n=\vec p_n$ evolve via rank-one updates $\mathbf R_n=\lambda\mathbf R_{n-1}+\vec x_n\vec x_n^\top$ ($\mathbf R_{-1}=\delta\mathbf I_L$) and $\vec p_n=\lambda\vec p_{n-1}+\vec x_n d[n]$. Applying the Sherman–Morrison identity ([Math Card M-04](math-toolbox.md#card-m04)) to $\mathbf P_n=\mathbf R_n^{-1}$ with $\vec q_n=\mathbf P_{n-1}\vec x_n$ verifies $\mathbf P_n\vec x_n=\vec K_n$ and yields the $O(L^2)$ RLS recursion:
 
@@ -253,6 +253,50 @@ Each block $m$ executes six steps: (1) time prediction for $\hat W_{p,m}^-$ and 
 
 **Boundary**: Eq. (A-14) neglects cross-bin and cross-partition correlations; correlated stereophonic playback requires keeping $2\times 2$ cross-channel blocks per partition (such as SD-PBFDKF in [Zhu et al., 2021](https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf)).
 
+### 6.4 Closed-Form Convergence of PBFDKF Gain and State-Transition Covariance
+
+Eq. (A-14) defines the per-block PBFDKF recursion, yet practical tuning still requires answers to three analytical questions. First, what closed-form steady-state variance does $P_{p,m}(k)$ approach under stationary excitation? Second, how are the optimal process covariance $\Phi_{p,m}(k)$ and residual-echo PSD determined? Third, how does the overlap ratio $\rho_{\mathrm{os}}=R_{\mathrm{hop}}/M_{\mathrm{DFT}}$ ($\rho_{\mathrm{os}}=1/2$ for 50% overlap-save) govern the convergence rate and steady-state misadjustment?
+
+**1. Scalar Discrete Algebraic Riccati Equation (DARE) and Unique Positive Root**
+
+Fix bin $k$ and analyze a single partition ($P=1$) under stationary broadband excitation $\mathbb{E}[\lvert X[k,\ell]\rvert^2]=\sigma_X^2>0$, Markov decay $\alpha=\lvert a\rvert^2\in(0,1]$, constant process variance $\phi=\Phi>0$, and disturbance variance $r=\Psi^{\mathrm{DFT}}>0$. Define effective excitation $s\triangleq\rho_{\mathrm{os}}\sigma_X^2>0$. From Eq. (A-14), the posterior variance satisfies:
+
+$$K[k,\ell]\,X[k,\ell]=\frac{s\,P^-[k,\ell]}{s\,P^-[k,\ell]+r},\qquad
+P[k,\ell]=\left(1-\rho_{\mathrm{os}}\frac{s\,P^-[k,\ell]}{s\,P^-[k,\ell]+r}\right)P^-[k,\ell]=\frac{(1-\rho_{\mathrm{os}})s\bigl(P^-[k,\ell]\bigr)^2+r\,P^-[k,\ell]}{s\,P^-[k,\ell]+r}.$$
+
+Combining this map with steady-state prediction $P_\infty^-=\alpha P_\infty+\phi$ and clearing the positive denominator $sP_\infty^-+r$ yields a quadratic DARE in $P_\infty^-$:
+
+$$\underbrace{\bigl[1-\alpha(1-\rho_{\mathrm{os}})\bigr]s}_{A_q>0}\,(P_\infty^-)^2 + \underbrace{\bigl[(1-\alpha)r-s\phi\bigr]}_{B_q}\,P_\infty^- - r\phi = 0.\tag{A-15}$$
+
+Because $\alpha\in(0,1]$ and $\rho_{\mathrm{os}}\in(0,1]$, we have $1-\alpha(1-\rho_{\mathrm{os}})\ge\rho_{\mathrm{os}}>0$ and hence $A_q>0$. Together with $-r\phi<0$, the discriminant $\Delta_q=B_q^2+4A_qr\phi$ strictly exceeds $B_q^2$, guaranteeing a **unique positive steady-state variance and optimal steady-state gain magnitude**:
+
+$$P_\infty^-(k)=\frac{-B_q+\sqrt{B_q^2+4A_q r\phi}}{2A_q},\qquad
+\lvert K_\infty(k)\rvert=\frac{\rho_{\mathrm{os}} P_\infty^-(k)\,\sigma_X(k)}{s\,P_\infty^-(k)+r}.\tag{A-16}$$
+
+**Four limit checks**:
+
+- **No-overlap scalar KF ($\rho_{\mathrm{os}}=1$)**: $A_q=s$, reducing at $\alpha=1$ to $P_\infty^-=(\phi+\sqrt{\phi^2+4\phi r/s})/2$, matching classical random-walk Kalman theory.
+- **Static echo path ($\phi\to 0,\ \alpha=1$)**: $B_q=0$ and $r\phi=0$, so $P_\infty^-\to 0$ at rate $O(1/\ell)$.
+- **Heavy double-talk ($r\to\infty,\ \alpha<1$)**: Expanding for $B_q\approx(1-\alpha)r\gg\sqrt{A_q r\phi}$ gives $P_\infty^-\to\phi/(1-\alpha)=\sigma_W^2$ while $\lvert K_\infty\rvert=O(1/r)\to 0$, braking adaptation smoothly.
+- **High-SNR single-talk ($r\to 0,\ s\phi>0$)**: $P_\infty^-\to\phi/[1-\alpha(1-\rho_{\mathrm{os}})]$. At $\rho_{\mathrm{os}}=1/2$ and $\alpha=1$, $P_\infty^-=2\phi$, reflecting that 50% overlap-save observes half of the $2N$ spectral degrees of freedom per block.
+
+**2. Contraction Bound, Optimal Process Covariance, and SS-RES**
+
+Denote the one-step variance update by $P_{\ell+1}^-=\mathcal T(P_\ell^-)\triangleq\alpha P_\ell+\phi$. Differentiating $\mathcal T(P)$ for $P>0$ yields:
+
+$$\mathcal T'(P)=\alpha\left[1-\rho_{\mathrm{os}}+\rho_{\mathrm{os}}\left(\frac{r}{sP+r}\right)^2\right]\in\bigl(\alpha(1-\rho_{\mathrm{os}}),\ \alpha\bigr).$$
+
+For any positive excitation $s>0$ and $\alpha<1$ (or $P\ge P_{\min}>0$), $\mathcal T$ is a strict monotone contraction with constant $\gamma_{\mathrm{con}}=\sup_{P\ge P_{\min}}\mathcal T'(P)<1$. Hence $\lvert P_\ell^--P_\infty^-\rvert\le\gamma_{\mathrm{con}}^\ell\lvert P_0^--P_\infty^-\rvert$ converges geometrically from any positive initialization $P_0^-$.
+
+From stationary Markov second-moment balance $\mathbb{E}[\lvert W_p\rvert^2]=\lvert a\rvert^2\mathbb{E}[\lvert W_p\rvert^2]+\Phi_p$, adding an echo-path-change boost $\Delta\Phi_{\mathrm{epc}}[k,\ell]$ produces the optimal state-transition covariance and the **state-space residual-echo PSD (SS-RES)** directly from posterior variances:
+
+$$\Phi_p^\star[k,\ell]=(1-\lvert a\rvert^2)\,\mathbb{E}\!\left[\lvert W_p[k,\ell]\rvert^2\right]+\Delta\Phi_{\mathrm{epc}}[k,\ell],\qquad
+\hat\Phi_{e_{\mathrm{res}}}[k,\ell]=\rho_{\mathrm{os}}\sum_{p=0}^{P-1}\lvert X[k,\ell-p]\rvert^2 P_p[k,\ell].\tag{A-17}$$
+
+**Numerical check**: Set $\rho_{\mathrm{os}}=1/2$, $\sigma_X^2=4$ ($s=2$), $\alpha=0.98$, $\phi=0.04$, and $r=0.5$. Eq. (A-15) gives $A_q=1.02$ and $B_q=-0.07$; Eq. (A-16) yields $P_\infty^-\approx 0.1785$, posterior $P_\infty\approx 0.1413$, $K_\infty X\approx 0.4165$, and local contraction rate $\alpha(1-\rho_{\mathrm{os}}K_\infty X)\approx 0.7759$ (reducing initial error below $8\%$ in 10 blocks).
+
+**Failure boundary**: If a sudden path shift occurs while $\Delta\Phi_{\mathrm{epc}}=0$ and raw $\lvert E^-\rvert^2$ is plugged into $\Psi^{\mathrm{DFT}}$, the jump in error is misclassified as double-talk, inflating $r$ and stalling adaptation. Practical systems pair PBFDKF with a shadow filter or energy-ratio detector that raises $\Delta\Phi_{\mathrm{epc}}>0$ during far-end single-talk path shifts.
+
 ---
 
 ## 7. Algorithm Selection Matrix and Industrial Engine Comparison
@@ -278,6 +322,112 @@ Each block $m$ executes six steps: (1) time prediction for $\hat W_{p,m}^-$ and 
 | **Delay & Timing Traps** | Ring buffer with two-stage delay tracking (downsampled matched filter histogram plus main-filter peak block alignment); clamps host-reported delay to $0$–$500\ \mathrm{ms}$ | Async play/capture wrapper bypasses raw mic frames on reference underrun or early capture startup; queues mono frame lengths and does not handle interleaved multichannel streams |
 | **Post-Processing & Debug** | Linear ERLE drives residual spectrum estimation (linear scale, exponential tail, saturation margin) into RES/CNG; always log both linear residual and post-RES output | Separate preprocessor handles residual suppression; inspect underrun counters and inject staggered impulses across channels before tuning |
 
+### 7.3 WebRTC AEC3 Main/Shadow Filter Switching Criteria and Linear ERLE Confidence Estimation
+
+Chapter 6 outlines how WebRTC AEC3 (Chromium `modules/audio_processing/aec3/`) reblocks $10\ \mathrm{ms}$ host frames into 64-sample blocks ($2N=128$ FFT, 65 one-sided bins). Upstream code renames the legacy main and shadow filters to `RefinedFilter` and `CoarseFilter`. Below we detail the switching mathematics and linear ERLE confidence estimator.
+
+**1. Dual-Filter Parallel Adaptation and Asymmetric Hysteresis Switching**
+
+For block $\ell$ ($N=64$), define block energies $E_{\mathrm{ref}}^2[\ell]=\|\vec e_{\mathrm{ref}}[\ell]\|_2^2$, $E_{\mathrm{crs}}^2[\ell]=\|\vec e_{\mathrm{crs}}[\ell]\|_2^2$, and $D^2[\ell]=\|\vec d[\ell]\|_2^2$. The coarse (shadow) filter uses an aggressive NLMS-like step to track sudden path changes, whereas the refined (main) filter uses a conservative quasi-Kalman step (`RefinedFilterUpdateGain`) driven by online echo-leakage variance to resist double-talk.
+
+`SubtractorOutputAnalyzer` tracks a consecutive win counter $c_{\mathrm{sw}}[\ell]$ and switches or resets coefficients under asymmetric hysteresis thresholds (typical defaults $\eta_{\mathrm{sw}}\approx 0.7$, $\eta_d\approx 0.5$, $\eta_{\mathrm{div}}\approx 1.5$, $N_{\mathrm{sw}}=5$ blocks):
+
+$$\begin{cases}
+\mathbf W_{\mathrm{ref}}\leftarrow\mathbf W_{\mathrm{crs}},\ c_{\mathrm{sw}}\leftarrow 0, & \text{if } E_{\mathrm{crs}}^2[\ell]<\eta_{\mathrm{sw}}E_{\mathrm{ref}}^2[\ell]\ \text{and}\ E_{\mathrm{crs}}^2[\ell]<\eta_d D^2[\ell]\ \text{for } N_{\mathrm{sw}}\text{ blocks},\\[4pt]
+\mathbf W_{\mathrm{crs}}\leftarrow\mathbf W_{\mathrm{ref}},\ c_{\mathrm{sw}}\leftarrow 0, & \text{if } E_{\mathrm{crs}}^2[\ell]>\eta_{\mathrm{div}}E_{\mathrm{ref}}^2[\ell]\ \text{ (shadow divergence reset)}.
+\end{cases}\tag{A-18}$$
+
+The condition $E_{\mathrm{crs}}^2[\ell]<\eta_d D^2[\ell]$ ensures the shadow filter replaces the main filter only when it delivers genuine echo reduction rather than matching a diverged main path. Conversely, if double-talk pushes the aggressive shadow filter to diverge, the second branch immediately restores the conservative main weights into the shadow filter.
+
+```text
+  x[l] (aligned) ─┬─► RefinedFilter (main: quasi-Kalman) ─► e_ref, y_ref
+                  └─► CoarseFilter  (shadow: fast NLMS)  ─► e_crs, y_crs
+                                     │
+                                     ▼
+                [SubtractorOutputAnalyzer Hysteresis Rule (A-18)]
+                  5-block shadow win -> W_ref <- W_crs (takeover)
+                  E_crs^2 > 1.5 E_ref^2 -> W_crs <- W_ref (reset)
+                                     │
+                                     ▼
+                [ErleEstimator Asymmetric Smooth + Reverb -> R^2 (A-19)]
+                                     │
+                                     ▼
+                [SuppressionGain + CNG Floor -> 10 ms Output Frame]
+```
+
+**2. Per-Bin Linear ERLE Confidence and Residual-Echo PSD Coupling**
+
+Whenever far-end excitation exceeds threshold ($\bar X^2[k,\ell]>\tau_X$) and predicted echo rises above the noise floor, `ErleEstimator` forms instantaneous linear cancellation $\widehat{\mathrm{ERLE}}_{\mathrm{inst}}[k,\ell]=\bar Y_{\mathrm{ref}}^2[k,\ell]/\max(\bar E_{\mathrm{ref}}^2[k,\ell],\varepsilon_{\mathrm{reg}})$. To avoid overestimating cancellation during double-talk while dropping confidence rapidly on path shifts, AEC3 applies **slow-rise, fast-fall asymmetric smoothing** ($0<\alpha_{\uparrow}\ll\alpha_{\downarrow}<1$):
+
+$$\begin{aligned}
+\widehat{\mathrm{ERLE}}[k,\ell] &= \begin{cases}
+(1-\alpha_{\uparrow})\,\widehat{\mathrm{ERLE}}[k,\ell-1]+\alpha_{\uparrow}\,\widehat{\mathrm{ERLE}}_{\mathrm{inst}}[k,\ell], & \widehat{\mathrm{ERLE}}_{\mathrm{inst}}>\widehat{\mathrm{ERLE}}[k,\ell-1],\\
+(1-\alpha_{\downarrow})\,\widehat{\mathrm{ERLE}}[k,\ell-1]+\alpha_{\downarrow}\,\widehat{\mathrm{ERLE}}_{\mathrm{inst}}[k,\ell], & \text{otherwise},
+\end{cases}\\[4pt]
+R_{\mathrm{rev}}^2[k,\ell] &= \gamma_{\mathrm{rev}}R_{\mathrm{rev}}^2[k,\ell-1]+(1-\gamma_{\mathrm{rev}})\,\beta_{\mathrm{rev}}\bar Y_{\mathrm{ref}}^2[k,\ell],\\[4pt]
+R^2[k,\ell] &= \begin{cases}
+\dfrac{\bar Y_{\mathrm{ref}}^2[k,\ell]}{\max\!\bigl(\widehat{\mathrm{ERLE}}_{\mathrm{eff}}[k,\ell],\,1\bigr)} + R_{\mathrm{rev}}^2[k,\ell], & \text{linear unsaturated regime},\\[6pt]
+\kappa_{\mathrm{sat}}\,\widehat{\mathrm{ERL}}[k,\ell]\,\bar X^2[k,\ell] + R_{\mathrm{rev}}^2[k,\ell], & \text{saturated regime (SaturatedEcho)}.
+\end{cases}
+\end{aligned}\tag{A-19}$$
+
+Here $\widehat{\mathrm{ERLE}}_{\mathrm{eff}}[k,\ell]\in[1,\mathrm{ERLE}_{\max}]$ combines per-bin and fullband lower-bound confidence, while $\gamma_{\mathrm{rev}}\in(0,1)$ tracks late reverberation beyond the 48–52 ms linear filter span. `SuppressionGain` maps $R^2[k,\ell]$, residual power, and noise PSD into a smooth Wiener gain $G[k,\ell]$, and CNG fills deep suppression notches with power-matched comfort noise.
+
+---
+
+## 8. End-to-End Complex Gradient Derivations for Hybrid Neural AEC (NKF-AEC and Align-ULCNet)
+
+Chapter 6 introduces hybrid neural-physical AEC pipelines. When recursive linear filters or latent alignment modules are trained end-to-end inside complex neural networks, gradients must propagate cleanly through recursive state updates and power-compressed spectral losses. Using Wirtinger calculus ([Math Card M-07](math-toolbox.md#card-m07)), this section derives the exact complex gradients for **NKF-AEC** and **Align-ULCNet**.
+
+### 8.1 NKF-AEC: Complex GRU Kalman Gain and TBPTT Adjoint Recursion
+
+**Neural Kalman Filtering (NKF-AEC)** ([Yang et al., 2022](https://arxiv.org/abs/2207.11388); surveyed in [Seidel et al., 2025](https://arxiv.org/abs/2501.16367)) retains a linear $L$-tap frequency-domain filter $\hat{\vec h}[k,\ell]\in\mathbb{C}^L$ with reference lag vector $\vec x[k,\ell]\in\mathbb{C}^L$ at each bin $k$. A lightweight complex GRU shared across all bins (KGNet, hidden width $L^2+2$; $18$ units and $5.3\mathrm{K}$ total parameters at $L=4$) predicts the complex Kalman gain $\vec k_\theta[k,\ell]\in\mathbb{C}^L$:
+
+$$E[k,\ell]=D[k,\ell]-\vec x^\top[k,\ell]\hat{\vec h}[k,\ell-1],\qquad
+\hat{\vec h}[k,\ell]=\hat{\vec h}[k,\ell-1]+\vec k_\theta[k,\ell]\,E[k,\ell].$$
+
+Define the linear state-transition operator $\mathbf M[k,\ell]\triangleq\mathbf I_L-\vec k_\theta[k,\ell]\vec x^\top[k,\ell]\in\mathbb{C}^{L\times L}$, so $\hat{\vec h}[k,\ell]=\mathbf M[k,\ell]\hat{\vec h}[k,\ell-1]+\vec k_\theta[k,\ell]D[k,\ell]$. For a real-valued spectral loss over a truncated window $\ell=1,\dots,T_b$, $\mathcal J_{\mathrm{NKF}}(\theta)=\sum_{\ell=1}^{T_b}\sum_k\mathcal L\bigl(E[k,\ell], S[k,\ell]\bigr)$, introduce the adjoint state $\vec\lambda[k,\ell]\triangleq\frac{\partial\mathcal J_{\mathrm{NKF}}}{\partial\hat{\vec h}^*[k,\ell]}\in\mathbb{C}^L$.
+
+Because both $E[k,\ell]$ and $\hat{\vec h}[k,\ell]$ are holomorphic in $\hat{\vec h}[k,\ell-1]$, substituting $\mathrm dE[k,\ell]=-\vec x^\top[k,\ell]\mathrm d\hat{\vec h}[k,\ell-1]$ and $\mathrm d\hat{\vec h}[k,\ell]=\mathbf M[k,\ell]\mathrm d\hat{\vec h}[k,\ell-1]+E[k,\ell]\mathrm d\vec k_\theta[k,\ell]$ into the real total differential $\mathrm d\mathcal J_{\mathrm{NKF}}$ and collecting conjugate-transpose coefficients yields the **exact reverse-time Wirtinger adjoint recursion and KGNet gradient**:
+
+$$\begin{aligned}
+\frac{\partial\mathcal J_{\mathrm{NKF}}}{\partial\vec k_\theta^*[k,\ell]} &= E^*[k,\ell]\,\vec\lambda[k,\ell],\\
+\vec\lambda[k,\ell-1] &= \bigl(\mathbf I_L-\vec x^*[k,\ell]\vec k_\theta^H[k,\ell]\bigr)\vec\lambda[k,\ell] - \frac{\partial\mathcal L}{\partial E^*[k,\ell]}\,\vec x^*[k,\ell] + \vec g_{\mathrm{in}}[k,\ell],
+\end{aligned}\tag{A-20}$$
+
+with terminal condition $\vec\lambda[k,T_b]=\vec 0$ (if the loss also supervises the posterior error $E^+[k,\ell]=D[k,\ell]-\vec x^\top[k,\ell]\hat{\vec h}[k,\ell]$, add $-\frac{\partial\mathcal L}{\partial(E^+)^*}\vec x^*[k,\ell]$ to $\vec\lambda[k,\ell]$). Here $\vec g_{\mathrm{in}}[k,\ell]$ denotes the indirect neural gradient returning through KGNet input features $[\Delta\hat{\vec h}, E]$.
+
+**Stability boundary**: Reverse-time backpropagation multiplies $\vec\lambda$ repeatedly by $\mathbf I_L-\vec x^*[k,\tau]\vec k_\theta^H[k,\tau]$. If its spectral radius exceeds $1$ across a batch, long-horizon TBPTT explodes exponentially or pushes the adaptive weights off the physical echo path. Training therefore requires bounded truncation length $T_b$, gradient norm clipping, or an explicit upper-bound constraint on linear residual error (constrained recursive training).
+
+### 8.2 Align-ULCNet: Latent Cross-Attention Alignment and Compressed Complex Spectrum Gradient
+
+**Align-ULCNet** ([Shetu et al., 2024](https://arxiv.org/abs/2410.13620)) encodes the linear AEC residual $E[k,\ell]$ and unaligned far-end reference $X[k,\ell]$ into causal latent streams $\vec z_{\mathrm{near}}[\ell]$ and $\vec z_{\mathrm{far}}[\ell]$. A **latent time-alignment (TA) cross-attention module** softly aligns candidate lags $d\in\{0,\dots,d_{\max}-1\}$:
+
+$$\alpha[\ell,d]=\frac{\exp\!\bigl(\langle\vec q[\ell],\vec k[\ell-d]\rangle/\sqrt{d_k}\bigr)}{\sum_{j=0}^{d_{\max}-1}\exp\!\bigl(\langle\vec q[\ell],\vec k[\ell-j]\rangle/\sqrt{d_k}\bigr)},\qquad
+\vec z_{\mathrm{far}}^{\mathrm{al}}[\ell]=\sum_{d=0}^{d_{\max}-1}\alpha[\ell,d]\,\vec v[\ell-d].$$
+
+Even if a sudden delay jump unlocks the linear front end, the softmax alignment gradient $\frac{\partial\vec z_{\mathrm{far}}^{\mathrm{al}}}{\partial\langle\vec q,\vec k_d\rangle}=\alpha[\ell,d]\bigl(\vec v[\ell-d]-\vec z_{\mathrm{far}}^{\mathrm{al}}[\ell]\bigr)/\sqrt{d_k}$ stays smooth and bounded, re-centering far-end energy in latent space without gradient discontinuity.
+
+To preserve quiet consonants alongside complex phase accuracy, the decoder output $\hat S[k,\ell]$ is trained with a **power-law compressed magnitude-plus-complex loss** at exponent $c\in(0,1)$ (typically $c=0.3$). With stabilizer $\varepsilon_{\mathrm{reg}}>0$, define safe magnitude $r_{\hat S}=(\lvert\hat S\rvert^2+\varepsilon_{\mathrm{reg}})^{1/2}$ and compressed spectrum $\tilde S=r_{\hat S}^{c-1}\hat S$ (similarly $r_S, \tilde S_{\mathrm{tar}}$):
+
+$$\mathcal J_{\mathrm{comp}}=\sum_{k,\ell}\Bigl[(1-\alpha_{\mathrm c})\bigl(r_S^c[k,\ell]-r_{\hat S}^c[k,\ell]\bigr)^2 + \alpha_{\mathrm c}\bigl\lvert\tilde S_{\mathrm{tar}}[k,\ell]-\tilde S[k,\ell]\bigr\rvert^2\Bigr].\tag{A-21}$$
+
+**Step-by-step Wirtinger gradient**: Dropping $[k,\ell]$ and writing $z=\hat S$, $r=(\lvert z\rvert^2+\varepsilon_{\mathrm{reg}})^{1/2}$, $\tilde z=r^{c-1}z$, and $\delta_{\mathrm c}=\tilde z-\tilde S_{\mathrm{tar}}$, we differentiate using $\frac{\partial r}{\partial z^*}=\frac{z}{2r}$:
+
+$$\frac{\partial (r^c)}{\partial z^*}=\frac{c}{2}r^{c-2}z,\qquad
+\frac{\partial \tilde z}{\partial z^*}=\frac{c-1}{2}r^{c-3}z^2,\qquad
+\frac{\partial \tilde z^*}{\partial z^*}=r^{c-1}+\frac{c-1}{2}r^{c-3}\lvert z\rvert^2.$$
+
+Applying the product rule and combining $\delta_{\mathrm c}\lvert z\rvert^2+\delta_{\mathrm c}^*z^2=2\operatorname{Re}(\delta_{\mathrm c}z^*)z$ gives the exact end-to-end complex gradient:
+
+$$\frac{\partial\mathcal J_{\mathrm{comp}}}{\partial\hat S^*[k,\ell]}=(1-\alpha_{\mathrm c})\,c\bigl(r_{\hat S}^c-r_S^c\bigr)r_{\hat S}^{c-2}\hat S + \alpha_{\mathrm c}\Bigl[r_{\hat S}^{c-1}\delta_{\mathrm c}+(c-1)\,r_{\hat S}^{c-3}\operatorname{Re}\bigl(\delta_{\mathrm c}\hat S^*\bigr)\,\hat S\Bigr].\tag{A-22}$$
+
+**Limit and singularity checks**:
+
+- **Uncompressed limit ($c=1$)**: The $(c-1)$ term vanishes and the complex branch simplifies to the standard MSE gradient $\hat S-S$.
+- **Exact phase alignment ($\varepsilon_{\mathrm{reg}}\to 0,\ \angle\hat S=\angle S$)**: Here $\operatorname{Re}(\delta_{\mathrm c}\hat S^*)=(r_{\hat S}^c-r_S^c)r_{\hat S}$, so the complex branch collapses to $[1+(c-1)]r_{\hat S}^{c-2}(r_{\hat S}^c-r_S^c)\hat S$, matching the magnitude branch identically.
+- **Silent-bin singularity**: Without $\varepsilon_{\mathrm{reg}}$, $r_{\hat S}^{c-1}=\lvert\hat S\rvert^{-0.7}\to\infty$ as $\lvert\hat S\rvert\to 0$ at $c=0.3$, producing `NaN` gradients on silent bins. Keep $\varepsilon_{\mathrm{reg}}\in[10^{-12},10^{-8}]$ inside the square root together with gradient clipping.
+
 ---
 
 ## Primary References
@@ -291,3 +441,6 @@ Each block $m$ executes six steps: (1) time prediction for $\hat W_{p,m}^-$ and 
 - Kuech, F., Mabande, E. & Enzner, G. (2014), *State-Space Architecture of the Partitioned-Block-Based Acoustic Echo Controller*, *ICASSP 2014*, 1295–1299. [DOI](https://doi.org/10.1109/ICASSP.2014.6853806)
 - Valin, J.-M. (2007), *On Adjusting the Learning Rate in Frequency Domain Echo Cancellation with Double-Talk*, *IEEE TASLP* 15(3), 1030–1034. [PDF](https://jmvalin.ca/papers/valin_tasl2007.pdf)
 - Zhu, Z. et al. (2021), *Stereophonic Acoustic Echo Cancellation Using State-Space Partitioned-Block Frequency-Domain Kalman Filter*, *Interspeech 2021*. [PDF](https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf)
+- Yang, D., Jiang, F., Wu, W., Fang, X. & Cao, M. (2022), *Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering*, *arXiv:2207.11388*. [arXiv](https://arxiv.org/abs/2207.11388)
+- Seidel, E., Haubner, T., Brendel, A., Kellermann, W. et al. (2025), *State-Space Acoustic Echo Cancellation Meets Deep Learning*, *IEEE Signal Processing Magazine*, *arXiv:2501.16367*. [arXiv](https://arxiv.org/abs/2501.16367)
+- Shetu, S. S., Desiraju, N. K., Mack, W. & Habets, E. A. P. (2024), *Align-ULCNet: Towards Low-Complexity and Robust Acoustic Echo and Noise Reduction*, *arXiv:2410.13620*. [arXiv](https://arxiv.org/abs/2410.13620)

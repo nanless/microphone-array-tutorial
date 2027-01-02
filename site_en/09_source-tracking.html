@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en" data-lang="en" data-page-id="09_source-tracking" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Chapter 9 · Sound Source Tracking: Listen First, Equations Second (Real Moving-Talker Clinic G08): The three 16 kHz, 4.0 s real-voice clips below share one…">
+<meta name="description" content="Chapter 9 · Sound Source Tracking: Listen First, Equations Second (Real Moving/Crossing/Rotating Multi-Mic Clinic G08 · Zero Synthetic, Zero Oracle): All five…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 9 · Sound Source Tracking · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -467,54 +467,74 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <blockquote>
 <p><strong>Chapter Navigation</strong></p>
 <ul>
-<li><strong>Skip-to-Delta</strong>: <strong>Beginners</strong> should spend one minute listening to Group G08 below, then follow Track 1 straight through <code>§9.1 → §9.2.1–§9.2.4</code> (<code>KF → particle filter → circular mean</code>) and <code>§9.3–§9.5</code> (skip <code>[★★ Advanced]</code> <code>§9.2.5</code> on a first pass). <strong>Engineers already comfortable with state estimation</strong> can jump straight to <a href="#sec-9-2-1">§9.2.1</a> (Joseph covariance, Mahalanobis gating, correlated STFT overlap trap), <a href="#sec-9-2-3">§9.2.3</a> (comb resampling and <code>±179°</code> circular mean), <a href="#sec-9-2-5">§9.2.5</a> (Langevin/UKF/IMM/3-D vMF), and <a href="#sec-9-4">§9.4</a> (dual-clock closed loop and echo exclusion zones).</li>
-<li><strong>Three time budgets</strong>: Skim <strong>45 min</strong> (listen to G08 + Tracking Lab + KF/PF/PHD core figures) | Deep read <strong>2.5 h</strong> (work all 1-D/2-D KF, comb resampling, JPDA, and OSPA examples) | Hands-on <strong>5 h</strong> (run <code>toy10</code>, <code>codes/chapters/ch09/</code>, and all 23 exercises).</li>
-<li><strong>Cross-chapter handoff</strong>: Picking up single-frame localization from <a href="04_doa-estimation.html">Chapter 4</a> and stationary multi-talker separation from <a href="08_speech-separation.html">Chapter 8</a>, this chapter stitches jittery snapshots into smooth trajectories via Kalman filtering, particle filtering, and multi-target association to steer real beamformers. Moving these offline algorithms onto embedded chips exposes WOLA latency, SRO clock drift, and cascade-order traps—handled next in <a href="10_engineering-practice.html">Chapter 10</a>.</li>
+<li><strong>Skip-to-Delta</strong>: <strong>Beginners</strong> should spend one minute listening to the G08 real moving/crossing/rotating clinic below, then follow Track 1 straight through <code>§9.1 → §9.2.1–§9.2.4</code> (<code>KF → particle filter → circular mean</code>) and <code>§9.3–§9.5</code>. <strong>Engineers already comfortable with state estimation</strong> can jump straight to <a href="#sec-9-2-1">§9.2.1</a> (Joseph covariance, Mahalanobis gating, correlated STFT overlap trap), <a href="#sec-9-2-5">§9.2.5</a> (CV/CA/Langevin/Singer dynamics, circular UKF, and IMM), <a href="#sec-9-3-2">§9.3.2</a> (GNN/JPDA/MHT and GM-PHD/LMB), <a href="#sec-9-4">§9.4</a> (process-noise OOSM and dual-clock closed loop), and the post-<a href="#sec-9-5">§9.5</a> deep dives on the ODAS industrial C pipeline and 2020–2026 neural/audio-visual trackers.</li>
+<li><strong>Three time budgets</strong>: Skim <strong>45 min</strong> (listen to G08 real LOCATA comparisons + Tracking Lab + KF/PF/PHD/ODAS diagrams) | Deep read <strong>3 h</strong> (work 1-D/2-D KF, comb resampling, UKF, JPDA, and OSPA/GOSPA examples) | Hands-on <strong>6 h</strong> (run <code>toy10 --mode real</code>, <code>codes/chapters/ch09/</code>, ODAS/GM-PHD pseudocode, and all 23 exercises).</li>
+<li><strong>Cross-chapter handoff</strong>: Picking up single-frame localization from <a href="04_doa-estimation.html">Chapter 4</a> (where spatial-spectrum confidence calibrates measurement variance $R_{\mathrm{obs}}(t)$) and stationary multi-talker separation from <a href="08_speech-separation.html">Chapter 8</a>, this chapter bridges single-target Bayesian filtering, multi-target association and RFS, ODAS/SAF real-time engines, and modern neural/audio-visual tracking. It hands persistent 3-D bearing tracks and speaker Re-ID reconnect contracts to <a href="15_target-extraction-diarization.html">Chapter 15</a>, before <a href="10_engineering-practice.html">Chapter 10</a> addresses embedded real-time budgets and bookwide evaluation.</li>
 </ul>
-<p><strong>Chapter in One Sentence</strong>: Chapter 4's localization takes single-frame snapshots that vanish during pauses and jump on wall reflections. This chapter uses the <strong>Kalman filter (the book's canonical reference)</strong>, <strong>particle filtering</strong>, and <strong>multi-target association</strong> to stitch noisy snapshots into smooth trajectories that keep a beam locked onto moving talkers.</p>
+<p><strong>Chapter in One Sentence</strong>: Chapter 4's localization takes single-frame snapshots that vanish during pauses and jump on wall reflections. This chapter unites <strong>classical Bayesian and RFS filtering (KF/UKF/PF/JPDA/MHT/GM-PHD/LMB)</strong>, <strong>ODAS/SAF real-time C pipelines</strong>, and <strong>modern neural/audio-visual trackers (IPDnet2/Attn-DPF/STNet/ROAM-ASD)</strong> to turn noisy snapshots into smooth, identity-consistent trajectories.</p>
 </blockquote>
 <p><strong>What You Will Master:</strong></p>
 <ol>
-<li>Hand-calculate 1-D and multivariate Kalman filters using the "trust seesaw" intuition, and block reverberant outlier peaks with Mahalanobis gating.</li>
-<li>Grasp particle filtering through a four-panel comic and an equispaced comb, and avoid the <code>(+179° + (-179°)) / 2 = 0°</code> circular compass trap.</li>
-<li>Understand how multi-target trackers pair detections to tracks (GNN / JPDA), count active speakers via PHD area integration and "observation cake slicing," and separate localization errors from ID swaps using <code>OSPA / GOSPA / MOTA</code>.</li>
-<li>Connect localization, tracking, and beamforming through dual-clock timing, state-epoch extrapolation, loudspeaker echo exclusion zones, and a four-state track lifecycle machine.</li>
+<li>Hand-calculate 1-D and multivariate Kalman filters using the "trust seesaw" intuition, derive CV/CA/Langevin/Singer maneuvering models and circular UKF, and block reverberant outliers with Mahalanobis gating.</li>
+<li>Grasp log-domain circular particle filtering through a four-panel comic and an equispaced comb, and avoid the <code>(+179° + (-179°)) / 2 = 0°</code> circular compass trap.</li>
+<li>Master classic multi-target association (Hungarian GNN, JPDA validation-matrix soft updates, MHT $N$-scan pruning) alongside RFS filters (four-step GM-PHD, labeled LMB/$\delta$-GLMB), and distinguish set metrics (<code>OSPA / GOSPA</code>) from identity metrics (<code>MOTA / MOTP / IDSW / HOTA</code>).</li>
+<li>Connect the ODAS industrial C pipeline (<code>mod_ssl → mod_sst → mod_sss</code>), process-noise OOSM retrodiction, IMU platform ego-rotation compensation, and 2020–2026 neural/embodied trackers such as IPDnet2, Attn-DPF, and ROAM-ASD.</li>
 </ol>
-<p><strong>Listen First, Equations Second (Real Moving-Talker Clinic G08)</strong>: The three $16\ \mathrm{kHz}$, $4.0\ \mathrm{s}$ real-voice clips below share one fixed export gain. They simulate a speaker walking smoothly from $-48^\circ$ on the left to $+48^\circ$ on the right over $4\ \mathrm{s}$ (lower your volume first). Pay close attention to loudness and high-frequency clarity during the off-axis intervals ($0\text{--}1.1\ \mathrm{s}$ and $2.9\text{--}4.0\ \mathrm{s}$):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Clinic Clip (G08 Moving Talker Real Comparison) / Measured SNR)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<p><strong>Listen First, Equations Second (Real Moving/Crossing/Rotating Multi-Mic Clinic G08 · Zero Synthetic, Zero Oracle)</strong>: All five $16\ \mathrm{kHz}$, $5.5\ \mathrm{s}$ clips below share one fixed export gain (<code>17.11</code>) and come from genuine physical <strong>LOCATA</strong> room recordings (Tasks 3/4/5, ODC-By-1.0, zero synthetic audio and zero ground-truth oracle; lower your volume first). Full checksums and blind metrics live in the <a href="../assets/real_audio_clinic_v3/MANIFEST.json">measured metrics manifest</a> and <a href="../assets/real_audio_clinic_v3/NOTICE.txt">data provenance notice</a>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Clinic Clip (G08 Real Moving / Crossing / Rotating Main Suite) / Source Corpus &amp; Frames)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
 <thead>
 <tr>
-<th scope="col">Clinic Clip (G08 Moving Talker Real Comparison)</th>
-<th scope="col" style="text-align: right;">Measured SNR</th>
-<th scope="col">Off-Axis Behavior / Tracking Error</th>
-<th scope="col">What to Listen For</th>
+<th scope="col">Clinic Clip (G08 Real Moving / Crossing / Rotating Main Suite)</th>
+<th scope="col">Source Corpus &amp; Frames</th>
+<th scope="col">Blind SRP-Kalman Step Jitter / Azimuth Span</th>
+<th scope="col">Listening &amp; Diagnostic Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. <a href="../assets/real_audio_clinic/audio/g08_single_mic_moving.wav">Single-Mic Moving Talker + Ambient Noise</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Single-Mic Moving Talker + Ambient Noise" src="../assets/real_audio_clinic/audio/g08_single_mic_moving.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;"><code>2.00 dB</code></td>
-<td>Single-mic baseline</td>
-<td>Voice moves from $-48^\circ$ to $+48^\circ$; room noise stays loud throughout</td>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav">LOCATA Task 3 Walking Talker: Fixed $0^\circ$ Beam</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="LOCATA Task 3 Walking Talker: Fixed $0^\circ$ Beam" src="../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav">Use the WAV link above to download.</audio></td>
+<td>Task 3 walking human (4ch)</td>
+<td>Fixed $0^\circ$ · RMS <code>-32.24 dBFS</code> · SRMR <code>16.45 dB</code></td>
+<td>Real talker walks across the room with natural pauses; voice dims off-axis</td>
 </tr>
 <tr>
-<td>2. <a href="../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav">Fixed $0^\circ$ Broadside Beam</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Fixed $0^\circ$ Broadside Beam" src="../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;"><code>10.97 dB</code></td>
-<td>Off-axis target <code>−1.01 dB</code></td>
-<td>Clear only near the center crossing; muffled when the talker leaves the main lobe</td>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav">LOCATA Task 3 Walking Talker: Stateless Framewise SRP-PHAT</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="LOCATA Task 3 Walking Talker: Stateless Framewise SRP-PHAT" src="../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav">Use the WAV link above to download.</audio></td>
+<td>Task 3 walking human (67 frames)</td>
+<td>Frame step jitter <strong><code>5.20°</code></strong> (span <code>-20.0° → +12.0°</code>)</td>
+<td>Stateless peak picking jumps on pauses and reflections, modulating room noise</td>
 </tr>
 <tr>
-<td>3. <a href="../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav">GCC-PHAT + Kalman Tracked Beam</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="GCC-PHAT + Kalman Tracked Beam" src="../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;"><strong><code>11.42 dB</code></strong></td>
-<td>Off-axis <code>−0.14 dB</code> · <code>RMSE = 6.09°</code></td>
-<td>Kalman steering follows the talker continuously; voice stays bright across all $4\ \mathrm{s}$</td>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav">LOCATA Task 3 Walking Talker: Blind SRP-Kalman 3-State Beam</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="LOCATA Task 3 Walking Talker: Blind SRP-Kalman 3-State Beam" src="../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav">Use the WAV link above to download.</audio></td>
+<td>Task 3 walking human (67 frames)</td>
+<td>Step jitter <strong><code>5.20° → 2.00°</code></strong> (KF <code>-20.0° → -4.0°</code>)</td>
+<td>Constant-velocity KF + 3-state machine bridges pauses, cutting jitter by 61.5%</td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav">LOCATA Task 4 Dual Crossing Talkers: Kalman Tracked Beam</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="LOCATA Task 4 Dual Crossing Talkers: Kalman Tracked Beam" src="../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav">Use the WAV link above to download.</audio></td>
+<td>Task 4 dual crossing (4ch dummy head, 67 frames)</td>
+<td>Step jitter <strong><code>4.22° → 1.79°</code></strong> (KF <code>+2.5° → +10.0°</code>)</td>
+<td>Real overlapping speakers cross paths, exposing multi-target ID retention stress</td>
+</tr>
+<tr>
+<td>5. <a href="../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav">LOCATA Task 5 Moving Robot Head Self-Rotation Capture</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="LOCATA Task 5 Moving Robot Head Self-Rotation Capture" src="../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav">Use the WAV link above to download.</audio></td>
+<td>Task 5 rotating robot head (12ch→4ch, 67 frames)</td>
+<td>Step jitter <strong><code>6.09° → 1.77°</code></strong> (KF <code>-8.9° → -25.8°</code>)</td>
+<td>Array self-rotation drives strong apparent bearing drift; KF cuts jitter by 70.9%</td>
 </tr>
 </tbody>
 </table></div>
+<p><img alt="G08 Clip 1: LOCATA Task 3 walking talker fixed 0-deg beam waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g08_t3_walk_fixed0.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G08 Clip 2: LOCATA Task 3 stateless framewise SRP-PHAT waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g08_t3_walk_frame_srp.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G08 Clip 3: LOCATA Task 3 blind SRP-Kalman 3-state tracked beam waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g08_t3_walk_kalman_3state.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G08 Clip 4: LOCATA Task 4 real dual crossing speakers waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g08_t4_crossing_track.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G08 Clip 5: LOCATA Task 5 moving robot array self-rotation waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g08_t5_robot_array_motion.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<blockquote>
+<p><strong>Controlled-SNR Auxiliary Reference (Free-Field Sweep $-48^\circ \to +48^\circ$, $4.0\ \mathrm{s}$)</strong>: To inspect off-axis attenuation without room clutter first, compare the legacy controlled-SNR reference clips: <a href="../assets/real_audio_clinic/audio/g08_single_mic_moving.wav">Single-Mic Moving Baseline</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Single-Mic Moving Baseline" src="../assets/real_audio_clinic/audio/g08_single_mic_moving.wav">Use the WAV link above to download.</audio> (<code>2.00 dB</code>) | <a href="../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav">Fixed $0^\circ$ Broadside Beam</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Fixed $0^\circ$ Broadside Beam" src="../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav">Use the WAV link above to download.</audio> (<code>10.97 dB</code>, off-axis <code>−1.01 dB</code>) | <a href="../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav">GCC-PHAT + Kalman Tracked Beam</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="GCC-PHAT + Kalman Tracked Beam" src="../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav">Use the WAV link above to download.</audio> (<code>11.42 dB</code>, off-axis <code>−0.14 dB</code> · <code>RMSE = 6.09°</code>).</p>
+</blockquote>
 <p><strong>Zero-Install Interactive Sandbox &amp; 10-Line Micro-Toy</strong>:</p>
 <ul>
 <li><strong>Interactive Lab</strong>: Open the <a href="../assets/readme/lab/tracking-lab.html?lang=en">Multi-Target Source Tracking Lab</a> (<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en">open online</a>). Toggle <strong>particle resampling</strong> to watch weight collapse, flip the <strong><code>±179°</code> circular compass switch</strong> to see arithmetic averaging point backward, adjust the $\chi^2$ gate slider, and compare <strong>GNN vs. JPDA</strong> across crossing paths.</li>
-<li><strong>Hands-On Micro-Toy</strong>: Run the pure NumPy script <a href="../micro_toys/toy10_kf_pf_circular.py"><code>micro_toys/toy10_kf_pf_circular.py</code></a> with <code>--en</code> to test the KF seesaw, comb resampling, and <code>±179°</code> circular averaging. Full teaching code lives in <code>codes/chapters/ch09/</code>, and upstream library audits live in the <a href="research/01_spatial_and_tracking.html">Spatial &amp; Tracking Research Notes</a>.</li>
+<li><strong>Hands-On Micro-Toy</strong>: Run <a href="../micro_toys/toy10_kf_pf_circular.py"><code>micro_toys/toy10_kf_pf_circular.py</code></a> with <code>--en</code> for baseline checks or feed G08 directly via <code>.venv/bin/python micro_toys/toy10_kf_pf_circular.py --mode real --real-wav assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav --en</code>. Measured raw SRP-PHAT RMSE drops from <strong><code>5.67°</code></strong> to <strong><code>2.71°</code></strong> with <strong><code>1.31°</code></strong> wrap error across <code>±179°</code> and final $N_{\mathrm{eff}}=19.5$. Full teaching code lives in <code>codes/chapters/ch09/</code>, and upstream library audits live in the <a href="research/01_spatial_and_tracking.html">Spatial &amp; Tracking Research Notes</a>.</li>
 </ul>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Reading Track / Recommended Scope)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -527,13 +547,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tbody>
 <tr>
 <td><strong>Track 1 · Core Backbone (First Pass)</strong></td>
-<td><code>§9.1</code> → <code>§9.2.1</code>–<code>§9.2.2</code> (KF seesaw &amp; example) → <code>§9.2.3</code>–<code>§9.2.4</code> (PF, circular mean &amp; simulation) → <code>§9.3</code> core (GNN/JPDA intuition, PHD area/cake, OSPA/GOSPA) → <code>§9.4</code>–<code>§9.5</code></td>
-<td>Complete the end-to-end chain: <code>KF → PF → circular mean → multi-target intuition → dual-clock closed loop</code></td>
+<td><code>§9.1</code> → <code>§9.2.1</code>–<code>§9.2.4</code> (KF seesaw, example, PF, circular mean) → <code>§9.3</code> core (GNN/JPDA/PHD/OSPA) → <code>§9.4</code>–<code>§9.5</code></td>
+<td>Complete the end-to-end chain: <code>KF → PF → circular mean → multi-target RFS → dual-clock closed loop</code></td>
 </tr>
 <tr>
-<td><strong>Track 2 · <code>[★★ Advanced]</code> &amp; <code>[★★★ Specialized]</code></strong></td>
-<td><code>§9.2.5</code> (variable-step/Langevin/EKF/UKF/IMM/3-D vMF selection) and <a href="deep-dives/separation-tracking-advanced.html#3-advanced-tracking-itô-sdes-ukf-fourth-order-moments-and-gm-phd--ospa">Advanced Deep Dive</a></td>
-<td>Dive on demand into exact Itô discretization, UKF fourth-order moments, spherical vMF, GM-PHD, and LMB proofs</td>
+<td><strong>Track 2 · Advanced Theory &amp; Industrial / Neural Systems</strong></td>
+<td><code>§9.2.5</code> (CV/CA/OU/Singer, circular UKF, IMM, 3-D vMF), <code>§9.3.2</code> (JPDA matrix, MHT, GM-PHD/LMB), <code>§9.4</code> (process-noise OOSM), and post-<code>§9.5</code> ODAS/SAF, neural/AV trackers, and benchmarks</td>
+<td>Master production tracker contracts and 2020–2026 neural/embodied frontiers; full proofs live in the <a href="deep-dives/separation-tracking-advanced.html#3-advanced-tracking-itô-sdes-ukf-fourth-order-moments-and-gm-phd--ospa">Advanced Deep Dive</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -777,11 +797,54 @@ ang = np.array([179.0, -179.0]); rad = np.radians(ang)
 circ = np.degrees(np.arctan2(np.sin(rad).mean(), np.cos(rad).mean())) % 360
 print(f&quot;K={K:.2f}, x+={x_post:.1f} | comb={x3[idx]} | linear={ang.mean():.1f} vs circ={circ:.1f}&quot;)
 </code></pre>
-<p>Next, run the full micro-toy <a href="../micro_toys/toy10_kf_pf_circular.py"><code>micro_toys/toy10_kf_pf_circular.py</code></a> from the repository root with <code>--en</code> to trigger both classic failures via <code>--break</code>:</p>
+<p>Next, run the full micro-toy <a href="../micro_toys/toy10_kf_pf_circular.py"><code>micro_toys/toy10_kf_pf_circular.py</code></a> from the repository root with <code>--en</code> to trigger both classic failures via <code>--break</code>, and test <code>--mode real</code> across the <code>±179°</code> seam on G08 speech:</p>
 <pre><code class="language-bash">.venv/bin/python micro_toys/toy10_kf_pf_circular.py --en
 .venv/bin/python micro_toys/toy10_kf_pf_circular.py --break linear_mean_179 --en
 .venv/bin/python micro_toys/toy10_kf_pf_circular.py --break no_resample --en
+.venv/bin/python micro_toys/toy10_kf_pf_circular.py --mode real --en \
+  --real-wav assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav
 </code></pre>
+<h5>Log-Domain Circular SIR Particle Filter and Systematic Resampling Pseudocode</h5>
+<p>In real reverberant rooms, multiplying raw Gaussian or von Mises likelihoods directly causes floating-point underflow during outlier jumps, zeroing every weight. Robust code accumulates <strong>log-weights</strong> throughout, evaluates scaled Bessel $I_{0e}(\kappa)=I_0(\kappa)e^{-\kappa}$ to avoid overflow at high concentration, and adds slight kernel jitter after systematic resampling to prevent sample impoverishment:</p>
+<pre><code class="language-python">def wrap_to_pi(angle_rad):
+    return (angle_rad + pi) % (2.0 * pi) - pi
+
+def circular_sir_pf_step(particles, log_w, z_obs, dt, beta=1.5, v_bar=0.8,
+                         kappa_vm=40.0, p_clutter=0.15, resample_ratio=0.5, rng=None):
+    &quot;&quot;&quot;Log-domain circular SIR particle filter: particles shape (N_p, 2) = [theta_rad, omega_rad_s]&quot;&quot;&quot;
+    N_p = particles.shape[0]
+    a = exp(-beta * dt)
+    b = v_bar * sqrt(max(1.0 - a ** 2, 0.0))
+
+    # 1. Langevin damped angular velocity propagation + circular azimuth wrap
+    particles[:, 1] = a * particles[:, 1] + b * rng.standard_normal(N_p)
+    particles[:, 0] = wrap_to_pi(particles[:, 0] + dt * particles[:, 1])
+
+    # 2. Log-domain mixture likelihood update (skip when z_obs is None during silence)
+    if z_obs is not None:
+        log_vm = kappa_vm * (cos(z_obs - particles[:, 0]) - 1.0) - log(2.0 * pi * i0e(kappa_vm))
+        log_unif = -log(2.0 * pi)
+        ll = logaddexp(log(1.0 - p_clutter) + log_vm, log(p_clutter) + log_unif)
+        log_w = log_w + ll
+        log_w -= logsumexp(log_w)
+
+    w = exp(log_w)
+    # 3. Compute point estimate before resampling using circular phasor mean
+    theta_hat = float(atan2(sum(w * sin(particles[:, 0])), sum(w * cos(particles[:, 0]))))
+
+    # 4. Effective sample size check + O(N_p) systematic resampling + gentle jitter
+    n_eff = 1.0 / max(float(sum(w ** 2)), 1e-12)
+    if n_eff &lt; resample_ratio * N_p:
+        cdf = cumsum(w); cdf[-1] = 1.0
+        u0 = rng.uniform(0.0, 1.0 / N_p)
+        idx = searchsorted(cdf, u0 + arange(N_p) / N_p)
+        particles = particles[idx].copy()
+        particles[:, 0] = wrap_to_pi(particles[:, 0] + rng.normal(0.0, 0.005, N_p))
+        particles[:, 1] += rng.normal(0.0, 0.02, N_p)
+        log_w = full(N_p, -log(N_p))
+    return particles, log_w, theta_hat, n_eff
+</code></pre>
+<p>Failure boundary: Joint particle filtering suffers from the curse of dimensionality. Once more than $3$ speakers are tracked jointly in position and velocity (state dimension $\ge 12$), hundreds of particles miss the posterior peak almost everywhere; switch to GM-PHD/LMB in <a href="#sec-9-3-2">§9.3.2</a> or <strong>RBMCDA</strong> below (which samples discrete associations while updating continuous states analytically via Kalman filters).</p>
 <h3 id="sec-9-2-4">9.2.4 Single-Target Tracking Simulation and Dropout Boundaries</h3>
 <p>Figure 21 tests a $200$-particle mixture-likelihood filter (Gaussian target plus $0.1$ uniform clutter floor) under $20\%$ random wall reflections and a $10$-frame speech pause (frames $48$–$57$):</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig21_tracking.png"><img alt="Figure 21: Single-target particle-filter tracking and effective sample size evolution" src="../figures_en/fig21_tracking.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
@@ -798,13 +861,119 @@ print(f&quot;K={K:.2f}, x+={x_post:.1f} | comb={x3[idx]} | linear={ang.mean():.1
 <p><strong>1. Variable Time Steps and Damped Velocity Models.</strong> Dropped frames or asynchronous callbacks produce variable intervals $h>0$ ($\mathrm s$). Continuous white angular acceleration of intensity $q$ ($\mathrm{deg}^2/\mathrm s^3$) satisfies semigroup consistency $\mathbf Q(2h)=\mathbf F(h)\mathbf Q(h)\mathbf F(h)^\top+\mathbf Q(h)$ (derived in <a href="#e09-04">E09-04</a>):</p>
 <p id="eq-9-15" class="equation-anchor">$$\mathbf F(h)=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
 \mathbf Q(h)=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.\tag{9-15}$$</p>
-<p>Constant-velocity coasting can carry a beam past a talker who stops and falls silent. <a href="https://doi.org/10.1109/TSA.2003.818112">Ward et al. (2003)</a> introduced the damped <strong>Langevin (Ornstein–Uhlenbeck) velocity model</strong> with damping rate $\beta>0$ and steady-state speed std $\bar v$. Setting $a=e^{-\beta h}$ and $b=\bar v\sqrt{1-a^2}$, velocity decays smoothly toward zero during pauses via $\dot\theta_t=a\dot\theta_{t-1}+bu_t$ ($u_t\sim\mathcal N(0,1)$). Exact $\mathbf F_{\mathrm{OU}}$ and $\mathbf Q_{\mathrm{OU}}$ formulas appear in <a href="deep-dives/separation-tracking-advanced.html#31-variable-step-motion-and-exact-itô-discretization-ou-process">Advanced Deep Dive §3.1</a>, and the full Singer maneuvering acceleration derivation with cancellation-safe small-step expansions appears in <a href="deep-dives/separation-tracking-advanced.html#34-singer-maneuvering-acceleration-model-and-small-step-cancellation-safe-discretization">Advanced Deep Dive §3.4</a>.</p>
+<p>Constant-velocity coasting can carry a beam past a talker who stops and falls silent. <a href="https://doi.org/10.1109/TSA.2003.818112">Ward et al. (2003)</a> introduced the damped <strong>Langevin (Ornstein–Uhlenbeck) velocity model</strong> with damping rate $\beta>0$ and steady-state speed std $\bar v$. Setting $a=e^{-\beta h}$ and $b=\bar v\sqrt{1-a^2}$, velocity decays smoothly toward zero during pauses via $\dot\theta_t=a\dot\theta_{t-1}+bu_t$ ($u_t\sim\mathcal N(0,1)$). Exact $\mathbf F_{\mathrm{OU}}$ and $\mathbf Q_{\mathrm{OU}}$ proofs appear in <a href="deep-dives/separation-tracking-advanced.html#31-variable-step-motion-and-exact-itô-discretization-ou-process">Advanced Deep Dive §3.1</a>.</p>
+<h5>Motion Model Trio: CV, CA, Langevin-OU, and Singer Maneuvering Dynamics</h5>
+<p>Real meeting rooms and service robots span four talker regimes: standing still, steady walking, stop-and-go pauses, and rapid head turns. Comparing all four continuous-to-discrete models over step $T>0$ clarifies selection:</p>
+<ul>
+<li><strong>Constant Velocity (CV) and Constant Acceleration (CA)</strong>: CV tracks $[\theta,\dot\theta]^\top$ via Eq. (9-15). CA expands to $[\theta,\dot\theta,a]^\top$, which tracks smooth bends yet amplifies measurement noise on straight paths and overshoots quadratically during silence.</li>
+<li><strong>Langevin (OU) Damped Velocity</strong>: Velocity obeys $\mathrm dv=-\beta v\,\mathrm dt+\bar v\sqrt{2\beta}\,\mathrm dW(t)$. With $a=e^{-\beta T}$, exact discretization yields:</li>
+</ul>
+<p>$$\mathbf F_{\mathrm{OU}}=\begin{bmatrix}1&\frac{1-a}{\beta}\\0&a\end{bmatrix},\qquad
+\mathbf Q_{\mathrm{OU}}=\bar v^2\begin{bmatrix}\frac{2\beta T-3+4a-a^2}{\beta^2}&\frac{(1-a)^2}{\beta}\\\frac{(1-a)^2}{\beta}&1-a^2\end{bmatrix}.$$</p>
+<p>Because speed decays naturally to zero when silence exceeds $1/\beta$, Langevin (OU) is the default single-model baseline for indoor stop-and-go talkers.</p>
+<ul>
+<li><strong>Singer Correlated Maneuvering Acceleration</strong> (<a href="https://doi.org/10.1109/TAES.1970.310128">Singer, 1970</a>): To track abrupt turns or robot pivots, Singer models acceleration as a first-order exponentially correlated Gauss–Markov process $\dot a(t)=-\alpha a(t)+w(t)$ with decay rate $\alpha=1/\tau_m$, steady variance $\sigma_m^2$, and white-noise PSD $2\alpha\sigma_m^2$. For $[\theta,\dot\theta,a]^\top$ with dimensionless step $u=\alpha T$ and $e_1=e^{-u}$, exact discretization gives (full Itô derivation and parameter table in <a href="deep-dives/separation-tracking-advanced.html#34-singer-maneuvering-acceleration-model-and-small-step-cancellation-safe-discretization">Advanced Deep Dive §3.4</a>):</li>
+</ul>
+<p>$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\[4pt]0&1&\dfrac{1-e_1}{\alpha}\\[4pt]0&0&e_1\end{bmatrix},\qquad
+\mathbf Q_{\mathrm{Singer}}=\begin{bmatrix}q_{11}&q_{12}&q_{13}\\q_{12}&q_{22}&q_{23}\\q_{13}&q_{23}&q_{33}\end{bmatrix},$$</p>
+<p>where $q_{11}=\frac{\sigma_m^2}{\alpha^4}(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4ue_1)$, $q_{12}=\frac{\sigma_m^2}{\alpha^3}(e^{-2u}+1-2e_1+2ue_1-2u+u^2)$, $q_{13}=\frac{\sigma_m^2}{\alpha^2}(1-e^{-2u}-2ue_1)$, $q_{22}=\frac{\sigma_m^2}{\alpha^2}(4e_1-3-e^{-2u}+2u)$, $q_{23}=\frac{\sigma_m^2}{\alpha}(1-e_1)^2$, and $q_{33}=\sigma_m^2(1-e^{-2u})$.</p>
+<p><strong>Small-Step $u=\alpha T\lt 10^{-3}$ Cancellation Guard</strong>: In IEEE 754 float64, evaluating the bracket inside $q_{11}$ directly at $u=10^{-4}$ suffers catastrophic cancellation and flips negative ($-1.14\times 10^{-17}$ versus true $+1.00\times 10^{-21}$), breaking positive semidefiniteness. Production implementations switch to an explicit Taylor series whenever $u\lt 10^{-3}$, holding relative error below $4\times 10^{-10}$ across all six entries:</p>
+<pre><code class="language-text">Step T &amp; Motion Regime ──► Model Selection
+  ├── Smooth walking ──────────► CV (2D): Eq. (9-15) F_CV, Q_CV
+  ├── Stop-and-go indoor ──────► Langevin/OU (2D): damping β -&gt; zero speed
+  └── Sharp turn / robot yaw ──► Singer (3D): rate α=1/τ_m
+                                   └─ u=αT &lt; 1e-3: Taylor guard!
+        └──────────────────────► Optional IMM (mix -&gt; parallel KF -&gt; merge)
+</code></pre>
+<pre><code class="language-python">def singer_F_Q(T, alpha, sigma_m):
+    &quot;&quot;&quot;Cancellation-safe exact discrete (F, Q) for the Singer maneuvering model.&quot;&quot;&quot;
+    u = alpha * T
+    c = 2.0 * alpha * (sigma_m ** 2)
+    if u &lt; 1e-3:
+        # Small-u guard: switch to explicit Taylor series (CA limit)
+        F = array([
+            [1.0, T, T**2 * (0.5 - u/6.0 + u**2/24.0 - u**3/120.0)],
+            [0.0, 1.0, T * (1.0 - 0.5*u + u**2/6.0 - u**3/24.0)],
+            [0.0, 0.0, exp(-u)],
+        ])
+        q11 = c * T**5 * (1.0/20.0 - u/36.0 + 5.0*u**2/504.0)
+        q12 = c * T**4 * (1.0/8.0  - u/12.0 + 5.0*u**2/144.0)
+        q13 = c * T**3 * (1.0/6.0  - u/6.0  + 11.0*u**2/120.0)
+        q22 = c * T**3 * (1.0/3.0  - u/4.0  + 7.0*u**2/60.0)
+        q23 = c * T**2 * (0.5      - 0.5*u  + 7.0*u**2/24.0)
+        q33 = c * T    * (1.0      - u      + 2.0*u**2/3.0)
+        return F, array([[q11, q12, q13], [q12, q22, q23], [q13, q23, q33]])
+    e1, e2 = exp(-u), exp(-2.0 * u)
+    F = array([[1.0, T, (u - 1.0 + e1) / alpha**2],
+               [0.0, 1.0, (1.0 - e1) / alpha],
+               [0.0, 0.0, e1]])
+    s2 = sigma_m ** 2
+    q11 = s2 / alpha**4 * (1.0 - e2 + 2.0*u + (2.0/3.0)*u**3 - 2.0*u**2 - 4.0*u*e1)
+    q12 = s2 / alpha**3 * (e2 + 1.0 - 2.0*e1 + 2.0*u*e1 - 2.0*u + u**2)
+    q13 = s2 / alpha**2 * (1.0 - e2 - 2.0*u*e1)
+    q22 = s2 / alpha**2 * (4.0*e1 - 3.0 - e2 + 2.0*u)
+    q23 = s2 / alpha    * ((1.0 - e1) ** 2)
+    q33 = s2            * (1.0 - e2)
+    Q = array([[q11, q12, q13], [q12, q22, q23], [q13, q23, q33]])
+    return F, 0.5 * (Q + Q.T)
+</code></pre>
+<p>Hand check and boundary: At $\tau_m=1\ \mathrm s$ ($\alpha=1\ \mathrm s^{-1}$) and $T=0.1\ \mathrm s$ ($u=0.1$), $e_1\approx 0.90484$, placing the third column of $\mathbf F_{\mathrm{Singer}}$ at $[0.00484,\ 0.09516,\ 0.90484]^\top$—slightly damped compared to CA's $[0.005,\ 0.1,\ 1.0]^\top$. Note that Singer damps acceleration rather than velocity, so prolonged silence still needs timeout freezing or an IMM blend with OU; fast platform head turns require IMU feedforward compensation covered below.</p>
 <p><strong>2. Nonlinear Observations: EKF Tangent Jacobian vs. UKF Sigma Points.</strong> For planar state $[x,y,\dot x,\dot y]^\top$, array center $(x_0,y_0)$, displacement $(a,b)=(x-x_0,y-y_0)$, and $r^2=a^2+b^2>0$, differentiating our azimuth convention $h=\operatorname{atan2}(a,b)$ gives the <strong>EKF Jacobian</strong> (checked in <a href="#e09-10">E09-10</a>):</p>
 <p id="eq-9-16" class="equation-anchor">$$\mathbf H_t=\nabla_{\vec s}h(\hat{\vec s}_t^-)=\begin{bmatrix}b/r^2&-a/r^2&0&0\end{bmatrix},\qquad
 \nu_t=\operatorname{wrap}_\pi\!\bigl(z_t-h(\hat{\vec s}_t^-)\bigr).\tag{9-16}$$</p>
 <p>First-order EKF linearizes along a tangent plane and misses arc curvature. For $y=r_0\cos\delta\theta$ with $r_0=2\ \mathrm m$ and $\sigma_\theta=0.4\ \mathrm{rad}$, the exact mean is $r_0 e^{-\sigma_\theta^2/2}\approx 1.846\ \mathrm m$, whereas EKF predicts $2.00\ \mathrm m$.</p>
 <p>The <strong>Unscented Kalman Filter (UKF)</strong> (<a href="https://doi.org/10.1109/JPROC.2003.823141">Julier &amp; Uhlmann, 2004</a>) avoids derivatives. For an $L$-dimensional prior $(\vec m,\mathbf P)$, set $\lambda=\alpha^2(L+\kappa)-L$ and $\mathbf A\mathbf A^\top=(L+\lambda)\mathbf P$ to build $2L+1$ symmetric Sigma points $\vec\chi_0=\vec m$, $\vec\chi_i=\vec m+\vec A_i$, and $\vec\chi_{i+L}=\vec m-\vec A_i$.</p>
 <p>Assign weights $W_0^{(m)}=\lambda/(L+\lambda)$, $W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta$, and $W_i=1/[2(L+\lambda)]$ ($\beta=2$ for Gaussians). Propagating these points through $h(\cdot)$ cuts the polar cosine bias from $0.154\ \mathrm m$ to $0.0041\ \mathrm m$. Fourth-order proofs and negative-weight bounds appear in <a href="deep-dives/separation-tracking-advanced.html#32-ekf-curvature-bias-and-ukf-fourth-order-moment-proof">Advanced Deep Dive §3.2</a>, and the even-function boundary is tested in <a href="#e09-11">E09-11</a>.</p>
+<h5>Complete Circular UKF Derivation (2L+1 Sigma Points, Cross-Covariance, and Pseudocode)</h5>
+<p>Applying UKF to bearing readings $z_k=\operatorname{atan2}(x-x_0,y-y_0)+w_k$ requires two numerical safeguards. First, textbook defaults like $\alpha=10^{-3}$ make center weight $W_0^{(c)}$ strongly negative and can break covariance positive definiteness under roundoff; acoustic trackers should set $\alpha\in[0.5, 1.0],\ \kappa=0,\ \beta=2$ or use Square-Root UKF (<a href="https://doi.org/10.1109/ICASSP.2001.940586">van der Merwe &amp; Wan, 2001</a>). Second, Sigma-point bearings spanning $\pm\pi$ require circular phasor averaging and wrapped residuals at every step:</p>
+<p>$$\begin{aligned}
+\mathcal Z_i&=h(\vec\chi_i),\qquad
+\hat z=\operatorname{atan2}\!\left(\sum_{i=0}^{2L}W_i^{(m)}\sin\mathcal Z_i,\ \sum_{i=0}^{2L}W_i^{(m)}\cos\mathcal Z_i\right),\\
+\delta z_i&=\operatorname{wrap}_\pi(\mathcal Z_i-\hat z),\qquad
+S=R_{\mathrm{obs}}+\sum_{i=0}^{2L}W_i^{(c)}\delta z_i^2,\\
+\vec P_{xz}&=\sum_{i=0}^{2L}W_i^{(c)}(\vec\chi_i-\hat{\vec s}^-)\,\delta z_i,\qquad
+\vec K=\vec P_{xz}S^{-1},\\
+\hat{\vec s}^+&=\hat{\vec s}^-+\vec K\,\operatorname{wrap}_\pi(z_k-\hat z),\qquad
+\mathbf P^+=\mathbf P^--\vec K S\vec K^\top.
+\end{aligned}$$</p>
+<pre><code class="language-text">[Circular-Safe UKF] Cholesky builds 2L+1 Sigma points (α in [0.5, 1.0])
+  ──► Propagate through h(x) = atan2(x-x0, y-y0)
+  ──► Phasor mean z_hat + wrapped residuals wrap_to_pi(Z_i - z_hat)
+  ──► Compute S, cross-cov P_xz, gain K = P_xz / S ──► Update (x+, P+)
+</code></pre>
+<pre><code class="language-python">def circular_ukf_step(x_prev, P_prev, z_obs, F, Q, R_var, alpha=0.6, beta=2.0, kappa=0.0):
+    &quot;&quot;&quot;Circular-safe UKF: 2D state [x, y, vx, vy], bearing measurement atan2(x, y).&quot;&quot;&quot;
+    L = len(x_prev)
+    lam = (alpha ** 2) * (L + kappa) - L
+    x_pred = F @ x_prev
+    P_pred = F @ P_prev @ F.T + Q
+    P_pred = 0.5 * (P_pred + P_pred.T) + 1e-9 * eye(L)
+    if z_obs is None:
+        return x_pred, P_pred
+
+    # 1. Build 2L+1 symmetric Sigma points and asymmetric weights Wm / Wc
+    A = cholesky((L + lam) * P_pred)
+    sigmas = zeros((2 * L + 1, L), dtype=float64)
+    sigmas[0] = x_pred
+    for i in range(L):
+        sigmas[1 + i]     = x_pred + A[:, i]
+        sigmas[1 + L + i] = x_pred - A[:, i]
+    Wm = full(2 * L + 1, 0.5 / (L + lam)); Wm[0] = lam / (L + lam)
+    Wc = Wm.copy(); Wc[0] += (1.0 - alpha ** 2 + beta)
+
+    # 2. Propagate bearings with unit-circle mean and wrapped residuals
+    Z_sig = arctan2(sigmas[:, 0], sigmas[:, 1])   # Book convention: +y is 0 deg, CW toward +x
+    z_hat = float(atan2(sum(Wm * sin(Z_sig)), sum(Wm * cos(Z_sig))))
+    dz = wrap_to_pi(Z_sig - z_hat)
+    S = max(float(R_var + sum(Wc * (dz ** 2))), 1e-9)
+    P_xz = sum((Wc * dz)[:, None] * (sigmas - x_pred), axis=0)
+    K_g = P_xz / S
+
+    x_post = x_pred + K_g * wrap_to_pi(z_obs - z_hat)
+    P_post = P_pred - S * outer(K_g, K_g)
+    return x_post, 0.5 * (P_post + P_post.T)
+</code></pre>
+<p>Failure boundary: UKF remains a unimodal Gaussian approximation. Under strong bimodal wall reflections it averages into the empty gap between peaks, and for strictly even functions like $h(x)=x^2$ (see <a href="#e09-11">E09-11</a>), cross-covariance $P_{xz}$ vanishes identically. Use particle or Gaussian-mixture filters when posteriors split into multiple modes.</p>
 <p><strong>3. Interacting Multiple Models (IMM) and the Spread-of-Means Law.</strong> When talkers alternate between standing still and walking, <strong>IMM</strong> (<a href="https://doi.org/10.1109/9.1299">Blom &amp; Bar-Shalom, 1988</a>) runs $M$ motion modes in parallel and mixes initial states each frame using transition matrix $\mathbf T$. One identity recurs across IMM, JPDA, and GM-PHD—<strong>Lemma 9-1 (Gaussian Mixture Spread-of-Means Law)</strong>. Collapsing weighted Gaussians $(w_i,\vec m_i,\mathbf P_i)$ into one Gaussian sums weighted internal covariances plus the outer-product spread of their means:</p>
 <p id="eq-9-17" class="equation-anchor">$$\bar{\vec m}=\sum_i w_i\vec m_i,\qquad
 \vec\delta_i=\vec m_i-\bar{\vec m},\qquad
@@ -886,6 +1055,67 @@ L(A)&=(1-p_D)^{T-|A|}\prod_{(i,j)\in A}\frac{p_D\,\mathcal N(\vec z_j;\hat{\vec 
 \bar{\mathbf P}_i=\sum_j\beta_{ij}\bigl(\mathbf P_{ij}+(\vec m_{ij}-\bar{\vec m}_i)(\vec m_{ij}-\bar{\vec m}_i)^\top\bigr).
 \end{aligned}\tag{9-19}$$</p>
 <p>At exact crossing symmetry, JPDA honestly widens covariance yet can still cause track coalescence. <strong>MHT</strong> preserves both competing branches in a hypothesis tree and prunes once speaker velocities separate on subsequent frames.</p>
+<h5>Multi-Target Association Trio: Hungarian GNN, JPDA Validation Matrix, and MHT $N$-Scan Pruning</h5>
+<p>Comparing hard pairing, soft weighting, and deferred hypothesis trees clarifies when each classic association family succeeds or breaks:</p>
+<pre><code class="language-text">Unlabeled Z_k ──► Mahalanobis Gate (d_jt^2 &lt;= γ) ──► Split Clusters
+  ├─ GNN (Hungarian): T x (m+T) cost -&gt; hard 1-to-1 (fast, swap risk)
+  ├─ JPDA (Soft):     Ω -&gt; feasible Θ -&gt; marginals β_jt -&gt; miss-aware KF
+  └─ MHT (Deferred):  branch tree -&gt; multi-frame LLR -&gt; N-scan pruning
+</code></pre>
+<p><strong>1. Five-Step JPDA Recursion and $2\times 2$ Hand Check</strong> (<a href="https://doi.org/10.1109/JOE.1983.1145560">Fortmann et al., 1983</a>): For a cluster with $N_t$ confirmed tracks and $m_k$ gated readings:</p>
+<ul>
+<li><strong>Validation matrix $\boldsymbol\Omega\in\{0,1\}^{m_k\times(N_t+1)}$</strong>: Column $0$ is all ones for clutter; entry $(j,t)$ equals $1$ whenever $d_{jt}^2\le\gamma_G$.</li>
+<li><strong>Feasible joint events $\hat{\boldsymbol\Omega}(\Theta)$</strong>: Each detection originates from at most one real track, and each track generates at most one detection.</li>
+<li><strong>Miss-aware posterior state and covariance update</strong>: Writing miss probability $\beta_{0t}=1-\sum_{j=1}^{m_k}\beta_{jt}$ and combined innovation $\bar{\vec\nu}_t=\sum_{j=1}^{m_k}\beta_{jt}\vec\nu_{jt}$ gives:</li>
+</ul>
+<p>$$\hat{\vec x}_{t|k}=\hat{\vec x}_t^-+\mathbf K_t\bar{\vec\nu}_t,\qquad
+\mathbf P_{t|k}=\underbrace{\beta_{0t}\mathbf P_t^-}_{\text{miss prior}}+\underbrace{(1-\beta_{0t})(\mathbf I-\mathbf K_t\mathbf H)\mathbf P_t^-}_{\text{detected shrink}}+\underbrace{\mathbf K_t\!\left(\sum_{j=1}^{m_k}\beta_{jt}\vec\nu_{jt}\vec\nu_{jt}^\top-\bar{\vec\nu}_t\bar{\vec\nu}_t^\top\right)\mathbf K_t^\top}_{\text{association spread }\tilde{\mathbf P}_t}.$$</p>
+<p><strong>Hand-Worked $2\times 2$ Crossing Example</strong>: Let Track 1 predict $-0.5^\circ$ and Track 2 predict $+0.5^\circ$, with readings $z_1=-0.4^\circ, z_2=+0.4^\circ$ inside both gates, so $\boldsymbol\Omega=\begin{bmatrix}1&1&1\\1&1&1\end{bmatrix}$. With $P^-=R_{\mathrm{obs}}=2.0\ \mathrm{deg}^2$ ($S=4.0, K=0.5$), $P_D=0.9$, $P_G=1$, and $\lambda_{\mathrm c}=0.02$, exactly $7$ feasible joint events exist: $1$ all-clutter, $4$ single-detection, plus straight $\Theta_{\mathrm{str}}$ and swapped $\Theta_{\mathrm{swp}}$.</p>
+<p>Evaluating densities yields $g_{\mathrm{near}}\approx 0.1992$ at $0.1^\circ$ residual and $g_{\mathrm{far}}\approx 0.1803$ at $0.9^\circ$. Since $P_D g/\lambda_{\mathrm c}\approx 8.1\text{--}9.0$ dominates $1-P_D=0.1$, two-detection events dominate with ratio $w_{\mathrm{str}}:w_{\mathrm{swp}}=(0.1992)^2:(0.1803)^2\approx 1.22:1$. Normalizing gives $\beta_{11}\approx 0.542$, $\beta_{21}\approx 0.443$, and $\beta_{01}\approx 0.015$. Track 1 updates with combined innovation $\bar\nu_1=+0.453^\circ$ while association spread adds $\tilde P_1\approx 0.040\ \mathrm{deg}^2$, preventing GNN's overconfident variance shrink.</p>
+<pre><code class="language-python">def jpda_cluster_update(tracks, z_list, H, R, P_D=0.85, P_G=0.99, lam_c=0.05, gate_gamma=9.21):
+    &quot;&quot;&quot;Five-step JPDA: validation matrix Ω -&gt; feasible events -&gt; marginals β_jt -&gt; update.&quot;&quot;&quot;
+    N_t, m_k = len(tracks), len(z_list)
+    S_l, K_l, val, like_mat = [], [], zeros((m_k, N_t), dtype=bool), zeros((m_k, N_t))
+    nu_mat = zeros((m_k, N_t, H.shape[0]))
+    for t, trk in enumerate(tracks):
+        S = 0.5 * (H @ trk[&quot;P&quot;] @ H.T + R + (H @ trk[&quot;P&quot;] @ H.T + R).T)
+        S_l.append(S); K_l.append(trk[&quot;P&quot;] @ H.T @ inv(S))
+        for j, z in enumerate(z_list):
+            nu = wrap_angle_vec(z - H @ trk[&quot;m&quot;]); nu_mat[j, t] = nu
+            d2 = float(nu @ solve(S, nu))
+            if d2 &lt;= gate_gamma:
+                val[j, t] = True
+                like_mat[j, t] = exp(-0.5 * d2) / sqrt(max(det(2.0 * pi * S), 1e-18))
+
+    beta = zeros((m_k, N_t)); p_total = 0.0; assign = []
+    def dfs(j, used_t, prob):
+        nonlocal p_total
+        if j == m_k:
+            miss = N_t - len(used_t)
+            w_ev = prob * ((1.0 - P_D * P_G) ** miss)
+            p_total += w_ev
+            for jj, tt in assign: beta[jj, tt] += w_ev
+            return
+        dfs(j + 1, used_t, prob * lam_c)  # Detection j treated as clutter
+        for t in range(N_t):
+            if val[j, t] and t not in used_t:
+                assign.append((j, t)); used_t.add(t)
+                dfs(j + 1, used_t, prob * P_D * like_mat[j, t])
+                used_t.remove(t); assign.pop()
+    dfs(0, set(), 1.0)
+    beta /= max(p_total, 1e-30)
+
+    for t, trk in enumerate(tracks):
+        b0 = max(1.0 - float(sum(beta[:, t])), 0.0)
+        nu_bar = sum(beta[j, t] * nu_mat[j, t] for j in range(m_k))
+        P_spr = sum(beta[j, t] * outer(nu_mat[j, t], nu_mat[j, t]) for j in range(m_k)) - outer(nu_bar, nu_bar)
+        trk[&quot;m&quot;] = trk[&quot;m&quot;] + K_l[t] @ nu_bar
+        P_det = (eye(len(trk[&quot;m&quot;])) - K_l[t] @ H) @ trk[&quot;P&quot;]
+        P_new = b0 * trk[&quot;P&quot;] + (1.0 - b0) * P_det + K_l[t] @ P_spr @ K_l[t].T
+        trk[&quot;P&quot;] = 0.5 * (P_new + P_new.T)
+    return tracks, beta
+</code></pre>
+<p><strong>2. Multiple Hypothesis Tracking (MHT) and $N$-Scan Pruning</strong> (<a href="https://doi.org/10.1109/TAC.1979.1102177">Reid, 1979</a>): Because JPDA collapses competing hypotheses back into one Gaussian every frame, closely spaced speakers can coalesce into one merged track. <strong>Track-Oriented MHT (TOMHT)</strong> maintains a branching hypothesis tree per track, accumulating log-likelihood ratio increments $\Delta L=\ln\frac{P_D\,\mathcal N(\vec\nu;\vec 0,\mathbf S)}{\lambda_{\mathrm c}}$ (or $\ln(1-P_D)$ on misses). Solving a maximum-weight independent set selects the best conflict-free global hypothesis, and <strong>$N$-scan pruning</strong> steps $N$ frames back (typically $N=3\text{--}5$), commits the winning root branch, and discards rival subtrees—trading $N$ frames of lag for low crossing swap rates. Failure boundary: Once dense clutter creates clusters above $6\text{--}8$ overlapping targets, exact enumeration in both JPDA and MHT blows up combinatorially, calling for Murty Top-$K$ truncation or Random Finite Set (RFS) filters.</p>
 <span id="sec-u-f9d278ba3c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c032dc7bc5">Escaping $N!$ Association Explosion: PHD "Area Counting + Observation Cake Slicing"</h3>
 <p>With four or five people talking, enumerating all valid 1-to-1 matchings quickly hits an $N!$ combinatorial wall. The <strong>Probability Hypothesis Density (PHD) filter</strong> takes a clever shortcut: instead of numbering individuals, maintain one continuous "speaker density curve" across azimuth—the intensity function $D_t(\theta)$. Figure 214 captures both core visuals:</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig214_phd_area_cake_intuition.png"><img alt="Figure 214: PHD multi-target intuition: counting targets by area and association-free observation cake slicing" src="../figures_en/fig214_phd_area_cake_intuition.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
@@ -905,6 +1135,71 @@ D_t(\vec x)&=(1-p_D)D_{t|t-1}(\vec x)+\sum_{\vec z\in Z_t}\frac{p_D\,g_t(\vec z\
 <p><strong>Labeled Single-Bernoulli Empty Update and Track-Before-Detect (TBD) <code>[★★★ Specialized]</code>.</strong> PHD and CPHD carry no track IDs. <strong>LMB and $\delta$-GLMB</strong> bind each potential target to an immutable birth label $\ell^{(i)}=(t_b,k)$ and existence probability $r^{(i)}\in[0,1]$. Upon receiving an empty measurement set $Z=\varnothing$, single-Bernoulli existence updates via (checked in <a href="#e09-13">E09-13</a> and <a href="#e09-22">E09-22</a>):</p>
 <p id="eq-9-21" class="equation-anchor">$$r^+=\Pr(\text{exists}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D}.\tag{9-21}$$</p>
 <p>At $r=0.8$, high detection rate $p_D=0.9$ drops $r^+$ sharply to $0.286$, whereas pause-mode $p_D=0.1$ holds steady at $0.783$. <strong>Track-Before-Detect (TBD)</strong> skips peak picking by feeding continuous spatial spectra into particle likelihoods $g_{\mathrm{TBD}}\propto[\max(P_{\mathrm{SRP}},0)]^\zeta+\varepsilon_0$ with clutter floor $\varepsilon_0>0$ (full derivations in <a href="deep-dives/separation-tracking-advanced.html#33-multi-target-filtering-gm-phd-lmb-and-ospa--gospa--mota">Advanced Deep Dive §3.3</a>).</p>
+<h5>Random Finite Set (RFS) Loop: Four-Step GM-PHD Pseudocode and Labeled LMB / $\delta$-GLMB</h5>
+<p>Putting unlabeled <strong>GM-PHD</strong> alongside birth-labeled <strong>LMB / $\delta$-GLMB</strong> highlights the trade-off between polynomial compute, cardinality stability, and identity preservation across crossings:</p>
+<pre><code class="language-text">[GM-PHD (Association-Free, Polynomial Compute)]
+  Predict (P_S*w + birth γ) ──► Update ((1-P_D)w miss + cake slicing)
+  ──► Prune(w&lt;T_p) -&gt; Merge(d^2&lt;=U) -&gt; Cap J_max ──► Extract w&gt;0.5
+
+[LMB / δ-GLMB (Native Birth Labels ℓ=(k_b, i))]
+  LMB Predict {(r^ℓ, p^ℓ)} ──► Expand to δ-GLMB Update (Gibbs / Murty)
+  ──► Min-KL Project to LMB ──► Emit Persistent-ID Continuous Tracks
+</code></pre>
+<p>Each GM-PHD update multiplies the Gaussian component count from $J_{k|k-1}$ to $(1+|Z_k|)J_{k|k-1}$. Without <strong>pruning, Mahalanobis moment-matching merge (reusing Lemma 9-1, Eq. 9-17), and $J_{\max}$ capping</strong>, memory explodes within frames. The complete four-step loop runs as follows:</p>
+<pre><code class="language-python">def gm_phd_step(comps, z_list, F, Q, H, R, birth_comps,
+                P_S=0.98, P_D=0.75, kappa_c=0.1, T_prune=1e-5, U_merge=4.0, J_max=100):
+    &quot;&quot;&quot;Complete 4-step GM-PHD (use P_D=0.65..0.80 for speech pauses, not radar 0.98).&quot;&quot;&quot;
+    # 1. Predict surviving components and append birth Gaussians
+    pred = [{&quot;w&quot;: P_S * c[&quot;w&quot;], &quot;m&quot;: F @ c[&quot;m&quot;], &quot;P&quot;: F @ c[&quot;P&quot;] @ F.T + Q} for c in comps]
+    pred += [{&quot;w&quot;: b[&quot;w&quot;], &quot;m&quot;: b[&quot;m&quot;].copy(), &quot;P&quot;: b[&quot;P&quot;].copy()} for b in birth_comps]
+
+    z_hat, S_l, K_l, P_upd = [], [], [], []
+    for c in pred:
+        S = 0.5 * (H @ c[&quot;P&quot;] @ H.T + R + (H @ c[&quot;P&quot;] @ H.T + R).T) + 1e-9 * eye(H.shape[0])
+        K_g = c[&quot;P&quot;] @ H.T @ inv(S)
+        I_KH = eye(len(c[&quot;m&quot;])) - K_g @ H
+        z_hat.append(H @ c[&quot;m&quot;]); S_l.append(S); K_l.append(K_g)
+        P_upd.append(I_KH @ c[&quot;P&quot;] @ I_KH.T + K_g @ R @ K_g.T)
+
+    # 2. Update: (1 - P_D) missed-detection carry-over + cake slicing per observation
+    updated = [{&quot;w&quot;: (1.0 - P_D) * c[&quot;w&quot;], &quot;m&quot;: c[&quot;m&quot;].copy(), &quot;P&quot;: c[&quot;P&quot;].copy()} for c in pred]
+    for z in z_list:
+        q_vals = zeros(len(pred))
+        for j, c in enumerate(pred):
+            nu = wrap_angle_vec(z - z_hat[j])
+            d2 = float(nu @ solve(S_l[j], nu))
+            q_vals[j] = exp(-0.5 * d2) / sqrt(max(det(2.0 * pi * S_l[j]), 1e-18)) if d2 &lt; 25.0 else 0.0
+        denom = kappa_c + float(sum(P_D * array([c[&quot;w&quot;] for c in pred]) * q_vals))
+        for j, c in enumerate(pred):
+            w_new = (P_D * c[&quot;w&quot;] * q_vals[j]) / max(denom, 1e-18)
+            if w_new &gt;= T_prune:
+                nu = wrap_angle_vec(z - z_hat[j])
+                updated.append({&quot;w&quot;: w_new, &quot;m&quot;: c[&quot;m&quot;] + K_l[j] @ nu, &quot;P&quot;: P_upd[j].copy()})
+
+    # 3. Prune + Mahalanobis moment-matching merge (Lemma 9-1) + cap J_max
+    pool = [c for c in updated if c[&quot;w&quot;] &gt;= T_prune]
+    merged = []
+    while pool:
+        j_star = int(argmax([c[&quot;w&quot;] for c in pool]))
+        m_star = pool[j_star][&quot;m&quot;]
+        close, rest = [], []
+        for c in pool:
+            dm = c[&quot;m&quot;] - m_star
+            d2 = float(dm @ solve(c[&quot;P&quot;] + 1e-9 * eye(len(dm)), dm))
+            (close if d2 &lt;= U_merge else rest).append(c)
+        w_tot = sum(c[&quot;w&quot;] for c in close)
+        m_bar = sum(c[&quot;w&quot;] * c[&quot;m&quot;] for c in close) / w_tot
+        P_bar = sum(c[&quot;w&quot;] * (c[&quot;P&quot;] + outer(m_bar - c[&quot;m&quot;], m_bar - c[&quot;m&quot;])) for c in close) / w_tot
+        merged.append({&quot;w&quot;: w_tot, &quot;m&quot;: m_bar, &quot;P&quot;: 0.5 * (P_bar + P_bar.T)})
+        pool = rest
+    merged = sorted(merged, key=lambda c: c[&quot;w&quot;], reverse=True)[:J_max]
+
+    # 4. Extract confirmed targets above weight threshold 0.5
+    est_states = [c[&quot;m&quot;] for c in merged if c[&quot;w&quot;] &gt; 0.5]
+    return merged, est_states
+</code></pre>
+<p><strong>From Unlabeled GM-PHD to Labeled LMB / $\delta$-GLMB</strong>: Unlabeled PHD carries two structural weaknesses: it emits no track IDs across crossings, and it exhibits the <strong>spooky effect</strong>, where a brief silent dropout transfers weight onto a neighboring active talker and perturbs cardinality. <strong>$\delta$-GLMB</strong> binds every newborn source to an immutable birth label $\ell=(k_b, i)$ and forms an exact conjugate prior under standard birth–death dynamics, truncated in practice via Gibbs sampling or Murty Top-$K$ ranked assignments. <strong>LMB (Labeled Multi-Bernoulli)</strong> compresses storage linearly to independent pairs $(r^{(\ell)}, p^{(\ell)}(\vec x))$, expanding temporarily to $\delta$-GLMB only during the update step before projecting back via minimum KL divergence (extended to audio-visual tracking in <a href="https://doi.org/10.21437/Interspeech.2020-1969">AV-GLMB, Lin &amp; Qian, 2020</a>).</p>
+<p><strong>Audio-Only Failure Boundary</strong>: Avoid copying radar values like $P_D=0.98$ into speech trackers. A natural $0.3\ \mathrm s$ breath pause multiplies weight by $(1-0.98)^6=6.4\times 10^{-11}$, instantly deleting the speaker; use $P_D\in[0.65, 0.80]$ or modulate $P_D(\mathrm{VAD})$ dynamically.</p>
 <h3 id="sec-9-3-3">9.3.3 Two-Target Crossing Experiment and Multi-Target Metrics (OSPA / GOSPA / MOTA)</h3>
 <p>The hand-verifiable crossing example below (linking to <a href="#e09-06">E09-06</a>) exposes the classic "exact positions, swapped IDs" trap. Reproduce it via <code>.venv/bin/python -m codes.chapters.ch09.tracking_crossing_dropout_demo</code>.</p>
 <p>Take $\Delta t=1\ \mathrm s$: Track A starts at $20^\circ$ moving $+10^\circ/\mathrm s$, Track B starts at $60^\circ$ moving $-10^\circ/\mathrm s$, with $\mathbf P_0=\mathbf I$, $\mathbf Q=\operatorname{diag}(0.1,0.01)$, and $R_{\mathrm{obs}}=1\ \mathrm{deg}^2$. At $t=2\ \mathrm s$ they cross at $40^\circ$ (truth A $=41^\circ$, B $=39^\circ$), and at $t=3\ \mathrm s$ Speaker A pauses briefly:</p>
@@ -998,6 +1293,24 @@ Z_t,& \text{otherwise}.
 <p>When a delayed visual bearing $z_v(t_1)$ arrives for exposure epoch $t_1=t-\Delta t_{\mathrm{lag}}$, replaying a short history buffer matches exact joint Gaussian conditioning ($\mathbf K_Z=\mathbf C\mathbf S_Z^{-1}$, $m_{t|Z}=m_t^{\mathrm{prior}}+\mathbf K_Z(\vec Z-\bar{\vec Z})$, $P_{t|Z}=P_t^{\mathrm{prior}}-\mathbf C\mathbf S_Z^{-1}\mathbf C^\top$). Without replay, a <strong>one-step retrodiction matrix</strong> maps the current state back to $t_1$ under constant velocity—never stamp $z_v(t_1)$ with current $\mathbf H=[1,0]$ (checked in <a href="#e09-15">E09-15</a> and <a href="#e09-22">E09-22</a>):</p>
 <p id="eq-9-25" class="equation-anchor">$$\mathbf H_{\mathrm{retro}}=\mathbf H\mathbf F(-\Delta t_{\mathrm{lag}})=\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\qquad
 \nu_{\mathrm{retro}}=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)-\mathbf H_{\mathrm{retro}}\hat{\vec s}_t^a\bigr).\tag{9-25}$$</p>
+<h5>Bar-Shalom Exact One-Step OOSM Update With Process Noise and Upstream/Downstream Contracts</h5>
+<p>When camera lag reaches $\Delta t_{\mathrm{lag}}=60\text{--}150\ \mathrm{ms}$ with non-negligible process noise $\mathbf Q_{k,d}$, the noiseless retrodiction in Eq. (9-25) underestimates uncertainty. Using the forward model $\vec s_k=\mathbf F_{k,d}\vec s_d+\vec v_{k,d}$ ($d\lt k$), <strong>Bar-Shalom's exact one-step OOSM</strong> reconstructs both the conditional process-noise mean $\hat{\vec v}_{k,d|k}$ and the state-to-noise cross-covariance $\mathbf P_{sv|k}$:</p>
+<p>$$\begin{aligned}
+\hat{\vec v}_{k,d|k}&=\mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\vec\nu_k,\qquad
+\hat{\vec s}_{d|k}=\mathbf F_{k,d}^{-1}\bigl(\hat{\vec s}_{k|k}-\hat{\vec v}_{k,d|k}\bigr),\\
+\mathbf P_{sv|k}&=(\mathbf I-\mathbf K_k\mathbf H_k)\mathbf Q_{k,d},\qquad
+\mathbf P_{vv|k}=\mathbf Q_{k,d}-\mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\mathbf H_k\mathbf Q_{k,d},\\
+\mathbf P_{dd|k}&=\mathbf F_{k,d}^{-1}\bigl(\mathbf P_{k|k}+\mathbf P_{vv|k}-\mathbf P_{sv|k}-\mathbf P_{sv|k}^\top\bigr)\mathbf F_{k,d}^{-\top},\\
+\mathbf S_d&=\mathbf H_d\mathbf P_{dd|k}\mathbf H_d^\top+\mathbf R_d,\qquad
+\mathbf W_{\mathrm{oosm}}=\bigl(\mathbf P_{k|k}-\mathbf P_{sv|k}\bigr)\mathbf F_{k,d}^{-\top}\mathbf H_d^\top\mathbf S_d^{-1}.
+\end{aligned}$$</p>
+<p>Updating $\hat{\vec s}_{k|k}^{\mathrm{new}}=\hat{\vec s}_{k|k}+\mathbf W_{\mathrm{oosm}}(\vec z_d-\mathbf H_d\hat{\vec s}_{d|k})$ and $\mathbf P_{k|k}^{\mathrm{new}}=\mathbf P_{k|k}-\mathbf W_{\mathrm{oosm}}\mathbf S_d\mathbf W_{\mathrm{oosm}}^\top$ matches full chronological history replay to machine precision for one-step lags without storing an audio-frame queue.</p>
+<p><strong>Cross-Chapter System Contracts (Upstream Ch. 4 → 3-State Lifecycle → Downstream Ch. 15)</strong>:</p>
+<ul>
+<li><strong>Upstream Ch. 4 DOA Contract</strong>: Each frame should emit both peak bearing $\hat\theta_k$ and spatial-spectrum confidence $c_k\in[0,1]$, mapping dynamically to $R_{\mathrm{obs}}(k)=R_{\min}+(1-c_k)^2 R_{\max}$ so diffuse reverberant peaks receive low gain automatically.</li>
+<li><strong>Three-State Lifecycle Machine</strong>: Streaming trackers cycle tracks across <code>Tentative</code>, <code>Confirmed</code>, and <code>Coasting</code> states before deletion (Fig. 157), filtering out single-frame claps, feeding smooth bearings to the beamformer, and preserving IDs across $0.2\text{--}2.0\ \mathrm s$ speech pauses.</li>
+<li><strong>Downstream Ch. 15 Target-Extraction &amp; Re-ID Contract</strong>: The tracker emits <code>(track_id, t_state, θ̂, P_θ, state_flag)</code> to <a href="15_target-extraction-diarization.html">Chapter 15</a>. After a silent gap exceeds the coasting timeout, a bearings-only tracker issues a fresh local <code>track_id</code>, relying on downstream speaker-embedding Re-ID to restore permanent identity.</li>
+</ul>
 <span id="sec-u-fd809c8a9a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1fa8ec93f0">State Epoch, Measurement Age, and the Dual-Clock Loop</h3>
 <p>A common threading bug confuses message publish time $t_{\mathrm{pub}}$ with state epoch $t_{\mathrm{state}}$, or confuses remaining extrapolation step with true measurement age. The table below separates all five clocks for a $16\ \mathrm{kHz}$, $512$-sample window (half-window $16\ \mathrm{ms}$) whose last accepted reading occurred at $1.000\ \mathrm s$:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Timestamp / Example)" aria-description="Scrollable horizontally"><table>
@@ -1126,9 +1439,237 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{(timeout retire)}.
 <p>Connecting a single-slot four-state machine ($3$ consecutive hits to confirm, $0.20\ \mathrm s$ timeout to retire, expiry checked before new detections, monotonic non-reused IDs) to those same $197$ PCM frames produces Fig. 72:</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig72_tracking_lifecycle.png"><img alt="Figure 72: Disk two-mic PCM detections and single-slot tentative, confirmed, and retired states under two clocks" src="../figures_en/fig72_tracking_lifecycle.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Panel (b) traces <code>Tentative ID 1 → Confirmed ID 1 → No Track → Tentative ID 2 → Confirmed ID 2</code>: even when the same talker resumes after a $0.26\ \mathrm s$ pause, a bearing-only tracker assigns a fresh local ID. Panel (c) overlays the causal full-window clock (retiring at Frame $100$) against the offline window-center clock (retiring at Frame $102$), exposing the $2$-frame shift caused by the $16\ \mathrm{ms}$ half-window capture wait.</p>
+<h5>Industrial Real-Time C Pipelines: ODAS (<code>mod_ssl</code> → <code>mod_sst</code> → <code>mod_sss</code>) and SAF RBMCDA</h5>
+<p>For embedded single-board computers and mobile robots, the benchmark open-source C real-time audition engine is <strong>ODAS (Open embeddeD Audition System)</strong> (<a href="https://doi.org/10.3389/frobt.2022.854444">Grondin et al., 2022</a>; preprint <a href="https://arxiv.org/abs/2103.03954">arXiv:2103.03954</a>; <a href="https://github.com/introlab/odas">official repo</a>). Running at $16\ \mathrm{kHz}$ with a $128$-sample hop ($8\ \mathrm{ms}$), ODAS chains three static-memory C stages:</p>
+<pre><code class="language-text">16 kHz M-Mic PCM (hop=128, 8 ms)
+  ├─► mod_ssl: Hierarchical icosahedral SRP-PHAT (L=2 162 -&gt; L=4 2562)
+  │            Greedy deflation emits &lt;= nPots=4 potentials (x,y,z,E)
+  ├─► mod_sst: Unit-sphere 6-D KF/PF tracker + Active/Inactive pools
+  │            Probation(N_prob=5) -&gt; Active &lt;-&gt; Inactive(150..250 fr)
+  └─► mod_sss: DGSS geometric separation (mu=0.01, lam=0.5) + MS filter
+               ──► 4 real-time separated streams + JSON 3-D tracks
+</code></pre>
+<p><strong>1. <code>mod_ssl</code> (Hierarchical Icosahedral 3-D SRP-PHAT)</strong>: To avoid polar crowding on latitude–longitude grids, ODAS subdivides a regular icosahedron ($\mathcal L=0$, $12$ vertices) recursively into $4$ triangles per face, giving vertex count:</p>
+<p id="eq-9-28" class="equation-anchor">$$V(\mathcal L)=10\cdot 4^{\mathcal L}+2\qquad(\mathcal L=2\to 162,\ \mathcal L=4\to 2562).\tag{9-28}$$</p>
+<p>Integer microphone-pair TDOAs are precomputed into lookup tables. Online search finds the coarse peak at $\mathcal L=2$, refines locally to $\mathcal L=4$ ($\approx 2.5^\circ$ resolution), and greedily subtracts main-lobe correlation to output up to <code>nPots = 4</code> candidate potentials.</p>
+<p><strong>2. <code>mod_sst</code> (Kalman/Particle Hybrid Tracking and Active/Inactive Dual Pools)</strong>: Each track maintains a 6-D unit-sphere state $[x,y,z,\dot x,\dot y,\dot z]^\top$ under default association priors <code>Pfalse = 0.1</code>, <code>Pnew = 0.1</code>, <code>Ptrack = 0.8</code>, process noise <code>sigmaQ = 0.001</code>, and spherical measurement variances <code>0.0025</code> (probation/target) and <code>0.0225</code> (active). Its signature feature is a <strong>three-state lifecycle across dual pools</strong>:</p>
+<ul>
+<li><strong>Probation</strong>: Unassigned strong potentials with existence probability above <code>0.9</code> spawn a probation slot and must stay above <code>0.8</code> for <code>N_prob = 5</code> consecutive frames ($40\ \mathrm{ms}$) to turn <code>Active</code>, rejecting nearly all claps and door slams.</li>
+<li><strong>Active and Inactive Pools</strong>: When an active talker pauses, the track moves to the <code>Inactive</code> pool instead of dying immediately, holding its ID across tiered windows of <code>150 / 200 / 250 / 250</code> frames ($1.2\text{--}2.0\ \mathrm s$ at $8\ \mathrm{ms}$ hop) based on prior active duration. One numerical fix matters in practice: after renormalizing $\vec u\leftarrow\vec u/\|\vec u\|_2$ back onto the unit sphere, project position covariance onto the tangent plane $(\mathbf I-\vec u\vec u^\top)\mathbf P(\mathbf I-\vec u\vec u^\top)$ via Eq. (9-18) to stop radial variance leakage.</li>
+</ul>
+<p><strong>3. <code>mod_sss</code> (DGSS Geometric Separation and MS Postfilter)</strong>: Given locked steering matrix $\mathbf A[k]\in\mathbb C^{M\times K}$, ODAS updates a geometrically constrained separation matrix online:</p>
+<p id="eq-9-29" class="equation-anchor">$$\mathbf W[k,\ell+1]=\mathbf W[k,\ell]-\mu_{\mathrm{dgss}}\Bigl[\alpha_{\mathrm{sep}}\mathbf E_{\mathrm{off}}[k,\ell]\mathbf W[k,\ell]\mathbf R_{xx}[k,\ell]+\bigl(\mathbf W[k,\ell]\mathbf A[k]-\mathbf I_K\bigr)\mathbf A^{\mathsf H}[k]\Bigr],\tag{9-29}$$</p>
+<p>where $\mathbf E_{\mathrm{off}}=\mathbf R_{yy}-\operatorname{diag}(\mathbf R_{yy})$ penalizes cross-channel leakage (approximated framewise via $\vec y\vec x^{\mathsf H}$), followed by Minimum Statistics (MS) Wiener postfiltering. On a Raspberry Pi 4B with a ReSpeaker 6+1 circular array, the entire C pipeline runs under $25\%$ of one ARM core with a few MiB of RAM.</p>
+<pre><code class="language-python">def odas_3state_track_step(tracks, pots, dt=0.008, N_prob=5,
+                           theta_new=0.9, theta_prob=0.8,
+                           N_inact_table=(150, 200, 250, 250), sigmaQ=0.001, sigmaR2=0.0025):
+    &quot;&quot;&quot;ODAS mod_sst 3-state lifecycle + spherical tangent-plane covariance projection.&quot;&quot;&quot;
+    for trk in tracks:
+        trk.predict_cv(dt, sigmaQ)
+    assoc = compute_odas_soft_assoc(tracks, pots, sigmaR2)
+    surviving = []
+    for i, trk in enumerate(tracks):
+        p_hit = assoc[&quot;track_hit&quot;][i]
+        if p_hit &gt; 0.5:
+            trk.kalman_update(assoc[&quot;matched_u&quot;][i], sigmaR2)
+            u = trk.u_pos / max(norm(trk.u_pos), 1e-12)
+            P_tan = eye(3) - outer(u, u)
+            trk.u_pos = u
+            trk.P[:3, :3] = P_tan @ trk.P[:3, :3] @ P_tan  # Tangent-plane covariance guard
+            trk.inact_cnt = 0
+            if trk.state == &quot;PROB&quot;:
+                trk.prob_cnt += 1
+                if trk.prob_cnt &gt;= N_prob and p_hit &gt;= theta_prob:
+                    trk.state = &quot;ACTIVE&quot;
+            else:
+                trk.state = &quot;ACTIVE&quot;; trk.age_active += 1
+        else:
+            if trk.state == &quot;PROB&quot;:
+                trk.prob_cnt -= 1
+                if trk.prob_cnt &lt; 0: continue
+            else:
+                trk.state = &quot;INACTIVE&quot;; trk.inact_cnt += 1
+                tier = min(trk.age_active // 100, len(N_inact_table) - 1)
+                if trk.inact_cnt &gt; N_inact_table[tier]: continue
+        surviving.append(trk)
+    for j, pot in enumerate(pots):
+        if assoc[&quot;new_prob&quot;][j] &gt;= theta_new and len(surviving) &lt; 4:
+            surviving.append(Track.create_probation(pot[&quot;u&quot;]))
+    return surviving
+</code></pre>
+<p><strong>Comparison with SAF (Spatial Audio Framework) RBMCDA</strong>: Rather than a monolithic embedded daemon, SAF (<a href="https://doi.org/10.23919/EUSIPCO54536.2021.9616095">McCormack et al., 2021</a>) provides modular spatial-audio C components whose tracker uses <strong>Rao-Blackwellized Monte Carlo Data Association (RBMCDA)</strong>. Only $50\text{--}200$ particles sample discrete assignment trees (existing track, newborn, or clutter), while continuous 3-D trajectories inside every particle update analytically via Kalman filters paired with a Gamma survival-lifetime death model. Always run the KF time-prediction step on empty-measurement frames too so silent covariances keep expanding realistically.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Open-Source Engine / Role &amp; License)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Open-Source Engine</th>
+<th scope="col">Role &amp; License</th>
+<th scope="col">Core Tracking Algorithm</th>
+<th scope="col">Lifecycle &amp; Source Capacity</th>
+<th scope="col">Typical Target Platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ODAS</strong></td>
+<td>End-to-end C real-time engine (MIT)</td>
+<td><code>mod_ssl</code> icosahedral SRP → <code>mod_sst</code> 6-D KF/PF → <code>mod_sss</code> DGSS</td>
+<td><code>Probation / Active / Inactive</code> dual pools, default 4 sources</td>
+<td>Raspberry Pi / embedded ARM ($\lt 25\%$ single core, few MiB RAM)</td>
+</tr>
+<tr>
+<td><strong>SAF (<code>saf_tracker</code>)</strong></td>
+<td>Modular spatial audio C library (ISC)</td>
+<td>RBMCDA association-tree particles + analytic KF + Gamma death</td>
+<td>Dynamic variable count; strong crossing ID stability</td>
+<td>Desktop / spatial audio plugins / Ambisonics workstations</td>
+</tr>
+</tbody>
+</table></div>
+<h5>Modern Neural Temporal Tracking: Track-Wise SELD, IPDnet / IPDnet2, and Attn-DPF (2020–2026)</h5>
+<p>Since 2020, neural trackers have moved beyond brittle "peak picking plus hand-tuned Kalman filter" cascades along four complementary lines:</p>
+<pre><code class="language-text">Multichannel STFT / Spherical Spatial Spectrum
+  ├─ [1. Track-Wise SELD]: EINV2 / Multi-ACCDOA / SELD-Mamba -&gt; K tracks
+  ├─ [2. Equivariant CNN]: Cross3D -&gt; icoDOA (5 charts + 60-fold SO(3))
+  ├─ [3. Causal Latent]:   FN-SSL -&gt; IPDnet -&gt; IPDnet2 (8x oSpatialNet)
+  │                        DP-IPD [B,K,2N_p,F,T] -&gt; geometry inner prod
+  └─ [4. Diff. PF]:        Attn-DPF (Self/Cross-Attn + soft resampling)
+</code></pre>
+<p><strong>1. Track-Wise SELD Continuous Multi-Track Output</strong>: Architectures including <a href="https://arxiv.org/abs/2010.13092">EINV2 (2020)</a>, <a href="https://arxiv.org/abs/2110.07124">Multi-ACCDOA (2021)</a>, and linear-time <a href="https://arxiv.org/abs/2408.05057">SELD-Mamba (2024)</a> (<code>75.14M</code> parameters / <code>6.35 G MACs/s</code>, roughly $5.4\times$ faster than Conformer-EINV2) output $N$ parallel track slots carrying class, 3-D unit direction, and distance estimates. Trained with permutation-invariant losses and stitched across windows, they jointly detect, classify, and track events on real STARSS23 scenes.</p>
+<p><strong>2. Equivariant Spherical Neural Tracking (Cross3D → icoDOA)</strong>: <a href="https://arxiv.org/abs/2006.09006">Cross3D (2021)</a> filters SRP-PHAT spatial-spectrum volumes with causal 3-D convolutions and transfers zero-shot from synthetic rooms to real LOCATA recordings. Its successor <a href="https://doi.org/10.1109/TASLP.2022.3224282">icoDOA (2023)</a> (<a href="https://arxiv.org/abs/2203.16940">arXiv:2203.16940</a>) unfolds the icosahedron into $5$ flat 2-D charts to preserve $60$-fold discrete 3-D rotation equivariance and replaces fully connected heads with differentiable <code>soft-argmax</code> direction regression:</p>
+<p id="eq-9-30" class="equation-anchor">$$\hat{\vec y}_t=\frac{\sum_i p_t(v_i)\,\vec v_i}{\left\|\sum_i p_t(v_i)\,\vec v_i\right\|_2}.\tag{9-30}$$</p>
+<p>This eliminates polar distortion and $\pm 180^\circ$ wrap jumps, holding RMSE below $10^\circ$ even at extreme $T_{60}=1.5\ \mathrm s$. For distributed wireless nodes, <a href="https://arxiv.org/abs/2403.09455">Neural-SRP (2024)</a> aggregates pairwise causal RNN embeddings across arbitrary microphone coordinates.</p>
+<p><strong>3. IPDnet / IPDnet2 Streaming Causal Multi-Target Tracking</strong>: Black-box angle regressors break whenever microphone geometry changes. Progressing from <a href="https://arxiv.org/abs/2305.19610">FN-SSL (2023)</a> through <a href="https://arxiv.org/abs/2405.07021">IPDnet (2024)</a> to <a href="https://arxiv.org/abs/2509.21900">IPDnet2 (2025)</a>, this family predicts clean <strong>multi-track Direct-Path Inter-Channel Phase Differences (DP-IPD)</strong> and matches them against known array steering geometry. Crucially for tracking, <strong>IPDnet2</strong> pairs frequency-time pooling with $8$ causal <code>oSpatialNet</code> blocks whose <strong>recurrent hidden states preserve cross-frame speaker identity natively</strong> without an external association wrapper. Operating causally at $16\ \mathrm{ms}$ hop with zero lookahead, <code>IPDnet2-Small</code> matches IPDnet accuracy on LOCATA and RealMAN at under <strong><code>2%</code></strong> of the compute (<code>&lt;1.1 GFLOPs/s</code> vs. <code>54.4 GFLOPs/s</code>). Boundary: downstream geometry matching still requires calibrated mic positions and degrades under strong unmodeled body scattering.</p>
+<p><strong>4. Attn-DPF (End-to-End Differentiable Particle Filter)</strong>: <a href="https://doi.org/10.1109/OJSP.2024.3363649">Attn-DPF (Zhao et al., <em>IEEE OJSP</em> 2024, CC BY 4.0)</a> retains the multimodal Bayesian particle scaffold while making all three hand-tuned components end-to-end learnable: Self-Attention propagates non-rigid particle trajectories, Cross-Attention scores particles against GCC-PHAT/GCF acoustic embeddings, and <strong>soft resampling</strong> keeps gradients flowing across time:</p>
+<p id="eq-9-31" class="equation-anchor">$$q_{\mathrm{soft}}^{(i)}=\alpha\,w_t^{(i)}+\frac{1-\alpha}{N_p},\qquad \tilde w_t^{(i)}\propto \frac{w_t^{(i)}}{q_{\mathrm{soft}}^{(i)}},\qquad \alpha\in(0,1].\tag{9-31}$$</p>
+<p>On real AV16.3 recordings, Attn-DPF significantly reduces MAE over hand-tuned Langevin particle filters, though prolonged silence in audio-only mode still calls for visual or voiceprint anchors.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Neural Tracker / Year)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Neural Tracker</th>
+<th scope="col">Year</th>
+<th scope="col">Tracking &amp; Identity Mechanism</th>
+<th scope="col">Streaming Causality</th>
+<th scope="col">Geometry Generalization &amp; Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cross3D / icoDOA</strong></td>
+<td>2021/2023</td>
+<td>Causal 3-D CNN / 60-fold equivariant IcoCNN + <code>soft-argmax</code></td>
+<td>Native causal</td>
+<td>Strong reverberation robustness ($\lt 10^\circ$ at $T_{60}=1.5\ \mathrm s$); mainly single-source</td>
+</tr>
+<tr>
+<td><strong>SELD-Mamba</strong></td>
+<td>2024</td>
+<td>3-branch soft sharing + linear-time SSM track slots</td>
+<td>$O(1)$ cache when unidirectional</td>
+<td><code>6.35 G MACs/s</code> ($5.4\times$ faster); tied to 4ch FOA input</td>
+</tr>
+<tr>
+<td><strong>IPDnet2</strong></td>
+<td>2025</td>
+<td>F-T pooling + 8 causal <code>oSpatialNet</code> blocks keeping track continuity</td>
+<td>16 ms hop, zero lookahead</td>
+<td>Generalizes across known arrays at <code>&lt;2%</code> IPDnet FLOPs; needs calibrated coords</td>
+</tr>
+<tr>
+<td><strong>Attn-DPF</strong></td>
+<td>2024</td>
+<td>Self-Attn motion + Cross-Attn likelihood + soft resampling</td>
+<td>Framewise causal</td>
+<td>End-to-end particle learning; audio-only drifts over long pauses</td>
+</tr>
+</tbody>
+</table></div>
+<h5>Audio-Visual and Embodied Robot Tracking (2024–2026): STNet, ROAM-ASD, RoboHEARD, and IMU Compensation</h5>
+<p>Meeting rooms and mobile service robots combine three simultaneous failure modes: silent talkers (audio blind), occluded or off-screen faces (vision blind), and platform self-rotation plus ego-noise. Recent systems close a four-modality loop across vision, acoustics, voiceprints, and IMU kinematics:</p>
+<pre><code class="language-text">Synced RGB Camera ─► Face/Lip Encoder ─► Vision-Guided Acoustic (VGA)
+                                              │
+Mic Array ─────────► Spatial / GCC-PHAT ──────┼─► Cross-Modal Attn
+                                              │   (STNet / ROAM-ASD)
+Speaker Registration Embeddings (Re-ID) ──────┘          │
+IMU Rate ω_ego / R_WA(t) ─────────────► World Frame ─► 3-D Tracks
+</code></pre>
+<p><strong>1. Quality-Aware Deep Audio-Visual Fusion (STNet)</strong>: Building past <a href="https://doi.org/10.1109/TMM.2019.2902489">AV3T / CAV3D (2019)</a>, <a href="https://arxiv.org/abs/2410.05964">STNet (Li et al., 2024)</a> pairs Vision-Guided Acoustic measurement (VGA, back-projecting 3-D visual candidates to boost spatial-spectrum SNR), Cross-Modal Attention (CMA), and a framewise <strong>Quality-Aware weighting module</strong> that senses visual occlusion and room reverberation. It outperforms fixed-weight baselines on AV16.3 and CAV3D in both MAE and MOTA, provided camera–array extrinsics remain calibrated.</p>
+<p><strong>2. Open-World Flexible Fusion and Off-Screen Speaker Registration (2026 Preprints)</strong>: <a href="https://arxiv.org/abs/2609.26648">ROAM-ASD (Sept 2026, preprint)</a> introduces modality-agnostic query tokens so active speaker detection degrades gracefully when video blacks out or channels drop. Its companion <a href="https://arxiv.org/abs/2610.33127">Beyond Visible Speakers (Oct 2026, preprint)</a> couples visible face tracks with registered speaker embeddings so a talker who leaves the camera field of view or disappears behind an occluder retains the same ID upon re-entry—completing the triangle where vision bridges speech pauses, audio covers off-screen motion, and voiceprints eliminate cross-occlusion ID swaps (short $\lt 1\ \mathrm s$ utterances remain noisy for online enrollment).</p>
+<p><strong>3. Robot Self-Rotation IMU Feedforward and Embodied Benchmarks (LOCATA Tasks 5/6 &amp; RoboHEARD)</strong>: When an array mounts on a rotating robot head or smart glasses with yaw rate $\omega_{\mathrm{ego},k-1}$, even a stationary speaker exhibits apparent bearing drift $-\omega_{\mathrm{ego},k-1}\Delta t$ in array coordinates—the exact cause of the <code>6.09°</code> raw step jitter heard in G08 Clip 5 (LOCATA Task 5). Feeding gyroscope measurements as known control inputs yields 1-D yaw-compensated prediction and 3-D attitude rotation:</p>
+<p id="eq-9-32" class="equation-anchor">$$\theta_{k|k-1}=\operatorname{wrap}_{180}\!\bigl(\theta_{k-1}+\dot\theta_{k-1}\Delta t-\omega_{\mathrm{ego},k-1}\Delta t\bigr),\qquad
+\vec u_{\mathrm W,k}=\mathbf R_{\mathrm{WA}}(t_k)\,\vec u_{\mathrm A,k}.\tag{9-32}$$</p>
+<p>Subtracting platform rotation inside prediction lets the Kalman filter track true target motion without false drift or gate rejections. Through late 2026, embodied audition advances along both real benchmarks and active sensing: <a href="https://arxiv.org/abs/2612.40614">RoboHEARD (Dec 2026, preprint)</a> establishes a real mobile service-robot multi-speaker AV tracking and ASR benchmark under motor/fan ego-noise and 6-DoF motion; <a href="https://arxiv.org/abs/2602.17818">Lend me an Ear (Feb 2026, preprint)</a> mounts a 16-mic array on a 7-DOF robotic arm to move physically closer to the talker; and <a href="https://arxiv.org/abs/2609.07440">RecurGraph + Transfer-DiT (Sept 2026, preprint)</a> exploits legged-robot gait periodicity for annotation-free open-set ego-noise separation.</p>
+<h5>International Tracking Benchmarks, LOCATA Tasks 3–6, and Multi-Target Metrics</h5>
+<p>Never judge a multi-source tracker by one averaged bearing error alone. The table below maps six international real-recording benchmarks, highlighting <strong>LOCATA</strong> (<a href="https://doi.org/10.5281/zenodo.3630471">Zenodo ODC-By-1.0</a>) Tasks 1–6 (Tasks 1–2 static, <strong>Task 3</strong> single moving talker, <strong>Task 4</strong> multiple crossing talkers, <strong>Task 5</strong> moving source plus rotating robot head, <strong>Task 6</strong> multiple moving sources plus moving array):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Benchmark / Array &amp; Sensor Setup)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Benchmark</th>
+<th scope="col">Array &amp; Sensor Setup</th>
+<th scope="col">Recording Realism &amp; Ground Truth</th>
+<th scope="col">Core Tasks &amp; Common Pitfalls</th>
+<th scope="col">Representative Baselines (through Dec 2026)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LOCATA</strong> (Tasks 1–6)</td>
+<td>DICIT 15-mic, Eigenmike 32-mic, NAO 12-mic robot head, 4-mic dummy head (48 kHz)</td>
+<td>Real room ($T_{60}\approx 0.55\ \mathrm s$), sub-mm OptiTrack 6-DoF truth</td>
+<td>Tasks 3–6 test walking, crossings, and array rotation; including silent frames shifts MAE by $2\text{--}3\times$</td>
+<td>IPDnet2 (<a href="https://arxiv.org/abs/2509.21900">2509.21900</a>), Cross3D / icoDOA ($3^\circ\text{--}5^\circ$ active MAE)</td>
+</tr>
+<tr>
+<td><strong>AV16.3</strong></td>
+<td>Dual 8-mic UCA (16ch, 16 kHz) + 3 calibrated cameras (25 fps)</td>
+<td>Real meeting room, $\sim 1.2\ \mathrm{cm}$ 3-D mouth truth</td>
+<td>1–3 talkers walking, crossing, and overlapping</td>
+<td>AV-GLMB, Attn-DPF (<a href="https://doi.org/10.1109/OJSP.2024.3363649">OJSP 2024</a>), STNet (<a href="https://arxiv.org/abs/2410.05964">2410.05964</a>)</td>
+</tr>
+<tr>
+<td><strong>CAV3D</strong></td>
+<td>8-mic UCA (96 kHz) + co-located monocular camera (15 fps)</td>
+<td>Real reverberant room with heavy occlusion and out-of-FOV segments</td>
+<td>20 calibrated SOT/SOT2/MOT sequences stressing blind-spot handoff</td>
+<td>AV3T → STNet (gains in 3-D MAE and MOTA)</td>
+</tr>
+<tr>
+<td><strong>STARSS22 / STARSS23</strong></td>
+<td>4ch FOA + 4ch tetrahedral MIC + 360° video (24 kHz)</td>
+<td>Real multi-room (<a href="https://doi.org/10.5281/zenodo.7880637">Zenodo MIT</a>), motion capture + cm-level range</td>
+<td>13-class 3-D SELD localization, detection, and distance tracking</td>
+<td>SELD-Mamba (<a href="https://arxiv.org/abs/2408.05057">2408.05057</a>), Multi-ACCDOA</td>
+</tr>
+<tr>
+<td><strong>RealMAN</strong></td>
+<td>32-mic composite array (48 kHz) + 360° fisheye 3-D labels</td>
+<td>228.2 h real across 32 scenes (35.4 h moving Mandarin, <a href="https://arxiv.org/abs/2406.19959">2406.19959</a>)</td>
+<td>Large-scale real moving SSL/tracking; synthetic-only training degrades sharply</td>
+<td>IPDnet2 sets streaming real-recording SSL/tracking benchmark</td>
+</tr>
+<tr>
+<td><strong>RoboHEARD</strong> (Dec 2026)</td>
+<td>Mobile service-robot onboard array + multi-view cameras</td>
+<td>Real human-robot interaction with motor/fan ego-noise and 6-DoF motion</td>
+<td>End-to-end 3-D AV tracking, ego-noise removal, and far-field multi-talker ASR</td>
+<td>Late-2026 embodied multi-speaker tracking suite (<a href="https://arxiv.org/abs/2612.40614">2612.40614</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Set-Distance vs. Identity-Continuity Metrics</strong>: Eq. (9-22) defines unlabeled set metrics <strong>OSPA / GOSPA</strong> (localization error plus missed/false cardinality penalties) and <strong>MOTA</strong>. Production evaluations pair them with <strong>MOTP</strong> (mean localization error over matched pairs) and <strong>HOTA</strong> (<a href="https://doi.org/10.1007/s11263-020-01375-2">Luiten et al., 2021</a>), which balances detection ($\mathrm{DetA}$) and long-range association ($\mathrm{AssA}$) equally:</p>
+<p id="eq-9-33" class="equation-anchor">$$\mathrm{MOTP}=\frac{\sum_{t,i} d_{t,i}}{\sum_t c_t},\qquad
+\mathrm{HOTA}=\sqrt{\mathrm{DetA}\cdot\mathrm{AssA}}.\tag{9-33}$$</p>
+<p>Here $c_t$ counts matched pairs on frame $t$ with errors $d_{t,i}$. Always report both families side by side: <strong>GOSPA</strong> decomposes localization, misses, and false alarms without OSPA dilution, while <strong>MOTA / MOTP / IDSW / HOTA</strong> catch identity swaps across crossings.</p>
+<h5>References</h5>
+<ul>
+<li><strong>Single-Target Filtering &amp; Maneuvering Dynamics</strong>: Kalman (1960), <em>J. Basic Eng.</em> (<a href="https://people.duke.edu/~hpgavin/SystemID/References/Kalman-JBE-1960.pdf">PDF</a>); Singer (1970), <em>IEEE TAES</em> (<a href="https://doi.org/10.1109/TAES.1970.310128">DOI</a>); Blom &amp; Bar-Shalom (1988), IMM, <em>IEEE TAC</em> (<a href="https://doi.org/10.1109/9.1299">DOI</a>); Payne (1989), bearings-only observability, <em>Int. J. Control</em> (<a href="https://doi.org/10.1080/00207178908559665">DOI</a>); van der Merwe &amp; Wan (2001), SR-UKF, <em>ICASSP</em> (<a href="https://doi.org/10.1109/ICASSP.2001.940586">DOI</a>); Ward, Lehmann &amp; Williamson (2003), Langevin PF, <em>IEEE TSAP</em> (<a href="https://doi.org/10.1109/TSA.2003.818112">DOI</a>); Julier &amp; Uhlmann (2004), UKF, <em>Proc. IEEE</em> (<a href="https://doi.org/10.1109/JPROC.2003.823141">DOI</a>).</li>
+<li><strong>Multi-Target Association, RFS &amp; Evaluation Metrics</strong>: Reid (1979), MHT, <em>IEEE TAC</em> (<a href="https://doi.org/10.1109/TAC.1979.1102177">DOI</a>); Fortmann, Bar-Shalom &amp; Scheffe (1983), JPDA, <em>IEEE JOE</em> (<a href="https://doi.org/10.1109/JOE.1983.1145560">DOI</a>); Vo &amp; Ma (2006), GM-PHD, <em>IEEE TSP</em> (<a href="https://doi.org/10.1109/TSP.2006.881190">DOI</a>); Bernardin &amp; Stiefelhagen (2008), CLEAR MOT / MOTA, <em>EURASIP JIVP</em> (<a href="https://doi.org/10.1155/2008/246309">DOI</a>); Schuhmacher, Vo &amp; Vo (2008), OSPA, <em>IEEE TSP</em> (<a href="https://doi.org/10.1109/TSP.2008.920469">DOI</a>); Rahmathullah et al. (2017), GOSPA (<a href="https://arxiv.org/abs/1601.05585">arXiv:1601.05585</a>); Luiten et al. (2021), HOTA, <em>IJCV</em> (<a href="https://doi.org/10.1007/s11263-020-01375-2">DOI</a>).</li>
+<li><strong>Industrial Open-Source Engines</strong>: Grondin et al. (2022), ODAS, <em>Front. Robot. AI</em> (<a href="https://doi.org/10.3389/frobt.2022.854444">DOI</a>, <a href="https://arxiv.org/abs/2103.03954">arXiv:2103.03954</a>, <a href="https://github.com/introlab/odas">GitHub</a>); McCormack, Politis, Särkkä &amp; Pulkki (2021), SAF RBMCDA, <em>EUSIPCO</em> (<a href="https://doi.org/10.23919/EUSIPCO54536.2021.9616095">DOI</a>).</li>
+<li><strong>Neural Temporal &amp; Spatial Tracking (2020–2026)</strong>: Cao et al. (2020), EINV2 (<a href="https://arxiv.org/abs/2010.13092">arXiv:2010.13092</a>); Shimada et al. (2021), Multi-ACCDOA (<a href="https://arxiv.org/abs/2110.07124">arXiv:2110.07124</a>); Díaz-Guerra et al. (2021), Cross3D (<a href="https://arxiv.org/abs/2006.09006">arXiv:2006.09006</a>); Díaz-Guerra et al. (2023), icoDOA, <em>IEEE/ACM TASLP</em> (<a href="https://doi.org/10.1109/TASLP.2022.3224282">DOI</a>, <a href="https://arxiv.org/abs/2203.16940">arXiv:2203.16940</a>); Wang, Yang &amp; Li, FN-SSL (<a href="https://arxiv.org/abs/2305.19610">arXiv:2305.19610</a>), IPDnet (<a href="https://arxiv.org/abs/2405.07021">arXiv:2405.07021</a>), IPDnet2 (<a href="https://arxiv.org/abs/2509.21900">arXiv:2509.21900</a>); Grinstein et al. (2024), Neural-SRP (<a href="https://arxiv.org/abs/2403.09455">arXiv:2403.09455</a>); Mu et al. (2024), SELD-Mamba (<a href="https://arxiv.org/abs/2408.05057">arXiv:2408.05057</a>); Zhao et al. (2024), Attn-DPF, <em>IEEE OJSP</em> (<a href="https://doi.org/10.1109/OJSP.2024.3363649">DOI</a>).</li>
+<li><strong>Audio-Visual, Embodied Robot &amp; Benchmarks (2019–2026)</strong>: Qian et al. (2019), AV3T/CAV3D, <em>IEEE TMM</em> (<a href="https://doi.org/10.1109/TMM.2019.2902489">DOI</a>); Lin &amp; Qian (2020), AV-GLMB, <em>Interspeech</em> (<a href="https://doi.org/10.21437/Interspeech.2020-1969">DOI</a>); LOCATA Corpus (<a href="https://doi.org/10.5281/zenodo.3630471">Zenodo</a>); STARSS23 (<a href="https://doi.org/10.5281/zenodo.7880637">Zenodo</a>); Yang et al. (2024), RealMAN (<a href="https://arxiv.org/abs/2406.19959">arXiv:2406.19959</a>); Li, Liu &amp; Yang (2024), STNet (<a href="https://arxiv.org/abs/2410.05964">arXiv:2410.05964</a>); Turcotte &amp; Grondin (2026), Lend me an Ear (<a href="https://arxiv.org/abs/2602.17818">arXiv:2602.17818</a>); Open-Set Ego-Noise Separation (2026, <a href="https://arxiv.org/abs/2609.07440">arXiv:2609.07440</a>); Wang et al. (2026), ROAM-ASD (<a href="https://arxiv.org/abs/2609.26648">arXiv:2609.26648</a>); Wang &amp; Van hamme (2026), Beyond Visible Speakers (<a href="https://arxiv.org/abs/2610.33127">arXiv:2610.33127</a>); RoboHEARD (2026, <a href="https://arxiv.org/abs/2612.40614">arXiv:2612.40614</a>).</li>
+</ul>
 <span id="sec-u-f7a201edb9" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-9-6">9.6 Exercises</h2>
 <p>This chapter provides $23$ reproducible exercises (<code>E09-01</code>–<code>E09-23</code>) plus $4$ cross-module conceptual self-checks at the end. The table below groups all exercises into two progressive tiers:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Tier / Exercise Range)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Tier / Exercise Range)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1437,22 +1978,22 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{(timeout retire)}.
 </details>
 <h2 id="sec-9-7">9.7 Chapter Summary</h2>
 <ol>
-<li><strong>Kalman Filter (Canonical Reference) and Circular Geometry</strong>: Uncertainty-weighted "trust seesaw" fusion and precision addition deliver optimal linear-Gaussian updates. Use Joseph covariance updates for positive semidefiniteness, apply $\operatorname{wrap}_{180}$ and Mahalanobis gating to reject seam jumps and wall reflections, and guard against bearings-only scale ambiguity and correlated-frame overconfidence.</li>
-<li><strong>Particle Filtering and Circular Averaging</strong>: Four-step SIR filtering—scatter, score, equispaced comb resample, jitter—captures arbitrary multimodal posteriors. Always compute angular means via unit-circle phasors $\operatorname{atan2}(\sum w_i\sin\phi_i,\sum w_i\cos\phi_i)$ to avoid the <code>±179° → 0°</code> reversal trap, and use 2-D von Mises likelihoods for wide angular errors.</li>
-<li><strong>Multi-Target Tracking and Dual Metrics</strong>: Progress from hard GNN and soft JPDA (with spread-of-means covariance) to association-free PHD (area counting plus observation cake slicing) and labeled LMB. Pair unlabeled set distances (<code>OSPA / GOSPA</code>) with identity continuity scores (<code>MOTA / IDSW</code>).</li>
-<li><strong>Dual-Clock Acoustic Closed Loop</strong>: Separate state epoch, publish time, and measurement age across fast/slow clocks. Combine loudspeaker echo exclusion, audio-visual lag retrodiction, and a slew-limited four-state lifecycle machine to steer real beamformers reliably.</li>
+<li><strong>Single-Target Bayesian Filtering and Circular Geometry</strong>: Pair the uncertainty-weighted "trust seesaw" and Joseph covariance updates with CV, CA, Langevin-OU, and cancellation-safe Singer maneuvering dynamics, circular-safe UKF ($2L+1$ Sigma points), and log-domain SIR particle filtering to avoid <code>±179° → 0°</code> reversals while guarding against bearings-only scale ambiguity and correlated-frame overconfidence.</li>
+<li><strong>Multi-Target Association and RFS Families</strong>: Progress from Hungarian GNN, miss-aware JPDA validation-matrix updates, and MHT $N$-scan pruning to four-step GM-PHD and birth-labeled LMB / $\delta$-GLMB; pair unlabeled set distances (<code>OSPA / GOSPA</code>) with trajectory identity metrics (<code>MOTA / MOTP / IDSW / HOTA</code>).</li>
+<li><strong>Closed-Loop System Interfaces and Industrial C Engines</strong>: Separate state epoch, publish time, and measurement age across dual clocks, combine loudspeaker echo exclusion with process-noise Bar-Shalom OOSM retrodiction and three/four-state lifecycles, and select between the ODAS real-time C pipeline (<code>mod_ssl → mod_sst → mod_sss</code>) and SAF RBMCDA.</li>
+<li><strong>2020–2026 Neural and Embodied Audio-Visual Frontiers</strong>: Track-wise SELD, 60-fold equivariant icoDOA, causal <code>oSpatialNet</code>-based IPDnet2 (<code>&lt;2%</code> FLOPs), and differentiable Attn-DPF push past hand-tuned acoustic filters, while STNet, ROAM-ASD, Beyond Visible Speakers Re-ID, and IMU ego-rotation feedforward close the loop on LOCATA Tasks 3–6 and RoboHEARD.</li>
 </ol>
 <blockquote>
-<p><strong>End-of-Chapter Handoff</strong>: This chapter completes the book's six core algorithmic pillars—localization, beamforming, echo cancellation, dereverberation, separation, and tracking—turning noisy framewise snapshots into smooth multi-target tracks inside a dual-clock closed loop. Algorithms that work cleanly offline still break on real chips under WOLA latency, SRO crystal drift, and cascade-order reversals. <a href="10_engineering-practice.html">Chapter 10: Engineering Practice, Evaluation, and Industrial Deployment</a> next builds the real-time systems budget and bookwide evaluation suite.</p>
+<p><strong>End-of-Chapter Handoff</strong>: This chapter completes the book's six core algorithmic pillars—localization, beamforming, echo cancellation, dereverberation, separation, and tracking—bridging classical RFS filters, industrial C pipelines, modern neural/audio-visual trackers, and <a href="15_target-extraction-diarization.html">Chapter 15</a> target-extraction interfaces. Algorithms that work cleanly offline still break on real chips under WOLA latency, SRO crystal drift, and cascade-order reversals. <a href="10_engineering-practice.html">Chapter 10: Engineering Practice, Evaluation, and Industrial Deployment</a> next builds the real-time systems budget and bookwide evaluation suite.</p>
 </blockquote>
 <hr />
 <blockquote>
-<p>📄 Page Info: 13 figures (including 3 native bilingual intuition figures, plus cross-reference to Fig. 22 in Ch. 10) | <a href="index.html">Back to Overview</a></p>
+<p>📄 Page Info: 18 figures (13 numbered figures plus 5 G08 real moving/crossing/rotating waveform-spectrogram plots, plus cross-reference to Fig. 22 in Ch. 10) | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="08_speech-separation.html">← Previous Chapter</a></span><span><a href="10_engineering-practice.html">Next Chapter →</a></span></div>
 <footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">7 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-9-1">9.1 Problem Formulation and Acoustic Specifics</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9e17b89ea8">From 1-D Angular Tracking to Range Observability</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-2">9.2 Single-Target Tracking (Canonical Kalman Filter Reference)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-1">9.2.1 Intuition First: The Kalman &quot;Trust Seesaw&quot; and Five-Step Recursion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-2">9.2.2 Worked Example 9-1: Single-Step Kalman Filter Hand Check</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-3">9.2.3 Particle Filter Four-Panel Comic, Equispaced Comb, and ±179° Circular Mean</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-466de64eb5">The Circular Compass Trap: Why (+179° + (-179°)) / 2 = 0° Fails Catastrophically</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c542af150e">10-Line All-in-One Micro-Code &amp; toy10 Fault Injection</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-4">9.2.4 Single-Target Tracking Simulation and Dropout Boundaries</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-5">9.2.5 Motion Switching and Nonlinear Observation Selection [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-3">9.3 Multi-Target Tracking</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-3-1">9.3.1 Data Association and Target Count</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-3-2">9.3.2 Hard/Soft Association and PHD &quot;Area Counting + Observation Cake Slicing&quot;</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c032dc7bc5">Escaping $N!$ Association Explosion: PHD &quot;Area Counting + Observation Cake Slicing&quot;</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-3-3">9.3.3 Two-Target Crossing Experiment and Multi-Target Metrics (OSPA / GOSPA / MOTA)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-4">9.4 Interfacing Localization, Tracking, and Beamforming</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7418d8f914">Filtering, Prediction, and Fixed-Lag Smoothing</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3cda996df1">Loudspeaker Echo Exclusion Zones and Audio-Visual Lag Retrodiction</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1fa8ec93f0">State Epoch, Measurement Age, and the Dual-Clock Loop</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-81a279e72e">Where to Tap Localization: Post-Linear-AEC vs. Post-WPE</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-5">9.5 Free-Field Moving-Source Two-Mic Audio and Exact Propagation Truth</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7573c97d12">Emission Time vs. Reception Time (Closed-Form Retarded Equation)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0f43ee9eab">Noisy Two-Mic Localization, Tracking, and Half-Sample Lifecycle Clocks</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-6">9.6 Exercises</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0357b0223c">Implementation Notes and Reproducibility Scope</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8b0a108730">Advanced Conceptual Self-Check Problems</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-7">9.7 Chapter Summary</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e09-01","e09-01"],["e09-02","e09-02"],["e09-03","e09-03"],["e09-04","e09-04"],["e09-05","e09-05"],["e09-06","e09-06"],["e09-07","e09-07"],["e09-08","e09-08"],["e09-09","e09-09"],["e09-10","e09-10"],["e09-11","e09-11"],["e09-12","e09-12"],["e09-13","e09-13"],["e09-14","e09-14"],["e09-15","e09-15"],["e09-16","e09-16"],["e09-17","e09-17"],["e09-18","e09-18"],["e09-19","e09-19"],["e09-20","e09-20"],["e09-21","e09-21"],["e09-22","e09-22"],["e09-23","e09-23"],["eq-9-1","eq-9-1"],["eq-9-10","eq-9-10"],["eq-9-11","eq-9-11"],["eq-9-12","eq-9-12"],["eq-9-13","eq-9-13"],["eq-9-14","eq-9-14"],["eq-9-15","eq-9-15"],["eq-9-16","eq-9-16"],["eq-9-17","eq-9-17"],["eq-9-18","eq-9-18"],["eq-9-19","eq-9-19"],["eq-9-2","eq-9-2"],["eq-9-20","eq-9-20"],["eq-9-21","eq-9-21"],["eq-9-22","eq-9-22"],["eq-9-23","eq-9-23"],["eq-9-24","eq-9-24"],["eq-9-25","eq-9-25"],["eq-9-26","eq-9-26"],["eq-9-27","eq-9-27"],["eq-9-3","eq-9-3"],["eq-9-4","eq-9-4"],["eq-9-5","eq-9-5"],["eq-9-6","eq-9-6"],["eq-9-7","eq-9-7"],["eq-9-8","eq-9-8"],["eq-9-9","eq-9-9"],["locata-dicit-front-end","locata-dicit-front-end"],["same-recording-front-end","same-recording-front-end"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-2-1","sec-9-2-1"],["sec-9-2-2","sec-9-2-2"],["sec-9-2-3","sec-9-2-3"],["sec-9-2-4","sec-9-2-4"],["sec-9-2-5","sec-9-2-5"],["sec-9-3","sec-9-3"],["sec-9-3-1","sec-9-3-1"],["sec-9-3-2","sec-9-3-2"],["sec-9-3-3","sec-9-3-3"],["sec-9-4","sec-9-4"],["sec-9-5","sec-9-5"],["sec-9-6","sec-9-6"],["sec-9-7","sec-9-7"],["sec-u-0162035ce2","sec-u-2f2ad30a53"],["sec-u-0357b0223c","sec-u-4ef311a598"],["sec-u-0aa2ddfa14","sec-u-4125ba21cf"],["sec-u-0de40a765f","sec-u-8544f6e60c"],["sec-u-0f43ee9eab","sec-u-419156548c"],["sec-u-1229aecde6","sec-u-54f4d57776"],["sec-u-1959e024fe","sec-u-df0655edf8"],["sec-u-1c0e2232b7","sec-u-a419cffd2b"],["sec-u-1fa8ec93f0","sec-u-fd809c8a9a"],["sec-u-26740268b7","sec-u-e45700d293"],["sec-u-2e201cc774","sec-u-d42521e451"],["sec-u-2ea0112e85","sec-u-6521bc6f00"],["sec-u-375113447a","sec-u-498a388ca6"],["sec-u-3cda996df1","sec-u-12f6d88403"],["sec-u-3cf0c9a58d","sec-u-cf84a7cb3c"],["sec-u-466de64eb5","sec-u-ca62bbdb8a"],["sec-u-4c4d1f2bd3","sec-u-4eac91651a"],["sec-u-59b600d6fa","sec-u-e007faae85"],["sec-u-64223b3ef7","sec-u-773d5afb0b"],["sec-u-7418d8f914","sec-u-e3649f7575"],["sec-u-745876ac2d","sec-u-a7c0af57e7"],["sec-u-7573c97d12","sec-u-f70ad7b6fe"],["sec-u-7857ea7460","sec-u-a202b27fd4"],["sec-u-7d137d9d8d","sec-u-4ab7048272"],["sec-u-81a279e72e","sec-u-fd04b1db29"],["sec-u-8b0a108730","sec-u-3a07028035"],["sec-u-8e78e7e92c","sec-u-f90dd825f2"],["sec-u-9e17b89ea8","sec-u-0ef998564c"],["sec-u-a999d42fe6","sec-u-544a827dbe"],["sec-u-ae3f85ebc1","sec-u-17c21f0cd2"],["sec-u-b2f5362ac8","sec-u-be7139a79f"],["sec-u-c032dc7bc5","sec-u-f9d278ba3c"],["sec-u-c542af150e","sec-u-ef12255f38"],["sec-u-cfc2ed57b7","sec-u-d81726d5ac"],["sec-u-f7bf729da4","sec-u-456bbb7bea"],["sec-u-fa4505e1df","sec-u-87e2fb92df"]]);
+  const peerFragments = new Map([["e09-01","e09-01"],["e09-02","e09-02"],["e09-03","e09-03"],["e09-04","e09-04"],["e09-05","e09-05"],["e09-06","e09-06"],["e09-07","e09-07"],["e09-08","e09-08"],["e09-09","e09-09"],["e09-10","e09-10"],["e09-11","e09-11"],["e09-12","e09-12"],["e09-13","e09-13"],["e09-14","e09-14"],["e09-15","e09-15"],["e09-16","e09-16"],["e09-17","e09-17"],["e09-18","e09-18"],["e09-19","e09-19"],["e09-20","e09-20"],["e09-21","e09-21"],["e09-22","e09-22"],["e09-23","e09-23"],["eq-9-1","eq-9-1"],["eq-9-10","eq-9-10"],["eq-9-11","eq-9-11"],["eq-9-12","eq-9-12"],["eq-9-13","eq-9-13"],["eq-9-14","eq-9-14"],["eq-9-15","eq-9-15"],["eq-9-16","eq-9-16"],["eq-9-17","eq-9-17"],["eq-9-18","eq-9-18"],["eq-9-19","eq-9-19"],["eq-9-2","eq-9-2"],["eq-9-20","eq-9-20"],["eq-9-21","eq-9-21"],["eq-9-22","eq-9-22"],["eq-9-23","eq-9-23"],["eq-9-24","eq-9-24"],["eq-9-25","eq-9-25"],["eq-9-26","eq-9-26"],["eq-9-27","eq-9-27"],["eq-9-28","eq-9-28"],["eq-9-29","eq-9-29"],["eq-9-3","eq-9-3"],["eq-9-30","eq-9-30"],["eq-9-31","eq-9-31"],["eq-9-32","eq-9-32"],["eq-9-33","eq-9-33"],["eq-9-4","eq-9-4"],["eq-9-5","eq-9-5"],["eq-9-6","eq-9-6"],["eq-9-7","eq-9-7"],["eq-9-8","eq-9-8"],["eq-9-9","eq-9-9"],["locata-dicit-front-end","locata-dicit-front-end"],["same-recording-front-end","same-recording-front-end"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-2-1","sec-9-2-1"],["sec-9-2-2","sec-9-2-2"],["sec-9-2-3","sec-9-2-3"],["sec-9-2-4","sec-9-2-4"],["sec-9-2-5","sec-9-2-5"],["sec-9-3","sec-9-3"],["sec-9-3-1","sec-9-3-1"],["sec-9-3-2","sec-9-3-2"],["sec-9-3-3","sec-9-3-3"],["sec-9-4","sec-9-4"],["sec-9-5","sec-9-5"],["sec-9-6","sec-9-6"],["sec-9-7","sec-9-7"],["sec-u-0162035ce2","sec-u-2f2ad30a53"],["sec-u-0357b0223c","sec-u-4ef311a598"],["sec-u-0aa2ddfa14","sec-u-4125ba21cf"],["sec-u-0de40a765f","sec-u-8544f6e60c"],["sec-u-0f43ee9eab","sec-u-419156548c"],["sec-u-1229aecde6","sec-u-54f4d57776"],["sec-u-1959e024fe","sec-u-df0655edf8"],["sec-u-1c0e2232b7","sec-u-a419cffd2b"],["sec-u-1fa8ec93f0","sec-u-fd809c8a9a"],["sec-u-26740268b7","sec-u-e45700d293"],["sec-u-2e201cc774","sec-u-d42521e451"],["sec-u-2ea0112e85","sec-u-6521bc6f00"],["sec-u-375113447a","sec-u-498a388ca6"],["sec-u-3cda996df1","sec-u-12f6d88403"],["sec-u-3cf0c9a58d","sec-u-cf84a7cb3c"],["sec-u-466de64eb5","sec-u-ca62bbdb8a"],["sec-u-4c4d1f2bd3","sec-u-4eac91651a"],["sec-u-59b600d6fa","sec-u-e007faae85"],["sec-u-64223b3ef7","sec-u-773d5afb0b"],["sec-u-7418d8f914","sec-u-e3649f7575"],["sec-u-745876ac2d","sec-u-a7c0af57e7"],["sec-u-7573c97d12","sec-u-f70ad7b6fe"],["sec-u-7857ea7460","sec-u-a202b27fd4"],["sec-u-7d137d9d8d","sec-u-4ab7048272"],["sec-u-81a279e72e","sec-u-fd04b1db29"],["sec-u-8b0a108730","sec-u-3a07028035"],["sec-u-8e78e7e92c","sec-u-f90dd825f2"],["sec-u-9e17b89ea8","sec-u-0ef998564c"],["sec-u-a999d42fe6","sec-u-544a827dbe"],["sec-u-ae3f85ebc1","sec-u-17c21f0cd2"],["sec-u-b2f5362ac8","sec-u-be7139a79f"],["sec-u-c032dc7bc5","sec-u-f9d278ba3c"],["sec-u-c542af150e","sec-u-ef12255f38"],["sec-u-cfc2ed57b7","sec-u-d81726d5ac"],["sec-u-f7bf729da4","sec-u-456bbb7bea"],["sec-u-fa4505e1df","sec-u-87e2fb92df"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

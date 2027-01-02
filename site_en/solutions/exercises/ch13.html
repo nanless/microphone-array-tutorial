@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 13 · Distributed Arrays Solutions: Solution. By Eq. (13-5), vec rxd = E[vec x d] = (1 - j)vec a, yielding vec wstar = (1 - j)[2, 1, 4, -1]top / 13, so…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 13 · Distributed Arrays Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -690,7 +690,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 \mathbf R_1&=\mathbf C\mathbf R_0\mathbf C^H
 =\begin{bmatrix}2 & 2\\2 & 8\end{bmatrix},\\
 \vec p_1&=\mathbf C\vec p_0=[1,\;2]^\top.
-\end{aligned}\tag{13-26}$$</p>
+\end{aligned}\tag{S13-1}$$</p>
 <p>Old optimum is $\vec h_{\mathrm{old}}^\star = [1/3, 1/3]^\top$; new optimum solves $2h'_1 + 2h'_2 = 1, 2h'_1 + 8h'_2 = 2$ to give $\vec h_{\mathrm{new}}^\star = [1/3, 1/6]^\top = \mathbf C^{-H}\vec h_{\mathrm{old}}^\star$, mapping back to identical physical weight $[1/3, 1/3]^\top$ on $[x_1, x_2]^\top$.</p>
 <p><strong>Step 2: Unconverted $50/50$ statistical mixing.</strong> Averaging $(\mathbf R_0, \vec p_0)$ and $(\mathbf R_1, \vec p_1)$ directly gives $\vec h_{\mathrm{mix}} = [u, v]^\top$:</p>
 <p>$$\begin{aligned}
@@ -700,7 +700,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 =[1,\;3/2]^\top,\\
 2u+\tfrac{3}{2}v&=1,\qquad
 \tfrac{3}{2}u+5v=\tfrac{3}{2}.
-\end{aligned}\tag{13-27}$$</p>
+\end{aligned}\tag{S13-2}$$</p>
 <p>Eliminating $u$ yields $(31/8)v = 3/4 \Rightarrow v = 6/31, u = 11/31$. Although $\mathbf R_{\mathrm{mix}} \succ 0$ ($\det = 31/4 > 0$) triggers no solver warning, applying $[11/31, 6/31]^\top$ to $[x_1, 2x_2]^\top$ skews the physical weight to $[11/31, 12/31]^\top$.</p>
 <p><strong>Step 3: Exact physical MSE penalty.</strong> On $[x_1, x_2]^\top$ ($H = w_1 + w_2$):</p>
 <p>$$\begin{aligned}
@@ -711,7 +711,7 @@ J_{\mathrm{mix}}&=(H_{\mathrm{mix}}-1)^2+\frac{11^2+12^2}{31^2}\\
 &=\frac{64+265}{961}=\frac{329}{961},\\
 \Delta J&=J_{\mathrm{mix}}-J_{\mathrm{correct}}
 =\frac{329}{961}-\frac{1}{3}=\frac{26}{2883}>0.
-\end{aligned}\tag{13-28}$$</p>
+\end{aligned}\tag{S13-3}$$</p>
 <p>Unconverted averaging inflates MSE by $\Delta J = \frac{26}{2883} \approx 0.00902$.</p>
 <p><strong>Step 4: Coordinate transform vs. irreversible subspace switch.</strong> Applying Eq. (13-20) first maps $\mathbf C\mathbf R_0\mathbf C^H = \mathbf R_1$ and $\mathbf C\vec p_0 = \vec p_1$, so averaging recovers $(\mathbf R_1, \vec p_1)$ and $J_{\mathrm{correct}} = 1/3$ losslessly.</p>
 <p>By contrast, switching from $\vec y = [x_1, x_2]^\top$ to $\vec y' = [x_1, x_3]^\top$ maps $[0, 0, 1]^\top$ from $\vec y = \vec 0$ to $\vec y' = [0, 1]^\top \ne \vec 0$, which no $2 \times 2$ matrix $\mathbf C$ can represent; fresh frames are required (verify via <code>.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-18</code>).</p>
@@ -728,7 +728,7 @@ J_{\mathrm{mix}}&=(H_{\mathrm{mix}}-1)^2+\frac{11^2+12^2}{31^2}\\
 =0.0096\pi\,\mathrm{rad}\approx 1.728^\circ,\\
 |H|^2&=\cos^2(\phi_{\max}/2)\approx 0.99977262,\\
 |H-1|^2&=\sin^2(\phi_{\max}/2)\approx 2.2738\times 10^{-4}.
-\end{aligned}\tag{13-29}$$</p>
+\end{aligned}\tag{S13-4}$$</p>
 <p>Power attenuation is $-10\log_{10}|H|^2 \approx 0.000988\,\mathrm{dB}$. The normalized complex waveform error power relative to node 1 is $|H-1|^2$, or $10\log_{10}|H-1|^2\approx -36.43\,\mathrm{dB}$. Both values are constant under the assumed equal clock rates and fixed offsets.</p>
 <p><strong>Step 2: Free-running $100\,\mathrm{ppm}$ drift.</strong> At $\rho_{\mathrm{sro}} = 10^{-4}$, slip rate is $f_s\rho_{\mathrm{sro}} = 4.8\,\text{samples/s}$ ($1$ sample every $t_{\mathrm{slip}} = 5/24\,\mathrm{s} \approx 0.208\,\mathrm{s}$), rotating $2.4\,\mathrm{kHz}$ phase at $86.4^\circ/\mathrm{s}$. Under WOLA ($N = 1024, H = 512$):</p>
 <p>$$\begin{aligned}
@@ -737,7 +737,7 @@ t_{\mathrm{null}}&=\frac{1}{2f\rho_{\mathrm{sro}}}
 \Delta m_{\mathrm{hop}}&=H\rho_{\mathrm{sro}}=0.0512,\\
 \Delta\phi_{\mathrm{hop}}&=360^\circ f(H/f_s)\rho_{\mathrm{sro}}\\
 &=0.9216^\circ.
-\end{aligned}\tag{13-30}$$</p>
+\end{aligned}\tag{S13-5}$$</p>
 <p>Uncompensated $100\,\mathrm{ppm}$ nulls $2.4\,\mathrm{kHz}$ in $2.08\,\mathrm{s}$. With the integer-slip and fractional compensation scheme in §13.15, the uncompensated phase advances by $0.9216^\circ$ per hop. The read pointer slips by one sample every $19.53$ frames on average, and the per-bin phase compensates the remaining fractional offset (verify via <code>.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-19</code>).</p>
 <p><a id="e13-20"></a></p>
 <span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e13-20-unified-dasf-subspaces-when-distributed-mwf-mvdr-gevd-and-lcmv-align-versus-diverge" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c699dc4bde">E13-20: Unified DASF Subspaces: When Distributed MWF, MVDR, GEVD, and LCMV Align Versus Diverge</h3>
@@ -752,7 +752,7 @@ t_{\mathrm{null}}&=\frac{1}{2f\rho_{\mathrm{sro}}}
 &=\frac{1}{203}[125,\;-13,\;13,\;-117]^\top,\\
 P_{n,\mathrm{LCMV}}^\star
 &=\frac{34}{203}\approx 0.167488.
-\end{aligned}\tag{13-31}$$</p>
+\end{aligned}\tag{S13-6}$$</p>
 <p>Checking $\vec a^\top\vec w_{\mathrm{LCMV}}^\star = 1$ and $\vec b^\top\vec w_{\mathrm{LCMV}}^\star = 0$ shows remote block $\frac{13}{203}[1, -9]^\top \nparallel [11, -24]^\top$.</p>
 <p>Under stale $z_2 = 11x_3 - 24x_4$, $\tilde{\mathbf C}_1$ has columns $[1, 1/2, 34]^\top$ and $[0, 1, 11]^\top$ with $\tilde{\mathbf R}_{nn,1}$ entries $R_{11} = R_{22} = 1, R_{13} = -17, R_{33} = 697$. Eliminating $h_2 = -11h_3$ and $h_1 = 1 - \frac{57}{2}h_3$ reduces noise to $1 - 91h_3 + \frac{10397}{4}h_3^2$, minimized at $h_3^\star = 182/10397$ ($\vec h_{\mathrm{stale}} = [5210, -2002, 182]^\top / 10397$):</p>
 <p>$$\begin{aligned}
@@ -761,7 +761,7 @@ P_{n,\mathrm{stale}}
 =\frac{2116}{10397}\approx 0.203520,\\
 P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 &=\frac{76050}{2110591}>0.
-\end{aligned}\tag{13-32}$$</p>
+\end{aligned}\tag{S13-7}$$</p>
 <p>Because $L_u = 3 > P = 2$ leaves $1$ optimization DOF, sequential DASF-LCMV descends monotonically back to $34/203$.</p>
 <p><strong>Stage 3: $P = 3 = L_u$ lockup vs. $R = 2$ unlocking.</strong> Adding $\vec c_3 = [0, 0, 0, 1]^\top$ ($\vec f_3 = [1, 0, 0]^\top$) gives centralized $[34, -26, 26, 0]^\top / 73$ (noise $196/365 \approx 0.537$). At $R = 1$ ($L_u = 3 = P$, zero free DOFs), from $[1, 0]^\top$ and $[11, -24]^\top$, constraints lock weights permanently at $[1, 0, 0, 0]^\top$ (noise $1.0$); setting $R = 2$ ($L_u = 4 > 3$) unlocks $196/365$ on Pass 1 (verify via <code>.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-20</code>).</p>
 <p><a id="e13-21"></a></p>

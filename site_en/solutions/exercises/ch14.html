@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 14 · Spatial &amp; Wearable Solutions: Solution. Each column of mathbf U has two +1/sqrt3 and two -1/sqrt3 entries (sum 0, squared norm 4/3, cross-column…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 14 · Spatial & Wearable Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -662,7 +662,7 @@ d_\ell(\vec n_s)
 &=\frac{\sum_{\ell=1}^L d_\ell^2\vec u_\ell}
 {\sum_{\ell=1}^L d_\ell^2}
 =\frac{2g_1}{1+D\,g_1^2}\,\vec n_s.
-\end{aligned}\tag{14-29}$$</p>
+\end{aligned}\tag{S14-1}$$</p>
 <p>Differentiating $f(g_1) = 2g_1 / (1 + Dg_1^2)$ sets $2(1 - D g_1^2) = 0$, giving $g_1^{\star} = 1 / \sqrt{D}$. Thus 2D rings ($D = 2$) follow the positive root of Chebyshev polynomial $T_2(g_1) = 2g_1^2 - 1 = 0$ ($1/\sqrt{2} \approx 0.707107$), while 3D spheres ($D = 3$) follow the positive root of Legendre polynomial $P_2(g_1) = \frac{1}{2}(3g_1^2 - 1) = 0$ ($1/\sqrt{3} \approx 0.577350$); do not interchange the two.</p>
 <p>(2) Evaluating at $\vec n_s = [1, 0, 0]^\top$ (matching the companion Ambisonic decoding kernel and <code>E14-14</code>):</p>
 <ul>
@@ -690,7 +690,7 @@ d_\ell(\vec n_s)
 &=|\dot\theta_{\mathrm{yaw}}|\,\tau_{\mathrm{lag}},\\
 \|\vec b_{\mathrm{lag}}-\vec b_{\mathrm{ideal}}\|_2
 &=2|p|\cos\phi\,\sin(\Delta\theta_{\mathrm{lag}}/2).
-\end{aligned}\tag{14-30}$$</p>
+\end{aligned}\tag{S14-2}$$</p>
 <p>At $\dot\theta_{\mathrm{yaw}} = 180^\circ/\mathrm{s}$ ($\lvert p\rvert = 1, \phi = 0^\circ$):</p>
 <ul>
 <li><strong>Low-latency link ($\tau_{\mathrm{lag}} = 20\ \mathrm{ms}$)</strong>: $\Delta\theta_{\mathrm{lag}} = 3.60^\circ$ (chord $2\sin 1.80^\circ \approx 0.062822$), slightly above static frontal MAA ($\approx 1^\circ$–$2^\circ$) yet safely inside dynamic MAMA ($\approx 4^\circ$–$6^\circ$) during rapid turns;</li>

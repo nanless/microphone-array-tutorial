@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 6 · AEC Solutions: Solution. Across the three samples, the regression vector sweeps sequentially through the three orthonormal basis vectors…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 6 · AEC Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -717,7 +717,7 @@ d[2m+1]&=h[0]x[2m+1]+h[1]x[2m]\\
     \mathbf R_{xx}\vec w_\star&=\mathbb{E}[\vec x d]\\
     &=\mathbf R_{xx}\vec h+\mathbb{E}[\vec x s],\\
     \vec w_\star&=\vec h+\mathbf R_{xx}^{-1}\mathbb{E}[\vec x s].
-    \end{aligned}\tag{6-37}$$</p>
+    \end{aligned}\tag{S6-1}$$</p>
 <p>For zero-mean uncorrelated signals, $\mathbb{E}[\vec x s]=\vec 0$ so the population optimum is unbiased ($\vec w_\star=\vec h$);</p>
 </li>
 <li>
@@ -1139,7 +1139,7 @@ E_\Delta
 <p>$$\begin{aligned}
 P_x&=\frac{0.08^2+0.06^2}{2}=0.005,\\
 P_{c x}&=c^2 P_x.
-\end{aligned}\tag{6-40}$$</p>
+\end{aligned}\tag{S6-2}$$</p>
 <p>In the transition window, equivalent coefficients $c$ are $0.7\times 2+0.35\times 1=1.75$ (true echo), $0.7$ (early residual), and $1.75-2\times 1.05=-0.35$ (wrong post-mult residual); in the doubled steady window they are $2.1$, $1.05$, and $0$. Substituting into Eq. (6-18) gives:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Signal Component / Transition-Window Analytical Mean Square)" aria-description="Scrollable horizontally"><table>
 <thead>

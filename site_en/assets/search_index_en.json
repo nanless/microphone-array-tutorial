@@ -2,14 +2,14 @@
   "lang": "en",
   "version": 1,
   "counts": {
-    "sec": 1136,
+    "sec": 1139,
     "fig": 209,
-    "aud": 424,
-    "eq": 447,
+    "aud": 434,
+    "eq": 457,
     "ex": 360,
     "term": 265
   },
-  "total": 2841,
+  "total": 2864,
   "items": [
     {
       "t": "sec",
@@ -7205,19 +7205,19 @@
     {
       "t": "sec",
       "id": "06_aec.html#sec-6-6-4",
-      "title": "6.6.4 RLS: Full-History Whitening and Four Engineering Barriers",
+      "title": "6.6.4 RLS: Full-History Whitening, QR-RLS Stabilization, and Four Barriers",
       "sub": "Chapter 6 · Acoustic Echo Cancellation (AEC)",
       "url": "06_aec.html#sec-6-6-4",
-      "kw": "h4 6.6.4 RLS: Full-History Whitening and Four Engineering Barriers",
+      "kw": "h4 6.6.4 RLS: Full-History Whitening, QR-RLS Stabilization, and Four Barriers",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
       "t": "sec",
       "id": "06_aec.html#sec-6-6-5",
-      "title": "6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): Dual-Uncertainty Soft Gating",
+      "title": "6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): State-Space Equations and Soft Gating",
       "sub": "Chapter 6 · Acoustic Echo Cancellation (AEC)",
       "url": "06_aec.html#sec-6-6-5",
-      "kw": "h4 6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): Dual-Uncertainty Soft Gating",
+      "kw": "h4 6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): State-Space Equations and Soft Gating",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
@@ -7962,7 +7962,7 @@
       "t": "fig",
       "id": "fig-33",
       "title": "Figure 33: State and update control across IPNLMS, RLS, and Kalman filtering",
-      "sub": "6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): Dual-Uncertainty Soft Gating · fig33_aec_four_methods.png",
+      "sub": "6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): State-Space Equations and Soft Gating · fig33_aec_four_methods.png",
       "url": "06_aec.html#sec-6-6-5",
       "kw": "fig33_aec_four_methods.png fig33 figure 33 Figure 33: State and update control across IPNLMS, RLS, and Kalman filtering",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
@@ -7971,7 +7971,7 @@
       "t": "fig",
       "id": "fig-148",
       "title": "Figure 148: Frequency-domain Kalman (PBFDKF) dual-uncertainty step-size control and reconvergence",
-      "sub": "6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): Dual-Uncertainty Soft Gating · fig148_pbfdkf_step_reconvergence.png",
+      "sub": "6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): State-Space Equations and Soft Gating · fig148_pbfdkf_step_reconvergence.png",
       "url": "06_aec.html#sec-6-6-5",
       "kw": "fig148_pbfdkf_step_reconvergence.png fig148 figure 148 Figure 148: Frequency-domain Kalman (PBFDKF) dual-uncertainty step-size control and reconvergence",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
@@ -8005,56 +8005,128 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav",
+      "title": "G05-1 Real Device Mic Double-Talk Raw",
+      "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_real_mic_doubletalk.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-u-6facace76f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav g05_real_mic_doubletalk.wav G05 wav audio G05-1 Real Device Mic Double-Talk Raw",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav",
+      "title": "G05-2 160 ms PBFDAF (Blind DTD Off)",
+      "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_blind_pbfdaf_no_dtd.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-u-6facace76f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav g05_blind_pbfdaf_no_dtd.wav G05 wav audio G05-2 160 ms PBFDAF (Blind DTD Off)",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav",
+      "title": "G05-3 160 ms Blind VSS/DTD PBFDAF + Blind RES",
+      "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_blind_pbfdaf_vss_res.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-u-6facace76f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav g05_blind_pbfdaf_vss_res.wav G05 wav audio G05-3 160 ms Blind VSS/DTD PBFDAF + Blind RES",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav",
+      "title": "G05-4 NKF-AEC Official Demo Input",
+      "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_neural_aec_demo_in.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "06_aec.html#sec-u-6facace76f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav g05_neural_aec_demo_in.wav G05 wav audio G05-4 NKF-AEC Official Demo Input",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav",
+      "title": "G05-5 NKF-AEC (5.3K) Official Output",
+      "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_neural_aec_demo_out.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "06_aec.html#sec-u-6facace76f",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav g05_neural_aec_demo_out.wav G05 wav audio G05-5 NKF-AEC (5.3K) Official Output",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_mic_mixed.wav",
-      "title": "Raw microphone mix: far-end echo + mid double-talk (ERLE 0.00 / 0.00 dB)",
+      "title": "Raw mic mix (ERLE 0.00 / 0.00 dB)",
       "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_mic_mixed.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-6facace76f",
-      "kw": "../assets/real_audio_clinic/audio/g05_mic_mixed.wav g05_mic_mixed.wav G05 wav audio Raw microphone mix: far-end echo + mid double-talk (ERLE 0.00 / 0.00 dB)",
+      "kw": "../assets/real_audio_clinic/audio/g05_mic_mixed.wav g05_mic_mixed.wav G05 wav audio Raw mic mix (ERLE 0.00 / 0.00 dB)",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav",
-      "title": "Double-talk frozen NLMS clean output (ERLE 9.23 / 10.66 dB)",
+      "title": "Double-talk frozen NLMS (9.23 / 10.66 dB)",
       "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_aec_dt_frozen.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-6facace76f",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav g05_aec_dt_frozen.wav G05 wav audio Double-talk frozen NLMS clean output (ERLE 9.23 / 10.66 dB)",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav g05_aec_dt_frozen.wav G05 wav audio Double-talk frozen NLMS (9.23 / 10.66 dB)",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav",
-      "title": "Unfrozen double-talk: divergence, word clipping, echo leakage (ERLE 8.22 / −14.43 dB)",
+      "title": "Unfrozen divergence (8.22 / −14.43 dB)",
       "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_aec_unfrozen_diverge.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-6facace76f",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav g05_aec_unfrozen_diverge.wav G05 wav audio Unfrozen double-talk: divergence, word clipping, echo leakage (ERLE 8.22 / −14.43 dB)",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav g05_aec_unfrozen_diverge.wav G05 wav audio Unfrozen divergence (8.22 / −14.43 dB)",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav",
-      "title": "Amplifier clipping nonlinearity: harsh harmonic leakage (ERLE 4.58 / 7.89 dB)",
+      "title": "Amplifier clipping nonlinearity (4.58 / 7.89 dB)",
       "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_aec_amp_clipping.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-6facace76f",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav g05_aec_amp_clipping.wav G05 wav audio Amplifier clipping nonlinearity: harsh harmonic leakage (ERLE 4.58 / 7.89 dB)",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav g05_aec_amp_clipping.wav G05 wav audio Amplifier clipping nonlinearity (4.58 / 7.89 dB)",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav",
-      "title": "Hard-gate RES (no CNG): dead-air pumping (ERLE 21.06 / 25.80 dB)",
+      "title": "Hard-gate RES without CNG (21.06 / 25.80 dB)",
       "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_aec_res_hard_gate.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-6facace76f",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav g05_aec_res_hard_gate.wav G05 wav audio Hard-gate RES (no CNG): dead-air pumping (ERLE 21.06 / 25.80 dB)",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav g05_aec_res_hard_gate.wav G05 wav audio Hard-gate RES without CNG (21.06 / 25.80 dB)",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav",
-      "title": "Smooth RES + CNG: natural ambient transition (ERLE 17.19 / 18.93 dB)",
+      "title": "Smooth RES + CNG (17.19 / 18.93 dB)",
       "sub": "30-Second Intuition Hook: Why Can't We Just Subtract the Playback Reference? · g05_aec_res_cng_smooth.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-6facace76f",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav g05_aec_res_cng_smooth.wav G05 wav audio Smooth RES + CNG: natural ambient transition (ERLE 17.19 / 18.93 dB)",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav g05_aec_res_cng_smooth.wav G05 wav audio Smooth RES + CNG (17.19 / 18.93 dB)",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "title": "G15-1 Raw Mic Without AEC",
+      "sub": "6.5.2 Learning-Based Hybrid AEC and Neural Kalman Filters · g15_fullduplex_raw_mic.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-6-5-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav g15_fullduplex_raw_mic.wav G15 wav audio G15-1 Raw Mic Without AEC",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "title": "G15-2 Blind AEC + SFM Gate + OA Fidelity",
+      "sub": "6.5.2 Learning-Based Hybrid AEC and Neural Kalman Filters · g15_aec_plus_oa_bargein_gate.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-6-5-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav g15_aec_plus_oa_bargein_gate.wav G15 wav audio G15-2 Blind AEC + SFM Gate + OA Fidelity",
+      "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "title": "G15-3 Over-Aggressive Hard Gate Failure",
+      "sub": "6.5.2 Learning-Based Hybrid AEC and Neural Kalman Filters · g15_over_aggressive_gate_hurt.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-6-5-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav g15_over_aggressive_gate_hurt.wav G15 wav audio G15-3 Over-Aggressive Hard Gate Failure",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
@@ -9168,7 +9240,7 @@
       "t": "eq",
       "id": "eq-7-22",
       "title": "Eq. (7-22) · Four Neural Dereverberation Paradigms and Selection Guide",
-      "sub": "3. Paradigm 3 · Neural-assisted WPE (DNN-WPE): Combines neural priors with linear physics cleanly. A neural n…",
+      "sub": "3. Paradigm 3 · Neural variance priors (DNN-WPE): A network predicts only a channel-shared real mask m_DNN[k,…",
       "url": "07_wpe-dereverberation.html#eq-7-22",
       "kw": "7-22 (7-22) eq-7-22 sigma 2 k, = max ! 1 M m=1 M |m DNN k, ,X m k, | 2, ; sigma min 2 .",
       "ch": "Chapter 7 · Dereverberation (WPE)"
@@ -9231,7 +9303,7 @@
       "t": "eq",
       "id": "eq-7-29",
       "title": "Eq. (7-29) · Joint Convolutional Beamforming: WPD [★★ Advanced]",
-      "sub": "At bin k, stack current vector x_ℓ and history q_ℓ into x̄_ℓ=[x_ℓᵀ,q_ℓᵀ]ᵀ, zero-pad the steering vector to v̄…",
+      "sub": "At bin k, stack current vector x_ℓ and history q_ℓ into x̄_ℓ=[x_ℓᵀ,q_ℓᵀ]ᵀ∈ ℂ^(M(K+1)), zero-pad the steering…",
       "url": "07_wpe-dereverberation.html#eq-7-29",
       "kw": "7-29 (7-29) eq-7-29 min vec w vec w H R vec w, s.t. vec w H vec v=1,",
       "ch": "Chapter 7 · Dereverberation (WPE)"
@@ -9249,7 +9321,7 @@
       "t": "eq",
       "id": "eq-7-31",
       "title": "Eq. (7-31) · Joint Convolutional Beamforming: WPD [★★ Advanced]",
-      "sub": "Define Schur complement S=A-BC⁻¹Bᴴ, MIMO-WPE matrix G=C⁻¹Bᴴ, and residual u=h+Gw. Completing the square elimi…",
+      "sub": "Define Schur complement S=A-BC⁻¹Bᴴ, MIMO-WPE matrix G=C⁻¹Bᴴ, and residual u=h+Gw. Setting the gradient with r…",
       "url": "07_wpe-dereverberation.html#eq-7-31",
       "kw": "7-31 (7-31) eq-7-31 B H vec w+ C vec h = vec 0 vec h=- G vec w, vec w H R vec w = vec w H S vec w+ vec u H C vec u, vec w = S -1 vec v vec v H S -1 vec v , y = vec w H( vec x - G H",
       "ch": "Chapter 7 · Dereverberation (WPE)"
@@ -9373,47 +9445,92 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav",
+      "title": "Measured RIR Reverberant Mic 0 g06_reverb_mic0.wav",
+      "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_reverb_mic0.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav g06_reverb_mic0.wav G06 wav audio Measured RIR Reverberant Mic 0 g06 reverb mic0.wav",
+      "ch": "Chapter 7 · Dereverberation (WPE)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav",
+      "title": "Blind nara_wpe (Δ=3,K=10) g06_blind_wpe_d3.wav",
+      "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_blind_wpe_d3.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav g06_blind_wpe_d3.wav G06 wav audio Blind nara wpe ( Delta =3,K=10 ) g06 blind wpe d3.wav",
+      "ch": "Chapter 7 · Dereverberation (WPE)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav",
+      "title": "Over-Short Delay Δ=1 Blind WPE g06_blind_wpe_d1_overdamage.wav",
+      "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_blind_wpe_d1_overdamage.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav g06_blind_wpe_d1_overdamage.wav G06 wav audio Over-Short Delay Delta =1 Blind WPE g06 blind wpe d1 overdamage.wav",
+      "ch": "Chapter 7 · Dereverberation (WPE)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav",
+      "title": "StoRM Official Demo Input g06_gen_demo_in.wav",
+      "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_gen_demo_in.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav g06_gen_demo_in.wav G06 wav audio StoRM Official Demo Input g06 gen demo in.wav",
+      "ch": "Chapter 7 · Dereverberation (WPE)"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav",
+      "title": "StoRM Official Generative Output g06_gen_demo_out.wav",
+      "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_gen_demo_out.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav g06_gen_demo_out.wav G06 wav audio StoRM Official Generative Output g06 gen demo out.wav",
+      "ch": "Chapter 7 · Dereverberation (WPE)"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_dry_ref.wav",
-      "title": "Dry Speech Reference: Anechoic Original (Crisp Articulation)",
+      "title": "Dry Reference",
       "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_dry_ref.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
-      "kw": "../assets/real_audio_clinic/audio/g06_dry_ref.wav g06_dry_ref.wav G06 wav audio Dry Speech Reference: Anechoic Original (Crisp Articulation)",
+      "kw": "../assets/real_audio_clinic/audio/g06_dry_ref.wav g06_dry_ref.wav G06 wav audio Dry Reference",
       "ch": "Chapter 7 · Dereverberation (WPE)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav",
-      "title": "Real Large-Room 1-Mic Reverb: T_60=0.746 s, measured SI-SDR −17.14 dB",
+      "title": "1-Mic Reverb (-17.14 dB)",
       "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_reverb_1mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
-      "kw": "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav g06_reverb_1mic.wav G06 wav audio Real Large-Room 1-Mic Reverb: T 60 =0.746 s , measured SI-SDR −17.14 dB",
+      "kw": "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav g06_reverb_1mic.wav G06 wav audio 1-Mic Reverb (-17.14 dB)",
       "ch": "Chapter 7 · Dereverberation (WPE)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav",
-      "title": "Single-Mic Offline WPE: Δ=3 frames / 24 ms, measured SI-SDR −16.00 dB, +1.14 dB gain",
+      "title": "1-Mic Offline WPE (-16.00 dB, +1.14 dB)",
       "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_wpe_1mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
-      "kw": "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav g06_wpe_1mic.wav G06 wav audio Single-Mic Offline WPE: Delta =3 frames / 24 ms , measured SI-SDR −16.00 dB, +1.14 dB gain",
+      "kw": "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav g06_wpe_1mic.wav G06 wav audio 1-Mic Offline WPE (-16.00 dB, +1.14 dB)",
       "ch": "Chapter 7 · Dereverberation (WPE)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav",
-      "title": "4-Mic MIMO-WPE: Δ=3 frames / 24 ms, measured SI-SDR −12.67 dB, +4.47 dB gain",
+      "title": "4-Mic MIMO-WPE (-12.67 dB, +4.47 dB)",
       "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_wpe_4mic_mimo.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
-      "kw": "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav g06_wpe_4mic_mimo.wav G06 wav audio 4-Mic MIMO-WPE: Delta =3 frames / 24 ms , measured SI-SDR −12.67 dB, +4.47 dB gain",
+      "kw": "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav g06_wpe_4mic_mimo.wav G06 wav audio 4-Mic MIMO-WPE (-12.67 dB, +4.47 dB)",
       "ch": "Chapter 7 · Dereverberation (WPE)"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav",
-      "title": "Too-Small Delay Counterexample: Δ=1 frame / 8 ms, measured SI-SDR −18.62 dB, hollow vowels",
+      "title": "Δ=1 Counterexample (-18.62 dB)",
       "sub": "Hear Reverberation and the Cost of a Small Prediction Delay · g06_wpe_delta1_damage.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-80fa5ec62e",
-      "kw": "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav g06_wpe_delta1_damage.wav G06 wav audio Too-Small Delay Counterexample: Delta =1 frame / 8 ms , measured SI-SDR −18.62 dB, hollow vowels",
+      "kw": "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav g06_wpe_delta1_damage.wav G06 wav audio Delta =1 Counterexample (-18.62 dB)",
       "ch": "Chapter 7 · Dereverberation (WPE)"
     },
     {
@@ -9877,11 +9994,11 @@
     },
     {
       "t": "sec",
-      "id": "08_speech-separation.html#sec-u-d7e10a2661",
-      "title": "Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]",
+      "id": "08_speech-separation.html#sec-u-498c25f2a2",
+      "title": "Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]",
       "sub": "Chapter 8 · Multichannel Speech Separation",
-      "url": "08_speech-separation.html#sec-u-d7e10a2661",
-      "kw": "h4 Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON ★★ Advanced",
+      "url": "08_speech-separation.html#sec-u-498c25f2a2",
+      "kw": "h4 Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON ★★ Advanced",
       "ch": "Chapter 8 · Multichannel Speech Separation"
     },
     {
@@ -10409,7 +10526,7 @@
     {
       "t": "eq",
       "id": "eq-8-12",
-      "title": "Eq. (8-12) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]",
+      "title": "Eq. (8-12) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]",
       "sub": "For underdetermined mixtures (K>M) or diffuse reverberant sources, square demixing breaks down. Full-rank MNM…",
       "url": "08_speech-separation.html#eq-8-12",
       "kw": "8-12 (8-12) eq-8-12 J MNMF = k, ( ln det R k, + vec x H k, R k, -1 vec x k, ),",
@@ -10418,7 +10535,7 @@
     {
       "t": "eq",
       "id": "eq-8-13",
-      "title": "Eq. (8-13) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]",
+      "title": "Eq. (8-13) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]",
       "sub": "ĉ_c[k,ℓ]=R_c[k,ℓ]R[k,ℓ]⁻¹x[k,ℓ].",
       "url": "08_speech-separation.html#eq-8-13",
       "kw": "8-13 (8-13) eq-8-13 vec c c k, = R c k, R k, -1 vec x k, .",
@@ -10427,8 +10544,8 @@
     {
       "t": "eq",
       "id": "eq-8-14",
-      "title": "Eq. (8-14) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]",
-      "sub": "Full-rank MNMF requires an O(M³) inversion at every time-frequency bin. FastMNMF (Sekiguchi et al., 2020) con…",
+      "title": "Eq. (8-14) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]",
+      "sub": "Full-rank MNMF requires an O(M³) inversion at every time-frequency bin. FastMNMF / FastMNMF2 (Sekiguchi et al…",
       "url": "08_speech-separation.html#eq-8-14",
       "kw": "8-14 (8-14) eq-8-14 Q k G c k Q H k =diag( vec g c k ), vec x k, = Q k vec x k, , d m k, = c=1 K lambda c k, ,g c,m k ,",
       "ch": "Chapter 8 · Multichannel Speech Separation"
@@ -10436,7 +10553,7 @@
     {
       "t": "eq",
       "id": "eq-8-15",
-      "title": "Eq. (8-15) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]",
+      "title": "Eq. (8-15) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]",
       "sub": "J_FastMNMF=Σ_k,ℓ,m(|x̃_m[k,ℓ]|²/d_m[k,ℓ]+ln d_m[k,ℓ]) -2TΣ_(k=0)^(F-1)ln|det Q[k]|.",
       "url": "08_speech-separation.html#eq-8-15",
       "kw": "8-15 (8-15) eq-8-15 J FastMNMF = k, ,m ( | x m k, | 2 d m k, + ln d m k, ) -2T k=0 F-1 ln det Q k .",
@@ -10445,8 +10562,8 @@
     {
       "t": "eq",
       "id": "eq-8-16",
-      "title": "Eq. (8-16) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced]",
-      "sub": "With empirical covariance C=1/TΣ_ℓ x_ℓ x_ℓᴴ and row partition CW_tarᴴ=[C_1ᵀ,C_2ᵀ]ᵀ, Schur-complement eliminat…",
+      "title": "Eq. (8-16) · Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced]",
+      "sub": "With empirical covariance C=1/TΣ_ℓ x[k,ℓ]xᴴ[k,ℓ] and row partition CW_tarᴴ=[C_1ᵀ,C_2ᵀ]ᵀ (equivalently W_tarC=…",
       "url": "08_speech-separation.html#eq-8-16",
       "kw": "8-16 (8-16) eq-8-16 W tar C U H= 0 ; ; J C 1= C 2.",
       "ch": "Chapter 8 · Multichannel Speech Separation"
@@ -10680,8 +10797,8 @@
       "t": "fig",
       "id": "fig-152",
       "title": "Figure 152: FastMNMF shared joint congruence diagonalization and compute scaling versus array size",
-      "sub": "Underdetermined and Overdetermined Extensions: MNMF, FastMNMF, OverIVA, and TRINICON [★★ Advanced] · fig152_fastmnmf_joint_diag.png",
-      "url": "08_speech-separation.html#sec-u-d7e10a2661",
+      "sub": "Underdetermined and Overdetermined Extensions: MNMF, FastMNMF2, OverIVA, and TRINICON [★★ Advanced] · fig152_fastmnmf_joint_diag.png",
+      "url": "08_speech-separation.html#sec-u-498c25f2a2",
       "kw": "fig152_fastmnmf_joint_diag.png fig152 figure 152 Figure 152: FastMNMF shared joint congruence diagonalization and compute scaling versus array size",
       "ch": "Chapter 8 · Multichannel Speech Separation"
     },
@@ -10777,29 +10894,74 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav",
+      "title": "Real Dual-Speaker Overlap Mix g07_real_overlap_mix.wav",
+      "sub": "Real-Voice Clinic and Interactive Lab · g07_real_overlap_mix.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav g07_real_overlap_mix.wav G07 wav audio Real Dual-Speaker Overlap Mix g07 real overlap mix.wav",
+      "ch": "Chapter 8 · Multichannel Speech Separation"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav",
+      "title": "Blind AuxIVA-IP Stream 1 g07_blind_auxiva_s1.wav",
+      "sub": "Real-Voice Clinic and Interactive Lab · g07_blind_auxiva_s1.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav g07_blind_auxiva_s1.wav G07 wav audio Blind AuxIVA-IP Stream 1 g07 blind auxiva s1.wav",
+      "ch": "Chapter 8 · Multichannel Speech Separation"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav",
+      "title": "Blind AuxIVA-IP Stream 2 g07_blind_auxiva_s2.wav",
+      "sub": "Real-Voice Clinic and Interactive Lab · g07_blind_auxiva_s2.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav g07_blind_auxiva_s2.wav G07 wav audio Blind AuxIVA-IP Stream 2 g07 blind auxiva s2.wav",
+      "ch": "Chapter 8 · Multichannel Speech Separation"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav",
+      "title": "ArrayDPS Official Mixture g07_arraydps_demo_in.wav",
+      "sub": "Real-Voice Clinic and Interactive Lab · g07_arraydps_demo_in.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav g07_arraydps_demo_in.wav G07 wav audio ArrayDPS Official Mixture g07 arraydps demo in.wav",
+      "ch": "Chapter 8 · Multichannel Speech Separation"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav",
+      "title": "ArrayDPS Diffusion Output g07_arraydps_demo_out.wav",
+      "sub": "Real-Voice Clinic and Interactive Lab · g07_arraydps_demo_out.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav g07_arraydps_demo_out.wav G07 wav audio ArrayDPS Diffusion Output g07 arraydps demo out.wav",
+      "ch": "Chapter 8 · Multichannel Speech Separation"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g07_overlap_mix.wav",
-      "title": "Male + Female Overlapping Mix",
+      "title": "Male + Female Mix (Contrast)",
       "sub": "Real-Voice Clinic and Interactive Lab · g07_overlap_mix.wav · 16000 Hz · 1ch · 3.60s",
       "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
-      "kw": "../assets/real_audio_clinic/audio/g07_overlap_mix.wav g07_overlap_mix.wav G07 wav audio Male + Female Overlapping Mix",
+      "kw": "../assets/real_audio_clinic/audio/g07_overlap_mix.wav g07_overlap_mix.wav G07 wav audio Male + Female Mix (Contrast)",
       "ch": "Chapter 8 · Multichannel Speech Separation"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g07_sep_male_a.wav",
-      "title": "Mask-MVDR Output: Male A",
+      "title": "Ideal-Mask Output: Male A (Contrast)",
       "sub": "Real-Voice Clinic and Interactive Lab · g07_sep_male_a.wav · 16000 Hz · 1ch · 3.60s",
       "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
-      "kw": "../assets/real_audio_clinic/audio/g07_sep_male_a.wav g07_sep_male_a.wav G07 wav audio Mask-MVDR Output: Male A",
+      "kw": "../assets/real_audio_clinic/audio/g07_sep_male_a.wav g07_sep_male_a.wav G07 wav audio Ideal-Mask Output: Male A (Contrast)",
       "ch": "Chapter 8 · Multichannel Speech Separation"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g07_sep_female_b.wav",
-      "title": "Mask-MVDR Output: Female B",
+      "title": "Ideal-Mask Output: Female B (Contrast)",
       "sub": "Real-Voice Clinic and Interactive Lab · g07_sep_female_b.wav · 16000 Hz · 1ch · 3.60s",
       "url": "08_speech-separation.html#sec-u-ef3a1f4f8b",
-      "kw": "../assets/real_audio_clinic/audio/g07_sep_female_b.wav g07_sep_female_b.wav G07 wav audio Mask-MVDR Output: Female B",
+      "kw": "../assets/real_audio_clinic/audio/g07_sep_female_b.wav g07_sep_female_b.wav G07 wav audio Ideal-Mask Output: Female B (Contrast)",
       "ch": "Chapter 8 · Multichannel Speech Separation"
     },
     {
@@ -11901,6 +12063,60 @@
       "ch": "Chapter 9 · Sound Source Tracking"
     },
     {
+      "t": "eq",
+      "id": "eq-9-28",
+      "title": "Eq. (9-28) · Noisy Two-Mic Localization, Tracking, and Half-Sample Lifecycle Clocks",
+      "sub": "1. mod_ssl (Hierarchical Icosahedral 3-D SRP-PHAT): To avoid polar crowding on latitude–longitude grids, ODAS…",
+      "url": "09_source-tracking.html#eq-9-28",
+      "kw": "9-28 (9-28) eq-9-28 V( L)=10 4 L +2 ( L=2 162, L=4 2562).",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-29",
+      "title": "Eq. (9-29) · Noisy Two-Mic Localization, Tracking, and Half-Sample Lifecycle Clocks",
+      "sub": "3. mod_sss (DGSS Geometric Separation and MS Postfilter): Given locked steering matrix A[k]∈ ℂ^(M×K), ODAS up…",
+      "url": "09_source-tracking.html#eq-9-29",
+      "kw": "9-29 (9-29) eq-9-29 W k, +1 = W k, - mu dgss alpha sep E off k, W k, R xx k, + ( W k, A k - I K ) A H k ,",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-30",
+      "title": "Eq. (9-30) · Noisy Two-Mic Localization, Tracking, and Half-Sample Lifecycle Clocks",
+      "sub": "2. Equivariant Spherical Neural Tracking (Cross3D → icoDOA): Cross3D (2021) filters SRP-PHAT spatial-spectrum…",
+      "url": "09_source-tracking.html#eq-9-30",
+      "kw": "9-30 (9-30) eq-9-30 vec y t= i p t(v i) , vec v i | i p t(v i) , vec v i | 2 .",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-31",
+      "title": "Eq. (9-31) · Noisy Two-Mic Localization, Tracking, and Half-Sample Lifecycle Clocks",
+      "sub": "4. Attn-DPF (End-to-End Differentiable Particle Filter): Attn-DPF (Zhao et al., IEEE OJSP 2024, CC BY 4.0) re…",
+      "url": "09_source-tracking.html#eq-9-31",
+      "kw": "9-31 (9-31) eq-9-31 q soft (i) = alpha ,w t (i) + 1- alpha N p , w t (i) w t (i) q soft (i) , alpha (0,1 .",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-32",
+      "title": "Eq. (9-32) · Noisy Two-Mic Localization, Tracking, and Half-Sample Lifecycle Clocks",
+      "sub": "3. Robot Self-Rotation IMU Feedforward and Embodied Benchmarks (LOCATA Tasks 5/6 & RoboHEARD): When an array…",
+      "url": "09_source-tracking.html#eq-9-32",
+      "kw": "9-32 (9-32) eq-9-32 theta k|k-1 =wrap 180 ! ( theta k-1 + theta k-1 Delta t- omega ego,k-1 Delta t ), vec u W,k = R WA (t k) , vec u A,k .",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-33",
+      "title": "Eq. (9-33) · Noisy Two-Mic Localization, Tracking, and Half-Sample Lifecycle Clocks",
+      "sub": "Set-Distance vs. Identity-Continuity Metrics: Eq. (9-22) defines unlabeled set metrics OSPA / GOSPA (localiza…",
+      "url": "09_source-tracking.html#eq-9-33",
+      "kw": "9-33 (9-33) eq-9-33 MOTP= t,i d t,i t c t , HOTA= DetA .",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
       "t": "fig",
       "id": "fig-212",
       "title": "Figure 212: Kalman gain \"trust seesaw\" and 1-D Gaussian fusion intuition",
@@ -12019,11 +12235,56 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav",
+      "title": "LOCATA Task 3 Walking Talker: Fixed 0° Beam",
+      "sub": "9. Source Tracking · g08_t3_walk_fixed0.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-2ea0112e85",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav g08_t3_walk_fixed0.wav G08 wav audio LOCATA Task 3 Walking Talker: Fixed 0 Beam",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav",
+      "title": "LOCATA Task 3 Walking Talker: Stateless Framewise SRP-PHAT",
+      "sub": "9. Source Tracking · g08_t3_walk_frame_srp.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-2ea0112e85",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav g08_t3_walk_frame_srp.wav G08 wav audio LOCATA Task 3 Walking Talker: Stateless Framewise SRP-PHAT",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav",
+      "title": "LOCATA Task 3 Walking Talker: Blind SRP-Kalman 3-State Beam",
+      "sub": "9. Source Tracking · g08_t3_walk_kalman_3state.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-2ea0112e85",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav g08_t3_walk_kalman_3state.wav G08 wav audio LOCATA Task 3 Walking Talker: Blind SRP-Kalman 3-State Beam",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav",
+      "title": "LOCATA Task 4 Dual Crossing Talkers: Kalman Tracked Beam",
+      "sub": "9. Source Tracking · g08_t4_crossing_track.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-2ea0112e85",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav g08_t4_crossing_track.wav G08 wav audio LOCATA Task 4 Dual Crossing Talkers: Kalman Tracked Beam",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav",
+      "title": "LOCATA Task 5 Moving Robot Head Self-Rotation Capture",
+      "sub": "9. Source Tracking · g08_t5_robot_array_motion.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-2ea0112e85",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav g08_t5_robot_array_motion.wav G08 wav audio LOCATA Task 5 Moving Robot Head Self-Rotation Capture",
+      "ch": "Chapter 9 · Sound Source Tracking"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav",
-      "title": "Single-Mic Moving Talker + Ambient Noise",
+      "title": "Single-Mic Moving Baseline",
       "sub": "9. Source Tracking · g08_single_mic_moving.wav · 16000 Hz · 1ch · 4.00s",
       "url": "09_source-tracking.html#sec-u-2ea0112e85",
-      "kw": "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav g08_single_mic_moving.wav G08 wav audio Single-Mic Moving Talker + Ambient Noise",
+      "kw": "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav g08_single_mic_moving.wav G08 wav audio Single-Mic Moving Baseline",
       "ch": "Chapter 9 · Sound Source Tracking"
     },
     {
@@ -12876,7 +13137,7 @@
       "t": "eq",
       "id": "eq-10-8",
       "title": "Eq. (10-8) · Stateful ASRC, Farrow Fractional Interpolation, and Distributed Arrays [★★ Advanced]",
-      "sub": "Two-point linear interpolation and a P-th-order Farrow structure (Farrow, 1988) factor variable delay η_k out…",
+      "sub": "Two-point linear interpolation and a P-th-order Farrow structure (Farrow, 1988) factor variable fractional de…",
       "url": "10_engineering-practice.html#eq-10-8",
       "kw": "10-8 (10-8) eq-10-8 y lin k =(1- eta k)x q k + eta k x q k+1 ,",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -12885,9 +13146,9 @@
       "t": "eq",
       "id": "eq-10-9",
       "title": "Eq. (10-9) · Stateful ASRC, Farrow Fractional Interpolation, and Distributed Arrays [★★ Advanced]",
-      "sub": "Two-point linear interpolation and a P-th-order Farrow structure (Farrow, 1988) factor variable delay η_k out…",
+      "sub": "Two-point linear interpolation and a P-th-order Farrow structure (Farrow, 1988) factor variable fractional de…",
       "url": "10_engineering-practice.html#eq-10-9",
-      "kw": "10-9 (10-9) eq-10-9 v p q k = m=0 M fd -1 c p,m x q k+D 0-m , y k = p=0 P v p q k , eta k p.",
+      "kw": "10-9 (10-9) eq-10-9 y k = p=0 3 v p q k , eta k p= ( (v 3 q k , eta k+v 2 q k ) eta k+v 1 q k ) eta k+v 0 q k , v 0 q k v 1 q k v 2 q k v 3 q k = 0 1 0 0 - 1 3 - 1 2 1 - 1 6 1 2 -1",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
     },
     {
@@ -13044,6 +13305,42 @@
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
     },
     {
+      "t": "eq",
+      "id": "eq-10-27",
+      "title": "Eq. (10-27) · Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation",
+      "sub": "Upgrade §10.7's single coherence cue into a production four-cue blind monitor combining energy ratio, DC offs…",
+      "url": "10_engineering-practice.html#eq-10-27",
+      "kw": "10-27 (10-27) eq-10-27 E m = 1 L w n (x m n - x m ) 2, Delta E m =10 log 10 E m + varepsilon median j E j + varepsilon , r clip,m = 1 L w n=1 L w 1 ! (|x m n | 0.995 ,FS ),",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "eq",
+      "id": "eq-10-28",
+      "title": "Eq. (10-28) · Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation",
+      "sub": "MSC_m[ℓ]=1/((M-1)|K_s|)Σ_(j≠ m)Σ_(k∈ K_s)γ_mj²[k,ℓ].",
+      "url": "10_engineering-practice.html#eq-10-28",
+      "kw": "10-28 (10-28) eq-10-28 MSC m = 1 (M-1)| K s| j m k K s gamma mj 2 k, .",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "eq",
+      "id": "eq-10-29",
+      "title": "Eq. (10-29) · Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation",
+      "sub": "When onboard telemetry exposes joint velocities q̇_ℓ, torques τ_ℓ, fan speed ω_fan,ℓ, and head IMU angular ve…",
+      "url": "10_engineering-practice.html#eq-10-29",
+      "kw": "10-29 (10-29) eq-10-29 R vv ego k, = R vv,base k + g=1 G alpha g( vec q , vec tau , omega fan, ) , B g ego k , R nn k, =(1- eta ego ) R nn blind k, + eta ego R vv ego k, ,",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "eq",
+      "id": "eq-10-30",
+      "title": "Eq. (10-30) · Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation",
+      "sub": "λ_scm(ℓ)=λ_maxexp (-‖ω_head(ℓ)‖_2/ω_0).",
+      "url": "10_engineering-practice.html#eq-10-30",
+      "kw": "10-30 (10-30) eq-10-30 lambda scm ( )= lambda max exp ! (- | vec omega head ( ) | 2 omega 0 ).",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
       "t": "fig",
       "id": "fig-22",
       "title": "Figure 22: Far-field voice front end with closed acoustic echo loop, linear AEC/RES split, and conditional branches",
@@ -13167,6 +13464,42 @@
       "sub": "Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation · fig73_channel_failure.png",
       "url": "10_engineering-practice.html#sec-u-296769fe0c",
       "kw": "fig73_channel_failure.png fig73 figure 73 Figure 73: After Channel 0 failure: stale-weight target cancellation vs. recomputed healthy subarray",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
+      "title": "URGENT 2025 Multi-Distortion Input",
+      "sub": "10. Engineering Implementation, Evaluation, and Industrial Practice · g09_urgent25_degraded_in.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "10_engineering-practice.html#sec-u-be2f70c962",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav g09_urgent25_degraded_in.wav G09 wav audio URGENT 2025 Multi-Distortion Input",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
+      "title": "URGENT 2025 Hybrid Enhanced Output",
+      "sub": "10. Engineering Implementation, Evaluation, and Industrial Practice · g09_urgent25_enhanced_out.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "10_engineering-practice.html#sec-u-be2f70c962",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav g09_urgent25_enhanced_out.wav G09 wav audio URGENT 2025 Hybrid Enhanced Output",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
+      "title": "4-Mic Dead Ch0 Under Stale MVDR",
+      "sub": "10. Engineering Implementation, Evaluation, and Industrial Practice · g09_bad_mic_stale_mvdr.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "10_engineering-practice.html#sec-u-be2f70c962",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav g09_bad_mic_stale_mvdr.wav G09 wav audio 4-Mic Dead Ch0 Under Stale MVDR",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
+      "title": "Blind MSC Rejection → Subarray Heal",
+      "sub": "10. Engineering Implementation, Evaluation, and Industrial Practice · g09_bad_mic_msc_healed.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "10_engineering-practice.html#sec-u-be2f70c962",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav g09_bad_mic_msc_healed.wav G09 wav audio Blind MSC Rejection → Subarray Heal",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
     },
     {
@@ -13383,6 +13716,33 @@
       "sub": "Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation · channel_faulty_array.wav · 16000 Hz · 3ch · 2.00s",
       "url": "10_engineering-practice.html#sec-u-296769fe0c",
       "kw": "channel_audio/channel_faulty_array.wav channel_faulty_array.wav channel wav audio Channel-0-zeroed array input",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
+      "title": "DREGON 8-Mic Hover Raw Reference",
+      "sub": "Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation · g14_dregon_8ch_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "10_engineering-practice.html#sec-u-296769fe0c",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav g14_dregon_8ch_raw.wav G14 wav audio DREGON 8-Mic Hover Raw Reference",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
+      "title": "Static Noise-Covariance MVDR",
+      "sub": "Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation · g14_dregon_static_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "10_engineering-practice.html#sec-u-296769fe0c",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav g14_dregon_static_mvdr.wav G14 wav audio Static Noise-Covariance MVDR",
+      "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
+      "title": "Blind Time-Varying Covariance MVDR",
+      "sub": "Blind Dead-Microphone Diagnosis and Healthy Subarray Recomputation · g14_dregon_timevarying_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "10_engineering-practice.html#sec-u-296769fe0c",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav g14_dregon_timevarying_mvdr.wav G14 wav audio Blind Time-Varying Covariance MVDR",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
     },
     {
@@ -13684,6 +14044,15 @@
     },
     {
       "t": "sec",
+      "id": "11_selection-guide.html#sec-u-ac7bea3e70",
+      "title": "Bookwide Capstone Selection Decision Tree and Module Quick Reference",
+      "sub": "Chapter 11 · System Synthesis & Selection Guide",
+      "url": "11_selection-guide.html#sec-u-ac7bea3e70",
+      "kw": "h4 Bookwide Capstone Selection Decision Tree and Module Quick Reference",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "sec",
       "id": "11_selection-guide.html#sec-u-667e2f9668",
       "title": "Multi-Talker Content and Identity Scoring Protocols (Selection Case & tcpWER)",
       "sub": "Chapter 11 · System Synthesis & Selection Guide",
@@ -13712,19 +14081,28 @@
     {
       "t": "sec",
       "id": "11_selection-guide.html#sec-11-4",
-      "title": "11.4 Typical Product Form Factors and Scenario-Driven Derivation",
+      "title": "11.4 Nine Complete Industrial Terminal Blueprints and Scenario Boundaries",
       "sub": "Chapter 11 · System Synthesis & Selection Guide",
       "url": "11_selection-guide.html#sec-11-4",
-      "kw": "h3 11.4 Typical Product Form Factors and Scenario-Driven Derivation",
+      "kw": "h3 11.4 Nine Complete Industrial Terminal Blueprints and Scenario Boundaries",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
     },
     {
       "t": "sec",
-      "id": "11_selection-guide.html#sec-u-fa64bfc07c",
-      "title": "Hardware, Mechanical, Power, and Certification Boundaries Across Seven Form Factors",
+      "id": "11_selection-guide.html#sec-u-066e082d68",
+      "title": "Quantitative Comparison Matrix Across Nine Industrial Terminals",
       "sub": "Chapter 11 · System Synthesis & Selection Guide",
-      "url": "11_selection-guide.html#sec-u-fa64bfc07c",
-      "kw": "h4 Hardware, Mechanical, Power, and Certification Boundaries Across Seven Form Factors",
+      "url": "11_selection-guide.html#sec-u-066e082d68",
+      "kw": "h4 Quantitative Comparison Matrix Across Nine Industrial Terminals",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "sec",
+      "id": "11_selection-guide.html#sec-u-7d9009da14",
+      "title": "End-to-End Five-Part Engineering Blueprints for Nine Industrial Terminals",
+      "sub": "Chapter 11 · System Synthesis & Selection Guide",
+      "url": "11_selection-guide.html#sec-u-7d9009da14",
+      "kw": "h4 End-to-End Five-Part Engineering Blueprints for Nine Industrial Terminals",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
     },
     {
@@ -13743,6 +14121,15 @@
       "sub": "Chapter 11 · System Synthesis & Selection Guide",
       "url": "11_selection-guide.html#sec-u-6025037b02",
       "kw": "h4 Scenario Condition Shifts and Automotive Cabin Hard Boundaries",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "sec",
+      "id": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "title": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15)",
+      "sub": "Chapter 11 · System Synthesis & Selection Guide",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "h4 Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15)",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
     },
     {
@@ -14211,6 +14598,96 @@
       "sub": "11.5.8 Separating Acoustic Noise Gains from Hardware Hard Constraints · fig74_selection_evidence.png",
       "url": "11_selection-guide.html#sec-11-5-8",
       "kw": "fig74_selection_evidence.png fig74 figure 74 Figure 74: Judging physical gains, acoustic hard gates, and device evidence separately",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
+      "title": "URGENT 2025 Official Real Degraded Input",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g09_urgent25_degraded_in.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav g09_urgent25_degraded_in.wav G09 wav audio URGENT 2025 Official Real Degraded Input",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
+      "title": "URGENT 2025 Official Enhanced Output",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g09_urgent25_enhanced_out.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav g09_urgent25_enhanced_out.wav G09 wav audio URGENT 2025 Official Enhanced Output",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
+      "title": "Dead Ch0 Mic Under Stale 4-Mic MVDR Weights",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g09_bad_mic_stale_mvdr.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav g09_bad_mic_stale_mvdr.wav G09 wav audio Dead Ch0 Mic Under Stale 4-Mic MVDR Weights",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
+      "title": "Blind MSC Bad-Mic Rejection -> 3-Mic Self-Healing",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g09_bad_mic_msc_healed.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav g09_bad_mic_msc_healed.wav G09 wav audio Blind MSC Bad-Mic Rejection -> 3-Mic Self-Healing",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
+      "title": "DREGON 8-Mic Drone Hover Raw Reference Mic",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g14_dregon_8ch_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav g14_dregon_8ch_raw.wav G14 wav audio DREGON 8-Mic Drone Hover Raw Reference Mic",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
+      "title": "Static Noise-Covariance MVDR (Initial 0.5 s Freeze)",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g14_dregon_static_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav g14_dregon_static_mvdr.wav G14 wav audio Static Noise-Covariance MVDR (Initial 0.5 s Freeze)",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
+      "title": "Blind Time-Varying Covariance MVDR (SPP Tracking)",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g14_dregon_timevarying_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav g14_dregon_timevarying_mvdr.wav G14 wav audio Blind Time-Varying Covariance MVDR (SPP Tracking)",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "title": "Raw Mic Without AEC (Self-Barge-In Risk)",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g15_fullduplex_raw_mic.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav g15_fullduplex_raw_mic.wav G15 wav audio Raw Mic Without AEC (Self-Barge-In Risk)",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "title": "Blind 160 ms AEC + Anti-Self-Barge-In Gate + OA (0.16)",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g15_aec_plus_oa_bargein_gate.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav g15_aec_plus_oa_bargein_gate.wav G15 wav audio Blind 160 ms AEC + Anti-Self-Barge-In Gate + OA (0.16)",
+      "ch": "Chapter 11 · System Synthesis & Selection Guide"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "title": "Over-Aggressive Hard Gate (0.02 Floor / 2-Frame Hangover)",
+      "sub": "Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15) · g15_over_aggressive_gate_hurt.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "11_selection-guide.html#sec-u-2d5b3c7d21",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav g15_over_aggressive_gate_hurt.wav G15 wav audio Over-Aggressive Hard Gate (0.02 Floor / 2-Frame Hangover)",
       "ch": "Chapter 11 · System Synthesis & Selection Guide"
     },
     {
@@ -22783,222 +23260,6 @@
     },
     {
       "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav",
-      "title": "audio/g05_real_mic_doubletalk.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav",
-      "title": "audio/g05_blind_pbfdaf_no_dtd.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav",
-      "title": "audio/g05_blind_pbfdaf_vss_res.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav",
-      "title": "audio/g05_neural_aec_demo_in.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav",
-      "title": "audio/g05_neural_aec_demo_out.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav",
-      "title": "audio/g06_reverb_mic0.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav",
-      "title": "audio/g06_blind_wpe_d3.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav",
-      "title": "audio/g06_blind_wpe_d1_overdamage.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav",
-      "title": "audio/g06_gen_demo_in.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav",
-      "title": "audio/g06_gen_demo_out.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav",
-      "title": "audio/g07_real_overlap_mix.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav",
-      "title": "audio/g07_blind_auxiva_s1.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav",
-      "title": "audio/g07_blind_auxiva_s2.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav",
-      "title": "audio/g07_arraydps_demo_in.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav",
-      "title": "audio/g07_arraydps_demo_out.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav",
-      "title": "audio/g08_t3_walk_fixed0.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav",
-      "title": "audio/g08_t3_walk_frame_srp.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav",
-      "title": "audio/g08_t3_walk_kalman_3state.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav",
-      "title": "audio/g08_t4_crossing_track.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav",
-      "title": "audio/g08_t5_robot_array_motion.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
-      "title": "audio/g09_urgent25_degraded_in.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.9777s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
-      "title": "audio/g09_urgent25_enhanced_out.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.9777s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
-      "title": "audio/g09_bad_mic_stale_mvdr.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
-      "title": "audio/g09_bad_mic_msc_healed.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
       "id": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
       "title": "audio/g10_libriwasn_node0_raw.wav",
       "sub": "G10 · 16000 Hz · 1ch · 6.0s",
@@ -23140,60 +23401,6 @@
       "url": "research/05_exercises_and_audio.html",
       "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav G13 wav audio",
       "ch": "ch12"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
-      "title": "audio/g14_dregon_8ch_raw.wav",
-      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav G14 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
-      "title": "audio/g14_dregon_static_mvdr.wav",
-      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav G14 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
-      "title": "audio/g14_dregon_timevarying_mvdr.wav",
-      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav G14 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
-      "title": "audio/g15_fullduplex_raw_mic.wav",
-      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav G15 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
-      "title": "audio/g15_aec_plus_oa_bargein_gate.wav",
-      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav G15 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
-      "title": "audio/g15_over_aggressive_gate_hurt.wav",
-      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav G15 wav audio",
-      "ch": "ch06"
     },
     {
       "t": "term",

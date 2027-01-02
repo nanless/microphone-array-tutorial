@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 16 · Appendix A Solutions: Solution. Evaluating the discrete linear convolution sum y[n]=sumk h[k]x[n-k] sample by sample gives y[0]=1×1=1…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 16 · Appendix A Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -791,7 +791,7 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 \mathrm{NMSE}_{\mathcal{W}}
 &=\frac{\sum_{n\in\mathcal{W}}|y[n]-s[n]|^2}
 {\sum_{n\in\mathcal{W}}|s[n]|^2}.
-\end{aligned}\tag{16-4}$$</p>
+\end{aligned}\tag{S16-1}$$</p>
 <p>Because $s[n]$ cancels out and the interference tones are orthogonal, analytical MSE equals $w_1^2 P_{n_1}+w_2^2 P_{n_2}$. Across the five $16\ \mathrm{kHz}$ synthetic WAVs (common gain $1$, full integer sums logged in the <a href="../../../site/weighted_audio/MANIFEST.json">standalone audio manifest</a>), analytical and readback errors compare as follows:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Weighting Scheme / Term-by-Term Error Mean Square)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -850,7 +850,7 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 <p><strong>Solution.</strong></p>
 <p><strong>Step 1: Hand-calculate full GLS weights retaining off-diagonal correlation.</strong> Unbiasedness requires $\vec{h}^H\vec{a}=1$. Writing $q_c=\vec a^H\mathbf C^{-1}\vec a$, the §16.3.2 GLS closed form gives $\vec h=\mathbf C^{-1}\vec a/q_c$. Inverting the $2\times 2$ matrix via adjugate formula:</p>
 <p>$$\mathbf{C}^{-1}=\frac{4}{7}
-\begin{bmatrix}4&-3/2\\-3/2&1\end{bmatrix}.\tag{16-5}$$</p>
+\begin{bmatrix}4&-3/2\\-3/2&1\end{bmatrix}.\tag{S16-2}$$</p>
 <p>Multiplying $\vec{a}=[1,1]^\top$ gives $\mathbf{C}^{-1}\vec{a}=[10/7,-2/7]^\top$ and denominator $\vec{a}^H\mathbf{C}^{-1}\vec{a}=8/7$, dividing to $\vec{h}=[5/4,-1/4]^\top$. Channel 2 receives a <strong>negative weight</strong> $-1/4$, while $5/4-1/4=1$ keeps the target response distortionless.</p>
 <p>Why does a negative weight reduce noise? Taking the linear minimum mean-square projection of $n_2$ onto $n_1$ gives the projection coefficient $\frac{\mathbb{E}[n_2 n_1^*]}{\mathbb{E}[|n_1|^2]}=\frac{C_{21}}{C_{11}}=\frac{3/2}{1}=\frac{3}{2}$, which decomposes $n_2=(3/2)n_1+\xi$ orthogonally so that residual $\xi=n_2-(3/2)n_1$ satisfies $\mathbb{E}[\xi n_1^*]=C_{21}-\frac{3}{2}C_{11}=0$ with residual variance $4-9/4=7/4$. Substituting into output noise $(5/4)n_1-(1/4)n_2=(7/8)n_1-(1/4)\xi$ partially cancels common-mode noise $n_1$, leaving orthogonal variance $(7/8)^2(1)+(1/4)^2(7/4)=7/8$. Linear spatial weights can legitimately be negative or exceed $1$; avoid applying $[0,1]$ mask intuition here.</p>
 <p><strong>Step 2: Evaluate ensemble variances under the same true covariance $\mathbf{C}$.</strong> Every unbiased combiner $\vec{h}$ incurs error $\vec{h}^H\vec{n}$ whose true variance must be evaluated against full $\vec{h}^H\mathbf{C}\vec{h}$:</p>
@@ -891,7 +891,7 @@ V(t)&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)+3\bigl(\operatorname{Re}t-|
 &=2|t|^2-5\operatorname{Re}t+4\\
 &=2\!\left(|t|^2-\frac{5}{2}\operatorname{Re}t+\frac{25}{16}\right)+\left(4-\frac{25}{8}\right)\\
 &=2\!\left|t-\frac{5}{4}\right|^2+\frac{7}{8}.
-\end{aligned}\tag{16-6}$$</p>
+\end{aligned}\tag{S16-3}$$</p>
 <p>Since $2|t-5/4|^2\geq 0$ vanishes uniquely at $t=5/4$, $[5/4,-1/4]^\top$ uniquely achieves minimum variance $7/8$ over all complex linear unbiased estimators.</p>
 <p><strong>Step 4: Recompute via Cholesky whitening.</strong> Writing lower-triangular $\mathbf{L}=\begin{bmatrix}l_{11}&0\\l_{21}&l_{22}\end{bmatrix}$ ($l_{11},l_{22}>0$) and equating $\mathbf{L}\mathbf{L}^H=\mathbf{C}$ entry by entry yields $l_{11}=\sqrt{1}=1$, $l_{21}=(3/2)/1=3/2$, and $l_{22}=\sqrt{4-9/4}=\sqrt{7}/2$. Inverting this $2\times 2$ lower-triangular factor ($\det\mathbf{L}=\sqrt{7}/2$) gives $\mathbf{W}=\mathbf{L}^{-1}$:</p>
 <p>$$\begin{aligned}
@@ -902,7 +902,7 @@ V(t)&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)+3\bigl(\operatorname{Re}t-|
 =\frac{1}{\sqrt{7}}\begin{bmatrix}
 \sqrt{7}&0\\-3&2
 \end{bmatrix}.
-\end{aligned}\tag{16-7}$$</p>
+\end{aligned}\tag{S16-4}$$</p>
 <p>Although lower-triangular $\mathbf{W}$ is not Hermitian, $\mathbf{W}\mathbf{C}\mathbf{W}^H=\mathbf{I}$ holds identically. Left-multiplying both design vector and observation by $\mathbf{W}$ yields $\vec{b}'=\vec{a}'x_*+\vec{n}'$ with $\mathbb{E}[\vec{n}'\vec{n}'^H]=\mathbf{I}$ (matching <a href="https://netlib.org/lapack/lug/node28.html">LAPACK Users' Guide</a>) and whitened design vector $\vec{a}'=\mathbf{W}\vec{a}=\frac{1}{\sqrt{7}}[\sqrt{7},\,-3+2]^\top=[1,\,-1/\sqrt{7}]^\top$.</p>
 <p>Solving OLS in whitened space uses $\vec{a}'^H\vec{a}'=1+1/7=8/7$ to form $\vec h'=\vec a'/(8/7)=[7/8,\,-\sqrt{7}/8]^\top$. Mapping back via $\mathbf{W}^H$ recovers the raw-coordinate weights:</p>
 <p>$$\mathbf{W}^H\vec{h}'
@@ -916,7 +916,7 @@ V(t)&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)+3\bigl(\operatorname{Re}t-|
 H_{\mathrm{wrong}}&=\vec{h}_{\mathrm{wrong}}^H\vec{a},\\
 &=\frac{1-1/\sqrt{7}}{2},\\
 &\approx0.3110177635.
-\end{aligned}\tag{16-8}$$</p>
+\end{aligned}\tag{S16-5}$$</p>
 <p>Execution raises no runtime warnings and noise is whitened, yet nearly $70\%$ of target amplitude is silently attenuated. On $\vec{b}=[0,2]^\top$, OLS, diagonal-only, and full GLS output $1$, $2/5$, and $-1/2$ respectively ($-1/2$ is a noisy parameter estimate, not a negative variance), whereas the mismatched pipeline outputs $2/\sqrt{7}\approx 0.7559$.</p>
 <p>See <code>correlated_gls_demo()</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py">Appendix A experiments module</a> for full verification. On physical arrays with covariance or gain errors, large opposing weights amplify mismatch, which motivates the diagonal-loading WNG constraints of Chapter 5.</p><div class="pn"><span><a href="ch15.html" title="Chapter 15 · Target Extraction &amp; Diarization Solutions">← Previous</a></span><span><a href="ch17.html" title="Chapter 17 · Appendix B Solutions">Next →</a></span></div>
 <footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>

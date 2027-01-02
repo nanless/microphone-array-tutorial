@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 7 · Dereverberation (WPE): Take a call in a tiled bathroom or an empty conference room. Every word trails a hollow, muffled tail as sound bounces off…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 7 · Dereverberation (WPE) · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -481,13 +481,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <blockquote>
 <p><strong>Chapter Navigation</strong></p>
 <ul>
-<li><strong>Skip-to-Delta</strong>: <strong>Beginners</strong> should spend one minute listening to Group G06 below, then read <code>§7.1→§7.5</code> straight through and work the 2-frame tug-of-war by hand (skip <code>[★★ Advanced]</code> RLS-WPE, MINT/CR, and WPD on a first pass). <strong>Engineers comfortable with STFTs and adaptive filters</strong> can jump straight to <a href="#sec-7-2">§7.2</a> (inverse-variance weighting and IRLS), <a href="#sec-7-4">§7.4</a> (causal online RLS-WPE and silence anti-windup), <a href="#sec-7-5">§7.5</a> (<code>nara_wpe</code> axis layout and lag probes), and <a href="#sec-7-6">§7.6</a> (cascade ordering and DNN-WPE).</li>
-<li><strong>Three time budgets</strong>: Skim <strong>40 min</strong> (listen to G06 + core $\Delta$, $1/\sigma^2$, and Figure 208 trade-offs) | Deep read <strong>2 h</strong> (complete offline/online derivations and worked examples) | Hands-on <strong>4 h</strong> (run <code>wpe-lab</code>, <code>toy08</code>, <code>nara_wpe</code>, and all 21 exercises).</li>
-<li><strong>Cross-chapter handoff</strong>: Picking up the echo-cleared far-field capture from <a href="06_aec.html">Chapter 6</a>, this chapter strips late room reverberation blindly using delayed linear prediction without any dry reference. Once single-talker tails are cleaned, <a href="08_speech-separation.html">Chapter 8</a> tackles overlapping multi-talker speech separation in the cocktail-party problem.</li>
+<li><strong>Skip-to-Delta</strong>: <strong>Beginners</strong> should spend one minute listening to the dual-metric Group G06 clinic below, then read <code>§7.1→§7.5</code> straight through and work the 2-frame tug-of-war by hand. <strong>Engineers comfortable with STFTs and adaptive filters</strong> can jump straight to <a href="#sec-7-2">§7.2</a> (inverse-variance weighting and IRLS), <a href="#sec-7-4">§7.4</a> (causal online RLS-WPE and silence anti-windup), <a href="#sec-7-5">§7.5</a> (<code>nara_wpe</code> pitfalls), and <a href="#sec-7-6">§7.6</a> (cascade ordering, neural/diffusion/flow-matching dereverberation, and WPD).</li>
+<li><strong>Three time budgets</strong>: Skim <strong>45 min</strong> (listen to G06 + core $\Delta$, $1/\sigma^2$, and Figure 208 trade-offs) | Deep read <strong>2.5 h</strong> (complete offline/online/WPD derivations and modern diffusion/flow tensor flows) | Hands-on <strong>4.5 h</strong> (run <code>wpe-lab</code>, <code>toy08</code>, <code>toy18</code>, <code>nara_wpe</code>, and all 21 exercises).</li>
+<li><strong>Cross-chapter handoff</strong>: Picking up the echo-cleared far-field capture from <a href="06_aec.html">Chapter 6</a>, this chapter moves from blind linear prediction (WPE and WPD) to neural variance priors, complex diffusion, Schrödinger bridges, and causal flow matching without any dry reference. Once single-talker tails are cleaned, <a href="08_speech-separation.html">Chapter 8</a> tackles overlapping multi-talker speech separation in the cocktail-party problem.</li>
 </ul>
 </blockquote>
-<p>Take a call in a tiled bathroom or an empty conference room. Every word trails a hollow, muffled tail as sound bounces off the walls—<strong>late reverberation</strong>. Unlike acoustic echo cancellation (AEC) in <a href="06_aec.html">Chapter 6</a>, far-field dereverberation has no dry loudspeaker reference. It must infer the room tail from past microphone frames alone while protecting direct speech.</p>
-<p>By the end of this chapter, you will hear the real difference between reverberant smearing and over-dereverberated hollowness. You will master WPE's two core ideas—<strong>prediction delay $\Delta$</strong> and <strong>inverse-variance weighting $1/\sigma^2_{k,\ell}$</strong>—and verify by hand why ordinary least squares misfires by $10\times$ on a two-frame tug-of-war. You will also build mono/multichannel offline WPE, causal online recursion, <code>nara_wpe</code> pipelines, and neural dereverberation trade-offs.</p>
+<p>Take a call in a tiled bathroom or an empty conference room. Every word trails a hollow, muffled tail as sound bounces off the walls—<strong>late reverberation</strong>. Unlike acoustic echo cancellation (AEC) in <a href="06_aec.html">Chapter 6</a>, far-field dereverberation has no dry loudspeaker reference. It must infer the room tail from past microphone frames or learned speech priors while protecting direct speech.</p>
+<p>By the end of this chapter, you will hear the real difference between reverberant smearing, over-short prediction delay damage, and generative regeneration. You will master WPE's two core gates—<strong>prediction delay $\Delta$</strong> and <strong>inverse-variance weighting $1/\sigma^2_{k,\ell}$</strong>—and build mono/multichannel offline WPE, causal online RLS-WPE, unified WPD, and <code>nara_wpe</code> pipelines. You will also learn tensor flows, training losses, streaming caches, and anti-hallucination boundaries for DNN-WPE, FullSubNet+, TF-GridNet, SpatialNet, SGMSE+, StoRM, SB-VE/A2SB, MambAttention, MeanFlowSE, and causal Stream.FM.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Reading Track / Sections)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -499,39 +499,90 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tbody>
 <tr>
 <td><strong>Track 1 · Core Backbone (Read Straight Through)</strong></td>
-<td><code>§7.1</code> → <code>§7.2</code> → <code>§7.3</code> → <code>§7.4</code> (block-online &amp; 3-frame hand check) → <code>§7.5</code> → <code>§7.6</code> (cascade order, neural dereverberation paradigms &amp; mismatch bounds) → <code>§7.7</code> → <code>§7.8</code> → <code>§7.9</code></td>
-<td>Build intuition for prediction delay and inverse-variance weights, run mono/MIMO WPE and <code>nara_wpe</code>, and master neural dereverberation trade-offs and parameter conversion</td>
+<td><code>§7.1</code> → <code>§7.2</code> → <code>§7.3</code> → <code>§7.4</code> (block-online &amp; 3-frame hand check) → <code>§7.5</code> → <code>§7.6</code> (cascade order, discriminative &amp; generative neural dereverberation, eight benchmarks) → <code>§7.7</code> → <code>§7.8</code> → <code>§7.9</code></td>
+<td>Build intuition for prediction delay and inverse-variance weights, run mono/MIMO WPE and <code>nara_wpe</code>, and master diffusion/flow trade-offs, anti-hallucination rules, and parameter conversion</td>
 </tr>
 <tr>
 <td><strong>Track 2 · <code>[★★ Advanced]</code> (Skip on First Pass)</strong></td>
-<td><code>§7.4</code> (complex RLS-WPE &amp; silence protection), <code>§7.6</code> (MINT/CR routes, distributed emission alignment, joint convolutional beamformer WPD)</td>
+<td><code>§7.4</code> (complex RLS-WPE &amp; silence protection), <code>§7.6</code> (MINT/P-MINT &amp; subband Kalman, distributed emission alignment, joint convolutional beamformer WPD)</td>
 <td>Study silence pop prevention, exact-inverse noise blowup, wide-aperture delay alignment, and WPD Schur-complement equivalence</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Listen first, then break it yourself</strong>: Start with the five real conference-room clinic clips in §7.1 (Group G06). Next, open the zero-install <a href="../assets/readme/lab/wpe-lab.html?lang=en">Blind Dereverberation (WPE) Interactive Lab</a> to drag $\Delta$ and $K$, then run <a href="../micro_toys/toy08_wpe_irls_guard.py">Micro-Toy toy08 (WPE IRLS and Prediction Delay)</a> to trigger classic faults. Derivations need only complex inner products and Wirtinger calculus from <a href="00_math-foundations.html">Chapter 0</a>. Pure-NumPy code lives in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07">Chapter 7 code directory</a>, open-source walkthroughs live in the <a href="research/02_aec_wpe_separation.html#wpe">WPE Source Research Manual</a>, and extended matrix proofs live in the <a href="deep-dives/separation-tracking-advanced.html#1-advanced-dereverberation-mint-cross-relation-and-online-rls-wpe">Advanced Dereverberation and Separation Handbook</a>.</p>
+<p><strong>Listen first, then break it yourself</strong>: Start with the five dual-metric real-room clinic clips in §7.1 (Group G06). Next, open the zero-install <a href="../assets/readme/lab/wpe-lab.html?lang=en">Blind Dereverberation (WPE) Interactive Lab</a> to drag $\Delta$ and $K$, then run <a href="../micro_toys/toy08_wpe_irls_guard.py">Micro-Toy toy08 (WPE IRLS and Prediction Delay)</a> and <a href="../micro_toys/toy18_flow_matching_ode.py">Micro-Toy toy18 (Conditional Flow Matching and Euler ODE)</a> to trigger classic faults. Derivations need only complex inner products and Wirtinger calculus from <a href="00_math-foundations.html">Chapter 0</a>. Pure-NumPy code lives in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07">Chapter 7 code directory</a>, open-source walkthroughs live in the <a href="research/02_aec_wpe_separation.html#wpe">WPE Source Research Manual</a>, and extended matrix proofs live in the <a href="deep-dives/separation-tracking-advanced.html#1-advanced-dereverberation-mint-cross-relation-and-online-rls-wpe">Advanced Dereverberation and Separation Handbook</a>.</p>
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-7-1">7.1 Problem Formulation, Model, and Intuition Examples</h2>
 <span id="sec-u-bc4cc81dd3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-80fa5ec62e">Hear Reverberation and the Cost of a Small Prediction Delay</h3>
 <p>In a bare meeting room, dense reflections arriving more than $50\ \mathrm{ms}$ after direct sound spill into the next syllable and blur consonants. Inside an anechoic chamber, speech sounds unnaturally flat because beneficial <strong>early reflections</strong> within $30$–$50\ \mathrm{ms}$ are missing. Typical room reverberation times $T_{60}$ span hundreds of milliseconds—far longer than one STFT frame. Single-frame beamforming in <a href="05_beamforming.html">Chapter 5</a> cannot cancel delayed echoes arriving from the talker's own direction, so front-ends strip temporal tails before spatial steering.</p>
-<p>Before reading any equations, listen to the <strong>Real Conference-Room Reverberation Clinic (Group G06)</strong>. These five clips convolve real female speech with a real REVERB 2014 (OpenSLR SLR28) large-room 8-mic RIR ($T_{60}=0.746\ \mathrm{s}$, $16\ \mathrm{kHz}$, $3.6\ \mathrm{s}$, shared clipping-free gain). Higher Scale-Invariant Signal-to-Distortion Ratio (SI-SDR, defined in <a href="08_speech-separation.html#sec-8-5">Chapter 8 §8.5</a>) indicates less tail and distortion:</p>
-<ul id="audio-real-audio-clinic" data-audio-group="real_audio_clinic">
-<li><a href="../assets/real_audio_clinic/audio/g06_dry_ref.wav">Dry Speech Reference: Anechoic Original (Crisp Articulation)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Dry Speech Reference: Anechoic Original (Crisp Articulation)" src="../assets/real_audio_clinic/audio/g06_dry_ref.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">Real Large-Room 1-Mic Reverb: $T_{60}=0.746\ \mathrm{s}$, measured SI-SDR <code>−17.14 dB</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Real Large-Room 1-Mic Reverb: $T_{60}=0.746\ \mathrm{s}$, measured SI-SDR −17.14 dB" src="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../assets/real_audio_clinic/audio/g06_wpe_1mic.wav">Single-Mic Offline WPE: $\Delta=3$ frames / $24\ \mathrm{ms}$, measured SI-SDR <code>−16.00 dB</code>, <code>+1.14 dB</code> gain</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Single-Mic Offline WPE: $\Delta=3$ frames / $24\ \mathrm{ms}$, measured SI-SDR −16.00 dB, +1.14 dB gain" src="../assets/real_audio_clinic/audio/g06_wpe_1mic.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav">4-Mic MIMO-WPE: $\Delta=3$ frames / $24\ \mathrm{ms}$, measured SI-SDR <code>−12.67 dB</code>, <code>+4.47 dB</code> gain</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="4-Mic MIMO-WPE: $\Delta=3$ frames / $24\ \mathrm{ms}$, measured SI-SDR −12.67 dB, +4.47 dB gain" src="../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav">Too-Small Delay Counterexample: $\Delta=1$ frame / $8\ \mathrm{ms}$, measured SI-SDR <code>−18.62 dB</code>, hollow vowels</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Too-Small Delay Counterexample: $\Delta=1$ frame / $8\ \mathrm{ms}$, measured SI-SDR −18.62 dB, hollow vowels" src="../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav">Use the WAV link above to download.</audio></li>
-</ul>
+<p>Before reading any equations, lower your headphone volume and audition the <strong>Real Audio Clinic v3 · Group G06 Dual-Metric Dereverberation Desk</strong> ($16\ \mathrm{kHz}$, $4.50\ \mathrm{s}$, shared export gain <code>1.7825</code>, zero oracle priors; licenses and provenance live in <a href="../assets/real_audio_clinic_v3/NOTICE.txt">Real Audio Clinic v3 Notice</a>). Clips 1–3 convolve real LibriSpeech female speech with an OpenSLR SLR28 REVERB 2014 measured 8-mic large-room RIR (first 4 channels, direct peak precisely aligned at sample <code>2187</code>) and report <strong>early-50 ms $\mathrm{SI\text{-}SDR}_{\mathrm{early50}}$</strong>, <strong>dry $\mathrm{SI\text{-}SDR}_{\mathrm{dry}}$</strong>, and non-intrusive <strong>SRMR clarity</strong>. Clips 4–5 come directly from the official SP-UHH StoRM demo page:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Audition Clip (Click to Play) / /)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
+<thead>
+<tr>
+<th scope="col">Audition Clip (Click to Play)</th>
+<th scope="col" style="text-align: right;">$\mathrm{SI\text{-}SDR}_{\mathrm{early50}}$ / $\mathrm{SI\text{-}SDR}_{\mathrm{dry}}$</th>
+<th scope="col" style="text-align: right;">SRMR Clarity</th>
+<th scope="col" style="text-align: right;">RMS / Peak (dBFS)</th>
+<th scope="col">Listening &amp; Physical Diagnosis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav">Measured RIR Reverberant Mic 0 <code>g06_reverb_mic0.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Measured RIR Reverberant Mic 0 g06_reverb_mic0.wav" src="../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><strong><code>+4.43</code> / <code>-12.33 dB</code></strong></td>
+<td style="text-align: right;"><code>18.54 dB</code></td>
+<td style="text-align: right;"><code>-16.38 / -1.00</code></td>
+<td>Peak-aligned capture: positive early-50 ms score, negative dry score, heavy tail blur</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav">Blind <code>nara_wpe</code> ($\Delta=3,K=10$) <code>g06_blind_wpe_d3.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Blind nara_wpe ($\Delta=3,K=10$) g06_blind_wpe_d3.wav" src="../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><code>-1.86</code> / <strong><code>-4.67 dB</code></strong></td>
+<td style="text-align: right;"><strong><code>18.87 dB</code></strong></td>
+<td style="text-align: right;"><code>-23.53 / -3.99</code></td>
+<td>Strips late tails beyond 50 ms, raises dry SI-SDR by <code>+7.66 dB</code> and SRMR cleanly</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav">Over-Short Delay $\Delta=1$ Blind WPE <code>g06_blind_wpe_d1_overdamage.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="Over-Short Delay $\Delta=1$ Blind WPE g06_blind_wpe_d1_overdamage.wav" src="../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><strong><code>-4.12</code></strong> / <code>-4.52 dB</code></td>
+<td style="text-align: right;"><strong><code>17.48 dB</code></strong></td>
+<td style="text-align: right;"><code>-32.51 / -12.46</code></td>
+<td>Predictor eats direct vowel harmonics; early-50 ms and SRMR both drop, timbre turns hollow</td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav">StoRM Official Demo Input <code>g06_gen_demo_in.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="StoRM Official Demo Input g06_gen_demo_in.wav" src="../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;">No dry ref</td>
+<td style="text-align: right;"><code>18.48 dB</code></td>
+<td style="text-align: right;"><code>-19.48 / -1.00</code></td>
+<td>Official SP-UHH heavy-reverb input with dense diffuse tails between syllables</td>
+</tr>
+<tr>
+<td>5. <a href="../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav">StoRM Official Generative Output <code>g06_gen_demo_out.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="StoRM Official Generative Output g06_gen_demo_out.wav" src="../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;">No dry ref</td>
+<td style="text-align: right;"><strong><code>19.27 dB</code></strong></td>
+<td style="text-align: right;"><code>-20.52 / -1.00</code></td>
+<td>Predictive anchor plus diffusion regeneration yields crisp dryness for linear-vs-generative contrast</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="G06 Measured Room RIR Reverberant Mic 0 waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g06_reverb_mic0.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G06 Blind nara_wpe Delta=3 waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g06_blind_wpe_d3.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G06 Over-Short Guard Delay Delta=1 Blind WPE waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g06_blind_wpe_d1_overdamage.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G06 StoRM Official Demo Reverberant Input waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g06_gen_demo_in.webp" onerror="this.alt+=' (figure missing)'" /></p>
+<p><img alt="G06 StoRM Official Generative Output waveform and spectrogram" src="../assets/real_audio_clinic_v3/plots/g06_gen_demo_out.webp" onerror="this.alt+=' (figure missing)'" /></p>
 <blockquote>
-<p><strong>Why are both reverberant and dereverberated SI-SDR values negative?</strong> A real room RIR adds dense early reflections and phase coloration. Under single-scalar alignment against dry speech, out-of-phase early reflections count as error. Focus on matched relative gains (<code>+1.14 dB</code> mono, <code>+4.47 dB</code> 4-mic) and cleaner pauses. Shrinking $\Delta$ to $1$ frame drops SI-SDR to <code>-18.62 dB</code> and immediately hollows out the vowels.</p>
+<p><strong>Why report both <code>early50</code> and <code>dry</code> SI-SDR alongside SRMR?</strong> Compare clips 1 and 2 carefully. Dense 0–50 ms early reflections color phase against anechoic speech, so single-scalar alignment gives <code>-12.33 dB</code> dry SI-SDR on <code>g06_reverb_mic0.wav</code> versus <code>+4.43 dB</code> against the 50 ms early target. Enabling blind <code>nara_wpe</code> at $\Delta=3$ trims late tails, lifting dry SI-SDR by <code>+7.66 dB</code> and raising SRMR to <code>18.87 dB</code>, while modest attenuation of $24$–$50\ \mathrm{ms}$ reflections shifts the early-50 ms score to <code>-1.86 dB</code>. Shrinking $\Delta$ to <code>1</code> frame in clip 3 leaves dry SI-SDR deceptively close, yet early-50 ms collapses to <code>-4.12 dB</code>, SRMR falls to <code>17.48 dB</code>, and RMS drops over <code>16 dB</code>—audible vowel damage.</p>
+<p><strong>Compatible baseline archive (REVERB 2014 large-room 8-mic RIR, $T_{60}=0.746\ \mathrm{s}$, 1-mic vs. 4-mic MIMO)</strong>: <a href="../assets/real_audio_clinic/audio/g06_dry_ref.wav">Dry Reference</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Dry Reference" src="../assets/real_audio_clinic/audio/g06_dry_ref.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">1-Mic Reverb (<code>-17.14 dB</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="1-Mic Reverb (-17.14 dB)" src="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic/audio/g06_wpe_1mic.wav">1-Mic Offline WPE (<code>-16.00 dB</code>, <code>+1.14 dB</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="1-Mic Offline WPE (-16.00 dB, +1.14 dB)" src="../assets/real_audio_clinic/audio/g06_wpe_1mic.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav">4-Mic MIMO-WPE (<code>-12.67 dB</code>, <code>+4.47 dB</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="4-Mic MIMO-WPE (-12.67 dB, +4.47 dB)" src="../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav">Use the WAV link above to download.</audio> | <a href="../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav">$\Delta=1$ Counterexample (<code>-18.62 dB</code>)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="$\Delta=1$ Counterexample (-18.62 dB)" src="../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav">Use the WAV link above to download.</audio>.</p>
 </blockquote>
-<p>After listening, open the <a href="../assets/readme/lab/wpe-lab.html?lang=en">Blind Dereverberation (WPE) Interactive Lab</a>. Toggle between <em>Recommended</em>, <em>Δ=0 Eats Direct Vowels</em>, and <em>Oversized Δ Misses Early Tail</em> to feel the parameter boundaries interactively.</p>
+<p>After listening, open the <a href="../assets/readme/lab/wpe-lab.html?lang=en">Blind Dereverberation (WPE) Interactive Lab</a> to toggle presets, then run <a href="../micro_toys/toy08_wpe_irls_guard.py">Micro-Toy toy08</a> in <code>--mode real</code> and <a href="../micro_toys/toy18_flow_matching_ode.py">Micro-Toy toy18</a> to test both linear prediction and flow-matching failure modes.</p>
 <p><a id="fig-149"></a><a class="figure-original" tabindex="0" href="../figures_en/fig149_rir_wpe_delay_taps.png"><img alt="Figure 149: Three-zone RIR split mapped to WPE prediction delay and tap layout" src="../figures_en/fig149_rir_wpe_delay_taps.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 149 anchors that listening contrast on the time axis. Panel (a) separates direct sound (dark green), the early-reflection prediction-delay window $\Delta$ (amber), and dense late reverberation targeted by WPE (blue, $T_{60}=0.65\ \mathrm{s}$). Panel (b) follows a <strong>past-on-left, present-on-right</strong> causal STFT timeline: current frame $\ell$ sits at the far right, $\Delta-1=3$ frames in the middle form the guard gap, and $K=20$ predictor taps start leftward at first tap $\ell-4$. The red box warns that shrinking $\Delta$ to $1$ frame pushes taps into the vowel autocorrelation zone and cancels direct speech.</p>
+<h5>Polack Exponential RIR Model and Habets Late Spectral Subtraction Baseline</h5>
+<p>Before complex linear prediction, consider the lowest-compute classical baseline: <strong>statistical exponential spectral subtraction</strong>. Polack (1988) models the late RIR as exponentially damped white noise, $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$, with amplitude damping rate $\gamma_{\mathrm d}=3\ln(10)/T_{60}$.</p>
+<p>Under this model, Lebart and Habets (<a href="https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf">Habets et al., <em>IEEE SPL</em>, 2009</a>) estimate only $T_{60}$, track per-bin diffuse late power $\hat\sigma_r^2[k,\ell]$ with a one-pole recursion, and apply a real Wiener or spectral-subtraction gain (exact power-versus-amplitude decay conversion appears in <a href="#sec-7-6">§7.6 Eqs. (7-26)–(7-28)</a>).</p>
+<p>This costs only $O(F)$ scalar operations per frame and remains useful on ultra-low-power hearing aids or MCUs. However, real spectral gains attenuate magnitudes without repairing reverberant phase, leaving hollow coloration and musical noise when $T_{60}>0.6\ \mathrm{s}$. Coherently subtracting complex tails while keeping early reflections motivates <strong>Weighted Prediction Error (WPE)</strong>.</p>
 <span id="sec-u-f10236f6db" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-15d8d4e8c1">Minimal Terminology and Unified Notation</h3>
 <p>Following the bookwide <code>N1–N10</code> symbol charter, STFT complex spectra use <strong><code>[k,\ell]</code></strong> (discrete bin $k\in\{0,\dots,F-1\}$ first, frame index $\ell$ second). Prediction frame lags use <strong>$\tau$</strong>. Early-speech time-varying spectral variance follows Rule N4 as <strong>$\sigma^2_{k,\ell}$</strong> (shortened to $\sigma_\ell^2$ at a fixed bin), freeing $\lambda$ for wavelength. Note that <code>nara_wpe</code>, the advanced deep-dive handbook, and parts of the early WPE literature and figures (Figures 23, 99, and 100) write this same time-varying spectral variance as $\lambda_{k,\ell}$ (shortened to $\lambda_\ell$ or $\lambda$); the two notations are completely equivalent.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Symbol or Term / Meaning in This Chapter)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Symbol or Term / Meaning in This Chapter)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Symbol or Term</th>
@@ -571,7 +622,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </table></div>
 <p>Coming from Chapter 6 (AEC), keep three shifts in mind: $X[k,\ell]$ is a blind reverberant mic spectrum, time-varying variance is $\sigma^2_{k,\ell}$, and the RLS inverse matrix is $\mathbf\Psi_\ell$. <code>nara_wpe</code>, the advanced handbook, and Figures 23, 99, and 100 keep literature frame index $t$ and variance $\lambda_{k,\ell}$ ($\lambda_\ell$ or $\lambda$), mapping one-to-one onto $\ell$ and $\sigma^2_{k,\ell}$.</p>
 <span id="sec-u-cbd81e2364" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6b00570989" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d485f47639" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fb917b568b">Four Dereverberation Routes and Selection Map</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Route / Representative Methods)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Route / Representative Methods)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Route</th>
@@ -583,7 +634,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tbody>
 <tr>
 <td>Delayed linear prediction</td>
-<td>Offline / online WPE</td>
+<td>Offline / online WPE, WPD</td>
 <td>Coherent cross-frame STFT tail subtraction; top far-field ASR front-end</td>
 <td>Short wake words, heavy additive noise, or oversized $K$</td>
 </tr>
@@ -594,16 +645,16 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td>Heavy reverb blurs direct cues; small channel counts</td>
 </tr>
 <tr>
-<td>Neural dereverberation</td>
-<td>DNN-WPE, TF-GridNet, diffusion/flow</td>
-<td>Learned variance priors or direct spectral/waveform mapping (see §7.6)</td>
-<td>Per-channel nonlinearities break phase; generative models risk hallucination</td>
+<td>Neural &amp; generative dereverb</td>
+<td>DNN-WPE, TF-GridNet, StoRM, Stream.FM</td>
+<td>Learned variance priors, complex regression, or diffusion/flow regeneration (see §7.6)</td>
+<td>Per-channel nonlinearities break phase; pure generative models risk low-DRR hallucination</td>
 </tr>
 <tr>
-<td>Exact inverse &amp; cepstrum</td>
-<td>MINT, CR, cepstral liftering</td>
-<td>Multichannel coprime polynomial inverse or log-spectrum separation (see §7.6)</td>
-<td>Head motion mismatch; near-common-zero noise blowup</td>
+<td>Exact inverse &amp; spectral</td>
+<td>MINT/P-MINT, subband Kalman, Habets</td>
+<td>Coprime inversion, state-space joint denoising, or $O(F)$ power subtraction (see §7.6)</td>
+<td>Head motion mismatch, near-common zeros, or musical noise</td>
 </tr>
 </tbody>
 </table></div>
@@ -656,7 +707,7 @@ E[\ell]&=X[\ell]-\hat r[\ell]=0.33+0.465\mathrm{j}.
     =\frac{u_1 X_1 + u_2 X_2}{u_1^2 + u_2^2}
     =\frac{1\times 0.5 + 1\times 10.0}{1^2 + 1^2}
     =\frac{10.5}{2}=\mathbf{5.25}.$$</p>
-<p>The true tap is $0.5$, yet OLS explodes by <strong>$10.5\times$</strong> to $5.25$! Subtracting it slashes frame 2's $9.5$ vowel in half to $10.0 - 5.25 = 4.75$ and injects a massive $-4.75$ phantom echo into frame 1's pause!</p>
+<p>The true tap is $0.5$, yet OLS explodes by <strong>$10.5\times$</strong> to $5.25$. Subtracting it slashes frame 2's $9.5$ vowel in half to $10.0 - 5.25 = 4.75$ and injects a massive $-4.75$ phantom echo into frame 1's pause.</p>
 </li>
 <li>
 <p><strong>Inverse-variance WPE (weights $w_\ell=1/\sigma_\ell^2$)</strong>: The pause tail gets weight $w_1=1/0.01=100$, while the loud vowel shrinks to $w_2=1/100=0.01$—a <strong>$10\,000\times$ weight flip</strong>:</p>
@@ -732,6 +783,30 @@ J(\vec g)&=\sum_{\ell\in\mathcal V}
 &=\max\{a_\ell,\ \sigma_{\min}^2\}.
 \end{aligned}\tag{7-10}$$</p>
 <p>From a broader sparse-prior view (<a href="https://doi.org/10.1109/TASLP.2015.2438549">Jukić et al., <em>IEEE/ACM TASLP</em>, 2015</a>), minimizing $\sum_\ell |E[\ell]|^p$ uses IRLS weights $(|E[\ell]|^2+\sigma_{\min}^2)^{p/2-1}$. Setting $p=2$ recovers unweighted OLS, while letting $p\to 0$ converges smoothly to $\ln|E|^2$ with weight exponent $-1$—exact WPE weighting $1/\sigma_\ell^2$. Without loading or temporal smoothing, alternating updates never increase Eq. (7-6); adding either modifies the effective objective (see <a href="#e07-09">E07-09</a>).</p>
+<h5>Offline WPE IRLS Flow Diagram and Cross-Frame Variance Smoothing</h5>
+<p>Single-frame power $|E[\ell]|^2$ carries only $2$ real degrees of freedom per channel, so raw inversion suffers from heavy variance jitter. Practical offline implementations (matching <code>psd_context</code> in <code>nara_wpe</code>) apply a <strong>centered $(2B_c+1)$-frame moving average</strong> before clamping with relative floor $\sigma_{\min}^2$:</p>
+<p>$$\bar\sigma^2[k,\ell]=\max\!\left\{\frac{1}{2B_c+1}\sum_{b=-B_c}^{B_c}\frac{1}{M}\sum_{m=1}^{M}\bigl|E_m[k,\ell+b]\bigr|^2,\;\sigma_{\min}^2\right\}.$$</p>
+<p>The full offline IRLS loop (identical for single-channel and multichannel WPE) follows this data flow:</p>
+<pre><code class="language-text">+-----------------------+     +---------------------------------+
+| Reverb STFT X (F,M,T) |----&gt;| Build lag tensor Q (F,MK,T_v)   |
+| complex128 precision  |     | Skip Delta-1 guard frames       |
++-----------+-----------+     +----------------+----------------+
+            | Init E = X                       |
+            v                                  v
++-----------+-----------+     +----------------+----------------+
+| Variance step (E):    |     | Filter step (M): per-bin solve  |
+| Mean power + centered |----&gt;| R = (Q/sigma^2) Q^H (MK x MK)   |
+| smooth + floor -&gt; s^2 |     | P = (Q/sigma^2) X^H (MK x M)    |
++-----------+-----------+     | (R+eps*I)G = P -&gt; E = X - G^H Q |
+            ^                 +----------------+----------------+
+            |      Iterate 3-5 passes          |
+            +----------------------------------+
+                                               v
+                              +----------------+----------------+
+                              | iSTFT -&gt; phase-intact waveform  |
+                              +---------------------------------+
+</code></pre>
+<p>Two numerical guardrails matter in production. First, keep <strong>degrees of freedom bounded</strong>: choose $(\Delta+K)H\approx 0.3$–$0.5\,T_{60}$ and $MK \ll T_v$ so short utterances do not overfit. Second, assemble and solve $\mathbf R$ in <strong><code>complex128</code></strong> because collinear histories push condition numbers to $10^7$–$10^{10}$, where single-precision <code>complex64</code> loses accuracy.</p>
 <span id="sec-u-dc7edb2a9a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7e888c82ab">10-Line Runnable IRLS Snippet and Micro-Toy Fault Injection</h3>
 <p>Run the two-frame tug-of-war from Worked Example 7-2 in 10 lines of pure NumPy to watch IRLS crush the OLS bias:</p>
 <pre><code class="language-python">import numpy as np
@@ -746,10 +821,11 @@ for _ in range(5):
     sigma2 = (y - g_wpe * u) ** 2     # 5 IRLS passes lock onto 0.5000; vowel 9.5 stays intact!
 print(f&quot;OLS={g_ols:.4f} | WPE(IRLS)={g_wpe:.4f}&quot;)
 </code></pre>
-<p>To inject <strong>"disable inverse-variance weighting"</strong> and <strong>"shrink prediction delay to $\Delta=1$"</strong> in your terminal, run <a href="../micro_toys/toy08_wpe_irls_guard.py">Micro-Toy toy08 (WPE IRLS and Prediction Delay)</a>:</p>
+<p>To inject <strong>"disable inverse-variance weighting"</strong> and <strong>"shrink prediction delay to $\Delta=1$"</strong>, or run directly on real room reverb audio via <code>--mode real</code>, invoke <a href="../micro_toys/toy08_wpe_irls_guard.py">Micro-Toy toy08 (WPE IRLS and Prediction Delay)</a>:</p>
 <pre><code class="language-bash">.venv/bin/python micro_toys/toy08_wpe_irls_guard.py --en --verify            # Baseline: IRLS hits 0.50, Delta=4 saves vowel
 .venv/bin/python micro_toys/toy08_wpe_irls_guard.py --en --break no_weighting # Fault 1: OLS explodes to 5.25, ruins vowel
 .venv/bin/python micro_toys/toy08_wpe_irls_guard.py --en --break delta1       # Fault 2: Delta=1 collapses steady vowel
+.venv/bin/python micro_toys/toy08_wpe_irls_guard.py --en --mode real          # Real room speech: tail suppression vs vowel gain
 </code></pre>
 <span id="sec-u-2cf1c52ce9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bfa7caf2e4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7e70c3b989" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aad86d9ee9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a9fa4d9913">Figure 20: Single-Channel Offline WPE Spectrogram and Dual-Metric Check</h3>
 <p><a id="fig-20"></a><a class="figure-original" tabindex="0" href="../figures_en/fig20_wpe.png"><img alt="Figure 20: Spectrogram comparison of single-channel offline WPE dereverberation" src="../figures_en/fig20_wpe.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
@@ -766,7 +842,7 @@ a&=\frac{\vec y^H\vec s}{\vec y^H\vec y},\qquad
 \mathrm{NMSE}=\frac{\|a\vec y-\vec s\|_2^2}{\|\vec s\|_2^2},\\
 L_{\mathrm{NMSE}}&=10\log_{10}\mathrm{NMSE}.
 \end{aligned}\tag{7-12}$$</p>
-<p>In Figure 20, $L_Q$ improves from $-17.56\ \mathrm{dB}$ to $-20.13\ \mathrm{dB}$ (absolute quiet energy drops $4.60\ \mathrm{dB}$). On strictly periodic synthetic harmonics, active-frame $L_{\mathrm{NMSE}}$ edges slightly from $-8.67\ \mathrm{dB}$ to $-7.70\ \mathrm{dB}$, exposing the single-channel ceiling. Recall Group G06 in §7.1: adding four microphones lifted real-room SI-SDR gain from <code>+1.14 dB</code> to <strong><code>+4.47 dB</code></strong>. We derive multichannel MIMO-WPE next.</p>
+<p>In Figure 20, $L_Q$ improves from $-17.56\ \mathrm{dB}$ to $-20.13\ \mathrm{dB}$ (absolute quiet energy drops $4.60\ \mathrm{dB}$). On strictly periodic synthetic harmonics, active-frame $L_{\mathrm{NMSE}}$ edges slightly from $-8.67\ \mathrm{dB}$ to $-7.70\ \mathrm{dB}$, exposing the single-channel ceiling. Recall the 4-mic real-room archive in §7.1: adding spatial degrees of freedom lifted SI-SDR gain from <code>+1.14 dB</code> to <strong><code>+4.47 dB</code></strong>. We derive multichannel MIMO-WPE next.</p>
 <h2 id="sec-7-3">7.3 Multichannel WPE (MIMO-WPE)</h2>
 <span id="sec-u-e6ef3ed330" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-93a01cb35f">Space-Time Tap Stacking and Matrix Normal Equations</h3>
 <p>A single microphone loses historical cues at room standing-wave nulls. Multiple microphones sample the sound field at different positions and fill in one another's blind spots. <strong>Multiple-Input Multiple-Output WPE (MIMO-WPE / MCLP, <a href="https://doi.org/10.1109/TASL.2012.2210879">Yoshioka &amp; Nakatani, 2012</a>)</strong> predicts each channel's current frame by combining past $K$ frames across <strong>all $M$ microphones</strong>.</p>
@@ -835,6 +911,46 @@ G_{12}^*X_1[\ell-\Delta]+G_{22}^*X_2[\ell-\Delta]
 \hat\sigma_\ell^2&=\frac{\vec E_\ell^H\mathbf C^{-1}\vec E_\ell}{M}.
 \end{aligned}\tag{7-17}$$</p>
 <p><strong>At fixed $\sigma_\ell^2$, $\mathbf C^{-1}$ cancels from the right</strong> and leaves that pass's filter $\mathbf G$ unchanged. However, $\mathbf C$ whitens the energy entering the next variance update. Always calibrate hardware mic gains first so one overly hot channel does not dominate the spherical average.</p>
+<h5>Runnable MIMO-WPE Pseudocode with Centered Smoothing and Double-Precision Guard</h5>
+<p>The pure-NumPy reference below implements offline MIMO-WPE with lag-major stacking, centered <code>psd_context</code> smoothing, per-bin relative flooring, Hermitian symmetrization, and relative diagonal loading:</p>
+<pre><code class="language-python">import numpy as np
+
+def mimo_wpe_offline(X_stft, taps=10, delay=3, iterations=3, psd_context=2,
+                     floor_rel=1e-10, alpha_dl=1e-6):
+    &quot;&quot;&quot;X_stft: (F, M, T) -&gt; phase-preserving dereverberated spectra (F, M, T).&quot;&quot;&quot;
+    F, M, T = X_stft.shape
+    X = X_stft.astype(np.complex128, copy=True)
+    start = delay + taps - 1
+    if T &lt;= start + 2:
+        return X
+    T_v, MK = T - start, M * taps
+    Q = np.zeros((F, MK, T_v), dtype=np.complex128)
+    for k_tap in range(taps):
+        t0 = start - delay - k_tap
+        Q[:, k_tap * M : (k_tap + 1) * M, :] = X[:, :, t0 : t0 + T_v]
+
+    X_cur = X[:, :, start:]
+    E = X_cur.copy()
+    I_MK = np.eye(MK, dtype=np.complex128)
+    for _ in range(iterations):
+        pow_ft = np.mean(np.abs(E) ** 2, axis=1)           # (F, T_v)
+        if psd_context &gt; 0:
+            win = np.ones(2 * psd_context + 1) / (2 * psd_context + 1)
+            pow_ft = np.apply_along_axis(np.convolve, -1, pow_ft, win, mode=&quot;same&quot;)
+        f_floor = np.maximum(np.max(pow_ft, axis=1, keepdims=True) * floor_rel, 1e-18)
+        inv_var = 1.0 / np.maximum(pow_ft, f_floor)
+        for f in range(F):
+            Q_f = Q[f]
+            Q_w = Q_f * inv_var[f][None, :]
+            R_f = Q_w @ Q_f.conj().T
+            P_f = Q_w @ X_cur[f].conj().T
+            R_f = 0.5 * (R_f + R_f.conj().T)
+            tr_r = max(float(np.real(np.trace(R_f))), 1e-12)
+            G_f = np.linalg.solve(R_f + (alpha_dl * tr_r / MK) * I_MK, P_f)
+            E[f] = X_cur[f] - G_f.conj().T @ Q_f
+    X[:, :, start:] = E
+    return X
+</code></pre>
 <span id="sec-u-de11c67d9b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d16d990861">Valid Frame Count, Complexity, and System Integration</h3>
 <p>Let $T_v=\max(0,T-\Delta-K+1)$ be the valid frame count and $D=MK$ the stacked dimension. Per bin and pass, forming $\mathbf R$ costs $O(T_v D^2)$ (dominant on long clips), forming $\mathbf P$ costs $O(T_v DM)$, Cholesky factorization costs $O(D^3)$ (scaling cubically in $MK$), and triangular solves cost $O(D^2 M)$.</p>
 <p>For $M=8$, $K=10$ ($D=80$), $F=257$ bins, and <code>complex128</code>, storing $\mathbf R$ across all bins takes $25.10\ \mathrm{MiB}$. Doubling to $M=16$ multiplies memory by $4\times$ and $O(D^3)$ compute by $8\times$ (see subband budgets in §7.8). In real pipelines, cascading MIMO-WPE into masked MVDR or GEV cuts far-field WER sharply (<a href="https://www.isca-archive.org/interspeech_2018/drude18_interspeech.html">Drude et al., 2018</a>).</p>
@@ -862,7 +978,7 @@ G_{12}^*X_1[\ell-\Delta]+G_{22}^*X_2[\ell-\Delta]
 </ol>
 <p>Frame $5$'s causal output is $0.2$ (from $g_4=0.8$), never the a posteriori value $0.1385$ recomputed with $g_5=0.8615$.</p>
 <span id="sec-u-5ae6bafacb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6f4d9d0748" data-track-tier="2">Complex Weighted RLS-WPE and Silence Anti-Windup [★★ Advanced]</h3>
-<p>Solving a $D\times D$ system every frame costs $O(D^3)$. With zero continuous loading ($\varepsilon=0$) and a decaying positive-definite initial $\mathbf R_0$, applying the Woodbury rank-one identity to $\mathbf\Psi_\ell=\mathbf R_\ell^{-1}$ drops per-frame cost to $O(D^2)$ (full four-step matrix proof in the <a href="deep-dives/separation-tracking-advanced.html#13-complex-weighted-online-rls-wpe-and-silence-windup-protection">Advanced Dereverberation and Separation Handbook</a>; original paper in <a href="https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf">Drude et al., 2018</a>):</p>
+<p>Solving a $D\times D$ system every frame costs $O(D^3)$. With zero continuous loading ($\varepsilon=0$) and a decaying positive-definite initial $\mathbf R_0$, applying the <strong>Sherman-Morrison-Woodbury rank-one matrix inversion lemma</strong> to $\mathbf\Psi_\ell=\mathbf R_\ell^{-1}$ drops per-frame cost to $O(D^2)$ (full four-step matrix proof in the <a href="deep-dives/separation-tracking-advanced.html#13-complex-weighted-online-rls-wpe-and-silence-windup-protection">Advanced Dereverberation and Separation Handbook</a>; original paper in <a href="https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf">Drude et al., 2018</a>). Setting $\mathbf A=\alpha\mathbf R_{\ell-1}$ and $\vec u=\vec q_\ell/\sigma_\ell$, applying $(\mathbf A+\vec u\vec u^H)^{-1}=\mathbf A^{-1}-\frac{\mathbf A^{-1}\vec u\vec u^H\mathbf A^{-1}}{1+\vec u^H\mathbf A^{-1}\vec u}$ with $\mathbf A^{-1}=\alpha^{-1}\mathbf\Psi_{\ell-1}$ gives the complex weighted RLS-WPE recursion:</p>
 <p id="eq-7-20" class="equation-anchor">$$\begin{aligned}
 \vec k_\ell&=\frac{\mathbf\Psi_{\ell-1}\vec q_\ell}
   {\alpha\sigma_\ell^2+\vec q_\ell^H\mathbf\Psi_{\ell-1}\vec q_\ell},\\
@@ -873,8 +989,8 @@ G_{12}^*X_1[\ell-\Delta]+G_{22}^*X_2[\ell-\Delta]
 \end{aligned}\tag{7-20}$$</p>
 <p>Read Eq. (7-20) physically: <strong>Kalman gain $\vec k_\ell$ is an automatic speech-aware step size</strong>. When a loud vowel strikes, large $\sigma_\ell^2$ swells the denominator and shrinks $\vec k_\ell$ to protect the filter. During quiet decay tails, tiny $\sigma_\ell^2$ widens the step to track the room quickly. For multichannel MIMO, replace $(E_\ell^{\mathrm{prior}})^*$ with row vector $(\vec E_\ell^{\mathrm{prior}})^H$ to update $\mathbf G_\ell$ at once.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig100_online_causal_wpe.png"><img alt="Figure 100: Causal online RLS-WPE predict-before-update loop and forgetting-factor trade-off" src="../figures_en/fig100_online_causal_wpe.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Figure 100 captures two streaming design rules (axes label frame $t$ and variance $\lambda$, matching $\ell,\sigma^2$). Panel (a) locks the zero-lookahead order: emit output from old weights, compute gain, then update weights and inverse covariance. Panel (b) charts the classic $\alpha$ trade-off—values closer to $1$ lower steady-state error but track moving talkers more slowly.</p>
-<p><strong>Silence anti-windup protection</strong>: Equation (7-20) hides two traps during long silence. First, $\vec q_\ell\approx\vec 0$ makes $\mathbf\Psi_\ell\approx\alpha^{-1}\mathbf\Psi_{\ell-1}$ blow up exponentially. At $\alpha=0.99$, just $8\ \mathrm{s}$ of silence inflates $\mathbf\Psi_\ell$ by $2.32\times 10^4$, spiking Kalman gain to $70.06$ and triggering a <strong><code>+36.80 dB</code> first-syllable pop</strong> (<a href="#e07-20">E07-20</a>). Second, $\sigma_\ell^2\to 0$ removes denominator damping and destabilizes taps.</p>
+<p>Figure 100 captures two streaming design rules (axes label frame $t$ and variance $\lambda$, matching $\ell,\sigma^2$). Panel (a) locks the zero-lookahead order: emit output from old weights, compute gain, then update weights and inverse covariance. Panel (b) charts the classic $\alpha$ trade-off—values closer to $1$ lower steady-state error but track moving talkers more slowly (fast-moving sources typically lower $\alpha$ to $0.985$–$0.992$).</p>
+<p><strong>Silence anti-windup protection</strong>: Equation (7-20) hides two traps during long silence. First, $\vec q_\ell\approx\vec 0$ makes $\mathbf\Psi_\ell\approx\alpha^{-1}\mathbf\Psi_{\ell-1}$ blow up exponentially. At $\alpha=0.99$, just $8\ \mathrm{s}$ of silence inflates $\mathbf\Psi_\ell$ by $2.32\times 10^4$, spiking Kalman gain to $70.06$ and triggering a <strong><code>+36.80 dB</code> first-syllable pop</strong> (<a href="#e07-20">E07-20</a>), while tens of thousands of silent frames overflow permanently into <code>NaN</code>. Second, $\sigma_\ell^2\to 0$ removes denominator damping and destabilizes taps.</p>
 <p>Production code pairs a <strong>causal variance floor $\sigma_{\min}^2$</strong> with <strong>energy-gated convex diagonal pullback</strong>. Whenever frame energy $e_\ell=|X_\ell|^2+\|\vec q_\ell\|_2^2$ falls below threshold $\tau_e$ (typically $6$–$10\ \mathrm{dB}$ above the noise floor), freeze taps and pull $\mathbf\Psi_\ell$ smoothly toward $\delta^{-1}\mathbf I_D$:</p>
 <p id="eq-7-21" class="equation-anchor">$$\begin{aligned}
 \vec g_\ell&=\vec g_{\ell-1}\quad(e_\ell\lt \tau_e),\\
@@ -882,9 +998,76 @@ G_{12}^*X_1[\ell-\Delta]+G_{22}^*X_2[\ell-\Delta]
   +\beta\delta^{-1}\mathbf I_D\quad(0\le\beta\le 1,\;e_\ell\lt \tau_e).
 \end{aligned}\tag{7-21}$$</p>
 <p>Enabling Eq. (7-21) caps the post-silence gain at $0.0101$ and eliminates opening-syllable pops. In chunked streaming, always persist both STFT overlap buffers and WPE history buffers across chunks to avoid repeated cold starts.</p>
+<h5>Online RLS-WPE Ring-Buffer State Machine and Anti-Windup Implementation</h5>
+<p>Production online deployments pair three safeguards—silence energy gating, Hermitian re-symmetrization $\mathbf\Psi\leftarrow\frac{1}{2}(\mathbf\Psi+\mathbf\Psi^H)$, and trace-ceiling resets—inside this frame-by-frame loop:</p>
+<pre><code class="language-text">New frame x[k,l]: (F,M) --&gt; Ring buffer X_ring: (F,M,Delta+K)
+                                  | Bypass first Delta+K warmup frames
+                                  v
+                            Build lag vector q[k,l]: (F,MK)
+                                  |
+                                  v
+                            A priori e_pri = x - G^H q --&gt; to iSTFT
+                                  |
+                            +-----+-----+
+                            | Energy &gt;  |
+                            |  gate?    |
+                            +--+-----+--+
+                        No (silence) | Yes (active)
+                          v          v
+           Freeze G, pull back Psi   Causal var s^2 -&gt; Kalman gain k
+           (blocks alpha^-n windup)  Update G, Psi + Hermitize + trace cap
+</code></pre>
+<p>The pure-NumPy stateful streaming skeleton below implements all three safeguards:</p>
+<pre><code class="language-python">class OnlineRLSWPE:
+    &quot;&quot;&quot;Streaming multichannel RLS-WPE with silence freeze and trace cap.&quot;&quot;&quot;
+    def __init__(self, F, M, taps=10, delay=3, alpha=0.995, psi_init=1e2,
+                 gamma_var=0.8, sil_thresh=1e-7, max_trace_ratio=1e4):
+        self.F, self.M, self.K, self.Delta = F, M, taps, delay
+        self.MK = M * taps
+        self.alpha, self.gamma_var, self.sil_thresh = alpha, gamma_var, sil_thresh
+        self.max_trace = psi_init * self.MK * max_trace_ratio
+        self.ring = np.zeros((F, M, delay + taps), dtype=np.complex128)
+        self.G = np.zeros((F, self.MK, M), dtype=np.complex128)
+        self.Psi = np.broadcast_to(
+            np.eye(self.MK, dtype=np.complex128) * psi_init, (F, self.MK, self.MK)
+        ).copy()
+        self.var_ema = np.full(F, 1e-4, dtype=np.float64)
+        self.frame_cnt = 0
+
+    def step(self, x_frame):
+        &quot;&quot;&quot;x_frame: (F, M) -&gt; causal dereverberated frame (F, M).&quot;&quot;&quot;
+        self.ring[:, :, 1:] = self.ring[:, :, :-1]
+        self.ring[:, :, 0] = x_frame
+        self.frame_cnt += 1
+        if self.frame_cnt &lt; self.Delta + self.K:
+            return x_frame.copy()
+        q_all = self.ring[:, :, self.Delta : self.Delta + self.K].transpose(0, 2, 1).reshape(self.F, self.MK)
+        e_out = np.zeros_like(x_frame)
+        for f in range(self.F):
+            x_f, q_f = x_frame[f], q_all[f]
+            e_pri = x_f - self.G[f].conj().T @ q_f
+            e_out[f] = e_pri
+            if (np.real(np.vdot(x_f, x_f)) / self.M &lt; self.sil_thresh
+                    or np.real(np.vdot(q_f, q_f)) / self.MK &lt; self.sil_thresh):
+                continue
+            err_pow = float(np.real(np.vdot(e_pri, e_pri)) / self.M)
+            self.var_ema[f] = self.gamma_var * self.var_ema[f] + (1.0 - self.gamma_var) * err_pow
+            sigma2 = max(self.var_ema[f], 1e-8)
+            Psi_q = self.Psi[f] @ q_f
+            denom = self.alpha * sigma2 + float(np.real(np.vdot(q_f, Psi_q)))
+            k_gain = Psi_q / max(denom, 1e-12)
+            self.G[f] += np.outer(k_gain, np.conj(e_pri))
+            Psi_new = (self.Psi[f] - np.outer(k_gain, Psi_q.conj())) / self.alpha
+            Psi_new = 0.5 * (Psi_new + Psi_new.conj().T)
+            tr_val = float(np.real(np.trace(Psi_new)))
+            if tr_val &gt; self.max_trace or not np.isfinite(tr_val):
+                Psi_new = np.eye(self.MK, dtype=np.complex128) * 1e2
+            self.Psi[f] = Psi_new
+        return e_out
+</code></pre>
 <h2 id="sec-7-5">7.5 Interfaces and Time Indexing in <code>nara_wpe</code></h2>
 <span id="sec-u-5a16ecf556" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-33b9de311d">10-Line End-to-End Example</h3>
-<p>Paderborn University's <strong><code>nara_wpe</code></strong> is the de facto open-source reference for WPE. Its complex STFT input <code>Y</code> uses trailing axes <code>(..., D, T)</code>—watch out, because its docs use <code>D</code> for <strong>microphone count $M$</strong> (not $MK$), with frequency bins <code>F</code> first and frames <code>T</code> last. The 10-line script below runs offline multichannel dereverberation end to end:</p>
+<p>Paderborn University's <strong><a href="https://github.com/fgnt/nara_wpe"><code>nara_wpe</code></a></strong> is the de facto open-source reference for WPE. Its complex STFT input <code>Y</code> uses trailing axes <code>(..., D, T)</code>—watch out, because its docs use <code>D</code> for <strong>microphone count $M$</strong> (not $MK$), with frequency bins <code>F</code> first and frames <code>T</code> last. The 10-line script below runs offline multichannel dereverberation end to end:</p>
 <pre><code class="language-python">import numpy as np
 from nara_wpe.wpe import wpe
 from nara_wpe.utils import stft, istft
@@ -898,8 +1081,41 @@ z_mc = istft(Z_ft.transpose(1, 2, 0), size=512, shift=128)  # Reconstruct (M, N_
 <span id="sec-u-f780d5f6e4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b6a574c2d4">Stateful Streaming Objects and Index Probes</h3>
 <p>Offline <code>wpe()</code> still aggregates full-utterance statistics even with <code>iterations=1</code>, so it is never causal. For real-time streaming, instantiate <code>OnlineWPE</code> once at session start and call <code>step_frame()</code> on each <code>(F, M)</code> frame. Recreating the object per audio chunk traps the filter in permanent cold start.</p>
 <p>Open-source WPE implementations—even offline and online APIs inside one library—often differ by $1$–$2$ frames in <code>delay</code> offset or channel flattening order (lag-major vs. channel-major). Never copy offline weights straight into an online state object. Before porting code, inject an integer probe $[10,20,30,40]$ with a unit single tap to verify the exact lag read (line-by-line API audits live in the <a href="research/02_aec_wpe_separation.html#wpe">WPE Source Research Manual</a>).</p>
+<h5>Four Common Engineering Pitfalls in <code>nara_wpe</code></h5>
+<p>Code audits and real-room runs expose four recurring traps when integrating <code>nara_wpe</code>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Pitfall Category / Symptom &amp; Root Cause)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Pitfall Category</th>
+<th scope="col">Symptom &amp; Root Cause</th>
+<th scope="col">Engineering Fix &amp; Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame-hop vs. $(K,\Delta)$ mismatch</td>
+<td>Keeping <code>taps=10, delay=3</code> after doubling hop from $8\ \mathrm{ms}$ to $16\ \mathrm{ms}$ stretches the guard gap to $48\ \mathrm{ms}$ and leaks early tails</td>
+<td>Convert from physical milliseconds: $\Delta H\approx 24$–$32\ \mathrm{ms}$; $K=20$–$30$ mono, $K=8$–$12$ for 4–8 mics</td>
+</tr>
+<tr>
+<td>Power-floor split &amp; silence divide-by-zero</td>
+<td>Offline <code>wpe_v6/v7</code> floor against global max power $\times 10^{-10}$, whereas <code>wpe_v8</code> floors per bin; all-zero silent blocks trigger division by zero</td>
+<td>Pin the API version, enforce an absolute floor $\ge 10^{-18}$, and bypass zero frames</td>
+</tr>
+<tr>
+<td>Cross-entry flattening mismatch</td>
+<td><code>build_y_tilde</code>, <code>online_wpe_step</code>, and <code>OnlineWPE</code> flatten channels and lags differently, corrupting copied weights</td>
+<td>Never copy taps across APIs; probe exact lag indices with an integer ramp first</td>
+</tr>
+<tr>
+<td><code>complex64</code> collapse &amp; silence <code>NaN</code></td>
+<td>Single-precision assembly fails under $\kappa_2\sim 10^8$; long silence divides <code>OnlineWPE</code> inverse covariance by $\alpha$ until permanent <code>NaN</code></td>
+<td>Assemble and solve in <code>complex128</code>; add silence gating and convex diagonal pullback online</td>
+</tr>
+</tbody>
+</table></div>
 <span id="sec-u-fd7b3468de" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab96a1a78c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-03c75f8983" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-fa53192334" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-7-6">7.6 System Integration, Neural Dereverberation, and Failure Boundaries</h2>
-<p>This section places WPE inside a full multi-microphone front-end. We cover cascade ordering rules, <strong>four neural dereverberation paradigms</strong>, mismatch and inverse-filtering limits, distributed emission alignment, and joint convolutional beamforming (WPD).</p>
+<p>This section places dereverberation inside full multi-microphone front-ends and the 2026 research landscape along four threads: cascade ordering rules, <strong>discriminative and generative neural dereverberation</strong> (with anti-hallucination rules and eight public benchmarks), mismatch bounds with MINT/P-MINT and subband Kalman filtering, and distributed emission alignment plus unified WPD.</p>
 <span id="sec-u-74ad5d1a92" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0ce6ce99a2">Front-End Cascade Rule: AEC → WPE → BF → RES/NLP</h3>
 <p>Full-duplex smart speakers and conference devices follow the canonical trunk in <a href="10_engineering-practice.html#sec-10-1">Chapter 10 §10.1 Fig. 22</a>: <strong>Capture → Linear AEC → MIMO-WPE → Beamforming → Single-Channel Nonlinear Suppression (RES/NLP) + NS/AGC</strong>. Two straightforward algebraic rules lock this order:</p>
 <ol>
@@ -910,7 +1126,7 @@ z_mc = istft(Z_ft.transpose(1, 2, 0), size=512, shift=128)  # Reconstruct (M, N_
 +\sum_{\tau=\Delta}^{\Delta+K-1}\frac{\gamma_\ell}{\gamma_{\ell-\tau}}\,
 \mathbf G_\tau^H\widetilde{\vec Z}_{\ell-\tau}.$$</p>
 <p>The cross-frame gain ratio $\gamma_\ell/\gamma_{\ell-\tau}$ jumps across double-talk and suppression gates, breaking WPE's time-invariant linear prediction model. On a six-frame exact benchmark (true taps $[1/2,1/4]^\top$, worked out in <a href="#e07-21">E07-21</a>), the three orderings separate decisively:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Cascade Order / Estimated WPE Taps)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Cascade Order / Estimated WPE Taps)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Cascade Order</th>
@@ -941,26 +1157,292 @@ z_mc = istft(Z_ft.transpose(1, 2, 0), size=512, shift=128)  # Reconstruct (M, N_
 </tbody>
 </table></div>
 <span id="sec-u-6e9930880e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-021d95a87e">Four Neural Dereverberation Paradigms and Selection Guide</h3>
-<p>Statistical WPE estimates variance from one utterance alone, hitting a ceiling on tiny wake words, heavy noise, or extreme reverberation ($T_{60}>1.0\ \mathrm{s}$). Over the past decade, <strong>neural dereverberation</strong> evolved into four main paradigms balancing audio quality, ASR fidelity, latency, and control.</p>
+<p>Statistical WPE estimates variance from one utterance alone, hitting a ceiling on tiny wake words, heavy noise, or extreme reverberation ($T_{60}>1.0\ \mathrm{s}$). Over the past decade, <strong>neural and generative dereverberation</strong> evolved into four main paradigms, breaking the real-time latency barrier in 2024–2026 through Schrödinger bridges and causal flow matching:</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig208_neural_dereverb_taxonomy.png"><img alt="Figure 208: Taxonomy and engineering trade-offs across four neural dereverberation paradigms" src="../figures_en/fig208_neural_dereverb_taxonomy.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Use Figure 208(a) and (b) to compare how each paradigm works and where it shines:</p>
+<p>Use Figure 208(a) and (b) to compare the core trade-offs across all four paradigms:</p>
 <ol>
-<li><strong>Paradigm 1 · Mask-based enhancement (IRM / CRM)</strong>: Lightweight RNNs or TCNs predict time-frequency masks applied to the mixture spectrum. Compute is tiny and latency hits $10$–$20\ \mathrm{ms}$. Real masks cannot repair reverberant phase, however, leaving a hollow sound in long $T_{60}$, and per-channel masking breaks array phase—so place it on single-channel post-beamformer streams.</li>
-<li><strong>Paradigm 2 · Direct complex spectral mapping (e.g., TF-GridNet)</strong>: Multichannel real and imaginary STFT parts stack as input to alternating cross-frequency, cross-time, and full-band attention blocks that directly predict clean complex spectra (architecture detailed in <a href="08_speech-separation.html#sec-8-6">Chapter 8 §8.6</a>). Objective scores are high and denoising runs jointly, though unseen rooms can trigger slight consonant oversmoothing and higher compute.</li>
+<li><strong>Paradigm 1 · Mask-based enhancement (IRM / cIRM)</strong>: Lightweight RNNs or TCNs predict time-frequency masks applied to the mixture spectrum with tiny compute and $10$–$32\ \mathrm{ms}$ latency. Because per-channel masking breaks array phase, place it on single-channel post-beamformer streams.</li>
+<li><strong>Paradigm 2 · Direct complex spectral mapping (FullSubNet+ / TF-GridNet / SpatialNet / MambAttention)</strong>: Single- or multichannel complex STFTs map directly to clean real and imaginary spectra, running joint denoising and dereverberation at high objective scores with mild consonant oversmoothing in extreme unseen rooms.</li>
 <li>
-<p><strong>Paradigm 3 · Neural-assisted WPE (DNN-WPE)</strong>: Combines neural priors with linear physics cleanly. A neural network predicts only a channel-shared real mask $m_{\mathrm{DNN}}[k,\ell]\in[0,1]$ or variance, while <strong>linear filtering stays inside closed-form Eq. (7-14)</strong> (<a href="https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf">Kinoshita et al., Interspeech 2017</a>):</p>
+<p><strong>Paradigm 3 · Neural variance priors (DNN-WPE)</strong>: A network predicts only a channel-shared real mask $m_{\mathrm{DNN}}[k,\ell]\in[0,1]$ or variance, while <strong>linear filtering stays inside closed-form Eq. (7-14)</strong> (<a href="https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf">Kinoshita et al., Interspeech 2017</a>):</p>
 <p id="eq-7-22" class="equation-anchor">$$\hat\sigma^2_{k,\ell}=\max\!\left\{\frac{1}{M}\sum_{m=1}^{M}
     \bigl|m_{\mathrm{DNN}}[k,\ell]\,X_m[k,\ell]\bigr|^2,\;
     \sigma_{\min}^2\right\}.\tag{7-22}$$</p>
-<p>Trained on large corpora, the network separates vowels from tails instantly, often needing just <strong>one closed-form solve</strong> with zero neural hallucination and $100\%$ preserved array phase. As Figure 208(b) shows, <strong>DNN-WPE remains the most reliable industrial backbone for far-field ASR</strong>.</p>
+<p>Trained on large corpora, the network separates vowels from tails instantly, needing just <strong>one closed-form solve</strong> with zero neural hallucination and $100\%$ preserved array phase—<strong>still the most reliable industrial backbone for far-field ASR</strong>.</p>
 </li>
 <li>
-<p><strong>Paradigm 4 · Generative diffusion and flow matching (e.g., SGMSE+ and streaming conditional flow matching)</strong>: Treats dereverberation as conditional generation, redrawing clean speech through iterative score diffusion or flow matching. Listening quality excels in extreme halls ($T_{60}>1.2\ \mathrm{s}$), but multi-step sampling adds compute and latency, and very low SNR risks phonetic hallucinations—use caution before ASR or speaker verification (see recent lineages in <a href="ecosystem/frontiers.html#12-nine-active-research-frontiers-20242027">Living Ecosystem Yearbook §1.2</a>).</p>
+<p><strong>Paradigm 4 · Generative diffusion, Schrödinger bridges, and causal flow matching (SGMSE+ / StoRM / SB-VE / A2SB / MeanFlowSE / Stream.FM)</strong>: Casts dereverberation as conditional generation to regenerate missing high-frequency textures in extreme halls ($T_{60}>1.0\ \mathrm{s}$). Two-stage anchoring, bridge trajectories, and causal few-step flow matching now push latency down to $20$–$48\ \mathrm{ms}$, subject to strict anti-hallucination verification.</p>
 </li>
 </ol>
-<p><strong>One-line selection guide</strong>: Pick <strong>Paradigm 3 (DNN-WPE)</strong> for robust multichannel far-field ASR, <strong>Paradigm 1</strong> for ultra-low-latency single-channel edge devices, <strong>Paradigm 2 (TF-GridNet)</strong> for offline joint denoising and dereverberation, and <strong>Paradigm 4</strong> when perceptual restoration in extreme halls outweighs hallucination risk.</p>
+<p>Below we dissect architectures, tensor flows, training losses, streaming caches, and benchmark results across all four lines.</p>
+<h5>1. Neural Variance Priors and Discriminative Dereverberation: DNN-WPE, FullSubNet+, TF-GridNet, and SpatialNet</h5>
+<p><strong>DNN-WPE</strong> (<a href="https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf">Kinoshita et al., 2017</a>) uses a lightweight causal GRU/TCN or BLSTM (typically $1$–$5\mathrm{M}$ parameters) to estimate early-speech variance $\hat\sigma^2_{k,\ell}$ in one shot, replacing multiple IRLS passes inside offline Eq. (7-14) or online RLS-WPE Eq. (7-20):</p>
+<pre><code class="language-text">M-mic reverb STFT X: [B, M, F, T]
+  |--+-&gt; [Causal GRU/TCN] input |X| -&gt; early mask m_DNN: [B, F, T]
+  |  |   Shared variance s^2[k,l] via Eq. (7-22) (aligned to early 50 ms!)
+  |  +------------------------------------------------+
+  |                                                   v
+  +----&gt; [Linear MIMO-WPE / Online RLS-WPE] &lt;-- inject weights 1/s^2
+         Lag tensor Q: [B, F, MK, T_v] -&gt; single closed-form G (no IRLS!)
+         Linear subtraction E = X - G^H Q: [B, M, F, T] -&gt; phase intact
+</code></pre>
+<p>The golden training rule for DNN-WPE is <strong>target alignment</strong>: train the network to predict direct sound plus early reflections (typically the first $50\ \mathrm{ms}$ of the RIR) under power or log-magnitude MSE, matching the physical window preserved by $\Delta$. With a causal backbone, algorithmic latency equals just one STFT frame ($16$–$32\ \mathrm{ms}$) because $\Delta$ reads past frames only.</p>
+<p><strong>FullSubNet / FullSubNet+</strong> (<a href="https://arxiv.org/abs/2010.15508">Hao et al., ICASSP 2021</a>; <a href="https://arxiv.org/abs/2203.12188">Chen et al., ICASSP 2022</a>) couples global spectral context with per-bin decay tracking for low-latency single-channel dereverberation. FullSubNet+ feeds magnitude plus real and imaginary spectra <code>[B, 3, F, T]</code> through a multiscale channel-attention (MulCA) full-band network, concatenates the full-band cue with $\pm N$ neighboring bins into <code>[B·F, T, 3(2N+1)+1]</code>, and runs a shared unidirectional causal LSTM along time to predict complex ratio mask cIRM <code>[B, 2, F, T]</code>. Explicit LSTM hidden states deliver $32\ \mathrm{ms}$ frame-causal streaming, though extreme reverberation ($T_{60}>0.8\ \mathrm{s}$) can still soften unvoiced consonants.</p>
+<p><strong>Multichannel complex mapping (MC TF-GridNet / SpatialNet)</strong> stacks all $M$ microphones as <code>[B, 2M, T, F]</code> to perform joint dereverberation, denoising, and spatial filtering. <strong>Multi-Channel TF-GridNet</strong> (<a href="https://arxiv.org/abs/2209.03952">Wang et al., 2022</a>, detailed in <a href="08_speech-separation.html#sec-8-6">Chapter 8 §8.6</a>) alternates intra-frame frequency BiLSTMs, subband temporal BiLSTMs, and full-band self-attention. <strong>SpatialNet</strong> (<a href="https://arxiv.org/abs/2307.16516">Quan &amp; Li, <em>IEEE/ACM TASLP</em> 2024</a>) decouples cross-band spatial mixing from narrowband temporal decay modeling, reaching <strong>FWSegSNR <code>21.80 dB</code> and NB-PESQ <code>4.05</code></strong> on <strong>REVERB Challenge 8-mic SimData</strong>.</p>
+<p>To strengthen cross-room generalization, <strong>USDnet++</strong> (<a href="https://doi.org/10.21437/Interspeech.2026-2044">Pang et al., Interspeech 2026</a>) pushes multichannel joint enhancement and dereverberation further, while <strong><code>rir-encoder</code></strong> (<a href="https://arxiv.org/abs/2606.09557">Khanagha &amp; Gerkmann, 2026</a>) extracts contrastive room embeddings from reverberant audio to condition restoration networks via FiLM layers.</p>
+<h5>2. Complex STFT Diffusion and Stochastic Regeneration: SGMSE+ and StoRM</h5>
+<p>Discriminative networks trained with MSE regress toward the posterior mean, which blurs high-frequency harmonics in heavy reverb. <strong>SGMSE+</strong> (<a href="https://arxiv.org/abs/2208.05830">Richter et al., <em>IEEE/ACM TASLP</em> 2023</a>) introduced continuous-time complex-STFT score diffusion using an <strong>Ornstein-Uhlenbeck Variance-Exploding (OUVE) forward SDE</strong> that drifts clean spectrum $x_0$ toward reverberant observation $y$ rather than pure Gaussian noise:</p>
+<p>$$\mathrm{d}x_t = \gamma(y - x_t)\,\mathrm{d}t + g(t)\,\mathrm{d}\mathbf w, \qquad g(t) = \sigma_{\min}\!\left(\frac{\sigma_{\max}}{\sigma_{\min}}\right)^t\sqrt{2\ln\frac{\sigma_{\max}}{\sigma_{\min}}}.$$</p>
+<p>Its closed-form perturbation kernel is complex Gaussian $\mathcal{CN}\bigl(\mu(x_0,y,t),\,\sigma(t)^2\mathbf I\bigr)$ with mean trajectory $\mu(x_0,y,t)=e^{-\gamma t}x_0+(1-e^{-\gamma t})y$. Training samples $x_t=\mu+\sigma(t)z$ ($z\sim\mathcal{CN}(0,\mathbf I)$) in one step and trains a complex <strong>NCSN++ (<code>65M</code>)</strong> backbone via <strong>Denoising Score Matching (DSM)</strong>:</p>
+<p>$$\mathcal L_{\mathrm{DSM}}(\theta)=\mathbb E_{t,x_0,y,z}\!\left[\left\|s_\theta(x_t,y,t)+\frac{z}{\sigma(t)}\right\|_2^2\right].$$</p>
+<p>Inference initializes from $x_T\sim\mathcal{CN}(y,\sigma(T)^2\mathbf I)$ and integrates the <strong>reverse SDE</strong> with a <strong>Predictor-Corrector (PC) sampler</strong> (Euler-Maruyama predictor plus annealed Langevin corrector, typically $N=30$–$50$ steps or <code>60–100 NFE</code>):</p>
+<p>$$\mathrm{d}x_t = \bigl[-\gamma(y - x_t) - g(t)^2 s_\theta(x_t,y,t)\bigr]\mathrm{d}t + g(t)\,\mathrm{d}\bar{\mathbf w}.$$</p>
+<p>The official pipeline uses $16\ \mathrm{kHz}$ periodic Hann windows (<code>n_fft=512</code>, truncated to $F=256$, <code>hop=128</code>), amplitude compression, $\gamma=1.5$, $\sigma_{\min}=0.05$, $\sigma_{\max}=0.5$, EMA weights, and an anechoic target RIR (wall absorption <code>0.99</code>, identical room geometry) to align direct propagation delay:</p>
+<pre><code class="language-text">[SGMSE+ Complex STFT Diffusion (Offline 65M NCSN++, 60-100 NFE)]
+  x_t [B,2,256,T] + reverb obs y [B,2,256,T]
+    --&gt; Channel concat [x_t, y]: [B,4,256,T] + time embedding t
+    --&gt; Complex U-Net (NCSN++, 65M) --&gt; score s_theta(x_t,y,t): [B,2,256,T]
+    --&gt; PC reverse loop (N=30-50 steps, Euler-Maruyama + Langevin)
+    --&gt; Inverse amplitude compression + iSTFT --&gt; regenerated dry speech
+</code></pre>
+<p>On WSJ0-REVERB, SGMSE+ lifts the reverberant mixture (POLQA <code>1.76</code>, PESQ <code>1.36</code>, ESTOI <code>0.46</code>, SI-SDR <code>-7.3 dB</code>) to <strong>POLQA <code>3.24</code>, PESQ <code>2.35</code>, ESTOI <code>0.85</code>, and SI-SDR <code>2.4 dB</code></strong>. On 48 kHz real-RIR <strong>EARS-Reverb</strong> (<a href="https://arxiv.org/abs/2406.06185">Richter et al., Interspeech 2024</a>), it improves unprocessed input (PESQ <code>1.48</code>, SI-SDR <code>-16.17 dB</code>, WER <code>25%</code>) to <strong>PESQ <code>3.03</code>, ESTOI <code>0.85</code>, SI-SDR <code>5.79 dB</code>, and WER <code>9%</code></strong> (audition the $9.60\ \mathrm{s}$ reference trio <code>440c020k635</code> on the <a href="https://uhh.de/inf-sp-sgmse">SGMSE+ Official Demo Page</a>).</p>
+<p>Pure SGMSE+ suffers from two weaknesses: endpoint $y$ still holds reverberant tails (<strong>prior mismatch</strong>), and unanchored diffusion permits phase drift and <strong>low-DRR phonetic hallucinations</strong> that depress SI-SDR and hurt ASR. <strong>StoRM</strong> (<a href="https://arxiv.org/abs/2212.11851">Lemercier et al., <em>IEEE/ACM TASLP</em> 2023</a>) solves this with two-stage <strong>Stochastic Regeneration</strong>:</p>
+<pre><code class="language-text">[StoRM Two-Stage Regeneration (2 x 27.8M NCSN++M, Anchor + Diffusion)]
+  Reverb obs y: [B,2,256,T]
+    --&gt; Stage 1 predictive D_phi (27.8M): coarse anchor x_hat = D_phi(y)
+        (strips late tails &amp; locks phase/phonemes against hallucination)
+    --&gt; Stage 2 score s_theta (27.8M): start x_T ~ N_C(x_hat, s^2 I)
+        Concat [x_t, x_hat, y]: [B,6,256,T] -&gt; N=50 steps restore HF
+    --&gt; Inverse amplitude compression + iSTFT --&gt; crisp, faithful waveform
+</code></pre>
+<p>StoRM trains both stages jointly with predictive MSE plus conditional score matching:</p>
+<p>$$\mathcal L_{\mathrm{StoRM}}(\phi,\theta)=\bigl\|D_\phi(y)-x_0\bigr\|_2^2 + \lambda_{\mathrm{reg}}\,\mathcal L_{\mathrm{DSM}}\!\bigl(s_\theta(x_t,D_\phi(y),y,t)\bigr).$$</p>
+<p>On WSJ0-REVERB, discriminative NCSN++M alone scores PESQ <code>2.08</code> / SI-SDR <code>6.1 dB</code> and diffusion-only SGMSE+M scores PESQ <code>2.66</code> / SI-SDR <code>2.4 dB</code>, whereas <strong>StoRM wins all metrics at PESQ <code>2.83</code>, ESTOI <code>0.88</code>, and SI-SDR <code>6.5 dB</code></strong>. Re-audition clips 4 and 5 in §7.1 Group G06 (<code>g06_gen_demo_in.wav</code> and <code>g06_gen_demo_out.wav</code>) and sample <code>440c020a203090</code> ($9.72\ \mathrm{s}$, five-way comparison of reverb input, predictive NCSN++, SGMSE+, StoRM, and clean target) on the <a href="https://uhh.de/inf-sp-storm">StoRM Official Demo Page</a>.</p>
+<h5>3. Zero-Mismatch Schrödinger Bridges and Long-Context Hybrids: SB-VE, A2SB, and MambAttention</h5>
+<p>To eliminate OUVE prior mismatch mathematically, NVIDIA introduced the analytical Gaussian <strong>Schrödinger Bridge</strong> for dereverberation in <strong>SB-SE / SB-VE</strong> (<a href="https://arxiv.org/abs/2407.16074">Jukić et al., Interspeech 2024</a>). Its data-to-data marginal $p_t(x_t)=\mathcal{CN}\bigl(w_x(t)x_0+w_y(t)y,\ \sigma_x(t)^2\mathbf I\bigr)$ hits exact endpoints $x_0$ at $t=0$ and $\delta(x_1-y)$ at $t=1$. Instead of predicting score, a <code>65M</code> NCSN++ network $f_\theta(x_t,y,t)$ performs <strong>direct data prediction</strong> under combined spectral and time-domain L1 loss:</p>
+<p>$$\mathcal L_{\mathrm{SB}}(\theta)=\bigl\|f_\theta(x_t,y,t)-x_0\bigr\|_1 + \lambda_{\mathrm{time}}\bigl\|\operatorname{iSTFT}\bigl(f_\theta(x_t,y,t)\bigr)-s\bigr\|_1.$$</p>
+<p>Inference runs either stochastic SB-SDE or deterministic <strong>SB-ODE</strong> (no corrector step, compressing sampling to <code>5–10 NFE</code>). WSJ0-Reverb results (evaluated with FastConformer-Transducer-Large ASR) expose a vital design rule: <strong>use variance-exploding SB-VE rather than variance-preserving SB-VP for dereverberation</strong>. SB-VE reaches <strong>PESQ <code>2.68</code>, ESTOI <code>0.87</code>, SI-SDR <code>6.6 dB</code>, and WER <code>5.91%</code></strong>, whereas SB-VP drops to PESQ <code>2.26</code>, SI-SDR <code>4.1 dB</code>, and WER <code>8.62%</code> (against SGMSE+ at PESQ <code>2.34</code>, SI-SDR <code>0.0 dB</code>, WER <code>5.84%</code>) because VP amplitude scaling distorts convolutive reverberation structure.</p>
+<p>Two 2025–2026 extensions push this lineage further. NVIDIA's <strong>A2SB</strong> (<a href="https://arxiv.org/abs/2501.11311">Kong et al., 2025</a>) applies vocoder-free complex-spectrum Schrödinger bridges directly at 44.1/48 kHz, avoiding Mel-vocoder phase loss, while <strong>SBM</strong> (<a href="https://arxiv.org/abs/2510.16834">arXiv:2510.16834</a>) combines bridges with state-space blocks for <strong>1-NFE</strong> generation. On the discriminative side, <strong>MambAttention</strong> (<a href="https://arxiv.org/abs/2507.00966"><em>IEEE/ACM TASLP</em> 2026</a>) pairs $O(T)$ selective state-space Mamba layers (tracking long reverberation tails) with multi-head self-attention (anchoring cross-frequency alignment and resisting cross-room domain shift).</p>
+<h5>4. Conditional Flow Matching and Causal Few-Step Generation (2025–2026): OT-CFM, MeanFlowSE, and Stream.FM</h5>
+<p>Diffusion and bridge models still faced high step counts and offline latency. <strong>Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)</strong> breaks that wall by straightening transport paths. Along the straight interpolation $x_t=(1-t)x_0+tx_1$ ($t\in[0,1]$), the conditional network learns a nearly constant velocity field:</p>
+<p>$$\mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{t,x_0,x_1}\!\left[\bigl\|v_\theta(x_t,y,t)-(x_0-x_1)\bigr\|_2^2\right].$$</p>
+<p>Near-zero path curvature lets explicit Euler or Runge-Kutta ODE solvers march accurately in <strong>1–5 steps</strong> instead of 50–100. <strong>Autonomous Rectified Flow</strong> (<a href="https://arxiv.org/abs/2606.20001">arXiv:2606.20001</a>) further drops explicit time-step embeddings to integrate an autonomous ODE $\mathrm{d}x_t/\mathrm{d}t=v_\theta(x_t,y)$.</p>
+<p><strong>MeanFlowSE</strong> (<a href="https://arxiv.org/abs/2509.14858">Li et al., 2025</a>) eliminates multi-stage teacher distillation by learning the <strong>average velocity</strong> $u_\theta(x_t,r,t)$ over intervals $[r,t]$ via a Jacobian-Vector Product (JVP) consistency identity:</p>
+<p>$$u(x_t,r,t)=v(x_t,t)-(t-r)\,\frac{\mathrm{d}}{\mathrm{d}t}u(x_t,r,t).$$</p>
+<p>Setting $r=0,t=1$ jumps straight to clean speech in <strong><code>1-NFE</code></strong> ($x_0=x_1-u_\theta(x_1,0,1)$). Even with a <code>65M</code> NCSN++ backbone, single-step inference hits <strong>RTF <code>0.11</code></strong> on one V100 GPU (VoiceBank-DEMAND PESQ <code>2.942</code>, SI-SDR <code>19.975 dB</code>, ESTOI <code>0.881</code>).</p>
+<p>Two flagship systems bring generative dereverberation inside the <strong>20–48 ms strict causal streaming</strong> window: <strong>Microsoft Causal FM</strong> (<a href="https://arxiv.org/abs/2510.16997">Hsieh &amp; Braun, 2025</a>, <code>5-NFE</code>, <strong><code>20 ms</code></strong> total latency) and <strong>Stream.FM</strong> (<a href="https://arxiv.org/abs/2512.19442">Welker et al., SP-UHH, <em>IEEE TASLPRO</em> 2026</a>).</p>
+<p>Standard 2D U-Nets downsample 3–4 times along time, locking in massive block lookahead. <strong>Stream.FM</strong> removes <strong>all temporal downsampling</strong> (downsampling only across frequency across 4 causal U-Net stages <code>[128, 256, 256, 256]</code>, <strong><code>27.9M</code></strong> parameters, optional <code>24.6M</code> causal predictive anchor $D_\phi$) and introduces a <strong>dual-axis decoupled state cache (physical time $t$ vs. ODE flow time $\tau\in[0,1]$)</strong>: each of the 1–5 Euler or Learned Runge-Kutta ODE stages keeps its own dedicated causal ring buffer <code>Cache_k</code> so intermediate flow states never contaminate each other:</p>
+<pre><code class="language-text">Physical frame y_t: [B,2,256,1] (hop=16 ms, zero block lookahead)
+  |
+  +-&gt; [Optional causal anchor D_phi (24.6M)] -&gt; coarse mean x_hat_t
+  |                                                  |
+  |   ODE flow axis tau in [0,1] (1-5 steps/frame)   v
+  |   +----------------------------------------------------------------+
+  +--&gt;| Stage 1 (tau_1)--Cache_1--&gt; ... --&gt; Stage 5 (tau_5)--Cache_5-&gt; |
+      | Shared frame-causal U-Net v_theta (27.9M, freq-only pooling)   |
+      +-------------------------------------------------+--------------+
+                                                        v
+                    [Inv compression + causal iSTFT] -&gt; real-time s_hat_t
+                    (32/48 ms std; 16/24 ms low-lat; consumer GPU RTF&lt;1)
+</code></pre>
+<p>Audition sample <code>1_p102_84</code> ($12.0\ \mathrm{s}$, EARS-Reverb) on the <a href="https://sp-uhh.github.io/streamfm_examples/">Stream.FM Official Demo Page</a>, comparing reverberant input, causal Stream.FM (<code>1-Euler</code> and <code>5-Euler</code>), offline 48 kHz SGMSE+, and clean speech—causal <code>5-Euler</code> closely tracks offline diffusion at consumer-GPU <strong>RTF <code>&lt; 1.0</code></strong>. Verify straight-path 1-NFE accuracy versus curved-path overshoot directly using <a href="../micro_toys/toy18_flow_matching_ode.py">Micro-Toy toy18 (Conditional Flow Matching and Euler ODE)</a>:</p>
+<pre><code class="language-bash">.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --verify                       # Straight OT-CFM: 1-NFE matches 20-NFE
+.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --break high_curvature_1step   # Fault 1: curved arc overshoots at 1-NFE
+.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --break reverse_sign           # Fault 2: flipped ODE sign diverges
+</code></pre>
+<h5>5. Deep Counterexample: Low-DRR Phonetic Hallucination and Anti-Hallucination Rules</h5>
+<p>The sharpest operational hazard of generative dereverberation is <strong>metric-to-ASR divergence</strong>: under very low direct-to-reverberant ratio ($\mathrm{DRR} \lt  -10\ \mathrm{dB}$), heavy noise, or underrepresented languages, unanchored diffusion or flow models can synthesize natural-sounding yet wrong consonants—<strong>DNSMOS jumps sharply while downstream ASR WER degrades</strong>. The URGENT 2025 Challenge (<a href="https://arxiv.org/abs/2505.23212">arXiv:2505.23212</a>) across 5 languages and 7 distortion types confirmed this exact pattern: discriminative models guard WER best, discriminative-plus-generative hybrids achieve the strongest overall balance, and pure generative models risk cross-lingual hallucinations.</p>
+<p>Production front-ends should enforce <strong>four anti-hallucination engineering rules</strong>:</p>
+<ol>
+<li><strong>Anchor with linear or discriminative priors</strong>: Keep DNN-WPE or WPD as the phase-exact multichannel ASR backbone; when adding generative refinement, use StoRM or Stream.FM two-stage predictive anchoring rather than unanchored diffusion.</li>
+<li><strong>Enforce direct-peak target alignment</strong>: Align simulated training targets strictly to the direct arrival (or early $50\ \mathrm{ms}$ window) so networks never waste capacity learning arbitrary shifts.</li>
+<li><strong>Require four-metric evaluation</strong>: Report $\mathrm{SI\text{-}SDR}_{\mathrm{dry}}$ (relative gain), $\mathrm{SI\text{-}SDR}_{\mathrm{early50}}$ (guarding against vowel damage), and non-intrusive <strong>SRMR / DNSMOS</strong> together.</li>
+<li><strong>Gate releases on ASR WER</strong>: Any front-end feeding ASR, speaker verification, or speech LLMs should pass real far-field WER regression—higher DNSMOS paired with worse WER indicates phonetic hallucination.</li>
+</ol>
+<h5>6. Comparative Model Matrix and Eight International Reverberation Benchmarks</h5>
+<p>The matrix below summarizes tensor flows, step counts, streaming latency, and deployment limits across all 12 neural and generative models covered in this section:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Model (Year) / Paradigm &amp; Backbone)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Model (Year)</th>
+<th scope="col">Paradigm &amp; Backbone</th>
+<th scope="col">Input / Conditioning Tensor</th>
+<th scope="col" style="text-align: right;">Steps (NFE)</th>
+<th scope="col">Causal Latency &amp; Cache</th>
+<th scope="col">Key Benchmark &amp; Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DNN-WPE</strong> (2017)</td>
+<td>Neural variance + linear WPE</td>
+<td><code>[B,M,F,T]</code> $\to$ shared $\hat\sigma^2$</td>
+<td style="text-align: right;"><code>1</code> (linear)</td>
+<td><code>16–32 ms</code>; $\mathbf G,\mathbf\Psi$</td>
+<td>100% array phase, zero hallucination; use WPD in heavy noise</td>
+</tr>
+<tr>
+<td><strong>FullSubNet+</strong> (2022)</td>
+<td>Full- + subband cIRM</td>
+<td><code>[B,3,F,T]</code> $\to$ <code>[B·F,T,·]</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>32 ms</code>; causal LSTM state</td>
+<td>Lightweight 1-ch streaming; mild oversmoothing at high $T_{60}$</td>
+</tr>
+<tr>
+<td><strong>MC TF-GridNet</strong> (2022)</td>
+<td>Multichannel TF grid</td>
+<td><code>[B,2M,T,F]</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>Offline main (causal variants)</td>
+<td>Top joint objective scores; higher compute and RAM</td>
+</tr>
+<tr>
+<td><strong>SpatialNet</strong> (2024)</td>
+<td>Cross-/narrowband spatial</td>
+<td><code>[B,2M,T,F]</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>Offline / <code>16–32 ms</code> streaming</td>
+<td>REVERB 8-ch Sim FWSegSNR <code>21.80 dB</code> / PESQ <code>4.05</code></td>
+</tr>
+<tr>
+<td><strong>MambAttention</strong> (2026)</td>
+<td>SSM + MHSA dual axis</td>
+<td><code>[B,2,F,T]</code> $\to$ <code>[B,D,F',T]</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>Offline main (unidir causal)</td>
+<td>$O(T)$ long-tail tracking + strong cross-room generalization</td>
+</tr>
+<tr>
+<td><strong>SGMSE+</strong> (2023)</td>
+<td>Complex STFT OUVE SDE</td>
+<td><code>[x_t,y]: [B,4,256,T]</code> (65M)</td>
+<td style="text-align: right;"><code>60–100</code></td>
+<td>Offline non-causal (RTF $>1$)</td>
+<td>EARS-Reverb PESQ <code>3.03</code> / WER <code>9%</code>; prior mismatch</td>
+</tr>
+<tr>
+<td><strong>StoRM</strong> (2023)</td>
+<td>Anchor + diffusion regen</td>
+<td><code>[x_t,\hat x,y]: [B,6,256,T]</code> (55.6M)</td>
+<td style="text-align: right;"><code>51–101</code></td>
+<td>Offline high-fidelity</td>
+<td>WSJ0-REVERB PESQ <code>2.83</code> / SI-SDR <code>6.5 dB</code>; cuts hallucination</td>
+</tr>
+<tr>
+<td><strong>SB-VE</strong> (2024)</td>
+<td>Zero-mismatch bridge</td>
+<td><code>[x_t,y]: [B,4,256,T]</code> (65M)</td>
+<td style="text-align: right;"><code>5–50</code></td>
+<td>Offline (few-step SB-ODE)</td>
+<td>WSJ0-REVERB SI-SDR <code>6.6 dB</code> beats SB-VP (<code>4.1 dB</code>)</td>
+</tr>
+<tr>
+<td><strong>A2SB</strong> (2025)</td>
+<td>48 kHz vocoder-free bridge</td>
+<td>Fullband STFT <code>[B,2,F,T]</code></td>
+<td style="text-align: right;">Multi-step</td>
+<td>Offline fullband restoration</td>
+<td>Avoids Mel-vocoder phase loss across 44.1/48 kHz audio</td>
+</tr>
+<tr>
+<td><strong>MeanFlowSE</strong> (2025)</td>
+<td>JVP average velocity flow</td>
+<td><code>[B,2,256,T]</code> (65M)</td>
+<td style="text-align: right;"><strong><code>1</code></strong></td>
+<td>Chunk/offline; V100 RTF <code>0.11</code></td>
+<td>Distillation-free 1-NFE; VB-DEMAND PESQ <code>2.942</code></td>
+</tr>
+<tr>
+<td><strong>Causal FM</strong> (2025)</td>
+<td>Causal flow (Microsoft)</td>
+<td>Causal frames <code>[B,2,F,1]</code></td>
+<td style="text-align: right;"><strong><code>5</code></strong></td>
+<td><strong><code>20 ms</code></strong> total; causal cache</td>
+<td>Drops time pooling; 5-NFE matches 20-NFE quality</td>
+</tr>
+<tr>
+<td><strong>Stream.FM</strong> (2026)</td>
+<td>Dual-axis causal flow</td>
+<td><code>[B,2,256,1]</code> (27.9M+24.6M)</td>
+<td style="text-align: right;"><strong><code>1–5</code></strong></td>
+<td><strong><code>24–48 ms</code></strong>; stage <code>Cache_k</code></td>
+<td>Consumer GPU RTF <code>&lt; 1.0</code>; EARS-Reverb near-offline dryness</td>
+</tr>
+</tbody>
+</table></div>
+<p>Match training and evaluation corpora to physical reality using the <strong>eight international reverberation and measured-RIR benchmarks</strong> below:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Benchmark (Year) / Array / Mics &amp; Rate)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Benchmark (Year)</th>
+<th scope="col">Array / Mics &amp; Rate</th>
+<th scope="col">Real vs. Simulated</th>
+<th scope="col">$T_{60}$ &amp; Scale</th>
+<th scope="col">Metrics &amp; Practical Pitfalls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>REVERB Challenge</strong> (2014, <a href="https://doi.org/10.1186/s13634-016-0306-6">paper</a>)</td>
+<td>8-mic UCA ($r=10\ \mathrm{cm}$); <code>16 kHz</code></td>
+<td>Real meetings (RealData) + 3-room measured RIR sim (SimData)</td>
+<td>$0.25/0.5/0.7\ \mathrm{s}$; 7.8k Sim / 372 Real</td>
+<td>CD / FWSegSNR / SRMR / WER; RealData has no dry ref (use SRMR+WER)</td>
+</tr>
+<tr>
+<td><strong>ACE Challenge</strong> (2016, <a href="https://doi.org/10.5281/zenodo.6257551">data</a>)</td>
+<td>6 heterogeneous arrays (2–32 mics); <code>48 kHz</code></td>
+<td><strong>100% real measured</strong> (7 rooms + real ambient noise)</td>
+<td>$0.34$–$1.25\ \mathrm{s}$; 700 RIRs (CC BY 4.0)</td>
+<td>Blind $T_{60}$/DRR error and multi-array generalization</td>
+</tr>
+<tr>
+<td><strong>BUT ReverbDB</strong> (2019, <a href="https://arxiv.org/abs/1811.06795">paper</a>)</td>
+<td>31 mics/room (incl. 8-mic UCA); <code>16/48 kHz</code></td>
+<td><strong>100% real measured</strong> (9 rooms + LibriSpeech real re-recordings)</td>
+<td>$0.59$–$1.85\ \mathrm{s}$; 1,426+ RIRs (CC BY 4.0)</td>
+<td>Open real-room speech playback without LDC licensing</td>
+</tr>
+<tr>
+<td><strong>dEchorate</strong> (2021, <a href="https://arxiv.org/abs/2104.13168">paper</a>)</td>
+<td>30 mics (6 x 5-mic nULA); <code>48 kHz</code></td>
+<td><strong>100% laser-calibrated measured</strong> (10–11 wall absorption states)</td>
+<td>Variable absorption; 600–1,800 annotated RIRs</td>
+<td>Exact early-reflection TOA; note single 80 GB HDF5 archive</td>
+</tr>
+<tr>
+<td><strong>Arni</strong> (2022)</td>
+<td>5 positions + 32-mic Eigenmike; <code>48 kHz</code></td>
+<td><strong>100% measured variable room</strong> (55 programmable panels)</td>
+<td>$0.25$–$1.50\ \mathrm{s}$; 26k–132k measured RIRs</td>
+<td>Densest boundary-condition dataset for neural sound fields</td>
+</tr>
+<tr>
+<td><strong>Motus</strong> (2021)</td>
+<td>32-ch Eigenmike (4th-order HOA); <code>48 kHz</code></td>
+<td><strong>100% measured furniture room</strong> (830 furniture layouts)</td>
+<td>$0.50$–$1.50\ \mathrm{s}$; 3,320 HOA RIRs</td>
+<td>Scattering and real furniture occlusion benchmarks</td>
+</tr>
+<tr>
+<td><strong>OpenSLR SLR28</strong> (2017, <a href="https://www.openslr.org/28">data</a>)</td>
+<td>Mono &amp; multi-mic (incl. REVERB 8-ch); <code>8/16 kHz</code></td>
+<td>Measured multi-mic RIRs + 60,000 simulated RIRs + noises</td>
+<td>Broad coverage; <code>1.2 GiB</code> direct download (Apache-2.0)</td>
+<td>Standard ASR/dereverb training base; filter extreme outlier tails</td>
+</tr>
+<tr>
+<td><strong>EARS-Reverb</strong> (2024, <a href="https://arxiv.org/abs/2406.06185">paper</a>)</td>
+<td>Single-channel fullband; <strong><code>48 kHz</code></strong></td>
+<td>Semi-synthetic (100 h expressive dry speech $\times$ real RIRs)</td>
+<td>$0.2$–$2.0+\ \mathrm{s}$; aggregates ACE/BUT/Arni/Motus</td>
+<td>Primary 48 kHz benchmark for SGMSE+ and causal Stream.FM</td>
+</tr>
+</tbody>
+</table></div>
 <span id="sec-u-a98ee8d082" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5ab2b317f0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c505788df2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b2bba7ecfd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d37b943d15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8e6ffa769f">Model Mismatch Boundaries and Classical Inverse Routes (MINT / CR / Cepstrum)</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Mismatch Scenario / Physical Consequence)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Mismatch Scenario / Physical Consequence)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Mismatch Scenario</th>
@@ -982,7 +1464,7 @@ z_mc = istft(Z_ft.transpose(1, 2, 0), size=512, shift=128)  # Reconstruct (M, N_
 <tr>
 <td>Strong additive background noise</td>
 <td>Standard WPE lacks a noise term, corrupting $\mathbf G$ and $\sigma^2$</td>
-<td>Cascade beamforming or use DNN-WPE variance masking</td>
+<td>Cascade beamforming, upgrade to WPD, or use subband Kalman / DNN-WPE</td>
 </tr>
 <tr>
 <td>Wide-aperture distributed arrays</td>
@@ -991,11 +1473,12 @@ z_mc = istft(Z_ft.transpose(1, 2, 0), size=512, shift=128)  # Reconstruct (M, N_
 </tr>
 </tbody>
 </table></div>
-<p><strong>Classical inverse routes (MINT / CR / cepstrum and Figure 54)</strong>: Why do engineers rarely invert room impulse responses directly? Single-channel RIRs contain non-minimum-phase zeros outside the unit circle (such as $1-2z^{-1}$), making causal inverses diverge as $2^n$. <strong>MINT (<a href="https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf">Miyoshi &amp; Kaneda, 1988</a>)</strong> solves $\sum_m H_m(z)U_m(z)=z^{-d_0}$ across coprime channels, <strong>Cross-Relation (CR)</strong> identifies paths blindly from $x_i*h_j-x_j*h_i=0$, and real cepstral liftering drops phase and cannot invert complex channels (<a href="#e07-14">E07-14</a>). Sylvester rank proofs and CR nullspaces appear in the <a href="deep-dives/separation-tracking-advanced.html#11-multichannel-inverse-theorem-mint-and-sylvester-rank-boundaries">Advanced Dereverberation and Separation Handbook</a>.</p>
-<p>In real rooms, MINT hits two walls. First, a $4\ \mathrm{kHz}$ wavelength is only $8.6\ \mathrm{cm}$, so a $2\ \mathrm{cm}$ head shift breaks pre-measured RIRs. Second, <strong>near-common zeros trigger severe noise amplification</strong>. For two sparse paths $h_1[n]=\delta[n]+a\delta[n-L]$ and $h_2[n]=\delta[n]+b\delta[n-L]$ ($u_1+u_2=1$), paths differing by just $0.01$ ($a=0.5,b=0.49$) push exact weights to $u_1=-49,u_2=50$, magnifying sensor noise variance by $4901\times$ ($+36.9\ \mathrm{dB}$).</p>
+<p><strong>Classical inverse routes (MINT / P-MINT / subband Kalman and Figure 54)</strong>: Why does mass production almost never deploy blind MINT to invert room impulse responses? Single-channel RIRs contain non-minimum-phase zeros outside the unit circle (such as $1-2z^{-1}$), making causal inverses diverge as $2^n$. <strong>MINT (<a href="https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf">Miyoshi &amp; Kaneda, 1988</a>)</strong> invokes the <strong>Bezout coprimality theorem</strong>: if $M\ge 2$ length-$L_h$ channels $H_1(z),\dots,H_M(z)$ share no common zeros and inverse length satisfies $L_g \ge \lceil (L_h-1)/(M-1) \rceil$, the generalized Sylvester matrix $\mathbf H_{\mathrm{Sylv}}=[\mathbf H_1,\dots,\mathbf H_M]$ has full row rank and yields finite causal inverses $\sum_{m=1}^M H_m(z)U_m(z)=z^{-d_0}$. <strong>Cross-Relation (CR)</strong> identifies paths blindly from $x_i*h_j-x_j*h_i=0$, while real cepstral liftering drops phase (<a href="#e07-14">E07-14</a>). Sylvester rank proofs and CR nullspaces appear in the <a href="deep-dives/separation-tracking-advanced.html#11-multichannel-inverse-theorem-mint-and-sylvester-rank-boundaries">Advanced Dereverberation and Separation Handbook</a>.</p>
+<p>In real rooms, blind MINT hits two walls. First, <strong>perturbation mismatch</strong>: a $4\ \mathrm{kHz}$ wavelength is only $8.6\ \mathrm{cm}$, so a $2\ \mathrm{cm}$ head shift or a $1$–$2^\circ\mathrm{C}$ temperature drift invalidates exact inversion. Second, <strong>near-common zeros blow up noise</strong>. For two sparse paths $h_1[n]=\delta[n]+a\delta[n-L]$ and $h_2[n]=\delta[n]+b\delta[n-L]$ ($u_1+u_2=1$), paths differing by just $0.01$ ($a=0.5,b=0.49$) push exact weights to $u_1=-49,u_2=50$, magnifying sensor noise variance by $4901\times$ ($+36.9\ \mathrm{dB}$). Engineering mitigations apply Tikhonov loading or <strong>Partial Channel Shortening (P-MINT)</strong>—maximizing early $50\ \mathrm{ms}$ energy over late tail energy via a generalized Rayleigh quotient—yet both still demand accurate RIR estimates, which explains why blind MINT rarely ships in products.</p>
 <p>As Figure 54 shows, adding regularization $\varepsilon_{\mathrm{MINT}}=\sigma^2/P_s$ leaves mild reflection ($|r|=0.33$) while cutting noise gain to $545\times$ and trimming total MSE by two-thirds (hand math and WAVs in <a href="#e07-16">E07-16</a>, <a href="#e07-17">E07-17</a>).</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig54_mint_noise_tradeoff.png"><img alt="Figure 54: Inverse-filtering noise trade-off on two known sparse paths" src="../figures_en/fig54_mint_noise_tradeoff.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Panel (a) shows exact inversion (blue) blowing up as $|a-b|^{-2}$ near common zeros while regularized inversion (orange dashed) caps cleanly. Panel (b) reveals the reflection-versus-noise trade-off, and panel (c) verifies the two-thirds total error cut on 16-bit PCM audio. WPE wins in practice because it never demands an exact RIR inverse—it only strips late tails gently past $\Delta$.</p>
+<p>Panel (a) shows exact inversion (blue) blowing up as $|a-b|^{-2}$ near common zeros while regularized inversion (orange dashed) caps cleanly. Panel (b) reveals the reflection-versus-noise trade-off, and panel (c) verifies the two-thirds total error cut on 16-bit PCM audio.</p>
+<p>When strong additive noise coexists with reverberation, <strong>subband Kalman dereverberation</strong> models stacked clean history $\vec s[\ell]=[S[\ell],\dots,S[\ell-L_c+1]]^\top$ as latent state under observation $\vec x[\ell]=\mathbf H[\ell]\vec s[\ell]+\vec v[\ell]$ with explicit noise covariance $\mathbf R_{vv}$, alternating Kalman filtering with EM updates of CTF $\mathbf H$ and speech variance. Because blind CTF initialization is sensitive to moving speakers, production systems generally prefer WPD or DNN-WPE below.</p>
 <span id="sec-u-5d125edcd9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-806a96e100" data-track-tier="2">Distributed Arrays: Align Source Emission Time Before Choosing Delays [★★ Advanced]</h3>
 <p>In tabletop daisy-chained or room-wide distributed arrays, propagation offsets between microphones reach tens of milliseconds. <strong>Synchronized capture clocks do not mean aligned source emission instants</strong> (see clock drift in <a href="13_distributed-enhancement.html#sec-13-15">Chapter 13 §13.15</a>). Let $d_m\ge 0$ be the integer-frame propagation delay from talker to mic $m$, with reference channel $\mathrm{ref}$. At capture frame $\ell$, the reference emission instant and mic-$m$ history instant at delay $\Delta_m$ are:</p>
 <p id="eq-7-23" class="equation-anchor">$$\begin{aligned}
@@ -1016,7 +1499,7 @@ T_v&=\max(0,\ T-\ell_{\min}).
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig70_prediction_delays.png"><img alt="Figure 70: Source emission alignment and target-cancellation verification under distributed delays" src="../figures_en/fig70_prediction_delays.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>In Figure 70 (axis $t$ marks capture frames), panel (a) shows uniform delays colliding with the reference source instant while $\Delta_m=6$ restores a 3-step gap. Panel (b) aligns both streams on capture time, showing uniform history overlapping the reference pulse. Panel (c) confirms $g=1,\mathrm{NMSE}=1.00$ (total cancellation) under uniform delays versus $g=0,\mathrm{NMSE}=0.00$ after alignment.</p>
 <span id="sec-u-11dd2cec91" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7e342facb6">Units of Late Spectral Variance: Power Decays Twice as Fast as Amplitude</h3>
-<p>Unlike WPE's early-speech variance $\sigma^2_{k,\ell}$, spectral-variance suppressors estimate <strong>diffuse late reverberation power</strong> $\sigma_r^2[k,\ell]$. Polack's room model (1988) writes the late RIR as exponentially damped white noise $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$, where amplitude damping is $\gamma_{\mathrm d}=3\ln(10)/T_{60}\ (\mathrm{s}^{-1})$.</p>
+<p>Unlike WPE's early-speech variance $\sigma^2_{k,\ell}$, the statistical spectral-variance suppressors introduced in §7.1 estimate <strong>diffuse late reverberation power</strong> $\sigma_r^2[k,\ell]$. Polack's room model (1988) writes the late RIR as exponentially damped white noise $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$, where amplitude damping is $\gamma_{\mathrm d}=3\ln(10)/T_{60}\ (\mathrm{s}^{-1})$.</p>
 <p>Over $T_{60}$ ($60\ \mathrm{dB}$ drop), amplitude shrinks by $10^{-3}$ while power shrinks by $10^{-6}$, so <strong>power decay rate $2\gamma_{\mathrm d}$ is always double the amplitude decay rate</strong> (<a href="https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf">Habets et al., <em>IEEE SPL</em>, 2009</a>):</p>
 <p id="eq-7-26" class="equation-anchor">$$\begin{aligned}
 \frac{A_r(\tau,f)}{A_r(0,f)}
@@ -1038,10 +1521,10 @@ G_{\mathrm{Wiener}}[k,\ell]&=\max\!\left\{
   G_{\min}\right\}.
 \end{aligned}\tag{7-28}$$</p>
 <span id="sec-u-a26b3a48d0" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e269873cf3" data-track-tier="2">Joint Convolutional Beamforming: WPD [★★ Advanced]</h3>
-<p>Since MIMO-WPE and beamforming work side by side, <strong>Weighted Power minimization Distortionless response (WPD, <a href="https://doi.org/10.1109/LSP.2019.2911179">Nakatani &amp; Kinoshita, 2019</a>)</strong> merges current-frame spatial nulling and historical dereverberation into one distortionless optimization.</p>
+<p>Since MIMO-WPE and beamforming work side by side, <strong>Weighted Power minimization Distortionless response (WPD, <a href="https://doi.org/10.1109/LSP.2019.2911179">Nakatani &amp; Kinoshita, 2019</a>, <a href="https://arxiv.org/abs/1812.08400">arXiv:1812.08400</a>)</strong> merges current-frame spatial nulling and historical dereverberation into one distortionless optimization, eliminating objective mismatch between WPE and unweighted downstream MPDR.</p>
 <p><a id="fig-150"></a><a class="figure-original" tabindex="0" href="../figures_en/fig150_wpe_mvdr_vs_wpd.png"><img alt="Figure 150: Joint dereverberation and beamforming comparing cascaded WPE→MVDR against single-step WPD" src="../figures_en/fig150_wpe_mvdr_vs_wpd.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Figure 150 compares both structures. Panel (a) contrasts two-stage blind WPE followed by spatial beamforming against single-step WPD on an $M(K+1)$-dimensional stacked vector. In panel (b)'s 4-mic noisy reverberant simulation, standalone WPE mainly removes reverberation ($\Delta\mathrm{SRR}=+20.4\ \mathrm{dB}$, $\Delta\mathrm{SNR}=-0.1\ \mathrm{dB}$, $\Delta\mathrm{SINRR}=+3.8\ \mathrm{dB}$), while MVDR alone achieves $+10.3/+12.1/+11.0\ \mathrm{dB}$. Cascaded WPE→MVDR rises to $+21.9/+12.5/+15.8\ \mathrm{dB}$, and joint WPD reaches $+22.9/+12.6/+16.0\ \mathrm{dB}$, ranking strictly WPD &gt; WPE→MVDR &gt; MVDR on all three metrics.</p>
-<p>At bin $k$, stack current vector $\vec x_\ell$ and history $\vec q_\ell$ into $\bar{\vec x}_\ell=[\vec x_\ell^\top,\vec q_\ell^\top]^\top$, zero-pad the steering vector to $\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$, and form weighted covariance $\bar{\mathbf R}=\sum_\ell\bar{\vec x}_\ell\bar{\vec x}_\ell^H/\sigma_\ell^2$:</p>
+<p>Figure 150 compares both structures. Panel (a) contrasts two-stage blind WPE followed by spatial beamforming against single-step WPD on an $M(K+1)$-dimensional stacked vector. In panel (b)'s 4-mic noisy reverberant simulation, standalone WPE mainly removes reverberation ($\Delta\mathrm{SRR}=+20.4\ \mathrm{dB}$, $\Delta\mathrm{SNR}=-0.1\ \mathrm{dB}$, $\Delta\mathrm{SINRR}=+3.8\ \mathrm{dB}$), while MVDR alone achieves $+10.3/+12.1/+11.0\ \mathrm{dB}$. Cascaded WPE→MVDR rises to $+21.9/+12.5/+15.8\ \mathrm{dB}$, and joint WPD reaches $+22.9/+12.6/+16.0\ \mathrm{dB}$. On <strong>REVERB Challenge 8-mic RealData</strong> (<a href="https://arxiv.org/abs/1812.08400">arXiv:1812.08400</a>), unprocessed Real Avg WER drops from <code>18.61%</code> to <code>13.11%</code> (WPE), <code>10.03%</code> (WPE+MPDR), and <strong><code>9.27%</code> (unified WPD)</strong> with Sim FWSSNR <code>8.18 dB</code> and Real SRMR <code>6.64</code>.</p>
+<p>At bin $k$, stack current vector $\vec x_\ell$ and history $\vec q_\ell$ into $\bar{\vec x}_\ell=[\vec x_\ell^\top,\vec q_\ell^\top]^\top\in\mathbb C^{M(K+1)}$, zero-pad the steering vector to $\bar{\vec v}=[\vec v^\top,\vec 0_{MK}^\top]^\top$ (so $\bar{\vec w}^H\bar{\vec v}=\vec w^H\vec v=1$ protects the current direct arrival while freeing all lagged taps to cancel tails), and form weighted covariance $\bar{\mathbf R}=\sum_\ell\bar{\vec x}_\ell\bar{\vec x}_\ell^H/\sigma_\ell^2$:</p>
 <p id="eq-7-29" class="equation-anchor">$$\begin{aligned}
 &\min_{\bar{\vec w}}\ \bar{\vec w}^H\bar{\mathbf R}\bar{\vec w},\qquad
 \text{s.t.}\quad\bar{\vec w}^H\bar{\vec v}=1,
@@ -1050,8 +1533,8 @@ G_{\mathrm{Wiener}}[k,\ell]&=\max\!\left\{
 =\frac{\bar{\mathbf R}^{-1}\bar{\vec v}}
   {\bar{\vec v}^H\bar{\mathbf R}^{-1}\bar{\vec v}}.
 \tag{7-30}$$</p>
-<p>Partition $\bar{\mathbf R}=\begin{bmatrix}\mathbf A&\mathbf B\\\mathbf B^H&\mathbf C\end{bmatrix}$ and $\bar{\vec w}=[\vec w^\top,\vec h^\top]^\top$, where $\mathbf C$ locally denotes historical autocorrelation $\mathbf R$ and $\mathbf B^H=\mathbf P$.</p>
-<p>Define Schur complement $\mathbf S=\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H$, MIMO-WPE matrix $\mathbf G=\mathbf C^{-1}\mathbf B^H$, and residual $\vec u=\vec h+\mathbf G\vec w$. Completing the square eliminates $\vec h$ cleanly (<a href="https://doi.org/10.1109/ICASSP40776.2020.9054393">Boeddeker et al., 2020</a>; hand math in <a href="#e07-05">E07-05</a>, <a href="#e07-07">E07-07</a>):</p>
+<p>Partition $\bar{\mathbf R}=\begin{bmatrix}\mathbf A&\mathbf B\\\mathbf B^H&\mathbf C\end{bmatrix}$ and $\bar{\vec w}=[\vec w^\top,\vec h^\top]^\top$, where $\mathbf C\in\mathbb C^{MK\times MK}$ locally denotes historical autocorrelation $\mathbf R$ and $\mathbf B^H=\mathbf P$.</p>
+<p>Define Schur complement $\mathbf S=\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H$, MIMO-WPE matrix $\mathbf G=\mathbf C^{-1}\mathbf B^H$, and residual $\vec u=\vec h+\mathbf G\vec w$. Setting the gradient with respect to $\vec h^*$ to zero eliminates $\vec h$ cleanly (<a href="https://doi.org/10.1109/ICASSP40776.2020.9054393">Boeddeker et al., 2020</a>; hand math in <a href="#e07-05">E07-05</a>, <a href="#e07-07">E07-07</a>):</p>
 <p id="eq-7-31" class="equation-anchor">$$\begin{aligned}
 \mathbf B^H\vec w+\mathbf C\vec h&=\vec 0
   \implies \vec h=-\mathbf G\vec w,\\
@@ -1060,19 +1543,108 @@ G_{\mathrm{Wiener}}[k,\ell]&=\max\!\left\{
 \vec w_\star&=\frac{\mathbf S^{-1}\vec v}{\vec v^H\mathbf S^{-1}\vec v},\qquad
 y_\ell=\vec w_\star^H(\vec x_\ell-\mathbf G^H\vec q_\ell).
 \end{aligned}\tag{7-31}$$</p>
-<p>Remember three boundaries of Eq. (7-31). First, <strong>on one pass without mismatched loading</strong>, $\mathbf S$ equals the MIMO-WPE residual covariance exactly, so WPD matches "MIMO-WPE $\to$ weighted MPDR." Second, <strong>across multiple iterations they diverge</strong>: WPD updates $\sigma_\ell^2$ from the clean beamformed output $|y_\ell|^2$, rejecting directional noise better than blind multi-mic averaging. Third, applying independent diagonal loading to each stage omits $\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon$ from the joint Schur complement (<a href="#e07-12">E07-12</a>). For moving sources, see state-space ISCLP-KF (<a href="https://doi.org/10.1109/TASLP.2020.2966869">Dietzen et al., 2020</a>).</p>
+<p>Remember three boundaries of Eq. (7-31). First, <strong>on one pass without mismatched loading</strong>, $\mathbf S$ equals the MIMO-WPE weighted residual covariance exactly, so WPD matches "MIMO-WPE $\to$ weighted MPDR." Second, <strong>across multiple iterations they diverge</strong>: WPD updates $\sigma_\ell^2$ from the clean beamformed output $|y_\ell|^2$, rejecting directional noise better than blind multi-mic averaging. Third, applying independent diagonal loading to each stage omits $\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon$ from the joint Schur complement (<a href="#e07-12">E07-12</a>). When geometric steering $\vec v$ is unknown, mask-based Souden WPD avoids high-SNR target cancellation (<a href="05_beamforming.html#sec-5-2">Chapter 5 §5.2</a>); for moving sources, see state-space ISCLP-KF (<a href="https://doi.org/10.1109/TASLP.2020.2966869">Dietzen et al., 2020</a>).</p>
+<h5>WPD Tensor Flow and Runnable Pseudocode</h5>
+<pre><code class="language-text">M-mic STFT X: (F,M,T)
+  |--+-&gt; Super-vector X_tilde = [X[l]; Q[l]]: (F, M*(K+1), T_v)
+  |--+-&gt; Zero-padded RTF U_bar = [v; 0_MK]:   (F, M*(K+1))
+  |                                              |
+  v  Outer IRLS loop (3-5 passes via |s_hat|^2)  v
+Weighted ST covariance Phi = (X_tilde/s^2) X_tilde^H: (F, D, D), D=M(K+1)
+  |
+  v  Closed-form (Phi + eps*I)^-1 U_bar / (U_bar^H (Phi + eps*I)^-1 U_bar)
+Unified w_WPD: (F, D) --&gt; Enhanced 1-ch spectrum s_hat = w_WPD^H X_tilde
+</code></pre>
+<p>The pure-NumPy reference skeleton below implements unified WPD:</p>
+<pre><code class="language-python">def wpd_unified_beamformer(X_stft, rtf_v, taps=10, delay=3, iterations=3,
+                           alpha_dl=1e-5, floor_rel=1e-10):
+    &quot;&quot;&quot;X_stft: (F, M, T), rtf_v: (F, M) -&gt; enhanced 1-ch spectrum (F, T).&quot;&quot;&quot;
+    F, M, T = X_stft.shape
+    start = delay + taps - 1
+    T_v, D = T - start, M * (taps + 1)
+    X_tilde = np.zeros((F, D, T_v), dtype=np.complex128)
+    X_tilde[:, :M, :] = X_stft[:, :, start:]
+    for k_tap in range(taps):
+        t0 = start - delay - k_tap
+        X_tilde[:, (k_tap + 1) * M : (k_tap + 2) * M, :] = X_stft[:, :, t0 : t0 + T_v]
+
+    U_bar = np.zeros((F, D), dtype=np.complex128)
+    U_bar[:, :M] = rtf_v
+    s_hat = X_stft[:, 0, start:].astype(np.complex128, copy=True)
+    I_D = np.eye(D, dtype=np.complex128)
+    for _ in range(iterations):
+        pow_ft = np.abs(s_hat) ** 2
+        f_floor = np.maximum(np.max(pow_ft, axis=1, keepdims=True) * floor_rel, 1e-18)
+        inv_var = 1.0 / np.maximum(pow_ft, f_floor)
+        for f in range(F):
+            Xt = X_tilde[f]
+            Phi = (Xt * inv_var[f][None, :]) @ Xt.conj().T
+            Phi = 0.5 * (Phi + Phi.conj().T)
+            tr_p = max(float(np.real(np.trace(Phi))), 1e-12)
+            Phi_inv_u = np.linalg.solve(Phi + (alpha_dl * tr_p / D) * I_D, U_bar[f])
+            denom = float(np.real(np.vdot(U_bar[f], Phi_inv_u)))
+            w_f = Phi_inv_u / max(denom, 1e-15)
+            s_hat[f] = w_f.conj() @ Xt
+    S_out = X_stft[:, 0, :].astype(np.complex128, copy=True)
+    S_out[:, start:] = s_hat
+    return S_out
+</code></pre>
 <span id="sec-u-8af9560f97" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-db315840cc" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-7-7">7.7 Executable Teaching Baseline and Reproducible Experiments</h2>
 <p id="audio-wpe" data-audio-group="wpe">The <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/core/dereverberation.py">Chapter 7 offline WPE core module</a> provides pure-NumPy <code>offline_wpe()</code> for <code>(F, T)</code> and <code>(F, M, T)</code> spectra with both <code>normal</code> and <code>design_lstsq</code> solvers. Beyond Group G06, you can audition a $2.25\ \mathrm{s}$, $16\ \mathrm{kHz}$ synthetic sparse-echo trio (shared gain; lower volume first): <a href="../site/audio/wpe_dry.wav">Dry Reference</a><audio class="audio-sample" controls preload="none" data-audio-group="wpe" aria-label="Dry Reference" src="../site/audio/wpe_dry.wav">Use the WAV link above to download.</audio> | <a href="../site/audio/wpe_reverberant.wav">Reverberant Input</a><audio class="audio-sample" controls preload="none" data-audio-group="wpe" aria-label="Reverberant Input" src="../site/audio/wpe_reverberant.wav">Use the WAV link above to download.</audio> | <a href="../site/audio/wpe_output.wav">Offline WPE Output</a><audio class="audio-sample" controls preload="none" data-audio-group="wpe" aria-label="Offline WPE Output" src="../site/audio/wpe_output.wav">Use the WAV link above to download.</audio>.</p>
-<p>Run all chapter experiments and read-only audio checks:</p>
+<p>Run all chapter experiments, read-only audio checks, and micro-toys:</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch07.chapter07_experiments
 .venv/bin/python -m codes.chapters.ch07.examples.mint_teaching_demo --check
 .venv/bin/python -m codes.chapters.ch07.examples.generate_delay_audio --check
+.venv/bin/python micro_toys/toy08_wpe_irls_guard.py --en --mode real
+.venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --verify
 </code></pre>
 <p><strong>Low residual energy does not prove target preservation.</strong> Running unloaded $K=2,\Delta=1$ WPE on six constant frames $1+0\mathrm{j}$ yields $\vec g=[1/2,1/2]^\top$ and crushes the last four frames to $10^{-16}$, erasing a dry target completely. Always inspect pause suppression and active fidelity together before deployment (open-source audits live in the <a href="research/02_aec_wpe_separation.html#wpe">WPE Source Research Manual</a>).</p>
 <span id="sec-7-1-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-7-8">7.8 Parameter Conversion for Prediction Delay and Tap Count</h2>
 <p>With STFT hop $H\ \mathrm{ms}$, the newest predictor frame starts $\Delta H$ earlier and the oldest tap reaches $(\Delta+K-1)H$. At $32\ \mathrm{ms}$ window, $8\ \mathrm{ms}$ hop, $\Delta=6$, and $K=10$, predictor onsets span $48$–$120\ \mathrm{ms}$. Avoid two common confusions: <strong>onset spacing is not an overlap-free gap</strong> ($\Delta=3$ still leaves $8\ \mathrm{ms}$ of sample overlap), and <strong>historical span is not algorithmic lookahead latency</strong>—buffering past frames adds zero waiting time, unlike STFT framing or future context.</p>
-<p>Tune parameters in order: <strong>sweep $\Delta$ first to protect close-talk quality, then set $K$ for utterance length and compute</strong>. Because high frequencies decay faster in real rooms, per-bin WPE often assigns <strong>subband-dependent tap orders $K[k]$</strong> to slash RAM and $O(D^3)$ cost (<a href="#e07-21">E07-21</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Tap Allocation (, complex128) / Subband Configuration)" aria-description="Scrollable horizontally"><table>
+<p>Tune parameters in order: <strong>sweep $\Delta$ first to protect close-talk quality, then set $K$ for utterance length and compute</strong>. Recommended starting presets at $16\ \mathrm{kHz}$ ($N=512$, $H=128=8\ \mathrm{ms}$) are listed below:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Acoustic Scenario / &amp; Mics)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Acoustic Scenario</th>
+<th scope="col">$T_{60}$ &amp; Mics $M$</th>
+<th scope="col" style="text-align: right;">Starting $\Delta$ / $K$</th>
+<th scope="col">Online $\alpha$ &amp; Loading $\alpha_{\mathrm{dl}}$</th>
+<th scope="col">Notes &amp; Upgrade Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Living-room smart speaker</td>
+<td>$0.3$–$0.5\ \mathrm{s}$, $M=4$</td>
+<td style="text-align: right;">$\Delta=3,\ K=8$</td>
+<td>$\alpha=0.995,\ \alpha_{\mathrm{dl}}=10^{-5}$</td>
+<td>Prefer DNN-WPE on short wake words</td>
+</tr>
+<tr>
+<td>Large conference bar</td>
+<td>$0.6$–$0.9\ \mathrm{s}$, $M=8$</td>
+<td style="text-align: right;">$\Delta=3,\ K=10$</td>
+<td>$\alpha=0.995,\ \alpha_{\mathrm{dl}}=10^{-5}$</td>
+<td>Upgrade to WPD or SpatialNet in heavy noise</td>
+</tr>
+<tr>
+<td>Moving-talker call</td>
+<td>$0.4$–$0.8\ \mathrm{s}$, $M=2$–$4$</td>
+<td style="text-align: right;">$\Delta=3,\ K=8$</td>
+<td>$\alpha=0.988,\ \alpha_{\mathrm{dl}}=10^{-4}$</td>
+<td>Lower $\alpha$ for faster tracking plus silence freeze</td>
+</tr>
+<tr>
+<td>Extreme hall 1-mic polish</td>
+<td>$1.0$–$1.8\ \mathrm{s}$, $M=1$</td>
+<td style="text-align: right;">$\Delta=3,\ K=24$</td>
+<td>Offline or generative polish</td>
+<td>Use StoRM / Stream.FM at low DRR and verify WER</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because high frequencies decay faster in real rooms, per-bin WPE often assigns <strong>subband-dependent tap orders $K[k]$</strong> to slash RAM and $O(D^3)$ cost (<a href="#e07-21">E07-21</a>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Tap Allocation (, complex128) / Subband Configuration)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tap Allocation ($M=8,\ F=257$, <code>complex128</code>)</th>
@@ -1097,7 +1669,7 @@ y_\ell=\vec w_\star^H(\vec x_\ell-\mathbf G^H\vec q_\ell).
 </tbody>
 </table></div>
 <span id="sec-7-1-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-7-9">7.9 Research Directions</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Frontier Thread / Representative Work)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Frontier Thread / Representative Work)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Frontier Thread</th>
@@ -1107,19 +1679,19 @@ y_\ell=\vec w_\star^H(\vec x_\ell-\mathbf G^H\vec q_\ell).
 </thead>
 <tbody>
 <tr>
-<td>Learned step sizes</td>
-<td>MetaAF-WPE (<a href="https://github.com/adobe-research/MetaAF">repository</a>)</td>
-<td>Meta-learned RNN replaces fixed $\alpha$; speeds up path tracking (check unconjugated conventions)</td>
+<td>Learned step sizes &amp; room embeddings</td>
+<td>MetaAF-WPE (<a href="https://github.com/adobe-research/MetaAF">repository</a>), <code>rir-encoder</code> (<a href="https://arxiv.org/abs/2606.09557">arXiv:2606.09557</a>)</td>
+<td>Meta-learned RNN replaces fixed $\alpha$, and contrastive room embeddings modulate restoration via FiLM (check unconjugated conventions)</td>
 </tr>
 <tr>
-<td>Single-mic virtual mic</td>
-<td>VACE-WPE (<a href="https://doi.org/10.1109/TASLP.2022.3205752">Yang &amp; Chang, 2022</a>)</td>
-<td>Neural net synthesizes a virtual second channel for 2-mic WPE; compute variance from physical mics only</td>
+<td>Single-mic virtual mic &amp; joint multi-mic</td>
+<td>VACE-WPE (<a href="https://doi.org/10.1109/TASLP.2022.3205752">Yang &amp; Chang, 2022</a>), USDnet++ (<a href="https://doi.org/10.21437/Interspeech.2026-2044">Interspeech 2026</a>)</td>
+<td>Virtual second channel assists 1-mic WPE or joint multichannel dereverberation; anchor variance on physical channels</td>
 </tr>
 <tr>
-<td>Generative flow matching &amp; joint diffusion beamforming</td>
-<td>Streaming conditional flow matching, diffusion-assisted convolutional beamforming</td>
-<td>Strong perceptual restoration in extreme reverb; balance latency and source-count assumptions and score listening and WER separately (see 2024–2027 tracker in <a href="ecosystem/frontiers.html#12-nine-active-research-frontiers-20242027">Living Ecosystem Yearbook §1.2</a>)</td>
+<td>One-step &amp; causal streaming generation</td>
+<td>MeanFlowSE (<a href="https://arxiv.org/abs/2509.14858">arXiv:2509.14858</a>), Stream.FM (<a href="https://arxiv.org/abs/2512.19442">arXiv:2512.19442</a>), SBM (<a href="https://arxiv.org/abs/2510.16834">arXiv:2510.16834</a>), Autonomous RF (<a href="https://arxiv.org/abs/2606.20001">arXiv:2606.20001</a>)</td>
+<td>Pushes generative restoration to 1–5 NFE and $20$–$48\ \mathrm{ms}$ causal streaming; pair dual-metric checks with WER gates (see 2024–2027 tracker in <a href="ecosystem/frontiers.html#12-nine-active-research-frontiers-20242027">Living Ecosystem Yearbook §1.2</a>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1131,7 +1703,7 @@ y_\ell=\vec w_\star^H(\vec x_\ell-\mathbf G^H\vec q_\ell).
 <li><strong>Oversizing $K$ regardless of utterance length</strong>: Pushing $MK$ near the valid frame count on short wake words causes severe overfitting.</li>
 <li><strong>Trying to cancel early reflections</strong>: Shrinking $\Delta$ to $1$ frame slices into vowel formants and makes speech sound hollow.</li>
 <li><strong>Treating WPE as an additive denoiser</strong>: Standard WPE models no ambient noise term, so heavy noise corrupts $\mathbf R$ and $\sigma^2$.</li>
-<li><strong>Forcing WPE on dry close-talk audio</strong>: With no late tail present, linear prediction only introduces harmonic self-cancellation.</li>
+<li><strong>Forcing WPE on dry close-talk audio, or shipping generative models without WER checks</strong>: Close-talk WPE causes harmonic self-cancellation, while unanchored low-DRR diffusion can raise DNSMOS while breaking ASR WER through phonetic hallucinations.</li>
 </ol>
 <span id="sec-u-c543f65d08" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f9c048a174">Exercise 7-1 (Five Self-Check Questions)</h3>
 <p><strong>1.</strong> Write the single-channel WPE model and explain the physical roles of prediction delay $\Delta$ and prediction order $K$.</p>
@@ -1160,7 +1732,7 @@ y_\ell=\vec w_\star^H(\vec x_\ell-\mathbf G^H\vec q_\ell).
 <p><strong>Key points</strong>: Per-channel networks modifying complex spectra or waveforms distort inter-microphone phase and belong after MIMO-WPE and beamforming. Networks predicting only a channel-shared variance $\sigma^2$ or mask (Eq. (7-22) DNN-WPE) preserve linear filtering and embed safely inside WPE, subject to lookahead checks.</p>
 </details>
 <p><strong>Tiered Exercise Roadmap (All 21 Canonical IDs <code>E07-01</code>–<code>E07-21</code> Preserved In Place)</strong></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1451,7 +2023,7 @@ u_1+u_2&=1.
 </ul>
 </details>
 <blockquote>
-<p><strong>End-of-Chapter Handoff</strong>: This chapter stripped late room reverberation blindly using prediction delay $\Delta$ and inverse-variance weighting $1/\sigma^2_{k,\ell}$, establishing the <code>AEC → WPE → BF → RES/NLP</code> cascade order and the DNN-WPE backbone. Once late tails are cleared, a single beamformer or dereverberator still cannot untangle multiple people speaking simultaneously. <a href="08_speech-separation.html">Chapter 8: Speech Separation</a> next introduces non-Gaussian independent component analysis, spatial clustering, and neural separation to isolate overlapping talkers into distinct tracks.</p>
+<p><strong>End-of-Chapter Handoff</strong>: This chapter stripped late room reverberation blindly using prediction delay $\Delta$ and inverse-variance weighting $1/\sigma^2_{k,\ell}$, establishing the <code>AEC → WPE → BF → RES/NLP</code> cascade order, unified WPD, and the neural-to-generative lineage from DNN-WPE through SGMSE+, StoRM, SB-VE, MeanFlowSE, and Stream.FM with anti-hallucination safeguards. Once late tails are cleared, a single beamformer or dereverberator still cannot untangle multiple people speaking simultaneously. <a href="08_speech-separation.html">Chapter 8: Speech Separation</a> next introduces statistical blind source separation, spatial clustering, and neural continuous separation to isolate overlapping talkers into distinct tracks.</p>
 </blockquote>
 <hr />
 <blockquote>

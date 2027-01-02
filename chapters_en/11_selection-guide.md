@@ -8,9 +8,9 @@
 
 > **Chapter Navigation**
 >
-> - **Skip-to-Delta**: **Beginners** should follow the running **Conference Bar #1** project straight through Track 1 (`§11.1→§11.4`, `§11.5.1–§11.5.2`, and `§11.5.7–§11.5.9`), skipping `[★★ Advanced]` `§11.5.3–§11.5.6` on a first pass. **System architects and product leads** can jump straight to [§11.2](#sec-11-2) (Figure 220 cascade law and decision tree), [§11.4](#sec-11-4) (seven product form factors, smartphones, and automotive ICC), and [§11.5](#sec-11-5) (8-speaker `TS 103 224`, P.835/MUSHRA blind listening, and four-tier OTA gates).
-> - **Three time budgets**: Skim **45 min** (six intake questions, Figs. 220/108/162, and Conference Bar #1 end to end) | Deep read **2.5 h** (statistical bounds, Pareto/Chebyshev trade-offs, and cross-scene risk) | Hands-on **4.5 h** (run `chapter11_experiments` and all 22 exercises).
-> - **Cross-chapter handoff**: Integrating all physical models, algorithms, real-time budgets, and evaluation standards from [Chapters 1–10](10_engineering-practice.md), this chapter consolidates the core curriculum into falsifiable system selection, statistical gating, and joint objective-subjective sign-off while aligning architecturally with the upcoming [Special Topics I–IV (Chapters 12–15)](12_acoustic-imaging.md) on acoustic imaging, distributed wireless arrays, spatial wearables, and conditioned target extraction. Following Volume 2 in chapter order establishes the system-level specification before diving into Chapters 12–15 on demand, or you may revisit this chapter as a capstone after completing those special topics.
+> - **Skip-to-Delta**: **Beginners** should follow the running **Conference Bar #1** project straight through Track 1 (`§11.1→§11.4`, `§11.5.1–§11.5.2`, and `§11.5.7–§11.5.9`), auditioning the [G09 / G14 / G15 Real-Audio Clinic](#clinic-ch11-v3) along the way while skipping `[★★ Advanced]` `§11.5.3–§11.5.6` on a first pass. **System architects and product leads** can jump straight to [§11.2](#sec-11-2) (Figure 220 cascade law and bookwide capstone decision tree), [§11.4](#sec-11-4) (nine industrial five-part blueprints, cross-terminal matrix, and G09/G14/G15 field audio), and [§11.5](#sec-11-5) (8-speaker `TS 103 224`, P.835/MUSHRA blind listening, and four-tier OTA gates).
+> - **Three time budgets**: Skim **60 min** (six intake questions, capstone decision tree, nine-terminal matrix, and G09/G14/G15 listening) | Deep read **3.5 h** (all nine five-part industrial blueprints, statistical bounds, and Pareto/Chebyshev trade-offs) | Hands-on **5.5 h** (pair `pipeline-lab.html`, `toy11`/`toy13`/`toy17`, `chapter11_experiments`, and all 22 exercises).
+> - **Cross-chapter handoff**: Integrating all physical models, algorithms, real-time budgets, and evaluation standards from [Chapters 1–10](10_engineering-practice.md), this chapter consolidates the core curriculum into nine falsifiable industrial system blueprints, statistical gating, and joint objective-subjective sign-off while aligning architecturally with the upcoming [Special Topics I–IV (Chapters 12–15)](12_acoustic-imaging.md) on acoustic imaging, distributed wireless arrays, spatial wearables, and conditioned target extraction. Following Volume 2 in chapter order establishes the system-level specification before diving into Chapters 12–15 on demand, or you may revisit this chapter as a capstone after completing those special topics.
 
 **A 30-second field failure: why did the strongest denoiser erase the wake word?** One consumer audio team placed a single-channel neural denoiser ahead of a four-mic linear Acoustic Echo Canceller (AEC) and beamformer. In a quiet room, the audio sounded studio-clean and non-intrusive quality scores soared. On real hardware playing music, most near-end wake words vanished. Time-varying nonlinear masking distorted each channel's amplitude and phase frame by frame. That broke the linear echo convolution model, scrambled inter-microphone phase cues, and caused both AEC divergence and target self-cancellation.
 
@@ -18,7 +18,7 @@ Identical microphone hardware faces very different acoustic boundaries and laten
 
 > **Two-Track Reading Guide**:
 >
-> - **Track 1 · Core Architecture and Acceptance Spine (First Pass)**: Read `§11.1` → `§11.2` → `§11.3` → `§11.4` → `§11.5.1–§11.5.2` → `§11.5.7–§11.5.9`. This path covers the six intake questions, cascade order law, seven product form factors, and joint objective-subjective acceptance.
+> - **Track 1 · Core Architecture and Acceptance Spine (First Pass)**: Read `§11.1` → `§11.2` → `§11.3` → `§11.4` → `§11.5.1–§11.5.2` → `§11.5.7–§11.5.9`. This path covers the six intake questions, cascade order law, capstone decision tree, nine industrial five-part blueprints, G09/G14/G15 real-audio clinic, and joint objective-subjective acceptance.
 > - **Track 2 · `[★★ Advanced]` (Optional on First Pass)**: Read `§11.5.3–§11.5.6` when drafting formal statistical release gates. These sections prove binomial/Wilson upper bounds, Pareto and Chebyshev trade-offs, and worst-case risk under unknown deployment mixtures.
 
 The table below locks this chapter's core acronyms and `N1–N10` notation conventions (see [Appendix A §16.1](16_appendix-symbols-math.md#sec-16-1) for the master symbol charter):
@@ -33,6 +33,8 @@ The table below locks this chapter's core acronyms and `N1–N10` notation conve
 | CSS / TSE | Continuous Speech Separation (chunked separation with cross-chunk stitching) / Target Speaker Extraction (single-target extraction via voiceprint, lip motion, or spatial cues) |
 | ASR / WER / KWS | Automatic Speech Recognition / Word Error Rate / Keyword Spotting |
 | NMSE / SNR / ICC | Normalized Mean Square Error / Signal-to-Noise Ratio / In-Car Communication |
+| OA / MSC / CSM | Observation Addition fidelity floor / Magnitude-Squared Coherence (for blind dead-mic screening) / Cross-Spectral Matrix (acoustic imaging core) |
+| VPU / NFMI | Bone-conduction Voice Pickup Unit (accelerometer) / Near-Field Magnetic Induction (low-power cross-head binaural hearing-aid link) |
 
 <a name="sec-11-1"></a>
 
@@ -123,6 +125,57 @@ The final row warns that quieter audio can still harm target speech. Figure 42 d
 
 Figure 42 shows why deeper noise reduction does not guarantee lower total error. The 9-tap filter crushes the $3500\ \mathrm{Hz}$ interferer by $-34.2\ \mathrm{dB}$ (versus $-6.6\ \mathrm{dB}$ for 3 taps), yet cuts the $1500\ \mathrm{Hz}$ target harmonic by $-13.7\ \mathrm{dB}$ (leaving only $20.6\%$ amplitude). Its total NMSE worsens to $-5.0\ \mathrm{dB}$. Meanwhile, the 3-tap filter retains $89.9\%$ of the target harmonic and achieves a cleaner $-9.4\ \mathrm{dB}$ total NMSE.
 
+<a id="sec-11-2-tree"></a>
+
+#### Bookwide Capstone Selection Decision Tree and Module Quick Reference
+
+The master decision tree below distills the six intake questions, the cascade order law, and terminal physical boundaries into one top-down screening flow. Walk through the branches during architecture review to lock the primary algorithm recipe and target terminal blueprint:
+
+```text
+[Intake: Coverage / Sample Rate / Latency Cap / Power / Interference]
+                          |
+                          v
+   (1) Asynchronous cross-crystal capture? --Yes--> [Sync Bus or DWACD+ASRC]
+            | No (Unified I2S/TDM/A2B/Dante)                |
+            +-----------------------------------------------+
+                          |
+                          v
+   (2) Non-speech ultrasonic or industrial acoustic imaging?
+       |--Yes--> [64-128 Spiral + FPGA CSM(DR) + CLEAN-SC/SSB] --> Plan 7
+       |--No (Voice interaction / calling / hearing / meeting)
+                          |
+                          v
+   (3) End-to-end group delay cap <= 5-8 ms? (vent / open leakage)
+       |--Yes--> [Short WOLA/AFC + BLCMV/BMWF-IC + WDRC] --------> Plan 6
+       |         (Earbud bone+air voice -> EBEN/TRAMBA fusion) --> Plan 4
+       |--No (Standard 15-40 ms real-time voice front-end)
+                          |
+                          v
+   (4) Strong local loudspeaker echo coupling?
+       |--Yes--> [Multichannel Linear PBFDAF/AEC3 First (Sync Ref)]
+       |          |--Full-duplex Speech LLM front-end?
+       |          |    +--> [AEC3 + TEN-VAD + EchoGuard + OA] ---> Plan 9
+       |          |--Robot/drone ego-noise (-15 to -25 dB)?
+       |          |    +--> [IMU Rotate + TV-SCM MVDR + AV-TSE] -> Plan 8
+       |          |--Vehicle multi-zone / ICC (<15 ms split)?
+       |          |    +--> [A2B Sync + GSC/LCR + Short ICC] ----> Plan 3
+       |          |--Smart speaker KWS / open-speaker glasses?
+       |          |    +--> [Sector BF+KWS / Bubble+Light SE] ---> Plan 1/5
+       |--No (Or post-AEC far-field room enhancement)
+                          |
+                          v
+   (5) Room T60 > 0.5 s AND matched ablation proves WPE gain?
+       |--Yes--> [Online Multichannel RLS-WPE (24-32 ms delay)]
+       |--No---> [Bypass WPE to save latency and compute]
+                          |
+                          v
+   (6) Multi-talker? |--Separate all--> [GSS / CSS + DiariZen] --> Plan 2
+                     |--One target----> [Voice/Lip/Bubble TSE] --> Plan 5/8
+                     |--Single main---> [Loaded MVDR + Light NS]-> Plan 1/2
+```
+
+Before freezing any branch on hardware, pair three hands-on checks: audit window overlap, DMA double-buffering, and jitter budgets in the [End-to-End Pipeline Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en); run [`toy11_realtime_three_killers.py`](../micro_toys/toy11_realtime_three_killers.py) to inspect buffer drops, SRO drift, and lock stalls; and verify exact offline-versus-streaming cache parity with [`toy17_causal_streaming_cache.py`](../micro_toys/toy17_causal_streaming_cache.py) whenever adding causal convolutional or recurrent blocks.
+
 #### Multi-Talker Content and Identity Scoring Protocols (Selection Case & `tcpWER`)
 
 The book's canonical mathematical definitions of `cpWER`, `ORC-WER`, and `sa-WER` are locked in [Chapter 10 §10.5 Eq. (10-21)](10_engineering-practice.md#sec-10-5) (also referenced directly by [Chapter 8 §8.6](08_speech-separation.md#sec-8-6) and [Chapter 15 §15.7](15_target-extraction-diarization.md#sec-15-7)). Rather than duplicating that definition here, this subsection applies [Chapter 10 Eq. (10-21)](10_engineering-practice.md#sec-10-5) directly to selection decisions and long-recording `tcpWER`.
@@ -173,23 +226,290 @@ Adding one out-of-plane mic at $\vec p_4=(0,0,0.04)^\top\ \mathrm{m}$ immediatel
 
 <a name="sec-11-4"></a>
 
-### 11.4 Typical Product Form Factors and Scenario-Driven Derivation
+### 11.4 Nine Complete Industrial Terminal Blueprints and Scenario Boundaries
 
-#### Hardware, Mechanical, Power, and Certification Boundaries Across Seven Form Factors
+<a id="sec-11-4-matrix"></a>
 
-Real products operate under sharply different aperture, bus, thermal, and regulatory ceilings. Key acronyms in the table below include `SoC` (System-on-Chip), `DSP` (Digital Signal Processor), `NPU` (Neural Processing Unit), `ASIC` (Application-Specific Integrated Circuit), `PDM / I2S / TDM / A2B / Dante / UAC` (digital audio buses), `AOP` (Acoustic Overload Point), `ePTFE` (waterproof acoustic membrane), and `OSPL90` (maximum output SPL at $90\ \mathrm{dB\ SPL}$ input). Note that automotive **`AEC-Q100`** is an Automotive Electronics Council silicon reliability standard unrelated to Acoustic Echo Cancellation (AEC).
+#### Quantitative Comparison Matrix Across Nine Industrial Terminals
 
-| Product Form Factor | Typical Array & Audio Bus | Mechanical & Acoustic Constraints | Compute & Power Budget | Latency Ceiling | Key Certifications & Compliance |
-|---|---|---|---|---|---|
-| Smart speakers | 2–6 mic circular/linear (PDM/I2S/TDM) | Speaker-cavity vibration isolation; gasket seals against internal leakage | Multi-core SoC/DSP; $1$–$5\ \mathrm{W}$ passive cooling | Wake $<200$–$300\ \mathrm{ms}$; calls $<150\ \mathrm{ms}$ | Far-field false-wake rate (Poisson bound in [E11-15](#e11-15)), EMC |
-| Conference bars & ceiling arrays | 4–16 mic linear/planar (TDM/Dante/UAC) | Wall half-space or ceiling baffle; $5$–$8\ \mathrm{m}$ heavy reverberation | Mid/high SoC/DSP+NPU; $5$–$25\ \mathrm{W}$ | Uplink DSP $20$–$40\ \mathrm{ms}$; end-to-end $<150\ \mathrm{ms}$ | G.122 $\mathrm{TCL}_w$, ETSI TS 103 224 & `3QUEST` |
-| **Smartphones (multi-mic)** | 2–4 distributed mics (bottom + top + earpiece/camera side; PDM/SoundWire) | Rapid switching across handset, speakerphone, and landscape video; random palm occlusion; thin-body nonlinear microspeaker echo | Low-power audio DSP + NPU coprocessor; $50$–$200\ \mathrm{mW}$ voice subsystem | Uplink call $<30$–$50\ \mathrm{ms}$; video A/V sync error $<20\ \mathrm{ms}$ | 3GPP / ITU-T terminal voice specs, carrier VoLTE/VoNR acceptance, SAR |
-| Automotive cabins | 4–16+ mic headliner & headrest arrays (sync A2B clock domain) | Compact reflective cabin; $65$–$80\ \mathrm{dB\ SPL}$ road/wind noise; $-40$ to $+85\,^\circ\mathrm{C}$ | Auto-grade DSP / cockpit SoC; $2$–$8\ \mathrm{W}$ audio subsystem | ICC $\Delta_{\mathrm{Rx}}<15\ \mathrm{ms}$ (production $4$–$10\ \mathrm{ms}$) | ITU-T P.1100–P.1150, auto silicon AEC-Q100 |
-| TWS & smart glasses | 2–4 air-conduction mics + in-ear/bone VPU (low-power PDM) | Ear-canal occlusion, dust/water membrane phase shift, strong wind turbulence | Ultra-low-power BLE SoC; $5$–$15\ \mathrm{mW}$/earbud, $20$–$60\ \mathrm{mW}$ glasses | Hear-through first comb notch $\ge 5\ \mathrm{kHz}$ requires $\le 100\ \mu\mathrm{s}$; calls $<30$–$60\ \mathrm{ms}$ | Bluetooth HFP/LE Audio, thermal limits, SAR |
-| Medical & OTC hearing aids | 2–4 mic binaural wireless arrays (PDM + NFMI/BLE) | $7$–$12\ \mathrm{mm}$ tiny aperture, earmold feedback howling, IP68 wax guards | Dedicated hearing ASIC/DSP; $1$–$3\ \mathrm{mW}$, $16$–$24\ \mathrm{h}$ battery | Local passthrough $5$–$10\ \mathrm{ms}$ (depends on vent leakage and gain) | IEC 60601-2-66, OTC regulations, hard OSPL90 ceiling |
-| Industrial IoT edge nodes | 1–4 mic or ultrasonic MEMS (analog/low-rate PDM) | Port Helmholtz resonance, IP67 membrane phase drift, dust & wide temperature | Two-stage wake: always-on VAD ($10$–$200\ \mu\mathrm{W}$) + sleeping MCU ($10$–$100\ \mathrm{mW}$) | Event wake $50$–$200\ \mathrm{ms}$; $1$–$5\ \mathrm{yr}$ battery | Industrial EMC (IEC 61000), hazardous-location (ATEX/IECEx) |
+Real industrial terminals operate under sharply different aperture, bus, thermal, and regulatory ceilings. Key hardware acronyms below include `SoC` (System-on-Chip), `DSP` (Digital Signal Processor), `NPU` (Neural Processing Unit), `ASIC` (Application-Specific Integrated Circuit), `PDM / I2S / TDM / A2B / Dante / UAC2` (digital audio buses), `AOP` (Acoustic Overload Point), `ePTFE` (waterproof acoustic membrane), and `OSPL90` (maximum output SPL at $90\ \mathrm{dB\ SPL}$ input). Automotive `AEC-Q100` is an Automotive Electronics Council silicon reliability grade unrelated to Acoustic Echo Cancellation (AEC).
 
-> **Part Numbers, USD BOM, and Standard Revisions**: Specific silicon part numbers (such as automotive bus transceivers), 100k-unit USD BOM breakdowns, FDA OTC rulings, and Microsoft Teams certification clauses change rapidly. All volatile ecosystem specifics live in the **[Living Ecosystem Yearbook (`ecosystem/frontiers_EN.md`)](../ecosystem/frontiers_EN.md#2-reference-hardware-part-numbers-buses-and-usd-bom-budgets)**, keeping this chapter anchored on long-lived acoustic physics and selection logic.
+The matrix below compares all **nine representative industrial terminals** side by side across channel count, aperture, end-to-end latency ceiling, compute/memory/power budget, primary algorithm stack, mandatory certifications, and top field failure mode:
+
+| Industrial Terminal Plan | Channels & Aperture | End-to-End Latency Cap | Compute / RAM / Front-End Power | Primary Algorithm Stack | Mandatory Certifications | Top Field Failure Mode |
+|---|---|---|---|---|---|---|
+| **1. Smart Speaker Wake Terminal** | 4–6 mic UCA (radius 32–42 mm + center mic) | Front-end 16–36 ms; wake <200 ms | 80–150 MMAC/s; 1–4 MiB; 0.3–1.5 W | Sync PBFDAF/AEC3 + NKF + 6-sector fixed beams + parallel KWS + tracking MVDR | Poisson FAR/FRR bounds, ITU-T P.340/P.835, music barge-in | Enclosure solid-borne precursor wave breaks linear AEC; UAC2 cross-crystal SRO unlock |
+| **2. Conference Bar & Room Puck** | 6–16 mic nested linear/ring (30–36 cm); ceiling >100 mics | Local front-end 15–35 ms (p99 <= 29 ms) | 1–5 GMAC/s; 20–128 MiB; 7–25 W (PoE+) | Per-channel stereo AEC + online WPE + DOA camera steer + GSS/CSS | Microsoft Teams Rooms v5.0+, Zoom Rooms, ETSI TS 103 224 | Automixing before single-channel AEC causes echo bursts; glass reflections bounce camera |
+| **3. Automotive Multi-Zone Cabin** | 4–8 mic headliner/headrest (>100 cm span) | **ICC <15 ms**; voice front-end 20–40 ms | 0.5–1 GMAC/s; 3.5–8 MiB; 2–5 W | A2B sync + reduced-ref AEC + cross-zone GSC/LCR BSS + isolated short-frame ICC | ITU-T P.1100/1110 (TCLw >= 46 dB), **P.1150 ICC**, CarPlay/AA | Highway open-window wind fools LCR arbitration; missing nav audio in AEC ref |
+| **4. TWS & Open-Ear Earbuds** | 2–3 mics/ear (10–14 mm) + bone VPU | **ANC/hear-through <0.1 ms**; 4–8 ms call hop (<30 ms uplink) | 30–100 MMAC/s; 0.6–4 MiB; **5–20 mW** | Hardwired hybrid ANC + endfire diff + air-bone fusion (EBEN/TRAMBA) + wind gate | 3GPP Bluetooth hands-free, LE Audio LC3, ITU-T P.835 wind call | Loose fit collapses in-ear response; chewing/footsteps false-trigger pure VPU-VAD |
+| **5. AR / AI Smart Glasses** | 3–5 mic asymmetric nose-bridge + temple array | Voice front-end 15–30 ms; vision sync <50 ms | 35–120 MMAC/s; 1–4 MiB; **20–60 mW** | Nose-bridge primary + strong-coupling nonlinear AEC (ERL -5 dB) + bubble + GTCRN/FastEnhancer | Bluetooth LE Audio, open-speaker barge-in AECMOS, thermal & SAR | Open temple speaker 2–4 cm from mic clips diaphragm; hinge FPC flex breaks mic |
+| **6. Medical Binaural Hearing Aid** | 2–3 mics/ear (7–12 mm), 4–6 mics binaural via NFMI | **Group delay <= 5 ms** (Clarity); ECHI <= 20 ms | 38–63 MMAC/s; ~300 KiB; **1–3 mW** | Oversampled short WOLA + fast AFC + BLCMV/BMWF-IC spatial preservation + WDRC | **Clarity CEC (HASPI/HASQI v2)**, **CHiME-9 ECHI**, IEC 60118 / ANSI S3.22 | >5 ms delay plus vent leakage creates metallic comb; earwax ruins endfire null |
+| **7. Acoustic Camera & Ultrasonic IoT** | 64–128 mic Vogel/Underbrink spiral (15–30 cm) | SoundMap 25–60 fps (<40 ms); IoT event wake | FPGA PL parallel CSM + ARM PS; 1–4 GiB; 5–15 W (IoT 10–200 uW) | FPGA diagonal-removal CSM + CLEAN-SC / Functional / ROSI + 40 kHz Hilbert-SSB | IP54/IP67, cm-scale localization, absolute SPL, BTU/FAN-01 | Inverter EMI injects common-mode center ghost spot; oil mist attenuates 40 kHz |
+| **8. Humanoid Robot & Drone Head** | 6–8 mic head sphere/ring (or 4-mic 20–80 mm array) | Front-end 15–30 ms; inertial-acoustic DOA <50 ms | Coprocessor 1 MiB + host <250 MMAC/s; front-end 1–3 W | XU316 sync AEC + PTP IMU/joint sync + time-varying SCM (-15 to -25 dB) + AV-TSE | DREGON / RoboHEARD ego-noise benchmarks, turning DOA MAE, zero SLAM drop | Footstep shock and fan whine swamp speech; missing IMU rotation breaks tracking |
+| **9. Full-Duplex Speech LLM Front-End** | 4–6 mic desk/speaker ring or bar (22–36 ms front-end) | **Mouth-to-mouth TTFA 200–350 ms**; local stop <20 ms | Edge <100 MiB (VAD 306 KiB); front-end 0.3–1.5 W (cloud GPU separate) | Hardware-loop AEC3 + OA floor (0.10–0.16) + TEN-VAD + Echo Guard + Smart Turn | **Full-Duplex-Bench v1/v1.5** (Stop Latency, Yield/Keep), AECMOS, P.340 | Model laughter leaks back into self-barge-in loop; hard NS destroys neural codec tokens |
+
+> **Part Numbers, USD BOM, and Standard Revisions**: Exact silicon part numbers, 100k-unit USD BOM breakdowns, FDA OTC rulings, and commercial certification revisions change quickly. All volatile ecosystem specifics live in the **[Living Ecosystem Yearbook (`ecosystem/frontiers_EN.md`)](../ecosystem/frontiers_EN.md#2-reference-hardware-part-numbers-buses-and-usd-bom-budgets)**. The nine blueprints below pair verified architectural bands with durable acoustic physics.
+
+<a id="sec-11-4-schemes"></a>
+
+#### End-to-End Five-Part Engineering Blueprints for Nine Industrial Terminals
+
+Each terminal blueprint below delivers the exact same **five-part engineering specification**: (1) acoustic pain points and quantitative limits, (2) array geometry, silicon, compute, and typical BOM band, (3) end-to-end signal-flow diagram, (4) classical plus neural algorithm recipe and key hyperparameters, and (5) mandatory certifications and production failure modes.
+
+<a id="scheme-1-smart-speaker"></a>
+
+##### Plan 1: Smart Speaker Far-Field Wake Terminal
+
+1. **Acoustic pain points and quantitative limits**: The woofer and top microphone PCB share one rigid enclosure. Longitudinal wave speed inside plastic or aluminum reaches $1500$–$5000\ \mathrm{m/s}$, delivering structure-borne vibrations $0.3$–$0.8\ \mathrm{ms}$ ahead of airborne sound and breaking causal linear AEC. Maximum playback reaches $115$–$120\ \mathrm{dB\ SPL}$ near the ports, creating $-5$ to $0\ \mathrm{dB}$ barge-in SNR with severe cone harmonics. Hard limits: front-end latency $16$–$36\ \mathrm{ms}$, full wake latency $<200\ \mathrm{ms}$, false-wake rate $\le 1\text{ per }24\ \mathrm{h}$, and linear $\mathrm{ERLE}\ge 20$–$25\ \mathrm{dB}$.
+2. **Array geometry, silicon, compute, and BOM band**: Standard designs use a 4–6 mic top Uniform Circular Array (radius $r=32$–$42\ \mathrm{mm}$, adjacent chord $32$–$56\ \mathrm{mm}$, aliasing ceiling $3.0$–$5.4\ \mathrm{kHz}$, plus optional center mic and internal woofer calibration mic). The top board requires full-perimeter soft silicone isolation and $>30\ \mathrm{dB}$ acoustic gasket sealing, using high-overload MEMS ($\mathrm{AOP}\ge 130\ \mathrm{dB\ SPL}$, such as Infineon IM73A135 or Knowles SPM0687). Compute runs on a deterministic coprocessor like XMOS XU316 (16 logical cores, 1 MiB on-chip SRAM) or a quad Cortex-A + DSP at $80$–$150\ \mathrm{MMAC/s}$, $1$–$4\ \mathrm{MiB}$ RAM, and $0.3$–$1.5\ \mathrm{W}$ front-end power. Incremental audio front-end BOM at 100k volume sits around $\$4$–$\$12$.
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Master Clock 24.576MHz] --Sync--> [6+1 MEMS Array] & [Class-D + I/V Ref]
+                                        |                   |
+                                        +-------->+---------+ (TDM8)
+                                                  v
+                           [6-Ch Parallel PBFDAF / AEC3 + Light NKF]
+                                  |                         |
+                  (Wake branch)   |                         | (ASR branch)
+                                  v                         v
+                      [6 Fixed Superdirective]      [Tracking MVDR (theta)]
+                                  |                         |
+                                  v                         v
+                      [6 Parallel Light KWS] -th->  [Light RES + GTCRN/OA]
+                                                            |
+                                                            v
+                                                    [DT-VAD -> Cloud ASR]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Decouple wake-word detection from ASR tracking. Run $16\ \mathrm{kHz}$ audio at $10\ \mathrm{ms}$ hop and $32\ \mathrm{ms}$ Hann window (512-point FFT). Apply 6-channel parallel PBFDAF or AEC3 ($128$–$256\ \mathrm{ms}$ tail, 8–16 partitions), optionally pairing Neural Kalman Filtering (NKF) or light RES under heavy amplifier distortion. The wake branch runs six fixed $60^\circ$ superdirective beams into parallel Stage-1 DS-CNN KWS engines for zero-divergence stability, handing coarse azimuth $\theta_{\mathrm{wake}}$ to a tracking MVDR ($\alpha_{\mathrm{dl}}=0.1$–$0.3$). Finish with ultra-light streaming NS (such as GTCRN at $48.2\mathrm{K}$ parameters / `arXiv:2308.15165`, $70.5\ \mathrm{KiB}$ state) plus gentle observation addition to protect wake-word tails.
+5. **Mandatory certifications and production failure modes**: Verify 3 m / 5 m quiet and music-barge-in wake rates (Poisson bounds in [E11-15](#e11-15)), ITU-T P.340 double-talk attenuation, and ITU-T P.835 listening. Top field failures: (a) $60$–$120\ \mathrm{Hz}$ bass excites enclosure rattle harmonics into $1$–$3\ \mathrm{kHz}$, breaking AEC and spiking false wakes (fix with silicone suspension plus a $65\ \mathrm{Hz}$ protective high-pass); (b) corner placement makes wall reflections rival direct speech and steal fixed beam selection (fix with direct-path dominance onset weighting); (c) split UAC2 host clocks drift at $30$–$100\ \mathrm{ppm}$ and unlock AEC within 2 seconds (enforce unified clocking or closed-loop ASRC).
+
+<a id="scheme-2-conference-bar"></a>
+
+##### Plan 2: Conference Room Video Bar and Tabletop Speakerphone
+
+1. **Acoustic pain points and quantitative limits**: Medium-to-large conference rooms require $3$–$9\ \mathrm{m}$ pickup where direct-to-reverberant ratio drops below $-3\ \mathrm{dB}$ ($T_{60}=0.5$–$1.0\ \mathrm{s}$), compounded by stereo playback non-uniqueness, overlapping talkers, and glass-wall reflections. Hard limits: local uplink DSP `p99` $\le 29$–$35\ \mathrm{ms}$, double-talk attenuation $A_{H,S,\mathrm{dt}}\le 3\ \mathrm{dB}$ (ITU-T P.340 Cat 1), wideband/super-wideband $\mathrm{TCL}_w\ge 46\ \mathrm{dB}$, uniform $3$–$5\ \mathrm{m}$ pickup, and stable acoustic camera framing.
+2. **Array geometry, silicon, compute, and BOM band**: Video bars use 6–12 mic non-uniform nested linear arrays (such as 8 mics spanning $30$–$36\ \mathrm{cm}$, with 4 central elements spaced $21$–$24\ \mathrm{mm}$ for $7$–$8\ \mathrm{kHz}$ clarity and outer pairs spaced $48$–$60\ \mathrm{mm}$ for low-band directivity, isolated from end speakers by milled chassis slots). Tabletop pucks use 6–8 mic rings ($8$–$12\ \mathrm{cm}$ diameter), while ceiling arrays (such as Shure MXA920) integrate over 100 digital MEMS synchronized via PoE+ and Dante/AES67 with sub-microsecond PTPv2 clocks. Silicon spans ADI SHARC+, HiFi 5 SoCs, or FPGA+DSP at $1$–$5\ \mathrm{GMAC/s}$, $20$–$128\ \mathrm{MiB}$ RAM, and $7$–$25\ \mathrm{W}$. Incremental audio hardware BOM runs $\$18$–$\$65$ for bars (networked ceiling systems higher).
+3. **End-to-end signal-flow diagram**:
+
+```text
+[48kHz TDM/Dante 8-16 Mics] + [2-Ch Stereo Ref (Light TV-APF Decorr)]
+              |                                  |
+              +---------------->+----------------+
+                                v
+      [Per-Channel Stereo PBFDAF-AEC (Strictly Before Automixer!)]
+                                |
+                                v
+      [Online Multichannel RLS-WPE (Prediction Delay 24-32 ms)]
+                  |                                |
+                  v                                v
+      [Wideband DOA + Face Gate]       [Multi-Lobe MVDR/Automix or GSS/CSS]
+                  |                                |
+                  v                                v
+        [PTZ Camera XYZ Steer]         [DeepVQE-S/RES + CNG + LUFS AGC]
+                                                   |
+                                                   v
+                                   [USB UAC2(ASRC) / Dante -> Room Host]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: One architectural rule is non-negotiable: **run per-channel stereo AEC before the automixer**, because lobe switching abruptly alters the effective echo path and triggers echo bursts in post-mix AEC. Apply light time-varying all-pass decorrelation ($\alpha\le 0.15$) to stereo playback to break dual-speaker null-space non-uniqueness. Follow 8-mic × 2-ref PBFDAF ($256\ \mathrm{ms}$ tail) with online multichannel RLS-WPE ($K=10$ taps, $\Delta=3$ frames, forgetting factor $0.995$). Deliver single-stream calls via 8-lobe automixing or loaded MVDR ($\alpha_{\mathrm{dl}}=0.3$) plus neural RES/NS (such as DeepVQE-S `arXiv:2306.03177` or DeepFilterNet3 `arXiv:2305.08227`). For multi-speaker minutes with heavy overlap, branch into GSS, CSS, and diarization ([Chapter 15](15_target-extraction-diarization.md)).
+5. **Mandatory certifications and production failure modes**: Certify against **Microsoft Teams Rooms Audio Spec v5.0+** (HEAD acoustics / TUV testing spanning ITU-T P.340, P.863 POLQA, ETSI TS 103 224 8-speaker `3QUEST`, and bidirectional hardware mute telemetry) and **Zoom Rooms** bundled mic-DSP-speaker approval. Top field failures: (a) glass walls make DOA bounce PTZ cameras between talkers and reflections (add onset direct-path gating plus visual face lock with $1.5\ \mathrm{s}$ hysteresis); (b) missing USB HID/UAC2 hardware-AEC flags trigger double AEC on the host PC and chop double-talk; (c) post-automixer AEC causes echo surges at every talker turn.
+
+<a id="scheme-3-automotive-cabin"></a>
+
+##### Plan 3: Automotive Cabin Multi-Zone Hands-Free and ICC Terminal
+
+1. **Acoustic pain points and quantitative limits**: Compact cabins mix hard reflective glass with $65$–$80\ \mathrm{dB\ SPL}$ highway road, tire, wind, and HVAC noise concentrated at $50$–$800\ \mathrm{Hz}$, alongside 12–24 immersive audio loudspeakers. Hard limits: 4/6-zone isolation $\mathrm{LCR}\ge 25\ \mathrm{dB}$ with cross-seat false wake $<1\%$; hands-free wideband $\mathrm{TCL}_w\ge 46$–$50\ \mathrm{dB}$; and front-to-rear **In-Car Communication (ICC) added delay $\Delta_{\mathrm{Rx}}<15\ \mathrm{ms}$** (target $4$–$12\ \mathrm{ms}$) with $\ge 6\ \mathrm{dB}$ howling margin and $\mathrm{MOS}_{\mathrm{LE}}\ge 1.75$.
+2. **Array geometry, silicon, compute, and BOM band**: Distribute 4–8 automotive-grade wide-temperature ($-40$ to $+105\,^\circ\mathrm{C}$) MEMS mics across headliner, overhead console, and headrests, daisy-chained over **ADI A2B** (single unshielded twisted pair, 50 Mbps carrying 32 up + 32 down 24-bit/48 kHz PCM, deterministic $50$–$62\ \mu\mathrm{s}/\text{hop}$, node spans $15$–$30\ \mathrm{m}$). Compute runs on ADI SHARC+ (ADSP-21569) or cockpit SoCs (Qualcomm SA8295P dual Hexagon inside a hard real-time QNX Hypervisor domain) using $0.5$–$1\ \mathrm{GMAC/s}$, $3.5$–$8\ \mathrm{MiB}$ SRAM, and $2$–$5\ \mathrm{W}$. Incremental BOM for automotive mics and A2B nodes ranges from $\$25$ to $\$80$.
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Cabin 4-8 Mics] ----ADI A2B (50us/hop Sync)----> [QNX / SHARC+ RT Core]
+[12-24 Ch Amp Mix] --Reduced 2-4 Zone Ref------->           |
+                                           +----------------+--------------+
+          (Track A: ICC Direct <12ms)      |                               |
+                                           v                               v
+                [2-4ms Short AFC + FreqShift]      (Track B: Multi-Zone ASR)
+                                           |       [6-Mic x 4-Ref PBFDAF]
+                                           v                               |
+                [Speed EQ + Howling Limiter]                               v
+                                           |       [Cross-Zone GSC/BSS+LCR]
+                                           v                               |
+                [A2B Direct to Rear Speakers]                              v
+                                                   [Car NS -> KWS/BT ASRC]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Split the hard real-time core into two isolated paths. **Track A (ICC)** uses $2$–$4\ \mathrm{ms}$ short frames (128-point WOLA or short time-domain FIR) with adaptive feedback cancellation (AFC), $2$–$5\ \mathrm{Hz}$ frequency shifting, and notch protection to hold total acoustic delay at $7$–$12\ \mathrm{ms}$. **Track B (multi-zone ASR and hands-free)** avoids an intractable $24\times 6$ echo matrix by down-mixing all post-amp streams (media, nav, chimes) into 2–4 zone references before $128\ \mathrm{ms}$ linear PBFDAF-AEC. Cross-zone GSC or Blind Source Separation (BSS) nulls adjacent seats, guarded by $300$–$3400\ \mathrm{Hz}$ band-limited LCR arbitration and power-ratio double-talk freezing (quantified in Eq. (11-1) and [E11-21](#e11-21)), while Bluetooth hands-free links cross an online ASRC boundary.
+5. **Mandatory certifications and production failure modes**: Certify to **ITU-T P.1100 / P.1110 / P.1120** (parked and $60/100/120\ \mathrm{km/h}$ road noise), **P.1140** (eCall), **P.1150** (ICC delay and howling), CarPlay / Android Auto voice compliance, and OEM multi-zone isolation gates. Top field failures: (a) an open driver window at $100\ \mathrm{km/h}$ adds $20\ \mathrm{dB}$ of $20$–$250\ \mathrm{Hz}$ wind buffeting that fools LCR and locks out the passenger (restrict LCR to $300$–$3400\ \mathrm{Hz}$ with incoherent low-band wind detection); (b) omitting navigation prompts from the post-amp AEC reference makes guidance self-trigger voice commands; (c) routing ICC through standard Android audio stacks pushes delay past $20\ \mathrm{ms}$ and adds hollow comb echo.
+
+<a id="scheme-4-tws-earbuds"></a>
+
+##### Plan 4: TWS True Wireless and Open-Ear Bluetooth Earbuds
+
+1. **Acoustic pain points and quantitative limits**: Earbuds pack microphones inside a tiny shell with $10$–$14\ \mathrm{mm}$ outer spacing, yielding weak endfire directivity below $1\ \mathrm{kHz}$ under $3$–$6\ \mathrm{m/s}$ wind turbulence. In-ear designs suffer ear-canal occlusion, whereas open-ear buds face close-coupled speaker leakage and minimal passive isolation. Hard limits: hardware hybrid ANC and hear-through delay $<50$–$100\ \mu\mathrm{s}$ (preventing audible comb notches against direct leakage), call-processing hops of $4$–$8\ \mathrm{ms}$ (total Bluetooth uplink $<30\ \mathrm{ms}$), per-ear call power **$5$–$20\ \mathrm{mW}$**, and $0.6$–$4\ \mathrm{MiB}$ on-chip SRAM.
+2. **Array geometry, silicon, compute, and BOM band**: Each earbud integrates 2 outer air-conduction MEMS (feedforward FF + beamforming mic spaced $10$–$14\ \mathrm{mm}$), 1 inward-facing feedback mic (FB), and 1 **bone-conduction accelerometer VPU** (immune to external wind, bandwidth capped around $100\ \mathrm{Hz}$–$1.5\ \mathrm{kHz}$ by soft-tissue damping). Silicon centers on Apple H2, Qualcomm S5/S7 Pro (Micro NPU), or Bestechnic BES2700/BES2800 (6 nm, dual Cortex-M55 + dual BECO NPU) at $30$–$100\ \mathrm{MMAC/s}$. Dual-ear audio sensing and NPU BOM sits around $\$6$–$\$18$.
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Outer 2 Mics FF+BF (10-14mm)] --> [Low-Band Wind Gate + Endfire Diff]
+                                                 |
+[In-Ear FB Mic] --(Hard <50us)--> [Hybrid ANC]   |
+        |                                        v
+        +--(In-Ear Voice)------> [Air-Bone Fusion NPU: EBEN/TRAMBA/VibOmni]
+        |                                        ^
+[Bone VPU (0.1-1.5kHz)] -------> [Pitch Harmonic Check + Windproof VAD]
+                                                 |
+                                                 v
+                                 [LE Audio LC3 / HFP SWB Uplink Encode]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Isolate the high-rate hardware ANC engine ($192$–$768\ \mathrm{kHz}$) from the $16/32\ \mathrm{kHz}$ call DSP/NPU ($4$–$10\ \mathrm{ms}$ hops). Detect wind whenever low-band inter-mic coherence drops below $0.2$, shifting VAD and $<800\ \mathrm{Hz}$ voice energy to the bone VPU and in-ear mic while an ultra-light cross-modal neural core restores high-band fricatives—represented by PQMF bandwidth extender **EBEN** (`arXiv:2303.10008`), compact **TRAMBA** (`arXiv:2405.01242`), and COTS-IMU fusion **VibOmni** (`arXiv:2512.02515`), quantized to W8A16 or INT8 ($50\mathrm{K}$–$100\mathrm{K}$ parameters, $<300\ \mathrm{KiB}$). Open-ear designs additionally insert short-tail nonlinear AEC for close speaker coupling.
+5. **Mandatory certifications and production failure modes**: Certify to 3GPP TS 26.131/132 headset calling, Bluetooth SIG HFP SWB / LE Audio LC3 interoperability, ITU-T P.835, and ETSI TS 103 224 $3$–$6\ \mathrm{m/s}$ wind-tunnel speech tests. Top field failures: (a) jogging footsteps and chewing trigger jaw impulses on the VPU, fooling pure VPU-VAD into opening noise gates (add pitch-harmonic periodicity verification); (b) slight fit loosening drops $100$–$800\ \mathrm{Hz}$ in-ear occlusion gain by $10\ \mathrm{dB}$ (recalibrate seal online via driver feedback); (c) binaural wireless sync drift exceeding $64\ \mu\mathrm{s}$ degrades high-band binaural beamforming.
+
+<a id="scheme-5-ai-glasses"></a>
+
+##### Plan 5: AR / AI Smart Glasses
+
+1. **Acoustic pain points and quantitative limits**: Smart glasses lack both large apertures and sealed ear canals, placing 3–5 mics across asymmetric curved frames and folding temples. Directional open-ear microspeakers sit just $2$–$4\ \mathrm{cm}$ from temple mics, driving physical echo coupling down to **$\mathrm{ERL}\approx -5\ \mathrm{dB}$** during AI playback. Front-ends must capture the wearer's nearby mouth cleanly in noisy streets while enforcing a tight privacy acoustic bubble that rejects bystanders $1\ \mathrm{m}$ away. Hard limits: voice front-end latency $15$–$30\ \mathrm{ms}$, audio subsystem power **$20$–$60\ \mathrm{mW}$**, and strict temple skin-temperature caps.
+2. **Array geometry, silicon, compute, and BOM band**: Reference 5-mic asymmetric layouts combine 1 brow mic, **1 recessed nose-bridge primary mouth mic**, and 1–2 mics per temple routed through ultra-thin hinge FPC cables, paired with $\mathrm{AOP}\ge 130$–$135\ \mathrm{dB\ SPL}$ MEMS. Compute runs on BES2800 or Qualcomm AR1 + HiFi 5 at $35$–$120\ \mathrm{MMAC/s}$ and $1$–$4\ \mathrm{MiB}$ SRAM. Incremental audio BOM sits around $\$10$–$\$28$.
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Nose-Bridge Mic] + [Brow/Temple 2-4 Mics (Hinge FPC)] + [Open Spk Ref]
+                        |                                      |
+                        +------------------>+<-----------------+
+                                            v
+     [Blind MSC Health Check (Hinge Fault)] -> [Nonlinear AEC (ERL=-5dB)]
+                                            |
+                                            v
+     [Measured Head-ATF Beam + Near-Field Wearer Privacy Bubble (0.2-1m)]
+                                            |
+                                            v
+     [Ultra-Light On-Device SE: GTCRN (48K) / FastEnhancer-Tiny (22K)]
+                                            |
+                                            v
+                 [Local KWS / First-Person Spatial Audio / BLE -> LLM]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Because head diffraction breaks free-field plane-wave assumptions, measure worn-state 3D relative transfer functions (ATFs) on a HATS dummy to calibrate near-field mouth steering. Anchor on the wind-shielded nose-bridge mic, apply $64$–$128\ \mathrm{ms}$ linear PBFDAF-AEC plus light nonlinear RES (Align-ULCNet `arXiv:2410.13620` or EchoFree 278K `arXiv:2508.06271`) to tame $-5\ \mathrm{dB}$ open-speaker playback, and exploit near-field spherical level/phase curvature to carve a wearer privacy bubble. Finish with SRAM-resident neural enhancement such as **GTCRN** ($48.2\mathrm{K}$ parameters, $33\ \mathrm{MMAC/s}$, $70.5\ \mathrm{KiB}$ state, `arXiv:2308.15165`) or **FastEnhancer-Tiny/Base** ($22\mathrm{K}$–$91\mathrm{K}$ parameters, `arXiv:2509.21867`).
+5. **Mandatory certifications and production failure modes**: Verify Bluetooth LE Audio/HFP, loud open-speaker barge-in (AECMOS + WER), street wind and bystander rejection, thermal comfort, and SAR. Top field failures: (a) thousands of temple folds fatigue a hinge FPC trace into intermittent open-circuit noise that breaks the 5-mic beamformer (guard with framewise blind MSC fallback to the nose-bridge mic; see [Clinic G09](#clinic-g09)); (b) loud open playback clips temple mic diaphragms without $135\ \mathrm{dB\ SPL}$ AOP parts and linked limiter references; (c) a $5\ \mathrm{mm}$ nose-pad slip detunes near-field steering unless diagonal loading $\alpha_{\mathrm{dl}}$ and slow ATF tracking are enabled.
+
+<a id="scheme-6-hearing-aid"></a>
+
+##### Plan 6: Medical Binaural Hearing Aid
+
+1. **Acoustic pain points and quantitative limits**: Hearing aids combine extreme limits in group delay, power, and spatial fidelity. Semi-open earmolds include vents to relieve low-frequency occlusion, letting direct ambient sound mix with receiver output at the eardrum. Whenever total group delay exceeds $5\ \mathrm{ms}$, the first comb notch falls at $100\ \mathrm{Hz}$ with notches every $200\ \mathrm{Hz}$, causing harsh metallic echoes. Meanwhile, $7$–$12\ \mathrm{mm}$ mic spacing under $20$–$60\ \mathrm{dB}$ high-band gain invites acoustic feedback howling. Hard limits: **total group delay $\le 5\ \mathrm{ms}$** (Clarity prescription floor; occluded multi-party listening such as CHiME-9 ECHI allows $\le 20\ \mathrm{ms}$), **system power $1$–$3\ \mathrm{mW}$** ($16$–$24\ \mathrm{h}$ battery life), and strict preservation of binaural ITD, ILD, and interaural coherence (IC) for safe street localization.
+2. **Array geometry, silicon, compute, and BOM band**: Behind-the-ear (BTE/RIC) shells mount 2–3 matched ultra-low-power MEMS per ear ($7$–$12\ \mathrm{mm}$ endfire spacing; 4–6 mics total). Because $2.4\ \mathrm{GHz}$ radio loses $40$–$60\ \mathrm{dB}$ across the head, binaural synchronization uses **$10.6$–$10.7\ \mathrm{MHz}$ Near-Field Magnetic Induction (NFMI)** for sub-millisecond cross-head exchange, alongside BLE Audio (LC3 / Auracast) for phone and venue streaming. Dedicated hearing ASIC/DSPs integrate oversampled WOLA accelerators within $256$–$512\ \mathrm{KiB}$ SRAM, $38$–$63\ \mathrm{MMAC/s}$, and $\approx 1.5\ \mathrm{mW}$ per ear. Core hardware BOM runs $\$35$–$\$120$ (excluding clinical certification and fitting channels).
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Left 2-3 Mics (7-12mm)] <-NFMI 10.6MHz (<0.6ms)-> [Right 2-3 Mics (7-12mm)]
+           |                                                   |
+           v (16-32kHz, 1-1.5ms short blocks)                  v
+ [Oversampled Asymmetric WOLA (<= 1.8ms)] <------> [Mirror Right Chain]
+           |
+           v
+ [Adaptive Feedback Canceller AFC + Notch/Shift] <--------+
+           |                                              | (Receiver Ref)
+           v                                              |
+ [Binaural Cue-Preserving BF: BLCMV / BMWF-IC]            |
+           |                                              |
+           v                                              |
+ [Short-Frame Neural Subband Gain + WDRC + OSPL90]        |
+           |                                              |
+           v                                              |
+ [Short WOLA Synthesis -> Receiver (Total 2-5ms)] --------+
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Replace $20$–$32\ \mathrm{ms}$ STFT with oversampled asymmetric short-synthesis WOLA or uniform polyphase filterbanks ($\le 1.8\ \mathrm{ms}$ analysis-synthesis delay). Stabilize feedback with fast AFC plus $2$–$4\ \mathrm{Hz}$ frequency shifting and transient notch guards. Perform spatial filtering with **Binaural LCMV (BLCMV)** or **Binaural MWF with Interaural Coherence preservation (BMWF-IC, partial noise mixing $\beta=0.15$–$0.25$)** so background noise never collapses inside the head. For neural gain estimation, follow 5 ms causal Clarity CEC2 distillation principles (`arXiv:2302.07928`) under prescription caps, or **CHiME-9 ECHI** 20 ms causal multichannel extraction (`arXiv:2609.26306`) for assistive glasses-plus-earbud links. Finish with audiogram-prescribed multiband WDRC (NAL-NL2) and hard OSPL90 ceilings.
+5. **Mandatory certifications and production failure modes**: Benchmark algorithmically on **Clarity CEC1–3** ($\le 5\ \mathrm{ms}$, HASPI v2 / HASQI v2 / MBSTOI) and **CHiME-9 Task 2 ECHI** ($\le 20\ \mathrm{ms}$ restaurant conversations), and certify electrically to **ANSI S3.22 / IEC 60118-0**, IEC 60601-2-66, and medical/OTC regulations. Top field failures: (a) earwax or sweat partially blocks one port, scrambling the tiny $10.5^\circ$ phase difference at $1\ \mathrm{kHz}$ across $10\ \mathrm{mm}$ spacing and boosting low-band self-noise by $15\ \mathrm{dB}$ (use hydrophobic wax guards plus background diffuse-noise self-calibration); (b) hats or telephone handsets jump reflection gain by $15\ \mathrm{dB}$ in $20\ \mathrm{ms}$ and trigger howling (engage fast transient notches within $10\ \mathrm{ms}$ while AFC reconverges).
+
+<a id="scheme-7-acoustic-camera"></a>
+
+##### Plan 7: Industrial Acoustic Camera and Ultrasonic Leak Detector
+
+1. **Acoustic pain points and quantitative limits**: Industrial compressed-air leaks peak at $25$–$60\ \mathrm{kHz}$ (centered around $35$–$45\ \mathrm{kHz}$), while high-voltage partial discharge spans $30$–$80\ \mathrm{kHz}$ with $100/120\ \mathrm{Hz}$ mains-harmonic pulse envelopes, all buried beneath loud $<10\ \mathrm{kHz}$ plant machinery. At $40\ \mathrm{kHz}$, wavelength shrinks to $8.58\ \mathrm{mm}$, so regular grids suffer full-height grating-lobe ghosts; rotating fan blades add severe Doppler shifts. Hard limits: synchronized $192$–$250\ \mathrm{kHz}$ capture (clock skew $<5\ \mathrm{ns}$), $25$–$60\ \mathrm{fps}$ acoustic-optical overlay ($<40\ \mathrm{ms}$), $\ge 15$–$25\ \mathrm{dB}$ sidelobe dynamic range, $\le \pm 1.5\ \mathrm{dB}$ absolute SPL calibration, and IP54/IP67 ruggedization.
+2. **Array geometry, silicon, compute, and BOM band**: Handheld imagers deploy **64–128 ultrasonic MEMS in non-redundant planar spirals** (Vogel golden-angle spiral $r_m=R_{\max}(m/M)^{H/2}, \theta_m=m\cdot 137.508^\circ$ or Underbrink log-spirals across $15$–$30\ \mathrm{cm}$ with a coaxial center camera) to scatter inter-element spacings and crush grating lobes. Hundreds of Mbps of parallel PDM exceed standard DSPs, making **Xilinx Zynq SoC-FPGA** the industry backbone: programmable logic (PL) fans out a low-skew star clock, runs parallel CIC/STFT, and accumulates the $64\times 64$ Cross-Spectral Matrix (CSM), while ARM cores (PS) run deconvolution, optical projection, and heterodyne audio. Power spans $5$–$15\ \mathrm{W}$ with $1$–$4\ \mathrm{GiB}$ DDR and $\$350$–$\$1800$ hardware BOM (battery ultrasonic IoT nodes scale down to 1–4 mics plus $10$–$200\ \mu\mathrm{W}$ always-on wake at $\$8$–$\$30$).
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Star Clock Tree <5ns] --> [64-128 Mic Vogel Spiral (fs=192-250kHz)]
+                                     | (Parallel Sync PDM)
+                                     v
+  [FPGA PL: Parallel CIC + Band STFT (35-45kHz) + CSM (Diagonal Removal)]
+           |                                             |
+           v (AXI-Stream Zero-Copy)                      v (Hotspot Focus)
+  [ARM PS: CLEAN-SC / Functional BF / ROSI]        [Focus Beam on p*]
+           |                                             |
+           v                                             v
+  [Optical Projection -> 25-60fps SoundMap]        [BPF + Hilbert-SSB Mix]
+                                                         |
+                                                         v
+                                                   [16/48kHz -> Headphones]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Accumulate Hermitian CSM $\hat{\mathbf R}(f)$ in FPGA PL with mandatory **Diagonal Removal (DR)** to strip sensor self-noise and wind floors. On the PS cores, run **Functional Beamforming** ($\nu=10$–$20$) or **CLEAN-SC** (damping $\gamma=0.6$–$0.8$; explore hands-on in [`toy13_acoustic_imaging_clean_sc.py`](../micro_toys/toy13_acoustic_imaging_clean_sc.py)), switching to Virtual Rotating Array (VRA) or time-domain **ROSI** de-Dopplerization on rotating fans ([Chapter 12](12_acoustic-imaging.md)). For operator headphone listening at hotspot $\vec p^\star$, focus the beam, band-pass $36$–$44\ \mathrm{kHz}$, and down-convert via **Hilbert analytic single-sideband (SSB) heterodyning** ($f_{\mathrm{LO}}\approx 37.5\ \mathrm{kHz}$) so ultrasonic hiss and $100/120\ \mathrm{Hz}$ corona crackles land cleanly in the audible band with zero image-sideband aliasing.
+5. **Mandatory certifications and production failure modes**: Verify IP54/IP67 sealing, cm-scale localization accuracy at 1 m, absolute SPL calibration, and public array benchmarks (BTU/DLR/NASA Array Benchmark, MIRACLE, FAN-01). Top field failures: (a) substation or inverter EMI couples common-mode interference into long PDM traces, painting a bright false hotspot dead center on screen (use shielded differential/buried traces, EMI mesh, and common-mode null diagnostics); (b) factory oil mist coats IP67 membranes and attenuates $40\ \mathrm{kHz}$ by $4$–$8\ \mathrm{dB}$, underestimating leak rates (include a built-in $40\ \mathrm{kHz}$ self-test emitter on startup).
+
+<a id="scheme-8-embodied-robot"></a>
+
+##### Plan 8: Embodied Humanoid Robot and Drone Head Array
+
+1. **Acoustic pain points and quantitative limits**: Robot and drone heads face the harshest acoustic environment in this book across four stacked extremes. First, servo motors, harmonic drives, cooling fans, footstep impacts, and rotors only $3$–$10\ \mathrm{cm}$ away generate severe nonstationary ego-noise down to **$-15$ to $-25\ \mathrm{dB}$ SNR**. Second, curved metal or composite skulls scatter sound and invalidate free-field steering. Third, rapid head yaw and pitch (up to $90^\circ/\mathrm{s}$) rotate the array frame continuously. Fourth, host compute is saturated by Vision-Language-Action (VLA) and SLAM stacks. Hard limits: pure audio front-end latency $15$–$30\ \mathrm{ms}$, inertial-acoustic DOA $<50\ \mathrm{ms}$, world-frame DOA MAE $\le 5^\circ$–$8^\circ$ during turns, and isolated front-end power $<3\ \mathrm{W}$.
+2. **Array geometry, silicon, compute, and BOM band**: Commercial humanoid heads use 4–6 mic curved/ring arrays (such as 4 front + 2 rear mics at $20$–$40\ \mathrm{mm}$ spacing to break front-back ambiguity), while drones mount 6–8 mic 3D cubes/spheres (as in DREGON). Double-layer soft silicone suspension and flexible cables must decouple metallic bone-conducted shocks, paired with $\mathrm{AOP}\ge 130$–$135\ \mathrm{dB\ SPL}$ MEMS placed away from fan exhausts. Hardware splits across a **deterministic coprocessor (XMOS XU316)** and a **host SoC (NVIDIA Jetson Orin / x86 running isolated ROS 2 real-time cores)** locked via PTPv2 or hardware PPS to **$\pm 0.1\ \mathrm{ms}$** across audio, `/imu/data` quaternions, `/joint_states`, and stereo cameras. Front-end compute stays $<250\ \mathrm{MMAC/s}$ at $1.8$–$2.6\ \mathrm{W}$ and $\$18$–$\$55$ incremental BOM.
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Head 6-8 Mic Curved Array (Silicone Mount)] + [Body TTS Sync Ref]
+             |                                       |
+             v (PTPv2 +/-0.1ms Timestamp)            v
+       [XMOS XU316 Coprocessor: 6-8 Ch Sync + Local TTS Linear AEC]
+                               | (UAC2 / Ethernet)
+                               v
+[Joints/Fan PWM] -> [ROS 2 RT Core: Ego-Aware Time-Varying SCM (Clinic G14)]
+                               |
+[IMU Quaternion] -> [ODAS 3-State DOA -> Rotate Array Frame to World Frame]
+                               |
+[Stereo Lip ROI] -> [Active Head Turn: Tracking MVDR / Falcon AV-TSE + NS]
+                               |
+                               v
+                     [Clean Speech + World DOA -> Edge/Cloud LLM]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Calibrate curved-head diffraction in an anechoic chamber via **Generalized Head-Related Transfer Functions (GHRTF)** (`arXiv:2401.03286`). Inside the isolated ROS 2 node, close a three-stage loop. First, apply ego-aware and blind time-varying noise suppression, combining joint-velocity/fan-PWM covariance lookup with framewise blind SPP MVDR tracking (smoothing $\alpha=0.92$, diagonal loading $0.03$, plus open-set ego-noise separation principles `arXiv:2609.07440` for unseen mechanical transients); static frozen covariance collapses as rotor harmonics drift (verified in **[Clinic G14](#clinic-g14)**). Second, apply IMU quaternion rotation to transform array-frame bearings into the world frame before tracking (`arXiv:2401.02386`) so self-rotation never looks like source motion. Third, run active audiovisual lock by steering cameras toward DOA and fusing lightweight causal AV-TSE (such as Falcon 0.5M `arXiv:2610.32749`) with light streaming NS.
+5. **Mandatory certifications and production failure modes**: Validate on real drone hover **DREGON** ($-15$ to $-25\ \mathrm{dB}$ SNR), AIRA, and real service-robot multi-talker benchmarks, checking walking 3 m wake/WER, turning world-frame DOA MAE, and zero SLAM frame drops. Top field failures: (a) bipedal heel strikes conduct plosive-like transients up metal legs into head mics and trigger false wakes (gate $\pm 15\ \mathrm{ms}$ windows around IMU Z-axis impact peaks); (b) thermal fans ramp to 8000 RPM after 5 minutes of VLA load, raising the floor by $18\ \mathrm{dB}$ (subscribe to fan PWM for harmonic notching and fan-SCM nulling); (c) omitting IMU rotation breaks tracks every time the head turns.
+
+<a id="scheme-9-fullduplex-llm"></a>
+
+##### Plan 9: Full-Duplex Native Speech LLM Real-Time Front-End
+
+1. **Acoustic pain points and quantitative limits**: Native full-duplex speech models (Moshi `arXiv:2410.00037`, Qwen3-Omni `arXiv:2509.17765`, Freeze-Omni `arXiv:2411.00774`, StepAudio 3 `arXiv:2609.14005`) slash mouth-to-mouth latency to **$200$–$350\ \mathrm{ms}$** while supporting natural mid-sentence interruptions. Two counterintuitive traps dominate this regime: (1) even $100\ \mathrm{ms}$ of leaked nonlinear playback echo triggers an endless self-barge-in loop; (2) aggressive single-channel spectral subtraction or hard noise gates erase breath, soft word onsets, and paralinguistic cues, corrupting neural audio codec discrete tokens (such as Mimi 80 ms frames). Hard limits: edge audio front-end latency **$22$–$36\ \mathrm{ms}$**, local playback halt **$<20\ \mathrm{ms}$** upon confirmed interruption, end-to-end TTFA $200$–$350\ \mathrm{ms}$, and zero self-interruptions over 1 hour of continuous playback.
+2. **Array geometry, silicon, compute, and BOM band**: Desktop and speaker hubs use 4–6 mic rings (radius $32$–$42\ \mathrm{mm}$) or linear bars ($12$–$24\ \mathrm{cm}$) with sealed speaker cavities and silicone isolation (target $\mathrm{ERL}\ge 6$–$15\ \mathrm{dB}$, $\mathrm{AOP}\ge 130\ \mathrm{dB\ SPL}$ MEMS). Edge front-end processing fits in $<100\ \mathrm{MiB}$ RAM (core acoustic VAD takes just $306\ \mathrm{KiB}$) at $0.3$–$1.5\ \mathrm{W}$ ($100$–$250\ \mathrm{mW}$ mobile) and $\$5$–$\$18$ incremental hardware BOM (cloud/edge LLM GPU separate). Transport should use **WebRTC (UDP + 20 ms Opus + PLC/FEC)** to avoid TCP head-of-line latency spikes.
+3. **End-to-end signal-flow diagram**:
+
+```text
+[Edge 4-6 Mics (High AOP)] + [Hardware-Loop Speaker Ref (Zero OS Drift)]
+            |                                    |
+            +----------------->+<----------------+
+                               v
+  [Level 1: Sync AEC3 (4ms) + Sector/Bubble BF + OA Floor (0.10-0.16)]
+            |                             | (Far-End Flag + Residual)
+            v                             v
+[Level 2: TEN-VAD (306KiB)] -> [Level 3: Echo Guard + Smart Turn]
+                                      |                   |
+                             (Keep: Backchannel)    (Yield: Barge-In)
+                                      |                   |
+                                      v                   v
+                            [Continue Playback]   [<20ms Flush RingBuf
+                                                   + response.cancel]
+                                                          |
+                                                          v
+                 [WebRTC UDP (20ms Opus) <-> Cloud/Edge Speech LLM]
+```
+
+4. **Classical plus neural algorithm recipe and key hyperparameters**: Prioritize waveform and codec-token fidelity over maximum noise crushing. Level 1 runs hardware-synchronized WebRTC AEC3 ($4\ \mathrm{ms}$ internal blocks, $10\ \mathrm{ms}$ hop, $160\ \mathrm{ms}$ tail) with linear spatial beamforming and light fidelity-preserving RES (Align-ULCNet or EchoFree), enforcing an **Observation Addition (OA) floor of $\alpha=0.10$–$0.16$** with generous hangover (10 frames) so soft onsets and laughter survive intact (measured side by side in **[Clinic G15](#clinic-g15)**). Level 2 runs ultra-light **TEN-VAD** ($306\ \mathrm{KiB}$, $\mathrm{RTF}_{\mathrm{cpu}}<0.015$). Level 3 combines **Echo Guard** (raising barge-in thresholds dynamically during playback using residual echo power and spatial lock) with a lightweight semantic turn detector (such as Pipecat Smart Turn ONNX) to separate backchannels like "uh-huh" (Keep) from true interruptions (Yield: flush local playback RingBuffer in $<20\ \mathrm{ms}$ and send `response.cancel`).
+5. **Mandatory certifications and production failure modes**: Evaluate on **Full-Duplex-Bench v1 / v1.5** (`arXiv:2503.04721`, `arXiv:2507.23159`: Stop Latency, TTFA, Yield/Keep accuracy, and overlap semantics), AECMOS (double-talk echo and degradation), and ITU-T P.340 Cat 1. Top field failures: (a) expressive model laughter produces nonstationary speaker harmonics that bypass linear AEC3 and trap the system in a self-barge-in loop (require Echo Guard spatial lock plus $120$–$200\ \mathrm{ms}$ acoustic-semantic confirmation); (b) living-room TVs or bystanders $3\ \mathrm{m}$ away hijack the conversation (add a $1.0$–$1.5\ \mathrm{m}$ near-field distance bubble or voiceprint filter); (c) legacy telephony hard gates ($0.02$ floor) slash active barge-in retention and corrupt discrete codec tokens.
 
 #### Dedicated Analysis: Smartphone Multi-Mic Form Factor
 
@@ -241,7 +561,72 @@ In the ICC acoustic path ([E11-22](#e11-22)), forward added delay equals $\Delta
 
 Figure 162 maps aperture, latency ceiling, and power across seven hardware form factors, with bubble area scaling monotonically with power. Hearing aids ($\approx 2\ \mathrm{mW}$) and TWS/smart glasses ($\approx 25\ \mathrm{mW}$) sit at the bottom left, while IoT nodes and smart speakers ($\approx 3\ \mathrm{W}$) occupy the upper middle. Multi-mic smartphones ($\approx 15\ \mathrm{cm}$ aperture, $40\ \mathrm{ms}$ uplink latency, $\approx 120\ \mathrm{mW}$, 3GPP VoNR) bridge the center-right toward conference bars ($\approx 15\ \mathrm{W}$) and automotive cabins ($>100\ \mathrm{cm}$, $\approx 5\ \mathrm{W}$, **ITU-T P.1150**). Panel (b) screens candidates sequentially by aperture, latency, power, and certification.
 
-> **Conference Bar #1 Decision (Step 3)**: Lands in the right-middle zone of Figure 162: $36\ \mathrm{cm}$ aperture, $30\ \mathrm{ms}$ uplink DSP, $15\ \mathrm{W}$ passive cooling, and enterprise room certification. Before freezing the architecture, audition clipping and clock-drift artifacts in [Chapter 10 Real-Audio Fault Clinic G09](10_engineering-practice.md#clinic-g09) and audit the critical path in the [End-to-End Pipeline Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en).
+> **Conference Bar #1 Decision (Step 3)**: Lands in the right-middle zone of Figure 162: $36\ \mathrm{cm}$ aperture, $30\ \mathrm{ms}$ uplink DSP, $15\ \mathrm{W}$ passive cooling, and enterprise room certification. Before freezing the architecture, audition real multi-degradation, dead-mic healing, extreme ego-noise, and full-duplex barge-in boundaries in the **G09 / G14 / G15 Real-Audio Clinic** below, and verify the critical path in the [End-to-End Pipeline Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en).
+
+<a id="clinic-ch11-v3"></a>
+
+#### Capstone Real-Audio Clinic: Dead-Mic Healing, Extreme Ego-Noise, and Full-Duplex Barge-In (G09 / G14 / G15)
+
+Every architecture blueprint must ultimately pass human listening on real physical recordings. This section embeds three zero-synthetic, zero-oracle **16 kHz capstone listening groups** (10 real WAV tracks plus 10 aligned waveform-spectrogram plots) covering the three toughest industrial failure regimes: multi-degradation and dead-mic faults (**G09**), drone/robot ego-noise (**G14**), and full-duplex Speech LLM self-barge-in versus OA fidelity (**G15**). Full hashes, upstream URLs, and licenses are recorded in the [measured metrics index](../assets/real_audio_clinic_v3/MANIFEST.json) and [attribution notice](../assets/real_audio_clinic_v3/NOTICE.txt). Lower headphone volume first; clips inside each group share one common export gain for fair loudness comparison.
+
+<a id="clinic-g09"></a>
+
+##### Listening Group G09: Real Multi-Degradation and Blind MSC Dead-Mic Self-Healing (4 Tracks)
+
+This group pairs authentic real-device composite degradation (INTERSPEECH 2025 URGENT Challenge official demo input and enhanced output, `3.98 s`) with a physical 4-mic open-circuit fault (RealMAN moving office speech plus DEMAND meeting noise with Ch0 zeroed, `3.45 s`, group gain `1.52`):
+
+| Listening Track (G09, 16 kHz) | Measured SRMR / Level (RMS / Peak) | Blind Diagnostic & Audible Evidence |
+|---|---|---|
+| 1. [URGENT 2025 Official Real Degraded Input](../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav) | **`13.91 dB`** (`-15.00 / -2.39 dBFS`) | Authentic composite degradation (noise, bandwidth limit, distortion) with muffled speech |
+| 2. [URGENT 2025 Official Enhanced Output](../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav) | **`18.88 dB`** (`-18.12 / -1.00 dBFS`) | Paired universal enhancement output lifting SRMR clarity by `+4.97 dB` and restoring intelligibility |
+| 3. [Dead Ch0 Mic Under Stale 4-Mic MVDR Weights](../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav) | **`10.89 dB`** (`-18.40 / -2.39 dBFS`) | Open-circuit Ch0 breaks the distortionless constraint under stale weights, hurting speech and raising residual noise |
+| 4. [Blind MSC Bad-Mic Rejection -> 3-Mic Self-Healing](../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav) | **`11.20 dB`** (`-19.34 / -3.13 dBFS`) | Blind per-channel mean MSC `[0.000, 0.175, 0.208, 0.179]` drops Ch0 and recomputes healthy `[1, 2, 3]` MVDR |
+
+![G09 URGENT 2025 real degraded input waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g09_urgent25_degraded_in.webp)
+
+![G09 URGENT 2025 official enhanced output waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g09_urgent25_enhanced_out.webp)
+
+![G09 dead Ch0 mic under stale MVDR weights waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g09_bad_mic_stale_mvdr.webp)
+
+![G09 blind MSC bad-mic rejection healthy 3-mic self-healing waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g09_bad_mic_msc_healed.webp)
+
+<a id="clinic-g14"></a>
+
+##### Listening Group G14: Embodied Robot and Drone Extreme Ego-Noise (3 Tracks, Plan 8)
+
+Drawn directly from the Inria **DREGON** onboard 8-mic quadrotor free-flight hover corpus (`room1`, downsampled from 44.1 kHz to 16 kHz, `4.50 s`, group gain `8.14`), these tracks prove why static frozen covariance fails under drifting rotor harmonics in Plan 8:
+
+| Listening Track (G14, 16 kHz) | RMS Delta vs. Raw / Level | SRMR Clarity & Physical Breakdown |
+|---|---|---|
+| 1. [DREGON 8-Mic Drone Hover Raw Reference Mic](../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav) | `0.00 dB` baseline (`-19.83 / -1.00 dBFS`) | `15.81 dB`; intense drifting rotor harmonics and broadband wash dominate the extreme low-SNR capture |
+| 2. [Static Noise-Covariance MVDR (Initial 0.5 s Freeze)](../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav) | **`-0.05 dB`** (`-19.88 / -1.15 dBFS`) | `16.02 dB`; tiny RPM fluctuations slide rotor harmonics out of frozen nulls, leaving static MVDR ineffective |
+| 3. [Blind Time-Varying Covariance MVDR (SPP Tracking)](../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav) | **`-0.95 dB`** (`-20.78 / -2.64 dBFS`) | `15.16 dB`; framewise blind SPP tracking (`alpha=0.92`, `diag_load=0.03`) follows drifting rotor spatial structure and suppresses ego-noise |
+
+![G14 DREGON 8-mic drone hover raw reference mic waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g14_dregon_8ch_raw.webp)
+
+![G14 static noise-covariance MVDR drifting rotor leakage waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g14_dregon_static_mvdr.webp)
+
+![G14 blind time-varying covariance MVDR tracking rotor ego-noise waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g14_dregon_timevarying_mvdr.webp)
+
+<a id="clinic-g15"></a>
+
+##### Listening Group G15: Full-Duplex Speech LLM Anti-Self-Barge-In and OA Fidelity (3 Tracks, Plan 9)
+
+Sourced from Microsoft **AEC-Challenge** real-device dense double-talk recordings (paired near-end mic and far-end loopback, `6.00 s`, far-end active ratio `30.0%`, group gain `1.40`), this group contrasts raw self-triggering, blind AEC plus OA-protected gating, and over-aggressive gating in Plan 9:
+
+| Listening Track (G15, 16 kHz) | Blind Linear ERLE / Active Retention | Level & Full-Duplex Audible Breakdown |
+|---|---|---|
+| 1. [Raw Mic Without AEC (Self-Barge-In Risk)](../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav) | Unprocessed baseline | `-19.76 / -1.00 dBFS`; uncancelled playback feeds downstream VAD directly, risking self-barge-in loops |
+| 2. [Blind 160 ms AEC + Anti-Self-Barge-In Gate + OA (0.16)](../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav) | **`+2.56 dB`** / **`56.3%`** retained | `-21.38 / -3.12 dBFS`; 20-partition linear blind AEC (`44.5%` DT throttle) plus energy/flatness gate, `0.16` OA floor, and 10-frame hangover blocks self-triggers while preserving onsets |
+| 3. [Over-Aggressive Hard Gate (0.02 Floor / 2-Frame Hangover)](../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav) | **`+2.56 dB`** / drops to **`37.4%`** | `-21.96 / -3.12 dBFS`; same linear AEC followed by a harsh hard gate silences noise but chops nearly a fifth of active barge-in frames, onsets, and paralinguistics |
+
+![G15 raw mic without AEC self-barge-in risk waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g15_fullduplex_raw_mic.webp)
+
+![G15 blind 160 ms AEC plus 0.16 OA anti-self-barge-in gate waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g15_aec_plus_oa_bargein_gate.webp)
+
+![G15 over-aggressive hard gate clipping onsets and paralinguistics waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g15_over_aggressive_gate_hurt.webp)
+
+> **Hands-On Follow-Up**: After auditioning all three clinics, open the [End-to-End Pipeline Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en) to budget Plan 9 full-duplex stages, and run [`toy11_realtime_three_killers.py`](../micro_toys/toy11_realtime_three_killers.py) alongside [`toy17_causal_streaming_cache.py`](../micro_toys/toy17_causal_streaming_cache.py) to test xruns, SRO drift, and streaming cache parity.
 
 <a name="sec-11-5"></a>
 
@@ -902,4 +1287,4 @@ For individual algorithm derivations and code, revisit Chapters 4–9 alongside 
 
 ---
 
-> 📄 Page Info: 8 Figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 8 numbered figures + 10 real-audio clinic plots | [Back to Overview](00_overview.md)

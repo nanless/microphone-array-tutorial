@@ -6,7 +6,7 @@
 
 # 声学回声消除进阶：频域矩阵投影、高阶自适应滤波器与 PBFDKF
 
-> **前置知识声明**：本手册作为第 6 章声学回声消除（AEC）的进阶数学与工程深度延伸，涵盖频域重叠保存矩阵伴随证明、子带自适应滤波（SAF）、比例步长（PNLMS / IPNLMS）、仿射投影（APA）、递推最小二乘（RLS）、分区块频域卡尔曼滤波（PBFDKF）以及 SpeexDSP / WebRTC AEC3 工程变体对照。其中**第 6 节频域分块卡尔曼滤波（PBFDKF）显式以第 9 章线性卡尔曼滤波状态空间框架及 [数学急救卡 M-11](math-toolbox.md#card-m11)（Joseph 稳定化协方差更新）为前置基础**；建议先完成第 9 章单目标卡尔曼预测—新息—更新闭环，再研读 PBFDKF 矩阵拆解。
+> **前置知识与第 6 章分工声明**：本手册作为第 6 章声学回声消除（AEC）的进阶数学与工程深度延伸，与主干正文形成清晰分工——**第 6 章正文聚焦物理直觉、系统框架与工程实操，本手册集中承接全部长定理证明、最优收敛界与神经—物理混合复数梯度推导**，覆盖频域重叠保存矩阵伴随证明、子带自适应滤波（SAF）、比例步长（PNLMS / IPNLMS）、仿射投影（APA）、递推最小二乘（RLS）、分区块频域卡尔曼滤波（PBFDKF）闭式收敛界、WebRTC AEC3 / SpeexDSP 工程切换判据与 NKF-AEC / Align-ULCNet 复数梯度。全篇遵循全局符号宪章 `N1–N10`，统一采用 1-based 阵元索引 $m=1,\dots,M$、正指数导向矢量、STFT 时频索引 $[k,\ell]$、花体代价函数 $\mathcal J$ 与分治正则小量；第 2～6 节重叠保存块递推局部保留分块序号 $m$ 以与正文衔接。其中**第 6 节频域分块卡尔曼滤波（PBFDKF）显式以第 9 章线性卡尔曼滤波状态空间框架及 [数学急救卡 M-11](math-toolbox.md#card-m11)（Joseph 稳定化协方差更新）为前置基础**；建议先完成第 9 章单目标卡尔曼预测—新息—更新闭环，再研读 PBFDKF 矩阵拆解。
 
 ---
 
@@ -56,7 +56,7 @@ $$\begin{aligned}
 
 将第 $p$ 分区合法时域抽头 $\vec w_p\in\mathbb{R}^N$ 的线性卷积算子写为 $\mathbf A_{p,m}=\mathbf J_{\mathrm{os}}\mathbf F^{-1}\operatorname{diag}(\vec X_{m-p})\mathbf F\mathbf U$。
 
-对块残差能量 $J_m=\frac{1}{2}\|\vec e_m\|_2^2$ 求负梯度 $-\nabla_{\vec w_p}J_m=\mathbf A_{p,m}^H\vec e_m$（实矩阵满足 $\mathbf A_{p,m}^\top=\mathbf A_{p,m}^H$），再逐项应用共轭转置反转律与 $\mathbf F^H=2N\,\mathbf F^{-1}$、$(\mathbf F^{-1})^H=\frac{1}{2N}\mathbf F$：
+对块残差能量 $\mathcal J_m=\frac{1}{2}\|\vec e_m\|_2^2$ 求负梯度 $-\nabla_{\vec w_p}\mathcal J_m=\mathbf A_{p,m}^H\vec e_m$（实矩阵满足 $\mathbf A_{p,m}^\top=\mathbf A_{p,m}^H$），再逐项应用共轭转置反转律与 $\mathbf F^H=2N\,\mathbf F^{-1}$、$(\mathbf F^{-1})^H=\frac{1}{2N}\mathbf F$：
 
 $$\begin{aligned}
 \mathbf A_{p,m}^H\vec e_m
@@ -130,7 +130,7 @@ $$\mathbf G(z_b)=\mathbf G_0+z_b^{-1}\mathbf G_1=\frac{1}{2}\begin{bmatrix}1+z_b
 $$\begin{aligned}
 \hat d_{\mathrm{sb},i}&=\sum_{j=0}^{1}\sum_{k=0}^{K-1}W_{i,j,k}U_{j,k},\qquad
 e_i=d_{\mathrm{sb},i}-\hat d_{\mathrm{sb},i},\\
-D&=\varepsilon+\sum_{j=0}^{1}\sum_{k=0}^{K-1}U_{j,k}^2,\qquad
+D&=\varepsilon_{\mathrm{nlms}}+\sum_{j=0}^{1}\sum_{k=0}^{K-1}U_{j,k}^2,\qquad
 W_{i,j,k}^{+}=W_{i,j,k}+\mu\frac{e_iU_{j,k}}{D}.
 \end{aligned}\tag{A-5}$$
 
@@ -166,7 +166,7 @@ g_l&=\frac{1-\kappa}{2L}+\frac{(1+\kappa)\lvert\hat w_l\rvert}{2\|\hat{\vec w}\|
 **1. 约束投影与核推入降维**
 记最近 $K_n\le K$ 拍回归矩阵 $\mathbf U_n=[\vec x_n,\ldots,\vec x_{n-K_n+1}]\in\mathbb{R}^{L\times K_n}$、观测向量 $\vec d_n$、用同一旧权重 $\vec w_{n-1}$ 重算的整窗误差 $\vec e_n^-=\vec d_n-\mathbf U_n^\top\vec w_{n-1}$（切忌拼接过去输出过的历史残差）以及 Gram 矩阵 $\mathbf G_n=\mathbf U_n^\top\mathbf U_n$（[Ozeki & Umeda, 1984](https://doi.org/10.1002/ecja.4400670503)；[Rey et al., 2004](https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1033.pdf)）。
 
-最小化带对角加载的岭回归目标 $J_\delta(\Delta\vec w)=\|\mathbf U_n^\top\Delta\vec w-\vec e_n^-\|_2^2+\delta\|\Delta\vec w\|_2^2$，得 $L\times L$ 方程 $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)\Delta\vec w_\delta=\mathbf U_n\vec e_n^-$。
+最小化带对角加载的岭回归目标 $\mathcal J_\delta(\Delta\vec w)=\|\mathbf U_n^\top\Delta\vec w-\vec e_n^-\|_2^2+\delta\|\Delta\vec w\|_2^2$，得 $L\times L$ 方程 $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)\Delta\vec w_\delta=\mathbf U_n\vec e_n^-$。
 
 利用结合律 $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)\mathbf U_n=\mathbf U_n(\mathbf G_n+\delta\mathbf I_{K_n})$ 推出**核推入恒等式** $(\mathbf U_n\mathbf U_n^\top+\delta\mathbf I_L)^{-1}\mathbf U_n=\mathbf U_n(\mathbf G_n+\delta\mathbf I_{K_n})^{-1}$，将复杂度从 $O(L^3)$ 降至 $O(LK_n^2+K_n^3)$：
 
@@ -204,7 +204,7 @@ $$\begin{aligned}
 
 对已对齐实数 $L$ 抽头 FIR，设遗忘因子 $0<\lambda\le 1$、初始正则 $\delta>0$，最小化与 [MathWorks `dsp.RLSFilter`](https://www.mathworks.com/help/dsp/ref/dsp.rlsfilter-system-object.html) 一致的指数加权目标：
 
-$$J_n(\vec w)=\sum_{i=0}^{n}\lambda^{n-i}(d[i]-\vec w^\top\vec x_i)^2+\lambda^{n+1}\delta\|\vec w-\vec w_{-1}\|_2^2.$$
+$$\mathcal J_n(\vec w)=\sum_{i=0}^{n}\lambda^{n-i}(d[i]-\vec w^\top\vec x_i)^2+\lambda^{n+1}\delta\|\vec w-\vec w_{-1}\|_2^2.$$
 
 正规方程 $\mathbf R_n\vec w_n=\vec p_n$ 满足秩一递推 $\mathbf R_n=\lambda\mathbf R_{n-1}+\vec x_n\vec x_n^\top$（初值 $\mathbf R_{-1}=\delta\mathbf I_L$）与 $\vec p_n=\lambda\vec p_{n-1}+\vec x_n d[n]$。
 
@@ -356,6 +356,50 @@ P_{p,m}&=\left(1-\frac{N}{2N}\,K_{p,m}X_{m-p}\right)P_{p,m}^-.
 
 **边界提示**：式(A-14)舍弃了跨频点与跨分区相关性；立体声多路高度相关播放需保留同分区内 $2\times 2$ 跨声道协方差块（如 [Zhu et al., 2021](https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf) 的 SD-PBFDKF）。
 
+### 6.4 PBFDKF 频域卡尔曼增益与状态转移协方差最优闭式收敛推导
+
+式(A-14)给出了实用 PBFDKF 的逐块递推，但工程调参还需回答三个核心问题：在平稳激励下后验方差 $P_{p,m}(k)$ 会收敛到什么闭式极限？状态转移协方差 $\Phi_{p,m}(k)$ 与残余回声功率谱如何由模型参数闭式确定？不同帧移重叠率 $\rho_{\mathrm{os}}=R_{\mathrm{hop}}/M_{\mathrm{DFT}}$（$50\%$ 重叠保存时 $\rho_{\mathrm{os}}=N/(2N)=1/2$）如何影响收敛速率与稳态失调？
+
+**1. 标量离散代数里卡提方程（DARE）与唯一闭式正根**
+
+固定频点 $k$（以下简记），考虑单分区 $P=1$、平稳宽带激励 $\mathbb{E}[\lvert X[k,\ell]\rvert^2]=\sigma_X^2>0$、一阶马尔可夫系数 $\alpha=\lvert a\rvert^2\in(0,1]$、恒定过程方差 $\phi=\Phi>0$ 与干扰方差 $r=\Psi^{\mathrm{DFT}}>0$。令有效激励强度 $s\triangleq\rho_{\mathrm{os}}\sigma_X^2>0$，由式(A-14)写出先验方差到后验方差的迭代映射：
+
+$$K[k,\ell]\,X[k,\ell]=\frac{s\,P^-[k,\ell]}{s\,P^-[k,\ell]+r},\qquad
+P[k,\ell]=\left(1-\rho_{\mathrm{os}}\frac{s\,P^-[k,\ell]}{s\,P^-[k,\ell]+r}\right)P^-[k,\ell]=\frac{(1-\rho_{\mathrm{os}})s\bigl(P^-[k,\ell]\bigr)^2+r\,P^-[k,\ell]}{s\,P^-[k,\ell]+r}.$$
+
+将稳态时间预测方程 $P_\infty^-=\alpha P_\infty+\phi$ 与上式联立，两边同乘正分母 $s P_\infty^-+r$ 并整理关于 $P_\infty^-$ 的二次方程：
+
+$$\underbrace{\bigl[1-\alpha(1-\rho_{\mathrm{os}})\bigr]s}_{A_q>0}\,(P_\infty^-)^2 + \underbrace{\bigl[(1-\alpha)r-s\phi\bigr]}_{B_q}\,P_\infty^- - r\phi = 0.\tag{A-15}$$
+
+检验正根唯一性：因 $\alpha\in(0,1]$ 且 $\rho_{\mathrm{os}}\in(0,1]$，故 $1-\alpha(1-\rho_{\mathrm{os}})\ge\rho_{\mathrm{os}}>0$，必有 $A_q>0$；同时常数项 $-r\phi<0$，判别式 $\Delta_q=B_q^2+4A_qr\phi>B_q^2$。因此式(A-15)存在**唯一正实稳态先验方差与对应最优稳态增益幅值**：
+
+$$P_\infty^-(k)=\frac{-B_q+\sqrt{B_q^2+4A_q r\phi}}{2A_q},\qquad
+\lvert K_\infty(k)\rvert=\frac{\rho_{\mathrm{os}} P_\infty^-(k)\,\sigma_X(k)}{s\,P_\infty^-(k)+r}.\tag{A-16}$$
+
+**四组退化极限自检**：
+
+- **无重叠标量卡尔曼极限（$\rho_{\mathrm{os}}=1$）**：此时 $A_q=s$，在 $\alpha=1$ 随机游走下退化为 $P_\infty^-=\bigl(\phi+\sqrt{\phi^2+4\phi r/s}\bigr)/2$，与经典标量卡尔曼稳态解吻合；
+- **静态路径极限（$\phi\to 0,\ \alpha=1$）**：$B_q=0, r\phi=0\implies P_\infty^-\to 0$，误差方差按 $O(1/\ell)$ 收敛至零；
+- **强双讲极限（$r\to\infty,\ \alpha<1$）**：$B_q\approx(1-\alpha)r\gg\sqrt{A_q r\phi}$，展开得 $P_\infty^-\to\phi/(1-\alpha)=\sigma_W^2$（回归路径先验总方差），而 $\lvert K_\infty\rvert\sim O(1/r)\to 0$，自动软刹车；
+- **高信噪比无双讲极限（$r\to 0,\ s\phi>0$）**：$B_q=-s\phi\implies P_\infty^-\to\phi/\bigl[1-\alpha(1-\rho_{\mathrm{os}})\bigr]$。当 $\rho_{\mathrm{os}}=1/2,\ \alpha=1$ 时得 $P_\infty^-=2\phi$，准确反映 $50\%$ 重叠保存每块仅观测 $2N$ 维频谱的一半自由度。
+
+**2. 压缩映射收敛界、最优状态转移协方差与 SS-RES 残余谱闭式估计**
+
+将式(A-15)前一步映射记为 $P_{\ell+1}^-=\mathcal T(P_\ell^-)\triangleq \alpha P_\ell+\phi$。对 $\mathcal T(P)$ 关于 $P>0$ 求导并利用 $sP/(sP+r)\in(0,1)$ 化简，得一阶导数：
+
+$$\mathcal T'(P)=\alpha\left[1-\rho_{\mathrm{os}}+\rho_{\mathrm{os}}\left(\frac{r}{sP+r}\right)^2\right]\in\bigl(\alpha(1-\rho_{\mathrm{os}}),\ \alpha\bigr).$$
+
+可见在任意有限激励 $s>0$ 与 $\alpha<1$（或 $P\ge P_{\min}>0$）下，$\mathcal T$ 是严格单调增压缩映射，满足一致压缩常数 $\gamma_{\mathrm{con}}=\sup_{P\ge P_{\min}}\mathcal T'(P)<1$，故误差方差按几何速率 $\lvert P_\ell^--P_\infty^-\rvert\le\gamma_{\mathrm{con}}^\ell\lvert P_0^--P_\infty^-\rvert$ 全局收敛至唯一不动点 $P_\infty^-$，不依赖初始猜测 $P_0^->0$。
+
+对状态转移协方差 $\Phi_p[k,\ell]$，由一阶马尔可夫稳态二阶矩恒等式 $\mathbb{E}[\lvert W_p\rvert^2]=\lvert a\rvert^2\mathbb{E}[\lvert W_p\rvert^2]+\Phi_p$，结合路径突变补偿项 $\Delta\Phi_{\mathrm{epc}}[k,\ell]$ 与多分区状态不确定度，得到最优过程方差闭式估计及**状态空间残余回声功率谱（SS-RES）**：
+
+$$\Phi_p^\star[k,\ell]=(1-\lvert a\rvert^2)\,\mathbb{E}\!\left[\lvert W_p[k,\ell]\rvert^2\right]+\Delta\Phi_{\mathrm{epc}}[k,\ell],\qquad
+\hat\Phi_{e_{\mathrm{res}}}[k,\ell]=\rho_{\mathrm{os}}\sum_{p=0}^{P-1}\lvert X[k,\ell-p]\rvert^2 P_p[k,\ell].\tag{A-17}$$
+
+**最小手算复核**：取 $\rho_{\mathrm{os}}=1/2,\ \sigma_X^2=4$（$s=2$）、$\alpha=0.98,\ \phi=0.04,\ r=0.5$。代入式(A-15)得 $A_q=[1-0.98\times 0.5]\times 2=1.02$、$B_q=0.02\times 0.5-2\times 0.04=-0.07$、$4A_q r\phi=0.0816$，式(A-16)给出唯一正根 $P_\infty^-=(0.07+\sqrt{0.0049+0.0816})/2.04\approx 0.1785$，对应后验方差 $P_\infty=(0.1785-0.04)/0.98\approx 0.1413$、增益乘积 $K_\infty X\approx 0.4165$ 及局部收缩率 $\alpha(1-\rho_{\mathrm{os}}K_\infty X)\approx 0.7759$（约 $10$ 块可将初始偏差压至 $8\%$ 以下）。
+
+**失效边界**：若房间内人员走动引起路径突变但仍沿用纯稳态估计 $\Delta\Phi_{\mathrm{epc}}=0$，且观测方差直接取 $\hat\Psi^{\mathrm{DFT}}\leftarrow\lvert E^-\rvert^2$，则突变飙升的残差会被误判为双讲、令 $r$ 暴涨并锁死滤波器；工程需配阴影滤波器或残余比检测器在单讲突变时主动注入 $\Delta\Phi_{\mathrm{epc}}>0$。
+
 ---
 
 ## 七、七类线性自适应算法总选型与工业引擎对照
@@ -381,6 +425,112 @@ P_{p,m}&=\left(1-\frac{N}{2N}\,K_{p,m}X_{m-p}\right)P_{p,m}^-.
 | **延迟对齐与时序陷阱** | 环形参考缓冲配两级延迟跟踪（降采样匹配滤波直方图 + 主滤波器主峰对齐至 $64$ 点块索引）；宿主报告总缓冲延迟超 $0$～$500\ \mathrm{ms}$ 截断告警 | 异步播放/采集接口遇采集早于播放或参考欠载（underrun）时会直接原样旁路原始麦克风帧，且单声道排队不适用交织多通道流 |
 | **残余抑制与调试建议** | 线性抵消深度联动残余谱估计（线性缩放 + 晚期指数尾 + 饱和裕量）驱动 RES/CNG；联调须双取点导出线性残差与最终输出 | 由独立预处理器承接残余抑制；上机联调前须先查欠载计数并用错开时刻单脉冲验证声道映射 |
 
+### 7.3 WebRTC AEC3 主/影子双滤波器切换判据与线性 ERLE 置信度估计
+
+第 6 章正文概述了 WebRTC AEC3（Chromium `modules/audio_processing/aec3/`）将外部 $10\ \mathrm{ms}$ 帧重组为 $64$ 样本内部块（$2N=128$ 点 FFT、$65$ 个单边频点）的系统框图；上游源码已将旧名主/影子双滤波器（`MainFilter / ShadowFilter`）重命名为 `RefinedFilter / CoarseFilter`。本节补充双滤波器切换的数学判据与线性 ERLE 置信度估计方程。
+
+**1. 主/影子双滤波器并行结构与非对称迟滞切换判据**
+
+记第 $\ell$ 块（$N=64$ 样本）的主滤波器先验残差 $\vec e_{\mathrm{ref}}[\ell]$、影子滤波器残差 $\vec e_{\mathrm{crs}}[\ell]$ 与麦克风块 $\vec d[\ell]$，其时域块能量分别为 $E_{\mathrm{ref}}^2[\ell]=\|\vec e_{\mathrm{ref}}[\ell]\|_2^2$、$E_{\mathrm{crs}}^2[\ell]=\|\vec e_{\mathrm{crs}}[\ell]\|_2^2$ 与 $D^2[\ell]=\|\vec d[\ell]\|_2^2$。影子滤波器采用较大固定步长快速追赶路径突变，主滤波器则采用基于回声泄漏与误差功率谱的准卡尔曼保守步长（`RefinedFilterUpdateGain`）抵御双讲冲击。
+
+`SubtractorOutputAnalyzer` 维护连续优胜计数器 $c_{\mathrm{sw}}[\ell]$，按以下非对称双阈值迟滞规则决定系数拷贝方向（典型阈值 $\eta_{\mathrm{sw}}\approx 0.7,\ \eta_d\approx 0.5,\ \eta_{\mathrm{div}}\approx 1.5,\ N_{\mathrm{sw}}=5$ 块）：
+
+$$\begin{cases}
+\mathbf W_{\mathrm{ref}}\leftarrow\mathbf W_{\mathrm{crs}},\ c_{\mathrm{sw}}\leftarrow 0, & \text{若连续 }N_{\mathrm{sw}}\text{ 块满足 } E_{\mathrm{crs}}^2[\ell]<\eta_{\mathrm{sw}}E_{\mathrm{ref}}^2[\ell]\ \text{且}\ E_{\mathrm{crs}}^2[\ell]<\eta_d D^2[\ell],\\[4pt]
+\mathbf W_{\mathrm{crs}}\leftarrow\mathbf W_{\mathrm{ref}},\ c_{\mathrm{sw}}\leftarrow 0, & \text{若 } E_{\mathrm{crs}}^2[\ell]>\eta_{\mathrm{div}}E_{\mathrm{ref}}^2[\ell]\ \text{（影子遇双讲发散回拉）}.
+\end{cases}\tag{A-18}$$
+
+第一条分支附加 $E_{\mathrm{crs}}^2[\ell]<\eta_d D^2[\ell]$ 约束的物理意义明确：只有在影子滤波器确实带来显著真实回声衰减（而非主滤波同样发散）时才允许覆盖主滤波器；第二条分支则在双讲冲击影子滤波器瞬间及时把保守主系数拷回影子，防止影子长久发散。
+
+```text
+  x[l] (对齐) ──┬──► RefinedFilter (主: 准卡尔曼) ──► e_ref[l], y_ref[l]
+                └──► CoarseFilter  (影: 快步长)   ──► e_crs[l], y_crs[l]
+                                   │
+                                   ▼
+                [SubtractorOutputAnalyzer 非对称切换判据 (A-18)]
+                  连续 5 块影胜主 -> W_ref <- W_crs (快速接管)
+                  影残差 > 1.5 主 -> W_crs <- W_ref (双讲回拉)
+                                   │
+                                   ▼
+                [ErleEstimator 非对称平滑 + ReverbModel -> R^2 (A-19)]
+                                   │
+                                   ▼
+                [SuppressionGain + CNG 舒适噪声补底 -> 输出 10 ms 帧]
+```
+
+**2. 线性回声 ERLE 置信度估计与残余回声谱联动**
+
+仅在远端充分激励（$\bar X^2[k,\ell]>\tau_X$）且线性预测显著高于本底噪底时，`ErleEstimator` 才计算逐频瞬时回声返回损耗增强比 $\widehat{\mathrm{ERLE}}_{\mathrm{inst}}[k,\ell]=\bar Y_{\mathrm{ref}}^2[k,\ell]/\max(\bar E_{\mathrm{ref}}^2[k,\ell],\varepsilon_{\mathrm{reg}})$。为防双讲阶段高估线性抵消能力（漏回声）并保证路径突变瞬间迅速降级，ERLE 置信度采用**慢升快降的非对称递归平滑**（$0<\alpha_{\uparrow}\ll\alpha_{\downarrow}<1$）：
+
+$$\begin{aligned}
+\widehat{\mathrm{ERLE}}[k,\ell] &= \begin{cases}
+(1-\alpha_{\uparrow})\,\widehat{\mathrm{ERLE}}[k,\ell-1]+\alpha_{\uparrow}\,\widehat{\mathrm{ERLE}}_{\mathrm{inst}}[k,\ell], & \widehat{\mathrm{ERLE}}_{\mathrm{inst}}>\widehat{\mathrm{ERLE}}[k,\ell-1],\\
+(1-\alpha_{\downarrow})\,\widehat{\mathrm{ERLE}}[k,\ell-1]+\alpha_{\downarrow}\,\widehat{\mathrm{ERLE}}_{\mathrm{inst}}[k,\ell], & \text{否则},
+\end{cases}\\[4pt]
+R_{\mathrm{rev}}^2[k,\ell] &= \gamma_{\mathrm{rev}}R_{\mathrm{rev}}^2[k,\ell-1]+(1-\gamma_{\mathrm{rev}})\,\beta_{\mathrm{rev}}\bar Y_{\mathrm{ref}}^2[k,\ell],\\[4pt]
+R^2[k,\ell] &= \begin{cases}
+\dfrac{\bar Y_{\mathrm{ref}}^2[k,\ell]}{\max\!\bigl(\widehat{\mathrm{ERLE}}_{\mathrm{eff}}[k,\ell],\,1\bigr)} + R_{\mathrm{rev}}^2[k,\ell], & \text{线性未饱和区},\\[6pt]
+\kappa_{\mathrm{sat}}\,\widehat{\mathrm{ERL}}[k,\ell]\,\bar X^2[k,\ell] + R_{\mathrm{rev}}^2[k,\ell], & \text{饱和削波区（SaturatedEcho）}.
+\end{cases}
+\end{aligned}\tag{A-19}$$
+
+其中 $\widehat{\mathrm{ERLE}}_{\mathrm{eff}}[k,\ell]\in[1,\mathrm{ERLE}_{\max}]$ 融合逐频估计与全带下界置信度，$\gamma_{\mathrm{rev}}\in(0,1)$ 对应超出 $48\text{～}52\ \mathrm{ms}$ 线性窗外的房间指数混响尾衰减率。最终 `SuppressionGain` 依据 $R^2[k,\ell]$、误差功率与本底噪声谱计算平滑维纳增益 $G[k,\ell]$，并由 CNG 按功率守恒补足舒适噪声。
+
+---
+
+## 八、神经—物理混合 AEC 端到端复数梯度推导（NKF-AEC 与 Align-ULCNet）
+
+第 6 章正文介绍了从纯线性 AEC 到神经—物理混合 AEC 的工程演进。在把线性自适应滤波或潜空间对齐模块嵌入端到端复数神经网络联合训练时，梯度必须严格穿过复数状态递推与幂律压缩算子。本节依据 [数学急救卡 M-07](math-toolbox.md#card-m07) 的 Wirtinger 复微积分，完整推导 **NKF-AEC** 与 **Align-ULCNet** 两类代表架构的复数反向传播梯度。
+
+### 8.1 NKF-AEC：复数 GRU 卡尔曼增益与跨时间步递归反传（TBPTT）
+
+**神经卡尔曼滤波（NKF-AEC）**（[Yang et al., 2022](https://arxiv.org/abs/2207.11388)；综述见 [Seidel et al., 2025](https://arxiv.org/abs/2501.16367)）保留线性多抽头频域卷积结构，在每个频点 $k$ 上维护 $L$ 抽头复路径估计 $\hat{\vec h}[k,\ell]\in\mathbb{C}^L$ 与远端滞后向量 $\vec x[k,\ell]\in\mathbb{C}^L$，并由跨频共享的轻量复数 GRU（KGNet，隐维 $L^2+2$，如 $L=4$ 时仅 $18$ 隐单元、全网约 $5.3\mathrm{K}$ 参数）直接预测复卡尔曼增益 $\vec k_\theta[k,\ell]\in\mathbb{C}^L$：
+
+$$E[k,\ell]=D[k,\ell]-\vec x^\top[k,\ell]\hat{\vec h}[k,\ell-1],\qquad
+\hat{\vec h}[k,\ell]=\hat{\vec h}[k,\ell-1]+\vec k_\theta[k,\ell]\,E[k,\ell].$$
+
+记线性状态转移矩阵 $\mathbf M[k,\ell]\triangleq\mathbf I_L-\vec k_\theta[k,\ell]\vec x^\top[k,\ell]\in\mathbb{C}^{L\times L}$，使递推写为 $\hat{\vec h}[k,\ell]=\mathbf M[k,\ell]\hat{\vec h}[k,\ell-1]+\vec k_\theta[k,\ell]D[k,\ell]$。给定截断时间窗 $\ell=1,\dots,T_b$ 上的实值复谱损失 $\mathcal J_{\mathrm{NKF}}(\theta)=\sum_{\ell=1}^{T_b}\sum_k\mathcal L\bigl(E[k,\ell], S[k,\ell]\bigr)$，定义伴随状态 $\vec\lambda[k,\ell]\triangleq\frac{\partial\mathcal J_{\mathrm{NKF}}}{\partial\hat{\vec h}^*[k,\ell]}\in\mathbb{C}^L$（即实虚梯度的共轭复合成）。
+
+对全微分 $\mathrm d\mathcal J_{\mathrm{NKF}}$ 逐帧展开：因 $\hat{\vec h}[k,\ell]$ 与 $E[k,\ell]$ 关于 $\hat{\vec h}[k,\ell-1]$ 均全纯（不含共轭项），代入 $\mathrm dE[k,\ell]=-\vec x^\top[k,\ell]\mathrm d\hat{\vec h}[k,\ell-1]$ 与 $\mathrm d\hat{\vec h}[k,\ell]=\mathbf M[k,\ell]\mathrm d\hat{\vec h}[k,\ell-1]+E[k,\ell]\mathrm d\vec k_\theta[k,\ell]$，整理 $2\operatorname{Re}[\cdot]$ 内的共轭转置系数，得到精确的**逆时 Wirtinger 伴随递推与 KGNet 输出复梯度**：
+
+$$\begin{aligned}
+\frac{\partial\mathcal J_{\mathrm{NKF}}}{\partial\vec k_\theta^*[k,\ell]} &= E^*[k,\ell]\,\vec\lambda[k,\ell],\\
+\vec\lambda[k,\ell-1] &= \bigl(\mathbf I_L-\vec x^*[k,\ell]\vec k_\theta^H[k,\ell]\bigr)\vec\lambda[k,\ell] - \frac{\partial\mathcal L}{\partial E^*[k,\ell]}\,\vec x^*[k,\ell] + \vec g_{\mathrm{in}}[k,\ell],
+\end{aligned}\tag{A-20}$$
+
+其中终值条件为 $\vec\lambda[k,T_b]=\vec 0$（若损失同时监督后验残差 $E^+[k,\ell]=D[k,\ell]-\vec x^\top[k,\ell]\hat{\vec h}[k,\ell]$，则在 $\vec\lambda[k,\ell]$ 上同步叠加 $-\frac{\partial\mathcal L}{\partial(E^+)^*}\vec x^*[k,\ell]$），$\vec g_{\mathrm{in}}[k,\ell]$ 表示经由 KGNet 输入特征 $[\Delta\hat{\vec h}, E]$ 传回的神经网络路径梯度。
+
+**梯度爆炸机理与稳定性边界**：式(A-20)的伴随状态沿时间反向连乘转移阵 $\prod_\tau\bigl(\mathbf I_L-\vec x^*[k,\tau]\vec k_\theta^H[k,\tau]\bigr)$。当某批训练样本使该矩阵谱半径持续大于 $1$ 时，长序列反向传播会触发梯度指数爆炸或诱导滤波器走畸形捷径；工程训练必须联合采用适中截断窗长 $T_b$、梯度范数裁剪，或在线性残差支路上叠加显式上界约束损失（如约束递归训练），锁定物理线性滤波轨迹。
+
+### 8.2 Align-ULCNet：潜空间交叉注意力对齐与幂律压缩复谱联合梯度
+
+**Align-ULCNet**（[Shetu et al., 2024](https://arxiv.org/abs/2410.13620)）将前置线性/卡尔曼 AEC 残差 $E[k,\ell]$ 与未对齐远端参考 $X[k,\ell]$ 分别送入轻量因果编码器得到潜空间特征 $\vec z_{\mathrm{near}}[\ell]$ 与 $\vec z_{\mathrm{far}}[\ell]$，再经**滞后窗交叉注意力时间对齐模块（TA）**在候选滞后 $d\in\{0,\dots,d_{\max}-1\}$ 上完成可微软对齐：
+
+$$\alpha[\ell,d]=\frac{\exp\!\bigl(\langle\vec q[\ell],\vec k[\ell-d]\rangle/\sqrt{d_k}\bigr)}{\sum_{j=0}^{d_{\max}-1}\exp\!\bigl(\langle\vec q[\ell],\vec k[\ell-j]\rangle/\sqrt{d_k}\bigr)},\qquad
+\vec z_{\mathrm{far}}^{\mathrm{al}}[\ell]=\sum_{d=0}^{d_{\max}-1}\alpha[\ell,d]\,\vec v[\ell-d].$$
+
+即使前置线性滤波器因突发延迟跳变暂时失锁，Softmax 权重对滞后查询向量的梯度 $\frac{\partial\vec z_{\mathrm{far}}^{\mathrm{al}}}{\partial\langle\vec q,\vec k_d\rangle}=\alpha[\ell,d]\bigl(\vec v[\ell-d]-\vec z_{\mathrm{far}}^{\mathrm{al}}[\ell]\bigr)/\sqrt{d_k}$ 仍保持平滑有界，可在潜空间自动把远端特征拉回正确时延槽。
+
+解码器输出增强复谱 $\hat S[k,\ell]$ 后，为兼顾弱辅音高保真度与相位准确度，Align-ULCNet 采用压缩指数 $c\in(0,1)$（典型 $c=0.3$）的**幂律幅值压缩幅值—复谱联合损失**。引入稳定正则偏置 $\varepsilon_{\mathrm{reg}}>0$，记安全幅值 $r_{\hat S}=\bigl(\lvert\hat S\rvert^2+\varepsilon_{\mathrm{reg}}\bigr)^{1/2}$、安全压缩复谱 $\tilde S=r_{\hat S}^{c-1}\hat S$（目标同理记 $r_S, \tilde S_{\mathrm{tar}}$），联合损失写为：
+
+$$\mathcal J_{\mathrm{comp}}=\sum_{k,\ell}\Bigl[(1-\alpha_{\mathrm c})\bigl(r_S^c[k,\ell]-r_{\hat S}^c[k,\ell]\bigr)^2 + \alpha_{\mathrm c}\bigl\lvert\tilde S_{\mathrm{tar}}[k,\ell]-\tilde S[k,\ell]\bigr\rvert^2\Bigr].\tag{A-21}$$
+
+**零跳步 Wirtinger 复梯度推导**：省略 $[k,\ell]$ 并简记 $z=\hat S$、$r=(\lvert z\rvert^2+\varepsilon_{\mathrm{reg}})^{1/2}$、$\tilde z=r^{c-1}z$ 及压缩复残差 $\delta_{\mathrm c}=\tilde z-\tilde S_{\mathrm{tar}}$。由 $\frac{\partial r}{\partial z^*}=\frac{z}{2r}$ 依次算出基础偏导：
+
+$$\frac{\partial (r^c)}{\partial z^*}=\frac{c}{2}r^{c-2}z,\qquad
+\frac{\partial \tilde z}{\partial z^*}=\frac{c-1}{2}r^{c-3}z^2,\qquad
+\frac{\partial \tilde z^*}{\partial z^*}=r^{c-1}+\frac{c-1}{2}r^{c-3}\lvert z\rvert^2.$$
+
+套用乘积法则合并幅值项与复谱项（利用 $\delta_{\mathrm c}\lvert z\rvert^2+\delta_{\mathrm c}^*z^2=2\operatorname{Re}(\delta_{\mathrm c}z^*)z$），导出端到端精确复数梯度：
+
+$$\frac{\partial\mathcal J_{\mathrm{comp}}}{\partial\hat S^*[k,\ell]}=(1-\alpha_{\mathrm c})\,c\bigl(r_{\hat S}^c-r_S^c\bigr)r_{\hat S}^{c-2}\hat S + \alpha_{\mathrm c}\Bigl[r_{\hat S}^{c-1}\delta_{\mathrm c}+(c-1)\,r_{\hat S}^{c-3}\operatorname{Re}\bigl(\delta_{\mathrm c}\hat S^*\bigr)\,\hat S\Bigr].\tag{A-22}$$
+
+**两项极限与数值奇异性核验**：
+
+- **无压缩极限（$c=1$）**：式(A-22)括号内第二项 $(c-1)=0$ 消失，复谱项精确退化为标准复 MSE 梯度 $\hat S-S$；
+- **相位完全对齐检验（$\varepsilon_{\mathrm{reg}}\to 0,\ \angle\hat S=\angle S$）**：此时 $\operatorname{Re}(\delta_{\mathrm c}\hat S^*)=\bigl(r_{\hat S}^c-r_S^c\bigr)r_{\hat S}$，复谱项两项合并后系数为 $1+(c-1)=c$，与幅值项梯度 $c(r_{\hat S}^c-r_S^c)r_{\hat S}^{c-2}\hat S$ 严格一致；
+- **静音帧奇异性边界**：若省略 $\varepsilon_{\mathrm{reg}}$，在 $c=0.3$ 下当 $\lvert\hat S\rvert\to 0$ 时因子 $r_{\hat S}^{c-1}=\lvert\hat S\rvert^{-0.7}\to\infty$，反向传播会在静音时频格直接溢出 `NaN`；因此工程训练必须在根号内保留 $\varepsilon_{\mathrm{reg}}\in[10^{-12},10^{-8}]$ 并在幅值门控外做梯度裁剪。
+
 ---
 
 ## 核心参考文献
@@ -394,3 +544,6 @@ P_{p,m}&=\left(1-\frac{N}{2N}\,K_{p,m}X_{m-p}\right)P_{p,m}^-.
 - Kuech, F., Mabande, E. & Enzner, G. (2014), *State-Space Architecture of the Partitioned-Block-Based Acoustic Echo Controller*, *ICASSP 2014*, 1295–1299. [DOI](https://doi.org/10.1109/ICASSP.2014.6853806)
 - Valin, J.-M. (2007), *On Adjusting the Learning Rate in Frequency Domain Echo Cancellation with Double-Talk*, *IEEE TASLP* 15(3), 1030–1034. [PDF](https://jmvalin.ca/papers/valin_tasl2007.pdf)
 - Zhu, Z. et al. (2021), *Stereophonic Acoustic Echo Cancellation Using State-Space Partitioned-Block Frequency-Domain Kalman Filter*, *Interspeech 2021*. [PDF](https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf)
+- Yang, D., Jiang, F., Wu, W., Fang, X. & Cao, M. (2022), *Low-Complexity Acoustic Echo Cancellation with Neural Kalman Filtering*, *arXiv:2207.11388*. [arXiv](https://arxiv.org/abs/2207.11388)
+- Seidel, E., Haubner, T., Brendel, A., Kellermann, W. et al. (2025), *State-Space Acoustic Echo Cancellation Meets Deep Learning*, *IEEE Signal Processing Magazine*, *arXiv:2501.16367*. [arXiv](https://arxiv.org/abs/2501.16367)
+- Shetu, S. S., Desiraju, N. K., Mack, W. & Habets, E. A. P. (2024), *Align-ULCNet: Towards Low-Complexity and Robust Acoustic Echo and Noise Reduction*, *arXiv:2410.13620*. [arXiv](https://arxiv.org/abs/2410.13620)

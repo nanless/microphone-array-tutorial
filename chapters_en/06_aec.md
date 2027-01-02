@@ -8,8 +8,8 @@
 
 > **Chapter Navigation**
 >
-> - **Skip-to-Delta**: **Beginners** should spend one minute listening to Group G05 below, then read §6.1–§6.5 straight through (skim only the evolution table and figures in §6.6 on a first pass). **Engineers already comfortable with beamforming or adaptive filters** can jump straight to [§6.2.2](#sec-6-2-2) (PBFDAF per-bin whitening and aliasing guards), [§6.4](#sec-6-4) (WebRTC Foreground/Shadow dual filters), [§6.7](#sec-6-7) (array cascade and stereo decorrelation), and [§6.8](#sec-6-8) (T5 loopback tap-off and industrial loops).
-> - **Three time budgets**: Skim **45 min** (listen to G05 + core figures and takeaways) | Deep read **2.5 h** (work all three numerical examples and derivations) | Hands-on **5 h** (run `aec-lab`, `toy07`, the advanced manual, and all 32 exercises).
+> - **Skip-to-Delta**: **Beginners** should spend one minute listening to the v3 real-hardware full-duplex clinic (Group G05) below, then read §§6.1–6.5 straight through for both classical DSP and modern neural AEC backbones. **Engineers already comfortable with beamforming or adaptive filters** can jump straight to [§6.2.2](#sec-6-2-2) (PBFDAF/AUMDF overlap-save and per-bin whitening), [§6.5.2](#sec-6-5-2) (NKF, DeepVQE, Align-ULCNet, EchoFree, VS-TF NLMS, and full-duplex LLM barge-in G15), [§6.6](#sec-6-6) (IPNLMS/APA/QR-RLS/PBFDKF derivations), and [§6.8.2](#sec-6-8-2) (WebRTC AEC3 state machine and SpeexDSP Valin variable step size).
+> - **Three time budgets**: Skim **50 min** (listen to G05 + G15 and scan core pipelines and selection tables) | Deep read **3 h** (work through classical and neural derivations, tensor flows, and all three worked examples) | Hands-on **6 h** (run `aec-lab`, `toy07 --mode real`, the advanced manual, and all 32 exercises).
 > - **Cross-chapter handoff**: [Chapter 5](05_beamforming.md) suppressed external interference with spatial beams. This chapter cancels the device's **own playback** leaking back into its microphone using a known digital reference. Residual room reverberation passes to [Chapter 7](07_wpe-dereverberation.md), and clock drift between independent crystals is covered in [Chapter 10](10_engineering-practice.md#sec-10-2).
 
 ---
@@ -22,16 +22,19 @@ Physics hides a counterintuitive trap right here. **Once the echo replica misses
 
 Push that mismatch to $90^\circ$ ($2.1\ \mathrm{cm}$), and direct subtraction doubles echo power ($+3.0\ \mathrm{dB}$). At $180^\circ$ ($4.3\ \mathrm{cm}$), the signals add in phase and residual power quadruples ($+6.0\ \mathrm{dB}$). Factor in playback and capture buffering delays, micro-speaker coloration, and hundreds of milliseconds of wall reflections. The device must learn a time-varying filter online to synthesize a phase- and amplitude-matched echo replica.
 
-Before diving into equations, spend one minute with this **Full-Duplex Real Double-Talk Clinic (Group G05, 16 kHz real speech + real small-room RIR, Mandarin female double-talk at 1.45–3.15 s, shared export gain)**. Hear every core chapter failure mode firsthand:
+Before diving into equations, spend one minute with this **Real-Hardware Full-Duplex Primary Clinic (Group G05, zero Oracle, zero synthetic speech)**. Every track comes directly from real Microsoft AEC-Challenge ICASSP 2022 consumer recordings and official NKF-AEC demos under a shared export gain; full provenance is recorded in the [v3 clinic metadata manifest](../assets/real_audio_clinic_v3/MANIFEST.json). Hear blind filter divergence, blind double-talk protection, and neural Kalman cancellation side by side:
 
-- [Raw microphone mix: far-end echo + mid double-talk (ERLE 0.00 / 0.00 dB)](../assets/real_audio_clinic/audio/g05_mic_mixed.wav)
-- [Double-talk frozen NLMS clean output (ERLE 9.23 / 10.66 dB)](../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav)
-- [Unfrozen double-talk: divergence, word clipping, echo leakage (ERLE 8.22 / −14.43 dB)](../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav)
-- [Amplifier clipping nonlinearity: harsh harmonic leakage (ERLE 4.58 / 7.89 dB)](../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav)
-- [Hard-gate RES (no CNG): dead-air pumping (ERLE 21.06 / 25.80 dB)](../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav)
-- [Smooth RES + CNG: natural ambient transition (ERLE 17.19 / 18.93 dB)](../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav)
+| Listening Track (16 kHz Real Hardware) | Waveform & Spectrogram | Blind Measured Metrics & Diagnostic Takeaways |
+|---|---|---|
+| [G05-1 Real Device Mic Double-Talk Raw](../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g05_real_mic_doubletalk.webp) | 6.0 s consumer device capture (RMS `-21.89 dBFS`) with long room echo and amplifier nonlinearity |
+| [G05-2 160 ms PBFDAF (Blind DTD Off)](../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g05_blind_pbfdaf_no_dtd.webp) | Blind bulk lag `213.4 ms` (`3415` samples); unprotected same-param divergence caps blind ERLE at **`+4.88 dB`** |
+| [G05-3 160 ms Blind VSS/DTD PBFDAF + Blind RES](../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g05_blind_pbfdaf_vss_res.webp) | Blind lag `213.4 ms` (`3415` samples) + blind NCC throttling (`9.2%` frames) + blind RES lifts ERLE to **`+14.44 dB`** |
+| [G05-4 NKF-AEC Official Demo Input](../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g05_neural_aec_demo_in.webp) | Real AEC-Challenge double-talk with device movement (5.0 s, SRMR clarity **`19.85 dB`**) |
+| [G05-5 NKF-AEC (5.3K) Official Output](../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g05_neural_aec_demo_out.webp) | Paired 5.3K complex-GRU neural Kalman output balancing path-change tracking and fidelity (SRMR **`19.89 dB`**) |
 
-> **Listen and experiment**: Open the [Acoustic Echo Cancellation Lab (`aec-lab.html?lang=en`)](../assets/readme/lab/aec-lab.html?lang=en) to toggle double-talk divergence, amplifier clipping, bulk-delay mismatch, and the **PBFDAF circular-aliasing fault switch**. You can also run `.venv/bin/python micro_toys/toy07_aec_pbfdaf_doubletalk.py --en` in your terminal to reproduce the chapter's three core thresholds via [`micro_toys/toy07_aec_pbfdaf_doubletalk.py`](../micro_toys/toy07_aec_pbfdaf_doubletalk.py).
+> **Single-Factor Historical Control Clips (Legacy Compatibility Set)**: To isolate amplifier clipping or dead-air CNG pumping separately, you can also compare the earlier single-factor control clips (Mandarin female double-talk at 1.45–3.15 s, shared export gain): [Raw mic mix (ERLE 0.00 / 0.00 dB)](../assets/real_audio_clinic/audio/g05_mic_mixed.wav), [Double-talk frozen NLMS (9.23 / 10.66 dB)](../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav), [Unfrozen divergence (8.22 / −14.43 dB)](../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav), [Amplifier clipping nonlinearity (4.58 / 7.89 dB)](../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav), [Hard-gate RES without CNG (21.06 / 25.80 dB)](../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav), and [Smooth RES + CNG (17.19 / 18.93 dB)](../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav). All zero-Oracle blind benchmarks anchor to the v3 hardware clinic table above.
+
+> **Listen and experiment**: Open the [Acoustic Echo Cancellation Lab (`aec-lab.html?lang=en`)](../assets/readme/lab/aec-lab.html?lang=en) to toggle double-talk divergence, amplifier clipping, bulk-delay mismatch, and the **PBFDAF circular-aliasing fault switch**. In your terminal, run `.venv/bin/python micro_toys/toy07_aec_pbfdaf_doubletalk.py --mode real --en` via [`micro_toys/toy07_aec_pbfdaf_doubletalk.py`](../micro_toys/toy07_aec_pbfdaf_doubletalk.py) to test blind delay alignment, PBFDAF, and double-talk protection directly on real full-duplex audio.
 
 Start by locking down five core terms used throughout this chapter:
 
@@ -156,6 +159,18 @@ Even a continuous bandlimited process of half-bandwidth $b$ has autocorrelation 
 
 Watch amplitude scaling when tuning $\varepsilon_{\mathrm{nlms}}$. Moving from floating-point $[-1,1)$ to 16-bit integer $[-32768,32767]$ multiplies denominator energy by $32768^2\approx 1.07\times 10^9$. Scale $\varepsilon_{\mathrm{nlms}}$ relative to smoothed reference power rather than hard-coding one constant across formats.
 
+##### Steady-State Misadjustment, Time Constant, and Leaky NLMS
+
+Under white far-end excitation and additive noise $v[n]$, NLMS remains stable for $0<\mu<2$. Its steady-state excess MSE ratio (misadjustment) and tap convergence time constant satisfy:
+
+$$\mathcal{M}_{\mathrm{NLMS}}\approx\frac{\mu}{2-\mu},\qquad \tau_{\mathrm{NLMS}}\approx\frac{L}{2\mu}\ \text{samples}.$$
+
+Plugging in two values exposes the speed-versus-precision trade-off. Setting $\mu=1$ maximizes speed but raises misadjustment to $100\%$, adding $+3\ \mathrm{dB}$ of excess disturbance. A production step $\mu=0.25$ trims misadjustment to $14.3\%$ ($+0.58\ \mathrm{dB}$), requiring $\tau_{\mathrm{NLMS}}\approx 2048$ samples ($128\ \mathrm{ms}$ at $16\ \mathrm{kHz}$) for $L=1024$ under white noise and several times longer on colored speech. To stop weight drift in weakly excited bands, **Leaky NLMS** adds mild shrinkage $\gamma_{\mathrm{leak}}\in[0,10^{-4}]$:
+
+$$\hat{\vec w}[n+1]=(1-\gamma_{\mathrm{leak}})\,\hat{\vec w}[n]+\mu\frac{e[n]\vec x[n]}{\|\vec x[n]\|_2^2+\varepsilon_{\mathrm{nlms}}},$$
+
+trading tiny bias for nullspace drift control and fixed-point overflow protection.
+
 <a name="sec-6-2"></a>
 
 ### 6.2 Partitioned-Block Frequency-Domain Adaptive Filtering (PBFDAF)
@@ -233,6 +248,74 @@ At fixed bin $k$, Eq. (6-5) runs an independent $P$-tap complex NLMS filter. Its
 
 Keep two strict safeguards in mind. First, **never skip error left-padding or weight right-zeroing**, or wrap-around artifacts inject false gradients that bias converged weights. Second, **near-zero training error on a single tone does not prove path identification**. Training a $9$-tap sparse path on a periodic tone drives training MSE down to $1.1\times 10^{-8}$, yet leaves $86.8\%$ relative tap error and $0.382$ broadband holdout MSE. Full adjoint projection proofs, single-block overshoot counterexamples, and STFT cross-band coupling proofs live in the Layer 2 manual [Advanced Acoustic Echo Cancellation (§2)](../deep-dives_en/aec-advanced-filters.md#2-overlap-save-adjoint-projection-proof-in-the-frequency-domain).
 
+##### Smoothed Power Denominator, AUMDF Rotating Projection, and Streaming Pseudocode
+
+On real speech, instantaneous power $\sum_q|X[k,\ell-q]|^2$ in quiet bins can drop near zero and trigger gradient spikes. Production engines smooth total partition power exponentially across blocks with $\gamma_{\mathrm{psd}}\in[0.85,0.95]$:
+
+$$R_{\mathrm{psd}}[k,\ell]=\gamma_{\mathrm{psd}}R_{\mathrm{psd}}[k,\ell-1]+(1-\gamma_{\mathrm{psd}})\sum_{q=0}^{P-1}\bigl|X[k,\ell-q]\bigr|^2.$$
+
+To avoid paying $2P$ extra transforms per block for full-partition projection, **Alternating Unconstrained Multidelay Filtering (AUMDF)**—used inside SpeexDSP—constrains partition $p=0$ every block and rotates through one tail partition $p_{\mathrm{rot}}=1+((\ell-1)\bmod(P-1))$ per block. Unselected partitions take unconstrained frequency updates, cutting inverse-FFT overhead by roughly $P/2$ while keeping convergence stable. The complete 50% overlap-save streaming loop flows as follows:
+
+```text
+New x_l (N,) + Prev x_{l-1} (N,) --> Concat 2N u_l --> rfft --> X[k,l] (F,)
+                                                                    |
+  +---- Push into P-stage ring buffer X_buf: [P, F] <---------------+
+  v
+Freq MAC: Q[k,l] = sum_{p=0}^{P-1} W_p[k,l] * X_buf[p,k]   (F = N + 1)
+  |
+  v  irfft(2N) --> drop first N (strip wrap), keep last N --> y_hat_l
+Residual e_l = d_l - y_hat_l --> left-pad [0_N, e_l] --> rfft --> E[k,l]
+  |
+  v  Smoothed power R_psd[k,l] = gamma*R_psd + (1-gamma)*sum|X_buf|^2
+Gradient: dW_p = mu * conj(X_buf[p]) * E / (R_psd + delta)
+  |
+  v  Constraint projection (C-PBFDAF all / AUMDF p=0 & p_rot):
+     irfft(2N) --> zero last N taps --> rfft(2N) --> commit W_p[k,l+1]
+```
+
+The reference implementation below supports both full constraint (`constrained=True`) and AUMDF rotating projection. Remember one hard failure boundary: if external system latency exceeds total tail span $PN$, the true impulse response falls outside all $P$ partitions and ERLE stays at $0\ \mathrm{dB}$, making upstream bulk-delay alignment (§6.4 and §6.8.2) mandatory:
+
+```python
+import numpy as np
+
+class AUMDFEchoCanceller:
+    """50% overlap-save PBFDAF / AUMDF (N=64, 2N=128, F=65, 4 ms/block @ 16 kHz)."""
+    def __init__(self, N=64, P=16, mu=0.5, gamma=0.9, delta=1e-6, constrained=False):
+        self.N, self.N_fft, self.F, self.P = N, 2 * N, N + 1, P
+        self.mu, self.gamma, self.delta, self.constrained = mu, gamma, delta, constrained
+        self.x_prev = np.zeros(N, dtype=np.float64)
+        self.X_buf = np.zeros((P, self.F), dtype=np.complex128)
+        self.W = np.zeros((P, self.F), dtype=np.complex128)
+        self.R_psd = np.full(self.F, 1e-4, dtype=np.float64)
+        self.blk_idx = 0
+
+    def process_block(self, x_blk, d_blk, step_scale=1.0):
+        N, N_fft, P = self.N, self.N_fft, self.P
+        u = np.concatenate([self.x_prev, x_blk])          # (2N,) overlap window
+        self.x_prev = x_blk.copy()
+        self.X_buf[1:] = self.X_buf[:-1]
+        self.X_buf[0] = np.fft.rfft(u, n=N_fft)           # (F,)
+        y_hat = np.fft.irfft(np.sum(self.W * self.X_buf, axis=0), n=N_fft)[N:]
+        e_blk = d_blk - y_hat                             # drop first N samples
+        E_f = np.fft.rfft(np.concatenate([np.zeros(N), e_blk]), n=N_fft)
+        inst_pow = np.sum(np.abs(self.X_buf) ** 2, axis=0)
+        self.R_psd = self.gamma * self.R_psd + (1.0 - self.gamma) * inst_pow
+        inv_den = (self.mu * step_scale) / (self.R_psd + self.delta)
+        p_rot = 1 + (self.blk_idx % max(P - 1, 1)) if P > 1 else 0
+        for p in range(P):
+            grad = np.conj(self.X_buf[p]) * E_f * inv_den
+            if self.constrained or p == 0 or p == p_rot:
+                g_t = np.fft.irfft(grad, n=N_fft)
+                g_t[N:] = 0.0                             # zero last N invalid taps
+                self.W[p] += np.fft.rfft(g_t, n=N_fft)
+            else:
+                self.W[p] += grad
+        self.blk_idx += 1
+        return e_blk, y_hat
+```
+
+**Compute check.** At $16\ \mathrm{kHz}$ with $L=1024$ ($64\ \mathrm{ms}$ tail), $N=64$, and $P=16$, time-domain NLMS uses $1024$ MACs/sample while AUMDF averages roughly $45$ operations/sample (over $20\times$ reduction), and per-bin whitening speeds convergence on speech by $3$–$5\times$. Tracks G05-2 and G05-3 in the opening clinic run this exact 20-partition ($160\ \mathrm{ms}$) PBFDAF structure with blind bulk-lag alignment.
+
 <a name="sec-6-3"></a>
 
 ### 6.3 Nonlinear Echo and Loudspeaker Protection
@@ -267,7 +350,7 @@ If the AEC taps its reference upstream of Smart PA DSP, all that time-varying li
 
 ![Figure 147: Amplifier static clipping curve, odd-harmonic linear AEC wall, and pre- vs. post-PA IV-sense reference tap ERLE comparison](../figures_en/fig147_amp_clipping_smartpa_tap.png)
 
-Figure 147 connects nonlinear spectra to reference placement. The left panels show hard clipping ($\pm 0.8$) and soft clipping ($\tanh$) generating $3f_0,5f_0,7f_0$ harmonics beyond any linear FIR. Replay clip 4 of the G05 clinic above: amplifier clipping cuts measured pre-double-talk ERLE from $9.23\ \mathrm{dB}$ down to $4.58\ \mathrm{dB}$. The right panels plot **simulated control curves** comparing pre-PA (tap A) against post-PA IV-sense (tap B), where moving the tap downstream lifts the full-drive linear ERLE ceiling by $+23.4\ \mathrm{dB}$.
+Figure 147 connects nonlinear spectra to reference placement. The left panels show hard clipping ($\pm 0.8$) and soft clipping ($\tanh$) generating $3f_0,5f_0,7f_0$ harmonics beyond any linear FIR. Replay clip 4 of the G05 single-factor legacy contrast above: amplifier clipping cuts measured pre-double-talk ERLE from $9.23\ \mathrm{dB}$ down to $4.58\ \mathrm{dB}$. The right panels plot **simulated control curves** comparing pre-PA (tap A) against post-PA IV-sense (tap B), where moving the tap downstream lifts the full-drive linear ERLE ceiling by $+23.4\ \mathrm{dB}$.
 
 <a name="sec-6-4"></a>
 
@@ -335,11 +418,13 @@ Watch out for a subtle conceptual distinction. Under uncorrelated near-end speec
    \tilde\nu[n]=\sqrt{\operatorname{clip}\bigl(\hat\nu^2[n],\,0,\,1\bigr)}.
    \end{aligned}\tag{6-7}$$
 
-3. **Magnitude-squared coherence (MSC) and soft step sizes**: Per-bin coherence $\gamma_{xd}^2[k,\ell]=|\hat\Phi_{xd}[k,\ell]|^2/(\hat\Phi_{xx}[k,\ell]\hat\Phi_{dd}[k,\ell])\in[0,1]$ or residual-to-interference ratios continuously scale step sizes across $[0,1]$—converging in spirit with frequency-domain Kalman gating (§6.6.5).
+3. **Magnitude-squared coherence (MSC) and soft step sizes**: Per-bin coherence $\gamma_{xd}^2[k,\ell]=|\hat\Phi_{xd}[k,\ell]|^2/(\hat\Phi_{xx}[k,\ell]\hat\Phi_{dd}[k,\ell])\in[0,1]$ or residual-to-interference ratios continuously scale step sizes across $[0,1]$—converging in spirit with frequency-domain Kalman gating (§6.6.5) and SpeexDSP continuous learning rates (§6.8.2).
+
+**Four failure modes of hard double-talk detectors.** First, **low-ERL smart-speaker deadlock**: when microphones sit centimeters from the speaker, physical coupling drops to $-12$ to $-15\ \mathrm{dB}$ ($|d|>4|x|$), so Geigel's $\mathrm{ERL}\ge 6\ \mathrm{dB}$ assumption permanently flags double-talk and freezes adaptation. Second, **path-change false lock**: waving a hand alters the room path, causing Benesty NCC and MSC to drop just like double-talk and stalling reconvergence. Third, **unaligned bulk delay or heavy noise** pushes correlation peaks out of window. Fourth, **boundary chatter**: smoothed detectors lag right after double-talk ends, requiring $100$–$250\ \mathrm{ms}$ hangover timers and dual-threshold hysteresis.
 
 #### Industrial Flagship: WebRTC Foreground / Shadow Dual-Filter Architecture
 
-Hard-threshold DTD always faces a painful dilemma. Set thresholds tight, and moving a coffee mug triggers a false double-talk freeze that locks the filter permanently. Set them loose, and real double-talk kicks weights off target. Modern engines led by **WebRTC AEC3** solve this elegantly with a **Foreground / Shadow Dual Filter**.
+Hard-threshold DTD always faces a painful dilemma. Set thresholds tight, and moving a coffee mug triggers a false double-talk freeze that locks the filter permanently. Set them loose, and real double-talk kicks weights off target. Modern engines led by **WebRTC AEC3**—whose upstream code evolved the older `Main / Shadow` names into `RefinedFilter / CoarseFilter`—solve this elegantly with a **Foreground / Shadow Dual Filter**.
 
 One sentence captures the entire design. **Let an aggressive background shadow filter take risks and chase path shifts, while the foreground filter protects call audio—copying shadow weights to foreground only after multi-frame verification proves the shadow is genuinely better.**
 
@@ -423,15 +508,131 @@ At $-20\ \mathrm{dB}$ SER, echo power is $100\times$ higher than near-end speech
 
 Figure 19 separates these two engineering boundaries. Panel (a) shows the transparent linear front end (delay alignment, linear adaptive filter, and double-talk control). Panel (b) cascades a learned post-filter (or analytical RES + CNG) onto linear residual $e[n]$. Production sign-off should always log both the linear tap $e[n]$ and the final enhanced output separately.
 
-Microsoft AEC Challenge benchmarks confirm a clear industry consensus: **ERLE alone misses double-talk naturalness and downstream ASR impact.** Learning-based AEC has stabilized into three engineering families. Verified 2021–2026 literature lineages, AEC Challenge calendars, AECMOS, and full-duplex barge-in benchmarks live in the Layer 4 [Living Ecosystem Yearbook (§1.3)](../ecosystem/frontiers_EN.md#sec-aec-frontiers):
+Microsoft AEC Challenge benchmarks confirm a clear industry consensus: **ERLE alone misses double-talk naturalness and downstream ASR impact.** Between 2021 and 2026, neural and hybrid AEC evolved along three main tracks. First, **hybrid physics-plus-neural** designs keep linear filtering intact and replace hand-tuned step sizes or Kalman gains with tiny networks (NKF, Meta-AF, PercepNet, EchoFree, VS-TF NLMS). Second, **end-to-end self-aligning** models fold delay alignment and nonlinear cancellation into one network (DTLN-aec, Align-CRUSE, DeepVQE, Align-ULCNet, Mamba-Masking). Third, **full-duplex speech LLM front ends** target millisecond barge-in with observation addition (OA) guards. Broader multi-year tracker tables stay synchronized in the Layer 4 [Living Ecosystem Yearbook (§1.3)](../ecosystem/frontiers_EN.md#sec-aec-frontiers).
 
 | Architecture | Representative Paradigm | Inspectable Internals | Trade-Offs & Typical Use |
 |---|---|---|---|
-| **Hybrid** | PBFDAF/MDF + lightweight neural RES (PercepNet / DeepVQE) | Taps, delay, linear ERLE all visible | Over-aggressive RES clips word onsets; top choice for conferencing & speakers |
-| **End-to-end** | Mic + reference directly into complex mask network (DTLN-aec) | No explicit path or delay probe | Weak low-SER generalization, hard triage; compact-device fallback |
-| **Neural Kalman** | State recursion with tiny net predicting gain/variance (NKF) | Recursive gain, state, linear residual | Stat mismatch & dual compute; suits rapid path-shift scenes |
+| **Hybrid physics-neural** | PBFDAF/Kalman + neural gain or light RES (NKF / PercepNet / EchoFree / VS-TF NLMS) | Taps, delay, linear ERLE all visible | Over-aggressive RES clips word onsets; top choice for conferencing, speakers, and edge DSP |
+| **End-to-end self-align** | Dual encoders + cross-attention align + complex mask/CCM (DTLN-aec / DeepVQE / Align-ULCNet) | Soft alignment map visible; no explicit FIR taps | Fails beyond max lag window $d_{\max}$; strong on PC clients and high-nonlinearity devices |
+| **Full-duplex LLM front end** | Linear AEC + anti-self-barge-in gate/PWF + OA floor (feeding Speech LLMs) | Linear residual, active ratio, and OA floor visible | Too-low floor hurts neural codec tokens; too-high floor leaks self-interruption echo |
 
-For smart-speaker and automotive wake-word barge-in, front-end linear AEC typically cuts local playback by $15$–$25\ \mathrm{dB}$ and feeds the wake-word engine directly. Bypassing aggressive nonlinear post-filtering prevents clipped leading consonants from hurting wake recall.
+##### Hybrid Physics-Neural Track: NKF-AEC (5.3K Complex-GRU Kalman) and Meta-AF
+
+Classical frequency-domain Kalman filters (§6.6.5) struggle because state covariance $\mathbf P$, process noise $\mathbf Q$, and double-talk disturbance variance $\Psi_e$ are hard to estimate accurately in live rooms. **Neural Kalman Filtering (NKF-AEC)**—by Yang, Jiang et al. ([`arXiv:2207.11388`](https://arxiv.org/abs/2207.11388)), surveyed alongside state-space AEC in Seidel et al. ([`arXiv:2501.16367`](https://arxiv.org/abs/2501.16367))—preserves the linear frequency-domain loop and uses one tiny bin-shared complex GRU (`KGNet`) to track covariance dynamics and predict the complex Kalman gain $\vec k[k,\ell]\in\mathbb C^L$:
+
+```text
+16 kHz STFT (FFT=1024, Hop=256 -> F=513 bins, L=4 taps)
+  Linear forward: E[k,l] = D[k,l] - x^T[k,l] * h_hat[k,l-1]
+    |
+    v Stack 9-dim complex features [x(4), dh_hat(4), E(1)] -> [B*513, 1, 9]
+  ComplexFC(9 -> 18) + PReLU
+    |
+    v 2x ComplexGRU(hidden = L^2 + 2 = 18)  (shared across bins)
+  ComplexFC(18 -> 18) + PReLU -> ComplexFC(18 -> 4) -> Kalman gain k[k,l]
+    |
+    v Closed-loop update: h_hat[k,l] = h_hat[k,l-1] + k[k,l]*E[k,l] -> iSTFT
+```
+
+Choosing hidden size $L^2+2=18$ has an exact statistical reason: an $L\times L$ error covariance matrix plus scalar observation disturbance variance and state transition coefficient spans $L^2+2$ minimal degrees of freedom. Training runs truncated backpropagation through time (TBPTT) across the recursive weight updates so residual $E[k,\ell]$ matches clean near-end spectrum $S[k,\ell]$.
+
+On edge budgets, NKF-AEC sets a compact benchmark. Algorithmic latency is **`64 ms`** ($1024$-point window, $256$-point hop) with only **`5.3K` real parameters** (`20.7 KiB` FP32; ~`5.3 KB` INT8) and single-core CPU **`RTF = 0.09`**. Explicit streaming state totals just **`176.3 KiB`** (`h_hat: [513, 4]` `16.0 KiB`, `x_buf: [513, 4]` `16.0 KiB`, and 2-layer complex GRU state `gru_h: [2, 513, 18]` `144.3 KiB`), fitting directly in DSP SRAM. On real moving double-talk blind clips from [`arXiv:2207.11388`](https://arxiv.org/abs/2207.11388), [official demos](https://fjiang9.github.io/NKF-AEC/), and [`fjiang9/NKF-AEC`](https://github.com/fjiang9/NKF-AEC), NKF beats classical TFDKF (baseline FST ERLE `24.50 dB`, path-change FST-EPC `18.62 dB`) in both reconvergence and PESQ using under `1%` of typical neural parameter budgets. In tracks **G05-4 and G05-5** above, NKF-AEC maintains and lifts SRMR clarity from `19.85 dB` to `19.89 dB`.
+
+A closely related paradigm is **Meta-AF** by Casebeer et al. ([`arXiv:2204.11942`](https://arxiv.org/abs/2204.11942); code at [`adobe-research/MetaAF`](https://github.com/adobe-research/MetaAF)). Meta-AF keeps exact PBFDAF overlap-save convolution underneath for zero speech artifacts, feeding normalized physical gradients $\nabla[k,\ell]=-X^*[k,\ell]E[k,\ell]$ into a bin-shared `fGRU` meta-optimizer that predicts $\Delta W_p[k,\ell]$ before overlap-save projection. Trained via TBPTT, it supports both supervised AEC and label-free self-supervised adaptation across five adaptive-filtering tasks. **Shared failure boundary**: both NKF and Meta-AF update linear taps only, so severe amplifier clipping still calls for a lightweight downstream RES stage.
+
+##### Classical Neural Baselines: PercepNet-AEC, DTLN-aec, and DeepVQE / DeepVQE-S
+
+Removing amplifier clipping, cabinet rattle, and ultra-long reverb tails together requires neural post-filtering or end-to-end complex modeling. Three milestone architectures anchor industrial design:
+
+1. **PercepNet-AEC** (Valin et al., [`arXiv:2102.05245`](https://arxiv.org/abs/2102.05245), ICASSP 2021 AEC Challenge winner): Cascades a lightweight linear frequency-domain AEC with an ERB-band causal Conv/GRU post-filter and pitch comb filter. Operating at $10\ \mathrm{ms}$ hop ($\le 40\ \mathrm{ms}$ total latency), it trains on a first-plus-second-order perceptual band gain loss $\mathcal L_g=\sum_b\mathcal D(g_b,\hat g_b)+\lambda_4\sum_b[\mathcal D(g_b,\hat g_b)]^2$. Compressing frequencies to ERB bands eliminates musical noise while comb filtering cleans valleys between pitch harmonics at **`~5.2%`** (`4%`–`5.5%`) of one x86 CPU core.
+2. **DTLN-aec** (Westhausen & Meyer, [`arXiv:2010.14337`](https://arxiv.org/abs/2010.14337); MIT code [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec)): Pioneering pure-neural end-to-end baseline. Stage 1 concatenates $16\ \mathrm{kHz}$ STFT magnitudes `|D|` and `|X|` ($512$-point window, $128$-point hop, **`32 ms`** latency) through two causal LSTMs to predict a magnitude mask. Stage 2 encodes reconstructed frames and far-end frames via `Conv1D(512->256)` into two more causal LSTMs for implicit phase and nonlinearity repair. Shipped in `1.8M / 3.9M / 10.4M` TFLite tiers ($U=128/256/512$), the 512-unit tier runs at **`0.97 ms/frame` (`RTF ≈ 0.12`)** on Intel i5-6600K with ~`16 KiB` LSTM state, but lacks explicit delay alignment and leaks under large or shifting sound-card lags.
+3. **Align-CRUSE** ([`arXiv:2208.11308`](https://arxiv.org/abs/2208.11308); [official demo](https://ristea.github.io/aec-align-cruse/)) and **DeepVQE / DeepVQE-S** (Indenbom et al., [`arXiv:2306.03177`](https://arxiv.org/abs/2306.03177), Interspeech 2023): To replace fragile external cross-correlation delay estimators under low SER and multipath, Microsoft embedded a cross-attention **`AlignBlock`** between dual U-Net encoders and finished with a **`3x3` causal Complex Convolving Mask (CCM)** unifying AEC, noise suppression, and dereverberation:
+
+```text
+Mic d[n] -> STFT [B,2,257,T] -> Enc1..2 [B,128,F2,T] --+
+Ref x[n] -> STFT [B,2,257,T] -> FarEnc  [B,128,F2,T] --+-> AlignBlock
+                                                       | (lag 0..d_max)
+  score(t,d) = <Q(t), K(t-d)> / sqrt(d_k) -> softmax_d -> Aligned far feat
+    |
+    v Concat [X_mic_enc2, X_far_aligned] -> Enc3..5 -> Causal GRU -> Dec1..5
+  Predict 3x3 causal CCM: M_ccm(f,t,df,dt), df in [-1,1], dt in [0,2]
+    |
+    v S_hat[k,l] = sum_{df,dt} M_ccm * X_mic[k+df, l-dt] -> iSTFT -> Output
+```
+
+Trained with power-compressed complex spectrum loss ($c=0.3$) plus echo penalty, DeepVQE locks algorithmic latency at **`20 ms`** ($10\ \mathrm{ms}$ hop). Streaming state holds the far-end key/value ring buffer `far_kv_buf: [1, C', F2, d_max]` covering up to **`1.0 s`** of unknown lag or delay jumps, causal GRU state, and two past complex frames. On Intel i7-11370H, full DeepVQE (`~7.5M`) takes `3.66 ms/frame`, whereas production **DeepVQE-S** shrinks to **`0.59M`** parameters and **`0.14 ms/frame` (`RTF ≈ 0.014`)**, scoring **`0.821`** on ICASSP 2023 AEC Challenge blind tests and shipping inside **Microsoft Teams**. Loopback delays exceeding $d_{\max}$ still require external buffering.
+
+##### End-to-End Self-Alignment and Ultra-Light Breakthroughs: Align-ULCNet, EchoFree, and VS-TF NLMS (2024–2026)
+
+From 2024 through 2026, research focused on fitting 1-second soft alignment, severe nonlinearity handling, and joint recursive training into sub-million embedded budgets:
+
+1. **Align-ULCNet** (Shetu, Habets et al., [`arXiv:2410.13620`](https://arxiv.org/abs/2410.13620); [official demo](https://fhgainr.github.io/alignulcnet-aenr/)): Feeds linear/Kalman residuals into an ultra-light dual-branch encoder using **Channel-wise Subsampled Feature Rearrangement (C-SamFR)** for narrowband robustness and latent-space cross-attention **Time Alignment (TA)** to survive delay jumps even when the linear front end loses lock:
+
+```text
+Mic d[n] + Ref x[n] -> [Linear / Kalman Front End] -> Residual e[n]
+  | Low-latency STFT (<=20 ms) + power compression (c=0.3)
+  +-- Near+Res [B,4,F,T] -> C-SamFR + causal sep Conv -> Z_near [B,C,F',T]
+  +-- Far Ref  [B,2,F,T] -> Light causal Conv encoder -> Z_far  [B,C,F',T]
+        |
+        v Latent Time Alignment TA (Cross-Attention over d in [0, d_max-1])
+  Concat [Z_near, Z_far_aligned] -> ULCNet freq/time causal GRU -> Decoder
+        |
+        v Predict CRM -> inverse power compression + iSTFT -> Clean s_hat[n]
+```
+
+Training minimizes a power-compressed magnitude and complex spectrum loss ($c=0.3$):
+
+$$\mathcal{L}_{\mathrm{comp}}=(1-\alpha)\,\bigl\||S|^c-|\hat S|^c\bigr\|_2^2+\alpha\,\bigl\||S|^c e^{\mathrm{j}\theta_S}-|\hat S|^c e^{\mathrm{j}\theta_{\hat S}}\bigr\|_2^2.$$
+
+Using just **`0.69M` parameters and `100 MMACs/s`** under $\le 20\ \mathrm{ms}$ causal latency, hybrid Align-ULCNet reaches **EMOS Echo `≈ 4.60`** and **EMOS Noise `≈ 4.77`**. On the `39.0 s` real AEC-Challenge nonlinear large-delay double-talk demo clip (`3b096944-fb83-4580-9eda-c903895c3c81_doubletalk`) hosted on the [Align-ULCNet official page](https://fhgainr.github.io/alignulcnet-aenr/), the linear error signal `err` (RMS `0.01507`) still leaks substantial unaligned playback and `ULCNet-AENR` leaves low-frequency residue, whereas latent-aligned **Align-ULCNet** strips out the unsynchronized nonlinear echo while preserving near-end speech envelope.
+
+2. **EchoFree** (X. Li et al., [`arXiv:2508.06271`](https://arxiv.org/abs/2508.06271)): Maps linear adaptive residuals onto **Bark perceptual bands** processed by a **`278K`-parameter / `30 MMACs/s`** causal Bark-band U-Net. Two-stage **self-supervised learning (SSL) distillation** uses a frozen speech foundation teacher during training—with zero teacher cost at inference—to approach DeepVQE-S AECMOS at under half the parameter count.
+3. **Constrained Recursive VS-TF NLMS** (H. Zhang, M. Yu, D. Yu et al., [`arXiv:2610.09655`](https://arxiv.org/abs/2610.09655), IWAENC 2026): Uses one **`~253K`-parameter** multi-output causal network to jointly predict variable step sizes $\mu[k,\ell]$, state-transition factors $\alpha[k,\ell]$, and residual suppression masks $M_{\mathrm{res}}[k,\ell]$:
+
+$$W_l[k,\ell]=\alpha[k,\ell]W_l[k,\ell-1]+\mu[k,\ell]\frac{X[k,\ell-l]\,E^*[k,\ell]}{\|\vec X[k,\ell]\|_2^2+\varepsilon_{\mathrm{nlms}}},\qquad \hat S[k,\ell]=M_{\mathrm{res}}[k,\ell]\,E[k,\ell].$$
+
+Unconstrained joint backpropagation through recursive filters often lets gradients take shortcuts and diverge filter taps. Adding an explicit **linear-output upper-bound penalty** stabilizes end-to-end training:
+
+$$\mathcal{L}_{\mathrm{total}}=\mathcal{L}_{\mathrm{enh}}(\hat S,S)+\lambda_{\mathrm{con}}\max\!\Bigl(0,\;\mathcal{L}_{\mathrm{lin}}(E,S_{\mathrm{lin}})-\tau_{\mathrm{ub}}\Bigr).$$
+
+Alongside this hybrid branch, **Mamba-Masking** (Mishaly et al., [`arXiv:2502.01185`](https://arxiv.org/abs/2502.01185)) replaces recurrent blocks with $O(T)$ causal selective state-space blocks to capture long-horizon reference-to-mic phase dynamics.
+
+##### Millisecond Barge-In for Full-Duplex Speech LLMs and G15 Real-Hardware Clinic
+
+When the remote end becomes a native full-duplex speech LLM—such as dual-stream **Moshi** ([`arXiv:2410.00037`](https://arxiv.org/abs/2410.00037)) or frozen-backbone **Freeze-Omni** ([`arXiv:2411.00774`](https://arxiv.org/abs/2411.00774), ICML 2025) evaluated on **Full-Duplex-Bench** (Lin et al., [`arXiv:2503.04721`](https://arxiv.org/abs/2503.04721), ASRU 2025)—hands-free AEC faces two opposing traps:
+
+- **Trap 1: Self-interruption loops.** Under loudspeaker playback, leaking even $-20\ \mathrm{dB}$ of AI voice for $100\ \mathrm{ms}$ fools streaming VAD or the LLM listening stream into thinking the human interrupted, halting playback in a loop. **Mobile full-duplex AEC + Post-Wiener Filtering (PWF)** (Jiang & Tian, [`arXiv:2508.07561`](https://arxiv.org/abs/2508.07561), ICASSP 2025) pairs a progressive-learning small-footprint backbone with $G_{\mathrm{PWF}}[k,\ell]=\max\!\bigl(\hat\psi_s/(\hat\psi_s+\beta\hat\psi_{\mathrm{echo}}+\varepsilon_{\mathrm{reg}}),\,G_{\min}\bigr)$ to cut VAD false alarms without hurting ASR word accuracy.
+- **Trap 2: Over-aggressive gating destroys neural codec tokens.** Neural audio codecs such as Mimi rely on unvoiced onsets, breaths, and laughter cues. Slamming the post-filter floor down to `0.02` ($-34\ \mathrm{dB}$) silences echo but clips human barge-in word onsets and corrupts discrete tokens. Enforcing an **Observation Addition (OA) fidelity floor $\gamma_{\mathrm{oa}}$** protects paralinguistic cues:
+
+$$\hat S_{\mathrm{oa}}[k,\ell]=\max\!\bigl(G_{\mathrm{gate}}[k,\ell],\,\gamma_{\mathrm{oa}}\bigr)\,E[k,\ell],$$
+
+or blending $\hat S_{\mathrm{oa}}=(1-\gamma_{\mathrm{oa}})\hat S_{\mathrm{enh}}+\gamma_{\mathrm{oa}}E$ preserves clean onset envelopes for downstream speech tokenizers.
+
+Listen directly to the **Real Full-Duplex High-Overlap Barge-In Clinic (Group G15, 3 WAV + 3 WebP, zero Oracle)** built from real AEC-Challenge overlapping double-talk under a shared export gain (see the [v3 clinic metadata manifest](../assets/real_audio_clinic_v3/MANIFEST.json)), comparing OA floor `0.16` against an over-aggressive `0.02` hard gate:
+
+| G15 Real Full-Duplex Barge-In Track | Waveform & Spectrogram | Measured Settings & Diagnostic Takeaway |
+|---|---|---|
+| [G15-1 Raw Mic Without AEC](../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g15_fullduplex_raw_mic.webp) | 6.0 s real overlapping capture (RMS `-19.76 dBFS`); uncancelled playback triggers false self-barge-in |
+| [G15-2 Blind AEC + SFM Gate + OA Fidelity](../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g15_aec_plus_oa_bargein_gate.webp) | Blind 160 ms AEC + energy/flatness gate + **OA floor `0.16`** (10-frame hangover) preserves **`56.3%`** active speech |
+| [G15-3 Over-Aggressive Hard Gate Failure](../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav) | [Spectrogram](../assets/real_audio_clinic_v3/plots/g15_over_aggressive_gate_hurt.webp) | High threshold + **`0.02` floor** (2-frame hangover) drops retention to **`37.4%`**, clipping onsets and breaths |
+
+##### Neural AEC Training Simulation Chain and 2021–2026 Selection Matrix
+
+Deploying neural or hybrid AEC across diverse consumer hardware demands realistic training synthesis. Pipelines mix **Microsoft AEC-Challenge real recordings** with synthetic rooms ($T_{60}\in[0.1,1.0]\ \mathrm{s}$), inject **loudspeaker distortion chains** (hard clipping, $\tanh$/sigmoid saturation, polynomial harmonics, and micro-speaker high-pass roll-off), randomize **$0$–$1000\ \mathrm{ms}$ bulk lags, mid-utterance delay jumps, and mild clock drift**, and train with **power-compressed complex spectrum loss ($c=0.3$) plus echo penalties** (or constrained recursive losses). Model selection must score STFE, STNE, multi-SER double-talk, and movement jointly via AECMOS and ASR WER.
+
+The table below consolidates classical production engines and 2021–2026 neural/hybrid flagships:
+
+| Engine / Model | Architecture Paradigm | Causal Latency | Size & Measured Compute / State | Reported Benchmark Result | Primary Target Deployment |
+|---|---|---:|---|---|---|
+| **WebRTC AEC3** | Matched lag + dual PBFDAF + RES/CNG | $4$–$10\ \mathrm{ms}$ | Pure DSP, `< 2%` single-core CPU | Global RTC & browser baseline | Desktop/mobile conferencing & LLM base |
+| **SpeexDSP AUMDF** | Rotating MDF + Valin variable step | $8$–$16\ \mathrm{ms}$ | Tiny RAM/CPU, fixed-point friendly | Lock-free low-ERL hands-free | Ultra-low-cost MCU & embedded audio |
+| **DTLN-aec** (`2010.14337`) | STFT + Conv1D dual causal LSTM | $32\ \mathrm{ms}$ | `1.8M–10.4M`; 512: `0.97 ms/f` (`RTF 0.12`) | Ready-to-run TFLite neural baseline | Compact prototypes with fixed low lag |
+| **PercepNet-AEC** (`2102.05245`) | Linear AEC + ERB Conv/GRU + comb | $\le 40\ \mathrm{ms}$ | `~5.2%` of one x86 CPU core | **ICASSP 2021 AEC Challenge winner** | Natural-sounding CPU conferencing |
+| **NKF-AEC** (`2207.11388`) | Linear freq + `5.3K` complex GRU | $64\ \mathrm{ms}$ | **`5.3K`** (`20.7 KiB`); `RTF 0.09`; `176.3 KiB` state | Beats TFDKF on path shifts & DT | SRAM-tight DSP tracking (pair with RES) |
+| **DeepVQE-S** (`2306.03177`) | Dual enc + 1 s `AlignBlock` + 3x3 CCM | $20\ \mathrm{ms}$ | **`0.59M`**; i7 **`0.14 ms/f`** (`RTF 0.014`) | ICASSP 2023 blind **`0.821`**; Teams | High-nonlinearity jittery PC/mobile clients |
+| **Align-ULCNet** (`2410.13620`) | Linear + C-SamFR + latent TA | $\le 20\ \mathrm{ms}$ | **`0.69M` / `100 MMACs/s`** | **EMOS Echo `4.60` / Noise `4.77`** | Embedded edge & band-limited telephony |
+| **EchoFree** (`2508.06271`) | Linear + Bark U-Net + SSL distill | $\le 20\ \mathrm{ms}$ | **`278K` / `30 MMACs/s`** | Approaches DeepVQE-S at half size | Ultra-low-power IoT & edge CPU hybrid |
+| **VS-TF NLMS** (`2610.09655`) | Multi-head net + constrained recursive | $\le 20\ \mathrm{ms}$ | **`~253K`** params; tens of KiB state | IWAENC 2026; beats unconstrained | Tiny end-to-end differentiable physics loop |
+| **AEC3 + PWF/OA** (`2508.07561`) | Linear AEC + fidelity Wiener/OA gate | $\le 20\ \mathrm{ms}$ | Light post-filter (`< 3 KiB` PWF state) | G15 OA 0.16 retains `56.3%` active | Full-duplex Speech LLM millisecond barge-in |
 
 <a name="sec-6-5-3"></a>
 
@@ -441,7 +642,19 @@ In open offices or living rooms, **Personalized AEC (pAEC)** uses an enrolled ta
 
 $$c=\frac{\vec e_t^\top\vec e_{\mathrm{enroll}}}{\|\vec e_t\|_2\,\|\vec e_{\mathrm{enroll}}\|_2}.\tag{6-11}$$
 
-Production systems gate suppression into three confidence zones. High scores pass the target speaker, low scores attenuate bystanders, and uncertain or silent regions **bypass speaker suppression** while keeping linear echo cancellation active. Leaking slight bystander speech is far safer than cutting off the main talker. Because voiceprints are sensitive biometric data, products require informed local consent, encrypted storage, full revocation, and multi-user isolation (see governance checklists in [§10.6](10_engineering-practice.md#sec-10-6) and the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#3-itu-t-and-industry-acoustic-standards-tracker-2026-editions)).
+In modern real-time pipelines, **Joint PSE-AEC (E3Net)** by Eskimez, Yoshioka et al. ([`arXiv:2211.02773`](https://arxiv.org/abs/2211.02773), ICASSP 2023) merges speaker conditioning and echo cancellation into one end-to-end model, avoiding the doubled framing latency and error accumulation of cascading separate AEC and PSE blocks:
+
+```text
+Mic (20ms/320, hop 10ms) -> F_mic filterbank (2048-d) --+
+Ref (same framing)       -> F_far encoder (256-d)     --+-> 4x Causal LSTM
+Enroll (15-25s, offline) -> Frozen emb (128->768-d)   --+ (FiLM modulation)
+                                                            |
+     Target enrolled voice only (echo + noise + bystander stripped) <---+
+```
+
+Keeping algorithmic latency at $\le 20\ \mathrm{ms}$ with zero online enrollment cost, joint modeling proved decisive in ICASSP 2023 AEC Challenge Track 2 (15–25 s enrollment; overview in [`arXiv:2309.12553`](https://arxiv.org/abs/2309.12553)), where **ByteAudio-18** won both tracks and **TEA-PSE 3.0** ([`arXiv:2303.07704`](https://arxiv.org/abs/2303.07704)) confirmed gains across AECMOS, DNSMOS P.835, and ASR word accuracy.
+
+Production systems gate suppression into three confidence zones. High scores pass the target speaker, low scores attenuate bystanders, and uncertain, hoarse-voice, or silent regions **bypass speaker suppression** while keeping linear echo cancellation active. Leaking slight bystander speech is far safer than cutting off the main talker. Because voiceprints are sensitive biometric data, products require informed local consent, encrypted storage, full revocation, and multi-user isolation (see governance checklists in [§10.6](10_engineering-practice.md#sec-10-6) and the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#3-itu-t-and-industry-acoustic-standards-tracker-2026-editions)).
 
 <a name="sec-6-6"></a>
 
@@ -471,13 +684,24 @@ Beginners often assume a perfect-reconstruction filter bank with diagonal subban
 
 #### 6.6.2 IPNLMS: Proportionate Step Allocation for Sparse Paths
 
-Room impulse responses typically pack strong direct sound and early reflections into a few active taps while most taps stay near zero. **Improved Proportionate NLMS (IPNLMS)** blends uniform exploration with magnitude-weighted step sizes via $\kappa\in[-1,1]$, steering adaptation budget toward active peaks. Setting $\kappa=-1$ recovers standard NLMS, whereas pure proportionate $\kappa=+1$ stalls completely from all-zero initialization. Practical systems choose $\kappa\in[-0.5,0]$ (see [Exercise E06-08](#e06-08) and [Advanced AEC §4](../deep-dives_en/aec-advanced-filters.md#41-ipnlms-weighted-minimum-disturbance-adaptation)).
+Room impulse responses typically pack strong direct sound and early reflections into a few active taps while most taps stay near zero. **Improved Proportionate NLMS (IPNLMS)** (Benesty & Gay, 2002) introduces a diagonal step-gain matrix $\mathbf G[n]=\operatorname{diag}(g_0[n],\ldots,g_{L-1}[n])$ governed by $\kappa\in[-1,1]$, blending uniform exploration with tap-magnitude weighting:
+
+$$\begin{aligned}
+g_j[n]&=\frac{1-\kappa}{2L}+(1+\kappa)\frac{\bigl|\hat w_j[n]\bigr|}{2\|\hat{\vec w}[n]\|_1+\varepsilon_g},\\
+\hat{\vec w}[n+1]&=\hat{\vec w}[n]+\mu\frac{e[n]\,\mathbf G[n]\,\vec x[n]}{\vec x^\top[n]\mathbf G[n]\vec x[n]+\varepsilon_{\mathrm{ip}}}.
+\end{aligned}$$
+
+Both endpoints reveal the mechanism. Setting $\kappa=-1$ forces $g_j=1/L$ and recovers standard NLMS exactly. Setting $\kappa=+1$ from all-zero weights $\hat{\vec w}[0]=\vec 0$ zeroes every $g_j[0]$ and stalls adaptation on the very first step. Production filters pick $\kappa\in[-0.5,0]$: at $\kappa=-0.5$, sparse early peaks converge roughly $2\times$ faster than NLMS while preserving a $25\%$ uniform floor so newly arriving reflections are not missed (see [Exercise E06-08](#e06-08) and [Advanced AEC §4](../deep-dives_en/aec-advanced-filters.md#41-ipnlms-weighted-minimum-disturbance-adaptation)).
 
 <a name="sec-6-6-3"></a>
 
 #### 6.6.3 Affine Projection (APA): Multi-Step Orthogonalization and Noise Amplification
 
-**Affine Projection (APA)** projects onto the intersection of the $K$ most recent observation hyperplanes simultaneously ($K=1$ reduces to NLMS; some literature denotes the projection order as $P$ or $P_{\mathrm{apa}}$, whereas this chapter keeps $K$ distinct from the PBFDAF partition count $P$ in §6.2). Subtracting repeated directions from prior frames forces each step along fresh innovation. In Figure 52, unregularized $K=2$ lands directly on the intersection of both constraint lines in one step, while regularization $\delta$ trades stride length for stability.
+**Affine Projection (APA)** (Ozeki & Umeda, 1984) stacks the $K$ most recent regressors and microphone samples into $\mathbf X[n]=[\vec x[n],\vec x[n-1],\ldots,\vec x[n-K+1]]\in\mathbb R^{L\times K}$ and $\vec d[n]=[d[n],\ldots,d[n-K+1]]^\top\in\mathbb R^K$ (keeping $K$ distinct from the PBFDAF partition count $P$ in §6.2). Evaluating window error $\vec e[n]=\vec d[n]-\mathbf X^\top[n]\hat{\vec w}[n]$ with pre-update weights and minimizing weight change $\frac{1}{2}\|\Delta\vec w\|_2^2$ yields:
+
+$$\hat{\vec w}[n+1]=\hat{\vec w}[n]+\mu\,\mathbf X[n]\bigl(\mathbf X^\top[n]\mathbf X[n]+\delta\,\mathbf I_K\bigr)^{-1}\vec e[n].$$
+
+Here $(\mathbf X^\top\mathbf X+\delta\mathbf I_K)^{-1}$ acts as a **local pre-whitener** for correlated speech, stripping repeated directions so each update moves along fresh innovation ($K=1$ reduces to NLMS). In Figure 52, unregularized $K=2$ lands directly on the intersection of both constraint lines in one step, while regularization $\delta$ trades stride length for stability; Fast Affine Projection (FAP) cuts compute from $O(K^2 L)$ down to $O(L+K^2)$.
 
 ![Figure 52: Observation constraints and regularized update in affine projection](../figures_en/fig52_affine_projection_geometry.png)
 
@@ -496,15 +720,74 @@ Higher projection order $K$ carries a steep price. Figure 53 tests strongly colo
 
 <a name="sec-6-6-4"></a>
 
-#### 6.6.4 RLS: Full-History Whitening and Four Engineering Barriers
+#### 6.6.4 RLS: Full-History Whitening, QR-RLS Stabilization, and Four Barriers
 
-**Recursive Least Squares (RLS)** extends memory across the entire exponentially weighted history, inverting the sample correlation matrix to turn narrow eigenvalue valleys into circles and converge in a handful of steps. With forgetting factor $\lambda\in(0,1)$, effective memory equals $N_{\mathrm{eff},\infty}=(1+\lambda)/(1-\lambda)$ samples (convert to seconds in [Exercise E06-09](#e06-09)). Four barriers restrict full-matrix RLS to low-order blocks or offline benchmarks: extreme double-talk fragility, $\lambda^{-1}$ covariance windup during silence, finite-precision loss of positive definiteness, and $O(L^2)$ compute and memory ($128\ \mathrm{MiB}$ for one $L=4096$ inverse matrix). Full proofs appear in [Advanced AEC §5](../deep-dives_en/aec-advanced-filters.md#5-recursive-least-squares-rls-full-history-whitening-and-four-hard-limits).
+**Recursive Least Squares (RLS)** minimizes exponentially weighted cumulative squared error $\sum_{i=0}^{n}\lambda^{n-i}(d[i]-\vec w^\top\vec x[i])^2$ ($\lambda\in[0.99,0.9999]$, effective memory $N_{\mathrm{eff},\infty}=(1+\lambda)/(1-\lambda)$ steps; convert to seconds in [Exercise E06-09](#e06-09)). Applying the Sherman–Morrison–Woodbury identity to $\mathbf R[n]=\lambda\mathbf R[n-1]+\vec x[n]\vec x^\top[n]$ with $\mathbf P[n]=\mathbf R^{-1}[n]$ gives:
+
+$$\begin{aligned}
+\vec k[n]&=\frac{\mathbf P[n-1]\vec x[n]}{\lambda+\vec x^\top[n]\mathbf P[n-1]\vec x[n]},\\
+\mathbf P[n]&=\frac{1}{\lambda}\bigl(\mathbf P[n-1]-\vec k[n]\vec x^\top[n]\mathbf P[n-1]\bigr),\qquad
+\hat{\vec w}[n+1]=\hat{\vec w}[n]+\vec k[n]\,e[n].
+\end{aligned}$$
+
+On a colored AR(1) process ($\rho=0.95, L=64$), NLMS needs roughly $1500$ samples to hit $20\ \mathrm{dB}$ ERLE, APA ($K=4$) drops to $420$, and RLS needs just $180$. Four barriers still limit full-matrix RLS: double-talk fragility, $\lambda^{-1}$ covariance windup during silence, $O(L^2)$ compute and memory ($128\ \mathrm{MiB}$ for $L=4096$), and **finite-precision loss of positive definiteness** when subtracting two large matrices in $\mathbf P-\vec k\vec x^\top\mathbf P$. **QR-RLS** fixes stability at the root by maintaining the upper-triangular Cholesky factor $\mathbf R^{1/2}[n]$ via Givens rotations—halving condition numbers in log scale and guaranteeing positive definiteness (full proof in [Advanced AEC §5](../deep-dives_en/aec-advanced-filters.md#5-recursive-least-squares-rls-full-history-whitening-and-four-hard-limits)):
+
+```python
+import numpy as np
+from scipy.linalg import solve_triangular
+
+def qr_rls_givens_step(x_vec, d_val, R_tri, u_vec, lam=0.995):
+    """Square-root QR-RLS Givens step maintaining upper-triangular R_tri (L, L)."""
+    L, sq_lam = len(x_vec), np.sqrt(lam)
+    M_aug = np.zeros((L + 1, L + 1), dtype=np.float64)
+    M_aug[:L, :L], M_aug[:L, L] = sq_lam * R_tri, sq_lam * u_vec
+    M_aug[L, :L], M_aug[L, L] = x_vec, d_val
+    gamma = 1.0
+    for j in range(L):
+        a, b = M_aug[j, j], M_aug[L, j]
+        r = np.hypot(a, b)
+        if r < 1e-15:
+            continue
+        c_g, s_g = a / r, b / r
+        row_j, row_L = M_aug[j, j:].copy(), M_aug[L, j:].copy()
+        M_aug[j, j:] = c_g * row_j + s_g * row_L
+        M_aug[L, j:] = -s_g * row_j + c_g * row_L
+        gamma *= c_g
+    R_new, u_new = M_aug[:L, :L], M_aug[:L, L]
+    e_pri = M_aug[L, L] / max(gamma, 1e-12)
+    w_new = solve_triangular(R_new, u_new, lower=False)
+    return w_new, R_new, u_new, e_pri
+```
 
 <a name="sec-6-6-5"></a>
 
-#### 6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): Dual-Uncertainty Soft Gating
+#### 6.6.5 Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF): State-Space Equations and Soft Gating
 
-> **Cross-Chapter Prerequisite**: PBFDKF builds directly on the linear Kalman state-space framework in [Chapter 9 §9.2](09_source-tracking.md#sec-9-2). On a first pass through Chapter 6, absorb the physical intuition and Figures 33 and 148 below. After studying Chapter 9, read the complete four-step matrix derivation and Joseph stabilization bridge in [Advanced AEC §6](../deep-dives_en/aec-advanced-filters.md#6-partitioned-block-frequency-domain-kalman-filter-pbfdkf).
+> **Cross-Chapter Prerequisite**: PBFDKF builds directly on the linear Kalman state-space framework in [Chapter 9 §9.2](09_source-tracking.md#sec-9-2). Below we derive the diagonalized per-bin state transition, process noise, observation noise, and adaptive Kalman gain equations directly; full block-matrix adjoint proofs and Joseph stabilization appear in [Advanced AEC §6](../deep-dives_en/aec-advanced-filters.md#6-partitioned-block-frequency-domain-kalman-filter-pbfdkf).
+
+**Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF)** (Enzner & Vary, 2006) models each partition weight $W_p[k,\ell]$ as a first-order Markov state coupled with 50% overlap-save observations in four steps:
+
+1. **State transition and prior variance prediction**: With state forgetting factor $A\in(0.99,0.9999]$ and process noise variance $Q_p[k,\ell]=(1-A^2)|W_p[k,\ell-1]|^2+Q_{\min}$:
+
+   $$\hat W_p^-[k,\ell]=A\,\hat W_p[k,\ell-1],\qquad P_p^-[k,\ell]=A^2 P_p[k,\ell-1]+Q_p[k,\ell].$$
+
+2. **A priori residual and observation disturbance variance**: Compute overlap-save residual $e_\ell=d_\ell-\hat y_\ell$ via Eq. (6-4) and zero-pad to obtain $E[k,\ell]$. Estimate near-end-plus-noise disturbance variance $R[k,\ell]$ (written $\Psi_e$ in [Exercise E06-31](#e06-31)) via smoothed residual power $\hat R[k,\ell]=\lambda_R\hat R[k,\ell-1]+(1-\lambda_R)|E[k,\ell]|^2$ or maximum-likelihood subtraction $\max(0,|E|^2-\sum_q P_q^-|X_q|^2)$.
+3. **Adaptive Kalman gain (automatic continuous double-talk protection)**: With 50% overlap-save scaling $2N/N=2$, the diagonalized optimal Kalman gain is:
+
+   $$K_p[k,\ell]=\frac{P_p^-[k,\ell]\,X^*[k,\ell-p]}{\sum_{q=0}^{P-1}P_q^-[k,\ell]\bigl|X[k,\ell-q]\bigr|^2+2\,\hat R[k,\ell]+\varepsilon_{\mathrm{kf}}}.$$
+
+4. **Posterior state/variance update and state-space residual echo PSD (SS-RES)**:
+
+   $$\begin{aligned}
+   \hat W_p[k,\ell]&=\hat W_p^-[k,\ell]+\mathcal P_{\mathrm{zero}}\!\bigl\{K_p[k,\ell]\,E[k,\ell]\bigr\},\\
+   P_p[k,\ell]&=\Bigl(1-\tfrac{1}{2}K_p[k,\ell]X[k,\ell-p]\Bigr)\,P_p^-[k,\ell].
+   \end{aligned}$$
+
+**Continuous double-talk braking and the SS-RES bonus.** Inspecting the denominator of $K_p[k,\ell]$ explains why fragile 0/1 freezes disappear. During a **far-end path shift**, $P_p^-$ is large while $\hat R$ stays modest, driving $K_p$ toward $1$ for fast tracking. During **sudden double-talk**, $|E[k,\ell]|^2$ and $\hat R[k,\ell]$ jump by two orders of magnitude, smoothly throttling $K_p$ toward $0$. Better yet, posterior variance $P_p[k,\ell]$ physically quantifies remaining path misalignment and directly provides the **State-Space Residual Echo PSD (SS-RES)** for downstream Wiener post-filtering:
+
+$$\hat\Phi_{e_{\mathrm{res}}}^{\mathrm{SS}}[k,\ell]=\frac{1}{2}\sum_{p=0}^{P-1}\bigl|X[k,\ell-p]\bigr|^2\,P_p[k,\ell].$$
+
+**Path-change deadlock guard.** If $\hat R$ relies solely on smoothed $|E|^2$, a sudden physical echo-path shift also spikes $|E|^2$, risking a false double-talk lockup where $K_p\to 0$. Production implementations pair PBFDKF with a fast shadow filter or residual-to-mic energy ratio monitor to boost $Q_p$ and reset $P_p$ during confirmed single-talk path shifts.
 
 Figure 33 places IPNLMS, RLS, and Kalman control side by side. Panel (a) shows IPNLMS reallocating per-tap step shares via $\kappa$, and panel (b) shows RLS jumping straight to the ellipse floor instead of zigzagging like NLMS. Panel (c) distills Kalman soft gating: each bin tracks **path uncertainty $P^-$** and **observation disturbance variance $\Psi$**, setting gain $K=P^-/(P^-+\Psi)$. A path shift inflates $P^-$, pushing gain up to $0.800$ for fast tracking; sudden double-talk inflates $\Psi$, automatically throttling gain down to $0.091$ for a smooth brake.
 
@@ -548,16 +831,40 @@ $$\hat y[n]=\sum_{r=1}^{R}\hat{\vec h}_r^\top\vec x_r[n],\qquad e[n]=d[n]-\hat y
 
 Second, normalize updates by the **shared joint energy** $\sum_{r=1}^{R}\|\vec x_r[n]\|_2^2$. Dividing each branch by its own channel energy scales the effective step size by $R$, turning a stable mono step $\mu=1.5$ unstable (see [Exercise E06-12](#e06-12)).
 
-**The stereo non-uniqueness trap.** Even under joint Eq. (6-13), a single far-end talker recorded through fixed remote paths $\vec g_1,\vec g_2$ (length $M_g$) obeys $(g_2*x_1)[n-d]-(g_1*x_2)[n-d]\equiv 0$. That identity carves an $(L-M_g+1)$-dimensional **nullspace** into the near-end cross-channel correlation matrix. For $L=1$ mono playback ($x_1=x_2$), true path $(0.8,0.2)$ and every false vector on the line $h_1+h_2=1.0$ (such as $(1.3,-0.3)$) give zero training error. The instant stereo panning shifts or the remote talker moves, false weights blast echo (see [Exercise E06-13](#e06-13)).
+**Stereo non-uniqueness nullspace proof (Benesty, Morgan & Sondhi, 1998).** Even under joint Eq. (6-13), a single far-end talker $s_{\mathrm{far}}[n]$ captured through fixed remote paths $\vec g_1,\vec g_2$ (length $M_g$) yields $x_1=g_1*s_{\mathrm{far}}$ and $x_2=g_2*s_{\mathrm{far}}$, obeying $(g_2*x_1)[n]-(g_1*x_2)[n]\equiv 0$. Writing near-end misalignment as $\Delta\vec h_r=\vec h_r-\hat{\vec h}_r$, any real scalar $\alpha$ satisfying:
+
+$$\Delta\vec h_1=+\alpha\,\vec g_2,\qquad \Delta\vec h_2=-\alpha\,\vec g_1,$$
+
+produces zero echo residual $e[n]=\Delta h_1*x_1+\Delta h_2*x_2=\alpha(g_2*g_1-g_1*g_2)*s_{\mathrm{far}}\equiv 0$. This carves an $(L-M_g+1)$-dimensional **nullspace** into the joint correlation matrix. For $L=1$ mono playback ($x_1=x_2$), true path $(0.8,0.2)$ and any false weight on $h_1+h_2=1.0$ such as $(1.3,-0.3)$ yield zero training error; the instant the far-end talker moves and changes $\vec g_1,\vec g_2$, false weights blast echo (see [Exercise E06-13](#e06-13)).
 
 ![Figure 124: 2-D MSE condition-number valley under colored excitation, array cascade order, and stereo non-uniqueness line](../figures_en/fig124_aec_mse_cascade_stereo.png)
 
 Figure 124 links all three geometric pathologies in one view. Panel (a) contrasts LMS zigzagging inside a stretched colored-excitation valley against whitened direct descent. Panel (b) pairs `AEC → BF` decoupling on the receive side with the parallel zero-error valley of stereo non-uniqueness on the playback side.
 
-**Two complementary remedies:**
+**Three complementary remedies:**
 
-1. **Multi-Channel FDAF (MC-FDAF)**: Maintain an online $R\times R$ cross-spectral matrix $\mathbf S_{XX}[k,\ell]$ at each bin $k$, updating with regularized inverse $\mu(\mathbf S_{XX}[k,\ell]+\delta\mathbf I_R)^{-1}\vec X^*[k,\ell]E[k,\ell]$ to whiten cross-channel correlation. It preserves playback audio untouched for moderate-to-high coherence ($|\rho|\approx 0.7$–$0.95$). Once $|\rho|=1$ hits strict rank loss, playback decorrelation is required.
-2. **Time-Varying All-Pass Filtering (TV-APF)**: Insert first-order unit-magnitude all-pass filters $A_r(e^{\mathrm{j}\Omega_{\mathrm{d}}},n)=(a_r[n]+e^{-\mathrm{j}\Omega_{\mathrm{d}}})/(1+a_r[n]e^{-\mathrm{j}\Omega_{\mathrm{d}}})$ with slowly modulated poles into the playback channels. Gentle phase drift breaks fixed linear dependence without audible coloration (full-rank 5-step proof in [Exercise E06-30](#e06-30), part 1). **Deployment rule**: insert TV-APF in the physical speaker playback path and tap the AEC reference *downstream* of it—never perturb only the internal reference copy.
+1. **Multi-Channel FDAF (MC-FDAF)**: Maintain an online $R\times R$ cross-spectral matrix $\mathbf S_{XX}[k,\ell]$ at each bin $k$, updating with regularized inverse $\mu(\mathbf S_{XX}[k,\ell]+\delta\mathbf I_R)^{-1}\vec X^*[k,\ell]E[k,\ell]$ to whiten cross-channel correlation. It preserves playback audio untouched for moderate-to-high coherence ($|\rho|\approx 0.7$–$0.95$); for stereo, explicit $2\times 2$ adjugate inversion avoids matrix loops, while $8$–$16$ automotive speakers are typically zone-merged into $2$–$4$ references.
+2. **Benesty half-wave rectification decorrelation**: Apply subtle opposite-polarity half-wave perturbations ($\alpha_{\mathrm{hr}}\in[0.2,0.5]$, typically $0.35$) to left and right channels, breaking exact linear dependence with minimal speech coloration so the cross-spectral matrix regains full rank:
+
+   $$x_1'[n]=x_1[n]+\alpha_{\mathrm{hr}}\frac{x_1[n]+|x_1[n]|}{2},\qquad x_2'[n]=x_2[n]+\alpha_{\mathrm{hr}}\frac{x_2[n]-|x_2[n]|}{2}.$$
+
+3. **Time-Varying All-Pass Filtering (TV-APF)**: For hi-fi music where harmonic distortion is unwanted, insert first-order unit-magnitude all-pass filters $A_r(e^{\mathrm{j}\Omega_{\mathrm{d}}},n)=(a_r[n]+e^{-\mathrm{j}\Omega_{\mathrm{d}}})/(1+a_r[n]e^{-\mathrm{j}\Omega_{\mathrm{d}}})$ with slowly modulated poles into the playback channels (full-rank 5-step proof in [Exercise E06-30](#e06-30), part 1). **Deployment rule**: place both half-wave decorrelation and TV-APF in the physical speaker playback path and tap the AEC reference *downstream* of them—never perturb only the internal reference copy.
+
+```python
+import numpy as np
+
+def stereo_halfwave_and_mcfdaf_2x2(x1, x2, X1, X2, E, S11, S22, S12,
+                                   alpha_hr=0.35, mu=0.3, delta=1e-4):
+    """Benesty half-wave decorrelation + explicit 2x2 stereo MC-FDAF update."""
+    x1_play = x1 + alpha_hr * 0.5 * (x1 + np.abs(x1))
+    x2_play = x2 + alpha_hr * 0.5 * (x2 - np.abs(x2))
+    a, d, b = S11 + delta, S22 + delta, S12
+    det = np.maximum(np.real(a * d - np.abs(b) ** 2), delta ** 2)
+    g1, g2 = np.conj(X1) * E, np.conj(X2) * E
+    dW1 = mu * (d * g1 - b * g2) / det
+    dW2 = mu * (-np.conj(b) * g1 + a * g2) / det
+    return (x1_play, x2_play), (dW1, dW2)
+```
 
 <a name="sec-6-8"></a>
 
@@ -604,10 +911,104 @@ Figure 69 verifies both effects at $16\ \mathrm{kHz}$ on a frozen dual-tone path
 
 #### 6.8.2 Industrial Closed Loops (WebRTC AEC3 / SpeexDSP)
 
-Two open-source engines illustrate how these pieces lock into production loops. File-by-file walkthroughs appear in [Advanced AEC §7](../deep-dives_en/aec-advanced-filters.md#7-algorithm-selection-matrix-and-industrial-engine-comparison) and the [AEC Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#aec):
+Two open-source engines illustrate how these pieces lock into production loops. File-by-file walkthroughs appear in [Advanced AEC §7](../deep-dives_en/aec-advanced-filters.md#7-algorithm-selection-matrix-and-industrial-engine-comparison) and the [AEC Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#aec). Below we unpack both internal state machines, key equations, and block-level pseudocode.
 
-- **WebRTC AEC3**: Ingests external $10\ \mathrm{ms}$ frames and reblocks internally into $64$-sample blocks ($2N=128$ radix-2 FFT, $4\ \mathrm{ms}$ lowest subband). A ring buffer with downsampled matched-filter histograms aligns bulk delay. Its core runs the §6.4 **Foreground/Shadow dual filter** (Figure 204, resetting after $5$ consecutive worse blocks), driving RES/CNG from online ERLE, late-tail estimates, and saturation margins. Host-reported delays outside $0$–$500\ \mathrm{ms}$ get clamped with warnings; always dump both linear and final outputs during integration.
-- **SpeexDSP (AUMDF)**: Runs Alternating Unconstrained Multidelay Frequency-domain filtering (constraining partition $0$ every block and cycling remaining partitions), tuning learning rate via power-spectrum regression with a standalone preprocessor for RES. When integrating asynchronous wrappers, watch for **reference underrun passthrough**—always check underrun counters and inject staggered impulses to verify channel mapping.
+##### WebRTC AEC3 Full-Module Industrial State Machine
+
+Chromium `echo_canceller3` ingests $10\ \mathrm{ms}$ external frames ($160$ samples at $16\ \mathrm{kHz}$; $32/48\ \mathrm{kHz}$ audio splits via QMF banks into 2–3 $16\ \mathrm{kHz}$ subbands, running full AEC3 on the low band and envelope extension above). Internally, `FrameBlocker` and `BlockFramer` reblock into `kBlockSize = 64` ($4\ \mathrm{ms}$) and `kFftLength = 128` (`kFftLengthBy2Plus1 = 65` single-sided bins) across nine tightly coupled modules:
+
+```text
+Render  10ms (160) -> FrameBlocker (64/4ms) -> MatchedFilter (4x down, 4kHz)
+Capture 10ms (160) -> FrameBlocker (64/4ms) -> + LagAggregator mode hist
+                                                     | delay_blocks
+                                                     v
+              +---------------------------- RenderDelayBuffer (FIFO ring)
+              v
+  Subtractor (12-13 blks = 48-52ms dual PBFDAF: Refined + Coarse filters)
+       |
+       v  SubtractorOutputAnalyzer (verified copy / 5-block DT reset)
+  AecState 4-state (Initial / UsableLinear / SaturatedEcho / Transparent)
+       |
+       +--> Erl + Erle + ReverbModel -> ResidualEchoEstimator (lin/nonlin)
+       +--> DominantNearendDetector  -> SuppressionGain (smooth G[k])
+                                               |
+                                               v
+            ComfortNoiseGenerator (CNG) -> 128-IFFT OLS -> BlockFramer
+```
+
+- **Coarse lag lock and ring buffering**: `MatchedFilter` downsamples by `down_sampling_factor = 4` to $4\ \mathrm{kHz}$ ($16$ samples/block) and runs multi-window short matched NLMS filters. `MatchedFilterLagAggregator` votes on the lag histogram mode and shifts `RenderDelayBuffer` by `delay_blocks`, devoting all $12$–$13$ partitions ($48$–$52\ \mathrm{ms}$) to room reverberation (host-reported delays outside $0$–$500\ \mathrm{ms}$ clamp with warnings).
+- **Refined/Coarse dual-filter switching**: `Subtractor` runs aggressive `CoarseFilter` (formerly Shadow) alongside quasi-Kalman `RefinedFilter` (formerly Main, gated by `RefinedFilterUpdateGain`). `SubtractorOutputAnalyzer` copies `CoarseFilter` to `RefinedFilter` after consistent wins during path shifts, and resets `CoarseFilter` back to `RefinedFilter` when double-talk causes divergence.
+- **Dual-mode residual echo model and transparent mode**: `ErlEstimator`, `ErleEstimator`, and exponential `ReverbModel` feed `ResidualEchoEstimator`. Under clean linear lock, it predicts $|\hat Y|^2/\widehat{\mathrm{ERLE}}+\text{ReverbTail}$; under clipping (`SaturatedEcho`), it switches to a conservative ERL-scaled nonlinear envelope. `AecState` also enters `TransparentMode` when echo disappears, relaxing `SuppressionGain` to prevent near-end pumping, while `ComfortNoiseGenerator` refills ambient noise.
+
+```python
+import numpy as np
+
+def webrtc_aec3_block_step(x_aligned_64, d_64, st):
+    """WebRTC AEC3 64-sample Subtractor + dual-mode RES + gain + CNG core."""
+    e_ref, y_ref = st.refined.filter_only(x_aligned_64, d_64)
+    e_crs, _ = st.coarse.process_block(x_aligned_64, d_64)
+    E_ref2, E_crs2, D2 = np.sum(e_ref**2), np.sum(e_crs**2), np.sum(d_64**2) + 1e-10
+    if E_crs2 < 0.7 * E_ref2 and E_crs2 < 0.5 * D2:
+        st.crs_win += 1
+        if st.crs_win >= 5:
+            st.refined.W = st.coarse.W.copy()             # fast path-shift takeover
+            st.crs_win = 0
+    else:
+        st.crs_win = 0
+        if E_crs2 > 1.5 * E_ref2:
+            st.coarse.W = st.refined.W.copy()             # reset diverged shadow
+    st.refined.update_quasi_kalman(x_aligned_64, e_ref, st.erle_est)
+    X2 = np.abs(np.fft.rfft(x_aligned_64, n=128)) ** 2
+    Y2 = np.abs(np.fft.rfft(y_ref, n=128)) ** 2
+    E_spec = np.fft.rfft(e_ref, n=128)
+    E2 = np.abs(E_spec) ** 2
+    st.reverb_pow = st.reverb_decay * st.reverb_pow + (1.0 - st.reverb_decay) * Y2
+    R2 = (2.0 * X2 * st.erl_est) if st.saturated else (Y2 / np.maximum(st.erle_est, 1.0) + st.reverb_pow)
+    if st.transparent_mode:
+        G = np.ones_like(E2)
+    else:
+        G_raw = np.clip((E2 - st.over_sub * R2) / (E2 + 1e-10), st.g_min, 1.0)
+        G = 0.7 * st.G_prev + 0.3 * G_raw                 # temporal smoothing
+    st.G_prev = G
+    phase = np.exp(1j * st.rng.uniform(-np.pi, np.pi, len(G)))
+    S_out = G * E_spec + np.sqrt(np.maximum(1.0 - G**2, 0.0) * st.noise_psd) * phase
+    return np.fft.irfft(S_out, n=128)[:64]
+```
+
+On laptops with $100\ \mathrm{ms}$ system delay and sudden lid motion, AEC3 locks delay within $<0.5\ \mathrm{s}$ and copies shadow weights within $<150\ \mathrm{ms}$ at under `2%` single-core CPU. Its boundary shows up on tiny speakers with severe clipping ($\mathrm{THD}>15\%$) during low-SER double-talk, where saturated suppression dulls speech and motivates the hybrid neural RES engines of §6.5.2.
+
+##### SpeexDSP Valin Continuous Variable Step Size and Linear-Plus-Residual Equations
+
+**SpeexDSP** pairs §6.2.2's **AUMDF** rotating projection with **Valin (2007) continuous optimal step sizing**, eliminating binary DTD switches. Writing bin error as residual echo plus near-end-and-noise, $\mathbb E[|E|^2]=\mathbb E[|R|^2]+\mathbb E[|V|^2]$, minimizing next-block misalignment yields the optimal per-bin step size:
+
+$$\mu_{\mathrm{opt}}[k,\ell]=\frac{\mathbb E\!\left[|R[k,\ell]|^2\right]}{\mathbb E\!\left[|E[k,\ell]|^2\right]}\in[0,1].$$
+
+Because true residual echo $|R|^2$ is unobserved, Valin models $|R[k,\ell]|^2\approx\eta\,|\hat Y[k,\ell]|^2$ and estimates the scalar **leak factor $\hat\eta[\ell]$** by recursive cross-band power regression, simultaneously driving adaptation and post-filter residual PSD estimation:
+
+$$\begin{aligned}
+R_{ey}[\ell]&=(1-\beta_a)R_{ey}[\ell-1]+\beta_a\sum_k |E[k,\ell]|^2|\hat Y[k,\ell]|^2,\\
+R_{yy}[\ell]&=(1-\beta_a)R_{yy}[\ell-1]+\beta_a\sum_k |\hat Y[k,\ell]|^4,\\
+\hat\eta[\ell]&=\operatorname{clip}_{[0.005,\,1.0]}\!\left(\frac{R_{ey}[\ell]}{R_{yy}[\ell]+\varepsilon_{\mathrm{reg}}}\right),\qquad
+\mu[k,\ell]=\min\!\left(\frac{\hat\eta[\ell]\,|\hat Y[k,\ell]|^2}{|E[k,\ell]|^2+\varepsilon_{\mathrm{reg}}},\,1.0\right),\\
+\hat\Phi_{e_{\mathrm{res}}}^{\mathrm{Speex}}[k,\ell]&=\hat\eta[\ell]\,|\hat Y[k,\ell]|^2.
+\end{aligned}$$
+
+Because this rule never depends on a fixed ERL threshold, even smart speakers at $\mathrm{ERL}=-12\ \mathrm{dB}$ (where Geigel deadlocks) adapt swiftly at $\mu\to 0.8$ in single-talk and throttle down to $\mu[k,\ell]\to 0.02$ specifically on near-end formant bins during double-talk. When integrating asynchronous wrappers, guard against **reference underrun passthrough**, note that SpeexDSP lacks a built-in bulk-delay searcher, and expect slower convergence under heavy stationary noise.
+
+```python
+import numpy as np
+
+def speex_valin_step_and_res(E_f, Y_f, st, beta_a=0.05, eps=1e-10):
+    """SpeexDSP Valin per-bin continuous learning rate and residual echo PSD."""
+    Pe, Py = np.abs(E_f) ** 2, np.abs(Y_f) ** 2
+    if np.sum(Py) > 1e-6:
+        st["Sey"] = (1.0 - beta_a) * st["Sey"] + beta_a * float(np.dot(Pe, Py))
+        st["Syy"] = (1.0 - beta_a) * st["Syy"] + beta_a * float(np.dot(Py, Py))
+    leak = float(np.clip(st["Sey"] / (st["Syy"] + eps), 0.005, 1.0))
+    mu_k = np.minimum((leak * Py) / (Pe + eps), 1.0)
+    res_echo_psd = leak * Py
+    return mu_k, res_echo_psd, leak
+```
 
 Guard capture headroom on the hardware side too. Analog mic preamp or ADC hard clipping permanently destroys near-end peaks; wire a clipping flag to freeze weight updates and step down analog gain.
 
@@ -631,7 +1032,11 @@ $$\begin{aligned}
 
 Respect three measurement red lines. (1) Ambient room noise raises the denominator in live STFE tests, capping external total-power meters at roughly $20.04\ \mathrm{dB}$ under $20\ \mathrm{dB}$ SNR (see [Exercise E06-05](#e06-05)). (2) Whole-window energy ratios and averages of blockwise dB values can diverge by over $10\ \mathrm{dB}$; always declare the aggregation formula (see [Exercise E06-18](#e06-18)). (3) Double-talk outputs preserve $s[n]$, so never report mixed total-power ratio during double-talk as ERLE.
 
-**ITU-T full-duplex communication standards.** Overall single-talk terminal echo attenuation is measured by weighted Terminal Coupling Loss (**TCLw**), approximating $\mathrm{ERL}+\mathrm{ERLE}_{\mathrm{total}}$ without frequency weighting. Keep standard scopes distinct. **G.167** (acoustic echo control) is withdrawn and superseded by **P.340** and **G.161**; **G.168** governs telecom network hybrid echo cancellers; automotive hands-free follows **P.1100/P.1110** (see 2026 edition tracking in the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#3-itu-t-and-industry-acoustic-standards-tracker-2026-editions)).
+**ITU-T full-duplex standards and Microsoft AEC-Challenge / AECMOS benchmarks.** Overall single-talk terminal echo attenuation is measured by weighted Terminal Coupling Loss (**TCLw**), approximating $\mathrm{ERL}+\mathrm{ERLE}_{\mathrm{total}}$ without frequency weighting. Keep standard scopes distinct. **G.167** (acoustic echo control) is withdrawn and superseded by **P.340** and **G.161**; **G.168** governs telecom network hybrid echo cancellers; automotive hands-free follows **P.1100/P.1110** (see 2026 edition tracking in the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#3-itu-t-and-industry-acoustic-standards-tracker-2026-editions)).
+
+In the neural and hybrid AEC era, the [Microsoft AEC-Challenge repository](https://github.com/microsoft/AEC-Challenge) established large-scale blind consumer benchmarks. **ICASSP 2021** (Sridhar et al., [`arXiv:2009.04972`](https://arxiv.org/abs/2009.04972), $>2500$ real $16\ \mathrm{kHz}$ devices) proved ERLE and PESQ correlate poorly with human P.808 MOS. **ICASSP 2022** (Cutler et al., [`arXiv:2202.13290`](https://arxiv.org/abs/2202.13290), $48\ \mathrm{kHz}$, $>10000$ devices) added mobile nonlinearity and **ASR word accuracy (WAcc)**. **ICASSP 2023** (Cutler et al., [`arXiv:2309.12553`](https://arxiv.org/abs/2309.12553)) tightened total latency to $\le 20\ \mathrm{ms}$ and split general and personalized tracks.
+
+To automate regression scoring, **AECMOS** (Purin et al., [`arXiv:2110.03010`](https://arxiv.org/abs/2110.03010), ICASSP 2022) feeds three streams `(lpb, mic, enh)` into a reference-free Conv+GRU model outputting **Echo MOS** (echo suppression) and **Other/Deg MOS** (near-end fidelity). Never rely on noise-only scorers such as DNSMOS alone, as they cannot tell whether clean speech is leaked far-end echo; sign off jointly on **AECMOS, P.340 send/receive attenuation, and ASR WER**.
 
 The table below lists ITU-T P.340 double-talk performance categories. Lower send attenuation $A_{H,S,\mathrm{dt}}$ means less local word clipping, lower receive attenuation $A_{H,R,\mathrm{dt}}$ means cleaner playback, and higher double-talk Talker Echo Loudness Rating $\mathrm{TELR}_{\mathrm{dt}}$ means quieter echo returning to the far end:
 
@@ -697,7 +1102,7 @@ All pure-NumPy instructional solvers live in the [Chapter 6 code directory](../c
 
 > **Hands-On Practice Entry Points**
 >
-> - **Micro-toy CLI**: Run `.venv/bin/python micro_toys/toy07_aec_pbfdaf_doubletalk.py --en` (try `--break keep_first_half`, `--break no_dtd`, or `--student`).
+> - **Micro-toy CLI**: Run `.venv/bin/python micro_toys/toy07_aec_pbfdaf_doubletalk.py --mode real --en` to inspect real full-duplex blind delay alignment and PBFDAF (or try `--break keep_first_half`, `--break no_dtd`, or `--student`).
 > - **Interactive lab & source manual**: Open the [Acoustic Echo Cancellation Lab (`aec-lab.html?lang=en`)](../assets/readme/lab/aec-lab.html?lang=en). For C/C++ production walkthroughs, read the [AEC Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#aec).
 
 <a name="sec-6-10"></a>
@@ -1264,7 +1669,8 @@ For the two frames below, find the unclamped gain, actual $G_{\mathrm{RES}}$, re
 2. **Benesty et al., *Advances in Network and Acoustic Echo Cancellation* (Springer, 2001)** — Deep coverage of partitioned frequency-domain filters, proportionate adaptation (PNLMS/IPNLMS), and stereo non-uniqueness theory.
 3. **Enzner et al., *Acoustic Echo Control* (Elsevier, 2014)** — Unifies linear cancellation, residual suppression, nonlinear modeling, and multi-channel extensions through state-space frequency-domain Kalman filtering ([Publisher chapter page](https://www.sciencedirect.com/science/article/pii/B9780123965011000303)).
 4. **Breining et al., "Acoustic Echo Control: An Application of Very-High-Order Adaptive Filters," *IEEE Signal Processing Magazine*, 1999** — Classic survey of long impulse responses, nonlinearities, double-talk, and path time-variation.
-5. **Companion entry points**: See the Layer 2 manual [Advanced Acoustic Echo Cancellation](../deep-dives_en/aec-advanced-filters.md#1-six-generations-of-linear-adaptive-filters) for matrix proofs and PBFDKF derivations, and the Layer 4 [Living Ecosystem Yearbook (§1.3)](../ecosystem/frontiers_EN.md#sec-aec-frontiers) for verified 2021–2026 AEC and full-duplex frontiers, AEC Challenge calendars, and AECMOS (plus [Section 3](../ecosystem/frontiers_EN.md#3-itu-t-and-industry-acoustic-standards-tracker-2026-editions) for current ITU-T editions).
+5. **Primary Neural and Hybrid AEC Literature (2021–2026)**: [AECMOS (`arXiv:2110.03010`)](https://arxiv.org/abs/2110.03010), [ICASSP 2023 AEC Challenge (`arXiv:2309.12553`)](https://arxiv.org/abs/2309.12553), [NKF-AEC (`arXiv:2207.11388`)](https://arxiv.org/abs/2207.11388), [State-Space & Neural AEC Survey (`arXiv:2501.16367`)](https://arxiv.org/abs/2501.16367), [DeepVQE (`arXiv:2306.03177`)](https://arxiv.org/abs/2306.03177), [Align-ULCNet (`arXiv:2410.13620`)](https://arxiv.org/abs/2410.13620), [EchoFree (`arXiv:2508.06271`)](https://arxiv.org/abs/2508.06271), and [VS-TF NLMS (`arXiv:2610.09655`)](https://arxiv.org/abs/2610.09655).
+6. **Companion entry points**: See the Layer 2 manual [Advanced Acoustic Echo Cancellation](../deep-dives_en/aec-advanced-filters.md#1-six-generations-of-linear-adaptive-filters) for matrix proofs and PBFDKF derivations, and the Layer 4 [Living Ecosystem Yearbook (§1.3)](../ecosystem/frontiers_EN.md#sec-aec-frontiers) for verified 2021–2026 AEC and full-duplex frontiers, AEC Challenge calendars, and AECMOS (plus [Section 3](../ecosystem/frontiers_EN.md#3-itu-t-and-industry-acoustic-standards-tracker-2026-editions) for current ITU-T editions).
 
 > **End-of-Chapter Handoff**: This chapter canceled the device's own loudspeaker echo using a known digital reference, grounding the split between linear subtraction and residual suppression in T5 loopback tap-off and Foreground/Shadow dual filters. Once echo is gone, distant speech still carries long room-reverberation tails with no external reference available to subtract directly. [Chapter 7: Dereverberation (WPE)](07_wpe-dereverberation.md) next uses the arrival-time gap between direct speech and late reflections to predict and strip late reverberation blindly.
 

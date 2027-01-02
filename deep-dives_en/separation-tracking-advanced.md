@@ -6,7 +6,7 @@
 
 # Advanced Dereverberation, Speech Separation, and Multi-Target Tracking
 
-This handbook provides the extended derivations and failure boundaries for Chapters 7, 8, and 9. It covers multichannel exact inverse filtering (MINT and Cross-Relation) and complex weighted online RLS-WPE, full-rank MNMF/FastMNMF, TRINICON, OverIVA, and cACGMM matrix-perturbation monotonicity, plus Itô SDE discretization for Ornstein–Uhlenbeck motion, UKF fourth-order moment accuracy, GM-PHD/LMB/OSPA/GOSPA multi-target tracking, and the Singer maneuvering acceleration model. Supporting matrix calculus and statistical lemmas appear in the [Unified Mathematical Toolbox](math-toolbox.md).
+This handbook provides the extended derivations, convergence proofs, and failure boundaries for Chapters 7, 8, and 9. It covers multichannel exact inverse filtering (MINT and Cross-Relation) and complex weighted online RLS-WPE, full-rank MNMF/FastMNMF, TRINICON, OverIVA, and cACGMM matrix-perturbation monotonicity, Itô SDE discretization for Ornstein–Uhlenbeck motion, UKF fourth-order moment accuracy, GM-PHD/LMB/OSPA/GOSPA, the Singer maneuvering acceleration model, exact one-step OOSM retrodiction, FISST PGFL derivations, and convergence theorems for AuxIVA-IP/MDP and FastMNMF2 block coordinate descent. Notation follows the global charter `N1–N10` (1-based indexing $m=1,\dots,M$, positive-exponent steering vectors, STFT indices $[k,\ell]$, and calligraphic objectives $\mathcal J$). Supporting matrix calculus and statistical lemmas appear in the [Unified Mathematical Toolbox](math-toolbox.md).
 
 ---
 
@@ -35,7 +35,7 @@ This is the exact algebraic twin of the stereophonic AEC non-uniqueness nullspac
 
 ### 1.3 Complex Weighted Online RLS-WPE and Silence-Windup Protection
 
-With zero continuous loading ($\varepsilon = 0$) and decaying prior $\mathbf R_0$, define $\mathbf\Psi_\ell = \mathbf R_\ell^{-1}$ for $\mathbf R_\ell = \alpha\mathbf R_{\ell-1} + \lambda_\ell^{-1}\vec q_\ell\vec q_\ell^H$ and $\vec r_\ell = \alpha\vec r_{\ell-1} + \lambda_\ell^{-1}\vec q_\ell X_\ell^*$. Applying the Sherman–Morrison identity ([Math Card M-04](math-toolbox.md#card-m04)) confirms $\mathbf\Psi_\ell(\vec q_\ell/\lambda_\ell) = \vec k_\ell$ and yields the $O(D^2)$ online RLS-WPE recursion ([Drude et al., 2018](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf)):
+With zero continuous loading ($\varepsilon_{\mathrm{dl}} = 0$) and decaying prior $\mathbf R_0$, define $\mathbf\Psi_\ell = \mathbf R_\ell^{-1}$ for $\mathbf R_\ell = \alpha\mathbf R_{\ell-1} + \lambda_\ell^{-1}\vec q_\ell\vec q_\ell^H$ and $\vec r_\ell = \alpha\vec r_{\ell-1} + \lambda_\ell^{-1}\vec q_\ell X_\ell^*$. Applying the Sherman–Morrison identity ([Math Card M-04](math-toolbox.md#card-m04)) confirms $\mathbf\Psi_\ell(\vec q_\ell/\lambda_\ell) = \vec k_\ell$ and yields the $O(D^2)$ online RLS-WPE recursion ([Drude et al., 2018](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf)):
 
 $$\vec k_\ell = \frac{\mathbf\Psi_{\ell-1}\vec q_\ell}{\alpha\lambda_\ell + \vec q_\ell^H\mathbf\Psi_{\ell-1}\vec q_\ell},\qquad
 \mathbf\Psi_\ell = \frac{1}{\alpha}\Bigl(\mathbf\Psi_{\ell-1} - \vec k_\ell\vec q_\ell^H\mathbf\Psi_{\ell-1}\Bigr),\qquad
@@ -55,9 +55,9 @@ For underdetermined mixtures ($N > M$) or reverberant full-rank sources, **MNMF*
 
 **FastMNMF** ([Sekiguchi et al., 2019](https://www.eurasip.org/Proceedings/Eusipco/eusipco2019/Proceedings/papers/1570533283.pdf); [2020](https://doi.org/10.1109/TASLP.2020.3019181)) assumes a shared invertible diagonalizer $\mathbf Q[k]$ satisfying $\mathbf Q[k]\mathbf G_n[k]\mathbf Q^H[k] = \operatorname{diag}(\vec g_n[k])$. With $\tilde{\vec x}[k,\ell] = \mathbf Q[k]\vec x[k,\ell]$ and $d_m[k,\ell] = \sum_n \lambda_n[k,\ell]g_{n,m}[k]$, per-frame $O(M^3)$ inversions collapse into scalar divisions ($54\times$ lower cost at $M=16$):
 
-$$J_{\mathrm{FastMNMF}} = \sum_{k,\ell,m}\left(\frac{\lvert\tilde x_m[k,\ell]\rvert^2}{d_m[k,\ell]} + \ln d_m[k,\ell]\right) - 2L\sum_k\ln\lvert\det\mathbf Q[k]\rvert.\tag{C-5}$$
+$$\mathcal J_{\mathrm{FastMNMF}} = \sum_{k,\ell,m}\left(\frac{\lvert\tilde x_m[k,\ell]\rvert^2}{d_m[k,\ell]} + \ln d_m[k,\ell]\right) - 2L\sum_k\ln\lvert\det\mathbf Q[k]\rvert.\tag{C-5}$$
 
-The trailing Jacobian $-2L\sum_k\ln\lvert\det\mathbf Q[k]\rvert$ balances scaling invariance when multiplying $\mathbf Q$ by $2$ and $\vec g_n$ by $4$. Algebraically, any two Hermitian PSD matrices are jointly diagonalizable by congruence, whereas three or more generally are not. **TRINICON** operates directly in the time domain with long FIR demixing filters exploiting non-whiteness, non-stationarity, and non-Gaussianity, bypassing frequency permutation ambiguity at the cost of slow convergence and large parameter counts.
+The trailing Jacobian $-2L\sum_k\ln\lvert\det\mathbf Q[k]\rvert$ balances scaling invariance when multiplying $\mathbf Q$ by $2$ and $\vec g_n$ by $4$. Algebraically, any two Hermitian PSD matrices are jointly diagonalizable by congruence, whereas three or more generally are not. For **FastMNMF2** with frequency-shared spatial weights and its block coordinate descent proof, see [§4.2](#42-fastmnmf2-joint-diagonalization-block-coordinate-descent-and-shared-weights); for the AuxIVA-IP MM convergence and MDP uniqueness proofs, see [§4.1](#41-auxiva-ip-auxiliary-function-mm-monotonicity-and-mdp-uniqueness-proof). **TRINICON** operates directly in the time domain with long FIR demixing filters exploiting non-whiteness, non-stationarity, and non-Gaussianity, bypassing frequency permutation ambiguity at the cost of slow convergence and large parameter counts.
 
 ### 2.2 OverIVA: Schur-Complement Orthogonality and Closed-Form Background Block
 
@@ -77,17 +77,17 @@ Because $\mathbf C \succ \mathbf 0$ does not guarantee invertibility of the subb
 
 In Guided Source Separation (GSS), for unit-sphere normalized vectors $\vec z_\ell = \vec Y_\ell/\|\vec Y_\ell\|_2$ and fixed responsibilities $\gamma_\ell \ge 0$, the cACG shape subproblem is ([Boeddeker et al., 2018](https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf); [Ito et al., 2016](https://www.eurasip.org/Proceedings/Eusipco/Eusipco2016/papers/1570256519.pdf)):
 
-$$J_{\mathrm{cACG}}(\mathbf B) = \sum_\ell \gamma_\ell\bigl[\ln\det\mathbf B + M\ln(\vec z_\ell^H\mathbf B^{-1}\vec z_\ell)\bigr].\tag{C-7}$$
+$$\mathcal J_{\mathrm{cACG}}(\mathbf B) = \sum_\ell \gamma_\ell\bigl[\ln\det\mathbf B + M\ln(\vec z_\ell^H\mathbf B^{-1}\vec z_\ell)\bigr].\tag{C-7}$$
 
 **1. First-order matrix perturbation**: Using $\delta(\mathbf B^{-1}) = -\mathbf B^{-1}(\delta\mathbf B)\mathbf B^{-1}$ and $\delta\ln\det\mathbf B = \operatorname{tr}(\mathbf B^{-1}\delta\mathbf B)$ yields:
 
-$$\delta J_{\mathrm{cACG}}(\mathbf B) = \operatorname{tr}\!\left[\sum_\ell \gamma_\ell\left(\mathbf B^{-1} - M\frac{\mathbf B^{-1}\vec z_\ell\vec z_\ell^H\mathbf B^{-1}}{\vec z_\ell^H\mathbf B^{-1}\vec z_\ell}\right)\delta\mathbf B\right] = 0.$$
+$$\delta \mathcal J_{\mathrm{cACG}}(\mathbf B) = \operatorname{tr}\!\left[\sum_\ell \gamma_\ell\left(\mathbf B^{-1} - M\frac{\mathbf B^{-1}\vec z_\ell\vec z_\ell^H\mathbf B^{-1}}{\vec z_\ell^H\mathbf B^{-1}\vec z_\ell}\right)\delta\mathbf B\right] = 0.$$
 
 Multiplying on both sides by $\mathbf B$ and substituting old $\mathbf B^{(r)}$ into the denominator yields the M-step fixed-point update with trace normalization:
 
 $$q_\ell^{(r)} = \vec z_\ell^H(\mathbf B^{(r)})^{-1}\vec z_\ell,\qquad \widetilde{\mathbf B}^{(r+1)} = \frac{M}{\sum_\ell\gamma_\ell}\sum_\ell\frac{\gamma_\ell}{q_\ell^{(r)}}\vec z_\ell\vec z_\ell^H,\qquad \mathbf B^{(r+1)} = M\frac{\widetilde{\mathbf B}^{(r+1)}}{\operatorname{tr}\widetilde{\mathbf B}^{(r+1)}}.\tag{C-8}$$
 
-**2. MM monotonicity proof**: Set precision $\mathbf P = \mathbf B^{-1} \succ \mathbf 0$ and $\mathbf S^{(r)} = \widetilde{\mathbf B}^{(r+1)}$. Upper-bounding concave $\ln(\vec z_\ell^H\mathbf P\vec z_\ell)$ by its tangent at $q_\ell^{(r)}$ produces the convex surrogate $J_{\mathrm{cACG}}^+(\mathbf B\mid\mathbf B^{(r)}) = (\sum_\ell\gamma_\ell)[-\ln\det\mathbf P + \operatorname{tr}(\mathbf P\mathbf S^{(r)})] + \mathrm{const}$, uniquely minimized at $\mathbf B = \mathbf S^{(r)}$. Since trace scaling preserves $J_{\mathrm{cACG}}$, unregularized updates decrease cost monotonically; rank-deficient directions require shrinkage $(1-\delta)\mathbf B + \delta\mathbf I_M$.
+**2. MM monotonicity proof**: Set precision $\mathbf P = \mathbf B^{-1} \succ \mathbf 0$ and $\mathbf S^{(r)} = \widetilde{\mathbf B}^{(r+1)}$. Upper-bounding concave $\ln(\vec z_\ell^H\mathbf P\vec z_\ell)$ by its tangent at $q_\ell^{(r)}$ produces the convex surrogate $\mathcal J_{\mathrm{cACG}}^+(\mathbf B\mid\mathbf B^{(r)}) = (\sum_\ell\gamma_\ell)[-\ln\det\mathbf P + \operatorname{tr}(\mathbf P\mathbf S^{(r)})] + \mathrm{const}$, uniquely minimized at $\mathbf B = \mathbf S^{(r)}$. Since trace scaling preserves $\mathcal J_{\mathrm{cACG}}$, unregularized updates decrease cost monotonically; rank-deficient directions require shrinkage $(1-\delta)\mathbf B + \delta\mathbf I_M$.
 
 **3. Activity-gated mixture weight pitfall**: Under binary gates $a_{j\ell}$, conditional log-likelihood $\sum_\ell\ln(\sum_j a_{j\ell}\pi_j p_j(\vec z_\ell)) - \sum_\ell\ln(\sum_j a_{j\ell}\pi_j)$ contains $\pi_j$ in both terms, so standard ungated averaging $\pi_j \leftarrow \frac{1}{L}\sum_\ell \gamma_{j\ell}$ does not guarantee monotonic likelihood ascent.
 
@@ -129,7 +129,7 @@ D_t(\vec x) &= (1 - p_D)D_{t|t-1}(\vec x) + \sum_{\vec z\in Z_t}\frac{p_D\,g_t(\
 w_t^{(j)}(\vec z) &= \frac{p_D w_{t|t-1}^{(j)} q_t^{(j)}(\vec z)}{\kappa_t(\vec z) + p_D\sum_l w_{t|t-1}^{(l)} q_t^{(l)}(\vec z)}.
 \end{aligned}\tag{C-12}$$
 
-**One-peak-to-two-peak hand check**: With one surviving speaker at $-20^\circ$ ($w_1 = 1.0, p_S = 0.95$), a birth component at $+26^\circ$ ($w_{\mathrm b} = 0.30$), and measurements $\{-20^\circ, +26^\circ\}$ ($p_D = 0.9, \kappa = 0.001, q = 0.10$), detection weights $0.988$ and $0.964$ merge with missed terms $0.095$ and $0.030$ into peaks $1.083$ and $0.994$ (both above the $0.5$ extraction threshold, total expected count $2.08$).
+**One-peak-to-two-peak hand check**: With one surviving speaker at $-20^\circ$ ($w_1 = 1.0, p_S = 0.95$), a birth component at $+26^\circ$ ($w_{\mathrm b} = 0.30$), and measurements $\{-20^\circ, +26^\circ\}$ ($p_D = 0.9, \kappa = 0.001, q = 0.10$), detection weights $0.988$ and $0.964$ merge with missed terms $0.095$ and $0.030$ into peaks $1.083$ and $0.994$ (both above the $0.5$ extraction threshold, total expected count $2.08$). For the complete FISST PGFL derivation of Eq. (C-12), see [§3.6](#36-gm-phd-bayesian-rfs-update-via-fisst-pgfl).
 
 **2. LMB / $\delta$-GLMB and Single-Bernoulli Empty-Measurement Update**
 PHD and CPHD lack native track identities. **LMB / $\delta$-GLMB** attach immutable birth labels $\ell^{(i)} = (t_b, k)$ and existence probabilities $r^{(i)}$. Upon an empty measurement $Z = \varnothing$, single-Bernoulli existence updates via $r^+ = \frac{r(1-p_D)}{1 - r p_D}$ (for $r = 0.8$, dropping to $0.286$ if $p_D = 0.9$ vs staying at $0.783$ during pauses with $p_D = 0.1$). **TOMHT** ([Reid, 1979](https://doi.org/10.1109/TAC.1979.1102177)) and **RBMCDA** ([McCormack et al., 2021](https://eurasip.org/Proceedings/Eusipco/Eusipco2021/pdfs/0000206.pdf)) preserve competing association branches until later frames resolve crossing speakers.
@@ -228,6 +228,169 @@ Under Singer's ternary maneuver prior (zero acceleration with probability $P_0$,
 
 Failure boundary: during prolonged silence, Singer damps acceleration $a(t)$ by $e^{-\alpha T}$ but lets velocity $\dot\theta(t)$ keep coasting (unlike OU Eq. (C-10), which damps velocity itself toward zero). Pair Singer with pause-timeout freezing or combine it with an OU/stationary mode inside an IMM filter when long silent stops are common.
 
+### 3.5 Exact One-Step OOSM Retrodiction Covariance Proof with Process Noise
+
+In audio-visual tracking and wireless microphone networks, camera bounding boxes or remote detections often lag the acoustic front end by $60$–$150\ \mathrm{ms}$. Suppose the acoustic tracker has completed its update at current time $t_k$, holding posterior $(\hat{\vec x}_{k|k}, \mathbf P_{k|k})$, innovation $\vec\nu_k = \vec z_k - \mathbf H_k\hat{\vec x}_{k|k-1}$, innovation covariance $\mathbf S_k = \mathbf H_k\mathbf P_{k|k-1}\mathbf H_k^\top + \mathbf R_k$, and gain $\mathbf W_k = \mathbf P_{k|k-1}\mathbf H_k^\top\mathbf S_k^{-1}$. A delayed one-step out-of-sequence measurement (OOSM) $\vec z_d = \mathbf H_d\vec x_d + \vec v_d$ ($\vec v_d \sim \mathcal N(\vec 0, \mathbf R_d)$) then arrives for time $t_d \in [t_{k-1}, t_k)$.
+
+**1. Retrodicted Process-Noise Mean and Posterior Covariance $\mathbf P_{ww|k}$**
+
+Let the forward transition over $[t_d, t_k]$ be $\vec x_k = \mathbf F_{k,d}\vec x_d + \vec w_{k,d}$ with invertible $\mathbf F_{k,d}$ and $\vec w_{k,d} \sim \mathcal N(\vec 0, \mathbf Q_{k,d})$. Because $\vec w_{k,d}$ is independent of $\mathbf Z^{1:k-1}$ and $\tilde{\vec x}_{d|k-1}$, it correlates with $\mathbf Z^{1:k}$ solely through $\vec\nu_k = \mathbf H_k(\mathbf F_{k,d}\tilde{\vec x}_{d|k-1} + \vec w_{k,d}) + \vec v_k$, giving $\operatorname{Cov}(\vec w_{k,d}, \vec\nu_k \mid \mathbf Z^{1:k-1}) = \mathbf Q_{k,d}\mathbf H_k^\top$. Conditional Gaussian MMSE updating yields ([Bar-Shalom, 2002](https://doi.org/10.1109/TAES.2002.1008988)):
+
+$$\begin{aligned}
+\hat{\vec w}_{k,d|k} &= \mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\vec\nu_k,\\
+\mathbf P_{ww|k} &\triangleq \operatorname{Cov}(\tilde{\vec w}_{k,d|k}) = \mathbf Q_{k,d} - \mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\mathbf H_k\mathbf Q_{k,d}.
+\end{aligned}\tag{C-19}$$
+
+**2. State–Process-Noise Cross-Covariance $\mathbf P_{xw|k}$ and Retrodicted Covariance $\mathbf P_{dd|k}$**
+
+Write posterior errors $\tilde{\vec x}_{k|k} = (\mathbf I - \mathbf W_k\mathbf H_k)\tilde{\vec x}_{k|k-1} - \mathbf W_k\vec v_k$ and $\tilde{\vec w}_{k,d|k} = \vec w_{k,d} - \mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\vec\nu_k$. By orthogonality of $\tilde{\vec x}_{k|k}$ to $\vec\nu_k$ ($\mathbb{E}[\tilde{\vec x}_{k|k}\vec\nu_k^\top] = \mathbf 0$), along with $\mathbb{E}[\tilde{\vec x}_{k|k-1}\vec w_{k,d}^\top] = \mathbf Q_{k,d}$ and $\mathbb{E}[\vec v_k\vec w_{k,d}^\top] = \mathbf 0$, the cross-covariance simplifies exactly:
+
+$$\mathbf P_{xw|k} \triangleq \mathbb{E}\!\left[\tilde{\vec x}_{k|k}\tilde{\vec w}_{k,d|k}^\top\right] = (\mathbf I - \mathbf W_k\mathbf H_k)\,\mathbb{E}\!\left[\tilde{\vec x}_{k|k-1}\vec w_{k,d}^\top\right] = (\mathbf I - \mathbf W_k\mathbf H_k)\mathbf Q_{k,d}.$$
+
+Inverting $\vec x_d = \mathbf F_{k,d}^{-1}(\vec x_k - \vec w_{k,d})$ gives $\hat{\vec x}_{d|k} = \mathbf F_{k,d}^{-1}(\hat{\vec x}_{k|k} - \hat{\vec w}_{k,d|k})$ and $\tilde{\vec x}_{d|k} = \mathbf F_{k,d}^{-1}(\tilde{\vec x}_{k|k} - \tilde{\vec w}_{k,d|k})$. Taking the outer-product expectation yields the exact retrodicted covariance matrix:
+
+$$\begin{aligned}
+\mathbf P_{xw|k} &= (\mathbf I - \mathbf W_k\mathbf H_k)\mathbf Q_{k,d},\\
+\mathbf P_{dd|k} &= \mathbf F_{k,d}^{-1}\bigl(\mathbf P_{k|k} + \mathbf P_{ww|k} - \mathbf P_{xw|k} - \mathbf P_{xw|k}^\top\bigr)\mathbf F_{k,d}^{-\top}.
+\end{aligned}\tag{C-20}$$
+
+**3. Cross-Time Covariance and Exact One-Step OOSM Update**
+
+The delayed innovation $\vec\nu_d = \vec z_d - \mathbf H_d\hat{\vec x}_{d|k} = \mathbf H_d\tilde{\vec x}_{d|k} + \vec v_d$ has covariance $\mathbf S_d = \mathbf H_d\mathbf P_{dd|k}\mathbf H_d^\top + \mathbf R_d$. Because $\vec v_d$ is independent of $\mathbf Z^{1:k}$, $\mathbb{E}[\tilde{\vec x}_{k|k}\tilde{\vec x}_{d|k}^\top] = (\mathbf P_{k|k} - \mathbf P_{xw|k})\mathbf F_{k,d}^{-\top}$ yields the exact update at time $t_k$:
+
+$$\begin{aligned}
+\mathbf U_{k,d} &= \mathbf P_{k|k} - \mathbf P_{xw|k},\qquad \mathbf P_{x_k, z_d} = \mathbf U_{k,d}\,\mathbf F_{k,d}^{-\top}\mathbf H_d^\top,\\
+\mathbf W_{\mathrm{oosm}} &= \mathbf P_{x_k, z_d}\mathbf S_d^{-1},\qquad
+\hat{\vec x}_{k|k}^{\mathrm{new}} = \hat{\vec x}_{k|k} + \mathbf W_{\mathrm{oosm}}\vec\nu_d,\qquad
+\mathbf P_{k|k}^{\mathrm{new}} = \mathbf P_{k|k} - \mathbf W_{\mathrm{oosm}}\mathbf S_d\mathbf W_{\mathrm{oosm}}^\top.
+\end{aligned}\tag{C-21}$$
+
+**Numerical equivalence check**: On a 1D CV model (Eq. (C-9), $q=2$, $t_0=0, t_d=0.5, t_k=1.0$, $\hat{\vec x}_0=[10, 2]^\top$, $\mathbf P_0=\begin{bmatrix}4&0.5\\0.5&1\end{bmatrix}$, $H=[1,0]$, $R_d=1, R_k=2$, $z_d=11.4, z_k=12.8$), updating $t_k$ first gives $\hat{\vec x}_{k|k}=[12.6154, 2.2308]^\top$. Eqs. (C-19)–(C-21) compute $\hat{\vec w}_{k,d|k}=[0.0077, 0.0231]^\top$, $\hat{\vec x}_{d|k}=[11.5038, 2.2077]^\top$, and $\hat{\vec x}_{k|k}^{\mathrm{new}}=[12.5608, 2.2448]^\top$, matching exact in-sequence filtering ($t_0\to t_d\to t_k$) to $<10^{-15}$ (whereas naive zero-noise retrodiction incurs $8.15\times 10^{-3}$ error).
+
+**Failure boundary**: Eqs. (C-19)–(C-21) are exact for one-step lags $t_{k-1} \le t_d < t_k$; multi-step lags ($t_d < t_{k-1}$) correlate $\vec w_{k,d}$ with earlier innovations and require multi-step OOSM approximations or short-window history replay.
+
+### 3.6 GM-PHD Bayesian RFS Update via FISST PGFL
+
+Section 3.3 stated the PHD intensity update in Eq. (C-12). Here we derive it from Finite Set Statistics (FISST) via the **Probability Generating Functional (PGFL)** ([Mahler, 2003](https://doi.org/10.1109/TAES.2003.1261119)) and expose the algebraic origin of the spooky effect.
+
+**1. PGFL Definition and Joint State–Measurement Functional $F[g, h]$**
+
+For a random finite set $X$ on $\mathcal X$ and test function $h:\mathcal X\to[0,1]$, define $G_X[h]\triangleq\mathbb{E}\bigl[\prod_{\vec x\in X}h(\vec x)\bigr]$. The first-order intensity (PHD) is the functional derivative at $h\equiv 1$: $D_X(\vec x)=\left.\frac{\delta G_X}{\delta\vec x}[h]\right|_{h=1}$. Under the PHD Poisson approximation for $X_{t|t-1}$ with intensity $D(\vec x)\equiv D_{t|t-1}(\vec x)$, we have $G_{t|t-1}[h]=\exp\bigl(\int(h(\vec x)-1)D(\vec x)\,\mathrm d\vec x\bigr)$.
+
+Under the standard point-target sensor model, $Z = \bigl(\bigcup_{\vec x\in X}\Theta(\vec x)\bigr)\cup K_t$ combines conditionally independent Bernoulli detections (probability $p_D(\vec x)$, likelihood $g_t(\vec z\mid\vec x)$) and independent Poisson clutter $K_t$ (intensity $\kappa_t(\vec z)$). Writing $\langle g, g_t(\cdot\mid\vec x)\rangle\triangleq\int g(\vec z)\,g_t(\vec z\mid\vec x)\,\mathrm d\vec z$ and multiplying independent union PGFLs gives the joint PGFL:
+
+$$F[g, h] = \exp\!\left(\int\bigl(g(\vec z)-1\bigr)\kappa_t(\vec z)\,\mathrm d\vec z + \int\Bigl[h(\vec x)\bigl(1-p_D(\vec x)+p_D(\vec x)\langle g, g_t(\cdot\mid\vec x)\rangle\bigr)-1\Bigr]D(\vec x)\,\mathrm d\vec x\right).\tag{C-22}$$
+
+**2. Set Differentiation and Closed-Form Posterior PGFL**
+
+By Mahler's Bayes PGFL rule, upon observing $Z_t = \{\vec z_1,\dots,\vec z_m\}$, the posterior PGFL is $G_t[h] = \bigl(\left.\frac{\delta F}{\delta Z_t}[g,h]\right|_{g=0}\bigr)\big/\bigl(\left.\frac{\delta F}{\delta Z_t}[g,1]\right|_{g=0}\bigr)$. Because the exponent of Eq. (C-22) is **strictly linear in $g$** with density slope $\eta_h(\vec z)\triangleq\kappa_t(\vec z)+\int h(\vec x)p_D(\vec x)g_t(\vec z\mid\vec x)D(\vec x)\,\mathrm d\vec x$, all second- and higher-order derivatives of the exponent vanish, pulling out $\prod_{\vec z\in Z_t}\eta_h(\vec z)$. Setting $g\equiv 0$ and normalizing at $h\equiv 1$ yields:
+
+$$G_t[h] = \exp\!\left(\int\bigl(h(\vec x)-1\bigr)\bigl(1-p_D(\vec x)\bigr)D(\vec x)\,\mathrm d\vec x\right)\cdot\prod_{\vec z\in Z_t}\frac{\kappa_t(\vec z)+\int h(\vec x)\,p_D(\vec x)\,g_t(\vec z\mid\vec x)\,D(\vec x)\,\mathrm d\vec x}{\kappa_t(\vec z)+\int p_D(\vec\xi)\,g_t(\vec z\mid\vec\xi)\,D(\vec\xi)\,\mathrm d\vec\xi}.\tag{C-23}$$
+
+**3. Logarithmic Functional Derivative and GM-PHD Reduction**
+
+Since $G_t[1]=1$, $D_t(\vec x)=\left.\frac{\delta\ln G_t}{\delta\vec x}[h]\right|_{h=1}$. Taking the logarithm of Eq. (C-23), differentiating with respect to $h$, and evaluating at $h\equiv 1$ converts the product into a sum, proving the PHD update Eq. (C-12):
+
+$$D_t(\vec x) = \bigl(1-p_D(\vec x)\bigr)D_{t|t-1}(\vec x) + \sum_{\vec z\in Z_t}\frac{p_D(\vec x)\,g_t(\vec z\mid\vec x)\,D_{t|t-1}(\vec x)}{\kappa_t(\vec z)+\int p_D(\vec\xi)\,g_t(\vec z\mid\vec\xi)\,D_{t|t-1}(\vec\xi)\,\mathrm d\vec\xi}.\tag{C-24}$$
+
+Substituting a Gaussian mixture $D_{t|t-1}(\vec x)=\sum_{j}w_{t|t-1}^{(j)}\mathcal N(\vec x;\vec m_{t|t-1}^{(j)},\mathbf P_{t|t-1}^{(j)})$, constant $p_D$, and linear-Gaussian $g_t(\vec z\mid\vec x)=\mathcal N(\vec z;\mathbf H\vec x,\mathbf R)$ turns the integral into a finite sum via the Gaussian product identity $\mathcal N(\vec z;\mathbf H\vec x,\mathbf R)\mathcal N(\vec x;\vec m,\mathbf P)=q(\vec z)\mathcal N(\vec x;\vec m^+,\mathbf P^+)$, recovering the GM-PHD recursion of Eq. (C-12).
+
+**Spooky-effect mechanism**: Eq. (C-23) shows that the true posterior is a superposition of a missed-detection Poisson RFS and $\lvert Z_t\rvert$ single-measurement multi-Bernoulli terms—not a Poisson RFS. Re-projecting back to a Poisson prior on the next step discards higher-order cardinality information, letting probability mass shift from a momentarily missed talker toward nearby detected talkers and motivating CPHD or labeled LMB/$\delta$-GLMB filters.
+
+---
+
+## 4. Separation Convergence Theorems: AuxIVA-IP / MDP and FastMNMF2 BCD
+
+Chapter 8 develops the intuition and pipelines for blind source separation. This section supplies two complete convergence proofs under global charter `N1–N10` (1-based array index $m=1,\dots,M$, STFT indices $[k,\ell]$ for $k=0,\dots,F-1$ and $\ell=0,\dots,L-1$, and calligraphic costs $\mathcal J$).
+
+### 4.1 AuxIVA-IP Auxiliary-Function MM Monotonicity and MDP Uniqueness Proof
+
+**1. Spherical Contrast and Tight Majorizer Construction**
+
+In the determined case ($N=M$), let $\mathbf W[k]=[\vec w_1[k],\dots,\vec w_M[k]]^H\in\mathbb C^{M\times M}$, separated spectra $Y_n[k,\ell]=\vec w_n^H[k]\vec x[k,\ell]$, and broadband envelope $r_n[\ell]=\bigl(\sum_{k=0}^{F-1}\lvert Y_n[k,\ell]\rvert^2\bigr)^{1/2}$. For a spherical super-Gaussian contrast $G(r)$ with non-increasing $G'(r)/r$ (e.g., Laplace $G(r)=r$), the negative log-likelihood is ([Ono, 2011](https://doi.org/10.1109/ASPAA.2011.6082320)):
+
+$$\mathcal J_{\mathrm{IVA}}(\mathcal W) = \frac{1}{L}\sum_{\ell=0}^{L-1}\sum_{n=1}^{M}G\!\bigl(r_n[\ell]\bigr) - 2\sum_{k=0}^{F-1}\ln\lvert\det\mathbf W[k]\rvert.\tag{C-25}$$
+
+Because $G(r)$ is concave in $u=r^2>0$, its tangent upper bound holds for every positive auxiliary scalar $v_n[\ell]>0$: $G(r_n[\ell])\le\frac{G'(v_n[\ell])}{2v_n[\ell]}r_n^2[\ell]+\bigl[G(v_n[\ell])-\frac{1}{2}v_n[\ell]G'(v_n[\ell])\bigr]$, with equality iff $v_n[\ell]=r_n[\ell]$. Defining weighted covariance $\mathbf V_n[k]\triangleq\frac{1}{L}\sum_{\ell=0}^{L-1}\frac{G'(v_n[\ell])}{2v_n[\ell]}\vec x[k,\ell]\vec x^H[k,\ell]\succ\mathbf 0$ yields the quadratic majorizer:
+
+$$\mathcal Q(\mathcal W,\mathcal V) = \sum_{k=0}^{F-1}\left(\sum_{n=1}^{M}\vec w_n^H[k]\mathbf V_n[k]\vec w_n[k] - 2\ln\lvert\det\mathbf W[k]\rvert\right) + R(\mathcal V) \ge \mathcal J_{\mathrm{IVA}}(\mathcal W).$$
+
+**2. Iterative Projection (IP) Unique Minimizer and Monotone Convergence**
+
+Holding $\mathcal V$ and the remaining $M-1$ rows of $\mathbf W[k]$ fixed, differentiate with respect to $\vec w_n^*[k]$. Since row $n$ of $\mathbf W[k]$ is $\vec w_n^H[k]$, $\det\mathbf W[k]$ is holomorphic linear in $\vec w_n^*[k]$ while $\det\mathbf W^*[k]$ is independent of $\vec w_n^*[k]$, giving $\frac{\partial(-2\ln\lvert\det\mathbf W\rvert)}{\partial\vec w_n^*}=-\mathbf W^{-1}\vec e_n$. Setting $\frac{\partial\mathcal Q}{\partial\vec w_n^*[k]}=\mathbf V_n[k]\vec w_n[k]-\mathbf W^{-1}[k]\vec e_n=\vec 0$ yields $\mathbf W[k]\mathbf V_n[k]\vec w_n[k]=\vec e_n$.
+
+For previous matrix $\mathbf W_{\mathrm{old}}[k]$, define $\vec u_n[k]\triangleq(\mathbf W_{\mathrm{old}}[k]\mathbf V_n[k])^{-1}\vec e_n$. Since the other $M-1$ rows are unchanged, $\vec w_j^H[k]\mathbf V_n[k]\vec u_n[k]=0$ for all $j\neq n$, forcing $\vec w_n[k]=\alpha\vec u_n[k]$. Substituting into $\mathcal Q$ produces the strictly convex scalar objective $\lvert\alpha\rvert^2(\vec u_n^H\mathbf V_n\vec u_n)-2\ln\lvert\alpha\rvert+\mathrm{const}$ (second derivative $2\vec u_n^H\mathbf V_n\vec u_n+2/\lvert\alpha\rvert^2>0$), uniquely minimized at $\lvert\alpha\rvert=(\vec u_n^H\mathbf V_n\vec u_n)^{-1/2}$:
+
+$$\vec u_n[k] = \bigl(\mathbf W[k]\mathbf V_n[k]\bigr)^{-1}\vec e_n,\qquad
+\vec w_n[k] \leftarrow \frac{\vec u_n[k]}{\sqrt{\vec u_n^H[k]\mathbf V_n[k]\vec u_n[k]}},\qquad
+\mathcal J_{\mathrm{IVA}}(\mathcal W^{(t+1)}) \le \mathcal Q(\mathcal W^{(t+1)},\mathcal V^{(t)}) \le \mathcal J_{\mathrm{IVA}}(\mathcal W^{(t)}).\tag{C-26}$$
+
+With $\mathbf V_n[k]\succ\mathbf 0$, $\mathcal J_{\mathrm{IVA}}$ is bounded below, guaranteeing step-size-free convergence of the cost sequence to a stationary point.
+
+**3. Minimal Distortion Principle (MDP / Projection Back) Uniqueness Proof**
+
+Because left-multiplying $\mathbf W[k]$ by any non-zero diagonal matrix preserves independence, separated outputs carry arbitrary frequency-dependent complex scales. To project $Y_n[k,\ell]$ onto reference microphone $r\in\{1,\dots,M\}$ with minimal distortion (Matsuoka & Nakashima, 2001), choose $\vec\gamma_r[k]=[\gamma_{r,1}[k],\dots,\gamma_{r,M}[k]]^\top\in\mathbb C^M$ minimizing:
+
+$$\min_{\vec\gamma_r[k]\in\mathbb C^M}\mathcal J_{\mathrm{MDP}}(\vec\gamma_r[k]) = \mathbb{E}\!\left[\Bigl\lvert x_r[k,\ell] - \sum_{n=1}^{M}\gamma_{r,n}[k]\,Y_n[k,\ell]\Bigr\rvert^2\right].$$
+
+Because $\vec y[k,\ell]=\mathbf W[k]\vec x[k,\ell]$ and $\mathbf W[k]$ is invertible, $x_r[k,\ell]=\vec e_r^\top\mathbf W^{-1}[k]\vec y[k,\ell]$ identically. With $\mathbf R_{yy}[k]=\mathbf W[k]\mathbf R_{xx}[k]\mathbf W^H[k]$, the objective becomes a Hermitian quadratic form:
+
+$$\mathcal J_{\mathrm{MDP}}(\vec\gamma_r[k]) = \bigl(\vec\gamma_r[k] - (\mathbf W^{-1}[k])^\top\vec e_r\bigr)^\top\mathbf R_{yy}[k]\bigl(\vec\gamma_r[k] - (\mathbf W^{-1}[k])^\top\vec e_r\bigr)^*.$$
+
+Whenever $\mathbf R_{xx}[k]\succ\mathbf 0$ and $\mathbf W[k]$ is nonsingular, $\mathbf R_{yy}[k]\succ\mathbf 0$ is strictly positive definite, yielding a **unique zero-error global minimizer** (and $\mathbf\Lambda_{\mathrm{MDP}}[k]=\operatorname{diag}(\mathbf W^{-1}[k])$ across all channels for uncorrelated separated outputs):
+
+$$\gamma_{r,n}^\star[k] = \bigl[\mathbf W^{-1}[k]\bigr]_{r,n},\qquad
+\hat c_{n,r}[k,\ell] = \bigl[\mathbf W^{-1}[k]\bigr]_{r,n}\,Y_n[k,\ell],\qquad
+\mathbf\Lambda_{\mathrm{MDP}}[k] = \operatorname{diag}\!\bigl(\mathbf W^{-1}[k]\bigr).\tag{C-27}$$
+
+**Failure boundary**: If coherent sources make $\mathbf W[k]$ nearly singular at some bin, direct inversion amplifies noise; apply small diagonal regularization when solving for $\mathbf W^{-1}[k]$.
+
+### 4.2 FastMNMF2 Joint-Diagonalization Block Coordinate Descent and Shared Weights
+
+Original FastMNMF (Eq. (C-5)) estimates separate weights $\vec g_n[k]$ per bin, leaving residual frequency-permutation ambiguity in reverberant rooms. **FastMNMF2** ([Sekiguchi et al., 2020](https://doi.org/10.1109/TASLP.2020.3019181)) constrains full-rank spatial covariances via a shared invertible diagonalizer $\mathbf Q[k]\in\mathbb C^{M\times M}$ and **frequency-independent nonnegative spatial weights $\tilde{\vec g}_n\in\mathbb R_+^M$**:
+
+$$\mathbf G_n[k] = \mathbf Q^{-1}[k]\operatorname{diag}(\tilde{\vec g}_n)\mathbf Q^{-H}[k],\qquad
+\lambda_n[k,\ell] = \sum_{r=1}^{R}T_{n,k,r}H_{n,r,\ell}.$$
+
+Writing diagonalized power $\tilde x_m[k,\ell]\triangleq\lvert[\mathbf Q[k]\vec x[k,\ell]]_m\rvert^2$ and model variance $y_m[k,\ell]\triangleq\sum_{n=1}^{N}\lambda_n[k,\ell]\tilde g_{n,m}$, the negative log-likelihood is:
+
+$$\mathcal J_{\mathrm{FM2}}(\mathbf Q,\tilde{\mathbf G},\mathbf T,\mathbf H) = \sum_{k=0}^{F-1}\sum_{\ell=0}^{L-1}\sum_{m=1}^{M}\left(\frac{\tilde x_m[k,\ell]}{y_m[k,\ell]} + \ln y_m[k,\ell]\right) - 2L\sum_{k=0}^{F-1}\ln\lvert\det\mathbf Q[k]\rvert.\tag{C-28}$$
+
+```text
+  STFT X[k,l] ──► [Block 1: IS-NMF Multiplicative MM Updates (C-29)]
+                    Sequential refresh: g_tilde (shared) -> T -> H
+                                    │
+                                    ▼
+                  [Block 2: Diagonalizer Q[k] IP Exact Step (C-30)]
+                    Row-wise solve (Q[k] V_m[k]) u_m = e_m + normalize
+                                    │
+                                    ▼
+                  [Scale-Invariant Normalization: tr(Q Q^H)=M, sum g=1]
+                    └─── Loop until convergence ───┘   Done -> Joint MWF
+```
+
+Each block coordinate descent (BCD) step decreases $\mathcal J_{\mathrm{FM2}}$ monotonically:
+
+**1. Block 1: Dual-Inequality MM Multiplicative Updates for $(\tilde{\mathbf G}, \mathbf T, \mathbf H)$**
+
+With $\mathbf Q[k]$ fixed, upper-bound convex $1/y_m$ via Jensen's inequality with weights $\beta_{n,r,m}[k,\ell]=T_{n,k,r}^{(0)}H_{n,r,\ell}^{(0)}\tilde g_{n,m}^{(0)}/y_m^{(0)}[k,\ell]$ ($\sum_{n,r}\beta=1$), and upper-bound concave $\ln y_m$ by its tangent at $y_m^{(0)}$. Differentiating the separable tight majorizer with respect to each nonnegative parameter gives the closed-form square-root multiplicative rules:
+
+$$\begin{aligned}
+\tilde g_{n,m} &\leftarrow \tilde g_{n,m}\sqrt{\frac{\sum_{k,\ell}\lambda_n[k,\ell]\,\tilde x_m[k,\ell]\,y_m^{-2}[k,\ell]}{\sum_{k,\ell}\lambda_n[k,\ell]\,y_m^{-1}[k,\ell]}},\\
+T_{n,k,r} &\leftarrow T_{n,k,r}\sqrt{\frac{\sum_{\ell,m}\tilde g_{n,m}H_{n,r,\ell}\,\tilde x_m[k,\ell]\,y_m^{-2}[k,\ell]}{\sum_{\ell,m}\tilde g_{n,m}H_{n,r,\ell}\,y_m^{-1}[k,\ell]}},\\
+H_{n,r,\ell} &\leftarrow H_{n,r,\ell}\sqrt{\frac{\sum_{k,m}\tilde g_{n,m}T_{n,k,r}\,\tilde x_m[k,\ell]\,y_m^{-2}[k,\ell]}{\sum_{k,m}\tilde g_{n,m}T_{n,k,r}\,y_m^{-1}[k,\ell]}}.
+\end{aligned}\tag{C-29}$$
+
+**2. Block 2: Exact IP Step for $\mathbf Q[k]$ and Scale-Invariant Normalization**
+
+Holding $(\tilde{\mathbf G}, \mathbf T, \mathbf H)$ fixed, write $\mathbf Q[k]=[\vec q_1[k],\dots,\vec q_M[k]]^H$ and $\mathbf V_m[k]\triangleq\frac{1}{L}\sum_{\ell=0}^{L-1}\frac{\vec x[k,\ell]\vec x^H[k,\ell]}{y_m[k,\ell]}\succ\mathbf 0$. Eq. (C-28) reduces to $L\bigl(\sum_{m=1}^{M}\vec q_m^H[k]\mathbf V_m[k]\vec q_m[k]-2\ln\lvert\det\mathbf Q[k]\rvert\bigr)+\mathrm{const}$, identical in structure to §4.1. Applying the exact IP step per row followed by joint-diagonalization multichannel Wiener filtering (MWF) at convergence gives:
+
+$$\vec u_m[k] = \bigl(\mathbf Q[k]\mathbf V_m[k]\bigr)^{-1}\vec e_m,\qquad
+\vec q_m[k] \leftarrow \frac{\vec u_m[k]}{\sqrt{\vec u_m^H[k]\mathbf V_m[k]\vec u_m[k]}},\qquad
+\hat{\vec c}_n[k,\ell] = \mathbf Q^{-1}[k]\operatorname{diag}\!\left(\frac{\lambda_n[k,\ell]\,\tilde{\vec g}_n}{\vec y[k,\ell]}\right)\mathbf Q[k]\vec x[k,\ell].\tag{C-30}$$
+
+**Scale-invariance verification**: At the end of each iteration, set $\phi[k]=\frac{1}{M}\operatorname{tr}(\mathbf Q[k]\mathbf Q^H[k])$ and rescale $\mathbf Q[k]\leftarrow\mathbf Q[k]/\sqrt{\phi[k]}$ and $T_{n,k,r}\leftarrow T_{n,k,r}/\phi[k]$. Both $\tilde x_m$ and $y_m$ scale by $\phi^{-1}$, preserving $\tilde x_m/y_m$, while $LM\ln(\phi^{-1})$ cancels $-2L\ln(\phi^{-M/2})$ identically to keep $\mathcal J_{\mathrm{FM2}}$ unchanged and prevent floating-point overflow or underflow; normalizing $\sum_{m=1}^M\tilde g_{n,m}=1$ and absorbing the sum into $\mathbf T_n$ completes the loop.
+
 ---
 
 ## Primary References
@@ -243,3 +406,7 @@ Failure boundary: during prolonged silence, Singer damps acceleration $a(t)$ by 
 - Julier, S. J. & Uhlmann, J. K. (2004), *Unscented Filtering and Nonlinear Estimation*, *Proc. IEEE* 92(3), 401–422. [DOI](https://doi.org/10.1109/JPROC.2003.823141); van der Merwe, R. & Wan, E. (2001), *The Square-Root Unscented Kalman Filter*, *ICASSP 2001*. [DOI](https://doi.org/10.1109/ICASSP.2001.940586)
 - Vo, B.-N. & Ma, W.-K. (2006), *The Gaussian Mixture Probability Hypothesis Density Filter*, *IEEE TSP* 54(11), 4091–4104. [DOI](https://doi.org/10.1109/TSP.2006.881190)
 - Schuhmacher, D., Vo, B.-T. & Vo, B.-N. (2008), *A Consistent Metric for Performance Evaluation of Multi-Object Filters*, *IEEE TSP* 56(8), 3447–3457. [DOI](https://doi.org/10.1109/TSP.2008.920469); Rahmathullah, A. S. et al. (2017), *Generalized Optimal Sub-Pattern Assignment Metric*, *FUSION 2017*. [arXiv](https://arxiv.org/abs/1601.05585)
+- Bar-Shalom, Y. (2002), *Update with Out-of-Sequence Measurements in Tracking: Exact Solution*, *IEEE Trans. Aerosp. Electron. Syst.* 38(3), 769–777. [DOI](https://doi.org/10.1109/TAES.2002.1008988)
+- Mahler, R. P. S. (2003), *Multitarget Bayes Filtering via First-Order Multitarget Moments*, *IEEE Trans. Aerosp. Electron. Syst.* 39(4), 1152–1178. [DOI](https://doi.org/10.1109/TAES.2003.1261119)
+- Ono, N. (2011), *Stable and Fast Update Rules for Independent Vector Analysis Based on Auxiliary Function Technique*, *WASPAA 2011*, 189–192. [DOI](https://doi.org/10.1109/ASPAA.2011.6082320)
+- Matsuoka, K. & Nakashima, S. (2001), *Minimal Distortion Principle for Blind Source Separation*, *Proc. ICA 2001*, 722–727.

@@ -8,36 +8,50 @@
 
 > **章首导航**
 >
-> - **按基础直跳**：**零基础读者**先花 1 分钟试听下方 G08 移动说话人真实录音，再按第一轨顺读 `§9.1 → §9.2.1～§9.2.4`（直通 `KF → 粒子滤波 → 圆周平均` 主线）与 `§9.3～§9.5`（标 `[★★ 进阶选读]` 的 `§9.2.5` 首遍可跳过）；**已熟悉状态估计的工程师**可直跳 [§9.2.1](#sec-9-2-1)（Joseph 协方差、马氏门控与高重叠相关陷阱）、[§9.2.3](#sec-9-2-3)（等距梳子重采样与 `±179°` 圆周均值）、[§9.2.5](#sec-9-2-5)（Langevin/UKF/IMM/3D vMF）及 [§9.4](#sec-9-4)（双时钟与回声禁区闭环）。
-> - **三档参考耗时**：速览 **45 分钟**（听 G08 + 玩转追踪交互实验室 + 抓 KF/PF/PHD 核心图）｜ 精读 **2.5 小时**（手算全部 1D/2D KF、梳子重采样、JPDA 与 OSPA 算例）｜ 动手 **5 小时**（实操 `toy10`、`codes/chapters/ch09/` 与 23 道练习）。
-> - **跨章接力棒**：承接[第 4 章](04_doa-estimation.md)单帧声源定位与[第 8 章](08_speech-separation.md)静态多说话人分离；本章用卡尔曼滤波、粒子滤波与多目标关联把断续跳变的定位快照平滑成连贯轨迹，稳稳牵引波束锁定移动说话人；当整套前端算法要装进真实芯片实时运行时，下一站[第 10 章](10_engineering-practice.md)将直面实时三大杀手、定点算力预算与全书评测指标体系。
+> - **按基础直跳**：**零基础读者**先花 1 分钟试听下方 G08 真实移动/交叉/自转多麦主听诊台，再按第一轨顺读 `§9.1 → §9.2.1～§9.2.4`（直通 `KF → 粒子滤波 → 圆周平均` 主线）与 `§9.3～§9.5`；**已熟悉状态估计的工程师**可直跳 [§9.2.1](#sec-9-2-1)（Joseph 协方差、马氏门控与高重叠相关陷阱）、[§9.2.5](#sec-9-2-5)（CV/CA/Langevin/Singer 机动模型、圆周 UKF 与 IMM）、[§9.3.2](#sec-9-3-2)（GNN/JPDA/MHT 与 GM-PHD/LMB）、[§9.4](#sec-9-4)（含过程噪声 OOSM 与双时钟闭环）以及 [§9.5](#sec-9-5) 后的 ODAS 工业 C 管线与 2020–2026 神经/视听追踪专题。
+> - **三档参考耗时**：速览 **45 分钟**（听 G08 真实 LOCATA 追踪对照 + 玩转追踪实验室 + 抓核心图）｜ 精读 **3 小时**（手算 1D/2D KF、梳子重采样、UKF、JPDA 与 OSPA/GOSPA 算例）｜ 动手 **6 小时**（实操 `toy10`、第 9 章代码核、伪代码与 23 道练习）。
+> - **跨章接力棒**：承接[第 4 章](04_doa-estimation.md)单帧声源定位（空间谱置信度标定观测协方差 $R_{\mathrm{obs}}(t)$）与[第 8 章](08_speech-separation.md)静态多说话人分离；本章依次打通单目标贝叶斯滤波、多目标关联与随机有限集（RFS）、ODAS/SAF 工业实时管线及现代神经/视听追踪，并为[第 15 章](15_target-extraction-diarization.md)条件目标提取提供带持续标签的 3D 方向轨迹与跨停顿声纹重连契约；下一站[第 10 章](10_engineering-practice.md)将展开实时嵌入式算力账本与全书评测体系。
 
-> **本章一句话**：第 4 章的声源定位像“单帧拍快照”，说话人一停顿就失踪、遇墙面反射就乱跳；本章用**卡尔曼滤波（全书规范定义）**、**粒子滤波**与**多目标关联**把断续跳变的快照串成平滑连续的声源轨迹，稳稳牵引波束锁定移动说话人。
+> **本章一句话**：第 4 章的声源定位像“单帧拍快照”，说话人一停顿就失踪、遇墙面反射就乱跳；本章串联**经典贝叶斯滤波与随机有限集（KF/UKF/PF/JPDA/MHT/GM-PHD/LMB）**、**ODAS/SAF 工业实时管线**与**现代神经/视听追踪（IPDnet2/Attn-DPF/STNet/ROAM-ASD）**，把断续跳变的定位快照变成连续、带身份标签的平滑声源轨迹。
 
 **学完本章你能掌握：**
 
-1. 用“信任跷跷板”直觉手算一维与多维卡尔曼滤波，并用马氏门控挡住混响反射假峰；
-2. 凭“四格漫画 + 等距梳子”秒懂粒子滤波，避开 `(+179° + (-179°)) / 2 = 0°` 圆周罗盘反指陷阱；
-3. 看懂多目标追踪怎样兼顾“谁配谁”（GNN / JPDA）与“共有几个人”（PHD 面积数人数 + 观测分蛋糕），并用 `OSPA / GOSPA / MOTA` 拆清位置误差与身份互换；
-4. 打通“定位—追踪—波束形成”双时钟接口、状态时刻外推、扬声器回声禁区与轨迹生命周期状态机。
+1. 用“信任跷跷板”直觉手算一维与多维卡尔曼滤波，完整推导 CV/CA/Langevin/Singer 机动动力学与圆周 UKF，并用马氏门控挡住混响反射假峰；
+2. 凭“四格漫画 + 等距梳子”吃透对数域圆周粒子滤波，避开 `(+179° + (-179°)) / 2 = 0°` 圆周罗盘反指陷阱；
+3. 掌握多目标关联三剑客（GNN 匈牙利、JPDA 确认矩阵软关联、MHT $N$-scan 剪枝）与 RFS 家族（GM-PHD 四步闭环、LMB/$\delta$-GLMB 带标签保号），用 `OSPA / GOSPA` 与 `MOTA / MOTP / IDSW / HOTA` 拆清位置与身份指标；
+4. 打通 ODAS 工业级 C 实时管线（`mod_ssl → mod_sst → mod_sss`）、含过程噪声 OOSM 视听回溯、IMU 平台自转补偿、以及 IPDnet2 / Attn-DPF / ROAM-ASD 等 2020–2026 前沿追踪范式。
 
-**先听真声，再看公式（真实移动人声听诊室 G08）**：下面三段 $16\ \mathrm{kHz}$、$4.0\ \mathrm{s}$、共用导出增益的真实人声对照，模拟说话人在 $4\ \mathrm{s}$ 内从左前方 $-48^\circ$ 匀速走到右前方 $+48^\circ$（试听前请先调低音量）。重点对比首尾偏轴段（$0$～$1.1\ \mathrm{s}$ 与 $2.9$～$4.0\ \mathrm{s}$）的人声响度与高频清晰度：
+**先听真声，再看公式（真实移动/交叉/自转多麦主听诊台 G08 · 零合成、零 Oracle）**：下面五段 $16\ \mathrm{kHz}$、$5.5\ \mathrm{s}$、共用导出增益 `17.11` 的真实物理多麦实录均取自公开的 **LOCATA** 真实房间语料（Tasks 3/4/5，ODC-By-1.0 许可，零代码造声、零真值先验；试听前请先调低音量），完整校验指标见[实测指标清单](../assets/real_audio_clinic_v3/MANIFEST.json)与[数据溯源说明](../assets/real_audio_clinic_v3/NOTICE.txt)：
 
-| 试听样本（G08 移动说话人真实对照） | 实测信噪比 SNR | 偏轴表现 / 追踪误差 | 听感要点 |
-|---|---:|---|---|
-| 1. [单麦移动人声 + 环境噪声](../assets/real_audio_clinic/audio/g08_single_mic_moving.wav) | `2.00 dB` | 单麦基准 | 人声从 $-48^\circ$ 移至 $+48^\circ$，全程环境噪声明显 |
-| 2. [固定指向 $0^\circ$ 波束](../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav) | `10.97 dB` | 偏轴目标 `−1.01 dB` | 仅中段经过正前方时清晰，首尾走出主瓣明显漏音发闷 |
-| 3. [GCC-PHAT + Kalman 追踪锁定波束](../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav) | **`11.42 dB`** | 偏轴 `−0.14 dB` · `RMSE = 6.09°` | 卡尔曼追踪实时牵引波束，4 秒全程人声明亮平稳 |
+| 试听样本（G08 真实物理移动/交叉/自转主听诊台） | 实录来源与帧数 | 盲 SRP-Kalman 实测角抖动 / 方位起止 | 听感与排错要点 |
+|---|---|---|---|
+| 1. [LOCATA Task 3 真人走动：固定 $0^\circ$ 波束](../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav) | Task 3 真人走动（4ch） | 固定指向 $0^\circ$ · RMS `-32.24 dBFS` · SRMR `16.45 dB` | 真人带自然停顿绕房走动，走出主瓣后人声明显发暗发闷 |
+| 2. [LOCATA Task 3 真人走动：无追踪逐帧 SRP-PHAT](../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav) | Task 3 真人走动（67 帧） | 逐帧角抖动 **`5.20°`**（起止 `-20.0° → +12.0°`） | 无状态逐帧寻峰在停顿与墙反射瞬间乱跳，空间底噪扑哧波动 |
+| 3. [LOCATA Task 3 真人走动：盲 SRP-Kalman 三态追踪波束](../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav) | Task 3 真人走动（67 帧） | 角抖动 **`5.20° → 2.00°`**（KF 起止 `-20.0° → -4.0°`） | 恒速卡尔曼 + 三态机跨越停顿稳稳锁人，帧间抖动压低 61.5% |
+| 4. [LOCATA Task 4 双人真实交叉：卡尔曼定向追踪](../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav) | Task 4 双人交叉（4ch 假人头，67 帧） | 角抖动 **`4.22° → 1.79°`**（KF 起止 `+2.5° → +10.0°`） | 真实双人交错走动重叠，直听多目标关联与交叉瞬间身份保持难题 |
+| 5. [LOCATA Task 5 移动机器人头自转：动态追踪对照](../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav) | Task 5 机器人头自转（12ch→4ch，67 帧） | 角抖动 **`6.09° → 1.77°`**（KF 起止 `-8.9° → -25.8°`） | 机器人平台自身旋转制造强烈相对方位漂移，角抖动压低 70.9% |
+
+![G08 样本 1：LOCATA Task 3 真人走动固定 0° 波束波形与语谱图](../assets/real_audio_clinic_v3/plots/g08_t3_walk_fixed0.webp)
+
+![G08 样本 2：LOCATA Task 3 无追踪逐帧 SRP-PHAT 波形与语谱图](../assets/real_audio_clinic_v3/plots/g08_t3_walk_frame_srp.webp)
+
+![G08 样本 3：LOCATA Task 3 盲 SRP-Kalman 三态追踪波束波形与语谱图](../assets/real_audio_clinic_v3/plots/g08_t3_walk_kalman_3state.webp)
+
+![G08 样本 4：LOCATA Task 4 双人真实走动交叉追踪波形与语谱图](../assets/real_audio_clinic_v3/plots/g08_t4_crossing_track.webp)
+
+![G08 样本 5：LOCATA Task 5 移动机器人头阵列自转追踪波形与语谱图](../assets/real_audio_clinic_v3/plots/g08_t5_robot_array_motion.webp)
+
+> **可控信噪比辅助对照（自由场匀速横移 $-48^\circ \to +48^\circ$，$4.0\ \mathrm{s}$）**：若希望先在无复杂混响下对比偏轴衰减量，可顺手试听历史可控 SNR 参考组：[单麦移动基准](../assets/real_audio_clinic/audio/g08_single_mic_moving.wav)（`2.00 dB`）｜ [固定 $0^\circ$ 波束](../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav)（`10.97 dB`，偏轴 `−1.01 dB`）｜ [GCC-PHAT + Kalman 锁定波束](../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav)（`11.42 dB`，偏轴 `−0.14 dB` · `RMSE = 6.09°`）。
 
 **零安装交互实验 & 10 行微玩具入口**：
 
-- **交互沙盒**：立即打开[多目标声源追踪实验室](../assets/readme/lab/tracking-lab.html)（或[在线体验](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html)），实操**粒子重采样开关**（看权重退化）、**`±179°` 圆周罗盘开关**（看算术平均反指正前方）、$\chi^2$ 门控滑块与双源交叉 **GNN vs JPDA** 对比；
-- **动手微玩具**：配套纯 NumPy 脚本 [`micro_toys/toy10_kf_pf_circular.py`](../micro_toys/toy10_kf_pf_circular.py) 一键跑通 KF 跷跷板、梳子重采样与 `±179°` 圆周平均（完整教学核见 `codes/chapters/ch09/`，开源上游审计见[空间与追踪源码研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md)）。
+- **交互沙盒**：立即打开[多目标声源追踪实验室](../assets/readme/lab/tracking-lab.html)（或[在线体验](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html)），实操**粒子重采样开关**（观察权重退化）、**`±179°` 圆周罗盘开关**（观察算术平均反指正前方）、$\chi^2$ 门控滑块与双源交叉 **GNN vs JPDA** 对比；
+- **动手微玩具**：配套纯 NumPy 脚本 [`micro_toys/toy10_kf_pf_circular.py`](../micro_toys/toy10_kf_pf_circular.py) 既可跑基线算例，也可直接加载上方 G08 真录做跨 `±179°` 圆周粒子追踪实测。运行 `.venv/bin/python micro_toys/toy10_kf_pf_circular.py --mode real --real-wav assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav`，实测原始 SRP-PHAT RMSE **`5.67°`** 降至 PF 追踪 **`2.71°`**，`±179°` 跨界误差仅 **`1.31°`**，末步 $N_{\mathrm{eff}}=19.5$；完整教学核见 `codes/chapters/ch09/`，开源上游审计见[空间与追踪源码研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md)。
 
 | 阅读轨道 | 建议覆盖范围 | 本遍学习目标 |
 |---|---|---|
-| **第一轨 · 核心主干（首遍顺读）** | `§9.1` → `§9.2.1`～`§9.2.2`（KF 跷跷板与算例）→ `§9.2.3`～`§9.2.4`（粒子滤波、圆周平均与单目标仿真）→ `§9.3` 主干（GNN/JPDA 直觉、PHD 面积与蛋糕、OSPA/GOSPA）→ `§9.4`～`§9.5` | 顺畅打通 `KF → 粒子滤波 → 圆周平均 → 多目标直观概念 → 双时钟闭环` 全主线 |
-| **第二轨 · `[★★ 进阶选读]` 与 `[★★★ 专题深化]`** | `§9.2.5`（非等间隔/Langevin/EKF/UKF/IMM/三维 vMF 选型骨架）及[进阶深度手册](../deep-dives/separation-tracking-advanced.md#三声源追踪进阶itô-随机微分方程ukf-四阶矩与-gm-phd--ospa) | 按需深挖 Itô 精确离散化、UKF 四阶矩、球面 vMF、GM-PHD 与 LMB 完整推导 |
+| **第一轨 · 核心主干（首遍顺读）** | `§9.1` → `§9.2.1`～`§9.2.4`（KF 跷跷板与算例、PF 与圆周平均）→ `§9.3` 主干（GNN/JPDA/PHD/OSPA）→ `§9.4`～`§9.5` | 顺畅打通 `KF → PF → 圆周平均 → 多目标关联与 RFS → 双时钟闭环` 全主线 |
+| **第二轨 · 进阶推导与现代工业/神经专题** | `§9.2.5`（CV/CA/OU/Singer、圆周 UKF、IMM、3D vMF）、`§9.3.2`（JPDA 确认矩阵、MHT、GM-PHD/LMB）、`§9.4`（含过程噪声 OOSM）及 `§9.5` 后 ODAS/SAF 管线、神经/视听追踪与基准 | 掌握工业级多目标源码契约与 2020–2026 神经/具身追踪前沿，完整证明衔接[进阶深度手册](../deep-dives/separation-tracking-advanced.md#三声源追踪进阶itô-随机微分方程ukf-四阶矩与-gm-phd--ospa) |
 
 > **适用范围与符号约定**：本章建立全书**卡尔曼滤波与状态追踪的统一规范定义**。为与阵列空间协方差矩阵 $\mathbf R_{xx},\mathbf R_{nn}$ 严格区分，本章统一将**观测噪声协方差记为 $\mathbf R_{\mathrm{obs}}$**（标量记 $R_{\mathrm{obs}}$），过程噪声协方差记为 $\mathbf Q$，对角加载或小正数统一用 $\varepsilon$，STFT 频点—帧下标统一记 $[k,\ell]$。
 
@@ -295,13 +309,61 @@ circ = np.degrees(np.arctan2(np.sin(rad).mean(), np.cos(rad).mean())) % 360
 print(f"K={K:.2f}, x+={x_post:.1f} | 梳子={x3[idx]} | 算术={ang.mean():.1f}° vs 圆周={circ:.1f}°")
 ```
 
-接着在仓库根目录运行完整微玩具 [`micro_toys/toy10_kf_pf_circular.py`](../micro_toys/toy10_kf_pf_circular.py)，通过 `--break` 亲眼触发两种经典故障：
+接着在仓库根目录运行完整微玩具 [`micro_toys/toy10_kf_pf_circular.py`](../micro_toys/toy10_kf_pf_circular.py)，通过 `--break` 亲眼触发两种经典故障，并用 `--mode real` 在 G08 真实走动语音上实测跨 `±179°` 接缝追踪：
 
 ```bash
 .venv/bin/python micro_toys/toy10_kf_pf_circular.py                      # 基线全部正常
 .venv/bin/python micro_toys/toy10_kf_pf_circular.py --break linear_mean_179  # 算术平均 0° 误差180°
 .venv/bin/python micro_toys/toy10_kf_pf_circular.py --break no_resample      # 关闭梳子重采样 N_eff 坍缩到 1
+.venv/bin/python micro_toys/toy10_kf_pf_circular.py --mode real \
+  --real-wav assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav
 ```
+
+##### 圆周 SIR 粒子滤波对数域防下溢与系统重采样完整伪代码
+
+实际声学工程中，直接连乘高斯或 von Mises 似然很容易在强混响跳峰帧发生浮点下溢（权重全变成 `0.0` 引发除以零）。稳健实现须全程在**对数域**累加权重，用缩放贝塞尔函数 $I_{0e}(\kappa)=I_0(\kappa)e^{-\kappa}$ 防止大集中度溢出，并在系统重采样后加入微弱核抖动打破克隆退化：
+
+```python
+def wrap_to_pi(angle_rad):
+    return (angle_rad + pi) % (2.0 * pi) - pi
+
+def circular_sir_pf_step(particles, log_w, z_obs, dt, beta=1.5, v_bar=0.8,
+                         kappa_vm=40.0, p_clutter=0.15, resample_ratio=0.5, rng=None):
+    """对数域圆周 SIR 粒子滤波: particles 形状 (N_p, 2) = [theta_rad, omega_rad_s]"""
+    N_p = particles.shape[0]
+    a = exp(-beta * dt)
+    b = v_bar * sqrt(max(1.0 - a ** 2, 0.0))
+
+    # 1. Langevin 阻尼角速度传播 + 圆周方位环绕
+    particles[:, 1] = a * particles[:, 1] + b * rng.standard_normal(N_p)
+    particles[:, 0] = wrap_to_pi(particles[:, 0] + dt * particles[:, 1])
+
+    # 2. 对数域混合似然更新 (静音缺测 z_obs is None 时跳过, 仅保留扩散)
+    if z_obs is not None:
+        log_vm = kappa_vm * (cos(z_obs - particles[:, 0]) - 1.0) - log(2.0 * pi * i0e(kappa_vm))
+        log_unif = -log(2.0 * pi)
+        ll = logaddexp(log(1.0 - p_clutter) + log_vm, log(p_clutter) + log_unif)
+        log_w = log_w + ll
+        log_w -= logsumexp(log_w)
+
+    w = exp(log_w)
+    # 3. 估算点估计务必在重采样之前, 采用单位圆复相量均值防 ±180° 反指
+    theta_hat = float(atan2(sum(w * sin(particles[:, 0])), sum(w * cos(particles[:, 0]))))
+
+    # 4. 有效粒子数门限检测 + O(N_p) 等距梳子系统重采样 + 微弱核抖动防贫化
+    n_eff = 1.0 / max(float(sum(w ** 2)), 1e-12)
+    if n_eff < resample_ratio * N_p:
+        cdf = cumsum(w); cdf[-1] = 1.0
+        u0 = rng.uniform(0.0, 1.0 / N_p)
+        idx = searchsorted(cdf, u0 + arange(N_p) / N_p)
+        particles = particles[idx].copy()
+        particles[:, 0] = wrap_to_pi(particles[:, 0] + rng.normal(0.0, 0.005, N_p))
+        particles[:, 1] += rng.normal(0.0, 0.02, N_p)
+        log_w = full(N_p, -log(N_p))
+    return particles, log_w, theta_hat, n_eff
+```
+
+失效边界提醒：标准联合粒子滤波面临维数灾难。当同时追踪超过 $3$ 名说话人且每源维护位置与速度（联合状态维数 $\ge 12$）时，数百颗粒子在高维空间几乎全落空，此时应切换至 [§9.3.2](#sec-9-3-2) 的 GM-PHD/LMB 或后文的 **RBMCDA**（仅采样离散关联，连续状态交给解析卡尔曼滤波）。
 
 <a name="sec-9-2-4"></a>
 
@@ -329,7 +391,73 @@ print(f"K={K:.2f}, x+={x_post:.1f} | 梳子={x3[idx]} | 算术={ang.mean():.1f}�
 $$\mathbf F(h)=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
 \mathbf Q(h)=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.\tag{9-15}$$
 
-为避免说话人停步静默时匀速惯性把波束带跑，[Ward 等（2003）](https://doi.org/10.1109/TSA.2003.818112) 引入阻尼率 $\beta>0$、稳态速度标准差 $\bar v$ 的 **Langevin（OU）阻尼速度模型**：令 $a=e^{-\beta h}$、$b=\bar v\sqrt{1-a^2}$，离散更新为 $\dot\theta_t=a\dot\theta_{t-1}+bu_t$（$u_t\sim\mathcal N(0,1)$），静默期速度自动衰减向零。精确连续离散化 $\mathbf F_{\mathrm{OU}},\mathbf Q_{\mathrm{OU}}$ 详见[进阶深度手册 §3.1](../deep-dives/separation-tracking-advanced.md#31-非等间隔白加速度与-itô-随机微分方程精确离散化ou-过程)，Singer 机动加速度模型推导与小步长防相消展开详见[进阶深度手册 §3.4](../deep-dives/separation-tracking-advanced.md#34-singer-机动加速度动力学模型与小步长防相消离散化)。
+为避免说话人停步静默时匀速惯性把波束带跑，[Ward 等（2003）](https://doi.org/10.1109/TSA.2003.818112) 引入阻尼率 $\beta>0$、稳态速度标准差 $\bar v$ 的 **Langevin（OU）阻尼速度模型**：令 $a=e^{-\beta h}$、$b=\bar v\sqrt{1-a^2}$，离散更新为 $\dot\theta_t=a\dot\theta_{t-1}+bu_t$（$u_t\sim\mathcal N(0,1)$），静默期速度自动衰减向零。精确连续离散化 $\mathbf F_{\mathrm{OU}},\mathbf Q_{\mathrm{OU}}$ 详见[进阶深度手册 §3.1](../deep-dives/separation-tracking-advanced.md#31-非等间隔白加速度与-itô-随机微分方程精确离散化ou-过程)。
+
+##### 运动学三剑客：CV / CA / Langevin-OU / Singer 机动模型与小步长防相消展开
+
+真实会议室与移动机器人场景中的说话人运动横跨“原地站立、平稳踱步、突然启停与急转头”四种形态。下面把四大动力学模型放在同一坐标系下直接对照其物理方程与离散矩阵（步长记 $T>0$）：
+
+- **恒速（CV）与恒加速（CA）**：CV 取状态 $[\theta,\dot\theta]^\top$，由式(9-15) 给出；CA 扩展为三维 $[\theta,\dot\theta,a]^\top$，在匀速段易把噪声当加速度放大，在静默段更会按二次曲线甩飞；
+- **Langevin（OU）阻尼速度模型**：速度服从 $\mathrm dv=-\beta v\,\mathrm dt+\bar v\sqrt{2\beta}\,\mathrm dW(t)$，令 $a=e^{-\beta T}$，精确离散矩阵为：
+
+$$\mathbf F_{\mathrm{OU}}=\begin{bmatrix}1&\frac{1-a}{\beta}\\0&a\end{bmatrix},\qquad
+\mathbf Q_{\mathrm{OU}}=\bar v^2\begin{bmatrix}\frac{2\beta T-3+4a-a^2}{\beta^2}&\frac{(1-a)^2}{\beta}\\\frac{(1-a)^2}{\beta}&1-a^2\end{bmatrix}.$$
+
+当停顿时长远超 $1/\beta$ 时速度自然衰减至零，因此 Langevin（OU）是室内停走说话人的默认单模型基座。
+
+- **Singer 相关机动加速度模型**（[Singer, 1970](https://doi.org/10.1109/TAES.1970.310128)）：为了应对急转弯、突然折返或机器人急转，把加速度建模为一阶指数相关高斯—马尔可夫过程 $\dot a(t)=-\alpha a(t)+w(t)$（机动衰减率 $\alpha=1/\tau_m$，稳态加速度方差 $\sigma_m^2$，白噪声强度 $2\alpha\sigma_m^2$）。对三维状态 $[\theta,\dot\theta,a]^\top$ 令无量纲步长 $u=\alpha T$、$e_1=e^{-u}$，精确离散转移阵与噪声协方差（零跳步 Itô 积分证明及标定表见[进阶深度手册 §3.4](../deep-dives/separation-tracking-advanced.md#34-singer-机动加速度动力学模型与小步长防相消离散化)）为：
+
+$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\[4pt]0&1&\dfrac{1-e_1}{\alpha}\\[4pt]0&0&e_1\end{bmatrix},\qquad
+\mathbf Q_{\mathrm{Singer}}=\begin{bmatrix}q_{11}&q_{12}&q_{13}\\q_{12}&q_{22}&q_{23}\\q_{13}&q_{23}&q_{33}\end{bmatrix},$$
+
+其中 $q_{11}=\frac{\sigma_m^2}{\alpha^4}(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4ue_1)$，$q_{12}=\frac{\sigma_m^2}{\alpha^3}(e^{-2u}+1-2e_1+2ue_1-2u+u^2)$，$q_{13}=\frac{\sigma_m^2}{\alpha^2}(1-e^{-2u}-2ue_1)$，$q_{22}=\frac{\sigma_m^2}{\alpha^2}(4e_1-3-e^{-2u}+2u)$，$q_{23}=\frac{\sigma_m^2}{\alpha}(1-e_1)^2$，$q_{33}=\sigma_m^2(1-e^{-2u})$。
+
+**小步长 $u=\alpha T<10^{-3}$ 数值防相消边界**：在 IEEE 754 双精度下，当 $u=10^{-4}$ 时直接计算 $q_{11}$ 括号内的指数减多项式会因灾难性相消翻转成负值 $-1.14\times 10^{-17}$（真值为 $+1.00\times 10^{-21}$），瞬间破坏协方差半正定性。工程代码必须在 $u<10^{-3}$ 时自动切入显式泰勒展开（将全部六个元素相对误差压至 $<4\times 10^{-10}$）：
+
+```text
+步长 T 与物理场景 ──► 运动特征判定
+  ├── 平缓匀速步行 ─────────► CV (2D): 式(9-15) F_CV, Q_CV
+  ├── 室内停走 (默认首选) ──► Langevin/OU (2D): 阻尼 β, 静默自动归零
+  └── 急转头 / 机器人急转 ──► Singer (3D): 机动率 α=1/τ_m
+                                └─ u=αT < 1e-3 时切泰勒展开防相消
+        └──────────────────► 可选 IMM 交互多模型 (输入混合→并行KF→融合)
+```
+
+```python
+def singer_F_Q(T, alpha, sigma_m):
+    """数值安全的 Singer 机动模型精确离散 (F, Q) 构造器"""
+    u = alpha * T
+    c = 2.0 * alpha * (sigma_m ** 2)
+    if u < 1e-3:
+        # 小 u 防灾难性相消: 切换三阶显式泰勒展开 (对应 CA 极限)
+        F = array([
+            [1.0, T, T**2 * (0.5 - u/6.0 + u**2/24.0 - u**3/120.0)],
+            [0.0, 1.0, T * (1.0 - 0.5*u + u**2/6.0 - u**3/24.0)],
+            [0.0, 0.0, exp(-u)],
+        ])
+        q11 = c * T**5 * (1.0/20.0 - u/36.0 + 5.0*u**2/504.0)
+        q12 = c * T**4 * (1.0/8.0  - u/12.0 + 5.0*u**2/144.0)
+        q13 = c * T**3 * (1.0/6.0  - u/6.0  + 11.0*u**2/120.0)
+        q22 = c * T**3 * (1.0/3.0  - u/4.0  + 7.0*u**2/60.0)
+        q23 = c * T**2 * (0.5      - 0.5*u  + 7.0*u**2/24.0)
+        q33 = c * T    * (1.0      - u      + 2.0*u**2/3.0)
+        return F, array([[q11, q12, q13], [q12, q22, q23], [q13, q23, q33]])
+    e1, e2 = exp(-u), exp(-2.0 * u)
+    F = array([[1.0, T, (u - 1.0 + e1) / alpha**2],
+               [0.0, 1.0, (1.0 - e1) / alpha],
+               [0.0, 0.0, e1]])
+    s2 = sigma_m ** 2
+    q11 = s2 / alpha**4 * (1.0 - e2 + 2.0*u + (2.0/3.0)*u**3 - 2.0*u**2 - 4.0*u*e1)
+    q12 = s2 / alpha**3 * (e2 + 1.0 - 2.0*e1 + 2.0*u*e1 - 2.0*u + u**2)
+    q13 = s2 / alpha**2 * (1.0 - e2 - 2.0*u*e1)
+    q22 = s2 / alpha**2 * (4.0*e1 - 3.0 - e2 + 2.0*u)
+    q23 = s2 / alpha    * ((1.0 - e1) ** 2)
+    q33 = s2            * (1.0 - e2)
+    Q = array([[q11, q12, q13], [q12, q22, q23], [q13, q23, q33]])
+    return F, 0.5 * (Q + Q.T)
+```
+
+手算与边界检验：当 $\tau_m=1\ \mathrm s$（$\alpha=1\ \mathrm s^{-1}$）、$T=0.1\ \mathrm s$（$u=0.1$）时，$e_1\approx 0.90484$，转移阵第三列为 $[0.00484,\ 0.09516,\ 0.90484]^\top$，略小于 CA 的 $[0.005,\ 0.1,\ 1.0]^\top$，体现加速度阻尼效应。需注意 Singer 仅衰减加速度而不衰减速度，长静默期仍需搭配超时冻结或与 OU 组成 IMM；若载体本身高速甩头（如 AR 眼镜或机器人转头），则须先叠加后文的 IMU 角速度前馈补偿。
 
 **2. 非线性观测：EKF 切线雅可比 vs UKF 代表点。** 状态取平面位置 $[x,y,\dot x,\dot y]^\top$、阵心 $(x_0,y_0)$、相对位移 $(a,b)=(x-x_0,y-y_0)$、$r^2=a^2+b^2>0$ 时，对本书方位角 $h=\operatorname{atan2}(a,b)$ 求偏导得 **EKF 观测雅可比**（复算见 [E09-10](#e09-10)）：
 
@@ -341,6 +469,64 @@ EKF 只保留一阶切线，在角度误差较大时会丢掉圆弧曲率：例�
 **无迹卡尔曼滤波（UKF）**（[Julier & Uhlmann, 2004](https://doi.org/10.1109/JPROC.2003.823141)）免去求导，对 $L$ 维先验 $(\vec m,\mathbf P)$ 令 $\lambda=\alpha^2(L+\kappa)-L$、$\mathbf A\mathbf A^\top=(L+\lambda)\mathbf P$，生成 $2L+1$ 个对称 Sigma 点 $\vec\chi_0=\vec m,\ \vec\chi_i=\vec m+\vec A_i,\ \vec\chi_{i+L}=\vec m-\vec A_i$。
 
 各点权重取 $W_0^{(m)}=\lambda/(L+\lambda)$、$W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta$、$W_i=1/[2(L+\lambda)]$，高斯先验推荐 $\beta=2$。把代表点直接穿过非线性函数 $h(\cdot)$ 加权求矩，即可将上述极坐标余弦误差从 $0.154\ \mathrm m$ 骤降至 $0.0041\ \mathrm m$。完整四阶矩展开与负权证明见[进阶深度手册 §3.2](../deep-dives/separation-tracking-advanced.md#32-ekf-曲率偏差与-ukf-四阶矩精确展开)，偶函数边界见 [E09-11](#e09-11)。
+
+##### 完整圆周 UKF（2n+1 Sigma 点、交叉协方差与卡尔曼增益）推导与伪代码
+
+当 UKF 用于方位角量测 $z_k=\operatorname{atan2}(x-x_0, y-y_0)+w_k$ 时，除了常规五步递推，必须解决两大工程陷阱：① **经典教材常设 $\alpha=10^{-3}$**，导致中心协方差权重 $W_0^{(c)}$ 变成极大负数，数值舍入下轻易令新息方差 $S$ 或后验协方差 $\mathbf P$ 失去正定性，声学工程建议取 $\alpha\in[0.5, 1.0],\ \kappa=0,\ \beta=2$，或改用平方根 SR-UKF（[van der Merwe & Wan, 2001](https://doi.org/10.1109/ICASSP.2001.940586)）；② **Sigma 点观测跨 $\pm\pi$ 接缝**，预测观测均值与残差必须全程执行单位圆相量均值与 `wrap_to_pi`。完整更新方程如下：
+
+$$\begin{aligned}
+\mathcal Z_i&=h(\vec\chi_i),\qquad
+\hat z=\operatorname{atan2}\!\left(\sum_{i=0}^{2L}W_i^{(m)}\sin\mathcal Z_i,\ \sum_{i=0}^{2L}W_i^{(m)}\cos\mathcal Z_i\right),\\
+\delta z_i&=\operatorname{wrap}_\pi(\mathcal Z_i-\hat z),\qquad
+S=R_{\mathrm{obs}}+\sum_{i=0}^{2L}W_i^{(c)}\delta z_i^2,\\
+\vec P_{xz}&=\sum_{i=0}^{2L}W_i^{(c)}(\vec\chi_i-\hat{\vec s}^-)\,\delta z_i,\qquad
+\vec K=\vec P_{xz}S^{-1},\\
+\hat{\vec s}^+&=\hat{\vec s}^-+\vec K\,\operatorname{wrap}_\pi(z_k-\hat z),\qquad
+\mathbf P^+=\mathbf P^--\vec K S\vec K^\top.
+\end{aligned}$$
+
+```text
+[圆周安全 UKF] Cholesky 造 2L+1 Sigma 点 (α∈[0.5,1.0])
+  ──► 传播过 h(x)=atan2(x-x0, y-y0)
+  ──► 复圆均值 z_hat + 残差 wrap_to_pi(Z_i - z_hat)
+  ──► 算 S, 交叉协方差 P_xz, 增益 K = P_xz / S ──► 更新 (x+, P+)
+```
+
+```python
+def circular_ukf_step(x_prev, P_prev, z_obs, F, Q, R_var, alpha=0.6, beta=2.0, kappa=0.0):
+    """圆周安全 UKF: 2D 状态 [x, y, vx, vy], 方位量测 atan2(x, y)"""
+    L = len(x_prev)
+    lam = (alpha ** 2) * (L + kappa) - L
+    x_pred = F @ x_prev
+    P_pred = F @ P_prev @ F.T + Q
+    P_pred = 0.5 * (P_pred + P_pred.T) + 1e-9 * eye(L)
+    if z_obs is None:
+        return x_pred, P_pred
+
+    # 1. 构造 2L+1 个对称 Sigma 点与非对称权重 Wm / Wc
+    A = cholesky((L + lam) * P_pred)
+    sigmas = zeros((2 * L + 1, L), dtype=float64)
+    sigmas[0] = x_pred
+    for i in range(L):
+        sigmas[1 + i]     = x_pred + A[:, i]
+        sigmas[1 + L + i] = x_pred - A[:, i]
+    Wm = full(2 * L + 1, 0.5 / (L + lam)); Wm[0] = lam / (L + lam)
+    Wc = Wm.copy(); Wc[0] += (1.0 - alpha ** 2 + beta)
+
+    # 2. 经非线性观测映射, 全程使用单位圆均值与圆周环绕残差
+    Z_sig = arctan2(sigmas[:, 0], sigmas[:, 1])   # 本书约定: +y 为 0°, 向 +x 顺时针为正
+    z_hat = float(atan2(sum(Wm * sin(Z_sig)), sum(Wm * cos(Z_sig))))
+    dz = wrap_to_pi(Z_sig - z_hat)
+    S = max(float(R_var + sum(Wc * (dz ** 2))), 1e-9)
+    P_xz = sum((Wc * dz)[:, None] * (sigmas - x_pred), axis=0)
+    K_g = P_xz / S
+
+    x_post = x_pred + K_g * wrap_to_pi(z_obs - z_hat)
+    P_post = P_pred - S * outer(K_g, K_g)
+    return x_post, 0.5 * (P_post + P_post.T)
+```
+
+失效边界提醒：UKF 仍是单峰高斯近似，面对强墙面镜像形成的双峰分布时会落向两峰空隙，且对严格偶函数观测（如 $h(x)=x^2$，见 [E09-11](#e09-11)）交叉协方差 $P_{xz}=0$ 导致零增益。多峰场景须改用粒子滤波或高斯混合滤器。
 
 **3. 交互多模型（IMM）与高斯混合均值扩散律。** 说话人在站立与走动间频繁切换时，**IMM**（[Blom & Bar-Shalom, 1988](https://doi.org/10.1109/9.1299)）并行维护 $M$ 个运动模式，每帧起跑前按转移矩阵 $\mathbf T$ 逆向混匀初态。这里先记牢全章复用的**引理 9-1（高斯混合均值扩散律）**：把权重 $w_i$、均值 $\vec m_i$、协方差 $\mathbf P_i$ 的多团高斯压回单高斯时，总协方差等于“各团内部方差加权平均 + 各团均值分歧外积”：
 
@@ -409,6 +595,77 @@ L(A)&=(1-p_D)^{T-|A|}\prod_{(i,j)\in A}\frac{p_D\,\mathcal N(\vec z_j;\hat{\vec 
 
 当两条轨迹在交叉瞬间完全对称时，JPDA 把归属不确定度摊进协方差，但仍可能引发轨迹合并；**MHT** 则把两个分支留在假设树里，等下一帧两人拉开速度差后再剪枝裁决。
 
+##### 多目标数据关联三剑客：GNN 匈牙利、JPDA 确认矩阵手算与 MHT $N$-scan 剪枝
+
+把“硬配对、软加权、延迟树”三条经典关联路线一次拆透，先看整体数据流差异：
+
+```text
+无标签观测集 Z_k ──► 逐轨马氏门控 (d_jt^2 <= γ) ──► 拆连通分量集群
+  ├── GNN (匈牙利): 拼 T×(m+T) 增广代价阵 ──► 唯一硬配对 (快但交叉易换号)
+  ├── JPDA (软关联): 确认矩阵 Ω → 枚举可行事件 Θ → 边缘 β_jt → 含漏检更新
+  └── MHT (多假说): 保留竞争分支建假设树 → 累积多帧似然 → N-scan 剪枝定稿
+```
+
+**1. JPDA 五步完整闭环与 $2\times 2$ 确认矩阵手算例**（[Fortmann 等, 1983](https://doi.org/10.1109/JOE.1983.1145560)）：设集群内有 $N_t$ 条确认轨迹与 $m_k$ 条门内量测：
+
+- **确认矩阵 $\boldsymbol\Omega\in\{0,1\}^{m_k\times(N_t+1)}$**：第 $0$ 列全为 $1$ 表示杂波，第 $j$ 行 $t$ 列在 $d_{jt}^2\le\gamma_G$ 时置 $1$；
+- **可行联合事件 $\hat{\boldsymbol\Omega}(\Theta)$**：满足“每条量测至多源于 $1$ 个真实目标”与“每个目标至多产生 $1$ 条量测”两条排斥规则；
+- **含漏检项与关联膨胀项的完整后验更新**：记漏检概率 $\beta_{0t}=1-\sum_{j=1}^{m_k}\beta_{jt}$、加权新息 $\bar{\vec\nu}_t=\sum_{j=1}^{m_k}\beta_{jt}\vec\nu_{jt}$，则：
+
+$$\hat{\vec x}_{t|k}=\hat{\vec x}_t^-+\mathbf K_t\bar{\vec\nu}_t,\qquad
+\mathbf P_{t|k}=\underbrace{\beta_{0t}\mathbf P_t^-}_{\text{漏检保先验}}+\underbrace{(1-\beta_{0t})(\mathbf I-\mathbf K_t\mathbf H)\mathbf P_t^-}_{\text{检出收缩项}}+\underbrace{\mathbf K_t\!\left(\sum_{j=1}^{m_k}\beta_{jt}\vec\nu_{jt}\vec\nu_{jt}^\top-\bar{\vec\nu}_t\bar{\vec\nu}_t^\top\right)\mathbf K_t^\top}_{\text{关联分歧膨胀项 }\tilde{\mathbf P}_t}.$$
+
+**纸笔手算例（$N_t=2$ 轨 $\times m_k=2$ 量测交叉门控）**：设轨 1 预测 $-0.5^\circ$、轨 2 预测 $+0.5^\circ$，量测 $z_1=-0.4^\circ, z_2=+0.4^\circ$，两轨均落入对方门内，确认矩阵 $\boldsymbol\Omega=\begin{bmatrix}1&1&1\\1&1&1\end{bmatrix}$。取 $P^-=R_{\mathrm{obs}}=2.0\ \mathrm{deg}^2$（$S=4.0, K=0.5$）、$P_D=0.9, P_G=1, \lambda_{\mathrm c}=0.02$，共可列举 $7$ 个可行联合事件（全杂波 $1$ 个、单检出 $4$ 个、双检出顺接 $\Theta_{\mathrm{str}}$ 与交叉 $\Theta_{\mathrm{swp}}$ 共 $2$ 个）。
+
+计算似然：顺接残差均为 $0.1^\circ$，单目标高斯密度 $g_{\mathrm{near}}\approx 0.1992$；交叉残差均为 $0.9^\circ$，$g_{\mathrm{far}}\approx 0.1803$。由于 $P_D g/\lambda_{\mathrm c}\approx 8.1\sim 9.0$ 远大于漏检因子 $1-P_D=0.1$，双检出主导全局：权重比 $w_{\mathrm{str}}:w_{\mathrm{swp}}=(0.1992)^2:(0.1803)^2\approx 1.22:1$，归一得 $\beta_{11}\approx 0.542$、$\beta_{21}\approx 0.443$、$\beta_{01}\approx 0.015$。轨 1 的软组合新息为 $\bar\nu_1=0.542\times(+0.1^\circ)+0.443\times(+0.9^\circ)=+0.453^\circ$，关联分歧项自动把方差额外抬高 $\tilde P_1\approx 0.040\ \mathrm{deg}^2$，避免了 GNN 硬指派在交叉瞬间盲目收紧协方差。
+
+```python
+def jpda_cluster_update(tracks, z_list, H, R, P_D=0.85, P_G=0.99, lam_c=0.05, gate_gamma=9.21):
+    """JPDA 核心五步: 确认矩阵 Ω -> 枚举可行联合事件 -> 边缘概率 β_jt -> 含漏检更新"""
+    N_t, m_k = len(tracks), len(z_list)
+    S_l, K_l, val, like_mat = [], [], zeros((m_k, N_t), dtype=bool), zeros((m_k, N_t))
+    nu_mat = zeros((m_k, N_t, H.shape[0]))
+    for t, trk in enumerate(tracks):
+        S = 0.5 * (H @ trk["P"] @ H.T + R + (H @ trk["P"] @ H.T + R).T)
+        S_l.append(S); K_l.append(trk["P"] @ H.T @ inv(S))
+        for j, z in enumerate(z_list):
+            nu = wrap_angle_vec(z - H @ trk["m"]); nu_mat[j, t] = nu
+            d2 = float(nu @ solve(S, nu))
+            if d2 <= gate_gamma:
+                val[j, t] = True
+                like_mat[j, t] = exp(-0.5 * d2) / sqrt(max(det(2.0 * pi * S), 1e-18))
+
+    beta = zeros((m_k, N_t)); p_total = 0.0; assign = []
+    def dfs(j, used_t, prob):
+        nonlocal p_total
+        if j == m_k:
+            miss = N_t - len(used_t)
+            w_ev = prob * ((1.0 - P_D * P_G) ** miss)
+            p_total += w_ev
+            for jj, tt in assign: beta[jj, tt] += w_ev
+            return
+        dfs(j + 1, used_t, prob * lam_c)  # 量测 j 判为杂波
+        for t in range(N_t):
+            if val[j, t] and t not in used_t:
+                assign.append((j, t)); used_t.add(t)
+                dfs(j + 1, used_t, prob * P_D * like_mat[j, t])
+                used_t.remove(t); assign.pop()
+    dfs(0, set(), 1.0)
+    beta /= max(p_total, 1e-30)
+
+    for t, trk in enumerate(tracks):
+        b0 = max(1.0 - float(sum(beta[:, t])), 0.0)
+        nu_bar = sum(beta[j, t] * nu_mat[j, t] for j in range(m_k))
+        P_spr = sum(beta[j, t] * outer(nu_mat[j, t], nu_mat[j, t]) for j in range(m_k)) - outer(nu_bar, nu_bar)
+        trk["m"] = trk["m"] + K_l[t] @ nu_bar
+        P_det = (eye(len(trk["m"])) - K_l[t] @ H) @ trk["P"]
+        P_new = b0 * trk["P"] + (1.0 - b0) * P_det + K_l[t] @ P_spr @ K_l[t].T
+        trk["P"] = 0.5 * (P_new + P_new.T)
+    return tracks, beta
+```
+
+**2. MHT 多假说追踪与 $N$-scan 剪枝**（[Reid, 1979](https://doi.org/10.1109/TAC.1979.1102177)）：JPDA 每帧都会把多条分支压回单高斯，双人紧贴同行时容易出现轨迹粘连合并（coalescence）。**面向轨迹的多假说追踪（TOMHT）**为每条轨迹维护一棵分支假设树，每帧累积对数似然比得分 $\Delta L=\ln\frac{P_D\,\mathcal N(\vec\nu;\vec 0,\mathbf S)}{\lambda_{\mathrm c}}$（漏检记 $\ln(1-P_D)$），通过求解最大权独立集选出全局最优无冲突假设集合，再执行 **$N$-scan 剪枝**（回溯 $N$ 帧，如 $N=3\sim 5$，只保留当前最优路径的祖先根节点，剪掉全部竞争子树），以 $N$ 帧延迟换取交叉场景极低的身份切换率。失效边界：当密集杂波令集群规模超过 6～8 个目标时，JPDA 与 MHT 的枚举复杂度均急剧上升，须配合 Murty Top-$K$ 近似或转向随机有限集（RFS）。
+
 #### 绕开 $N!$ 关联爆炸：PHD“曲线下面积数人数 + 观测分蛋糕”
 
 一旦会议室进出四五个人，枚举全部一对一合法事件很快面临 $N!$ 组合爆炸。**概率假设密度（PHD）滤波**换了一个天才视角：不再给每个人单独排号，而是直接维护一条铺在方向轴上的“人数密度曲线”——强度函数 $D_t(\theta)$！先看图 214 的两幅漫画直觉：
@@ -438,6 +695,80 @@ D_t(\vec x)&=(1-p_D)D_{t|t-1}(\vec x)+\sum_{\vec z\in Z_t}\frac{p_D\,g_t(\vec z\
 $$r^+=\Pr(\text{存在}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D}.\tag{9-21}$$
 
 例如 $r=0.8$ 时，高检出率 $p_D=0.9$ 下 $r^+$ 骤降至 $0.286$，停顿期低检出率 $p_D=0.1$ 下稳在 $0.783$。**检测前追踪（TBD）**则免寻峰直接把连续空间谱送入粒子似然 $g_{\mathrm{TBD}}\propto[\max(P_{\mathrm{SRP}},0)]^\zeta+\varepsilon_0$（杂波底垫 $\varepsilon_0>0$，高阶推导见[进阶深度手册 §3.3](../deep-dives/separation-tracking-advanced.md#33-多目标递推gm-phd-lmb-与-ospa--gospa--mota)）。
+
+##### 随机有限集（RFS）闭环：GM-PHD 四步伪代码与 LMB / $\delta$-GLMB 带标签防换号
+
+把无标签 **GM-PHD** 与带出生标签 **LMB / $\delta$-GLMB** 并排拆解，看清二者在“算力、基数稳定性与交叉身份保持”上的核心分工：
+
+```text
+[GM-PHD (无关联, 多项式复杂度)]
+  预测(存活 P_S·w + 新生 γ) ──► 更新((1-P_D)w 漏检 + 每观测分蛋糕)
+  ──► 剪枝(w<T_p) → 马氏合并(d^2<=U) → 截断(J_max) ──► 提取 w>0.5
+
+[LMB / δ-GLMB (原生带出生标签 ℓ=(k_b,i))]
+  LMB 预测 {(r^ℓ, p^ℓ)} ──► 展开至 δ-GLMB 联合更新 (Gibbs/Murty Top-K)
+  ──► 按最小 KL 散度投影回 LMB ──► 直接输出带稳定 ID 连续轨迹
+```
+
+在 GM-PHD 中，每步更新会把高斯分量数从 $J_{k|k-1}$ 乘增为 $(1+|Z_k|)J_{k|k-1}$；若不做**剪枝、马氏距离矩匹配合并（复用引理 9-1 式 9-17）与 $J_{\max}$ 截断**，几帧之内内存即告耗尽。完整四步工程实现如下：
+
+```python
+def gm_phd_step(comps, z_list, F, Q, H, R, birth_comps,
+                P_S=0.98, P_D=0.75, kappa_c=0.1, T_prune=1e-5, U_merge=4.0, J_max=100):
+    """完整 GM-PHD 四步闭环 (纯音频因词间停顿, P_D 宜取 0.65~0.80 而非雷达 0.98)"""
+    # 1. 预测: 存活分量推进 + 新生高斯分量拼入
+    pred = [{"w": P_S * c["w"], "m": F @ c["m"], "P": F @ c["P"] @ F.T + Q} for c in comps]
+    pred += [{"w": b["w"], "m": b["m"].copy(), "P": b["P"].copy()} for b in birth_comps]
+
+    z_hat, S_l, K_l, P_upd = [], [], [], []
+    for c in pred:
+        S = 0.5 * (H @ c["P"] @ H.T + R + (H @ c["P"] @ H.T + R).T) + 1e-9 * eye(H.shape[0])
+        K_g = c["P"] @ H.T @ inv(S)
+        I_KH = eye(len(c["m"])) - K_g @ H
+        z_hat.append(H @ c["m"]); S_l.append(S); K_l.append(K_g)
+        P_upd.append(I_KH @ c["P"] @ I_KH.T + K_g @ R @ K_g.T)
+
+    # 2. 更新: (1 - P_D) 漏检留存 + 每观测 z 在全体预测分量间按似然分蛋糕
+    updated = [{"w": (1.0 - P_D) * c["w"], "m": c["m"].copy(), "P": c["P"].copy()} for c in pred]
+    for z in z_list:
+        q_vals = zeros(len(pred))
+        for j, c in enumerate(pred):
+            nu = wrap_angle_vec(z - z_hat[j])
+            d2 = float(nu @ solve(S_l[j], nu))
+            q_vals[j] = exp(-0.5 * d2) / sqrt(max(det(2.0 * pi * S_l[j]), 1e-18)) if d2 < 25.0 else 0.0
+        denom = kappa_c + float(sum(P_D * array([c["w"] for c in pred]) * q_vals))
+        for j, c in enumerate(pred):
+            w_new = (P_D * c["w"] * q_vals[j]) / max(denom, 1e-18)
+            if w_new >= T_prune:
+                nu = wrap_angle_vec(z - z_hat[j])
+                updated.append({"w": w_new, "m": c["m"] + K_l[j] @ nu, "P": P_upd[j].copy()})
+
+    # 3. 剪枝 + 马氏距离矩匹配合并 (引理 9-1) + 上限 J_max 截断
+    pool = [c for c in updated if c["w"] >= T_prune]
+    merged = []
+    while pool:
+        j_star = int(argmax([c["w"] for c in pool]))
+        m_star = pool[j_star]["m"]
+        close, rest = [], []
+        for c in pool:
+            dm = c["m"] - m_star
+            d2 = float(dm @ solve(c["P"] + 1e-9 * eye(len(dm)), dm))
+            (close if d2 <= U_merge else rest).append(c)
+        w_tot = sum(c["w"] for c in close)
+        m_bar = sum(c["w"] * c["m"] for c in close) / w_tot
+        P_bar = sum(c["w"] * (c["P"] + outer(m_bar - c["m"], m_bar - c["m"])) for c in close) / w_tot
+        merged.append({"w": w_tot, "m": m_bar, "P": 0.5 * (P_bar + P_bar.T)})
+        pool = rest
+    merged = sorted(merged, key=lambda c: c["w"], reverse=True)[:J_max]
+
+    # 4. 权重阈值提取多目标状态
+    est_states = [c["m"] for c in merged if c["w"] > 0.5]
+    return merged, est_states
+```
+
+**从无标签 GM-PHD 到带标签 LMB / $\delta$-GLMB**：无标签 PHD 存在两大固疾——① 缺少原生身份标签，双人交叉后无法区分归属；② **幽灵效应（spooky effect）**，某位说话人短暂停顿漏检时，其权重可能被相邻正在说话的目标“吸走”，引起基数抖动。**$\delta$-GLMB** 为每个新生声源赋予唯一不可变出生标签 $\ell=(k_b, i)$，在标准生灭观测模型下构成闭式共轭先验，工程上借助 Gibbs 采样或 Murty Top-$K$ 截断维持高权重关联假设；**LMB（带标签多伯努利）**进一步把每条轨压成独立的 $(r^{(\ell)}, p^{(\ell)}(\vec x))$，仅在更新步临时展开至 $\delta$-GLMB 再按最小 KL 散度投影回 LMB，兼顾线性内存与交叉零换号（如结合视觉高检出率的 [AV-GLMB, Lin & Qian, 2020](https://doi.org/10.21437/Interspeech.2020-1969)）。
+
+**纯音频失效边界**：切忌把雷达领域的 $P_D=0.98$ 直接照搬到语音追踪——自然讲话 $0.3\ \mathrm s$ 换气停顿即可让 $(1-0.98)^6=6.4\times 10^{-11}$ 瞬间清零轨迹！音频场景宜设 $P_D\in[0.65, 0.80]$ 或按实时 VAD 语音活动概率动态调制 $P_D(\mathrm{VAD})$。
 
 <a name="sec-9-3-3"></a>
 
@@ -503,6 +834,28 @@ Z_t,& \text{其他情形}.
 
 $$\mathbf H_{\mathrm{retro}}=\mathbf H\mathbf F(-\Delta t_{\mathrm{lag}})=\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\qquad
 \nu_{\mathrm{retro}}=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)-\mathbf H_{\mathrm{retro}}\hat{\vec s}_t^a\bigr).\tag{9-25}$$
+
+##### 含过程噪声的 Bar-Shalom 一步乱序量测（OOSM）回溯更新与上下游契约
+
+当视觉检测滞后 $\Delta t_{\mathrm{lag}}=60\sim 150\ \mathrm{ms}$ 且说话人在此期间存在不可忽略的过程噪声 $\mathbf Q_{k,d}$ 时，无噪退化映射式(9-25) 会低估回溯不确定度。利用前向模型 $\vec s_k=\mathbf F_{k,d}\vec s_d+\vec v_{k,d}$（$d<k$），**Bar-Shalom 精确一步 OOSM** 同时重构过去时刻的过程噪声条件均值 $\hat{\vec v}_{k,d|k}$ 与当前态—过程噪声交叉协方差 $\mathbf P_{sv|k}$：
+
+$$\begin{aligned}
+\hat{\vec v}_{k,d|k}&=\mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\vec\nu_k,\qquad
+\hat{\vec s}_{d|k}=\mathbf F_{k,d}^{-1}\bigl(\hat{\vec s}_{k|k}-\hat{\vec v}_{k,d|k}\bigr),\\
+\mathbf P_{sv|k}&=(\mathbf I-\mathbf K_k\mathbf H_k)\mathbf Q_{k,d},\qquad
+\mathbf P_{vv|k}=\mathbf Q_{k,d}-\mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\mathbf H_k\mathbf Q_{k,d},\\
+\mathbf P_{dd|k}&=\mathbf F_{k,d}^{-1}\bigl(\mathbf P_{k|k}+\mathbf P_{vv|k}-\mathbf P_{sv|k}-\mathbf P_{sv|k}^\top\bigr)\mathbf F_{k,d}^{-\top},\\
+\mathbf S_d&=\mathbf H_d\mathbf P_{dd|k}\mathbf H_d^\top+\mathbf R_d,\qquad
+\mathbf W_{\mathrm{oosm}}=\bigl(\mathbf P_{k|k}-\mathbf P_{sv|k}\bigr)\mathbf F_{k,d}^{-\top}\mathbf H_d^\top\mathbf S_d^{-1}.
+\end{aligned}$$
+
+随后直接用 $\hat{\vec s}_{k|k}^{\mathrm{new}}=\hat{\vec s}_{k|k}+\mathbf W_{\mathrm{oosm}}(\vec z_d-\mathbf H_d\hat{\vec s}_{d|k})$ 与 $\mathbf P_{k|k}^{\mathrm{new}}=\mathbf P_{k|k}-\mathbf W_{\mathrm{oosm}}\mathbf S_d\mathbf W_{\mathrm{oosm}}^\top$ 完成无偏融合，在一步滞后范围内与保留全历史队列重放的增广卡尔曼滤波严格等价。
+
+**跨章系统接口契约（上游 Ch04 → 本章三态生命周期 → 下游 Ch15）**：
+
+- **上游 Ch04 DOA 观测契约**：每帧不应只传递裸角度 $\hat\theta_k$，还应输出空间谱峰锐度或相干比 $c_k\in[0,1]$，按 $R_{\mathrm{obs}}(k)=R_{\min}+(1-c_k)^2 R_{\max}$ 动态标定观测方差，弱混响峰自动获小权重、强直达峰紧锁轨迹；
+- **三态生命周期状态机**：在核心流式实现中，轨迹在 `Tentative（候选试用）`、`Confirmed（确认锁定）` 与 `Coasting（滑行保持）` 三态间流转（超时后进入回收销毁，见图 157），分别负责滤除单帧拍手虚警、向波束输出平滑指向以及在 $0.2\sim 2.0\ \mathrm s$ 停顿窗内保号；
+- **下游 Ch15 目标提取与声纹重连契约**：追踪器向[第 15 章](15_target-extraction-diarization.md)输出 `(track_id, t_state, θ̂, P_θ, state_flag)`。一旦说话人长停顿超过保号窗口重新开口，纯声学轨迹会分配新局部 `track_id`，需由下游说话人声纹注册模块（Speaker Re-ID）接力完成跨停顿永久身份对齐。
 
 #### 状态时间、观测龄期与双时钟闭环
 
@@ -595,6 +948,171 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 ![图72：实际双麦PCM检测及两个时钟下的单槽候选、确认与退役](../figures/fig72_tracking_lifecycle.png)
 
 图 72(b) 清晰展示单槽先后经历 `候选 ID 1 → 确认 ID 1 → 无轨迹 → 候选 ID 2 → 确认 ID 2`——同一声源停顿 $0.26\ \mathrm s$ 后复出，仅凭角度的单槽状态机也会分配新局部 ID；图 72(c) 则把实时整窗可用时钟（第 100 帧退役）与离线窗中心时钟（第 102 帧退役）同屏对比，直观露出 $16\ \mathrm{ms}$ 半窗采集等待带来的 $2$ 帧退役时差。
+
+##### 工业级 C 实时追踪管线深潜：ODAS（`mod_ssl` → `mod_sst` → `mod_sss`）与 SAF RBMCDA
+
+把前文经典算法落进树莓派或嵌入式机器人主控，最具代表性的开源工业 C 引擎是 **ODAS（Open embeddeD Audition System）**（[Grondin 等, 2022](https://doi.org/10.3389/frobt.2022.854444)；预印本 [arXiv:2103.03954](https://arxiv.org/abs/2103.03954)；[官方仓库](https://github.com/introlab/odas)）。ODAS 在 $16\ \mathrm{kHz}$、帧移 $128$ 点（$8\ \mathrm{ms}$）下用纯 C 零动态分配串联三大模块：
+
+```text
+16kHz M麦 PCM (hop=128, 8ms)
+  ├──► mod_ssl: 正二十面体层级 SRP-PHAT (L=2 162点 → L=4 2562点)
+  │             贪婪去峰输出最多 nPots=4 个 3D 候选势能源 (x,y,z,E)
+  ├──► mod_sst: 单位球面 6D Kalman/Particle 混合追踪 + 3 态生灭池
+  │             Probation(N_prob=5) → Active ↔ Inactive(150~250帧保号)
+  └──► mod_sss: DGSS 几何约束分离 (mu=0.01, lambda=0.5) + MS 后滤波
+                ──► 4 路并发分离流 + Socket JSON 3D 轨迹
+```
+
+**1. `mod_ssl`（多级正二十面体 3D 球面网格 SRP-PHAT）**：为消除经纬网格在天顶两极的密度畸变，ODAS 从正二十面体（$\mathcal L=0$，12 顶点）递归四分三角形细化球面，第 $\mathcal L$ 级顶点数为：
+
+$$V(\mathcal L)=10\cdot 4^{\mathcal L}+2\qquad(\mathcal L=2\to 162,\ \mathcal L=4\to 2562).\tag{9-28}$$
+
+离线把每对麦克风在各顶点上的整数 TDOA 存成查表（LUT）；在线先在粗网格 $\mathcal L=2$ 查表寻峰，仅在峰邻域展开至精网格 $\mathcal L=4$（角分辨率约 $2.5^\circ$），再迭代扣除主瓣相关性输出最多 `nPots = 4` 个 3D 候选点。
+
+**2. `mod_sst`（卡尔曼/粒子混合追踪与活动/非活动双池生命周期）**：维护单位球面 6D 状态 $[x,y,z,\dot x,\dot y,\dot z]^\top$，软关联先验默认取 `Pfalse = 0.1`、`Pnew = 0.1`、`Ptrack = 0.8`，过程噪声 `sigmaQ = 0.001`，球面量测方差分档取 `0.0025`（试用/目标）与 `0.0225`（活跃）。其核心亮点在于**三态生灭与双池保号**：
+
+- **试用池（`Probation`）**：未关联强候选点存在概率超过 `0.9` 时建槽，须在连续 `N_prob = 5` 帧（$40\ \mathrm{ms}$）内维持存在概率 $>0.8$ 才晋升为活跃轨，滤除绝大部分拍手与关门误触发；
+- **活跃池（`Active`）与休眠池（`Inactive`）**：活跃轨闭嘴停顿后不立刻销毁，而是转入非活动池，按累计活跃时长分四档保号 `150 / 200 / 250 / 250` 帧（$8\ \mathrm{ms}$/帧对应 $1.2\sim 2.0\ \mathrm s$），期间再开口立即复用原 ID。工程复现时需注意一处数值修正：球面位置重归一化 $\vec u\leftarrow\vec u/\|\vec u\|_2$ 后，应同步将位置协方差经式(9-18) 切平面投影 $(\mathbf I-\vec u\vec u^\top)\mathbf P(\mathbf I-\vec u\vec u^\top)$ 滤除径向泄漏。
+
+**3. `mod_sss`（DGSS 几何约束分离与 MS 后滤）**：接收锁定导向矩阵 $\mathbf A[k]\in\mathbb C^{M\times K}$，在线迭代去通道相关梯度与几何无失真软约束：
+
+$$\mathbf W[k,\ell+1]=\mathbf W[k,\ell]-\mu_{\mathrm{dgss}}\Bigl[\alpha_{\mathrm{sep}}\mathbf E_{\mathrm{off}}[k,\ell]\mathbf W[k,\ell]\mathbf R_{xx}[k,\ell]+\bigl(\mathbf W[k,\ell]\mathbf A[k]-\mathbf I_K\bigr)\mathbf A^{\mathsf H}[k]\Bigr],\tag{9-29}$$
+
+其中 $\mathbf E_{\mathrm{off}}=\mathbf R_{yy}-\operatorname{diag}(\mathbf R_{yy})$ 惩罚输出串话（逐帧随机梯度可用瞬时外积 $\vec y\vec x^{\mathsf H}$ 替代），后端接最小统计（MS）维纳后滤。在树莓派 4B + ReSpeaker 6+1 圆阵实测中，整条纯 C 管线单核 CPU 占用 $<25\%$、常驻内存仅数 MiB 级。
+
+```python
+def odas_3state_track_step(tracks, pots, dt=0.008, N_prob=5,
+                           theta_new=0.9, theta_prob=0.8,
+                           N_inact_table=(150, 200, 250, 250), sigmaQ=0.001, sigmaR2=0.0025):
+    """ODAS mod_sst 3 态生灭机 + 球面切空间协方差投影核心步"""
+    for trk in tracks:
+        trk.predict_cv(dt, sigmaQ)
+    assoc = compute_odas_soft_assoc(tracks, pots, sigmaR2)
+    surviving = []
+    for i, trk in enumerate(tracks):
+        p_hit = assoc["track_hit"][i]
+        if p_hit > 0.5:
+            trk.kalman_update(assoc["matched_u"][i], sigmaR2)
+            u = trk.u_pos / max(norm(trk.u_pos), 1e-12)
+            P_tan = eye(3) - outer(u, u)
+            trk.u_pos = u
+            trk.P[:3, :3] = P_tan @ trk.P[:3, :3] @ P_tan  # 球面切空间投影修正
+            trk.inact_cnt = 0
+            if trk.state == "PROB":
+                trk.prob_cnt += 1
+                if trk.prob_cnt >= N_prob and p_hit >= theta_prob:
+                    trk.state = "ACTIVE"
+            else:
+                trk.state = "ACTIVE"; trk.age_active += 1
+        else:
+            if trk.state == "PROB":
+                trk.prob_cnt -= 1
+                if trk.prob_cnt < 0: continue
+            else:
+                trk.state = "INACTIVE"; trk.inact_cnt += 1
+                tier = min(trk.age_active // 100, len(N_inact_table) - 1)
+                if trk.inact_cnt > N_inact_table[tier]: continue
+        surviving.append(trk)
+    for j, pot in enumerate(pots):
+        if assoc["new_prob"][j] >= theta_new and len(surviving) < 4:
+            surviving.append(Track.create_probation(pot["u"]))
+    return surviving
+```
+
+**对比 SAF（Spatial Audio Framework）的 RBMCDA 追踪器**：与面向嵌入式整机 C 管线的 ODAS 不同，SAF 生态（[McCormack 等, 2021](https://doi.org/10.23919/EUSIPCO54536.2021.9616095)）将空间声场分析模块化，其多源追踪器采用 **Rao-Blackwellized 蒙特卡洛数据关联（RBMCDA）**——仅用 $50\sim 200$ 颗粒子采样“归属旧轨 / 触发新生 / 判为杂波”的离散关联树，每条轨迹的连续 3D 方向与速度则严格交由条件线性高斯卡尔曼滤波解析更新，并辅以 Gamma 分布静默寿命死亡模型。实现时务必确保在**无量测空帧**仍对全部粒子内所有存活 KF 执行一步预测，防止协方差在停顿期停滞。
+
+| 工业开源框架 | 定位与语言 | 追踪核心算法 | 生命周期与多源上限 | 典型硬件与算力定位 |
+|---|---|---|---|---|
+| **ODAS** | 端到端 C 实时听觉引擎（MIT） | `mod_ssl` 二十面体 SRP → `mod_sst` 6D KF/PF → `mod_sss` DGSS | `Probation / Active / Inactive` 双池，默认 4 源 | 树莓派 / ARM 嵌入式单核 CPU $<25\%$、数 MiB RAM |
+| **SAF (`saf_tracker`)** | 空间音频 C 库模块（ISC） | RBMCDA 关联树粒子采样 + 解析 KF + Gamma 死亡模型 | 动态变源数，原生抗交叉换号 | PC / 空间音频插件 / 球谐（Ambisonics）实时渲染工作站 |
+
+##### 现代神经时序声源追踪：Track-wise SELD、IPDnet / IPDnet2 与 Attn-DPF（2020–2026）
+
+2020 年以来，声源追踪逐步突破“手工寻峰 + 线性高斯滤波”两段式瓶颈，演化出四条互补的神经时序路线：
+
+```text
+多通道 STFT / 球面空间谱
+  ├─ [1. Track-wise SELD]: EINV2 / Multi-ACCDOA / SELD-Mamba → K 轨连续 DOA
+  ├─ [2. 球面等变 CNN]:    Cross3D → icoDOA (5图块 + 60重等变 + soft-argmax)
+  ├─ [3. 因果隐态追踪]:    FN-SSL → IPDnet → IPDnet2 (池化 + oSpatialNet)
+  │                        输出 DP-IPD [B,K,2N_p,F,T] → 任意阵列内积寻峰
+  └─ [4. 可微粒子滤波]:    Attn-DPF (Self-Attn转移 + Cross-Attn + 软重采样)
+```
+
+**1. Track-wise SELD 多轨连续输出**：以 [EINV2（2020）](https://arxiv.org/abs/2010.13092)、[Multi-ACCDOA（2021）](https://arxiv.org/abs/2110.07124) 与线性复杂度的 [SELD-Mamba（2024）](https://arxiv.org/abs/2408.05057)（`75.14M` 参数 / `6.35 G MACs/s`，较 Conformer-EINV2 提速约 $5.4\times$）为代表，网络直接输出固定 $N$ 条轨迹槽位的事件类别、3D 单位方向向量与距离估计；配合排列不变训练（PIT）与跨窗轨迹缝合，在 STARSS23 真实多事件声景中同时完成定位、分类与短时追踪。
+
+**2. 球面等变神经追踪（Cross3D → icoDOA）**：[Cross3D（2021）](https://arxiv.org/abs/2006.09006) 用全因果 3D 卷积滤波 SRP-PHAT 空间谱序列，纯仿真训练即可零样本迁入 LOCATA 真实录音；后继 [icoDOA（2023）](https://doi.org/10.1109/TASLP.2022.3224282)（[arXiv:2203.16940](https://arxiv.org/abs/2203.16940)）将正二十面体球面无缝展开为 $5$ 张 2D 菱形图块并保留 60 重三维旋转等变性，以可微 `soft-argmax` 替代全连接头回归 3D 单位方向：
+
+$$\hat{\vec y}_t=\frac{\sum_i p_t(v_i)\,\vec v_i}{\left\|\sum_i p_t(v_i)\,\vec v_i\right\|_2}.\tag{9-30}$$
+
+该设计彻底消除经纬极点畸变与 $\pm 180^\circ$ 跳变，在极端混响 $T_{60}=1.5\ \mathrm s$ 下仍将均方根误差控制在 $<10^\circ$；分布式无线阵拓扑则可采用成对聚合的 [Neural-SRP（2024）](https://arxiv.org/abs/2403.09455)。
+
+**3. IPDnet / IPDnet2 流式因果多目标连续追踪**：传统黑盒角度回归换阵即失效。从 [FN-SSL（2023）](https://arxiv.org/abs/2305.19610) 到 [IPDnet（2024）](https://arxiv.org/abs/2405.07021) 再到 [IPDnet2（2025）](https://arxiv.org/abs/2509.21900)，该系列改而回归物理可迁移的**多轨干净直达路径相位差（DP-IPD）**，后端再与任意真实阵列的理论导向相位做内积寻峰。在追踪机制上，**IPDnet2** 通过频时池化与 8 层因果 `oSpatialNet`（交替跨带与窄带因果状态块），依靠**隐状态天然维持跨帧说话人轨迹连贯性**，无需外挂显式关联挂钩即可在 $16\ \mathrm{ms}$ 帧移、零未来前瞻下稳定输出多源轨迹，同时将算力由原 IPDnet 的 `54.4 GFLOPs/s` 骤降至不足 **`2%`**（`IPDnet2-Small` 约 `<1.1 GFLOPs/s`），在 LOCATA 与 RealMAN 刷新流式多源定位追踪基线。失效边界：后端几何查表仍依赖精确已知的麦克风坐标，若机身强散射导致实测流形偏离自由场模型，会产生系统性偏角。
+
+**4. Attn-DPF（端到端可微粒子滤波）**：[Attn-DPF（Zhao 等, *IEEE OJSP* 2024，CC BY 4.0）](https://doi.org/10.1109/OJSP.2024.3363649) 保留贝叶斯粒子滤波的多峰抗混响骨架，将最难手工标定的三步全部神经化并端到端反传梯度：① 用 **Self-Attention** 沿粒子历史学习非刚性运动转移，替代固定参数 CV/Langevin 方程；② 用 **Cross-Attention** 将预测粒子作为 Query 查询声学 GCC-PHAT/GCF 嵌入计算似然权重；③ 用**可微软重采样**构造混合提议分布，打破离散重采样梯度断裂：
+
+$$q_{\mathrm{soft}}^{(i)}=\alpha\,w_t^{(i)}+\frac{1-\alpha}{N_p},\qquad \tilde w_t^{(i)}\propto \frac{w_t^{(i)}}{q_{\mathrm{soft}}^{(i)}},\qquad \alpha\in(0,1].\tag{9-31}$$
+
+在 AV16.3 真实会议室实录中，Attn-DPF 较传统手工 Langevin PF 显著压低追踪 MAE；其边界在于说话人长静默时单模态音频仍缺空间锚点，需引入视觉与声纹。
+
+| 代表神经追踪模型 | 年份 | 追踪与身份维持机制 | 流式因果性 | 阵列通用性与主要边界 |
+|---|---|---|---|---|
+| **Cross3D / icoDOA** | 2021/2023 | 因果 3D-CNN / 60 重旋转等变 IcoCNN + `soft-argmax` | 原生因果 | 强抗混响（$T_{60}=1.5\ \mathrm s$ 下 $<10^\circ$）；原生偏重单源 |
+| **SELD-Mamba** | 2024 | 三分支软共享 + 线性复杂度状态空间多轨输出 | 改单向后 $O(1)$ 缓存 | `6.35 G MACs/s`（提速 $5.4\times$）；绑定 4ch FOA 特征 |
+| **IPDnet2** | 2025 | 频时池化 + 8 层因果 `oSpatialNet` 隐态维持多轨连贯 | 16 ms 移、零前瞻 | 任意已知几何通用，算力 `<2%` 原 IPDnet；依赖坐标标定 |
+| **Attn-DPF** | 2024 | Self-Attn 转移 + Cross-Attn 似然 + 软重采样 | 逐帧递归因果 | 端到端优化粒子滤波；长停顿纯音频仍易漂移 |
+
+##### 视听多模态与移动机器人具身追踪（2024–2026）：STNet、ROAM-ASD、RoboHEARD 与 IMU 自转补偿
+
+真实会议室与移动服务机器人同时面临“说话人闭嘴（纯声学失明）、人物遮挡出画（纯视觉失明）、平台自转与近场电机自噪”三大复合难题。2024–2026 年的音视频与具身听觉系统形成了清晰的“视觉 + 声学 + 声纹 + IMU”四维协同闭环：
+
+```text
+RGB 同步相机 ──► 视觉人脸/唇动编码 ──► 视觉引导声学增强 (VGA)
+                                           │
+多麦阵列 ────► 空间特征 / GCC-PHAT ────────┼─► 弹性跨模态注意力
+                                           │   (STNet / ROAM-ASD)
+声纹注册嵌入 (Speaker Re-ID) ──────────────┘          ▼
+IMU 角速度 ω_ego / R_WA(t) ────────► 世界系补偿 ──► 抗自转 3D 轨迹
+```
+
+**1. 质量感知深度音视频融合（STNet）**：在传统多模态基线 [AV3T / CAV3D（2019）](https://doi.org/10.1109/TMM.2019.2902489) 基础上，[STNet（Li 等, 2024）](https://arxiv.org/abs/2410.05964) 设计了视觉引导声学测量（VGA，将 3D 视觉候选反投影增强声学空间谱信噪比）、跨模态双向注意力（CMA）以及逐帧评估遮挡与混响的**质量感知权重模块**，在 AV16.3 与 CAV3D 的 MAE 与 MOTA 上全面领先静态加权融合；其边界是依赖相机—阵列联合外参标定。
+
+**2. 开放世界弹性融合与跨遮挡声纹保号（2026 双前沿预印本）**：[ROAM-ASD（2026-09，预印本）](https://arxiv.org/abs/2609.26648) 引入模态无关查询令牌（modality-agnostic query tokens），允许任意传感器子集（视频、单麦或多麦空间流）在黑屏、遮挡或通道失效时平滑降级而不崩溃；同系 [Beyond Visible Speakers（2026-10，预印本）](https://arxiv.org/abs/2610.33127) 将可见人脸轨迹候选与说话人声纹注册嵌入联合推理，使目标移出相机视野（off-screen）或完全被遮挡后重入画面时仍锚定同一身份，补齐“视觉补停顿、声学补出画、声纹补交叉掉号”的终局闭环（注：极短 $<1\ \mathrm s$ 发言的在线声纹注册仍易受噪声污染）。
+
+**3. 移动机器人自转 IMU 前馈补偿与具身听觉（LOCATA Task 5/6 & RoboHEARD）**：当阵列装在转头的机器人或可穿戴眼镜上时，阵列自身以偏航角速度 $\omega_{\mathrm{ego},k-1}$ 旋转，即便空间中说话人纹丝不动，阵列系下的相对方位角也会出现 $-\omega_{\mathrm{ego},k-1}\Delta t$ 的表观漂移——这正是首屏 G08 样本 5（LOCATA Task 5）中原始 SRP 方位角在 67 帧内剧烈摆动、帧间抖动高达 `6.09°` 的物理根源。引入板载 IMU 陀螺仪读数作为已知控制输入，一维水平面自转前馈预测与三维姿态复合分别为：
+
+$$\theta_{k|k-1}=\operatorname{wrap}_{180}\!\bigl(\theta_{k-1}+\dot\theta_{k-1}\Delta t-\omega_{\mathrm{ego},k-1}\Delta t\bigr),\qquad
+\vec u_{\mathrm W,k}=\mathbf R_{\mathrm{WA}}(t_k)\,\vec u_{\mathrm A,k}.\tag{9-32}$$
+
+在预测步先扣除平台自身转角，卡尔曼滤波仅需追踪目标真实的物理运动，彻底消除机器人转头引发的“假移动漂移”与马氏门控误拒。截至 2026 年底，具身多说话人听觉正沿着真实基准与主动物理重构双线推进：[RoboHEARD（2026-12，预印本）](https://arxiv.org/abs/2612.40614) 建立了含本体电机/风扇强自噪与 6-DoF 自运动的真实服务机器人多说话人视听追踪与 ASR 基准；[Lend me an Ear（2026-02，预印本）](https://arxiv.org/abs/2602.17818) 将 16 麦阵列装于 7-DOF 机械臂末端主动逼近说话人突破小孔径物理上限；[RecurGraph + Transfer-DiT（2026-09，预印本）](https://arxiv.org/abs/2609.07440) 则利用足式机器人步态周期图实现免人工标注的开放集近场自噪声分离。
+
+##### 国际多声源追踪基准体系、LOCATA Task 3–6 口径与多目标评测全景
+
+评测声源追踪器切忌只报单一“平均角度误差”。下面先汇总六大国际真实多麦追踪基准的核心口径，特别是 **LOCATA**（[Zenodo ODC-By-1.0](https://doi.org/10.5281/zenodo.3630471)）的 6 项任务分层：Task 1/2 为静态单/多源，**Task 3** 为单移动源，**Task 4** 为多移动交叉源，**Task 5** 为单移动源加移动机器人阵列，**Task 6** 为多移动源加移动阵列：
+
+| 国际基准 | 阵列与传感器构型 | 真实属性与真值精度 | 核心追踪任务与常见评测陷阱 | 截至 2026-12-25 代表基线 |
+|---|---|---|---|---|
+| **LOCATA**（Tasks 1–6） | DICIT 15 麦、Eigenmike 32 麦、NAO 12 麦机器人头、4 麦假人头（48 kHz） | 纯真实实录（$T_{60}\approx 0.55\ \mathrm s$），OptiTrack 亚毫米 6-DoF 真值 | Task 3–6 专测行走、交叉与阵列自转；**陷阱**：是否计入静音帧可令 MAE 差 $2\sim 3\times$ | IPDnet2（[2509.21900](https://arxiv.org/abs/2509.21900)）、Cross3D / icoDOA（活跃段 MAE $3^\circ\sim 5^\circ$） |
+| **AV16.3** | 双 8 麦圆阵（16ch，16 kHz）+ 3 标定相机（25 fps） | 纯真实会议室，3D 嘴部真值精度 $\sim 1.2\ \mathrm{cm}$ | 单/双/三说话人走动、交叉与语音重叠 | AV-GLMB、Attn-DPF（[OJSP 2024](https://doi.org/10.1109/OJSP.2024.3363649)）、STNet（[2410.05964](https://arxiv.org/abs/2410.05964)） |
+| **CAV3D** | 8 麦圆阵（96 kHz）+ 共置单目相机（15 fps） | 纯真实会议室，强混响、频繁遮挡与出画（out-of-FOV） | 20 条 SOT/SOT2/MOT 标定序列，专考相机盲区接管 | AV3T → STNet（全面刷新 3D MAE 与 MOTA） |
+| **STARSS22 / STARSS23** | 4ch FOA + 4ch 四面体麦 + 360° 视频（24 kHz） | 纯真实多房间（[Zenodo MIT](https://doi.org/10.5281/zenodo.7880637)），动捕 + 厘米级距离 | 13 类 3D SELD 定位、事件检测与距离追踪 | SELD-Mamba（[2408.05057](https://arxiv.org/abs/2408.05057)）、多轨 Multi-ACCDOA |
+| **RealMAN** | 32 麦高保真复合阵（48 kHz）+ 360° 鱼眼 3D 标注 | 228.2 h 纯真实 32 场景（含 35.4 h 移动普通话，[2406.19959](https://arxiv.org/abs/2406.19959)） | 大规模真实跨场景移动 SSL/追踪；纯仿真训练直迁退化严重 | IPDnet2 刷新多场景真实 SSL/追踪基线 |
+| **RoboHEARD**（2026-12） | 移动服务机器人本体多麦阵 + 多视角相机 | 纯真实人机交互（含近场电机/风扇自噪与 6-DoF 自运动） | 端到端串联 3D 音视频追踪、自噪抑制与远场多说话人 ASR | 2026 年底最新具身多说话人追踪评测标尺（[2612.40614](https://arxiv.org/abs/2612.40614)） |
+
+**集合距离 vs 轨迹身份指标精确区分**：式(9-22) 给出了无标签集合距离 **OSPA / GOSPA**（量化定位误差与漏检/虚警基数惩罚）以及综合准确度 **MOTA**。工程验收还须并列报告反映已匹配目标平均定位精度的 **MOTP**，以及均衡衡量检测（$\mathrm{DetA}$）与跨帧关联（$\mathrm{AssA}$）的 **HOTA**（[Luiten 等, 2021](https://doi.org/10.1007/s11263-020-01375-2)）：
+
+$$\mathrm{MOTP}=\frac{\sum_{t,i} d_{t,i}}{\sum_t c_t},\qquad
+\mathrm{HOTA}=\sqrt{\mathrm{DetA}\cdot\mathrm{AssA}}.\tag{9-33}$$
+
+其中 $c_t$ 为第 $t$ 帧成功匹配对数，$d_{t,i}$ 为匹配定位误差。实务口径须做到“双表并行”：用 **GOSPA** 拆出定位、漏检、虚警三本独立账（避开 OSPA 人数稀释），再用 **MOTA / MOTP / IDSW / HOTA** 锁定交叉场景的长期身份连贯性。
+
+##### 参考文献（经典奠基与 2020–2026 前沿）
+
+- **单目标滤波与机动动力学**：Kalman (1960), *J. Basic Eng.* ([PDF](https://people.duke.edu/~hpgavin/SystemID/References/Kalman-JBE-1960.pdf)); Singer (1970), *IEEE TAES* ([DOI](https://doi.org/10.1109/TAES.1970.310128)); Blom & Bar-Shalom (1988), IMM, *IEEE TAC* ([DOI](https://doi.org/10.1109/9.1299)); Payne (1989), bearings-only observability, *Int. J. Control* ([DOI](https://doi.org/10.1080/00207178908559665)); van der Merwe & Wan (2001), SR-UKF, *ICASSP* ([DOI](https://doi.org/10.1109/ICASSP.2001.940586)); Ward, Lehmann & Williamson (2003), Langevin PF, *IEEE TSAP* ([DOI](https://doi.org/10.1109/TSA.2003.818112)); Julier & Uhlmann (2004), UKF, *Proc. IEEE* ([DOI](https://doi.org/10.1109/JPROC.2003.823141)).
+- **多目标数据关联、RFS 与评测指标**：Reid (1979), MHT, *IEEE TAC* ([DOI](https://doi.org/10.1109/TAC.1979.1102177)); Fortmann, Bar-Shalom & Scheffe (1983), JPDA, *IEEE JOE* ([DOI](https://doi.org/10.1109/JOE.1983.1145560)); Vo & Ma (2006), GM-PHD, *IEEE TSP* ([DOI](https://doi.org/10.1109/TSP.2006.881190)); Bernardin & Stiefelhagen (2008), CLEAR MOT / MOTA, *EURASIP JIVP* ([DOI](https://doi.org/10.1155/2008/246309)); Schuhmacher, Vo & Vo (2008), OSPA, *IEEE TSP* ([DOI](https://doi.org/10.1109/TSP.2008.920469)); Rahmathullah et al. (2017), GOSPA ([arXiv:1601.05585](https://arxiv.org/abs/1601.05585)); Luiten et al. (2021), HOTA, *IJCV* ([DOI](https://doi.org/10.1007/s11263-020-01375-2)).
+- **工业开源追踪引擎**：Grondin et al. (2022), ODAS, *Front. Robot. AI* ([DOI](https://doi.org/10.3389/frobt.2022.854444), [arXiv:2103.03954](https://arxiv.org/abs/2103.03954), [GitHub](https://github.com/introlab/odas)); McCormack, Politis, Särkkä & Pulkki (2021), SAF RBMCDA, *EUSIPCO* ([DOI](https://doi.org/10.23919/EUSIPCO54536.2021.9616095)).
+- **神经时序与空间追踪（2020–2026）**：Cao et al. (2020), EINV2 ([arXiv:2010.13092](https://arxiv.org/abs/2010.13092)); Shimada et al. (2021), Multi-ACCDOA ([arXiv:2110.07124](https://arxiv.org/abs/2110.07124)); Díaz-Guerra et al. (2021), Cross3D ([arXiv:2006.09006](https://arxiv.org/abs/2006.09006)); Díaz-Guerra et al. (2023), icoDOA, *IEEE/ACM TASLP* ([DOI](https://doi.org/10.1109/TASLP.2022.3224282), [arXiv:2203.16940](https://arxiv.org/abs/2203.16940)); Wang, Yang & Li, FN-SSL ([arXiv:2305.19610](https://arxiv.org/abs/2305.19610)), IPDnet ([arXiv:2405.07021](https://arxiv.org/abs/2405.07021)), IPDnet2 ([arXiv:2509.21900](https://arxiv.org/abs/2509.21900)); Grinstein et al. (2024), Neural-SRP ([arXiv:2403.09455](https://arxiv.org/abs/2403.09455)); Mu et al. (2024), SELD-Mamba ([arXiv:2408.05057](https://arxiv.org/abs/2408.05057)); Zhao et al. (2024), Attn-DPF, *IEEE OJSP* ([DOI](https://doi.org/10.1109/OJSP.2024.3363649)).
+- **视听多模态、具身机器人与国际基准（2019–2026）**：Qian et al. (2019), AV3T/CAV3D, *IEEE TMM* ([DOI](https://doi.org/10.1109/TMM.2019.2902489)); Lin & Qian (2020), AV-GLMB, *Interspeech* ([DOI](https://doi.org/10.21437/Interspeech.2020-1969)); LOCATA Corpus ([Zenodo](https://doi.org/10.5281/zenodo.3630471)); STARSS23 ([Zenodo](https://doi.org/10.5281/zenodo.7880637)); Yang et al. (2024), RealMAN ([arXiv:2406.19959](https://arxiv.org/abs/2406.19959)); Li, Liu & Yang (2024), STNet ([arXiv:2410.05964](https://arxiv.org/abs/2410.05964)); Turcotte & Grondin (2026), Lend me an Ear ([arXiv:2602.17818](https://arxiv.org/abs/2602.17818)); Open-Set Ego-Noise Separation (2026, [arXiv:2609.07440](https://arxiv.org/abs/2609.07440)); Wang et al. (2026), ROAM-ASD ([arXiv:2609.26648](https://arxiv.org/abs/2609.26648)); Wang & Van hamme (2026), Beyond Visible Speakers ([arXiv:2610.33127](https://arxiv.org/abs/2610.33127)); RoboHEARD (2026, [arXiv:2612.40614](https://arxiv.org/abs/2612.40614)).
 
 <a name="sec-9-6"></a>
 
@@ -986,13 +1504,13 @@ $$\begin{aligned}
 
 ### 9.7 本章小结
 
-1. **卡尔曼滤波（全书规范定义）与圆周基座**：用方差比例“信任跷跷板”与精度相加律完成最优融合，工程采用 Joseph 形式保对称半正定，并用 $\operatorname{wrap}_{180}$ 与马氏门控拦住接缝跳变和墙面假峰；同时警惕单阵仅测方位尺度歧义与高重叠帧相关观测引发的过度自信。
-2. **粒子滤波与圆周平均**：通过“撒豆子→打分→等距梳子重采样→加抖动”刻画任意多峰非高斯后验；角度均值必须采用单位圆相量 $\operatorname{atan2}(\sum w_i\sin\phi_i,\sum w_i\cos\phi_i)$ 避开 `±179° → 0°` 反指惨案，宽角误差优先改用 2D von Mises 似然。
-3. **多目标追踪与双指标验收**：从 GNN 硬指派、JPDA 软关联（含均值扩散律）演进到免关联爆炸的 PHD（面积数人数 + 观测分蛋糕）与带标签 LMB；评测须并行报告集合距离（`OSPA / GOSPA`）与身份连续性（`MOTA / IDSW`）。
-4. **双时钟与声学闭环**：在快慢双时钟架构下区分状态时刻、发布时刻与观测龄期，结合本机扬声器回声禁区门控、视听延迟回溯与四态生命周期限速，才能把追踪稳稳接进真实波束形成器。
+1. **单目标贝叶斯滤波与圆周基座**：用方差比例“信任跷跷板”与 Joseph 形式打通线性卡尔曼滤波，以 CV / CA / Langevin-OU / Singer（含小步长防相消展开）刻画不同运动形态，配合圆周安全 UKF（$2L+1$ Sigma 点）与对数域 SIR 粒子滤波避开 `±179° → 0°` 反指惨案；同时警惕单阵仅测方位尺度歧义与高重叠帧相关观测引发的过度自信。
+2. **多目标数据关联与 RFS 家族**：从 GNN 匈牙利硬指派、JPDA 确认矩阵软关联（含漏检与分歧膨胀项）与 MHT $N$-scan 剪枝，演进到免关联爆炸的 GM-PHD 四步闭环与带出生标签的 LMB / $\delta$-GLMB；验收须并行报告集合距离（`OSPA / GOSPA`）与轨迹身份连续性（`MOTA / MOTP / IDSW / HOTA`）。
+3. **系统闭环与工业开源实时引擎**：在快慢双时钟下严格区分状态时刻、发布时刻与观测龄期，结合本机扬声器回声禁区、含过程噪声 Bar-Shalom 一步 OOSM 视听回溯与三态/四态生命周期；对照 ODAS 纯 C 实时 3D 管线（`mod_ssl → mod_sst → mod_sss`）与 SAF RBMCDA 完成工程选型。
+4. **2020–2026 神经与具身音视频追踪前沿**：以 Track-wise SELD、icoDOA（60 重球面旋转等变）、IPDnet2（因果 `oSpatialNet` 隐态维持多源连贯且算力 $<2\%$）与 Attn-DPF（端到端可微粒子滤波）突破纯声学瓶颈，再借 STNet、ROAM-ASD、Beyond Visible Speakers 声纹保号与 IMU 自转前馈补偿，打通 LOCATA Task 3–6 与 RoboHEARD 真实机器人交互闭环。
 
-> **章尾跨章接力棒**：本章完成了全书定位、波束、回声消除、去混响、分离与追踪六大核心算法拼图的最后一块，把摇摆断续的单帧定位快照平滑成连贯的多目标轨迹并接入快慢双时钟闭环。算法公式在离线电脑上跑通只是起点，一旦搬进真实嵌入式芯片，WOLA 整窗延迟、SRO 晶振漂移与模块级联错位会瞬间放大故障。下一站[第 10 章：工程实现、评测与产业实践](10_engineering-practice.md)将直面实时落地硬账本与全书统一评测体系。
+> **章尾跨章接力棒**：本章完成了全书定位、波束、回声消除、去混响、分离与追踪六大核心算法拼图的最后一块，把摇摆断续的单帧定位快照平滑成连贯的多目标轨迹，并打通工业 C 管线、神经/视听追踪与[第 15 章](15_target-extraction-diarization.md)目标提取接口。算法在离线电脑上跑通只是起点，一旦搬进真实嵌入式芯片，WOLA 整窗延迟、SRO 晶振漂移与模块级联错位会瞬间放大故障。下一站[第 10 章：工程实现、评测与产业实践](10_engineering-practice.md)将直面实时落地硬账本与全书统一评测体系。
 
 ---
 
-> 📄 本篇信息：配图 13 张（含 3 张原生双语教学直觉图，另跨章引用第 10 章图 22） ｜ [回首页](00_overview.md)
+> 📄 本篇信息：配图 18 张（含 13 张编号插图与 5 张 G08 真实物理移动/交叉/自转波形语谱图，另跨章引用第 10 章图 22） ｜ [回首页](00_overview.md)

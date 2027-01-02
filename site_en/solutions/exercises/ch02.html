@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 2 · Signal Model Solutions: Solution. Window length is 8000×0.032=256 samples (32 ms), hop is 8000×0.008=64 samples (8 ms, 75\% overlap). Here the…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 2 · Signal Model Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="40f457e1999e"><style>
+<meta name="source-digest" content="c331f55cd0de"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -662,7 +662,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     1,&k\in\mathcal{E},\\
     2,&k\notin\mathcal{E},
     \end{cases}
-    \end{aligned}\tag{2-16}$$</p>
+    \end{aligned}\tag{S2-1}$$</p>
 <p>where self-conjugate endpoint set is $\mathcal{E}=\{0\}$ for odd $N$ and $\mathcal{E}=\{0,N/2\}$ for even $N$. At $N_x=N=4$, weighted sum $1\times0^2+2\times2^2+1\times0^2=8$ divided by $N N_x=16$ gives $P_x=8/16=0.5$.</p>
 </li>
 <li>
@@ -718,7 +718,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </li>
 </ol>
 <p>Zero-padding $[1,0,-1,0]$ to $N=8$ yields one-sided $[0,1+\mathrm{j},2,1-\mathrm{j},0]$ with weighted sum $2\times(2+4+2)=16$; dividing by $N N_x=8\times4=32$ preserves $P_x=0.5$ identically (dividing by $N^2=64$ dilutes power across the 4 appended zeros to $0.25$).</p>
-<p>On odd $N=3$ without a Nyquist bin, $[0, 1.5+\mathrm{j}\sqrt{3}/2]$ carries weight $c_1=2$ on its top bin to give $6/(3\times3)=2/3$. Meanwhile, one-sided periodogram PSD $S_{xx}[k]=c_k|X_+[k]|^2/(f_s N_x)$ ($\text{power}/\mathrm{Hz}$) multiplied by bin width $f_s/N$ sums straight back to Eq. (2-16) (<a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfft.html">NumPy <code>rfft</code></a>, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html">SciPy <code>periodogram</code></a>).</p>
+<p>On odd $N=3$ without a Nyquist bin, $[0, 1.5+\mathrm{j}\sqrt{3}/2]$ carries weight $c_1=2$ on its top bin to give $6/(3\times3)=2/3$. Meanwhile, one-sided periodogram PSD $S_{xx}[k]=c_k|X_+[k]|^2/(f_s N_x)$ ($\text{power}/\mathrm{Hz}$) multiplied by bin width $f_s/N$ sums straight back to Eq. (S2-1) (<a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfft.html">NumPy <code>rfft</code></a>, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html">SciPy <code>periodogram</code></a>).</p>
 <p><a id="e02-09"></a></p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e02-09-when-phase-error-is-tiny-can-amplitude-differences-be-ignored" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-319a7075da">E02-09: When Phase Error Is Tiny, Can Amplitude Differences Be Ignored?</h3>
 <ul>
@@ -800,7 +800,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>$$\begin{aligned}
     E[n]&=\sum_{q=n}^{N_h-1}|h[q]|^2,\\
     D[n]&=10\log_{10}\frac{E[n]}{E[n_0]}.
-    \end{aligned}\tag{2-17}$$</p>
+    \end{aligned}\tag{S2-2}$$</p>
 <p>Squaring amplitude envelope $\exp[-3\ln(10)t/T_{60}]$ yields $\bigl(e^{-3\ln(10)t/T_{60}}\bigr)^2 = e^{-6\ln(10)t/T_{60}} = \bigl(e^{\ln 10}\bigr)^{-6t/T_{60}} = 10^{-6t/T_{60}}$ (dropping to $10^{-6}$, or $-60\ \mathrm{dB}$, at $t=T_{60}$), so $T_{60}$ independently sets tail slope while overall tail gain sets $E_r/E_d$ ($E_r=E_d$ at $0\ \mathrm{dB}$ vs. $E_r=10^{-0.6}E_d\approx0.251189E_d$ at $6\ \mathrm{dB}$). At $f_s=16\ \mathrm{kHz}$, tail length $1.2\ \mathrm{s}$, and seed <code>2026092802</code>, compare $-60\ \mathrm{dB}$ crossings under full-RIR vs. tail-only normalization:</p>
 </li>
 </ol>
@@ -1013,7 +1013,7 @@ w_b[q]&=g[q]\sum_{p=0}^{Q-1}h[p]\,u[b+q-p],\\
 v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\,g[q-p],\\
 w_b[q]-v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\\
 &\quad \times\bigl(g[q]-g[q-p]\bigr).
-\end{aligned}\tag{2-18}$$</p>
+\end{aligned}\tag{S2-3}$$</p>
 <p>The cause is non-commutativity $g[q]-g[q-p]\ne0$ (with $g=0$ outside $[0,3]$): a $p$-sample-delayed tap weights earlier input $u[b+q-p]$ by current window $g[q]$ in true convolution, whereas pre-windowing multiplied it by shifted $g[q-p]$. At $b=0,q=2$, $w_0[2]=g[2](u[2]+\frac12 u[0])=3.5$, whereas $v_0[2]=g[2]u[2]+\frac12 g[0]u[0]=3$ because $g[0]=0$ already zeroed $u[0]=1$ before the FFT ran.</p>
 <p>See Fig. 45 in <a href="../../02_basics-signal-model.html#sec-2-5-1">§2.5.1</a> for the side-by-side plot of all three 6-sample outputs. Exact block frequency-domain FIR filtering requires overlap-add keeping full $N_w+Q-1$ tails or overlap-save / PBFDAF in Chapter 6 <a href="../../06_aec.html#sec-6-2-1">§6.2.1</a>.</p>
 <p><strong>Companion Audio Comparison</strong>: Three $16\ \mathrm{kHz}$ synthetic WAVs render this on a $2\ \mathrm{s}$ four-chord source filtered by a unit direct tap plus a $320$-sample ($20\ \mathrm{ms}$), $0.5$-gain reflection ($512$-point periodic Hann / $128$-hop <code>center=True</code> STFT):</p>
@@ -1029,7 +1029,7 @@ e[n]&=\hat x[n]-x_{\mathrm{full}}[n],\qquad
 \mathrm{MSE}=\frac1N\sum_{n=0}^{N-1}e^2[n],\\
 \varepsilon_E&=\frac{\sum_{n=0}^{N-1}e^2[n]}
 {\sum_{n=0}^{N-1}x_{\mathrm{full}}^2[n]}.
-\end{aligned}\tag{2-19}$$</p>
+\end{aligned}\tag{S2-4}$$</p>
 <p>Because the $320$-sample reflection delay already spans $62.5\%$ of the $512$-sample analysis window, per-frame MTF multiplication incurs $\mathrm{MSE}\approx6.30\times10^{-4}$ and relative error energy $\varepsilon_E\approx17.9\%$ against exact convolution. For comparison, the unfiltered round-trip's $\mathrm{MSE}\approx7.07\times10^{-4}$ simply reflects the absent reflection. This quantifies why exceeding the short-window regime forces the shift from MTF to CTF (details in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/stft_convolution.py">STFT convolution core module</a> and <a href="../../research/05_exercises_and_audio.html">Audio Experiment Manual</a>).</p>
 <p><a id="e02-15"></a></p>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="e02-15-noise-is-spatially-whitewhy-is-no-signal-eigenvalue-visible" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-64476627fd">E02-15: Noise Is Spatially White—Why Is No Signal Eigenvalue Visible?</h3>
@@ -1119,8 +1119,8 @@ e[n]&=\hat x[n]-x_{\mathrm{full}}[n],\qquad
     \mathbf C_{sv}&=\mathbb{E}[\vec s\vec v^H],\\
     \mathbf R_{xx}&=\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}
     +\mathbf A\mathbf C_{sv}+\mathbf C_{sv}^H\mathbf A^H.
-    \end{aligned}\tag{2-20}$$</p>
-<p>With $\vec a\vec a^H = \mathbf J=\begin{bmatrix}1&1\\1&1\end{bmatrix}$, cross-terms $\vec a\mathbf C_{sv}$ and $\mathbf C_{sv}^H\vec a^H$ each equal $-\frac12\mathbf J$, summing to $-\mathbf J$ and canceling $\mathbf J$ completely in Eq. (2-20):</p>
+    \end{aligned}\tag{S2-5}$$</p>
+<p>With $\vec a\vec a^H = \mathbf J=\begin{bmatrix}1&1\\1&1\end{bmatrix}$, cross-terms $\vec a\mathbf C_{sv}$ and $\mathbf C_{sv}^H\vec a^H$ each equal $-\frac12\mathbf J$, summing to $-\mathbf J$ and canceling $\mathbf J$ completely in Eq. (S2-5):</p>
 <p>$$\mathbf R_{xx}=\mathbf J+\mathbf I_2-\mathbf J=\mathbf I_2.$$</p>
 </li>
 </ol>
@@ -1138,7 +1138,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 \mathrm{ENBW}_{\mathrm{bins}}
 &=\frac{N\sum_q g^2[q]}{\bigl(\sum_q g[q]\bigr)^2}
 =\frac{U_g}{G_g^2}.
-\end{aligned}\tag{2-21}$$</p>
+\end{aligned}\tag{S2-6}$$</p>
 <ol>
 <li><strong>Exact constants for 8-point periodic Hann</strong>: With $a=(2-\sqrt{2})/4, b=(2+\sqrt{2})/4$ ($a+b=1, a^2+b^2=3/4$), $g=[0,a,1/2,b,1,b,1/2,a]$ gives $\sum_q g[q]=4$ and $\sum_q g^2[q]=1+2(\frac14)+2(\frac34)=3$: $G_g=1/2$, $U_g=3/8=0.375$, and $\mathrm{ENBW}_{\mathrm{bins}}=(3/8)/(1/4)=1.5$ ($1.5\,f_s/N\ \mathrm{Hz}$), showing $G_g^2=1/4\ne U_g=3/8$.</li>
 <li><strong>Coherent tone peak scales with $G_g$</strong>: $x[q]=\cos(2\pi\cdot 2q/8)=[1,0,-1,0,1,0,-1,0]$ (MS $0.5$) windows to $z=[0,0,-1/2,0,1,0,-1/2,0]$ with $Z[2]=2$; dividing $2|Z[2]|$ by $NG_g=4$ recovers exact unit tone amplitude $1$.</li>
@@ -1230,20 +1230,20 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
     \widehat H[k]&=\mathop{\arg\min}_{z\in\mathbb{C}}
     \Bigl(|U[k]z-X[k]|^2+\varepsilon|z|^2\Bigr),\\
     \widehat H[k]&=\frac{U^*[k]X[k]}{|U[k]|^2+\varepsilon}.
-    \end{aligned}\tag{2-22}$$</p>
-<p>Equation (2-22) needs no complex calculus—high-school completing the square suffices. Writing $U=U[k]$, $X=X[k]$, and $D=|U|^2+\varepsilon>0$, expand and group terms:</p>
+    \end{aligned}\tag{S2-7}$$</p>
+<p>Equation (S2-7) needs no complex calculus—high-school completing the square suffices. Writing $U=U[k]$, $X=X[k]$, and $D=|U|^2+\varepsilon>0$, expand and group terms:</p>
 <p>$$\begin{aligned}
     |Uz-X|^2+\varepsilon|z|^2
     &= D|z|^2 - U^*Xz - UX^*z^* + |X|^2 \\
     &= D\left|z-\frac{U^*X}{D}\right|^2
     + |X|^2 - \frac{|U^*X|^2}{D}.
     \end{aligned}$$</p>
-<p>Only the first non-negative term depends on $z$, vanishing uniquely at $z=U^*X/D$, which gives Eq. (2-22) ($\varepsilon\ge0$ shares the dimension of $|U[k]|^2$; the sweep experiment below parameterizes dimensionless $\varepsilon=\rho\max_k|U[k]|^2$). Substituting $X[k]=U[k]H[k]+V[k]$ into Eq. (2-22) separates shrinkage bias from noise gain:</p>
+<p>Only the first non-negative term depends on $z$, vanishing uniquely at $z=U^*X/D$, which gives Eq. (S2-7) ($\varepsilon\ge0$ shares the dimension of $|U[k]|^2$; the sweep experiment below parameterizes dimensionless $\varepsilon=\rho\max_k|U[k]|^2$). Substituting $X[k]=U[k]H[k]+V[k]$ into Eq. (S2-7) separates shrinkage bias from noise gain:</p>
 <p>$$\begin{aligned}
     \widehat H[k]&=\gamma_k H[k]
     +\frac{U^*[k]V[k]}{|U[k]|^2+\varepsilon},\\
     \gamma_k&=\frac{|U[k]|^2}{|U[k]|^2+\varepsilon}.
-    \end{aligned}\tag{2-23}$$</p>
+    \end{aligned}\tag{S2-8}$$</p>
 <p>Plugging the noiseless table above with $\varepsilon=1/4$ gives $|U[k]|^2 = [9/4,5/4,1/4,5/4]$, $\gamma_k = [9/10,5/6,1/2,5/6]$, and $\widehat H=[27/20,5/12,3/4,5/12]$, whose 4-point IDFT is $\widehat h=[11/15,\,3/20,\,19/60,\,3/20]$. Notice tap $4$ becomes nonzero ($3/20$) because unconstrained bin-wise inversion optimizes across all $4$ circular taps freely.</p>
 </li>
 <li>
@@ -1263,8 +1263,8 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
     L_s&=\frac{T_s}{\ln(f_2/f_1)},\qquad
     \varphi(t)=2\pi f_1 L_s\left(e^{t/L_s}-1\right),\\
     u[n]&=A_s\,a[n]\sin\varphi(n/f_s).
-    \end{aligned}\tag{2-24}$$</p>
-<p>Distinct from §2.4.4's time-reversed harmonic-separation inverse filter, the companion audio experiment below applies Eq. (2-22)'s bin-wise circular Tikhonov regularized inverse directly to a purely linear two-tap FIR to isolate tail truncation, additive noise, and 16-bit PCM quantization.</p>
+    \end{aligned}\tag{S2-9}$$</p>
+<p>Distinct from §2.4.4's time-reversed harmonic-separation inverse filter, the companion audio experiment below applies Eq. (S2-7)'s bin-wise circular Tikhonov regularized inverse directly to a purely linear two-tap FIR to isolate tail truncation, additive noise, and 16-bit PCM quantization.</p>
 <p>At $f_s=16\ \mathrm{kHz}$, a $2\ \mathrm{s}$ ($32000$-sample) sweep from $f_1=100\ \mathrm{Hz}$ to $f_2=6000\ \mathrm{Hz}$ ($A_s=0.2$, $10\ \mathrm{ms}$ fades) drives two-tap FIR path $h[0]=0.8, h[160]=0.25$ (full response retains the $160$-sample reflection tail for $32160$ samples), archived as four companion WAVs and metadata:</p>
 <ul>
 <li><a href="../../../site/sweep_audio/sweep_source.wav">Sweep excitation</a><audio class="audio-sample" controls preload="none" data-audio-group="sweep" aria-label="Sweep excitation" src="../../../site/sweep_audio/sweep_source.wav">Use the WAV link above to download.</audio></li>
@@ -1277,7 +1277,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <p>$$\begin{aligned}
     \varepsilon_h&=\frac{1}{\sum_{n=0}^{N_{\mathrm{FFT}}-1}|h[n]|^2}\\
     &\quad \times\sum_{n=0}^{N_{\mathrm{FFT}}-1}|\widehat h[n]-h[n]|^2.
-    \end{aligned}\tag{2-25}$$</p>
+    \end{aligned}\tag{S2-10}$$</p>
 <p>Four representative comparisons appear below (all 12 floating-point and 16-bit PCM diagnostic settings appear in <a href="../../research/05_exercises_and_audio.html">Audio Experiment Manual</a>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Experimental Condition / Relative)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -1367,12 +1367,12 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 P(Y)&=\mathcal{S}(\mathcal{T}Y),\\
 P(P(Y))&=P(Y),\\
 Y&=P(Y)\quad\text{defines STFT consistency}.
-\end{aligned}\tag{2-26}$$</p>
+\end{aligned}\tag{S2-11}$$</p>
 <p>Under Parseval bin weights $c=[1,2,1]$ from E02-08, squared spectral distance</p>
 <p>$$\begin{aligned}
 D(Y,Z)&=\sum_\ell\sum_{k=0}^{2}
 c_k|Y[k,\ell]-Z[k,\ell]|^2
-\end{aligned}\tag{2-27}$$</p>
+\end{aligned}\tag{S2-12}$$</p>
 <p>splits input energy $D(Y,0)=2\times2^2=8$ orthogonally into consistent $D(P(Y),0)=1+2+1=4$ plus discarded inconsistent $D(Y,P(Y))=1+2+1=4$, satisfying Pythagoras's identity $8=4+4$.</p>
 <p>This classic least-squares projection comes from <a href="https://doi.org/10.1109/TASSP.1984.1164317">Griffin &amp; Lim 1984, §II Eqs. (4)–(6)</a> (<a href="https://dub.ucsd.edu/CATbox/Reader/GriffinLimMSTFT.pdf">PDF</a>) and matches <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.istft.html">SciPy <code>istft</code></a>; it is verified in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/stft_consistency.py">STFT consistency core module</a> and leveraged in Chapter 8 to refine neural speech-separation outputs.</p>
 <p><a id="e02-19"></a></p>
@@ -1396,7 +1396,7 @@ c_k|Y[k,\ell]-Z[k,\ell]|^2
     &=\frac{1}{2\pi}\int_0^{2\pi}
     e^{\mathrm{j}\kappa d\cos\alpha}\,\mathrm{d}\alpha
     =J_0(\kappa d).
-    \end{aligned}\tag{2-28}$$</p>
+    \end{aligned}\tag{S2-13}$$</p>
 <p>Picture the zeroth-order Bessel function $J_0(x)$ as the cross-section of circular ripples after dropping a pebble into a pond: starting at $1$ at $x=0$, it oscillates up and down with decaying amplitude like a damped cosine, crossing zero first at $2.4048$ rather than $\pi\approx 3.1416$ for $\operatorname{sinc}$. Low-frequency Taylor expansions $1-(\kappa d)^2/6$ (3D) vs. $1-(\kappa d)^2/4$ (2D) show faster horizontal decorrelation in 2D ($\mathbb{E}[\cos^2\alpha]=1/2 > \mathbb{E}[\cos^2\vartheta]=1/3$) when ceiling and carpet absorption removes steep elevation waves.</p>
 </li>
 <li>
@@ -1411,7 +1411,7 @@ c_k|Y[k,\ell]-Z[k,\ell]|^2
     Q_{\mathrm{2D}}(\vec w)
     &=\frac{|\vec w^H\vec a|^2}
     {\vec w^H\mathbf{\Gamma}_{\mathrm{2D}}\vec w}.
-    \end{aligned}\tag{2-29}$$</p>
+    \end{aligned}\tag{S2-14}$$</p>
 <p>In the low-frequency limit $\kappa d\to 0^+$, any distortionless first-order endfire pattern has the form $B(\vartheta)=\alpha+(1-\alpha)\cos\vartheta$ ($B(0)=1$). Using $\mathbb{E}_{\mathrm{3D}}[\cos^2\vartheta]=1/3$ and $\mathbb{E}_{\mathrm{2D}}[\cos^2\alpha]=1/2$, its 3D and 2D diffuse output powers are $P_{\mathrm{3D}}(\alpha)=\alpha^2+\frac{1}{3}(1-\alpha)^2$ and $P_{\mathrm{2D}}(\alpha)=\alpha^2+\frac{1}{2}(1-\alpha)^2$.</p>
 <p>Setting each derivative to zero: $2\alpha-\frac{2}{3}(1-\alpha)=0$ yields the 3D-optimal hypercardioid at $\alpha=1/4$ (null $\arccos(-1/3)\approx 109.47^\circ$, $P_{\mathrm{out,3D}}=1/4$, $\mathrm{DI}_{\mathrm{3D}}=6.02\ \mathrm{dB}$). Placed in a 2D cylindrical cabin, it leaks $P_{\mathrm{2D}}(1/4)=\frac{1}{16}+\frac{9}{32}=\frac{11}{32}=\mathbf{0.34375}$ (<strong>$+1.38\ \mathrm{dB}$</strong> extra noise), dropping actual 2D DI to $10\log_{10}(32/11)\approx\mathbf{4.64\ \mathrm{dB}}$.</p>
 <p>Minimizing $P_{\mathrm{2D}}(\alpha)$ via $2\alpha-(1-\alpha)=0$ gives the 2D-optimal hypercardioid at $\alpha=1/3$ (null $120^\circ$, $P_{\mathrm{out,2D}}=1/3$, $4.77\ \mathrm{dB}$, with a milder WNG penalty). At finite frequencies, evaluating $\vec w_{\mathrm{SD,3D}}=\mathbf{\Gamma}_{\mathrm{3D}}^{-1}\vec a/(\vec a^H\mathbf{\Gamma}_{\mathrm{3D}}^{-1}\vec a)$ (derived in <a href="../../00_math-foundations.html#sec-0-4-2">Chapter 0 §0.4.2</a> and <a href="../../05_beamforming.html#sec-5-3">Chapter 5 §5.3</a>) across all three frequencies gives:</p>
@@ -1474,7 +1474,7 @@ c_k|Y[k,\ell]-Z[k,\ell]|^2
     h_{\mathrm{wsinc}}[n]
     &=w[n]\,\operatorname{sinc}(n-D)\\
     &\quad \Big/\sum_{q=0}^{K_{\mathrm{tap}}-1}w[q]\,\operatorname{sinc}(q-D).
-    \end{aligned}\tag{2-30}$$</p>
+    \end{aligned}\tag{S2-15}$$</p>
 <p>Setting $\eta=0.5$ in the first line and factoring out half-angle phasor $e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}$ gives the second line: $\frac{1}{2}(1+e^{-\mathrm{j}\Omega_{\mathrm{d}}}) = e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}\frac{e^{\mathrm{j}\Omega_{\mathrm{d}}/2}+e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}}{2} = e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}\cos(\Omega_{\mathrm{d}}/2)$. Factor $\cos(\Omega_{\mathrm{d}}/2)$ reveals the cause directly: while phase $e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}$ is exact, magnitude suffers a cosine low-pass roll-off.</p>
 <p>Checking 4-point kernel $h_{\mathrm{lin},4}=[1/2,1/2,0,0]$ (DFT $[1,\,0.5-0.5\mathrm{j},\,0,\,0.5+0.5\mathrm{j}]$): DC $[1,1,1,1]\to[1,1,1,1]$ ($0\ \mathrm{dB}$); $8\ \mathrm{kHz}$ $[1,-1,1,-1]\to[0,0,0,0]$ (<strong>$-\infty\ \mathrm{dB}$ complete Nyquist notch</strong>). At quarter-rate $4\ \mathrm{kHz}$, $[1,0,-1,0]\to[0.5,0.5,-0.5,-0.5]$ samples an underlying sinusoid at $\pm 45^\circ$ whose peak amplitude shrinks to $1/\sqrt{2}\approx\mathbf{0.7071}$ (<strong>$-3.01\ \mathrm{dB}$</strong>).</p>
 </li>

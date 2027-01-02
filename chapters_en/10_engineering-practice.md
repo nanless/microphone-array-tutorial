@@ -8,24 +8,33 @@
 
 > **Chapter Navigation**
 >
-> - **Skip-to-Delta**: **Beginners** should spend one minute listening to Group G09 below, open the Pipeline Lab to trigger the "False Green Light" preset, and follow Track 1 straight through `§10.1→§10.7` (skip `[★★ Advanced]` stateful Farrow resampling and `Q1.15` wide-accumulator details on a first pass). **Embedded DSP engineers** can jump straight to [§10.1.1](#sec-10-1-1) (WOLA latency and DAG critical paths), [§10.2.1](#sec-10-2-1) (SRO $1.25\ \mathrm s$ countdown and Farrow ASRC), [§10.4](#sec-10-4) (`Q1.15` squaring cliff and $\mathrm{RTF}_{\mathrm{cpu}}$ deadline misses), [§10.5](#sec-10-5) (canonical evaluation suite and multi-speaker WER), and [§10.7](#sec-10-7) (blind dead-mic recovery).
-> - **Three time budgets**: Skim **45 min** (listen to G09 + three real-time killers and evaluation matrix) | Deep read **2.5 h** (work gain tree, CIC widths, SRO countdown, queue deadlines, and dead-mic counterexample) | Hands-on **5 h** (run `pipeline-lab`, `toy11`, and all 28 exercises).
-> - **Cross-chapter handoff**: Picking up the AEC, WPE, separation, and tracking core from [Chapters 6–9](09_source-tracking.md), this chapter moves offline algorithms onto real silicon—closing the three real-time killers, clock synchronization, fixed-point budgets, bookwide evaluation standards, and dead-mic self-healing. [Chapter 11](11_selection-guide.md) next synthesizes every algorithm and engineering constraint into an end-to-end system selection and acceptance guide.
+> - **Skip-to-Delta**: **Beginners** should spend one minute listening to the G09 Clinic below (real URGENT 2025 degradation and blind bad-mic healing plus classic SRO/clipping references), open the Pipeline Lab to trigger the "False Green Light" preset, and follow Track 1 straight through `§10.1→§10.7` (skip `[★★ Advanced]` stateful Farrow resampling and `Q1.15` wide-accumulator details on a first pass). **Embedded DSP engineers** can jump straight to [§10.1.1](#sec-10-1-1) (WOLA latency, bus jitter, and lock-free SPSC), [§10.2.1](#sec-10-2-1) (SRO $1.25\ \mathrm s$ countdown and cubic Farrow), [§10.4](#sec-10-4) (edge neural models, W8A16/W8A8 quantization, pure-real ONNX export, and $\mathrm{RTF}_{\mathrm{cpu}}$ deadlines), [§10.5](#sec-10-5) (industrial certification limits, modern metrics, and CI statistical gates), and [§10.7](#sec-10-7) (four-cue dead-mic healing and G14 drone ego-noise).
+> - **Three time budgets**: Skim **45 min** (listen to G09/G14 + three real-time killers, edge model budgets, and certification tables) | Deep read **3 h** (work gain tree, CIC widths, Farrow matrix, pure-real state cache, and queue deadlines) | Hands-on **5.5 h** (run `pipeline-lab`, `toy11`, `toy17`, and all 28 exercises).
+> - **Cross-chapter handoff**: Picking up the AEC, WPE, separation, and tracking core from [Chapters 6–9](09_source-tracking.md), this chapter moves offline algorithms onto real silicon—closing the three real-time killers, digital audio buses and clock sync, edge neural quantization and deployment, industrial acoustic certification, bookwide evaluation standards, and dead-mic plus ego-noise recovery. [Chapter 11](11_selection-guide.md) next synthesizes every algorithm and engineering constraint into an end-to-end system selection and acceptance guide.
 
-> **Chapter in One Sentence**: Array algorithms that score brilliantly offline often break immediately on real chips under the **three real-time killers (full-window WOLA latency, SRO crystal drift, and wrong stage ordering)**. This chapter unifies full-pipeline architecture, **SRO synchronization (canonical reference)**, fixed-point compute budgets, **evaluation metrics (canonical reference)**, and live dead-microphone recovery.
+> **Chapter in One Sentence**: Array algorithms that score brilliantly offline often break immediately on real chips under the **three real-time killers (full-window WOLA latency, SRO crystal drift, and wrong stage ordering)**, quantization drift, dead mics, and ego-noise. This chapter unifies hard real-time hardware pipelines, **SRO synchronization (canonical reference)**, edge neural quantization and deployment, **industrial certification and evaluation metrics (canonical reference)**, and live dead-microphone plus ego-noise recovery.
 
 **What You Will Master:**
 
 1. Defuse the three real-time killers. See why symmetric WOLA latency equals full window $N$ via four stacked Hann² ribbons. Compute the $100\ \mathrm{ppm}$ SRO **`1.25 s`** phase-null countdown at $4\ \mathrm{kHz}$ via $t_{\mathrm{null}}=1/(2f\rho_{\mathrm{sro}})$, and hand-calculate the `BF → AEC` beam-switch residual burst.
-2. Design full-duplex DMA ping-pong double buffering with cache coherency, electro-acoustic gain trees and Helmholtz resonance checks, PDM decimation bit widths, and stateful ASRC/Farrow resampling.
-3. Audit true dynamic ranges across `Q1.15 / Q1.31 / FP32`, per-frame deadline misses, and real-time factor $\mathrm{RTF}_{\mathrm{cpu}}$ without falling into the "false green light" trap.
-4. Establish one consistent evaluation standard—covering `SI-SDR / POLQA / STOI / P.340 / P.835` and multi-speaker `cpWER / tcpWER / ORC-WER / sa-WER`—plus blind dead-mic diagnosis and healthy subarray recomputation.
+2. Design full-duplex digital audio buses (PDM/I²S/TDM/A²B/UAC2), lock-free SPSC ring buffers (Acquire/Release with 64-byte alignment), DMA ping-pong double buffering with cache coherency, electro-acoustic gain trees, PDM decimation bit widths, and stateful cubic Farrow resampling.
+3. Master edge real-time neural speech enhancement (RNNoise → PercepNet → DeepFilterNet3 → GTCRN → FastEnhancer / `faster-enhancer.c`), W8A16 vs. dynamic W8A8 quantization safeguards, pure-real ONNX explicit-state export, embedded memory/power budgets, and per-frame $\mathrm{RTF}_{\mathrm{cpu}}$ deadline audits.
+4. Establish one unified certification and evaluation standard—covering Teams/Zoom, 3GPP TS 26.131/132, ITU-T P.1100–P.1150, ETSI TS 103 224, URGENT 2025, MeetEval (`cpWER / tcpWER / ORC-WER / sa-WER`), and statistical CI gates—plus four-cue dead-mic self-healing and onboard time-varying covariance tracking.
 
 <a id="clinic-g09"></a>
 
-**Listen First, Equations Second (Real-Speech Engineering Fault Clinic G09)**: These five $16\ \mathrm{kHz}$, $3.6\ \mathrm s$ real male-voice clips share one fixed export gain. They put three classic front-end disasters—musical noise, ADC clipping, and **`100 ppm` crystal drift sweeping into high-frequency nulls**—on one blind listening benchmark (lower volume first):
+**Listen First, Equations Second (Real Engineering Faults & Bad-Mic Healing Clinic G09)**: Start with four $16\ \mathrm{kHz}$ real recordings in Group `G09` sharing one fixed export gain (`1.5186`). They pair the [URGENT 2025 official multi-distortion demo](https://kohei0209.github.io/urgent25-demo/) (`fileid_8`: `6.1 dB` SNR additive noise, clipping, bandwidth limitation, and MP3 codec) with a RealMAN + DEMAND 4-mic open-circuit microphone failure and blind self-healing test (lower volume first):
 
-| Group G09 Clinic Clip | Engineering Fault and Condition | Measured Metric | Audible Signature |
+| Primary Clinic G09 Real Recording | Real Condition and Processing | Measured Metric | Waveform & Spectrogram |
+|---|---|---|---|
+| 1. [URGENT 2025 Multi-Distortion Input](../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav) | Noise + clipping + bandwidth loss + MP3 degraded capture (`3.98 s`) | SRMR `13.91 dB`, RMS `-15.00 dBFS` | ![G09 URGENT 2025 degraded input spectrogram](../assets/real_audio_clinic_v3/plots/g09_urgent25_degraded_in.webp) |
+| 2. [URGENT 2025 Hybrid Enhanced Output](../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav) | Official `T2` discriminative-generative hybrid output (`3.98 s`) | SRMR **`18.88 dB`** (`+4.97 dB`) | ![G09 URGENT 2025 hybrid enhanced spectrogram](../assets/real_audio_clinic_v3/plots/g09_urgent25_enhanced_out.webp) |
+| 3. [4-Mic Dead Ch0 Under Stale MVDR](../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav) | RealMAN 4-mic + DEMAND noise; Mic 1 (index `0`) zeroed, stale weights | SRMR `10.89 dB`; broken unity gain | ![G09 stale MVDR dead mic spectrogram](../assets/real_audio_clinic_v3/plots/g09_bad_mic_stale_mvdr.webp) |
+| 4. [Blind MSC Rejection → Subarray Heal](../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav) | Blind mean MSC `[0.0, 0.175, 0.208, 0.179]` selects healthy `[1,2,3]` (Mics 2–4) | SRMR **`11.20 dB`**; clear speech restored | ![G09 blind MSC self-healed spectrogram](../assets/real_audio_clinic_v3/plots/g09_bad_mic_msc_healed.webp) |
+
+Complement the real-failure bench above with five controlled $16\ \mathrm{kHz}$, $3.6\ \mathrm s$ real male-voice clips sharing one export gain to isolate musical noise, ADC clipping, and **`100 ppm` crystal drift sweeping into high-frequency nulls**. Onboard quadrotor ego-noise clinic **G14 (DREGON 8-mic drone hover, 3 real tracks and spectrograms)** appears in [§10.7](#clinic-g14):
+
+| Controlled Fault Reference (Classic G09) | Engineering Fault and Condition | Measured Metric | Audible Signature |
 |---|---|---|---|
 | 1. [Clean Real-Voice Reference](../assets/real_audio_clinic/audio/g09_clean_ref.wav) | Uncorrupted reference speech | Baseline reference | Clear and natural; benchmark for all four clips below |
 | 2. [Over-Subtracted Spectral Subtraction](../assets/real_audio_clinic/audio/g09_specsub_musical_noise.wav) | Noisy speech processed with $\alpha=2.6$ | SI-SDR `4.44 dB` | Sparkling short "water-drop" pure-tone chirps in the background |
@@ -33,10 +42,11 @@
 | 4. [100 ppm SRO Two-Mic Sum](../assets/real_audio_clinic/audio/g09_sro_100ppm_drift.wav) | $100\ \mathrm{ppm}$ clock drift ($5.8$-sample slip over $3.6\ \mathrm s$) | Late high-band `−2.90 dB` | Periodic muffled high-frequency phasing dips as playback progresses |
 | 5. [SRO-Estimated & Resampled Recovery](../assets/real_audio_clinic/audio/g09_sro_compensated.wav) | Sliding-window slope `100.04 ppm` + resampling | Late high-band `−1.43 dB` | Eliminates progressive dulling; highs stay bright and steady |
 
-**Zero-Install Interactive Sandbox & 12-Line Micro-Toy**:
+**Zero-Install Interactive Sandbox & Dual Micro-Toys**:
 
 - **Interactive Lab**: Open the [Pipeline & Real-Time Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en) ([open online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en)). Drag the **SRO slider** and window/hop waterfall, and flip the **"False Green Light" preset** to watch an average $\mathrm{RTF}_{\mathrm{cpu}}<1$ still drop frames and glitch.
-- **Hands-On Micro-Toy**: Run [`micro_toys/toy11_realtime_three_killers.py`](../micro_toys/toy11_realtime_three_killers.py) with `--en` to reproduce full-window WOLA latency, the $1.25\ \mathrm s$ SRO null, and the `BF → AEC` beam-switch residual explosion. Part numbers, standard editions, and BOM budgets live in the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#2-reference-hardware-part-numbers-buses-and-usd-bom-budgets), and source audits live in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md).
+- **Three-Killers Micro-Toy**: Run [`micro_toys/toy11_realtime_three_killers.py`](../micro_toys/toy11_realtime_three_killers.py) with `--mode real --en` on real speech to measure WOLA reconstruction error (`-204.0 dB`), `100 ppm` high-band loss (`-12.87 dB`), and stage-order residual jump (`-139.7 dB` vs. `+5.41 dB`).
+- **Causal Streaming Cache Micro-Toy**: Run [`micro_toys/toy17_causal_streaming_cache.py`](../micro_toys/toy17_causal_streaming_cache.py) with `--verify --en` to prove **`0.00e+00`** ($<10^{-12}$) stream-vs.-batch parity for dilated causal Conv1D + GRU shift caches, and inject cache-reset clicks or non-causal future leakage. Part numbers, standard editions, and BOM budgets live in the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#2-reference-hardware-part-numbers-buses-and-usd-bom-budgets), and source audits live in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md).
 
 | Reading Track | Recommended Scope | Learning Goal |
 |---|---|---|
@@ -133,6 +143,60 @@ Handle variable-length callbacks, ring-buffer overflow policies ([`RingBuffer`](
 
 **Android Unprocessed Capture Pitfall**: Selecting `VOICE_COMMUNICATION` lets vendor HALs insert hidden single-mic NS and AGC; a $20\%$ channel gain mismatch ruins a cardioid rear null ([E10-27](#e10-27)). Query `PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED`, open Oboe/AAudio with `InputPreset::Unprocessed` in low-latency exclusive mode, and run a startup quiet-floor and sine-sweep check before feeding PCM downstream.
 
+##### Digital Audio Bus Wiring, DMA Jitter Control, and Lock-Free SPSC Implementation
+
+The first reliability gate between microphone diaphragms and DSP SRAM is the **digital audio bus topology and interrupt jitter budget**. The table below compares five industrial audio buses across wiring, clock locking, and board-level constraints:
+
+| Audio Bus | Physical Lines | Channels & Rate | Clock Sync Behavior | Typical Products & Jitter Guardrails |
+|---|---|---|---|---|
+| **PDM** | `CLK` + `DATA` (2 wires / 2 mics) | 2 mics/line, 1.024–3.072 MHz | Shared bit clock; half-cycle edge skew | Smart speakers, earbuds, watches; keep traces short to prevent crosstalk |
+| **I²S** | `MCLK` + `BCLK` + `LRCLK` + `SD` | 2 PCM ch/line, 16–96 kHz | Full-duplex hard master-slave lock, zero SRO | Stereo consumer devices and codecs; pin count grows linearly with mics |
+| **TDM** | `MCLK` + `BCLK` + `FSYNC` + `SD` | 4/8/16 time-multiplexed ch | Single frame pulse locks all slots | Conference bars and 4–8 mic speakers; verify slot width and pulse polarity |
+| **ADI A²B** | Single unshielded twisted pair (UTP) | 32 up + 32 down, 50 Mbps | Deterministic daisy-chain `~50–62 µs`/hop | Automotive cabins and remote arrays; phantom power, up to 30 m/hop |
+| **USB UAC2** | USB differential pair + isoch EP | 2–16+ PCM channels | Async feedback endpoint or host SOF | Conference peripherals and PC audio; separate crystals require ASRC buffering |
+
+On the software side, prevent inter-core false sharing and priority inversion by bridging the DMA interrupt service routine (ISR) and the real-time worker (`SCHED_FIFO` on Linux or an RTOS real-time task) with a **64-byte cache-line-aligned Acquire/Release lock-free SPSC ring buffer**. Keep heap allocation, shared mutexes, and disk logging out of the real-time loop:
+
+```text
+[MEMS + Amp Ref] -(Shared Clock)-> [ADC / PDM CIC (0.8-1.5 ms)]
+                                        |  DMA Ping-Pong (B_dma pts)
+                                  [Ping / Pong ISR]
+                                        |  atomic_store(release)
+                                        v
+                     [SPSC RingBuffer (2^k slots, 64B aligned)]
+                                        |  atomic_load(acquire)
+                                        v
+                 +--- Real-Time Audio Thread (SCHED_FIFO) ---+
+                 | 1. Gather H samples -> rFFT -> AEC -> BF  |
+                 | 2. Edge NN -> irFFT -> OLA -> push H pts  |
+                 +---------------------+---------------------+
+                                       v
+                         [TX DMA Ping-Pong -> DAC (0.5-1.0 ms)]
+```
+
+The C11 sketch below enforces the lock-free SPSC memory-order contract. Placing write and read indices on separate 64-byte cache lines stops inter-core bouncing, `release` guarantees sample writes settle before publishing `write_idx`, and `acquire` guarantees coherent reads; overflows increment `xrun` counters immediately without spinning.
+
+```c
+typedef struct {
+    alignas(64) _Atomic uint32_t write_idx;  // Written only by DMA ISR
+    alignas(64) _Atomic uint32_t read_idx;   // Written only by audio worker
+    uint32_t capacity_mask;                  // capacity = 2^k, mask = capacity - 1
+    float *buffer;                           // Static startup allocation, zero malloc
+} SpscRingBuffer;
+
+bool spsc_push_isr(SpscRingBuffer *rb, const float *src, uint32_t n) {
+    uint32_t w = atomic_load_explicit(&rb->write_idx, memory_order_relaxed);
+    uint32_t r = atomic_load_explicit(&rb->read_idx,  memory_order_acquire);
+    if ((w - r) + n > rb->capacity_mask + 1) return false; // Log XRUN, never block
+    for (uint32_t i = 0; i < n; ++i)
+        rb->buffer[(w + i) & rb->capacity_mask] = src[i];
+    atomic_store_explicit(&rb->write_idx, w + n, memory_order_release);
+    return true;
+}
+```
+
+Linux and RTOS targets also require **priority-inversion protection**. If a low-priority telemetry thread holds a shared lock and gets preempted by medium-priority work, the real-time audio thread stalls indefinitely. Isolate data through lock-free SPSC queues, pass control updates via double-buffered atomic pointer swaps or priority-inheriting locks (`PTHREAD_PRIO_INHERIT`), and disable CPU frequency scaling and conflicting IRQ affinity on the dedicated audio core.
+
 <a name="sec-10-2"></a>
 
 ### 10.2 Acoustic Pickup, SRO Synchronization (Canonical Reference), and Calibration
@@ -211,10 +275,10 @@ res_bad = h2 - h1
 print(f"WOLA={np.round(cum, 6)} | SRO@1.25s amp={sro_amp:.3f} | BF->AEC={res_bad}")
 ```
 
-Then run [`micro_toys/toy11_realtime_three_killers.py`](../micro_toys/toy11_realtime_three_killers.py) with `--en` to trigger both field disasters interactively:
+Then run [`micro_toys/toy11_realtime_three_killers.py`](../micro_toys/toy11_realtime_three_killers.py) with `--mode real --en` and fault flags to verify both real speech and injected disasters. On real double-talk speech, symmetric WOLA ($N=512$, $32.0\ \mathrm{ms}$) achieves `-204.0 dB` reconstruction NMSE, `100 ppm` SRO causes `-12.87 dB` loss above `2.5 kHz`, and `AEC → BF` vs. `BF → AEC` residuals differ by over `145 dB` (`-139.7 dB` vs. `+5.41 dB`):
 
 ```bash
-.venv/bin/python micro_toys/toy11_realtime_three_killers.py --en
+.venv/bin/python micro_toys/toy11_realtime_three_killers.py --mode real --en
 .venv/bin/python micro_toys/toy11_realtime_three_killers.py --break sro_100ppm --en
 .venv/bin/python micro_toys/toy11_realtime_three_killers.py --break bf_before_aec --en
 ```
@@ -243,12 +307,49 @@ Streaming resampling must carry sub-sample phase seamlessly across chunk boundar
 
 Given start time $t_0$, input rate $f_d$, and target rate $f_s$, output index $k$ maps to continuous input index $u_k=f_d(k/f_s-t_0)$, integer base $q_k=\lfloor u_k\rfloor$, and fraction $\eta_k=u_k-q_k$.
 
-Two-point linear interpolation and a $P$-th-order **Farrow structure** ([Farrow, 1988](https://doi.org/10.1109/ISCAS.1988.15483)) factor variable delay $\eta_k$ outside fixed FIR branches $v_p[q_k]$ with constant weights $c_{p,m}$, evaluating smoothly via $P$ Horner multiply-adds. For cubic Lagrange ($P=3$) on $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top$, midpoint $\eta_k=0.5$ gives the classic half-sample kernel $[-1/16,9/16,9/16,-1/16]$:
+Two-point linear interpolation and a $P$-th-order **Farrow structure** ([Farrow, 1988](https://doi.org/10.1109/ISCAS.1988.15483)) factor variable fractional delay $\eta_k\in[0,1)$ outside fixed polyphase FIR branches $v_p[q_k]$ with constant coefficients $c_{p,m}$. Evaluating via $P$ nested Horner multiply-adds tracks smooth thermal drift $\hat\rho_{\mathrm{sro}}(t)$ with zero table lookups. For cubic Lagrange ($P=3$) over $[x[q_k-1],x[q_k],x[q_k+1],x[q_k+2]]^\top$ (midpoint $\eta_k=0.5$ gives $[-1/16,9/16,9/16,-1/16]$), the complete Horner recursion and fixed branch matrix are:
 
 $$y_{\mathrm{lin}}[k]=(1-\eta_k)x[q_k]+\eta_k x[q_k+1],\tag{10-8}$$
 
-$$v_p[q_k]=\sum_{m=0}^{M_{\mathrm{fd}}-1}c_{p,m}x[q_k+D_0-m],\qquad
-y[k]=\sum_{p=0}^{P}v_p[q_k]\,\eta_k^p.\tag{10-9}$$
+$$\begin{aligned}
+y[k]&=\sum_{p=0}^{3}v_p[q_k]\,\eta_k^p=\Big(\big(v_3[q_k]\,\eta_k+v_2[q_k]\big)\eta_k+v_1[q_k]\Big)\eta_k+v_0[q_k],\\
+\begin{bmatrix} v_0[q_k] \\ v_1[q_k] \\ v_2[q_k] \\ v_3[q_k] \end{bmatrix}
+&=
+\begin{bmatrix}
+0 & 1 & 0 & 0 \\
+-\frac{1}{3} & -\frac{1}{2} & 1 & -\frac{1}{6} \\
+\frac{1}{2} & -1 & \frac{1}{2} & 0 \\
+-\frac{1}{6} & \frac{1}{2} & -\frac{1}{2} & \frac{1}{6}
+\end{bmatrix}
+\begin{bmatrix} x[q_k-1] \\ x[q_k] \\ x[q_k+1] \\ x[q_k+2] \end{bmatrix}.
+\end{aligned}\tag{10-9}$$
+
+**Boundary Checks and Measured SNR Limits**: Setting $\eta_k=0$ yields $y[k]=v_0[q_k]=x[q_k]$, and setting $\eta_k=1$ yields $y[k]=\sum_{p=0}^3 v_p[q_k]=x[q_k+1]$, ensuring $C^0$ continuity across integer indices. At $f_s=16\ \mathrm{kHz}$ and $\rho_{\mathrm{sro}}=100\ \mathrm{ppm}$, 4-tap cubic Farrow achieves `92.03 dB` SNR at $500\ \mathrm{Hz}$ and about **`68.0 dB`** at $1\ \mathrm{kHz}$ (`67.8–68.3 dB` across $1\text{--}2\ \mathrm s$, around `68.06 dB` near $1.5\ \mathrm s$), dropping to `44.29 dB` at $2\ \mathrm{kHz}$ and `21.55 dB` at $4\ \mathrm{kHz}$ ($0.25 f_s$). Full-band $48\ \mathrm{kHz}$ audio therefore uses $2\times$ half-band oversampling ahead of cubic Farrow or switches to 6–8 tap optimized Farrow filters.
+
+**Drop-Jump Gating and Stateful Block Processing**: Real crystal drift moves slowly (`0.0256` samples/frame at $100\ \mathrm{ppm}$ and $16\ \mathrm{ms}$ hop), whereas USB or Bluetooth `xrun` drops jump tens or hundreds of samples in one frame. Gate slope regression with a step threshold such as $|\Delta\tau[\ell]|>0.5$ samples: freeze SRO estimation and reset integer buffer pointers instead of feeding step jumps into least squares. Across chunks, preserve the trailing 3 input samples and continuous coordinate `pos` to prevent boundary clicks:
+
+```python
+class StatefulFarrowResampler:
+    def __init__(self):
+        self.hist = np.zeros(3, dtype=np.float64)  # Trailing [x[-3], x[-2], x[-1]]
+        self.pos = 1.0                             # Continuous read index (pos-1..pos+2)
+
+    def process_block(self, x_block: np.ndarray, step_ratio: float) -> np.ndarray:
+        buf = np.concatenate([self.hist, x_block])
+        pos, out, n_buf = self.pos, [], len(buf)
+        while int(pos) + 2 < n_buf:
+            m = int(pos); mu = pos - m
+            xm1, x0, xp1, xp2 = buf[m - 1], buf[m], buf[m + 1], buf[m + 2]
+            v0 = x0
+            v1 = (-1.0 / 3.0) * xm1 - 0.5 * x0 + xp1 - (1.0 / 6.0) * xp2
+            v2 = 0.5 * xm1 - x0 + 0.5 * xp1
+            v3 = (-1.0 / 6.0) * xm1 + 0.5 * x0 - 0.5 * xp1 + (1.0 / 6.0) * xp2
+            out.append(((v3 * mu + v2) * mu + v1) * mu + v0)
+            pos += step_ratio
+        self.pos = pos - len(x_block)
+        self.hist = buf[n_buf - 3 :].copy()
+        return np.asarray(out, dtype=np.float32)
+```
 
 Always low-pass filter before downsampling to avoid aliasing (see [E10-19](#e10-19)). Check ratio conventions carefully across open-source libraries: `libsamplerate` uses `output_rate / input_rate`, whereas `libsoxr` uses `input_rate / output_rate` (details in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md)). Wireless distributed multi-node extensions such as DANSE appear in [Chapter 13](13_distributed-enhancement.md).
 
@@ -385,6 +486,93 @@ $$A=\sum_i X_i H_i,\qquad y_{\mathrm{real}}=A/2^{30},\qquad Y=\operatorname{sat}
 
 Rounding every term early crushes small signals to zero, while a 32-bit accumulator wraps sign on just two $(-32768)^2=2^{30}$ terms. Truncating libraries like CMSIS-DSP differ from round-to-even by at most $1\ \mathrm{LSB}$.
 
+##### Edge Real-Time Neural Speech Enhancement Evolution and Explicit Cache Budgets
+
+Post-beamformer single-channel enhancement evolved through four generations between 2018 and 2026, moving from psychoacoustic band gains to ultralight complex spectral mapping co-designed with hardware wall-clock speed. The table below summarizes flagship edge architectures and verified benchmarks:
+
+| Flagship Edge Model | Core Mechanism and Innovation | Rate / Latency | Params / Compute | Verified Deployment Highlights and Limits |
+|---|---|---|---|---|
+| **RNNoise** ([Valin, 2018](https://arxiv.org/abs/1709.08243)) | 22 Bark real gains + 3-layer GRU + pitch comb filter | 48 kHz / 10–20 ms | `~85K` / `~40 MMAC/s` | Zero-`malloc` C89 pioneer; coarse bands, no phase restoration |
+| **PercepNet-AEC** ([Valin et al., 2021](https://arxiv.org/abs/2102.05245)) | Linear AEC + ERB perceptual gains + pitch comb post-filter | 16/48 kHz / $\le 40\ \mathrm{ms}$ | Light Conv+GRU | ICASSP 2021 winner, `~5.2%` of one x86 core; limited phase recovery |
+| **DeepFilterNet2 / 3** ([Schröter et al., 2022](https://arxiv.org/abs/2205.05474); [2023](https://arxiv.org/abs/2305.08227)) | Stage 1: 32-band ERB gains; Stage 2: low-band 96-bin 5-frame complex Deep Filtering | 48 kHz / 20–40 ms | `2.13M` / `~350 MMAC/s` | Rust/PipeWire 48 kHz desktop standard, CPU RTF `~0.04`; heavy for MCUs |
+| **GTCRN** ([Rong et al., 2024](https://arxiv.org/abs/2308.15165)) | ERB compression (257→129) + SFE + GT-Conv (TRA) + DPGRNN | 16 kHz / 32 ms | **`48.2K`** (`23.7K` slim) / **`33.0 MMAC/s`** | **3 explicit caches total `70.5 KiB`**; Cortex-M55 W8A16 RTF `<0.35` |
+| **ULCNet / Fast-ULCNet** ([Shetu et al., 2023](https://arxiv.org/abs/2312.08132); [Larraza et al., 2026](https://arxiv.org/abs/2601.14925)) | Feature reorientation + causal conv; Fast variant adopts Comfi-FastGRNN | 16 kHz / 32 ms | `685K` → `338K` / `97 MMAC/s` | Cortex-A53 RTF `~0.127`; Fast-ULCNet cuts RTF another `33%–35%` |
+| **FSPEN** (Samsung, ICASSP 2024) | Parallel full-band envelope + subband harmonic encoders + grouped bottleneck | 16 kHz / short causal | `~79K` / `~89 MMAC/s` | VB-DEMAND PESQ `2.97`; tailored for sub-100K wearables |
+| **FastEnhancer** ([Ahn et al., 2026](https://arxiv.org/abs/2509.21867)) | Regular causal encoder/decoder + RNNFormer (time GRU + freq MHSA) | 16/48 kHz / 32 ms | `22K` (T) to `1.1M` (L) | Avoids fragmented grouped ops; Tiny 22K hits M5 RTF **`0.0058`**, PESQ `3.06` |
+| **`faster-enhancer.c`** ([Kim, 2026](https://arxiv.org/abs/2607.25350)) | Dependency-free C11 + 6 SIMD W8A8 kernels for 48 kHz FastEnhancer-M | 48 kHz / causal | Weights `565,108 B` / ctx `432,384 B` | Zero `malloc` + 128-frame warmup; M2 RTF **`0.069`** (**`3.3×`** vs. ORT), S23+ `0.096` |
+| **CleanUMamba / RT-SEMamba** ([2024](https://arxiv.org/abs/2410.11062); [2026](https://arxiv.org/abs/2608.12099)) | Pruned causal time-domain Mamba (442K); 8→1 distilled causal TF-Mamba | 16 kHz / 25 ms | `442K`; `1.05M` (student) | $O(1)$ constant state memory; RT-SEMamba edge CPU RTF `0.11` |
+
+Keep **FastEnhancer (SNU, ICASSP 2026)** and **`faster-enhancer.c` (Hanyang Univ., 2026)** distinct. The former introduces five 16 kHz scales (Tiny 22K to Large 1,105K, VB-DEMAND PESQ `3.06`–`3.16`), proving that low paper MACs do not guarantee fast CPU wall-clock execution. The latter is an independent pure-C11 runtime for the 48 kHz Medium model (macOS arm64 static library `~162 KiB`) using per-frame dynamic W8A8 and fused NEON/AVX2 kernels for a `3.3×` speedup over FP32 ONNX Runtime. Never mix their 16 kHz and 48 kHz RTF figures.
+
+Take MCU/DSP benchmark **GTCRN** at $16\ \mathrm{kHz}$, $N=512$ ($F=257$), and $H=256$ ($16\ \mathrm{ms}$). Its strictly causal streaming tensor flow and on-chip state cache account down to the exact byte:
+
+```text
+mix [1, 257, 1, 2] (Pure-Real Re/Im, 2,056 B)
+  |-> ERB Compress (257->129) -> SFE (3-bin unfold)
+  |-> Causal Enc + GT-Conv (TRA) <-> conv_cache [2,1,16,16,33] (67,584 B)
+  |                              <-> tra_cache  [2,3,1,1,16]   (384 B)
+  |-> 2x DPGRNN (Bi-Freq + Time) <-> inter_cache [2,1,33,16]   (4,224 B)
+  +-> Causal Dec + ERB Restore -> CRM [1, 257, 1, 2] -> Host Real Mul
+```
+
+All three explicit state tensors total **`72,192 B` (`70.5 KiB` FP32)**, fitting completely inside Cortex-M55 or HiFi 5 tightly coupled SRAM with zero external DDR jitter. Run [`micro_toys/toy17_causal_streaming_cache.py`](../micro_toys/toy17_causal_streaming_cache.py) (`--verify --en`) to verify pure-NumPy dilated causal Conv1D + GRU shift caches. Frame-by-frame streaming matches full-utterance inference to **`0.00e+00`** ($<10^{-12}$) with `0.0` future leakage, whereas resetting caches every 8 frames spikes error to `0.489` and symmetric padding leaks `0.508` from future frames.
+
+##### Edge Quantization Safeguards, Pure-Real ONNX Export Contract, and Platform Budgets
+
+Image pixels occupy a narrow $[0,255]$ range, whereas speech STFT magnitudes span $80\text{--}100\ \mathrm{dB}$. **Naive full-network static PTQ W8A8 frequently collapses on speech front ends.** A static step $\Delta_a=A_{\max}/127$ crushes $-40\ \mathrm{dBFS}$ weak consonants onto integer levels `0` and `±1`. Worse, in a GRU update $\vec h_\ell=(1-\vec z_\ell)\odot\vec h_{\ell-1}+\vec z_\ell\odot\tilde{\vec h}_\ell$, silence drives $z_{\ell,i}\to 0$ so coarse 8-bit rounding bias integrates indefinitely and saturates hidden states over long calls. Production deployment therefore splits into two hardware-matched paths:
+
+1. **W8A16 Static Fixed-Point (Cortex-M55 Helium / Cadence HiFi 5 DSP / Ampere `sm_80` Compatibility)**: Per-output-channel symmetric `int8` weights ($s_{w,c}=\max_j|W_{c,j}|/127$) pair with symmetric `int16` activations ($z_a\equiv 0$, $\sim 96\ \mathrm{dB}$ dynamic range). HiFi 5 executes 32 `8×16` MACs per cycle. CMSIS-NN and TFLM rescale outputs purely in integer math using $M_c=s_a s_{w,c}/s_y\approx M_{0,c}\cdot 2^{-(31+n_c)}$:
+   $$\mathrm{acc}_c=b_c^{(q)}+\sum_{j=1}^{K}W_{c,j}^{(q)}a_j^{(q)}\in\mathrm{int64},\qquad y_c^{(q)}=\operatorname{clip}\!\Big(\operatorname{RShiftRound}\!\big(\operatorname{SDHM}(\mathrm{acc}_c,M_{0,c}),\,n_c\big),\,-32768,\,32767\Big).$$
+   Switch to 64-bit accumulators when layer width $K>512$ to avoid `int32` overflow. Cloud GPUs also split by architecture: Ampere A800 (`sm_80`) uses BF16 or W8A16/W4A16 rather than native FP8.
+2. **W8A8 Per-Frame Dynamic Activation Quantization + FP16 States (`faster-enhancer.c` Paradigm)**: On mobile or desktop CPUs with NEON `SDOT`/`I8MM` or AVX2 `VPMADDUBSW`, compute activation scale live per frame via $s_a[\ell]=\max(\|\vec a[\ell]\|_\infty,\varepsilon_q)/127$ ($\varepsilon_q=10^{-8}$ guards silent frames against `NaN`) with zero calibration set. Restricting weights and activations to $[-127,127]$ guarantees $2\times(-127)^2=32258<32767$, preventing `int16` pairwise overflow. Fusing dequantization with GRU gates and storing recurrent plus convolution states in `FP16` eliminates long-stream drift.
+
+**INT8 Sensitivity Whitelist and Layerwise Audit**: Under both PTQ and QAT, fold BatchNorm into preceding convolutions ($\tilde W=\gamma W/\sqrt{\sigma^2+\varepsilon}$) first, then keep four sensitive operator groups on an **FP32 / FP16 whitelist** (rolling back any layer whose quantization drops SI-SDR by over `0.5 dB`):
+- STFT / iSTFT windows and FFT kernels (executed natively on the host hardware FFT);
+- First-layer complex spectral compression inputs and final-layer complex mask or phase reconstruction;
+- `LayerNorm`, `GroupNorm`, and small-variance channel statistics;
+- Cross-frame recurrent hidden states (GRU/LSTM/Mamba SSM states) and energy-gating scalars.
+
+**Pure-Real ONNX Export Contract**: Embedded NPU and DSP compilers (CMSIS-NN, HiFi 5 NNLib, TFLM, and many edge delegates) reject `Complex64` tensors and dynamic `torch.stft/istft`. Production streaming exports obey three rules: (1) move windowing and rFFT/irFFT to the host DSP or decompose them into real/imaginary `Conv1d`/`MatMul` branches so only real `[1, F, 1, 2]` tensors flow inside the graph, expanding complex masking $(X_r+\mathrm{j}X_i)(M_r+\mathrm{j}M_i)$ into four real multiplies and two adds:
+$$Y_r=X_r M_r-X_i M_i,\qquad Y_i=X_r M_i+X_i M_r;$$
+(2) expose every causal convolution buffer, GRU hidden state, and sliding KV-cache as explicit graph I/O $(\mathbf Y_\ell,\mathcal S_\ell)=f_{\mathrm{ONNX}}(\mathbf X_\ell,\mathcal S_{\ell-1})$ for lock-free multi-session reuse; and (3) verify offline-vs.-streaming parity to $\max|\mathbf Y_{\mathrm{off}}-\mathbf Y_{\mathrm{stream}}|<10^{-5}$.
+
+On general-purpose CPUs, naive `session.run()` copies state tensors every frame and spawns thread synchronization jitter on tiny matrices. Pin single-thread execution and use **ONNX Runtime `I/O Binding` ping-pong zero-copy buffers**:
+
+```python
+class StreamingOnnxRunner:
+    def __init__(self, onnx_path: str, state_specs: dict[str, tuple[int, ...]]):
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 1  # Avoid thread-pool spin jitter on tiny frames
+        opts.inter_op_num_threads = 1
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        self.sess = ort.InferenceSession(onnx_path, opts, providers=["CPUExecutionProvider"])
+        self.ping = {k: np.zeros(s, dtype=np.float32) for k, s in state_specs.items()}
+        self.pong = {k: np.zeros(s, dtype=np.float32) for k, s in state_specs.items()}
+        self.out_spec = np.zeros((1, 257, 1, 2), dtype=np.float32)
+        self.toggle = 0
+
+    def step(self, frame_re_im: np.ndarray) -> np.ndarray:
+        in_s, out_s = (self.ping, self.pong) if self.toggle == 0 else (self.pong, self.ping)
+        io = self.sess.io_binding()
+        io.bind_cpu_input("mix", frame_re_im)
+        for k in in_s:
+            io.bind_cpu_input(f"{k}_in", in_s[k])
+            io.bind_cpu_output(f"{k}_out", out_s[k])
+        io.bind_cpu_output("enh", self.out_spec)
+        self.sess.run_with_iobinding(io)
+        self.toggle ^= 1  # O(1) ping-pong swap with zero memory copy
+        return self.out_spec
+```
+
+The budget table below maps four common edge platforms to their on-chip memory, quantization sweet spots, and power envelopes:
+
+| Embedded Runtime Platform | On-Chip Memory (SRAM / TCM) | Primary Quantization & Op Limits | Typical Power | Target Models & Hardware Reference |
+|---|---|---|---|---|
+| **XMOS XU316** (16 deterministic cores) | `512 KiB` SRAM (hard cap without DDR) | `Q1.31` / `Q1.15` vector math; no heavy NN core | `~80–180 mW` | PDM decimation + linear AEC + MVDR + light KWS/VAD co-processor |
+| **TFLM + Cortex-M55 / Ethos-U55** | `256 KiB–2 MiB` SRAM | CMSIS-NN **W8A16** / W8A8; no `Complex64` | `~15–80 mW` | Wearables and IoT; GTCRN (48.2K, `70.5 KiB` state) M55 RTF `<0.35` |
+| **Cadence HiFi 5 DSP** (audio island) | `512 KiB–4 MiB` TCM | Native 32×(`8×16`) MAC/cycle, ideal for **W8A16** | `~20–120 mW` | Phones, bars, TWS: AEC + BF + Align-ULCNet / GTCRN |
+| **Mobile / Desktop CPU (ORT / C11)** | Shared DRAM (watch L1/L2 hits) | FP32 or dynamic **W8A8** (NEON `SDOT`/AVX2) | `~150 mW–2 W` | DeepFilterNet3, FastEnhancer; [MacBook Air latency archive](../codes/chapters/ch10/examples/macbook_audio_latency/README.md) verifies `39.9999 ms` differential step |
+
 <a name="sec-10-4-2"></a>
 
 #### 10.4.2 Compute Metrics, $\mathrm{RTF}_{\mathrm{cpu}}$ Rules, and Two-Stage Wake Power
@@ -436,7 +624,7 @@ Mean $\mathrm{RTF}_{\mathrm{cpu}}=45/60=0.75<1$, peak SRAM is $667.5\ \mathrm{Ki
 
 ![Figure 160: Real-time frame hop deadlines, RTF denominator trap, and thread scheduling Gantt chart](../figures_en/fig160_realtime_frame_rtf_gantt.png)
 
-When benchmarking edge neural models on real boards, verify three items. First, warm up before timing to separate cold-start from steady-state tail latency. Second, cap `intra_op`/`inter_op` thread-pool spinning so inference never starves audio cores. Third, budget real SRAM `tensor arena` peak (persistent states, activations, and scratch buffers), not just weight file size.
+When benchmarking edge neural models on real boards, verify five items. First, warm up first (such as `faster-enhancer.c`'s 128-frame silent warmup) to separate cold-start from steady-state $\mathrm{p50/p95/p99}$ latency, and cap `intra_op`/`inter_op` thread-pool spinning so inference does not starve audio cores. Second, budget real SRAM `tensor arena` peak (persistent states, activations, and scratch buffers) rather than weight file size alone. Third, exclude trailing zero-padding flush frames from the $\mathrm{RTF}_{\mathrm{cpu}}$ denominator, and in paced benchmarks log per-frame pure service time instead of wall-clock time containing inter-frame sleep. Production audio threads typically enforce steady-state $\mathrm{RTF}_{\mathrm{mean}}\le 0.35$ and $\mathrm{RTF}_{\mathrm{p99}}\le 0.70$, keeping $30\%$ headroom for thermal throttling and nested interrupts.
 
 <a name="sec-10-5"></a>
 
@@ -467,7 +655,7 @@ In overlapping meetings, "WER" is never unique. One **4-word mental check** sepa
 >
 > 1. **`ORC-WER` (Optimal Reference Combination WER) = $0\%$**: Assigns each of the $U=4$ reference utterances freely to any output slot, checking only whether words were recognized and ignoring mid-session swaps (note: merging each speaker's two words into $U=2$ longer reference utterances prevents mid-utterance splitting and raises `ORC-WER` to $50\%$).
 > 2. **`cpWER` (Concatenated Minimum-Permutation WER) = $50\%$**: Concatenates each speaker's whole session into one reference and allows **only one** global slot permutation, penalizing mid-session swaps ($2$ of $4$ words wrong).
-> 3. **`tcpWER` (Time-Constrained `cpWER`)**: Adds a timestamp collar onto `cpWER` so a word spoken five minutes earlier cannot falsely align now (CHiME-8 primary metric).
+> 3. **`tcpWER` (Time-Constrained `cpWER`)**: Adds a timestamp collar (e.g., $5\ \mathrm s$) onto `cpWER` so a word spoken five minutes earlier cannot falsely align now (CHiME-8 and NOTSOFAR-1 primary metric; standardized in open-source **MeetEval**, [von Neumann et al., 2023](https://arxiv.org/abs/2307.11394); [2025](https://arxiv.org/abs/2508.02112)).
 > 4. **`sa-WER` (Speaker-Attributed WER) = $50\%$ (or $100\%$ if enrolled speaker IDs are swapped!)**: Scores strictly against fixed speaker identities with zero cross-speaker permutation.
 
 For $S$ true speakers with references $\{R_s\}_{s=1}^S$, total words $N_{\mathrm{ref}}=\sum_{s=1}^S|R_s|>0$, and $K$ anonymous output streams $\{H_k\}_{k=1}^K$ (padded to $M=\max(S,K)$, permutation set $\mathcal P_M$) or named streams $\{\hat H_s\}$ over label union $\mathcal S_{\mathrm{all}}$, with word edit distance $\mathcal D(\cdot,\cdot)$:
@@ -496,6 +684,47 @@ When wiring automated scorers (`POLQA`, `ViSQOL v3`, `STOI/ESTOI`, `DNSMOS`, `AE
 2. **Hidden Latency via Time Alignment**: POLQA and ViSQOL align waveforms internally and cannot detect $300\ \mathrm{ms}$ queue lag; always measure latency directly via timestamps or loopback.
 3. **Mono Downmix Erases Spatial Cues**: Most objective scorers downmix to mono, missing off-axis steering errors and binaural ITD/ILD distortion.
 4. **Generative "Phoneme Hallucination" and Per-Clip Peak Normalization**: Diffusion enhancers at very low SNR can invent fluent-sounding wrong words with high `DNSMOS` (always pair with ASR WER). Listening comparisons must share **one fixed linear export gain**—per-clip peak normalization boosts $-20\ \mathrm{dB}$ residual echo right back to full volume.
+
+##### Acoustic Lab Fixtures and Industrial Certification Thresholds
+
+Before mass production, phones, conference bars, headsets, and vehicles pass repeatable tests inside standardized acoustic labs. Standard test rigs combine three elements: a **full or hemi-anechoic chamber** (noise floor typically $\le 15\text{--}20\ \mathrm{dB(A)}$), an **ITU-T P.58 HATS** artificial head and torso calibrated at the mouth and ear reference points (MRP/ERP) to reproduce human head diffraction, and a **spatial background-noise playback array**. That noise rig evolved from 4-speaker **ETSI ES 202 396-1** to 8-speaker spatially equalized **ETSI TS 103 224**, which reproduces realistic pub, road, cafeteria, and office fields and drives `3QUEST` scores (`S-MOS`, `N-MOS`, `G-MOS`).
+
+The matrix below summarizes test fixtures, hard pass thresholds, and frequent certification failure modes across four major standards:
+
+| Certification Program | Target Devices & Fixtures | Core Quantitative Thresholds | Frequent Production Failure Modes |
+|---|---|---|---|
+| **Microsoft Teams Rooms (v5.0+) / Zoom Rooms** | Video bars, ceiling arrays, speakerphones; HEAD acoustics / TÜV labs | Maps **ITU-T P.340** (Cat 1 double-talk $A_{\mathrm{H,S,dt}}\le 3\ \mathrm{dB}$), WB/SWB `TCLw ≥ 46 dB`, POLQA, $3\text{--}5\ \mathrm m$ $0^\circ\text{--}360^\circ$ pickup uniformity; bidirectional hardware mute sync | Glass-wall early reflections make DOA/camera jump between talker and reflection; missing UAC2 AEC flag triggers double AEC chopping; Zoom certifies mic + DSP + speaker as one locked bundle |
+| **3GPP TS 26.131 / TS 26.132 (Rel-18 / 19)** | 5G VoNR / VoLTE handsets; P.58 HATS handheld (HFRP) and hands-free (HHF) | Send/receive loudness ratings `SLR / RLR`, sidetone `STMR`, idle channel noise, `TCLw`, double-talk attenuation, and Rel-18/19 IMS/MTSI jitter and clock accuracy | SmartPA thermal dynamic compression shifts echo gain and breaks AEC; palm partially covering secondary mic ruins dual-mic phase and level balance |
+| **ITU-T P.1100 / P.1110 / P.1140** | Automotive NB (P.1100) and WB (P.1110) hands-free plus eCall emergency (P.1140) | Parked and $60/100/120\ \mathrm{km/h}$ cabin road noise with seated HATS: single-talk `TCLw ≥ 46–50 dB`, double-talk transparency, background suppression, and P.1140 emergency intelligibility | Open-window low-frequency wind buffeting trips voice gating; navigation or chime audio routed outside the final amplifier AEC reference mix |
+| **ITU-T P.1150** | In-car communication (ICC) amplifying front-row speech to rear seats | Hard acoustic mouth-to-ear latency cap **$\Delta_{Rx} < 15\ \mathrm{ms}$**, listening effort $\mathrm{MOS_{LE}}\ge 1.75$, and closed-loop howling margin $\mathrm{MSG}\ge 6\ \mathrm{dB}$ | Sharing buffers with 20–40 ms ASR pipelines pushes delay past 20 ms and causes hollow comb ringing; requires an isolated ultra-short-hop bypass |
+
+##### Modern No-Reference Metrics, URGENT 2025 Benchmark, and Statistical CI Gates
+
+Alongside full-reference scores (`SI-SDR`, `STOI`, `POLQA`, and legacy `PESQ` comparisons), 2022–2026 industrial workflows rely on no-reference perceptual models and multi-distortion benchmarks:
+
+- **No-Reference Speech and Echo Scorers**: **DNSMOS P.835** ([Reddy et al., 2022](https://arxiv.org/abs/2110.01763)) predicts `SIG / BAK / OVRL`; **AECMOS** ([Purin et al., 2022](https://arxiv.org/abs/2110.03010)) ingests mic, far-end reference, and output jointly to rate Echo removal and Degradation separately, catching clear leaked echo missed by DNSMOS; **NISQA** diagnoses noisiness, coloration, discontinuity, and loudness across calling impairments.
+- **URGENT 2025 Multi-Distortion Universal Benchmark** ([Saijo et al., 2025](https://arxiv.org/abs/2505.23212); [2025 lessons](https://arxiv.org/abs/2506.01611)): Spans $8\text{--}48\ \mathrm{kHz}$ sampling rates and **seven combined distortions** (additive noise, reverberation, clipping, bandwidth limitation, codec artifacts, packet loss, and wind), jointly ranking fidelity, MOS predictors, speaker similarity, and ASR WER. As heard in [Primary Clinic G09](#clinic-g09) `fileid_8` (`6.1 dB` noise + clipping + BWE + MP3), discriminative front ends preserve WER but sound dull at extreme SNR, pure generative models risk phoneme hallucination, and **hybrid discriminative-generative systems (`T2`, raising SRMR from `13.91 dB` to `18.88 dB`)** achieve the strongest overall balance.
+- **Multi-Speaker Meeting Evaluation**: Standardize on **MeetEval** ([von Neumann et al., 2023](https://arxiv.org/abs/2307.11394); [2025](https://arxiv.org/abs/2508.02112)) to compute `cpWER`, `tcpWER`, and `ORC-WER` with uniform normalization and alignment rules.
+
+**Statistical Significance and Automated CI Regression Gates**: Comparing candidate pipelines solely by test-set means is fragile under heavy-tailed errors. Before shipping, run two statistical checks: (1) a paired nonparametric **Wilcoxon signed-rank test** (requiring no Gaussian assumption on WER or MOS deltas, reporting two-sided $p$-value and effect size); and (2) **cluster-stratified Bootstrap resampling ($B=2000$)** grouped by speaker or room to obtain $95\%$ confidence intervals $[\Delta_{\mathrm{low}},\Delta_{\mathrm{high}}]$ without pseudo-replication. Wire all four axes into one automated CI release gate:
+
+```yaml
+# Automated Front-End CI Regression Gate (all four axes must pass)
+release_gate:
+  dataset: "real_heldout_rooms_v3 (disjoint speakers & rooms, N >= 200)"
+  signal_and_perceptual:
+    dnsmos_ovrl_delta_ci95_low: ">= +0.02"    # Bootstrap 95% CI lower bound > 0
+    aecmos_dt_deg_delta:        ">= -0.05"    # Protect double-talk fidelity
+    wilcoxon_p_value:           "< 0.05"
+  downstream_task:
+    asr_wer_rel_change:         "<= +1.0%"    # Catch hallucinations & consonant loss
+    meeteval_tcpwer_collar_5s:  "<= baseline"
+  realtime_budget:
+    rtf_cpu_mean:               "<= 0.35"
+    rtf_cpu_p99:                "<= 0.70"
+    frame_deadline_miss_rate:   "== 0.0"
+    peak_sram_kib:              "<= target_tcm_budget"
+```
 
 <a name="sec-10-6"></a>
 
@@ -571,6 +800,79 @@ exposes why aggregate NMSE hides catastrophic failure: both faulty branches scor
 Generation parameters and checksums for every file are in the [audio parameter and checksum manifest](../codes/chapters/ch10/channel_audio/MANIFEST.json).
 
 ![Figure 73: After Channel 0 failure: stale-weight target cancellation vs. recomputed healthy subarray](../figures_en/fig73_channel_failure.png)
+
+##### Online Four-Cue Dead-Mic, Water, and Mesh-Clog Detection with Dynamic Reweighting
+
+Upgrade §10.7's single coherence cue into a production **four-cue blind monitor combining energy ratio, DC offset, clipping rate, and speech-band coherence**. Over a sliding window of $L_w$ samples (e.g., $100\ \mathrm{ms}$), compute per-channel relative energy deviation $\Delta E_m[\ell]$, recursive DC offset $\bar x_m[\ell]$, full-scale clipping ratio $r_{\mathrm{clip},m}[\ell]$, and mean speech-band ($\mathcal K_s\approx[300,3000]\ \mathrm{Hz}$) coherence $\overline{\mathrm{MSC}}_m[\ell]$:
+
+$$\begin{aligned}
+E_m[\ell]&=\frac{1}{L_w}\sum_{n}\bigl(x_m[n]-\bar x_m[\ell]\bigr)^2,\qquad
+\Delta E_m[\ell]=10\log_{10}\frac{E_m[\ell]+\varepsilon}{\operatorname{median}_j E_j[\ell]+\varepsilon},\\
+r_{\mathrm{clip},m}[\ell]&=\frac{1}{L_w}\sum_{n=1}^{L_w}\mathbf 1\!\bigl(|x_m[n]|\ge 0.995\,\mathrm{FS}\bigr),
+\end{aligned}\tag{10-27}$$
+
+$$\overline{\mathrm{MSC}}_m[\ell]=\frac{1}{(M-1)|\mathcal K_s|}\sum_{j\neq m}\sum_{k\in\mathcal K_s}\gamma_{mj}^2[k,\ell].\tag{10-28}$$
+
+Typical joint fault thresholds flag $\Delta E_m<-15\ \mathrm{dB}$ (open circuit or clogged dust mesh, after subtracting calibrated gain offsets on asymmetric phones), $\Delta E_m>+12\ \mathrm{dB}$ (short-circuit burst noise), $|\bar x_m|>0.05\,\mathrm{FS}$, $r_{\mathrm{clip},m}>1\%\text{--}2\%$, or active-speech $\overline{\mathrm{MSC}}_m<0.10$ (water-film phase shift, clock unlock, or independent thermal noise). In [Primary Clinic G09](#clinic-g09), zeroing Ch0 produces blind mean MSC `[0.0, 0.175, 0.208, 0.179]`, automatically isolating healthy subarray `[1,2,3]` and lifting SRMR from `10.89 dB` to `11.20 dB`. Wrap detection in a four-state hysteresis FSM with smooth weight cross-fading:
+
+```text
+              Any four-cue limit exceeded (fault_flag == 1)
+  +--------------+ -------------------------------> +--------------+
+  |   HEALTHY    |                                  |   SUSPECT    |
+  | (in array)   | <------------------------------- | (count c++)  |
+  +--------------+     Anomaly clears (c = 0)       +------+-------+
+         ^                                                 | c >= T_confirm
+         | Stable ok r >= T_recover                        | (e.g. 300 ms)
+         | + 5-10 ms weight fade-in                        v
+  +--------------+                                  +--------------+
+  |  RECOVERING  | <------------------------------- |    FAULTY    |
+  |(offline MSC) |      All four cues pass (r++)    |(drop+recalc) |
+  +--------------+                                  +--------------+
+```
+
+```python
+def update_beamformer_with_health(R_nn, d_vec, health_mask, prev_w, fade_alpha=0.2):
+    H_idx = np.flatnonzero(health_mask)
+    M = len(d_vec)
+    if len(H_idx) == 0:
+        return np.zeros(M, dtype=np.complex128), "ALL_MUTE_ALERT"
+    if len(H_idx) == 1:  # Graceful fallback to mono passthrough + light neural NS
+        w_new = np.zeros(M, dtype=np.complex128); w_new[H_idx[0]] = 1.0
+        return (1.0 - fade_alpha) * prev_w + fade_alpha * w_new, "SINGLE_MIC"
+    R_sub = R_nn[np.ix_(H_idx, H_idx)]
+    load = 1e-3 * float(np.trace(R_sub).real) / len(H_idx)
+    R_sub = R_sub + load * np.eye(len(H_idx))
+    d_sub = d_vec[H_idx]
+    q_sub = np.linalg.solve(R_sub, d_sub)
+    w_sub = q_sub / max(float(np.real(d_sub.conj() @ q_sub)), 1e-12)
+    w_new = np.zeros(M, dtype=np.complex128); w_new[H_idx] = w_sub
+    return (1.0 - fade_alpha) * prev_w + fade_alpha * w_new, f"SUBARRAY_{len(H_idx)}CH"
+```
+
+**Two Key Failure Boundaries**: (1) Under strong outdoor wind, turbulent eddies have millimeter coherence lengths so every channel's $\overline{\mathrm{MSC}}_m$ drops below $0.1$ together. Reject channels only when a minority deviates from the group; global coherence collapse should switch to wind-noise or bone-conduction mode instead. (2) On a 2-mic array ($M=2$), low $\gamma_{12}^2$ cannot identify which mic failed, so single-channel $\Delta E_m$, DC offset, and clipping cues must break the tie.
+
+<a id="clinic-g14"></a>
+
+##### Onboard Drone Ego-Noise Clinic (G14: DREGON 8-Mic) and Proprioceptive Covariance Updates
+
+On robots and drones, microphones sit inches from spinning rotors, harmonic-drive joint motors, and cooling fans. Onboard ego-noise reaches $-15\text{--}-25\ \mathrm{dB}$ SNR while rotor harmonics drift continuously with RPM. Listen to the three $16\ \mathrm{kHz}$, $4.5\ \mathrm s$ tracks in Group `G14` (shared export gain `8.1446`) from the [DREGON 8-mic free-flight quadrotor dataset](https://dregon.inria.fr/datasets/dregon/):
+
+| Ego-Noise Clinic G14 (DREGON 8-Mic) | Processing Strategy and Condition | Measured Metric | Waveform & Spectrogram |
+|---|---|---|---|
+| 1. [DREGON 8-Mic Hover Raw Reference](../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav) | Genuine onboard 8-mic hover capture dominated by drifting rotor harmonics | RMS `-19.83 dBFS`, SRMR `15.81 dB` | ![G14 DREGON raw reference spectrogram](../assets/real_audio_clinic_v3/plots/g14_dregon_8ch_raw.webp) |
+| 2. [Static Noise-Covariance MVDR](../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav) | $\hat{\mathbf R}_{nn}$ frozen on initial `0.5 s`; drifting RPM leaks through stale nulls | RMS change vs. raw **`-0.05 dB`** (near-ineffective) | ![G14 static MVDR spectrogram](../assets/real_audio_clinic_v3/plots/g14_dregon_static_mvdr.webp) |
+| 3. [Blind Time-Varying Covariance MVDR](../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav) | Blind SPP recursive 8-mic noise tracking ($\alpha=0.92$, diag load `0.03`) | Continuous suppression to **`-0.95 dB`** | ![G14 time-varying MVDR spectrogram](../assets/real_audio_clinic_v3/plots/g14_dregon_timevarying_mvdr.webp) |
+
+When onboard telemetry exposes joint velocities $\dot{\vec q}_\ell$, torques $\vec\tau_\ell$, fan speed $\omega_{\mathrm{fan},\ell}$, and head IMU angular velocity $\vec\omega_{\mathrm{head}}(\ell)$, fuse factory-calibrated ego-noise basis covariances $\mathbf B_g^{\mathrm{ego}}[k]$ with blind online tracking and shrink the spatial covariance forgetting factor during fast head turns (see moving-array DOA and robot-head modeling studies, [2024a](https://arxiv.org/abs/2401.02386); [Tourbabin & Rafaely, 2024](https://arxiv.org/abs/2401.03286)):
+
+$$\begin{aligned}
+\hat{\mathbf R}_{vv}^{\mathrm{ego}}[k,\ell]&=\mathbf R_{vv,\mathrm{base}}[k]+\sum_{g=1}^{G}\alpha_g(\dot{\vec q}_\ell,\vec\tau_\ell,\omega_{\mathrm{fan},\ell})\,\mathbf B_g^{\mathrm{ego}}[k],\\
+\hat{\mathbf R}_{nn}[k,\ell]&=(1-\eta_{\mathrm{ego}})\hat{\mathbf R}_{nn}^{\mathrm{blind}}[k,\ell]+\eta_{\mathrm{ego}}\hat{\mathbf R}_{vv}^{\mathrm{ego}}[k,\ell],
+\end{aligned}\tag{10-29}$$
+
+$$\lambda_{\mathrm{scm}}(\ell)=\lambda_{\max}\exp\!\left(-\frac{\|\vec\omega_{\mathrm{head}}(\ell)\|_2}{\omega_0}\right).\tag{10-30}$$
+
+The millisecond a motor current spikes or an arm accelerates, Eq. (10-29) steers spatial nulls proactively before acoustic covariance estimators lag behind. During rapid head rotation, Eq. (10-30) lowers $\lambda_{\mathrm{scm}}$ to flush stale spatial manifolds, setting up Chapter 11's full-system selection playbook for embodied robots and full-duplex voice models.
 
 <a name="sec-10-8"></a>
 
@@ -998,13 +1300,13 @@ Use the synthetic ballots below to test P.808 screening. Each worker casts one i
 
 ### 10.9 Chapter Summary
 
-1. **Reference Pipeline and Three Real-Time Killers**: Adaptive front ends enforce `AEC → WPE → BF → Nonlinear Post-Filtering`. Symmetric WOLA incurs full-window structural latency $N$, full-duplex DMA ping-pong buffering requires `RX Cache Invalidate` and `TX Cache Clean`, and end-to-end latency follows the DAG critical path.
-2. **Pickup, SRO Sync (Canonical Reference), and Calibration**: Balance EIN–PGA–ADC–AOP gain trees, Helmholtz port resonance, and PDM CIC register widths. Separate crystals at $100\ \mathrm{ppm}$ hit a $4\ \mathrm{kHz}$ phase null in $1.25\ \mathrm s$, requiring jump-free slope estimation and stateful Farrow/ASRC loops.
-3. **Post-Filtering, Fixed-Point, and Real-Time Budgets**: Coordinate AEC, WPE, beamforming, NS, and AGC through a four-state matrix while suppressing musical noise and gain breathing. Budget `Q1.15` ($90.3\ \mathrm{dB}$), `Q1.31` ($186.6\ \mathrm{dB}$), and `FP32` ($\sim 1528\ \mathrm{dB}$) ranges, and audit per-frame deadline misses to expose the "mean $\mathrm{RTF}_{\mathrm{cpu}}<1$" false green light.
-4. **Evaluation Suite (Canonical Reference) and Bad-Mic Recovery**: Unify `SI-SDR / POLQA / P.340 / P.835` and multi-speaker `cpWER / tcpWER / ORC-WER / sa-WER`. Diagnose failed mics blindly via low-frequency multi-frame MSC and level/echo checks, then contract observations, steering vectors, and noise SCMs synchronously to recompute healthy subarrays.
+1. **Reference Pipeline, Digital Buses, and Three Real-Time Killers**: Adaptive front ends enforce `AEC → WPE → BF → Nonlinear Post-Filtering`. Symmetric WOLA incurs full-window structural latency $N$, buses span PDM/I²S/TDM/A²B/UAC2, and full-duplex DMA ping-pong buffering pairs `RX Cache Invalidate` and `TX Cache Clean` with 64-byte-aligned Acquire/Release lock-free SPSC queues.
+2. **Pickup, SRO Sync (Canonical Reference), and Cubic Farrow**: Balance EIN–PGA–ADC–AOP gain trees, Helmholtz port resonance, and PDM CIC register widths. Separate crystals at $100\ \mathrm{ppm}$ hit a $4\ \mathrm{kHz}$ phase null in $1.25\ \mathrm s$, requiring jump-gated slope estimation and stateful cubic Horner Farrow resampling (`~68.0 dB` SNR at $1\ \mathrm{kHz}$, or $2\times$ oversampled for full-band fidelity).
+3. **Edge Neural Enhancement, Quantization, and Real-Time Budgets**: Master the evolution from RNNoise, PercepNet, and DeepFilterNet3 to GTCRN (`48.2K` params, `70.5 KiB` explicit state) and FastEnhancer / `faster-enhancer.c`. Apply W8A16 or dynamic W8A8 + FP16-state quantization, sensitive-layer whitelists, pure-real ONNX export with zero-copy `I/O Binding`, and per-frame P99 deadline checks to expose the "mean $\mathrm{RTF}_{\mathrm{cpu}}<1$" false green light.
+4. **Certification, Evaluation Suite (Canonical Reference), and Self-Healing**: Align with Teams/Zoom, 3GPP TS 26.131/132, ITU-T P.1100–P.1150, and ETSI TS 103 224 limits; combine `POLQA / DNSMOS / AECMOS / URGENT 2025 / MeetEval` with Wilcoxon + Bootstrap CI gates; and deploy four-cue dead-mic self-healing (G09) plus time-varying/proprioceptive covariance suppression for onboard ego-noise (G14).
 
-> **End-of-Chapter Handoff**: This chapter carried array algorithms from offline simulation onto real embedded pipelines—closing the three real-time killers, clock sync, fixed-point and deadline budgets, bookwide evaluation standards, and dead-mic recovery. Yet smart speakers, conference bars, phones, wearables, and vehicles operate under vastly different apertures, power envelopes, and noise fields. [Chapter 11: End-to-End Array System Selection and Acceptance Guide](11_selection-guide.md) next integrates all ten chapters into an actionable selection, statistical gating, and OTA sign-off playbook.
+> **End-of-Chapter Handoff**: This chapter carried array algorithms from offline simulation onto real embedded pipelines—closing the three real-time killers, digital buses and clock sync, edge neural quantization, industrial certification, bookwide evaluation standards, and dead-mic plus ego-noise recovery. Yet smart speakers, conference bars, phones, wearables, vehicles, and embodied robots operate under vastly different apertures, power envelopes, and noise fields. [Chapter 11: End-to-End Array System Selection and Acceptance Guide](11_selection-guide.md) next integrates all ten chapters into an actionable selection, statistical gating, and OTA sign-off playbook.
 
 ---
 
-> 📄 Page Info: 14 figures (including 2 native bilingual intuition figures) | [Back to Overview](00_overview.md)
+> 📄 Page Info: 14 numbered figures (including 2 native bilingual intuition figures) + 7 real-audio clinic spectrograms | [Back to Overview](00_overview.md)

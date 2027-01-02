@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="10_engineering-practice" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="第 10 章 · 工程实现、评测与产业实践：先听真声，再看公式（真实人声工程故障听诊室 G09）：下面五段 16 kHz、3.6 mathrm s、共用导出增益的真实男声对照，把前端最常见的三类工程灾难（音乐噪声、ADC 削波与 100…">
+<meta name="description" content="第 10 章 · 工程实现、评测与产业实践：先听真声，再看公式（真实工程故障与坏麦自愈主听诊台 G09）：首先试听 G09 四段 16 kHz、共用固定导出增益（1.5186）的真实录音，分别对照 URGENT 2025 官方多维退化演示…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 10 章 · 工程实现、评测与产业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="ac221396933c"><style>
+<meta name="source-digest" content="d259d2224fb3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -477,25 +477,62 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <blockquote>
 <p><strong>章首导航</strong></p>
 <ul>
-<li><strong>按基础直跳</strong>：<strong>零基础读者</strong>先花 1 分钟试听下方 G09 工程故障听诊室，打开管线实验室体验“假绿灯陷阱”，再按第一轨顺读 <code>§10.1→§10.7</code>（标 <code>[★★ 进阶选读]</code> 的有状态 Farrow 内插与 <code>Q1.15</code> 宽累加器首遍可跳过）；<strong>已熟悉嵌入式 DSP 的工程师</strong>可直跳 <a href="#sec-10-1-1">§10.1.1</a>（WOLA 整窗延迟与 DAG 账本）、<a href="#sec-10-2-1">§10.2.1</a>（SRO $1.25\ \mathrm s$ 反相倒计时与 Farrow）、<a href="#sec-10-4">§10.4</a>（<code>Q1.15</code> 平方下溢与 $\mathrm{RTF}_{\mathrm{cpu}}$ 排队违约）、<a href="#sec-10-5">§10.5</a>（全书评测规范与多人 WER）及 <a href="#sec-10-7">§10.7</a>（坏麦盲诊与子阵重算）。</li>
-<li><strong>三档参考耗时</strong>：速览 <strong>45 分钟</strong>（听 G09 + 拆穿实时三大杀手与评测矩阵）｜ 精读 <strong>2.5 小时</strong>（手算增益树、CIC 位宽、SRO 倒计时、排队截止期与坏麦反例）｜ 动手 <strong>5 小时</strong>（实操 <code>pipeline-lab</code>、<code>toy11</code> 与 28 道练习）。</li>
-<li><strong>跨章接力棒</strong>：承接<a href="09_source-tracking.html">第 6–9 章</a>已打通的 AEC、WPE、分离与追踪核心算法；本章把离线算法装进真实嵌入式芯片，统一收口实时三大杀手、硬件时钟同步、定点算力预算、全书评测体系与坏麦自愈闭环；下一站<a href="11_selection-guide.html">第 11 章</a>将把全部算法模块与工程约束汇成全场景产品选型与验收总指南。</li>
+<li><strong>按基础直跳</strong>：<strong>零基础读者</strong>先花 1 分钟试听下方 G09 主听诊台（真实 URGENT 2025 退化与坏麦盲自愈 + 经典 SRO/削波对照），打开管线实验室体验“假绿灯陷阱”，再按第一轨顺读 <code>§10.1→§10.7</code>（标 <code>[★★ 进阶选读]</code> 的有状态 Farrow 内插与 <code>Q1.15</code> 宽累加器首遍可跳过）；<strong>已熟悉嵌入式 DSP 的工程师</strong>可直跳 <a href="#sec-10-1-1">§10.1.1</a>（WOLA 整窗延迟、总线抖动与无锁 SPSC）、<a href="#sec-10-2-1">§10.2.1</a>（SRO $1.25\ \mathrm s$ 反相倒计时与 3 阶 Farrow）、<a href="#sec-10-4">§10.4</a>（端侧神经演进、W8A16/W8A8 量化、纯实数 ONNX 契约与 $\mathrm{RTF}_{\mathrm{cpu}}$ 排队违约）、<a href="#sec-10-5">§10.5</a>（权威工业认证红线、现代客观指标与 CI 统计门禁）及 <a href="#sec-10-7">§10.7</a>（四联坏麦自愈与 G14 无人机自噪声）。</li>
+<li><strong>三档参考耗时</strong>：速览 <strong>45 分钟</strong>（听 G09/G14 + 拆穿实时三大杀手、端侧模型账本与认证红线）｜ 精读 <strong>3 小时</strong>（手算增益树、CIC 位宽、Farrow 系数、纯实数状态缓存与排队截止期）｜ 动手 <strong>5.5 小时</strong>（实操 <code>pipeline-lab</code>、<code>toy11</code>、<code>toy17</code> 与 28 道练习）。</li>
+<li><strong>跨章接力棒</strong>：承接<a href="09_source-tracking.html">第 6–9 章</a>已打通的 AEC、WPE、分离与追踪核心算法；本章把离线算法装进真实嵌入式芯片，统一收口实时三大杀手、硬件总线与时钟同步、端侧极速神经量化部署、权威工业声学认证、全书评测体系与坏麦/机载自噪闭环；下一站<a href="11_selection-guide.html">第 11 章</a>将把全部算法模块与工程约束汇成全场景产品选型与验收总指南。</li>
 </ul>
-<p><strong>本章一句话</strong>：实验室离线跑分再漂亮的阵列算法，装进真实芯片后常被<strong>实时三大杀手（WOLA 整窗延迟、SRO 晶振漂移、级联顺序错位）</strong>瞬间击穿；本章打通全链路架构、<strong>SRO 时钟同步（全书规范定义）</strong>、定点算力预算、<strong>全书评测指标体系（全书规范定义）</strong>与坏麦自愈闭环。</p>
+<p><strong>本章一句话</strong>：实验室离线跑分再漂亮的阵列算法，装进真实芯片后常被<strong>实时三大杀手（WOLA 整窗延迟、SRO 晶振漂移、级联顺序错位）</strong>以及量化漂移、坏麦失配与机载自噪击穿；本章打通硬实时硬件管线、<strong>SRO 时钟同步（全书规范定义）</strong>、端侧极速神经量化部署、<strong>权威认证与全书评测指标体系（全书规范定义）</strong>以及坏麦与自噪声闭环。</p>
 </blockquote>
 <p><strong>学完本章你能掌握：</strong></p>
 <ol>
 <li>拆穿实时三大杀手：用“四层 Hann² 彩带叠罗汉”看懂 WOLA 结构延迟为何等于整窗 $N$，用 $t_{\mathrm{null}}=1/(2f\rho_{\mathrm{sro}})$ 算出 $100\ \mathrm{ppm}$ 晶振频偏在 $4\ \mathrm{kHz}$ 下仅 <strong><code>1.25 s</code></strong> 就会反相静音，并手算 <code>BF → AEC</code> 切波束残差爆炸；</li>
-<li>掌握全双工 DMA 乒乓双缓冲与 Cache 一致性、电声增益树与亥姆霍兹谐振、PDM 抽取位宽与 ASRC/Farrow 跨块同步；</li>
-<li>精准核算 <code>Q1.15 / Q1.31 / FP32</code> 真实动态范围、单帧截止期违约与实时因子 $\mathrm{RTF}_{\mathrm{cpu}}$（避免“假绿灯陷阱”）；</li>
-<li>建立全书统一评测口径——覆盖 <code>SI-SDR / POLQA / STOI / P.340 / P.835</code> 与多人会议 <code>cpWER / tcpWER / ORC-WER / sa-WER</code>——以及坏麦在线盲诊与子阵重算。</li>
+<li>掌握全双工硬件总线（PDM/I²S/TDM/A²B/UAC2）、无锁 SPSC 环形缓冲（Acquire/Release 与 64B 对齐）、DMA 乒乓双缓冲与 Cache 一致性、电声增益树、PDM 抽取位宽与 3 阶 Farrow 跨块同步；</li>
+<li>精通端侧极速神经语音增强（覆盖 RNNoise、PercepNet、DeepFilterNet3、GTCRN 与 FastEnhancer）、W8A16 vs 动态 W8A8 量化避坑、纯实数 ONNX 显式状态导出、平台内存功耗预算与 $\mathrm{RTF}_{\mathrm{cpu}}$ 排队截止期核算；</li>
+<li>建立全书统一认证与评测口径——覆盖 Teams/Zoom、3GPP TS 26.131/132、ITU-T P.1100–P.1150、ETSI TS 103 224、URGENT 2025 与 MeetEval（<code>cpWER / tcpWER / ORC-WER / sa-WER</code>）及统计 CI 门禁——并落地四联坏麦盲诊自愈与机载时变协方差抑制。</li>
 </ol>
 <p><a id="clinic-g09"></a></p>
-<p><strong>先听真声，再看公式（真实人声工程故障听诊室 G09）</strong>：下面五段 $16\ \mathrm{kHz}$、$3.6\ \mathrm s$、共用导出增益的真实男声对照，把前端最常见的三类工程灾难（音乐噪声、ADC 削波与 <strong><code>100 ppm</code> 晶振漂移扫频发闷</strong>）摆到同一基准上盲听（试听前请先调低音量）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（听诊组 G09 成员 / 工程故障与条件）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<p><strong>先听真声，再看公式（真实工程故障与坏麦自愈主听诊台 G09）</strong>：首先试听 <code>G09</code> 四段 $16\ \mathrm{kHz}$、共用固定导出增益（<code>1.5186</code>）的真实录音，分别对照 <a href="https://kohei0209.github.io/urgent25-demo/">URGENT 2025 官方多维退化演示</a>（<code>fileid_8</code>：信噪比 <code>6.1 dB</code> 加性噪声 + 削波 + 带宽受限 + MP3 编解码混合退化）与 RealMAN + DEMAND 真实 4 麦会议场景下的物理坏麦盲自愈（试听前请先调低音量）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（主听诊台 G09 真实录音 / 真实工况与处理）" aria-description="可横向滚动" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
 <thead>
 <tr>
-<th scope="col">听诊组 G09 成员</th>
+<th scope="col">主听诊台 G09 真实录音</th>
+<th scope="col">真实工况与处理</th>
+<th scope="col">实测指标</th>
+<th scope="col">波形与语谱图</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav">URGENT 2025 多维退化输入</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="URGENT 2025 多维退化输入" src="../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>强噪 + 削波 + 带宽受限 + MP3 复合退化原录（<code>3.98 s</code>）</td>
+<td>SRMR <code>13.91 dB</code>，RMS <code>-15.00 dBFS</code></td>
+<td><img alt="G09 URGENT 2025 退化输入语谱图" src="../assets/real_audio_clinic_v3/plots/g09_urgent25_degraded_in.webp" onerror="this.alt+='（图缺失）'" /></td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav">URGENT 2025 混合增强输出</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="URGENT 2025 混合增强输出" src="../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>官方 <code>T2</code> 判别-生成混合增强配对输出（<code>3.98 s</code>）</td>
+<td>SRMR <strong><code>18.88 dB</code></strong>（<code>+4.97 dB</code>）</td>
+<td><img alt="G09 URGENT 2025 混合增强语谱图" src="../assets/real_audio_clinic_v3/plots/g09_urgent25_enhanced_out.webp" onerror="this.alt+='（图缺失）'" /></td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav">4 麦 Ch0 断路沿用旧 MVDR</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="4 麦 Ch0 断路沿用旧 MVDR" src="../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>RealMAN 4 麦 + DEMAND 真噪，麦 1（索引 <code>0</code>）置零沿用旧权</td>
+<td>SRMR <code>10.89 dB</code>，无失真约束破坏</td>
+<td><img alt="G09 坏麦旧权重语谱图" src="../assets/real_audio_clinic_v3/plots/g09_bad_mic_stale_mvdr.webp" onerror="this.alt+='（图缺失）'" /></td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav">盲 MSC 剔除坏麦 → 子阵自愈</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="盲 MSC 剔除坏麦 → 子阵自愈" src="../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>盲均值 MSC <code>[0.0, 0.175, 0.208, 0.179]</code> 锁定健康子阵 <code>[1,2,3]</code>（麦 2–4）重算</td>
+<td>SRMR <strong><code>11.20 dB</code></strong>，恢复清晰人声</td>
+<td><img alt="G09 盲 MSC 自愈语谱图" src="../assets/real_audio_clinic_v3/plots/g09_bad_mic_msc_healed.webp" onerror="this.alt+='（图缺失）'" /></td>
+</tr>
+</tbody>
+</table></div>
+<p>配合下方五段 $16\ \mathrm{kHz}$、$3.6\ \mathrm s$、共用导出增益的可控真实男声对照，直观分辨音乐噪声、ADC 削波与 <strong><code>100 ppm</code> 晶振漂移扫频发闷</strong>；机器人/无人机极端机载自噪声听诊台 <strong>G14（DREGON 8 麦四旋翼，3 段实录与语谱图）</strong>详见 <a href="#clinic-g14">§10.7</a>：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（可控故障对照（经典 G09） / 工程故障与条件）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">可控故障对照（经典 G09）</th>
 <th scope="col">工程故障与条件</th>
 <th scope="col">实测指标</th>
 <th scope="col">听感指纹</th>
@@ -534,12 +571,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<p><strong>零安装交互实验 &amp; 12 行微玩具入口</strong>：</p>
+<p><strong>零安装交互实验 &amp; 双微玩具入口</strong>：</p>
 <ul>
 <li><strong>交互沙盒</strong>：立即打开<a href="../assets/readme/lab/pipeline-lab.html">端到端管线与实时延迟实验室</a>（或<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html">在线体验</a>），实操 <strong>SRO 频偏滑块</strong>、窗长 $N$/帧移 $H$ 瀑布，以及一键切换 <strong>“假绿灯陷阱”预设</strong>（看平均 $\mathrm{RTF}_{\mathrm{cpu}}\lt 1$ 却连续掉帧爆音）；</li>
-<li><strong>动手微玩具</strong>：配套脚本 <a href="../micro_toys/toy11_realtime_three_killers.py"><code>micro_toys/toy11_realtime_three_killers.py</code></a> 一键复现 WOLA 延迟 $=N$、SRO $100\ \mathrm{ppm}$ $1.25\ \mathrm s$ 反相死谷与 <code>BF → AEC</code> 切波束爆残差。器件料号、标准版次与 BOM 参考归档于<a href="ecosystem/frontiers.html#二典型硬件料号总线规格与美元-bom-参考表">活体生态年鉴</a>，源码审计见<a href="research/03_industrial_deployment.html">工业部署研究手册</a>。</li>
+<li><strong>实时三杀手微玩具</strong>：<a href="../micro_toys/toy11_realtime_three_killers.py"><code>micro_toys/toy11_realtime_three_killers.py</code></a> 支持 <code>--mode real</code> 直接在真实语音上量化 WOLA 重构误差（<code>-204.0 dB</code>）、<code>100 ppm</code> 高频衰减（<code>-12.87 dB</code>）与错序级联残差跳升（<code>-139.7 dB</code> 对 <code>+5.41 dB</code>）；</li>
+<li><strong>因果流式缓存微玩具</strong>：<a href="../micro_toys/toy17_causal_streaming_cache.py"><code>micro_toys/toy17_causal_streaming_cache.py</code></a> 一键验证扩张卷积移位缓存 + GRU 隐状态的逐帧流式与整句批处理 <strong><code>0.00e+00</code></strong>（$\lt 10^{-12}$）数值等价性，并注入清缓存咔哒故障与非因果未来泄漏。器件料号、标准版次与 BOM 参考归档于<a href="ecosystem/frontiers.html#二典型硬件料号总线规格与美元-bom-参考表">活体生态年鉴</a>，源码审计见<a href="research/03_industrial_deployment.html">工业部署研究手册</a>。</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（阅读轨道 / 建议覆盖范围）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（阅读轨道 / 建议覆盖范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">阅读轨道</th>
@@ -604,7 +642,7 @@ L_{\mathrm{e2e}}&=\max_p L_p.
 <li><strong>图 24(b)</strong> 区分两类交付出口：采集/分帧 $32+$ 前瞻 $16+$ 计算 $14+$ 调度 $6=\mathbf{68\ \mathrm{ms}}$ 是连续音频输出延迟；再叠 $25\ \mathrm{ms}$ 判决确认窗得 <strong>关键词决策延迟 $93\ \mathrm{ms}$</strong>。底部灰条明确提醒：WPE、协方差平滑与卡尔曼滤波只读过去帧，属<strong>因果历史</strong>，不阻塞关键路径；VAD 尾音保持（hangover）同样只推迟句末事件，不推迟连续语音播放。</li>
 </ul>
 <p>下表汇总 $16\ \mathrm{kHz}$、$N=512$、$H=128$（$8.00\ \mathrm{ms}$）、单帧计算 $3.50\ \mathrm{ms}$ 对称 WOLA 前端的硬件加算法延迟账本。口到耳通话一般目标 $\lt 150\ \mathrm{ms}$（<a href="https://www.itu.int/rec/T-REC-G.114/en">ITU-T G.114</a>），助听通透区间 $5$～$10\ \mathrm{ms}$，具体转换器群延迟与法规红线详见<a href="ecosystem/frontiers.html#二典型硬件料号总线规格与美元-bom-参考表">活体生态年鉴</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（延迟环节 / 异步上行（ms））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（延迟环节 / 异步上行（ms））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">延迟环节</th>
@@ -658,6 +696,91 @@ L_{\mathrm{e2e}}&=\max_p L_p.
 </ul>
 <p>变长回调、缓冲满溢出语义（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>RingBuffer</code></a> 与 <a href="#e10-03">E10-03</a>、<a href="#e10-16">E10-16</a>）、以及 Linux ALSA 故障恢复（<code>-EPIPE</code> 上下溢、<code>-ESTRPIPE</code> 挂起唤醒、<code>-ENODEV</code> 拔出）均须遵守一条底线：<strong>驱动恢复成功不等于时间轴无丢样</strong>；无法确证缺口长度时应标为未知并通知 AEC/ASRC/WPE 重对齐。真机校准延迟时，可采用<strong>交替插入两档已知软件延迟（如 $60\ \mathrm{ms}$ vs $100\ \mathrm{ms}$）差分消偏法</strong>，相减抵消固定声学环回与驱动偏置后独立核验时间戳增量精度（算术配对见 <a href="#e10-17">E10-17</a>）。</p>
 <p><strong>移动端 Android 采集直通防坑</strong>：选用 <code>VOICE_COMMUNICATION</code> 时系统 HAL 会悄悄挂载单麦降噪与 AGC，一旦两路通道增益失配 $20\%$ 即可毁掉心形阵后方零陷（<a href="#e10-27">E10-27</a>）。开发原生多麦算法时须查询 <code>PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED</code>，以 Oboe/AAudio 显式请求 <code>InputPreset::Unprocessed</code> + 低延迟独占模式，并用静音与扫频自检确认未污染 PCM。</p>
+<h5>硬件音频总线接线、DMA 抖动控制与无锁 SPSC 实现</h5>
+<p>多麦硬件从振膜到 DSP 内存的第一道门是<strong>数字总线拓扑与中断抖动边界</strong>。下表梳理五类工业主流音频总线的物理接线、同步特性与工程红线，帮助在板级设计期避开时钟域分裂与 DMA 抖动：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（音频总线 / 物理信号线）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">音频总线</th>
+<th scope="col">物理信号线</th>
+<th scope="col">单线通道与速率</th>
+<th scope="col">时钟同步特性</th>
+<th scope="col">典型场景与抖动红线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PDM</strong></td>
+<td><code>CLK</code> + <code>DATA</code>（2 线复用 2 麦）</td>
+<td>2 麦/线，1.024–3.072 MHz</td>
+<td>共享位时钟，半周期边沿偏斜</td>
+<td>音箱、耳机、手表；走线忌长，防高频串扰与边沿偏斜</td>
+</tr>
+<tr>
+<td><strong>I²S</strong></td>
+<td><code>MCLK</code> + <code>BCLK</code> + <code>LRCLK</code> + <code>SD</code></td>
+<td>2 路 PCM/线，16–96 kHz</td>
+<td>全双工主从硬同步，零 SRO</td>
+<td>消费电子双麦与 Codec 互连；多麦时引线成倍增加</td>
+</tr>
+<tr>
+<td><strong>TDM</strong></td>
+<td><code>MCLK</code> + <code>BCLK</code> + <code>FSYNC</code> + <code>SD</code></td>
+<td>4/8/16 路时分复用</td>
+<td>单帧脉冲锁定全部通道</td>
+<td>会议 Bar、4–8 麦音箱主力；须核验时隙位宽与帧同步极性</td>
+</tr>
+<tr>
+<td><strong>ADI A²B</strong></td>
+<td>单对非屏蔽双绞线（UTP）</td>
+<td>32 上 + 32 下，50 Mbps</td>
+<td>菊花链确定性 <code>~50–62 µs</code>/跳</td>
+<td>车载多音区与长距分布式麦；支持幻象供电，节点距可达 30 m</td>
+</tr>
+<tr>
+<td><strong>USB UAC2</strong></td>
+<td>USB 差分数据 + 等时端点</td>
+<td>2–16+ 路 PCM</td>
+<td>异步反馈端点或主机 SOF</td>
+<td>会议外设与 PC 声卡；易跨晶振诱发 SRO，须配 ASRC 与防抖缓冲</td>
+</tr>
+</tbody>
+</table></div>
+<p>在软件侧，为杜绝核间伪共享（False Sharing）与优先级反转，DMA 中断服务例程（ISR）与高优先级音频工作线程（Linux 下 <code>SCHED_FIFO</code> 或 RTOS 实时任务）之间须通过<strong>64 字节缓存行对齐的 Acquire/Release 无锁 SPSC 环形队列</strong>衔接，且严守“实时线程内不分配堆内存、不争用共享互斥锁、不执行日志磁盘 I/O”：</p>
+<pre><code class="language-text">[MEMS + 功放参考] ─(同源时钟)─► [ADC / PDM CIC (0.8–1.5 ms)]
+                                        │  DMA 乒乓 (各 B_dma 点)
+                                  [Ping / Pong ISR]
+                                        │  atomic_store(release)
+                                        ▼
+                       [SPSC 环形缓冲 (2^k 槽位, 64B 对齐)]
+                                        │  atomic_load(acquire)
+                                        ▼
+                 ┌──── 实时音频线程 (SCHED_FIFO / RTOS) ────┐
+                 │ 1. 凑满 H 新点 → rFFT → AEC → BF → NN    │
+                 │ 2. irFFT → 综合窗 OLA → 弹出头部 H 点    │
+                 └──────────────────────┬───────────────────┘
+                                        ▼
+                           [TX DMA 乒乓 → DAC (0.5–1.0 ms)]
+</code></pre>
+<p>下面的 C11 骨架给出可落地的无锁 SPSC 内存序契约：读写索引分置独立 64 字节缓存行，<code>release</code> 写屏障保证样本落盘早于索引发布，<code>acquire</code> 读屏障保证消费者读到一致波形；一旦队列满直接记 <code>xrun</code> 计数返回，不做自旋阻塞。</p>
+<pre><code class="language-c">typedef struct {
+    alignas(64) _Atomic uint32_t write_idx;  // 仅 DMA ISR 写入
+    alignas(64) _Atomic uint32_t read_idx;   // 仅音频工作线程写入
+    uint32_t capacity_mask;                  // capacity = 2^k, mask = capacity - 1
+    float *buffer;                           // 启动期静态预分配，运行期零 malloc
+} SpscRingBuffer;
+
+bool spsc_push_isr(SpscRingBuffer *rb, const float *src, uint32_t n) {
+    uint32_t w = atomic_load_explicit(&amp;rb-&gt;write_idx, memory_order_relaxed);
+    uint32_t r = atomic_load_explicit(&amp;rb-&gt;read_idx,  memory_order_acquire);
+    if ((w - r) + n &gt; rb-&gt;capacity_mask + 1) return false; // 记 XRUN，不阻塞
+    for (uint32_t i = 0; i &lt; n; ++i)
+        rb-&gt;buffer[(w + i) &amp; rb-&gt;capacity_mask] = src[i];
+    atomic_store_explicit(&amp;rb-&gt;write_idx, w + n, memory_order_release);
+    return true;
+}
+</code></pre>
+<p>Linux 与嵌入式 RTOS 部署时还须防<strong>优先级反转</strong>：若低优先级遥测或网络线程持有共享锁，被中优先级任务抢占，高优先级音频线程将被无限期卡死。工程上除用无锁 SPSC 隔离数据流外，控制面参数更新（如波束权重或静音标志）应采用双缓冲原子指针交换或带优先级继承协议（<code>PTHREAD_PRIO_INHERIT</code>）的极短临界区，并关闭实时核的 CPU 节能降频与中断亲和冲突。</p>
 <span id="sec-u-38edc89a29" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f9e36547b8" class="anchor-alias" aria-hidden="true"></span><span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-2">10.2 拾音、SRO 时钟同步（全书规范定义）与增益标定</h2>
 <p>硬件拾音链决定了多麦前端的物理上限。首先须将麦克风本底噪声（EIN）、前置增益（PGA）、ADC 有效位数（ENOB）与声学过载点（AOP）放到同一声压标尺上算清<strong>串联增益树</strong>；其中满幅正弦 $\mathrm{SINAD}\approx 6.02\,\mathrm{ENOB}+1.76\ \mathrm{dB}$。</p>
 <p>以灵敏度 $-38\ \mathrm{dBV/Pa}$、$\mathrm{EIN}=28\ \mathrm{dB\ SPL}$、$\mathrm{AOP}=126\ \mathrm{dB\ SPL}$ 的硅麦为例，接入 $0\ \mathrm{dBV}$ 满幅、$\mathrm{ENOB}=14.5$（底噪 $-89.05\ \mathrm{dBFS}$）的 ADC：</p>
@@ -715,8 +838,8 @@ h1, h2 = np.array([1.0, 0.5]), np.array([-1.0, 2.0])
 res_bad = h2 - h1
 print(f&quot;WOLA={np.round(cum, 6)} | SRO@1.25s amp={sro_amp:.3f} | BF-&gt;AEC={res_bad}&quot;)
 </code></pre>
-<p>接着运行完整微玩具 <a href="../micro_toys/toy11_realtime_three_killers.py"><code>micro_toys/toy11_realtime_three_killers.py</code></a> 亲眼触发两种线上灾难：</p>
-<pre><code class="language-bash">.venv/bin/python micro_toys/toy11_realtime_three_killers.py                       # 基线全通过
+<p>接着运行完整微玩具 <a href="../micro_toys/toy11_realtime_three_killers.py"><code>micro_toys/toy11_realtime_three_killers.py</code></a> 亲眼触发真实语音与故障注入实验：在 <code>--mode real</code> 下（加载真实双讲环回人声），实测对称 WOLA（$N=512$、$32.0\ \mathrm{ms}$）重构误差 <code>-204.0 dB</code>，<code>100 ppm</code> SRO 在 <code>&gt;2.5 kHz</code> 造成 <code>-12.87 dB</code> 衰减，而 <code>AEC → BF</code> 与 <code>BF → AEC</code> 的切换瞬间残差相差超过 <code>145 dB</code>（<code>-139.7 dB</code> 对 <code>+5.41 dB</code>）：</p>
+<pre><code class="language-bash">.venv/bin/python micro_toys/toy11_realtime_three_killers.py --mode real           # 真实人声三杀手实测
 .venv/bin/python micro_toys/toy11_realtime_three_killers.py --break sro_100ppm    # 4 kHz 1.25s 坠入反相死谷
 .venv/bin/python micro_toys/toy11_realtime_three_killers.py --break bf_before_aec # 切波束瞬间爆 [-2.0, 1.5]
 </code></pre>
@@ -735,10 +858,43 @@ s=1-\frac{1}{r}.\tag{10-7}$$</p>
 <p>流式重采样必须在连续分块间无缝保持亚采样分数相位。图 158 与下方公式采用同一套符号（$q_k,\ \eta_k,\ v_p[q_k]$）：左图 (a) 用比例—积分（PI）闭环把环形缓冲水位稳稳锁在 $50\%$ 中线（比例项纠瞬时偏差、积分项消 $100\ \mathrm{ppm}$ 稳态静差），防上溢爆音或下溢断流；右图 (b) 用 4 点三次 Farrow 多项式沿输入整数格点 $[q_k-1,q_k,q_k+1,q_k+2]$ 平滑插出逐帧递增的分数相位 $\eta_k\in[0,1)$。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig158_asrc_ring_buffer_farrow.png"><img alt="图158 有状态异步重采样（ASRC）：环形缓冲 PI 闭环与 Farrow 分数内插" src="../figures/fig158_asrc_ring_buffer_farrow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>设输入首点时刻 $t_0$、输入率 $f_d$、目标率 $f_s$，第 $k$ 输出点映射至连续输入索引 $u_k=f_d(k/f_s-t_0)$、整数基点 $q_k=\lfloor u_k\rfloor$ 与分数余量 $\eta_k=u_k-q_k$。</p>
-<p>基础两点线性插值与 $P$ 阶 <strong>Farrow 多项式结构</strong>（<a href="https://doi.org/10.1109/ISCAS.1988.15483">Farrow, 1988</a>）把变分数延迟 $\eta_k$ 剥到外层，内层仅用固化常量系数 $c_{p,m}$ 算支路 $v_p[q_k]$，外层用 Horner 嵌套 $P$ 次乘加即可平滑追踪连续频偏。以 $P=3$ 四点三次拉格朗日为例，输入取 $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top$，中点 $\eta_k=0.5$ 对应经典半采样核 $[-1/16,9/16,9/16,-1/16]$：</p>
+<p>基础两点线性插值与 $P$ 阶 <strong>Farrow 多项式结构</strong>（<a href="https://doi.org/10.1109/ISCAS.1988.15483">Farrow, 1988</a>）把变分数延迟 $\eta_k\in[0,1)$ 剥到外层，内层仅用固化常量系数 $c_{p,m}$ 算多相 FIR 支路 $v_p[q_k]$，外层用 Horner 嵌套 $P$ 次乘加即可零查表重算、平滑追踪连续温漂 $\hat\rho_{\mathrm{sro}}(t)$。以 $P=3$ 四点三次拉格朗日 Farrow 为例，沿输入样点 $[x[q_k-1],x[q_k],x[q_k+1],x[q_k+2]]^\top$ 给出完整 Horner 递推与固定分支系数矩阵（中点 $\eta_k=0.5$ 对应半采样核 $[-1/16,9/16,9/16,-1/16]$）：</p>
 <p id="eq-10-8" class="equation-anchor">$$y_{\mathrm{lin}}[k]=(1-\eta_k)x[q_k]+\eta_k x[q_k+1],\tag{10-8}$$</p>
-<p id="eq-10-9" class="equation-anchor">$$v_p[q_k]=\sum_{m=0}^{M_{\mathrm{fd}}-1}c_{p,m}x[q_k+D_0-m],\qquad
-y[k]=\sum_{p=0}^{P}v_p[q_k]\,\eta_k^p.\tag{10-9}$$</p>
+<p id="eq-10-9" class="equation-anchor">$$\begin{aligned}
+y[k]&=\sum_{p=0}^{3}v_p[q_k]\,\eta_k^p=\Big(\big(v_3[q_k]\,\eta_k+v_2[q_k]\big)\eta_k+v_1[q_k]\Big)\eta_k+v_0[q_k],\\
+\begin{bmatrix} v_0[q_k] \\ v_1[q_k] \\ v_2[q_k] \\ v_3[q_k] \end{bmatrix}
+&=
+\begin{bmatrix}
+0 & 1 & 0 & 0 \\
+-\frac{1}{3} & -\frac{1}{2} & 1 & -\frac{1}{6} \\
+\frac{1}{2} & -1 & \frac{1}{2} & 0 \\
+-\frac{1}{6} & \frac{1}{2} & -\frac{1}{2} & \frac{1}{6}
+\end{bmatrix}
+\begin{bmatrix} x[q_k-1] \\ x[q_k] \\ x[q_k+1] \\ x[q_k+2] \end{bmatrix}.
+\end{aligned}\tag{10-9}$$</p>
+<p><strong>退化极限与实测 SNR 边界</strong>：令 $\eta_k=0$ 得 $y[k]=v_0[q_k]=x[q_k]$，令 $\eta_k=1$ 得 $y[k]=\sum_{p=0}^3 v_p[q_k]=x[q_k+1]$，跨整数格点严格 $C^0$ 连续无阶跃。在 $f_s=16\ \mathrm{kHz}$、$\rho_{\mathrm{sro}}=100\ \mathrm{ppm}$ 下实测 4 点三次 Farrow 重采样精度：$500\ \mathrm{Hz}$ 达 <code>92.03 dB</code> SNR、$1\ \mathrm{kHz}$ 达约 <strong><code>68.0 dB</code></strong>（$1\text{–}2\ \mathrm s$ 实测 <code>67.8–68.3 dB</code>，典型 $1.5\ \mathrm s$ 约 <code>68.06 dB</code>），但在 $2\ \mathrm{kHz}$ 降至 <code>44.29 dB</code>、$4\ \mathrm{kHz}$（$0.25 f_s$）已滚降至 <code>21.55 dB</code>。因此面向 $48\ \mathrm{kHz}$ 全频带高保真音频时，须先经 $2\times$ 半带过采样再做三次 Farrow，或改用 6–8 抽头优化 Farrow 系数。</p>
+<p><strong>抗丢样跳变门控与有状态跨块实现</strong>：真实晶振漂移是极缓斜坡（$100\ \mathrm{ppm}$ 在 $16\ \mathrm{ms}$ 帧移下每帧仅滑 <code>0.0256</code> 样点），而 USB/蓝牙 <code>xrun</code> 丢包表现为单帧跳变数十至数百样点。在线斜率拟合前须设残差门限（如 $|\Delta\tau[\ell]|>0.5$ 样点即判为离散丢样，冻结 SRO 估计并直接整点重置缓冲指针）。同时，流式重采样必须在块间持久保存最后 3 个输入样点与连续实数坐标 <code>pos</code>，避免单块清零导致边界“嗒嗒”咔哒声：</p>
+<pre><code class="language-python">class StatefulFarrowResampler:
+    def __init__(self):
+        self.hist = np.zeros(3, dtype=np.float64)  # 上块末尾 [x[-3], x[-2], x[-1]]
+        self.pos = 1.0                             # 连续实数读取坐标（访问 pos-1..pos+2）
+
+    def process_block(self, x_block: np.ndarray, step_ratio: float) -&gt; np.ndarray:
+        buf = np.concatenate([self.hist, x_block])
+        pos, out, n_buf = self.pos, [], len(buf)
+        while int(pos) + 2 &lt; n_buf:
+            m = int(pos); mu = pos - m
+            xm1, x0, xp1, xp2 = buf[m - 1], buf[m], buf[m + 1], buf[m + 2]
+            v0 = x0
+            v1 = (-1.0 / 3.0) * xm1 - 0.5 * x0 + xp1 - (1.0 / 6.0) * xp2
+            v2 = 0.5 * xm1 - x0 + 0.5 * xp1
+            v3 = (-1.0 / 6.0) * xm1 + 0.5 * x0 - 0.5 * xp1 + (1.0 / 6.0) * xp2
+            out.append(((v3 * mu + v2) * mu + v1) * mu + v0)
+            pos += step_ratio
+        self.pos = pos - len(x_block)
+        self.hist = buf[n_buf - 3 :].copy()
+        return np.asarray(out, dtype=np.float32)
+</code></pre>
 <p>降采样前须配抗混叠低通（反例见 <a href="#e10-19">E10-19</a>）；调用开源 SRC 时务必核对比率定义方向：<code>libsamplerate</code> 为“输出率/输入率”，<code>libsoxr</code> 恰好相反为“输入率/输出率”，详见<a href="research/03_industrial_deployment.html">工业部署研究手册</a>。当阵列进一步扩展为无线分布式多节点时，还需结合动态盲协方差（如 DANSE）与带宽融合权衡，详见<a href="13_distributed-enhancement.html">第 13 章</a>。</p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-2-2">10.2.2 增益变化、麦位公差与产线标定</h3>
 <p>位于播放参考取点上游的音量调节无需改写 AEC；位于下游的模拟功放/PGA 档位跳变则会改变等效回声路径。排障时须把削波（停更新并降限幅）、双讲（抑步长保近端）与真实路径突变（放开步长或切影子滤波器）三者分开控制。</p>
@@ -784,7 +940,7 @@ p'_\ell=\alpha_p p'_{\ell-1}+(1-\alpha_p)I_\ell,\\
 <p><a class="figure-original" tabindex="0" href="../figures/fig58_noise_mismatch.png"><img alt="图58 固定、污染与已知方差统计的同源噪声失配对照" src="../figures/fig58_noise_mismatch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-3">10.3.3 核心工程联动：多状态控制不能只靠一颗 VAD 比特</h3>
 <p>整机前端不宜用一颗近端 VAD 开关去统管所有模块，而应联合<strong>近端语音、远端播放历史能量与双讲状态</strong>建立四态控制矩阵（注意：即使当前播放样本归零，只要房间回声路径长度内的历史抽头仍有能量，回声尾音尚未排空）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（系统通话状态 / 线性 AEC 更新）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（系统通话状态 / 线性 AEC 更新）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">系统通话状态</th>
@@ -845,7 +1001,7 @@ g_\ell=\min\bigl((1-\alpha_\ell)g_{\ell-1}+\alpha_\ell g_\ell^\star,\ 1/p_\ell,\
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-4">10.4 定点化、算力与功耗预算</h2>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-4-1">10.4.1 从浮点原型到芯片：真实动态范围标尺与定点量化</h3>
 <p>把算法搬进 MCU、蓝牙耳机 DSP 或 NPU 须过四关：动态范围定标、宽累加器防溢出、非线性查表与神经量化。先对齐 §10.2.1 的<strong>图 107(b) 真实断轴动态范围标尺</strong>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（数值格式 / 满幅 / 最小步阶动态范围）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（数值格式 / 满幅 / 最小步阶动态范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">数值格式</th>
@@ -881,6 +1037,177 @@ g_\ell=\min\bigl((1-\alpha_\ell)g_{\ell-1}+\alpha_\ell g_\ell^\star,\ 1/p_\ell,\
 <p><strong><code>Q1.15</code> 宽累加器乘加规则与饱和取整</strong> <code>[★★ 进阶选读]</code>（衔接 <a href="#e10-05">E10-05</a>）：两列 <code>Q1.15</code> 码字 $X_i,H_i\in[-32768,32767]$ 做内积时，单乘积 $X_iH_i$ 属 <code>Q2.30</code>，须在 64 位宽累加器中无损求和，仅在末尾右移 15 位做一次最近偶数舍入与 16 位饱和：</p>
 <p id="eq-10-17" class="equation-anchor">$$A=\sum_i X_i H_i,\qquad y_{\mathrm{real}}=A/2^{30},\qquad Y=\operatorname{sat}_{16}\!\bigl(\operatorname{rne}(A/2^{15})\bigr).\tag{10-17}$$</p>
 <p>逐项提前舍入会把微小信号全压成 $0$，仅用 32 位累加器则在两项 $(-32768)^2=2^{30}$ 相加时即发生符号翻转；CMSIS-DSP 等库末尾截断与最近偶数舍入至多差 $1\ \mathrm{LSB}$。</p>
+<h5>端侧极速神经语音增强旗舰演进与精确状态缓存账本</h5>
+<p>波束形成后的单通道神经增强（NS / RES）在 2018–2026 年完成了从“心理声学包络增益”到“超轻量复谱映射与硬件墙钟协同设计”的四代跃迁。下表汇总端侧最具代表性的旗舰架构与公开实测账本：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（端侧旗舰模型 / 核心机制与关键创新）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">端侧旗舰模型</th>
+<th scope="col">核心机制与关键创新</th>
+<th scope="col">采样率 / 延迟</th>
+<th scope="col">参数量 / 算力</th>
+<th scope="col">部署实测亮点与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RNNoise</strong>（<a href="https://arxiv.org/abs/1709.08243">Valin, 2018</a>）</td>
+<td>22 Bark 临界带实数增益 + 3 层 GRU + 基音梳状滤波</td>
+<td>48 kHz / 10–20 ms</td>
+<td><code>~85K</code> / <code>~40 MMAC/s</code></td>
+<td>纯 C89 零 <code>malloc</code> 鼻祖；频带粗且无相位修复</td>
+</tr>
+<tr>
+<td><strong>PercepNet-AEC</strong>（<a href="https://arxiv.org/abs/2102.05245">Valin 等, 2021</a>）</td>
+<td>线性 AEC + ERB 临界带感知增益 + 基音梳状后滤</td>
+<td>16/48 kHz / $\le 40\ \mathrm{ms}$</td>
+<td>轻量 Conv+GRU</td>
+<td>ICASSP 2021 冠军，x86 单核 <code>~5.2%</code>；强混响难修相位</td>
+</tr>
+<tr>
+<td><strong>DeepFilterNet2 / 3</strong>（<a href="https://arxiv.org/abs/2205.05474">Schröter 等, 2022</a>；<a href="https://arxiv.org/abs/2305.08227">2023</a>）</td>
+<td>阶段 1：32 ERB 粗抑噪；阶段 2：低频 96 bin 5 帧复数 Deep Filtering</td>
+<td>48 kHz / 20–40 ms</td>
+<td><code>2.13M</code> / <code>~350 MMAC/s</code></td>
+<td>Rust/PipeWire 48 kHz 桌面标杆，桌面 CPU RTF <code>~0.04</code>；对 MCU 偏重</td>
+</tr>
+<tr>
+<td><strong>GTCRN</strong>（<a href="https://arxiv.org/abs/2308.15165">Rong 等, 2024</a>）</td>
+<td>ERB 压缩（257→129）+ SFE + GT-Conv（TRA）+ DPGRNN</td>
+<td>16 kHz / 32 ms</td>
+<td><strong><code>48.2K</code></strong>（简版 <code>23.7K</code>）/ <strong><code>33.0 MMAC/s</code></strong></td>
+<td><strong>3 组显式缓存共 <code>70.5 KiB</code></strong>，Cortex-M55 W8A16 RTF <code>&lt;0.35</code></td>
+</tr>
+<tr>
+<td><strong>ULCNet / Fast-ULCNet</strong>（<a href="https://arxiv.org/abs/2312.08132">Shetu 等, 2023</a>；<a href="https://arxiv.org/abs/2601.14925">Larraza 等, 2026</a>）</td>
+<td>特征重排 + 因果卷积；Fast 版换 Comfi-FastGRNN 防长流漂移</td>
+<td>16 kHz / 32 ms</td>
+<td><code>685K</code> → <code>338K</code> / <code>97 MMAC/s</code></td>
+<td>Cortex-A53 RTF 约 <code>0.127</code>，Fast-ULCNet 再降 <code>33%–35%</code></td>
+</tr>
+<tr>
+<td><strong>FSPEN</strong>（Samsung, ICASSP 2024）</td>
+<td>全带宏观包络 + 子带局部谐波双分支并行 + 分组因果瓶颈</td>
+<td>16 kHz / 短帧因果</td>
+<td><code>~79K</code> / <code>~89 MMAC/s</code></td>
+<td>VB-DEMAND PESQ <code>2.97</code>，面向 TWS/助听百 K 档位</td>
+</tr>
+<tr>
+<td><strong>FastEnhancer</strong>（<a href="https://arxiv.org/abs/2509.21867">Ahn 等, 2026</a>）</td>
+<td>规整因果编解码 + 时轴 GRU / 频轴 MHSA 的 RNNFormer</td>
+<td>16/48 kHz / 32 ms</td>
+<td><code>22K</code>（T）至 <code>1.1M</code>（L）</td>
+<td>规避重分组访存碎片；Tiny 22K 在 M5 单核 RTF <strong><code>0.0058</code></strong>，PESQ <code>3.06</code></td>
+</tr>
+<tr>
+<td><strong><code>faster-enhancer.c</code></strong>（<a href="https://arxiv.org/abs/2607.25350">Kim, 2026</a>）</td>
+<td>48 kHz FastEnhancer-M 零依赖 C11 + 6 档 SIMD W8A8 运行时</td>
+<td>48 kHz / 流式因果</td>
+<td>权重 <code>565,108 B</code> / 上下文 <code>432,384 B</code></td>
+<td>零 <code>malloc</code> + 128 帧预热；M2 单核 RTF <strong><code>0.069</code></strong>（比 ORT 快 <strong><code>3.3×</code></strong>），S23+ <code>0.096</code></td>
+</tr>
+<tr>
+<td><strong>CleanUMamba / RT-SEMamba</strong>（<a href="https://arxiv.org/abs/2410.11062">2024</a>；<a href="https://arxiv.org/abs/2608.12099">2026</a>）</td>
+<td>因果时域 Mamba 剪枝（442K）；8→1 层渐进蒸馏 TF-Mamba</td>
+<td>16 kHz / 25 ms</td>
+<td><code>442K</code>；<code>1.05M</code>（学生）</td>
+<td>$O(1)$ 状态常数内存；RT-SEMamba 端侧 CPU 实测 RTF <code>0.11</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>需要注意 <strong>FastEnhancer（SNU, ICASSP 2026）</strong> 与 <strong><code>faster-enhancer.c</code>（汉阳大学, 2026）</strong> 是两篇独立工作：前者给出 16 kHz 五档模型——从 Tiny <code>22K</code>、Base <code>91K</code>、Small <code>194K</code>、Medium <code>492K</code> 到 Large <code>1,105K</code>，VB-DEMAND PESQ <code>3.06</code>–<code>3.16</code>——证明“纸面 MACs 低不等于真实 CPU 墙钟快”；后者则是面向 48 kHz Medium 变体的独立纯 C11 运行时（macOS arm64 静态库仅 <code>~162 KiB</code>），通过每帧动态 W8A8 与手写 NEON/AVX2 融合核把单核吞吐推高 <code>3.3×</code>，不可将二者的 16 kHz 与 48 kHz RTF 混为一谈。</p>
+<p>以 MCU/DSP 黄金基座 <strong>GTCRN</strong> 为例，其 $16\ \mathrm{kHz}$、$N=512$（$F=257$）、$H=256$（$16\ \mathrm{ms}$）的严格因果逐帧流式数据流与全部片上状态可精确核账到字节：</p>
+<pre><code class="language-text">mix [1, 257, 1, 2] (纯实数 Re/Im, 2,056 B)
+  ├─► ERB 压缩 (257→129) → SFE (3 邻频展开)
+  ├─► 因果 Encoder + GT-Conv (TRA) ◄─► conv_cache [2,1,16,16,33] (67,584 B)
+  │                                 ◄─► tra_cache  [2,3,1,1,16]   (384 B)
+  ├─► 2× DPGRNN (频轴双向 + 时轴单向) ◄─► inter_cache [2,1,33,16] (4,224 B)
+  └─► 因果 Decoder + ERB 还原 ─► 复掩码 [1, 257, 1, 2] ─► 宿主纯实数复乘
+</code></pre>
+<p>三组状态总计仅 <strong><code>72,192 B</code>（<code>70.5 KiB</code> FP32）</strong>，可完整驻留 Cortex-M55/HiFi 5 片内紧耦合 SRAM，零外部 DDR 访存抖动。配套微玩具 <a href="../micro_toys/toy17_causal_streaming_cache.py"><code>micro_toys/toy17_causal_streaming_cache.py</code></a> 用纯 NumPy 实现扩张因果卷积移位缓存 + GRU 隐状态步进，实测逐帧流式与整句批推理最大绝对误差为 <strong><code>0.00e+00</code></strong>（$\lt 10^{-12}$）、未来帧扰动泄漏严格为 <code>0.0</code>；一旦每 8 帧误清缓存误差飙至 <code>0.489</code>，改用对称填充则未来泄漏升至 <code>0.508</code>。</p>
+<h5>端侧量化避坑手册、纯实数 ONNX 导出契约与嵌入式平台预算</h5>
+<p>图像像素天然落在 $[0,255]$ 窄区间，而语音 STFT 频谱跨越 $80\text{–}100\ \mathrm{dB}$ 动态范围，因此<strong>盲目对语音前端做全网静态 PTQ W8A8 极易崩盘</strong>：静态激活步长 $\Delta_a=A_{\max}/127$ 会把 $-40\ \mathrm{dBFS}$ 轻声辅音全压进 <code>0</code> 与 <code>±1</code> 台阶；更危险的是 GRU 更新门 $\vec h_\ell=(1-\vec z_\ell)\odot\vec h_{\ell-1}+\vec z_\ell\odot\tilde{\vec h}_\ell$ 在静音期满足 $z_{\ell,i}\to 0$，粗糙 8-bit 舍入偏置沿时间轴持续积分，跑数十分钟即发生隐状态饱和漂移。量产语音量化因此按硬件指令集与算子特性分流为两套成熟路线：</p>
+<ol>
+<li><strong>W8A16 静态定点（适用 Cortex-M55 Helium 与 Cadence HiFi 5 DSP）</strong>：权重逐输出通道对称量化至 <code>int8</code>（$s_{w,c}=\max_j|W_{c,j}|/127$），激活保留对称 <code>int16</code>（零点 $z_a\equiv 0$，约 $96\ \mathrm{dB}$ 动态范围），HiFi 5 单周期可执行 32 次 <code>8×16</code> MAC。CMSIS-NN / TFLM 通过纯整数尾数乘与右移完成零浮点重标定（$M_c=s_a s_{w,c}/s_y\approx M_{0,c}\cdot 2^{-(31+n_c)}$）：
+   $$\mathrm{acc}_c=b_c^{(q)}+\sum_{j=1}^{K}W_{c,j}^{(q)}a_j^{(q)}\in\mathrm{int64},\qquad y_c^{(q)}=\operatorname{clip}\!\Big(\operatorname{RShiftRound}\!\big(\operatorname{SDHM}(\mathrm{acc}_c,M_{0,c}),\,n_c\big),\,-32768,\,32767\Big).$$
+   若单层宽度 $K>512$ 须用 64 位累加器防 <code>int32</code> 溢出；云端训练与推理亦按 GPU 架构分流（例如 A800 <code>sm_80</code> 主用 BF16 或 W8A16/W4A16，不强启原生 FP8）。</li>
+<li><strong>W8A8 逐帧动态激活量化 + FP16 状态保护（<code>faster-enhancer.c</code> 通用 CPU 范式）</strong>：对缺乏 <code>8×16</code> 指令、但具备 NEON <code>SDOT</code>/<code>I8MM</code> 或 AVX2 <code>VPMADDUBSW</code> 的手机/PC CPU，免校准集实时计算每帧激活缩放 $s_a[\ell]=\max(\|\vec a[\ell]\|_\infty,\varepsilon_q)/127$（设下限 $\varepsilon_q=10^{-8}$ 防静音除零 <code>NaN</code>），并锁定对称区间 $[-127,127]$（剔除 $-128$）以保证两对乘加满足 $2\times(-127)^2=32258\lt 32767$ 永不溢出 <code>int16</code> 中间指令；同时把 GEMM 反量化与 GRU 门控融合，跨帧隐状态与卷积缓存保留 <code>FP16</code>，从根源消除长流漂移。</li>
+</ol>
+<p><strong>INT8 敏感层白名单与逐层审计</strong>：无论 PTQ 还是 QAT，以下四类算子应默认列入 <strong>FP32 / FP16 保护白名单</strong>，先折叠 BatchNorm（$\tilde W=\gamma W/\sqrt{\sigma^2+\varepsilon}$）再做逐层消融，单层引起 SI-SDR 跌超 <code>0.5 dB</code> 即回退高精度：
+- STFT / iSTFT 窗函数与傅里叶变换（直接交由宿主硬件 FFT 库执行）；
+- 首层复谱幅相压缩输入与末层复数掩码/相位重建输出；
+- <code>LayerNorm</code>、<code>GroupNorm</code> 与极小方差通道统计；
+- 跨帧循环隐状态（GRU/LSTM/Mamba SSM 状态）与能量门控标量。</p>
+<p><strong>纯实数 ONNX 导出硬契约</strong>：绝大多数嵌入式 NPU/DSP 编译器（CMSIS-NN、HiFi 5 NNLib、TFLM、早期 TensorRT/RKNN 算子集）不支持 <code>Complex64</code> 与动态 <code>torch.stft/istft</code>。量产流式导出必须遵守三条硬规则：① 把加窗、rFFT/irFFT 剥离至宿主 DSP，或拆解为固定实虚双通道 <code>Conv1d</code>/<code>MatMul</code> 矩阵乘，图内只流动纯实数 <code>[1, F, 1, 2]</code> 张量，复数掩码乘 $(X_r+\mathrm{j}X_i)(M_r+\mathrm{j}M_i)$ 展开为 4 实乘 2 加减：
+$$Y_r=X_r M_r-X_i M_i,\qquad Y_i=X_r M_i+X_i M_r;$$
+② 把因果卷积历史窗、GRU 隐状态与滑动窗 KV-Cache 全部转为显式图输入/输出对 $(\mathbf Y_\ell,\mathcal S_\ell)=f_{\mathrm{ONNX}}(\mathbf X_\ell,\mathcal S_{\ell-1})$，实现无锁多会话复用；③ 导出后用单句离线与逐帧流式交叉验证 $\max|\mathbf Y_{\mathrm{off}}-\mathbf Y_{\mathrm{stream}}|\lt 10^{-5}$。</p>
+<p>在通用 CPU 上运行 ONNX 模型时，直接调用常规 <code>session.run()</code> 会反复拷贝状态张量并因默认多线程切分小矩阵引发调度抖动。生产级做法是<strong>锁定单线程亲和 + ONNX Runtime <code>I/O Binding</code> 乒乓双缓冲零拷贝</strong>：</p>
+<pre><code class="language-python">class StreamingOnnxRunner:
+    def __init__(self, onnx_path: str, state_specs: dict[str, tuple[int, ...]]):
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 1  # 单帧小矩阵锁定单线程，防同步自旋抖动
+        opts.inter_op_num_threads = 1
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        self.sess = ort.InferenceSession(onnx_path, opts, providers=[&quot;CPUExecutionProvider&quot;])
+        self.ping = {k: np.zeros(s, dtype=np.float32) for k, s in state_specs.items()}
+        self.pong = {k: np.zeros(s, dtype=np.float32) for k, s in state_specs.items()}
+        self.out_spec = np.zeros((1, 257, 1, 2), dtype=np.float32)
+        self.toggle = 0
+
+    def step(self, frame_re_im: np.ndarray) -&gt; np.ndarray:
+        in_s, out_s = (self.ping, self.pong) if self.toggle == 0 else (self.pong, self.ping)
+        io = self.sess.io_binding()
+        io.bind_cpu_input(&quot;mix&quot;, frame_re_im)
+        for k in in_s:
+            io.bind_cpu_input(f&quot;{k}_in&quot;, in_s[k])
+            io.bind_cpu_output(f&quot;{k}_out&quot;, out_s[k])
+        io.bind_cpu_output(&quot;enh&quot;, self.out_spec)
+        self.sess.run_with_iobinding(io)
+        self.toggle ^= 1  # O(1) 乒乓切换，零状态拷贝
+        return self.out_spec
+</code></pre>
+<p>下表对比四类典型端侧硬件平台的片上内存、算子支持与功耗预算，便于在立项初期直接对号入座：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（嵌入式运行平台 / 典型片上内存（SRAM / TCM））" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">嵌入式运行平台</th>
+<th scope="col">典型片上内存（SRAM / TCM）</th>
+<th scope="col">主力量化与算子边界</th>
+<th scope="col">典型前端功耗</th>
+<th scope="col">适用模型与实机参考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>XMOS XU316</strong>（16 核确定性实时）</td>
+<td><code>512 KiB</code> SRAM（无外挂 DDR 时硬顶）</td>
+<td><code>Q1.31</code> / <code>Q1.15</code> 定点向量；无原生重型 NN 核</td>
+<td><code>~80–180 mW</code></td>
+<td>PDM 抽取 + 线性 AEC + MVDR + 轻量 KWS/VAD 协处理器</td>
+</tr>
+<tr>
+<td><strong>TFLM + Cortex-M55 / Ethos-U55</strong></td>
+<td><code>256 KiB–2 MiB</code> SRAM</td>
+<td>CMSIS-NN <strong>W8A16</strong> / W8A8；无 <code>Complex64</code></td>
+<td><code>~15–80 mW</code></td>
+<td>穿戴与 IoT；GTCRN（48.2K，<code>70.5 KiB</code> 状态）M55 RTF <code>&lt;0.35</code></td>
+</tr>
+<tr>
+<td><strong>Cadence HiFi 5 DSP</strong>（手机/座舱音频岛）</td>
+<td><code>512 KiB–4 MiB</code> TCM</td>
+<td>原生 32×(<code>8×16</code>) MAC/周期，极契合 <strong>W8A16</strong></td>
+<td><code>~20–120 mW</code></td>
+<td>手机/会议 Bar/TWS：AEC + 波束 + Align-ULCNet / GTCRN</td>
+</tr>
+<tr>
+<td><strong>移动端 / 桌面 CPU（ORT / 纯 C11）</strong></td>
+<td>共享 DRAM（关注 L1/L2 命中）</td>
+<td>FP32 或动态 <strong>W8A8</strong>（NEON <code>SDOT</code>/AVX2）</td>
+<td><code>~150 mW–2 W</code></td>
+<td>DeepFilterNet3、FastEnhancer；本仓 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/examples/macbook_audio_latency/README.md">MacBook Air 延迟实测归档</a> 证实 $60/100\ \mathrm{ms}$ 差分增量为 <code>39.9999 ms</code></td>
+</tr>
+</tbody>
+</table></div>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-4-2">10.4.2 算力指标分工、$\mathrm{RTF}_{\mathrm{cpu}}$ 铁律与两级唤醒功耗</h3>
 <p>评估芯片负载须区分理论算术量（<strong>MMAC/s</strong>）、架构相关指令数（<strong>MIPS</strong>，不可跨芯片直比）与实测时间比——<strong>实时因子 $\mathrm{RTF}_{\mathrm{cpu}}$</strong>。设第 $i$ 次流式调用新推进 $H_i$ 点音频（增量时长 $T_i=H_i/f_s$）、服务耗时 $s_i$，则单帧负载与累计实时因子定义为：</p>
 <p id="eq-10-18" class="equation-anchor">$$T_i=\frac{H_i}{f_s},\qquad
@@ -888,7 +1215,7 @@ g_\ell=\min\bigl((1-\alpha_\ell)g_{\ell-1}+\alpha_\ell g_\ell^\star,\ 1/p_\ell,\
 \mathrm{RTF}_{\mathrm{cpu,all}}=\frac{\sum_i s_i}{\sum_i T_i}.\tag{10-18}$$</p>
 <p>算对 $\mathrm{RTF}_{\mathrm{cpu}}$ 必须守住四条分母铁律：① <strong>重叠分析窗按帧移 $H$ 计分母</strong>——$32\ \mathrm{ms}$ 窗、$8\ \mathrm{ms}$ 帧移耗时 $4\ \mathrm{ms}$ 时真实 $\mathrm{RTF}_{\mathrm{cpu}}=4/8=0.50$，误除窗长 $32\ \mathrm{ms}$ 会假报成 $0.125$ 低估 $4$ 倍；② <strong>多通道同步时长不乘麦数 $M$</strong>；③ <strong>不等长语段按总耗时除以总时长加权汇总</strong>；④ <strong>剔除凑整补零样本</strong>。</p>
 <p>下面给出 $4$ 麦、$16\ \mathrm{kHz}$、$N=512$、$H=128$（$125\ \mathrm{帧/s}$）经典 <code>FP32</code> 前端的可复算算力与片上 SRAM 总账（1 复 MAC = 4 实 MAC，RFFT 计 $1.25N\log_2 N$ 实 MAC）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（前端模块 / 配置要点）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（前端模块 / 配置要点）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">前端模块</th>
@@ -940,7 +1267,7 @@ P_{\mathrm{avg}}=P_{\mathrm{aon}}+d\cdot P_{\mathrm{active}}.\tag{10-19}$$</p>
 b_i&=\max(a_i,c_{i-1}),\qquad c_i=b_i+s_i,\qquad \ell_i=c_i-a_i,\\
 M_{\mathrm{peak}}&=M_0+\max_t\sum_{j\in\mathcal A(t)}m_j.
 \end{aligned}\tag{10-20}$$</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（帧号 / 到达（ms））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（帧号 / 到达（ms））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">帧号</th>
@@ -988,13 +1315,13 @@ M_{\mathrm{peak}}&=M_0+\max_t\sum_{j\in\mathcal A(t)}m_j.
 </table></div>
 <p>尽管平均 $\mathrm{RTF}_{\mathrm{cpu}}=45/60=0.75\lt 1$、并发 SRAM 峰值 $667.5\ \mathrm{KiB}$、电池续航 $6.23\ \mathrm h$ 统统亮绿灯，仍有连续 $3$ 帧越过 $10\ \mathrm{ms}$ 截止期触发声卡爆音！图 160 把“误除窗长 $N$ 掩盖过载”与“不可抢占低优后台任务阻塞高优音频帧”两类实时违约同屏拆穿：</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig160_realtime_frame_rtf_gantt.png"><img alt="图160 实时音频帧移截止期、RTF 误算陷阱与线程调度甘特图" src="../figures/fig160_realtime_frame_rtf_gantt.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>边缘神经网络上板实测时，还须同步核清三件事：① 预热（warm-up）后分离冷启动与稳态分位数延迟；② 限制多推理会话线程池（<code>intra_op</code>/<code>inter_op</code>）忙等自旋争抢音频核心；③ 区分权重文件体积与真实片上 RAM <code>tensor arena</code> 峰值（需含持久隐状态、激活与临时工作区）。</p>
+<p>边缘神经网络上板实测时，还须同步核清五件事：① 预热（warm-up，如 <code>faster-enhancer.c</code> 的 128 帧静音预热）后分离冷启动与稳态 $\mathrm{p50/p95/p99}$ 延迟；② 限制多推理会话线程池（<code>intra_op</code>/<code>inter_op</code>）忙等自旋争抢音频核心；③ 区分权重文件体积与真实片上 RAM <code>tensor arena</code> 峰值（需含持久隐状态、激活与临时工作区）；④ 排除尾部补零排空帧对 $\mathrm{RTF}_{\mathrm{cpu}}$ 分母的虚低污染；⑤ 节拍模式（paced mode）下不可用含休眠的总墙钟算 RTF，须逐帧打点纯服务耗时。量产音频线程通常要求稳态 $\mathrm{RTF}_{\mathrm{mean}}\le 0.35$ 且 $\mathrm{RTF}_{\mathrm{p99}}\le 0.70$，留足 $30\%$ 裕量应对温控降频与中断嵌套。</p>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-5">10.5 全书评测指标体系（全书规范定义）</h2>
 <blockquote>
 <p><strong>全书规范口径说明</strong>：本节统一收口全书客观/主观语音质量标准、<strong>多人重叠转写词错误率（<code>cpWER / tcpWER / ORC-WER / sa-WER</code>）</strong>及客观评分器的有效取点与四大盲区；第 8、11、15 章均直接回链本节口径。各标准最新修订版次与挑战赛动态追踪详见<a href="ecosystem/frontiers.html#三itu-t-与行业声学评测标准-2026-版次追踪">活体生态年鉴 §三</a>。</p>
 </blockquote>
 <p>没有任何单一分数能独自代表多麦前端的成败，整机验收必须建立<strong>任务识别 + 通信听音 + 空间连续性 + 实时资源</strong>多维矩阵：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（评测对象 / 核心指标）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（评测对象 / 核心指标）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">评测对象</th>
@@ -1046,7 +1373,7 @@ M_{\mathrm{peak}}&=M_0+\max_t\sum_{j\in\mathcal A(t)}m_j.
 <ol>
 <li><strong><code>ORC-WER</code>（最优参考组合词错率）= $0\%$</strong>：允许把 $U=4$ 条独立参考话段自由指派给任意输出槽位，只考核“词有没有漏”，不管中途换槽（注：若将每人两词各合并为 1 条参考话段、令 $U=2$，则整句不可拆换槽，<code>ORC-WER</code> 也升至 $50\%$）；</li>
 <li><strong><code>cpWER</code>（拼接最小排列词错率）= $50\%$</strong>：先把每人全会话话段按时间拼成一条参考，再对整场只许做<strong>唯一一次</strong>全局槽位排列，因此严厉惩罚中途换人（4 词错 2 词）；</li>
-<li><strong><code>tcpWER</code>（时间约束 <code>cpWER</code>）</strong>：在 <code>cpWER</code> 基础上叠加时间窗容差，防止“把 5 分钟前说的词错配到现在”的幻觉对齐（CHiME-8 会议基准主口径）；</li>
+<li><strong><code>tcpWER</code>（时间约束 <code>cpWER</code>）</strong>：在 <code>cpWER</code> 基础上叠加时间窗容差（如 $5\ \mathrm s$ collar），防止“把 5 分钟前说的词错配到现在”的幻觉对齐；该口径已成为 CHiME-8 与 NOTSOFAR-1 主指标，统一开源工具链为 <strong>MeetEval</strong>（<a href="https://arxiv.org/abs/2307.11394">von Neumann 等, 2023</a>；<a href="https://arxiv.org/abs/2508.02112">2025</a>）；</li>
 <li><strong><code>sa-WER</code>（说话人实名归属词错率）= $50\%$（若声纹库甲乙录反更飙至 $100\%$！）</strong>：直接按固定实名标签一一对齐，不许任何跨人重排。</li>
 </ol>
 </blockquote>
@@ -1074,6 +1401,69 @@ A_{\mathrm{H,R,dt}}=20\log_{10}\!\left(\frac{u_{\mathrm{R,st}}}{u_{\mathrm{R,dt}
 <li><strong>单声道下混抹除空间线索</strong>：多数客观分默认下混单声道，测不出波束偏轴或双耳 ITD/ILD 畸变。</li>
 <li><strong>生成式“音素幻觉”与单独峰值归一化</strong>：扩散/生成增强器在极低信噪比下可能编造出高 <code>DNSMOS</code> 却读错字的幻觉语音（须配 ASR 词错率交叉验）；人工试听对照组必须共用<strong>同一固定线性导出增益</strong>，逐条峰值归一化会把压低 $20\ \mathrm{dB}$ 的残余回声重新拉满。</li>
 </ol>
+<h5>声学实验室工装与权威工业认证红线总表</h5>
+<p>消费电子、通信终端、会议设备与汽车电子进入量产前，须在标准化声学实验室完成可复现认证测试。标准声学工装由三部分组成：① <strong>全消声室或半消声室</strong>（本底噪声常要求 $\le 15\text{–}20\ \mathrm{dB(A)}$，自由场截止频率覆盖语音低频）；② <strong>ITU-T P.58 HATS 人工头嘴</strong>，按嘴参考点（MRP）与耳参考点（ERP）标定发射声压级与人工耳频率响应，模拟真实人头衍射；③ <strong>背景噪声空间回放阵列</strong>——早期移动通信采用 <strong>ETSI ES 202 396-1</strong> 4 扬声器背景噪场，现代多麦与车载/会议终端升级为 <strong>ETSI TS 103 224</strong> 8 扬声器空间矩阵均衡系统，在真实房间/半消声室复现酒吧、公路、咖啡馆与办公室多通道相干噪场，并配合 <code>3QUEST</code> 输出语音 <code>S-MOS</code>、背景 <code>N-MOS</code> 与综合 <code>G-MOS</code>。</p>
+<p>下表汇总四类核心工业与行业强制声学认证的测试工装、关键指标红线与高频卡关点：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（权威认证体系 / 适用终端与测试工装）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">权威认证体系</th>
+<th scope="col">适用终端与测试工装</th>
+<th scope="col">核心量化指标与硬红线</th>
+<th scope="col">常见量产卡关点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Microsoft Teams Rooms (v5.0+) / Zoom Rooms</strong></td>
+<td>会议室 Bar、吊顶阵与免提；HEAD acoustics / TÜV 实测</td>
+<td>映射 <strong>ITU-T P.340</strong>（Cat 1 双讲 $A_{\mathrm{H,S,dt}}\le 3\ \mathrm{dB}$）、宽带/超宽带 <code>TCLw ≥ 46 dB</code>、POLQA、$3\text{–}5\ \mathrm m$ $0^\circ\text{–}360^\circ$ 拾音均匀度；硬件静音键双向同步</td>
+<td>玻璃幕墙强早反射导致 DOA/镜头横跳；USB 接主机未报硬件 AEC 触发双重 AEC 互打；Zoom 要求麦+DSP+扬声器整套绑定认证</td>
+</tr>
+<tr>
+<td><strong>3GPP TS 26.131 / TS 26.132（Rel-18 / 19）</strong></td>
+<td>5G VoNR / VoLTE 智能手机；P.58 HATS 手持（HFRP）与免提（HHF）</td>
+<td>发送/接收响度评定值 <code>SLR / RLR</code>、侧音掩蔽 <code>STMR</code>、空闲信道噪声、<code>TCLw</code>、双讲衰减、Rel-18/19 强化的 IMS/MTSI 包抖动与时钟准确度</td>
+<td>SmartPA 温升触发动态压缩（DRC）导致免提 AEC 失锁；手掌半堵副麦破坏双麦相位与响度平衡</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.1100 / P.1110 / P.1140</strong></td>
+<td>车载窄带（P.1100）、宽带（P.1110）免提及车载紧急呼叫 eCall（P.1140）</td>
+<td>驻车与 $60/100/120\ \mathrm{km/h}$ 实车路噪下 HATS 坐姿标定：单讲 <code>TCLw ≥ 46–50 dB</code>、双讲透明性、背景噪声抑制；P.1140 严控应急呼叫高噪清晰度与回声稳定性</td>
+<td>高速开窗低频风振击穿语音门控；导航或提示音未统一并入功放末级 AEC 参考总线</td>
+</tr>
+<tr>
+<td><strong>ITU-T P.1150</strong></td>
+<td>智能座舱车内通话系统（ICC，前排至后排实时扩声）</td>
+<td>硬性声学放声延迟红线 <strong>$\Delta_{Rx} \lt  15\ \mathrm{ms}$</strong>、听音费力分 $\mathrm{MOS_{LE}}\ge 1.75$、闭环啸叫稳定裕度 $\mathrm{MSG}\ge 6\ \mathrm{dB}$</td>
+<td>与 20–40 ms ASR 链路共用缓冲导致延迟超 20 ms 产生“铁桶梳状回响”；必须走硬件隔离直通短帧链</td>
+</tr>
+</tbody>
+</table></div>
+<h5>现代无参考评测、URGENT 2025 多维失真基准与统计显著性 CI 门禁</h5>
+<p>除传统全参考指标（<code>SI-SDR</code>、<code>STOI</code>、<code>POLQA</code>、<code>PESQ</code> 历史对照）外，2022–2026 工业评测全面引入无参考感知模型与多失真通用基准，其适用边界对照如下：</p>
+<ul>
+<li><strong>无参考单路与回声打分器</strong>：<strong>DNSMOS P.835</strong>（<a href="https://arxiv.org/abs/2110.01763">Reddy 等, 2022</a>）直接预测 ITU-T P.835 的 <code>SIG / BAK / OVRL</code>；<strong>AECMOS</strong>（<a href="https://arxiv.org/abs/2110.03010">Purin 等, 2022</a>）联合吃入近端麦、远端参考与增强输出，独立报出回声消除分（Echo）与双讲保真分（Deg），补齐 DNSMOS 漏检清晰回声的盲区；<strong>NISQA</strong> 从噪度、染色、断续与响度四维诊断通信损伤。</li>
+<li><strong>URGENT 2025 多维失真通用增强基准</strong>（<a href="https://arxiv.org/abs/2505.23212">Saijo 等, 2025</a>；<a href="https://arxiv.org/abs/2506.01611">2025 经验总结</a>）：覆盖 $8\text{–}48\ \mathrm{kHz}$ 跨采样率与 <strong>7 类复合退化</strong>（加性噪声、混响、削波、带宽受限、编解码失真、丢包与风噪），强制联评信号保真、无参考 MOS、说话人相似度与下游 ASR WER。如本章首屏 <a href="#clinic-g09">G09 主听诊台</a> <code>fileid_8</code>（噪声 SNR <code>6.1 dB</code> + 削波 + 带宽受限 + MP3 编解码）所示，纯判别模型保真度与 WER 占优但极低信噪比下高频易发闷，纯生成模型听感圆润却易生音素幻觉，而 <strong>判别前端 + 生成后修混合架构（T2，SRMR 由 <code>13.91 dB</code> 升至 <code>18.88 dB</code>）</strong>在通用退化下取得听感与可懂度最佳平衡。</li>
+<li><strong>多说话人会议评测</strong>：统一使用 <strong>MeetEval</strong>（<a href="https://arxiv.org/abs/2307.11394">von Neumann 等, 2023</a>；<a href="https://arxiv.org/abs/2508.02112">2025</a>）同口径输出 <code>cpWER</code>、<code>tcpWER</code> 与 <code>ORC-WER</code>，消除自写脚本的排序与标点归一化误差。</li>
+</ul>
+<p><strong>统计显著性与自动化 CI 回归门禁</strong>：比较两个候选前端时，仅报测试集均值极易被少数极端样本误导。规范上线前须执行两项统计检验：① <strong>Wilcoxon 符号秩检验</strong>（配对非参数检验，不要求 WER 或 MOS 差值服从正态分布，报告双侧 $p$ 值与效应量）；② <strong>按房间/说话人分层聚类 Bootstrap（如 $B=2000$ 次重采样）</strong>估算指标差值 $\Delta$ 的 $95\%$ 置信区间 $[\Delta_{\mathrm{low}},\Delta_{\mathrm{high}}]$，避免把同一说话人的数百条切句误当独立样本。下面给出四维自动化发布 CI 门禁模板：</p>
+<pre><code class="language-yaml"># 前端发布自动化 CI 回归门禁（四维联合放行，任一红线失守即阻断）
+release_gate:
+  dataset: &quot;real_heldout_rooms_v3 (disjoint speakers &amp; rooms, N &gt;= 200)&quot;
+  signal_and_perceptual:
+    dnsmos_ovrl_delta_ci95_low: &quot;&gt;= +0.02&quot;    # Bootstrap 95% CI 下界 &gt; 0
+    aecmos_dt_deg_delta:        &quot;&gt;= -0.05&quot;    # 双讲保真不得显著倒退
+    wilcoxon_p_value:           &quot;&lt; 0.05&quot;
+  downstream_task:
+    asr_wer_rel_change:         &quot;&lt;= +1.0%&quot;    # 防生成式幻觉与过激降噪伤字
+    meeteval_tcpwer_collar_5s:  &quot;&lt;= baseline&quot;
+  realtime_budget:
+    rtf_cpu_mean:               &quot;&lt;= 0.35&quot;
+    rtf_cpu_p99:                &quot;&lt;= 0.70&quot;
+    frame_deadline_miss_rate:   &quot;== 0.0&quot;
+    peak_sram_kib:              &quot;&lt;= target_tcm_budget&quot;
+</code></pre>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-6">10.6 数据、仿真与复现</h2>
 <p>训练、验证与测试集须按<strong>物理房间与说话人身份严格互斥</strong>防止泄漏；真实用户语音及注册声纹嵌入向量均属生物识别特征，须分级加密隔离并支持授权撤回。</p>
 <p>使用镜像源法（如 <code>pyroomacoustics</code>）生成仿真房间冲激响应 $h[n]$ 时，目标 $T_{60}$ 设定不等于实测衰减，应按 <a href="https://labrosa.ee.columbia.edu/~dpwe/papers/Schro65-reverb.pdf">Schroeder（1965）</a>反向积分在直线段（如 $-5$～$-25\ \mathrm{dB}$）反测实际 $\widehat T_{60}$：</p>
@@ -1086,7 +1476,7 @@ D[n]=10\log_{10}\frac{E[n]}{E[0]}\approx a+b\frac{n}{f_s},\qquad
 <p>WebRTC AEC3、PortAudio、<code>pyroomacoustics</code>、<code>nara_wpe</code>、ONNX Runtime、ALSA/PipeWire、<code>libsamplerate</code>/<code>libsoxr</code>、XMOS <code>lib_voice</code>、TFLite Micro 等成熟开源框架适合作为逐层对标基线，但仿真跑通绝不替代目标硬件实测。接入前须核清源码与预训练权重/硬件绑定许可，以及底层读写计数单位（如 <code>libsndfile</code> 区分多声道帧数与展开标量数）。完整工具链清单与源码审计见<a href="ecosystem/frontiers.html#四开源工具链与上游-129-仓维护契约">活体生态年鉴 §四</a>与<a href="research/03_industrial_deployment.html">工业部署研究手册</a>。</p>
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-7">10.7 联调、遥测与坏麦在线自愈</h2>
 <p>系统联调按因果链从采集、线性 AEC、WPE、定位追踪、波束/分离、后处理、KWS/ASR 到整机实时压力<strong>逐级立桩放行</strong>，每项规格门限须绑定工况、分位数与样本量。上线后为兼顾隐私合规与可观测性，设备不回传原始音频，只上报四维无隐私结构化遥测：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（遥测维度 / 核心诊断量与计数口径）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（遥测维度 / 核心诊断量与计数口径）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">遥测维度</th>
@@ -1142,9 +1532,89 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 </ul>
 <p>各文件的生成参数与校验值见<a href="channel_audio/MANIFEST.json">音频参数与校验清单</a>。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig73_channel_failure.png"><img alt="图73 通道 0 失效后：旧权重失效与子阵重算对比" src="../figures/fig73_channel_failure.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<h5>坏麦/进水/防尘网堵塞在线四联盲检门限与动态权重重构</h5>
+<p>把 §10.7 的单条 MSC 判据升级为可量产的<strong>能量比 + 直流偏置 + 削波率 + 语音频带相干度四联盲检状态机</strong>，可同时捕获开路静音、短路暴噪、进水受潮与防尘网堵塞四类现场故障。对第 $m\in\{1,\dots,M\}$ 通道在滑窗（长 $L_w$ 样点，如 $100\ \mathrm{ms}$）内计算相对能量偏离 $\Delta E_m[\ell]$、递推直流偏置 $\bar x_m[\ell]$、满幅削波占比 $r_{\mathrm{clip},m}[\ell]$ 与语音频带 $\mathcal K_s\approx[300,3000]\ \mathrm{Hz}$ 均值相干度 $\overline{\mathrm{MSC}}_m[\ell]$：</p>
+<p id="eq-10-27" class="equation-anchor">$$\begin{aligned}
+E_m[\ell]&=\frac{1}{L_w}\sum_{n}\bigl(x_m[n]-\bar x_m[\ell]\bigr)^2,\qquad
+\Delta E_m[\ell]=10\log_{10}\frac{E_m[\ell]+\varepsilon}{\operatorname{median}_j E_j[\ell]+\varepsilon},\\
+r_{\mathrm{clip},m}[\ell]&=\frac{1}{L_w}\sum_{n=1}^{L_w}\mathbf 1\!\bigl(|x_m[n]|\ge 0.995\,\mathrm{FS}\bigr),
+\end{aligned}\tag{10-27}$$</p>
+<p id="eq-10-28" class="equation-anchor">$$\overline{\mathrm{MSC}}_m[\ell]=\frac{1}{(M-1)|\mathcal K_s|}\sum_{j\neq m}\sum_{k\in\mathcal K_s}\gamma_{mj}^2[k,\ell].\tag{10-28}$$</p>
+<p>工程典型联合告警门限为：$\Delta E_m\lt -15\ \mathrm{dB}$（开路或防尘网堵死，非对称手机阵须先扣增益先验）或 $\Delta E_m>+12\ \mathrm{dB}$（短路暴噪）、$|\bar x_m|>0.05\,\mathrm{FS}$、$r_{\mathrm{clip},m}>1\%\text{–}2\%$，或在活跃语音帧 $\overline{\mathrm{MSC}}_m\lt 0.10$（进水膜相移、时钟失锁或热噪假活麦）。在主听诊台 <a href="#clinic-g09">G09</a> 真实 4 麦实测中，Ch0 置零后四通道均值 MSC 为 <code>[0.0, 0.175, 0.208, 0.179]</code>，盲算法准确锁定健康子阵 <code>[1,2,3]</code> 并使 SRMR 由 <code>10.89 dB</code> 恢复至 <code>11.20 dB</code>。为避免瞬态拍击误剔除，须引入四态迟滞状态机与帧间权重淡变：</p>
+<pre><code class="language-text">                任一四联门限越界 (fault_flag == 1)
+  ┌──────────────┐ ──────────────────────────────► ┌──────────────┐
+  │   HEALTHY    │                                 │   SUSPECT    │
+  │  (纳入阵列)   │ ◄────────────────────────────── │ (连续计数 c++)│
+  └──────────────┘     异常消失 (c = 0, 零扰动)     └──────┬───────┘
+         ▲                                                │ c &gt;= T_confirm
+         │ 稳定正常 r &gt;= T_recover                         │ (如 300 ms)
+         │ 且 5–10 ms 淡入重算权重                          ▼
+  ┌──────────────┐                                 ┌──────────────┐
+  │  RECOVERING  │ ◄────────────────────────────── │    FAULTY    │
+  │ (离线验相干)  │      四联全部恢复 (r++)          │(剔除+子阵重算)│
+  └──────────────┘                                 └──────────────┘
+</code></pre>
+<pre><code class="language-python">def update_beamformer_with_health(R_nn, d_vec, health_mask, prev_w, fade_alpha=0.2):
+    H_idx = np.flatnonzero(health_mask)
+    M = len(d_vec)
+    if len(H_idx) == 0:
+        return np.zeros(M, dtype=np.complex128), &quot;ALL_MUTE_ALERT&quot;
+    if len(H_idx) == 1:  # 优雅降级至单麦直通 + 端侧单通道轻量神经增强
+        w_new = np.zeros(M, dtype=np.complex128); w_new[H_idx[0]] = 1.0
+        return (1.0 - fade_alpha) * prev_w + fade_alpha * w_new, &quot;SINGLE_MIC&quot;
+    R_sub = R_nn[np.ix_(H_idx, H_idx)]
+    load = 1e-3 * float(np.trace(R_sub).real) / len(H_idx)
+    R_sub = R_sub + load * np.eye(len(H_idx))
+    d_sub = d_vec[H_idx]
+    q_sub = np.linalg.solve(R_sub, d_sub)
+    w_sub = q_sub / max(float(np.real(d_sub.conj() @ q_sub)), 1e-12)
+    w_new = np.zeros(M, dtype=np.complex128); w_new[H_idx] = w_sub
+    return (1.0 - fade_alpha) * prev_w + fade_alpha * w_new, f&quot;SUBARRAY_{len(H_idx)}CH&quot;
+</code></pre>
+<p><strong>两条关键失效边界</strong>：① 户外强风湍流下，气压涡旋空间相干长度仅数毫米，所有通道的 $\overline{\mathrm{MSC}}_m$ 会同时跌破 $0.1$；状态机必须判定“仅少数通道偏离群体”才执行剔除，全阵低相干应切换至抗风噪或骨气导模式；② 双麦极限（$M=2$）下仅靠 $\gamma_{12}^2$ 下降无法分辨哪支损坏，须由 $\Delta E_m$、直流偏置与削波率单通道判据裁决。</p>
+<p><a id="clinic-g14"></a></p>
+<h5>机载极端自噪声实测听诊（G14：DREGON 8 麦四旋翼）与本体感知协方差更新</h5>
+<p>进入具身机器人与无人机平台后，麦克风紧邻高速旋转旋翼、关节谐波减速器与散热风扇，机载自噪声信噪比常低至 $-15\text{～}-25\ \mathrm{dB}$ 且谐波基频随转速实时漂移。下面试听 <code>G14</code> 三段 $16\ \mathrm{kHz}$、$4.5\ \mathrm s$、共用导出增益（<code>8.1446</code>）的 <a href="https://dregon.inria.fr/datasets/dregon/">DREGON 8 麦四旋翼自由飞行真实录音</a>，直观对比冻结静态协方差与盲时变协方差跟踪的差异：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（机载自噪听诊台 G14（DREGON 8 麦） / 处理策略与工况）" aria-description="可横向滚动" id="audio-real-audio-clinic-v3-2" data-audio-group="real_audio_clinic_v3"><table>
+<thead>
+<tr>
+<th scope="col">机载自噪听诊台 G14（DREGON 8 麦）</th>
+<th scope="col">处理策略与工况</th>
+<th scope="col">实测指标</th>
+<th scope="col">波形与语谱图</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav">DREGON 8 麦悬停原始参考麦</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="DREGON 8 麦悬停原始参考麦" src="../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>真实机载 8 麦悬停直录，强烈旋翼谐波漂移自噪声</td>
+<td>RMS <code>-19.83 dBFS</code>，SRMR <code>15.81 dB</code></td>
+<td><img alt="G14 DREGON 原始参考麦语谱图" src="../assets/real_audio_clinic_v3/plots/g14_dregon_8ch_raw.webp" onerror="this.alt+='（图缺失）'" /></td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav">静态固定噪协方差 MVDR</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="静态固定噪协方差 MVDR" src="../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>仅用前 <code>0.5 s</code> 冻结 $\hat{\mathbf R}_{nn}$，旋翼转速微漂即穿透旧零陷</td>
+<td>相对原录 RMS 变化仅 <strong><code>-0.05 dB</code></strong>（近乎失效）</td>
+<td><img alt="G14 静态 MVDR 语谱图" src="../assets/real_audio_clinic_v3/plots/g14_dregon_static_mvdr.webp" onerror="this.alt+='（图缺失）'" /></td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav">盲时变噪协方差跟踪 MVDR</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="盲时变噪协方差跟踪 MVDR" src="../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>盲 SPP 软更新 8 麦噪声协方差（$\alpha=0.92$，对角加载 <code>0.03</code>）</td>
+<td>相对原录持续压噪至 <strong><code>-0.95 dB</code></strong></td>
+<td><img alt="G14 时变 MVDR 语谱图" src="../assets/real_audio_clinic_v3/plots/g14_dregon_timevarying_mvdr.webp" onerror="this.alt+='（图缺失）'" /></td>
+</tr>
+</tbody>
+</table></div>
+<p>在可读取本体运动学状态的机器人上（如订阅关节速度 $\dot{\vec q}_\ell$、力矩 $\vec\tau_\ell$、风扇转速 $\omega_{\mathrm{fan},\ell}$ 与头部 IMU 角速度 $\vec\omega_{\mathrm{head}}(\ell)$），可进一步将出厂标定的本体自噪声基协方差 $\mathbf B_g^{\mathrm{ego}}[k]$ 与在线盲估协方差融合，并随头部转速动态收缩空间协方差遗忘因子（参考移动阵列与机器人头部建模研究，<a href="https://arxiv.org/abs/2401.02386">2024a</a>；<a href="https://arxiv.org/abs/2401.03286">Tourbabin &amp; Rafaely, 2024</a>）：</p>
+<p id="eq-10-29" class="equation-anchor">$$\begin{aligned}
+\hat{\mathbf R}_{vv}^{\mathrm{ego}}[k,\ell]&=\mathbf R_{vv,\mathrm{base}}[k]+\sum_{g=1}^{G}\alpha_g(\dot{\vec q}_\ell,\vec\tau_\ell,\omega_{\mathrm{fan},\ell})\,\mathbf B_g^{\mathrm{ego}}[k],\\
+\hat{\mathbf R}_{nn}[k,\ell]&=(1-\eta_{\mathrm{ego}})\hat{\mathbf R}_{nn}^{\mathrm{blind}}[k,\ell]+\eta_{\mathrm{ego}}\hat{\mathbf R}_{vv}^{\mathrm{ego}}[k,\ell],
+\end{aligned}\tag{10-29}$$</p>
+<p id="eq-10-30" class="equation-anchor">$$\lambda_{\mathrm{scm}}(\ell)=\lambda_{\max}\exp\!\left(-\frac{\|\vec\omega_{\mathrm{head}}(\ell)\|_2}{\omega_0}\right).\tag{10-30}$$</p>
+<p>在电机电流突增或手臂抬起的同一毫秒，式(10-29)便先于声学统计把空间零陷提前对准噪声关节；当头部快速转动时，式(10-30)立即降低 $\lambda_{\mathrm{scm}}$ 以迅速遗忘陈旧方位流形，为第 11 章面向具身机器人与全双工大模型的整机选型打下硬件级底座。</p>
 <span id="sec-10-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-8">10.8 本章练习</h2>
 <p>本章共设 $28$ 道可复算工程练习（<code>E10-01</code>～<code>E10-28</code>），全部保留原编号。建议读者先在纸上手算中间量与物理单位，再按难度分层选做并运行脚本逐项核对：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（难度分层 / 题号范围）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（难度分层 / 题号范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">难度分层</th>
@@ -1348,7 +1818,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <h3 id="sec-u-864ef35c3f">E10-17：三个时间戳为什么不等于三段算法耗时？</h3>
 <p>（1）设同一条 $16\ \mathrm{kHz}$ 全双工音频流的硬件时间戳准确可信。某次回调收到 $160$ 个输入样本并直接原样拷入本次 $160$ 点输出缓冲，无算法附加缓冲。输入块首样本的 ADC 物理采样时刻为 $5.000\ \mathrm{s}$，回调唤醒时刻为 $5.015\ \mathrm{s}$，输出块首样本预定送达 DAC 播放时刻为 $5.045\ \mathrm{s}$，本次回调拷贝耗时 $3\ \mathrm{ms}$ 且按期返回。求输入首样本的数据龄期、播放缓冲排队提前量，以及首样本从 ADC 到 DAC 的真实总延迟。</p>
 <p>（2）再追踪下表五次变长回调（每样本 $0.0625\ \mathrm{ms}$，回调只读启动时刻及之前已发布结果），核算三枚探测标签的命运与延迟：标签 A（输入索引 $120$、$122\ \mathrm{ms}$ 发布至输出索引 $180$）、标签 B（输入索引 $200$、$133\ \mathrm{ms}$ 发布），以及索引 $480$、$150\ \mathrm{ms}$ 发布的标签 C（回调 4 报 <code>paInputOverflow</code>），真机实测对照见 §10.1.2。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（回调 / 点数）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（回调 / 点数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">回调</th>
@@ -1532,7 +2002,7 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 <h3 id="sec-u-03c8a938bf">E10-28：P.340 双讲双工分级与 P.808 众包听测筛查</h3>
 <p>在这个教学算例中，发送与接收的单讲整段有效值同为 $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$。三套候选方案单讲 ERLE 与双讲整段有效值 $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ 依次为：候选 A（$48\ \mathrm{dB}$，$0.04,0.20$）、候选 B（$35\ \mathrm{dB}$，$0.08,0.10$）、候选 C（$32\ \mathrm{dB}$，$0.16,0.18$）。</p>
 <p>用下表模拟 P.808 的众包质控。每名受试者对候选 C 的四条样本、一道口头指令要求打 $1$ 分的陷阱题及两道黄金锚点题，各投一张 $1$～$5$ 的整数票。黄金锚点由先前听测得到的平均分分别为 $4.8$ 和 $1.4$；本题要求两项绝对偏差均不超过 $1.0$，且 $r_{\mathrm{clean}}>r_{\mathrm{deg}}$。请完成 P.340 分档并计算筛查前后的均分。参见 <a href="https://www.itu.int/rec/T-REC-P.808-202106-I/en">P.808 附录 A 的五级量表</a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（受试者 / 陷阱题得分）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（受试者 / 陷阱题得分）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">受试者</th>
@@ -1589,22 +2059,22 @@ P_e=|g-1|^2P_s+P_{n_y}+2\operatorname{Re}\mathbb E\bigl[(g-1)s\,n_y^*\bigr]\tag{
 </details>
 <span id="sec-10-12" class="anchor-alias" aria-hidden="true"></span><span id="sec-10-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-9">10.9 本章小结</h2>
 <ol>
-<li><strong>参考链路与实时三大杀手</strong>：自适应前端必须守住 <code>AEC → WPE → BF → 非线性后处理</code> 级联铁律，对称 WOLA 必须预留整窗结构延迟 $N$，全双工 DMA 乒乓双缓冲须落实 <code>RX Cache Invalidate</code> 与 <code>TX Cache Clean</code>，并沿 DAG 关键路径核算端到端延迟。</li>
-<li><strong>拾音、SRO 同步（全书规范定义）与标定</strong>：联合核算 EIN–PGA–ADC–AOP 增益树、亥姆霍兹谐振与 PDM CIC 补码位宽；独立晶振 $100\ \mathrm{ppm}$ 频偏在 $4\ \mathrm{kHz}$ 下仅 $1.25\ \mathrm s$ 即反相归零，须分离截距、丢样与斜率并以有状态 Farrow/ASRC 闭环补偿。</li>
-<li><strong>单通道联动、定点与实时预算</strong>：用四态控制矩阵协调 AEC/WPE/波束/NS/AGC，避开谱减音乐噪声与停顿期增益喘息；理解 <code>Q1.15</code>（$90.3\ \mathrm{dB}$）、<code>Q1.31</code>（$186.6\ \mathrm{dB}$）与 <code>FP32</code>（$\sim 1528\ \mathrm{dB}$）真实标尺，并用单帧截止期违约与队列高水位拆穿“平均 $\mathrm{RTF}_{\mathrm{cpu}}\lt 1$”假绿灯。</li>
-<li><strong>全书评测体系（全书规范定义）与坏麦自愈</strong>：统一收口 <code>SI-SDR / POLQA / P.340 / P.835</code> 与多人会议 <code>cpWER / tcpWER / ORC-WER / sa-WER</code>；通过低频多帧 MSC 与电平/回声交叉盲诊坏麦，并同步收缩观测、导向与协方差重算健康子阵。</li>
+<li><strong>参考链路、硬件总线与实时三大杀手</strong>：自适应前端必须守住 <code>AEC → WPE → BF → 非线性后处理</code> 级联铁律，对称 WOLA 必须预留整窗结构延迟 $N$，PDM/I²S/TDM/A²B/UAC2 按通道数与时钟域选型，全双工 DMA 乒乓双缓冲须落实 <code>RX Cache Invalidate</code>、<code>TX Cache Clean</code> 与 64B 对齐的 Acquire/Release 无锁 SPSC。</li>
+<li><strong>拾音、SRO 同步（全书规范定义）与 3 阶 Farrow</strong>：联合核算 EIN–PGA–ADC–AOP 增益树、亥姆霍兹谐振与 PDM CIC 补码位宽；独立晶振 $100\ \mathrm{ppm}$ 频偏在 $4\ \mathrm{kHz}$ 下仅 $1.25\ \mathrm s$ 即反相归零，须先隔离丢样阶跃，再用 3 阶 Horner Farrow 闭环有状态重采样（$1\ \mathrm{kHz}$ 约 <code>68.0 dB</code> SNR，全频带辅以 $2\times$ 过采样）。</li>
+<li><strong>端侧极速神经增强、量化部署与实时预算</strong>：掌握 RNNoise → PercepNet → DeepFilterNet3 → GTCRN（<code>48.2K</code> 参数、<code>70.5 KiB</code> 显式状态）→ FastEnhancer / <code>faster-enhancer.c</code> 演进，落实 W8A16 与动态 W8A8+FP16 状态量化、敏感层白名单、纯实数 ONNX 导出与 <code>I/O Binding</code> 零拷贝，并用单帧 P99 截止期拆穿“平均 $\mathrm{RTF}_{\mathrm{cpu}}\lt 1$”假绿灯。</li>
+<li><strong>权威工业认证、全书评测体系与坏麦/自噪自愈</strong>：对齐 Teams/Zoom、3GPP TS 26.131/132、ITU-T P.1100–P.1150 与 ETSI TS 103 224 认证红线，统一 <code>POLQA / DNSMOS / AECMOS / URGENT 2025 / MeetEval</code> 与 Wilcoxon + Bootstrap CI 门禁；通过四联盲诊自愈坏麦（G09）与时变/本体感知协方差压制机载自噪（G14）。</li>
 </ol>
 <blockquote>
-<p><strong>章尾跨章接力棒</strong>：本章把多麦阵列从离线仿真带上了真实硬件流水线，厘清了实时三大杀手、硬件时钟同步、定点算力账本、全书统一评测体系与坏麦在线自愈。然而不同产品形态（智能音箱、会议条形机、手机、耳机、车载座舱）在孔径、功耗、延迟和噪声谱上的边界截然不同。下一站<a href="11_selection-guide.html">第 11 章：全场景阵列系统选型与验收压轴总指南</a>将把前十章全部工具与指标收束为一整套端到端系统选型、统计门禁与 OTA 验收方法论。</p>
+<p><strong>章尾跨章接力棒</strong>：本章把多麦阵列从离线仿真带上了真实硬件流水线，打通了实时三大杀手、硬件总线与时钟同步、端侧极速神经量化部署、权威工业认证、全书统一评测体系以及坏麦与机载自噪闭环。然而不同产品形态（智能音箱、会议条形机、手机、耳机、车载座舱、具身机器人）在孔径、功耗、延迟和噪声谱上的边界截然不同。下一站<a href="11_selection-guide.html">第 11 章：全场景阵列系统选型与验收压轴总指南</a>将把前十章全部工具与指标收束为一整套端到端系统选型、统计门禁与 OTA 验收方法论。</p>
 </blockquote>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 14 张（含 2 张原生双语教学直觉图） ｜ <a href="index.html">回首页</a></p>
+<p>📄 本篇信息：编号插图 14 张（含 2 张原生双语教学直觉图）+ 真实音频听诊室语谱图 7 张 ｜ <a href="index.html">回首页</a></p>
 </blockquote><div class="pn"><span><a href="09_source-tracking.html">← 上一篇</a></span><span><a href="11_selection-guide.html">下一篇 →</a></span></div>
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-10-1">10.1 参考链路、实时三大杀手与端到端延迟</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-127936bc59">杀手一：级联顺序错位（为什么必须是 AEC → BF 而非 BF → AEC？）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-1-1">10.1.1 杀手二（WOLA 四层彩带叠罗汉）与 DAG 关键路径延迟</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-1-2">10.1.2 实时回调、无锁管线与全双工 DMA 乒乓双缓冲</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-2">10.2 拾音、SRO 时钟同步（全书规范定义）与增益标定</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-2-1">10.2.1 杀手三：SRO 时钟漂移死亡倒计时与补偿（全书规范定义）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-340ef23c0e">12 行三杀手微代码与 toy11 故障注入实验</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2d3329af5d">专题：有状态 ASRC、Farrow 分数内插与分布式扩展 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-2-2">10.2.2 增益变化、麦位公差与产线标定</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-3">10.3 单通道后处理、多状态联动与唤醒分支</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-3-1">10.3.1 单通道 NS 的位置边界与 ASR 观测加回</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-3-2">10.3.2 频谱减音乐噪声直觉与 MCRA 软噪声更新</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-3-3">10.3.3 核心工程联动：多状态控制不能只靠一颗 VAD 比特</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-3-4">10.3.4 迟滞 VAD 与分贝域 AGC 精要</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-4">10.4 定点化、算力与功耗预算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-4-1">10.4.1 从浮点原型到芯片：真实动态范围标尺与定点量化</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-4-2">10.4.2 算力指标分工、$\mathrm{RTF}_{\mathrm{cpu}}$ 铁律与两级唤醒功耗</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-4-3">10.4.3 “假绿灯陷阱”：把吞吐、排队、并发内存与续航放进同一账本</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-5">10.5 全书评测指标体系（全书规范定义）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9fe30b95d9">多人重叠会议 WER 口径：“春夏秋冬”4 词一口算透</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b769a5db1d">通信验收标准矩阵与客观打分四大盲区</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-6">10.6 数据、仿真与复现</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-10-6-1">10.6.1 开源实现怎样用作工程对照</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-7">10.7 联调、遥测与坏麦在线自愈</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-bbb2ae21ea">坏麦在线盲诊断与健康子阵重算</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-8">10.8 本章练习</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-10-9">10.9 本章小结</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["clinic-g09","clinic-g09"],["e10-01","e10-01"],["e10-02","e10-02"],["e10-03","e10-03"],["e10-04","e10-04"],["e10-05","e10-05"],["e10-06","e10-06"],["e10-07","e10-07"],["e10-08","e10-08"],["e10-09","e10-09"],["e10-10","e10-10"],["e10-11","e10-11"],["e10-12","e10-12"],["e10-13","e10-13"],["e10-14","e10-14"],["e10-15","e10-15"],["e10-16","e10-16"],["e10-17","e10-17"],["e10-18","e10-18"],["e10-19","e10-19"],["e10-20","e10-20"],["e10-21","e10-21"],["e10-22","e10-22"],["e10-23","e10-23"],["e10-24","e10-24"],["e10-25","e10-25"],["e10-26","e10-26"],["e10-27","e10-27"],["e10-28","e10-28"],["eq-10-1","eq-10-1"],["eq-10-10","eq-10-10"],["eq-10-11","eq-10-11"],["eq-10-12","eq-10-12"],["eq-10-13","eq-10-13"],["eq-10-14","eq-10-14"],["eq-10-15","eq-10-15"],["eq-10-16","eq-10-16"],["eq-10-17","eq-10-17"],["eq-10-18","eq-10-18"],["eq-10-19","eq-10-19"],["eq-10-2","eq-10-2"],["eq-10-20","eq-10-20"],["eq-10-21","eq-10-21"],["eq-10-22","eq-10-22"],["eq-10-23","eq-10-23"],["eq-10-24","eq-10-24"],["eq-10-25","eq-10-25"],["eq-10-26","eq-10-26"],["eq-10-3","eq-10-3"],["eq-10-4","eq-10-4"],["eq-10-5","eq-10-5"],["eq-10-6","eq-10-6"],["eq-10-7","eq-10-7"],["eq-10-8","eq-10-8"],["eq-10-9","eq-10-9"],["sec-10-1","sec-10-1"],["sec-10-1-1","sec-10-1-1"],["sec-10-1-2","sec-10-1-2"],["sec-10-2","sec-10-2"],["sec-10-2-1","sec-10-2-1"],["sec-10-2-2","sec-10-2-2"],["sec-10-3","sec-10-3"],["sec-10-3-1","sec-10-3-1"],["sec-10-3-2","sec-10-3-2"],["sec-10-3-3","sec-10-3-3"],["sec-10-3-4","sec-10-3-4"],["sec-10-4","sec-10-4"],["sec-10-4-1","sec-10-4-1"],["sec-10-4-2","sec-10-4-2"],["sec-10-4-3","sec-10-4-3"],["sec-10-5","sec-10-5"],["sec-10-6","sec-10-6"],["sec-10-6-1","sec-10-6-1"],["sec-10-7","sec-10-7"],["sec-10-8","sec-10-8"],["sec-10-9","sec-10-9"],["sec-u-03c8a938bf","sec-u-b3d4e91d8b"],["sec-u-053fe8fb13","sec-u-c2117cb5a5"],["sec-u-0aa9413636","sec-u-414d653ad1"],["sec-u-1113cd2f91","sec-u-f9f46bb756"],["sec-u-127936bc59","sec-u-68b3d616cd"],["sec-u-15cd838865","sec-u-21949d0f34"],["sec-u-18a55a5eb4","sec-u-1a4dfc1078"],["sec-u-21bc13c284","sec-u-0f443812bd"],["sec-u-2d3329af5d","sec-u-257604754c"],["sec-u-340ef23c0e","sec-u-6aa5b255ba"],["sec-u-3a1873c082","sec-u-e3824de8c6"],["sec-u-3a2ce1aea0","sec-u-a4eddd671e"],["sec-u-3ed19b89b7","sec-u-1d1f54a6b7"],["sec-u-4100104223","sec-u-55fbd6ed19"],["sec-u-59281e1913","sec-u-8d00c23fe4"],["sec-u-5a84f59f93","sec-u-be2f70c962"],["sec-u-5e68239a0a","sec-u-48b184241c"],["sec-u-7774115f61","sec-u-cb4b230d62"],["sec-u-79382a9042","sec-u-4d54a1eb98"],["sec-u-7a1c8bc661","sec-u-bbfd4de698"],["sec-u-864ef35c3f","sec-u-29e81b997e"],["sec-u-8870e0c29d","sec-u-3cc6c6d8d3"],["sec-u-94fb7cba47","sec-u-5e348edc14"],["sec-u-9bc3b1d0c2","sec-u-f9a8d1d7ad"],["sec-u-9fe30b95d9","sec-u-487124a422"],["sec-u-aa980b9ed6","sec-u-fc6577de7c"],["sec-u-b2bedf4b83","sec-u-bfa21f5d8c"],["sec-u-b769a5db1d","sec-u-786daaa68b"],["sec-u-b86d4c64c5","sec-u-c458753c82"],["sec-u-ba29cd1190","sec-u-e2877ee727"],["sec-u-bbb2ae21ea","sec-u-296769fe0c"],["sec-u-bf3d9462e9","sec-u-be03f7b3a9"],["sec-u-c3f5e1e832","sec-u-5749b832ca"],["sec-u-d7cc1365b6","sec-u-0583bfccae"],["sec-u-f953504ac5","sec-u-3369c67d79"]]);
+  const peerFragments = new Map([["clinic-g09","clinic-g09"],["clinic-g14","clinic-g14"],["e10-01","e10-01"],["e10-02","e10-02"],["e10-03","e10-03"],["e10-04","e10-04"],["e10-05","e10-05"],["e10-06","e10-06"],["e10-07","e10-07"],["e10-08","e10-08"],["e10-09","e10-09"],["e10-10","e10-10"],["e10-11","e10-11"],["e10-12","e10-12"],["e10-13","e10-13"],["e10-14","e10-14"],["e10-15","e10-15"],["e10-16","e10-16"],["e10-17","e10-17"],["e10-18","e10-18"],["e10-19","e10-19"],["e10-20","e10-20"],["e10-21","e10-21"],["e10-22","e10-22"],["e10-23","e10-23"],["e10-24","e10-24"],["e10-25","e10-25"],["e10-26","e10-26"],["e10-27","e10-27"],["e10-28","e10-28"],["eq-10-1","eq-10-1"],["eq-10-10","eq-10-10"],["eq-10-11","eq-10-11"],["eq-10-12","eq-10-12"],["eq-10-13","eq-10-13"],["eq-10-14","eq-10-14"],["eq-10-15","eq-10-15"],["eq-10-16","eq-10-16"],["eq-10-17","eq-10-17"],["eq-10-18","eq-10-18"],["eq-10-19","eq-10-19"],["eq-10-2","eq-10-2"],["eq-10-20","eq-10-20"],["eq-10-21","eq-10-21"],["eq-10-22","eq-10-22"],["eq-10-23","eq-10-23"],["eq-10-24","eq-10-24"],["eq-10-25","eq-10-25"],["eq-10-26","eq-10-26"],["eq-10-27","eq-10-27"],["eq-10-28","eq-10-28"],["eq-10-29","eq-10-29"],["eq-10-3","eq-10-3"],["eq-10-30","eq-10-30"],["eq-10-4","eq-10-4"],["eq-10-5","eq-10-5"],["eq-10-6","eq-10-6"],["eq-10-7","eq-10-7"],["eq-10-8","eq-10-8"],["eq-10-9","eq-10-9"],["sec-10-1","sec-10-1"],["sec-10-1-1","sec-10-1-1"],["sec-10-1-2","sec-10-1-2"],["sec-10-2","sec-10-2"],["sec-10-2-1","sec-10-2-1"],["sec-10-2-2","sec-10-2-2"],["sec-10-3","sec-10-3"],["sec-10-3-1","sec-10-3-1"],["sec-10-3-2","sec-10-3-2"],["sec-10-3-3","sec-10-3-3"],["sec-10-3-4","sec-10-3-4"],["sec-10-4","sec-10-4"],["sec-10-4-1","sec-10-4-1"],["sec-10-4-2","sec-10-4-2"],["sec-10-4-3","sec-10-4-3"],["sec-10-5","sec-10-5"],["sec-10-6","sec-10-6"],["sec-10-6-1","sec-10-6-1"],["sec-10-7","sec-10-7"],["sec-10-8","sec-10-8"],["sec-10-9","sec-10-9"],["sec-u-03c8a938bf","sec-u-b3d4e91d8b"],["sec-u-053fe8fb13","sec-u-c2117cb5a5"],["sec-u-0aa9413636","sec-u-414d653ad1"],["sec-u-1113cd2f91","sec-u-f9f46bb756"],["sec-u-127936bc59","sec-u-68b3d616cd"],["sec-u-15cd838865","sec-u-21949d0f34"],["sec-u-18a55a5eb4","sec-u-1a4dfc1078"],["sec-u-21bc13c284","sec-u-0f443812bd"],["sec-u-2d3329af5d","sec-u-257604754c"],["sec-u-340ef23c0e","sec-u-6aa5b255ba"],["sec-u-3a1873c082","sec-u-e3824de8c6"],["sec-u-3a2ce1aea0","sec-u-a4eddd671e"],["sec-u-3ed19b89b7","sec-u-1d1f54a6b7"],["sec-u-4100104223","sec-u-55fbd6ed19"],["sec-u-59281e1913","sec-u-8d00c23fe4"],["sec-u-5a84f59f93","sec-u-be2f70c962"],["sec-u-5e68239a0a","sec-u-48b184241c"],["sec-u-7774115f61","sec-u-cb4b230d62"],["sec-u-79382a9042","sec-u-4d54a1eb98"],["sec-u-7a1c8bc661","sec-u-bbfd4de698"],["sec-u-864ef35c3f","sec-u-29e81b997e"],["sec-u-8870e0c29d","sec-u-3cc6c6d8d3"],["sec-u-94fb7cba47","sec-u-5e348edc14"],["sec-u-9bc3b1d0c2","sec-u-f9a8d1d7ad"],["sec-u-9fe30b95d9","sec-u-487124a422"],["sec-u-aa980b9ed6","sec-u-fc6577de7c"],["sec-u-b2bedf4b83","sec-u-bfa21f5d8c"],["sec-u-b769a5db1d","sec-u-786daaa68b"],["sec-u-b86d4c64c5","sec-u-c458753c82"],["sec-u-ba29cd1190","sec-u-e2877ee727"],["sec-u-bbb2ae21ea","sec-u-296769fe0c"],["sec-u-bf3d9462e9","sec-u-be03f7b3a9"],["sec-u-c3f5e1e832","sec-u-5749b832ca"],["sec-u-d7cc1365b6","sec-u-0583bfccae"],["sec-u-f953504ac5","sec-u-3369c67d79"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

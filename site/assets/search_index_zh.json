@@ -2,14 +2,14 @@
   "lang": "zh",
   "version": 1,
   "counts": {
-    "sec": 1136,
+    "sec": 1139,
     "fig": 209,
-    "aud": 424,
-    "eq": 447,
+    "aud": 434,
+    "eq": 457,
     "ex": 360,
     "term": 265
   },
-  "total": 2841,
+  "total": 2864,
   "items": [
     {
       "t": "sec",
@@ -7205,19 +7205,19 @@
     {
       "t": "sec",
       "id": "06_aec.html#sec-6-6-4",
-      "title": "6.6.4 RLS：全历史白化与四道工程门槛",
+      "title": "6.6.4 RLS：全历史白化、QR-RLS 平方根稳定化与四道门槛",
       "sub": "第 6 章 · 声学回声消除（AEC）",
       "url": "06_aec.html#sec-6-6-4",
-      "kw": "h4 6.6.4 RLS：全历史白化与四道工程门槛",
+      "kw": "h4 6.6.4 RLS：全历史白化、QR-RLS 平方根稳定化与四道门槛",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
       "t": "sec",
       "id": "06_aec.html#sec-6-6-5",
-      "title": "6.6.5 频域分块卡尔曼（PBFDKF）：双不确定度自动软门控",
+      "title": "6.6.5 频域分块卡尔曼（PBFDKF）：状态空间方程与双不确定度自动软门控",
       "sub": "第 6 章 · 声学回声消除（AEC）",
       "url": "06_aec.html#sec-6-6-5",
-      "kw": "h4 6.6.5 频域分块卡尔曼（PBFDKF）：双不确定度自动软门控",
+      "kw": "h4 6.6.5 频域分块卡尔曼（PBFDKF）：状态空间方程与双不确定度自动软门控",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
@@ -7962,7 +7962,7 @@
       "t": "fig",
       "id": "fig-33",
       "title": "图33 IPNLMS、RLS 与 Kalman 三类方法的状态与更新控制",
-      "sub": "6.6.5 频域分块卡尔曼（PBFDKF）：双不确定度自动软门控 · fig33_aec_four_methods.png",
+      "sub": "6.6.5 频域分块卡尔曼（PBFDKF）：状态空间方程与双不确定度自动软门控 · fig33_aec_four_methods.png",
       "url": "06_aec.html#sec-6-6-5",
       "kw": "fig33_aec_four_methods.png fig33 图33 figure 33 图33 IPNLMS、RLS 与 Kalman 三类方法的状态与更新控制",
       "ch": "第 6 章 · 声学回声消除（AEC）"
@@ -7971,7 +7971,7 @@
       "t": "fig",
       "id": "fig-148",
       "title": "图148 频域卡尔曼（PBFDKF）双不确定度自控步长与重收敛",
-      "sub": "6.6.5 频域分块卡尔曼（PBFDKF）：双不确定度自动软门控 · fig148_pbfdkf_step_reconvergence.png",
+      "sub": "6.6.5 频域分块卡尔曼（PBFDKF）：状态空间方程与双不确定度自动软门控 · fig148_pbfdkf_step_reconvergence.png",
       "url": "06_aec.html#sec-6-6-5",
       "kw": "fig148_pbfdkf_step_reconvergence.png fig148 图148 figure 148 图148 频域卡尔曼（PBFDKF）双不确定度自控步长与重收敛",
       "ch": "第 6 章 · 声学回声消除（AEC）"
@@ -8005,56 +8005,128 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav",
+      "title": "G05-1 真机麦克风双讲原录",
+      "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_real_mic_doubletalk.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-u-0e72648a43",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav g05_real_mic_doubletalk.wav G05 wav audio 音频 G05-1 真机麦克风双讲原录",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav",
+      "title": "G05-2 160 ms PBFDAF（关闭盲 DTD）",
+      "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_blind_pbfdaf_no_dtd.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-u-0e72648a43",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav g05_blind_pbfdaf_no_dtd.wav G05 wav audio 音频 G05-2 160 ms PBFDAF（关闭盲 DTD）",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav",
+      "title": "G05-3 160 ms 盲 VSS/DTD PBFDAF + 盲 RES",
+      "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_blind_pbfdaf_vss_res.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-u-0e72648a43",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav g05_blind_pbfdaf_vss_res.wav G05 wav audio 音频 G05-3 160 ms 盲 VSS/DTD PBFDAF + 盲 RES",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav",
+      "title": "G05-4 NKF-AEC 官方 Demo 真实输入",
+      "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_neural_aec_demo_in.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "06_aec.html#sec-u-0e72648a43",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav g05_neural_aec_demo_in.wav G05 wav audio 音频 G05-4 NKF-AEC 官方 Demo 真实输入",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav",
+      "title": "G05-5 NKF-AEC（5.3K）官方配对输出",
+      "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_neural_aec_demo_out.wav · 16000 Hz · 1ch · 5.00s",
+      "url": "06_aec.html#sec-u-0e72648a43",
+      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav g05_neural_aec_demo_out.wav G05 wav audio 音频 G05-5 NKF-AEC（5.3K）官方配对输出",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_mic_mixed.wav",
-      "title": "麦克风原始混合：远端回声 + 中段双讲（ERLE 0.00 / 0.00 dB）",
+      "title": "麦克风原始混合（ERLE 0.00 / 0.00 dB）",
       "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_mic_mixed.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-0e72648a43",
-      "kw": "../assets/real_audio_clinic/audio/g05_mic_mixed.wav g05_mic_mixed.wav G05 wav audio 音频 麦克风原始混合：远端回声 + 中段双讲（ERLE 0.00 / 0.00 dB）",
+      "kw": "../assets/real_audio_clinic/audio/g05_mic_mixed.wav g05_mic_mixed.wav G05 wav audio 音频 麦克风原始混合（ERLE 0.00 / 0.00 dB）",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav",
-      "title": "双讲冻结 NLMS 干净输出（ERLE 9.23 / 10.66 dB）",
+      "title": "双讲冻结 NLMS（9.23 / 10.66 dB）",
       "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_aec_dt_frozen.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-0e72648a43",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav g05_aec_dt_frozen.wav G05 wav audio 音频 双讲冻结 NLMS 干净输出（ERLE 9.23 / 10.66 dB）",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav g05_aec_dt_frozen.wav G05 wav audio 音频 双讲冻结 NLMS（9.23 / 10.66 dB）",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav",
-      "title": "未冻结双讲：发散啃字 + 漏回声（ERLE 8.22 / −14.43 dB）",
+      "title": "未冻结发散（8.22 / −14.43 dB）",
       "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_aec_unfrozen_diverge.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-0e72648a43",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav g05_aec_unfrozen_diverge.wav G05 wav audio 音频 未冻结双讲：发散啃字 + 漏回声（ERLE 8.22 / −14.43 dB）",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav g05_aec_unfrozen_diverge.wav G05 wav audio 音频 未冻结发散（8.22 / −14.43 dB）",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav",
-      "title": "功放削顶非线性：漏出嘶哑谐波（ERLE 4.58 / 7.89 dB）",
+      "title": "功放削顶非线性（4.58 / 7.89 dB）",
       "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_aec_amp_clipping.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-0e72648a43",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav g05_aec_amp_clipping.wav G05 wav audio 音频 功放削顶非线性：漏出嘶哑谐波（ERLE 4.58 / 7.89 dB）",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav g05_aec_amp_clipping.wav G05 wav audio 音频 功放削顶非线性（4.58 / 7.89 dB）",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav",
-      "title": "硬门控 RES（无 CNG）：真空抽吸（ERLE 21.06 / 25.80 dB）",
+      "title": "硬门控 RES 无 CNG（21.06 / 25.80 dB）",
       "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_aec_res_hard_gate.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-0e72648a43",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav g05_aec_res_hard_gate.wav G05 wav audio 音频 硬门控 RES（无 CNG）：真空抽吸（ERLE 21.06 / 25.80 dB）",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav g05_aec_res_hard_gate.wav G05 wav audio 音频 硬门控 RES 无 CNG（21.06 / 25.80 dB）",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav",
-      "title": "平滑 RES + CNG：自然过渡（ERLE 17.19 / 18.93 dB）",
+      "title": "平滑 RES + CNG（17.19 / 18.93 dB）",
       "sub": "30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？ · g05_aec_res_cng_smooth.wav · 16000 Hz · 1ch · 4.00s",
       "url": "06_aec.html#sec-u-0e72648a43",
-      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav g05_aec_res_cng_smooth.wav G05 wav audio 音频 平滑 RES + CNG：自然过渡（ERLE 17.19 / 18.93 dB）",
+      "kw": "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav g05_aec_res_cng_smooth.wav G05 wav audio 音频 平滑 RES + CNG（17.19 / 18.93 dB）",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "title": "G15-1 无 AEC 原始麦裸流",
+      "sub": "6.5.2 学习型混合 AEC 与神经卡尔曼 · g15_fullduplex_raw_mic.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-6-5-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav g15_fullduplex_raw_mic.wav G15 wav audio 音频 G15-1 无 AEC 原始麦裸流",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "title": "G15-2 盲 AEC + 谱平度门控 + OA 保真",
+      "sub": "6.5.2 学习型混合 AEC 与神经卡尔曼 · g15_aec_plus_oa_bargein_gate.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-6-5-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav g15_aec_plus_oa_bargein_gate.wav G15 wav audio 音频 G15-2 盲 AEC + 谱平度门控 + OA 保真",
+      "ch": "第 6 章 · 声学回声消除（AEC）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "title": "G15-3 过激硬门控反例（切伤词首）",
+      "sub": "6.5.2 学习型混合 AEC 与神经卡尔曼 · g15_over_aggressive_gate_hurt.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "06_aec.html#sec-6-5-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav g15_over_aggressive_gate_hurt.wav G15 wav audio 音频 G15-3 过激硬门控反例（切伤词首）",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
@@ -9150,7 +9222,7 @@
       "t": "eq",
       "id": "eq-7-20",
       "title": "式 (7-20) · 复数加权 RLS-WPE 与静音防爆保护 [★★ 进阶选读]",
-      "sub": "每帧求解 D× D 方程需 O(D³) 算力。在持续加载 ε=0、仅留衰减正定初值 R_0 的前提下，对逆相关矩阵 Ψ_ℓ=R_ℓ⁻¹ 施加 Woodbury 秩一求逆，即可将每帧开销压降至 O(D²)（完整四步矩阵推…",
+      "sub": "每帧求解 D× D 方程需 O(D³) 算力。在持续加载 ε=0、仅留衰减正定初值 R_0 的前提下，对逆相关矩阵 Ψ_ℓ=R_ℓ⁻¹ 施加 Sherman-Morrison-Woodbury 秩一求逆引理，即可将每帧…",
       "url": "07_wpe-dereverberation.html#eq-7-20",
       "kw": "7-20 (7-20) eq-7-20 vec k = Psi -1 vec q alpha sigma 2+ vec q H Psi -1 vec q , Psi = 1 alpha ( Psi -1 - vec k vec q H Psi -1 ), vec g = vec g -1 + vec k (E prior ) *.",
       "ch": "第 7 章 · 去混响（WPE）"
@@ -9168,7 +9240,7 @@
       "t": "eq",
       "id": "eq-7-22",
       "title": "式 (7-22) · 神经去混响四大范式演进与选型",
-      "sub": "3. 范式 ③ · 神经 WPE 联合（DNN-WPE）：把神经网络和物理线性预测做最优雅的“强强联手”——网络只负责估计跨通道共享的早期语音实掩码 m_DNN[k,ℓ]∈[0,1] 或方差，复谱线性滤波依然交给解析式…",
+      "sub": "3. 范式 ③ · 神经方差先验混合（DNN-WPE）：网络只负责估计跨通道共享的早期语音实掩码 m_DNN[k,ℓ]∈[0,1] 或方差，复谱线性滤波依然交给解析式(7-14)（Kinoshita 等，Intersp…",
       "url": "07_wpe-dereverberation.html#eq-7-22",
       "kw": "7-22 (7-22) eq-7-22 sigma 2 k, = max ! 1 M m=1 M |m DNN k, ,X m k, | 2, ; sigma min 2 .",
       "ch": "第 7 章 · 去混响（WPE）"
@@ -9177,7 +9249,7 @@
       "t": "eq",
       "id": "eq-7-23",
       "title": "式 (7-23) · 分布式通道：先对齐源时刻，再选预测延迟 [★★ 进阶选读]",
-      "sub": "在桌面级联麦或全屋分布式阵列里，各麦距说话人远近悬殊、传播时差达数十毫秒，“接收时钟同步”绝不等于“源时刻对齐”（时钟频偏与丢包另见第 13 章 §13.15）。记第 m 麦相对发声时刻的整数帧传播延迟为 d_m≥ 0…",
+      "sub": "在桌面级联麦或全屋分布式阵列里，各麦距说话人远近悬殊、传播时差达数十毫秒，“接收时钟同步”不等于“源时刻对齐”（时钟频偏与丢包另见第 13 章 §13.15）。记第 m 麦相对发声时刻的整数帧传播延迟为 d_m≥ 0、…",
       "url": "07_wpe-dereverberation.html#eq-7-23",
       "kw": "7-23 (7-23) eq-7-23 X m =s -d m , i ref ( ) = -d ref , i m hist ( )= - Delta m-d m.",
       "ch": "第 7 章 · 去混响（WPE）"
@@ -9231,7 +9303,7 @@
       "t": "eq",
       "id": "eq-7-29",
       "title": "式 (7-29) · 联合卷积波束形成 WPD [★★ 进阶选读]",
-      "sub": "固定频点 k，将当前 M 通道向量 x_ℓ 与历史向量 q_ℓ 拼成 x̄_ℓ=[x_ℓᵀ,q_ℓᵀ]ᵀ，目标导向补零扩展为 v̄=[vᵀ,0ᵀ]ᵀ，在加权时空协方差 R̄=Σ_ℓ x̄_ℓ x̄_ℓᴴ/σ_ℓ² 下求…",
+      "sub": "固定频点 k，将当前 M 通道向量 x_ℓ 与历史向量 q_ℓ 拼成 x̄_ℓ=[x_ℓᵀ,q_ℓᵀ]ᵀ∈ ℂ^(M(K+1))，目标导向补零扩展为 v̄=[vᵀ,0_MKᵀ]ᵀ（约束 w̄ᴴv̄=wᴴv=1 仅锁住当…",
       "url": "07_wpe-dereverberation.html#eq-7-29",
       "kw": "7-29 (7-29) eq-7-29 min vec w vec w H R vec w, s.t. vec w H vec v=1,",
       "ch": "第 7 章 · 去混响（WPE）"
@@ -9249,7 +9321,7 @@
       "t": "eq",
       "id": "eq-7-31",
       "title": "式 (7-31) · 联合卷积波束形成 WPD [★★ 进阶选读]",
-      "sub": "定义舒尔补 S=A-BC⁻¹Bᴴ、MIMO-WPE 矩阵 G=C⁻¹Bᴴ 与残差项 u=h+Gw，消去 h 导出核心分解（Boeddeker 等，2020；手算见E07-05、E07-07）：",
+      "sub": "定义舒尔补 S=A-BC⁻¹Bᴴ、MIMO-WPE 矩阵 G=C⁻¹Bᴴ 与残差项 u=h+Gw，令梯度关于 h* 为零消去 h，导出核心分解（Boeddeker 等，2020；手算见E07-05、E07-07）：",
       "url": "07_wpe-dereverberation.html#eq-7-31",
       "kw": "7-31 (7-31) eq-7-31 B H vec w+ C vec h = vec 0 vec h=- G vec w, vec w H R vec w = vec w H S vec w+ vec u H C vec u, vec w = S -1 vec v vec v H S -1 vec v , y = vec w H( vec x - G H",
       "ch": "第 7 章 · 去混响（WPE）"
@@ -9373,47 +9445,92 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav",
+      "title": "真实实测 RIR 混响参考麦 g06_reverb_mic0.wav",
+      "sub": "先用耳朵听清混响与保护间隔的代价 · g06_reverb_mic0.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav g06_reverb_mic0.wav G06 wav audio 音频 真实实测 RIR 混响参考麦 g06 reverb mic0.wav",
+      "ch": "第 7 章 · 去混响（WPE）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav",
+      "title": "盲 nara_wpe 去混响（Δ=3,K=10）g06_blind_wpe_d3.wav",
+      "sub": "先用耳朵听清混响与保护间隔的代价 · g06_blind_wpe_d3.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav g06_blind_wpe_d3.wav G06 wav audio 音频 盲 nara wpe 去混响（ Delta =3,K=10 ）g06 blind wpe d3.wav",
+      "ch": "第 7 章 · 去混响（WPE）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav",
+      "title": "过短保护间隔 Δ=1 盲 WPE 反例 g06_blind_wpe_d1_overdamage.wav",
+      "sub": "先用耳朵听清混响与保护间隔的代价 · g06_blind_wpe_d1_overdamage.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav g06_blind_wpe_d1_overdamage.wav G06 wav audio 音频 过短保护间隔 Delta =1 盲 WPE 反例 g06 blind wpe d1 overdamage.wav",
+      "ch": "第 7 章 · 去混响（WPE）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav",
+      "title": "StoRM 官方 Demo 混响输入 g06_gen_demo_in.wav",
+      "sub": "先用耳朵听清混响与保护间隔的代价 · g06_gen_demo_in.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav g06_gen_demo_in.wav G06 wav audio 音频 StoRM 官方 Demo 混响输入 g06 gen demo in.wav",
+      "ch": "第 7 章 · 去混响（WPE）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav",
+      "title": "StoRM 官方生成式配对输出 g06_gen_demo_out.wav",
+      "sub": "先用耳朵听清混响与保护间隔的代价 · g06_gen_demo_out.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav g06_gen_demo_out.wav G06 wav audio 音频 StoRM 官方生成式配对输出 g06 gen demo out.wav",
+      "ch": "第 7 章 · 去混响（WPE）"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_dry_ref.wav",
-      "title": "干声参考：无混响原声（清晰干脆）",
+      "title": "干声参考",
       "sub": "先用耳朵听清混响与保护间隔的代价 · g06_dry_ref.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
-      "kw": "../assets/real_audio_clinic/audio/g06_dry_ref.wav g06_dry_ref.wav G06 wav audio 音频 干声参考：无混响原声（清晰干脆）",
+      "kw": "../assets/real_audio_clinic/audio/g06_dry_ref.wav g06_dry_ref.wav G06 wav audio 音频 干声参考",
       "ch": "第 7 章 · 去混响（WPE）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav",
-      "title": "真实大会议室单麦混响：T_60=0.746 s，实测 SI-SDR −17.14 dB",
+      "title": "单麦混响（-17.14 dB）",
       "sub": "先用耳朵听清混响与保护间隔的代价 · g06_reverb_1mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
-      "kw": "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav g06_reverb_1mic.wav G06 wav audio 音频 真实大会议室单麦混响： T 60 =0.746 s ，实测 SI-SDR −17.14 dB",
+      "kw": "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav g06_reverb_1mic.wav G06 wav audio 音频 单麦混响（-17.14 dB）",
       "ch": "第 7 章 · 去混响（WPE）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav",
-      "title": "单麦离线 WPE：Δ=3 帧 / 24 ms，实测 SI-SDR −16.00 dB，净增 +1.14 dB",
+      "title": "单麦离线 WPE（-16.00 dB，净增 +1.14 dB）",
       "sub": "先用耳朵听清混响与保护间隔的代价 · g06_wpe_1mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
-      "kw": "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav g06_wpe_1mic.wav G06 wav audio 音频 单麦离线 WPE： Delta =3 帧 / 24 ms ，实测 SI-SDR −16.00 dB，净增 +1.14 dB",
+      "kw": "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav g06_wpe_1mic.wav G06 wav audio 音频 单麦离线 WPE（-16.00 dB，净增 +1.14 dB）",
       "ch": "第 7 章 · 去混响（WPE）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav",
-      "title": "4 麦 MIMO-WPE：Δ=3 帧 / 24 ms，实测 SI-SDR −12.67 dB，净增 +4.47 dB",
+      "title": "4 麦 MIMO-WPE（-12.67 dB，净增 +4.47 dB）",
       "sub": "先用耳朵听清混响与保护间隔的代价 · g06_wpe_4mic_mimo.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
-      "kw": "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav g06_wpe_4mic_mimo.wav G06 wav audio 音频 4 麦 MIMO-WPE： Delta =3 帧 / 24 ms ，实测 SI-SDR −12.67 dB，净增 +4.47 dB",
+      "kw": "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav g06_wpe_4mic_mimo.wav G06 wav audio 音频 4 麦 MIMO-WPE（-12.67 dB，净增 +4.47 dB）",
       "ch": "第 7 章 · 去混响（WPE）"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav",
-      "title": "保护间隔过小反例：Δ=1 帧 / 8 ms，实测 SI-SDR −18.62 dB，元音明显发瘪",
+      "title": "Δ=1 反例（-18.62 dB）",
       "sub": "先用耳朵听清混响与保护间隔的代价 · g06_wpe_delta1_damage.wav · 16000 Hz · 1ch · 3.60s",
       "url": "07_wpe-dereverberation.html#sec-u-bc4cc81dd3",
-      "kw": "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav g06_wpe_delta1_damage.wav G06 wav audio 音频 保护间隔过小反例： Delta =1 帧 / 8 ms ，实测 SI-SDR −18.62 dB，元音明显发瘪",
+      "kw": "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav g06_wpe_delta1_damage.wav G06 wav audio 音频 Delta =1 反例（-18.62 dB）",
       "ch": "第 7 章 · 去混响（WPE）"
     },
     {
@@ -9877,11 +9994,11 @@
     },
     {
       "t": "sec",
-      "id": "08_speech-separation.html#sec-u-98b2d8f445",
-      "title": "欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON [★★ 进阶选读]",
+      "id": "08_speech-separation.html#sec-u-637b166149",
+      "title": "欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]",
       "sub": "第 8 章 · 语音分离",
-      "url": "08_speech-separation.html#sec-u-98b2d8f445",
-      "kw": "h4 欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON ★★ 进阶选读",
+      "url": "08_speech-separation.html#sec-u-637b166149",
+      "kw": "h4 欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON ★★ 进阶选读",
       "ch": "第 8 章 · 语音分离"
     },
     {
@@ -10374,7 +10491,7 @@
       "t": "eq",
       "id": "eq-8-8",
       "title": "式 (8-8) · 迭代源导向（ISS）[★★ 进阶选读]",
-      "sub": "显式构造 V_c[k] 并求 M 次逆的 IP 单频一轮耗 O(TM³+M⁴)。ISS（Scheibler 与 Ono，ICASSP 2020）直接把第 p 路输出当作基底，在输出域用加权 Gram–Schmidt 正…",
+      "sub": "显式构造 V_c[k] 并求 M 次逆的 IP 单频一轮耗 O(TM³+M⁴)。ISS（Scheibler 与 Ono，ICASSP 2020）直接把第 p 路输出当作基底，在输出域用秩一更新同时修正全部 M 行 W[…",
       "url": "08_speech-separation.html#eq-8-8",
       "kw": "8-8 (8-8) eq-8-8 v cp = =1 T r c -1 ,y c k, ,y p * k, =1 T r c -1 ,|y p k, | 2 , c p, 1- ( 1 T =1 T |y p k, | 2 r p ) -1/2 , c=p, W k W k - vec v p vec w p H k , vec y k, vec y ",
       "ch": "第 8 章 · 语音分离"
@@ -10409,7 +10526,7 @@
     {
       "t": "eq",
       "id": "eq-8-12",
-      "title": "式 (8-12) · 欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON [★★ 进阶选读]",
+      "title": "式 (8-12) · 欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]",
       "sub": "遇到欠定混合（K>M）或强混响非秩一源时，方阵解混不再适用。满秩 MNMF（Sawada 等，2013）直接对每路源图像 c_c[k,ℓ]~ CN(0,λ_c[k,ℓ]G_c[k]) 建模，总协方差 R[k,ℓ]=Σ_…",
       "url": "08_speech-separation.html#eq-8-12",
       "kw": "8-12 (8-12) eq-8-12 J MNMF = k, ( ln det R k, + vec x H k, R k, -1 vec x k, ),",
@@ -10418,7 +10535,7 @@
     {
       "t": "eq",
       "id": "eq-8-13",
-      "title": "式 (8-13) · 欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON [★★ 进阶选读]",
+      "title": "式 (8-13) · 欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]",
       "sub": "ĉ_c[k,ℓ]=R_c[k,ℓ]R[k,ℓ]⁻¹x[k,ℓ].",
       "url": "08_speech-separation.html#eq-8-13",
       "kw": "8-13 (8-13) eq-8-13 vec c c k, = R c k, R k, -1 vec x k, .",
@@ -10427,8 +10544,8 @@
     {
       "t": "eq",
       "id": "eq-8-14",
-      "title": "式 (8-14) · 欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON [★★ 进阶选读]",
-      "sub": "满秩 MNMF 每格都要 O(M³) 求逆。FastMNMF（Sekiguchi 等，2020）假设同一频点全部 G_c[k] 可被共享可逆矩阵 Q[k] 同时合同对角化，把稠密求逆化为标量除法，16 麦算力狂降约 5…",
+      "title": "式 (8-14) · 欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]",
+      "sub": "满秩 MNMF 每格都要 O(M³) 求逆。FastMNMF / FastMNMF2（Sekiguchi 等，2020）假设同一频点全部 G_c[k] 可被共享可逆矩阵 Q[k] 同时合同对角化，把稠密求逆化为标量除法…",
       "url": "08_speech-separation.html#eq-8-14",
       "kw": "8-14 (8-14) eq-8-14 Q k G c k Q H k =diag( vec g c k ), vec x k, = Q k vec x k, , d m k, = c=1 K lambda c k, ,g c,m k ,",
       "ch": "第 8 章 · 语音分离"
@@ -10436,7 +10553,7 @@
     {
       "t": "eq",
       "id": "eq-8-15",
-      "title": "式 (8-15) · 欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON [★★ 进阶选读]",
+      "title": "式 (8-15) · 欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]",
       "sub": "J_FastMNMF=Σ_k,ℓ,m(|x̃_m[k,ℓ]|²/d_m[k,ℓ]+ln d_m[k,ℓ]) -2TΣ_(k=0)^(F-1)ln|det Q[k]|.",
       "url": "08_speech-separation.html#eq-8-15",
       "kw": "8-15 (8-15) eq-8-15 J FastMNMF = k, ,m ( | x m k, | 2 d m k, + ln d m k, ) -2T k=0 F-1 ln det Q k .",
@@ -10445,8 +10562,8 @@
     {
       "t": "eq",
       "id": "eq-8-16",
-      "title": "式 (8-16) · 欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON [★★ 进阶选读]",
-      "sub": "记观测二阶矩 C=1/TΣ_ℓ x_ℓ x_ℓᴴ，并将 CW_tarᴴ 按行分块为 [C_1ᵀ,C_2ᵀ]ᵀ。由舒尔补消去背景协方差可知，最优背景块满足目标与背景二阶正交：",
+      "title": "式 (8-16) · 欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]",
+      "sub": "记观测二阶矩 C=1/TΣ_ℓ x[k,ℓ]xᴴ[k,ℓ]，并将 CW_tarᴴ 按行分块为 [C_1ᵀ,C_2ᵀ]ᵀ（或等价将 W_tarC 按列分块为 [E_1,E_2]，其中 E_1∈ ℂ^(K×K)）。由舒尔补…",
       "url": "08_speech-separation.html#eq-8-16",
       "kw": "8-16 (8-16) eq-8-16 W tar C U H= 0 ; ; J C 1= C 2.",
       "ch": "第 8 章 · 语音分离"
@@ -10455,7 +10572,7 @@
       "t": "eq",
       "id": "eq-8-17",
       "title": "式 (8-17) · 回投影与尺度恢复",
-      "sub": "频域盲分离输出的每一路都带着任意逐频复缩放，直接逆 STFT 会产生严重金属罐失真。确定混合下的标准修复是回投影（projection back，Murata 等，200100345-3)）：令 Â[k]=W⁻¹[k…",
+      "sub": "频域盲分离输出的每一路都带着任意逐频复缩放，直接逆 STFT 会产生严重金属罐失真。确定混合下的标准修复是最小失真原理回投影（MDP / projection back，Murata 等，200100345-3)）：令…",
       "url": "08_speech-separation.html#eq-8-17",
       "kw": "8-17 (8-17) eq-8-17 Y c k, = A r 0,c k ,Y c k, .",
       "ch": "第 8 章 · 语音分离"
@@ -10590,7 +10707,7 @@
       "t": "eq",
       "id": "eq-8-32",
       "title": "式 (8-32) · 连续语音分离（CSS）：滑窗拼接与极性/增益校准",
-      "sub": "切记：排列对齐之后，必须立刻做极性与增益最小二乘校准！ 因为 SI-SDR 损失对正反相盲目，相邻块即使排对了人，也可能这块正号、下块反相，直接重叠相加就会在块边界炸出 G07 第 5 段那样的“咔哒”声或在过渡区过零…",
+      "sub": "注意：排列对齐之后，应立刻做极性与增益最小二乘校准！ 因为 SI-SDR 损失对正反相盲目，相邻块即使排对了人，也可能这块正号、下块反相，直接重叠相加就会在块边界炸出故障对照第 5 段那样的“咔哒”声或在过渡区过零断声…",
       "url": "08_speech-separation.html#eq-8-32",
       "kw": "8-32 (8-32) eq-8-32 g c= vec c pi (c) vec p c | vec c pi (c) | 2 2 , vec c c cal =g c , vec c pi (c) ,",
       "ch": "第 8 章 · 语音分离"
@@ -10680,8 +10797,8 @@
       "t": "fig",
       "id": "fig-152",
       "title": "图152：从满秩 MNMF 到 FastMNMF 的共享联合对角化结构降维与阵元规模算力对比",
-      "sub": "欠定与超定拓展：MNMF、FastMNMF、OverIVA 与 TRINICON [★★ 进阶选读] · fig152_fastmnmf_joint_diag.png",
-      "url": "08_speech-separation.html#sec-u-98b2d8f445",
+      "sub": "欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读] · fig152_fastmnmf_joint_diag.png",
+      "url": "08_speech-separation.html#sec-u-637b166149",
       "kw": "fig152_fastmnmf_joint_diag.png fig152 图152 figure 152 图152：从满秩 MNMF 到 FastMNMF 的共享联合对角化结构降维与阵元规模算力对比",
       "ch": "第 8 章 · 语音分离"
     },
@@ -10777,29 +10894,74 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav",
+      "title": "真实双人重叠混合原录 g07_real_overlap_mix.wav",
+      "sub": "首屏真声听诊与浏览器交互实验室 · g07_real_overlap_mix.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-930289a3ad",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav g07_real_overlap_mix.wav G07 wav audio 音频 真实双人重叠混合原录 g07 real overlap mix.wav",
+      "ch": "第 8 章 · 语音分离"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav",
+      "title": "纯盲 AuxIVA-IP 分离流 1 g07_blind_auxiva_s1.wav",
+      "sub": "首屏真声听诊与浏览器交互实验室 · g07_blind_auxiva_s1.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-930289a3ad",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav g07_blind_auxiva_s1.wav G07 wav audio 音频 纯盲 AuxIVA-IP 分离流 1 g07 blind auxiva s1.wav",
+      "ch": "第 8 章 · 语音分离"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav",
+      "title": "纯盲 AuxIVA-IP 分离流 2 g07_blind_auxiva_s2.wav",
+      "sub": "首屏真声听诊与浏览器交互实验室 · g07_blind_auxiva_s2.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-930289a3ad",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav g07_blind_auxiva_s2.wav G07 wav audio 音频 纯盲 AuxIVA-IP 分离流 2 g07 blind auxiva s2.wav",
+      "ch": "第 8 章 · 语音分离"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav",
+      "title": "ArrayDPS 官方重叠输入 g07_arraydps_demo_in.wav",
+      "sub": "首屏真声听诊与浏览器交互实验室 · g07_arraydps_demo_in.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-930289a3ad",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav g07_arraydps_demo_in.wav G07 wav audio 音频 ArrayDPS 官方重叠输入 g07 arraydps demo in.wav",
+      "ch": "第 8 章 · 语音分离"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav",
+      "title": "ArrayDPS 官方扩散输出 g07_arraydps_demo_out.wav",
+      "sub": "首屏真声听诊与浏览器交互实验室 · g07_arraydps_demo_out.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "08_speech-separation.html#sec-u-930289a3ad",
+      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav g07_arraydps_demo_out.wav G07 wav audio 音频 ArrayDPS 官方扩散输出 g07 arraydps demo out.wav",
+      "ch": "第 8 章 · 语音分离"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g07_overlap_mix.wav",
-      "title": "男女双人重叠混合",
+      "title": "男女双人重叠混合（对照）",
       "sub": "首屏真声听诊与浏览器交互实验室 · g07_overlap_mix.wav · 16000 Hz · 1ch · 3.60s",
       "url": "08_speech-separation.html#sec-u-930289a3ad",
-      "kw": "../assets/real_audio_clinic/audio/g07_overlap_mix.wav g07_overlap_mix.wav G07 wav audio 音频 男女双人重叠混合",
+      "kw": "../assets/real_audio_clinic/audio/g07_overlap_mix.wav g07_overlap_mix.wav G07 wav audio 音频 男女双人重叠混合（对照）",
       "ch": "第 8 章 · 语音分离"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g07_sep_male_a.wav",
-      "title": "掩码 MVDR 分离：男声 A",
+      "title": "理想掩码分离：男声 A（对照）",
       "sub": "首屏真声听诊与浏览器交互实验室 · g07_sep_male_a.wav · 16000 Hz · 1ch · 3.60s",
       "url": "08_speech-separation.html#sec-u-930289a3ad",
-      "kw": "../assets/real_audio_clinic/audio/g07_sep_male_a.wav g07_sep_male_a.wav G07 wav audio 音频 掩码 MVDR 分离：男声 A",
+      "kw": "../assets/real_audio_clinic/audio/g07_sep_male_a.wav g07_sep_male_a.wav G07 wav audio 音频 理想掩码分离：男声 A（对照）",
       "ch": "第 8 章 · 语音分离"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g07_sep_female_b.wav",
-      "title": "掩码 MVDR 分离：女声 B",
+      "title": "理想掩码分离：女声 B（对照）",
       "sub": "首屏真声听诊与浏览器交互实验室 · g07_sep_female_b.wav · 16000 Hz · 1ch · 3.60s",
       "url": "08_speech-separation.html#sec-u-930289a3ad",
-      "kw": "../assets/real_audio_clinic/audio/g07_sep_female_b.wav g07_sep_female_b.wav G07 wav audio 音频 掩码 MVDR 分离：女声 B",
+      "kw": "../assets/real_audio_clinic/audio/g07_sep_female_b.wav g07_sep_female_b.wav G07 wav audio 音频 理想掩码分离：女声 B（对照）",
       "ch": "第 8 章 · 语音分离"
     },
     {
@@ -11901,6 +12063,60 @@
       "ch": "第 9 章 · 声源追踪"
     },
     {
+      "t": "eq",
+      "id": "eq-9-28",
+      "title": "式 (9-28) · 带噪双麦波形定位、追踪与半采样生命周期时钟",
+      "sub": "1. mod_ssl（多级正二十面体 3D 球面网格 SRP-PHAT）：为消除经纬网格在天顶两极的密度畸变，ODAS 从正二十面体（L=0，12 顶点）递归四分三角形细化球面，第 L 级顶点数为：",
+      "url": "09_source-tracking.html#eq-9-28",
+      "kw": "9-28 (9-28) eq-9-28 V( L)=10 4 L +2 ( L=2 162, L=4 2562).",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-29",
+      "title": "式 (9-29) · 带噪双麦波形定位、追踪与半采样生命周期时钟",
+      "sub": "3. mod_sss（DGSS 几何约束分离与 MS 后滤）：接收锁定导向矩阵 A[k]∈ ℂ^(M×K)，在线迭代去通道相关梯度与几何无失真软约束：",
+      "url": "09_source-tracking.html#eq-9-29",
+      "kw": "9-29 (9-29) eq-9-29 W k, +1 = W k, - mu dgss alpha sep E off k, W k, R xx k, + ( W k, A k - I K ) A H k ,",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-30",
+      "title": "式 (9-30) · 带噪双麦波形定位、追踪与半采样生命周期时钟",
+      "sub": "2. 球面等变神经追踪（Cross3D → icoDOA）：Cross3D（2021） 用全因果 3D 卷积滤波 SRP-PHAT 空间谱序列，纯仿真训练即可零样本迁入 LOCATA 真实录音；后继 icoDOA（20…",
+      "url": "09_source-tracking.html#eq-9-30",
+      "kw": "9-30 (9-30) eq-9-30 vec y t= i p t(v i) , vec v i | i p t(v i) , vec v i | 2 .",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-31",
+      "title": "式 (9-31) · 带噪双麦波形定位、追踪与半采样生命周期时钟",
+      "sub": "4. Attn-DPF（端到端可微粒子滤波）：Attn-DPF（Zhao 等, IEEE OJSP 2024，CC BY 4.0） 保留贝叶斯粒子滤波的多峰抗混响骨架，将最难手工标定的三步全部神经化并端到端反传梯度：①…",
+      "url": "09_source-tracking.html#eq-9-31",
+      "kw": "9-31 (9-31) eq-9-31 q soft (i) = alpha ,w t (i) + 1- alpha N p , w t (i) w t (i) q soft (i) , alpha (0,1 .",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-32",
+      "title": "式 (9-32) · 带噪双麦波形定位、追踪与半采样生命周期时钟",
+      "sub": "3. 移动机器人自转 IMU 前馈补偿与具身听觉（LOCATA Task 5/6 & RoboHEARD）：当阵列装在转头的机器人或可穿戴眼镜上时，阵列自身以偏航角速度 ω_(ego,k-1) 旋转，即便空间中说话人纹…",
+      "url": "09_source-tracking.html#eq-9-32",
+      "kw": "9-32 (9-32) eq-9-32 theta k|k-1 =wrap 180 ! ( theta k-1 + theta k-1 Delta t- omega ego,k-1 Delta t ), vec u W,k = R WA (t k) , vec u A,k .",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "eq",
+      "id": "eq-9-33",
+      "title": "式 (9-33) · 带噪双麦波形定位、追踪与半采样生命周期时钟",
+      "sub": "集合距离 vs 轨迹身份指标精确区分：式(9-22) 给出了无标签集合距离 OSPA / GOSPA（量化定位误差与漏检/虚警基数惩罚）以及综合准确度 MOTA。工程验收还须并列报告反映已匹配目标平均定位精度的 MOT…",
+      "url": "09_source-tracking.html#eq-9-33",
+      "kw": "9-33 (9-33) eq-9-33 MOTP= t,i d t,i t c t , HOTA= DetA .",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
       "t": "fig",
       "id": "fig-212",
       "title": "图212：卡尔曼增益“信任跷跷板”与高斯融合直觉",
@@ -12019,29 +12235,74 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav",
+      "title": "LOCATA Task 3 真人走动：固定 0° 波束",
+      "sub": "9. 声源追踪 · g08_t3_walk_fixed0.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-6521bc6f00",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav g08_t3_walk_fixed0.wav G08 wav audio 音频 LOCATA Task 3 真人走动：固定 0 波束",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav",
+      "title": "LOCATA Task 3 真人走动：无追踪逐帧 SRP-PHAT",
+      "sub": "9. 声源追踪 · g08_t3_walk_frame_srp.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-6521bc6f00",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav g08_t3_walk_frame_srp.wav G08 wav audio 音频 LOCATA Task 3 真人走动：无追踪逐帧 SRP-PHAT",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav",
+      "title": "LOCATA Task 3 真人走动：盲 SRP-Kalman 三态追踪波束",
+      "sub": "9. 声源追踪 · g08_t3_walk_kalman_3state.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-6521bc6f00",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav g08_t3_walk_kalman_3state.wav G08 wav audio 音频 LOCATA Task 3 真人走动：盲 SRP-Kalman 三态追踪波束",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav",
+      "title": "LOCATA Task 4 双人真实交叉：卡尔曼定向追踪",
+      "sub": "9. 声源追踪 · g08_t4_crossing_track.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-6521bc6f00",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav g08_t4_crossing_track.wav G08 wav audio 音频 LOCATA Task 4 双人真实交叉：卡尔曼定向追踪",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav",
+      "title": "LOCATA Task 5 移动机器人头自转：动态追踪对照",
+      "sub": "9. 声源追踪 · g08_t5_robot_array_motion.wav · 16000 Hz · 1ch · 5.50s",
+      "url": "09_source-tracking.html#sec-u-6521bc6f00",
+      "kw": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav g08_t5_robot_array_motion.wav G08 wav audio 音频 LOCATA Task 5 移动机器人头自转：动态追踪对照",
+      "ch": "第 9 章 · 声源追踪"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav",
-      "title": "单麦移动人声 + 环境噪声",
+      "title": "单麦移动基准",
       "sub": "9. 声源追踪 · g08_single_mic_moving.wav · 16000 Hz · 1ch · 4.00s",
       "url": "09_source-tracking.html#sec-u-6521bc6f00",
-      "kw": "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav g08_single_mic_moving.wav G08 wav audio 音频 单麦移动人声 + 环境噪声",
+      "kw": "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav g08_single_mic_moving.wav G08 wav audio 音频 单麦移动基准",
       "ch": "第 9 章 · 声源追踪"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav",
-      "title": "固定指向 0° 波束",
+      "title": "固定 0° 波束",
       "sub": "9. 声源追踪 · g08_fixed_beam_0deg.wav · 16000 Hz · 1ch · 4.00s",
       "url": "09_source-tracking.html#sec-u-6521bc6f00",
-      "kw": "../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav g08_fixed_beam_0deg.wav G08 wav audio 音频 固定指向 0 波束",
+      "kw": "../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav g08_fixed_beam_0deg.wav G08 wav audio 音频 固定 0 波束",
       "ch": "第 9 章 · 声源追踪"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav",
-      "title": "GCC-PHAT + Kalman 追踪锁定波束",
+      "title": "GCC-PHAT + Kalman 锁定波束",
       "sub": "9. 声源追踪 · g08_tracked_kalman_beam.wav · 16000 Hz · 1ch · 4.00s",
       "url": "09_source-tracking.html#sec-u-6521bc6f00",
-      "kw": "../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav g08_tracked_kalman_beam.wav G08 wav audio 音频 GCC-PHAT + Kalman 追踪锁定波束",
+      "kw": "../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav g08_tracked_kalman_beam.wav G08 wav audio 音频 GCC-PHAT + Kalman 锁定波束",
       "ch": "第 9 章 · 声源追踪"
     },
     {
@@ -12876,7 +13137,7 @@
       "t": "eq",
       "id": "eq-10-8",
       "title": "式 (10-8) · 专题：有状态 ASRC、Farrow 分数内插与分布式扩展 [★★ 进阶选读]",
-      "sub": "基础两点线性插值与 P 阶 Farrow 多项式结构（Farrow, 1988）把变分数延迟 η_k 剥到外层，内层仅用固化常量系数 c_p,m 算支路 v_p[q_k]，外层用 Horner 嵌套 P 次乘加即可平滑…",
+      "sub": "基础两点线性插值与 P 阶 Farrow 多项式结构（Farrow, 1988）把变分数延迟 η_k∈[0,1) 剥到外层，内层仅用固化常量系数 c_p,m 算多相 FIR 支路 v_p[q_k]，外层用 Horner…",
       "url": "10_engineering-practice.html#eq-10-8",
       "kw": "10-8 (10-8) eq-10-8 y lin k =(1- eta k)x q k + eta k x q k+1 ,",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
@@ -12885,9 +13146,9 @@
       "t": "eq",
       "id": "eq-10-9",
       "title": "式 (10-9) · 专题：有状态 ASRC、Farrow 分数内插与分布式扩展 [★★ 进阶选读]",
-      "sub": "基础两点线性插值与 P 阶 Farrow 多项式结构（Farrow, 1988）把变分数延迟 η_k 剥到外层，内层仅用固化常量系数 c_p,m 算支路 v_p[q_k]，外层用 Horner 嵌套 P 次乘加即可平滑…",
+      "sub": "基础两点线性插值与 P 阶 Farrow 多项式结构（Farrow, 1988）把变分数延迟 η_k∈[0,1) 剥到外层，内层仅用固化常量系数 c_p,m 算多相 FIR 支路 v_p[q_k]，外层用 Horner…",
       "url": "10_engineering-practice.html#eq-10-9",
-      "kw": "10-9 (10-9) eq-10-9 v p q k = m=0 M fd -1 c p,m x q k+D 0-m , y k = p=0 P v p q k , eta k p.",
+      "kw": "10-9 (10-9) eq-10-9 y k = p=0 3 v p q k , eta k p= ( (v 3 q k , eta k+v 2 q k ) eta k+v 1 q k ) eta k+v 0 q k , v 0 q k v 1 q k v 2 q k v 3 q k = 0 1 0 0 - 1 3 - 1 2 1 - 1 6 1 2 -1",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
     },
     {
@@ -13044,6 +13305,42 @@
       "ch": "第 10 章 · 工程实现、评测与产业实践"
     },
     {
+      "t": "eq",
+      "id": "eq-10-27",
+      "title": "式 (10-27) · 坏麦在线盲诊断与健康子阵重算",
+      "sub": "把 §10.7 的单条 MSC 判据升级为可量产的能量比 + 直流偏置 + 削波率 + 语音频带相干度四联盲检状态机，可同时捕获开路静音、短路暴噪、进水受潮与防尘网堵塞四类现场故障。对第 m∈1,…,M 通道在滑窗（长…",
+      "url": "10_engineering-practice.html#eq-10-27",
+      "kw": "10-27 (10-27) eq-10-27 E m = 1 L w n (x m n - x m ) 2, Delta E m =10 log 10 E m + varepsilon median j E j + varepsilon , r clip,m = 1 L w n=1 L w 1 ! (|x m n | 0.995 ,FS ),",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "eq",
+      "id": "eq-10-28",
+      "title": "式 (10-28) · 坏麦在线盲诊断与健康子阵重算",
+      "sub": "MSC_m[ℓ]=1/((M-1)|K_s|)Σ_(j≠ m)Σ_(k∈ K_s)γ_mj²[k,ℓ].",
+      "url": "10_engineering-practice.html#eq-10-28",
+      "kw": "10-28 (10-28) eq-10-28 MSC m = 1 (M-1)| K s| j m k K s gamma mj 2 k, .",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "eq",
+      "id": "eq-10-29",
+      "title": "式 (10-29) · 坏麦在线盲诊断与健康子阵重算",
+      "sub": "在可读取本体运动学状态的机器人上（如订阅关节速度 q̇_ℓ、力矩 τ_ℓ、风扇转速 ω_fan,ℓ 与头部 IMU 角速度 ω_head(ℓ)），可进一步将出厂标定的本体自噪声基协方差 B_g^(ego)[k] 与在线…",
+      "url": "10_engineering-practice.html#eq-10-29",
+      "kw": "10-29 (10-29) eq-10-29 R vv ego k, = R vv,base k + g=1 G alpha g( vec q , vec tau , omega fan, ) , B g ego k , R nn k, =(1- eta ego ) R nn blind k, + eta ego R vv ego k, ,",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "eq",
+      "id": "eq-10-30",
+      "title": "式 (10-30) · 坏麦在线盲诊断与健康子阵重算",
+      "sub": "λ_scm(ℓ)=λ_maxexp (-‖ω_head(ℓ)‖_2/ω_0).",
+      "url": "10_engineering-practice.html#eq-10-30",
+      "kw": "10-30 (10-30) eq-10-30 lambda scm ( )= lambda max exp ! (- | vec omega head ( ) | 2 omega 0 ).",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
       "t": "fig",
       "id": "fig-22",
       "title": "图22 远场语音前端：闭环声学回声、线性 AEC / RES 拆分与条件支路",
@@ -13167,6 +13464,42 @@
       "sub": "坏麦在线盲诊断与健康子阵重算 · fig73_channel_failure.png",
       "url": "10_engineering-practice.html#sec-u-bbb2ae21ea",
       "kw": "fig73_channel_failure.png fig73 图73 figure 73 图73 通道 0 失效后：旧权重失效与子阵重算对比",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
+      "title": "URGENT 2025 多维退化输入",
+      "sub": "10. 工程实现、评测与产业实践 · g09_urgent25_degraded_in.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "10_engineering-practice.html#sec-u-5a84f59f93",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav g09_urgent25_degraded_in.wav G09 wav audio 音频 URGENT 2025 多维退化输入",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
+      "title": "URGENT 2025 混合增强输出",
+      "sub": "10. 工程实现、评测与产业实践 · g09_urgent25_enhanced_out.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "10_engineering-practice.html#sec-u-5a84f59f93",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav g09_urgent25_enhanced_out.wav G09 wav audio 音频 URGENT 2025 混合增强输出",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
+      "title": "4 麦 Ch0 断路沿用旧 MVDR",
+      "sub": "10. 工程实现、评测与产业实践 · g09_bad_mic_stale_mvdr.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "10_engineering-practice.html#sec-u-5a84f59f93",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav g09_bad_mic_stale_mvdr.wav G09 wav audio 音频 4 麦 Ch0 断路沿用旧 MVDR",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
+      "title": "盲 MSC 剔除坏麦 → 子阵自愈",
+      "sub": "10. 工程实现、评测与产业实践 · g09_bad_mic_msc_healed.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "10_engineering-practice.html#sec-u-5a84f59f93",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav g09_bad_mic_msc_healed.wav G09 wav audio 音频 盲 MSC 剔除坏麦 → 子阵自愈",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
     },
     {
@@ -13383,6 +13716,33 @@
       "sub": "坏麦在线盲诊断与健康子阵重算 · channel_faulty_array.wav · 16000 Hz · 3ch · 2.00s",
       "url": "10_engineering-practice.html#sec-u-bbb2ae21ea",
       "kw": "channel_audio/channel_faulty_array.wav channel_faulty_array.wav channel wav audio 音频 通道0置零后的阵列输入",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
+      "title": "DREGON 8 麦悬停原始参考麦",
+      "sub": "坏麦在线盲诊断与健康子阵重算 · g14_dregon_8ch_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "10_engineering-practice.html#sec-u-bbb2ae21ea",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav g14_dregon_8ch_raw.wav G14 wav audio 音频 DREGON 8 麦悬停原始参考麦",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
+      "title": "静态固定噪协方差 MVDR",
+      "sub": "坏麦在线盲诊断与健康子阵重算 · g14_dregon_static_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "10_engineering-practice.html#sec-u-bbb2ae21ea",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav g14_dregon_static_mvdr.wav G14 wav audio 音频 静态固定噪协方差 MVDR",
+      "ch": "第 10 章 · 工程实现、评测与产业实践"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
+      "title": "盲时变噪协方差跟踪 MVDR",
+      "sub": "坏麦在线盲诊断与健康子阵重算 · g14_dregon_timevarying_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "10_engineering-practice.html#sec-u-bbb2ae21ea",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav g14_dregon_timevarying_mvdr.wav G14 wav audio 音频 盲时变噪协方差跟踪 MVDR",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
     },
     {
@@ -13684,6 +14044,15 @@
     },
     {
       "t": "sec",
+      "id": "11_selection-guide.html#sec-u-d0744d021d",
+      "title": "全书压轴选型总决策树与模块级联速查",
+      "sub": "第 11 章 · 总结与选型指南",
+      "url": "11_selection-guide.html#sec-u-d0744d021d",
+      "kw": "h4 全书压轴选型总决策树与模块级联速查",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "sec",
       "id": "11_selection-guide.html#sec-u-9e29b5a5f7",
       "title": "多人内容与身份评分口径（选型案例与 tcpWER）",
       "sub": "第 11 章 · 总结与选型指南",
@@ -13712,19 +14081,28 @@
     {
       "t": "sec",
       "id": "11_selection-guide.html#sec-11-4",
-      "title": "11.4 典型产品形态与场景推导",
+      "title": "11.4 九大工业终端完整方案与场景边界",
       "sub": "第 11 章 · 总结与选型指南",
       "url": "11_selection-guide.html#sec-11-4",
-      "kw": "h3 11.4 典型产品形态与场景推导",
+      "kw": "h3 11.4 九大工业终端完整方案与场景边界",
       "ch": "第 11 章 · 总结与选型指南"
     },
     {
       "t": "sec",
-      "id": "11_selection-guide.html#sec-u-1a1638a381",
-      "title": "七类产品形态的硬件、结构、功耗与认证边界",
+      "id": "11_selection-guide.html#sec-u-0f71bea60e",
+      "title": "跨九大工业终端定量对照总表",
       "sub": "第 11 章 · 总结与选型指南",
-      "url": "11_selection-guide.html#sec-u-1a1638a381",
-      "kw": "h4 七类产品形态的硬件、结构、功耗与认证边界",
+      "url": "11_selection-guide.html#sec-u-0f71bea60e",
+      "kw": "h4 跨九大工业终端定量对照总表",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "sec",
+      "id": "11_selection-guide.html#sec-u-814821219d",
+      "title": "九大工业终端端到端五件套方案蓝图",
+      "sub": "第 11 章 · 总结与选型指南",
+      "url": "11_selection-guide.html#sec-u-814821219d",
+      "kw": "h4 九大工业终端端到端五件套方案蓝图",
       "ch": "第 11 章 · 总结与选型指南"
     },
     {
@@ -13743,6 +14121,15 @@
       "sub": "第 11 章 · 总结与选型指南",
       "url": "11_selection-guide.html#sec-u-8198d86843",
       "kw": "h4 场景条件变化与智能座舱硬边界",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "sec",
+      "id": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "title": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15）",
+      "sub": "第 11 章 · 总结与选型指南",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "h4 压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15）",
       "ch": "第 11 章 · 总结与选型指南"
     },
     {
@@ -14211,6 +14598,96 @@
       "sub": "11.5.8 同一物理候选的噪声收益与硬约束 · fig74_selection_evidence.png",
       "url": "11_selection-guide.html#sec-11-5-8",
       "kw": "fig74_selection_evidence.png fig74 图74 figure 74 图74：物理收益、声学硬条件与设备证据分开判断",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
+      "title": "URGENT 2025 真实多退化输入",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g09_urgent25_degraded_in.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav g09_urgent25_degraded_in.wav G09 wav audio 音频 URGENT 2025 真实多退化输入",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
+      "title": "URGENT 2025 官方通用增强输出",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g09_urgent25_enhanced_out.wav · 16000 Hz · 1ch · 3.98s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav g09_urgent25_enhanced_out.wav G09 wav audio 音频 URGENT 2025 官方通用增强输出",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
+      "title": "Ch0 断路置零沿用旧 MVDR 权重",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g09_bad_mic_stale_mvdr.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav g09_bad_mic_stale_mvdr.wav G09 wav audio 音频 Ch0 断路置零沿用旧 MVDR 权重",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
+      "title": "盲 MSC 剔除坏麦 → 3 麦健康子阵自愈",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g09_bad_mic_msc_healed.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav g09_bad_mic_msc_healed.wav G09 wav audio 音频 盲 MSC 剔除坏麦 → 3 麦健康子阵自愈",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
+      "title": "DREGON 四旋翼 8 麦悬停参考原录",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g14_dregon_8ch_raw.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav g14_dregon_8ch_raw.wav G14 wav audio 音频 DREGON 四旋翼 8 麦悬停参考原录",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
+      "title": "前 0.5 s 冻结协方差静态 MVDR",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g14_dregon_static_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav g14_dregon_static_mvdr.wav G14 wav audio 音频 前 0.5 s 冻结协方差静态 MVDR",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
+      "title": "盲 SPP 时变协方差跟踪 MVDR",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g14_dregon_timevarying_mvdr.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav g14_dregon_timevarying_mvdr.wav G14 wav audio 音频 盲 SPP 时变协方差跟踪 MVDR",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
+      "title": "无 AEC 原始麦裸流（自打断风险）",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g15_fullduplex_raw_mic.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav g15_fullduplex_raw_mic.wav G15 wav audio 音频 无 AEC 原始麦裸流（自打断风险）",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
+      "title": "160 ms 盲 AEC + 防自打断门控 + OA（0.16）",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g15_aec_plus_oa_bargein_gate.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav g15_aec_plus_oa_bargein_gate.wav G15 wav audio 音频 160 ms 盲 AEC + 防自打断门控 + OA（0.16）",
+      "ch": "第 11 章 · 总结与选型指南"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
+      "title": "过激硬门控反例（0.02 低地板 / 2 帧滞后）",
+      "sub": "压轴真实音频听诊室：坏麦自愈、极端自噪声与全双工打断（G09 / G14 / G15） · g15_over_aggressive_gate_hurt.wav · 16000 Hz · 1ch · 6.00s",
+      "url": "11_selection-guide.html#sec-u-b9bd122e3d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav g15_over_aggressive_gate_hurt.wav G15 wav audio 音频 过激硬门控反例（0.02 低地板 / 2 帧滞后）",
       "ch": "第 11 章 · 总结与选型指南"
     },
     {
@@ -22783,222 +23260,6 @@
     },
     {
       "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav",
-      "title": "audio/g05_real_mic_doubletalk.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_real_mic_doubletalk.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav",
-      "title": "audio/g05_blind_pbfdaf_no_dtd.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_no_dtd.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav",
-      "title": "audio/g05_blind_pbfdaf_vss_res.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_blind_pbfdaf_vss_res.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav",
-      "title": "audio/g05_neural_aec_demo_in.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_in.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav",
-      "title": "audio/g05_neural_aec_demo_out.wav",
-      "sub": "G05 · 16000 Hz · 1ch · 5.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g05_neural_aec_demo_out.wav G05 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav",
-      "title": "audio/g06_reverb_mic0.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_reverb_mic0.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav",
-      "title": "audio/g06_blind_wpe_d3.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d3.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav",
-      "title": "audio/g06_blind_wpe_d1_overdamage.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_blind_wpe_d1_overdamage.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav",
-      "title": "audio/g06_gen_demo_in.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_in.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav",
-      "title": "audio/g06_gen_demo_out.wav",
-      "sub": "G06 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g06_gen_demo_out.wav G06 wav audio",
-      "ch": "ch07"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav",
-      "title": "audio/g07_real_overlap_mix.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_real_overlap_mix.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav",
-      "title": "audio/g07_blind_auxiva_s1.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s1.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav",
-      "title": "audio/g07_blind_auxiva_s2.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_blind_auxiva_s2.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav",
-      "title": "audio/g07_arraydps_demo_in.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_in.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav",
-      "title": "audio/g07_arraydps_demo_out.wav",
-      "sub": "G07 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g07_arraydps_demo_out.wav G07 wav audio",
-      "ch": "ch08"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav",
-      "title": "audio/g08_t3_walk_fixed0.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_fixed0.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav",
-      "title": "audio/g08_t3_walk_frame_srp.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_frame_srp.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav",
-      "title": "audio/g08_t3_walk_kalman_3state.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav",
-      "title": "audio/g08_t4_crossing_track.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t4_crossing_track.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav",
-      "title": "audio/g08_t5_robot_array_motion.wav",
-      "sub": "G08 · 16000 Hz · 1ch · 5.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g08_t5_robot_array_motion.wav G08 wav audio",
-      "ch": "ch09"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav",
-      "title": "audio/g09_urgent25_degraded_in.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.9777s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_degraded_in.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav",
-      "title": "audio/g09_urgent25_enhanced_out.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.9777s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_urgent25_enhanced_out.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav",
-      "title": "audio/g09_bad_mic_stale_mvdr.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_stale_mvdr.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav",
-      "title": "audio/g09_bad_mic_msc_healed.wav",
-      "sub": "G09 · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g09_bad_mic_msc_healed.wav G09 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
       "id": "../assets/real_audio_clinic_v3/audio/g10_libriwasn_node0_raw.wav",
       "title": "audio/g10_libriwasn_node0_raw.wav",
       "sub": "G10 · 16000 Hz · 1ch · 6.0s",
@@ -23140,60 +23401,6 @@
       "url": "research/05_exercises_and_audio.html",
       "kw": "../assets/real_audio_clinic_v3/audio/g13_imaging_hilbert_ssb.wav G13 wav audio",
       "ch": "ch12"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav",
-      "title": "audio/g14_dregon_8ch_raw.wav",
-      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_8ch_raw.wav G14 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav",
-      "title": "audio/g14_dregon_static_mvdr.wav",
-      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_static_mvdr.wav G14 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav",
-      "title": "audio/g14_dregon_timevarying_mvdr.wav",
-      "sub": "G14 · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g14_dregon_timevarying_mvdr.wav G14 wav audio",
-      "ch": "ch10"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav",
-      "title": "audio/g15_fullduplex_raw_mic.wav",
-      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g15_fullduplex_raw_mic.wav G15 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav",
-      "title": "audio/g15_aec_plus_oa_bargein_gate.wav",
-      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g15_aec_plus_oa_bargein_gate.wav G15 wav audio",
-      "ch": "ch06"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav",
-      "title": "audio/g15_over_aggressive_gate_hurt.wav",
-      "sub": "G15 · 16000 Hz · 1ch · 6.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g15_over_aggressive_gate_hurt.wav G15 wav audio",
-      "ch": "ch06"
     },
     {
       "t": "term",

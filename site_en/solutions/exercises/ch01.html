@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 1 · Problem Definition Solutions: Solution. Equal averaging produces output noise vout=(v1+v2+v3+v4)/4. Expanding the squared four-term sum yields 4…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 1 · Problem Definition Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="51db5bf85a99"><style>
+<meta name="source-digest" content="40f457e1999e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -485,7 +485,7 @@ P_{v,\mathrm{out}}
 \bigl((v_1+v_2+v_3+v_4)/4\bigr)^2\Bigr] \\
 &= \frac{4\times 1 + 12\rho}{16}
 = \frac{1+3\rho}{4}.
-\end{aligned} \tag{1-7}
+\end{aligned} \tag{S1-1}
 $$</p>
 <p>Because aligned target power stays fixed at $P_s$, SNR improvement over one microphone equals $G = 1/P_{v,\mathrm{out}}$ ($10\log_{10}G$ in dB):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Noise Correlation / Output Noise Power)" aria-description="Scrollable horizontally"><table>
@@ -515,9 +515,9 @@ $$</p>
 </tbody>
 </table></div>
 <p>At $\rho=1$, all four microphones record the exact same zero-mean unit-power noise waveform ($v_1=v_2=v_3=v_4$); summing four identical copies and dividing by $4$ returns that waveform untouched. Multi-microphone averaging reduces noise only to the extent that channels fluctuate independently and partly cancel—adding more microphones never suppresses strongly coherent interference on its own.</p>
-<p><strong>Further Reflection: Can $\rho$ take arbitrary negative values?</strong> Algebraically, smaller $\rho$ lowers Eq. (1-7), yet physically <strong>the mean-square power of any real linear combination must remain non-negative</strong>, locking $\rho$ into a strict admissible range:</p>
+<p><strong>Further Reflection: Can $\rho$ take arbitrary negative values?</strong> Algebraically, smaller $\rho$ lowers Eq. (S1-1), yet physically <strong>the mean-square power of any real linear combination must remain non-negative</strong>, locking $\rho$ into a strict admissible range:</p>
 <ol>
-<li>The raw sum $(v_1+v_2+v_3+v_4)$ has mean-square expectation $4(1+3\rho)\ge 0$. Dividing by $4$ yields $1+3\rho \ge 0$, hence $\rho \ge -1/3$. Plugging $\rho=-0.4$ into Eq. (1-7) yields impossible negative power $P_{v,\mathrm{out}}=-0.05$, proving no four-channel random process can share uniform pairwise correlation $-0.4$.</li>
+<li>The raw sum $(v_1+v_2+v_3+v_4)$ has mean-square expectation $4(1+3\rho)\ge 0$. Dividing by $4$ yields $1+3\rho \ge 0$, hence $\rho \ge -1/3$. Plugging $\rho=-0.4$ into Eq. (S1-1) yields impossible negative power $P_{v,\mathrm{out}}=-0.05$, proving no four-channel random process can share uniform pairwise correlation $-0.4$.</li>
 <li>
 <p>Any pairwise difference $(v_1-v_2)$ expands to</p>
 <p>$$
@@ -551,7 +551,7 @@ $$</p>
 <p>Thus every $-1/3 \le \rho \le 1$ ensures non-negative power across all weights (generalized in <a href="../../02_basics-signal-model.html#sec-2-5">Chapter 2 §2.5</a> and <a href="../../16_appendix-symbols-math.html#sec-16-3">Appendix A §16.3</a> as positive semidefiniteness of spatial covariance matrices).</p>
 </li>
 </ol>
-<p>At valid $\rho=-0.2$, Eq. (1-7) gives $P_{v,\mathrm{out}}=0.1$ ($10\ \mathrm{dB}$ gain); this does not break the $6.02\ \mathrm{dB}$ 4-mic WNG limit because negatively correlated noise is not spatially white. At boundary $\rho=-1/3$, ideal four-channel noise sums to zero, yet tiny independent self-noise or gain mismatch immediately breaks such fragile cancellation in hardware. Moreover, diffuse room correlation varies with frequency and spacing (<a href="../../02_basics-signal-model.html#sec-2-6">§2.6</a>) rather than staying constant across broadband speech.</p>
+<p>At valid $\rho=-0.2$, Eq. (S1-1) gives $P_{v,\mathrm{out}}=0.1$ ($10\ \mathrm{dB}$ gain); this does not break the $6.02\ \mathrm{dB}$ 4-mic WNG limit because negatively correlated noise is not spatially white. At boundary $\rho=-1/3$, ideal four-channel noise sums to zero, yet tiny independent self-noise or gain mismatch immediately breaks such fragile cancellation in hardware. Moreover, diffuse room correlation varies with frequency and spacing (<a href="../../02_basics-signal-model.html#sec-2-6">§2.6</a>) rather than staying constant across broadband speech.</p>
 <p><a id="e01-02"></a></p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e01-02-is-a-quieter-sound-necessarily-cleaner" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3549682306">E01-02: Is a Quieter Sound Necessarily Cleaner?</h3>
 <ul>
@@ -589,7 +589,7 @@ $$</p>
 \begin{aligned}
 P_{\mathrm{avg}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
 C_{12} &= \frac{1}{N}\sum_{n=0}^{N-1}v_1[n]v_2[n].
-\end{aligned} \tag{1-8}
+\end{aligned} \tag{S1-2}
 $$</p>
 <p>Here $C_{12}$ is the uncentered sample cross-moment; over the 3-sample prefix $\bar v_1 = \bar v_2 = 1/3 \ne 0$, so $C_{12}$ differs from centered sample covariance. Plugging in both windows:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Window Slice / Samplewise)" aria-description="Scrollable horizontally"><table>
@@ -622,7 +622,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Checking Eq. (1-8): over $N=4$, $(1+1+0)/4 = 0.5$ ($\approx 3.01\ \mathrm{dB}$ below mic 1); over $N=3$, $(1+1-2/3)/4 = 1/3$ ($\approx 4.77\ \mathrm{dB}$ below mic 1). On finite windows, avoid dropping $2C_{12}$ by appealing to asymptotic zero correlation—shifting slice bounds visibly changes finite-sample cross-terms. Conversely, $C_{12}=0$ over 4 samples only means empirical orthogonality, not statistical independence.</p>
+<p>Checking Eq. (S1-2): over $N=4$, $(1+1+0)/4 = 0.5$ ($\approx 3.01\ \mathrm{dB}$ below mic 1); over $N=3$, $(1+1-2/3)/4 = 1/3$ ($\approx 4.77\ \mathrm{dB}$ below mic 1). On finite windows, avoid dropping $2C_{12}$ by appealing to asymptotic zero correlation—shifting slice bounds visibly changes finite-sample cross-terms. Conversely, $C_{12}=0$ over 4 samples only means empirical orthogonality, not statistical independence.</p>
 <p><a id="e01-05"></a></p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e01-05-why-a-one-sample-misalignment-hurts-high-frequencies-much-more" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-36a9604f4f">E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More</h3>
 <ul>
@@ -635,7 +635,7 @@ y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
 + \cos\bigl(\Omega_{\mathrm{d}}(n-1)\bigr)\Bigr] \\
 &= \cos\!\left(\frac{\pi f}{f_s}\right)
 \cos\!\left(\Omega_{\mathrm{d}}\left(n-\frac{1}{2}\right)\right).
-\end{aligned} \tag{1-9}
+\end{aligned} \tag{S1-3}
 $$</p>
 <p>The second cosine shifts the waveform by half a sample relative to channel 1; the leading factor $\cos(\pi f/f_s)$ governs target amplitude retention (positive at $1$ and $4\ \mathrm{kHz}$), squaring to $\cos^2(\pi f/f_s)$ for power retention:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Target Frequency / Half-Angle)" aria-description="Scrollable horizontally"><table>
@@ -673,19 +673,19 @@ $$</p>
 <li>Delay-aligned average after 1-sample buffer on leading mic: <a href="../../../site/audio/alignment_aligned.wav"><code>alignment_aligned.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_aligned.wav" src="../../../site/audio/alignment_aligned.wav">Use the WAV link above to download.</audio></li>
 <li>Clean reference sharing the 1-sample bulk delay: <a href="../../../site/audio/alignment_reference.wav"><code>alignment_reference.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_reference.wav" src="../../../site/audio/alignment_reference.wav">Use the WAV link above to download.</audio></li>
 </ul>
-<p>Comparing the second and third clips makes the weaker $4\ \mathrm{kHz}$ component clearly audible. Steady-state measurements on the exported audio over $[0.1, 1.9)\ \mathrm{s}$ give $-0.17\ \mathrm{dB}$ at $1\ \mathrm{kHz}$ and $-3.01\ \mathrm{dB}$ at $4\ \mathrm{kHz}$ (with the aligned clip matching the reference sample for sample), agreeing closely with Eq. (1-9).</p>
+<p>Comparing the second and third clips makes the weaker $4\ \mathrm{kHz}$ component clearly audible. Steady-state measurements on the exported audio over $[0.1, 1.9)\ \mathrm{s}$ give $-0.17\ \mathrm{dB}$ at $1\ \mathrm{kHz}$ and $-3.01\ \mathrm{dB}$ at $4\ \mathrm{kHz}$ (with the aligned clip matching the reference sample for sample), agreeing closely with Eq. (S1-3).</p>
 <p><a id="e01-06"></a></p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e01-06-with-a-head-vs-without-a-headhow-much-does-itd-change" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1f25bd5c32">E01-06: With a Head vs. Without a Head—How Much Does ITD Change?</h3>
 <ul>
 <li><strong>Problem statement</strong>: <a href="../../01_problem-definition.html#e01-06">Back to E01-06</a></li>
 </ul>
 <p><strong>Solution.</strong> Convert degrees to radians via $\pi/180$ first. At $\theta=30^\circ=\pi/6\ \mathrm{rad}$ with $\sin 30^\circ=0.5$, the spherical-head formula gives $(0.0875/343)(\pi/6 + 0.5) \approx 261.122\ \mu\mathrm{s}$, whereas the free-field pair gives $(0.175/343)\times 0.5 \approx 255.102\ \mu\mathrm{s}$. Across all four bearings:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Source Azimuth / Rigid Spherical Head ITD (Eq. (1-5)))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Source Azimuth / Rigid Spherical Head ITD (Eq. (1-11)))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Azimuth $\theta$</th>
-<th scope="col">Rigid Spherical Head ITD (Eq. (1-5))</th>
-<th scope="col">Free-Field Two-Point ITD (Eq. (1-6))</th>
+<th scope="col">Rigid Spherical Head ITD (Eq. (1-11))</th>
+<th scope="col">Free-Field Two-Point ITD (Eq. (1-12))</th>
 </tr>
 </thead>
 <tbody>
@@ -711,6 +711,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p>For low-frequency contrast, Kuhn's rigid-sphere formula (Eq. (1-10), $\tau_{\mathrm{ITD,LF}}(\theta)=(3a/c)\sin\theta$) yields $0.000\ \mu\mathrm{s}$, $13.356\ \mu\mathrm{s}$, $382.653\ \mu\mathrm{s}$, and $765.306\ \mu\mathrm{s}$ at $0^\circ$, $1^\circ$, $30^\circ$, and $90^\circ$—exactly $1.5\times$ the free-field values in Eq. (1-12).</p>
 <p>Because both $\theta$ and $\sin\theta$ are odd functions, moving to $-\theta$ on the left keeps the magnitude identical and makes the ITD negative. At $f_s = 16\ \mathrm{kHz}$, $655.815\ \mu\mathrm{s}$ equals $0.000655815 \times 16000 \approx 10.493$ sample periods.</p>
 <p>Rounding a known delay to the nearest sample introduces at most half a sample of quantization error. A real recording also introduces estimation error. <a href="../../04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a> shows how to estimate delays between samples. <a href="../../02_basics-signal-model.html#e02-20">Exercise E02-20</a> shows how to apply the compensation.</p>
 <p>The $\approx 146\ \mu\mathrm{s}$ gap at $90^\circ$ also reminds us that flush-mounting microphones on a baffled enclosure versus suspending them in open air requires matching the physical array manifold.</p>
@@ -726,7 +727,7 @@ $$</p>
 P_x &= \frac{1}{N}\sum_{n=0}^{N-1}\bigl(s[n]+v[n]\bigr)^2
 = P_s + P_v + 2C_{sv}, \\
 C_{sv} &= \frac{1}{N}\sum_{n=0}^{N-1}s[n]v[n].
-\end{aligned} \tag{1-10}
+\end{aligned} \tag{S1-4}
 $$</p>
 <p>Here $C_{sv}$ is the uncentered target–interference cross-moment within one channel (distinct from inter-channel noise cross-moment $C_{12}$ in E01-04). Total mixture power equals $P_s + P_v$ if and only if $C_{sv}=0$.</p>
 <p><strong>Step 2: Identical component SNR, sharply different mixture power.</strong> Across all three cases, $s^2$ and $v^2$ equal $[1,1,1,1]$, giving $P_s = P_v = 1$ and component $\mathrm{SNR} = 0\ \mathrm{dB}$, yet $C_{sv}$ varies from $+1$ to $-1$:</p>
@@ -781,7 +782,7 @@ $$</p>
 <p>$$
 \mathrm{ILD} = L_R - L_L
 = 20\log_{10}\frac{A_R}{A_L}
-= 10\log_{10}\frac{P_R}{P_L}. \tag{1-11}
+= 10\log_{10}\frac{P_R}{P_L}. \tag{S1-5}
 $$</p>
 <p>Matched left and right microphone sensitivities are needed for digital level differences to reflect true spatial level differences.</p>
 <p><strong>Step 2: Verifying $20\log_{10}$ vs. $10\log_{10}$ consistency.</strong> Amplitude ratio $A_R/A_L = 0.4/0.2 = 2$ yields $\mathrm{ILD} = 20\log_{10}2 \approx +6.02\ \mathrm{dB}$; squaring to powers $P_R = 0.16$ and $P_L = 0.04$ gives ratio $4$ and $10\log_{10}4 \approx +6.02\ \mathrm{dB}$, matching identically. Watch out for the common slip of plugging amplitude ratio $2$ into $10\log_{10}2 \approx 3.01\ \mathrm{dB}$.</p>
@@ -793,7 +794,7 @@ x_L[n] &= g_L s[n-d_L], &
 x_R[n] &= g_R s[n-d_R], \\
 \tau &= \frac{d_L-d_R}{f_s}, &
 f_s &= 16000\ \mathrm{Hz}.
-\end{aligned} \tag{1-12}
+\end{aligned} \tag{S1-6}
 $$</p>
 <p>Fixing $d_R = 0$ and setting $d_L \in \{0, 8\}$ samples ($8/16000 = +500\ \mu\mathrm{s}$), each clip keeps $32008$ frames to preserve the delay tail. Listen at low volume over L/R-verified headphones:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Stereo Audio Sample (Left Ch. 0, Right Ch. 1) / Left Delay)" aria-description="Scrollable horizontally" id="audio-binaural" data-audio-group="binaural"><table>
@@ -861,9 +862,9 @@ P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
 \mathrm{WNG} &= \frac{P_s/(w_1^2+w_2^2)}{P_s/1}
 = \frac{1}{w_1^2+w_2^2}, \\
 \mathrm{WNG}_{\mathrm{dB}} &= 10\log_{10}\mathrm{WNG}.
-\end{aligned} \tag{1-13}
+\end{aligned} \tag{S1-7}
 $$</p>
-<p>Evaluating Eq. (1-13) across both weight pairs:</p>
+<p>Evaluating Eq. (S1-7) across both weight pairs:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Weight Pair / Target Gain)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -908,7 +909,7 @@ Y_L(f) &= S(f)H_L(f), &
 Y_R(f) &= S(f)H_R(f), \\
 |H_L(f)|^2 &= 1.25 + \cos\Omega_{\mathrm{d}}, &
 |H_R(f)|^2 &= 1.25 - \cos\Omega_{\mathrm{d}}.
-\end{aligned} \tag{1-14}
+\end{aligned} \tag{S1-8}
 $$</p>
 <p>Multiplying $H_L(f)$ by its complex conjugate verifies the bottom row:</p>
 <p>$$
@@ -928,7 +929,7 @@ $$</p>
 B_{RL}(f) &= \frac{Y_R(f)}{Y_L(f)} = \frac{H_R(f)}{H_L(f)}, \\
 \mathrm{ILD}(f) &= 20\log_{10}|B_{RL}(f)|, \quad
 \mathrm{IPD}(f) = \arg B_{RL}(f).
-\end{aligned} \tag{1-15}
+\end{aligned} \tag{S1-9}
 $$</p>
 <p>Here $\mathrm{ILD}(f)$ is in $\mathrm{dB}$ and $\mathrm{IPD}(f) \in [-\pi, \pi)$ is the principal argument ($Y_R/Y_L$ and cross-spectrum $Y_R Y_L^*$ differ only by positive real $|Y_L|^2$ and share the same phase). Rationalizing $B_{RL}(f)$ by multiplying top and bottom by $(1 + 0.5e^{\mathrm{j}\Omega_{\mathrm{d}}})$ and using Euler's identity $e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}} = 2\mathrm{j}\sin\Omega_{\mathrm{d}}$ yields</p>
 <p>$$
@@ -992,7 +993,7 @@ $$</p>
 <li>Tilted-spectrum stereo output (broadband ILD $\approx -5.90\ \mathrm{dB}$): <a href="../../../site/spectral_audio/tilted_stereo.wav"><code>tilted_stereo.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="tilted_stereo.wav" src="../../../site/spectral_audio/tilted_stereo.wav">Use the WAV link above to download.</audio></li>
 <li>Asset verification manifest: <a href="../../../site/spectral_audio/MANIFEST.json">spectral audio parameter manifest</a></li>
 </ul>
-<p><strong>Step 4: Zero-locus failure boundaries.</strong> Eq. (1-15) breaks down at two zero loci: <strong>source spectral nulls ($S(f)=0$)</strong>, where both channels vanish into $0/0$ and require energy well above the noise floor; and <strong>channel transfer zeros ($H_L(f)=0$ or $H_R(f)=0$)</strong>—for example, $h_L=[1, 1]$ and $h_R=[1, -1]$ zero $H_L$ at Nyquist ($\mathrm{ILD}\to +\infty$) and $H_R$ at DC ($\mathrm{ILD}\to -\infty$), erasing phase references simultaneously. Even with accurate $B_{RL}(f)$, mapping back to azimuth still requires a calibrated array manifold (<a href="../../03_array-geometry.html#sec-3-4">§3.4</a>).</p>
+<p><strong>Step 4: Zero-locus failure boundaries.</strong> Eq. (S1-9) breaks down at two zero loci: <strong>source spectral nulls ($S(f)=0$)</strong>, where both channels vanish into $0/0$ and require energy well above the noise floor; and <strong>channel transfer zeros ($H_L(f)=0$ or $H_R(f)=0$)</strong>—for example, $h_L=[1, 1]$ and $h_R=[1, -1]$ zero $H_L$ at Nyquist ($\mathrm{ILD}\to +\infty$) and $H_R$ at DC ($\mathrm{ILD}\to -\infty$), erasing phase references simultaneously. Even with accurate $B_{RL}(f)$, mapping back to azimuth still requires a calibrated array manifold (<a href="../../03_array-geometry.html#sec-3-4">§3.4</a>).</p>
 <p><a id="e01-11"></a></p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e01-11-silicon-mems-dba-snr-trap-and-differential-low-frequency-self-noise-budget" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-25bb72e618">E01-11: Silicon MEMS dBA SNR Trap and Differential Low-Frequency Self-Noise Budget</h3>
 <ul>
@@ -1011,7 +1012,7 @@ A(f) &= 20\log_{10}R_{\mathrm{A}}(f)
 - 20\log_{10}R_{\mathrm{A}}(1000), \\
 S_{vv,\mathrm{out}}(f)
 &= \frac{S_{vv}(f)}{2\sin^2(2\pi f d/c)}.
-\end{aligned} \tag{1-16}
+\end{aligned} \tag{S1-10}
 $$</p>
 <p>Denominator $2\sin^2(2\pi f d/c)$ is precisely the narrowband linear $\mathrm{WNG}(f)$ of the endfire first-order differential pair. At spatial-aliasing frequencies $f = k c/(2d)$ where $\sin(2\pi f d/c)=0$, the forward target coincides with the rear null and inverse equalization diverges.</p>
 <p><strong>Step 2: Comparing datasheet $\mathrm{dB(A)}$ advantage against differential speech-band penalty.</strong> Substituting $S_A(f)=S_0$ and $S_B(f)=0.5 S_0(1+1000/f)$:</p>
@@ -1034,7 +1035,7 @@ I_B &= 0.5\int_{100}^{4000}
 &= \frac{49}{16} = 3.0625.
 \end{aligned}
 $$</p>
-<p>Taking logarithms yields a continuous asymptotic penalty of $10\log_{10}(49/16) = 20\log_{10}(7/4) \approx +4.86\ \mathrm{dB}$. Summing exact $\sin^2$ Eq. (1-16) across all $391$ discrete $10\ \mathrm{Hz}$ bins in $[100, 4000]\ \mathrm{Hz}$ weights the steeper $f^{-3}$ left endpoint at $100\ \mathrm{Hz}$ slightly more heavily, yielding power ratio $3.179$ (<strong>$+5.02\ \mathrm{dB}$ worse</strong>).</p>
+<p>Taking logarithms yields a continuous asymptotic penalty of $10\log_{10}(49/16) = 20\log_{10}(7/4) \approx +4.86\ \mathrm{dB}$. Summing exact $\sin^2$ Eq. (S1-10) across all $391$ discrete $10\ \mathrm{Hz}$ bins in $[100, 4000]\ \mathrm{Hz}$ weights the steeper $f^{-3}$ left endpoint at $100\ \mathrm{Hz}$ slightly more heavily, yielding power ratio $3.179$ (<strong>$+5.02\ \mathrm{dB}$ worse</strong>).</p>
 <p>In short, a capsule leading on the datasheet by $1.6\text{--}1.9\ \mathrm{dB(A)}$ ends up roughly $5\ \mathrm{dB}$ noisier on a $1\ \mathrm{cm}$ differential array—a net swing of nearly $7\ \mathrm{dB}$.</p><div class="pn"><span><a href="ch00.html" title="Chapter 0 · Math Foundations Solutions">← Previous</a></span><span><a href="ch02.html" title="Chapter 2 · Signal Model Solutions">Next →</a></span></div>
 <footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>

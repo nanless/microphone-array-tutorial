@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 4 · DOA Estimation Solutions: Solution. Mic 1 lagging by 3 samples gives tau12=+3/16000=+187.5 mus, and swapping channels flips it to -187.5 mus (+3…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 4 · DOA Estimation Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="51db5bf85a99"><style>
+<meta name="source-digest" content="40f457e1999e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -744,7 +744,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 \mathbf R'_{xx}&=\mathbf W\mathbf R_{xx}\mathbf W^H=(\mathbf W\vec a)(\mathbf W\vec a)^H+\mathbf I_3,\\
 \vec a'(\theta)&=\mathbf W\vec a(\theta),\\
 P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
-\end{aligned}\tag{4-32}$$</p>
+\end{aligned}\tag{S4-1}$$</p>
 <p>After whitening, the target direction becomes $\mathbf W\vec a=[1+\mathrm{j}q,\,1-q,\,1-\mathrm{j}q]^\top$ (squared norm $75/28$; $\mathbf R'_{xx}$ eigenvalues $[103/28\approx 3.678571,\,1,\,1]$), no longer $[1,1,1]^\top$. Comparing the three pipelines:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Pipeline / Eigendecomposed Matrix)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -846,7 +846,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 &=\frac{1}{\sqrt 2}\begin{bmatrix}-1/2&1/2&-1/2\\1/2&-1/2&-1/2\end{bmatrix},\\
 \widehat{\Delta\vec p}_{\mathrm{GLS}}&=\mathbf G\vec z,\qquad
 \mathbf V_{\mathrm{GLS}}=\mathbf H^{-1}=\frac{\sigma^2}{2}\mathbf I_2.
-\end{aligned}\tag{4-33}$$</p>
+\end{aligned}\tag{S4-2}$$</p>
 <p>Comparing against the unweighted gain matrix</p>
 <p>$$\begin{aligned}
 \mathbf L&=(\mathbf J^\top\mathbf J)^{-1}\mathbf J^\top\\
@@ -893,7 +893,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <p>$$\begin{aligned}
 \mathcal I(\tau)&=\frac{1}{\sigma^2}\sum_{n=0}^7\big(s'[n;\tau]\big)^2,\\
 \operatorname{var}(\hat\tau)&\ge\mathcal I(\tau)^{-1}.
-\end{aligned}\tag{4-34}$$</p>
+\end{aligned}\tag{S4-3}$$</p>
 <p>At $\tau_0=0$, $s'[n;0]=2\pi(1000)\sin(\pi n/4)$; since $\sum_{n=0}^7\sin^2(\pi n/4)=4$, we obtain $\mathcal I(0)=4(2000\pi)^2/0.01\approx 1.579136704\times 10^{10}\ \mathrm{s}^{-2}$, local variance lower bound $\approx 6.332574\times 10^{-11}\ \mathrm{s}^2$, and local standard-deviation lower bound $\approx 7.957747\ \mu\mathrm{s}$. Distinguish local from global: a $1000\ \mathrm{Hz}$ cosine repeats identically every $1\ \mathrm{ms}$, so the CRLB characterizes only local curvature at the true peak and does not eliminate global periodic ambiguity.</p>
 <p><a id="e04-16"></a></p>
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="e04-16-can-broadband-resolve-two-identical-pure-tone-delay-candidates" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a42255427e">E04-16: Can Broadband Resolve Two Identical Pure-Tone Delay Candidates?</h3>
@@ -925,7 +925,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 \overline{\mathbf R}_{ss}&=\tfrac12(\mathbf R_{ss,1}+\mathbf R_{ss,3})=\mathbf I_2,\\
 \mathbf R_{xx,\mathrm{avg}}&=\tfrac12\big(\vec v_1\vec v_1^H+\vec v_3'(\vec v_3')^H\big)\\
 &=\mathbf A_1\mathbf A_1^H,
-\end{aligned}\tag{4-35}$$</p>
+\end{aligned}\tag{S4-4}$$</p>
 <p>restoring descending eigenvalues $[4,4,0,0]$ (rank $2$). Least-squares phasor projection on the $27200$-sample steady-state window confirms (full parameters in the <a href="../../../site/focus_audio/MANIFEST.json">dedicated focus-audio manifest</a>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Audio File and Window / Float Waveform Positive Eigenvalues)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -957,7 +957,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <li><strong>Problem statement</strong>: <a href="../../04_doa-estimation.html#e04-19">Back to E04-19</a></li>
 </ul>
 <p><strong>Solution.</strong> Diagonal sums give $c_0=2$, $c_{\pm 1}=-2/3$, and $c_{\pm 2}=-1/3$; multiplying through by $z^2$ factors cleanly as</p>
-<p>$$p(z)=\sum_{r=-2}^2 c_r z^{r+2}=-\frac{1}{3}(z-1)^2(z^2+4z+1).\tag{4-36}$$</p>
+<p>$$p(z)=\sum_{r=-2}^2 c_r z^{r+2}=-\frac{1}{3}(z-1)^2(z^2+4z+1).\tag{S4-5}$$</p>
 <p>The four roots are the unit-circle double root $z_{1,2}=1$ plus the reciprocal real pair $z_{3,4}=-2\pm\sqrt 3$ ($\approx -0.267949$ and $-3.732051$). Given $K=1$, selecting the root in $|z|\le 1$ closest to the unit circle picks $z=1\Rightarrow\hat\theta=\arcsin(0/\pi)=0^\circ$, whereas the interior real root $-2+\sqrt 3\approx -0.268$ lies far off the unit circle and is an extraneous algebraic root from the $M-K=2$ noise DOFs—do not mistake it for a second source (floating-point root finders perturb exact double roots by $\sim 10^{-8}$, so verify residuals by back-substitution).</p>
 <p><a id="e04-20"></a></p>
 <span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="e04-20-coherence-magnitude-equals-1why-does-the-music-peak-still-deviate-from-the-direct-path" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9c74018d45">E04-20: Coherence Magnitude Equals 1—Why Does the MUSIC Peak Still Deviate from the Direct Path?</h3>
@@ -969,7 +969,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 E(\psi)&=\vec a^H(\theta)\mathbf Q\vec a(\theta)=1-\tfrac{2\sqrt 2}{3}\cos(\psi-\pi/4),\\
 E_{\min}&=1-\tfrac{2\sqrt 2}{3}\approx 0.057191,\qquad
 P_{\max}=9+6\sqrt 2\approx 17.485281.
-\end{aligned}\tag{4-37}$$</p>
+\end{aligned}\tag{S4-6}$$</p>
 <p>The minimum lands at $\psi=\pi/4\Rightarrow\hat\theta=\arcsin(1/4)\approx 14.477512^\circ$ (pseudospectrum $17.49$), while true $0^\circ$ and $30^\circ$ both score just $3.0$. Because two-path interference bends the channel amplitude ratio to $1/\sqrt 2\ne 1$ off the constant-modulus plane-wave manifold, the peak is finite and pulled away from the direct path—proving that single-frequency "rank $1$ and coherence $1$" does not rule out strong early reflections (also distinguish rank-$1$ single-frequency complex phasor covariance from rank-$2$ real time-domain cosine second moments).</p>
 <p><a id="e04-21"></a></p>
 <span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="e04-21-recovering-the-leading-ctf-coefficient-ratio-via-cross-relation" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-658a3dd834">E04-21: Recovering the Leading CTF Coefficient Ratio via Cross-Relation</h3>
@@ -981,7 +981,7 @@ P_{\max}=9+6\sqrt 2\approx 17.485281.
 \mathbf Z&=\begin{bmatrix}\tfrac12&1&1+\mathrm{j}\\0&\tfrac12&\tfrac14-\tfrac12\mathrm{j}\\1&0&0\end{bmatrix},\\
 \vec y&=\begin{bmatrix}\tfrac14-\tfrac12\mathrm{j}\\0\\1+\mathrm{j}\end{bmatrix},\qquad
 \mathbf Z\vec g=\vec y.
-\end{aligned}\tag{4-38}$$</p>
+\end{aligned}\tag{S4-7}$$</p>
 <p>Row $3$ directly gives the direct-path ratio $g_0=1+\mathrm{j}$ (exact phase $45^\circ$), and back-substitution recovers $g_2=-1/2$ and $g_1=1/4-\mathrm{j}/2$, cleanly separating the reflection tap. By contrast, the overall two-tap ratio $B(\pi/2)/A(\pi/2)=[(1+\mathrm{j})+(1/4-\mathrm{j}/2)(-\mathrm{j})]/[1-\mathrm{j}/2]=0.1+0.8\mathrm{j}$ shifts phase to $82.875^\circ$.</p>
 <p>If the source degenerates to a stationary constant-envelope exponential $s_p=e^{+\mathrm{j}\omega p}$, adjacent frames are proportional and the design matrix has rank $1$ regardless of frame count—showing that a stationary single exponential lacks sufficient excitation. Full column rank of the observation design, rather than mandatory amplitude-envelope variation, is the required condition.</p>
 <p><a id="e04-22"></a></p>

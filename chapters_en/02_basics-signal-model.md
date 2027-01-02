@@ -7,20 +7,24 @@
 ## 2. Basics: What Happens When Sound Reaches an Array
 
 > **Chapter Navigation**
-> - **Quick Routing**: **First-time readers** should play the 30-second G03 clips below, then follow §2.1–§2.6 in sequence (you may skip `[★★ Advanced]` sections §2.4.4, §2.5.3, §2.5.4, and §2.7 on a first pass). **Speech or DSP engineers** can jump straight to [§2.3.3 Core Checkpoint 1 (why conjugate transpose is required)](#sec-2-3-3), [§2.5.1 STFT/WOLA/COLA canonical reference](#sec-2-5-1), and [§2.5.5 real 16-mic river recordings](#sec-2-5-5).
-> - **Three Time Tiers**: **Skim 25 min** (listen to G03/R01 and master both canonical baselines plus Core Checkpoint 1) | **Deep Read 75 min** (work near/far-field, steering conjugation, and STFT grids by hand) | **Hands-On 110 min** (run Toy 02 and solve core exercises).
-> - **Cross-Chapter Handoff**: Builds on [Chapter 1](01_problem-definition.md) alignment intuition and [Chapter 0 Gate 1B](00_math-foundations.md#sec-0-2) complex phasors. This chapter fixes two book-wide baselines—the **far-field distance $r_F=2D^2/\lambda$** and **STFT/WOLA/COLA with unified `[k,\ell]` indexing**—and locks in $\vec w^H\vec a=1$. [Chapter 3](03_array-geometry.md) next puts these models onto 1D/2D/3D hardware layouts.
+> - **Quick Routing**: **First-time readers** should listen to the G03 real-hardware and resampling clinic below, then follow §2.1–§2.6 in sequence (on a first pass, skim the physical takeaways of `[★★ Advanced]` sections §2.4.4, §2.5.3, §2.5.4, and §2.7). **Speech or DSP engineers** can jump straight to [§2.3.3 Core Checkpoint 1 (why conjugate transpose is required)](#sec-2-3-3), [§2.4.4 ISM/ESS algorithms](#sec-2-4-4), [§2.5.1 STFT/WOLA/CTF canonical reference](#sec-2-5-1), [§2.5.4 OAS/EMA covariance estimation](#sec-2-5-4), and [§2.7.3 neural sound-field frontiers](#sec-2-7-3).
+> - **Three Time Tiers**: **Skim 30 min** (listen to G03/R01 and master both canonical baselines plus Core Checkpoint 1) | **Deep Read 95 min** (work near/far-field, ISM/ESS, CTF, OAS, and RMB examples by hand) | **Hands-On 130 min** (run Toy 02 and Toy 03 in real-audio mode and solve core exercises).
+> - **Cross-Chapter Handoff**: Builds on [Chapter 1](01_problem-definition.md) alignment intuition and [Chapter 0 Gate 1B](00_math-foundations.md#sec-0-2) complex phasors. This chapter fixes two book-wide baselines—the **far-field distance $r_F=2D^2/\lambda$** and **STFT/WOLA/COLA with unified `[k,\ell]` indexing**—and derives five core algorithms spanning ISM, ESS, WOLA-CTF, diffuse-field/OAS shrinkage, and neural sound fields. [Chapter 3](03_array-geometry.md) next maps these models onto 1D/2D/3D array geometries and factory calibration.
 
 ### Opening 30-Second Real-Audio Check: Can You Hear Half a Sample of Delay?
 
-Array algorithms encode source direction inside microsecond arrival-time offsets. Lower your volume and compare these two 16 kHz real Mandarin female-speech clips (**Real-Audio Clinic G03**, shared export gain; both are delayed by exactly **0.5 samples = 31.25 μs**; licenses in the [clinic notice](../assets/real_audio_clinic/NOTICE.txt)):
+Array algorithms encode source direction inside microsecond arrival-time offsets and channel polarity. Lower your volume and compare these four physical-recording clips from **Real-Audio Clinic G03**, sourced directly from adjacent physical microphones of the [LOCATA corpus](https://doi.org/10.5281/zenodo.3630471) Task 1 DICIT array recorded at $48\ \mathrm{kHz}$ (downsampled to $16\ \mathrm{kHz}$ with shared export gain $24.22$; full provenance and licenses in the [real-audio clinic notice](../assets/real_audio_clinic_v3/NOTICE.txt)):
 
-| Audio Clip (G03 · Shared Export Gain) | 4–7.5 kHz HF Energy Change | Audible Effect & Physics |
-|---|---:|---|
-| 1. [Half-Sample Linear Interp (Muffled Sibilants)](../assets/real_audio_clinic/audio/g03_half_sample_linear.wav) | **`-6.35 dB`** | Averaging two adjacent samples applies a $\cos(\pi f/f_s)$ low-pass roll-off, dulling sibilants and air |
-| 2. [Windowed-Sinc Fractional Delay (Crisp & Transparent)](../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav) | `-0.03 dB` | A 31-tap windowed-sinc filter applies the same $0.5$-sample shift with flat, transparent highs |
+| Audio Clip (G03 Physical Clinic · Shared Gain) | Measured Objective Change | Waveform & Spectrogram | Audible Effect & Physics |
+|---|---:|---|---|
+| 1. [Real Adjacent 2-Mic Normal Sum](../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav) | `0.00 dB` ref (RMS `-16.43 dBFS`) | ![G03 normal 2-mic waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g03_real_2mic_normal.webp) | Aligned via blind GCC-PHAT (`13.191` native $48\ \mathrm{kHz}$ samples) and summed in phase for full direct speech |
+| 2. [Single-Channel Inverted Polarity](../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav) | **`-8.41 dB`** (RMS `-24.84 dBFS`) | ![G03 inverted polarity waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g03_real_2mic_polarity_flip.webp) | Inverting channel 2 cancels direct speech sharply yet leaves hollow diffuse room residue instead of ideal silence |
+| 3. [Half-Sample Linear Interp (0.5 smp)](../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav) | 4–7.5 kHz **`-6.53 dB`** | ![G03 half-sample linear interp waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g03_linear_interp_half.webp) | Two-point linear averaging imposes $\cos(\pi f/f_s)$ low-pass roll-off, dulling high-band sibilants and clarity |
+| 4. [31-Tap Windowed-Sinc (0.5 smp)](../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav) | 4–7.5 kHz **`-0.02 dB`** | ![G03 31-tap sinc waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g03_sinc31_interp_half.webp) | A 31-tap Hamming-windowed sinc applies exact $0.5$-sample delay with a flat passband and crisp consonants |
 
-Even half a sample of wrong interpolation erases over $6\ \mathrm{dB}$ of consonant clarity. Getting arrival delays, complex phases, reverberation, and STFT framing right here keeps localization, beamforming, and dereverberation accurate throughout the rest of the book.
+For an extra single-variable Mandarin female-speech check, you can also compare the companion clinic pair (shared export gain; licenses in the [companion clinic notice](../assets/real_audio_clinic/NOTICE.txt)): [Mandarin half-sample linear interp (`-6.35 dB`)](../assets/real_audio_clinic/audio/g03_half_sample_linear.wav) vs. [Mandarin windowed-sinc fractional delay (`-0.03 dB`)](../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav).
+
+Flipping one sensor's polarity cuts direct speech by more than $8\ \mathrm{dB}$, while mis-interpolating by half a sample erases over $6.5\ \mathrm{dB}$ of high-band consonant detail. Getting arrival delays, near/far-field curvature, steering conjugation, reverberation, and STFT covariance exact here keeps every downstream localization, beamforming, and dereverberation block grounded in physical reality.
 
 <a name="sec-2-1"></a>
 
@@ -108,7 +112,22 @@ For an off-center reference, plug maximum edge radius $a$ directly into $8a^2/\l
 
 ![Figure 3 Near-field spherical-wave vs. far-field plane-wave acoustic models](../figures_en/fig03_near_far_field.png)
 
-Figure 3 contrasts both regimes. Panel `(a)` shows curved spherical arcs with nonlinear delays and $1/r_m$ amplitude differences. Panel `(b)` shows flat parallel wavefronts with equal amplitude and linear delays. Full spherical steering vectors and second-order Fresnel curvature live in `[★★ Advanced]` [§2.7](#sec-2-7) at the end of this chapter.
+Figure 3 contrasts both regimes. Panel `(a)` shows curved spherical arcs with nonlinear delays and $1/r_m$ amplitude differences. Panel `(b)` shows flat parallel wavefronts with equal amplitude and linear delays. To bridge near-field and far-field models directly, the worked conference-table example below quantifies both errors before full spherical steering and Fresnel curvature appear in [§2.7](#sec-2-7).
+
+##### Near-to-Far-Field Transition: Quantitative 5-Mic Conference-Table Worked Example
+
+Consider a 5-element tabletop ULA at $x_m\in\{-0.16,-0.08,0,+0.08,+0.16\}\ \mathrm{m}$ (aperture $D=0.32\ \mathrm{m}$, half-aperture $a=0.16\ \mathrm{m}$). At $c=343\ \mathrm{m/s}$ and speech high-band frequency $f=4\ \mathrm{kHz}$ ($\lambda=8.575\ \mathrm{cm}$), the Fraunhofer boundary sits at $r_F=2D^2/\lambda\approx 2.39\ \mathrm{m}$.
+
+Place a talker in the **near field at $r=0.5\ \mathrm{m}$** (leaning over the table) vs. the **far field at $r=3.5\ \mathrm{m}$** ($r>r_F$), and compare broadside ($\theta=0^\circ$) and endfire ($\theta=90^\circ$) exact ranges $r_m$, peak phase mismatch against a plane wave, outer-mic $1/r_m$ amplitude ratios, and gain loss if an equal-weight plane-wave DSB is applied:
+
+| Source Range & Bearing | Edge vs. Center Range (m) | Max Phase Error vs. Plane Wave | Outer-Mic $1/r_m$ Ratio | Plane-Wave DSB Gain |
+|---|---:|---:|---:|---:|
+| Near field $r=0.5\ \mathrm{m}$ · Broadside $0^\circ$ | $0.5250$ vs. $0.5000$ ($\Delta r=24.98\ \mathrm{mm}$) | **`104.86°`** (far above $22.5^\circ$) | $1.05\times$ ($0.42\ \mathrm{dB}$) | **`-2.97 dB`** (defocused) |
+| Near field $r=0.5\ \mathrm{m}$ · Endfire $90^\circ$ | $0.6600$ vs. $0.3400$ (center $0.5000$) | **`0.00°`** (zero curvature) | **`1.94×` (`+5.76 dB`)** | Phase aligned, level skewed |
+| Far field $r=3.5\ \mathrm{m}$ · Broadside $0^\circ$ | $3.5037$ vs. $3.5000$ ($\Delta r=3.66\ \mathrm{mm}$) | `$15.35^\circ$` (under $22.5^\circ$) | $1.001\times$ ($0.01\ \mathrm{dB}$) | `-0.06 dB` (nearly lossless) |
+| Far field $r=3.5\ \mathrm{m}$ · Endfire $90^\circ$ | $3.6600$ vs. $3.3400$ (center $3.5000$) | `$0.00^\circ$` | $1.10\times$ ($0.79\ \mathrm{dB}$) | Plane-wave model holds |
+
+The split is unmistakable: at broadside, near-field breakdown is driven by **quadratic wavefront phase curvature** ($104.86^\circ$ at $0.5\ \mathrm{m}$, costing nearly $3\ \mathrm{dB}$ on plane-wave DSB); at endfire, phase curvature vanishes identically while **$1/r_m$ amplitude contrast** ($5.76\ \mathrm{dB}$ across the array) dominates. Once the talker moves beyond $r_F=2.39\ \mathrm{m}$ to $3.5\ \mathrm{m}$, both mismatches shrink to negligible levels.
 
 <a name="sec-2-3"></a>
 
@@ -206,14 +225,17 @@ nmse_db = 10*np.log10(np.mean((s_warp - s)**2) / np.mean(s**2))
 print(f"+90 deg phase-warp waveform NMSE = {nmse_db:+.2f} dB")  # +3.01 dB distortion
 ```
 
-**Hands-On Micro-Toy (Toy 02)**: Run [Toy 02 (Steering Vector Conjugate)](../micro_toys/toy02_steering_conjugate.py) in baseline and broken modes to compare narrowband gain and broadband correlation live (add `--student` for a fill-in exercise):
+**Hands-On Micro-Toy (Toy 02 · with `--mode real` speech check)**: Run [Toy 02 (Steering Vector Conjugate)](../micro_toys/toy02_steering_conjugate.py) in baseline, real-speech, and broken modes to inspect narrowband gain and broadband correlation live (add `--student` for a fill-in exercise):
 
 ```bash
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --mode baseline --en
+.venv/bin/python micro_toys/toy02_steering_conjugate.py --mode real --en
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --break drop_conj --en
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --break phase_warp --en
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --verify --en
 ```
+
+In `--mode real`, the script loads $1.00\ \mathrm{s}$ of real $16\ \mathrm{kHz}$ speech (`aec_dt_lpb.wav`, $\theta=+30.0^\circ$). Per-bin conjugate weighting keeps $|w^H a|=1.0000$ at $4.3\ \mathrm{kHz}$, waveform correlation `1.0000`, and NMSE **`-118.23 dB`**. Dropping conjugation ($\vec w^\top\vec a$) nulls $4.3\ \mathrm{kHz}$ to **`0.0000`**, cutting correlation to `0.8995` and raising NMSE to **`-7.19 dB`**. Locking a constant $4287.5\ \mathrm{Hz}$ phase holds unit magnitude yet degrades correlation to `0.8200` and NMSE to **`-4.85 dB`**.
 
 > **Unit A Self-Check (§2.1–2.3)**: (1) Keep **"Closer → Earlier ($\tau<0$) → Phase Lead ($+\phi$)"** automatic; (2) test near vs. far field via $r_F=2D^2/\lambda$, $r/D$, and $1/r_m$ together; (3) always align phases with conjugate inner product $\vec w^H\vec x$ and pin target gain to pure real $1+0\mathrm{j}$.
 
@@ -279,10 +301,188 @@ Compare both panels of Figure 136. Panel `(a)` avoids the trailing noise-floor k
 
 #### 2.4.4 Simulating and Measuring Room Impulse Responses [★★ Advanced]
 
-> **Reading Guide**: On a first pass, simply remember "simulate with ISM, measure with ESS" and jump to [§2.5](#sec-2-5).
+> **Reading Guide**: On a first pass, remember "simulate shoebox rooms with ISM, measure hardware rooms with ESS, and reconstruct sparse fields with PINN-RIR" and move to [§2.5](#sec-2-5). Read the two full algorithms below when implementing an RIR simulator or acoustic measurement rig (neural sound fields follow in [§2.7.3 Algorithm 2.5](#sec-2-7-3)).
 
-- **Image-Source Method (ISM) simulation** ([Allen and Berkley, 1979](https://doi.org/10.1121/1.382599)): Models each specular bounce as a virtual mirror source behind the wall (Figure 92(a)), readily available in `pyroomacoustics`. Distinguish energy absorption $\alpha$ from pressure reflection $\beta=\sqrt{1-\alpha}$, and always re-verify $T_{60}$ via Schroeder integration.
-- **Exponential Sine Sweep (ESS) measurement** ([Farina, AES 2000](https://www.angelofarina.it/Public/papers/134-AES00.PDF)): Sweeps frequency exponentially from $f_1$ to $f_2$ over duration $T_s$ ($f(t)=f_1 e^{t/L_s}$, $L_s=T_s/\ln(f_2/f_1)$). Because harmonic order $k$ obeys $k\,f(t)=f(t+L_s\ln k)$, inverse-filter deconvolution shifts nonlinear loudspeaker harmonics earlier by $-L_s\ln k$, cleanly separating them from the linear RIR (tested in [E02-17](#e02-17)).
+##### Algorithm 2.1: Allen–Berkley Image-Source Method (ISM) Room Impulse Response Simulation
+
+**Physical Intuition**: Inside a rectangular rigid-walled room, every specular wall bounce behaves identically to a synchronized virtual mirror source placed behind that wall. Tiling all six walls into a 3D lattice of image sources and summing their attenuated, delayed arrivals synthesizes the complete Room Impulse Response ([Allen and Berkley, 1979](https://doi.org/10.1121/1.382599)).
+
+**Step-by-Step Derivation**: Let a shoebox room have dimensions $\vec L=[L_x,L_y,L_z]^\top$, source at $\vec r_s=[x_s,y_s,z_s]^\top$, and microphone at $\vec r_m=[x_m,y_m,z_m]^\top$. Each wall's energy absorption $\alpha_i\in[0,1]$ determines its pressure reflection coefficient $\beta_i=\sqrt{1-\alpha_i}$ for $i\in\{x_1,x_2,y_1,y_2,z_1,z_2\}$. Given a target $T_{60}$, Eyring's formula inverts mean absorption $\bar\alpha=1-\exp(-0.161V/(S T_{60}))$ to set $\beta=\sqrt{1-\bar\alpha}$.
+
+Index each 3D room lattice cell by $(p,q,r)\in\mathbb{Z}^3$ and each of the $2^3=8$ mirror-parity flips by $\vec\xi=(\xi_x,\xi_y,\xi_z)\in\{0,1\}^3$. The displacement from image source $(p,q,r,\vec\xi)$ to the receiver is:
+
+$$
+\vec d_{p,q,r,\vec\xi} =
+\begin{bmatrix}
+2p L_x + (1 - 2\xi_x) x_s - x_m \\
+2q L_y + (1 - 2\xi_y) y_s - y_m \\
+2r L_z + (1 - 2\xi_z) z_s - z_m
+\end{bmatrix}, \qquad
+d_{p,q,r,\vec\xi} = \|\vec d_{p,q,r,\vec\xi}\|_2.
+$$
+
+Counting bounces along each axis gives $|p-\xi_x|$ hits on wall $x=0$ and $|p|$ hits on wall $x=L_x$, with symmetric counts on $y$ and $z$. Combining wall attenuation with $1/(4\pi d)$ spherical spreading yields exact path gain and fractional sample delay:
+
+$$
+A_{p,q,r,\vec\xi}
+= \frac{\beta_{x1}^{|p-\xi_x|}\beta_{x2}^{|p|}\beta_{y1}^{|q-\xi_y|}\beta_{y2}^{|q|}\beta_{z1}^{|r-\xi_z|}\beta_{z2}^{|r|}}{4\pi d_{p,q,r,\vec\xi}},
+\qquad
+\tau_{\mathrm{smp}} = \frac{f_s\,d_{p,q,r,\vec\xi}}{c}.
+$$
+
+Because $\tau_{\mathrm{smp}}$ is almost never an integer, nearest-sample rounding injects up to half a sample of phase jitter and distorts inter-mic TDOAs. Instead, split $\tau_{\mathrm{smp}}=n_0+\delta$ with $n_0=\operatorname{round}(\tau_{\mathrm{smp}})$ and inject a $(2M_h+1)$-tap windowed-sinc pulse into $h[n]$, while adding bounded random position jitter $\vec\delta$ to non-direct images to eliminate metallic "sweeping echo" artifacts from regular grids:
+
+$$
+h[n_0 + k] \leftarrow h[n_0 + k] + A_{p,q,r,\vec\xi}\,w[k]\,\operatorname{sinc}(k - \delta),
+\qquad k = -M_h,\dots,M_h.
+$$
+
+**Data-Flow Block Diagram and Pseudocode**:
+
+```text
+Inputs: room_dim L, wall reflections beta[6], r_s, r_m, fs, length T_rir
+   |
+   v
+[1. Cutoff Grid] d_max = c * T_rir -> max lattice orders (P, Q, R)
+   |
+   v
+[2. 8-Image Loop] Loop (p,q,r) x xi in {0,1}^3 -> vector d and gain A
+   |
+   v
+[3. Sweeping-Echo Guard] Add bounded jitter delta_pos if order > 0
+   |
+   v
+[4. Fractional Injection] tau = fs*d/c -> add windowed-sinc kernel to h[n]
+   |
+   v
+[5. DC Removal & Check] 20 Hz HPF -> verify T60 via Schroeder integration
+```
+
+```python
+def simulate_ism_rir(room_dim, r_src, r_mic, beta, fs=16000, c=343.0,
+                     t_rir=0.5, max_order=None, jitter_m=0.06, sinc_half=16):
+    Lx, Ly, Lz = room_dim
+    d_max = c * t_rir
+    N_rir = int(ceil(t_rir * fs)) + 2 * sinc_half + 1
+    h = zeros(N_rir, dtype=float64)
+    P, Q, R = int(ceil(d_max/(2*Lx)))+1, int(ceil(d_max/(2*Ly)))+1, int(ceil(d_max/(2*Lz)))+1
+    if max_order is not None:
+        P, Q, R = min(P, max_order), min(Q, max_order), min(R, max_order)
+    k_grid = arange(-sinc_half, sinc_half + 1, dtype=float64)
+    win = 0.5 * (1.0 + cos(pi * k_grid / (sinc_half + 1)))
+    for p in range(-P, P + 1):
+        for q in range(-Q, Q + 1):
+            for r in range(-R, R + 1):
+                for xi_x, xi_y, xi_z in product((0, 1), repeat=3):
+                    order = abs(p-xi_x)+abs(p)+abs(q-xi_y)+abs(q)+abs(r-xi_z)+abs(r)
+                    if max_order is not None and order > max_order:
+                        continue
+                    vec = array([2*p*Lx + (1-2*xi_x)*r_src[0] - r_mic[0],
+                                 2*q*Ly + (1-2*xi_y)*r_src[1] - r_mic[1],
+                                 2*r*Lz + (1-2*xi_z)*r_src[2] - r_mic[2]])
+                    if order > 0 and jitter_m > 0.0:
+                        vec = vec + uniform(-jitter_m, jitter_m, size=3)
+                    dist = norm(vec)
+                    if dist < 1e-3 or dist > d_max:
+                        continue
+                    amp = (beta[0]**abs(p-xi_x) * beta[1]**abs(p) *
+                           beta[2]**abs(q-xi_y) * beta[3]**abs(q) *
+                           beta[4]**abs(r-xi_z) * beta[5]**abs(r)) / (4*pi*dist)
+                    tau = dist * fs / c
+                    n0 = int(round(tau))
+                    if n0 - sinc_half >= 0 and n0 + sinc_half + 1 <= N_rir:
+                        h[n0-sinc_half : n0+sinc_half+1] += amp * sinc(k_grid - (tau-n0)) * win
+    return apply_highpass_20hz(h, fs)
+```
+
+**Hand-Worked Toy Example**: Take a $4.0\times 3.0\times 2.5\ \mathrm{m}$ room ($V=30.0\ \mathrm{m^3}, S=59.0\ \mathrm{m^2}$) with uniform absorption $\alpha=0.36$, so $\beta=\sqrt{1-0.36}=0.80$, yielding Sabine $T_{60}\approx 0.227\ \mathrm{s}$ and Eyring $T_{60}\approx 0.183\ \mathrm{s}$. At $f_s=16\ \mathrm{kHz}$ with source $[1.0,1.2,1.5]^\top\ \mathrm{m}$ and mic $[2.6,1.2,1.5]^\top\ \mathrm{m}$:
+
+- **Direct path** $(p,q,r)=(0,0,0),\ \vec\xi=(0,0,0)$: displacement $[-1.6,0,0]^\top$, $d_0=1.600\ \mathrm{m}$, fractional delay $\tau_0=74.636$ samples, amplitude $A_0=1/(4\pi\times 1.6)\approx 0.04974$.
+- **First-order $x=0$ reflection** $(0,0,0),\ \vec\xi=(1,0,0)$: displacement $[-3.6,0,0]^\top$, $d_1=3.600\ \mathrm{m}$, delay $\tau_1=167.930$ samples (center $n_0=168$, fractional offset $\delta=-0.070$ injected via windowed sinc), amplitude $A_1=0.80/(4\pi\times 3.6)\approx 0.01768$ ($-8.98\ \mathrm{dB}$ below direct).
+
+**Validity & Failure Boundaries**: Truncating order too early or setting $T_{\mathrm{rir}}<T_{60}$ cuts off late energy. Below the Schroeder frequency $f_{\mathrm{Sch}}$, wave standing modes invalidate geometric acoustics. Furniture diffraction, rough surface scattering, and non-rectangular rooms require hybrid ray tracing or measured RIR libraries.
+
+##### Algorithm 2.2: Farina Exponential Sine Sweep (ESS) RIR Measurement and Harmonic Separation
+
+**Physical Intuition**: Playing a single impulse through a loudspeaker carries low energy and drowns in room noise. Stretching energy into a $10\ \mathrm{s}$ logarithmic sweep boosts measurement SNR dramatically while pushing every $n$-th-order loudspeaker distortion harmonic backward by an exact constant time shift onto the negative time axis after deconvolution ([Farina, AES 2000](https://www.angelofarina.it/Public/papers/134-AES00.PDF)).
+
+**Step-by-Step Derivation**: Sweep instantaneous frequency exponentially from $f_1$ to $f_2$ over duration $T_s$ with time constant $L_s=T_s/\ln(f_2/f_1)$:
+
+$$
+f(t) = f_1 e^{t/L_s}, \qquad
+\phi(t) = 2\pi\int_0^t f_1 e^{u/L_s}\,\mathrm{d}u = 2\pi f_1 L_s\left(e^{t/L_s}-1\right), \qquad
+s(t) = \sin\phi(t).
+$$
+
+Because the sweep spends equal time in every octave, its energy spectrum rolls off as $|S(f)|^2\propto 1/f$ ($-3\ \mathrm{dB/oct}$ pink slope). Simple time reversal $s(T_s-t)$ would leave a $1/f$ tilt in the matched output; weighting the reversed sweep by an exponential decay envelope builds the exact inverse filter:
+
+$$
+f_{\mathrm{inv}}(t) = s(T_s - t)\,e^{-t/L_s}.
+$$
+
+At time $t$, the reversed sweep's instantaneous frequency is $f_{\mathrm{rev}}(t)=f(T_s-t)=f_2 e^{-t/L_s}$, so the $-6\ \mathrm{dB/oct}$ amplitude-envelope factor $e^{-t/L_s}=f_{\mathrm{rev}}(t)/f_2$ scales amplitude linearly with frequency. Multiplying original and inverse spectra cancels the $1/f$ roll-off completely, flattening $|S(f)F_{\mathrm{inv}}(f)|$ across the passband.
+
+Now prove harmonic separation without skipping a step. An $n$-th-order loudspeaker nonlinearity generates instantaneous frequency $f_n(t)=n f(t)$ ($n=2,3,\dots$). Rewriting $n=e^{\ln n}$ folds the factor straight into the exponent:
+
+$$
+f_n(t) = n f_1 e^{t/L_s} = f_1 e^{(t + L_s\ln n)/L_s} = f(t + L_s\ln n).
+$$
+
+Every $n$-th harmonic shares the identical frequency trajectory shifted earlier by $L_s\ln n$ seconds. Linear deconvolution aligns the linear RIR at relative time $t'=t-T_s=0$ while packing every $n$-th harmonic neatly onto the negative time axis:
+
+$$
+\Delta t_n = -L_s \ln n, \qquad n = 2, 3, 4, \dots
+$$
+
+Windowing the causal slice $t'\ge 0$ isolates the distortion-free linear RIR cleanly.
+
+**Data-Flow Block Diagram and Pseudocode**:
+
+```text
+Choose (fs, f1, f2, T_s) -> L_s = T_s / ln(f2 / f1)
+   |
+   v
+[1. Synthesize Sweep] s(t) = sin(2*pi*f1*L_s*(exp(t/L_s)-1)) + 20 ms taper
+   |
+   v
+[2. Sync Capture] Play s(t) & record y(t) on shared clock (+ T60 tail pad)
+   |
+   v
+[3. Inverse Filter] f_inv(t) = s(T_s - t) * exp(-t / L_s), loopback scaled
+   |
+   v
+[4. Linear Deconv] Zero-pad N_fft >= len(y)+len(f_inv)-1 -> IR = irfft(Y*F)
+   |
+   v
+[5. Separate Harmonics] Linear peak at t0=T_s; n-th harmonic at t0-L_s*ln(n)
+   |
+   v
+[6. Causal Window] Slice [t0 - pre, t0 + T_rir] -> clean linear RIR
+```
+
+```python
+def ess_deconvolve(fs=48000, f1=20.0, f2=20000.0, T_s=10.0, y_rec=None, pre_ms=2.0, rir_sec=1.5):
+    N_s = int(round(T_s * fs))
+    t = arange(N_s, dtype=float64) / fs
+    L_s = T_s / log(f2 / f1)
+    s = apply_cosine_taper(sin(2.0 * pi * f1 * L_s * (exp(t / L_s) - 1.0)), int(0.02 * fs))
+    f_inv = s[::-1] * exp(-t / L_s)
+    N_fft = next_pow2(N_s + (len(y_rec) if y_rec is not None else N_s) - 1)
+    scale = max(abs(irfft(rfft(s, N_fft) * rfft(f_inv, N_fft), N_fft)))
+    f_inv = f_inv / scale
+    if y_rec is None:
+        return s, f_inv
+    # Zero-padded linear convolution prevents harmonic wrap-around onto t' >= 0
+    ir_full = irfft(rfft(y_rec, N_fft) * rfft(f_inv, N_fft), N_fft)
+    idx0 = N_s - 1
+    pre = int(round(pre_ms * 1e-3 * fs))
+    rir_linear = ir_full[idx0 - pre : idx0 + int(round(rir_sec * fs))]
+    return rir_linear, {"dt_h2_s": -L_s * log(2.0), "dt_h3_s": -L_s * log(3.0)}
+```
+
+**Hand-Worked Toy Example**: Set $f_1=20\ \mathrm{Hz}$, $f_2=20\ \mathrm{kHz}$, and $T_s=10.0\ \mathrm{s}$. Then $L_s=10/\ln(1000)\approx 1.4476\ \mathrm{s}$, and the inverse-filter envelope drops by $e^{-T_s/L_s}=f_1/f_2=10^{-3}$ ($-60.0\ \mathrm{dB}$) from start to end. Harmonics land at $\Delta t_2=-1.4476\ln 2\approx -1.003\ \mathrm{s}$, $\Delta t_3\approx -1.590\ \mathrm{s}$, and $\Delta t_4\approx -2.007\ \mathrm{s}$. In a $T_{60}=0.7\ \mathrm{s}$ room, the second-harmonic tail decays by more than $60\ \mathrm{dB}$ before reaching $t'=0$, leaving the linear RIR uncontaminated (see [E02-17](#e02-17) for 16 kHz deconvolution checks).
+
+**Validity & Failure Boundaries**: First, sweeps shorter than $T_{60}/\ln 2$ let the second-harmonic tail bleed into the linear impulse. Second, ambient noise outside $[f_1,f_2]$ gets boosted by naive inversion, requiring Kirkeby regularization and careful tail windowing. Third, playback-to-capture sampling-rate offset (SRO) smears high-frequency sweep phase unless both converters share a hardware clock or undergo SRO compensation.
 
 <a name="sec-2-5"></a>
 
@@ -385,6 +585,102 @@ For unmodified spectra, $z_{m,\ell}[q_\ell]=x_m[n]g[q_\ell]$ cancels $D_g[n]$ id
 
 Before calling inverse FFT on edited one-sided spectra, enforce **real-spectrum endpoint symmetry**: DC ($k=0$) and even-$N$ Nyquist ($k=N/2$) must be strictly real. Odd-$N$ FFTs have no Nyquist bin, so their top bin keeps its imaginary part (hand check in [E02-12](#e02-12); cross-frame conflict projection in [E02-18](#e02-18)).
 
+##### Algorithm 2.3: WOLA-STFT Perfect Reconstruction (COLA/Dual Window) and the CTF Model
+
+**Physical Intuition**: WOLA slices a waveform into overlapping analysis frames and stitches edited spectra back via a synthesis window; whenever overlapping squared windows stay positive, a unique canonical dual window minimizes reconstruction error. Yet when room reverberation far outlasts one STFT frame ($L_{\mathrm{RIR}}\gg N_w$), single-frame narrowband multiplication (MTF) breaks down and becomes a cross-frame, cross-band **Convolutive Transfer Function (CTF)** ([Avargel and Cohen, IEEE TASLP 2007](https://doi.org/10.1109/TASL.2006.889720); [Talmon et al., IEEE TASLP 2009](https://doi.org/10.1109/TASL.2008.2009576)).
+
+**Step-by-Step Derivation**: Given analysis window $w_a[q]$, synthesis window $w_s[q]$ (length $N_w$), and hop $H$, unmodified reconstruction scales each sample by $\sum_\ell w_s[n-\ell H]w_a[n-\ell H]$. Perfect reconstruction (the COLA identity) therefore requires:
+
+$$
+\sum_{\ell=-\infty}^{\infty} w_s[n - \ell H]\,w_a[n - \ell H] \equiv 1.
+$$
+
+After spectral modification into $\tilde X[k,\ell]$, minimizing the squared STFT consistency error $\sum_{k,\ell}|\mathrm{STFT}\{\hat x\}[k,\ell]-\tilde X[k,\ell]|^2$ with respect to $\hat x[n]$ produces the **canonical least-squares dual synthesis window**:
+
+$$
+w_s^\star[q] = \frac{w_a[q]}{\sum_{r\in\mathbb{Z}} w_a^2[q - r H]}, \qquad
+\text{NOLA guard:}\ \min_{q}\sum_{r\in\mathbb{Z}} w_a^2[q - r H] > 0.
+$$
+
+Next, derive the exact STFT-domain CTF from time-domain linear convolution $x[n]=\sum_{m=0}^{L_{\mathrm{RIR}}-1} h[m]\,s[n-m]$. Substituting the inverse STFT expansion of $s[n-m]$ into forward STFT Eq. (2-5), setting frame lag $p=\ell-\ell'$, and swapping sums yields the **exact cross-band CTF**:
+
+$$
+X[k,\ell] = \sum_{k'=0}^{N-1}\sum_{p=p_{\min}}^{p_{\max}} H[k, k', p]\,S[k', \ell - p],
+\qquad
+H[k, k', p] = \left.(h * \phi_{k,k'})\right|_{n=pH}.
+$$
+
+Here the analysis-synthesis cross-ambiguity kernel is:
+
+$$
+\phi_{k,k'}[n] = \frac{1}{N}\sum_{q=0}^{N_w-1} w_a[q]\,w_s[q-n]\,e^{-\mathrm{j}\frac{2\pi}{N}(k-k')q}\,e^{\mathrm{j}\frac{2\pi k'}{N}n}.
+$$
+
+Splitting $k'=k$ from $k'\ne k$ separates the main in-band convolution from inter-band leakage:
+
+$$
+X[k,\ell] = \underbrace{\sum_{p=p_{\min}}^{p_{\max}} H[k,k,p]\,S[k,\ell-p]}_{\text{in-band cross-frame CTF}}
++ \underbrace{\sum_{k'\ne k}\sum_{p=p_{\min}}^{p_{\max}} H[k,k',p]\,S[k',\ell-p]}_{\text{cross-band leakage}}.
+$$
+
+Because $\phi_{k,k'}[n]$ evaluates the window-product spectrum at offset $\Delta k=k-k'$, low-sidelobe windows (Hann or Blackman) with high overlap ($75\%$) suppress $|k'-k|\ge 2$ sharply. Dropping weak inter-band leakage and tiny noncausal overlap taps ($p<0$) gives the **causal $L_c$-tap in-band CTF** used in Chapters 6 and 7:
+
+$$
+X[k,\ell] \approx \sum_{p=0}^{L_c-1} H[k, p]\,S[k, \ell - p],
+\qquad
+L_c = \left\lceil \frac{L_{\mathrm{RIR}}}{H} \right\rceil.
+$$
+
+**Data-Flow Block Diagram and Pseudocode**:
+
+```text
+Multichannel audio x: (M, T_wav)    Time-domain RIR h[n]: (L_RIR,)
+        |                                     |
+        v                                     v
+[1. Frame + w_a + rfft]             [A. Build cross-kernel phi_{k,k'}[n]]
+    X[k,l]: (M, F, T)                         |
+        |                                     v
+        v                           [B. Convolve h*phi, decimate by hop H]
+[2. CTF Filtering / Masking]  <----   In-band CTF H[k,p]: (F, L_c)
+    Y[k,l]: (F, T)
+        |
+        v
+[3. irfft + Dual Window w_s* + OLA] -> Reconstructed signal y_hat: (T_wav,)
+```
+
+```python
+def compute_dual_window(w_a, H):
+    N_w = len(w_a)
+    denom = zeros(N_w, dtype=float64)
+    for q in range(N_w):
+        for r in range(int(ceil((q - N_w + 1) / H)), int(floor(q / H)) + 1):
+            denom[q] += w_a[q - r * H] ** 2
+    assert denom.min() > 1e-8, "NOLA condition violated"
+    return w_a / denom
+
+def rir_to_sameband_ctf(h, w_a, w_s, H, n_fft):
+    N_w, F = len(w_a), n_fft // 2 + 1
+    n_idx = arange(-(N_w - 1), N_w)
+    phi_0 = correlate(w_a, w_s, mode="full") / float(n_fft)
+    p_min = -int(ceil((N_w - 1) / H))
+    p_max = int(ceil((len(h) + N_w - 1) / H))
+    p_grid = arange(p_min, p_max + 1)
+    H_ctf = zeros((F, len(p_grid)), dtype=complex128)
+    for k in range(F):
+        conv_full = convolve(h, phi_0 * exp(1j * 2*pi*k*n_idx / n_fft), mode="full")
+        for idx_p, p in enumerate(p_grid):
+            pos = p * H + (N_w - 1)
+            if 0 <= pos < len(conv_full):
+                H_ctf[k, idx_p] = conv_full[pos]
+    return H_ctf, p_grid
+```
+
+**Hand-Worked Toy Example ($512$-pt / $16\ \mathrm{kHz}$ / $T_{60}=0.6\ \mathrm{s}$)**: Take $f_s=16\ \mathrm{kHz}$, $N_w=N=512$ ($32.0\ \mathrm{ms}$), $75\%$ overlap hop $H=128$ ($8.0\ \mathrm{ms}$), and periodic $\sqrt{\mathrm{Hann}}$ analysis window $w_a$. Summing shifted squares gives $\sum_r w_a^2[q-rH]\equiv 2.000$ at every index, so the canonical dual synthesis window is $w_s^\star[q]=\tfrac12 w_a[q]$ with round-trip error below $-140\ \mathrm{dB}$.
+
+Now place this STFT in a $T_{60}=0.6\ \mathrm{s}$ room: the RIR spans $L_{\mathrm{RIR}}=0.6\times 16000=9600$ samples—**$18.75\times$ longer** than a $512$-sample window. Single-frame MTF covers only $5.33\%$ of the impulse support, leaking $94.7\%$ across later frames. In-band CTF needs $L_c=\lceil 9600/128\rceil=75$ causal taps (plus $p_0=\lceil N_w/H\rceil-1=3$ noncausal overlap taps if kept exact). In practice, switching from MTF to in-band CTF lifts approximation SDR from negative dB into $+14\text{--}+17\ \mathrm{dB}$, while adding adjacent bands $|k'-k|\le 1$ exceeds $+28\ \mathrm{dB}$.
+
+**Validity & Failure Boundaries**: Whenever $H$ is too large and $D[n]$ hits zero (violating NOLA), missing samples cannot be recovered. Low-overlap rectangular windows carry $-13\ \mathrm{dB}$ sidelobes that inflate cross-band leakage and break in-band CTF. Ultra-low-latency links can use asymmetric dual windows with a long left tail and short right rise to cut algorithmic delay at a modest modification-error trade-off.
+
 <a name="sec-2-5-4"></a>
 
 #### 2.5.4 Recursive Covariance: Initialization and Effective Weight [★★ Advanced]
@@ -398,6 +694,107 @@ b_\ell = \alpha\,b_{\ell-1} + (1-\alpha)\,q_\ell, \qquad
 $$
 
 Dividing by cumulative weight $b_\ell$ removes zero-init startup bias immediately ([E02-05](#e02-05)). When changing hop interval $\Delta t_{\mathrm{upd}}$, recompute $\alpha$ from physical time constant $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$ ([E02-07](#e02-07)). If $b_\ell=0$, fall back to the last valid matrix rather than fabricating zeros; rescale tiny masks by their peak to prevent underflow ([E02-06](#e02-06)).
+
+##### Algorithm 2.4: Diffuse-Field Coherence and Robust Spatial Covariance Estimation (RMB, Ledoit–Wolf/OAS, and EMA)
+
+**Physical Intuition**: Indoor late reverberation and ambient room noise exhibit structured distance- and frequency-dependent spatial coherence rather than independent white noise. Moreover, inverting a sample covariance $\mathbf S$ built from too few frames leads to rank deficiency and blown-up weights. We therefore pair the RMB sample-size law with closed-form Ledoit–Wolf/OAS shrinkage and streaming EMA tracking.
+
+**Step-by-Step Derivation**: First compare isotropic diffuse spatial coherence across sensor spacing $d_{ij}=\|\vec r_i-\vec r_j\|_2$ at wavenumber $\kappa=2\pi f/c$:
+
+$$
+\Gamma_{\mathrm{3D}}(f, d_{ij}) = \frac{\sin(\kappa d_{ij})}{\kappa d_{ij}} = \operatorname{sinc}\!\left(\frac{2f d_{ij}}{c}\right),
+\qquad
+\Gamma_{\mathrm{2D}}(f, d_{ij}) = J_0(\kappa d_{ij}) = J_0\!\left(\frac{2\pi f d_{ij}}{c}\right).
+$$
+
+3D spherical isotropy integrates over full solid angle to yield $\operatorname{sinc}$ with first zero at $f_0^{\mathrm{3D}}=c/(2d_{ij})$; 2D cylindrical isotropy integrates over the horizontal ring to yield Bessel $J_0$ with a lower first zero at $f_0^{\mathrm{2D}}\approx 2.4048\,c/(2\pi d_{ij})$. For $d_{ij}=4\ \mathrm{cm}$, these zeros fall at $4287.5\ \mathrm{Hz}$ and $3282.0\ \mathrm{Hz}$ ([E02-19](#e02-19)).
+
+Next consider finite-snapshot inversion via the **Reed–Mallett–Brennan (RMB) theorem** ([Reed et al., IEEE TAES 1974](https://doi.org/10.1109/TAES.1974.307893)). For $L$ independent circularly symmetric complex Gaussian snapshots across $M$ sensors ($L\mathbf S\sim\mathcal{CW}_M(L,\mathbf R)$), the normalized MVDR output SINR loss factor $\rho_{\mathrm{RMB}}=\mathrm{SINR}_{\mathrm{hat}}/\mathrm{SINR}_{\mathrm{opt}}\in(0,1]$ follows $\mathrm{Beta}(L+2-M,\,M-1)$ with exact expectation:
+
+$$
+\mathbb{E}[\rho_{\mathrm{RMB}}] = \frac{L + 2 - M}{L + 1} \ge \frac{1}{2}
+\quad\Longleftrightarrow\quad
+L \ge 2M - 3.
+$$
+
+Keeping average SNR loss within $3\ \mathrm{dB}$ thus demands at least $2M-3$ **independent** snapshots. Under $75\%$ overlapping STFT frames, correlation shrinks effective snapshots by $c_{\mathrm{ovlp}}\approx 2.0\text{--}2.5$ ($L_{\mathrm{eff}}\approx L/c_{\mathrm{ovlp}}$), so an 8-mic array typically needs $32\text{--}40$ frames ($\approx 0.3\ \mathrm{s}$) before sample inversion stabilizes.
+
+When fast adaptation leaves $L<2M-3$ (or $L<M$ rank-deficient), shrink $\mathbf S$ toward scaled identity $\mathbf F=\frac{\operatorname{tr}(\mathbf S)}{M}\mathbf I_M$ via $\hat{\mathbf R}_{\mathrm{shrink}}=(1-\rho)\mathbf S+\rho\mathbf F$ (Eq. (2-8)) to minimize expected Frobenius MSE $\mathbb{E}[\|\hat{\mathbf R}_{\mathrm{shrink}}-\mathbf R\|_F^2]$:
+
+- **Distribution-free complex Ledoit–Wolf shrinkage** ([Ledoit and Wolf, JMVA 2004](https://www.sciencedirect.com/science/article/pii/S0047259X03000964)):
+
+  $$
+  \hat\rho_{\mathrm{LW}} = \operatorname{clip}_{[0,1]}\!\left(
+  \frac{\frac{1}{L^2}\sum_{\ell=1}^{L}\|\vec x_\ell\|_2^4 - \frac{1}{L}\|\mathbf S\|_F^2}
+  {\|\mathbf S\|_F^2 - \frac{1}{M}(\operatorname{tr}\mathbf S)^2}
+  \right).
+  $$
+
+- **Complex Gaussian Oracle Approximating Shrinkage (OAS)** ([Chen et al., IEEE TSP 2010](https://doi.org/10.1109/TSP.2010.2053029)): Achieves lower variance at small $L\lesssim M$. Using circular complex Gaussian moments $\mathbb{E}[\|\mathbf S\|_F^2]=\|\mathbf R\|_F^2+\frac1L(\operatorname{tr}\mathbf R)^2$ and $\mathbb{E}[(\operatorname{tr}\mathbf S)^2]=(\operatorname{tr}\mathbf R)^2+\frac1L\|\mathbf R\|_F^2$ yields the complex fixed-point solution:
+
+  $$
+  \hat\rho_{\mathrm{OAS}}^{\mathbb{C}} = \operatorname{clip}_{[0,1]}\!\left(
+  \frac{(\operatorname{tr}\mathbf S)^2 - \frac{1}{M}\|\mathbf S\|_F^2}
+  {\left(L - \frac{1}{M}\right)\left(\|\mathbf S\|_F^2 - \frac{1}{M}(\operatorname{tr}\mathbf S)^2\right)}
+  \right).
+  $$
+
+For real-time streaming, combine speech-presence probability $p_s[k,\ell]\in[0,1]$ with forgetting factor $\alpha\in(0,1)$, setting physical time constant $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$ and steady-state effective window $L_{\mathrm{ema}}=\frac{1+\alpha}{1-\alpha}$:
+
+$$
+\tilde{\mathbf R}_{nn}[k,\ell] = \alpha\,\tilde{\mathbf R}_{nn}[k,\ell-1] + (1-\alpha)\,(1-p_s[k,\ell])\,\vec x[k,\ell]\vec x^H[k,\ell],
+\qquad
+\hat{\mathbf R}_{nn}[k,\ell] = \frac{\tilde{\mathbf R}_{nn}[k,\ell]}{\max(b_n[k,\ell], \varepsilon_b)}.
+$$
+
+**Data-Flow Block Diagram and Pseudocode**:
+
+```text
+Current snapshot x[k,l]: (F, M)   Speech presence prob p_s[k,l]: (F,)
+         |                                  |
+         v                                  v
+[1. Outer product x x^H]           [2. Noise weight w_n = 1 - p_s]
+         |                                  |
+         +---------------+------------------+
+                         v
+[3. Unbiased EMA update of R_tilde and weight b_n] (effective L_eff)
+                         |
+                         v
+[4. Complex OAS rho* -> (1-rho*)S + rho*(tr(S)/M)*I]
+                         |
+                         v
+[5. Enforce Hermitian (R + R^H)/2] -> Feed Ch. 4/5 DOA & MVDR solvers
+```
+
+```python
+def complex_oas_shrinkage(S, L_eff, eps=1e-12):
+    M = S.shape[0]
+    S = 0.5 * (S + S.conj().T)
+    tr_S = real(trace(S))
+    tr_S2 = real(sum(abs(S) ** 2))
+    denom = (max(L_eff, 1.0) - 1.0 / M) * (tr_S2 - (tr_S ** 2) / M)
+    if denom <= eps:
+        rho = 1.0
+    else:
+        rho = float(clip(((tr_S ** 2) - tr_S2 / M) / denom, 0.0, 1.0))
+    R_hat = (1.0 - rho) * S + rho * (tr_S / M) * eye(M, dtype=complex128)
+    return 0.5 * (R_hat + R_hat.conj().T), rho
+
+def update_ema_noise_cov(R_tilde, b_n, x_vec, p_s, alpha=0.96, eps_b=1e-8):
+    w_n = 1.0 - float(clip(p_s, 0.0, 1.0))
+    R_tilde = alpha * R_tilde + (1.0 - alpha) * w_n * outer(x_vec, x_vec.conj())
+    b_n = alpha * b_n + (1.0 - alpha) * w_n
+    L_eff = min(b_n / max(1.0 - alpha, 1e-6), (1.0 + alpha) / (1.0 - alpha))
+    R_raw = R_tilde / max(b_n, eps_b)
+    R_reg, rho = complex_oas_shrinkage(R_raw, L_eff)
+    return R_tilde, b_n, R_reg, rho
+```
+
+**Hand-Worked Toy Example**: First check RMB for an $M=8$ array: at $L=10$ independent frames, $\mathbb{E}[\rho_{\mathrm{RMB}}]=4/11\approx 0.364$ ($-4.39\ \mathrm{dB}$ loss); the threshold $L=2M-3=13$ hits $0.500$ ($-3.01\ \mathrm{dB}$); and $L=32$ reaches $0.788$ ($-1.04\ \mathrm{dB}$).
+
+Next compute complex OAS by hand for $M=2$, $L=4$, and $\mathbf S=\begin{bmatrix}3 & 1+\mathrm{j}\\ 1-\mathrm{j} & 1\end{bmatrix}$. We have $\operatorname{tr}\mathbf S=4$ and $\|\mathbf S\|_F^2=9+1+2+2=14$. Plugging into $\hat\rho_{\mathrm{OAS}}^{\mathbb{C}}$ gives numerator $4^2-14/2=9$ and denominator $(4-0.5)(14-16/2)=21$, so $\hat\rho_{\mathrm{OAS}}^{\mathbb{C}}=9/21\approx 0.4286$. Shrinking toward $\mathbf F=2\mathbf I_2$ moves eigenvalues from $[0.268,3.732]$ (condition number **`13.93`**) to $[1.010,2.990]$ (condition number **`2.96`**). For streaming EMA at $H=8\ \mathrm{ms}$, $\alpha=0.96$ yields $\tau_{\mathrm{ema}}\approx 196\ \mathrm{ms}$ ($L_{\mathrm{ema}}=49$ frames, nimble tracking with higher variance), whereas $\alpha=0.99$ extends to $\tau_{\mathrm{ema}}\approx 796\ \mathrm{ms}$ ($L_{\mathrm{ema}}=199$ frames, smoother noise estimates but slower motion response).
+
+**Validity & Failure Boundaries**: OAS assumes stationary circular complex Gaussian snapshots and an isotropic target $\mathbf F$, so sudden point-source transients slightly soften spatial nulls. Streaming EMA must guard against $b_n$ decaying to zero during long uninterrupted speech and recalibrate $\alpha$ whenever hop duration changes.
 
 <a name="sec-2-5-5"></a>
 
@@ -503,7 +900,15 @@ Under distortionless constraint $\vec w^H\vec a(\theta_0)=1$, $\mathrm{WNG}=1/\|
 
 #### 2.6.5 Resolution Scale and the Half-Wavelength Aliasing Limit
 
-Conventional DSB resolution scales as $\lambda/D$ (subspace super-resolution appears in [Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)). Keeping full-height grating lobes ($\sin\theta-\sin\theta_0=\pm\lambda/d$) out of $[-1,1]$ across all steering angles requires **$d<\lambda/2$**, or $f<c/(2d)$: $4.29\ \mathrm{kHz}$ at $d=4\ \mathrm{cm}$ and $8.58\ \mathrm{kHz}$ at $d=2\ \mathrm{cm}$. Why a $4\ \mathrm{cm}$ smart speaker still handles $16\ \mathrm{kHz}$ speech above $4.3\ \mathrm{kHz}$ is unpacked via wideband voting in [Chapter 3 §3.2.1](03_array-geometry.md#sec-3-2-1).
+Conventional DSB resolution scales as $\lambda/D$ (subspace super-resolution appears in [Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)). Keeping full-height grating lobes ($\sin\theta-\sin\theta_0=\pm\lambda/d$) out of $[-1,1]$ across all steering angles requires **$d<\lambda/2$**, or $f<c/(2d)$: $4.29\ \mathrm{kHz}$ at $d=4\ \mathrm{cm}$ and $8.58\ \mathrm{kHz}$ at $d=2\ \mathrm{cm}$.
+
+You can verify broadband grating-lobe averaging immediately on real speech (`aec_dt_lpb.wav`, true angle $+30.0^\circ$) via [Toy 03 (Spatial Aliasing)](../micro_toys/toy03_spatial_aliasing.py):
+
+```bash
+.venv/bin/python micro_toys/toy03_spatial_aliasing.py --mode real --en
+```
+
+At a single $4\ \mathrm{kHz}$ bin, safe $4\ \mathrm{cm}$ spacing yields `+11.30 dB` true-to-false peak margin, whereas wide $12\ \mathrm{cm}$ spacing spawns a `0.0 dB` ghost lobe at $-68.5^\circ$ (`+0.00 dB` margin). Averaging real speech energy over $2\text{--}5.5\ \mathrm{kHz}$ boosts the $4\ \mathrm{cm}$ margin to `+13.72 dB` and smears the $12\ \mathrm{cm}$ grating lobe down to `-3.7 dB` (`+3.71 dB` margin). Full wideband anti-aliasing physics follows in [Chapter 3 §3.2.1](03_array-geometry.md#sec-3-2-1).
 
 <a name="sec-2-6-6"></a>
 
@@ -570,7 +975,66 @@ Compare both panels of Figure 137:
 
 Choosing between far-field and near-field steering requires passing all three checks at the **highest operating frequency**: (1) $r\gg a$; (2) curvature phase within tolerance ($r\ge 2D^2/\lambda_{\min}$ for conventional beams); and (3) $r_{\max}/r_{\min}\approx 1$. Failing any check calls for spherical Eq. (2-14) (closed-form near-field distance bubbles appear in [Chapter 15 §15.3](15_target-extraction-diarization.md#sec-15-3)).
 
-With our acoustic and frequency-domain signal models complete, Chapter 3 turns to physical 1D, differential, 2D, 3D, and sparse geometries plus hardware calibration.
+##### Algorithm 2.5: 2024–2026 Physics-Informed Neural Sound Fields and Dynamic RIR Modeling
+
+**Physical Intuition**: Classical ISM assumes an empty rectangular box with specular walls, whereas measuring a real complex room on a dense half-wavelength 3D grid is prohibitively expensive. **Implicit neural sound fields** compress the continuous mapping from arbitrary source coordinate $\vec r_s$ and receiver coordinate $\vec r_m$ to an RIR into a differentiable network. Adding acoustic wave-equation residuals directly to the training loss yields **Physics-Informed Neural Networks (PINN-RIR)** that reconstruct physically consistent continuous sound fields from just dozens of sparse measured microphones.
+
+Four milestone models trace this progression from implicit fitting to geometry-aware and physics-constrained fields. **NAF** ([Luo et al., NeurIPS 2022](https://arxiv.org/abs/2204.00628)) maps local spatial grid codes and emitter-listener coordinates to RIR magnitude and phase, while **INRAS** ([Su et al., NeurIPS 2022](https://openreview.net/forum?id=nZeVKeeFYf9)) decomposes propagation into scatter, surface-bounce, and listener-gather modules inspired by acoustic radiance transfer. **Mesh2IR** ([Ratnarajah et al., ACM MM 2022](https://arxiv.org/abs/2205.09248)) feeds 3D triangle meshes through graph convolutions supervised with Energy Decay Relief (EDR). **PINN-RIR** ([Karakonstantis et al., JASA 2024](https://arxiv.org/abs/2401.01206)) couples sparse room measurements with wave-equation PDE residuals to jointly recover pressure, particle velocity, and intensity.
+
+**Step-by-Step Derivation**: Parameterize a continuous frequency-domain neural sound field as $f_\Theta(\vec r_s, \vec r_m, \omega) \mapsto \hat P(\vec r_s, \vec r_m, \omega)$ (or time-domain $\hat p_\Theta(\vec r,t)$). At source-free interior collocation points $\vec r_j\in\Omega_{\mathrm{room}}$, steady-state complex pressure obeys the homogeneous **Helmholtz wave equation** $(\nabla^2+\kappa^2)P=0$ ($\kappa=\omega/c$, equivalent to $(\nabla^2-c^{-2}\partial_t^2)p=0$ in time). Evaluating the spatial Laplacian $\nabla^2\hat P = \partial_{xx}\hat P + \partial_{yy}\hat P + \partial_{zz}\hat P$ via automatic differentiation yields a three-term physics-informed loss:
+
+$$
+\mathcal{L}_{\mathrm{total}}(\Theta)
+= \underbrace{\frac{1}{N_{\mathrm{obs}}}\sum_{i=1}^{N_{\mathrm{obs}}} \left|\hat P_\Theta(\vec r_i, \omega) - P_{\mathrm{meas}}(\vec r_i, \omega)\right|^2}_{\mathcal{L}_{\mathrm{data}}\ \text{(sparse measurements)}}
++ \lambda_{\mathrm{PDE}}\underbrace{\frac{1}{N_{\mathrm{col}}}\sum_{j=1}^{N_{\mathrm{col}}} \left|\left(\nabla^2 + \kappa^2\right)\hat P_\Theta(\vec r_j, \omega)\right|^2}_{\mathcal{L}_{\mathrm{PDE}}\ \text{(Helmholtz PDE residual)}}
++ \lambda_{\mathrm{BC}}\,\mathcal{L}_{\mathrm{BC}}(\Theta).
+$$
+
+Here $\mathcal{L}_{\mathrm{BC}}$ enforces local wall-impedance boundary conditions $\frac{\partial\hat P}{\partial n}+\mathrm{j}\kappa\beta_{\mathrm{wall}}\hat P=0$ plus Energy Decay Curve (EDC) consistency, preventing unphysical energy ripples outside observed coordinates.
+
+**Data-Flow Block Diagram and Training/Inference Pseudocode**:
+
+```text
+[Per-Room Training]
+  Sparse RIR probes {(r_i, P_meas)} + Unlabeled interior points {r_j}
+                  |                                    |
+                  v                                    v
+    [Fourier Positional Encoding + SIREN/MLP f_Theta] -> Autograd Laplacian
+                  |                                    |
+                  v                                    v
+            Data loss L_data               Helmholtz L_PDE + Wall L_BC
+                  +-----------------+------------------+
+                                    v
+                      AdamW joint update of parameters Theta
+
+[Continuous Spatial Query]
+  Unseen (r_s, r_m) -> Single forward pass f_Theta -> IFFT -> continuous RIR
+```
+
+```python
+def pinn_rir_train_step(model, r_obs, P_obs, r_col, omega, c=343.0, lam_pde=1e-2):
+    kappa2 = (omega / c) ** 2
+    # 1. Sparse measured sensor fitting loss
+    P_pred_obs = model(r_obs, omega)
+    loss_data = mean(abs(P_pred_obs - P_obs) ** 2)
+    # 2. Unlabeled collocation Helmholtz PDE residual via autograd
+    r_col.requires_grad_(True)
+    P_col = model(r_col, omega)
+    laplacian = compute_3d_laplacian_autograd(P_col, r_col)
+    loss_pde = mean(abs(laplacian + kappa2 * P_col) ** 2)
+    # 3. Joint physics-informed gradient update
+    loss = loss_data + lam_pde * loss_pde
+    loss.backward()
+    return loss
+```
+
+**Hand-Worked Toy Example**: Check how the PDE term constrains unobserved space on a 1D harmonic wave. For a true wave $\hat P(x)=A e^{-\mathrm{j}\kappa x}$, $\partial_{xx}\hat P=-\kappa^2\hat P$ makes $(\partial_{xx}+\kappa^2)\hat P\equiv 0$. If an unconstrained network drifts by $10\%$ in wavenumber ($\tilde\kappa=1.1\kappa$) between sensors, the residual jumps to $(\kappa^2-\tilde\kappa^2)\hat P=-0.21\kappa^2\hat P$, driving gradients that pull phase back onto the physical manifold.
+
+Compare spatial sampling cost in a $5\times 4\times 3\ \mathrm{m}=60\ \mathrm{m^3}$ conference room at $1\ \mathrm{kHz}$ ($\lambda=0.343\ \mathrm{m}$): half-wavelength $\lambda/2\approx 0.172\ \mathrm{m}$ Nyquist sampling demands about **$1.19\times 10^4$** probe locations (and $\lambda/4$ conservative grids demand **$9.52\times 10^4$**), whereas PINN-RIR interpolates continuous low-to-mid-band sound pressure from dozens of sparse microphones—a two-to-three-order-of-magnitude reduction.
+
+**Validity & Sim-to-Real Boundaries**: First, as frequency and wavenumber $\kappa$ grow, dense spatial oscillations trigger spectral bias and training instability in implicit MLPs, so wave-equation PINNs currently excel below roughly $1\text{--}2\ \mathrm{kHz}$ and pair with geometric or stochastic tails at higher bands. Second, per-room neural fields do not generalize zero-shot to unseen rooms and must adapt when doors open or listeners move. Third, training downstream multichannel neural beamformers purely on simulated or neural RIRs still faces a sharp **Sim-to-Real gap**: sub-millimeter array tolerances, enclosure scattering, and non-stationary real noise can invert rankings unless validated on genuine multichannel hardware recordings.
+
+With our acoustic, time-frequency, statistical covariance, and neural sound-field foundations complete, Chapter 3 turns to physical 1D, differential, 2D, 3D, and sparse geometries plus hardware calibration.
 
 <a name="sec-2-8"></a>
 
@@ -893,4 +1357,4 @@ At $f_s=16\ \mathrm{kHz}$, suppose alignment needs integer delay $M_0$ on channe
 
 ---
 
-> 📄 Page Info: 12 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 12 numbered figures + 4 G03 real-audio plots | [Back to Overview](00_overview.md)

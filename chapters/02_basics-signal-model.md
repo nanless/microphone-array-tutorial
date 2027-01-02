@@ -7,20 +7,24 @@
 ## 2. 基础：声音到达阵列时发生了什么
 
 > **章首导航**
-> - **按基础直跳**：**零基础读者**请先听下方 30 秒 G03 实录，再按主线精读 §2.1～§2.6（标 `[★★ 进阶选读]` 的 §2.4.4、§2.5.3、§2.5.4 与 §2.7 首遍均可跳过）；**语音 / DSP 邻域工程师**可直跳 [§2.3.3 灵魂门槛 1（为何必须共轭转置）](#sec-2-3-3)、[§2.5.1 STFT/WOLA/COLA 唯一规范](#sec-2-5-1) 与 [§2.5.5 真实 16 麦河流实测](#sec-2-5-5)。
-> - **三档参考耗时**：速览 **25 分钟**（听 G03/R01 + 抓两道全书统一定义与灵魂门槛 1）｜ 精读 **75 分钟**（手算远近场、导向共轭与 STFT 网格）｜ 动手 **110 分钟**（跑通 Toy 02 与基础习题）。
-> - **跨章接力棒**：承接[第 1 章](01_problem-definition.md)的四麦对齐直觉与[第 0 章关卡 1B](00_math-foundations.md#sec-0-2)的复相量预备；本章确立全书两项唯一基准——**远近场分界 $r_F=2D^2/\lambda$** 与 **STFT/WOLA/COLA（统一 `[k,\ell]` 下标）**，打通导向矢量共轭 $\vec w^H\vec a=1$；下一站[第 3 章](03_array-geometry.md)将把模型落到 1D/2D/3D 几何排布与空间混叠打假。
+> - **按基础直跳**：**零基础读者**请先听下方 G03 真实硬件与重采样听诊台，再按主线精读 §2.1～§2.6（标 `[★★ 进阶选读]` 的 §2.4.4、§2.5.3、§2.5.4 与 §2.7 首遍可先抓物理结论）；**语音 / DSP 邻域工程师**可直跳 [§2.3.3 灵魂门槛 1（为何必须共轭转置）](#sec-2-3-3)、[§2.4.4 ISM/ESS 算法](#sec-2-4-4)、[§2.5.1 STFT/WOLA/CTF 规范](#sec-2-5-1)、[§2.5.4 OAS/EMA 协方差估计](#sec-2-5-4) 与 [§2.7.3 神经声场前沿](#sec-2-7-3)。
+> - **三档参考耗时**：速览 **30 分钟**（听 G03/R01 + 抓远近场与 STFT 两道基准及灵魂门槛 1）｜ 精读 **95 分钟**（手算近远场、ISM/ESS、CTF、OAS 与 RMB 定理）｜ 动手 **130 分钟**（跑通 Toy 02/Toy 03 真实音频模式与核心习题）。
+> - **跨章接力棒**：承接[第 1 章](01_problem-definition.md)的四麦对齐直觉与[第 0 章关卡 1B](00_math-foundations.md#sec-0-2)的复相量预备；本章确立全书两项唯一基准——**远近场分界 $r_F=2D^2/\lambda$** 与 **STFT/WOLA/COLA（统一 `[k,\ell]` 下标）**，完整推导 ISM、ESS、WOLA-CTF、弥散场/OAS 收缩与神经声场五大核心算法；下一站[第 3 章](03_array-geometry.md)将把模型落到 1D/2D/3D 几何排布与产线校准。
 
 ### 开篇 30 秒实听：半个采样点的时延差，耳朵能听出来吗？
 
-阵列算法把声源方向编码在微秒级的到达时间差里。调低音量，对比下面两段来自**真实音频听诊室 G03** 的 16 kHz 普通话女声实录——两段同组共增益，且都只延迟了恰好 **0.5 个采样点（31.25 μs）**，数据署名与许可见[听诊室数据说明](../assets/real_audio_clinic/NOTICE.txt)：
+阵列算法把声源方向编码在微秒级的到达时间差与通道极性里。调低音量，先对比下面四段来自 **真实音频听诊台 G03** 的物理实录——底材直接取自 [LOCATA 语料库](https://doi.org/10.5281/zenodo.3630471) Task 1 DICIT 阵列 $48\ \mathrm{kHz}$ 真实相邻双麦（降采至 $16\ \mathrm{kHz}$、同组共增益 $24.22$，许可与完整溯源见[真音频听诊台说明](../assets/real_audio_clinic_v3/NOTICE.txt)）：
 
-| 试听音频（G03 · 同组共增益） | 4～7.5 kHz 高频能量变化 | 听感与机理 |
-|---|---:|---|
-| 1. [半采样线性插值（唇齿音发闷）](../assets/real_audio_clinic/audio/g03_half_sample_linear.wav) | **`-6.35 dB`** | 相邻两点简单平均施加 $\cos(\pi f/f_s)$ 低通滚降，女声齿音与空气感明显变暗 |
-| 2. [加窗 Sinc 分数时延（清脆透明）](../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav) | `-0.03 dB` | 31 抽头加窗 Sinc 实现同样 $0.5$ 点延迟，全频带幅度平坦、齿音还原如初 |
+| 试听音频（G03 物理主听诊台 · 同组共增益） | 实测客观变化 | 波形与语谱对照 | 听感与物理机理 |
+|---|---:|---|---|
+| 1. [真实相邻双麦正常同相叠加](../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav) | `0.00 dB` 基准（RMS `-16.43 dBFS`） | ![G03 正常双麦波形与语谱图](../assets/real_audio_clinic_v3/plots/g03_real_2mic_normal.webp) | 经盲 GCC-PHAT 对齐 $13.191$ 采样（$48\ \mathrm{kHz}$ 原采）后同相叠加，直达人声饱满清晰 |
+| 2. [单路硬件极性反相叠加](../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav) | **`-8.41 dB`**（RMS `-24.84 dBFS`） | ![G03 单路反相波形与语谱图](../assets/real_audio_clinic_v3/plots/g03_real_2mic_polarity_flip.webp) | 通道 2 极性接反使直达声大幅相消暴跌，但真实房间里不会归零，留下空洞的散射混响残余 |
+| 3. [半采样线性插值（0.5 点）](../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav) | 4～7.5 kHz **`-6.53 dB`** | ![G03 半采样线性插值波形与语谱图](../assets/real_audio_clinic_v3/plots/g03_linear_interp_half.webp) | 相邻两点简单平均引入 $\cos(\pi f/f_s)$ 低通滚降，真实人声高频齿音与空气感显著变暗 |
+| 4. [31 抽头加窗 Sinc（0.5 点）](../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav) | 4～7.5 kHz **`-0.02 dB`** | ![G03 31抽头Sinc波形与语谱图](../assets/real_audio_clinic_v3/plots/g03_sinc31_interp_half.webp) | 31 抽头汉明加窗 Sinc 精确实现 $0.5$ 采样延迟，全频带幅度平坦，齿音细节清脆还原 |
 
-仅仅半个采样点，用错插值就能把高频齿音抹掉超过 $6\ \mathrm{dB}$！这正是本章要花力气把时延、相位、房间混响与 STFT 建模讲透的原因：底层物理账本算准了，后续定位、波束和去混响才不会从根上跑偏。
+如需额外听辨普通话女声单变量半采样对照，也可比对历史单语版 G03（同组共增益，许可见[单语听诊台说明](../assets/real_audio_clinic/NOTICE.txt)）：[普通话半采样线性插值（`-6.35 dB`）](../assets/real_audio_clinic/audio/g03_half_sample_linear.wav) 与 [普通话加窗 Sinc 分数时延（`-0.03 dB`）](../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav)。
+
+仅仅接反一路极性，直达人声就能暴跌超过 $8\ \mathrm{dB}$；仅仅用错半个采样点的插值，高频齿音就会被抹掉超过 $6.5\ \mathrm{dB}$。这正是本章要把时延、远近场、导向共轭、房间混响与 STFT 协方差彻底讲透的原因：底层物理账本算准了，后续定位、波束和去混响才不会从根上跑偏。
 
 <a name="sec-2-1"></a>
 
@@ -112,7 +116,22 @@ $$
 
 ![图3 近场与远场声场模型](../figures/fig03_near_far_field.png)
 
-图 3 直观对比了两类波前：`(a)` 近场点声源激发弯曲球面弧，各麦既有非线性曲率时差又有 $1/r_m$ 幅度差；`(b)` 远场波前在阵列局部拉平为平行直线，各路等幅，只剩方向决定的线性时差。含 $1/r_m$ 与二阶曲率的完整近场数学模型集中安排在本章末尾的 `[★★ 进阶选读]` [§2.7](#sec-2-7)。
+图 3 直观对比了两类波前：`(a)` 近场点声源激发弯曲球面弧，各麦既有非线性曲率时差又有 $1/r_m$ 幅度差；`(b)` 远场波前在阵列局部拉平为平行直线，各路等幅，只剩方向决定的线性时差。为了把近场球面波与远场平面波无缝衔接起来，先用一张真实会议桌算例把定量误差算清，完整球面导向矢量与二阶菲涅耳展开则安排在 [§2.7](#sec-2-7)。
+
+##### 近场与远场衔接：会议桌 5 麦线阵定量误差手算例
+
+考虑会议桌上一条 $M=5$ 元均匀线阵，阵元位于 $x_m\in\{-0.16,-0.08,0,+0.08,+0.16\}\ \mathrm{m}$，总孔径 $D=0.32\ \mathrm{m}$、半孔径 $a=0.16\ \mathrm{m}$。在 $c=343\ \mathrm{m/s}$、语音频段高频 $f=4\ \mathrm{kHz}$（$\lambda=8.575\ \mathrm{cm}$）下，夫琅禾费远场距离为 $r_F=2D^2/\lambda\approx 2.39\ \mathrm{m}$。
+
+分别把说话人放在**近场 $r=0.5\ \mathrm{m}$**（桌边前倾发言）与**远场 $r=3.5\ \mathrm{m}$**（房间另一端，$r>r_F$），对比正横（$\theta=0^\circ$）与端射（$\theta=90^\circ$）两个方向上的精确球面距离 $r_m$、相对平面波的最大相位误差 $\Delta\phi_{\max}$、首尾阵元 $1/r_m$ 幅度比，以及误套远场等权平面波 DSB 时的目标增益损耗：
+
+| 声源位置与入射方向 | 边缘与中心距离（m） | 相对平面波最大相位差 | 首尾 $1/r_m$ 幅度比 | 误用平面波 DSB 增益 |
+|---|---:|---:|---:|---:|
+| 近场 $r=0.5\ \mathrm{m}$ · 正横 $0^\circ$ | $0.5250$ vs $0.5000$（$\Delta r=24.98\ \mathrm{mm}$） | **`104.86°`**（远超 $22.5^\circ$） | $1.05\times$（$0.42\ \mathrm{dB}$） | **`-2.97 dB`**（波束失焦） |
+| 近场 $r=0.5\ \mathrm{m}$ · 端射 $90^\circ$ | $0.6600$ vs $0.3400$（居中 $0.5000$） | **`0.00°`**（曲率为零） | **`1.94×`（`+5.76 dB`）** | 仅幅度失配、相位仍对齐 |
+| 远场 $r=3.5\ \mathrm{m}$ · 正横 $0^\circ$ | $3.5037$ vs $3.5000$（$\Delta r=3.66\ \mathrm{mm}$） | `$15.35^\circ$`（低于 $22.5^\circ$） | $1.001\times$（$0.01\ \mathrm{dB}$） | `-0.06 dB`（近乎无损） |
+| 远场 $r=3.5\ \mathrm{m}$ · 端射 $90^\circ$ | $3.6600$ vs $3.3400$（居中 $3.5000$） | `$0.00^\circ$` | $1.10\times$（$0.79\ \mathrm{dB}$） | 平面波近似完全可用 |
+
+这组对照把近场与远场的分工钉得很清楚：在正横方向，近场的主要破坏来自**二次波前曲率相位误差**（$0.5\ \mathrm{m}$ 处高达 $104.86^\circ$，把等权平面波 DSB 直接拉掉近 $3\ \mathrm{dB}$）；而在端射方向，相位误差恒为零，近场破坏完全由**$1/r_m$ 幅度反差**（近麦比远麦响 $5.76\ \mathrm{dB}$）接管。越过 $r_F=2.39\ \mathrm{m}$ 到达 $3.5\ \mathrm{m}$ 后，两项误差同步收缩至可忽略区间，平面波模型才真正站稳。
 
 <a name="sec-2-3"></a>
 
@@ -212,14 +231,17 @@ nmse_db = 10*np.log10(np.mean((s_warp - s)**2) / np.mean(s**2))
 print(f"等模歪相 +90° 波形相对误差 NMSE = {nmse_db:+.2f} dB")  # +3.01 dB 严重畸变
 ```
 
-**动手实验（微玩具 Toy 02）**：运行 [Toy 02 导向矢量共轭微玩具](../micro_toys/toy02_steering_conjugate.py) 的正常基线与两种人为破坏模式，实时对照窄带幅值与宽带波形相关系数（追加 `--student` 可做挖空练习）：
+**动手实验（微玩具 Toy 02 · 含真实语音 `--mode real` 实跑）**：运行 [Toy 02 导向矢量共轭微玩具](../micro_toys/toy02_steering_conjugate.py) 的正常基线、两种人为破坏模式与真实录音模式（追加 `--student` 可做挖空练习）：
 
 ```bash
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --mode baseline
+.venv/bin/python micro_toys/toy02_steering_conjugate.py --mode real
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --break drop_conj
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --break phase_warp
 .venv/bin/python micro_toys/toy02_steering_conjugate.py --verify
 ```
+
+在 `--mode real` 下，程序加载真实 $16\ \mathrm{kHz}$ 人声（`aec_dt_lpb.wav`，截取 $1.00\ \mathrm{s}$，入射角 $+30.0^\circ$）验证三种加权方式：正确共轭逐频对齐在 $4.3\ \mathrm{kHz}$ 保持幅度 `1.0000`、全带波形相关 `1.0000`、相对误差 NMSE **`-118.23 dB`**；漏写复共轭（$\vec w^\top\vec a$）使 $4.3\ \mathrm{kHz}$ 幅度塌陷为 **`0.0000`**，波形相关跌至 `0.8995`、NMSE 恶化到 **`-7.19 dB`**；强行套用恒定 $4287.5\ \mathrm{Hz}$ 常数相位虽保住模长 `1.0000`，波形相关却进一步跌至 `0.8200`、NMSE 恶化到 **`-4.85 dB`**。
 
 > **单元 A 自检（§2.1～2.3）**：① 牢记“近 → 早（$\tau<0$） → 超前（$+\phi$）”；② 远近场看 $r_F=2D^2/\lambda$、$r/D$ 与 $1/r_m$ 三条件；③ 永远用共轭内积 $\vec w^H\vec x$ 反手拧平相位，并把目标约束钉死在纯实数 $1+0\mathrm{j}$。
 
@@ -289,10 +311,189 @@ $$d_c\approx 0.057\sqrt{\frac{Q_{\mathrm{dir}}\,V}{T_{60}}}\ \text{(m)}.\tag{2-4
 
 #### 2.4.4 仿真与实测房间脉冲响应 [★★ 进阶选读]
 
-> **选读导引**：首遍只需记住“仿真用镜像源法 ISM、实测用指数扫频 ESS”即可直赴 [§2.5](#sec-2-5)。
+> **选读导引**：首遍只需记住“鞋盒仿真用镜像源法 ISM、硬件实测用指数扫频 ESS、稀疏重建看神经声场 PINN-RIR”即可直赴 [§2.5](#sec-2-5)；需要亲手编写 RIR 仿真器或声学测量脚本时，精读下方两组完整算法拆解（前沿神经声场见 [§2.7.3 算法 2.5](#sec-2-7-3)）。
 
-- **镜像声源法（ISM）仿真**（[Allen 与 Berkley，1979](https://doi.org/10.1121/1.382599)）：如图 92(a) 把每次墙面镜面反射等效为墙外虚拟声源辐射，开源库 `pyroomacoustics` 提供现成实现。配置时注意区分墙面**能量吸声系数** $\alpha$ 与**声压反射系数** $\beta=\sqrt{1-\alpha}$，生成后仍应重算 Schroeder 曲线核验实测 $T_{60}$。
-- **指数正弦扫频（ESS）实测**（[Farina，AES 2000](https://www.angelofarina.it/Public/papers/134-AES00.PDF)）：在时长 $T_s$ 内令瞬时频率从 $f_1$ 指数扫至 $f_2$（$f(t)=f_1 e^{t/L_s}$，$L_s=T_s/\ln(f_2/f_1)$）。因为第 $k$ 阶扬声器非线性谐波满足 $k\,f(t)=f(t+L_s\ln k)$，与反褶加权逆滤波器反卷积后，各阶谐波失真脉冲自动提前落在线性主脉冲左侧 $-L_s\ln k$ 处，与真实 RIR 干净剥离（手算与 16 kHz 音频实测见 [E02-17](#e02-17)）。
+##### 算法 2.1：Allen–Berkley 镜像源法（ISM）房间冲激响应仿真
+
+**物理直觉**：在矩形刚墙房间内，声波每撞击一次平面墙就像光线照镜子，反射波在室内的传播路径与“墙外对称位置多出一只同步发声的虚拟镜像源”完全等价。把六面墙反复镜像铺成三维晶格，再把所有虚源到达麦克风的衰减延迟脉冲加起来，就合成了完整的房间冲激响应（[Allen 与 Berkley，1979](https://doi.org/10.1121/1.382599)）。
+
+**零跳步公式推导**：设鞋盒房间尺寸为 $\vec L=[L_x,L_y,L_z]^\top$，声源在 $\vec r_s=[x_s,y_s,z_s]^\top$，麦克风在 $\vec r_m=[x_m,y_m,z_m]^\top$。六面墙的能量吸声系数 $\alpha_i\in[0,1]$ 与声压反射系数 $\beta_i$ 满足 $\beta_i=\sqrt{1-\alpha_i}$（$i\in\{x_1,x_2,y_1,y_2,z_1,z_2\}$），若只知目标 $T_{60}$，可由 Sabine 或 Eyring 公式反解平均吸声系数 $\bar\alpha=1-\exp(-0.161V/(S T_{60}))$ 再取 $\beta=\sqrt{1-\bar\alpha}$。
+
+将三维房间平移网格编号为 $(p,q,r)\in\mathbb{Z}^3$，并用三比特奇偶翻转向量 $\vec\xi=(\xi_x,\xi_y,\xi_z)\in\{0,1\}^3$ 表示每轴是否镜像翻转（每个网格胞含 $2^3=8$ 个镜像源）。第 $(p,q,r,\vec\xi)$ 个镜像源相对接收麦克风的位移向量为：
+
+$$
+\vec d_{p,q,r,\vec\xi} =
+\begin{bmatrix}
+2p L_x + (1 - 2\xi_x) x_s - x_m \\
+2q L_y + (1 - 2\xi_y) y_s - y_m \\
+2r L_z + (1 - 2\xi_z) z_s - z_m
+\end{bmatrix}, \qquad
+d_{p,q,r,\vec\xi} = \|\vec d_{p,q,r,\vec\xi}\|_2.
+$$
+
+逐轴清点该路径撞击各面墙的反射次数：沿 $x$ 轴撞击 $x=0$ 墙 $|p-\xi_x|$ 次、撞击 $x=L_x$ 墙 $|p|$ 次（$y,z$ 轴同理）。乘上三维球面波几何衰减 $1/(4\pi d)$，得到该镜像脉冲的精确幅度与浮点延迟采样位置：
+
+$$
+A_{p,q,r,\vec\xi}
+= \frac{\beta_{x1}^{|p-\xi_x|}\beta_{x2}^{|p|}\beta_{y1}^{|q-\xi_y|}\beta_{y2}^{|q|}\beta_{z1}^{|r-\xi_z|}\beta_{z2}^{|r|}}{4\pi d_{p,q,r,\vec\xi}},
+\qquad
+\tau_{\mathrm{smp}} = \frac{f_s\,d_{p,q,r,\vec\xi}}{c}.
+$$
+
+由于 $\tau_{\mathrm{smp}}$ 几乎总是非整数，直接四舍五入会引入最大半采样的随机相位抖动并扭曲多麦 TDOA；因此必须令 $n_0=\operatorname{round}(\tau_{\mathrm{smp}})$、$\delta=\tau_{\mathrm{smp}}-n_0$，用长度为 $2M_h+1$ 的加窗 Sinc 核将脉冲连续注入离散数组 $h[n]$（同时对高阶非直达镜像叠加有界随机微扰 $\vec\delta$，打破规则晶格引发的金属“扫帚回声”伪影）：
+
+$$
+h[n_0 + k] \leftarrow h[n_0 + k] + A_{p,q,r,\vec\xi}\,w[k]\,\operatorname{sinc}(k - \delta),
+\qquad k = -M_h,\dots,M_h.
+$$
+
+**步进数据流框图与伪代码**：
+
+```text
+房间尺寸 L, 六墙反射系数 beta[6], 源/麦坐标 r_s, r_m, 采样率 fs, 时长 T_rir
+   |
+   v
+[1. 截断边界] d_max = c * T_rir -> 计算 (P, Q, R) 最大镜像阶数
+   |
+   v
+[2. 八镜像枚举] 遍历 (p,q,r) 与 xi in {0,1}^3 -> 位移 vec 与反射总衰减 A
+   |
+   v
+[3. 扫帚回声抑制] 非直达镜像 (order > 0) 注入有界随机微扰 delta_pos
+   |
+   v
+[4. 分数延迟注入] tau = fs*d/c -> Hann/Kaiser 加窗 Sinc 核累加至 h[n]
+   |
+   v
+[5. 直流抑制与校核] 20 Hz 高通去全正反射直流偏移 -> Schroeder 复核 T60
+```
+
+```python
+def simulate_ism_rir(room_dim, r_src, r_mic, beta, fs=16000, c=343.0,
+                     t_rir=0.5, max_order=None, jitter_m=0.06, sinc_half=16):
+    Lx, Ly, Lz = room_dim
+    d_max = c * t_rir
+    N_rir = int(ceil(t_rir * fs)) + 2 * sinc_half + 1
+    h = zeros(N_rir, dtype=float64)
+    P, Q, R = int(ceil(d_max/(2*Lx)))+1, int(ceil(d_max/(2*Ly)))+1, int(ceil(d_max/(2*Lz)))+1
+    if max_order is not None:
+        P, Q, R = min(P, max_order), min(Q, max_order), min(R, max_order)
+    k_grid = arange(-sinc_half, sinc_half + 1, dtype=float64)
+    win = 0.5 * (1.0 + cos(pi * k_grid / (sinc_half + 1)))
+    for p in range(-P, P + 1):
+        for q in range(-Q, Q + 1):
+            for r in range(-R, R + 1):
+                for xi_x, xi_y, xi_z in product((0, 1), repeat=3):
+                    order = abs(p-xi_x)+abs(p)+abs(q-xi_y)+abs(q)+abs(r-xi_z)+abs(r)
+                    if max_order is not None and order > max_order:
+                        continue
+                    vec = array([2*p*Lx + (1-2*xi_x)*r_src[0] - r_mic[0],
+                                 2*q*Ly + (1-2*xi_y)*r_src[1] - r_mic[1],
+                                 2*r*Lz + (1-2*xi_z)*r_src[2] - r_mic[2]])
+                    if order > 0 and jitter_m > 0.0:
+                        vec = vec + uniform(-jitter_m, jitter_m, size=3)
+                    dist = norm(vec)
+                    if dist < 1e-3 or dist > d_max:
+                        continue
+                    amp = (beta[0]**abs(p-xi_x) * beta[1]**abs(p) *
+                           beta[2]**abs(q-xi_y) * beta[3]**abs(q) *
+                           beta[4]**abs(r-xi_z) * beta[5]**abs(r)) / (4*pi*dist)
+                    tau = dist * fs / c
+                    n0 = int(round(tau))
+                    if n0 - sinc_half >= 0 and n0 + sinc_half + 1 <= N_rir:
+                        h[n0-sinc_half : n0+sinc_half+1] += amp * sinc(k_grid - (tau-n0)) * win
+    return apply_highpass_20hz(h, fs)
+```
+
+**手算数值玩具例**：取 $4.0\times 3.0\times 2.5\ \mathrm{m}$ 小房间（$V=30.0\ \mathrm{m^3}, S=59.0\ \mathrm{m^2}$），六面墙均匀吸声 $\alpha=0.36$，故声压反射系数 $\beta=\sqrt{1-0.36}=0.80$，对应 Sabine $T_{60}\approx 0.227\ \mathrm{s}$、Eyring $T_{60}\approx 0.183\ \mathrm{s}$。令 $f_s=16\ \mathrm{kHz}$，声源在 $[1.0,1.2,1.5]^\top\ \mathrm{m}$、麦克风在 $[2.6,1.2,1.5]^\top\ \mathrm{m}$：
+
+- **直达声** $(p,q,r)=(0,0,0),\ \vec\xi=(0,0,0)$：位移 $[-1.6,0,0]^\top$，距离 $d_0=1.600\ \mathrm{m}$，分数采样延迟 $\tau_0=74.636$ 点，幅度 $A_0=1/(4\pi\times 1.6)\approx 0.04974$；
+- **$x=0$ 墙一阶镜像** $(0,0,0),\ \vec\xi=(1,0,0)$：位移 $[-1.0-2.6,0,0]^\top=[-3.6,0,0]^\top$，距离 $d_1=3.600\ \mathrm{m}$，延迟 $\tau_1=167.930$ 点（整数中心 $n_0=168$，分数偏移 $\delta=-0.070$，用加窗 Sinc 注入消除量化抖动），幅度 $A_1=0.80/(4\pi\times 3.6)\approx 0.01768$，相对直达声衰减 $-8.98\ \mathrm{dB}$。
+
+**适用边界与失效条件**：截断阶数过低或 $T_{\mathrm{rir}}<T_{60}$ 会人为截断混响尾并拉低能量；低于施罗德频率 $f_{\mathrm{Sch}}$ 时波动驻波失效（几何声学不成立）；遇到家具衍射、墙面粗糙漫散射或 L 型异形房间时，纯镜面 ISM 与真实测量出现系统偏差，须切换混合射线追踪或真实实测 RIR。
+
+##### 算法 2.2：Farina 指数扫频（ESS）实测 RIR 与非线性谐波分离
+
+**物理直觉**：直接用扬声器放单脉冲测房间，能量太弱且易被背景噪淹没；若把能量拉长成一条 $10\ \mathrm{s}$ 的对数扫频正弦波，既能大幅提升测量信噪比，更妙的是扬声器非线性失真产生的 $n$ 次谐波在频谱上严格等价于把原扫频**提前了一段固定时间**——反卷积后，所有谐波失真脉冲自动排着队退到线性主峰左侧的负时间轴上，一刀就能切干净（[Farina，AES 2000](https://www.angelofarina.it/Public/papers/134-AES00.PDF)）。
+
+**零跳步公式推导**：令瞬时频率在时长 $T_s$ 内从 $f_1$ 指数爬升至 $f_2$，时间常数 $L_s=T_s/\ln(f_2/f_1)$：
+
+$$
+f(t) = f_1 e^{t/L_s}, \qquad
+\phi(t) = 2\pi\int_0^t f_1 e^{u/L_s}\,\mathrm{d}u = 2\pi f_1 L_s\left(e^{t/L_s}-1\right), \qquad
+s(t) = \sin\phi(t).
+$$
+
+因为扫频在每个倍频程停留相同时间，其能量谱密度满足 $|S(f)|^2\propto 1/f$（$-3\ \mathrm{dB/oct}$ 粉红谱）。若只将 $s(t)$ 简单时间反转得到 $s(T_s-t)$，两者互相关的频谱模方 $|S(f)|^2\propto 1/f$ 会把高频压暗；为此给反转信号乘以指数衰减包络 $e^{-t/L_s}$ 构造反滤波器：
+
+$$
+f_{\mathrm{inv}}(t) = s(T_s - t)\,e^{-t/L_s}.
+$$
+
+核对幅频补偿：反转信号在时刻 $t$ 附近的瞬时频率为 $f_{\mathrm{rev}}(t)=f(T_s-t)=f_2 e^{-t/L_s}$，因此衰减包络 $e^{-t/L_s}=f_{\mathrm{rev}}(t)/f_2$ 恰等于按频率线性加权（对应幅度谱 $+6\ \mathrm{dB/oct}$ 补偿斜率，等价于在反转时间轴上施加 $-6\ \mathrm{dB/oct}$ 振幅包络），把原扫频与反转扫频合起来的 $1/f$ 滚降精确抵消，使线性反卷积频响 $|S(f)F_{\mathrm{inv}}(f)|$ 全频带拉直为常数。
+
+现在零跳步证明高次谐波的自动分离。设扬声器产生 $n$ 阶非线性谐波（$n=2,3,\dots$），其瞬时频率为 $f_n(t)=n f(t)$。把系数 $n$ 写成 $e^{\ln n}$ 并并入指数：
+
+$$
+f_n(t) = n f_1 e^{t/L_s} = f_1 e^{(t + L_s\ln n)/L_s} = f(t + L_s\ln n).
+$$
+
+这说明 $n$ 阶谐波的瞬时频率轨迹与基频扫频完全一致，只是整体提前了 $L_s\ln n$ 秒。于是当录音 $y(t)$ 与 $f_{\mathrm{inv}}(t)$ 做线性卷积（线性主峰对齐在相对零点 $t'=t-T_s=0$）时，第 $n$ 阶谐波脉冲精确落于负时间轴：
+
+$$
+\Delta t_n = -L_s \ln n, \qquad n = 2, 3, 4, \dots
+$$
+
+只需取 $t'\ge 0$ 的因果时窗，即可把全部高次谐波失真与真实线性 RIR 物理剥离。
+
+**步进数据流框图与伪代码**：
+
+```text
+设定 (fs, f1, f2, T_s) -> L_s = T_s / ln(f2 / f1)
+   |
+   v
+[1. 生成激励] s(t) = sin(2*pi*f1*L_s*(exp(t/L_s)-1)), 首尾 20 ms 淡入淡出
+   |
+   v
+[2. 同步播录] 声卡同晶振播放 s(t) 并录 y(t) (末尾留静默 >= T60_max)
+   |
+   v
+[3. 构造反滤波] f_inv(t) = s(T_s - t) * exp(-t / L_s), 回环峰值归一
+   |
+   v
+[4. 补零线性反卷积] N_fft >= len(y)+len(f_inv)-1 -> IR = irfft(Y * F_inv)
+   |
+   v
+[5. 谐波与主峰分离] t0=T_s 为线性主峰; t0 - L_s*ln(n) 为第 n 阶谐波响应
+   |
+   v
+[6. 时窗裁切] 截 [t0 - pre, t0 + T_rir] 得纯净线性 RIR (可选带外正则化)
+```
+
+```python
+def ess_deconvolve(fs=48000, f1=20.0, f2=20000.0, T_s=10.0, y_rec=None, pre_ms=2.0, rir_sec=1.5):
+    N_s = int(round(T_s * fs))
+    t = arange(N_s, dtype=float64) / fs
+    L_s = T_s / log(f2 / f1)
+    s = apply_cosine_taper(sin(2.0 * pi * f1 * L_s * (exp(t / L_s) - 1.0)), int(0.02 * fs))
+    f_inv = s[::-1] * exp(-t / L_s)
+    N_fft = next_pow2(N_s + (len(y_rec) if y_rec is not None else N_s) - 1)
+    # 回环归一化使单位脉冲主峰为 1.0
+    scale = max(abs(irfft(rfft(s, N_fft) * rfft(f_inv, N_fft), N_fft)))
+    f_inv = f_inv / scale
+    if y_rec is None:
+        return s, f_inv
+    # 必须补零执行线性卷积，避免高次谐波经圆周卷绕污染正时间轴
+    ir_full = irfft(rfft(y_rec, N_fft) * rfft(f_inv, N_fft), N_fft)
+    idx0 = N_s - 1
+    pre = int(round(pre_ms * 1e-3 * fs))
+    rir_linear = ir_full[idx0 - pre : idx0 + int(round(rir_sec * fs))]
+    return rir_linear, {"dt_h2_s": -L_s * log(2.0), "dt_h3_s": -L_s * log(3.0)}
+```
+
+**手算数值玩具例**：取标准建筑声学参数 $f_1=20\ \mathrm{Hz}$、$f_2=20\ \mathrm{kHz}$、扫频长 $T_s=10.0\ \mathrm{s}$。算出时间常数 $L_s=10/\ln(1000)\approx 1.4476\ \mathrm{s}$；反滤波首尾振幅衰减比为 $e^{-T_s/L_s}=f_1/f_2=10^{-3}$（$-60.0\ \mathrm{dB}$）。各阶谐波精确落点为：二次谐波 $\Delta t_2=-1.4476\ln 2\approx -1.003\ \mathrm{s}$，三次谐波 $\Delta t_3\approx -1.590\ \mathrm{s}$，四次谐波 $\Delta t_4\approx -2.007\ \mathrm{s}$。在 $T_{60}=0.7\ \mathrm{s}$ 的会议室中，二次谐波拖尾在到达主峰前已有 $1.003\ \mathrm{s}>T_{60}$ 衰减空间，与线性 RIR 零重叠（配套 16 kHz 反卷积误差实验见 [E02-17](#e02-17)）。
+
+**适用边界与失效条件**：第一，若扫频过短导致 $L_s\ln 2 < T_{60}$，二次谐波混响尾会渗入线性主峰；第二，真实环境存在带外背景噪声时，$f<f_1$ 或 $f>f_2$ 处直接反卷积会抬高底噪，应配合 Kirkeby 频域正则化与恰当时间窗截断；第三，播录两端若非同晶振（存在时钟频偏 SRO），长扫频高频相位会错拍模糊，需先同步或校准。
 
 <a name="sec-2-5"></a>
 
@@ -399,6 +600,102 @@ D_g[n]=\sum_\ell g^2[q_\ell],\\
 
 修改单边频谱后逆变换前，还需守住**实谱端点约束**：实信号的直流项（$k=0$）与偶数点 FFT 的奈奎斯特项（$k=N/2$）必须为纯实数；奇数点 FFT 无 Nyquist 点，末频点须保留虚部（手算见 [E02-12](#e02-12)，相邻帧冲突的最小二乘折中见 [E02-18](#e02-18)）。
 
+##### 算法 2.3：WOLA-STFT 完美重构（COLA/对偶窗）与 CTF 卷积传递函数模型
+
+**物理直觉**：WOLA 的本质是先用分析窗把连续波形切成重叠短帧，再用综合窗把频域修改后的各帧平滑缝合回时域；只要叠瓦高度恒正，就能找到使频域修改失真最小的“规范对偶综合窗”。但当房间混响长度远超一帧窗长时，单帧窄带乘法（MTF）把长尾巴硬塞进 $32\ \mathrm{ms}$ 快门必然破裂，物理上必须展开成沿帧号与频带两个维度共同作用的**卷积传递函数（CTF）**（[Avargel 与 Cohen，IEEE TASLP 2007](https://doi.org/10.1109/TASL.2006.889720)；[Talmon 等，IEEE TASLP 2009](https://doi.org/10.1109/TASL.2008.2009576)）。
+
+**零跳步公式推导**：设分析窗 $w_a[q]$、综合窗 $w_s[q]$（长度 $N_w$）与帧移 $H$。未改谱时的时域重构为 $\hat x[n] = x[n]\sum_\ell w_s[n-\ell H]w_a[n-\ell H]$，因此完美重构（COLA 恒等式）等价于对所有 $n$ 满足：
+
+$$
+\sum_{\ell=-\infty}^{\infty} w_s[n - \ell H]\,w_a[n - \ell H] \equiv 1.
+$$
+
+当频谱被滤波修改为 $\tilde X[k,\ell]$ 时，最小化重建波形的 STFT 与 $\tilde X$ 之间的欧氏误差 $\sum_{k,\ell}|\mathrm{STFT}\{\hat x\}[k,\ell]-\tilde X[k,\ell]|^2$，求导归零即导出**最小二乘最优（规范对偶）综合窗**：
+
+$$
+w_s^\star[q] = \frac{w_a[q]}{\sum_{r\in\mathbb{Z}} w_a^2[q - r H]}, \qquad
+\text{NOLA:}\ \min_{q}\sum_{r\in\mathbb{Z}} w_a^2[q - r H] > 0.
+$$
+
+接下来从精确时域卷积 $x[n]=\sum_{m=0}^{L_{\mathrm{RIR}}-1} h[m]\,s[n-m]$ 导出完整 STFT 域 CTF。将 $s[n-m]$ 写为逆 STFT 展开 $\frac{1}{N}\sum_{\ell'}\sum_{k'=0}^{N-1} S[k',\ell']\,w_s[n-m-\ell' H]\,e^{\mathrm{j}2\pi k'(n-m-\ell' H)/N}$，代入前向 STFT 式(2-5)，令延迟帧索引 $p=\ell-\ell'$ 并交换求和次序，得到**无损跨频带 CTF 精确恒等式**：
+
+$$
+X[k,\ell] = \sum_{k'=0}^{N-1}\sum_{p=p_{\min}}^{p_{\max}} H[k, k', p]\,S[k', \ell - p],
+\qquad
+H[k, k', p] = \left.(h * \phi_{k,k'})\right|_{n=pH}.
+$$
+
+其中分析—综合互模糊核定义为：
+
+$$
+\phi_{k,k'}[n] = \frac{1}{N}\sum_{q=0}^{N_w-1} w_a[q]\,w_s[q-n]\,e^{-\mathrm{j}\frac{2\pi}{N}(k-k')q}\,e^{\mathrm{j}\frac{2\pi k'}{N}n}.
+$$
+
+把上式按 $k'=k$ 与 $k'\ne k$ 拆开，物理结构一目了然：
+
+$$
+X[k,\ell] = \underbrace{\sum_{p=p_{\min}}^{p_{\max}} H[k,k,p]\,S[k,\ell-p]}_{\text{同频带跨帧卷积主项}}
++ \underbrace{\sum_{k'\ne k}\sum_{p=p_{\min}}^{p_{\max}} H[k,k',p]\,S[k',\ell-p]}_{\text{跨频带泄漏项}}.
+$$
+
+因为 $\phi_{k,k'}[n]$ 是窗乘积序列在频差 $\Delta k=k-k'$ 处的短时谱，采用低旁瓣窗（如 Hann/Blackman）配高重叠率（如 $75\%$ 重叠）时，$|k'-k|\ge 2$ 的带间泄漏迅速衰减。忽略微小带间泄漏与非因果前沿 $p<0$，即退化为第 6、7 章常用的**同带因果 $L_c$ 抽头 CTF 模型**：
+
+$$
+X[k,\ell] \approx \sum_{p=0}^{L_c-1} H[k, p]\,S[k, \ell - p],
+\qquad
+L_c = \left\lceil \frac{L_{\mathrm{RIR}}}{H} \right\rceil.
+$$
+
+**步进数据流框图与伪代码**：
+
+```text
+多通道波形 x: (M, T_wav)        时域 RIR h[n]: (L_RIR,)
+        |                                |
+        v                                v
+[1. 分帧+分析窗 w_a + rfft]     [A. 计算互模糊核 phi_{k,k'}[n]]
+    X[k,l]: (M, F, T)                    |
+        |                                v
+        v                       [B. 线性卷积 h*phi 按步长 H 抽取]
+[2. CTF 跨帧滤波 / 掩蔽]  <----   同带 CTF H[k,p]: (F, L_c)
+    Y[k,l]: (F, T)
+        |
+        v
+[3. irfft + 乘对偶窗 w_s* + OLA] -> 精确重建时域波形 y_hat: (T_wav,)
+```
+
+```python
+def compute_dual_window(w_a, H):
+    N_w = len(w_a)
+    denom = zeros(N_w, dtype=float64)
+    for q in range(N_w):
+        for r in range(int(ceil((q - N_w + 1) / H)), int(floor(q / H)) + 1):
+            denom[q] += w_a[q - r * H] ** 2
+    assert denom.min() > 1e-8, "NOLA 条件不成立"
+    return w_a / denom
+
+def rir_to_sameband_ctf(h, w_a, w_s, H, n_fft):
+    N_w, F = len(w_a), n_fft // 2 + 1
+    n_idx = arange(-(N_w - 1), N_w)
+    phi_0 = correlate(w_a, w_s, mode="full") / float(n_fft)
+    p_min = -int(ceil((N_w - 1) / H))
+    p_max = int(ceil((len(h) + N_w - 1) / H))
+    p_grid = arange(p_min, p_max + 1)
+    H_ctf = zeros((F, len(p_grid)), dtype=complex128)
+    for k in range(F):
+        conv_full = convolve(h, phi_0 * exp(1j * 2*pi*k*n_idx / n_fft), mode="full")
+        for idx_p, p in enumerate(p_grid):
+            pos = p * H + (N_w - 1)
+            if 0 <= pos < len(conv_full):
+                H_ctf[k, idx_p] = conv_full[pos]
+    return H_ctf, p_grid
+```
+
+**手算数值玩具例（512 点 / 16 kHz / $T_{60}=0.6\ \mathrm{s}$）**：设 $f_s=16\ \mathrm{kHz}$、窗长 $N_w=N=512$（$32.0\ \mathrm{ms}$）、$75\%$ 重叠帧移 $H=128$（$8.0\ \mathrm{ms}$），取周期平方根 Hann 分析窗 $w_a[q]=\sqrt{\mathrm{Hann}[q]}$。逐点累加移位窗平方和，任意位置恒得 $\sum_r w_a^2[q-rH]\equiv 2.000$，因此规范对偶综合窗就是 $w_s^\star[q]=\tfrac12 w_a[q]$，未改谱往返重建误差低于 $-140\ \mathrm{dB}$。
+
+现在把这段信号放进 $T_{60}=0.6\ \mathrm{s}$ 的会议室：混响脉冲长度达 $L_{\mathrm{RIR}}=0.6\times 16000=9600$ 样本，足足是单帧窗长 $512$ 点的 **$18.75$ 倍**！单帧窄带乘法 MTF 只能装下 $512/9600\approx 5.33\%$ 的冲激支撑，剩余 $94.7\%$ 能量被迫漏向后续帧。改用同带 CTF 后，因果抽头数为 $L_c=\lceil 9600/128\rceil = 75$ 帧（若计入帧内重叠溢出的非因果前缀，另含 $p_0=\lceil N_w/H\rceil-1=3$ 帧超前项）；实测中纳入同带 CTF 即把近似重建 SDR 从 MTF 的负值区间拉升至 $+14$～$+17\ \mathrm{dB}$，再补齐邻带 $|k'-k|\le 1$ 泄漏项可达 $+28\ \mathrm{dB}$ 以上。
+
+**适用边界与失效条件**：若帧移过大导致 $D[n]$ 出现零值点（违背 NOLA），任何综合窗都无法恢复丢失样本；若选用矩形窗配低重叠率（如 $0\%$ 或 $50\%$），旁瓣高达 $-13\ \mathrm{dB}$ 会让带间泄漏项盖过同带主项，同带 CTF 近似随之失效；实时通信若需压低算法延迟，可采用长左尾短右升沿的非对称双窗对，以轻微增加修饰误差换取更小帧移延迟。
+
 <a name="sec-2-5-4"></a>
 
 #### 2.5.4 协方差递推：初始化与有效权重 [★★ 进阶选读]
@@ -412,6 +709,107 @@ b_\ell = \alpha\,b_{\ell-1} + (1-\alpha)\,q_\ell, \qquad
 $$
 
 同步除以 $b_\ell$ 可消除零初始化启动偏小效应（手算见 [E02-05](#e02-05)）；更改帧移 $\Delta t_{\mathrm{upd}}$ 时应按时间常数 $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$ 重算 $\alpha$（见 [E02-07](#e02-07)）。若某频点 $b_\ell=0$ 说明无有效观测，应回退上一状态而不要硬加小常数伪造零矩阵；掩码极小时可先按峰值归一化再累加防下溢（见 [E02-06](#e02-06)）。
+
+##### 算法 2.4：弥散声场相干矩阵与空间协方差稳健估计（RMB、Ledoit–Wolf/OAS 与 EMA）
+
+**物理直觉**：真实室内晚期混响与环境底噪并非通道互不相关的空间白噪声，而是带距离与频率结构的**弥散声场**；同时在有限帧快拍下直接拿样本协方差 $\mathbf S$ 求逆，就像用几张模糊照片硬反演高维空间，极易矩阵秩亏或条件数爆炸。因此需要用 RMB 定理量化最少快拍门槛，再用数据驱动的 Ledoit–Wolf / OAS 自动收缩与帧级 EMA 递推守住实时稳健性。
+
+**零跳步公式推导**：首先对比两类经典各向同性弥散声场中相距 $d_{ij}=\|\vec r_i-\vec r_j\|_2$ 两只全向麦克风的空间相干系数（波数 $\kappa=2\pi f/c$）：
+
+$$
+\Gamma_{\mathrm{3D}}(f, d_{ij}) = \frac{\sin(\kappa d_{ij})}{\kappa d_{ij}} = \operatorname{sinc}\!\left(\frac{2f d_{ij}}{c}\right),
+\qquad
+\Gamma_{\mathrm{2D}}(f, d_{ij}) = J_0(\kappa d_{ij}) = J_0\!\left(\frac{2\pi f d_{ij}}{c}\right).
+$$
+
+三维球面各向同性（3D 均匀立体角积分）导出 $\operatorname{sinc}$ 函数，首零点在 $f_0^{\mathrm{3D}}=c/(2d_{ij})$；二维水平柱面各向同性（2D 水平圆周积分，常用于厅堂四周人群噪声）导出零阶贝塞尔函数 $J_0$，首零点更低，落在 $f_0^{\mathrm{2D}}\approx 2.4048\,c/(2\pi d_{ij})$。对 $d_{ij}=4\ \mathrm{cm}$ 双麦，两零点分别为 $4287.5\ \mathrm{Hz}$ 与 $3282.0\ \mathrm{Hz}$（详见 [E02-19](#e02-19)）。
+
+其次看有限快拍估计误差的 **Reed–Mallett–Brennan（RMB）定理**（[Reed 等，IEEE TAES 1974](https://doi.org/10.1109/TAES.1974.307893)）。设 $M$ 麦零均值圆对称复高斯噪声有 $L$ 帧独立快拍，样本协方差 $\mathbf S=\frac1L\sum_{\ell=1}^L \vec x_\ell\vec x_\ell^H$ 满足 $L\mathbf S\sim\mathcal{CW}_M(L,\mathbf R)$。用 $\mathbf S^{-1}$ 替代真值 $\mathbf R^{-1}$ 算 MVDR 权重时，输出 SINR 相对理论最优值的损失因子 $\rho_{\mathrm{RMB}}=\mathrm{SINR}_{\mathrm{hat}}/\mathrm{SINR}_{\mathrm{opt}}\in(0,1]$ 服从精确 Beta 分布 $\mathrm{Beta}(L+2-M,\,M-1)$，其数学期望为：
+
+$$
+\mathbb{E}[\rho_{\mathrm{RMB}}] = \frac{L + 2 - M}{L + 1} \ge \frac{1}{2}
+\quad\Longleftrightarrow\quad
+L \ge 2M - 3.
+$$
+
+这给出工程选窗铁律：必须攒够至少 $L\ge 2M-3$ 帧**独立**快拍，平均输出 SNR 损失才能控制在 $3\ \mathrm{dB}$ 以内；考虑到 $75\%$ 重叠 STFT 相邻帧高度相关，有效独立快拍会按重叠系数 $c_{\mathrm{ovlp}}\approx 2.0$～$2.5$ 缩水（$L_{\mathrm{eff}}\approx L/c_{\mathrm{ovlp}}$），$8$ 麦阵列往往需要 $32$～$40$ 帧（约 $0.3\ \mathrm{s}$）才能避免求逆恶化。
+
+当实时窗口满足不了 $L\ge 2M-3$（甚至 $L<M$ 秩亏）时，把 $\mathbf S$ 向缩尺单位阵 $\mathbf F=\frac{\operatorname{tr}(\mathbf S)}{M}\mathbf I_M$ 凸组合为 $\hat{\mathbf R}_{\mathrm{shrink}}=(1-\rho)\mathbf S+\rho\mathbf F$（即式(2-8)），以最小化期望 Frobenius 平方误差 $\mathbb{E}[\|\hat{\mathbf R}_{\mathrm{shrink}}-\mathbf R\|_F^2]$ 为目标求解最优收缩系数 $\rho\in[0,1]$：
+
+- **无分布复数 Ledoit–Wolf 闭式收缩**（[Ledoit 与 Wolf，JMVA 2004](https://www.sciencedirect.com/science/article/pii/S0047259X03000964)）：
+
+  $$
+  \hat\rho_{\mathrm{LW}} = \operatorname{clip}_{[0,1]}\!\left(
+  \frac{\frac{1}{L^2}\sum_{\ell=1}^{L}\|\vec x_\ell\|_2^4 - \frac{1}{L}\|\mathbf S\|_F^2}
+  {\|\mathbf S\|_F^2 - \frac{1}{M}(\operatorname{tr}\mathbf S)^2}
+  \right).
+  $$
+
+- **圆对称复高斯 OAS（Oracle Approximating Shrinkage）闭式解**（[Chen 等，IEEE TSP 2010](https://doi.org/10.1109/TSP.2010.2053029)）：小快拍 $L\lesssim M$ 下方差更小；利用圆对称复高斯二阶矩 $\mathbb{E}[\|\mathbf S\|_F^2]=\|\mathbf R\|_F^2+\frac1L(\operatorname{tr}\mathbf R)^2$ 与 $\mathbb{E}[(\operatorname{tr}\mathbf S)^2]=(\operatorname{tr}\mathbf R)^2+\frac1L\|\mathbf R\|_F^2$（实虚交叉抵消使方差项系数比实高斯减半），迭代不动点得出复高斯精确闭式收缩系数：
+
+  $$
+  \hat\rho_{\mathrm{OAS}}^{\mathbb{C}} = \operatorname{clip}_{[0,1]}\!\left(
+  \frac{(\operatorname{tr}\mathbf S)^2 - \frac{1}{M}\|\mathbf S\|_F^2}
+  {\left(L - \frac{1}{M}\right)\left(\|\mathbf S\|_F^2 - \frac{1}{M}(\operatorname{tr}\mathbf S)^2\right)}
+  \right).
+  $$
+
+在实时流式系统里，将语音存在概率掩码 $p_s[k,\ell]\in[0,1]$ 结合遗忘因子 $\alpha\in(0,1)$ 组成双掩码 EMA 递推，对应物理时间常数 $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$ 与稳态等效快拍数 $L_{\mathrm{ema}}=\frac{1+\alpha}{1-\alpha}$：
+
+$$
+\tilde{\mathbf R}_{nn}[k,\ell] = \alpha\,\tilde{\mathbf R}_{nn}[k,\ell-1] + (1-\alpha)\,(1-p_s[k,\ell])\,\vec x[k,\ell]\vec x^H[k,\ell],
+\qquad
+\hat{\mathbf R}_{nn}[k,\ell] = \frac{\tilde{\mathbf R}_{nn}[k,\ell]}{\max(b_n[k,\ell], \varepsilon_b)}.
+$$
+
+**步进数据流框图与伪代码**：
+
+```text
+当前帧快拍 x[k,l]: (F, M)     帧级语音存在概率 p_s[k,l]: (F,)
+         |                                  |
+         v                                  v
+[1. 秩一外积 x x^H]                  [2. 掩码分流 w_n = 1 - p_s]
+         |                                  |
+         +---------------+------------------+
+                         v
+[3. 无偏 EMA 递归更新 R_tilde 与累计权 b_n] (等效快拍 L_eff)
+                         |
+                         v
+[4. 复数 OAS 闭式算 rho* -> (1-rho*)S + rho*(tr(S)/M)*I]
+                         |
+                         v
+[5. 强制厄米对称 (R + R^H)/2] -> 供第 4/5 章 DOA 与 MVDR 求逆
+```
+
+```python
+def complex_oas_shrinkage(S, L_eff, eps=1e-12):
+    M = S.shape[0]
+    S = 0.5 * (S + S.conj().T)
+    tr_S = real(trace(S))
+    tr_S2 = real(sum(abs(S) ** 2))
+    denom = (max(L_eff, 1.0) - 1.0 / M) * (tr_S2 - (tr_S ** 2) / M)
+    if denom <= eps:
+        rho = 1.0
+    else:
+        rho = float(clip(((tr_S ** 2) - tr_S2 / M) / denom, 0.0, 1.0))
+    R_hat = (1.0 - rho) * S + rho * (tr_S / M) * eye(M, dtype=complex128)
+    return 0.5 * (R_hat + R_hat.conj().T), rho
+
+def update_ema_noise_cov(R_tilde, b_n, x_vec, p_s, alpha=0.96, eps_b=1e-8):
+    w_n = 1.0 - float(clip(p_s, 0.0, 1.0))
+    R_tilde = alpha * R_tilde + (1.0 - alpha) * w_n * outer(x_vec, x_vec.conj())
+    b_n = alpha * b_n + (1.0 - alpha) * w_n
+    L_eff = min(b_n / max(1.0 - alpha, 1e-6), (1.0 + alpha) / (1.0 - alpha))
+    R_raw = R_tilde / max(b_n, eps_b)
+    R_reg, rho = complex_oas_shrinkage(R_raw, L_eff)
+    return R_tilde, b_n, R_reg, rho
+```
+
+**手算数值玩具例**：先核对 $M=8$ 麦阵列的 RMB 门槛：当仅攒到 $L=10$ 帧独立快拍时，$\mathbb{E}[\rho_{\mathrm{RMB}}]=4/11\approx 0.364$（损失 $-4.39\ \mathrm{dB}$）；达到门槛 $L=2M-3=13$ 时恰好为 $0.500$（$-3.01\ \mathrm{dB}$）；增至 $L=32$ 帧则收敛至 $0.788$（仅损 $-1.04\ \mathrm{dB}$）。
+
+再手算一组 $M=2$、$L=4$ 的复数 OAS 收缩：设样本协方差 $\mathbf S=\begin{bmatrix}3 & 1+\mathrm{j}\\ 1-\mathrm{j} & 1\end{bmatrix}$。逐项算得 $\operatorname{tr}\mathbf S=4$、$\|\mathbf S\|_F^2=3^2+1^2+|1+\mathrm{j}|^2+|1-\mathrm{j}|^2=14$。代入复数 OAS 公式：分子 $=4^2-14/2=9$，分母 $=(4-0.5)(14-16/2)=3.5\times 6=21$，得精确最优收缩系数 $\hat\rho_{\mathrm{OAS}}^{\mathbb{C}}=9/21\approx 0.4286$。与 $\mathbf F=2\mathbf I_2$ 混合后，矩阵特征值从 $[0.268,3.732]$（条件数 **`13.93`**）稳健收敛为 $[1.010,2.990]$（条件数骤降至 **`2.96`**）。至于帧移 $H=8\ \mathrm{ms}$ 下的 EMA 权衡：$\alpha=0.96$ 对应 $\tau_{\mathrm{ema}}\approx 196\ \mathrm{ms}$、等效 $L_{\mathrm{ema}}=49$ 帧，跟踪灵快但估计方差略大；$\alpha=0.99$ 拉长至 $\tau_{\mathrm{ema}}\approx 796\ \mathrm{ms}$、$L_{\mathrm{ema}}=199$ 帧，噪底更平滑但说话人突然移动会产生明显拖尾。
+
+**适用边界与失效条件**：OAS 以平稳圆对称复高斯与各向同性目标 $\mathbf F$ 为前提，遇到突发性单点敲击或剧烈非平稳干扰时，各向同性收缩会略微拉浅瞬态零陷；在线 EMA 必须防长段单讲时 $b_n$ 持续衰减冻死，且 $\alpha$ 需随帧移变化重新标定。
 
 <a name="sec-2-5-5"></a>
 
@@ -519,7 +917,15 @@ $$\begin{aligned}
 
 #### 2.6.5 分辨率尺度与半波长混叠红线
 
-常规 DSB 的角分辨尺度约 $\lambda/D$（子空间超分辨留待[第 4 章 §4.6](04_doa-estimation.md#sec-4-6)）。而避免全视场出现等高栅瓣（$\sin\theta-\sin\theta_0=\pm\lambda/d$ 在 $[-1,1]$ 内无解）的经典红线是 **$d<\lambda/2$**（即 $f<c/(2d)$）：$4\ \mathrm{cm}$ 间距对应 $4.29\ \mathrm{kHz}$，$2\ \mathrm{cm}$ 间距对应 $8.58\ \mathrm{kHz}$。至于“4 cm 智能音箱高于 4.3 kHz 混叠为何 16 kHz 语音没崩”，我们将在[第 3 章 §3.2.1](03_array-geometry.md#sec-3-2-1)专门做宽带打假拆解。
+常规 DSB 的角分辨尺度约 $\lambda/D$（子空间超分辨留待[第 4 章 §4.6](04_doa-estimation.md#sec-4-6)）。而避免全视场出现等高栅瓣（$\sin\theta-\sin\theta_0=\pm\lambda/d$ 在 $[-1,1]$ 内无解）的经典红线是 **$d<\lambda/2$**（即 $f<c/(2d)$）：$4\ \mathrm{cm}$ 间距对应 $4.29\ \mathrm{kHz}$，$2\ \mathrm{cm}$ 间距对应 $8.58\ \mathrm{kHz}$。
+
+可立刻运行 [Toy 03 空间混叠微玩具](../micro_toys/toy03_spatial_aliasing.py) 的真实录音模式（`aec_dt_lpb.wav`，真值 $+30.0^\circ$）提前感受宽带抑制栅瓣的效果：
+
+```bash
+.venv/bin/python micro_toys/toy03_spatial_aliasing.py --mode real
+```
+
+实测显示：在 $4\ \mathrm{kHz}$ 单频下，安全间距 $4\ \mathrm{cm}$ 真假峰差为 `+11.30 dB`，而 $12\ \mathrm{cm}$ 大间距在 $-68.5^\circ$ 冒出 `0.0 dB` 等高假峰（真假峰差 `+0.00 dB`）；改用真实人声 $2$～$5.5\ \mathrm{kHz}$ 宽带平均后，$4\ \mathrm{cm}$ 真假峰差升至 `+13.72 dB`，而 $12\ \mathrm{cm}$ 的假峰被不同频率涂抹压低至 `-3.7 dB`（真假峰差恢复至 `+3.71 dB`）。关于宽带打假的完整物理机制，将在[第 3 章 §3.2.1](03_array-geometry.md#sec-3-2-1)系统拆解。
 
 <a name="sec-2-6-6"></a>
 
@@ -586,7 +992,66 @@ r_m&=r-\vec u^\top\vec q_m
 
 选用远场平面导向还是近场球面导向，须按**最高工作频率**依次核对三项条件：① $r\gg a$；② 曲率相位误差落在容限内（常规波束参考 $r\ge 2D^2/\lambda_{\min}$）；③ 阵元间幅度比 $r_{\max}/r_{\min}\approx 1$。任一条件不满足即切回式(2-14)球面流形（近场距离气泡闭式设计见[第 15 章 §15.3](15_target-extraction-diarization.md#sec-15-3)）。
 
-至此，全书通用的声学与频域数学底座已全部搭牢。下一章我们将把麦克风摆进真实三维空间，系统剖析 1D 线阵、差分阵、2D 圆环、3D 球阵、稀疏阵列与硬件校准。
+##### 算法 2.5：2024–2026 物理信息神经声场与动态 RIR 建模前沿
+
+**物理直觉**：传统 ISM 受限于规则鞋盒与刚性镜面假设，而在真实复杂房间里按半波长网格密集实测三维空间每个点的 RIR 成本高得不切实际。近年兴起的**隐式神经声场**把整间屋子任意发射坐标 $\vec r_s$ 到接收坐标 $\vec r_m$ 的冲激响应编码进连续可微的神经网络权重里；进一步将声学波动方程写入训练损失的**物理信息神经网络（PINN-RIR）**，使模型只需数十个稀疏实测麦克风点，就能在未测量位置插值重建符合声波物理定律的连续声场。
+
+代表性路线沿“数据驱动隐式场 → 几何条件生成 → 波动方程物理约束”清晰演进：**NAF**（[Luo 等，NeurIPS 2022](https://arxiv.org/abs/2204.00628)）将局部网格特征与发射/接收位姿送入隐式场回归 RIR 幅相；**INRAS**（[Su 等，NeurIPS 2022](https://openreview.net/forum?id=nZeVKeeFYf9)）受声辐射传输启发拆为发射散射、墙面反弹与接收汇聚三模块以降低参数量；**Mesh2IR**（[Ratnarajah 等，ACM MM 2022](https://arxiv.org/abs/2205.09248)）用图卷积直接读取三维三角网格与能量衰减浮雕（EDR）批量生成复杂室内 RIR；**PINN-RIR**（[Karakonstantis 等，JASA 2024](https://arxiv.org/abs/2401.01206)）则把偏微分方程残差与实测稀疏 RIR 联合优化，实现低中频物理自洽的声压、质点振速与声强重建。
+
+**零跳步公式推导**：记连续隐式神经声场为复频域映射 $f_\Theta(\vec r_s, \vec r_m, \omega) \mapsto \hat P(\vec r_s, \vec r_m, \omega)$（或时域波形网络 $\hat p_\Theta(\vec r, t)$）。在无源室内空间配点 $\vec r_j\in\Omega_{\mathrm{room}}$ 处，真实稳态复声压必须满足齐次**亥姆霍兹（Helmholtz）波动方程** $(\nabla^2+\kappa^2)P=0$（其中 $\kappa=\omega/c$，时域对应波动方程 $(\nabla^2-c^{-2}\partial_t^2)p=0$）。利用神经网络对输入坐标的自动微分直接求二阶拉普拉斯算子 $\nabla^2\hat P = \partial_{xx}\hat P + \partial_{yy}\hat P + \partial_{zz}\hat P$，构造三项联合训练目标：
+
+$$
+\mathcal{L}_{\mathrm{total}}(\Theta)
+= \underbrace{\frac{1}{N_{\mathrm{obs}}}\sum_{i=1}^{N_{\mathrm{obs}}} \left|\hat P_\Theta(\vec r_i, \omega) - P_{\mathrm{meas}}(\vec r_i, \omega)\right|^2}_{\mathcal{L}_{\mathrm{data}}\ \text{(稀疏实测拟合)}}
++ \lambda_{\mathrm{PDE}}\underbrace{\frac{1}{N_{\mathrm{col}}}\sum_{j=1}^{N_{\mathrm{col}}} \left|\left(\nabla^2 + \kappa^2\right)\hat P_\Theta(\vec r_j, \omega)\right|^2}_{\mathcal{L}_{\mathrm{PDE}}\ \text{(亥姆霍兹物理残差)}}
++ \lambda_{\mathrm{BC}}\,\mathcal{L}_{\mathrm{BC}}(\Theta).
+$$
+
+其中边界与能量项 $\mathcal{L}_{\mathrm{BC}}$ 在墙面采样点施加局部声阻抗边界条件 $\frac{\partial\hat P}{\partial n}+\mathrm{j}\kappa\beta_{\mathrm{wall}}\hat P=0$，并在时频域辅以能量衰减曲线（EDC）一致性约束，防止稀疏实测区外出现非物理能量振荡。
+
+**步进数据流框图与训练/推理伪代码**：
+
+```text
+[离线/单室训练阶段]
+  稀疏实测点 {(r_i, P_meas)} (数十麦)  +  室内随机配点 {r_j} (无标签)
+                 |                                      |
+                 v                                      v
+      [傅里叶位置编码 + SIREN/MLP f_Theta] ----------> 自动微分求 Laplacian
+                 |                                      |
+                 v                                      v
+          数据拟合 L_data                  亥姆霍兹残差 L_PDE + 边界 L_BC
+                 +------------------+-------------------+
+                                    v
+                       AdamW 联合反向传播更新权重 Theta
+
+[在线任意点查询推理]
+  新声源/新麦坐标 (r_s, r_m) -> 前向一次 f_Theta -> 逆 FFT 得连续 RIR h(t)
+```
+
+```python
+def pinn_rir_train_step(model, r_obs, P_obs, r_col, omega, c=343.0, lam_pde=1e-2):
+    kappa2 = (omega / c) ** 2
+    # 1. 稀疏实测点数据监督损失
+    P_pred_obs = model(r_obs, omega)
+    loss_data = mean(abs(P_pred_obs - P_obs) ** 2)
+    # 2. 无标签空间配点上用自动微分求二阶空间导数，强加 Helmholtz 约束
+    r_col.requires_grad_(True)
+    P_col = model(r_col, omega)
+    laplacian = compute_3d_laplacian_autograd(P_col, r_col)
+    loss_pde = mean(abs(laplacian + kappa2 * P_col) ** 2)
+    # 3. 联合反传更新隐式声场权重
+    loss = loss_data + lam_pde * loss_pde
+    loss.backward()
+    return loss
+```
+
+**手算数值玩具例**：先用一维简谐平面波验证物理残差的约束力：对真实物理波 $\hat P(x)=A e^{-\mathrm{j}\kappa x}$，二阶导数为 $\partial_{xx}\hat P=-\kappa^2\hat P$，代入亥姆霍兹算子得 $(\partial_{xx}+\kappa^2)\hat P\equiv 0$；倘若神经网络在两个实测点之间的空白处拟合出 $10\%$ 波数漂移（$\tilde\kappa=1.1\kappa$），残差立刻跳升为 $(\kappa^2-\tilde\kappa^2)\hat P=-0.21\kappa^2\hat P$，直接通过梯度把无观测区域的相位拉回真实物理流形。
+
+再算一笔三维空间采样账：一间 $5\times 4\times 3\ \mathrm{m}=60\ \mathrm{m^3}$ 的会议室在 $1\ \mathrm{kHz}$（$\lambda=0.343\ \mathrm{m}$）下，即便仅按半波长 $\lambda/2\approx 0.172\ \mathrm{m}$ 奈奎斯特采样也需约 **$1.19\times 10^4$** 个测点（按 $\lambda/4$ 保守采样高达 **$9.52\times 10^4$** 个）；而引入波动方程先验的 PINN-RIR 仅需数十个稀疏实测麦克风即可在低中频连续插值重建全场声压，采样成本压缩两到三个数量级。
+
+**适用边界与 Sim-to-Real 实测边界**：第一，随频率升高（波数 $\kappa$ 增大），声场空间震荡变密，隐式 MLP 会遭遇高频谱偏置与梯度震荡，因此纯波动 PINN 当前主要擅长低中频波动主导区（约 $1$～$2\ \mathrm{kHz}$ 以下），高频仍常与射线/统计混响尾混合使用；第二，单室拟合的神经声场难以直接零样本跨房间迁移，遇到人员走动或门窗开合等动态边界时须重新微调或借助几何条件编码器；第三，用仿真或神经生成的 RIR 训练下游多通道神经波束与分离模型时，仍存在显著的 **Sim-to-Real 鸿沟**——微小的阵元坐标偏差、机身散射与真实环境非平稳噪声都可能让纯仿真训练的模型在实录上性能反转，因此工业部署必须用真实房间多麦录制的独立验证集把关。
+
+至此，全书通用的声学、时频、统计协方差与前沿声场底座已全部搭牢。下一章我们将把麦克风摆进真实三维空间，系统剖析 1D 线阵、差分阵、2D 圆环、3D 球阵、稀疏阵列与硬件校准。
 
 <a name="sec-2-8"></a>
 
@@ -909,4 +1374,4 @@ E02-12 检查了单帧 DC 与 Nyquist 必须为实数。本题让每一帧的实
 
 ---
 
-> 📄 本篇信息：配图 12 张 ｜ [回首页](00_overview.md)
+> 📄 本篇信息：编号插图 12 张 + G03 真实音频图谱 4 张 ｜ [回首页](00_overview.md)

@@ -2,14 +2,14 @@
   "lang": "zh",
   "version": 1,
   "counts": {
-    "sec": 1134,
+    "sec": 1136,
     "fig": 209,
-    "aud": 417,
-    "eq": 413,
+    "aud": 424,
+    "eq": 447,
     "ex": 360,
     "term": 265
   },
-  "total": 2798,
+  "total": 2841,
   "items": [
     {
       "t": "sec",
@@ -463,91 +463,100 @@
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-c4032569b2",
-      "title": "1. 先听为快：7 大零安装浏览器实验室与真实录音",
+      "id": "00a_quickstart.html#sec-u-d09b42e7be",
+      "title": "1. 先听为快：LOCATA 4 麦物理实录 G01 与 7 个离线真实音频实验室",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
-      "kw": "h3 1. 先听为快：7 大零安装浏览器实验室与真实录音",
+      "url": "00a_quickstart.html#sec-u-d09b42e7be",
+      "kw": "h3 1. 先听为快：LOCATA 4 麦物理实录 G01 与 7 个离线真实音频实验室",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-245506017a",
-      "title": "2. 两麦对齐的尺子心算与小学生整数账",
+      "id": "00a_quickstart.html#sec-u-0ed6abbd03",
+      "title": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录）",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-245506017a",
-      "kw": "h3 2. 两麦对齐的尺子心算与小学生整数账",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
+      "kw": "h4 真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录）",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-ff2f7cd8c8",
-      "title": "尺子心算轨：3.4 cm ≈ 100 μs 与单采样间隔 62.5 μs",
+      "id": "00a_quickstart.html#sec-u-4b11352b98",
+      "title": "2. 两麦对齐的尺子心算与整数账直觉",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-ff2f7cd8c8",
-      "kw": "h4 尺子心算轨：3.4 cm ≈ 100 μs 与单采样间隔 62.5 μs",
+      "url": "00a_quickstart.html#sec-u-4b11352b98",
+      "kw": "h3 2. 两麦对齐的尺子心算与整数账直觉",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-1a9f3fc73c",
-      "title": "小学生整数玩具例：为什么两路独立噪声平均后能量砍半（+3.01 dB）？",
+      "id": "00a_quickstart.html#sec-u-595d24a30f",
+      "title": "一把物理尺子：3.4 cm ≈ 100 μs 对比单采样间隔 62.5 μs",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-1a9f3fc73c",
-      "kw": "h4 小学生整数玩具例：为什么两路独立噪声平均后能量砍半（+3.01 dB）？",
+      "url": "00a_quickstart.html#sec-u-595d24a30f",
+      "kw": "h4 一把物理尺子：3.4 cm ≈ 100 μs 对比单采样间隔 62.5 μs",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-7f1e2413e4",
-      "title": "3. 零负担上手：仅需 numpy 跑通 15 行微代码与 toy01 破坏实验",
+      "id": "00a_quickstart.html#sec-u-21901038da",
+      "title": "四行整数账：为什么独立噪声平均后能量减半（+3.01 dB）",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-7f1e2413e4",
-      "kw": "h3 3. 零负担上手：仅需 numpy 跑通 15 行微代码与 toy01 破坏实验",
+      "url": "00a_quickstart.html#sec-u-21901038da",
+      "kw": "h4 四行整数账：为什么独立噪声平均后能量减半（+3.01 dB）",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-4b5d8d0cf0",
-      "title": "第一步：复制 15 行自包含微代码到 Python 立即跑通",
+      "id": "00a_quickstart.html#sec-u-65cb3df039",
+      "title": "3. 零负担上手：仅需 numpy 跑通 15 行代码与 toy01 真实录音实跑",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-4b5d8d0cf0",
-      "kw": "h4 第一步：复制 15 行自包含微代码到 Python 立即跑通",
+      "url": "00a_quickstart.html#sec-u-65cb3df039",
+      "kw": "h3 3. 零负担上手：仅需 numpy 跑通 15 行代码与 toy01 真实录音实跑",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-6f36a44a9a",
-      "title": "第二步：运行 toy01 亲手“弄坏”两麦阵列",
+      "id": "00a_quickstart.html#sec-u-460049ff15",
+      "title": "第一步：15 行自包含微代码复现亚采样对齐",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-6f36a44a9a",
-      "kw": "h4 第二步：运行 toy01 亲手“弄坏”两麦阵列",
+      "url": "00a_quickstart.html#sec-u-460049ff15",
+      "kw": "h4 第一步：15 行自包含微代码复现亚采样对齐",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-2035a9ec0f",
-      "title": "第三步：一键跑通带 GCC-PHAT 自动测角的两麦脚本",
+      "id": "00a_quickstart.html#sec-u-6afd1c34f7",
+      "title": "第二步：在真实物理 WAV 上跑 toy01 并主动触发故障",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-2035a9ec0f",
-      "kw": "h4 第三步：一键跑通带 GCC-PHAT 自动测角的两麦脚本",
+      "url": "00a_quickstart.html#sec-u-6afd1c34f7",
+      "kw": "h4 第二步：在真实物理 WAV 上跑 toy01 并主动触发故障",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "sec",
-      "id": "00a_quickstart.html#sec-u-3195b46752",
-      "title": "4. 下一步去哪？与完整环境按需配置",
+      "id": "00a_quickstart.html#sec-u-22a9fdb942",
+      "title": "第三步：一键跑通 GCC-PHAT 自动测角 + 亚采样对齐",
       "sub": "入门前哨 · 15 分钟动手上手",
-      "url": "00a_quickstart.html#sec-u-3195b46752",
-      "kw": "h3 4. 下一步去哪？与完整环境按需配置",
+      "url": "00a_quickstart.html#sec-u-22a9fdb942",
+      "kw": "h4 第三步：一键跑通 GCC-PHAT 自动测角 + 亚采样对齐",
+      "ch": "入门前哨 · 15 分钟动手上手"
+    },
+    {
+      "t": "sec",
+      "id": "00a_quickstart.html#sec-u-8f347b1881",
+      "title": "4. 衔接第 1 章与完整环境按需配置",
+      "sub": "入门前哨 · 15 分钟动手上手",
+      "url": "00a_quickstart.html#sec-u-8f347b1881",
+      "kw": "h3 4. 衔接第 1 章与完整环境按需配置",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "fig",
       "id": "fig-183",
       "title": "图183：两麦延迟对齐降噪三步漫画——对齐人声、抵消噪声",
-      "sub": "2. 两麦对齐的尺子心算与小学生整数账 · fig183_two_mic_align_comic.png",
-      "url": "00a_quickstart.html#sec-u-245506017a",
+      "sub": "2. 两麦对齐的尺子心算与整数账直觉 · fig183_two_mic_align_comic.png",
+      "url": "00a_quickstart.html#sec-u-4b11352b98",
       "kw": "fig183_two_mic_align_comic.png fig183 图183 figure 183 图183：两麦延迟对齐降噪三步漫画——对齐人声、抵消噪声",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
@@ -555,44 +564,71 @@
       "t": "fig",
       "id": "fig-127",
       "title": "图127：两麦平面波到达时差、GCC-PHAT 搜峰与延迟求和降噪",
-      "sub": "小学生整数玩具例：为什么两路独立噪声平均后能量砍半（+3.01 dB）？ · fig127_two_mic_quickstart_intuition.png",
-      "url": "00a_quickstart.html#sec-u-1a9f3fc73c",
+      "sub": "四行整数账：为什么独立噪声平均后能量减半（+3.01 dB） · fig127_two_mic_quickstart_intuition.png",
+      "url": "00a_quickstart.html#sec-u-21901038da",
       "kw": "fig127_two_mic_quickstart_intuition.png fig127 图127 figure 127 图127：两麦平面波到达时差、GCC-PHAT 搜峰与延迟求和降噪",
+      "ch": "入门前哨 · 15 分钟动手上手"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav",
+      "title": "单麦原始物理直录 g01_single_mic.wav",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · g01_single_mic.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio 音频 单麦原始物理直录 g01 single mic.wav",
+      "ch": "入门前哨 · 15 分钟动手上手"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav",
+      "title": "未对齐 4 麦直接相加 g01_unaligned_4mic.wav",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐 4 麦直接相加 g01 unaligned 4mic.wav",
+      "ch": "入门前哨 · 15 分钟动手上手"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav",
+      "title": "盲 GCC-PHAT 对齐 4 麦相加 g01_aligned_4mic.wav",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 盲 GCC-PHAT 对齐 4 麦相加 g01 aligned 4mic.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_single_mic.wav",
       "title": "单麦原始混合 g01_single_mic.wav",
-      "sub": "1. 先听为快：7 大零安装浏览器实验室与真实录音 · g01_single_mic.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · g01_single_mic.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
       "kw": "../assets/real_audio_clinic/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio 音频 单麦原始混合 g01 single mic.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav",
-      "title": "未对齐 4 麦直接相加 g01_unaligned_4mic.wav",
-      "sub": "1. 先听为快：7 大零安装浏览器实验室与真实录音 · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
-      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐 4 麦直接相加 g01 unaligned 4mic.wav",
+      "title": "未对齐 4 麦相加 g01_unaligned_4mic.wav",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
+      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐 4 麦相加 g01 unaligned 4mic.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav",
-      "title": "精确对齐 4 麦相加 g01_aligned_4mic.wav",
-      "sub": "1. 先听为快：7 大零安装浏览器实验室与真实录音 · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
-      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 精确对齐 4 麦相加 g01 aligned 4mic.wav",
+      "title": "对齐 4 麦相加 g01_aligned_4mic.wav",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
+      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 对齐 4 麦相加 g01 aligned 4mic.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "aud",
       "id": "../assets/readme/cases/locata/before.wav",
       "title": "单麦 before.wav",
-      "sub": "1. 先听为快：7 大零安装浏览器实验室与真实录音 · before.wav · 48000 Hz · 1ch · 6.30s",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · before.wav · 48000 Hz · 1ch · 6.30s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
       "kw": "../assets/readme/cases/locata/before.wav before.wav locata wav audio 音频 单麦 before.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
@@ -600,8 +636,8 @@
       "t": "aud",
       "id": "../assets/readme/cases/locata/after.wav",
       "title": "延迟求和 after.wav",
-      "sub": "1. 先听为快：7 大零安装浏览器实验室与真实录音 · after.wav · 48000 Hz · 1ch · 6.30s",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · after.wav · 48000 Hz · 1ch · 6.30s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
       "kw": "../assets/readme/cases/locata/after.wav after.wav locata wav audio 音频 延迟求和 after.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
@@ -609,8 +645,8 @@
       "t": "aud",
       "id": "../assets/readme/cases/locata/mvdr.wav",
       "title": "加载 MVDR mvdr.wav",
-      "sub": "1. 先听为快：7 大零安装浏览器实验室与真实录音 · mvdr.wav · 48000 Hz · 1ch · 6.30s",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · mvdr.wav · 48000 Hz · 1ch · 6.30s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
       "kw": "../assets/readme/cases/locata/mvdr.wav mvdr.wav locata wav audio 音频 加载 MVDR mvdr.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
@@ -618,8 +654,8 @@
       "t": "aud",
       "id": "../assets/readme/cases/locata/focus.wav",
       "title": "MVDR+后滤波 focus.wav",
-      "sub": "1. 先听为快：7 大零安装浏览器实验室与真实录音 · focus.wav · 48000 Hz · 1ch · 6.30s",
-      "url": "00a_quickstart.html#sec-u-c4032569b2",
+      "sub": "真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录） · focus.wav · 48000 Hz · 1ch · 6.30s",
+      "url": "00a_quickstart.html#sec-u-0ed6abbd03",
       "kw": "../assets/readme/cases/locata/focus.wav focus.wav locata wav audio 音频 MVDR+后滤波 focus.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
@@ -635,10 +671,10 @@
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-1",
-      "title": "0.1 热身卡 1：三维方向角、分贝与多麦噪声平均（对应第 1 章）",
+      "title": "0.1 热身模块一（上）：三维方向角、分贝与多麦噪声平均（对应第 1 章）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-1",
-      "kw": "h3 0.1 热身卡 1：三维方向角、分贝与多麦噪声平均（对应第 1 章）",
+      "kw": "h3 0.1 热身模块一（上）：三维方向角、分贝与多麦噪声平均（对应第 1 章）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
@@ -662,199 +698,199 @@
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-2",
-      "title": "0.2 热身卡 2 与热身卡 3：复相量、STFT 与共轭内积（对应第 2～3 章）",
+      "title": "0.2 热身模块一（下）、模块四与模块二（上）：相量、DFT/STFT 与共轭内积",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-2",
-      "kw": "h3 0.2 热身卡 2 与热身卡 3：复相量、STFT 与共轭内积（对应第 2～3 章）",
+      "kw": "h3 0.2 热身模块一（下）、模块四与模块二（上）：相量、DFT/STFT 与共轭内积",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-2-1",
-      "title": "0.2.1 近远场分界一句话直觉",
+      "title": "0.2.1 夫琅禾费远场分界（严格 λ/16 相位容限）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-2-1",
-      "kw": "h4 0.2.1 近远场分界一句话直觉",
+      "kw": "h4 0.2.1 夫琅禾费远场分界（严格 lambda /16 相位容限）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-2-2",
-      "title": "0.2.2 热身卡 2（上）：复相量旋转与纯时延负相位",
+      "title": "0.2.2 模块一核心：复数相量、欧拉公式与纯时延负相位",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-2-2",
-      "kw": "h4 0.2.2 热身卡 2（上）：复相量旋转与纯时延负相位",
+      "kw": "h4 0.2.2 模块一核心：复数相量、欧拉公式与纯时延负相位",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-2-3",
-      "title": "0.2.3 热身卡 3（上）：DFT 能量守恒与补零线性卷积",
+      "title": "0.2.3 模块四（上）：DFT 能量守恒与卷积定理",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-2-3",
-      "kw": "h4 0.2.3 热身卡 3（上）：DFT 能量守恒与补零线性卷积",
+      "kw": "h4 0.2.3 模块四（上）：DFT 能量守恒与卷积定理",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-2-4",
-      "title": "0.2.4 热身卡 3（下）：STFT 滑窗分帧与 COLA 无损重建",
+      "title": "0.2.4 模块四（中）：STFT 滑窗分帧与 COLA 无损重建",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-2-4",
-      "kw": "h4 0.2.4 热身卡 3（下）：STFT 滑窗分帧与 COLA 无损重建",
+      "kw": "h4 0.2.4 模块四（中）：STFT 滑窗分帧与 COLA 无损重建",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-2-5",
-      "title": "0.2.5 热身卡 2（下）：复共轭内积 wᴴa 与厄米矩阵直觉",
+      "title": "0.2.5 模块二（上）：复共轭内积 wᴴa 与厄米矩阵谱分解",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-2-5",
-      "kw": "h4 0.2.5 热身卡 2（下）：复共轭内积 vec w H vec a 与厄米矩阵直觉",
+      "kw": "h4 0.2.5 模块二（上）：复共轭内积 vec w H vec a 与厄米矩阵谱分解",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-3",
-      "title": "0.3 热身卡 4（上）与矩阵工具索引（对应第 3～5 章）",
+      "title": "0.3 热身模块二（下）、模块三与模块四（下）：投影、预白化、SVD 与广义瑞利商",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-3",
-      "kw": "h3 0.3 热身卡 4（上）与矩阵工具索引（对应第 3～5 章）",
+      "kw": "h3 0.3 热身模块二（下）、模块三与模块四（下）：投影、预白化、SVD 与广义瑞利商",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-3-1",
-      "title": "0.3.1 最小二乘、正交投影与广义逆（索引）",
+      "title": "0.3.1 模块二（中）：最小二乘与正交投影算子",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-3-1",
-      "kw": "h4 0.3.1 最小二乘、正交投影与广义逆（索引）",
+      "kw": "h4 0.3.1 模块二（中）：最小二乘与正交投影算子",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-3-2",
-      "title": "0.3.2 特征值几何与对称预白化 R^(-1/2)（配图 131）",
+      "title": "0.3.2 模块二（下）：厄米协方差几何与对称预白化 R^(-1/2)（配图 131）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-3-2",
-      "kw": "h4 0.3.2 特征值几何与对称预白化 R -1/2 （配图 131）",
+      "kw": "h4 0.3.2 模块二（下）：厄米协方差几何与对称预白化 R -1/2 （配图 131）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-3-3",
-      "title": "0.3.3 奇异值分解（SVD）、条件数与 Tikhonov 正则化（索引）",
+      "title": "0.3.3 模块三（上）：奇异值分解（SVD）、条件数与对角加载",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-3-3",
-      "kw": "h4 0.3.3 奇异值分解（SVD）、条件数与 Tikhonov 正则化（索引）",
+      "kw": "h4 0.3.3 模块三（上）：奇异值分解（SVD）、条件数与对角加载",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-3-4",
-      "title": "0.3.4 Woodbury 矩阵求逆恒等式（索引）",
+      "title": "0.3.4 模块三（中）：Woodbury / Sherman–Morrison 秩一求逆",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-3-4",
-      "kw": "h4 0.3.4 Woodbury 矩阵求逆恒等式（索引）",
+      "kw": "h4 0.3.4 模块三（中）：Woodbury / Sherman–Morrison 秩一求逆",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-3-5",
-      "title": "0.3.5 Toeplitz、循环矩阵与离散傅里叶对角化（索引）",
+      "title": "0.3.5 模块四（下）：Toeplitz、循环矩阵与 DFT 对角化",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-3-5",
-      "kw": "h4 0.3.5 Toeplitz、循环矩阵与离散傅里叶对角化（索引）",
+      "kw": "h4 0.3.5 模块四（下）：Toeplitz、循环矩阵与 DFT 对角化",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-3-6",
-      "title": "0.3.6 瑞利商与广义特征值分解（GEV）（索引）",
+      "title": "0.3.6 模块三（下）：广义瑞利商与广义特征值分解（GEV）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-3-6",
-      "kw": "h4 0.3.6 瑞利商与广义特征值分解（GEV）（索引）",
+      "kw": "h4 0.3.6 模块三（下）：广义瑞利商与广义特征值分解（GEV）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-4",
-      "title": "0.4 复微积分与约束优化索引（对应第 4～6 章）",
+      "title": "0.4 复微积分与约束优化热身（对应第 4～6 章）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-4",
-      "kw": "h3 0.4 复微积分与约束优化索引（对应第 4～6 章）",
+      "kw": "h3 0.4 复微积分与约束优化热身（对应第 4～6 章）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-4-1",
-      "title": "0.4.1 复数 Wirtinger 微分与最速下降（索引）",
+      "title": "0.4.1 复数 Wirtinger 微分与最速下降",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-4-1",
-      "kw": "h4 0.4.1 复数 Wirtinger 微分与最速下降（索引）",
+      "kw": "h4 0.4.1 复数 Wirtinger 微分与最速下降",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-4-2",
-      "title": "0.4.2 复拉格朗日乘子、MVDR/LCMV 与 Frost 投影（索引）",
+      "title": "0.4.2 复拉格朗日乘子与 MVDR/LCMV 闭式解",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-4-2",
-      "kw": "h4 0.4.2 复拉格朗日乘子、MVDR/LCMV 与 Frost 投影（索引）",
+      "kw": "h4 0.4.2 复拉格朗日乘子与 MVDR/LCMV 闭式解",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-4-3",
-      "title": "0.4.3 高斯–牛顿与 Levenberg–Marquardt 迭代（索引）",
+      "title": "0.4.3 高斯–牛顿与 Levenberg–Marquardt（LM）迭代",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-4-3",
-      "kw": "h4 0.4.3 高斯–牛顿与 Levenberg–Marquardt 迭代（索引）",
+      "kw": "h4 0.4.3 高斯–牛顿与 Levenberg–Marquardt（LM）迭代",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-5",
-      "title": "0.5 复统计、滤波索引与热身卡 4（下）：弥散场空间相干（对应第 7～11 章）",
+      "title": "0.5 复统计、滤波与弥散场空间相干热身（对应第 7～11 章）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-5",
-      "kw": "h3 0.5 复统计、滤波索引与热身卡 4（下）：弥散场空间相干（对应第 7～11 章）",
+      "kw": "h3 0.5 复统计、滤波与弥散场空间相干热身（对应第 7～11 章）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-5-1",
-      "title": "0.5.1 贝叶斯推断、复高斯分布与协方差估计（索引）",
+      "title": "0.5.1 贝叶斯推断、圆对称复高斯与实频点例外",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-5-1",
-      "kw": "h4 0.5.1 贝叶斯推断、复高斯分布与协方差估计（索引）",
+      "kw": "h4 0.5.1 贝叶斯推断、圆对称复高斯与实频点例外",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-5-2",
-      "title": "0.5.2 Fisher 信息与克拉美–罗下界（CRLB）（索引）",
+      "title": "0.5.2 Fisher 信息与克拉美–罗下界（CRLB）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-5-2",
-      "kw": "h4 0.5.2 Fisher 信息与克拉美–罗下界（CRLB）（索引）",
+      "kw": "h4 0.5.2 Fisher 信息与克拉美–罗下界（CRLB）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-5-3",
-      "title": "0.5.3 维纳滤波（Wiener–Hopf）与卡尔曼滤波（索引）",
+      "title": "0.5.3 维纳滤波（Wiener–Hopf）与卡尔曼 Joseph 协方差",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-5-3",
-      "kw": "h4 0.5.3 维纳滤波（Wiener–Hopf）与卡尔曼滤波（索引）",
+      "kw": "h4 0.5.3 维纳滤波（Wiener–Hopf）与卡尔曼 Joseph 协方差",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
       "t": "sec",
       "id": "00_math-foundations.html#sec-0-5-4",
-      "title": "0.5.4 热身卡 4（下）：三维弥散场空间相干直觉（配图 133）",
+      "title": "0.5.4 三维弥散场空间相干直觉（配图 133）",
       "sub": "第 0 章 · 全书数学基础与信号分析预备",
       "url": "00_math-foundations.html#sec-0-5-4",
-      "kw": "h4 0.5.4 热身卡 4（下）：三维弥散场空间相干直觉（配图 133）",
+      "kw": "h4 0.5.4 三维弥散场空间相干直觉（配图 133）",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
     },
     {
@@ -1041,7 +1077,7 @@
       "t": "eq",
       "id": "eq-0-1",
       "title": "式 (0-1) · 0.1.1 三维空间坐标与默认方向角",
-      "sub": "本书第 2～13 章统一采用右手笛卡尔系 (x, y, z)：一维线阵沿 x 轴摆放，+y 轴指向正前方（正横 0°），+z 轴垂直向上。水平方位角 θ_book 从 +y 轴向 +x 轴顺时针为正，俯仰角 φ_el…",
+      "sub": "本书第 2～13 章统一采用右手笛卡尔系 (x, y, z)：一维线阵沿 x 轴摆放（麦 1 位于原点 x=0，麦 2 位于 +x 半轴），+y 轴指向正前方（正横 0°），+z 轴垂直向上。水平方位角 θ_book…",
       "url": "00_math-foundations.html#eq-0-1",
       "kw": "0-1 (0-1) eq-0-1 vec u = cos phi el sin theta book cos phi el cos theta book sin phi el , theta book = atan2(x, y), phi el = ! ( z r ).",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1059,7 +1095,7 @@
       "t": "eq",
       "id": "eq-0-3",
       "title": "式 (0-3) · 0.1.2 分贝（dB）双刻度与 +3 / +6 dB 口算卡",
-      "sub": "对 M 支间距足够、底噪互不相关的麦克风，若目标人声已精确对齐再求和（或等权平均），M 路同相人声的幅值叠加放大 M 倍（功率增至 M² 倍，即 +20log_10 M dB），而 M 路互不相关白噪声的功率只叠加为…",
+      "sub": "对 M 支间距足够、底噪互不相关的麦克风，若目标人声已精确对齐再求和，M 路同相人声的幅值叠加放大 M 倍（功率增至 M² 倍，即 +20log_10 M dB），而 M 路互不相关白噪声的功率只叠加为 M 倍（即 +…",
       "url": "00_math-foundations.html#eq-0-3",
       "kw": "0-3 (0-3) eq-0-3 G SNR (M) = 20 log 10 M - 10 log 10 M = 10 log 10 M dB.",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1067,8 +1103,8 @@
     {
       "t": "eq",
       "id": "eq-0-4",
-      "title": "式 (0-4) · 0.2.1 近远场分界一句话直觉",
-      "sub": "当声源离孔径为 D 的中心对称阵列足够远，球面波从阵心到最远边缘阵元的弯曲程差 Δ r ≈ (D/2)²/2r = D²/8r 不超过十六分之一波长（Δ r ≤ λ/16，对应相位差 ≤ π/8 = 22.5°）时，可…",
+      "title": "式 (0-4) · 0.2.1 夫琅禾费远场分界（严格 λ/16 相位容限）",
+      "sub": "当声源离孔径为 D 的中心对称阵列距离为 r 时，球面波从阵心到最远边缘阵元（距阵心 D/2）的弯曲程差由二阶泰勒展开给出：Δ r = √(r² + (D/2)²) - r ≈ (D/2)²/2r = D²/8r。当该…",
       "url": "00_math-foundations.html#eq-0-4",
       "kw": "0-4 (0-4) eq-0-4 r F = 2D 2 lambda = 2D 2 f c .",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1076,8 +1112,8 @@
     {
       "t": "eq",
       "id": "eq-0-5",
-      "title": "式 (0-5) · 0.2.2 热身卡 2（上）：复相量旋转与纯时延负相位",
-      "sub": "把余弦波看作单位圆上旋转指针的实轴投影，时延就变为复指数乘法（ω = 2π f）：",
+      "title": "式 (0-5) · 0.2.2 模块一核心：复数相量、欧拉公式与纯时延负相位",
+      "sub": "把余弦波看作单位圆上逆时针旋转指针在实轴上的投影，时域平移就变成频域复指数乘法（ω = 2π f）：",
       "url": "00_math-foundations.html#eq-0-5",
       "kw": "0-5 (0-5) eq-0-5 e j phi = cos phi + j sin phi , cos ( omega (t - tau ) ) = Re ! e -j omega tau ,e j omega t .",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1085,8 +1121,8 @@
     {
       "t": "eq",
       "id": "eq-0-6",
-      "title": "式 (0-6) · 0.2.3 热身卡 3（上）：DFT 能量守恒与补零线性卷积",
-      "sub": "离散傅里叶变换遵循帕塞瓦尔能量守恒定律（时域总能量等于频域总能量除以 N）：",
+      "title": "式 (0-6) · 0.2.3 模块四（上）：DFT 能量守恒与卷积定理",
+      "sub": "离散傅里叶变换（DFT）把 N 点时域序列映射到 N 个离散频点，严格满足帕塞瓦尔能量守恒（时域能量等于频域能量除以 N）：",
       "url": "00_math-foundations.html#eq-0-6",
       "kw": "0-6 (0-6) eq-0-6 n=0 N-1 |x n | 2 = 1 N k=0 N-1 |X k | 2.",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1094,8 +1130,8 @@
     {
       "t": "eq",
       "id": "eq-0-7",
-      "title": "式 (0-7) · 0.2.4 热身卡 3（下）：STFT 滑窗分帧与 COLA 无损重建",
-      "sub": "语音按窗长 N、帧移 H 切帧做 DFT，记为 X_m[k, ℓ]。逆变换叠回时域要无损重建，分析窗 w_a 与合成窗 w_s 的重叠乘积和须为常数，即 COLA 条件：",
+      "title": "式 (0-7) · 0.2.4 模块四（中）：STFT 滑窗分帧与 COLA 无损重建",
+      "sub": "非平稳语音需按窗长 N、帧移 H 切帧做 DFT，统一记为 X_m[k, ℓ]（频点 k 在前、帧索引 ℓ 在后）。逆变换叠回时域要无损还原波形，分析窗 w_a 与合成窗 w_s 的重叠乘积和须为常数，即 COLA 条…",
       "url": "00_math-foundations.html#eq-0-7",
       "kw": "0-7 (0-7) eq-0-7 g n = w s n - H ,w a n - H = C > 0.",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1103,8 +1139,8 @@
     {
       "t": "eq",
       "id": "eq-0-8",
-      "title": "式 (0-8) · 0.2.5 热身卡 2（下）：复共轭内积 wᴴa 与厄米矩阵直觉",
-      "sub": "把各麦频域复相量排成列向量，核心运算是共轭内积与厄米协方差谱分解（Rᴴ = R）：",
+      "title": "式 (0-8) · 0.2.5 模块二（上）：复共轭内积 wᴴa 与厄米矩阵谱分解",
+      "sub": "把 M 支麦的频域复相量排成列向量，阵列波束加权与空间统计的核心运算是共轭内积与厄米协方差谱分解（Rᴴ = R）：",
       "url": "00_math-foundations.html#eq-0-8",
       "kw": "0-8 (0-8) eq-0-8 vec w H vec a = m=1 M w m * , a m, R = U Lambda U H = m=1 M lambda m vec u m vec u m H.",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1112,7 +1148,7 @@
     {
       "t": "eq",
       "id": "eq-0-9",
-      "title": "式 (0-9) · 0.3.2 特征值几何与对称预白化 R^(-1/2)（配图 131）",
+      "title": "式 (0-9) · 0.3.2 模块二（下）：厄米协方差几何与对称预白化 R^(-1/2)（配图 131）",
       "sub": "房间相关噪声在通道空间里是一团倾斜椭圆云：R = UΛ Uᴴ 的特征向量 u_m 指明主轴，半轴长为 √(λ_m)。左乘对称预白化矩阵可将其压成各向同性单位圆：",
       "url": "00_math-foundations.html#eq-0-9",
       "kw": "0-9 (0-9) eq-0-9 vec x = R -1/2 vec x = Lambda -1/2 U H vec x, R = E vec x vec x H = I.",
@@ -1121,7 +1157,7 @@
     {
       "t": "eq",
       "id": "eq-0-10",
-      "title": "式 (0-10) · 0.5.4 热身卡 4（下）：三维弥散场空间相干直觉（配图 133）",
+      "title": "式 (0-10) · 0.5.4 三维弥散场空间相干直觉（配图 133）",
       "sub": "房间混响与环境噪声常从四面八方均匀涌来（各向同性弥散场），两麦间距 d ≪ λ 时低频噪声几乎同相。三维球面弥散场下，相距 d 的两麦空间相干系数为：",
       "url": "00_math-foundations.html#eq-0-10",
       "kw": "0-10 (0-10) eq-0-10 Gamma 3D (f) = sin (2 pi f d / c) 2 pi f d / c = sinc ! ( 2fd c ).",
@@ -1140,7 +1176,7 @@
       "t": "fig",
       "id": "fig-84",
       "title": "图84：时延线性相位斜率、补零线性卷积与 COLA 重叠相加重建",
-      "sub": "0.2.4 热身卡 3（下）：STFT 滑窗分帧与 COLA 无损重建 · fig84_complex_phasor_fourier.png",
+      "sub": "0.2.4 模块四（中）：STFT 滑窗分帧与 COLA 无损重建 · fig84_complex_phasor_fourier.png",
       "url": "00_math-foundations.html#sec-0-2-4",
       "kw": "fig84_complex_phasor_fourier.png fig84 图84 figure 84 图84：时延线性相位斜率、补零线性卷积与 COLA 重叠相加重建",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1149,7 +1185,7 @@
       "t": "fig",
       "id": "fig-131",
       "title": "图131：厄米协方差椭圆与对称预白化三步几何流",
-      "sub": "0.3.2 特征值几何与对称预白化 R^(-1/2)（配图 131） · fig131_hermitian_whitening_geometry.png",
+      "sub": "0.3.2 模块二（下）：厄米协方差几何与对称预白化 R^(-1/2)（配图 131） · fig131_hermitian_whitening_geometry.png",
       "url": "00_math-foundations.html#sec-0-3-2",
       "kw": "fig131_hermitian_whitening_geometry.png fig131 图131 figure 131 图131：厄米协方差椭圆与对称预白化三步几何流",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1158,7 +1194,7 @@
       "t": "fig",
       "id": "fig-133",
       "title": "图133：三维球面 sinc 与二维圆柱 J0 弥散场空间相干对比",
-      "sub": "0.5.4 热身卡 4（下）：三维弥散场空间相干直觉（配图 133） · fig133_diffuse_coherence_sinc_j0.png",
+      "sub": "0.5.4 三维弥散场空间相干直觉（配图 133） · fig133_diffuse_coherence_sinc_j0.png",
       "url": "00_math-foundations.html#sec-0-5-4",
       "kw": "fig133_diffuse_coherence_sinc_j0.png fig133 图133 figure 133 图133：三维球面 sinc 与二维圆柱 J0 弥散场空间相干对比",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1167,7 +1203,7 @@
       "t": "ex",
       "id": "e00-01",
       "title": "E00-01：球面/AES69 坐标变换、空间方向余弦与二阶菲涅耳球面波程差近似",
-      "sub": "题目。 初学分流提示：首遍学习第 1～2 章时，只需完成第（1）问里的本书坐标 p、空间张角 γ 与第（2）问全部菲涅耳计算；球谐与 AES69/SOFA 四系换算依赖附录 C §18.1.1，留待学习第 5、14 章时再回来补做即可。",
+      "sub": "题目。 球谐与 AES69/SOFA 标准坐标与本书平面阵坐标 (θ_book, φ_el) 的换算定义为：球谐逆时针方位角 α = 90° - θ_book、余纬角 θ = 90° - φ_el；SOFA 方位角 φ_SOFA = -θ_book、俯仰角…",
       "url": "00_math-foundations.html#e00-01",
       "kw": "E00-01 e00-01 E00-01：球面/AES69 坐标变换、空间方向余弦与二阶菲涅耳球面波程差近似",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1176,7 +1212,7 @@
       "t": "ex",
       "id": "e00-02",
       "title": "E00-02：三维正交旋转矩阵 SO(3) 复合、逆变换保范性与刚体坐标映射 [★★★ 专题深化]",
-      "sub": "[★★★ 专题深化] 配套 附录 C §18.1（支撑第 9、14 章刚体姿态变换；详见附录 C §18.1.2）。",
+      "sub": "题目。 给定右手系基元旋转矩阵：",
       "url": "00_math-foundations.html#e00-02",
       "kw": "E00-02 e00-02 E00-02：三维正交旋转矩阵 SO(3) 复合、逆变换保范性与刚体坐标映射 ★★★ 专题深化",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1230,7 +1266,7 @@
       "t": "ex",
       "id": "e00-08",
       "title": "E00-08：Sherman–Morrison–Woodbury 矩阵求逆引理、秩一协方差递推与分块 Schur 补行列式",
-      "sub": "题目。 初学分流提示：首遍只需完成第（1）问的秩一 Woodbury 求逆与干扰零陷压缩比；第（2）问的分块 Schur 补行列式依赖附录 C §18.3.2，可留待进阶选读时再做。",
+      "sub": "题目。 设 R = I_3 + 2uuᴴ，其中 u = [1, j, -1]ᵀ：（1）显式写出 R，用§0.3.4的秩一 Sherman–Morrison 公式手算逆矩阵 R⁻¹ 及对干扰方向的模长压缩比 ‖R⁻¹u‖_2 / ‖u‖_2。",
       "url": "00_math-foundations.html#e00-08",
       "kw": "E00-08 e00-08 E00-08：Sherman–Morrison–Woodbury 矩阵求逆引理、秩一协方差递推与分块 Schur 补行列式",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1248,7 +1284,7 @@
       "t": "ex",
       "id": "e00-10",
       "title": "E00-10：列主序向量化 vec(AXB)、Kronecker 积谱性质与 Khatri–Rao 积对角协方差恒等式 [★★★ 专题深化]",
-      "sub": "[★★★ 专题深化] 配套 附录 C §18.3.3（支撑第 3、7、12 章张量积与协同阵）。",
+      "sub": "题目。 （1）给定下列复 2× 2 矩阵，验证列主序向量化恒等式 vec(AXB) = (Bᵀ⊗ A)vec(X)，并计算误写为 (Bᴴ⊗ A)vec(X) 时的二范数误差：",
       "url": "00_math-foundations.html#e00-10",
       "kw": "E00-10 e00-10 E00-10：列主序向量化 vec( A X B) 、Kronecker 积谱性质与 Khatri–Rao 积对角协方差恒等式 ★★★ 专题深化",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1266,7 +1302,7 @@
       "t": "ex",
       "id": "e00-12",
       "title": "E00-12：非负最小二乘（NNLS）KKT 互补松弛条件检验与主化—最小化（MM）替代上界单调下降 [★★★ 专题深化]",
-      "sub": "[★★★ 专题深化] 配套 附录 C §18.4.2 与 §18.4.4（支撑第 7、8、12 章非负与代理优化）。",
+      "sub": "题目。 （1）给定矩阵 P 与右端 b = [1.0, -0.2]ᵀ，对比无约束最小二乘解、朴素负值截断解 max(q_LS, 0) 与真实 NNLS 解的目标值，并核验 NNLS KKT 条件：q_i ≥ 0、梯度 g_i = [Pᵀ(Pq - b)]_i…",
       "url": "00_math-foundations.html#e00-12",
       "kw": "E00-12 e00-12 E00-12：非负最小二乘（NNLS）KKT 互补松弛条件检验与主化—最小化（MM）替代上界单调下降 ★★★ 专题深化",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1284,7 +1320,7 @@
       "t": "ex",
       "id": "e00-14",
       "title": "E00-14：LMMSE 维纳—霍夫正交原理验证与线性高斯卡尔曼预测—新息—Joseph 协方差更新",
-      "sub": "题目。 （1）设 x = a s + n，其中 φ_s = 2.0、a = [1, 1]ᵀ，噪声协方差 R_nn 见下式；求维纳权重 w_W、最小均方误差 MMSE，验证正交残差 𝔼[exᴴ] = 0ᵀ 及数学急救卡 M-11的 MVDR 串联标量维纳后置恒…",
+      "sub": "题目。 （1）设 x = a s + n，其中 φ_s = 2.0、a = [1, 1]ᵀ，噪声协方差 R_nn 见下式；求维纳权重 w_W、最小均方误差 MMSE，验证正交残差 𝔼[exᴴ] = 0ᵀ 及§0.5.3的 MVDR 串联标量维纳后置恒等式：",
       "url": "00_math-foundations.html#e00-14",
       "kw": "E00-14 e00-14 E00-14：LMMSE 维纳—霍夫正交原理验证与线性高斯卡尔曼预测—新息—Joseph 协方差更新",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1293,7 +1329,7 @@
       "t": "ex",
       "id": "e00-15",
       "title": "E00-15：置换不变代价矩阵、贪心局部指派次优反例与匈牙利二分图全局最优指派 [★★★ 专题深化]",
-      "sub": "[★★★ 专题深化] 配套 附录 C §18.5.3（支撑第 8、9、15 章多说话人置换与数据关联）。",
+      "sub": "题目。 给定 3× 3 代价矩阵 C（统一采用 1-based 数学行列编号 1, 2, 3）：",
       "url": "00_math-foundations.html#e00-15",
       "kw": "E00-15 e00-15 E00-15：置换不变代价矩阵、贪心局部指派次优反例与匈牙利二分图全局最优指派 ★★★ 专题深化",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1302,7 +1338,7 @@
       "t": "ex",
       "id": "e00-16",
       "title": "E00-16：柱/球贝塞尔函数递推、奇次 Legendre 多项式区间正交解耦与球谐函数加法定理检验 [★★★ 专题深化]",
-      "sub": "题目。 配套附录 C §18.6（支撑 §5.8 与第 14 章球谐空间音频），依次完成三项数值检验：",
+      "sub": "题目。 依次完成以下三项球/柱面声场基础数值检验：",
       "url": "00_math-foundations.html#e00-16",
       "kw": "E00-16 e00-16 E00-16：柱/球贝塞尔函数递推、奇次 Legendre 多项式区间正交解耦与球谐函数加法定理检验 ★★★ 专题深化",
       "ch": "第 0 章 · 全书数学基础与信号分析预备"
@@ -1318,11 +1354,11 @@
     },
     {
       "t": "sec",
-      "id": "01_problem-definition.html#sec-u-b81e91d2ac",
-      "title": "开篇 30 秒实听：先用耳朵听懂“为什么要对齐”",
+      "id": "01_problem-definition.html#sec-u-54237d6b7d",
+      "title": "开篇 30 秒实听：从真实物理录音听懂“为什么要对齐”",
       "sub": "第 1 章 · 问题定义与双耳启示",
-      "url": "01_problem-definition.html#sec-u-b81e91d2ac",
-      "kw": "h3 开篇 30 秒实听：先用耳朵听懂“为什么要对齐”",
+      "url": "01_problem-definition.html#sec-u-54237d6b7d",
+      "kw": "h3 开篇 30 秒实听：从真实物理录音听懂“为什么要对齐”",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
@@ -1337,109 +1373,109 @@
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-1-1",
-      "title": "1.1.1 客厅里的远距离语音问题",
+      "title": "1.1.1 客厅里的远距离语音问题与全书前端路线",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-1-1",
-      "kw": "h4 1.1.1 客厅里的远距离语音问题",
+      "kw": "h4 1.1.1 客厅里的远距离语音问题与全书前端路线",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-1-2",
-      "title": "1.1.2 空间处理的三项任务",
+      "title": "1.1.2 空间处理的三项任务与物理局限",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-1-2",
-      "kw": "h4 1.1.2 空间处理的三项任务",
+      "kw": "h4 1.1.2 空间处理的三项任务与物理局限",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-1-3",
-      "title": "1.1.3 先分清音量、功率与信噪比",
+      "title": "1.1.3 先分清音量、功率、信噪比与独立噪声账本",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-1-3",
-      "kw": "h4 1.1.3 先分清音量、功率与信噪比",
+      "kw": "h4 1.1.3 先分清音量、功率、信噪比与独立噪声账本",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-1-4",
-      "title": "1.1.4 传声器物理特性与人声语音频带",
+      "title": "1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-1-4",
-      "kw": "h4 1.1.4 传声器物理特性与人声语音频带",
+      "kw": "h4 1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-1-5",
-      "title": "1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 [★★ 进阶选读]",
+      "title": "1.1.5 为什么真实房间拿不到 +6 dB：相关性与 WNG/DI 物理边界",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-1-5",
-      "kw": "h4 1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 ★★ 进阶选读",
+      "kw": "h4 1.1.5 为什么真实房间拿不到 +6 dB：相关性与 WNG/DI 物理边界",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-1-6",
-      "title": "1.1.6 从求和到平均：四麦的 6 dB 怎样得到",
+      "title": "1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-1-6",
-      "kw": "h4 1.1.6 从求和到平均：四麦的 6 dB 怎样得到",
+      "kw": "h4 1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-1-7",
-      "title": "1.1.7 为什么四麦有时拿不到 +6 dB：相关性与后文路标",
+      "title": "1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 [★★ 进阶选读]",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-1-7",
-      "kw": "h4 1.1.7 为什么四麦有时拿不到 +6 dB：相关性与后文路标",
+      "kw": "h4 1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 ★★ 进阶选读",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-2",
-      "title": "1.2 双耳听觉的三类定位线索",
+      "title": "1.2 人类双耳声学物理与多场景工程实战导览",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-2",
-      "kw": "h3 1.2 双耳听觉的三类定位线索",
+      "kw": "h3 1.2 人类双耳声学物理与多场景工程实战导览",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-2-1",
-      "title": "1.2.1 双耳时间差：把几何模型算清楚",
+      "title": "1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-2-1",
-      "kw": "h4 1.2.1 双耳时间差：把几何模型算清楚",
+      "kw": "h4 1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-2-2",
-      "title": "1.2.2 声级差、细结构与包络要分别判断",
+      "title": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-2-2",
-      "kw": "h4 1.2.2 声级差、细结构与包络要分别判断",
+      "kw": "h4 1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-2-3",
-      "title": "1.2.3 方向相关频谱与头相关传递函数",
+      "title": "1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-2-3",
-      "kw": "h4 1.2.3 方向相关频谱与头相关传递函数",
+      "kw": "h4 1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "sec",
       "id": "01_problem-definition.html#sec-1-2-4",
-      "title": "1.2.4 双耳线索怎样对应机器阵列",
+      "title": "1.2.4 双耳映射到机器阵列与五大真实应用场景指标路由",
       "sub": "第 1 章 · 问题定义与双耳启示",
       "url": "01_problem-definition.html#sec-1-2-4",
-      "kw": "h4 1.2.4 双耳线索怎样对应机器阵列",
+      "kw": "h4 1.2.4 双耳映射到机器阵列与五大真实应用场景指标路由",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
@@ -1553,7 +1589,7 @@
     {
       "t": "eq",
       "id": "eq-1-1",
-      "title": "式 (1-1) · 1.1.3 先分清音量、功率与信噪比",
+      "title": "式 (1-1) · 1.1.3 先分清音量、功率、信噪比与独立噪声账本",
       "sub": "讨论阵列“降了多少分贝噪声”之前，先要把幅度、均方功率、分贝与信噪比的账算清。本书在数字时域统一用序列的均方值（mean square）度量信号平均功率：对长度为 N 的实采样序列 u[0],…,u[N-1]，逐点平方…",
       "url": "01_problem-definition.html#eq-1-1",
       "kw": "1-1 (1-1) eq-1-1 P u = 1 N n=0 N-1 u n 2.",
@@ -1562,7 +1598,7 @@
     {
       "t": "eq",
       "id": "eq-1-2",
-      "title": "式 (1-2) · 1.1.3 先分清音量、功率与信噪比",
+      "title": "式 (1-2) · 1.1.3 先分清音量、功率、信噪比与独立噪声账本",
       "sub": "在受控仿真里，可将干净目标 s[n] 与加性噪声 v[n] 分开记录，按式(1-1)算出同一窗内的目标功率 P_s 与噪声功率 P_v，定义功率意义下的信噪比（SNR）与处理后的信噪比改善倍数 G：",
       "url": "01_problem-definition.html#eq-1-2",
       "kw": "1-2 (1-2) eq-1-2 SNR = P s P v , SNR dB = 10 log 10 P s P v , G = SNR out SNR in , G dB = 10 log 10 G.",
@@ -1571,7 +1607,7 @@
     {
       "t": "eq",
       "id": "eq-1-3",
-      "title": "式 (1-3) · 1.1.6 从求和到平均：四麦的 6 dB 怎样得到",
+      "title": "式 (1-3) · 1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战",
       "sub": "第一步：先直接求和 z[n]，再除以 M 取等权平均 y[n]。",
       "url": "01_problem-definition.html#eq-1-3",
       "kw": "1-3 (1-3) eq-1-3 z n = m=1 M x m n = M s n + m=1 M v m n , y n = z n M = s n + 1 M m=1 M v m n .",
@@ -1580,8 +1616,8 @@
     {
       "t": "eq",
       "id": "eq-1-4",
-      "title": "式 (1-4) · 1.1.6 从求和到平均：四麦的 6 dB 怎样得到",
-      "sub": "第二步：除以 M 取等权平均。 z[n] 整体除以 M，目标与噪声功率同步除以 M²：输出目标功率回到单麦尺度 P_s，输出噪声功率缩为 P_v/M。代入式(1-2)便可得到理论信噪比改善量：",
+      "title": "式 (1-4) · 1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战",
+      "sub": "第二步：除以 M 取等权平均。 z[n] 整体除以 M，目标与噪声功率同步除以 M²：输出目标功率回到单麦尺度 P_s，输出噪声功率缩为 P_v/M。代入式(1-2)得到理论信噪比改善量：",
       "url": "01_problem-definition.html#eq-1-4",
       "kw": "1-4 (1-4) eq-1-4 SNR out = P s P v/M = M ,SNR in , G dB = 10 log 10 M.",
       "ch": "第 1 章 · 问题定义与双耳启示"
@@ -1589,45 +1625,108 @@
     {
       "t": "eq",
       "id": "eq-1-5",
-      "title": "式 (1-5) · 1.2.1 双耳时间差：把几何模型算清楚",
-      "sub": "波前先压过 R，再沿切线到 T 多走直线段 overrightarrowOR· u = asinθ；随后声波绕过圆心角 ∠ TOL=θ 贴球面爬行到左耳 L，多走弧长 aθ。两段相加除以声速 c，得到 Woodwort…",
+      "title": "式 (1-5) · 1.1.5 为什么真实房间拿不到 +6 dB：相关性与 WNG/DI 物理边界",
+      "sub": "定量推导一般 M 通道等方差均匀相关模型：设每路噪声零均值、方差为 P_v，任意两路不同通道相关系数均为 ρ（m≠ℓ 时 𝔼[v_m v_ℓ] = ρ P_v）。展开等权平均噪声的均方功率，共有 M 个对角项与 M(M…",
       "url": "01_problem-definition.html#eq-1-5",
-      "kw": "1-5 (1-5) eq-1-5 tau sphere ( theta ) = a c ( theta + sin theta ).",
+      "kw": "1-5 (1-5) eq-1-5 P v,out = 1 M 2 (M P v + M(M-1) rho P v ) = 1 + (M-1) rho M ,P v, rho - 1 M-1 .",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "eq",
       "id": "eq-1-6",
-      "title": "式 (1-6) · 1.2.1 双耳时间差：把几何模型算清楚",
-      "sub": "拿掉头部，只在自由空间留两只相距 d=2a=17.5 cm 的无遮挡麦克风，贴球弧长 aθ 变回直线投影 asinθ，得到自由场双点时差公式：",
+      "title": "式 (1-6) · 1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算",
+      "sub": "压差幅值满足 Δ p ∝ fcosθ，形成天然的 cosθ “8 字形”双向指向；将全向响应（1）与均衡后的梯度响应（cosθ）等比相加，便得到经典的心形（cardioid）指向 1+cosθ。但声压梯度传声器在近距离…",
       "url": "01_problem-definition.html#eq-1-6",
-      "kw": "1-6 (1-6) eq-1-6 tau free ( theta ) = 2a c sin theta .",
+      "kw": "1-6 (1-6) eq-1-6 p r = r ! ( A e -j kappa r r )e j omega t = - A e j( omega t - kappa r) r (j kappa + 1 r ) = -j kappa ,p(r,t) (1 + 1 j kappa r ).",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-7",
+      "title": "式 (1-7) · 1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算",
+      "sub": "给定数字硅麦的标称灵敏度 S_dig（单位 dBFS @ 94 dB SPL）、信噪比 SNR_mic 与声学过载点（AOP，总谐波失真 THD 达 10% 时的声压上限），或模拟硅麦的灵敏度 S_ana（单位 dBV…",
+      "url": "01_problem-definition.html#eq-1-7",
+      "kw": "1-7 (1-7) eq-1-7 L p = 20 log 10 p rms p 0 , EIN = 94 - SNR mic , L SPL,FS = 94 - S dig , L dBFS dig = (L p - 94) + S dig , NoiseFloor dBFS = S dig - SNR mic , L dBFS ana = (L p",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-8",
+      "title": "式 (1-8) · 1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算",
+      "sub": "进入 SoC 或 DSP 后，先经无乘法器的 N_cic 阶、微分延迟为 1、抽取比为 R 的级联积分梳状（CIC）滤波器降采样（Hogenauer，1981），再级联半带滤波器、通带下垂补偿 FIR 与 50～80…",
+      "url": "01_problem-definition.html#eq-1-8",
+      "kw": "1-8 (1-8) eq-1-8 H CIC (z) = ( 1 - z -R 1 - z -1 ) N cic , |H CIC (e j omega ) | = | sin ( omega R/2) sin ( omega /2) | N cic , SQNR max (B) 6.02 ,B + 1.76 dB.",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-9",
+      "title": "式 (1-9) · 1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 [★★ 进阶选读]",
+      "sub": "IEC 61672-1 连续 A 计权传递函数 R_A(f) 与硅麦 1/f 闪烁噪声（S_v(f) = S_0(1 + f_c/f)，拐点 f_c ≈ 100～300 Hz）经过一阶差分均衡器（低频功率增益 |H_e…",
+      "url": "01_problem-definition.html#eq-1-9",
+      "kw": "1-9 (1-9) eq-1-9 R A(f) = 12194 2 f 4 (f 2 + 20.6 2) (f 2 + 107.7 2)(f 2 + 737.9 2) (f 2 + 12194 2) , A(f) = 20 log 10 R A(f) R A(1000) , P n,out = f min f max S 0 (1 + f c f ) ",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-10",
+      "title": "式 (1-10) · 1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导",
+      "sub": "当 κ a ≪ 1 时仅需保留 l=0（单极子）与 l=1（偶极子）两项主导阶：由 h_0⁽²⁾(x) = j/xe^(-jx) 得 h_0^((2)prime)(x) ≈ -j/x²，故 l=0 项为 +1；由 h_…",
+      "url": "01_problem-definition.html#eq-1-10",
+      "kw": "1-10 (1-10) eq-1-10 tau ITD,LF ( theta ) = Delta phi LF 2 pi f = 3a c sin theta .",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-11",
+      "title": "式 (1-11) · 1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导",
+      "sub": "在高频短波区（f > 2 kHz），声波退化为贴着球面爬行的射线（Woodworth，1938）。对照图 1(a)：波前先压过右耳 R=(a,0)，再沿切线到切点 T 多走直线段 overrightarrowOR· u…",
+      "url": "01_problem-definition.html#eq-1-11",
+      "kw": "1-11 (1-11) eq-1-11 tau sphere ( theta ) = a c ( theta + sin theta ).",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-12",
+      "title": "式 (1-12) · 1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导",
+      "sub": "若声源在后半平面，由前后对称性先折回前半平面 θ_f=arcsin(sinθ) 再代入式(1-11)；手算时 a 取米、c 取 m/s，括号内单独的 θ 须换算为弧度。若拿掉头部，只在自由空间保留相距 d=2a=17.…",
+      "url": "01_problem-definition.html#eq-1-12",
+      "kw": "1-12 (1-12) eq-1-12 tau free ( theta ) = 2a c sin theta .",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-13",
+      "title": "式 (1-13) · 1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）",
+      "sub": "声学上用头相关传递函数（HRTF）统一封装头部、躯干与耳廓的复频域指纹：把声源位于方向 (θ,φ) 时耳道口测得的复频响 P_(L/R)(f,θ,φ) 除以移走人体后头心参考点的自由场复频响 P_ref(f)，先约去扬…",
+      "url": "01_problem-definition.html#eq-1-13",
+      "kw": "1-13 (1-13) eq-1-13 H L/R (f, theta , phi ) = P L/R (f, theta , phi ) P ref (f) , ln |H CTF,L/R (f) | = 1 Q q=1 Q ln |H L/R (f, theta q, phi q) |, H DTF,L/R (f, theta , phi ) = H L",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "eq",
+      "id": "eq-1-14",
+      "title": "式 (1-14) · 1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）",
+      "sub": "任何因果稳定的 HRIR 均可分解为最小相位分量（承载全部幅度、ILD 与耳廓谱凹口）与全通纯延时分量（承载宽带群延迟 ITD）之积；其中最小相位谱的相位由对数幅度谱的 Hilbert 变换 H·（实倒谱因果加窗）唯一…",
+      "url": "01_problem-definition.html#eq-1-14",
+      "kw": "1-14 (1-14) eq-1-14 H L/R (f, theta , phi ) H min ,L/R (f, theta , phi ) ,e -j2 pi f , tau L/R ( theta , phi ) , H min ,L/R (f) = -H ! ln |H L/R (f) | , ITD( theta , phi ) = tau L(",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "fig",
       "id": "fig-90",
       "title": "图90：客厅远场语音交互场景与五大前端处理任务",
-      "sub": "1.1.1 客厅里的远距离语音问题 · fig90_cocktail_party_tasks.png",
+      "sub": "1.1.1 客厅里的远距离语音问题与全书前端路线 · fig90_cocktail_party_tasks.png",
       "url": "01_problem-definition.html#sec-1-1-1",
       "kw": "fig90_cocktail_party_tasks.png fig90 图90 figure 90 图90：客厅远场语音交互场景与五大前端处理任务",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "fig",
-      "id": "fig-134",
-      "title": "图134：人声语音频带、MEMS 底噪谱与 A 计权低频盲区对照",
-      "sub": "1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 [★★ 进阶选读] · fig134_speech_band_mems_aweight.png",
-      "url": "01_problem-definition.html#sec-1-1-5",
-      "kw": "fig134_speech_band_mems_aweight.png fig134 图134 figure 134 图134：人声语音频带、MEMS 底噪谱与 A 计权低频盲区对照",
-      "ch": "第 1 章 · 问题定义与双耳启示"
-    },
-    {
-      "t": "fig",
       "id": "fig-184",
       "title": "图184：为什么 4 麦叠加能赚 +6 dB：同相人声 4 倍幅值对照独立底噪仅 2 倍幅值",
-      "sub": "1.1.6 从求和到平均：四麦的 6 dB 怎样得到 · fig184_four_mic_snr_intuition.png",
-      "url": "01_problem-definition.html#sec-1-1-6",
+      "sub": "1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战 · fig184_four_mic_snr_intuition.png",
+      "url": "01_problem-definition.html#sec-1-1-4",
       "kw": "fig184_four_mic_snr_intuition.png fig184 图184 figure 184 图184：为什么 4 麦叠加能赚 +6 dB：同相人声 4 倍幅值对照独立底噪仅 2 倍幅值",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
@@ -1635,16 +1734,25 @@
       "t": "fig",
       "id": "fig-135",
       "title": "图135：四麦对齐波形叠加、独立底噪互抵与 +6.02 dB 功率账本",
-      "sub": "1.1.6 从求和到平均：四麦的 6 dB 怎样得到 · fig135_four_mic_coherent_6db.png",
-      "url": "01_problem-definition.html#sec-1-1-6",
+      "sub": "1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战 · fig135_four_mic_coherent_6db.png",
+      "url": "01_problem-definition.html#sec-1-1-4",
       "kw": "fig135_four_mic_coherent_6db.png fig135 图135 figure 135 图135：四麦对齐波形叠加、独立底噪互抵与 +6.02 dB 功率账本",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "fig",
+      "id": "fig-134",
+      "title": "图134：人声语音频带、MEMS 底噪谱与 A 计权低频盲区对照",
+      "sub": "1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 [★★ 进阶选读] · fig134_speech_band_mems_aweight.png",
+      "url": "01_problem-definition.html#sec-1-1-7",
+      "kw": "fig134_speech_band_mems_aweight.png fig134 图134 figure 134 图134：人声语音频带、MEMS 底噪谱与 A 计权低频盲区对照",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "fig",
       "id": "fig-185",
       "title": "图185：人头 17 cm 双耳听觉分工：低频靠时间差 ITD，高频靠头影声强差 ILD",
-      "sub": "1.2 双耳听觉的三类定位线索 · fig185_binaural_itd_ild_head.png",
+      "sub": "1.2 人类双耳声学物理与多场景工程实战导览 · fig185_binaural_itd_ild_head.png",
       "url": "01_problem-definition.html#sec-1-2",
       "kw": "fig185_binaural_itd_ild_head.png fig185 图185 figure 185 图185：人头 17 cm 双耳听觉分工：低频靠时间差 ITD，高频靠头影声强差 ILD",
       "ch": "第 1 章 · 问题定义与双耳启示"
@@ -1653,7 +1761,7 @@
       "t": "fig",
       "id": "fig-01",
       "title": "图1 人类双耳听觉的定位线索",
-      "sub": "1.2 双耳听觉的三类定位线索 · fig01_binaural.png",
+      "sub": "1.2 人类双耳声学物理与多场景工程实战导览 · fig01_binaural.png",
       "url": "01_problem-definition.html#sec-1-2",
       "kw": "fig01_binaural.png fig01 图01 figure 01 图1 人类双耳听觉的定位线索",
       "ch": "第 1 章 · 问题定义与双耳启示"
@@ -1662,72 +1770,135 @@
       "t": "fig",
       "id": "fig-91",
       "title": "图91：双耳等时差混淆锥与耳廓谱形俯仰线索",
-      "sub": "1.2.3 方向相关频谱与头相关传递函数 · fig91_cone_of_confusion_pinna.png",
+      "sub": "1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位） · fig91_cone_of_confusion_pinna.png",
       "url": "01_problem-definition.html#sec-1-2-3",
       "kw": "fig91_cone_of_confusion_pinna.png fig91 图91 figure 91 图91：双耳等时差混淆锥与耳廓谱形俯仰线索",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav",
+      "title": "单麦原始物理直录（DICIT 参考麦）",
+      "sub": "开篇 30 秒实听：从真实物理录音听懂“为什么要对齐” · g01_single_mic.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "01_problem-definition.html#sec-u-54237d6b7d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio 音频 单麦原始物理直录（DICIT 参考麦）",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav",
+      "title": "未对齐 4 麦直接相加（高频梳状发闷）",
+      "sub": "开篇 30 秒实听：从真实物理录音听懂“为什么要对齐” · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "01_problem-definition.html#sec-u-54237d6b7d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐 4 麦直接相加（高频梳状发闷）",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav",
+      "title": "盲 GCC-PHAT 对齐 4 麦相加（真实房间增益）",
+      "sub": "开篇 30 秒实听：从真实物理录音听懂“为什么要对齐” · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "01_problem-definition.html#sec-u-54237d6b7d",
+      "kw": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 盲 GCC-PHAT 对齐 4 麦相加（真实房间增益）",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_single_mic.wav",
-      "title": "单麦原始混合（+2.5 dB）",
-      "sub": "开篇 30 秒实听：先用耳朵听懂“为什么要对齐” · g01_single_mic.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "01_problem-definition.html#sec-u-b81e91d2ac",
-      "kw": "../assets/real_audio_clinic/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio 音频 单麦原始混合（+2.5 dB）",
+      "title": "单麦对照",
+      "sub": "开篇 30 秒实听：从真实物理录音听懂“为什么要对齐” · g01_single_mic.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "01_problem-definition.html#sec-u-54237d6b7d",
+      "kw": "../assets/real_audio_clinic/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio 音频 单麦对照",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav",
-      "title": "未对齐 4 麦直接相加（高频发闷）",
-      "sub": "开篇 30 秒实听：先用耳朵听懂“为什么要对齐” · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "01_problem-definition.html#sec-u-b81e91d2ac",
-      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐 4 麦直接相加（高频发闷）",
+      "title": "未对齐对照",
+      "sub": "开篇 30 秒实听：从真实物理录音听懂“为什么要对齐” · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "01_problem-definition.html#sec-u-54237d6b7d",
+      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐对照",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav",
-      "title": "精确对齐 4 麦相加（清晰降噪）",
-      "sub": "开篇 30 秒实听：先用耳朵听懂“为什么要对齐” · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "01_problem-definition.html#sec-u-b81e91d2ac",
-      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 精确对齐 4 麦相加（清晰降噪）",
+      "title": "精确对齐对照",
+      "sub": "开篇 30 秒实听：从真实物理录音听懂“为什么要对齐” · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "01_problem-definition.html#sec-u-54237d6b7d",
+      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 精确对齐对照",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav",
+      "title": "仅双耳时间差 ITD（右耳领先）",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_itd_only.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "01_problem-definition.html#sec-1-2-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav g02_itd_only.wav G02 wav audio 音频 仅双耳时间差 ITD（右耳领先）",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav",
+      "title": "仅双耳声级差 ILD（头影衰减）",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_ild_only.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "01_problem-definition.html#sec-1-2-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav g02_ild_only.wav G02 wav audio 音频 仅双耳声级差 ILD（头影衰减）",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav",
+      "title": "ITD + ILD 一致协同（完整 60° HRIR）",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_synergy_right.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "01_problem-definition.html#sec-1-2-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav g02_synergy_right.wav G02 wav audio 音频 ITD + ILD 一致协同（完整 60° HRIR）",
+      "ch": "第 1 章 · 问题定义与双耳启示"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav",
+      "title": "ITD 与 ILD 线索冲突（右时差 vs 左声级）",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_conflict.wav · 16000 Hz · 2ch · 4.00s",
+      "url": "01_problem-definition.html#sec-1-2-2",
+      "kw": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav g02_conflict.wav G02 wav audio 音频 ITD 与 ILD 线索冲突（右时差 vs 左声级）",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g02_itd_only.wav",
-      "title": "仅双耳时间差 ITD",
-      "sub": "1.2.2 声级差、细结构与包络要分别判断 · g02_itd_only.wav · 16000 Hz · 2ch · 3.60s",
+      "title": "仅 ITD",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_itd_only.wav · 16000 Hz · 2ch · 3.60s",
       "url": "01_problem-definition.html#sec-1-2-2",
-      "kw": "../assets/real_audio_clinic/audio/g02_itd_only.wav g02_itd_only.wav G02 wav audio 音频 仅双耳时间差 ITD",
+      "kw": "../assets/real_audio_clinic/audio/g02_itd_only.wav g02_itd_only.wav G02 wav audio 音频 仅 ITD",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g02_ild_only.wav",
-      "title": "仅双耳声级差 ILD",
-      "sub": "1.2.2 声级差、细结构与包络要分别判断 · g02_ild_only.wav · 16000 Hz · 2ch · 3.60s",
+      "title": "仅 ILD",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_ild_only.wav · 16000 Hz · 2ch · 3.60s",
       "url": "01_problem-definition.html#sec-1-2-2",
-      "kw": "../assets/real_audio_clinic/audio/g02_ild_only.wav g02_ild_only.wav G02 wav audio 音频 仅双耳声级差 ILD",
+      "kw": "../assets/real_audio_clinic/audio/g02_ild_only.wav g02_ild_only.wav G02 wav audio 音频 仅 ILD",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g02_synergy_right.wav",
-      "title": "完整真实 HRIR（ITD + ILD 协同）",
-      "sub": "1.2.2 声级差、细结构与包络要分别判断 · g02_synergy_right.wav · 16000 Hz · 2ch · 3.60s",
+      "title": "完整协同",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_synergy_right.wav · 16000 Hz · 2ch · 3.60s",
       "url": "01_problem-definition.html#sec-1-2-2",
-      "kw": "../assets/real_audio_clinic/audio/g02_synergy_right.wav g02_synergy_right.wav G02 wav audio 音频 完整真实 HRIR（ITD + ILD 协同）",
+      "kw": "../assets/real_audio_clinic/audio/g02_synergy_right.wav g02_synergy_right.wav G02 wav audio 音频 完整协同",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g02_conflict.wav",
-      "title": "线索冲突（ITD 偏右、ILD 偏左）",
-      "sub": "1.2.2 声级差、细结构与包络要分别判断 · g02_conflict.wav · 16000 Hz · 2ch · 3.60s",
+      "title": "线索冲突",
+      "sub": "1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊 · g02_conflict.wav · 16000 Hz · 2ch · 3.60s",
       "url": "01_problem-definition.html#sec-1-2-2",
-      "kw": "../assets/real_audio_clinic/audio/g02_conflict.wav g02_conflict.wav G02 wav audio 音频 线索冲突（ITD 偏右、ILD 偏左）",
+      "kw": "../assets/real_audio_clinic/audio/g02_conflict.wav g02_conflict.wav G02 wav audio 音频 线索冲突",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
@@ -1860,7 +2031,7 @@
       "t": "ex",
       "id": "e01-06",
       "title": "E01-06：有头部与没有头部，时差能差多少",
-      "sub": "利用式(1-5)球头模型与式(1-6)自由场无遮挡双点模型，取 a=0.0875 m（双点间距 2a=0.175 m）、声速 c=343 m/s，分别计算方位角 0°、1°、30°、90° 处的理论 ITD，说明左侧负角度的符号规律，并换算球头正侧面最大时差…",
+      "sub": "利用式(1-11) Woodworth 高频球头模型与式(1-12)自由场无遮挡双点模型（可对照式(1-10) Kuhn 低频模型），取 a=0.0875 m（双点间距 2a=0.175 m）、声速 c=343 m/s，分别计算方位角 0°、1°、30°、9…",
       "url": "01_problem-definition.html#e01-06",
       "kw": "E01-06 e01-06 E01-06：有头部与没有头部，时差能差多少",
       "ch": "第 1 章 · 问题定义与双耳启示"
@@ -1905,7 +2076,7 @@
       "t": "ex",
       "id": "e01-11",
       "title": "E01-11：硅麦 dBA 信噪比陷阱与差分低频自噪声预算",
-      "sub": "> [★★ 进阶选读]：本题连接了§1.1.5的 A 计权表与小孔径差分均衡，建议读完第 3 章算例 3-3与第 5 章 §5.4.1后再回做。",
+      "sub": "> [★★ 进阶选读]：本题连接了§1.1.7的 A 计权表与小孔径差分均衡，建议读完第 3 章算例 3-3与第 5 章 §5.4.1后再回做。",
       "url": "01_problem-definition.html#e01-11",
       "kw": "E01-11 e01-11 E01-11：硅麦 dBA 信噪比陷阱与差分低频自噪声预算",
       "ch": "第 1 章 · 问题定义与双耳启示"
@@ -2668,20 +2839,56 @@
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav",
+      "title": "真实相邻双麦正常同相叠加",
+      "sub": "开篇 30 秒实听：半个采样点的时延差，耳朵能听出来吗？ · g03_real_2mic_normal.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "02_basics-signal-model.html#sec-u-eca30f2c34",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav g03_real_2mic_normal.wav G03 wav audio 音频 真实相邻双麦正常同相叠加",
+      "ch": "第 2 章 · 声音到达阵列时发生了什么"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav",
+      "title": "单路硬件极性反相叠加",
+      "sub": "开篇 30 秒实听：半个采样点的时延差，耳朵能听出来吗？ · g03_real_2mic_polarity_flip.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "02_basics-signal-model.html#sec-u-eca30f2c34",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav g03_real_2mic_polarity_flip.wav G03 wav audio 音频 单路硬件极性反相叠加",
+      "ch": "第 2 章 · 声音到达阵列时发生了什么"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav",
+      "title": "半采样线性插值（0.5 点）",
+      "sub": "开篇 30 秒实听：半个采样点的时延差，耳朵能听出来吗？ · g03_linear_interp_half.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "02_basics-signal-model.html#sec-u-eca30f2c34",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav g03_linear_interp_half.wav G03 wav audio 音频 半采样线性插值（0.5 点）",
+      "ch": "第 2 章 · 声音到达阵列时发生了什么"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav",
+      "title": "31 抽头加窗 Sinc（0.5 点）",
+      "sub": "开篇 30 秒实听：半个采样点的时延差，耳朵能听出来吗？ · g03_sinc31_interp_half.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "02_basics-signal-model.html#sec-u-eca30f2c34",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav g03_sinc31_interp_half.wav G03 wav audio 音频 31 抽头加窗 Sinc（0.5 点）",
+      "ch": "第 2 章 · 声音到达阵列时发生了什么"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g03_half_sample_linear.wav",
-      "title": "半采样线性插值（唇齿音发闷）",
+      "title": "普通话半采样线性插值（-6.35 dB）",
       "sub": "开篇 30 秒实听：半个采样点的时延差，耳朵能听出来吗？ · g03_half_sample_linear.wav · 16000 Hz · 1ch · 3.60s",
       "url": "02_basics-signal-model.html#sec-u-eca30f2c34",
-      "kw": "../assets/real_audio_clinic/audio/g03_half_sample_linear.wav g03_half_sample_linear.wav G03 wav audio 音频 半采样线性插值（唇齿音发闷）",
+      "kw": "../assets/real_audio_clinic/audio/g03_half_sample_linear.wav g03_half_sample_linear.wav G03 wav audio 音频 普通话半采样线性插值（-6.35 dB）",
       "ch": "第 2 章 · 声音到达阵列时发生了什么"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav",
-      "title": "加窗 Sinc 分数时延（清脆透明）",
+      "title": "普通话加窗 Sinc 分数时延（-0.03 dB）",
       "sub": "开篇 30 秒实听：半个采样点的时延差，耳朵能听出来吗？ · g03_half_sample_sinc.wav · 16000 Hz · 1ch · 3.60s",
       "url": "02_basics-signal-model.html#sec-u-eca30f2c34",
-      "kw": "../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav g03_half_sample_sinc.wav G03 wav audio 音频 加窗 Sinc 分数时延（清脆透明）",
+      "kw": "../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav g03_half_sample_sinc.wav G03 wav audio 音频 普通话加窗 Sinc 分数时延（-0.03 dB）",
       "ch": "第 2 章 · 声音到达阵列时发生了什么"
     },
     {
@@ -2965,20 +3172,20 @@
     },
     {
       "t": "sec",
-      "id": "03_array-geometry.html#sec-u-37ffe70bb9",
-      "title": "3. 阵列几何形态与硬件校准",
+      "id": "03_array-geometry.html#sec-u-a43e31e3ec",
+      "title": "3. 阵列几何形态、稀疏协同与硬件校准",
       "sub": "第 3 章 · 阵列几何形态",
-      "url": "03_array-geometry.html#sec-u-37ffe70bb9",
-      "kw": "h2 3. 阵列几何形态与硬件校准",
+      "url": "03_array-geometry.html#sec-u-a43e31e3ec",
+      "kw": "h2 3. 阵列几何形态、稀疏协同与硬件校准",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
-      "id": "03_array-geometry.html#sec-u-14d8cf3600",
-      "title": "开篇 30 秒实听：一路麦克风极性焊反，人声能跌掉多少？",
+      "id": "03_array-geometry.html#sec-u-9ad750b477",
+      "title": "开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？",
       "sub": "第 3 章 · 阵列几何形态",
-      "url": "03_array-geometry.html#sec-u-14d8cf3600",
-      "kw": "h3 开篇 30 秒实听：一路麦克风极性焊反，人声能跌掉多少？",
+      "url": "03_array-geometry.html#sec-u-9ad750b477",
+      "kw": "h3 开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
@@ -3002,37 +3209,37 @@
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-2",
-      "title": "3.2 从 1D 线阵、差分阵到 2D 圆环与 3D 球阵",
+      "title": "3.2 经典几何波束图、一般阶差分阵与 3D 刚性球谐",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-2",
-      "kw": "h3 3.2 从 1D 线阵、差分阵到 2D 圆环与 3D 球阵",
+      "kw": "h3 3.2 经典几何波束图、一般阶差分阵与 3D 刚性球谐",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-2-1",
-      "title": "3.2.1 一维均匀线阵（ULA）：波束图解剖、空间混叠与宽带打假（灵魂门槛 2）",
+      "title": "3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-2-1",
-      "kw": "h4 3.2.1 一维均匀线阵（ULA）：波束图解剖、空间混叠与宽带打假（灵魂门槛 2）",
+      "kw": "h4 3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-2-2",
-      "title": "3.2.2 一阶差分阵（DMA）：1 cm 耳机柄怎样做出心形指向（算例 3-3）",
+      "title": "3.2.2 算法 3.3：一般 N 阶差分麦克风阵列（DMA）与白噪声增益红线",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-2-2",
-      "kw": "h4 3.2.2 一阶差分阵（DMA）：1 cm 耳机柄怎样做出心形指向（算例 3-3）",
+      "kw": "h4 3.2.2 算法 3.3：一般 N 阶差分麦克风阵列（DMA）与白噪声增益红线",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-2-3",
-      "title": "3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球",
+      "title": "3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-2-3",
-      "kw": "h4 3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球",
+      "kw": "h4 3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
@@ -3047,28 +3254,28 @@
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-3",
-      "title": "3.3 稀疏阵列与差分协同阵：四棋拼七麦的直觉游戏",
+      "title": "3.3 算法 3.4：稀疏阵列（嵌套 / 互质 / 超级嵌套阵）与差分协同阵",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-3",
-      "kw": "h3 3.3 稀疏阵列与差分协同阵：四棋拼七麦的直觉游戏",
+      "kw": "h3 3.3 算法 3.4：稀疏阵列（嵌套 / 互质 / 超级嵌套阵）与差分协同阵",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-3-1",
-      "title": "3.3.1 免复数稀疏尺子游戏：4 颗真实棋子怎么拼出 7 麦孔径？",
+      "title": "3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested）",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-3-1",
-      "kw": "h4 3.3.1 免复数稀疏尺子游戏：4 颗真实棋子怎么拼出 7 麦孔径？",
+      "kw": "h4 3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested）",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-3-2",
-      "title": "3.3.2 从物理协方差提取虚拟滞后与专题深链 [★★★ 专题深化]",
+      "title": "3.3.2 差分协同阵向量化、Toeplitz 拼装与空间平滑（SS-MUSIC）",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-3-2",
-      "kw": "h4 3.3.2 从物理协方差提取虚拟滞后与专题深链 ★★★ 专题深化",
+      "kw": "h4 3.3.2 差分协同阵向量化、Toeplitz 拼装与空间平滑（SS-MUSIC）",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
@@ -3083,46 +3290,55 @@
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-4",
-      "title": "3.4 阵列校准与硬件失配：麦克风个个不一样时怎么办",
+      "title": "3.4 算法 3.5：硬件失配建模、产线自检闭环与无锚自标定",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-4",
-      "kw": "h3 3.4 阵列校准与硬件失配：麦克风个个不一样时怎么办",
+      "kw": "h3 3.4 算法 3.5：硬件失配建模、产线自检闭环与无锚自标定",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-4-1",
-      "title": "3.4.1 增益相位标定与均匀线阵斜坡歧义",
+      "title": "3.4.1 增益-相位失配破坏建模与交替最小化 / Weiss-Friedlander 联合标定",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-4-1",
-      "kw": "h4 3.4.1 增益相位标定与均匀线阵斜坡歧义",
+      "kw": "h4 3.4.1 增益-相位失配破坏建模与交替最小化 / Weiss-Friedlander 联合标定",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-4-2",
-      "title": "3.4.2 互耦补偿与结构声腔失配",
+      "title": "3.4.2 互耦参数化补偿与结构声腔失配",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-4-2",
-      "kw": "h4 3.4.2 互耦补偿与结构声腔失配",
+      "kw": "h4 3.4.2 互耦参数化补偿与结构声腔失配",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-4-3",
-      "title": "3.4.3 位置自标定：有锚测绘与无锚自由度",
+      "title": "3.4.3 有锚测绘与弥散场 sinc + Classical MDS 无锚位置自标定",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-4-3",
-      "kw": "h4 3.4.3 位置自标定：有锚测绘与无锚自由度",
+      "kw": "h4 3.4.3 有锚测绘与弥散场 sinc + Classical MDS 无锚位置自标定",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "sec",
       "id": "03_array-geometry.html#sec-3-4-4",
-      "title": "3.4.4 失配灵敏度表与产线防漏检要点",
+      "title": "3.4.4 失配灵敏度表与产线极性/灵敏度/100 Hz 漏气一键自检 SOP",
       "sub": "第 3 章 · 阵列几何形态",
       "url": "03_array-geometry.html#sec-3-4-4",
-      "kw": "h4 3.4.4 失配灵敏度表与产线防漏检要点",
+      "kw": "h4 3.4.4 失配灵敏度表与产线极性/灵敏度/100 Hz 漏气一键自检 SOP",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "sec",
+      "id": "03_array-geometry.html#sec-3-4-5",
+      "title": "3.4.5 算法 3.6：2024–2026 可微阵列几何协同设计与多形态终端选型",
+      "sub": "第 3 章 · 阵列几何形态",
+      "url": "03_array-geometry.html#sec-3-4-5",
+      "kw": "h4 3.4.5 算法 3.6：2024–2026 可微阵列几何协同设计与多形态终端选型",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
@@ -3302,133 +3518,268 @@
       "title": "式 (3-1) · 3.1.1 从三维坐标到导向矢量与四套坐标系对照",
       "sub": "约定水平方位角 θ 从 +y 顺时针朝 +x 为正、俯仰角 φ_el 从水平面朝 +z 为正，将三维声源方向角 (θ,φ_el) 拆解为单位方向向量 u，则任意三维阵列的相对传播时延 τ_m1=t_m-t_1 与自由场…",
       "url": "03_array-geometry.html#eq-3-1",
-      "kw": "3-1 (3-1) eq-3-1 vec u = sin theta cos phi el cos theta cos phi el sin phi el , tau m1 =- ( vec r m- vec r 1) vec u c , a m(f, vec u) =e -j2 pi f tau m1 .",
+      "kw": "3-1 (3-1) eq-3-1 vec u = sin theta cos phi el cos theta cos phi el sin phi el , tau m1 =- ( vec r m- vec r 1) vec u c , a m(f, vec u) =e -j2 pi f tau m1 =e +j kappa ( vec r m- v",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-2",
-      "title": "式 (3-2) · 3.2.1 一维均匀线阵（ULA）：波束图解剖、空间混叠与宽带打假（灵魂门槛 2）",
-      "sub": "先把最经典的 1D 均匀线阵放在显微镜下看清。设 M 只麦克风沿 +x 轴等距排列（间距 d，0 起点循环索引 i=0,…,M-1 对应物理麦 m=i+1），相邻两麦残余相位差 ψ=(2π d)/λ(sinθ-sinθ…",
+      "title": "式 (3-2) · 3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
+      "sub": "设 M 只麦克风沿 +x 轴等距排列（间距 d，0 起点循环索引 i=0,…,M-1 对应物理麦 m=i+1），相邻两麦残余相位差为 ψ=(2π d)/λ(sinθ-sinθ_0)。对有限等比级数 Σ_(i=0)^(M…",
       "url": "03_array-geometry.html#eq-3-2",
-      "kw": "3-2 (3-2) eq-3-2 |B(f, theta ; theta 0) | = | sin (M psi /2) M sin ( psi /2) | ( psi 2k pi ), HPBW 0.886 , lambda Md .",
+      "kw": "3-2 (3-2) eq-3-2 |B(f, theta ; theta 0) | = | sin (M psi /2) M sin ( psi /2) | ( psi 2q pi ), HPBW 0.886 , lambda Md .",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-3",
-      "title": "式 (3-3) · 3.2.1 一维均匀线阵（ULA）：波束图解剖、空间混叠与宽带打假（灵魂门槛 2）",
-      "sub": "算例 3-2（线阵端射灵敏度：同一个 10 μs 误差在不同方向的反差）：除了高频栅瓣，1D 线阵还有一处天生短板——端射压缩。对有向时差 τ_12=(d/c)sinθ 求导反解小误差近似：",
+      "title": "式 (3-3) · 3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
+      "sub": "当且仅当 ψ = 2qπ（q∈ ℤsetminus0）时，分子分母同时归零，极限幅度重新冲回 1（0 dB），形成栅瓣（grating lobe）。由此直接解出栅瓣精确位置公式与全视场无混叠的空间采样定理：",
       "url": "03_array-geometry.html#eq-3-3",
-      "kw": "3-3 (3-3) eq-3-3 d tau 12 d theta = d c cos theta , delta theta c , delta tau 12 d cos theta .",
+      "kw": "3-3 (3-3) eq-3-3 sin theta g = sin theta 0 + q , lambda d (q Z 0 , | sin theta g| 1), d lambda min 2 = c 2f max f alias = c 2d .",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-4",
-      "title": "式 (3-4) · 3.2.2 一阶差分阵（DMA）：1 cm 耳机柄怎样做出心形指向（算例 3-3）",
-      "sub": "如果只把前麦 x_1 与后麦 x_2 直接相减 x_1(t)-x_2(t)，由于前后对称只能得到“8 字形”（正横归零、前后一样响，三档实增益对比见 E03-05）。要打破前后对称、精准抵消正后方来声，关键动作是给后麦…",
+      "title": "式 (3-4) · 3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
+      "sub": "端射灵敏度退化（算例 3-2）：对有向时差 τ_12=(d/c)sinθ 求导反解小误差近似：",
       "url": "03_array-geometry.html#eq-3-4",
-      "kw": "3-4 (3-4) eq-3-4 y(t) =x 1(t)-x 2(t-d/c), Y(f) =X 1(f)-e -j2 pi fd/c X 2(f).",
+      "kw": "3-4 (3-4) eq-3-4 d tau 12 d theta = d c cos theta , delta theta c , delta tau 12 d cos theta .",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-5",
-      "title": "式 (3-5) · 3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球",
-      "sub": "1D 线阵和双麦差分都只能看清绕阵列轴的一维张角，无法分辨前后与上下。为什么铺成二维平面还留上下镜像、必须垫高第三维才能锁定三维方向？把其余 M-1 只麦相对麦 1 的基线向量 b_mᵀ=(r_m-r_1)ᵀ 叠成 (…",
+      "title": "式 (3-5) · 3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
+      "sub": "将 M_x× M_y 只麦克风排成间距 (d_x,d_y) 的二维平面矩形阵时，由位置向量可分离性 r_(m_x,m_y)ᵀ u=(m_x-1)d_x u_x+(m_y-1)d_y u_y，二维波束响应精确分解为两轴…",
       "url": "03_array-geometry.html#eq-3-5",
-      "kw": "3-5 (3-5) eq-3-5 G vec u =-c vec tau , | vec u | 2=1, Delta u z,lin =- c , Delta tau z h .",
+      "kw": "3-5 (3-5) eq-3-5 B rect (u x,u y) =B x(u x) ,B y(u y), r m =R m M , alpha m= pi m (3- 5 ) (m=1, ,M).",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-6",
-      "title": "式 (3-6) · 3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球",
-      "sub": "1. 精确水平无混叠边界 d<λ/√3（5.28 kHz）：把六边形 6 个顶点按 y 坐标分成三层水平线，相邻层间距为 d_(⊥)=√3/2d。比较正前与正后方向时，要求层距小于半波长 √3/2d<λ/2 ⇔ d<λ…",
+      "title": "式 (3-6) · 3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
+      "sub": "把 M 只麦克风均匀排在半径 r 的圆周上（极角 α_i=2π i/M，i=m-1），水平来波方向 θ 对应的导向矢量由 Jacobi-Anger 恒等式展开为无穷阶圆谐（相位模式）级数。对 M 路观测施加 n 阶圆谐…",
       "url": "03_array-geometry.html#eq-3-6",
-      "kw": "3-6 (3-6) eq-3-6 ( vec r m- vec r 1) ( vec u- vec v) lambda (m=2, ,M).",
+      "kw": "3-6 (3-6) eq-3-6 a i+1 ( theta ) =e +j kappa r cos ( theta - alpha i) = q=- j q J q( kappa r) ,e jq( theta - alpha i) , b n( theta ) = j n J n( kappa r) ,e jn theta 期望主模式 + p 0 ",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-7",
-      "title": "式 (3-7) · 3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球",
-      "sub": "2. 精确圆环波束宽度：设 0 起点循环索引 i=0,…,M-1 对应第 m=i+1 麦，等权圆环波束响应为：",
+      "title": "式 (3-7) · 3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠",
+      "sub": "工程破局有三条路线：① 对各模态施加 Tikhonov 径向均衡限幅；② 加第 7 颗中心麦（6+1 构型），中心点 r=0 处恒有 J_0(0)=1 永不归零，与外环 0 阶模式做最大比合并；③ 用同心双环（两环半径…",
       "url": "03_array-geometry.html#eq-3-7",
-      "kw": "3-7 (3-7) eq-3-7 vec u theta =( sin theta , cos theta ,0) , psi i = kappa , vec r i+1 ( vec u theta - vec u theta 0 ), B(f, theta ; theta 0) = 1M i=0 M-1 e j psi i .",
+      "kw": "3-7 (3-7) eq-3-7 x eq,n = (-j) n J n( kappa r) |J n( kappa r)| 2+ lambda reg ,x pm,n , y 0 = J 0( kappa r) ,x pm,0 +x center J 0 2( kappa r)+1 .",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-8",
-      "title": "式 (3-8) · 3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球",
-      "sub": "4. 高于 5.28 kHz 的多频相对流形消歧（图 47）：由于说话人在不同频点的未知发声复幅度 β 各不相同，多频联合判向须先在每频用最小二乘消去 β，只比较真实导向 a_t 与候选导向 a_c 的归一化空间相干模…",
+      "title": "式 (3-8) · 3.2.2 算法 3.3：一般 N 阶差分麦克风阵列（DMA）与白噪声增益红线",
+      "sub": "直接把前麦 x_1 与后麦 x_2 相减 x_1(t)-x_2(t) 因前后对称只能得到“8 字形”（三档增益对比见 E03-05）。给后麦串入等于麦间传播时间 τ_0=d/c 的电延迟后再相减，即可精准抵消正后方来声…",
       "url": "03_array-geometry.html#eq-3-8",
-      "kw": "3-8 (3-8) eq-3-8 beta = beta min | vec a t- beta vec a c | 2 2 = vec a c H vec a t vec a c H vec a c , rho f = | vec a c H vec a t| | vec a c | 2 | vec a t | 2 , eta f = | vec a",
+      "kw": "3-8 (3-8) eq-3-8 y(t) =x 1(t)-x 2(t-d/c), Y(f) =X 1(f)-e -j2 pi fd/c X 2(f).",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-9",
-      "title": "式 (3-9) · 3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球",
-      "sub": "3D 球阵与刚性挡板效应：若需覆盖全空间 4π 立体角（如 32 麦球阵），悬空开放球与实心刚性球在第 l 阶球谐模态上的径向增益截然不同（R 为球半径，h_l^((2)prime) 为第二类球汉克尔函数导数）：",
+      "title": "式 (3-9) · 3.2.2 算法 3.3：一般 N 阶差分麦克风阵列（DMA）与白噪声增益红线",
+      "sub": "- 级联与最小范数端射 N 阶 DMA：将 N 个一阶差分器级联，或直接用 M≥ N+1 麦紧密线阵在端射目标 0° 约束无失真、在 N 个指定方向 θ_1,…,θ_N 置零陷。令导向矩阵 A(f)=[a(f,0),a…",
       "url": "03_array-geometry.html#eq-3-9",
-      "kw": "3-9 (3-9) eq-3-9 b l open ( kappa R) =4 l ,j l( kappa R), b l rigid ( kappa R) = 4 l-1 ( kappa R) 2 ,h l (2) ( kappa R) .",
+      "kw": "3-9 (3-9) eq-3-9 A H(f) , vec w(f) = vec e 1= 1,0, ,0 , vec w MN (f) = A(f) ( A H(f) A(f)+ delta dl I N+1 ) -1 vec e 1.",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-10",
-      "title": "式 (3-10) · 3.3.2 从物理协方差提取虚拟滞后与专题深链 [★★★ 专题深化]",
-      "sub": "在 K 个互不相关远场源（功率 P_k）叠加白噪声 σ_v² 的假设下，物理协方差元素与同滞后平均估计（0 起点刻度索引 i,j=0,…,M-1，对应刻度 p_i）写为：",
+      "title": "式 (3-10) · 3.2.2 算法 3.3：一般 N 阶差分麦克风阵列（DMA）与白噪声增益红线",
+      "sub": "- 任意指向 θ_0 的 2D 圆形可转向 N 阶 DMA：线性 DMA 仅在端射 θ_0∈0°,180° 保持高指向。把 M≥ 2N+1 麦摆成小半径 r 圆阵，将目标 N 阶对称波束图作圆谐展开 B_N(θ-θ_0…",
       "url": "03_array-geometry.html#eq-3-10",
-      "kw": "3-10 (3-10) eq-3-10 R ij = k=1 K P k , e j kappa ( vec r i+1 - vec r j+1 ) vec u k + sigma v 2 delta ij , r = 1 N (i,j): ,p i-p j= R ij .",
+      "kw": "3-10 (3-10) eq-3-10 Psi (f) , vec w *(f) = vec b( theta 0), Psi n,m =j n J n( kappa r) ,e -jn alpha m-1 , vec b( theta 0) n=c n e -jn theta 0 , vec w(f) = Psi H ( Psi Psi H+ vareps",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-11",
-      "title": "式 (3-11) · 3.4.1 增益相位标定与均匀线阵斜坡歧义",
-      "sub": "固定频点，依次录制 q=1,…,Q 个单声源场景（每场景 T 帧，物理麦 1 起点 m=1,…,M），记第 m 麦复增益 g_m(f)=[1+Δ g_m(f)]e^(jΔφ_m(f))，多场景窄带失配模型与复数最小二乘…",
+      "title": "式 (3-11) · 3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
+      "sub": "把其余 M-1 只麦相对麦 1 的基线向量 b_mᵀ=(r_m-r_1)ᵀ 叠成 (M-1)× 3 基线矩阵 G，式(3-1)化作下方首行线性方程组；对四麦正交近共面阵 G=diag(d,d,h)，第三条时差扰动 Δτ…",
       "url": "03_array-geometry.html#eq-3-11",
-      "kw": "3-11 (3-11) eq-3-11 g m(f) = 1+ Delta g m(f) ,e j Delta phi m(f) , vec x qt =diag( vec g) , vec a( theta q) ,s qt + vec n qt , J = q,t,m |x qtm -g m a m( theta q)s qt | 2.",
+      "kw": "3-11 (3-11) eq-3-11 G vec u =-c vec tau , | vec u | 2=1, Delta u z,lin =- c , Delta tau z h .",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-12",
-      "title": "式 (3-12) · 3.4.1 增益相位标定与均匀线阵斜坡歧义",
-      "sub": "因此工程标定通常在已知方向下用参考信号 z_i（i=1,…,Q）按最小二乘闭式求解通道复增益（分子参考项须取共轭，手算见 E03-10；带噪参考导致的衰减偏差见 E03-13）：",
+      "title": "式 (3-12) · 3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
+      "sub": "1. 精确水平无混叠边界 d<λ/√3（5.28 kHz）：六边形顶点按 y 坐标分成三层水平线，层距 d_(⊥)=√3/2d，要求 d_(⊥)<λ/2⇔ d<λ/√3≈ 0.577λ，得临界混叠频率 f_(*)=c/…",
       "url": "03_array-geometry.html#eq-3-12",
-      "kw": "3-12 (3-12) eq-3-12 g = g min i=1 Q |y i-g z i| 2 = i=1 Q z i * y i i=1 Q |z i| 2 .",
+      "kw": "3-12 (3-12) eq-3-12 ( vec r m- vec r 1) ( vec u- vec v) lambda (m=2, ,M).",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-13",
-      "title": "式 (3-13) · 3.4.2 互耦补偿与结构声腔失配",
-      "sub": "紧凑电路板的模拟走线或电源串扰若近似与入射角无关，可用 M× M 耦合矩阵 C(f) 建模。已知可逆 C 时，直接左乘精确逆 C⁻¹ 会把耦合网络之后进入的 ADC 读出底噪 n_post 放大为 C⁻¹n_post：",
+      "title": "式 (3-13) · 3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
+      "sub": "2. 精确圆环波束宽度：设 0 起点循环索引 i=0,…,M-1 对应第 m=i+1 麦，等权圆环波束响应为：",
       "url": "03_array-geometry.html#eq-3-13",
-      "kw": "3-13 (3-13) eq-3-13 vec x = C( vec s+ vec n pre )+ vec n post , C -1 vec x = vec s+ vec n pre + C -1 vec n post .",
+      "kw": "3-13 (3-13) eq-3-13 vec u theta =( sin theta , cos theta ,0) , psi i = kappa , vec r i+1 ( vec u theta - vec u theta 0 ), B(f, theta ; theta 0) = 1M i=0 M-1 e j psi i .",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-14",
-      "title": "式 (3-14) · 3.4.2 互耦补偿与结构声腔失配",
-      "sub": "当强互耦使 C 最小奇异值很小时，精确逆会剧烈放大后置底噪。工程标准解法是引入绝对加载参数 ε>0，或改用相对加载 ε=α_dltr(CᴴC)/M，求解吉洪诺夫正则化最小二乘。此时奇异值滤波因子变为有界的 σ/(σ²+…",
+      "title": "式 (3-14) · 3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
+      "sub": "3. 高于 5.28 kHz 的多频相对流形消歧（图 47）：由于说话人在不同频点的未知复幅度 β 各异，每频先用最小二乘消去 β，只比较真实导向 a_t 与候选导向 a_c 的归一化空间相干模值 ρ_f 与残差能量…",
       "url": "03_array-geometry.html#eq-3-14",
-      "kw": "3-14 (3-14) eq-3-14 J( vec v) = | C vec v- vec x | 2 2+ varepsilon | vec v | 2 2, vec s = vec v min , J( vec v), ( C H C+ varepsilon I) vec s = C H vec x.",
+      "kw": "3-14 (3-14) eq-3-14 beta = beta min | vec a t- beta vec a c | 2 2 = vec a c H vec a t vec a c H vec a c , rho f = | vec a c H vec a t| | vec a c | 2 | vec a t | 2 , eta f = | vec a",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "eq",
       "id": "eq-3-15",
-      "title": "式 (3-15) · 3.4.3 位置自标定：有锚测绘与无锚自由度",
-      "sub": "阵元安装坐标误差在高频会线性放大为导向相位误差。记第 m 麦相对麦 1 的基线误差为 δ b_m=Δ r_m-Δ r_1，相对导向相位偏差（rad）为：",
+      "title": "式 (3-15) · 3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
+      "sub": "在刚性球表面 r=R 处，法向质点振速恒为零，即施加刚性边界条件 .∂/(∂ r)(p_inc+p_scat)|_(r=R)=0。逐阶匹配径向导数解得散射系数 c_(nm')=-4π jⁿ(j_n'(κ R))/(h_…",
       "url": "03_array-geometry.html#eq-3-15",
-      "kw": "3-15 (3-15) eq-3-15 Delta phi m = 2 pi f c , delta vec b m vec u.",
+      "kw": "3-15 (3-15) eq-3-15 b n open ( kappa R) =4 n ,j n( kappa R), b n rigid ( kappa R) =4 n j n( kappa R)- j n'( kappa R) h n (2) ( kappa R) ,h n (2) ( kappa R) = 4 n-1 ( kappa R) 2 ,h ",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-16",
+      "title": "式 (3-16) · 3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）",
+      "sub": "- 低频 1/b_n(κ R) 噪声爆炸与 Tikhonov 模态均衡：在低频 κ R≪ n 时，|b_n^(rigid)(κ R)|∝ (κ R)ⁿ 按高阶幂次急剧衰减。若直接做平面波分解 a_(nm')=p_(nm…",
+      "url": "03_array-geometry.html#eq-3-16",
+      "kw": "3-16 (3-16) eq-3-16 d n( kappa R) = b n *( kappa R) |b n( kappa R)| 2+ lambda reg 2 , lambda reg = 1 2 ,G max , G max =10 G max ,dB /20 .",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-17",
+      "title": "式 (3-17) · 3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested）",
+      "sub": "以半波长单位格距 d_0=λ/2 计，三类经典稀疏阵列的显式整数格点位置集合分别由 Pal 与 Vaidyanathan（2010）、Vaidyanathan 与 Pal（2011）及 Liu 与 Vaidyanath…",
+      "url": "03_array-geometry.html#eq-3-17",
+      "kw": "3-17 (3-17) eq-3-17 S NA = 1,2, ,N 1 m(N 1+1) m=1, ,N 2 (M=N 1+N 2), S ECA = 0,N c, ,(2M c-1)N c 0,M c, ,(N c-1)M c ( (M c,N c)=1), L u NA =N 2(N 1+1)-1=O(M 2/4), L u ECA =M c N c+",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-18",
+      "title": "式 (3-18) · 3.3.2 差分协同阵向量化、Toeplitz 拼装与空间平滑（SS-MUSIC）",
+      "sub": "在 K 个互不相关远场源（功率 P_k）叠加空间白噪声 σ_v²I_M 的假设下，物理协方差元素与同滞后去重平均估计（0 起点刻度索引 i,j=0,…,M-1，对应格点 p_i）写为：",
+      "url": "03_array-geometry.html#eq-3-18",
+      "kw": "3-18 (3-18) eq-3-18 R ij = k=1 K P k , e j kappa ( vec r i+1 - vec r j+1 ) vec u k + sigma v 2 delta ij , r = 1 w( ) (i,j): ,p i-p j= R ij ( =-L u, ,+L u).",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-19",
+      "title": "式 (3-19) · 3.3.2 差分协同阵向量化、Toeplitz 拼装与空间平滑（SS-MUSIC）",
+      "sub": "把 M× M 物理协方差按列堆叠向量化，即可得到 Khatri–Rao 积虚拟观测方程；注意单向量 z_u=[r̂[-L_u],…,r̂[+L_u]]ᵀ 相当于仅有 1 帧快拍（其外积 z_uz_uᴴ 秩为 1，不能直…",
+      "url": "03_array-geometry.html#eq-3-19",
+      "kw": "3-19 (3-19) eq-3-19 vec z =vec( R xx ) =( A * A) vec p+ sigma v 2vec( I M), R ss = 1 L s T u T u H = 1 L s ( A 1 P A 1 H+ sigma v 2 I L s ) 2.",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-20",
+      "title": "式 (3-20) · 3.4.1 增益-相位失配破坏建模与交替最小化 / Weiss-Friedlander 联合标定",
+      "sub": "固定频点，依次录制 q=1,…,Q 个单声源场景（每场景 T 帧，物理麦 1 起点 m=1,…,M），记第 m 麦复增益 g_m(f)=[1+Δ g_m(f)]e^(jΔφ_m(f))、复增益对角阵 Γ=diag(g)…",
+      "url": "03_array-geometry.html#eq-3-20",
+      "kw": "3-20 (3-20) eq-3-20 g m(f) = 1+ Delta g m(f) ,e j Delta phi m(f) , vec x q = Gamma , vec a( theta q) ,s q + vec n q , J( vec g, theta , S) = q, ,m |x q m -g m a m( theta q)s q | 2.",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-21",
+      "title": "式 (3-21) · 3.4.1 增益-相位失配破坏建模与交替最小化 / Weiss-Friedlander 联合标定",
+      "sub": "已知方向标定 vs 未知方向盲自校准的斜坡歧义：在已知方向下用可靠参考信号 z_i（i=1,…,Q）按复最小二乘闭式求解（分子参考项须取共轭，手算见 E03-10，带噪参考衰减偏差见 E03-13）：",
+      "url": "03_array-geometry.html#eq-3-21",
+      "kw": "3-21 (3-21) eq-3-21 g = g min i=1 Q |y i-g z i| 2 = i=1 Q z i * y i i=1 Q |z i| 2 .",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-22",
+      "title": "式 (3-22) · 3.4.1 增益-相位失配破坏建模与交替最小化 / Weiss-Friedlander 联合标定",
+      "sub": "2. Weiss-Friedlander（1989）特征结构闭式自校准：免去估计瞬时波形 S，直接利用噪声子空间 E_n 正交性最小化 Σ_(q=1)^Kaᴴ(θ_q)ΓᴴE_nE_nᴴΓ a(θ_q)。令 D_q=d…",
+      "url": "03_array-geometry.html#eq-3-22",
+      "kw": "3-22 (3-22) eq-3-22 Q( theta ) = q=1 K D q H E n E n H D q = q=1 K ( vec a *( theta q) vec a ( theta q) ) ( E n E n H ), vec g = Q( theta ) -1 vec e 1 vec e 1 H Q( theta ) -1 vec e",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-23",
+      "title": "式 (3-23) · 3.4.2 互耦参数化补偿与结构声腔失配",
+      "sub": "紧凑电路板的模拟串扰或密集阵元间的声学互耦若近似与入射角无关，可用 M× M 耦合矩阵 C(f) 建模。直接左乘精确逆 C⁻¹ 会把耦合网络之后进入的 ADC 读出底噪 n_post 放大为 C⁻¹n_post：",
+      "url": "03_array-geometry.html#eq-3-23",
+      "kw": "3-23 (3-23) eq-3-23 vec x = C( vec s+ vec n pre )+ vec n post , C -1 vec x = vec s+ vec n pre + C -1 vec n post .",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-24",
+      "title": "式 (3-24) · 3.4.2 互耦参数化补偿与结构声腔失配",
+      "sub": "当强互耦使 C 最小奇异值很小时，精确逆会剧烈放大后置底噪。工程标准解法是引入加载参数 ε>0（或相对加载 ε=α_dltr(CᴴC)/M），求解吉洪诺夫正则化最小二乘，将奇异值滤波因子压成有界的 σ/(σ²+ε)（手…",
+      "url": "03_array-geometry.html#eq-3-24",
+      "kw": "3-24 (3-24) eq-3-24 J( vec v) = | C vec v- vec x | 2 2+ varepsilon | vec v | 2 2, vec s = vec v min , J( vec v), ( C H C+ varepsilon I) vec s = C H vec x.",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-25",
+      "title": "式 (3-25) · 3.4.2 互耦参数化补偿与结构声腔失配",
+      "sub": "除电路互耦外，结构封装还引入两类声学失配：① 桌面半空间梳状滤波：平贴硬桌面（h→ 0）同相增益 +6 dB 无陷波，支高 h（如 2 cm）在奇数四分波长 f=(2k+1)c/(4h)（首阶 4.29 kHz）切出深…",
+      "url": "03_array-geometry.html#eq-3-25",
+      "kw": "3-25 (3-25) eq-3-25 C mc ( vec c) , vec a( theta ) = T ( vec a( theta ) ) , vec c, f H = c 2 pi A port V cav ,L eff .",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-26",
+      "title": "式 (3-26) · 3.4.3 有锚测绘与弥散场 sinc + Classical MDS 无锚位置自标定",
+      "sub": "阵元安装坐标误差在高频会线性放大为导向相位偏差。记第 m 麦相对麦 1 的基线误差为 δ b_m=Δ r_m-Δ r_1，相对相位偏差（rad）为：",
+      "url": "03_array-geometry.html#eq-3-26",
+      "kw": "3-26 (3-26) eq-3-26 Delta phi m = 2 pi f c , delta vec b m vec u.",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-27",
+      "title": "式 (3-27) · 3.4.3 有锚测绘与弥散场 sinc + Classical MDS 无锚位置自标定",
+      "sub": "1. 第一步（弥散噪声场 sinc 盲测距）：三维各向同性弥散声场中，相距 d_ij 的两麦实测复空间相干函数实部满足解析 sinc 曲线。对每对 (i,j) 在有效信噪比频带 F（避开低频驻波与高频自噪段）最小化非线…",
+      "url": "03_array-geometry.html#eq-3-27",
+      "kw": "3-27 (3-27) eq-3-27 Re Gamma ij (f) ! ( 2fd ij c ) = sin (2 pi fd ij /c) 2 pi fd ij /c , d ij = d d min ,d max min f F w(f) Re Gamma ij (f) -sinc ! ( 2fd c ) 2.",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-28",
+      "title": "式 (3-28) · 3.4.3 有锚测绘与弥散场 sinc + Classical MDS 无锚位置自标定",
+      "sub": "2. 第二步（Classical MDS 双中心化格拉姆矩阵 + 特征分解）：设未知质心归零坐标矩阵 X=[r_1,…,r_M]ᵀ∈ ℝ^(M×D_dim)（D_dim∈2,3，满足 Xᵀ1=0）。展开平方距离 D_i…",
+      "url": "03_array-geometry.html#eq-3-28",
+      "kw": "3-28 (3-28) eq-3-28 J = I M- 1 M vec 1 vec 1 , B =- 1 2 J , D (2) , J= X X , X = V D , Lambda D 1/2 ( Lambda D=diag( lambda 1, , lambda D dim ) ).",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-29",
+      "title": "式 (3-29) · 3.4.4 失配灵敏度表与产线极性/灵敏度/100 Hz 漏气一键自检 SOP",
+      "sub": "因此，标准产线工装应在正轴向等距位置播放宽带 ESS 扫频或 100 Hz+1 kHz 双音激励，一次性顺序核验三道判据：",
+      "url": "03_array-geometry.html#eq-3-29",
+      "kw": "3-29 (3-29) eq-3-29 rho m1 = n x m n x 1 n x m 2 x 1 2 , phi LF,m1 = ! ( f 100,500 X m(f)X 1 *(f) ), Delta L f =20 log 10 ! | X m(f) X 1(f) |, Delta phi 100 = ! ( X m(100) X 1(100)",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "eq",
+      "id": "eq-3-30",
+      "title": "式 (3-30) · 3.4.5 算法 3.6：2024–2026 可微阵列几何协同设计与多形态终端选型",
+      "sub": "带机械约束的投影梯度联合优化公式：设后端神经网络参数为 Θ、任务损失为 L_task（如多通道 SI-SDR 或 SELD 定位误差）、可行机械安装域为凸集或曲面 C（包围盒边界）、最小焊盘/声孔工艺间距为 d_min…",
+      "url": "03_array-geometry.html#eq-3-30",
+      "kw": "3-30 (3-30) eq-3-30 min P C, , Theta ; L task ( P, Theta ) + lambda gap 1 i<j M max (0, ,d min - | vec r i- vec r j | 2 ) 2, P (t+1) = Pi C ! ( P (t) - eta p P L total ).",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
@@ -3453,7 +3804,7 @@
       "t": "fig",
       "id": "fig-188",
       "title": "图188：均匀线阵波束方向图全景解剖（8 麦，d=λ/2，瞄准 0°）",
-      "sub": "3.2.1 一维均匀线阵（ULA）：波束图解剖、空间混叠与宽带打假（灵魂门槛 2） · fig188_ula_beampattern_anatomy.png",
+      "sub": "3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠 · fig188_ula_beampattern_anatomy.png",
       "url": "03_array-geometry.html#sec-3-2-1",
       "kw": "fig188_ula_beampattern_anatomy.png fig188 图188 figure 188 图188：均匀线阵波束方向图全景解剖（8 麦，d=λ/2，瞄准 0°）",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3462,7 +3813,7 @@
       "t": "fig",
       "id": "fig-93",
       "title": "图93：空间混叠机理与均匀线阵栅瓣图谱",
-      "sub": "3.2.1 一维均匀线阵（ULA）：波束图解剖、空间混叠与宽带打假（灵魂门槛 2） · fig93_spatial_aliasing_grating.png",
+      "sub": "3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠 · fig93_spatial_aliasing_grating.png",
       "url": "03_array-geometry.html#sec-3-2-1",
       "kw": "fig93_spatial_aliasing_grating.png fig93 图93 figure 93 图93：空间混叠机理与均匀线阵栅瓣图谱",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3471,7 +3822,7 @@
       "t": "fig",
       "id": "fig-189",
       "title": "图189：宽带“真身不动、假影乱跑”叠加打假（8 麦，d=4 cm，真声源 +30°）",
-      "sub": "3.2.1 一维均匀线阵（ULA）：波束图解剖、空间混叠与宽带打假（灵魂门槛 2） · fig189_wideband_grating_lobe_voting.png",
+      "sub": "3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠 · fig189_wideband_grating_lobe_voting.png",
       "url": "03_array-geometry.html#sec-3-2-1",
       "kw": "fig189_wideband_grating_lobe_voting.png fig189 图189 figure 189 图189：宽带“真身不动、假影乱跑”叠加打假（8 麦，d=4 cm，真声源 +30°）",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3480,7 +3831,7 @@
       "t": "fig",
       "id": "fig-190",
       "title": "图190：一阶差分麦（DMA）单位圆弦长几何与四种经典指向图对照",
-      "sub": "3.2.2 一阶差分阵（DMA）：1 cm 耳机柄怎样做出心形指向（算例 3-3） · fig190_dma_cardioid_figure8.png",
+      "sub": "3.2.2 算法 3.3：一般 N 阶差分麦克风阵列（DMA）与白噪声增益红线 · fig190_dma_cardioid_figure8.png",
       "url": "03_array-geometry.html#sec-3-2-2",
       "kw": "fig190_dma_cardioid_figure8.png fig190 图190 figure 190 图190：一阶差分麦（DMA）单位圆弦长几何与四种经典指向图对照",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3489,7 +3840,7 @@
       "t": "fig",
       "id": "fig-139",
       "title": "图139 几何秩不足镜像模糊与端射 1/cosθ 误差放大",
-      "sub": "3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球 · fig139_rank_ambiguity_endfire_error.png",
+      "sub": "3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array） · fig139_rank_ambiguity_endfire_error.png",
       "url": "03_array-geometry.html#sec-3-2-3",
       "kw": "fig139_rank_ambiguity_endfire_error.png fig139 图139 figure 139 图139 几何秩不足镜像模糊与端射 1/cosθ 误差放大",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3498,7 +3849,7 @@
       "t": "fig",
       "id": "fig-46",
       "title": "图46 近共面布局的无约束线性分量敏感性与镜像时差",
-      "sub": "3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球 · fig46_near_planar_sensitivity.png",
+      "sub": "3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array） · fig46_near_planar_sensitivity.png",
       "url": "03_array-geometry.html#sec-3-2-3",
       "kw": "fig46_near_planar_sensitivity.png fig46 图46 figure 46 图46 近共面布局的无约束线性分量敏感性与镜像时差",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3507,7 +3858,7 @@
       "t": "fig",
       "id": "fig-47",
       "title": "图47 六麦圆环两方向的多频相对流形比较",
-      "sub": "3.2.3 二维圆环与三维球阵：基线秩、6 麦圆环与刚性球 · fig47_hexagon_multifrequency.png",
+      "sub": "3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array） · fig47_hexagon_multifrequency.png",
       "url": "03_array-geometry.html#sec-3-2-3",
       "kw": "fig47_hexagon_multifrequency.png fig47 图47 figure 47 图47 六麦圆环两方向的多频相对流形比较",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3525,7 +3876,7 @@
       "t": "fig",
       "id": "fig-191",
       "title": "图191：稀疏阵列“四棋拼七麦”：用两两做差搬运出连续虚拟孔径",
-      "sub": "3.3.1 免复数稀疏尺子游戏：4 颗真实棋子怎么拼出 7 麦孔径？ · fig191_sparse_ruler_virtual_coarray.png",
+      "sub": "3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested） · fig191_sparse_ruler_virtual_coarray.png",
       "url": "03_array-geometry.html#sec-3-3-1",
       "kw": "fig191_sparse_ruler_virtual_coarray.png fig191 图191 figure 191 图191：稀疏阵列“四棋拼七麦”：用两两做差搬运出连续虚拟孔径",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3534,7 +3885,7 @@
       "t": "fig",
       "id": "fig-10",
       "title": "图10 稀疏阵列与差分协同阵",
-      "sub": "3.3.1 免复数稀疏尺子游戏：4 颗真实棋子怎么拼出 7 麦孔径？ · fig10_sparse_array.png",
+      "sub": "3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested） · fig10_sparse_array.png",
       "url": "03_array-geometry.html#sec-3-3-1",
       "kw": "fig10_sparse_array.png fig10 图10 figure 10 图10 稀疏阵列与差分协同阵",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3543,27 +3894,63 @@
       "t": "fig",
       "id": "fig-140",
       "title": "图140 阵列三大硬件失配对导向矢量与基础 DSB 方向图的直接破坏",
-      "sub": "3.4 阵列校准与硬件失配：麦克风个个不一样时怎么办 · fig140_array_hardware_mismatch.png",
+      "sub": "3.4 算法 3.5：硬件失配建模、产线自检闭环与无锚自标定 · fig140_array_hardware_mismatch.png",
       "url": "03_array-geometry.html#sec-3-4",
       "kw": "fig140_array_hardware_mismatch.png fig140 图140 figure 140 图140 阵列三大硬件失配对导向矢量与基础 DSB 方向图的直接破坏",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav",
+      "title": "真实相邻双麦正常同相叠加",
+      "sub": "开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？ · g03_real_2mic_normal.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "03_array-geometry.html#sec-u-9ad750b477",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav g03_real_2mic_normal.wav G03 wav audio 音频 真实相邻双麦正常同相叠加",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav",
+      "title": "单路硬件极性反相叠加",
+      "sub": "开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？ · g03_real_2mic_polarity_flip.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "03_array-geometry.html#sec-u-9ad750b477",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav g03_real_2mic_polarity_flip.wav G03 wav audio 音频 单路硬件极性反相叠加",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav",
+      "title": "半采样两点线性插值",
+      "sub": "开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？ · g03_linear_interp_half.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "03_array-geometry.html#sec-u-9ad750b477",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav g03_linear_interp_half.wav G03 wav audio 音频 半采样两点线性插值",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav",
+      "title": "31 抽头加窗 Sinc 半采样插值",
+      "sub": "开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？ · g03_sinc31_interp_half.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "03_array-geometry.html#sec-u-9ad750b477",
+      "kw": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav g03_sinc31_interp_half.wav G03 wav audio 音频 31 抽头加窗 Sinc 半采样插值",
+      "ch": "第 3 章 · 阵列几何形态"
+    },
+    {
+      "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g03_polarity_flip_disaster.wav",
-      "title": "1 麦极性反相直接相加",
-      "sub": "开篇 30 秒实听：一路麦克风极性焊反，人声能跌掉多少？ · g03_polarity_flip_disaster.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "03_array-geometry.html#sec-u-14d8cf3600",
-      "kw": "../assets/real_audio_clinic/audio/g03_polarity_flip_disaster.wav g03_polarity_flip_disaster.wav G03 wav audio 音频 1 麦极性反相直接相加",
+      "title": "反相直加 -32.42 dB",
+      "sub": "开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？ · g03_polarity_flip_disaster.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "03_array-geometry.html#sec-u-9ad750b477",
+      "kw": "../assets/real_audio_clinic/audio/g03_polarity_flip_disaster.wav g03_polarity_flip_disaster.wav G03 wav audio 音频 反相直加 -32.42 dB",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g03_polarity_fixed.wav",
-      "title": "翻转符号校正极性后相加",
-      "sub": "开篇 30 秒实听：一路麦克风极性焊反，人声能跌掉多少？ · g03_polarity_fixed.wav · 16000 Hz · 1ch · 3.60s",
-      "url": "03_array-geometry.html#sec-u-14d8cf3600",
-      "kw": "../assets/real_audio_clinic/audio/g03_polarity_fixed.wav g03_polarity_fixed.wav G03 wav audio 音频 翻转符号校正极性后相加",
+      "title": "校正后 0.00 dB",
+      "sub": "开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？ · g03_polarity_fixed.wav · 16000 Hz · 1ch · 3.60s",
+      "url": "03_array-geometry.html#sec-u-9ad750b477",
+      "kw": "../assets/real_audio_clinic/audio/g03_polarity_fixed.wav g03_polarity_fixed.wav G03 wav audio 音频 校正后 0.00 dB",
       "ch": "第 3 章 · 阵列几何形态"
     },
     {
@@ -3768,7 +4155,7 @@
       "t": "ex",
       "id": "e03-10",
       "title": "E03-10：从两次复数观测手算一个通道标定系数",
-      "sub": "可靠的已知输入为 z=[1,2j]ᵀ，真实通道增益为 g=1+0.5j。两次观测分别加入误差 n=[0.1,-0.2j]ᵀ，因此测得 y=[1.1+0.5j,-1+1.8j]ᵀ。按式(3-12)估计增益，求两个残差和残差平方和；再解释 z=0 时如何处理。",
+      "sub": "可靠的已知输入为 z=[1,2j]ᵀ，真实通道增益为 g=1+0.5j。两次观测分别加入误差 n=[0.1,-0.2j]ᵀ，因此测得 y=[1.1+0.5j,-1+1.8j]ᵀ。按式(3-21)估计增益，求两个残差和残差平方和；再解释 z=0 时如何处理。",
       "url": "03_array-geometry.html#e03-10",
       "kw": "E03-10 e03-10 E03-10：从两次复数观测手算一个通道标定系数",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3795,7 +4182,7 @@
       "t": "ex",
       "id": "e03-13",
       "title": "E03-13：参考麦带噪时，残差更小为什么仍会标错？",
-      "sub": "把一个真实通道增益为 g=2 的系统写成 y_i=2s_i；输出端暂不加噪声。校准者无法直接取得干净输入 s_i，只能测得混有独立误差 e_i 的带噪参考 z_i=s_i+e_i。用下面四个等权观测按式(3-12)估计增益：",
+      "sub": "把一个真实通道增益为 g=2 的系统写成 y_i=2s_i；输出端暂不加噪声。校准者无法直接取得干净输入 s_i，只能测得混有独立误差 e_i 的带噪参考 z_i=s_i+e_i。用下面四个等权观测按式(3-21)估计增益：",
       "url": "03_array-geometry.html#e03-13",
       "kw": "E03-13 e03-13 E03-13：参考麦带噪时，残差更小为什么仍会标错？",
       "ch": "第 3 章 · 阵列几何形态"
@@ -3856,20 +4243,20 @@
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-a7b8c95106",
-      "title": "章首导航：学完收获、前置地图与 30 秒直觉钩子",
+      "id": "04_doa-estimation.html#sec-u-e495754bc3",
+      "title": "章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-a7b8c95106",
-      "kw": "h3 章首导航：学完收获、前置地图与 30 秒直觉钩子",
+      "url": "04_doa-estimation.html#sec-u-e495754bc3",
+      "kw": "h3 章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
       "id": "04_doa-estimation.html#sec-4-1",
-      "title": "4.1 总览：四大类思路",
+      "title": "4.1 总览：从经典物理定位到现代神经 3D 感知",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
       "url": "04_doa-estimation.html#sec-4-1",
-      "kw": "h3 4.1 总览：四大类思路",
+      "kw": "h3 4.1 总览：从经典物理定位到现代神经 3D 感知",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -3901,11 +4288,11 @@
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-fd36cd6b05",
-      "title": "频谱加权、弱频点保护与通道极性",
+      "id": "04_doa-estimation.html#sec-u-e4238f0f58",
+      "title": "频谱加权、多帧递归平滑与跨帧 ML 相干保护",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-fd36cd6b05",
-      "kw": "h4 频谱加权、弱频点保护与通道极性",
+      "url": "04_doa-estimation.html#sec-u-e4238f0f58",
+      "kw": "h4 频谱加权、多帧递归平滑与跨帧 ML 相干保护",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -3929,19 +4316,19 @@
     {
       "t": "sec",
       "id": "04_doa-estimation.html#sec-4-3",
-      "title": "4.3 SRP-PHAT：跨麦对累积空间响应",
+      "title": "4.3 SRP-PHAT：跨麦对累积空间响应与加速家族",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
       "url": "04_doa-estimation.html#sec-4-3",
-      "kw": "h3 4.3 SRP-PHAT：跨麦对累积空间响应",
+      "kw": "h3 4.3 SRP-PHAT：跨麦对累积空间响应与加速家族",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-c555bb3c65",
-      "title": "离散实现、加速家族与算例 4-1",
+      "id": "04_doa-estimation.html#sec-u-19e35ad7c4",
+      "title": "离散实现与四大加速家族（GEMV / SRC / H-SRP / SVD-PHAT / SMP-PHAT）",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-c555bb3c65",
-      "kw": "h4 离散实现、加速家族与算例 4-1",
+      "url": "04_doa-estimation.html#sec-u-19e35ad7c4",
+      "kw": "h4 离散实现与四大加速家族（GEMV / SRC / H-SRP / SVD-PHAT / SMP-PHAT）",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -3973,11 +4360,11 @@
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-07bc564365",
-      "title": "Chan 闭式加权法与 Gauss–Newton / LM 迭代 [★★ 进阶选读]",
+      "id": "04_doa-estimation.html#sec-u-4a3df32c20",
+      "title": "两阶段闭式解与非线性精修：球面插值 SX、Chan–Ho WLS 与 LM 增益比阻尼 [★★ 进阶选读]",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-07bc564365",
-      "kw": "h4 Chan 闭式加权法与 Gauss–Newton / LM 迭代 ★★ 进阶选读",
+      "url": "04_doa-estimation.html#sec-u-4a3df32c20",
+      "kw": "h4 两阶段闭式解与非线性精修：球面插值 SX、Chan–Ho WLS 与 LM 增益比阻尼 ★★ 进阶选读",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -4010,10 +4397,10 @@
     {
       "t": "sec",
       "id": "04_doa-estimation.html#sec-4-6",
-      "title": "4.6 子空间类：MUSIC、ESPRIT、宽带聚焦与源数估计",
+      "title": "4.6 子空间类：MUSIC、ESPRIT、宽带聚焦、直达筛选与源数估计",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
       "url": "04_doa-estimation.html#sec-4-6",
-      "kw": "h3 4.6 子空间类：MUSIC、ESPRIT、宽带聚焦与源数估计",
+      "kw": "h3 4.6 子空间类：MUSIC、ESPRIT、宽带聚焦、直达筛选与源数估计",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -4036,11 +4423,11 @@
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-0e2470dc0f",
-      "title": "root-MUSIC：均匀线阵多项式求根",
+      "id": "04_doa-estimation.html#sec-u-19be010502",
+      "title": "root-MUSIC：均匀线阵伴随矩阵多项式求根",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-0e2470dc0f",
-      "kw": "h4 root-MUSIC：均匀线阵多项式求根",
+      "url": "04_doa-estimation.html#sec-u-19be010502",
+      "kw": "h4 root-MUSIC：均匀线阵伴随矩阵多项式求根",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -4055,64 +4442,64 @@
     {
       "t": "sec",
       "id": "04_doa-estimation.html#sec-4-6-3",
-      "title": "4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]",
+      "title": "4.6.3 宽带相干子空间聚焦（ISM / CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
       "url": "04_doa-estimation.html#sec-4-6-3",
-      "kw": "h4 4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） ★★ 进阶选读",
+      "kw": "h4 4.6.3 宽带相干子空间聚焦（ISM / CSSM / RSS / WAVES / TOPS） ★★ 进阶选读",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
       "id": "04_doa-estimation.html#sec-4-6-4",
-      "title": "4.6.4 强混响直达路径筛选（DPD / DP-RTF / CDR） [★★ 进阶选读]",
+      "title": "4.6.4 强混响直达路径筛选（DPD / 抗噪跨段 DP-RTF / 盲 CDR） [★★ 进阶选读]",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
       "url": "04_doa-estimation.html#sec-4-6-4",
-      "kw": "h4 4.6.4 强混响直达路径筛选（DPD / DP-RTF / CDR） ★★ 进阶选读",
+      "kw": "h4 4.6.4 强混响直达路径筛选（DPD / 抗噪跨段 DP-RTF / 盲 CDR） ★★ 进阶选读",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
       "id": "04_doa-estimation.html#sec-4-6-5",
-      "title": "4.6.5 声源个数估计（AIC 与 MDL 信息准则）",
+      "title": "4.6.5 声源个数估计（AIC、MDL 与 SORTE 特征间隙法）",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
       "url": "04_doa-estimation.html#sec-4-6-5",
-      "kw": "h4 4.6.5 声源个数估计（AIC 与 MDL 信息准则）",
+      "kw": "h4 4.6.5 声源个数估计（AIC、MDL 与 SORTE 特征间隙法）",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
       "id": "04_doa-estimation.html#sec-4-7",
-      "title": "4.7 稀疏重构与学习式定位",
+      "title": "4.7 稀疏重构、无网格定位与现代神经 DOA / 3D SELD / SAID",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
       "url": "04_doa-estimation.html#sec-4-7",
-      "kw": "h3 4.7 稀疏重构与学习式定位",
+      "kw": "h3 4.7 稀疏重构、无网格定位与现代神经 DOA / 3D SELD / SAID",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-f301909adc",
-      "title": "稀疏与无网格定位精要 [★★ 进阶选读]",
+      "id": "04_doa-estimation.html#sec-u-c019c46629",
+      "title": "稀疏重构与无网格连续压缩感知（ℓ_1-SVD / SBL / FRIDA / ANM） [★★ 进阶选读]",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-f301909adc",
-      "kw": "h4 稀疏与无网格定位精要 ★★ 进阶选读",
+      "url": "04_doa-estimation.html#sec-u-c019c46629",
+      "kw": "h4 稀疏重构与无网格连续压缩感知（ 1 -SVD / SBL / FRIDA / ANM） ★★ 进阶选读",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-5d16419144",
-      "title": "学习式定位与神经 SELD 演进",
+      "id": "04_doa-estimation.html#sec-u-aad99b11a5",
+      "title": "现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-5d16419144",
-      "kw": "h4 学习式定位与神经 SELD 演进",
+      "url": "04_doa-estimation.html#sec-u-aad99b11a5",
+      "kw": "h4 现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "sec",
-      "id": "04_doa-estimation.html#sec-u-10208b8e07",
-      "title": "工程上线四道核对关",
+      "id": "04_doa-estimation.html#sec-u-8ddb5b2473",
+      "title": "多角度真实案例对比与工程选型决策树",
       "sub": "第 4 章 · 声源定位（DOA 估计）",
-      "url": "04_doa-estimation.html#sec-u-10208b8e07",
-      "kw": "h4 工程上线四道核对关",
+      "url": "04_doa-estimation.html#sec-u-8ddb5b2473",
+      "kw": "h4 多角度真实案例对比与工程选型决策树",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -4388,10 +4775,10 @@
     {
       "t": "eq",
       "id": "eq-4-3",
-      "title": "式 (4-3) · 频谱加权、弱频点保护与通道极性",
-      "sub": "多帧实现 PHAT 需守住两条细节：第一，逐帧归一化与跨帧平均不可交换（先归一化再平均令弱帧与强帧平权，先平均互谱再归一化由高能量帧主导）；第二，对最大互谱幅值 g_max=max|G| 与相对门限 δ=ε g_max…",
+      "title": "式 (4-3) · 频谱加权、多帧递归平滑与跨帧 ML 相干保护",
+      "sub": "另外，多帧 PHAT 的逐帧归一化与跨帧平均不可交换（先归一化再平均令弱帧与强帧平权，先平均互谱再归一化由高能量帧主导）；对最大互谱幅值 g_max=max|G| 与相对门限 δ=ε g_max，三种分母保护规则各具行…",
       "url": "04_doa-estimation.html#eq-4-3",
-      "kw": "4-3 (4-3) eq-4-3 G PHAT,add = G |G|+ delta , G PHAT,floor = G max (|G|, delta ) , G PHAT,gate = G/|G|, |G|> delta , 0, |G| delta .",
+      "kw": "4-3 (4-3) eq-4-3 G PHAT,add = G |G|+ delta , G PHAT,floor = G max (|G|, delta ) , G PHAT,gate = G/|G|, |G|> delta , 0, 其余格点.",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -4407,7 +4794,7 @@
       "t": "eq",
       "id": "eq-4-5",
       "title": "式 (4-5) · 从时延峰到角度：亚采样插值与图 12 复算",
-      "sub": "工程常用两条闭式路径：① 在整数峰 l* 及其左右紧邻点上做三点抛物线插值（曲率分母 D_R=0 时跳过插值）；② 对偶数 N 点单边互谱 H_k 做 U_zp 倍频域补零三角插值。若 U_zp>1 且 N 为偶数，须…",
+      "sub": "在 f_s=16 kHz、d=4 cm 下，单个采样周期 T_s=62.5 μ s 对应高达 32.4° 的角度跳变，必须用亚采样细化补足分辨率。工程常用两条闭式路径：① 在整数峰 l* 及其左右紧邻点上做三点抛物线插…",
       "url": "04_doa-estimation.html#eq-4-5",
       "kw": "4-5 (4-5) eq-4-5 Delta l = R l *-1 -R l *+1 D R , D R =2 (R l *-1 -2R l * +R l *+1 ), Ng(t) =H 0+H N/2 cos ( pi t) +2 k=1 N/2-1 Re ! H k e +j2 pi kt/N .",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4415,7 +4802,7 @@
     {
       "t": "eq",
       "id": "eq-4-6",
-      "title": "式 (4-6) · 4.3 SRP-PHAT：跨麦对累积空间响应",
+      "title": "式 (4-6) · 4.3 SRP-PHAT：跨麦对累积空间响应与加速家族",
       "sub": "可控响应功率（Steered Response Power，SRP）换了一个稳健思路：不再让每对麦克风各自硬挑一个峰，而是对空间网格中每个候选位置 r，先算出第 (i,j) 对麦克风的几何预测时差 τ_ij(r)=(d…",
       "url": "04_doa-estimation.html#eq-4-6",
       "kw": "4-6 (4-6) eq-4-6 vec p= max vec r i<j R PHAT x ix j ! ( tau ij ( vec r) ).",
@@ -4424,7 +4811,7 @@
     {
       "t": "eq",
       "id": "eq-4-7",
-      "title": "式 (4-7) · 离散实现、加速家族与算例 4-1",
+      "title": "式 (4-7) · 离散实现与四大加速家族（GEMV / SRC / H-SRP / SVD-PHAT / SMP-PHAT）",
       "sub": "面向远场方位角扫描，预测时差为 τ_ij(θ)=-(r_i-r_j)ᵀ u(θ)/c；记无序麦对数 B=M(M-1)/2、单帧互谱 G_ij[k,ℓ]=X_i[k,ℓ]X_j*[k,ℓ]，离散 SRP-PHAT 得分按…",
       "url": "04_doa-estimation.html#eq-4-7",
       "kw": "4-7 (4-7) eq-4-7 g ij = max k, |G ij k, |, G PHAT,ij k, = G ij /|G ij |, |G ij |> varepsilon g ij , 0, 其余格点, G PHAT,ij k = 1L =1 L G PHAT,ij k, , v ij k, theta =e +j2 pi f k tau",
@@ -4442,8 +4829,8 @@
     {
       "t": "eq",
       "id": "eq-4-9",
-      "title": "式 (4-9) · Chan 闭式加权法与 Gauss–Newton / LM 迭代 [★★ 进阶选读]",
-      "sub": "1. Chan 两步闭式加权最小二乘（Chan & Ho, IEEE TSP, 1994）：第一阶段暂时把参考距离 R_1=‖p-r_1‖ 当成增广未知数（因此二维至少需 4 麦、三维需 5 麦），对式(4-8)平方消…",
+      "title": "式 (4-9) · 两阶段闭式解与非线性精修：球面插值 SX、Chan–Ho WLS 与 LM 增益比阻尼 [★★ 进阶选读]",
+      "sub": "- 阶段 2（二次约束与象限恢复）：补回勾股关系 R_1²=‖p-r_1‖²，以 ξ_2=[(x-x_1)²,(y-y_1)²]ᵀ 为未知数、构造 G_2= 1 0, 0 1, 1 1 与 B'=diag(x̂-x_1…",
       "url": "04_doa-estimation.html#eq-4-9",
       "kw": "4-9 (4-9) eq-4-9 ( vec r 1- vec r i) vec p-b iR 1 =h i, h i= 12 (b i 2+ | vec r 1 | 2- | vec r i | 2 ) (b i=c tau i1 ), vec xi 1 =( G W Chan -1 G) -1 G W Chan -1 vec h, W Chan =",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4451,8 +4838,8 @@
     {
       "t": "eq",
       "id": "eq-4-10",
-      "title": "式 (4-10) · Chan 闭式加权法与 Gauss–Newton / LM 迭代 [★★ 进阶选读]",
-      "sub": "2. Gauss–Newton / Levenberg–Marquardt（LM）局部迭代：记实测距离差 z=[cτ_21,…,cτ_M1]ᵀ、预测值 h_(i-1)(p)=d_i(p)-d_1(p) 与残差 e_re…",
+      "title": "式 (4-10) · 两阶段闭式解与非线性精修：球面插值 SX、Chan–Ho WLS 与 LM 增益比阻尼 [★★ 进阶选读]",
+      "sub": "3. Gauss–Newton / Levenberg–Marquardt（LM）增益比阻尼迭代：记实测距离差 z=[cτ_21,…,cτ_M1]ᵀ、预测值 h_(i-1)(p)=d_i(p)-d_1(p) 与残差 e…",
       "url": "04_doa-estimation.html#eq-4-10",
       "kw": "4-10 (4-10) eq-4-10 ( J J+ mu I) , Delta vec p = J vec e res , vec p new = vec p+ Delta vec p,",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4460,7 +4847,7 @@
     {
       "t": "eq",
       "id": "eq-4-11",
-      "title": "式 (4-11) · Chan 闭式加权法与 Gauss–Newton / LM 迭代 [★★ 进阶选读]",
+      "title": "式 (4-11) · 两阶段闭式解与非线性精修：球面插值 SX、Chan–Ho WLS 与 LM 增益比阻尼 [★★ 进阶选读]",
       "sub": "其中雅可比矩阵每行恰为两支麦克风的单位视线向量之差：",
       "url": "04_doa-estimation.html#eq-4-11",
       "kw": "4-11 (4-11) eq-4-11 vec v i( vec p)= vec p- vec r i | vec p- vec r i | , J i-1,: = vec v i ( vec p)- vec v 1 ( vec p).",
@@ -4470,7 +4857,7 @@
       "t": "eq",
       "id": "eq-4-12",
       "title": "式 (4-12) · 几何误差放大（GDOP）与近场逆距离参数化",
-      "sub": "同样 10 μ s 的时延抖动，在正横与端射造成的角度误差天差地别。对 τ=(d/c)sinθ 微分可得几何精度因子（GDOP）一阶误差传播：",
+      "sub": "同样 10 μ s 的时延抖动，在正横与端射造成的角度误差天差地别。对 τ=(d/c)sinθ 微分可得几何精度衰减因子（GDOP）一阶误差传播：",
       "url": "04_doa-estimation.html#eq-4-12",
       "kw": "4-12 (4-12) eq-4-12 var( theta ) ( c d cos theta ) 2 sigma tau 2.",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4488,7 +4875,7 @@
       "t": "eq",
       "id": "eq-4-14",
       "title": "式 (4-14) · 4.5 波束扫描类：Bartlett 与 Capon",
-      "sub": "常规波束扫描（Bartlett 空间谱）：把延迟求和权重 w=a(θ) 依次扫过每个候选方向 θ，记录 L 帧平均输出功率（下文省略固定频点 k）：",
+      "sub": "常规波束扫描（Bartlett / CBF 空间谱）：把延迟求和权重 w=a(θ) 依次扫过每个候选方向 θ，记录 L 帧平均输出功率（下文省略固定频点 k）：",
       "url": "04_doa-estimation.html#eq-4-14",
       "kw": "4-14 (4-14) eq-4-14 P B( theta )= vec a H( theta ) R xx vec a( theta ).",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4497,7 +4884,7 @@
       "t": "eq",
       "id": "eq-4-15",
       "title": "式 (4-15) · 4.5 波束扫描类：Bartlett 与 Capon",
-      "sub": "自适应最小方差扫描（Capon 空间谱）：Capon（1969） 的想法极其犀利——“边扫边捂住干扰嘴”。每扫到一个候选角 θ，它都临时求解一次约束最小总输出功率波束（保证当前方向增益为 1，同时动用其余自由度压低全空…",
+      "sub": "自适应最小方差扫描（Capon / MVDR 空间谱）：Capon（1969） 的思路是“边扫边捂住干扰嘴”。每扫到一个候选角 θ，都临时求解一次约束最小总输出功率问题 min_wwᴴR̂_xxw s.t. wᴴa(θ…",
       "url": "04_doa-estimation.html#eq-4-15",
       "kw": "4-15 (4-15) eq-4-15 P C( theta )= 1 vec a H( theta ) R xx -1 vec a( theta ) .",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4524,15 +4911,15 @@
       "t": "eq",
       "id": "eq-4-18",
       "title": "式 (4-18) · 灵魂直觉：相干多径合体坍缩与 2 行空间平滑救场",
-      "sub": "前后向空间平滑（FBSS）与阵元容量：一般均匀线阵切出 L 个 P 元重叠子阵（M=P+L-1），前向平滑需 L≥ K 与 P>K，最少要 M≥ 2K 支麦（容量 ⌊ M/2⌋）。利用线阵中心对称性引入反对角全 1 交…",
+      "sub": "前后向空间平滑（FBSS）将容量从 ⌊ M/2⌋ 提至 ⌊ 2M/3⌋ 的代数证明：将 M 元 ULA 划分为 L=M-P+1 个长度为 P 的重叠子阵，前向平滑协方差 R_f=1/LΣ_(l=1)^LR_l；利用 U…",
       "url": "04_doa-estimation.html#eq-4-18",
-      "kw": "4-18 (4-18) eq-4-18 R fb = 1 2 ( R f + J R f * J ).",
+      "kw": "4-18 (4-18) eq-4-18 R fb = 1 2 ( R f + J P R f * J P ).",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "eq",
       "id": "eq-4-19",
-      "title": "式 (4-19) · root-MUSIC：均匀线阵多项式求根",
+      "title": "式 (4-19) · root-MUSIC：均匀线阵伴随矩阵多项式求根",
       "sub": "对均匀线阵，root-MUSIC 用复平面多项式求根代替角度网格扫描。按全书正指数导向约定令 z=e^(+j(2πd)/λsinθ)、a(z)=[1,z,…,z^(M-1)]ᵀ，记噪声投影阵 Q=E_nE_nᴴ。在单位…",
       "url": "04_doa-estimation.html#eq-4-19",
       "kw": "4-19 (4-19) eq-4-19 c r = n-m=r Q mn (-(M-1) r M-1 ), p(z) =z M-1 r=-(M-1) M-1 c r z r=0.",
@@ -4542,7 +4929,7 @@
       "t": "eq",
       "id": "eq-4-20",
       "title": "式 (4-20) · 4.6.2 旋转不变子空间法（LS/TLS-ESPRIT 与 UCA-ESPRIT） [★★ 进阶选读]",
-      "sub": "三麦单源玩具例一眼看透：半波长阵 30° 真源导向 a=[1,j,-1]ᵀ，前两行 e_1=[1,j]ᵀ、后两行 e_2=[j,-1]ᵀ=je_1，旋转因子 Ψ=j 的辐角 +π/2 立即反演出 30°。一般多源须从同…",
+      "sub": "三麦单源玩具例直观展示原理：半波长阵 30° 真源导向 a=[1,j,-1]ᵀ，前两行 e_1=[1,j]ᵀ、后两行 e_2=[j,-1]ᵀ=je_1，旋转因子 Ψ=j 的辐角 +π/2 立即反演出 30°。一般多源须…",
       "url": "04_doa-estimation.html#eq-4-20",
       "kw": "4-20 (4-20) eq-4-20 E s1 = J 1 E s= A 1 T, E s2 = J 2 E s= A 1 D T, E s2 = E s1 Psi , Psi = T -1 D T.",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4560,7 +4947,7 @@
       "t": "eq",
       "id": "eq-4-22",
       "title": "式 (4-22) · 4.6.2 旋转不变子空间法（LS/TLS-ESPRIT 与 UCA-ESPRIT） [★★ 进阶选读]",
-      "sub": "由于相似变换 T⁻¹DT 严格保持特征值不变，Ψ 的 K 个特征值恰为 ζ_1,…,ζ_K。有噪有限快拍下，最小二乘（LS）与同时兼顾两子块扰动的总体最小二乘（TLS，对 [E_s1,E_s2] 作 SVD 分块 V）…",
+      "sub": "由于相似变换 T⁻¹DT 保持特征值不变，Ψ 的 K 个特征值恰为 ζ_1,…,ζ_K。最小二乘（LS）只假定 E_s2 含噪、在低 SNR 下有向 0° 收缩的系统偏差；总体最小二乘（TLS-ESPRIT）对两子块误…",
       "url": "04_doa-estimation.html#eq-4-22",
       "kw": "4-22 (4-22) eq-4-22 Psi LS = E s1 + E s2 , Psi TLS =- V 12 V 22 -1 .",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4569,7 +4956,7 @@
       "t": "eq",
       "id": "eq-4-23",
       "title": "式 (4-23) · 4.6.2 旋转不变子空间法（LS/TLS-ESPRIT 与 UCA-ESPRIT） [★★ 进阶选读]",
-      "sub": "对圆周做离散傅里叶变换并按柱贝塞尔函数做径向均衡 w_n=1/[jⁿ J_n(κ r)]（矩阵 B_pm）后，模式域导向化为等步进范德蒙德向量，恢复旋转不变性（Mathews & Zoltowski, IEEE TSP…",
+      "sub": "均匀圆阵相位模式 ESPRIT（UCA-ESPRIT）：半径为 r、极角 γ_m=2π m/M 的开放均匀圆阵（0-based 索引、数学极角 φ=π/2-θ）在阵元域没有平移不变性。对圆周做离散傅里叶变换并按柱贝塞尔…",
       "url": "04_doa-estimation.html#eq-4-23",
       "kw": "4-23 (4-23) eq-4-23 b n( varphi ) = 1 M m=0 M-1 e -jn gamma m a m( varphi ) =j n J n( kappa r)e -jn varphi + varepsilon n( varphi ), vec a( varphi ) = B pm vec a( varphi ) e +jN m ",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4577,8 +4964,8 @@
     {
       "t": "eq",
       "id": "eq-4-24",
-      "title": "式 (4-24) · 4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]",
-      "sub": "另一路线 TOPS（Yoon 等, 2006）免去粗扫聚焦初值，直接把参考信号子空间按频移阵 Φ(Δ f_j,θ) 搬移到各频点检验正交降秩。RSS 酉聚焦正交 Procrustes 证明、WAVES 与 TOPS 降…",
+      "title": "式 (4-24) · 4.6.3 宽带相干子空间聚焦（ISM / CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]",
+      "sub": "4. TOPS（测试信号子空间正交性，Yoon 等, 2006 — 免初值粗扫）：取能量最高参考频点 f_0 的信号子空间 F_0=E_s(f_0)，按频差相移阵 Φ(Δ f_j,θ)=diag(a(f_j-f_0,θ…",
       "url": "04_doa-estimation.html#eq-4-24",
       "kw": "4-24 (4-24) eq-4-24 R xx,f = 1 J j=1 J T j R xx (f j) T j H = 1 J j=1 J A j R ss,j A j H + 1 J j=1 J sigma j 2 T j T j H.",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4586,17 +4973,17 @@
     {
       "t": "eq",
       "id": "eq-4-25",
-      "title": "式 (4-25) · 4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]",
-      "sub": "D(θ) =[U_1ᴴ(θ)E_n(f_1), …, U_(J-1)ᴴ(θ)E_n(f_(J-1))],, P_TOPS(θ) =1/σ_min(D(θ)).",
+      "title": "式 (4-25) · 4.6.3 宽带相干子空间聚焦（ISM / CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]",
+      "sub": "D(θ) =[U_1'ᴴ(θ)E_n(f_1), …, U_(J-1)'ᴴ(θ)E_n(f_(J-1))],, P_TOPS(θ) =1/σ_min(D(θ)).",
       "url": "04_doa-estimation.html#eq-4-25",
-      "kw": "4-25 (4-25) eq-4-25 D( theta ) = U 1 H( theta ) E n(f 1), , , , U J-1 H( theta ) E n(f J-1 ) , P TOPS ( theta ) = 1 sigma min ( D( theta ) ) .",
+      "kw": "4-25 (4-25) eq-4-25 D( theta ) = U 1' H( theta ) E n(f 1), , , , U J-1 ' H( theta ) E n(f J-1 ) , P TOPS ( theta ) = 1 sigma min ( D( theta ) ) .",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "eq",
       "id": "eq-4-26",
-      "title": "式 (4-26) · 4.6.4 强混响直达路径筛选（DPD / DP-RTF / CDR） [★★ 进阶选读]",
-      "sub": "2. 直达相对传递函数（DP-RTF，Li 等, 2016）：利用两通道帧域卷积传递函数（CTF）交换律消去未知源序列，在两抽头 Q=2 下由线性回归首分量 b_0/a_0 提取直达比（E04-21）：",
+      "title": "式 (4-26) · 4.6.4 强混响直达路径筛选（DPD / 抗噪跨段 DP-RTF / 盲 CDR） [★★ 进阶选读]",
+      "sub": "2. 抗噪跨段直达相对传递函数（DP-RTF，Li 等, 2016）：两通道帧域 CTF 满足交叉关系，无噪两抽头 Q=2 下可直接按式(4-26)由线性回归首分量 b_0/a_0 提取直达比（E04-21）：",
       "url": "04_doa-estimation.html#eq-4-26",
       "kw": "4-26 (4-26) eq-4-26 vec z p= x p, ,x p-1 , ,y p-1 , vec g= b 0/a 0, ,b 1/a 0, ,-a 1/a 0 , y p= vec z p vec g.",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4604,8 +4991,8 @@
     {
       "t": "eq",
       "id": "eq-4-27",
-      "title": "式 (4-27) · 4.6.4 强混响直达路径筛选（DPD / DP-RTF / CDR） [★★ 进阶选读]",
-      "sub": "3. 双麦盲相干扩散比（CDR_nodir，Schwarz & Kellermann, 2015）：借助已知扩散相干 Γ_n(f)=sinc(2fd/c) 与单位模直达相干 |Γ_s|=1 消去未知角度，闭式估出直达混…",
+      "title": "式 (4-27) · 4.6.4 强混响直达路径筛选（DPD / 抗噪跨段 DP-RTF / 盲 CDR） [★★ 进阶选读]",
+      "sub": "3. 双麦盲相干扩散比（CDR_nodir，Schwarz & Kellermann, 2015）：借助已知球面扩散相干 Γ_n(f)=sinc(2fd/c) 与单位模直达相干 |Γ_s|=1 消去未知角度，闭式估出直…",
       "url": "04_doa-estimation.html#eq-4-27",
       "kw": "4-27 (4-27) eq-4-27 a =| Gamma x- Gamma n| 2, b=| Gamma x| 2- Gamma nRe Gamma x , c 0=| Gamma x| 2-1, CDR nodir = b+ b 2-ac 0 1-| Gamma x| 2 .",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4613,7 +5000,7 @@
     {
       "t": "eq",
       "id": "eq-4-28",
-      "title": "式 (4-28) · 4.6.5 声源个数估计（AIC 与 MDL 信息准则）",
+      "title": "式 (4-28) · 4.6.5 声源个数估计（AIC、MDL 与 SORTE 特征间隙法）",
       "sub": "核心直觉——拿算术均值除以几何均值量“尾巴平不平”：对候选源数 k∈0,…,M-1，把末尾 M-k 个较小特征值归为白噪尾部，算出算术均值 a_k 与几何均值 g_k：",
       "url": "04_doa-estimation.html#eq-4-28",
       "kw": "4-28 (4-28) eq-4-28 a k= 1 M-k i=k+1 M lambda i, g k= ( i=k+1 M lambda i ) 1/(M-k) .",
@@ -4622,8 +5009,8 @@
     {
       "t": "eq",
       "id": "eq-4-29",
-      "title": "式 (4-29) · 4.6.5 声源个数估计（AIC 与 MDL 信息准则）",
-      "sub": "白噪声在所有噪声方向功率相等，理想尾巴是一排齐平的柱子。由均值不等式，a_k/g_k≥ 1 恒成立，当且仅当尾巴全等时取等号 a_k/g_k=1（ln(a_k/g_k)=0）。一秒心算：纯平尾巴 [1,1] 得 a/g…",
+      "title": "式 (4-29) · 4.6.5 声源个数估计（AIC、MDL 与 SORTE 特征间隙法）",
+      "sub": "白噪声在所有噪声方向功率相等，理想尾巴齐平。由均值不等式 a_k/g_k≥ 1 恒成立，当且仅当尾巴全等时取等号 a_k/g_k=1（ln(a_k/g_k)=0）。心算对照：纯平尾巴 [1,1] 得 a/g=1；若漏切…",
       "url": "04_doa-estimation.html#eq-4-29",
       "kw": "4-29 (4-29) eq-4-29 F k =N(M-k) ln ! ( a k g k ), AIC(k) =2F k+2k(2M-k), MDL(k)=F k+ k(2M-k) 2 ln N, K = 0 k<M min ;Score(k).",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4631,27 +5018,81 @@
     {
       "t": "eq",
       "id": "eq-4-30",
-      "title": "式 (4-30) · 4.8.2 理论精度下界：窄带 ULA 与宽带 Knapp–Carter CRLB",
-      "sub": "克拉美–罗下界（CRLB）给出给定阵列几何、信噪比和观测时长下，任何局部无偏估计器都越不过的方差地板。以下直接列出窄带 M 元均匀线阵确定性单源模型（Stoica & Nehorai, 1989）与宽带双通道平稳高斯随…",
+      "title": "式 (4-30) · 稀疏重构与无网格连续压缩感知（ℓ_1-SVD / SBL / FRIDA / ANM） [★★ 进阶选读]",
+      "sub": "1. ℓ_1-SVD（多快拍奇异值压缩凸松弛，Malioutov 等, 2005）：直接对 T 帧矩阵做 ℓ_2,1 优化计算量过大。先对观测阵作 SVD Y=UΣ Vᴴ，用前 K 列降维阵 D_K=[I_K,0]ᵀ∈…",
       "url": "04_doa-estimation.html#eq-4-30",
-      "kw": "4-30 (4-30) eq-4-30 eta ( theta ) = 2 pi d lambda cos theta , G theta =M(M 2-1) eta 2( theta ), CRLB( theta ) = 6 L snap ,SNR ,G theta (rad 2).",
+      "kw": "4-30 (4-30) eq-4-30 min S SV C N g K ; 1 2 | Y SV - A G S SV | F 2+ lambda g=1 N g | S SV g,: | 2.",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "eq",
       "id": "eq-4-31",
-      "title": "式 (4-31) · 4.8.2 理论精度下界：窄带 ULA 与宽带 Knapp–Carter CRLB",
-      "sub": "σ_τ²≥[8π² T∫_0^B f² |γ_12(f)|²/(1-|γ_12(f)|²) df]⁻¹ (s²).",
+      "title": "式 (4-31) · 稀疏重构与无网格连续压缩感知（ℓ_1-SVD / SBL / FRIDA / ANM） [★★ 进阶选读]",
+      "sub": "2. 稀疏贝叶斯学习（SBL，Gerstoft 等, 2016 — 含噪声方差 σ² 同步更新）：为每个网格方向赋予独立零均值复高斯先验 s_g,ℓ~ CN(0,γ_g)，令 Γ=diag(γ)，边缘观测协方差为 Σ_…",
       "url": "04_doa-estimation.html#eq-4-31",
-      "kw": "4-31 (4-31) eq-4-31 sigma tau 2 8 pi 2 T 0 B f 2 , | gamma 12 (f)| 2 1-| gamma 12 (f)| 2 ,df -1 (s 2).",
+      "kw": "4-31 (4-31) eq-4-31 gamma g new = gamma g vec a g H Sigma y -1 R xx Sigma y -1 vec a g vec a g H Sigma y -1 vec a g , sigma 2,new = tr ! ( ( I M- A M A M + ) R xx ) M-K .",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "eq",
+      "id": "eq-4-32",
+      "title": "式 (4-32) · 稀疏重构与无网格连续压缩感知（ℓ_1-SVD / SBL / FRIDA / ANM） [★★ 进阶选读]",
+      "sub": "- 原子范数最小化（ANM，Tang 等, 2013）针对 ULA 在连续单位圆上定义原子范数 ‖x‖_A=infΣ_k|c_k|:x=Σ_k c_ka(θ_k)。由 Carathéodory–Vandermonde…",
+      "url": "04_doa-estimation.html#eq-4-32",
+      "kw": "4-32 (4-32) eq-4-32 min vec u C M, ,t R, , vec x C M ; 1 2M tr ! ( T( vec u) )+ 1 2 t+ 1 2 mu | vec y- vec x | 2 2 .t. T( vec u) vec x vec x H t 0.",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "eq",
+      "id": "eq-4-33",
+      "title": "式 (4-33) · 现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）",
+      "sub": "- SALSA 与 SALSA-Lite：由 Nguyen 等提出（TASLP 2022 arXiv:2110.00275；ICASSP arXiv:2111.08192），为普通开放式麦克风阵（MIC）彻底解决 Lo…",
+      "url": "04_doa-estimation.html#eq-4-33",
+      "kw": "4-33 (4-33) eq-4-33 Lambda k, =- c 2 pi f k ! (X 1 * k, vec X 2:M k, ) R M-1 , Lambda k, vec 0 (f k>f alias = c 2d max ).",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "eq",
+      "id": "eq-4-34",
+      "title": "式 (4-34) · 现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）",
+      "sub": "- 多轨解耦 Multi-ACCDOA + ADPIT（Shimada 等, Sony, ICASSP 2022 arXiv:2110.07124）：为每个类别分配 N=3 条独立输出轨 [B, T, N, C, 3]…",
+      "url": "04_doa-estimation.html#eq-4-34",
+      "kw": "4-34 (4-34) eq-4-34 L ADPIT = 1 TCN =1 T c=1 C min pi P n=1 N | vec y c,n - vec y c, pi (n) | 2 2.",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "eq",
+      "id": "eq-4-35",
+      "title": "式 (4-35) · 现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）",
+      "sub": "记第 n 条轨在麦对 p=(i,j)、频点 k、帧 ℓ 预测出的直达复相位向量为 ζ̂_n,p[k,ℓ]=[ĉ_n,p,ŝ_n,p]ᵀ，与候选方向 θ 的理论单位相位 ζ_p^(theo)[k,θ]=[cos(2π…",
+      "url": "04_doa-estimation.html#eq-4-35",
+      "kw": "4-35 (4-35) eq-4-35 S DP -IPD (n) ( theta , )= 1 N pairs F p=1 N pairs k=1 F vec zeta n,p k, , vec zeta p theo k, theta .",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "eq",
+      "id": "eq-4-36",
+      "title": "式 (4-36) · 4.8.2 理论精度下界：窄带 ULA 与宽带 Knapp–Carter CRLB",
+      "sub": "克拉美–罗下界（CRLB）给出给定阵列几何、信噪比和观测时长下，任何局部无偏估计器都越不过的方差地板。以下列出窄带 M 元均匀线阵确定性单源模型（Stoica & Nehorai, 1989）与宽带双通道平稳高斯随机源…",
+      "url": "04_doa-estimation.html#eq-4-36",
+      "kw": "4-36 (4-36) eq-4-36 eta ( theta ) = 2 pi d lambda cos theta , G theta =M(M 2-1) eta 2( theta ), CRLB( theta ) = 6 L snap ,SNR ,G theta (rad 2).",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "eq",
+      "id": "eq-4-37",
+      "title": "式 (4-37) · 4.8.2 理论精度下界：窄带 ULA 与宽带 Knapp–Carter CRLB",
+      "sub": "σ_τ²≥[8π² T∫_0^B f² |γ_12(f)|²/(1-|γ_12(f)|²) df]⁻¹ (s²).",
+      "url": "04_doa-estimation.html#eq-4-37",
+      "kw": "4-37 (4-37) eq-4-37 sigma tau 2 8 pi 2 T 0 B f 2 , | gamma 12 (f)| 2 1-| gamma 12 (f)| 2 ,df -1 (s 2).",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
       "t": "fig",
       "id": "fig-192",
       "title": "图192：DOA 声源定位算法一键选型决策树",
-      "sub": "章首导航：学完收获、前置地图与 30 秒直觉钩子 · fig192_doa_algorithm_decision_tree.png",
-      "url": "04_doa-estimation.html#sec-u-a7b8c95106",
+      "sub": "章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子 · fig192_doa_algorithm_decision_tree.png",
+      "url": "04_doa-estimation.html#sec-u-e495754bc3",
       "kw": "fig192_doa_algorithm_decision_tree.png fig192 图192 figure 192 图192：DOA 声源定位算法一键选型决策树",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
@@ -4659,7 +5100,7 @@
       "t": "fig",
       "id": "fig-11",
       "title": "图11 DOA 空间谱估计对比",
-      "sub": "4.1 总览：四大类思路 · fig11_doa_spectrum.png",
+      "sub": "4.1 总览：从经典物理定位到现代神经 3D 感知 · fig11_doa_spectrum.png",
       "url": "04_doa-estimation.html#sec-4-1",
       "kw": "fig11_doa_spectrum.png fig11 图11 figure 11 图11 DOA 空间谱估计对比",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4758,7 +5199,7 @@
       "t": "fig",
       "id": "fig-48",
       "title": "图48 非酉聚焦后的信号与噪声特征值",
-      "sub": "4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） [★★ 进阶选读] · fig48_focus_noise.png",
+      "sub": "4.6.3 宽带相干子空间聚焦（ISM / CSSM / RSS / WAVES / TOPS） [★★ 进阶选读] · fig48_focus_noise.png",
       "url": "04_doa-estimation.html#sec-4-6-3",
       "kw": "fig48_focus_noise.png fig48 图48 figure 48 图48 非酉聚焦后的信号与噪声特征值",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4767,7 +5208,7 @@
       "t": "fig",
       "id": "fig-49",
       "title": "图49 相干源的两频导向与酉聚焦",
-      "sub": "4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） [★★ 进阶选读] · fig49_coherent_frequency_rank.png",
+      "sub": "4.6.3 宽带相干子空间聚焦（ISM / CSSM / RSS / WAVES / TOPS） [★★ 进阶选读] · fig49_coherent_frequency_rank.png",
       "url": "04_doa-estimation.html#sec-4-6-3",
       "kw": "fig49_coherent_frequency_rank.png fig49 图49 figure 49 图49 相干源的两频导向与酉聚焦",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4776,7 +5217,7 @@
       "t": "fig",
       "id": "fig-142",
       "title": "图142 强混响直达检验（DPD）与 AIC/MDL 源数拐点",
-      "sub": "4.6.5 声源个数估计（AIC 与 MDL 信息准则） · fig142_dpd_reverb_aic_mdl.png",
+      "sub": "4.6.5 声源个数估计（AIC、MDL 与 SORTE 特征间隙法） · fig142_dpd_reverb_aic_mdl.png",
       "url": "04_doa-estimation.html#sec-4-6-5",
       "kw": "fig142_dpd_reverb_aic_mdl.png fig142 图142 figure 142 图142 强混响直达检验（DPD）与 AIC/MDL 源数拐点",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -4785,8 +5226,8 @@
       "t": "fig",
       "id": "fig-143",
       "title": "图143 稀疏网格泄漏 vs 无网格定位与神经 SELD（ACCDOA）",
-      "sub": "学习式定位与神经 SELD 演进 · fig143_sparse_gridless_seld_accdoa.png",
-      "url": "04_doa-estimation.html#sec-u-5d16419144",
+      "sub": "稀疏重构与无网格连续压缩感知（ℓ_1-SVD / SBL / FRIDA / ANM） [★★ 进阶选读] · fig143_sparse_gridless_seld_accdoa.png",
+      "url": "04_doa-estimation.html#sec-u-c019c46629",
       "kw": "fig143_sparse_gridless_seld_accdoa.png fig143 图143 figure 143 图143 稀疏网格泄漏 vs 无网格定位与神经 SELD（ACCDOA）",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
@@ -4797,6 +5238,42 @@
       "sub": "4.8.2 理论精度下界：窄带 ULA 与宽带 Knapp–Carter CRLB · fig144_resolution_threshold_crlb.png",
       "url": "04_doa-estimation.html#sec-4-8-2",
       "kw": "fig144_resolution_threshold_crlb.png fig144 图144 figure 144 图144 双源分辨阈值曲线与窄带 ULA / 宽带 CRLB",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav",
+      "title": "LOCATA Task 1 单源室内真录（3.23 s）",
+      "sub": "章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子 · g04doa_locata_t1_single.wav · 16000 Hz · 1ch · 3.23s",
+      "url": "04_doa-estimation.html#sec-u-e495754bc3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav g04doa_locata_t1_single.wav G04-DOA wav audio 音频 LOCATA Task 1 单源室内真录（3.23 s）",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav",
+      "title": "LOCATA Task 2 双源同时发声（4.20 s）",
+      "sub": "章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子 · g04doa_locata_t2_dual.wav · 16000 Hz · 1ch · 4.20s",
+      "url": "04_doa-estimation.html#sec-u-e495754bc3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav g04doa_locata_t2_dual.wav G04-DOA wav audio 音频 LOCATA Task 2 双源同时发声（4.20 s）",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav",
+      "title": "STARSS23 FOA 4ch 3D 声景（4.20 s）",
+      "sub": "章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子 · g04doa_starss23_foa_3d.wav · 16000 Hz · 2ch · 4.20s",
+      "url": "04_doa-estimation.html#sec-u-e495754bc3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav g04doa_starss23_foa_3d.wav G04-DOA wav audio 音频 STARSS23 FOA 4ch 3D 声景（4.20 s）",
+      "ch": "第 4 章 · 声源定位（DOA 估计）"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav",
+      "title": "RealMAN 真实室内中文移动多麦（3.45 s）",
+      "sub": "章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子 · g04doa_realman_indoor.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "04_doa-estimation.html#sec-u-e495754bc3",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav g04doa_realman_indoor.wav G04-DOA wav audio 音频 RealMAN 真实室内中文移动多麦（3.45 s）",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -5233,11 +5710,11 @@
     },
     {
       "t": "sec",
-      "id": "05_beamforming.html#sec-u-d391ecc166",
-      "title": "对角加载（全书统一定义）与 LOCATA 实录对照",
+      "id": "05_beamforming.html#sec-u-1ea438ff16",
+      "title": "对角加载（全书统一定义）与 WNG 约束特征域 O(M) 二分求解",
       "sub": "第 5 章 · 波束形成",
-      "url": "05_beamforming.html#sec-u-d391ecc166",
-      "kw": "h4 对角加载（全书统一定义）与 LOCATA 实录对照",
+      "url": "05_beamforming.html#sec-u-1ea438ff16",
+      "kw": "h4 对角加载（全书统一定义）与 WNG 约束特征域 O(M) 二分求解",
       "ch": "第 5 章 · 波束形成"
     },
     {
@@ -5369,19 +5846,19 @@
     {
       "t": "sec",
       "id": "05_beamforming.html#sec-5-9",
-      "title": "5.9 深度神经网络（DNN）掩码波束形成",
+      "title": "5.9 可微混合波束与全神经空谱滤波（2016–2026 完整谱系）",
       "sub": "第 5 章 · 波束形成",
       "url": "05_beamforming.html#sec-5-9",
-      "kw": "h3 5.9 深度神经网络（DNN）掩码波束形成",
+      "kw": "h3 5.9 可微混合波束与全神经空谱滤波（2016–2026 完整谱系）",
       "ch": "第 5 章 · 波束形成"
     },
     {
       "t": "sec",
       "id": "05_beamforming.html#sec-5-9-1",
-      "title": "5.9.1 实用 RTF 估计（CS vs CW）与 Souden MVDR / GEV-BAN 统一",
+      "title": "5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
       "sub": "第 5 章 · 波束形成",
       "url": "05_beamforming.html#sec-5-9-1",
-      "kw": "h4 5.9.1 实用 RTF 估计（CS vs CW）与 Souden MVDR / GEV-BAN 统一",
+      "kw": "h4 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
       "ch": "第 5 章 · 波束形成"
     },
     {
@@ -5658,7 +6135,7 @@
       "t": "eq",
       "id": "eq-5-6",
       "title": "式 (5-6) · 5.3 最小方差无失真响应（MVDR 与 MPDR）与对角加载",
-      "sub": "DSB 对所有干扰一视同仁；最小方差无失真响应（MVDR，亦称 Capon 波束形成器）则从噪声统计出协方差 R_nn=𝔼[nnᴴ]，在保证目标方向原样通过（wᴴa(θ_0)=1）的铁律下，把输出噪声总功率 wᴴR_n…",
+      "sub": "DSB 对所有干扰一视同仁；最小方差无失真响应（MVDR，亦称 Capon 波束形成器）则从噪声统计出协方差 R_nn=𝔼[nnᴴ]，在保证目标方向原样通过（wᴴa(θ_0)=1）的条件下，把输出噪声总功率 wᴴR_n…",
       "url": "05_beamforming.html#eq-5-6",
       "kw": "5-6 (5-6) eq-5-6 min vec w ; vec w H R nn vec w, s.t. ; vec w H vec a( theta 0)=1.",
       "ch": "第 5 章 · 波束形成"
@@ -5675,8 +6152,8 @@
     {
       "t": "eq",
       "id": "eq-5-8",
-      "title": "式 (5-8) · 对角加载（全书统一定义）与 LOCATA 实录对照",
-      "sub": "由 Cox–Zeskind–Owen 对偶定理，约束激活时存在唯一正加载量 ε^⋆>0（完整 KKT 证明见进阶深度手册：Cox KKT 对偶，闭式反推见 E05-04）。工程上统一使用尺度不变的相对对角加载 α_dl…",
+      "title": "式 (5-8) · 对角加载（全书统一定义）与 WNG 约束特征域 O(M) 二分求解",
+      "sub": "由 Cox–Zeskind–Owen 对偶定理，约束激活时存在唯一正加载量 δ_dl^⋆>0（完整 KKT 证明见进阶深度手册：Cox KKT 对偶，双麦闭式反推见 E05-04）。工程上最基础的静态写法是尺度不变的相…",
       "url": "05_beamforming.html#eq-5-8",
       "kw": "5-8 (5-8) eq-5-8 R nn,load = R nn + alpha dl , tr( R nn ) M I.",
       "ch": "第 5 章 · 波束形成"
@@ -5685,7 +6162,7 @@
       "t": "eq",
       "id": "eq-5-9",
       "title": "式 (5-9) · 5.4 超指向与差分麦克风阵列：MVDR 在弥散噪声下的特例",
-      "sub": "刚才我们推出了通用的 MVDR 式(5-7)。现在看一个极其重要的特例：在耳机、智能眼镜等厘米级小设备上，房间里的晚期混响在低频表现为高度相关的球面弥散噪声（R_nn=φ_dΓ）。直接把 R_nn=Γ 代入式(5-7)…",
+      "sub": "在耳机、智能眼镜等厘米级小设备上，房间里的晚期混响在低频表现为高度相关的球面弥散噪声（R_nn=φ_dΓ）。直接把 R_nn=Γ 代入式(5-7)，就得到最大化弥散场指向性指数（DI）的超指向波束形成器（Superdi…",
       "url": "05_beamforming.html#eq-5-9",
       "kw": "5-9 (5-9) eq-5-9 vec w SD = Gamma -1 vec a vec a H Gamma -1 vec a .",
       "ch": "第 5 章 · 波束形成"
@@ -5703,7 +6180,7 @@
       "t": "eq",
       "id": "eq-5-11",
       "title": "式 (5-11) · 5.5 线性约束最小方差（LCMV）与多通道维纳滤波",
-      "sub": "当需要同时固定目标响应、已知干扰硬零陷或主瓣导数平坦时，将 K_c 条线性约束按列拼成满列秩矩阵 C∈ ℂ^(M×K_c)，把期望响应的共轭排成 f∈ ℂ^(K_c)，写成 Cᴴw=f；指定复响应 g_k=wᴴc_k…",
+      "sub": "构造实值拉格朗日函数 L(w,λ)=wᴴR_nnw-(wᴴC-fᴴ)λ-λᴴ(Cᴴw-f)，对 w* 求 Wirtinger 梯度置零得 w=R_nn⁻¹Cλ，代回 Cᴴw=f 解出 λ=(CᴴR_nn⁻¹C)⁻¹f，…",
       "url": "05_beamforming.html#eq-5-11",
       "kw": "5-11 (5-11) eq-5-11 G= C H R nn -1 C, vec w LCMV = R nn -1 C G -1 vec f.",
       "ch": "第 5 章 · 波束形成"
@@ -5712,7 +6189,7 @@
       "t": "eq",
       "id": "eq-5-12",
       "title": "式 (5-12) · 5.5 线性约束最小方差（LCMV）与多通道维纳滤波",
-      "sub": "第二，双耳波束（BMVDR vs BLCMV）——只保目标双耳声像的单约束 BMVDR 会让两耳权重共线、把所有干扰与背景噪声的耳间相干压成 1（听感塌缩成单声道）；BLCMV（Hadad 等, 2016）以缩放因子…",
+      "sub": "第二，双耳波束（BMVDR 空间坍缩证明 vs BLCMV）——在左右耳分别求解单约束 w_eᴴa=a_e（e∈L,R）时，解得 w_R=(a_R*/a_L*)w_L，两耳权重严格共线。代入残余噪声耳间复相干度 Γ_n…",
       "url": "05_beamforming.html#eq-5-12",
       "kw": "5-12 (5-12) eq-5-12 vec w e H vec a=a e, vec w e H vec b= eta b e (e L,R ).",
       "ch": "第 5 章 · 波束形成"
@@ -5721,7 +6198,7 @@
       "t": "eq",
       "id": "eq-5-13",
       "title": "式 (5-13) · 5.5.1 多通道维纳滤波（MWF / SDW-MWF）与秩一分解",
-      "sub": "MVDR 死守目标 0 dB 无失真；但在极低信噪比频点，宁可让目标轻微衰减一点，也能换回大幅度降噪。语音失真加权多通道维纳滤波（SDW-MWF，Doclo 等, 2007）无需显式导向矢量，直接用参考麦选择向量 e_…",
+      "sub": "展开 J(w)=σ_s,r²-wᴴR_sse_r-e_rᴴR_ssw+wᴴ(R_ss+μ R_nn)w，对 w* 求 Wirtinger 梯度置零得 (R_ss+μ R_nn)w=R_sse_r，由此导出闭式解：",
       "url": "05_beamforming.html#eq-5-13",
       "kw": "5-13 (5-13) eq-5-13 J( vec w) =J s+ mu J n, vec w SDW =( R ss + mu R nn ) -1 R ss vec e r.",
       "ch": "第 5 章 · 波束形成"
@@ -5730,7 +6207,7 @@
       "t": "eq",
       "id": "eq-5-14",
       "title": "式 (5-14) · 5.5.1 多通道维纳滤波（MWF / SDW-MWF）与秩一分解",
-      "sub": "当 μ=1 时即标准 MMSE 多通道维纳滤波（MWF）；μ 1 偏猛降噪（奇异噪声边界见附录 A E16-08）。当目标满足秩一模型 R_ss=φ_saaᴴ（a_r=1）且 R_nn≻0 时，对式(5-13)应用 S…",
+      "sub": "整理为全书核心分解式：",
       "url": "05_beamforming.html#eq-5-14",
       "kw": "5-14 (5-14) eq-5-14 q= vec a H R nn -1 vec a, G mu = phi s q mu + phi s q , vec w SDW =G mu vec w MVDR .",
       "ch": "第 5 章 · 波束形成"
@@ -5739,7 +6216,7 @@
       "t": "eq",
       "id": "eq-5-15",
       "title": "式 (5-15) · 5.5.2 Frost 时域约束波束形成 [★★ 进阶选读]",
-      "sub": "取块对角约束阵 C=I_J⊗1_M、静态特解 w_q=C(CᴴC)⁻¹f 与零空间投影阵 P=I_MJ-C(CᴴC)⁻¹Cᴴ，每步先走无约束梯度再重投影防舍入漂移；均值收敛步长需满足 0<μ_step<2/λ_max(…",
+      "sub": "取块对角约束阵 C=I_J⊗1_M∈ ℝ^(MJ×J)、静态特解 w_q=C(CᴴC)⁻¹f 与零空间正交投影阵 P=I_MJ-C(CᴴC)⁻¹Cᴴ。验证易见 P²=P（幂等性）且 CᴴP=0。每步先走无约束梯度再重投…",
       "url": "05_beamforming.html#eq-5-15",
       "kw": "5-15 (5-15) eq-5-15 vec v l = vec w l - mu step vec x l y * l , vec w l+1 = P vec v l + vec w q.",
       "ch": "第 5 章 · 波束形成"
@@ -5748,7 +6225,7 @@
       "t": "eq",
       "id": "eq-5-16",
       "title": "式 (5-16) · 5.6 广义旁瓣对消器（GSC）：约束下的自适应对消",
-      "sub": "对任意有限 h，GSC 总等效权重在结构上恒满足线性约束，且在 R_nn≻0 与满零空间前提下，下支路维纳最优解 h_opt=(BᴴR_nnB)⁻¹BᴴR_nnw_q 对应的稳态等效权重与 LCMV / MVDR 逐元…",
+      "sub": "对任意有限 h，GSC 总等效权重在结构上恒满足线性约束：",
       "url": "05_beamforming.html#eq-5-16",
       "kw": "5-16 (5-16) eq-5-16 d = vec w q H vec x, vec u= B H vec x, e=d- vec h H vec u=( vec w q- B vec h) H vec x, vec w = vec w q- B vec h, C H vec w= C H vec w q-( C H B) vec h= vec f.",
       "ch": "第 5 章 · 波束形成"
@@ -5819,8 +6296,8 @@
     {
       "t": "eq",
       "id": "eq-5-24",
-      "title": "式 (5-24) · 5.9 深度神经网络（DNN）掩码波束形成",
-      "sub": "固定频点 k，记类别 c∈s,n 的掩码权重和 W_c=Σ_ℓ m_c[k,ℓ] 与正保护地板 ε>0。实数非负掩码保证了半正定性，流式场景可改用带遗忘因子 λ_f 的因果递推（边界见 E05-12），批处理掩码空间协…",
+      "title": "式 (5-24) · 5.9 可微混合波束与全神经空谱滤波（2016–2026 完整谱系）",
+      "sub": "固定频点 k，记类别 c∈s,n 的实数非负软掩码 m_c[k,ℓ]∈[0,1]、权重和 W_c=Σ_ℓ m_c[k,ℓ] 与正保护地板 ε>0。实数非负性保证协方差半正定，流式场景可改用遗忘因子 λ_f 的因果递推（…",
       "url": "05_beamforming.html#eq-5-24",
       "kw": "5-24 (5-24) eq-5-24 D c= max (W c, varepsilon ), Q c= m c k, vec x k, vec x H k, , R cc = Q c/D c.",
       "ch": "第 5 章 · 波束形成"
@@ -5828,7 +6305,7 @@
     {
       "t": "eq",
       "id": "eq-5-25",
-      "title": "式 (5-25) · 5.9.1 实用 RTF 估计（CS vs CW）与 Souden MVDR / GEV-BAN 统一",
+      "title": "式 (5-25) · 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
       "sub": "1. 协方差白化 RTF（CW-RTF，Markovich-Golan & Gannot, 2015；Gannot 等, 2017）：相比直接相减 R̂_xx-R̂_nn（CS，有限快拍可能失去半正定），CW 全程在正…",
       "url": "05_beamforming.html#eq-5-25",
       "kw": "5-25 (5-25) eq-5-25 R xx = R nn -1/2 R xx R nn -H/2 , vec v max =PEV( R xx ), vec d = R nn 1/2 vec v max , vec a CW = vec d/ d r.",
@@ -5837,7 +6314,7 @@
     {
       "t": "eq",
       "id": "eq-5-26",
-      "title": "式 (5-26) · 5.9.1 实用 RTF 估计（CS vs CW）与 Souden MVDR / GEV-BAN 统一",
+      "title": "式 (5-26) · 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
       "sub": "2. Souden 迹归一化 MVDR（Souden 等, 2010）与 广义特征值 GEV + 盲解析归一化 BAN（Warsitz & Haeb-Umbach, 2007）：最大化窄带输出信噪比瑞利商 vᴴR̂_s…",
       "url": "05_beamforming.html#eq-5-26",
       "kw": "5-26 (5-26) eq-5-26 R ss vec v= lambda max R nn vec v, g BAN = | R nn vec v | 2 2/M vec v H R nn vec v , vec w S,r = R nn -1 R ss vec e r tr( R nn -1 R ss ) .",
@@ -5846,19 +6323,64 @@
     {
       "t": "eq",
       "id": "eq-5-27",
-      "title": "式 (5-27) · 5.10 波束形成算法总对比",
-      "sub": "以参考麦 e_r 为基准，定义线性波束的噪声降低量：",
+      "title": "式 (5-27) · 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
+      "sub": "复数线性求解的伴随反向传播与奇异梯度爆炸：记实值训练损失为 L，对线性方程 Ru=a（其中 R=R̂_nn+δ I 为厄米正定阵），求微分 R du+(dR)u=da 并利用 Wirtinger 伴随恒等式 dL=2R…",
       "url": "05_beamforming.html#eq-5-27",
-      "kw": "5-27 (5-27) eq-5-27 NR ref =10 log 10 vec e r H R nn vec e r vec w H R nn vec w .",
+      "kw": "5-27 (5-27) eq-5-27 vec v= R -1 vec u, L R * =- vec v , vec u H=- R -1 vec u , vec u H.",
       "ch": "第 5 章 · 波束形成"
     },
     {
       "t": "eq",
       "id": "eq-5-28",
-      "title": "式 (5-28) · 同输入算例：零陷、WNG 与目标损伤",
-      "sub": "在四麦 ULA（x=[0,4,8,12] cm、f=2 kHz）上，名义指向 0°、真实目标偏至 10°（功率 1）、干扰在 40°（功率 10）、单麦白噪 1（单麦输入 SINR 为 -10.41 dB）。四法共用精…",
+      "title": "式 (5-28) · 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
+      "sub": "2026 物理-神经可微 WNG 突破（Deng 等, Interspeech 2026, arXiv:2606.24137）：传统可微 MVDR 仍需人工预设静态 α_dl。Deng 等人提出双分支可微 WNG-MV…",
       "url": "05_beamforming.html#eq-5-28",
-      "kw": "5-28 (5-28) eq-5-28 P s=| vec w H vec a 10 | 2, P in =10| vec w H vec a 40 | 2+ | vec w | 2 2, SINR out =10 log 10 (P s/P in ).",
+      "kw": "5-28 (5-28) eq-5-28 vec w( delta )= ( R nn k + delta I ) -1 vec a k vec a H k ( R nn k + delta I ) -1 vec a k , s.t. ; | vec w( delta ) | 2 2 1 gamma k .",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "eq",
+      "id": "eq-5-29",
+      "title": "式 (5-29) · 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
+      "sub": "TAC 置换等变与通道数不变核心公式：记第 m 通道在某层的特征向量为 f_m∈ ℝ^N，共享非线性变换为 T(·)、合并投影与归一化为 H(·)，则 TAC 对任意通道数 M 与任意通道排列 π 严格保持置换等变：",
+      "url": "05_beamforming.html#eq-5-29",
+      "kw": "5-29 (5-29) eq-5-29 vec g m= T( vec f m), vec g= 1 M j=1 M vec g j, vec f m= vec f m+ H ! ( vec g m; , vec g ).",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "eq",
+      "id": "eq-5-30",
+      "title": "式 (5-30) · 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
+      "sub": "- TaylorBeamformer（Li 等, Interspeech 2022, arXiv:2203.07195）：受复变函数泰勒级数展开启发，把从含噪多麦频谱 X 到干净参考麦频谱 S 的复杂非线性映射 F(X…",
+      "url": "05_beamforming.html#eq-5-30",
+      "kw": "5-30 (5-30) eq-5-30 S k, = vec w 0 H k, , vec x k, 0 阶：神经线性空域波束（保真抽目标） + q=1 Q 1 q! , G q ! ( S (q-1) k, , , Z k, ) 1～Q 阶：残差非线性去噪与去混响精修 .",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "eq",
+      "id": "eq-5-31",
+      "title": "式 (5-31) · 5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分",
+      "sub": "为何 oSpatialNet-Mamba 能同时驯服“静止说话人长程锁死”与“移动说话人瞬时跟踪”？ 因果掩码自注意（MSA）的 KV-Cache 随音频时长 O(T) 膨胀，且容易被陈旧历史位置拖累；固定遗忘因子 R…",
+      "url": "05_beamforming.html#eq-5-31",
+      "kw": "5-31 (5-31) eq-5-31 A t= exp ( Delta t A), B t=( Delta t A) -1 ( exp ( Delta t A)- I) Delta t B( vec u t), vec h t= A t vec h t-1 + B t vec u t, vec y t= C( vec u t) vec h t.",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "eq",
+      "id": "eq-5-32",
+      "title": "式 (5-32) · 5.10 波束形成算法总对比",
+      "sub": "以参考麦 e_r 为基准，定义线性波束的噪声降低量：",
+      "url": "05_beamforming.html#eq-5-32",
+      "kw": "5-32 (5-32) eq-5-32 NR ref =10 log 10 vec e r H R nn vec e r vec w H R nn vec w .",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "eq",
+      "id": "eq-5-33",
+      "title": "式 (5-33) · 同输入算例：零陷、WNG 与目标损伤",
+      "sub": "在四麦 ULA（x=[0,4,8,12] cm、f=2 kHz）上，名义指向 0°、真实目标偏至 10°（功率 1）、干扰在 40°（功率 10）、单麦白噪 1（单麦输入 SINR 为 -10.41 dB）。四法共用精…",
+      "url": "05_beamforming.html#eq-5-33",
+      "kw": "5-33 (5-33) eq-5-33 P s=| vec w H vec a 10 | 2, P in =10| vec w H vec a 40 | 2+ | vec w | 2 2, SINR out =10 log 10 (P s/P in ).",
       "ch": "第 5 章 · 波束形成"
     },
     {
@@ -5901,8 +6423,8 @@
       "t": "fig",
       "id": "fig-96",
       "title": "图96：MVDR 几何直觉——噪声白化椭圆与对角加载连续谱",
-      "sub": "对角加载（全书统一定义）与 LOCATA 实录对照 · fig96_mvdr_whitening_loading.png",
-      "url": "05_beamforming.html#sec-u-d391ecc166",
+      "sub": "对角加载（全书统一定义）与 WNG 约束特征域 O(M) 二分求解 · fig96_mvdr_whitening_loading.png",
+      "url": "05_beamforming.html#sec-u-1ea438ff16",
       "kw": "fig96_mvdr_whitening_loading.png fig96 图96 figure 96 图96：MVDR 几何直觉——噪声白化椭圆与对角加载连续谱",
       "ch": "第 5 章 · 波束形成"
     },
@@ -5982,7 +6504,7 @@
       "t": "fig",
       "id": "fig-97",
       "title": "图97：神经时频掩码导引解析波束形成（混合架构桥）",
-      "sub": "5.9 深度神经网络（DNN）掩码波束形成 · fig97_mask_guided_beamforming.png",
+      "sub": "5.9 可微混合波束与全神经空谱滤波（2016–2026 完整谱系） · fig97_mask_guided_beamforming.png",
       "url": "05_beamforming.html#sec-5-9",
       "kw": "fig97_mask_guided_beamforming.png fig97 图97 figure 97 图97：神经时频掩码导引解析波束形成（混合架构桥）",
       "ch": "第 5 章 · 波束形成"
@@ -5991,9 +6513,54 @@
       "t": "fig",
       "id": "fig-68",
       "title": "图68：同功率的两频分量与参考波形",
-      "sub": "5.9.1 实用 RTF 估计（CS vs CW）与 Souden MVDR / GEV-BAN 统一 · fig68_phase_reference.png",
+      "sub": "5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分 · fig68_phase_reference.png",
       "url": "05_beamforming.html#sec-5-9-1",
       "kw": "fig68_phase_reference.png fig68 图68 figure 68 图68：同功率的两频分量与参考波形",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav",
+      "title": "RealMAN 单麦原始直录",
+      "sub": "章首导航：学完收获、演进全景与首屏真实听诊钩子 · g04bf_single_mic_raw.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "05_beamforming.html#sec-u-561247afe6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav g04bf_single_mic_raw.wav G04-BF wav audio 音频 RealMAN 单麦原始直录",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav",
+      "title": "盲 GCC-PHAT 延迟求和 DSB",
+      "sub": "章首导航：学完收获、演进全景与首屏真实听诊钩子 · g04bf_blind_dsb.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "05_beamforming.html#sec-u-561247afe6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav g04bf_blind_dsb.wav G04-BF wav audio 音频 盲 GCC-PHAT 延迟求和 DSB",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav",
+      "title": "盲 MCRA-SPP 加载 MVDR",
+      "sub": "章首导航：学完收获、演进全景与首屏真实听诊钩子 · g04bf_blind_mcra_mvdr.wav · 16000 Hz · 1ch · 3.45s",
+      "url": "05_beamforming.html#sec-u-561247afe6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav g04bf_blind_mcra_mvdr.wav G04-BF wav audio 音频 盲 MCRA-SPP 加载 MVDR",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav",
+      "title": "SpatialNet 官方输入（REVERB 远场）",
+      "sub": "章首导航：学完收获、演进全景与首屏真实听诊钩子 · g04bf_spatialnet_demo_in.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "05_beamforming.html#sec-u-561247afe6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav g04bf_spatialnet_demo_in.wav G04-BF wav audio 音频 SpatialNet 官方输入（REVERB 远场）",
+      "ch": "第 5 章 · 波束形成"
+    },
+    {
+      "t": "aud",
+      "id": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav",
+      "title": "SpatialNet 官方实跑输出",
+      "sub": "章首导航：学完收获、演进全景与首屏真实听诊钩子 · g04bf_spatialnet_demo_out.wav · 16000 Hz · 1ch · 4.50s",
+      "url": "05_beamforming.html#sec-u-561247afe6",
+      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav g04bf_spatialnet_demo_out.wav G04-BF wav audio 音频 SpatialNet 官方实跑输出",
       "ch": "第 5 章 · 波束形成"
     },
     {
@@ -22213,186 +22780,6 @@
       "url": "research/05_exercises_and_audio.html",
       "kw": "room_audio/seeded_2_direct.wav seeded_2 wav audio",
       "ch": "appendix_b"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav",
-      "title": "audio/g01_single_mic.wav",
-      "sub": "G01 · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g01_single_mic.wav G01 wav audio",
-      "ch": "ch00a"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav",
-      "title": "audio/g01_unaligned_4mic.wav",
-      "sub": "G01 · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav G01 wav audio",
-      "ch": "ch00a"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav",
-      "title": "audio/g01_aligned_4mic.wav",
-      "sub": "G01 · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav G01 wav audio",
-      "ch": "ch00a"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav",
-      "title": "audio/g02_itd_only.wav",
-      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g02_itd_only.wav G02 wav audio",
-      "ch": "ch01"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav",
-      "title": "audio/g02_ild_only.wav",
-      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g02_ild_only.wav G02 wav audio",
-      "ch": "ch01"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav",
-      "title": "audio/g02_synergy_right.wav",
-      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav G02 wav audio",
-      "ch": "ch01"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav",
-      "title": "audio/g02_conflict.wav",
-      "sub": "G02 · 16000 Hz · 2ch · 4.0s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g02_conflict.wav G02 wav audio",
-      "ch": "ch01"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav",
-      "title": "audio/g03_real_2mic_normal.wav",
-      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_normal.wav G03 wav audio",
-      "ch": "ch02"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav",
-      "title": "audio/g03_real_2mic_polarity_flip.wav",
-      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g03_real_2mic_polarity_flip.wav G03 wav audio",
-      "ch": "ch02"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav",
-      "title": "audio/g03_linear_interp_half.wav",
-      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g03_linear_interp_half.wav G03 wav audio",
-      "ch": "ch02"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav",
-      "title": "audio/g03_sinc31_interp_half.wav",
-      "sub": "G03 · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g03_sinc31_interp_half.wav G03 wav audio",
-      "ch": "ch02"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav",
-      "title": "audio/g04doa_locata_t1_single.wav",
-      "sub": "G04-DOA · 16000 Hz · 1ch · 3.2307s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t1_single.wav G04-DOA wav audio",
-      "ch": "ch04"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav",
-      "title": "audio/g04doa_locata_t2_dual.wav",
-      "sub": "G04-DOA · 16000 Hz · 1ch · 4.2s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_locata_t2_dual.wav G04-DOA wav audio",
-      "ch": "ch04"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav",
-      "title": "audio/g04doa_starss23_foa_3d.wav",
-      "sub": "G04-DOA · 16000 Hz · 2ch · 4.2s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_starss23_foa_3d.wav G04-DOA wav audio",
-      "ch": "ch04"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav",
-      "title": "audio/g04doa_realman_indoor.wav",
-      "sub": "G04-DOA · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04doa_realman_indoor.wav G04-DOA wav audio",
-      "ch": "ch04"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav",
-      "title": "audio/g04bf_single_mic_raw.wav",
-      "sub": "G04-BF · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_single_mic_raw.wav G04-BF wav audio",
-      "ch": "ch05"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav",
-      "title": "audio/g04bf_blind_dsb.wav",
-      "sub": "G04-BF · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_blind_dsb.wav G04-BF wav audio",
-      "ch": "ch05"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav",
-      "title": "audio/g04bf_blind_mcra_mvdr.wav",
-      "sub": "G04-BF · 16000 Hz · 1ch · 3.453s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_blind_mcra_mvdr.wav G04-BF wav audio",
-      "ch": "ch05"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav",
-      "title": "audio/g04bf_spatialnet_demo_in.wav",
-      "sub": "G04-BF · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_in.wav G04-BF wav audio",
-      "ch": "ch05"
-    },
-    {
-      "t": "aud",
-      "id": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav",
-      "title": "audio/g04bf_spatialnet_demo_out.wav",
-      "sub": "G04-BF · 16000 Hz · 1ch · 4.5s",
-      "url": "research/05_exercises_and_audio.html",
-      "kw": "../assets/real_audio_clinic_v3/audio/g04bf_spatialnet_demo_out.wav G04-BF wav audio",
-      "ch": "ch05"
     },
     {
       "t": "aud",

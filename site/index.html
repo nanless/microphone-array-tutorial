@@ -3,7 +3,7 @@
 <meta name="description" content="麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、去混响（WPE）、语音分离、声源追踪与实时工程实践，含 7 大浏览器互动实验室、340 段配套音频、220 张编号图与纯 NumPy 复算代码。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>从入门到工业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="7ec8eb528585"><style>
+<meta name="source-digest" content="ac221396933c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1464,17 +1464,49 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <li><a href="index.html#sec-u-cc2724a31a">附录：下一步清单</a></li>
 </ul></nav></details>
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-50ba72ce3a">多麦克风阵列信号处理教程 · 导读与导航</h2>
-<p>两支麦克风听到同一声响时，哪支先收到？测出到达时间差后，既可以判断声源方向，也可以把两路波形对齐相加来压低噪声。本书从这个日常直觉出发，一路讲到同时讲话、扬声器回声、房间混响，以及实时硬件的时钟、延迟与功耗边界。</p>
+<p>两支麦克风听到同一声响时，哪支先收到？测出到达时间差后，既可以判断声源方向，也可以把两路波形对齐相加来压低噪声。本书从这个日常直觉出发，一路讲到同时讲话、扬声器回声、房间混响、现代深度学习语音前端，以及实时硬件的时钟、延迟、量化与功耗边界。</p>
 <ul>
-<li><strong>零基础起步</strong>：先试玩<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">7 大浏览器交互实验室</a>，再花 15 分钟跑通<a href="00a_quickstart.html">入门前哨（<code>00a_quickstart.md</code>）</a>的两麦微代码，随后<strong>直接进入<a href="01_problem-definition.html">第 1 章</a></strong>（第 0 章数学页可按需随查，无需提前硬啃）。</li>
+<li><strong>零基础动手起步</strong>：先试玩<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">7 个离线真实音频交互实验室</a>，再花 15 分钟跑通<a href="00a_quickstart.html">入门前哨（<code>00a_quickstart.md</code>）</a>的真实 4 麦听诊与两麦代码，随后进入<a href="01_problem-definition.html">第 1 章</a>，并按需随时翻阅<a href="00_math-foundations.html">第 0 章核心数学热身</a>。</li>
 <li><strong>按问题直达算法</strong>：对照第 1 节分工表进入<a href="04_doa-estimation.html">定位</a>、<a href="05_beamforming.html">波束形成</a>、<a href="06_aec.html">回声消除</a>、<a href="07_wpe-dereverberation.html">去混响</a>、<a href="08_speech-separation.html">语音分离</a>或<a href="09_source-tracking.html">声源追踪</a>。</li>
-<li><strong>工程落地与排错</strong>：直达<a href="10_engineering-practice.html#sec-10-1">第 10 章实时工程</a>、<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与压轴总选型<a href="11_selection-guide.html">第 11 章</a>。</li>
+<li><strong>工程部署与排错</strong>：直达<a href="10_engineering-practice.html#sec-10-1">第 10 章实时工程与端侧部署</a>、<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与压轴总选型<a href="11_selection-guide.html">第 11 章</a>。</li>
 </ul>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-9d988aa5ab">1. 这是一份什么样的教程</h2>
-<p>全书主线围绕一个日常场景展开：你站在 3 米外对智能音箱说话，房间里同时存在目标直达人声、墙面反射混响、音箱自身播出的回声，以及旁边电视或他人的定向干扰。先看图 181，一图看懂客厅声场与六大核心模块的职责分工（窄屏可<a href="../figures/fig181_living_room_pipeline_overview.png">查看图 181 原图</a>）：</p>
+<p>全书围绕一条单向递进的学习主线展开：先用真实多麦录音建立物理直觉，再搭建声场与阵列数学底座，随后沿经典 DSP 与现代神经双轨贯通六大核心任务，最后落到实时端侧部署、实验室认证、特种声学阵列与全书系统选型。全书结构路线图如下：</p>
+<pre><code class="language-text">+-------------------------------------------------------------------------+
+| 入门前哨 00a (15 分钟真实多麦动手营)  &lt;-- 按需热身 --&gt;  第 0 章 00      |
+|   LOCATA 4麦实录听诊 / toy01 --mode real / 7大实验室    四块核心数学热身 |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part I · 物理声场与阵型底座（Ch01–Ch03）                                |
+|   Ch01 问题定义与双耳物理 -&gt; Ch02 多通道声场/RIR/STFT -&gt; Ch03 阵型与校准 |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part II · 经典 DSP + 现代神经双轨六大核心任务（Ch04–Ch09）              |
+|   Ch04 DOA/3D SELD -&gt; Ch05 波束/神经空谱 -&gt; Ch06 AEC3/神经全双工         |
+|   Ch07 WPE/生成去混响 -&gt; Ch08 经典与深度分离/CSS -&gt; Ch09 追踪与视听融合  |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part III · 实时端侧部署、权威认证与九大工业方案（Ch10–Ch11）            |
+|   Ch10 硬件总线/SRO/量化部署与评测 -&gt; Ch11 工业终端方案与全书压轴选型    |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part IV · 四大特种声学阵列与大模型前端专题（Ch12–Ch15）                 |
+| Ch12 声学成像 | Ch13 分布式无线 | Ch14 空间声场与穿戴助听 | Ch15 TSE/LLM |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| 统一附录与速查底座（Ch16–Ch18）                                         |
+| Ch16 附录A 符号宪章 N1–N10 -&gt; Ch17 附录B 地图排错 -&gt; Ch18 附录C 进阶数学 |
++-------------------------------------------------------------------------+
+</code></pre>
+<p>回到具体物理场景：你站在 3 米外对智能音箱说话，房间里同时存在目标直达人声、墙面反射混响、音箱自身播出的回声，以及旁边电视或他人的定向干扰。先看图 181，一图看懂客厅声场与六大核心模块的职责分工（窄屏可<a href="../figures/fig181_living_room_pipeline_overview.png">查看图 181 原图</a>）：</p>
 <p><img alt="图181：客厅复杂声场与麦克风阵列六大核心处理链路全景" src="../figures/fig181_living_room_pipeline_overview.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>读图 181 时只需记住两点：上半区画出四种同时扑向 4 麦阵列的声波，下半区按教材章节顺序列出六大模块各自对付哪一个难题（实际工程里的级联先后与参考取点，例如必须先做 AEC 再做自适应波束，将在<a href="10_engineering-practice.html#sec-10-1">第 10 章 §10.1</a>统一敲定）。下表把这六项任务的输入前提与交付输出区分开来：</p>
+<p>读图 181 时只需记住两点：上半区画出四种同时扑向 4 麦阵列的声波，下半区按教材章节顺序列出六大模块各自对付哪一个难题（实际工程里的级联先后与参考取点，例如先做 AEC 再做自适应波束，在<a href="10_engineering-practice.html#sec-10-1">第 10 章 §10.1</a>统一敲定）。下表把这六项任务的输入前提与交付输出区分开来：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（任务 / 解决什么实际问题）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1523,11 +1555,11 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <ol>
 <li><strong>波形图（<code>(a)</code>，回答“何时响、多大声”）</strong>：横轴是时间，纵轴是归一化声压幅值。图里两个隆起的包络就是两个音节；上下越宽代表越响，轮廓毛刺越密说明随机底噪越强，两支麦的波峰若左右错开就是到达时间差。</li>
 <li><strong>语谱图（<code>(b)</code>，回答“有哪些音高与共振峰”）</strong>：横轴是时间，纵轴是频率（下低音、上高音），亮色代表高能量。清晰人声呈现一条条横排谐波亮纹；音节结束后亮纹向右拖出模糊尾巴是房间混响，整片均匀浅底色是宽带背景噪声。</li>
-<li><strong>波束方向图（<code>(c)</code>，回答“从哪边传来”）</strong>：圆周代表来波方位角，半径代表阵列对该方向的增益。图 <code>(c)</code> 中绿线主瓣对准 <code>+30°</code>（归一化幅度 <code>1.0</code>），凹进去的深槽叫零陷，用来压制旁向干扰；注意下方约 <code>+150°</code> 还对称长出一个等大后瓣，这是直线阵列分不清前后镜像的直观表现，将在<a href="03_array-geometry.html">第 3 章</a>详讲。</li>
+<li><strong>波束方向图（<code>(c)</code>，回答“从哪边传来”）</strong>：圆周代表来波方位角，半径代表阵列对该方向的增益。图 <code>(c)</code> 中绿线主瓣对准 <code>+30°</code>（归一化幅度 <code>1.0</code>），凹进去的深槽叫零陷，用来压制旁向干扰；下方约 <code>+150°</code> 还对称长出一个等大后瓣，这是直线阵列分不清前后镜像的直观表现，将在<a href="03_array-geometry.html">第 3 章</a>详讲。</li>
 </ol>
 <hr />
 <span id="sec-u-142ea3f046" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-461c9549d0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2afd7c6509" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06e6cf7b78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8458c949f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1ab73f99c1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1517d0bc4d" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-99c98b0016">2. 四层架构、三卷精装与 21 个正文文件一览</h2>
-<p>为了把稳定原理、深度证明、习题答案和易变硬件行情物理隔离，本书采用<strong>四层半衰期知识架构</strong>，并支持在线互动阅读与便携三卷精装 PDF：</p>
+<p>为了把稳定原理、深度证明、习题解答和易变硬件行情物理隔离，本书采用<strong>四层半衰期知识架构</strong>，并支持在线互动阅读与便携三卷精装 PDF（各卷精确章目与构建配置严格同源）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（层级与卷册归属 / 仓库路径）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1540,7 +1572,7 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <tr>
 <td><strong>Layer 1 · 核心教材主干（卷一、卷二；附录入卷三）</strong></td>
 <td><code>chapters/</code>（21 篇）</td>
-<td><strong>卷一（基础原理与核心任务）</strong>：导读、入门前哨、按需数学热身第 0 章与第 1～9 章核心算法，共 12 篇。<br><strong>卷二（实时工程、前沿专题与系统选型）</strong>：按自然章序收录第 10 章实时工程、第 11 章总结与选型指南与第 12～15 章四篇扩展专题，共 6 篇；阅读时仍推荐学完扩展专题后压轴精读第 11 章。附录 A/B/C 共 3 篇归入卷三作为速查手册合印。</td>
+<td><strong>卷一（基础原理与核心任务）</strong>：导读、入门前哨、按需核心数学热身第 0 章与第 1～9 章核心算法，共 12 篇。<br><strong>卷二（实时工程、前沿专题与系统选型）</strong>：按自然章序收录第 10 章实时工程与端侧部署、第 11 章总结与选型指南及第 12～15 章四篇扩展专题，共 6 篇（学完扩展专题后复盘第 11 章可将整机方案一次串通）。附录 A/B/C 共 3 篇归入卷三作为速查手册合印。</td>
 </tr>
 <tr>
 <td><strong>Layer 2 · 进阶深度与数学急救</strong></td>
@@ -1555,12 +1587,17 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <tr>
 <td><strong>Layer 4 · 活体生态年鉴（不入印刷卷）</strong></td>
 <td><a href="ecosystem/index.html"><code>../ecosystem/README.md</code></a></td>
-<td>季度滚动更新的学术赛历、芯片料号、七类终端 BOM、2026 标准版次与 129 个开源参考仓治理契约。</td>
+<td>季度滚动更新的学术赛历、芯片料号、工业终端 BOM、行业标准版次与开源参考仓治理契约。</td>
 </tr>
 </tbody>
 </table></div>
-<p>与文字教材配套的还有<strong>三大互动动手组件</strong>：<strong>7 大零安装浏览器交互实验室</strong>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md"><code>../assets/readme/lab/README.md</code></a>，含盲源语音分离实验室）、<strong>12 个纯 NumPy 可破坏/填坑微玩具</strong>（<a href="micro_toys/index.html"><code>../micro_toys/README.md</code></a>），以及 <strong>12 组 53 段真实人声听诊室</strong>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic"><code>../assets/real_audio_clinic/</code></a>）。</p>
-<p>全书正文采用统一的三档阅读制度：<strong>无标小节</strong>为核心主干（首遍必读）；<strong><code>[★★ 进阶选读]</code></strong>为算法变体与扩展推导（首遍可跳过）；<strong><code>[★★★ 专题深化]</code></strong>依赖<a href="18_appendix-advanced-math.html">附录 C</a>高阶工具（按需查阅）。下表列出全部 21 篇正文文档：</p>
+<p>与文字教材配套的<strong>三大互动与真实音频基础设施</strong>全部支持本地离线运行：</p>
+<ul>
+<li><strong>18 个纯 NumPy 微玩具</strong>（<a href="micro_toys/index.html"><code>../micro_toys/README.md</code></a>，<code>toy01</code>～<code>toy18</code>）：覆盖两麦对齐、共轭内积、空间混叠、GCC-PHAT、MUSIC、MVDR/WNG、AEC、WPE、ICA/uPIT、追踪、实时三大杀手、近场气泡、声学成像 CLEAN-SC、分布式 DANSE+SRO、严格因果流式缓存与流匹配 ODE，全部支持真实物理 WAV 实跑与 <code>--break</code> 故障注入。</li>
+<li><strong>7 个离线真实音频交互实验室</strong>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md"><code>../assets/readme/lab/README.md</code></a>）：零外网 CDN 依赖，全部接入本地离线目录的 23 条场景配置、27 个 16 kHz 真实物理多麦 WAV 录音与旗舰论文官方 Demo 配对（含波束、DOA、AEC、WPE、分离、追踪与端到端管线）。</li>
+<li><strong>16 组 66 条零 Oracle 真实音频听诊室</strong>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic_v3"><code>../assets/real_audio_clinic_v3/</code></a>）：全部锚定 LOCATA、DEMAND、STARSS23、LibriWASN、RealMAN、Vibravox、AEC-Challenge、SADIE II、Pyramic、DREGON 真实公开语料与 13 组旗舰论文官方 Demo，附<a href="../assets/real_audio_clinic_v3/MANIFEST.json">实测指标与校验清单</a>及<a href="../assets/real_audio_clinic_v3/NOTICE.txt">溯源与许可说明</a>；原基础对照档案保留于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic"><code>assets/real_audio_clinic/</code></a>作兼容检索。</li>
+</ul>
+<p>全书正文采用统一的三档阅读制度：<strong>无标小节</strong>为核心主干（首遍必读）；<strong><code>[★★ 进阶选读]</code></strong>为算法变体与扩展推导（首遍可按需选读）；<strong><code>[★★★ 专题深化]</code></strong>面向扩展专题与进阶工具（按需查阅）。下表列出全部 21 篇正文文档：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（编号 / 文件）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1575,115 +1612,115 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <td>导读</td>
 <td><code><a href="index.html">00_overview.md</a></code>（本页）</td>
 <td>入门</td>
-<td>客厅全景、三张读图透视卡、四层架构与唯一学习路径总表</td>
+<td>全书路线图、三张读图透视卡、四层架构、三大真实音频基建与三条分轨路径</td>
 </tr>
 <tr>
 <td>入门前哨</td>
 <td><code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
 <td>入门</td>
-<td>15 分钟两麦动手营、尺子心算、15 行纯 NumPy 代码与 <code>toy01</code> 破坏体验</td>
+<td>15 分钟真实多麦动手营、LOCATA 4 麦 G01 听诊、<code>toy01 --mode real</code> 与 <code>array-lab</code></td>
 </tr>
 <tr>
 <td>第 0 章</td>
 <td><code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
-<td>按需查阅</td>
-<td><strong>非拦路墙</strong>：4 张口算热身直觉卡、全书数学工具检索与 16 道基础练习</td>
+<td>按需热身</td>
+<td>多通道阵列的四块核心数学热身（相量、内积与协方差、SVD/瑞利商、DFT/STFT）、工具检索与 16 道练习</td>
 </tr>
 <tr>
 <td>第 1 章</td>
 <td><code><a href="01_problem-definition.html">01_problem-definition.md</a></code></td>
 <td>入门</td>
-<td>远场任务、分贝与信噪比、四麦 <code>+6 dB</code> 收益、双耳定位线索</td>
+<td>远场任务、硅麦硬件链、分贝与信噪比、四麦 <code>+6 dB</code> 收益与双耳定位线索</td>
 </tr>
 <tr>
 <td>第 2 章</td>
 <td><code><a href="02_basics-signal-model.html">02_basics-signal-model.md</a></code></td>
 <td>进阶</td>
-<td>时延与导向矢量共轭内积、房间混响与 STFT、空间协方差与方向图</td>
+<td>时延与导向矢量共轭内积、房间混响 RIR 与 STFT、空间协方差与方向图</td>
 </tr>
 <tr>
 <td>第 3 章</td>
 <td><code><a href="03_array-geometry.html">03_array-geometry.md</a></code></td>
 <td>进阶</td>
-<td>六类几何对比、空间混叠栅瓣、稀疏协同阵与阵列标定</td>
+<td>六类几何对比、空间混叠栅瓣、稀疏协同阵与硬件失配标定</td>
 </tr>
 <tr>
 <td>第 4 章</td>
 <td><code><a href="04_doa-estimation.html">04_doa-estimation.md</a></code></td>
 <td>较难</td>
-<td>时差与空间扫描、近场定位、子空间法、宽带聚焦与分辨界</td>
+<td>时差、空间扫描与子空间定位，衔接现代神经 DOA 与三维语义声学感知（SELD）</td>
 </tr>
 <tr>
 <td>第 5 章</td>
 <td><code><a href="05_beamforming.html">05_beamforming.md</a></code></td>
 <td>较难</td>
-<td>延迟求和与超指向、MVDR/LCMV 与稳健加载、GSC 与掩码波束</td>
+<td>DSB、超指向与 MVDR/LCMV/GSC，衔接可微混合波束与全神经空谱滤波</td>
 </tr>
 <tr>
 <td>第 6 章</td>
 <td><code><a href="06_aec.html">06_aec.md</a></code></td>
 <td>较难</td>
-<td>核心主干轨（必读）与进阶长推导（深链至 <code>deep-dives/aec-advanced-filters.md</code>）</td>
+<td>分区块频域自适应滤波、WebRTC AEC3 状态机、双讲冻结与现代神经全双工 AEC</td>
 </tr>
 <tr>
 <td>第 7 章</td>
 <td><code><a href="07_wpe-dereverberation.html">07_wpe-dereverberation.md</a></code></td>
 <td>进阶</td>
-<td>延迟线性预测直觉、离线与在线递推 WPE、保护窗边界</td>
+<td>延迟线性预测、离线/在线递推 WPE、保护窗边界与神经/生成式去混响</td>
 </tr>
 <tr>
 <td>第 8 章</td>
 <td><code><a href="08_speech-separation.html">08_speech-separation.md</a></code></td>
 <td>较难</td>
-<td>排列模糊与盲源分离、导引源分离（GSS）、深度掩码与流式拼接</td>
+<td>排列模糊与统计盲源分离、GSS、判别式与生成式深度分离及长会议 CSS</td>
 </tr>
 <tr>
 <td>第 9 章</td>
 <td><code><a href="09_source-tracking.html">09_source-tracking.md</a></code></td>
 <td>较难</td>
-<td>卡尔曼与粒子滤波、多目标数据关联、圆周平均与轨迹生命周期</td>
+<td>卡尔曼与粒子滤波、多目标数据关联、圆周平均、轨迹生命周期与视听/神经追踪</td>
 </tr>
 <tr>
 <td>第 10 章</td>
 <td><code><a href="10_engineering-practice.html">10_engineering-practice.md</a></code></td>
 <td>进阶</td>
-<td>全链路级联、时钟同步与 SRO、定点范围、延迟算力功耗预算与评测</td>
+<td>全链路级联、时钟同步与 SRO、定点与端侧神经量化部署、实验室声学认证与评测</td>
 </tr>
 <tr>
 <td>第 11 章</td>
 <td><code><a href="11_selection-guide.html">11_selection-guide.md</a></code></td>
 <td>压轴总选型</td>
-<td><strong>推荐学完核心与专题后压轴精读</strong>：硬约束漏斗、帕累托折中与可执行验收规格</td>
+<td>硬约束漏斗、帕累托折中、九大工业终端方案与可量化验收规格书</td>
 </tr>
 <tr>
 <td>第 12 章</td>
 <td><code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
 <td>扩展专题Ⅰ</td>
-<td>工业声学相机、互谱矩阵、点扩散函数、DAMAS/CLEAN-SC 反卷积与计量校准</td>
+<td>工业声学相机、互谱矩阵、去对角与 DAMAS/CLEAN-SC 反卷积及计量校准</td>
 </tr>
 <tr>
 <td>第 13 章</td>
 <td><code><a href="13_distributed-enhancement.html">13_distributed-enhancement.md</a></code></td>
 <td>扩展专题Ⅱ</td>
-<td>低带宽分布式无线协同（DANSE）、节点压缩广播、晶振频偏与丢包容错</td>
+<td>分布式无线协同（DANSE）、节点压缩广播、异步晶振频偏补偿与丢包容错</td>
 </tr>
 <tr>
 <td>第 14 章</td>
 <td><code><a href="14_spatial-wearable-arrays.html">14_spatial-wearable-arrays.md</a></code></td>
 <td>扩展专题Ⅲ</td>
-<td>全景声声场、可穿戴双耳匹配、抗风跨模态融合与通透延迟梳状边界</td>
+<td>全景声声场与双耳渲染、可穿戴微阵列、气骨融合与通透低延迟梳状边界</td>
 </tr>
 <tr>
 <td>第 15 章</td>
 <td><code><a href="15_target-extraction-diarization.html">15_target-extraction-diarization.md</a></code></td>
 <td>扩展专题Ⅳ</td>
-<td>条件目标提取、近场距离气泡、多人会议日志与视听对齐</td>
+<td>条件目标提取（TSE）、近场气泡、多人会议日志、视听融合与语音大模型前端</td>
 </tr>
 <tr>
 <td>附录 A</td>
 <td><code><a href="16_appendix-symbols-math.html">16_appendix-symbols-math.md</a></code></td>
 <td>速查</td>
-<td>全书统一符号总表、中英术语词典与常见数值陷阱练习</td>
+<td>全书统一符号宪章 <code>N1–N10</code>、中英术语词典与常见数值陷阱练习</td>
 </tr>
 <tr>
 <td>附录 B</td>
@@ -1695,117 +1732,120 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <td>附录 C</td>
 <td><code><a href="18_appendix-advanced-math.html">18_appendix-advanced-math.md</a></code></td>
 <td>进阶速查</td>
-<td>关卡 3 进阶数学工具箱（$\mathrm{SO}(3)$、Z 域多相、凸优化、EM 与球谐）</td>
+<td>高阶数学工具箱（$\mathrm{SO}(3)$、Z 域多相、张量与舒尔补、凸优化/MM、EM 与球谐）</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>为什么推荐把<a href="11_selection-guide.html">第 11 章《总结与选型指南》</a>作为压轴总选型？</strong> 第 11 章横向汇总了核心算法（第 1～9 章）、实时硬件预算（第 10 章）与四类扩展终端专题（第 12～15 章）的指标折中与验收红线。学完核心与专题后再通读第 11 章，能把零散算法一次串成完整的产品规格书；当然，项目负责人与系统架构师也可以先浏览<a href="11_selection-guide.html#sec-11-1">§11.1～§11.2</a>摸清约束红线，再按需回查各章。</p>
+<p><strong>如何用好<a href="11_selection-guide.html">第 11 章《总结与选型指南》</a>？</strong> 第 11 章横向汇总了核心算法（第 1～9 章）、实时端侧部署与认证（第 10 章）及四类扩展终端专题（第 12～15 章）的指标折中与验收红线。学完核心与专题后再通读第 11 章，能把零散模块一次串成完整的产品规格书；项目负责人与系统架构师也可以先浏览<a href="11_selection-guide.html#sec-11-1">§11.1～§11.2</a>摸清约束红线，再按需回查各章。</p>
 </blockquote>
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-a438cc3d02">3. 各篇内容与学习目标</h2>
 <span id="sec-u-7cf4370f22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f13f84c009"><a href="00a_quickstart.html">00a · 入门前哨：15 分钟两麦动手营</a></h3>
-<p>零门槛试听 7 大浏览器实验室与真实房间对比，用“$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$”尺子心算和小学生整数例子弄懂两麦 <code>+3.01 dB</code> 降噪，复制 15 行纯 NumPy 代码亲手跑通并体验 <code>toy01</code> 反号相消破坏实验。</p>
+<p>直接试听 7 个离线真实音频实验室与 LOCATA 4 麦物理实录 <strong>G01</strong>，用“$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$”尺子心算和整数账弄懂两麦对齐增益，跑通 15 行纯 NumPy 代码与 <code>toy01 --mode real</code> 真实录音破坏实验。</p>
 <span id="sec-u-52e35b93a4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8d6f191cd0"><a href="00_math-foundations.html">00 · 按需数学热身与全书工具索引</a></h3>
-<p>不是第 1 章的拦路墙，零基础读者可直接跳过。正文仅保留 4 张口算友好的热身直觉卡（分贝与 <code>+3/+6 dB</code>、复相量与共轭内积、STFT 与空间相干、特征值与对称预白化），把全部长推导收口指向<a href="deep-dives/math-toolbox.html#card-m01">统一数学急救工具箱</a>与<a href="18_appendix-advanced-math.html">附录 C</a>，并保留全部 16 道基础练习。</p>
+<p>围绕多通道阵列的四块核心数学热身（复数相量与欧拉公式、向量内积/正交投影与厄米协方差、特征分解/SVD 与广义瑞利商、DFT/STFT 与卷积定理），每块给出极小手算玩具例与物理直觉，配全书工具检索表与 16 道自包含练习。</p>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-14154617a8"><a href="01_problem-definition.html">01 · 问题定义与双耳启示</a></h3>
-<p>从客厅远场语音场景切入，建立功率、分贝、信噪比与麦克风物理特性的直觉，手算四支麦将独立底噪压低 <code>6 dB</code> 的过程。随后对照人类双耳的时间差、声级差与耳廓谱形，衔接多通道空间观测原理。</p>
+<p>从客厅远场语音场景切入，衔接硅麦硬件链、功率、分贝、信噪比与四麦 <code>+6 dB</code> 增益机理，随后对照人类双耳的时间差、声级差与耳廓谱形，建立多通道空间观测直觉。</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-535b10e632"><a href="02_basics-signal-model.html">02 · 基础：声音到达阵列时发生了什么</a></h3>
 <p>搭建全书通用的声学与数学模型：传播时延如何转为频域导向矢量（及共轭内积为何不能省）、墙面反射如何形成房间冲激响应（RIR）与混响，以及如何用 STFT 统计空间协方差并读懂波束方向图。</p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c167e03230"><a href="03_array-geometry.html">03 · 阵列几何形态</a></h3>
-<p>对比线阵、圆阵、平面阵、球阵与稀疏协同阵，讲清孔径与波长分辨率、前后镜像模糊、空间混叠栅瓣与宽带消歧，以及阵元位置与通道时延标定。读完后，你能按产品结构筛选合理布局。</p>
+<p>对比线阵、圆阵、平面阵、球阵与稀疏协同阵，讲清孔径与波长分辨率、前后镜像模糊、空间混叠栅瓣与宽带消歧，以及阵元位置、极性与通道时延标定。</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1465331363"><a href="04_doa-estimation.html">04 · 声源定位 DOA 估计</a></h3>
-<p>依次展开互相关时差估计、空间网格扫描、高分辨子空间法、宽带聚焦与数据驱动定位，并给出定位精度下界。读完后，你能按混响强度、声源数与算力选型，并解释多径假峰与相干坍缩成因。</p>
+<p>从互相关时差、空间网格扫描、高分辨子空间法、宽带聚焦与精度下界出发，延伸到现代神经 DOA 与三维语义声学事件定位检测（SELD），覆盖多径假峰与相干坍缩诊断。</p>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b926900cde"><a href="05_beamforming.html">05 · 波束形成 Beamforming</a></h3>
-<p>讲解延迟求和、小孔径超指向与差分、自适应零陷（MVDR/LCMV）、对角加载稳健化及掩码混合波束。读完后，你能推导核心波束权重，避免高信噪比 MPDR 偏角自消，并定量权衡白噪声增益与指向性指数。</p>
+<p>讲解延迟求和、小孔径超指向与差分、自适应零陷（MVDR/LCMV）、对角加载稳健化与 GSC，进一步展开掩码可微波束与全神经空谱滤波，定量权衡白噪声增益与指向性指数。</p>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-eaccb0e42d"><a href="06_aec.html">06 · 声学回声消除 AEC</a></h3>
-<p>核心主干打通参考取点、分区块频域自适应滤波、双讲冻结、非线性失真上限与阵列级联；子带、APA 与频域卡尔曼长推导按需深链至<a href="deep-dives/aec-advanced-filters.html#sec-2-1">声学回声消除进阶手册</a>。读完后，你能规划回声路径并制定完整验收指标。</p>
+<p>贯通参考取点、分区块频域自适应滤波、WebRTC 双滤波器与双讲冻结、非线性失真上限、现代神经/混合全双工 AEC 与阵列级联；子带、APA 与频域卡尔曼长推导可按需查阅<a href="deep-dives/aec-advanced-filters.html#sec-2-1">声学回声消除进阶手册</a>。</p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-526b37e71a"><a href="07_wpe-dereverberation.html">07 · 去混响 WPE</a></h3>
-<p>讲解无干净参考条件下的加权预测误差（WPE）：跳过保护间隔预测并减去晚期混响拖尾，同时保护直达声与早期反射。读完后，你能掌握离线与在线递推更新及防谐波自抵消的调参边界。</p>
+<p>讲解无干净参考条件下的加权预测误差（WPE）：跳过保护间隔预测并减去晚期混响拖尾，同时保护直达声与早期反射；横向对比离线/在线递推 WPE 与神经/生成式去混响的音素保真边界。</p>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2aefd39b5f"><a href="08_speech-separation.html">08 · 语音分离</a></h3>
-<p>梳理多人重叠语音的三条路线：统计盲源分离、基于活动先验的导引源分离（GSS）与深度掩码流式分离（CSS）。读完后，你能识别输出槽位排列模糊的根源，并处理长录音拼接时的翻转与跳变。</p>
+<p>梳理多人重叠语音的经典与现代路线：统计盲源分离（ICA/AuxIVA/ILRMA）、导引源分离（GSS）、判别式与生成式深度分离及流式长会议分离（CSS），解决跨频排列模糊与拼接跳变。</p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b086da143c"><a href="09_source-tracking.html">09 · 声源追踪 Source Tracking</a></h3>
-<p>从卡尔曼滤波的“预测—门控—更新”闭环出发，延伸到粒子滤波、圆周角度平均、多目标关联与轨迹生命周期状态机。读完后，你能把含噪、间断的单帧方向观测平滑地反馈给自适应波束形成器。</p>
+<p>从卡尔曼滤波的“预测—门控—更新”闭环出发，延伸到粒子滤波、圆周角度平均、多目标数据关联、轨迹生命周期状态机及现代神经/视听追踪，为自适应波束提供平滑指向。</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-12c1de60a0"><a href="10_engineering-practice.html">10 · 工程实现、评测与产业实践</a></h3>
-<p>明确全书前端权威级联架构，逐项核算端到端延迟、时钟同步与采样率漂移（SRO）、定点动态范围、坏麦降维重构及算力功耗预算，并给出一致的客观与主观听测方案。</p>
+<p>明确全书前端权威级联架构，逐项核算端到端延迟、时钟同步与采样率漂移（SRO）、定点动态范围、坏麦降维重构、端侧神经模型量化与因果缓存部署，以及一致的声学认证与主客观听测方案。</p>
 <span id="sec-u-6b8b888152" class="anchor-alias" aria-hidden="true"></span><span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-89a136260a"><a href="11_selection-guide.html">11 · 总结与选型指南（压轴总选型）</a></h3>
-<p>面向产品落地的压轴决策手册：先用延迟、内存与功耗红线筛除不可行方案，再在抑噪、保真与稳健性前沿权衡。结合音箱、车载、会议室与可穿戴实例，帮助读者起草可量化验收的产品规格书。</p>
+<p>面向产品落地的压轴决策手册：先用延迟、内存与功耗红线筛除不可行方案，再在抑噪、保真与稳健性前沿权衡，结合音箱、车载、会议室、穿戴、机器人与全双工大模型等工业方案起草可量化验收规格书。</p>
 <span id="sec-u-58e340bcdc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3998a41808"><a href="12_acoustic-imaging.html">12 · 扩展专题Ⅰ：声学成像与噪声源诊断</a></h3>
-<p>面向工业异响排查与气动声学测试（建议先读第 2、3、5 章），讲解从互谱矩阵到 DAMAS/CLEAN-SC 反卷积源强映射，并辨析传感器标定与声压/声功率计量换算。</p>
+<p>面向工业异响排查与气动声学测试（建议先读第 2、3、5 章），讲解从互谱矩阵、去对角到 DAMAS/CLEAN-SC 反卷积源强映射，并辨析传感器标定与声压/声功率计量换算。</p>
 <span id="sec-u-2d4b4b193b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ed573e6015"><a href="13_distributed-enhancement.html">13 · 扩展专题Ⅱ：分布式麦克风协同增强</a></h3>
-<p>面向带宽受限的多节点无线协同拾音（建议先读第 2、5、10 章），推导压缩广播等效集中式滤波的条件（DANSE），分析交替迭代收敛、链路量化、晶振频偏补偿与丢包回退。</p>
+<p>面向带宽受限的多节点无线协同拾音（建议先读第 2、5、10 章），推导压缩广播等效集中式滤波的条件（DANSE），分析交替迭代收敛、链路量化、异步晶振频偏补偿与丢包回退。</p>
 <span id="sec-u-6dcf2e71ad" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3e47e38b8d"><a href="14_spatial-wearable-arrays.html">14 · 扩展专题Ⅲ：空间声场采集、参数化编码与可穿戴阵列</a></h3>
-<p>面向全景声录制、智能眼镜、耳机与助听器（建议先读第 1、2、5 章），覆盖一阶全景声编码旋转、不规则微阵列双耳匹配、抗风跨模态自语音融合及通透模式梳状滤波延迟边界。</p>
+<p>面向全景声录制、智能眼镜、耳机与助听器（建议先读第 1、2、5 章），覆盖一阶全景声编码旋转、不规则微阵列双耳匹配、气骨跨模态自语音融合及通透模式梳状滤波延迟边界。</p>
 <span id="sec-u-a79ebcacde" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bbb1d49208"><a href="15_target-extraction-diarization.html">15 · 扩展专题Ⅳ：条件目标说话人提取、多通道日志与远场多模态前端</a></h3>
-<p>面向个人语音提取与多人重叠会议转写（建议先读第 2、5、8 章），讲解声纹、近场距离气泡、说话人日志与视听唇动融合，对比模块化级联与端到端多说话人架构取舍。</p>
+<p>面向个人语音提取、多人重叠会议转写与全双工语音大模型前端（建议先读第 2、5、8 章），讲解声纹、近场距离气泡、说话人日志、视听唇动融合及低延迟打断边界。</p>
 <span id="sec-u-01420ec5a6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-69afa9f448" class="anchor-alias" aria-hidden="true"></span><span id="sec-16" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-40bcb86655"><a href="16_appendix-symbols-math.html">16 · 附录 A：符号、术语、数学</a></h3>
-<p>全书统一的符号总表、中英术语词典与常见数值陷阱速查手册（附 15 道复算练习），日常阅读随手翻查即可。</p>
+<p>全书统一的符号宪章 <code>N1–N10</code> 总表、中英术语词典与常见数值陷阱速查手册（附 15 道复算练习），日常阅读随手翻查即可。</p>
 <span id="sec-u-ec7064739f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-df0df6b6aa" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-72b906da5d"><a href="17_appendix-guide.html">17 · 附录 B：路径、地图、前沿、排错、练习、复现</a></h3>
 <p>汇总领域经典教材与挑战赛地图、按“现象—根因—定位—修复”组织的排错表、核心公式速查卡，以及 13 道综合代码实战题与插图复现说明。</p>
 <h3 id="sec-u-a13452f05b"><a href="18_appendix-advanced-math.html">18 · 附录 C：进阶数学工具箱（关卡 3 按需查阅）</a></h3>
-<p>独立收录全书<strong>关卡 3</strong>高阶数学工具（§18.1～§18.6）：四套三维坐标系与 $\mathrm{SO}(3)$、Z 域多相、张量与舒尔补、凸优化/MM、EM/匈牙利指派及球谐函数，与<a href="deep-dives/math-toolbox.html#card-m13">统一数学急救工具箱</a>互补，供扩展专题按需直查。</p>
+<p>独立收录高阶数学工具（§18.1～§18.6）：四套三维坐标系与 $\mathrm{SO}(3)$、Z 域多相、张量与舒尔补、凸优化/MM、EM/匈牙利指派及球谐函数，与<a href="deep-dives/math-toolbox.html#card-m13">统一数学急救工具箱</a>互补，供扩展专题按需直查。</p>
 <hr />
 <span id="sec-u-d8087d6ad6" class="anchor-alias" aria-hidden="true"></span><span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8441c9d9ab">4. 阅读顺序与按需补数学节奏</h2>
-<p>完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦实验后，<strong>不必先把第 0 章从头啃完</strong>。推荐采用“主线直行、遇阻即查”的四关卡轻快节奏：</p>
+<p>完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的真实 4 麦听诊与两麦实验后，推荐采用<strong>“主线直行、按需热身”</strong>的四阶段阅读节奏，把<a href="00_math-foundations.html">第 0 章四块核心数学热身</a>当作手边的工具台随时翻查：</p>
 <ol>
-<li><strong>先直入第 1 章（按需扫一眼<a href="00_math-foundations.html#sec-0-1">§0.1</a>）</strong>：用 15 分钟两麦实验与分贝/方向角热身卡，直接通读<a href="01_problem-definition.html">第 1 章</a>建立多麦增益与双耳直觉（想看全局产品约束可顺手翻<a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.2</a>）。</li>
-<li><strong>第 2～3 章（按需翻<a href="00_math-foundations.html#sec-0-2">§0.2</a>）</strong>：遇到复相量、共轭内积、STFT 重建时，回头对照热身卡与图 84，顺畅拿下声学信号模型与阵列几何。</li>
-<li><strong>第 4～10 章核心主干（按需翻<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>与<a href="deep-dives/math-toolbox.html#card-m01">数学急救工具箱</a>）</strong>：只读无标核心主干，每章搭配对应的浏览器实验室与纯 NumPy 微玩具，遇到 SVD、Woodbury、Wirtinger 或卡尔曼证明时直查工具箱卡片 <code>M-01</code>～<code>M-12</code>。</li>
-<li><strong>扩展专题与压轴总选型（第 12～15 章 + 第 11 章）</strong>：按产品方向选读第 12～15 章并按需查<a href="18_appendix-advanced-math.html">附录 C</a>（关卡 3 工具 <code>M-13</code>～<code>M-18</code>），最后通读<a href="11_selection-guide.html">第 11 章</a>完成跨方案帕累托权衡与验收规格收敛。</li>
+<li><strong>Part I 物理声场与阵型底座（第 1～3 章，配合<a href="00_math-foundations.html#sec-0-1">§0.1～§0.2</a>）</strong>：先在<a href="01_problem-definition.html">第 1 章</a>建立多麦增益、硅麦硬件链与双耳直觉，进入<a href="02_basics-signal-model.html">第 2～3 章</a>遇到复相量、共轭内积与 STFT 重建时对照第 0 章热身卡与图 84。</li>
+<li><strong>Part II 经典与神经双轨核心任务（第 4～9 章，配合<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>）</strong>：沿无标核心主干推进，每章搭配对应的离线真实音频实验室、纯 NumPy 微玩具与 16 组听诊室；遇到 SVD、Woodbury、Wirtinger 或卡尔曼长证明时直查<a href="deep-dives/math-toolbox.html#card-m01">数学急救工具箱</a> <code>M-01</code>～<code>M-12</code>。</li>
+<li><strong>Part III 实时端侧部署与压轴选型（第 10～11 章）</strong>：先读<a href="10_engineering-practice.html">第 10 章</a>打通硬件时钟、SRO、定点量化与实验室认证，再结合<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>掌握系统级调试。</li>
+<li><strong>Part IV 四大扩展专题与终局复盘（第 12～15 章 → 复盘第 11 章）</strong>：按产品或研究方向选读第 12～15 章并按需查<a href="18_appendix-advanced-math.html">附录 C</a>（<code>M-13</code>～<code>M-18</code>），最后回看<a href="11_selection-guide.html">第 11 章</a>完成跨方案帕累托权衡与验收规格收敛。</li>
 </ol>
 <hr />
 <span id="sec-u-f8c026c402" class="anchor-alias" aria-hidden="true"></span><span id="sec-19" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5eb35b2ee5">5. 全书唯一完整学习路径（三条定制路线）</h2>
-<p>全书的学习路线统一以本节与图 128 为唯一事实源，其余入口均指向此处。先看图 128 总览四道前置关卡与三条定制路线（窄屏可<a href="../figures/fig128_book_roadmap_tracks.png">查看图 128 原图</a>）：</p>
+<p>全书的学习路线统一以本节与图 128 为唯一事实源。先看图 128 总览数学热身检查点与分轨结构（窄屏可<a href="../figures/fig128_book_roadmap_tracks.png">查看图 128 原图</a>）：</p>
 <p><img alt="图128：全书四道前置关卡与三条定制学习路线" src="../figures/fig128_book_roadmap_tracks.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>读图 128 时上下对照看最省力：上半区四个圆角框从左到右标出四道按需数学关卡，依次为 <code>1A</code> 实数与直觉、<code>1B</code> 波形与时频、<code>02</code> 核心算法底座 2A–2C，以及虚线框标注的按需 <code>03</code> 专题箱；下半区把不同时间预算的读者明确分为以下三条可执行路线：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（学习路线 / 适合读者与时间预算）" aria-description="可横向滚动"><table>
+<p>图 128 上半区标注按需查阅的数学检查点，下半区对应三条互不重叠的目标分轨；下表先帮你快速对号入座，具体章节与实操清单紧随其后展开，不重复铺陈：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（分轨路径 / 对应下文入口）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
-<th scope="col">学习路线</th>
+<th scope="col">分轨路径</th>
+<th scope="col">对应下文入口</th>
 <th scope="col">适合读者与时间预算</th>
-<th scope="col">精确阅读与动手顺序</th>
-<th scope="col">完成后核心收获</th>
+<th scope="col">核心交付收获</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>路线 1：周末直觉速通</strong></td>
-<td>零基础跨行、产品经理、准备面试<br><strong>约 6 小时</strong></td>
-<td><a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a> ＋ <a href="00_math-foundations.html#sec-0-1">§0.1 热身卡</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.2</a> ＋ 试玩<a href="../assets/readme/lab/array-lab.html">四麦实验室</a>与 <a href="../micro_toys/toy01_two_mic_align.py"><code>toy01</code></a></td>
-<td>跳过大矩阵推导，建立分贝、多麦降噪、双耳线索与产品硬约束的清晰直觉</td>
+<td><strong>零基础动手轨</strong></td>
+<td>路径 A</td>
+<td>跨行初学者、产品经理、面试速通<br><strong>约 6 小时</strong></td>
+<td>听懂真实 4 麦对齐增益、跑通两麦代码与故障注入、摸清多麦物理边界与产品硬约束</td>
 </tr>
 <tr>
-<td><strong>路线 2：核心算法工程师</strong></td>
-<td>在校课程、音频算法与嵌入式前端研发<br><strong>约 4 周</strong></td>
-<td>边读边查<a href="00_math-foundations.html#sec-0-1">§0.1～§0.5</a>：<a href="01_problem-definition.html">第 1～3 章</a> → <a href="04_doa-estimation.html">第 4～9 章无标核心主干</a> → <a href="10_engineering-practice.html">第 10 章实时工程</a> → 压轴精读<a href="11_selection-guide.html">第 11 章</a>；配套 7 大实验室、<code>toy01</code>～<code>toy11</code> 与<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a></td>
-<td>贯通定位、波束、AEC、WPE、分离、追踪、时钟与延迟预算，能独立落地并排障</td>
+<td><strong>语音算法与深度学习研发轨</strong></td>
+<td>路径 B</td>
+<td>语音算法、深度学习研发与在校课程<br><strong>约 4 周</strong></td>
+<td>贯通经典 DSP 与现代神经/生成模型双轨，独立复现定位、波束、AEC、去混响、分离、追踪与 TSE/大模型前端</td>
 </tr>
 <tr>
-<td><strong>路线 3：前沿研究与全书精读</strong></td>
-<td>科研复现、声学相机/无线/穿戴专攻<br><strong>长期精读</strong></td>
-<td>路线 2 核心主线 ＋ <a href="12_acoustic-imaging.html">第 12～15 章四篇扩展专题</a>（含 <code>toy12</code>）→ 压轴对标<a href="11_selection-guide.html">第 11 章</a> ＋ 按需精读 <a href="deep-dives/index.html"><code>deep-dives/</code></a> 与<a href="18_appendix-advanced-math.html">附录 C</a> ＋ 对照<a href="ecosystem/frontiers.html#sec-1-1">活体生态年鉴</a>与<a href="research/index.html">源码手册</a></td>
-<td>掌握高阶矩阵与球谐工具、四类前沿专题、顶会评测口径与上游开源实现复现</td>
+<td><strong>嵌入式硬件与量产交付轨</strong></td>
+<td>路径 C</td>
+<td>嵌入式 DSP、声学结构、系统架构与特种阵列研发<br><strong>项目导向 / 长期精读</strong></td>
+<td>掌控硬件拾音链、时钟 SRO、定点与端侧量化、声学认证、九大工业方案选型与特种阵列落地</td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-u-b7a71b077a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3937b1b94e" class="anchor-alias" aria-hidden="true"></span><span id="sec-20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7bb6b83940">路径 A：周末直觉速通（约 6 小时）</h3>
+<p>本轨即<strong>零基础动手轨</strong>，先用耳朵和终端建立物理画面，再补最小数学直觉：</p>
 <ol>
-<li>先看本页图 181 与图 182，花 15 分钟跑通<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦微代码与 <code>toy01</code> 反号相消实验，并在浏览器试听<a href="../assets/readme/lab/array-lab.html">四麦波束实验室</a>。</li>
-<li>扫一眼<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1</a>的 <code>+3/+6 dB</code> 口算卡，直读<a href="01_problem-definition.html">第 1 章</a>，手算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>（遇阻可对照<a href="solutions/exercises/ch01.html#e01-01">卷三题解</a>）。</li>
+<li>看懂本页图 181 与图 182，花 15 分钟完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的 LOCATA 4 麦 <strong>G01</strong> 听诊与 <code>toy01 --mode real</code> 真实录音破坏实验，在浏览器试玩<a href="../assets/readme/lab/array-lab.html">四麦波束实验室</a>。</li>
+<li>随手查阅<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1</a>的 <code>+3/+6 dB</code> 刻度与复相量热身卡，通读<a href="01_problem-definition.html">第 1 章</a>并手算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>（可对照<a href="solutions/exercises/ch01.html#e01-01">卷三题解</a>）。</li>
 <li>浏览<a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.2</a>的需求拆解与硬件约束漏斗，并收藏<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>备查。</li>
 </ol>
 <span id="sec-u-efc5552983" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f958564d39" class="anchor-alias" aria-hidden="true"></span><span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a21755ca6d">路径 B：核心算法工程师（约 4 周）</h3>
+<p>本轨即<strong>语音算法与深度学习研发轨</strong>，按四周节奏打通经典原理与现代神经语音前端：</p>
 <ol>
-<li><strong>第 1 周（建模与几何）</strong>：精读<a href="01_problem-definition.html">第 1～3 章</a>，动手跑通 <code>toy01</code>～<code>toy03</code>，重点搞清导向矢量共轭内积、STFT 重建与空间混叠栅瓣。</li>
-<li><strong>第 2 周（定位与波束）</strong>：精读<a href="04_doa-estimation.html">第 4～5 章</a>无标主干，配合 <code>doa-lab</code>、<code>array-lab</code> 与 <code>toy04</code>～<code>toy06</code>，亲手触发相干坍缩与高信噪比 MPDR 偏角自消。</li>
-<li><strong>第 3 周（回声、去混响、分离与追踪）</strong>：精读<a href="06_aec.html">第 6～9 章</a>无标主干，配合 <code>aec-lab</code>、<code>wpe-lab</code>、<code>separation-lab</code>、<code>tracking-lab</code> 与 <code>toy07</code>～<code>toy10</code>，遇到长证明直查 <a href="deep-dives/index.html"><code>deep-dives/</code></a>。</li>
-<li><strong>第 4 周（实时落地与压轴选型）</strong>：精读<a href="10_engineering-practice.html">第 10 章实时工程</a>全篇（跑 <code>toy11</code> 与 <code>pipeline-lab</code>），演练<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>，最后以<a href="11_selection-guide.html">第 11 章</a>压轴完成选型与验收规格书。嵌入式工程师也可先读第 6 章主干、第 10 章与第 11 章，再回补第 3～5 章物理边界。</li>
+<li><strong>第 1 周（物理建模与阵型）</strong>：精读<a href="01_problem-definition.html">第 1～3 章</a>，配合<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1～§0.3</a>四块核心数学热身，跑通 <code>toy01</code>～<code>toy03</code> 真实音频模式，掌握导向矢量共轭内积、STFT 重建与空间混叠栅瓣。</li>
+<li><strong>第 2 周（定位与波束双轨）</strong>：精读<a href="04_doa-estimation.html">第 4～5 章</a>经典定位/波束与现代神经 SELD/空谱滤波，配合 <code>doa-lab</code>、<code>array-lab</code>、听诊室 <code>G04-DOA</code>/<code>G04-BF</code> 与 <code>toy04</code>～<code>toy06</code>、<code>toy15</code>（WNG 稳健 MVDR）。</li>
+<li><strong>第 3 周（回声、去混响、分离与追踪双轨）</strong>：精读<a href="06_aec.html">第 6～9 章</a>，配合 <code>aec-lab</code>、<code>wpe-lab</code>、<code>separation-lab</code>、<code>tracking-lab</code>、听诊室 <code>G05</code>～<code>G08</code> 与 <code>toy07</code>～<code>toy10</code>、<code>toy16</code>（uPIT 与静音损失）、<code>toy18</code>（流匹配 ODE），遇长证明直查 <a href="deep-dives/index.html"><code>deep-dives/</code></a>。</li>
+<li><strong>第 4 周（目标提取、语音大模型前端与基线对齐）</strong>：精读<a href="15_target-extraction-diarization.html">第 15 章</a>（跑 <code>toy12</code> 与听诊室 <code>G12</code>/<code>G15</code>）及<a href="10_engineering-practice.html#sec-10-5">第 10 章评测与流式缓存节</a>（跑 <code>toy17</code>），先用 <code>codes/chapters/</code> 固定纯 NumPy 解析基线再迭代神经网络。</li>
 </ol>
 <span id="sec-u-03c61e4770" class="anchor-alias" aria-hidden="true"></span><span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-97068d87e3">路径 C：前沿研究与全书精读（长期精读）</h3>
+<p>本轨即<strong>嵌入式硬件与量产交付轨（兼前沿特种阵列精读）</strong>，直击端侧实时约束、实验室认证与复杂终端形态：</p>
 <ol>
-<li>在完成路线 2 基础上，按课题方向精读<a href="12_acoustic-imaging.html">第 12～15 章扩展专题</a>（跑 <code>toy12</code>），并用<a href="deep-dives/math-toolbox.html#card-m13">统一数学急救工具箱</a>与<a href="18_appendix-advanced-math.html">附录 C</a>补全 $\mathrm{SO}(3)$、凸优化、MM/EM、匈牙利指派与球谐推导。</li>
-<li>开展神经网络改进前，先用 <code>codes/chapters/</code> 固定纯 NumPy 解析基线，再按<a href="10_engineering-practice.html#sec-10-5">第 10 章 §10.5～§10.6</a>对齐数据集划分、多麦输入与官方评测协议。</li>
-<li>借助<a href="ecosystem/frontiers.html#sec-1-1">活体生态年鉴（<code>ecosystem/frontiers.md</code>）</a>、<a href="17_appendix-guide.html#sec-17-2">附录 B §17.2～§17.3</a>与 6 篇<a href="research/index.html">源码研究手册</a>，跟进最新挑战赛、开源基线与硬件包络。</li>
+<li><strong>实时架构与硬件红线</strong>：优先精读<a href="03_array-geometry.html">第 3 章标定失配</a>、<a href="06_aec.html">第 6 章 AEC 实时闭环</a>与<a href="10_engineering-practice.html">第 10 章实时工程全篇</a>，动手跑通 <code>pipeline-lab</code>、<code>toy11</code>（实时三大杀手）、<code>toy17</code>（严格因果流式缓存）及听诊室 <code>G09</code>/<code>G14</code>。</li>
+<li><strong>九大工业方案与排障闭环</strong>：精读<a href="11_selection-guide.html">第 11 章</a>全部工业终端选型与验收规格，结合<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>建立从异常波形到硬件/算法根因的反查能力。</li>
+<li><strong>特种阵列扩展与源码深挖</strong>：按产品形态选读<a href="12_acoustic-imaging.html">第 12 章声学成像</a>（<code>toy13</code>、<code>G13</code>）、<a href="13_distributed-enhancement.html">第 13 章分布式无线</a>（<code>toy14</code>、<code>G10</code>）、<a href="14_spatial-wearable-arrays.html">第 14 章空间声场与穿戴助听</a>（<code>G11</code>），按需查<a href="18_appendix-advanced-math.html">附录 C</a>高阶工具，并借助<a href="ecosystem/frontiers.html#sec-1-1">活体生态年鉴</a>与 6 篇<a href="research/index.html">源码研究手册</a>跟进最新挑战赛与开源参考仓。</li>
 </ol>
 <hr />
 <span id="sec-u-bf0d4d6877" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-45eb1ba17e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d200046a3a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bd5fecaa8e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d12b48e159" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-10c3704f3f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f96924fd43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8838edd879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-55e537d650" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dccee38a3d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e445ebf98d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-726cf32300" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dacd520d2c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9c77d218fe" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ec3f837100" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8657cda209" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0d7a1562fa" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8a5dd76e40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f19f47c7c1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2b17484f3b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb1ede6c60" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5edae53c5f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5c63f4d83e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36fa20efde" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3ebc13ca5a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e72416790" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3a0278b879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6ef8e18126" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d538d6d0a5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0943a9ed3c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e5d8a2bad" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8fd1002de" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-627ed3907e" class="anchor-alias" aria-hidden="true"></span><span id="sec-23" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ab77fa867d">6. 插图地图：全书编号图总览</h2>
@@ -1827,7 +1867,7 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <tr>
 <td>入门前哨 <code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
 <td>图127、图183</td>
-<td>两麦对齐三步漫画、两麦时差几何/GCC-PHAT 搜峰与宽带对齐增益</td>
+<td>两麦对齐三步漫画、两麦时差几何/GCC-PHAT 搜峰与宽带对齐增益（另嵌 G01 实录波形语谱图）</td>
 </tr>
 <tr>
 <td>第 0 章 <code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
@@ -1887,7 +1927,7 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 <tr>
 <td>第 11 章 <code><a href="11_selection-guide.html">11_selection-guide.md</a></code></td>
 <td>图41～42、图59、图74、图108、图161～162</td>
-<td>选型决策树、多人会议 WER 口径、七类产品硬约束漏斗、帕累托前沿与证据核对</td>
+<td>选型决策树、多人会议 WER 口径、产品硬约束漏斗、帕累托前沿与证据核对</td>
 </tr>
 <tr>
 <td>第 12 章 <code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
@@ -1943,19 +1983,20 @@ main.course .course-intro > .course-online-note { font-size:.94rem; line-height:
 </ol>
 <hr />
 <span id="sec-u-6d43c0086f" class="anchor-alias" aria-hidden="true"></span><span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-1fe89a44bb">8. 动手复现与配套音频试听</h2>
-<p>入门体验微玩具只需 Python 与 <code>numpy</code>，一行即可运行两麦对齐及破坏实验：</p>
+<p>入门体验微玩具只需 Python 与 <code>numpy</code>，三行即可分别运行合成基线、真实物理 WAV 对齐与反号破坏实验：</p>
 <pre><code class="language-bash">python3 micro_toys/toy01_two_mic_align.py
+python3 micro_toys/toy01_two_mic_align.py --mode real
 python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
 </code></pre>
-<p>需要跑全书 360 道标准练习、跨章基线或启动本地交互预览站时，按<a href="00a_quickstart.html">入门前哨的环境配置</a>建立 <code>.venv</code> 虚拟环境。在 Windows PowerShell 中只需把 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>。在仓库根目录运行：</p>
+<p>需要跑全书 360 道标准练习、跨章基线或启动支持本地真实音频加载与 HTTP <code>206</code> 拖动的预览站时，按<a href="00a_quickstart.html">入门前哨的环境配置</a>建立 <code>.venv</code> 虚拟环境。在 Windows PowerShell 中只需把 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>。在仓库根目录运行：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_two_mic
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python scripts/serve_site.py --open
 </code></pre>
-<p>全仓 38 个练习 CLI（连同 <code>quickstart_two_mic</code> 共 39 个支持 <code>--en</code> 的双语入口）统一提供 <code>--list</code>、<code>--exercise &lt;ID&gt;</code>、<code>--en</code> 与 <code>--json</code> 参数，覆盖全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>），索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>。离线阅读支持便携三卷精装 PDF（卷一：基础原理与核心任务 / 卷二：实时工程、前沿专题与系统选型 / 卷三：独立习题全解与速查手册），可前往 <a href="https://github.com/nanless/microphone-array-tutorial/releases/tag/v2.1.0">GitHub Releases · v2.1.0</a> 获取。</p>
+<p>全仓 38 个练习 CLI（连同 <code>quickstart_two_mic</code> 共 39 个支持 <code>--en</code> 的双语入口）统一提供 <code>--list</code>、<code>--exercise &lt;ID&gt;</code>、<code>--en</code> 与 <code>--json</code> 参数，覆盖全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>），索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>。离线阅读支持便携三卷精装 PDF（卷一：基础原理与核心任务 / 卷二：实时工程、前沿专题与系统选型 / 卷三：独立习题全解与速查手册），可前往固定版本 <a href="https://github.com/nanless/microphone-array-tutorial/releases/tag/v2.1.0">GitHub Releases · v2.1.0</a> 获取。</p>
 <p><a id="audio-assets"></a></p>
 <h3 id="sec-u-93676db70e">配套音频与试听总览</h3>
-<p>下表汇总全仓试听与互动实验入口。试听前请先调低音量；逐套清单参数见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>与<a href="research/05_exercises_and_audio.html">音频实验手册</a>：</p>
+<p>下表汇总全仓真实音频与互动实验入口。试听前请先调低音量；逐套清单参数见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>与<a href="research/05_exercises_and_audio.html">音频实验手册</a>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（试听与交互资源 / 规模）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1966,19 +2007,24 @@ python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
 </thead>
 <tbody>
 <tr>
-<td><strong>7 大零安装浏览器实验室</strong></td>
-<td>7 套独立互动页</td>
+<td><strong>7 个离线真实音频交互实验室</strong></td>
+<td>7 套互动页、23 场景、27 段真录 WAV</td>
 <td><a href="../assets/readme/lab/array-lab.html">四麦波束</a> · <a href="../assets/readme/lab/doa-lab.html">DOA 定位</a> · <a href="../assets/readme/lab/aec-lab.html">AEC 回声</a> · <a href="../assets/readme/lab/wpe-lab.html">WPE 去混响</a> · <a href="../assets/readme/lab/separation-lab.html">盲源分离</a> · <a href="../assets/readme/lab/tracking-lab.html">多目标追踪</a> · <a href="../assets/readme/lab/pipeline-lab.html">端到端管线</a></td>
 </tr>
 <tr>
-<td><strong>12 个纯 NumPy 微玩具</strong></td>
-<td>12 套短脚本</td>
-<td>覆盖全书 12 个核心机理与故障注入，索引见<a href="micro_toys/index.html"><code>micro_toys/README.md</code></a></td>
+<td><strong>18 个纯 NumPy 微玩具</strong></td>
+<td>18 套短脚本（均支持真实 WAV）</td>
+<td>覆盖经典 DSP、成像、分布式 SRO、WNG-MVDR、uPIT、流式缓存与流匹配，索引见<a href="micro_toys/index.html"><code>micro_toys/README.md</code></a></td>
 </tr>
 <tr>
-<td><strong>真实人声听诊与房间实录</strong></td>
-<td>4 段 LOCATA + 53 段真实人声听诊 WAV</td>
-<td>LOCATA 15 麦双人讲话对比（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">电平图</a>）及真实音频听诊室 12 组对照（<a href="../assets/real_audio_clinic/NOTICE.txt">数据说明</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic">音频目录</a>）</td>
+<td><strong>16 组 66 条零 Oracle 真实音频听诊室</strong></td>
+<td>16 组、66 段 WAV + 66 张语谱图</td>
+<td>锚定 LOCATA/DEMAND/STARSS23/LibriWASN/RealMAN/Vibravox/AEC-Challenge/SADIE II/Pyramic/DREGON 与 13 组论文官方 Demo（<a href="../assets/real_audio_clinic_v3/MANIFEST.json">实测清单</a> · <a href="../assets/real_audio_clinic_v3/NOTICE.txt">溯源与许可</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic_v3">目录</a>）</td>
+</tr>
+<tr>
+<td><strong>基础对照/兼容音频与 LOCATA 15 麦实录</strong></td>
+<td>4 段 LOCATA + 53 段基础对照 WAV</td>
+<td>LOCATA 15 麦双人讲话对比（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">电平图</a>）及兼容听诊档案（<a href="../assets/real_audio_clinic/NOTICE.txt">数据说明</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic">目录</a>）</td>
 </tr>
 <tr>
 <td><strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">主合成音频清单</a></strong></td>
@@ -1999,7 +2045,7 @@ python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
 </table></div>
 <p><a id="demo-listening"></a></p>
 <h4 id="sec-u-5307521877">合成音频资产试听示例（图 29）</h4>
-<p>如果你想单独隔离一项算法机制，用耳朵直接听出处理前后的区别，可以先对照图 29 试听三组 16 kHz 受控合成音轨（窄屏可<a href="../figures/fig29_audio_examples.png">查看图 29 原图</a>）：</p>
+<p>如果想单独隔离一项算法机制，用耳朵直接听出处理前后的区别，可以先对照图 29 试听三组 16 kHz 受控合成音轨（窄屏可<a href="../figures/fig29_audio_examples.png">查看图 29 原图</a>）：</p>
 <p><img alt="图29 合成音频的波形与分段能量" src="../figures/fig29_audio_examples.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>看图 29 只需记住三色分工：<strong>蓝色实线</strong>是原始输入，<strong>绿色点线</strong>是理想目标，<strong>橙色虚线</strong>是算法输出——效果好不好，盯住橙线有没有贴回绿线即可。图 <code>(a)</code> 放大到 $8\ \mathrm{ms}$ 便于核对波峰对齐，图 <code>(b)</code> 与 <code>(c)</code> 拉远到 $2\ \mathrm{s}$ 全景响度包络，方便看清干扰压低与双讲保护：</p>
 <ul id="audio-spatial" data-audio-group="spatial">
@@ -2008,31 +2054,31 @@ python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
 <li><strong>（c）门控 GSC 自适应波束</strong>：在 $0$～$0.5\ \mathrm{s}$ 仅旁向干扰段学习零陷，进入 $0.6$～$2.0\ \mathrm{s}$ 目标说话段冻结更新避免误消目标（见<a href="05_beamforming.html#sec-5-6">第 5 章 §5.6</a>）。试听：<a href="audio/gsc_reference.wav">目标参考</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="目标参考" src="audio/gsc_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_array.wav">含干扰阵元输入</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="含干扰阵元输入" src="audio/gsc_array.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="audio/gsc_gate_frozen.wav">门控 GSC 输出</a><audio class="audio-sample" controls preload="none" data-audio-group="gsc_gate" aria-label="门控 GSC 输出" src="audio/gsc_gate_frozen.wav">请使用上方 WAV 链接下载。</audio>。</li>
 </ul>
 <blockquote>
-<p><strong>适用范围与复现提示</strong>：图 29 配套音频采用确定性模型按同组统一增益导出，便于单独观察每项机制；真实房间声学效果请对比真实音频听诊室、LOCATA 15 麦实录与 DEMAND 16 麦自然环境录音。</p>
+<p><strong>适用范围与复现提示</strong>：图 29 配套音频采用确定性模型按同组统一增益导出，便于单独观察每项机制；真实房间声学效果请对比 16 组零 Oracle 真实音频听诊室、LOCATA 15 麦实录与 DEMAND 16 麦自然环境录音。</p>
 </blockquote>
 <hr />
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ccd87eee7f">9. 常见问题</h2>
 <p><strong>图片看不到怎么办？</strong></p>
 <p>请保持仓库原有目录结构并在仓库内打开文档；插图使用相对路径，单独复制单个 Markdown 文件到其他目录会导致路径失效。</p>
-<p><strong>必须先把第 0 章读完才能进第 1 章吗？</strong></p>
-<p>不需要。第 0 章作为按需热身与导航页，零基础读者完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>后可直接进入<a href="01_problem-definition.html">第 1 章</a>，正文遇到陌生数学工具时再按链接回查<a href="00_math-foundations.html">第 0 章</a>或<a href="deep-dives/math-toolbox.html#card-m01">统一数学急救工具箱</a>。</p>
+<p><strong>第 0 章应该怎么用？</strong></p>
+<p>把<a href="00_math-foundations.html">第 0 章</a>当作手边的“四块核心数学热身”工具台：可以花 20 分钟速览四块手算玩具例打底，也可以从<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>直接进入<a href="01_problem-definition.html">第 1 章</a>，在正文遇到复相量、共轭内积、预白化、SVD 或 STFT 时再按链接随用随查。</p>
 <p><strong>公式推导卡壳怎么办？</strong></p>
-<p>先看对应配图、打开浏览器实验室或跑一遍该章的纯 NumPy 微玩具，把物理画面立起来再看代数步骤；符号查<a href="16_appendix-symbols-math.html">附录 A</a>，完整证明查<a href="deep-dives/math-toolbox.html#card-m01"><code>deep-dives/math-toolbox.md</code></a>，360 题答案查<a href="solutions/index.html"><code>solutions/</code></a>。</p>
+<p>先看对应配图、打开离线浏览器实验室或跑一遍该章的纯 NumPy 微玩具（加 <code>--mode real</code> 看真实录音表现），把物理画面立起来再看代数步骤；符号查<a href="16_appendix-symbols-math.html">附录 A</a>，完整证明查<a href="deep-dives/math-toolbox.html#card-m01"><code>deep-dives/math-toolbox.md</code></a>，360 题答案查<a href="solutions/index.html"><code>solutions/</code></a>。</p>
 <p><strong>不同实验的指标数字能直接比高低吗？</strong></p>
 <p>阵列孔径、麦克风数量、混响时间、输入信噪比或评价口径不同时，不能直接比较高低。横向对比算法时，需对齐同一测试集、同一多麦输入、同一预处理与同一打分脚本。</p>
 <hr />
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-cc2724a31a">附录：下一步清单</h2>
 <ul>
-<li>[ ] 看懂本页图 181 与图 182，在浏览器试玩<a href="../assets/readme/lab/array-lab.html">四麦波束实验室</a>并完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦实验。</li>
-<li>[ ] 在终端跑通 <code>micro_toys/toy01_two_mic_align.py</code> 与 <code>--break wrong_sign</code>，直观体验对齐提噪与反号相消。</li>
-<li>[ ] 直接进入<a href="01_problem-definition.html">第 1 章</a>，按需对照<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1</a>热身卡，手算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>。</li>
-<li>[ ] 沿第 5 节选定的一条学习路线推进第 2～10 章核心主干，每章搭配对应浏览器实验室与微玩具。</li>
-<li>[ ] 按需选读第 12～15 章四篇扩展专题，并借助<a href="11_selection-guide.html">第 11 章</a>压轴完成系统选型与验收规格书。</li>
+<li>[ ] 看懂本页结构路线图、图 181 与图 182，在浏览器试玩<a href="../assets/readme/lab/array-lab.html">四麦波束实验室</a>并完成<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的 LOCATA 4 麦 <strong>G01</strong> 真实听诊。</li>
+<li>[ ] 在终端跑通 <code>micro_toys/toy01_two_mic_align.py --mode real</code> 与 <code>--break wrong_sign</code>，直观体验真实录音对齐提噪与反号相消。</li>
+<li>[ ] 进入<a href="01_problem-definition.html">第 1 章</a>，按需查阅<a href="00_math-foundations.html">第 0 章</a>四块核心数学热身，手算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>。</li>
+<li>[ ] 沿第 5 节选定的一条分轨路线推进核心主干，每章搭配对应离线真实音频实验室、18 个微玩具与 16 组真实听诊室。</li>
+<li>[ ] 按需选读第 12～15 章四篇扩展专题，并借助<a href="11_selection-guide.html">第 11 章</a>压轴完成工业方案选型与验收规格书。</li>
 <li>[ ] 收藏<a href="solutions/cheatsheets/symptom_troubleshooting.html">听感排错速查卡</a>与<a href="ecosystem/frontiers.html#sec-1-1">活体生态年鉴</a>，在工程调机与调研前沿时随手查阅。</li>
 </ul>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 4 张（图 29、图 128、图 181、图 182） ｜ 下一篇：<a href="00a_quickstart.html">入门前哨：15 分钟两麦动手营</a> ｜ <a href="00_math-foundations.html">按需数学热身（第 0 章）</a> ｜ <a href="01_problem-definition.html">第 1 章：问题定义</a></p>
+<p>📄 本篇信息：配图 4 张（图 29、图 128、图 181、图 182） ｜ 下一篇：<a href="00a_quickstart.html">入门前哨：15 分钟两麦动手营</a> ｜ <a href="00_math-foundations.html">核心数学热身（第 0 章）</a> ｜ <a href="01_problem-definition.html">第 1 章：问题定义</a></p>
 </blockquote>
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </div></div></main><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>

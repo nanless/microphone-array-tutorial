@@ -1,112 +1,106 @@
 🌐 **简体中文** ｜ [English](../chapters_en/00a_quickstart.md)
 
-> 入门前哨 · 前篇：[全书导读](00_overview.md) ｜ 后篇：[第 1 章 问题定义与双耳启示](01_problem-definition.md) ｜ [按需数学热身（第 0 章）](00_math-foundations.md)
+> 入门前哨 · 前篇：[全书导读](00_overview.md) ｜ 后篇：[第 1 章 问题定义与双耳启示](01_problem-definition.md) ｜ [核心数学热身（第 0 章）](00_math-foundations.md)
 
 ---
 
 ## 入门前哨：15 分钟两麦动手营
 
-读完[全书导读](00_overview.md)后，不必先去啃数学公式。初学者学麦克风阵列容易受挫，往往不是公式太难，而是在还没亲耳听过效果、也没跑通第一个两麦程序之前，就先被满页矩阵拦在了门口。
+读完[全书导读](00_overview.md)后，最快的入门方式是先亲耳听见真实多麦录音的对齐前后差异，再用十几行代码亲手复现一次。本篇不重复[第 1 章](01_problem-definition.md)的硅麦器件链、完整分贝体系与双耳物理，而是集中用 15 分钟带你完成三件实操：
 
-本篇只用 15 分钟带你做完三件具体的事：**先在浏览器里听懂多麦挑方向与真实人声对照**，**用尺子和小学生整数例子把两麦 `+3 dB` 原理一口气算透**，最后**只需安装 `numpy` 就复制跑通 15 行代码与 `toy01` 破坏实验**。跑完之后，你就可以跳过第 0 章的数学墙，直接进入[第 1 章](01_problem-definition.md)。
+1. **真实多麦听诊**：对比 LOCATA Task 1 DICIT 真实 4 麦物理录音 **G01**（附波形与语谱图），并在 7 个离线真实音频交互实验室里切换真实多麦场景。
+2. **两麦直觉速算**：用“$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$”物理尺子与四行整数账弄懂亚采样对齐和 `+3.01 dB` 独立噪声减半。
+3. **真实录音终端实跑**：只靠 `numpy` 跑通 15 行代码、`toy01 --mode real` 真实录音破坏实验与 GCC-PHAT 自动测角对齐。
 
 ---
 
-### 1. 先听为快：7 大零安装浏览器实验室与真实录音
+### 1. 先听为快：LOCATA 4 麦物理实录 G01 与 7 个离线真实音频实验室
 
-打开终端之前，先花 3 分钟用耳朵感受“为什么多支麦克风能挑方向”。全书配套 **7 套零安装浏览器交互实验室**，全部在网页内离线实时运算，不需要安装 Python，也不需要麦克风权限。建议从[在线四麦实验室](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html)起步（本地离线打开 [`array-lab.html`](../assets/readme/lab/array-lab.html)，详细操作见[实验室说明](../assets/readme/lab/README.md)）：
+#### 真实物理 4 麦听诊（听诊室 G01 · LOCATA Task 1 DICIT 实录）
 
-1. **听出方向选择**：先听单支麦 `M1`，再切换“对准左边 A”与“对准右边 B”。左边是持续的 `1000 / 3000 Hz` 乐音，右边是成对的 `3000 / 5000 Hz` 敲击音。对准 A 时补齐时差再平均，B 的敲击音残余功率不到单麦的 `0.01%`。
-2. **听出低频物理边界**：保持对准左边 A 不动，勾选“把右边 B 换成 `250 Hz` 低音”。麦克风位置和补偿时差都没变，但低音又大声漏了回来，仍残留约 `82.1%` 的单麦功率。因为 `250 Hz` 波长长达 `1.37 m`，四麦间距太短，各路波形还没错开多少就叠加在一起——这就是[第 5 章](05_beamforming.md)需要自适应与超指向波束的物理原因。
+请先调低耳机音量。下面三段 16 kHz、3.23 秒音轨取自零 Oracle 真实音频听诊室 **G01**，源自真实房间 LOCATA Task 1 DICIT 阵列 4 通道物理录音，三段共用同一导出增益 `22.39`，采用 ODC-By-1.0 许可、零合成且零真值先验；完整校验指标见[实测指标清单](../assets/real_audio_clinic_v3/MANIFEST.json)与[数据溯源说明](../assets/real_audio_clinic_v3/NOTICE.txt)：
 
-随着阅读推进，每学到一章都可以随时打开对应的交互实验室（支持在线直达与本地离线双击运行）：
-
-| 浏览器交互实验室 | 在线直达与本地文件 | 亲手体验的核心现象（对应章节） |
-|---|---|---|
-| 四麦波束形成实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html) ｜ [`array-lab.html`](../assets/readme/lab/array-lab.html) | 时延对齐、方向选择、低频边界与栅瓣（[第 1、3、5 章](05_beamforming.md)） |
-| DOA 声源定位沙盒 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html) ｜ [`doa-lab.html`](../assets/readme/lab/doa-lab.html) | 到达时差搜峰、空间谱、相干坍缩与空间混叠（[第 4 章](04_doa-estimation.md)） |
-| 声学回声消除实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html) ｜ [`aec-lab.html`](../assets/readme/lab/aec-lab.html) | 远端回声收敛、双讲冻结、功放削波与循环混叠（[第 6 章](06_aec.md)） |
-| WPE 盲去混响实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html) ｜ [`wpe-lab.html`](../assets/readme/lab/wpe-lab.html) | 保护间隔 $\Delta$ 与晚期混响拖尾削弱（[第 7 章](07_wpe-dereverberation.md)） |
-| 盲源语音分离实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/separation-lab.html) ｜ [`separation-lab.html`](../assets/readme/lab/separation-lab.html) | 高斯“胖钟”挤回单人“尖塔”与跨频排列错乱修复（[第 8 章](08_speech-separation.md)） |
-| 多目标声源追踪沙盒 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html) ｜ [`tracking-lab.html`](../assets/readme/lab/tracking-lab.html) | 反射野点门控、粒子重采样与 $\pm 179^\circ$ 圆周平均（[第 9 章](09_source-tracking.md)） |
-| 端到端语音前端管线 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html) ｜ [`pipeline-lab.html`](../assets/readme/lab/pipeline-lab.html) | 级联延迟、真实 RTF、晶振频偏倒计时与通透梳状滤波（[第 10、14 章](10_engineering-practice.md)） |
-
-合成实验室适合单独看规律，真实人声则能立刻检验耳朵的直觉。先调低耳机音量，对比真实音频听诊室的 **G01 普通话 4 麦对齐对比**（16 kHz，源自公开 AISHELL-3 与真实房间噪声，三段共用同一导出增益，数据署名与许可见[听诊室数据说明](../assets/real_audio_clinic/NOTICE.txt)）：
-
-| 试听顺序与音频文件（G01 · 同组共增益） | 实测 SNR | 2～6 kHz 目标高频变化 | 实测听感与物理对照 |
+| 试听顺序与音频文件（G01 · LOCATA Task 1 真实 4 麦） | RMS / 峰值（dBFS） | 2～6 kHz 相对参考麦 1（mic0） | 实测听感与盲算法结果 |
 |---|---:|---:|---|
-| 1. [单麦原始混合 `g01_single_mic.wav`](../assets/real_audio_clinic/audio/g01_single_mic.wav) | `+2.50 dB` | `0.00 dB`（基准） | 普通话男声混入房间与宽带环境噪声，背景嘶声明显 |
-| 2. [未对齐 4 麦直接相加 `g01_unaligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav) | `+6.63 dB` | **`-12.58 dB`** | 未补偿 $48^\circ$ 斜入射时差，2～6 kHz 齿音相消明显发闷 |
-| 3. [精确对齐 4 麦相加 `g01_aligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_aligned_4mic.wav) | **`+7.32 dB`** | `0.00 dB`（保真） | 补齐时延后再平均，高频咬字清晰保真，信噪比净增 `+4.82 dB` |
+| 1. [单麦原始物理直录 `g01_single_mic.wav`](../assets/real_audio_clinic_v3/audio/g01_single_mic.wav) | `-15.77 / -1.00` | `0.00 dB`（基准） | DICIT 参考通道单麦原录，保留真实直达声、房间混响与环境底噪（SRMR 清晰度 `13.85 dB`） |
+| 2. [未对齐 4 麦直接相加 `g01_unaligned_4mic.wav`](../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav) | `-17.87 / -3.67` | **`-3.69 dB`** | 未做时延补偿直接相加 4 路物理麦，斜入射人声在 2～6 kHz 发生梳状相消，齿音明显发闷 |
+| 3. [盲 GCC-PHAT 对齐 4 麦相加 `g01_aligned_4mic.wav`](../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav) | `-17.56 / -2.32` | **`-1.20 dB`** | 仅凭观测盲估延迟 **`[0.0, 13.19, 26.86, 32.92]` 采样**并经 31 抽头加窗 Sinc 对齐，高频相对未对齐净挽回 `+2.49 dB` |
 
-如果想听真实混响房间里 15 麦压制旁向干扰说话人的效果，也可以紧接着对比仓库内置的 **LOCATA 15 麦实录**（48 kHz、共用增益 4，数据口径与电平图见[数据说明](../assets/readme/cases/locata/NOTICE.txt)与 [`levels.svg`](../assets/readme/cases/locata/levels.svg)）：[单麦 `before.wav`](../assets/readme/cases/locata/before.wav) → [延迟求和 `after.wav`](../assets/readme/cases/locata/after.wav)（仅干扰段压低 `8.96 dB`）→ [加载 MVDR `mvdr.wav`](../assets/readme/cases/locata/mvdr.wav)（压低 `16.38 dB`）→ [MVDR+后滤波 `focus.wav`](../assets/readme/cases/locata/focus.wav)（压低 `21.90 dB`）。
+对照下方三张同步导出的波形与语谱图，盯住 `2～6 kHz` 高频亮纹的变化：未对齐相加后高频暗了一截（`-3.69 dB`），盲 GCC-PHAT 亚采样对齐后齿音谐波立刻重新浮现（恢复至 `-1.20 dB`）：
+
+![G01 单麦原始物理直录（DICIT 参考通道）波形与语谱图](../assets/real_audio_clinic_v3/plots/g01_single_mic.webp)
+
+![G01 未对齐 4 麦直接相加（高频梳状发闷，2–6 kHz -3.69 dB）波形与语谱图](../assets/real_audio_clinic_v3/plots/g01_unaligned_4mic.webp)
+
+![G01 盲 GCC-PHAT 对齐 4 麦相加（延迟 0.0/13.19/26.86/32.92 采样，2–6 kHz 恢复至 -1.20 dB）波形与语谱图](../assets/real_audio_clinic_v3/plots/g01_aligned_4mic.webp)
+
+**一步打开离线浏览器实验室切换真实 4 麦录音**：全书配套 **7 个离线真实音频交互实验室**（23 条场景、27 段 16 kHz 真实多麦 WAV 与旗舰论文官方 Demo，操作见[实验室说明](../assets/readme/lab/README.md)）。在仓库根目录启动本地 HTTP `206` 预览服务后，打开 `array-lab.html`，既可对比经典四麦几何高频抵消（`1000 / 3000 / 5000 Hz`）与 `250 Hz` 低音穿漏（残留约 `82.1%` 功率），也可直接把输入源切到内置真实 4 麦物理录音（`LOCATA Task 1`、`RealMAN` 车载或 `DEMAND` 会议室/车舱）拖动指向角听效果：
+
+```bash
+.venv/bin/python scripts/serve_site.py --open
+# 启动后在浏览器打开 http://127.0.0.1:8000/assets/readme/lab/array-lab.html
+```
+
+| 浏览器交互实验室 | 在线直达与本地文件 | 真实多麦录音与核心体验（对应章节） |
+|---|---|---|
+| 四麦波束形成实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html) ｜ [`array-lab.html`](../assets/readme/lab/array-lab.html) | LOCATA/RealMAN/DEMAND 4 麦真录对齐、低频边界与栅瓣（[第 1、3、5 章](05_beamforming.md)） |
+| DOA 声源定位沙盒 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html) ｜ [`doa-lab.html`](../assets/readme/lab/doa-lab.html) | LOCATA/STARSS23/RealMAN 空间谱、相干坍缩与空间混叠（[第 4 章](04_doa-estimation.md)） |
+| 声学回声消除实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html) ｜ [`aec-lab.html`](../assets/readme/lab/aec-lab.html) | AEC-Challenge 真机双讲与 NKF-AEC Demo、双讲冻结与循环混叠（[第 6 章](06_aec.md)） |
+| WPE 盲去混响实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html) ｜ [`wpe-lab.html`](../assets/readme/lab/wpe-lab.html) | SLR28 实测 RIR 与 StoRM/SGMSE+ Demo、保护间隔 $\Delta$ 边界（[第 7 章](07_wpe-dereverberation.md)） |
+| 盲源语音分离实验室 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/separation-lab.html) ｜ [`separation-lab.html`](../assets/readme/lab/separation-lab.html) | LOCATA/STARSS23 重叠与 ArrayDPS Demo、峰度解混与排列修复（[第 8 章](08_speech-separation.md)） |
+| 多目标声源追踪沙盒 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html) ｜ [`tracking-lab.html`](../assets/readme/lab/tracking-lab.html) | LOCATA Task 3/4/5 行走交叉与机器人转头、粒子重采样与圆周均值（[第 9 章](09_source-tracking.md)） |
+| 端到端语音前端管线 | [在线打开](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html) ｜ [`pipeline-lab.html`](../assets/readme/lab/pipeline-lab.html) | LibriWASN 异步手机 SRO、Vibravox 气骨导、真实 RTF 与通透梳状（[第 10、14 章](10_engineering-practice.md)） |
+
+**基础对照/兼容轨道**：如需对照受控信噪比下的 4 麦普通话男声对比（16 kHz、同组共增益，[兼容数据说明](../assets/real_audio_clinic/NOTICE.txt)），可补充试听 [单麦原始混合 `g01_single_mic.wav`](../assets/real_audio_clinic/audio/g01_single_mic.wav)（`+2.50 dB`）→ [未对齐 4 麦相加 `g01_unaligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav)（2～6 kHz `-12.58 dB`）→ [对齐 4 麦相加 `g01_aligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_aligned_4mic.wav)（`+7.32 dB`）；以及 48 kHz **LOCATA 15 麦双人实录**（[数据说明](../assets/readme/cases/locata/NOTICE.txt) · [`levels.svg`](../assets/readme/cases/locata/levels.svg)）：[单麦 `before.wav`](../assets/readme/cases/locata/before.wav) → [延迟求和 `after.wav`](../assets/readme/cases/locata/after.wav)（压低 `8.96 dB`）→ [加载 MVDR `mvdr.wav`](../assets/readme/cases/locata/mvdr.wav)（压低 `16.38 dB`）→ [MVDR+后滤波 `focus.wav`](../assets/readme/cases/locata/focus.wav)（压低 `21.90 dB`）。
 
 ---
 
-### 2. 两麦对齐的尺子心算与小学生整数账
+### 2. 两麦对齐的尺子心算与整数账直觉
 
-听完效果，现在用三格漫画把“两支麦为什么对齐相加就能降噪”看透。先看图 183（窄屏可[打开图 183 原图](../figures/fig183_two_mic_align_comic.png)）：
+听完真实 4 麦录音后，用图 183 三格漫画看清“先对齐再平均”为什么既能保住齿音、又能压低底噪（窄屏可[打开图 183 原图](../figures/fig183_two_mic_align_comic.png)）：
 
 ![图183：两麦延迟对齐降噪三步漫画——对齐人声、抵消噪声](../figures/fig183_two_mic_align_comic.png)
 
-顺着图 183 的三步从左向右看：第 ① 格里，两路波形错开 `0.25 ms`（4 个采样点），波峰对不上，直接相加会互相削弱人声；第 ② 格里，把晚到的麦 2 往前拉齐 `0.25 ms`，人声波峰立刻严丝合缝，而两支麦各自的随机底噪依然各自乱跳；第 ③ 格里，把对齐后的两路取平均，人声同相完整保留，两路独立底噪互相抵消一半能量，信噪比立刻抬升约 `+3 dB`。
+第 ① 格中两路波峰错开 `0.25 ms`（4 个采样点），直接相加会削弱高频人声；第 ② 格把晚到的麦 2 往前拉齐 `0.25 ms`，两路人声波峰锁齐，但各自独立的随机底噪仍互相错乱；第 ③ 格取平均后人声完整保留，独立噪声能量减半，信噪比提升约 `+3 dB`。
 
-#### 尺子心算轨：`3.4 cm ≈ 100 μs` 与单采样间隔 `62.5 μs`
+#### 一把物理尺子：`3.4 cm ≈ 100 μs` 对比单采样间隔 `62.5 μs`
 
-不用背复杂公式，脑子里记住一把物理尺子就能秒算任意阵列的时间差：室温下声速约 $c = 343\ \mathrm{m/s}$，换算成厘米和微秒就是**声音每跑 $3.43\ \mathrm{cm}$ 恰好花 $100\ \mu\mathrm{s}$**，工程上直接口记为：
+室温下声速约 $c = 343\ \mathrm{m/s}$，换算成厘米与微秒就是工程上最好记的口算尺：
 
 $$
 3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}.
 $$
 
-再拿这把尺子对比常见 $16\ \mathrm{kHz}$ 语音录音的**单采样间隔**：每秒采 $16000$ 个点，相邻两个采样点之间相隔 $1 / 16000 = 62.5\ \mu\mathrm{s}$（声音刚好走过 $2.14\ \mathrm{cm}$）。
+在常见 $16\ \mathrm{kHz}$ 录音下，相邻两个采样点相隔 $1/16000 = 62.5\ \mu\mathrm{s}$。拿两麦相距 $d = 4\ \mathrm{cm}$、来波 $\theta = +30^\circ$ 心算：声音先到右麦 $M_2$，多走 $d\sin 30^\circ = 2.0\ \mathrm{cm}$ 才到左麦 $M_1$，对应时差 $\tau_{12} = 0.02/343 \approx 58.31\ \mu\mathrm{s}$——**还不到 1 个采样点！** 所以真实系统（如刚才 G01 估出的 `[0.0, 13.19, 26.86, 32.92]` 采样）不能只靠整数平移数组，而要用频域相移或加窗 Sinc 插值完成**小数采样点对齐**。
 
-现在代入我们的两麦入门几何：两支麦相距 $d = 4\ \mathrm{cm}$，声音从右前方 $\theta = +30^\circ$ 传来。斜入射让声音先到右麦 $M_2$，多走一段水平投影路程 $d\sin 30^\circ = 4 \times 0.5 = 2.0\ \mathrm{cm}$ 才到左麦 $M_1$。套上“$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$”尺子心算：$2.0\ \mathrm{cm}$ 略大于 $3.4\ \mathrm{cm}$ 的一半，时差约 $58\ \mu\mathrm{s}$（精确值 $\tau_{12} = 0.02 / 343 \approx 58.31\ \mu\mathrm{s}$）。
+#### 四行整数账：为什么独立噪声平均后能量减半（`+3.01 dB`）
 
-留意这个令人吃惊的对比：**$58.31\ \mu\mathrm{s}$ 连 $16\ \mathrm{kHz}$ 下的 1 个采样间隔（$62.5\ \mu\mathrm{s}$）都不到！** 这就是为什么真实阵列不能只靠把数组挪 1 格来做整数对齐，而要用频域相移或插值实现**小数采样点（亚采样）**平移。
+设对齐后两麦人声幅度均为 `+2`，各自叠加独立噪声（等概率取 `+2` 或 `-2`，单麦噪声能量为 `4`）。取平均 $y = (\text{麦1} + \text{麦2}) / 2$：
 
-#### 小学生整数玩具例：为什么两路独立噪声平均后能量砍半（`+3.01 dB`）？
+- **同相人声**：$(2+2)/2 = 2$，能量稳守 $2^2 = 4$（无损）；
+- **独立噪声四等概率组合**：`(+2,+2)` 与 `(-2,-2)` 平均后能量为 `4`，`(+2,-2)` 与 `(-2,+2)` 平均后恰好抵消为 `0`，四项均值 $(4+4+0+0)/4 = 2$，正好砍半。
 
-很多书直接写方差公式 $\operatorname{Var}(\frac{v_1+v_2}{2}) = \frac{1}{2}\sigma^2$，其实用小学算术就能亲手算明白。假设对齐后，两支麦收到的目标人声幅度在某时刻都是 **`+2`**，同时各自叠了一路独立随机白噪——等概率取 **`+2`** 或 **`-2`**（单麦噪声能量为 $(\pm 2)^2 = 4$）。把两路对齐平均 $y = (\text{麦1} + \text{麦2}) / 2$：
-
-- **目标人声永远同相**：$(2 + 2) / 2 = 2$，幅度仍是 `2`，能量稳守 $2^2 = 4$（$100\%$ 无损保留）。
-- **两路独立噪声有四种等概率组合**：
-  - `(+2, +2)` → 平均 `+2`，输出噪声能量 $2^2 = 4$；
-  - `(-2, -2)` → 平均 `-2`，输出噪声能量 $(-2)^2 = 4$；
-  - `(+2, -2)` → 平均 `0`，输出噪声能量 $0$；
-  - `(-2, +2)` → 平均 `0`，输出噪声能量 $0$。
-
-四种等概率情况求平均，输出噪声能量为 $(4 + 4 + 0 + 0) / 4 = 2$——正好砍成单麦噪声能量 $4$ 的**一半**！目标能量不变、噪声能量减半，信噪比翻倍，换算成分贝就是：
-
-$$
-G_{\mathrm{DSB}} = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
-$$
-
-这个整数例子也顺便把两个失效条件点穿了：如果两支麦的噪声总是同步同号（只出现 `(+2,+2)` 和 `(-2,-2)`，即**相关噪声**），平均能量仍是 `4`，`+3.01 dB` 收益瞬间归零；如果两麦人声没对齐甚至反相（`+2` 配 `-2`），被砍掉的就变成人声自己。
-
-现在对照图 127 把整套“几何时差 → GCC-PHAT 搜峰 → 宽带对齐降噪”三步合成一张总览图（窄屏可[打开图 127 原图](../figures/fig127_two_mic_quickstart_intuition.png)）：
+目标不变、噪声减半，信噪比翻倍为 $G_{\mathrm{DSB}} = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}$；若两麦噪声同相相关（只出现同号组合）则增益归零，若人声时差写反则反被抵消。完整多麦分贝与功率推导留到[第 1 章](01_problem-definition.md)与[第 0 章 §0.1](00_math-foundations.md#sec-0-1)。图 127 把“几何时差 → GCC-PHAT 搜峰 → 宽带对齐增益”三步合成一张总览（窄屏可[打开图 127 原图](../figures/fig127_two_mic_quickstart_intuition.png)）：
 
 ![图127：两麦平面波到达时差、GCC-PHAT 搜峰与延迟求和降噪](../figures/fig127_two_mic_quickstart_intuition.png)
 
-顺着 `(a) → (b) → (c)` 核对图 127 的每一组数字：
-
-- **左图 `(a)` 几何与时差**：标出 $d = 4\ \mathrm{cm}$ 两麦在 $+30^\circ$ 来波下的多走路程 $d\sin\theta = 2.0\ \mathrm{cm}$ 与时差 $\tau_{12} = +58.3\ \mu\mathrm{s}$。
-- **右上 `(b)` GCC-PHAT 搜峰**：广义互相关相位变换（蓝实线）白化幅值后，比普通互相关（灰虚线）在 `+58.6 μs` 处收出更锐利的尖峰。
-- **右下 `(c)` 宽带实测收益**：两单麦输入均为 `6.02 dB`，未对齐直接平均仅得 `6.32 dB`（高频相消抵消了大部分降噪收益）；精确对齐平均（DSB）跃升至 `9.04 dB`，净增 `+3.02 dB`，稳稳贴合 `+3.01 dB` 理论上限虚线。
+- **左图 `(a)`**：$d = 4\ \mathrm{cm}$ 两麦在 $+30^\circ$ 下的额外路程 $2.0\ \mathrm{cm}$ 与时差 $+58.3\ \mu\mathrm{s}$。
+- **右上 `(b)`**：GCC-PHAT（蓝实线）白化幅值后在 `+58.6 μs` 处收出尖锐细峰，远胜普通互相关（灰虚线）。
+- **右下 `(c)`**：单麦输入 `6.02 dB`，未对齐平均仅得 `6.32 dB`，对齐平均（DSB）升至 `9.04 dB`（净增 `+3.02 dB`，贴合 `+3.01 dB` 理论线）。
 
 ---
 
-### 3. 零负担上手：仅需 `numpy` 跑通 15 行微代码与 `toy01` 破坏实验
+### 3. 零负担上手：仅需 `numpy` 跑通 15 行代码与 `toy01` 真实录音实跑
 
-完成本篇动手营**不需要安装整套出图与建站依赖**，只要本机有 Python 3 与 `numpy` 就能在 1 分钟内跑通全部两麦实验和全书 12 个纯 NumPy 微玩具：
+本篇终端实操仅依赖 Python 3 与 `numpy`（可直接运行全书 18 个纯 NumPy 微玩具）：
 
 ```bash
 python3 -m pip install numpy
 ```
 
-#### 第一步：复制 15 行自包含微代码到 Python 立即跑通
+#### 第一步：15 行自包含微代码复现亚采样对齐
 
-下面这 15 行纯 NumPy 代码完全自包含、不缺任何变量，直接复制粘贴进 `python3` 交互窗口或存成任意 `.py` 文件运行，就能亲眼复现 `58.31 μs` 亚采样时延对齐与 `+3 dB` 信噪比提升：
+直接粘贴到 `python3` 运行，复现 `58.31 μs` 小数采样平移与 `+3 dB` 增益：
 
 ```python
 import numpy as np
@@ -126,83 +120,65 @@ snr_out = snr(s, 0.5 * (shift(v1, -tau) + v2))
 print(f"tau={tau*1e6:.2f} us | 单麦={snr_in:.2f} dB -> 对齐={snr_out:.2f} dB (净增 +{snr_out-snr_in:.2f} dB)")
 ```
 
-实测终端会立即打印：
+终端会打印 `tau=58.31 us | 单麦=5.98 dB -> 对齐=9.02 dB (净增 +3.04 dB)`。第 8 行 `shift` 用 `rfft` 把信号拆成各频率正弦分量，乘纯相位旋转 `np.exp(-2j * np.pi * f * dt)` 实现精确小数采样平移，再用 `irfft` 还原时域波形。
 
-```text
-tau=58.31 us | 单麦=5.98 dB -> 对齐=9.02 dB (净增 +3.04 dB)
-```
+#### 第二步：在真实物理 WAV 上跑 `toy01` 并主动触发故障
 
-其中唯一看起来像“魔法”的只有第 8 行 `shift`：因为 `58.31 μs` 还不到 1 个采样点，数组不能直接按整数下标移动，于是用 `rfft` 把波形拆成各频率正弦波，乘上纯相位旋转因子 `np.exp(-2j * np.pi * f * dt)` 精准拧过对应角度，再用 `irfft` 拼回时域，就完成了任意小数采样点的无损平移。
-
-#### 第二步：运行 `toy01` 亲手“弄坏”两麦阵列
-
-光跑通正常情况还不够，真正记住物理边界的方法是**故意把它弄坏**。在仓库根目录直接运行全书 12 个微玩具中的第 1 个脚本 [`micro_toys/toy01_two_mic_align.py`](../micro_toys/toy01_two_mic_align.py)：
+在仓库根目录直接运行 [`micro_toys/toy01_two_mic_align.py`](../micro_toys/toy01_two_mic_align.py) 的真实录音模式与两类故障注入：
 
 ```bash
-python3 micro_toys/toy01_two_mic_align.py
-python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
-python3 micro_toys/toy01_two_mic_align.py --break correlated_noise
+.venv/bin/python micro_toys/toy01_two_mic_align.py --mode real
+.venv/bin/python micro_toys/toy01_two_mic_align.py --break wrong_sign
+.venv/bin/python micro_toys/toy01_two_mic_align.py --break correlated_noise
 ```
 
-三次运行的结果正好一一印证刚才的小学生整数账和图 183：
+`--mode real` 会自动命中 `micro_toys/real_samples/` 内的真实 16 kHz PCM16 语音（无需手动指定路径），四组实测对照如下：
 
 | 运行模式 | 目标功率 | 噪声功率 | 实测 SNR 净增益 | 现场物理诊断 |
 |---|---:|---:|---:|---|
-| 默认基线（`--mode baseline`） | `1.0000` | `0.4972` | **`+3.03 dB`** | 麦 2 左移 4 点与麦 1 对齐，人声保 `1×`，独立白噪砍半 |
-| 反号破坏（`--break wrong_sign`） | **`0.0000`** | `0.4997` | **`-116.99 dB`** | 对齐符号写反，时差翻倍到 8 点（半周期 $180^\circ$），两路人声直接对消归零 |
-| 相关噪声（`--break correlated_noise`） | `1.0000` | `0.9851` | **`+0.07 dB`** | 低频嗡声在两麦间几乎同相，平均消不掉相关噪声，`+3 dB` 增益消失 |
+| 真实录音（`--mode real`） | `1.0012` | `0.4972` | **`+3.04 dB`** | 自动加载 `micro_toys/real_samples/` 真实语音，对齐后目标保真、白噪减半（反号对照目标跌至 `0.5973`、增益跌至 `+0.77 dB`） |
+| 合成基线（`--mode baseline`） | `1.0000` | `0.4972` | **`+3.03 dB`** | 麦 2 左移 4 点与麦 1 对齐，目标保 `1×`，独立白噪砍半 |
+| 反号破坏（`--break wrong_sign`） | **`0.0000`** | `0.4997` | **`-116.99 dB`** | 对齐符号写反，时差翻倍至 8 点（半周期 $180^\circ$），两路单频目标直接对消归零 |
+| 相关噪声（`--break correlated_noise`） | `1.0000` | `0.9851` | **`+0.07 dB`** | 低频嗡声在两麦间几乎同相，平均无法抵消相关噪声，`+3 dB` 增益消失 |
 
-如果你想立刻检验自己是否吃透了这 2 行对齐代码，还可以运行挖空练习与一键自检（其余 11 个覆盖全书的微玩具清单见 [`micro_toys/README.md`](../micro_toys/README.md)）：
+想亲手改写这 2 行对齐核并自动验收，可运行 `--student` 与 `--verify`。全书共 **18 个纯 NumPy 微玩具**，全部支持真实 WAV 实跑，索引见 [`micro_toys/README.md`](../micro_toys/README.md)：
 
 ```bash
-python3 micro_toys/toy01_two_mic_align.py --student
-python3 micro_toys/toy01_two_mic_align.py --verify
+.venv/bin/python micro_toys/toy01_two_mic_align.py --student
+.venv/bin/python micro_toys/toy01_two_mic_align.py --verify
 ```
 
-#### 第三步：一键跑通带 GCC-PHAT 自动测角的两麦脚本
+#### 第三步：一键跑通 GCC-PHAT 自动测角 + 亚采样对齐
 
-刚才的 15 行代码直接代入了已知时差 `tau`；真实场景里我们并不知道声源在哪，需要先用 **GCC-PHAT** 自动测出时差再对齐。在仓库根目录运行内置两麦实验模块即可看到完整结果（同样仅依赖 `numpy`）：
+真实场景里并不知道声源角度，需先用 **GCC-PHAT** 自动估计时差再对齐。运行内置模块即可验证图 127 全部数字（仅依赖 `numpy`）：
 
 ```bash
 python3 -m codes.chapters.ch00.quickstart_two_mic
 ```
 
-默认参数（$\theta = +30^\circ$、$d = 4\ \mathrm{cm}$、单麦 `6.0 dB`）下的实测对照表与图 127 完全一致：
-
-```text
-+-------------------+---------------------+-----------------------+----------------------------------+
-| 观测指标          |   理论值 / 单麦输入 |          两麦实测输出 | 偏差 / 净收益                    |
-+-------------------+---------------------+-----------------------+----------------------------------+
-| 声源方向角 (DOA)  |             +30.00° |               +30.16° | 误差 +0.16°                      |
-| 到达时间差 (TDOA) |           +58.31 μs |             +58.59 μs | 误差 +0.28 μs（格距 3.91 μs）    |
-| 信噪比 (SNR)      |    +6.02 dB（单麦） |  +9.04 dB（双麦对齐） | 净增益 +3.02 dB（理论 +3.01 dB） |
-| 目标分量保留度    | 100.00%（0.000 dB） | 100.00%（-0.0001 dB） | 目标同相叠加几乎无损             |
-+-------------------+---------------------+-----------------------+----------------------------------+
-```
-
-无需改写代码，直接给同一条命令换参数试跑四组对照，就能摸清几个最关键的物理边界：
+默认配置（$\theta = +30^\circ$、$d = 4\ \mathrm{cm}$、单麦 `6.0 dB`）实测估得时差 `+58.59 μs`（理论 `+58.31 μs`）、方向 `+30.16°`、双麦对齐输出 `+9.04 dB`（净增 `+3.02 dB`）。追加四组参数即可直接摸清几何边界：
 
 | 命令行试参（接在 `quickstart_two_mic` 后） | 实测结果 | 背后揭示的物理规律（对应章节） |
 |---|---|---|
-| `--angle 0` | 估得 `0.00 μs`（`+0.00°`），SNR 净增 `+2.99 dB` | 正前方零时差无需移位，两路独立白噪声平均功率减半（[第 1 章](01_problem-definition.md)） |
-| `--angle 80` | 估得 `113.28 μs`（`+76.26°`，误差 `-3.74°`），增益 `+3.03 dB` | 靠近两侧端射方向时 $\sin\theta$ 曲线变平，微小格点误差被 $\arcsin$ 放大（[第 4 章](04_doa-estimation.md)） |
-| `--spacing-cm 8` | 真实时差翻倍为 `116.62 μs`，估得 `117.19 μs`（`+30.16°`） | 增大麦距能放大时差线索，但也会降低空间混叠频率上限（[第 3 章](03_array-geometry.md)） |
-| `--snr-db 0` | 输入 `+0.02 dB` → 输出 `+3.04 dB`，估得 `+30.16°` | 目标对齐且噪声独立时，即使 0 dB 低信噪比也能稳获约 `+3.01 dB` 增益（[第 1 章](01_problem-definition.md)） |
-
-需要提醒一个直观的几何现象：**为什么 `--angle 80` 时角度误差突然变大？** 把两麦连线想象成水平尺，把声源方向想象成时钟指针：指针在 12 点（正前方 $0^\circ$）附近每偏 $1^\circ$，针尖的水平投影 $d\sin\theta$ 移动最快；转到 3 点或 9 点（两侧端射 $\pm 90^\circ$）附近时几乎水平，偏出好几度投影也几乎不动。反过来靠投影推角度，在端射区就会显著放大误差；并且 $\sin 60^\circ = \sin 120^\circ$，单对两麦天然分不清前后镜像。
+| `--angle 0` | 估得 `0.00 μs`（`+0.00°`），SNR 净增 `+2.99 dB` | 正前方零时差无需移位，两路独立白噪平均功率减半（[第 1 章](01_problem-definition.md)） |
+| `--angle 80` | 估得 `113.28 μs`（`+76.26°`，误差 `-3.74°`），增益 `+3.03 dB` | 靠近两侧端射方向时 $\sin\theta$ 变平，$\arcsin$ 放大微小格点误差（[第 4 章](04_doa-estimation.md)） |
+| `--spacing-cm 8` | 真实时差翻倍为 `116.62 μs`，估得 `117.19 μs`（`+30.16°`） | 增大麦距放大时差线索，但同时拉低空间混叠频率上限（[第 3 章](03_array-geometry.md)） |
+| `--snr-db 0` | 输入 `+0.02 dB` → 输出 `+3.04 dB`，估得 `+30.16°` | 目标对齐且噪声独立时，0 dB 低信噪比仍稳获约 `+3.01 dB` 增益（[第 1 章](01_problem-definition.md)） |
 
 ---
 
-### 4. 下一步去哪？与完整环境按需配置
+### 4. 衔接第 1 章与完整环境按需配置
 
-全书唯一的完整学习路径总表（三条定制路线：周末直觉速通约 6 小时 / 核心算法工程师约 4 周 / 前沿研究与全书精读）统一维护在[全书导读第 5 节](00_overview.md)，避免多处路线表口径分叉。现在你已经跑通两麦代码并亲手触发了反号相消，**无需在第 0 章门口排队**，可以直接翻开[第 1 章：问题定义与双耳启示](01_problem-definition.md)，文中遇到分贝、复相量或矩阵工具时再随时回查[第 0 章按需数学热身](00_math-foundations.md)或[统一数学急救工具箱](../deep-dives/math-toolbox.md#card-m01)。
+跑完这 15 分钟真实多麦实验后，你已经用手和耳朵验证了两麦最底层的物理规律：**对齐保人声、反号毁人声、相关噪声消不掉、亚采样必须做**。接下来进入[第 1 章：问题定义与双耳启示](01_problem-definition.md)，将把这两麦直觉正式升级到真实物理世界：从声波经过硅麦（MEMS）声-电-数硬件链的失真与底噪讲起，完整展开 4 麦 `+6 dB` 收益与物理失效条件，再对照人类双耳的 ITD/ILD 与耳廓头影（HRTF）物理机制，为后续多通道声场建模打下根基。
 
-> **适用范围与试听提示**：打开任意配套 `.wav` 文件前请先调低耳机或音箱音量，纯音与脉冲波形听感通常比日常语音更响。每组合成音频与听诊对照均在组内使用同一固定导出增益，避免自动响度归一化掩盖真实的衰减与失真差异；全仓试听入口汇总于[全书导读音频总览](00_overview.md#audio-assets)，调机遇到异常听感可直接反查[听感排错速查卡](../solutions/cheatsheets/symptom_troubleshooting.md)。
+阅读过程中遇到复相量、共轭内积、厄米协方差或 STFT 时，随时打开[第 0 章核心数学热身](00_math-foundations.md)或[统一数学急救工具箱](../deep-dives/math-toolbox.md#card-m01)随用随查；三条分轨学习路线统一维护在[全书导读第 5 节](00_overview.md)。
+
+> **适用范围与试听提示**：播放任意配套 `.wav` 文件前请先调低耳机或音箱音量。真实音频听诊室与实验室每组对照均在组内使用同一固定导出增益，避免自动响度归一化掩盖真实衰减与失真；全仓入口见[全书导读音频总览](00_overview.md#audio-assets)，异常听感可反查[听感排错速查卡](../solutions/cheatsheets/symptom_troubleshooting.md)。
 
 <details class="tutorial-details" data-pdf="summary-ref" data-ref="完整开发与建站虚拟环境配置说明">
-<summary>按需展开：运行全书 360 题跨章基线、本地预览站与完整 Python 虚拟环境配置</summary>
+<summary>按需展开：运行全书 360 题跨章基线、本地 HTTP 206 预览站与完整虚拟环境配置</summary>
 
-如果你后续不仅想跑 12 个微玩具，还要运行全书跨章基线、重绘 220 张插图或启动支持音频拖动的本地交互预览站，可在仓库根目录用 Python 3.12+ 创建独立虚拟环境。使用 Windows PowerShell 时，将下方 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`：
+如需运行全书跨章基线、18 个微玩具全套单测、重绘 220 张插图或启动支持离线真实音频与音频拖动的本地预览站，可在仓库根目录用 Python 3.12+ 创建独立虚拟环境。使用 Windows PowerShell 时，将下方 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`：
 
 ```bash
 python3 -m venv .venv
@@ -216,4 +192,4 @@ python3 -m venv .venv
 
 ---
 
-> 📄 本篇信息：配图 2 张（图 127、图 183） ｜ [回导读](00_overview.md) ｜ [下一篇：第 1 章 问题定义](01_problem-definition.md) ｜ [按需数学热身（第 0 章）](00_math-foundations.md)
+> 📄 本篇信息：配图 2 张（图 127、图 183）及 G01 实录波形语谱图 3 张 ｜ [回导读](00_overview.md) ｜ [下一篇：第 1 章 问题定义](01_problem-definition.md) ｜ [核心数学热身（第 0 章）](00_math-foundations.md)

@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 3 · Array Geometry Solutions: Solution. Both 6-mic layouts contain 6×6=36 ordered pairs, with zero-lag (ell=0) multiplicity 6. The ULA \0,1,2,3,4,5\…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 3 · Array Geometry Solutions · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="51db5bf85a99"><style>
+<meta name="source-digest" content="40f457e1999e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -527,7 +527,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>Problem statement</strong>: <a href="../../03_array-geometry.html#e03-01">Back to E03-01</a></li>
 </ul>
 <p><strong>Solution.</strong> Both 6-mic layouts contain $6\times6=36$ ordered pairs, with zero-lag ($\ell=0$) multiplicity $6$. The ULA $\{0,1,2,3,4,5\}$ spans $-5\text{ to }5$ ($11$ positions) with triangular multiplicities $1,2,3,4,5,6,5,4,3,2,1$ (sum $36$).</p>
-<p>The nested array $\{0,1,2,3,7,11\}$ covers $-11\text{ to }11$ ($23$ positions) without gaps; positive lags $1\text{--}11$ have multiplicities $3,2,1,2,1,1,1,1,1,1,1$ (symmetric negative lags, total $6+2\times15=36$). Pairs averaged in Eq. (3-10) share sensors and snapshots, so errors are not independent; one-sided lags $0\text{--}11$ build a $12\times12$ virtual covariance, not $23$ physical channels or $22$ resolvable sources.</p>
+<p>The nested array $\{0,1,2,3,7,11\}$ covers $-11\text{ to }11$ ($23$ positions) without gaps; positive lags $1\text{--}11$ have multiplicities $3,2,1,2,1,1,1,1,1,1,1$ (symmetric negative lags, total $6+2\times15=36$). Pairs averaged in Eq. (3-18) share sensors and snapshots, so errors are not independent; one-sided lags $0\text{--}11$ build a $12\times12$ virtual covariance, not $23$ physical channels or $22$ resolvable sources.</p>
 <p><a id="e03-02"></a></p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e03-02-separating-out-of-range-delays-from-large-angle-errors" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a2cc4c2d22">E03-02: Separating Out-of-Range Delays from Large Angle Errors</h3>
 <ul>
@@ -685,11 +685,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     \mathbf R_{\mathrm{ss}}
     &=\frac14\sum_{q=0}^{3}\vec t_q\vec t_q^H
     =\frac14\mathbf T\mathbf T^H.
-    \end{aligned}\tag{3-16}$$</p>
+    \end{aligned}\tag{S3-1}$$</p>
 <p>For every $\vec v$, $\vec v^H\mathbf R_{\mathrm{ss}}\vec v=\frac14\|\mathbf T^H\vec v\|_2^2\ge0$. Because $\mathbf T=\mathbf T^H$, $\mathbf R_{\mathrm{ss}}=\frac14\mathbf T^2$ maps eigenvalues via $\lambda\mapsto\lambda^2/4$, turning $5/3,2/3,2/3,-1/3$ into nonnegative $25/36,1/9,1/9,1/36$ (units square from $\mathrm{V}^2$ to $\mathrm{V}^4$).</p>
 </li>
 <li>
-<p><strong>Coherent-source breakdown</strong>: Two noiseless sources playing <strong>identical waveforms</strong> at $0^\circ$ and $30^\circ$ on $p=\{0,1,2\}$ fix every snapshot proportional to $\vec v=[2,1+\mathrm{j},0]^\top$. In $\mathbf R=\vec v\vec v^H$, the two lag-$+1$ entries differ ($R_{10}=2+2\mathrm{j}$ vs. $R_{21}=0$), invalidating Eq. (3-10).</p>
+<p><strong>Coherent-source breakdown</strong>: Two noiseless sources playing <strong>identical waveforms</strong> at $0^\circ$ and $30^\circ$ on $p=\{0,1,2\}$ fix every snapshot proportional to $\vec v=[2,1+\mathrm{j},0]^\top$. In $\mathbf R=\vec v\vec v^H$, the two lag-$+1$ entries differ ($R_{21}=2+2\mathrm{j}$ vs. $R_{32}=0$), invalidating Eq. (3-18).</p>
 </li>
 </ol>
 <p><a id="e03-08"></a></p>
@@ -699,7 +699,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </ul>
 <p><strong>Solution.</strong></p>
 <ol>
-<li><strong>Critical frequency check</strong>: From $343/(\sqrt{3}\times0.0375)$, $f_*\approx5280.8\ \mathrm{Hz}$ ($\lambda_*=\sqrt{3}r$). At $f_*$, $\theta=0^\circ$ and $180^\circ$ yield integer cycle differences $[0,1,1,0,-1,-1]\in\mathbb{Z}^6$, satisfying Eq. (3-6) exactly.</li>
+<li><strong>Critical frequency check</strong>: From $343/(\sqrt{3}\times0.0375)$, $f_*\approx5280.8\ \mathrm{Hz}$ ($\lambda_*=\sqrt{3}r$). At $f_*$, $\theta=0^\circ$ and $180^\circ$ yield integer cycle differences $[0,1,1,0,-1,-1]\in\mathbb{Z}^6$, satisfying Eq. (3-12) exactly.</li>
 <li>
 <p><strong>Explicit $8\ \mathrm{kHz}$ aliased pair</strong>: At $8\ \mathrm{kHz}$ ($\lambda=0.042875\ \mathrm{m}\lt \lambda_*$), set</p>
 <p>$$\begin{aligned}
@@ -720,14 +720,14 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><strong>Solution.</strong> Symmetric $\mathbf C$ has eigenvalues $\lambda_+=1.9$ and $\lambda_-=0.1$ ($\kappa_2=19$) along orthonormal common-mode $[1,1]^\top/\sqrt{2}$ and differential-mode $[1,-1]^\top/\sqrt{2}$.</p>
 <ul>
 <li><strong>Exact inverse $\mathbf C^{-1}$</strong>: Modal gains $1/1.9$ and $1/0.1=10$ raise per-channel post-coupling noise variance to $\frac12\bigl[(1/1.9)^2+10^2\bigr]\approx50.14$ (pre-coupling noise $\mathbf C(\vec s+\vec n)$ would stay at variance $1$).</li>
-<li><strong>Tikhonov regularization ($\varepsilon=0.01$)</strong>: Eq. (3-14) sets modal gains to $1.9/(1.9^2+0.01)\approx0.5249$ and $0.1/(0.1^2+0.01)=5$, cutting per-channel noise variance to $\frac12(0.5249^2+5^2)\approx12.64$. Common-mode transmission stays $0.9972$ while differential-mode transmission drops to $0.5$, showing the exact noise–fidelity trade-off.</li>
+<li><strong>Tikhonov regularization ($\varepsilon=0.01$)</strong>: Eq. (3-24) sets modal gains to $1.9/(1.9^2+0.01)\approx0.5249$ and $0.1/(0.1^2+0.01)=5$, cutting per-channel noise variance to $\frac12(0.5249^2+5^2)\approx12.64$. Common-mode transmission stays $0.9972$ while differential-mode transmission drops to $0.5$, showing the exact noise–fidelity trade-off.</li>
 </ul>
 <p><a id="e03-10"></a></p>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e03-10-hand-calculating-a-complex-channel-calibration-factor-from-two-observations" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-482a909711">E03-10: Hand-Calculating a Complex Channel Calibration Factor from Two Observations</h3>
 <ul>
 <li><strong>Problem statement</strong>: <a href="../../03_array-geometry.html#e03-10">Back to E03-10</a></li>
 </ul>
-<p><strong>Solution.</strong> Excitation energy is $\vec z^H\vec z=1+4=5$; conjugating $z_2^*=-2\mathrm{j}$ in Eq. (3-12) gives</p>
+<p><strong>Solution.</strong> Excitation energy is $\vec z^H\vec z=1+4=5$; conjugating $z_2^*=-2\mathrm{j}$ in Eq. (3-21) gives</p>
 <p>$$\begin{aligned}
 \sum_{i=1}^2 z_i^* y_i
 &=(1)(1.1+0.5\mathrm{j})
@@ -823,7 +823,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><strong>Solution.</strong></p>
 <ol>
 <li>
-<p><strong>Noise cross-terms cancel in numerator while noise energy persists in denominator</strong>: Since $\sum s_i e_i=0$, $\sum s_i^2=4$, and $\sum e_i^2=1$, Eq. (3-12) gives</p>
+<p><strong>Noise cross-terms cancel in numerator while noise energy persists in denominator</strong>: Since $\sum s_i e_i=0$, $\sum s_i^2=4$, and $\sum e_i^2=1$, Eq. (3-21) gives</p>
 <p>$$\begin{aligned}
     \vec z^H\vec y&=1.5\times2+0.5\times2\\
     &\quad+(-0.5)\times(-2)+(-1.5)\times(-2)=8,\\
@@ -850,7 +850,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     g_{\mathrm{ratio}}
     &=\frac{\mathbb{E}[z^*y]}{\mathbb{E}[|z|^2]}
     =\frac{gP_s}{P_s+P_e}.
-    \end{aligned}\tag{3-17}$$</p>
+    \end{aligned}\tag{S3-2}$$</p>
 <p>Large-sample OLS converges to $g_{\mathrm{ratio}}=2/1.25=1.6$ (ratio of expectations differs from finite-sample expectation of a ratio). Removing the bias requires high reference SNR ($P_e\ll P_s$) or total least squares (<a href="../../18_appendix-advanced-math.html#sec-18-3-1">Appendix C §18.3.1</a>) / instrumental variables.</p>
 </li>
 </ol>
@@ -862,7 +862,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><strong>Solution.</strong></p>
 <ol>
 <li>
-<p><strong>Coplanar degeneracy ($h=0$) vs. four height regimes</strong>: At $h=0$, both horizontal baselines project onto $0.012\ \mathrm{m}$ and $0.016\ \mathrm{m}$ for both $\vec u_\pm$, giving identical TDOAs $[-34.99,-46.65]\ \mathrm{\mu s}$ with $\operatorname{rank}(\mathbf G)=2$. Adding Mic 3 at $h>0$ yields $\mathbf G=\operatorname{diag}(0.04,0.04,h)$ (rank $3$, $\kappa_2=0.04/h$, $\tau_z=-h\sqrt{0.75}/343$, mirror gap $2h\sqrt{0.75}/343$):</p>
+<p><strong>Coplanar degeneracy ($h=0$) vs. four height regimes</strong>: At $h=0$, both horizontal baselines project onto $0.012\ \mathrm{m}$ and $0.016\ \mathrm{m}$ for both $\vec u_\pm$, giving identical TDOAs $[-34.99,-46.65]\ \mathrm{\mu s}$ with $\operatorname{rank}(\mathbf G)=2$. Adding Mic 4 at $h>0$ yields $\mathbf G=\operatorname{diag}(0.04,0.04,h)$ (rank $3$, $\kappa_2=0.04/h$, $\tau_z=-h\sqrt{0.75}/343$, mirror gap $2h\sqrt{0.75}/343$):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (4th Mic Height (mm) / Condition Number)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -904,10 +904,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<p>Every $10\times$ drop in $h$ shrinks the physical mirror margin $10\times$, reaching $0$ at $h=0$ (non-coplanarity removes broadband delay mirrors; high-frequency narrowband operation must still check Eq. (3-6) for aliasing).</p>
+<p>Every $10\times$ drop in $h$ shrinks the physical mirror margin $10\times$, reaching $0$ at $h=0$ (non-coplanarity removes broadband delay mirrors; high-frequency narrowband operation must still check Eq. (3-12) for aliasing).</p>
 </li>
 <li>
-<p><strong>Unconstrained normal error amplification</strong>: With $\Delta\vec\tau=(0,0,10^{-6})^\top\ \mathrm{s}$, Eq. (3-5) in §3.2.1 gives $\Delta u_{z,\mathrm{lin}}=-c\,\Delta\tau_z/h$ (using $c\Delta\tau_z=0.343\ \mathrm{mm}$):</p>
+<p><strong>Unconstrained normal error amplification</strong>: With $\Delta\vec\tau=(0,0,10^{-6})^\top\ \mathrm{s}$, Eq. (3-11) in §3.2.3 gives $\Delta u_{z,\mathrm{lin}}=-c\,\Delta\tau_z/h$ (using $c\Delta\tau_z=0.343\ \mathrm{mm}$):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (4th Mic Height (mm) / from)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -949,7 +949,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>At $\phi_{\mathrm{el}}=\arcsin(\sqrt{0.75})=60^\circ$, $1/\cos 60^\circ=2$ doubles angular error further, with a second singularity near zenith/nadir ($|\phi_{\mathrm{el}}|\to90^\circ$).</p>
 </li>
 <li>
-<p><strong>Why unit-sphere constraint $\|\vec u\|_2=1$ matters</strong>: Exact horizontal TDOAs fix $\hat u_x=0.3,\hat u_y=0.4$, allowing only $\hat u_z=\pm 0.8660$. Yet at $h=0.4\ \mathrm{mm}$ the unconstrained norm squared drops to $0.2501$, and $-1\ \mathrm{\mu s}$ yields $\hat u_{z,\mathrm{lin}}\approx1.7235>1$. Naively dividing by norm would distort accurate $(0.3,0.4)$, so practical 3D localizers enforce $\|\vec u\|_2=1$ weighted by noise covariance and flag $\hat u_x^2+\hat u_y^2>1$. See Figure 46 in §3.2.1 for the log–log sensitivity and mirror TDOA gap plots.</p>
+<p><strong>Why unit-sphere constraint $\|\vec u\|_2=1$ matters</strong>: Exact horizontal TDOAs fix $\hat u_x=0.3,\hat u_y=0.4$, allowing only $\hat u_z=\pm 0.8660$. Yet at $h=0.4\ \mathrm{mm}$ the unconstrained norm squared drops to $0.2501$, and $-1\ \mathrm{\mu s}$ yields $\hat u_{z,\mathrm{lin}}\approx1.7235>1$. Naively dividing by norm would distort accurate $(0.3,0.4)$, so practical 3D localizers enforce $\|\vec u\|_2=1$ weighted by noise covariance and flag $\hat u_x^2+\hat u_y^2>1$. See Figure 46 in §3.2.3 for the log–log sensitivity and mirror TDOA gap plots.</p>
 </li>
 </ol>
 <p><a id="e03-15"></a></p>
@@ -960,7 +960,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><strong>Solution.</strong></p>
 <ol id="audio-geometry" data-audio-group="geometry">
 <li>
-<p><strong>Per-channel phase-difference cycles at $8\ \mathrm{kHz}$ vs. $4\ \mathrm{kHz}$</strong>: With $\vec u-\vec v=(0,2b,0)^\top$, cycle differences $\vec b_m^\top(\vec u-\vec v)/\lambda_f$ across $m=0,\dots,5$ are:</p>
+<p><strong>Per-channel phase-difference cycles at $8\ \mathrm{kHz}$ vs. $4\ \mathrm{kHz}$</strong>: With $\vec u-\vec v=(0,2b,0)^\top$, cycle differences $\vec b_m^\top(\vec u-\vec v)/\lambda_f$ across $m=1,\dots,6$ are:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Frequency / Per-Channel Phase Difference (cycles))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -985,7 +985,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>At $8\ \mathrm{kHz}$ every difference is an integer cycle so the steering vectors coincide; at $4\ \mathrm{kHz}$, four channels flip sign ($-1$), preventing any single scalar from matching $\vec a(f,\vec v)$ to $\vec a(f,\vec u)$.</p>
 </li>
 <li>
-<p><strong>Hand calculation via Eq. (3-8)</strong>: With $\|\vec a_t\|_2^2=\|\vec a_c\|_2^2=6$, testing $\vec v$ at $4\ \mathrm{kHz}$ yields $\vec a_c^H\vec a_t=1-1-1+1-1-1=-2$, $\hat\beta=-1/3$, $\rho_f=1/3$, $\rho_f^2=1/9$, and $\varepsilon_f=8/9$. At $8\ \mathrm{kHz}$, $\vec a_c^H\vec a_t=6$, giving $\hat\beta=1,\rho_f^2=1,\varepsilon_f=0$:</p>
+<p><strong>Hand calculation via Eq. (3-14)</strong>: With $\|\vec a_t\|_2^2=\|\vec a_c\|_2^2=6$, testing $\vec v$ at $4\ \mathrm{kHz}$ yields $\vec a_c^H\vec a_t=1-1-1+1-1-1=-2$, $\hat\beta=-1/3$, $\rho_f=1/3$, $\rho_f^2=1/9$, and $\varepsilon_f=8/9$. At $8\ \mathrm{kHz}$, $\vec a_c^H\vec a_t=6$, giving $\hat\beta=1,\rho_f^2=1,\varepsilon_f=0$:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Frequency (kHz) / Candidate Direction)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1022,7 +1022,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<p>See Figure 47 in §3.2.2 for the ring geometry and dual-frequency coherence scan.</p>
+<p>See Figure 47 in §3.2.3 for the ring geometry and dual-frequency coherence scan.</p>
 </li>
 <li>
 <p><strong>Six-channel synthetic audio verification</strong>: The companion <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch03/examples/generate_geometry_audio.py">geometry audio generator</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch03/core/geometry_audio.py">dual-tone phasor kernel</a> synthesize three $32\ \mathrm{kHz}$, $2\ \mathrm{s}$ dual-tone ($4/8\ \mathrm{kHz}$) WAVs (stereo soundcards may downmix 6-channel files):</p>
@@ -1031,7 +1031,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="../../../site/geometry_audio/geometry_u.wav">Direction $\vec u$: 6-channel observation</a><audio class="audio-sample" controls preload="none" data-audio-group="geometry" aria-label="Direction $\vec u$: 6-channel observation" src="../../../site/geometry_audio/geometry_u.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../../../site/geometry_audio/geometry_v.wav">Direction $\vec v$: 6-channel observation</a><audio class="audio-sample" controls preload="none" data-audio-group="geometry" aria-label="Direction $\vec v$: 6-channel observation" src="../../../site/geometry_audio/geometry_v.wav">Use the WAV link above to download.</audio></li>
 </ul>
-<p>Over steady window $[0.15,1.85)\ \mathrm{s}$ (integer-cycle equivalence applies to steady carrier phase, whereas ramps still carry true delays), fitting measured phasors and evaluating Eq. (3-8) against $\vec v$ matches analytical values closely (full intermediates in the <a href="../../../site/geometry_audio/MANIFEST.json">companion audio manifest</a>):</p>
+<p>Over steady window $[0.15,1.85)\ \mathrm{s}$ (integer-cycle equivalence applies to steady carrier phase, whereas ramps still carry true delays), fitting measured phasors and evaluating Eq. (3-14) against $\vec v$ matches analytical values closely (full intermediates in the <a href="../../../site/geometry_audio/MANIFEST.json">companion audio manifest</a>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Frequency (kHz) / Ideal Analytical Residual)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1059,7 +1059,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>At $8\ \mathrm{kHz}$, the PCM16 residual ($\approx 3.9\times10^{-9}$) sits at the 16-bit quantization floor of true candidate $\vec u$ ($\approx 3.5\text{--}3.9\times10^{-9}$), while $4\ \mathrm{kHz}$ separates the residual cleanly to $8/9$.</p>
 </li>
 <li>
-<p><strong>Octave ULA counterexample</strong>: On a 4-mic ULA with $d=0.1\ \mathrm{m}$ ($x_m=0.1m$) and directions $\sin\theta_\pm=\pm0.8575$ ($\pm59.04^\circ$), adjacent path difference is $0.1715\ \mathrm{m}$. At $2\ \mathrm{kHz}$ ($\lambda=0.1715\ \mathrm{m}$) and octave $4\ \mathrm{kHz}$ ($\lambda=0.08575\ \mathrm{m}$), sensor $m$ shifts by $m$ and $2m$ cycles, leaving $\varepsilon_f=0$ at both bins. Adding a non-commensurate bin ($1\ \mathrm{kHz}$ gives $m/2$ cycles, ratio $[1,-1,1,-1]$, $\rho_f=0,\varepsilon_f=1$) resolves the tie.</p>
+<p><strong>Octave ULA counterexample</strong>: On a 4-mic ULA with $d=0.1\ \mathrm{m}$ ($x_m=0.1(m-1)\ \mathrm{m}$, $m=1,\dots,4$) and directions $\sin\theta_\pm=\pm0.8575$ ($\pm59.04^\circ$), adjacent path difference is $0.1715\ \mathrm{m}$. At $2\ \mathrm{kHz}$ ($\lambda=0.1715\ \mathrm{m}$) and octave $4\ \mathrm{kHz}$ ($\lambda=0.08575\ \mathrm{m}$), sensor $m$ shifts by $(m-1)$ and $2(m-1)$ cycles relative to Mic 1, leaving $\varepsilon_f=0$ at both bins. Adding a non-commensurate bin ($1\ \mathrm{kHz}$ gives $(m-1)/2$ cycles, ratio $[1,-1,1,-1]$, $\rho_f=0,\varepsilon_f=1$) resolves the tie.</p>
 </li>
 </ol>
 <p><a id="e03-16"></a></p>
@@ -1077,7 +1077,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     \vec p_{\mathrm{cal}}&=(b_x,b_y,b_z,\ell_t)^\top,\qquad
     \mathbf D=[-\mathbf U,\vec 1_Q],\\
     \mathbf D\vec p_{\mathrm{cal}}&=c\vec\tau.
-    \end{aligned}\tag{3-18}$$</p>
+    \end{aligned}\tag{S3-3}$$</p>
 <p>Row $q$ of $\mathbf U\in\mathbb{R}^{Q\times3}$ is $\vec u_q^\top$, and dimensionless $\mathbf D$ keeps condition number invariant to time units. Adding and subtracting $\tau_{+x}=-b_x/c+\delta_t$ and $\tau_{-x}=+b_x/c+\delta_t$ isolates $\delta_t$ and $b_x$ (unrounded double precision):</p>
 <p>$$\begin{aligned}
     \delta_t&=\frac{\tau_{+x}+\tau_{-x}}{2}=20\ \mathrm{\mu s},\qquad
@@ -1117,7 +1117,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     \hat\delta_t=\frac{\hat p_{\mathrm{cal},4}}{c},\\
     \hat{\vec\tau}&=\mathbf D\hat{\vec p}_{\mathrm{cal}}/c,\qquad
     \vec r_\tau=\vec\tau-\hat{\vec\tau}.
-    \end{aligned}\tag{3-19}$$</p>
+    \end{aligned}\tag{S3-4}$$</p>
 <p>Under i.i.d. TDOA variance $\sigma_\tau^2\mathbf I_Q$, estimation covariance and perturbation bound follow from $\sigma_{\min}(\mathbf D)$:</p>
 <p>$$\begin{aligned}
     \operatorname{Cov}(\hat{\vec p}_{\mathrm{cal}})
@@ -1134,7 +1134,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="../../../site/baseline_audio/baseline_train_pz.wav">$+z$ training: stereo</a><audio class="audio-sample" controls preload="none" data-audio-group="baseline" aria-label="$+z$ training: stereo" src="../../../site/baseline_audio/baseline_train_pz.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../../../site/baseline_audio/baseline_heldout.wav">Held-out direction: stereo</a><audio class="audio-sample" controls preload="none" data-audio-group="baseline" aria-label="Held-out direction: stereo" src="../../../site/baseline_audio/baseline_heldout.wav">Use the WAV link above to download.</audio></li>
 </ul>
-<p>Unwrapped phase inversion from $-\operatorname{Arg}(z_1 z_0^*)\in(-\pi,\pi]$ over all directions requires</p>
+<p>Unwrapped phase inversion from $-\operatorname{Arg}(z_2 z_1^*)\in(-\pi,\pi]$ over all directions requires</p>
 <p>$$\begin{aligned}
     |\tau_{\max}|&=\frac{\|\vec b\|_2}{c}+|\delta_t|
     \lt \frac{1}{2f_{\mathrm{cal}}}\\
@@ -1142,7 +1142,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     f_{\mathrm{cal}}\lt \frac{1}{2\bigl(\|\vec b\|_2/c+|\delta_t|\bigr)}.
     \end{aligned}$$</p>
 <p>With $\|\vec b\|_2\approx5.385\ \mathrm{cm}$ and $|\delta_t|=20\ \mathrm{\mu s}$, $|\tau_{\max}|\approx177.0\ \mathrm{\mu s}$ and <strong>$f_{\mathrm{cal}}\lt 2824.8\ \mathrm{Hz}$</strong>, giving ample margin for $500\ \mathrm{Hz}$ (half-period $1\ \mathrm{ms}$).</p>
-<p>Over integer-cycle steady window $[0.15,1.85)\ \mathrm{s}$ ($850$ cycles), extracting $\tau=-\operatorname{Arg}(z_1 z_0^*)/(2\pi\times500)$ and solving Eq. (3-19) recovers all four unknowns within $\lt 3\ \mathrm{\mu m}$ and $\lt 1\ \mathrm{ns}$ (full intermediates in the <a href="../../../site/baseline_audio/MANIFEST.json">companion audio manifest</a>):</p>
+<p>Over integer-cycle steady window $[0.15,1.85)\ \mathrm{s}$ ($850$ cycles), extracting $\tau=-\operatorname{Arg}(z_2 z_1^*)/(2\pi\times500)$ and solving Eq. (S3-4) recovers all four unknowns within $\lt 3\ \mathrm{\mu m}$ and $\lt 1\ \mathrm{ns}$ (full intermediates in the <a href="../../../site/baseline_audio/MANIFEST.json">companion audio manifest</a>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Inverted Parameter / True / Floating-Point Inversion)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1195,18 +1195,18 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>Compared against free-field $j_1(\kappa a)\approx\kappa a/3$, the rigid dipole term $3\mathrm{j}\,\tilde b_1(\kappa a)\approx+\mathrm{j}\frac32\kappa a$ (vs. $+\mathrm{j}\kappa a$ in free space) magnifies low-frequency effective TDOA to <strong>$1.5\times$</strong> free space (Kuhn 1977, <em>JASA</em>; truncated series at $\theta=30^\circ$ gives $1.500$ at $20\ \mathrm{Hz}$ and $1.515$ at $200\ \mathrm{Hz}$).</p>
 <p>For $\kappa a\gg1$, consider the horizontal circular cross-section: the incident wavefront passes through the center $O$ and through $T=(-a\cos\theta,a\sin\theta)$ at the same instant because the radius $\overrightarrow{OT}$ is perpendicular to $\vec u=(\sin\theta,\cos\theta)$.</p>
 <p>The incident ray reaching $T$ along $-\vec u$ is therefore tangent to the sphere at $T$.</p>
-<p>Because the central angle between $T$ and shadowed Mic 0 at $(-a,0)$ is $\angle TOM_0=\theta$, the creeping wave hugs arc $T\to M_0$ of length $a\theta$ (lagging by $a\theta/c$) while illuminated Mic 1 at $(+a,0)$ leads by $a\sin\theta/c$ (Woodworth 1938; <a href="../../01_problem-definition.html#sec-1-2">Chapter 1 §1.2</a>):</p>
+<p>Because the central angle between $T$ and shadowed Mic 1 at $(-a,0)$ is $\angle TOM_1=\theta$, the creeping wave hugs arc $T\to M_1$ of length $a\theta$ (lagging by $a\theta/c$) while illuminated Mic 2 at $(+a,0)$ leads by $a\sin\theta/c$ (Woodworth 1938; <a href="../../01_problem-definition.html#sec-1-2">Chapter 1 §1.2</a>):</p>
 <p>$$\begin{aligned}
-    \tau_{10,\mathrm{LF}}^{\mathrm{sphere}}(\theta)
+    \tau_{21,\mathrm{LF}}^{\mathrm{sphere}}(\theta)
     &\approx-\frac{3a\sin\theta}{c}\\
-    &=1.5\,\tau_{10}^{\mathrm{free}}(\theta)
+    &=1.5\,\tau_{21}^{\mathrm{free}}(\theta)
     \qquad(\kappa a\ll1),\\
-    \tau_{10,\mathrm{HF}}^{\mathrm{Woodworth}}(\theta)
+    \tau_{21,\mathrm{HF}}^{\mathrm{Woodworth}}(\theta)
     &\approx-\frac{a(\theta+\sin\theta)}{c}
     \qquad(\kappa a\gg1),\\
-    \hat\theta_{\mathrm{free}}(\tau_{10})
-    &=\arcsin\!\left(-\frac{c\,\tau_{10}}{2a}\right).
-    \end{aligned}\tag{3-20}$$</p>
+    \hat\theta_{\mathrm{free}}(\tau_{21})
+    &=\arcsin\!\left(-\frac{c\,\tau_{21}}{2a}\right).
+    \end{aligned}\tag{S3-5}$$</p>
 <p>For $\theta\in[-\pi/2,\pi/2]$ (radians), the high-frequency expansion factor $\frac12(1+\theta/\sin\theta)$ rises from $1.000\times$ at $0^\circ$ to $(1+\pi/2)/2\approx\mathbf{1.285\times}$ at $90^\circ$.</p>
 </li>
 <li>
@@ -1215,10 +1215,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">True $\theta$</th>
-<th scope="col" style="text-align: right;">Free-Field $\tau_{10}^{\mathrm{free}}$ (μs)</th>
-<th scope="col" style="text-align: right;">Low-Freq $\tau_{10,\mathrm{LF}}$ (μs)</th>
+<th scope="col" style="text-align: right;">Free-Field $\tau_{21}^{\mathrm{free}}$ (μs)</th>
+<th scope="col" style="text-align: right;">Low-Freq $\tau_{21,\mathrm{LF}}$ (μs)</th>
 <th scope="col">Low-Freq Free-Field $\hat\theta_{\mathrm{LF}}$</th>
-<th scope="col" style="text-align: right;">High-Freq $\tau_{10,\mathrm{HF}}$ (μs)</th>
+<th scope="col" style="text-align: right;">High-Freq $\tau_{21,\mathrm{HF}}$ (μs)</th>
 <th scope="col">High-Freq Free-Field $\hat\theta_{\mathrm{HF}}$</th>
 </tr>
 </thead>
@@ -1279,13 +1279,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
     \arg H_{\mathrm{LF}}(f;f_c)
     &=\arctan\!\left(\frac{f_c}{f}\right),\\
     \Delta\phi_{\mathrm{vent}}(f)
-    &=\arctan\!\left(\frac{f_{c1}}{f}\right)
-    -\arctan\!\left(\frac{f_{c0}}{f}\right).
-    \end{aligned}\tag{3-21}$$</p>
-<p>At $1000\ \mathrm{Hz}$, $|H_0|\approx0.9997$ and $|H_1|\approx0.9968$—only <strong>$-0.025\ \mathrm{dB}$</strong> level difference, invisible to standard $\pm1\ \mathrm{dB}$ or $\pm0.2\ \mathrm{dB}$ level gates even though $3.14^\circ$ phase mismatch already exists.</p>
+    &=\arctan\!\left(\frac{f_{c2}}{f}\right)
+    -\arctan\!\left(\frac{f_{c1}}{f}\right).
+    \end{aligned}\tag{S3-6}$$</p>
+<p>At $1000\ \mathrm{Hz}$, $|H_1|\approx0.9997$ and $|H_2|\approx0.9968$—only <strong>$-0.025\ \mathrm{dB}$</strong> level difference, invisible to standard $\pm1\ \mathrm{dB}$ or $\pm0.2\ \mathrm{dB}$ level gates even though $3.14^\circ$ phase mismatch already exists.</p>
 </li>
 <li>
-<p><strong>$100\ \mathrm{Hz}$ phase error reaches $11.7\times$ acoustic phase</strong>: At $100\ \mathrm{Hz}$, Mic 0 has magnitude $4/\sqrt{17}\approx0.9701$ and phase $14.04^\circ$; leaky Mic 1 drops to $5/\sqrt{41}\approx0.7809$ ($-1.89\ \mathrm{dB}$) while its phase leaps to $38.66^\circ$. By the arctangent difference identity:</p>
+<p><strong>$100\ \mathrm{Hz}$ phase error reaches $11.7\times$ acoustic phase</strong>: At $100\ \mathrm{Hz}$, Mic 1 has magnitude $4/\sqrt{17}\approx0.9701$ and phase $14.04^\circ$; leaky Mic 2 drops to $5/\sqrt{41}\approx0.7809$ ($-1.89\ \mathrm{dB}$) while its phase leaps to $38.66^\circ$. By the arctangent difference identity:</p>
 <p>$$\begin{aligned}
     \Delta\phi_{\mathrm{vent}}(100\ \mathrm{Hz})
     &=\arctan\!\left(\frac{4}{5}\right)
@@ -1297,8 +1297,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>Across $d=2\ \mathrm{cm}$ at $100\ \mathrm{Hz}$, maximum travel time $58.31\ \mathrm{\mu s}$ spans only $\phi_{\mathrm d}=720^\circ/343\approx\mathbf{2.10}^\circ$. The parasitic gasket shift is <strong>$11.73\times$</strong> the true acoustic phase (equivalent to a spurious $684\ \mathrm{\mu s}$ lead).</p>
 </li>
 <li>
-<p><strong>Cardioid beam reversal at $100\ \mathrm{Hz}$</strong>: With one-way spacing phase $\phi_{\mathrm d}=4\pi/343\ \mathrm{rad}$ and cardioid $Y=X_0-e^{-\mathrm{j}\phi_{\mathrm d}}X_1$, matched flat sensors ($H_0=H_1=1$) have frontal gain $0.0733$ and matched sealed $25\ \mathrm{Hz}$ sensors have frontal gain $\mathbf{0.0711}$, both with exact rear null ($+\infty\ \mathrm{dB}$ FBR).</p>
-<p>With the leaky rear gasket, frontal gain $|H_0-H_1 e^{-\mathrm{j}2\phi_{\mathrm d}}|$ becomes <strong>$0.3621$</strong> while rear leakage $|H_0-H_1|$ rises to <strong>$0.4167$</strong>—<strong>rear sensitivity overtakes frontal sensitivity</strong>, flipping FBR negative to <strong>$-1.22\ \mathrm{dB}$</strong>. Production lines for differential or superdirective wearables and conference mics must therefore add a $100\text{--}125\ \mathrm{Hz}$ relative gain–phase gate to catch leaky seals (see <a href="../../research/05_exercises_and_audio.html">Exercises and Audio Overview</a> and <a href="../../research/05_exercises_and_audio.html#61-inverted-polarity-and-first-order-differential-gain-mismatch-main-manifest-8-wavs-e03-12-e10-09">First-Order DMA Gain Mismatch and Calibration</a>).</p>
+<p><strong>Cardioid beam reversal at $100\ \mathrm{Hz}$</strong>: With one-way spacing phase $\phi_{\mathrm d}=4\pi/343\ \mathrm{rad}$ and cardioid $Y=X_1-e^{-\mathrm{j}\phi_{\mathrm d}}X_2$, matched flat sensors ($H_1=H_2=1$) have frontal gain $0.0733$ and matched sealed $25\ \mathrm{Hz}$ sensors have frontal gain $\mathbf{0.0711}$, both with exact rear null ($+\infty\ \mathrm{dB}$ FBR).</p>
+<p>With the leaky rear gasket, frontal gain $|H_1-H_2 e^{-\mathrm{j}2\phi_{\mathrm d}}|$ becomes <strong>$0.3621$</strong> while rear leakage $|H_1-H_2|$ rises to <strong>$0.4167$</strong>—<strong>rear sensitivity overtakes frontal sensitivity</strong>, flipping FBR negative to <strong>$-1.22\ \mathrm{dB}$</strong>. Production lines for differential or superdirective wearables and conference mics must therefore add a $100\text{--}125\ \mathrm{Hz}$ relative gain–phase gate to catch leaky seals (see <a href="../../research/05_exercises_and_audio.html">Exercises and Audio Overview</a> and <a href="../../research/05_exercises_and_audio.html#61-inverted-polarity-and-first-order-differential-gain-mismatch-main-manifest-8-wavs-e03-12-e10-09">First-Order DMA Gain Mismatch and Calibration</a>).</p>
 </li>
 </ol><div class="pn"><span><a href="ch02.html" title="Chapter 2 · Signal Model Solutions">← Previous</a></span><span><a href="ch04.html" title="Chapter 4 · DOA Estimation Solutions">Next →</a></span></div>
 <footer class="foot"><a href="../../index.html">Home</a> · <a href="../../index.html#course-labs">7 Interactive Labs</a> · <a href="../../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="../../research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>

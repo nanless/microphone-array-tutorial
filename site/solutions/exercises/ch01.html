@@ -3,7 +3,7 @@
 <meta name="description" content="第 1 章 · 问题定义习题全解：参考解答：四路等权平均后的噪声分量为 vout=(v1+v2+v3+v4)/4。展开分子括号里四项之和的平方：共有 4 个自身平方项 vm2；从 4 路任取不同两路有 binom42=6 对，每对在分配律…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 1 章 · 问题定义习题全解 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="7ec8eb528585"><style>
+<meta name="source-digest" content="ac221396933c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -485,7 +485,7 @@ P_{v,\mathrm{out}}
 \bigl((v_1+v_2+v_3+v_4)/4\bigr)^2\Bigr] \\
 &= \frac{4\times 1 + 12\rho}{16}
 = \frac{1+3\rho}{4}.
-\end{aligned} \tag{1-7}
+\end{aligned} \tag{S1-1}
 $$</p>
 <p>由于目标已对齐，平均后目标功率保持 $P_s$ 不变，相对单麦的信噪比改善倍数为 $G = 1/P_{v,\mathrm{out}}$，取 $10\log_{10}G$ 填入下表：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（噪声相关系数 / 输出噪声功率）" aria-description="可横向滚动"><table>
@@ -515,9 +515,9 @@ $$</p>
 </tbody>
 </table></div>
 <p>当 $\rho=1$ 时，四只麦克风录到的零均值等功率噪声波形完全相同（$v_1=v_2=v_3=v_4$），相加除以 $4$ 得到的仍是同一条波形，功率丝毫不减。可见多麦平均降噪靠的是各通道噪声独立起伏、彼此部分抵消，单纯增加麦克风数量并不会自动压低强相关干扰。</p>
-<p><strong>扩展思考：相关系数 $\rho$ 能随便取负数吗？</strong> 从式(1-7)看似乎 $\rho$ 越小噪声越低，但物理上<strong>任何实信号线性组合的均方功率都必须非负</strong>，这给 $\rho$ 划出了严格的上下界：</p>
+<p><strong>扩展思考：相关系数 $\rho$ 能随便取负数吗？</strong> 从式(S1-1)看似乎 $\rho$ 越小噪声越低，但物理上<strong>任何实信号线性组合的均方功率都必须非负</strong>，这给 $\rho$ 划出了严格的上下界：</p>
 <ol>
-<li>四路噪声直接相加 $(v_1+v_2+v_3+v_4)$ 的均方期望为 $4(1+3\rho)\ge 0$；两边同除以 $4$，得 $1+3\rho \ge 0$，即下界 $\rho \ge -1/3$。若强行代入 $\rho=-0.4$，式(1-7)会算出违背物理的负功率 $P_{v,\mathrm{out}}=-0.05$，说明自然界不存在四路两两相关系数均为 $-0.4$ 的随机噪声。</li>
+<li>四路噪声直接相加 $(v_1+v_2+v_3+v_4)$ 的均方期望为 $4(1+3\rho)\ge 0$；两边同除以 $4$，得 $1+3\rho \ge 0$，即下界 $\rho \ge -1/3$。若强行代入 $\rho=-0.4$，式(S1-1)会算出违背物理的负功率 $P_{v,\mathrm{out}}=-0.05$，说明自然界不存在四路两两相关系数均为 $-0.4$ 的随机噪声。</li>
 <li>
 <p>任意两路噪声相减 $(v_1-v_2)$ 的均方期望展开为</p>
 <p>$$
@@ -551,7 +551,7 @@ $$</p>
 <p>因此只要 $-1/3 \le \rho \le 1$，均方期望对一切实权重均非负（<a href="../../02_basics-signal-model.html#sec-2-5">第 2 章 §2.5</a>与<a href="../../16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>将此总结为空间协方差矩阵的半正定性）。</p>
 </li>
 </ol>
-<p>例如在合法区间内取 $\rho=-0.2$，式(1-7)给出 $P_{v,\mathrm{out}}=0.1$，SNR 改善达 $10\ \mathrm{dB}$；这并不违背四麦 WNG 的 $6.02\ \mathrm{dB}$ 上界，因为负相关噪声不再属于空间白噪声。若取临界点 $\rho=-1/3$，理想四路噪声之和虽恒为零，但实际硬件中只要混入微小独立自噪声或增益失配，这种脆弱抵消就会立刻打破。此外，真实房间弥散场的相关性会随频率与间距变化（<a href="../../02_basics-signal-model.html#sec-2-6">§2.6</a>），不能简化成单一常数 $\rho$。</p>
+<p>例如在合法区间内取 $\rho=-0.2$，式(S1-1)给出 $P_{v,\mathrm{out}}=0.1$，SNR 改善达 $10\ \mathrm{dB}$；这并不违背四麦 WNG 的 $6.02\ \mathrm{dB}$ 上界，因为负相关噪声不再属于空间白噪声。若取临界点 $\rho=-1/3$，理想四路噪声之和虽恒为零，但实际硬件中只要混入微小独立自噪声或增益失配，这种脆弱抵消就会立刻打破。此外，真实房间弥散场的相关性会随频率与间距变化（<a href="../../02_basics-signal-model.html#sec-2-6">§2.6</a>），不能简化成单一常数 $\rho$。</p>
 <p><a id="e01-02"></a></p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="e01-02更轻的声音是否一定更干净" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f277de1aa7">E01-02：更轻的声音是否一定更干净</h3>
 <ul>
@@ -589,9 +589,9 @@ $$</p>
 \begin{aligned}
 P_{\mathrm{avg}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
 C_{12} &= \frac{1}{N}\sum_{n=0}^{N-1}v_1[n]v_2[n].
-\end{aligned} \tag{1-8}
+\end{aligned} \tag{S1-2}
 $$</p>
-<p>式(1-8)中的 $C_{12}$ 是未去均值的样本交叉二阶矩。截取前 3 点时样本均值 $\bar v_1 = \bar v_2 = 1/3 \ne 0$，因此 $C_{12}$ 不同于中心化样本协方差。将两个窗口逐项代入核对：</p>
+<p>式(S1-2)中的 $C_{12}$ 是未去均值的样本交叉二阶矩。截取前 3 点时样本均值 $\bar v_1 = \bar v_2 = 1/3 \ne 0$，因此 $C_{12}$ 不同于中心化样本协方差。将两个窗口逐项代入核对：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（截取窗口 / 逐样本乘积）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -622,7 +622,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>代回式(1-8)验算：四点窗口给出 $(1+1+0)/4 = 0.5$（比第一路低约 $3.01\ \mathrm{dB}$）；三点窗口因多出一个未抵消的负乘积，给出 $(1+1-2/3)/4 = 1/3$（比第一路低约 $4.77\ \mathrm{dB}$）。在有限观测窗内，手算时不要以“理论不相关”为由略去 $2C_{12}$；截取边界稍有改变，有限样本交叉项就会显著改变单段能量读数。反过来，四点窗算出 $C_{12}=0$ 也只表示正交，不代表随机过程统计独立。</p>
+<p>代回式(S1-2)验算：四点窗口给出 $(1+1+0)/4 = 0.5$（比第一路低约 $3.01\ \mathrm{dB}$）；三点窗口因多出一个未抵消的负乘积，给出 $(1+1-2/3)/4 = 1/3$（比第一路低约 $4.77\ \mathrm{dB}$）。在有限观测窗内，手算时不要以“理论不相关”为由略去 $2C_{12}$；截取边界稍有改变，有限样本交叉项就会显著改变单段能量读数。反过来，四点窗算出 $C_{12}=0$ 也只表示正交，不代表随机过程统计独立。</p>
 <p><a id="e01-05"></a></p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="e01-05差一个采样点为什么高频损失更大" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7c4b67ce5c">E01-05：差一个采样点，为什么高频损失更大</h3>
 <ul>
@@ -635,9 +635,9 @@ y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
 + \cos\bigl(\Omega_{\mathrm{d}}(n-1)\bigr)\Bigr] \\
 &= \cos\!\left(\frac{\pi f}{f_s}\right)
 \cos\!\left(\Omega_{\mathrm{d}}\left(n-\frac{1}{2}\right)\right).
-\end{aligned} \tag{1-9}
+\end{aligned} \tag{S1-3}
 $$</p>
-<p>式(1-9)右边第二个余弦因子表示波形相对第一路整体推迟半个采样点；第一个因子 $\cos(\pi f/f_s)$ 是目标幅度保留比例（在 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 均为正），平方后为均方功率保留比例 $\cos^2(\pi f/f_s)$：</p>
+<p>式(S1-3)右边第二个余弦因子表示波形相对第一路整体推迟半个采样点；第一个因子 $\cos(\pi f/f_s)$ 是目标幅度保留比例（在 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 均为正），平方后为均方功率保留比例 $\cos^2(\pi f/f_s)$：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（目标频率 / 半角差）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -673,19 +673,19 @@ $$</p>
 <li>延迟先到通道对齐后平均：<a href="../../audio/alignment_aligned.wav"><code>alignment_aligned.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_aligned.wav" src="../../audio/alignment_aligned.wav">请使用上方 WAV 链接下载。</audio></li>
 <li>带相同 1 点共同延迟的干净参考：<a href="../../audio/alignment_reference.wav"><code>alignment_reference.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="alignment_error" aria-label="alignment_reference.wav" src="../../audio/alignment_reference.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
-<p>对比第二条与第三条音频可清楚听出未对齐平均里 $4\ \mathrm{kHz}$ 高音明显减弱；导出音频在稳态区间 $[0.1, 1.9)\ \mathrm{s}$ 实测 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 幅度衰减分别为 $-0.17\ \mathrm{dB}$ 与 $-3.01\ \mathrm{dB}$，对齐后与参考逐样本一致，与式(1-9)吻合。</p>
+<p>对比第二条与第三条音频可清楚听出未对齐平均里 $4\ \mathrm{kHz}$ 高音明显减弱；导出音频在稳态区间 $[0.1, 1.9)\ \mathrm{s}$ 实测 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 幅度衰减分别为 $-0.17\ \mathrm{dB}$ 与 $-3.01\ \mathrm{dB}$，对齐后与参考逐样本一致，与式(S1-3)吻合。</p>
 <p><a id="e01-06"></a></p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="e01-06有头部与没有头部时差能差多少" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-759110492b">E01-06：有头部与没有头部，时差能差多少</h3>
 <ul>
 <li><strong>原题题干</strong>：<a href="../../01_problem-definition.html#e01-06">返回正文 E01-06</a></li>
 </ul>
 <p><strong>参考解答</strong>：代入前先把角度乘以 $\pi/180$ 化为弧度。例如 $\theta=30^\circ=\pi/6\ \mathrm{rad}$、$\sin 30^\circ=0.5$，球头模型算出 $(0.0875/343)(\pi/6 + 0.5) \approx 261.122\ \mu\mathrm{s}$，自由场双点模型算出 $(0.175/343)\times 0.5 \approx 255.102\ \mu\mathrm{s}$。四个角度汇总如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（声源方位角 / 刚性球头 ITD（式(1-5)））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（声源方位角 / 刚性球头 ITD（式(1-11)））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">声源方位角 $\theta$</th>
-<th scope="col">刚性球头 ITD（式(1-5)）</th>
-<th scope="col">无遮挡双点 ITD（式(1-6)）</th>
+<th scope="col">刚性球头 ITD（式(1-11)）</th>
+<th scope="col">无遮挡双点 ITD（式(1-12)）</th>
 </tr>
 </thead>
 <tbody>
@@ -711,6 +711,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p>若对照低频极限下的正文 Kuhn 刚性球头公式（式(1-10)，$\tau_{\mathrm{ITD,LF}}(\theta)=(3a/c)\sin\theta$），其在 $0^\circ$、$1^\circ$、$30^\circ$ 与 $90^\circ$ 分别给出 $0.000\ \mu\mathrm{s}$、$13.356\ \mu\mathrm{s}$、$382.653\ \mu\mathrm{s}$ 与 $765.306\ \mu\mathrm{s}$，恰好为自由场式(1-12)的 $1.5$ 倍。</p>
 <p>由于 $\theta$ 与 $\sin\theta$ 均为奇函数，声源移到左侧 $-\theta$ 时，两个公式算出的时差绝对值不变、符号翻负。在 $f_s = 16\ \mathrm{kHz}$ 下，球头 $90^\circ$ 的 $655.815\ \mu\mathrm{s}$ 折合 $0.000655815 \times 16000 \approx 10.493$ 个采样间隔。</p>
 <p>将已知的时差就近取整，最多产生半个采样点的量化误差。真实录音还会有时差估计误差。<a href="../../04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>说明怎样估计非整数时差，<a href="../../02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>演示怎样补偿。</p>
 <p>此外，$90^\circ$ 处两模型相差约 $146\ \mu\mathrm{s}$，提示我们把麦克风嵌在音箱外壳上与悬空架设在支架上时，需要选用匹配的物理阵列流形。</p>
@@ -726,9 +727,9 @@ $$</p>
 P_x &= \frac{1}{N}\sum_{n=0}^{N-1}\bigl(s[n]+v[n]\bigr)^2
 = P_s + P_v + 2C_{sv}, \\
 C_{sv} &= \frac{1}{N}\sum_{n=0}^{N-1}s[n]v[n].
-\end{aligned} \tag{1-10}
+\end{aligned} \tag{S1-4}
 $$</p>
-<p>式(1-10)中的 $C_{sv}$ 是同一通道内目标与干扰的未中心化交叉二阶矩（区别于 E01-04 中两路噪声之间的 $C_{12}$）。只有当 $C_{sv}=0$ 时，混合总功率才恰好等于 $P_s + P_v$。</p>
+<p>式(S1-4)中的 $C_{sv}$ 是同一通道内目标与干扰的未中心化交叉二阶矩（区别于 E01-04 中两路噪声之间的 $C_{12}$）。只有当 $C_{sv}=0$ 时，混合总功率才恰好等于 $P_s + P_v$。</p>
 <p><strong>第二步：分量 SNR 相同，混合总功率却可以差异极大。</strong> 三种情况的 $s$ 与 $v$ 逐点平方全为 $[1,1,1,1]$，故 $P_s = P_v = 1$、真实分量 SNR 均为 $0\ \mathrm{dB}$，但交叉项 $C_{sv}$ 截然不同：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（干扰分量 / 逐点乘积）" aria-description="可横向滚动"><table>
 <thead>
@@ -781,7 +782,7 @@ $$</p>
 <p>$$
 \mathrm{ILD} = L_R - L_L
 = 20\log_{10}\frac{A_R}{A_L}
-= 10\log_{10}\frac{P_R}{P_L}. \tag{1-11}
+= 10\log_{10}\frac{P_R}{P_L}. \tag{S1-5}
 $$</p>
 <p>硬件上左右两只麦克风需具备一致的灵敏度标定，算出的数字电平差才真实代表空间声级差。</p>
 <p><strong>第二步：核对 $20\log_{10}$ 与 $10\log_{10}$ 的一致性。</strong> 代入幅度比 $A_R/A_L = 0.4/0.2 = 2$，得 $\mathrm{ILD} = 20\log_{10}2 \approx +6.02\ \mathrm{dB}$；换算成均方功率 $P_R = 0.16$、$P_L = 0.04$，功率比为 $4$，得 $10\log_{10}4 \approx +6.02\ \mathrm{dB}$，两条路径完全一致。初学者容易把幅度比直接代进 $10\log_{10}2 \approx 3.01\ \mathrm{dB}$，漏掉平方带来的系数 $2$。</p>
@@ -793,7 +794,7 @@ x_L[n] &= g_L s[n-d_L], &
 x_R[n] &= g_R s[n-d_R], \\
 \tau &= \frac{d_L-d_R}{f_s}, &
 f_s &= 16000\ \mathrm{Hz}.
-\end{aligned} \tag{1-12}
+\end{aligned} \tag{S1-6}
 $$</p>
 <p>固定右路延迟 $d_R = 0$，左路取 $d_L = 0$ 或 $8$ 点（$8/16000 = +500\ \mu\mathrm{s}$），每条保留完整 $32008$ 帧以容纳延迟尾部。请佩戴分清左右的耳机从低音量试听：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（双声道试听样本（左声道在前、右声道在后） / 左路延迟）" aria-description="可横向滚动" id="audio-binaural" data-audio-group="binaural"><table>
@@ -861,9 +862,9 @@ P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
 \mathrm{WNG} &= \frac{P_s/(w_1^2+w_2^2)}{P_s/1}
 = \frac{1}{w_1^2+w_2^2}, \\
 \mathrm{WNG}_{\mathrm{dB}} &= 10\log_{10}\mathrm{WNG}.
-\end{aligned} \tag{1-13}
+\end{aligned} \tag{S1-7}
 $$</p>
-<p>将两组权重代入式(1-13)对比：</p>
+<p>将两组权重代入式(S1-7)对比：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（权重组合 / 目标幅度响应）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -908,7 +909,7 @@ Y_L(f) &= S(f)H_L(f), &
 Y_R(f) &= S(f)H_R(f), \\
 |H_L(f)|^2 &= 1.25 + \cos\Omega_{\mathrm{d}}, &
 |H_R(f)|^2 &= 1.25 - \cos\Omega_{\mathrm{d}}.
-\end{aligned} \tag{1-14}
+\end{aligned} \tag{S1-8}
 $$</p>
 <p>将 $H_L(f)$ 乘以自身共轭展开，即可核实末行功率增益：</p>
 <p>$$
@@ -928,7 +929,7 @@ $$</p>
 B_{RL}(f) &= \frac{Y_R(f)}{Y_L(f)} = \frac{H_R(f)}{H_L(f)}, \\
 \mathrm{ILD}(f) &= 20\log_{10}|B_{RL}(f)|, \quad
 \mathrm{IPD}(f) = \arg B_{RL}(f).
-\end{aligned} \tag{1-15}
+\end{aligned} \tag{S1-9}
 $$</p>
 <p>其中 $\mathrm{ILD}(f)$ 单位为 $\mathrm{dB}$，$\mathrm{IPD}(f) \in [-\pi, \pi)$ 为主值辐角（$Y_R/Y_L$ 与互谱 $Y_R Y_L^*$ 仅差正实因子 $|Y_L|^2$，辐角相同）。将 $B_{RL}(f)$ 分子分母同乘分母共轭 $(1 + 0.5e^{\mathrm{j}\Omega_{\mathrm{d}}})$ 有理化，利用欧拉公式 $e^{\mathrm{j}\Omega_{\mathrm{d}}}-e^{-\mathrm{j}\Omega_{\mathrm{d}}} = 2\mathrm{j}\sin\Omega_{\mathrm{d}}$ 化简分子：</p>
 <p>$$
@@ -992,7 +993,7 @@ $$</p>
 <li>倾斜源谱双声道滤波输出（全带 ILD 约 $-5.90\ \mathrm{dB}$）：<a href="../../spectral_audio/tilted_stereo.wav"><code>tilted_stereo.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="tilted_stereo.wav" src="../../spectral_audio/tilted_stereo.wav">请使用上方 WAV 链接下载。</audio></li>
 <li>资产校验清单：<a href="../../spectral_audio/MANIFEST.json">方向谱音频参数清单</a></li>
 </ul>
-<p><strong>第四步：零点失效边界。</strong> 式(1-15)相除约去源谱有两处失效边界。其一是<strong>声源频谱零点（$S(f)=0$）</strong>，两耳谱同为零时退化为无意义的 $0/0$，需先确认该频点显著高于底噪。其二是<strong>通道传输零点（$H_L(f)=0$ 或 $H_R(f)=0$）</strong>，例如把抽头换为 $h_L=[1, 1]$、$h_R=[1, -1]$，则在奈奎斯特频点左响应归零（$\mathrm{ILD}\to+\infty$），在直流右响应归零（$\mathrm{ILD}\to-\infty$），并丧失相位基准。此外，由 $B_{RL}(f)$ 反推空间方向仍离不开预先标定的阵列流形（见<a href="../../03_array-geometry.html#sec-3-4">§3.4</a>）。</p>
+<p><strong>第四步：零点失效边界。</strong> 式(S1-9)相除约去源谱有两处失效边界。其一是<strong>声源频谱零点（$S(f)=0$）</strong>，两耳谱同为零时退化为无意义的 $0/0$，需先确认该频点显著高于底噪。其二是<strong>通道传输零点（$H_L(f)=0$ 或 $H_R(f)=0$）</strong>，例如把抽头换为 $h_L=[1, 1]$、$h_R=[1, -1]$，则在奈奎斯特频点左响应归零（$\mathrm{ILD}\to+\infty$），在直流右响应归零（$\mathrm{ILD}\to-\infty$），并丧失相位基准。此外，由 $B_{RL}(f)$ 反推空间方向仍离不开预先标定的阵列流形（见<a href="../../03_array-geometry.html#sec-3-4">§3.4</a>）。</p>
 <p><a id="e01-11"></a></p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="e01-11硅麦-dba-信噪比陷阱与差分低频自噪声预算" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c3d820fa3f">E01-11：硅麦 dBA 信噪比陷阱与差分低频自噪声预算</h3>
 <ul>
@@ -1013,9 +1014,9 @@ A(f) &= 20\log_{10}R_{\mathrm{A}}(f)
 - 20\log_{10}R_{\mathrm{A}}(1000), \\
 S_{vv,\mathrm{out}}(f)
 &= \frac{S_{vv}(f)}{2\sin^2(2\pi f d/c)}.
-\end{aligned} \tag{1-16}
+\end{aligned} \tag{S1-10}
 $$</p>
-<p>式(1-16)分母 $2\sin^2(2\pi f d/c)$ 正是该一阶差分器的单频线性白噪声增益 $\mathrm{WNG}(f)$。在空间混叠频点 $f = k c/(2d)$ 处 $\sin(2\pi f d/c)=0$，前向目标与后向零陷重合，均衡发散。</p>
+<p>式(S1-10)分母 $2\sin^2(2\pi f d/c)$ 正是该一阶差分器的单频线性白噪声增益 $\mathrm{WNG}(f)$。在空间混叠频点 $f = k c/(2d)$ 处 $\sin(2\pi f d/c)=0$，前向目标与后向零陷重合，均衡发散。</p>
 <p><strong>第二步：核算标称 $\mathrm{dB(A)}$ 胜出而差分实战恶化的反转账本。</strong> 代入 $S_A(f)=S_0$ 与 $S_B(f)=0.5 S_0(1+1000/f)$ 逐项复算：</p>
 <ul>
 <li><strong>$100\ \mathrm{Hz}$ 未计权底噪与差分放大</strong>：在 $100\ \mathrm{Hz}$ 处，$S_B(100)/S_A(100) = 0.5\times(1+10) = 5.5$，乙款底噪比甲款高出 $+7.40\ \mathrm{dB}$。同时 $d = 0.01\ \mathrm{m}$ 差分阵在 $100\ \mathrm{Hz}$ 处的线性 WNG 仅为 $2\sin^2(2\pi/343) \approx 0.000671$（$-31.73\ \mathrm{dB}$，自噪声功率放大约 $1490$ 倍），到 $1000\ \mathrm{Hz}$ 升至 $0.06636$（$-11.78\ \mathrm{dB}$），跨越 1 个十倍频程相差约 $20\ \mathrm{dB}$（$19.95\ \mathrm{dB}$）。</li>
@@ -1036,7 +1037,7 @@ I_B &= 0.5\int_{100}^{4000}
 &= \frac{49}{16} = 3.0625.
 \end{aligned}
 $$</p>
-<p>取对数得连续渐近恶化量为 $10\log_{10}(49/16) = 20\log_{10}(7/4) \approx +4.86\ \mathrm{dB}$。若在 $100$～$4000\ \mathrm{Hz}$ 的 $391$ 个 $10\ \mathrm{Hz}$ 离散频点上按式(1-16)精确 $\sin^2$ 分母求和，因左端点 $100\ \mathrm{Hz}$ 处 $f^{-3}$ 更陡峭，实算功率比达 $3.179$，即恶化 <strong>$+5.02\ \mathrm{dB}$</strong>。</p>
+<p>取对数得连续渐近恶化量为 $10\log_{10}(49/16) = 20\log_{10}(7/4) \approx +4.86\ \mathrm{dB}$。若在 $100$～$4000\ \mathrm{Hz}$ 的 $391$ 个 $10\ \mathrm{Hz}$ 离散频点上按式(S1-10)精确 $\sin^2$ 分母求和，因左端点 $100\ \mathrm{Hz}$ 处 $f^{-3}$ 更陡峭，实算功率比达 $3.179$，即恶化 <strong>$+5.02\ \mathrm{dB}$</strong>。</p>
 <p>综上，手册标称领先 $1.6$～$1.9\ \mathrm{dB(A)}$ 的乙款硅麦，装入 $1\ \mathrm{cm}$ 差分阵后语音频带输出底噪反而恶化约 $5\ \mathrm{dB}$，里外反转近 $7\ \mathrm{dB}$。</p><div class="pn"><span><a href="ch00.html" title="第 0 章 · 数学基础习题全解">← 上一篇</a></span><span><a href="ch02.html" title="第 2 章 · 信号模型习题全解">下一篇 →</a></span></div>
 <footer class="foot"><a href="../../index.html">首页</a> · <a href="../../index.html#course-labs">7 大互动实验室</a> · <a href="../../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="../../research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>

@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="01_problem-definition" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="第 1 章 · 问题定义与双耳启示：在看任何公式前，先戴上耳机调低音量，按顺序对比下面三段 16 kHz 普通话男声 4 麦加噪实声测试样本（真实音频听诊室 G01，同组共用同一导出增益）。本组样本由真实单麦人声经几何时延传播并混合真实环…">
+<meta name="description" content="第 1 章 · 问题定义与双耳启示：在看任何公式之前，先戴上耳机并调低音量，按顺序对比下面三段 16 kHz 真实物理多麦现场直录样本（真实音频听诊室 v3 · G01，A 层物理实录）。本组数据直接取自 LOCATA Challenge…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 1 章 · 问题定义与双耳启示 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="7ec8eb528585"><style>
+<meta name="source-digest" content="ac221396933c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -330,20 +330,20 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap cur" aria-current="page">第 1 章 · 问题定义与双耳启示</div>
 <ul>
 <li><a href="01_problem-definition.html#sec-u-5cd90bfd4e">1. 从一个生活场景出发：问题定义</a></li>
-<li><a href="01_problem-definition.html#sec-u-b81e91d2ac">开篇 30 秒实听：先用耳朵听懂“为什么要对齐”</a></li>
+<li><a href="01_problem-definition.html#sec-u-54237d6b7d">开篇 30 秒实听：从真实物理录音听懂“为什么要对齐”</a></li>
 <li><a href="01_problem-definition.html#sec-1-1">1.1 任务定义与理想阵列收益</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-1">1.1.1 客厅里的远距离语音问题</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-2">1.1.2 空间处理的三项任务</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-3">1.1.3 先分清音量、功率与信噪比</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-4">1.1.4 传声器物理特性与人声语音频带</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-5">1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 [★★ 进阶选读]</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-6">1.1.6 从求和到平均：四麦的 6 dB 怎样得到</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-7">1.1.7 为什么四麦有时拿不到 +6 dB：相关性与后文路标</a></li>
-<li><a href="01_problem-definition.html#sec-1-2">1.2 双耳听觉的三类定位线索</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-1">1.2.1 双耳时间差：把几何模型算清楚</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-2">1.2.2 声级差、细结构与包络要分别判断</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-3">1.2.3 方向相关频谱与头相关传递函数</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-4">1.2.4 双耳线索怎样对应机器阵列</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-1">1.1.1 客厅里的远距离语音问题与全书前端路线</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-2">1.1.2 空间处理的三项任务与物理局限</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-3">1.1.3 先分清音量、功率、信噪比与独立噪声账本</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-4">1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-5">1.1.5 为什么真实房间拿不到 +6 dB：相关性与 WNG/DI 物理边界</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-6">1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-7">1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 [★★ 进阶选读]</a></li>
+<li><a href="01_problem-definition.html#sec-1-2">1.2 人类双耳声学物理与多场景工程实战导览</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-1">1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-2">1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-3">1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-4">1.2.4 双耳映射到机器阵列与五大真实应用场景指标路由</a></li>
 <li><a href="01_problem-definition.html#sec-1-3">1.3 本章练习</a></li>
 <li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-u-13bdf48a99">E01-01：四只麦不一定得到 6 dB</a></li>
 <li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-u-f277de1aa7">E01-02：更轻的声音是否一定更干净</a></li>
@@ -384,20 +384,20 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="01_problem-definition.html#sec-u-5cd90bfd4e">1. 从一个生活场景出发：问题定义</a></li>
-<li><a href="01_problem-definition.html#sec-u-b81e91d2ac">开篇 30 秒实听：先用耳朵听懂“为什么要对齐”</a></li>
+<li><a href="01_problem-definition.html#sec-u-54237d6b7d">开篇 30 秒实听：从真实物理录音听懂“为什么要对齐”</a></li>
 <li><a href="01_problem-definition.html#sec-1-1">1.1 任务定义与理想阵列收益</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-1">1.1.1 客厅里的远距离语音问题</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-2">1.1.2 空间处理的三项任务</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-3">1.1.3 先分清音量、功率与信噪比</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-4">1.1.4 传声器物理特性与人声语音频带</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-5">1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 [★★ 进阶选读]</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-6">1.1.6 从求和到平均：四麦的 6 dB 怎样得到</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-7">1.1.7 为什么四麦有时拿不到 +6 dB：相关性与后文路标</a></li>
-<li><a href="01_problem-definition.html#sec-1-2">1.2 双耳听觉的三类定位线索</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-1">1.2.1 双耳时间差：把几何模型算清楚</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-2">1.2.2 声级差、细结构与包络要分别判断</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-3">1.2.3 方向相关频谱与头相关传递函数</a></li>
-<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-4">1.2.4 双耳线索怎样对应机器阵列</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-1">1.1.1 客厅里的远距离语音问题与全书前端路线</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-2">1.1.2 空间处理的三项任务与物理局限</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-3">1.1.3 先分清音量、功率、信噪比与独立噪声账本</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-4">1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-5">1.1.5 为什么真实房间拿不到 +6 dB：相关性与 WNG/DI 物理边界</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-6">1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-1-7">1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 [★★ 进阶选读]</a></li>
+<li><a href="01_problem-definition.html#sec-1-2">1.2 人类双耳声学物理与多场景工程实战导览</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-1">1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-2">1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-3">1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）</a></li>
+<li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-1-2-4">1.2.4 双耳映射到机器阵列与五大真实应用场景指标路由</a></li>
 <li><a href="01_problem-definition.html#sec-1-3">1.3 本章练习</a></li>
 <li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-u-13bdf48a99">E01-01：四只麦不一定得到 6 dB</a></li>
 <li>&nbsp;&nbsp;<a href="01_problem-definition.html#sec-u-f277de1aa7">E01-02：更轻的声音是否一定更干净</a></li>
@@ -418,46 +418,57 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-5cd90bfd4e">1. 从一个生活场景出发：问题定义</h1>
 <blockquote>
 <p><strong>章首导航</strong>
-- <strong>按基础直跳</strong>：<strong>零基础读者</strong>请先花 30 秒听完下方 G01 听诊室样本，再顺读 §1.1～§1.2（标 <code>[★★ 进阶选读]</code> 的 §1.1.5 首遍可跳过）；<strong>语音 / DSP 邻域工程师</strong>可直跳 <a href="#sec-1-1-5">§1.1.5</a>（硅麦 <code>dB(A)</code> 低频盲区）、<a href="#sec-1-1-6">§1.1.6</a>（四麦 +6 dB 与微玩具）与 <a href="#sec-1-2-2">§1.2.2</a>（双耳绕圈歧义）。
-- <strong>三档参考耗时</strong>：速览 <strong>15 分钟</strong>（听 G01/G02 + 抓核心图与结论）｜ 精读 <strong>45 分钟</strong>（手算全部算例与公式）｜ 动手 <strong>75 分钟</strong>（跑通 Toy 01 与基础习题 <code>E01-01</code>～<code>E01-09</code>）。
-- <strong>跨章接力棒</strong>：承接<a href="00a_quickstart.html">入门前哨</a>的两麦直觉与<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a>的分贝/方差预备；本章讲透多麦对齐降噪的物理账本与人类双耳定位机制；下一站<a href="02_basics-signal-model.html">第 2 章</a>将把“到达有先有后”正式写成频域导向矢量与 STFT 信号模型。</p>
+- <strong>按基础直跳</strong>：<strong>零基础读者</strong>可先花 30 秒听完下方真实物理录音 G01，再按序通读 §1.1～§1.2（标 <code>[★★ 进阶选读]</code> 的 §1.1.7 首遍可跳过）；<strong>语音或 DSP 邻域工程师</strong>可直跳 <a href="#sec-1-1-4">§1.1.4</a>（多麦增益边界与实录微玩具）、<a href="#sec-1-1-6">§1.1.6</a>（MEMS 声-电-数完整链路与电平预算）与 <a href="#sec-1-2-1">§1.2.1</a>（Kuhn 刚性球头绕射与 HRTF 分解）。
+- <strong>三档参考耗时</strong>：速览 <strong>20 分钟</strong>（听 G01/G02 真实听诊台 + 抓核心图谱与场景表）｜ 精读 <strong>55 分钟</strong>（手算全部算例与式(1-1)～式(1-14)）｜ 动手 <strong>85 分钟</strong>（跑通 Toy 01 真实录音模式与习题 <code>E01-01</code>～<code>E01-09</code>）。
+- <strong>跨章接力棒</strong>：在<a href="00a_quickstart.html">入门前哨</a>完成两麦直觉体验与<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a>分贝预备后，本章从真实远场录音出发，依次打通「远场问题 → 多麦增益物理边界 → MEMS 硅麦硬件链路 → 人类双耳声学物理 → 多场景工程指标路由」；下一站<a href="02_basics-signal-model.html">第 2 章</a>将把传播时延正式写成频域导向矢量与 STFT 信号模型。</p>
 </blockquote>
-<h2 id="sec-u-b81e91d2ac">开篇 30 秒实听：先用耳朵听懂“为什么要对齐”</h2>
-<p>在看任何公式前，先戴上耳机调低音量，按顺序对比下面三段 16 kHz 普通话男声 4 麦加噪实声测试样本（<strong>真实音频听诊室 G01</strong>，同组共用同一导出增益）。本组样本由真实单麦人声经几何时延传播并混合真实环境与房间底噪构成，数据署名与许可见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室数据说明</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（试听音频（G01 · 同组共增益） / 实测 SNR）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<h2 id="sec-u-54237d6b7d">开篇 30 秒实听：从真实物理录音听懂“为什么要对齐”</h2>
+<p>在看任何公式之前，先戴上耳机并调低音量，按顺序对比下面三段 16 kHz <strong>真实物理多麦现场直录</strong>样本（<strong>真实音频听诊室 v3 · G01</strong>，A 层物理实录）。本组数据直接取自 <a href="https://doi.org/10.5281/zenodo.3630471">LOCATA Challenge</a> Task 1 单静态声源在真实混响房间中由 DICIT 阵列录得的 4 个物理通道，时长 <code>3.23 s</code>，三段共用同一导出增益 <code>22.39</code>，数据来源与许可（<code>ODC-By-1.0</code>）见<a href="../assets/real_audio_clinic_v3/NOTICE.txt">真实音频听诊室 v3 数据说明</a>：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（真实物理录音试听（G01 · A 层实录 · 同组共增益） / 2～6 kHz 相对单麦）" aria-description="可横向滚动" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
 <thead>
 <tr>
-<th scope="col">试听音频（G01 · 同组共增益）</th>
-<th scope="col" style="text-align: right;">实测 SNR</th>
-<th scope="col" style="text-align: right;">2～6 kHz 目标高频变化</th>
+<th scope="col">真实物理录音试听（G01 · A 层实录 · 同组共增益）</th>
+<th scope="col" style="text-align: right;">2～6 kHz 相对单麦</th>
+<th scope="col" style="text-align: right;">SRMR 清晰度</th>
+<th scope="col" style="text-align: right;">电平 RMS</th>
 <th scope="col">直观听感与物理对照</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. <a href="../assets/real_audio_clinic/audio/g01_single_mic.wav">单麦原始混合（+2.5 dB）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="单麦原始混合（+2.5 dB）" src="../assets/real_audio_clinic/audio/g01_single_mic.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>+2.50 dB</code></td>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g01_single_mic.wav">单麦原始物理直录（DICIT 参考麦）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="单麦原始物理直录（DICIT 参考麦）" src="../assets/real_audio_clinic_v3/audio/g01_single_mic.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>0.00 dB</code>（基准）</td>
-<td>普通话男声混入稳态房间与宽带环境嘶声，背景底噪清晰可闻</td>
+<td style="text-align: right;"><code>13.85 dB</code></td>
+<td style="text-align: right;"><code>-15.77 dBFS</code></td>
+<td>真实房间单麦直录，清晰可闻房间混响与环境底噪</td>
 </tr>
 <tr>
-<td>2. <a href="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">未对齐 4 麦直接相加（高频发闷）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="未对齐 4 麦直接相加（高频发闷）" src="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>+6.63 dB</code></td>
-<td style="text-align: right;"><strong><code>-12.58 dB</code></strong></td>
-<td>未补偿 48° 斜入射到达时差直接相加，底噪略降，但 2～6 kHz 齿音相消发闷</td>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav">未对齐 4 麦直接相加（高频梳状发闷）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="未对齐 4 麦直接相加（高频梳状发闷）" src="../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><strong><code>-3.69 dB</code></strong></td>
+<td style="text-align: right;"><code>13.95 dB</code></td>
+<td style="text-align: right;"><code>-17.87 dBFS</code></td>
+<td>不补偿斜入射到达时差直接平均，2～6 kHz 齿音相消发闷</td>
 </tr>
 <tr>
-<td>3. <a href="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">精确对齐 4 麦相加（清晰降噪）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="精确对齐 4 麦相加（清晰降噪）" src="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><strong><code>+7.32 dB</code></strong></td>
-<td style="text-align: right;"><code>0.00 dB</code>（保真）</td>
-<td>先补偿各路几何时延再平均，人声高频完整保真，整体信噪比净增 <code>+4.82 dB</code></td>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav">盲 GCC-PHAT 对齐 4 麦相加（真实房间增益）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="盲 GCC-PHAT 对齐 4 麦相加（真实房间增益）" src="../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><strong><code>-1.20 dB</code></strong></td>
+<td style="text-align: right;"><code>13.80 dB</code></td>
+<td style="text-align: right;"><code>-17.56 dBFS</code></td>
+<td>仅凭观测波形盲估时延 <code>[0.00, 13.19, 26.86, 32.92]</code> 样本并经 31 抽头 Sinc 对齐，高频相对未对齐净拉回 <strong><code>+2.49 dB</code></strong></td>
 </tr>
 </tbody>
 </table></div>
-<p>把第 2 段和第 3 段来回切换，一耳朵就能听出核心规律：不先对齐时间差就直接把多只麦克风相加，人声高频会像蒙了一层厚布（损失 $12.58\ \mathrm{dB}$）；先对齐再平均，才能在压低环境底噪的同时保住清晰咬字。整章内容就围绕这 30 秒听感展开，把背后的功率账本、器件标尺与双耳机理一步步算明白。</p>
+<p>对照下方三张由同一组真实录音直接绘制的同步波形与语谱图，可以一眼看清 2～6 kHz 齿音带在“未对齐塌陷”与“盲对齐恢复”之间的能量落差：</p>
+<p><img alt="G01 单麦原始物理直录波形与语谱图" src="../assets/real_audio_clinic_v3/plots/g01_single_mic.webp" onerror="this.alt+='（图缺失）'" /></p>
+<p><img alt="G01 未对齐 4 麦直接相加波形与语谱图" src="../assets/real_audio_clinic_v3/plots/g01_unaligned_4mic.webp" onerror="this.alt+='（图缺失）'" /></p>
+<p><img alt="G01 盲 GCC-PHAT 对齐 4 麦相加波形与语谱图" src="../assets/real_audio_clinic_v3/plots/g01_aligned_4mic.webp" onerror="this.alt+='（图缺失）'" /></p>
+<p>请特别留意第 3 段的两个真实物理事实，不要被纯白噪声仿真的“$+6\ \mathrm{dB}$ 神话”误导：第一，不对齐时斜入射直达声在 4 个物理通道之间错开了 <code>13.19</code>、<code>26.86</code>、<code>32.92</code> 个采样点，直接相加形成梳状滤波，把 <code>2～6 kHz</code> 高频硬生生压低了 <code>-3.69 dB</code>；第二，仅靠观测波形做盲 GCC-PHAT 时延估计并经 31 抽头加窗 Sinc 对齐后，<code>2～6 kHz</code> 高频立即回升至 <code>-1.20 dB</code>（相对未对齐拉回 <code>+2.49 dB</code>）。之所以对齐后仍比单麦略低 <code>-1.20 dB</code> 而非理想 <code>0.00 dB</code>，恰恰因为真实房间里的多径墙壁反射与散射场并不沿直达声方向同相到达，对齐直达声的同时也削弱了部分非同向高频反射能量。这正是物理真录与自由场理想仿真的分水岭。</p>
+<blockquote>
+<p><strong>受控数值复算对照（旧版模拟 G01）</strong>：若希望把上述真实房间现象与自由场几何延迟平移的理论上限并排比对，可试听单麦干声经几何时延平移叠加环境噪声构造的对照组——<a href="../assets/real_audio_clinic/audio/g01_single_mic.wav">单麦对照</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="单麦对照" src="../assets/real_audio_clinic/audio/g01_single_mic.wav">请使用上方 WAV 链接下载。</audio>、<a href="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">未对齐对照</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="未对齐对照" src="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">请使用上方 WAV 链接下载。</audio>与<a href="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">精确对齐对照</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="精确对齐对照" src="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">请使用上方 WAV 链接下载。</audio>（数据口径见<a href="../assets/real_audio_clinic/NOTICE.txt">对照组说明</a>）。该对照组用于隔离纯几何时延下的高频衰减规律，不代表真实多麦房间直录。</p>
+</blockquote>
 <span id="sec-u-81896116fa" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e074a7e92" class="anchor-alias" aria-hidden="true"></span><span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-1">1.1 任务定义与理想阵列收益</h2>
-<span id="sec-u-05ec932a34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c36b7ac16e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1-1">1.1.1 客厅里的远距离语音问题</h3>
-<p>想象你坐在客厅沙发上，对 3 米外的智能音箱说“今天天气怎么样”。近讲通话时嘴唇离手机麦克风只有几厘米，直达语音远强于周围杂音；拉开到 3 米后，直达声明显衰减，音箱必须同时面对五类性质不同的干扰：</p>
+<span id="sec-u-05ec932a34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c36b7ac16e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1-1">1.1.1 客厅里的远距离语音问题与全书前端路线</h3>
+<p>想象你坐在客厅沙发上，对 3 米外的智能音箱说“今天天气怎么样”。近讲通话时嘴唇离手机麦克风只有几厘米，直达语音远强于周围杂音；拉开到 3 米后，直达声按距离反比大幅衰减，音箱必须同时面对五类性质不同的声学干扰：</p>
 <ol>
 <li><strong>环境背景噪声</strong>：空调风声、窗外车流或冰箱嗡鸣，从四面八方持续进入麦克风。</li>
 <li><strong>房间混响</strong>：每个音节经墙面、地板和天花板反复反射后分批到达，长尾音叠在后续音节上使咬字变糊。</li>
@@ -467,10 +478,10 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </ol>
 <p>下图把这五类干扰与全书后续章节的前端任务放进同一张客厅平面图（窄屏设备可点击<a href="../figures/fig90_cocktail_party_tasks.png">查看图 90 原图</a>）：</p>
 <p><img alt="图90：客厅远场语音交互场景与五大前端处理任务" src="../figures/fig90_cocktail_party_tasks.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>顺着图 90 的编号框就能对上全书路线：锁定目标直达声来向与轨迹，对应框 ① <strong>声源定位与追踪（第 4、9 章）</strong>；定向拾取目标并压制旁侧干扰，对应框 ② <strong>波束形成（第 5 章）</strong>与框 ④ <strong>语音分离（第 8 章）</strong>；削弱晚期混响拖尾，对应框 ③ <strong>去混响 WPE（第 7 章）</strong>；抵消本机回放泄漏，对应框 ⑤ <strong>回声消除 AEC（第 6 章）</strong>。传感器自噪声与多路同步失配则贯穿第 3、10、11 章。</p>
+<p>顺着图 90 的编号框就能对上全书路线：锁定目标直达声来向与轨迹，对应框 ① <strong>声源定位与追踪（第 4、9 章）</strong>；定向拾取目标并压制旁侧干扰，对应框 ② <strong>波束形成（第 5 章）</strong>与框 ④ <strong>语音分离（第 8 章）</strong>；削弱晚期混响拖尾，对应框 ③ <strong>去混响 WPE（第 7 章）</strong>；抵消本机回放泄漏，对应框 ⑤ <strong>回声消除 AEC（第 6 章）</strong>。传感器自噪声、产线标定与端侧同步失配则贯穿第 3、10、11 章。</p>
 <p>单只麦克风只能记录空间中一个点的声压变化，把四面八方的声音叠成一条一维波形。受人类双耳启发，机器改用<strong>一组同步采样的麦克风</strong>在空间不同位置同时观测：同一声源到达各阵元的传播时间、幅度衰减和散射响应都会随方向规律变化（3 米处球面波能否近似为平面波，见<a href="02_basics-signal-model.html#sec-2-2">第 2 章 §2.2</a>）。</p>
 <p>这里特意强调<strong>同步采样</strong>，是因为空间时差极其细微。室温声速约 $343\ \mathrm{m/s}$，声波走过 $2.14\ \mathrm{cm}$ 只需 $62.5\ \mu\mathrm{s}$，恰好等于 $16\ \mathrm{kHz}$ 采样率下的 1 个采样点间隔。只有所有麦克风共享同一采样时钟、相同下标对应同一物理时刻，通道错位才真实反映路程差；未校准的时钟漂移或缓冲错位会直接污染方向估计，甚至在相加时抵消高频语音（见练习 <a href="#e01-05">E01-05</a>）。</p>
-<h3 id="sec-1-1-2">1.1.2 空间处理的三项任务</h3>
+<h3 id="sec-1-1-2">1.1.2 空间处理的三项任务与物理局限</h3>
 <p>拿到同步多通道录音后，围绕“空间方向”通常分工完成三项任务：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（任务 / 生活类比）" aria-description="可横向滚动"><table>
 <thead>
@@ -503,8 +514,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <p>实际系统中，定位与追踪常为波束形成提供实时指向角，但三者验收必须分开考核：波束输出声音更响，并不说明定位找得更准。</p>
-<p>单纯依靠空间方向选择也有明确边界。若目标说话人与电视恰好排在相对阵列的同一条视线上，两者到达各麦的时差几乎相同，远场方向波束无法拆开它们；而且任何有限尺寸阵列都像手电筒一样有一定主瓣张角（见<a href="02_basics-signal-model.html#sec-2-6">第 2 章 §2.6</a>），紧挨目标角度的邻近干扰仍会漏进一部分。本机播放回声、晚期混响与同向多人重叠语音，则分别交由第 6～8 章处理。</p>
-<h3 id="sec-1-1-3">1.1.3 先分清音量、功率与信噪比</h3>
+<p>单纯依靠空间方向选择也有明确物理边界。若目标说话人与电视恰好排在相对阵列的同一条视线上，两者到达各麦的时差几乎相同，远场方向波束无法拆开它们；而且任何有限尺寸阵列都像手电筒一样有一定主瓣张角（见<a href="02_basics-signal-model.html#sec-2-6">第 2 章 §2.6</a>），紧挨目标角度的邻近干扰仍会漏进一部分。本机播放回声、晚期混响与同向多人重叠语音，则分别交由第 6～8 章处理。</p>
+<h3 id="sec-1-1-3">1.1.3 先分清音量、功率、信噪比与独立噪声账本</h3>
 <p>讨论阵列“降了多少分贝噪声”之前，先要把幅度、均方功率、分贝与信噪比的账算清。本书在数字时域统一用序列的<strong>均方值（mean square）</strong>度量信号平均功率：对长度为 $N$ 的实采样序列 $u[0],\dots,u[N-1]$，逐点平方再取平均：</p>
 <p id="eq-1-1" class="equation-anchor">$$
 P_u = \frac{1}{N}\sum_{n=0}^{N-1}u[n]^2. \tag{1-1}
@@ -517,9 +528,9 @@ $$</p>
 <blockquote>
 <p><strong>随读微卡片：分贝与独立方差（10 秒口算）</strong>
 - <strong>两条分贝标尺</strong>：声学功率正比于幅度平方（$P \propto |A|^2$），故比较<strong>功率 / 能量 / 方差</strong>用 $10\log_{10}(P_2/P_1)$，比较<strong>声压 / 电压 / 幅度</strong>用 $20\log_{10}(|A_2|/|A_1|)$。
-- <strong>背下四个锚点</strong>：功率 $\times 2 \approx +3.01\ \mathrm{dB}$，功率 $\times 4 \approx +6.02\ \mathrm{dB}$；幅度 $\times 2 \Rightarrow$ 功率 $\times 4 \approx +6.02\ \mathrm{dB}$；功率 $\times 10 = +10\ \mathrm{dB}$。
+- <strong>四个常用锚点</strong>：功率 $\times 2 \approx +3.01\ \mathrm{dB}$，功率 $\times 4 \approx +6.02\ \mathrm{dB}$；幅度 $\times 2 \Rightarrow$ 功率 $\times 4 \approx +6.02\ \mathrm{dB}$；功率 $\times 10 = +10\ \mathrm{dB}$。
 - <strong>独立噪声方差相加法则</strong>：两路零均值、互不相关的噪声 $v_1,v_2$ 相加，交叉项平均抵消，<strong>方差（功率）直接相加</strong>：$\operatorname{Var}(v_1+v_2)=\sigma_1^2+\sigma_2^2$；幅度乘常数 $c$ 时，方差乘 $c^2$。
-- <strong>10 秒口算检验</strong>：4 路独立噪声每路方差为 $1$，直接相加总方差为 $1+1+1+1=4$（$+6.02\ \mathrm{dB}$）；再除以 $4$ 取等权平均，每路乘 $1/4$ 使方差乘 $(1/4)^2=1/16$，总方差缩为 $4/16 = 0.25$（降为四分之一，$-6.02\ \mathrm{dB}$）！</p>
+- <strong>口算检验</strong>：4 路独立噪声每路方差为 $1$，直接相加总方差为 $4$（$+6.02\ \mathrm{dB}$）；除以 $4$ 取等权平均，每路乘 $1/4$ 使方差乘 $1/16$，总方差缩为 $4/16 = 0.25$（$-6.02\ \mathrm{dB}$）。</p>
 </blockquote>
 <p>在受控仿真里，可将干净目标 $s[n]$ 与加性噪声 $v[n]$ 分开记录，按式(1-1)算出同一窗内的目标功率 $P_s$ 与噪声功率 $P_v$，定义功率意义下的<strong>信噪比（SNR）</strong>与处理后的信噪比改善倍数 $G$：</p>
 <p id="eq-1-2" class="equation-anchor">$$
@@ -532,10 +543,81 @@ G_{\mathrm{dB}} &= 10\log_{10}G.
 $$</p>
 <p>套用式(1-2)前先核对分母为正：纯静音段（$P_{s,\mathrm{in}}=0$）不能充当改善倍数分母；目标反相抵消（$P_{s,\mathrm{out}}=0,P_{v,\mathrm{out}}>0$）对应 $-\infty\ \mathrm{dB}$；无噪对齐检验（$P_v=0$）应直接比较目标幅度或功率保留率（见 <a href="#e01-05">E01-05</a>）。</p>
 <p>拧小音量旋钮把目标和噪声幅度同乘 $0.5$ 时，两者功率同缩为四分之一，整体变轻 $6.02\ \mathrm{dB}$，但比值 $\mathrm{SNR}$ 分毫未变。真实混合录音 $x[n]=s[n]+v[n]$ 里，单看总功率 $P_x$ 也不能唯一拆出 $P_s$ 和 $P_v$（见 <a href="#e01-07">E01-07</a>）。</p>
-<h3 id="sec-1-1-4">1.1.4 传声器物理特性与人声语音频带</h3>
-<p><strong>1. 全向（声压型）与指向性（声压梯度型）传声器</strong></p>
-<p>消费电子里最常见的 MEMS 硅麦属于<strong>声压型传声器</strong>：振膜背面是密闭背腔（仅留微小静压平衡孔），正面感应单点标量声压。只要封装尺寸远小于波长，它对四面八方几乎等灵敏，呈<strong>全向</strong>响应；正因单颗硅麦不挑方向，设备才需要把多颗硅麦拉开间距组成阵列。</p>
-<p>另一类<strong>声压梯度型传声器</strong>让声波同时作用于振膜前后两面，驱动力来自两侧声压差。就像海面上的小浮标感受浪面坡度：低频长波跨越毫米级振膜时坡度平缓、压差极小，高频短波坡度陡峭、压差增大。设波长 $\lambda=c/f$ 的余弦波以与振膜法线夹角 $\theta$ 入射，两面声程差 $\Delta s=\Delta x\cos\theta$、相位差 $\Delta\phi=2\pi(\Delta x/\lambda)\cos\theta$。在 $\Delta x\ll\lambda$ 下展开两面声压之差并取小角近似 $\sin(\Delta\phi/2)\approx\Delta\phi/2$：</p>
+<h3 id="sec-1-1-4">1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战</h3>
+<p>有了功率与方差标尺，现在直接建立多麦对齐降噪的理论天花板：把 $M$ 只麦克风对齐再相加平均，为什么在理想独立底噪下能净赚 $10\log_{10}M$（四麦 $+6.02\ \mathrm{dB}$）？两个生活画面最直观：一是<strong>合唱团齐唱</strong>，四位歌手卡准同一节拍时歌声叠成 4 倍响，各自零星的换气杂音彼此错开不会同步叠高；二是<strong>手机夜景多帧降噪</strong>，连拍照片对齐建筑后取平均，静止楼房保持锐利，各帧随机跳动的噪点互相抵消。</p>
+<p>先看图 184，把“4 倍人声 vs 2 倍底噪”的波形落差直接印在脑海里（窄屏设备可点击<a href="../figures/fig184_four_mic_snr_intuition.png">查看图 184 原图</a>）：</p>
+<p><img alt="图184：为什么 4 麦叠加能赚 +6 dB：同相人声 4 倍幅值对照独立底噪仅 2 倍幅值" src="../figures/fig184_four_mic_snr_intuition.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>顺着图 184 上下两排对比：左上 <code>(a)</code> 的 4 路对齐人声步调一致，相加后在左下 <code>(c)</code> 叠成 $4\times$ 幅值（功率涨 $16\times$）；右上 <code>(b)</code> 的 4 路独立底噪正负随机抵消，相加后在右下 <code>(d)</code> 均方根幅值仅涨到约 $2\times$（功率仅涨 $4\times$）。信号功率涨 $16$ 倍、噪声功率只涨 $4$ 倍，一除净赚 $4$ 倍信噪比，即 $10\log_{10}4 \approx +6.02\ \mathrm{dB}$。</p>
+<p>展开一般 $M$ 通道公式前，先拿两条 4 点序列手算一次，亲眼看见“交叉项抵消”如何发生：设两路独立噪声为 $v_1=[1,1,-1,-1]$、$v_2=[1,-1,1,-1]$，单路均方功率都是 $(1+1+1+1)/4=1$。直接相加得 $v_1+v_2=[2,0,0,-2]$，均方功率为 $(4+0+0+4)/4=2$，恰好等于两路功率相加 $1+1=2$——因为逐点交叉乘积 $v_1[n]v_2[n]=[1,-1,-1,1]$ 两正两负恰好归零。</p>
+<p>下面用数学期望 $\mathbb{E}[\cdot]$ 写一般 $M$ 通道规律（阵元按全局符号宪章采用 1-based 编号 $m=1,\dots,M$）。假设目标声源处在远场、各麦灵敏度一致且已精确补偿时差，第 $m$ 路对齐信号写作 $x_m[n] = s[n] + v_m[n]$，其中目标功率 $P_s=\mathbb{E}[s[n]^2]>0$，各路噪声零均值、等功率 $P_v>0$ 且跨通道互不相关（$m\ne\ell$ 时 $\mathbb{E}[v_m[n]v_\ell[n]]=0$），单麦输入信噪比 $\mathrm{SNR}_{\mathrm{in}}=P_s/P_v$。</p>
+<p><strong>第一步：先直接求和 $z[n]$，再除以 $M$ 取等权平均 $y[n]$。</strong></p>
+<p id="eq-1-3" class="equation-anchor">$$
+\begin{aligned}
+z[n] &= \sum_{m=1}^{M}x_m[n] = M s[n] + \sum_{m=1}^{M}v_m[n], \\
+y[n] &= \frac{z[n]}{M} = s[n] + \frac{1}{M}\sum_{m=1}^{M}v_m[n].
+\end{aligned} \tag{1-3}
+$$</p>
+<p>算直接求和 $z[n]$ 的功率账：目标 $Ms[n]$ 平方后功率升至 $M^2 P_s$；把噪声和平方拆成两个相同括号相乘，对角平方项有 $M$ 个、跨通道交叉项有 $M(M-1)$ 个，取期望后交叉项全归零：</p>
+<p>$$
+\mathbb{E}\!\left[\left(\sum_{m=1}^{M}v_m[n]\right)^2\right]
+= \sum_{m=1}^{M}\mathbb{E}\bigl[v_m[n]^2\bigr]
++ \sum_{m=1}^{M}\sum_{\substack{\ell=1\\\ell\ne m}}^{M}\mathbb{E}\bigl[v_m[n]v_\ell[n]\bigr]
+= M P_v + 0 = M P_v.
+$$</p>
+<p><strong>第二步：除以 $M$ 取等权平均。</strong> $z[n]$ 整体除以 $M$，目标与噪声功率同步除以 $M^2$：输出目标功率回到单麦尺度 $P_s$，输出噪声功率缩为 $P_v/M$。代入式(1-2)得到理论信噪比改善量：</p>
+<p id="eq-1-4" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{SNR}_{\mathrm{out}} &= \frac{P_s}{P_v/M} = M\,\mathrm{SNR}_{\mathrm{in}}, &
+G_{\mathrm{dB}} &= 10\log_{10}M.
+\end{aligned} \tag{1-4}
+$$</p>
+<p>做一次退化自检：$M=1$ 时 $G=1$（$0\ \mathrm{dB}$），退化为单麦本身。$M=4$ 时净赚 $+6.02\ \mathrm{dB}$，$M=8$ 时净赚 $+9.03\ \mathrm{dB}$——<strong>麦数每翻一倍，理想独立底噪下的 SNR 固定增加约 $3.01\ \mathrm{dB}$</strong>。图 135 把四通道波形叠加与单麦、直接求和、等权平均三档功率账本并排对照（窄屏设备可点击<a href="../figures/fig135_four_mic_coherent_6db.png">查看图 135 原图</a>）：</p>
+<p><img alt="图135：四麦对齐波形叠加、独立底噪互抵与 +6.02 dB 功率账本" src="../figures/fig135_four_mic_coherent_6db.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>读图 135 时先看左图 <code>(a)</code>：上排 4 路对齐人声波峰重合、平均波形幅度保持 $1\times$；下排 4 路独立底噪互相抵消、平均后均方根减半（功率降为 $1/4$）。再看右图 <code>(b)</code> 柱状账本：直接求和（$16\times / 4\times$）与等权平均（$1\times / 0.25\times$）的<strong>输出 SNR 完全相同（均为 $4$，即 $+6.02\ \mathrm{dB}$）</strong>，工程一律选等权平均（权重 $1/M$），既保持原语音响度便于对比，又能避免定点加法溢出。</p>
+<p><strong>第三步：为什么等权平均已经是独立底噪下的理论最优？</strong> 对任意满足无失真约束 $\sum_{m=1}^M w_m=1$ 的实权重，单位方差独立噪声的输出功率为 $\sum_{m=1}^M w_m^2$。考察各权重偏离均值 $1/M$ 的平方和：</p>
+<p>$$
+0 \le \sum_{m=1}^{M}\left(w_m-\frac{1}{M}\right)^2
+= \sum_{m=1}^{M}w_m^2 - \frac{2}{M}\sum_{m=1}^{M}w_m + \frac{1}{M}
+= \sum_{m=1}^{M}w_m^2 - \frac{1}{M},
+$$</p>
+<p>移项可得 $\sum_{m=1}^M w_m^2 \ge 1/M$，仅当全部权重取 $w_m=1/M$ 时取等号。</p>
+<p><strong>动手验证（真实录音模式微玩具 + 浏览器实验室）</strong>：打开 <a href="../micro_toys/toy01_two_mic_align.py">Toy 01 两麦对齐微玩具</a>，使用 <code>--mode real</code> 直接加载随仓真实人声录音验证对齐收益与反号破坏对照，再分别触发两类典型失效并运行自动验收：</p>
+<pre><code class="language-bash">.venv/bin/python micro_toys/toy01_two_mic_align.py --mode real
+.venv/bin/python micro_toys/toy01_two_mic_align.py --break wrong_sign
+.venv/bin/python micro_toys/toy01_two_mic_align.py --break correlated_noise
+.venv/bin/python micro_toys/toy01_two_mic_align.py --verify
+</code></pre>
+<p>在 <code>--mode real</code> 下，脚本自动载入 16 kHz 真实人声段（<code>1.00 s</code>），精确对齐后目标功率稳守 <code>1.0012</code>、独立白噪压至 <code>0.4972</code>（SNR 净赚 <strong><code>+3.04 dB</code></strong>）；而将移位符号写反（<code>sign=+1</code>）时，目标功率当即跌至 <code>0.5973</code>、增益滑落至 <code>+0.77 dB</code>。若想直观拖动声源角度观察四麦主瓣、低频边界与栅瓣，也可直接打开浏览器交互<a href="../assets/readme/lab/array-lab.html">四麦波束形成实验室</a>。</p>
+<p><strong>失效边界</strong>：式(1-4)的 $10\log_{10}M$ 收益依赖三条前提同时成立——目标各路时延精确对齐、各路噪声互不相关且等方差、未采用大幅值正负相减权重。任何一条被打破（差 1 个采样点见 <a href="#e01-05">E01-05</a>、噪声相关见 <a href="#e01-01">E01-01</a>、用 $(2,-1)$ 相减权重见 <a href="#e01-09">E01-09</a>），增益都会缩水甚至跌成负值。</p>
+<h3 id="sec-1-1-5">1.1.5 为什么真实房间拿不到 +6 dB：相关性与 WNG/DI 物理边界</h3>
+<p>回到开篇的 LOCATA 真实录音 G01：既然四麦理论上限是 <code>+6.02 dB</code>，为什么真实混响房间里往往只能拿到 <code>+2.5～+4.0 dB</code>，而在 Toy 01 里把白噪换成 150 Hz 低频空调嗡声后，降噪收益甚至直接归零？</p>
+<p>物理根源一句话就能点透：<strong>多麦同相叠加能降噪，靠的是各通道噪声“各跳各的、交叉项抵消”</strong>。一旦所有麦克风听到的是同一股高度相关的声场（例如同一台空调的低频嗡鸣，或波长远大于麦距的弥散混响），噪声也会跟着一起同相叠加，平均自然抵消不了。</p>
+<p>定量推导一般 $M$ 通道等方差均匀相关模型：设每路噪声零均值、方差为 $P_v$，任意两路不同通道相关系数均为 $\rho$（$m\ne\ell$ 时 $\mathbb{E}[v_m v_\ell] = \rho P_v$）。展开等权平均噪声的均方功率，共有 $M$ 个对角项与 $M(M-1)$ 个跨通道交叉项：</p>
+<p id="eq-1-5" class="equation-anchor">$$
+P_{v,\mathrm{out}}
+= \frac{1}{M^2}\Bigl(M P_v + M(M-1)\rho P_v\Bigr)
+= \frac{1 + (M-1)\rho}{M}\,P_v,
+\qquad
+\rho \ge -\frac{1}{M-1}. \tag{1-5}
+$$</p>
+<p>式(1-5)同时给出了两条关键规律。第一，代入 $M=4$ 得输出噪声功率比 $(1+3\rho)/4$：完全独立（$\rho=0$）时净赚 $+6.02\ \mathrm{dB}$；相关系数升到 $\rho=0.5$ 时收益腰斩至 $+2.04\ \mathrm{dB}$；四路完全一致（$\rho=1$）时收益彻底归零（$0.00\ \mathrm{dB}$）。第二，因为输出功率 $P_{v,\mathrm{out}}$ 必须非负，相关系数受限于物理下界 $\rho \ge -\frac{1}{M-1}$（四麦时 $\rho \ge -1/3$）——就像四个人站在一起，不可能两两之间全都完全唱反调（详细配方法验算见练习 <a href="#e01-01">E01-01</a>）。</p>
+<p>因此，工程上针对不同噪声场把阵列增益拆成两把独立尺子：监控传感器独立电路底噪是否被放大的<strong>白噪声增益（WNG）</strong>，以及衡量压制四面八方房间弥散混响能力的<strong>指向性指数（DI）</strong>（图 135 底部已标出分工）。这两把尺子的完整矩阵表达将在<a href="02_basics-signal-model.html#sec-2-6">第 2 章 §2.6</a>建立，而如何在紧凑阵列上权衡 WNG 与 DI、设计超指向与自适应波束，将在<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3–§5.4</a>展开。</p>
+<h3 id="sec-1-1-6">1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算</h3>
+<p>理解了多麦算法如何处理数字样本 $x_m[n]$ 之后，我们把镜头拉回到最前端的物理硬件：空气里微弱的帕斯卡级声压，究竟怎样经过一颗毫米级 MEMS 硅麦，变成处理器读到的 24-bit 数字流？这一段硬件链路决定了整个阵列系统的底噪天花板与削波红线。</p>
+<p>下面这张信号流框图概括了消费电子中最常见的数字 PDM 与 I2S MEMS 声-电-数完整通路：</p>
+<pre><code class="language-text">声压 p(t) [Pa]          MEMS 振膜与声学腔体            ASIC 模拟前端
+(29 dB EIN ~ 120 AOP)   ΔC(t) + 声孔/背腔谐振          电荷放大(热噪+1/f)
+        |                       |                             |
+        +----------------------&gt;+----------------------------&gt;+
+                                                              |
+      24-bit I2S/TDM PCM    下垂补偿 FIR + 高通      N阶 CIC 抽取(÷R) &amp; ΣΔ
+      float32 [-1, +1]      (f_hp = 50~80 Hz)        1-bit PDM @ 3.072 MHz
+             ^                      ^                         |
+             +&lt;---------------------+&lt;------------------------+
+</code></pre>
+<p><strong>1. 全向声压型、声压梯度型与近讲效应严格推导</strong></p>
+<p>消费电子阵列绝大多数选用<strong>全向声压型 MEMS 硅麦</strong>：振膜背面是密闭背腔（仅留微小静压平衡孔），正面感应单点标量声压。只要封装尺寸远小于波长，它对四面八方几乎等灵敏；正因单颗硅麦不挑方向，设备才需要拉开多颗硅麦间距组成阵列。</p>
+<p>另一类<strong>声压梯度型传声器</strong>让声波同时作用于振膜前后两面，驱动力来自两侧声压差。在远场平面波下，设波长 $\lambda=c/f$ 的余弦波以与振膜法线夹角 $\theta$ 入射，两面声程差 $\Delta s=\Delta x\cos\theta$、相位差 $\Delta\phi=2\pi(\Delta x/\lambda)\cos\theta$。在 $\Delta x\ll\lambda$ 下展开声压差并取小角近似 $\sin(\Delta\phi/2)\approx\Delta\phi/2$：</p>
 <p>$$
 \begin{aligned}
 \Delta p(t) &= p_0\cos(\omega t) - p_0\cos(\omega t - \Delta\phi) \\
@@ -543,21 +625,49 @@ $$</p>
 &\approx -p_0\,\frac{2\pi\Delta x}{\lambda}\cos\theta\;\sin\!\left(\omega t - \frac{\Delta\phi}{2}\right).
 \end{aligned}
 $$</p>
-<p>压差幅值满足 $\Delta p \propto (\Delta x/\lambda)\cos\theta \propto f\cos\theta$，这造就了天然的 $\cos\theta$ “8 字形”双向指向，也带来低频随频率滚降的代价。把全向声压响应（$1$）与均衡后的梯度响应（$\cos\theta$）等比相加，就得到经典的<strong>心形（cardioid）</strong>指向 $1+\cos\theta$：前方 $0^\circ$ 相加得 $2$ 最响，侧面 $90^\circ$ 得 $1$，后方 $180^\circ$ 得 $0$ 抵消。不过双面开口易受风噪和近讲低频隆起影响，紧凑阵列仍以全向硅麦为主。</p>
-<p><strong>2. 声压标尺加减法：灵敏度、dBFS 与过载点（AOP）</strong></p>
-<p>声学以人耳听阈 $p_0=20\ \mu\mathrm{Pa}$ 为 $0\ \mathrm{dB\ SPL}$：安静卧室约 $30\ \mathrm{dB\ SPL}$，正常交谈约 $60\ \mathrm{dB\ SPL}$，有效声压 $1\ \mathrm{Pa}$ 对应约 <strong>$94\ \mathrm{dB\ SPL}$</strong>（行业通用校准基准），$120\ \mathrm{dB\ SPL}$ 逼近人耳痛阈。数字端则以 <strong>$0\ \mathrm{dBFS}$</strong> 为不削波天花板，正常数字电平全为负数。</p>
-<p>读硅麦规格书不必死背公式，在脑海里竖起声压标尺做三步加减即可。以一款常见数字硅麦为例，其灵敏度为 $-26\ \mathrm{dBFS}\ @\ 94\ \mathrm{dB\ SPL}$、信噪比为 $65\ \mathrm{dB(A)}$：</p>
+<p>压差幅值满足 $\Delta p \propto f\cos\theta$，形成天然的 $\cos\theta$ “8 字形”双向指向；将全向响应（$1$）与均衡后的梯度响应（$\cos\theta$）等比相加，便得到经典的<strong>心形（cardioid）</strong>指向 $1+\cos\theta$。但声压梯度传声器在近距离会产生强烈的低频抬升——<strong>近讲效应（Proximity Effect）</strong>。设点声源在距阵元 $r$ 处激发球面波声压 $p(r,t) = \frac{A}{r}e^{\mathrm{j}(\omega t - \kappa r)}$（波数 $\kappa = 2\pi f/c$），对径向距离 $r$ 求偏导：</p>
+<p id="eq-1-6" class="equation-anchor">$$
+\frac{\partial p}{\partial r}
+= \frac{\partial}{\partial r}\!\left(\frac{A e^{-\mathrm{j}\kappa r}}{r}\right)e^{\mathrm{j}\omega t}
+= -\frac{A e^{\mathrm{j}(\omega t - \kappa r)}}{r}\left(\mathrm{j}\kappa + \frac{1}{r}\right)
+= -\mathrm{j}\kappa\,p(r,t)\left(1 + \frac{1}{\mathrm{j}\kappa r}\right). \tag{1-6}
+$$</p>
+<p>式(1-6)相对远场平面波梯度（$-\mathrm{j}\kappa p$）多出幅值因子 $\sqrt{1 + 1/(\kappa r)^2}$。当嘴唇贴近至 $r = 3\ \mathrm{cm}$ 时，对于 $f = 150\ \mathrm{Hz}$ 男声基频，波数 $\kappa = 2\pi \times 150 / 343 \approx 2.75\ \mathrm{rad/m}$，乘积 $\kappa r \approx 0.0824$，低频相对远场被抬升 $20\log_{10}\sqrt{1 + 1/0.0824^2} \approx +21.7\ \mathrm{dB}$！双全向 MEMS 电子差分（DMA）在数字域求差时同样服从这一球面波规律，而全向声压麦则只感测 $|p|\propto 1/r$、频响平坦且更抗风噪。</p>
+<p><strong>2. 声-电-数电平预算公式（Pa → dB SPL → dBV / dBFS）</strong></p>
+<p>声学以人耳听阈 $p_0 = 20\ \mu\mathrm{Pa}$ 为 $0\ \mathrm{dB\ SPL}$，有效声压 $p_{\mathrm{rms}} = 1\ \mathrm{Pa}$ 对应行业通用校准点 <strong>$94\ \mathrm{dB\ SPL}$</strong>（精确 $93.98\ \mathrm{dB\ SPL}$）；安静卧室约 $30\ \mathrm{dB\ SPL}$，正常交谈约 $60\ \mathrm{dB\ SPL}$，$120\ \mathrm{dB\ SPL}$ 逼近痛阈。数字域以 <strong>$0\ \mathrm{dBFS}$</strong> 为不削波满刻度上限，故正常数字读数皆为负数。</p>
+<p>给定数字硅麦的标称灵敏度 $S_{\mathrm{dig}}$（单位 $\mathrm{dBFS\ @\ 94\ dB\ SPL}$）、信噪比 $\mathrm{SNR}_{\mathrm{mic}}$ 与<strong>声学过载点（AOP，总谐波失真 THD 达 $10\%$ 时的声压上限）</strong>，或模拟硅麦的灵敏度 $S_{\mathrm{ana}}$（单位 $\mathrm{dBV/Pa}$）、前置可编程增益 $G_{\mathrm{PGA}}$（$\mathrm{dB}$）与 ADC 满幅有效电压 $V_{\mathrm{FS,rms}}$，完整电平换算如下：</p>
+<p id="eq-1-7" class="equation-anchor">$$
+\begin{aligned}
+L_p &= 20\log_{10}\frac{p_{\mathrm{rms}}}{p_0}, &
+\mathrm{EIN} &= 94 - \mathrm{SNR}_{\mathrm{mic}}, &
+L_{\mathrm{SPL,FS}} &= 94 - S_{\mathrm{dig}}, \\
+L_{\mathrm{dBFS}}^{\mathrm{dig}} &= (L_p - 94) + S_{\mathrm{dig}}, &
+\mathrm{NoiseFloor}_{\mathrm{dBFS}} &= S_{\mathrm{dig}} - \mathrm{SNR}_{\mathrm{mic}}, \\
+L_{\mathrm{dBFS}}^{\mathrm{ana}} &= (L_p - 94) + S_{\mathrm{ana}} + G_{\mathrm{PGA}} - 20\log_{10}V_{\mathrm{FS,rms}}.
+\end{aligned} \tag{1-7}
+$$</p>
+<p><strong>3. PDM $\Sigma\Delta$ 调制、CIC 抽取与 24-bit I2S 定点量化动态范围</strong></p>
+<p>数字 PDM 硅麦内部用 4 阶 $\Sigma\Delta$ 调制器以高速时钟 $f_{\mathrm{PDM}} = R_{\mathrm{OSR}} f_s$（例如过采样率 $R_{\mathrm{OSR}}=64$、$f_s=48\ \mathrm{kHz}$ 时 $f_{\mathrm{PDM}}=3.072\ \mathrm{MHz}$）输出 1-bit 脉冲密度流，将量化噪声推向人耳听不见的超声带。两颗硅麦常共用一条 <code>DATA</code> 线，分别在 <code>CLK</code> 上升沿（L）和下降沿（R）锁存，天然引入半个 PDM 周期的采样偏斜 $\Delta t_{\mathrm{LR}} = 1/(2 f_{\mathrm{PDM}}) \approx 0.163\ \mu\mathrm{s}$（对 $16\ \mathrm{kHz}$ 语音可忽略；但若驱动误把左右沿极性反配，会造成全频段 $180^\circ$ 反相）。</p>
+<p>进入 SoC 或 DSP 后，先经无乘法器的 $N_{\mathrm{cic}}$ 阶、微分延迟为 1、抽取比为 $R$ 的<strong>级联积分梳状（CIC）滤波器</strong>降采样（<a href="https://doi.org/10.1109/TASSP.1981.1163535">Hogenauer，1981</a>），再级联半带滤波器、通带下垂补偿 FIR 与 $50\text{～}80\ \mathrm{Hz}$ 隔直高通，最终输出 $B$-bit I2S/TDM 定点 PCM。CIC 传递函数、幅频响应及满幅正弦下的 $B$-bit 理想量化信噪比（SQNR）为：</p>
+<p id="eq-1-8" class="equation-anchor">$$
+\begin{aligned}
+H_{\mathrm{CIC}}(z) &= \left(\frac{1 - z^{-R}}{1 - z^{-1}}\right)^{N_{\mathrm{cic}}}, &
+\left|H_{\mathrm{CIC}}\bigl(e^{\mathrm{j}\omega}\bigr)\right| &= \left|\frac{\sin(\omega R/2)}{\sin(\omega/2)}\right|^{N_{\mathrm{cic}}}, \\
+\mathrm{SQNR}_{\max}(B) &\approx 6.02\,B + 1.76\ \mathrm{dB}.
+\end{aligned} \tag{1-8}
+$$</p>
+<p>工程实现 CIC 须守住一条数值铁律：<strong>积分器必须使用位宽至少为 $B_{\mathrm{in}} + N_{\mathrm{cic}}\lceil\log_2 R\rceil$ 的补码定点数</strong>（如 $R=64, N_{\mathrm{cic}}=4$ 需至少 24 bit 额外裕量），利用模回绕特性保证末级差分精确还原；不可用单精度浮点直接无限累加，否则尾数舍入会迅速引发低频漂移崩溃。此外，式(1-8)表明 16-bit 量化动态范围约 <code>98.1 dB</code>、24-bit 理论上限达 <code>146.2 dB</code>；但实际有效动态范围受硅麦模拟前端限制（<code>AOP - EIN</code> 仅约 <code>91～105 dB</code>），因此 24-bit I2S 的真正价值是为多麦累加与数字增益预留充足防溢出余量，而不是把模拟底噪凭空变低。</p>
+<p><strong>4. 锚点手算例：94 dB SPL 标定与 120 dB SPL 削波预算</strong></p>
+<p>以消费级数字硅麦典型参数（$S_{\mathrm{dig}} = -26\ \mathrm{dBFS\ @\ 94\ dB\ SPL}$、$\mathrm{SNR}_{\mathrm{mic}} = 65\ \mathrm{dB(A)}$、$\mathrm{AOP} = 120\ \mathrm{dB\ SPL}$）为例，按式(1-7)逐步核算客厅智能音箱全工况电平：</p>
 <ol>
-<li><strong>钉基准</strong>：外界 $94\ \mathrm{dB\ SPL}$ 对应数字 $-26\ \mathrm{dBFS}$；</li>
-<li><strong>找天花板</strong>：往上还有 $26\ \mathrm{dB}$ 余量撞到 $0\ \mathrm{dBFS}$，故满刻度声压为 $94 + 26 = 120\ \mathrm{dB\ SPL}$；</li>
-<li><strong>找噪声底</strong>：从 $94\ \mathrm{dB\ SPL}$ 往下扣 $65\ \mathrm{dB(A)}$，等效输入自噪声底（EIN）为 $94 - 65 = 29\ \mathrm{dB(A)\ SPL}$。</li>
+<li><strong>94 dB SPL 校准点与本底噪声</strong>：$1\ \mathrm{Pa}$ 校准声压精准落在 <code>-26.0 dBFS</code>；等效输入自噪声 $\mathrm{EIN} = 94 - 65 = 29\ \mathrm{dB(A)\ SPL}$，对应数字底噪 $\mathrm{NoiseFloor}_{\mathrm{dBFS}} = -26 - 65 = -91\ \mathrm{dBFS}$。</li>
+<li><strong>3 米远场正常人声（60 dB SPL）</strong>：代入式(1-7)得 $L_{\mathrm{dBFS}} = (60 - 94) + (-26) = -60\ \mathrm{dBFS}$，仍高出数字底噪 <code>-91 dBFS</code> 整整 <code>31 dB</code>，远高于 24-bit 量化底噪（<code>-146 dBFS</code>），不会淹没在量化台阶中。</li>
+<li><strong>音箱大音量外放（108 dB SPL）</strong>：麦口强回声落于 $(108 - 94) - 26 = -12\ \mathrm{dBFS}$，距 <code>0 dBFS</code> 数字满幅与 <code>120 dB SPL</code> 过载点均留有 <code>12 dB</code> 峰值余量，声电通路保持线性，第 6 章线性 AEC 可稳定工作。</li>
+<li><strong>120 dB SPL 削波红线与失效反例</strong>：若音箱满功率播爆音或模拟麦前放 $G_{\mathrm{PGA}}$ 调得过大，使麦口触及 <code>120 dB SPL</code>，此时既撞上数字满幅 $L_{\mathrm{SPL,FS}} = 94 - (-26) = 120\ \mathrm{dB\ SPL}$（<code>0 dBFS</code> 硬截断），又触达振膜 <code>10% THD</code> 声学过载点；波形削顶瞬间产生大量奇次谐波，会将后级线性 AEC 的回声回损增强（ERLE）从 $20\ \mathrm{dB}$ 以上直接拉垮到不足 $6\ \mathrm{dB}$。</li>
 </ol>
-<p>写成通用线性标尺即 $L_{\mathrm{dBFS}} = L_{\mathrm{SPL}} - 94 + S_{\mathrm{dBFS}}$、$L_{\mathrm{SPL,FS}} = 94 - S_{\mathrm{dBFS}}$。硬件选型还要核对<strong>声学过载点（AOP）</strong>——波形削顶导致总谐波失真（THD）达到 $10\%$ 时的声压上限，常见于 $120$～$135\ \mathrm{dB\ SPL}$。音箱大音量播歌时若声压逼近 AOP，振膜和前放会剧烈非线性削波，导致第 6 章的线性回声消除失效。</p>
-<p><strong>3. 人声语音频带与采样率基准</strong></p>
-<p>成人浊音基频 $F_0$ 约在 $85$～$255\ \mathrm{Hz}$；决定元音和主要可懂度的声道共振峰集中在 $0.3$～$3.4\ \mathrm{kHz}$；区分“s/sh/f”等清辅音的能量延伸至 $4$～$8\ \mathrm{kHz}$。按奈奎斯特采样定理，采样率 $f_s$ 最高无失真覆盖 $f_s/2$：电话语音用 $8\ \mathrm{kHz}$（至 $4\ \mathrm{kHz}$），语音识别前端与本书多数算例用 <strong>$16\ \mathrm{kHz}$</strong>（至 $8\ \mathrm{kHz}$），视频会议与空间音频常用 $48\ \mathrm{kHz}$。</p>
-<h3 id="sec-1-1-5" data-track-tier="2">1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 [★★ 进阶选读]</h3>
+<h3 id="sec-1-1-7" data-track-tier="2">1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 [★★ 进阶选读]</h3>
 <blockquote>
-<p><strong>选读导引</strong>：初次阅读可先跳至 <a href="#sec-1-1-6">§1.1.6</a> 看四麦同相叠加 +6 dB 的核心机理；做硅麦选型或小孔径差分低频底噪预算时再回读本节。</p>
+<p><strong>选读导引</strong>：初次阅读可先跳至 <a href="#sec-1-2">§1.2</a> 了解人类双耳声学物理；进行硅麦选型或小孔径差分阵列低频底噪预算时再精读本节。</p>
 </blockquote>
 <p>硅麦规格书常标称“$\mathrm{SNR}=65\ \mathrm{dB(A)}$”，其分母是把自噪声功率谱先乘上 IEC 61672-1 的 <strong>A 计权</strong>曲线再在 $20\ \mathrm{Hz}$～$20\ \mathrm{kHz}$ 积分。A 计权模仿人耳安静等响度曲线，以 $1\ \mathrm{kHz}$ 为 $0\ \mathrm{dB}$ 基准，对低频施加了很深的衰减：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（频率 / A 计权相对增益）" aria-description="可横向滚动"><table>
@@ -608,138 +718,171 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>下图把人声长时谱（LTASS）、硅麦自噪声谱与 A 计权曲线画在一起，一眼看清低频盲区（窄屏设备可点击<a href="../figures/fig134_speech_band_mems_aweight.png">查看图 134 原图</a>）：</p>
+<p>IEC 61672-1 连续 A 计权传递函数 $R_A(f)$ 与硅麦 $1/f$ 闪烁噪声（$S_v(f) = S_0(1 + f_c/f)$，拐点 $f_c \approx 100\text{～}300\ \mathrm{Hz}$）经过一阶差分均衡器（低频功率增益 $|H_{\mathrm{eq}}(f)|^2 \approx C_0/f^2$）后的输出底噪积分如下：</p>
+<p id="eq-1-9" class="equation-anchor">$$
+\begin{aligned}
+R_A(f) &= \frac{12194^2 f^4}{(f^2 + 20.6^2)\sqrt{(f^2 + 107.7^2)(f^2 + 737.9^2)}(f^2 + 12194^2)}, &
+A(f) &= 20\log_{10}\frac{R_A(f)}{R_A(1000)}, \\
+P_{n,\mathrm{out}} &= \int_{f_{\min}}^{f_{\max}} S_0\left(1 + \frac{f_c}{f}\right)\frac{C_0}{f^2}\,\mathrm{d}f
+= S_0 C_0\left[\frac{1}{f_{\min}} - \frac{1}{f_{\max}} + \frac{f_c}{2}\left(\frac{1}{f_{\min}^2} - \frac{1}{f_{\max}^2}\right)\right].
+\end{aligned} \tag{1-9}
+$$</p>
+<p>留意式(1-9)被积函数中的 $f_c/f^3$ 项：低频截断下限 $f_{\min}$ 每减半一次，闪烁噪积分能量就暴涨 <strong>4 倍（$+6\ \mathrm{dB}$）</strong>！图 134 把人声长时谱（LTASS）、硅麦自噪声谱与 A 计权曲线画在一起，一眼看清低频盲区（窄屏设备可点击<a href="../figures/fig134_speech_band_mems_aweight.png">查看图 134 原图</a>）：</p>
 <p><img alt="图134：人声语音频带、MEMS 底噪谱与 A 计权低频盲区对照" src="../figures/fig134_speech_band_mems_aweight.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>读图 134 时对照左右两图：左图 <code>(a)</code> 中蓝色人声长时谱（LTASS）在 $80\ \mathrm{Hz}$ 以下向 $20\ \mathrm{Hz}$ 自然滚降，清晰分出基频 $F_0$、元音共振峰与清辅音三段；红色硅麦未计权自噪声因电路 $1/f$ 闪烁噪声与背腔热噪声（<a href="https://doi.org/10.1121/1.4871181">Kim 与 Hall，2014</a>）在低频持续抬升，却被绿色虚线 A 计权压成“表观很安静”。右图 <code>(b)</code> 给出准确衰减刻度：$100\ \mathrm{Hz}$ 跌至 $-19.1\ \mathrm{dB}$（仅计入 $1.2\%$ 功率），$50\ \mathrm{Hz}$ 更跌至 $-30.3\ \mathrm{dB}$。</p>
-<p>单麦直录给人耳听时，A 计权排序大致贴合主观感受；但装进小孔径差分阵列后，后端均衡器必须大幅拉升低频，原本被 $\mathrm{dB(A)}$ 藏住的低频 $1/f$ 底噪会被急剧放大。以练习 <a href="#e01-11">E01-11</a> 为例：乙款硅麦手册读数领先甲款 $+1.91\ \mathrm{dB(A)}$，装进 $1\ \mathrm{cm}$ 端射一阶差分阵后，$100$～$4000\ \mathrm{Hz}$ 语音频带输出底噪反而比甲款恶化 $+5.02\ \mathrm{dB}$，里外反转近 $7\ \mathrm{dB}$。选型时建议直接向厂商索取未计权底噪谱曲线。</p>
-<h3 id="sec-1-1-6">1.1.6 从求和到平均：四麦的 6 dB 怎样得到</h3>
-<p>现在亲手算清开篇听诊室 G01 背后的账：把四只麦克风对齐再相加平均，为什么能在理想独立底噪下净赚 $+6\ \mathrm{dB}$？先看两个生活画面：一是<strong>合唱团齐唱</strong>，四位歌手卡准同一节拍时歌声叠成 4 倍响，各自零星的换气杂音彼此错开不会同步叠高；二是<strong>手机夜景多帧降噪</strong>，连拍照片对齐建筑后取平均，静止楼房保持锐利，各帧随机跳动的噪点互相抵消。</p>
-<p>先看下面这张直觉图，把“4 倍人声 vs 2 倍底噪”的波形落差直接印在脑海里（窄屏设备可点击<a href="../figures/fig184_four_mic_snr_intuition.png">查看图 184 原图</a>）：</p>
-<p><img alt="图184：为什么 4 麦叠加能赚 +6 dB：同相人声 4 倍幅值对照独立底噪仅 2 倍幅值" src="../figures/fig184_four_mic_snr_intuition.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>顺着图 184 上下两排对比：左上 <code>(a)</code> 的 4 路对齐人声步调完全一致，相加后在左下 <code>(c)</code> 叠成 $4\times$ 幅值（功率暴涨 $16\times$）；右上 <code>(b)</code> 的 4 路独立底噪正负随机打架，相加后在右下 <code>(d)</code> 均方根幅值仅涨到约 $2\times$（功率仅涨 $4\times$）。信号功率涨 $16$ 倍、噪声功率只涨 $4$ 倍，一除净赚 $4$ 倍信噪比，即 $10\log_{10}4 \approx +6.02\ \mathrm{dB}$。</p>
-<p>展开一般 $M$ 通道公式前，先拿两条 4 点序列手算一次，亲眼看见“交叉项抵消”怎么发生：设两路独立噪声为 $v_1=[1,1,-1,-1]$、$v_2=[1,-1,1,-1]$，单路均方功率都是 $(1+1+1+1)/4=1$。直接相加得 $v_1+v_2=[2,0,0,-2]$，均方功率为 $(4+0+0+4)/4=2$，正好等于两路功率相加 $1+1=2$——因为逐点交叉乘积 $v_1[n]v_2[n]=[1,-1,-1,1]$ 两正两负恰好归零。</p>
-<p>下面用数学期望 $\mathbb{E}[\cdot]$ 写一般 $M$ 通道规律。假设目标声源处在远场、各麦灵敏度一致且已精确补偿时差，第 $m$ 路（$m=1,\dots,M$）对齐信号写作 $x_m[n] = s[n] + v_m[n]$，其中目标功率 $P_s=\mathbb{E}[s[n]^2]>0$，各路噪声零均值、等功率 $P_v>0$ 且跨通道互不相关（$m\ne\ell$ 时 $\mathbb{E}[v_m[n]v_\ell[n]]=0$），单麦输入信噪比 $\mathrm{SNR}_{\mathrm{in}}=P_s/P_v$。</p>
-<p><strong>第一步：先直接求和 $z[n]$，再除以 $M$ 取等权平均 $y[n]$。</strong></p>
-<p id="eq-1-3" class="equation-anchor">$$
-\begin{aligned}
-z[n] &= \sum_{m=1}^{M}x_m[n] = M s[n] + \sum_{m=1}^{M}v_m[n], \\
-y[n] &= \frac{z[n]}{M} = s[n] + \frac{1}{M}\sum_{m=1}^{M}v_m[n].
-\end{aligned} \tag{1-3}
-$$</p>
-<p>算直接求和 $z[n]$ 的功率账：目标 $Ms[n]$ 平方后功率升至 $M^2 P_s$；把噪声和平方拆成两个相同括号相乘，对角平方项有 $M$ 个、跨通道交叉项有 $M(M-1)$ 个，取期望后交叉项全归零：</p>
-<p>$$
-\mathbb{E}\!\left[\left(\sum_{m=1}^{M}v_m[n]\right)^2\right]
-= \sum_{m=1}^{M}\mathbb{E}\bigl[v_m[n]^2\bigr]
-+ \sum_{m=1}^{M}\sum_{\substack{\ell=1\\\ell\ne m}}^{M}\mathbb{E}\bigl[v_m[n]v_\ell[n]\bigr]
-= M P_v + 0 = M P_v.
-$$</p>
-<p><strong>第二步：除以 $M$ 取等权平均。</strong> $z[n]$ 整体除以 $M$，目标与噪声功率同步除以 $M^2$：输出目标功率回到单麦尺度 $P_s$，输出噪声功率缩为 $P_v/M$。代入式(1-2)便可得到理论信噪比改善量：</p>
-<p id="eq-1-4" class="equation-anchor">$$
-\begin{aligned}
-\mathrm{SNR}_{\mathrm{out}} &= \frac{P_s}{P_v/M} = M\,\mathrm{SNR}_{\mathrm{in}}, &
-G_{\mathrm{dB}} &= 10\log_{10}M.
-\end{aligned} \tag{1-4}
-$$</p>
-<p>做一次极限自检：$M=1$ 时 $G=1$（$0\ \mathrm{dB}$），退化为单麦本身。$M=4$ 时净赚 $+6.02\ \mathrm{dB}$，$M=8$ 时净赚 $+9.03\ \mathrm{dB}$——<strong>麦数每翻一倍，理想独立底噪下的 SNR 固定增加约 $3.01\ \mathrm{dB}$</strong>。下图把四通道波形叠加与单麦、直接求和、等权平均三档功率账本并排对照（窄屏设备可点击<a href="../figures/fig135_four_mic_coherent_6db.png">查看图 135 原图</a>）：</p>
-<p><img alt="图135：四麦对齐波形叠加、独立底噪互抵与 +6.02 dB 功率账本" src="../figures/fig135_four_mic_coherent_6db.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>读图 135 时先看左图 <code>(a)</code>：上排 4 路对齐人声波峰重合、平均波形幅度保持 $1\times$；下排 4 路独立底噪互相抵消、平均后均方根减半（功率降为 $1/4$）。再看右图 <code>(b)</code> 柱状账本：直接求和（$16\times / 4\times$）与等权平均（$1\times / 0.25\times$）的<strong>输出 SNR 完全相同（均为 $4$，即 $+6.02\ \mathrm{dB}$）</strong>，工程一律选等权平均（权重 $1/M$），既保持原语音响度便于试听对比，又能避免定点加法溢出。</p>
-<p><strong>第三步：为什么等权平均已经是独立底噪下的理论最优？</strong> 对任意满足无失真约束 $\sum_{m=1}^M w_m=1$ 的实权重，单位方差独立噪声的输出功率为 $\sum_{m=1}^M w_m^2$。考察各权重偏离均值 $1/M$ 的平方和：</p>
-<p>$$
-0 \le \sum_{m=1}^{M}\left(w_m-\frac{1}{M}\right)^2
-= \sum_{m=1}^{M}w_m^2 - \frac{2}{M}\sum_{m=1}^{M}w_m + \frac{1}{M}
-= \sum_{m=1}^{M}w_m^2 - \frac{1}{M},
-$$</p>
-<p>移项可得 $\sum_{m=1}^M w_m^2 \ge 1/M$，仅当全部权重取 $w_m=1/M$ 时取等号。</p>
-<p><strong>动手验证（1 分钟微玩具）</strong>：打开仓库自带的 <a href="../micro_toys/toy01_two_mic_align.py">Toy 01 两麦对齐微玩具</a>，用三条命令亲眼看清“正常对齐赚 $+3.01\ \mathrm{dB}$”、“反号偏移触发目标自消”与“低频相关嗡声令降噪失效”三种场景（也可追加 <code>--student</code> 亲自补全 2 行核心代码再跑 <code>--verify</code> 验收）：</p>
-<pre><code class="language-bash">.venv/bin/python micro_toys/toy01_two_mic_align.py --mode baseline
-.venv/bin/python micro_toys/toy01_two_mic_align.py --break wrong_sign
-.venv/bin/python micro_toys/toy01_two_mic_align.py --break correlated_noise
-.venv/bin/python micro_toys/toy01_two_mic_align.py --verify
-</code></pre>
-<p><strong>失效边界</strong>：$10\log_{10}M$ 收益依赖三条前提同时成立——目标各路时延精确对齐、各路噪声互不相关且等方差、未采用大幅值正负相减权重。任何一条被打破（如差 1 个采样点见 <a href="#e01-05">E01-05</a>、噪声相关见 <a href="#e01-01">E01-01</a>、用 $(2,-1)$ 相减权重见 <a href="#e01-09">E01-09</a>），增益都会缩水甚至跌成负值。</p>
-<h3 id="sec-1-1-7">1.1.7 为什么四麦有时拿不到 +6 dB：相关性与后文路标</h3>
-<p>刚才在开篇 G01 听诊室测试里，你可能已经注意到一个细节：4 麦精确对齐后，在这组 4 麦加噪实声测试中净增的是 $+4.82\ \mathrm{dB}$，而不是理想的 $+6.02\ \mathrm{dB}$；在刚才跑完的 Toy 01 里，把随机白噪换成 150 Hz 低频空调嗡声后，降噪收益甚至直接归零。</p>
-<p>原因用生活直觉一句话就能说透：<strong>四麦同相相加能赚 $+6\ \mathrm{dB}$，靠的是“四只麦各自的底噪各跳各的、互相抵消”</strong>。如果四只麦克风听到的是同一股高度相似的环境噪声（例如从同一个方向灌进来的低频空调嗡声，或波长很长的室内混响），四路噪声也跟着一起同相叠加，平均自然就抵消不了。</p>
-<p>定量来看，设四路等功率噪声的两两相关系数为 $\rho$，等权平均后的输出噪声功率变为 $(1+3\rho)/4$：完全独立（$\rho=0$）时净赚 $+6.02\ \mathrm{dB}$；相关系数升到 $\rho=0.5$ 时收益腰斩至 $+2.04\ \mathrm{dB}$；四路完全一致（$\rho=1$）时收益彻底归零（$0.00\ \mathrm{dB}$）。顺带一提，四路等相关系数存在物理下界 $\rho\ge -1/3$——就像四个人站在一起，不可能两两之间全都唱反调（详细配方法验算见练习 <a href="#e01-01">E01-01</a>）。</p>
-<p>因此，工程上会针对不同声场把阵列增益拆成几把独立尺子：监控传感器独立电路底噪是否被放大的<strong>白噪声增益（WNG）</strong>，以及衡量压制四面八方房间混响能力的<strong>指向性指数（DI）</strong>（图 135 底部已标出分工）。我们不在第 1 章堆砌复杂的矩阵定义，这两把尺子的完整数学表达将在<a href="02_basics-signal-model.html#sec-2-6">第 2 章 §2.6</a>建立，而如何在紧凑阵列上权衡 WNG 与 DI、设计超指向与自适应波束，将在<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3–§5.4</a>展开。</p>
-<span id="sec-u-1d5f9c4fa9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-2">1.2 双耳听觉的三类定位线索</h2>
-<p>把目光从机器麦克风暂转回大自然演化出的“双通道接收机”——人类左右双耳。双耳好比架在约 $17\ \mathrm{cm}$ 刚性球头两侧、外加不对称耳廓波导的两只传感器。先看下面这张直观示意图，一秒抓住人类听觉低频与高频的接力分工（窄屏设备可点击<a href="../figures/fig185_binaural_itd_ild_head.png">查看图 185 原图</a>）：</p>
+<p>读图 134 时对照左右两图：左图 <code>(a)</code> 中蓝色人声长时谱（LTASS）清晰分出基频 $F_0$（$85$～$255\ \mathrm{Hz}$）、元音共振峰（$0.3$～$3.4\ \mathrm{kHz}$）与清辅音（$4$～$8\ \mathrm{kHz}$）三段，并在 $80\ \mathrm{Hz}$ 以下自然滚降；红色硅麦未计权自噪声因电路 $1/f$ 闪烁噪声与背腔热噪声（<a href="https://doi.org/10.1121/1.4871181">Kim 与 Hall，2014</a>）在低频持续抬升，却被绿色虚线 A 计权压成“表观很安静”。右图 <code>(b)</code> 标出准确衰减：$100\ \mathrm{Hz}$ 跌至 $-19.1\ \mathrm{dB}$（仅计入 $1.2\%$ 功率），$50\ \mathrm{Hz}$ 更跌至 $-30.3\ \mathrm{dB}$。</p>
+<p>单麦直录时 A 计权排序大致贴合主观听感；但装进小孔径差分阵列后，后端均衡器必须按式(1-9)拉升低频，原本被 $\mathrm{dB(A)}$ 遮住的低频 $1/f$ 底噪会被急剧放大。以练习 <a href="#e01-11">E01-11</a> 为例：乙款硅麦手册读数领先甲款 $+1.91\ \mathrm{dB(A)}$，装进 $1\ \mathrm{cm}$ 端射一阶差分阵后，$100$～$4000\ \mathrm{Hz}$ 语音频带输出底噪反而比甲款恶化 $+5.02\ \mathrm{dB}$，里外反转近 $7\ \mathrm{dB}$。器件选型时建议直接向厂商索取未计权自噪声谱曲线，同时按应用带宽定采样率：电话窄带用 $8\ \mathrm{kHz}$（覆盖至 $4\ \mathrm{kHz}$），语音识别前端与本书多数算例用 <strong>$16\ \mathrm{kHz}$</strong>（覆盖至 $8\ \mathrm{kHz}$ 清辅音带），视频会议与空间音频常用 $48\ \mathrm{kHz}$。</p>
+<span id="sec-u-1d5f9c4fa9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-2">1.2 人类双耳声学物理与多场景工程实战导览</h2>
+<p>把目光从机器麦克风暂转回大自然演化出的“双通道接收机”——人类左右双耳。双耳好比架在约 $17.5\ \mathrm{cm}$ 刚性球头两侧、外加不对称耳廓波导的两只传感器。先看图 185，一秒抓住人类听觉低频与高频的接力分工（窄屏设备可点击<a href="../figures/fig185_binaural_itd_ild_head.png">查看图 185 原图</a>）：</p>
 <p><img alt="图185：人头 17 cm 双耳听觉分工：低频靠时间差 ITD，高频靠头影声强差 ILD" src="../figures/fig185_binaural_itd_ild_head.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>读图 185 时看准左右两幅对照：左图 <code>(a)</code> 中右前方 $+45^\circ$ 来声直击右耳；低频声波波长远大于 $17\ \mathrm{cm}$ 人头，能轻松绕过前额到达左耳，留下约 $0.37\ \mathrm{ms}$ 的<strong>双耳时间差（ITD）</strong>；高频声波波长短、被脑袋挡出明显“头影区”，让左耳明显变轻，形成<strong>双耳声级差（ILD）</strong>。右图 <code>(b)</code> 画出两者以约 $1.5\ \mathrm{kHz}$ 为界的接力分工——这正是瑞利勋爵（1907）经典的<strong>双工理论（Duplex Theory）</strong>。</p>
+<p>读图 185 时看准左右两幅对照：左图 <code>(a)</code> 中右前方 $+45^\circ$ 来声直击右耳；低频声波波长远大于 $17.5\ \mathrm{cm}$ 人头，能轻松绕过前额到达左耳，留下约 $0.37\ \mathrm{ms}$ 的<strong>双耳时间差（ITD）</strong>；高频声波波长短、被脑袋挡出明显“头影区”，让左耳明显变轻，形成<strong>双耳声级差（ILD）</strong>。右图 <code>(b)</code> 画出两者以约 $1.5\ \mathrm{kHz}$ 为界的接力分工——这正是瑞利勋爵（1907）经典的<strong>双工理论（Duplex Theory）</strong>。</p>
 <p>接下来再对照图 1，把双耳的几何绕射公式、量化曲线与耳廓频谱线索完整展开（窄屏设备可点击<a href="../figures/fig01_binaural.png">打开图 1 原图</a>）：</p>
 <p><img alt="图1 人类双耳听觉的定位线索" src="../figures/fig01_binaural.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>顺着图 1 的 <code>(a) → (b) → (c)</code> 细读：<code>(a)</code> 将右前方 $+30^\circ$ 声波多走的路程拆成橙色直线段 $a\sin\theta$ 与紫色贴球弧长 $a\theta$；<code>(b)</code> 对比等效头半径 $a=8.75\ \mathrm{cm}$ 的刚性球头绕射（蓝实线，正侧 $90^\circ$ 达约 $656\ \mu\mathrm{s}$）与无遮挡自由场双点（橙虚线，正侧停在约 $510\ \mu\mathrm{s}$），正前方附近每偏 $1^\circ$ 约差 $9\ \mu\mathrm{s}$。</p>
-<p>图 <code>(c)</code> 进一步在 $100\ \mathrm{Hz}$～$16\ \mathrm{kHz}$ 上标出细结构 ITD、头影 ILD、高频慢包络 ITD 以及 $5$～$12\ \mathrm{kHz}$ 耳廓谱凹口四条主作用带。</p>
-<h3 id="sec-1-2-1">1.2.1 双耳时间差：把几何模型算清楚</h3>
+<p>顺着图 1 的 <code>(a) → (b) → (c)</code> 细读：<code>(a)</code> 将右前方 $+30^\circ$ 声波多走的路程拆成橙色直线段 $a\sin\theta$ 与紫色贴球弧长 $a\theta$；<code>(b)</code> 对比等效头半径 $a=8.75\ \mathrm{cm}$ 的刚性球头绕射（蓝实线，正侧 $90^\circ$ 达约 $656\ \mu\mathrm{s}$）与无遮挡自由场双点（橙虚线，正侧停在约 $510\ \mu\mathrm{s}$），正前方附近每偏 $1^\circ$ 约差 $9\ \mu\mathrm{s}$；<code>(c)</code> 进一步在 $100\ \mathrm{Hz}$～$16\ \mathrm{kHz}$ 上标出细结构 ITD、头影 ILD、高频慢包络 ITD 以及 $5$～$12\ \mathrm{kHz}$ 耳廓谱凹口四条主作用带。</p>
+<h3 id="sec-1-2-1">1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导</h3>
 <p>按图 1(a) 约定，正前方 $+y$ 为 $\theta=0^\circ$、向右偏转为正，定义<strong>双耳时间差（ITD）</strong>为左耳减右耳到达时刻 $\tau = t_L - t_R$：右侧声源（$\theta>0^\circ$）先到右耳、后到左耳，故 $\tau>0$；左侧声源则 $\tau\lt 0$。</p>
-<p>为什么球头遮挡下多走的路程是 $a\sin\theta + a\theta$？对照图 1(a) 看 <strong>Woodworth 刚性球头高频射线模型</strong>（Woodworth，1938）：右耳 $R=(a,0)$ 面对声源 $\vec u=(\sin\theta,\cos\theta)$，过球心 $O$ 的波前落在左耳侧切点 $T$ 上。</p>
-<p>波前先压过 $R$，再沿切线到 $T$ 多走直线段 $\overrightarrow{OR}\cdot\vec u = a\sin\theta$；随后声波绕过圆心角 $\angle TOL=\theta$ 贴球面爬行到左耳 $L$，多走弧长 $a\theta$。两段相加除以声速 $c$，得到 Woodworth 球头时差公式（$-\pi/2\le\theta\le\pi/2$）：</p>
-<p id="eq-1-5" class="equation-anchor">$$
-\tau_{\mathrm{sphere}}(\theta)
-= \frac{a}{c}\bigl(\theta+\sin\theta\bigr). \tag{1-5}
+<p><strong>1. Kuhn 低频刚性球头绕射推导（$\kappa a \ll 1$）</strong></p>
+<p>在约 $f \lesssim 500\ \mathrm{Hz}$ 的低频长波区，头周长 $2\pi a \approx 55\ \mathrm{cm}$ 远小于波长，几何射线不再成立，必须回到波动方程。设半径为 $a$ 的刚性球置于单位平面波 $p_{\mathrm{inc}} = e^{\mathrm{j}\kappa r\cos\psi}$ 中（$\psi$ 为球心到耳位与来波方向 $\vec u$ 的夹角，水平面右耳 $\cos\psi_R = +\sin\theta$，左耳 $\cos\psi_L = -\sin\theta$）。在球坐标下将入射波与外行散射波按球谐函数展开，施加刚性球面法向振速为零条件 $\left.\frac{\partial(p_{\mathrm{inc}}+p_{\mathrm{scat}})}{\partial r}\right|_{r=a}=0$，结合球贝塞尔函数 $j_l$ 与第二类球汉克尔函数 $h_l^{(2)}$ 的朗斯基恒等式 $j_l(x)h_l^{(2)\prime}(x) - j_l'(x)h_l^{(2)}(x) = -\mathrm{j}/x^2$，得球表面总声压：</p>
+<p>$$
+p(a,\psi) = \frac{1}{(\kappa a)^2}\sum_{l=0}^{\infty}\frac{\mathrm{j}^{l-1}(2l+1)P_l(\cos\psi)}{h_l^{(2)\prime}(\kappa a)}.
 $$</p>
-<p>若声源在后半平面，由前后对称性先折回前半平面 $\theta_{\mathrm f}=\arcsin(\sin\theta)$ 再代入式(1-5)。手算时切记统一单位：$a$ 取米、$c$ 取 $\mathrm{m/s}$，括号里单独的 $\theta$ <strong>必须换算为弧度</strong>。取成人等效头半径 $a=8.75\ \mathrm{cm}$（$0.0875\ \mathrm{m}$）、声速 $c=343\ \mathrm{m/s}$ 复算两处刻度：</p>
-<ul>
-<li><strong>正右方极值（$\theta=90^\circ=\pi/2\ \mathrm{rad}$）</strong>：$\tau_{\mathrm{sphere}}(90^\circ)=\frac{0.0875}{343}\bigl(\frac{\pi}{2}+1\bigr)\approx 656\ \mu\mathrm{s}$；</li>
-<li><strong>正前方微偏 $1^\circ$（$\theta=\pi/180\approx 0.0175\ \mathrm{rad}$）</strong>：代入式(1-5)得约 $8.90\ \mu\mathrm{s}$（图 1(b) 标注的约 $9\ \mu\mathrm{s}$）。</li>
-</ul>
-<p>拿掉头部，只在自由空间留两只相距 $d=2a=17.5\ \mathrm{cm}$ 的无遮挡麦克风，贴球弧长 $a\theta$ 变回直线投影 $a\sin\theta$，得到自由场双点时差公式：</p>
-<p id="eq-1-6" class="equation-anchor">$$
-\tau_{\mathrm{free}}(\theta) = \frac{2a}{c}\sin\theta. \tag{1-6}
+<p>当 $\kappa a \ll 1$ 时仅需保留 $l=0$（单极子）与 $l=1$（偶极子）两项主导阶：由 $h_0^{(2)}(x) = \frac{\mathrm{j}}{x}e^{-\mathrm{j}x}$ 得 $h_0^{(2)\prime}(x) \approx -\frac{\mathrm{j}}{x^2}$，故 $l=0$ 项为 $+1$；由 $h_1^{(2)}(x) = -\bigl(\frac{1}{x}-\frac{\mathrm{j}}{x^2}\bigr)e^{-\mathrm{j}x}$ 得 $h_1^{(2)\prime}(x) \approx -\frac{2\mathrm{j}}{x^3}$，故 $l=1$ 项为 $\frac{3\cos\psi}{x^2(-2\mathrm{j}/x^3)} = +\mathrm{j}\frac{3}{2}\kappa a\cos\psi$。于是球面总声压低频近似为 $p(a,\psi) \approx 1 + \mathrm{j}\frac{3}{2}\kappa a\cos\psi \approx \exp\!\left(\mathrm{j}\frac{3}{2}\kappa a\cos\psi\right)$。右耳超前左耳的相位差为 $\Delta\phi_{\mathrm{LF}} = 3\kappa a\sin\theta$，除以角频率 $2\pi f = \kappa c$ 便得到 <strong>Kuhn 低频 ITD 公式</strong>（Kuhn，1977）：</p>
+<p id="eq-1-10" class="equation-anchor">$$
+\tau_{\mathrm{ITD,LF}}(\theta) = \frac{\Delta\phi_{\mathrm{LF}}}{2\pi f} = \frac{3a}{c}\sin\theta. \tag{1-10}
 $$</p>
-<p>自由场 $90^\circ$ 最大时差仅约 $510\ \mu\mathrm{s}$，比球头绕射少约 $146\ \mu\mathrm{s}$；正前方小角度下 $\sin\theta\approx\theta$ 使两式重合。而在约 $f\lesssim 500\ \mathrm{Hz}$ 的低频长波区，头周长 $2\pi a\approx 55\ \mathrm{cm}$ 远小于波长，声波像溪水绕过圆石般加速绕流。Kuhn（1977）证明此时有效时差收敛于 $\tau_{\mathrm{LF}}(\theta)\approx\frac{3a}{c}\sin\theta$（$90^\circ$ 可达约 $765\ \mu\mathrm{s}$，详见<a href="03_array-geometry.html#e03-17">第 3 章 E03-17</a>）。</p>
-<h3 id="sec-1-2-2">1.2.2 声级差、细结构与包络要分别判断</h3>
-<p><strong>双耳声级差（ILD）</strong>度量两耳声压级之差，远场双耳 ILD 主要来自中高频的头部声影遮挡。本书统一取<strong>右耳减左耳</strong>（$\mathrm{ILD}=L_R-L_L$），于是右侧声源（$\theta>0^\circ$）同时对应正的 $\mathrm{ITD}$、正的 $\mathrm{ILD}$ 与正的右减左相位差 $\mathrm{IPD}(f)=2\pi f\,\mathrm{ITD}$。过渡到<a href="02_basics-signal-model.html#sec-2-1-1">第 2 章 §2.1.1</a> 时，以左麦（麦 1）为参考，右麦（麦 2）相对时延为 $\tau_{21}=t_2-t_1=-\mathrm{ITD}\lt 0$（右麦更早到达）。</p>
-<p>解读双工理论时要区分声波的两种时间尺度：<strong>细结构</strong>好比吉他琴弦本身的快速振动，<strong>包络</strong>好比拨弦带出的慢速强弱节奏。受控心理声学实验（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3663869/">Brughera 等，2013</a>；<a href="https://doi.org/10.1121/1.1570431">Bernstein 与 Trahiotis，2003</a>）证实：人类对纯音逐周期细结构 ITD 的辨别上限接近 $1.4\ \mathrm{kHz}$（超过 $1.45\ \mathrm{kHz}$ 后听神经无法逐周期锁相），但在 $4\ \mathrm{kHz}$ 等高频载波上仍能借助慢包络时差清晰辨别左右；而近距离声源在低频也能产生可观的 ILD。</p>
-<p><strong>双耳真实音频听诊室（G02 · 请佩戴区分左右的耳机试听）</strong></p>
-<p>用真实女声卷积人工头（KU100）实测右前方 $60^\circ$ 的头相关冲激响应（HRIR），再拆开重组时间差与声级差，即可亲耳感受两类线索的协同与拉扯（同组共增益，数据说明见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室说明</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（双耳立体声样本（G02 · 需戴耳机） / 实测 ITD（右耳领先））" aria-description="可横向滚动" id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic"><table>
+<p>对比无遮挡双点 $\frac{2a}{c}\sin\theta$，刚性头部的偶极子绕射使低频有效声学直径凭空放大了 <strong>$1.5$ 倍</strong>！</p>
+<p><strong>2. Woodworth 高频射线球头模型与自由场极限（$\kappa a \gg 1$）</strong></p>
+<p>在高频短波区（$f > 2\ \mathrm{kHz}$），声波退化为贴着球面爬行的射线（Woodworth，1938）。对照图 1(a)：波前先压过右耳 $R=(a,0)$，再沿切线到切点 $T$ 多走直线段 $\overrightarrow{OR}\cdot\vec u = a\sin\theta$，随后绕过圆心角 $\angle TOL=\theta$ 贴球面爬行到左耳 $L$ 多走弧长 $a\theta$。两段相加除以声速 $c$，得到 <strong>Woodworth 高频球头时差公式</strong>（$-\pi/2 \le \theta \le \pi/2$）：</p>
+<p id="eq-1-11" class="equation-anchor">$$
+\tau_{\mathrm{sphere}}(\theta) = \frac{a}{c}\bigl(\theta+\sin\theta\bigr). \tag{1-11}
+$$</p>
+<p>若声源在后半平面，由前后对称性先折回前半平面 $\theta_{\mathrm f}=\arcsin(\sin\theta)$ 再代入式(1-11)；手算时 $a$ 取米、$c$ 取 $\mathrm{m/s}$，括号内单独的 $\theta$ 须换算为弧度。若拿掉头部，只在自由空间保留相距 $d=2a=17.5\ \mathrm{cm}$ 的无遮挡双麦，爬行弧长 $a\theta$ 变回直线投影 $a\sin\theta$，从而得到<strong>自由场双点时差公式</strong>：</p>
+<p id="eq-1-12" class="equation-anchor">$$
+\tau_{\mathrm{free}}(\theta) = \frac{2a}{c}\sin\theta. \tag{1-12}
+$$</p>
+<p><strong>3. 过渡频段 $\kappa a \approx 1$ 数值算例与失效边界</strong></p>
+<p>取成人等效头半径 $a = 8.75\ \mathrm{cm}$（$0.0875\ \mathrm{m}$）、声速 $c = 343\ \mathrm{m/s}$，由 $\kappa a = 1$ 算出刚性球头的特征过渡频率 $f_0 = \frac{c}{2\pi a} \approx 624\ \mathrm{Hz}$——这正是 $500\ \mathrm{Hz}\text{～}2\ \mathrm{kHz}$ 色散过渡带的中心。将三种模型在关键方位角上逐一复算对照：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（声源方位角 / Kuhn 低频绕射式(1-10)）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
-<th scope="col">双耳立体声样本（G02 · 需戴耳机）</th>
-<th scope="col" style="text-align: right;">实测 ITD（右耳领先）</th>
-<th scope="col" style="text-align: right;">实测 ILD（右减左）</th>
-<th scope="col">佩戴耳机可听到的空间现象</th>
+<th scope="col">声源方位角 $\theta$</th>
+<th scope="col" style="text-align: right;">Kuhn 低频绕射式(1-10)</th>
+<th scope="col" style="text-align: right;">Woodworth 高频射线式(1-11)</th>
+<th scope="col" style="text-align: right;">自由场双点式(1-12)</th>
+<th scope="col">物理差异解读</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. <a href="../assets/real_audio_clinic/audio/g02_itd_only.wav">仅双耳时间差 ITD</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="仅双耳时间差 ITD" src="../assets/real_audio_clinic/audio/g02_itd_only.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>+0.526 ms</code></td>
-<td style="text-align: right;"><code>0.00 dB</code></td>
-<td>双耳一样响，仅靠半毫秒右耳领先就把声像拉向右侧</td>
+<td>$1^\circ$（正前方微偏）</td>
+<td style="text-align: right;"><code>13.36 μs</code></td>
+<td style="text-align: right;"><code>8.90 μs</code></td>
+<td style="text-align: right;"><code>8.90 μs</code></td>
+<td>高频与自由场重合（图 1(b) 约 <code>9 μs</code>），低频放大 1.5 倍</td>
 </tr>
 <tr>
-<td>2. <a href="../assets/real_audio_clinic/audio/g02_ild_only.wav">仅双耳声级差 ILD</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="仅双耳声级差 ILD" src="../assets/real_audio_clinic/audio/g02_ild_only.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>0.000 ms</code></td>
-<td style="text-align: right;"><code>+5.40 dB</code></td>
-<td>消除时差，仅靠人工头阴影造成右强左弱，高频齿音明显偏右</td>
+<td>$60^\circ$（右前方斜入射）</td>
+<td style="text-align: right;"><code>662.8 μs</code></td>
+<td style="text-align: right;"><code>488.1 μs</code></td>
+<td style="text-align: right;"><code>441.9 μs</code></td>
+<td>低高频色散落差达 <code>175 μs</code>（约 <code>26%</code>），对照下节 KU100 实测 <code>505 μs</code></td>
 </tr>
 <tr>
-<td>3. <a href="../assets/real_audio_clinic/audio/g02_synergy_right.wav">完整真实 HRIR（ITD + ILD 协同）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="完整真实 HRIR（ITD + ILD 协同）" src="../assets/real_audio_clinic/audio/g02_synergy_right.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>+0.526 ms</code></td>
-<td style="text-align: right;"><code>+5.44 dB</code></td>
-<td>时间与响度一致，声像自然外部化并锁定右前方 $60^\circ$</td>
-</tr>
-<tr>
-<td>4. <a href="../assets/real_audio_clinic/audio/g02_conflict.wav">线索冲突（ITD 偏右、ILD 偏左）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="线索冲突（ITD 偏右、ILD 偏左）" src="../assets/real_audio_clinic/audio/g02_conflict.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>+0.526 ms</code></td>
-<td style="text-align: right;"><code>-5.40 dB</code></td>
-<td>低频时间差往右拉、高频响度往左扯，声像明显分裂拉扯</td>
+<td>$90^\circ$（正右方极值）</td>
+<td style="text-align: right;"><code>765.3 μs</code></td>
+<td style="text-align: right;"><code>655.8 μs</code></td>
+<td style="text-align: right;"><code>510.2 μs</code></td>
+<td>球头绕射比自由场多出 <code>146～255 μs</code>（详见<a href="03_array-geometry.html#e03-17">第 3 章 E03-17</a>）</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>失效边界</strong>：式(1-10)与式(1-11)均建立在远场平面波与光滑刚性球假设上。一旦声源进入近场（$r \lt  0.5\ \mathrm{m}$），球面波曲率不仅改变双耳到达时差，还因两耳距离比 $(r_L/r_R)$ 在低频激发显著声级差；此外，真实人体肩部反射与非对称耳廓也会在 $1\ \mathrm{kHz}$ 以上引入额外相位扰动。</p>
+<h3 id="sec-1-2-2">1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊</h3>
+<p><strong>双耳声级差（ILD）</strong>度量两耳声压级之差，远场双耳 ILD 主要来自中高频的头部声影遮挡。本书统一取<strong>右耳减左耳</strong>（$\mathrm{ILD}=L_R-L_L$），于是右侧声源（$\theta>0^\circ$）同时对应正的 $\mathrm{ITD}$、正的 $\mathrm{ILD}$ 与正的右减左相位差 $\mathrm{IPD}(f)=2\pi f\,\mathrm{ITD}$。过渡到<a href="02_basics-signal-model.html#sec-2-1-1">第 2 章 §2.1.1</a> 时，以左麦（麦 1）为参考，右麦（麦 2）相对时延为 $\tau_{21}=t_2-t_1=-\mathrm{ITD}\lt 0$（右麦更早到达）。</p>
+<p>解读双工理论时要区分声波的两种时间尺度：<strong>细结构</strong>好比吉他琴弦本身的快速振动，<strong>包络</strong>好比拨弦带出的慢速强弱节奏。受控心理声学实验（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3663869/">Brughera 等，2013</a>；<a href="https://doi.org/10.1121/1.1570431">Bernstein 与 Trahiotis，2003</a>）证实：人类对纯音逐周期细结构 ITD 的辨别上限接近 $1.4\ \mathrm{kHz}$（超过 $1.45\ \mathrm{kHz}$ 后听神经无法逐周期锁相），但在 $4\ \mathrm{kHz}$ 等高频载波上仍能借助慢包络时差清晰辨别左右；而近距离声源在低频也能产生可观的 ILD。</p>
+<p><strong>真实双耳听诊台（v3 · G02 · 物理实测 HRIR 渲染 · B 层真实测量响应 · 请戴区分左右的耳机试听）</strong></p>
+<p>下面四段 16 kHz 双声道音频属于 <strong>B 层物理实测响应渲染</strong>：采用 LibriSpeech <code>test-clean</code> 真实英文男声干声（<code>CC-BY-4.0</code>）卷积 <a href="https://doi.org/10.5281/zenodo.12542676">SADIE II</a>（Subject D2 Neumann KU100 人工头消声室实测，方位角 $60^\circ$、俯仰角 $0^\circ$，<code>Apache-2.0</code>）真实 HRIR，并拆解重构时间差与声级差。四段时长均为 <code>4.00 s</code>、共用导出增益 <code>6.33</code>，署名与许可见<a href="../assets/real_audio_clinic_v3/NOTICE.txt">真实音频听诊室 v3 数据说明</a>：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（双耳立体声样本（G02 · 物理实测 HRIR 渲染 · 需戴耳机） / 实测 ITD（右耳领先））" aria-description="可横向滚动" id="audio-real-audio-clinic-v3-2" data-audio-group="real_audio_clinic_v3"><table>
+<thead>
+<tr>
+<th scope="col">双耳立体声样本（G02 · 物理实测 HRIR 渲染 · 需戴耳机）</th>
+<th scope="col" style="text-align: right;">实测 ITD（右耳领先）</th>
+<th scope="col" style="text-align: right;">实测 ILD（右减左）</th>
+<th scope="col">佩戴耳机可听到的空间现象与物理对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic_v3/audio/g02_itd_only.wav">仅双耳时间差 ITD（右耳领先）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="仅双耳时间差 ITD（右耳领先）" src="../assets/real_audio_clinic_v3/audio/g02_itd_only.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><strong><code>+0.505 ms</code></strong></td>
+<td style="text-align: right;"><code>0.00 dB</code></td>
+<td>双耳响度完全一致，仅凭半毫秒实测领先就把基频与人声主体拉向右耳</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic_v3/audio/g02_ild_only.wav">仅双耳声级差 ILD（头影衰减）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="仅双耳声级差 ILD（头影衰减）" src="../assets/real_audio_clinic_v3/audio/g02_ild_only.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><code>0.000 ms</code></td>
+<td style="text-align: right;"><strong><code>+4.43 dB</code></strong></td>
+<td>消除几何时延，仅靠 KU100 实测头影造成右强左弱，高频齿音明显偏右</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav">ITD + ILD 一致协同（完整 60° HRIR）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ITD + ILD 一致协同（完整 60° HRIR）" src="../assets/real_audio_clinic_v3/audio/g02_synergy_right.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><strong><code>+0.505 ms</code></strong></td>
+<td style="text-align: right;"><strong><code>+4.42 dB</code></strong></td>
+<td>完整实测 HRIR 卷积，时间与声级一致协同，人声自然外部化锁定右前方 $60^\circ$</td>
+</tr>
+<tr>
+<td>4. <a href="../assets/real_audio_clinic_v3/audio/g02_conflict.wav">ITD 与 ILD 线索冲突（右时差 vs 左声级）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic_v3" aria-label="ITD 与 ILD 线索冲突（右时差 vs 左声级）" src="../assets/real_audio_clinic_v3/audio/g02_conflict.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><strong><code>+0.505 ms</code></strong></td>
+<td style="text-align: right;"><strong><code>-4.43 dB</code></strong></td>
+<td>低频时间差往右拉、高频头影声级差反转往左扯，大脑无法融合成单一点声源而呈现明显分裂撕裂</td>
+</tr>
+</tbody>
+</table></div>
+<p>对照下方四张实测波形与语谱图，并核对刚才 §1.2.1 的手算结果：KU100 在 $60^\circ$ 处的实测宽带 ITD 为 <strong><code>0.505 ms</code></strong>（折合 <code>8.08</code> 样本 @ 16 kHz），恰好落在 Woodworth 高频射线理论（<code>0.488 ms</code>）与 Kuhn 低频绕射理论（<code>0.663 ms</code>）之间，直接印证了刚性头部的频变绕射色散！</p>
+<p><img alt="G02 仅双耳时间差 ITD 波形与语谱图" src="../assets/real_audio_clinic_v3/plots/g02_itd_only.webp" onerror="this.alt+='（图缺失）'" /></p>
+<p><img alt="G02 仅双耳声级差 ILD 波形与语谱图" src="../assets/real_audio_clinic_v3/plots/g02_ild_only.webp" onerror="this.alt+='（图缺失）'" /></p>
+<p><img alt="G02 ITD 与 ILD 一致协同完整 HRIR 波形与语谱图" src="../assets/real_audio_clinic_v3/plots/g02_synergy_right.webp" onerror="this.alt+='（图缺失）'" /></p>
+<p><img alt="G02 ITD 与 ILD 线索冲突波形与语谱图" src="../assets/real_audio_clinic_v3/plots/g02_conflict.webp" onerror="this.alt+='（图缺失）'" /></p>
+<blockquote>
+<p><strong>受控数值复算对照（旧版女声 G02）</strong>：若需比对另一位女声说话人在同一人工头 $60^\circ$ 方位下的 ITD/ILD 拆解，可试听旧版对照组——<a href="../assets/real_audio_clinic/audio/g02_itd_only.wav">仅 ITD</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="仅 ITD" src="../assets/real_audio_clinic/audio/g02_itd_only.wav">请使用上方 WAV 链接下载。</audio>、<a href="../assets/real_audio_clinic/audio/g02_ild_only.wav">仅 ILD</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="仅 ILD" src="../assets/real_audio_clinic/audio/g02_ild_only.wav">请使用上方 WAV 链接下载。</audio>、<a href="../assets/real_audio_clinic/audio/g02_synergy_right.wav">完整协同</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="完整协同" src="../assets/real_audio_clinic/audio/g02_synergy_right.wav">请使用上方 WAV 链接下载。</audio>与<a href="../assets/real_audio_clinic/audio/g02_conflict.wav">线索冲突</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="线索冲突" src="../assets/real_audio_clinic/audio/g02_conflict.wav">请使用上方 WAV 链接下载。</audio>（口径说明见<a href="../assets/real_audio_clinic/NOTICE.txt">对照组说明</a>）。</p>
+</blockquote>
 <p><strong>机器阵列不受听神经 $1.4\ \mathrm{kHz}$ 上限限制，却会在高频遭遇相位绕圈歧义（空间混叠）</strong>。以 $f=2\ \mathrm{kHz}$ 持续纯音为例，周期 $T=500\ \mu\mathrm{s}$；在间距 $17.5\ \mathrm{cm}$ 的自由场双麦上，物理时差范围是 $[-510,+510]\ \mu\mathrm{s}$。</p>
 <p>比较 <strong>$\tau_1=+450\ \mu\mathrm{s}$（右大角）与 $\tau_2=-50\ \mu\mathrm{s}$（左小角）</strong>：两者都在合法范围内，却相差整整一个周期 $500\ \mu\mathrm{s}$，算出的相位差分别为 $+324^\circ$ 与 $-36^\circ$——恰好差一圈 $360^\circ$，单频根本分不清左右！只有叠加宽带低频分量（如 $1\ \mathrm{kHz}$ 下两者分别为 $+162^\circ$ 与 $-18^\circ$）、缩小麦距或用非均匀排布才能解开（详见<a href="03_array-geometry.html#sec-3-2">第 3 章 §3.2</a>）。</p>
-<h3 id="sec-1-2-3">1.2.3 方向相关频谱与头相关传递函数</h3>
+<h3 id="sec-1-2-3">1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）</h3>
 <p>只靠左右两耳的一维时间差和声级差，在任意偏侧角都会出现<strong>混淆锥（cone of confusion）</strong>——绕双耳连线旋转的圆锥面上所有方向到双耳的 ITD 相同、ILD 也几乎一致，分不清前方、头顶与脑后。</p>
-<p>人类破解前后与俯仰模糊靠的是外耳耳廓褶皱和头肩反射。当反射声比直达声多走半个波长（$\Delta l=\lambda/2$）时发生反相抵消，在频谱上切出尖锐的<strong>谱谷（凹口）</strong>，中心频率满足 $f_{\mathrm{notch}} = c/(2\Delta l)$。例如正前方 $\Delta l=2.1\ \mathrm{cm}$ 时凹口落在约 $8.17\ \mathrm{kHz}$，声源抬高至 $\Delta l=1.7\ \mathrm{cm}$ 时凹口上移至约 $10.1\ \mathrm{kHz}$（图 91，窄屏可<a href="../figures/fig91_cone_of_confusion_pinna.png">查看原图</a>）：</p>
+<p>人类破解前后与俯仰模糊靠的是外耳耳廓褶皱和头肩反射。当耳廓反射声比直达声多走半个波长（$\Delta l=\lambda/2$）时发生反相抵消，在 $6$～$10\ \mathrm{kHz}$ 频谱上切出随俯仰角移动的尖锐<strong>谱谷（凹口）</strong>（图 91，窄屏可<a href="../figures/fig91_cone_of_confusion_pinna.png">查看原图</a>）：</p>
 <p><img alt="图91：双耳等时差混淆锥与耳廓谱形俯仰线索" src="../figures/fig91_cone_of_confusion_pinna.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>读图 91 时左右对照：左图 <code>(a)</code> 的等 ITD 圆锥面上 <code>A（前方）</code>、<code>B（上方）</code> 与 <code>C（后方）</code> 程差相同，须靠微幅转头或频谱线索打破对称；右图 <code>(b)</code> 中俯仰角从 $-30^\circ$ 升至 $+30^\circ$，耳廓谱凹口随之从约 $6.2\ \mathrm{kHz}$ 移至 $10.2\ \mathrm{kHz}$。</p>
-<p>声学上用<strong>头相关传递函数（HRTF）</strong>统一刻画上述全部效应：把声源传到耳道口的复频响除以移走人体后头心参考点的自由场复频响，约掉扬声器偏音与公共距离衰减，只留下头部、躯干与耳廓的方向指纹。ITD、ILD 和耳廓谱凹口其实是同一对复传递函数的三个切面（实测 HRTF 坐标系换算见<a href="03_array-geometry.html#sec-3-1-1">第 3 章 §3.1.1</a>，综述见 <a href="https://doi.org/10.1146/annurev.ps.42.020191.001031">Middlebrooks 与 Green，1991</a>）。单一纯音只占一根谱线、看不出凹口形状，只有宽带声源或逐频复谱比值才能约去未知源谱（见练习 <a href="#e01-10">E01-10</a>）。</p>
-<h3 id="sec-1-2-4">1.2.4 双耳线索怎样对应机器阵列</h3>
-<p>在混响房间里，直达声后几毫秒到几十毫秒内墙壁反射接踵而至，人耳仍把声源定位在最先到达的直达方向，这称为<strong>优先效应</strong>（<a href="https://doi.org/10.2307/1418275">Wallach 等，1949</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4310855/">Brown 等，2015</a>）。把双耳五大现象一一映射到机器阵列，正好串起全书主线：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（双耳听觉现象 / 机器麦克风阵列中的对应问题）" aria-description="可横向滚动"><table>
+<p><strong>1. HRTF 测量归一化与公共/方向传递函数分解（CTF vs DTF）</strong></p>
+<p>声学上用<strong>头相关传递函数（HRTF）</strong>统一封装头部、躯干与耳廓的复频域指纹：把声源位于方向 $(\theta,\phi)$ 时耳道口测得的复频响 $P_{L/R}(f,\theta,\phi)$ 除以移走人体后头心参考点的自由场复频响 $P_{\mathrm{ref}}(f)$，先约去扬声器偏音与公共距离衰减。但在不同方向实测的 $H_{L/R}(f,\theta,\phi)$ 中，仍混杂着与方向无关的耳道谐振与测量传声器染色。工程上跨全空间 $Q$ 个测量方向对对数幅度谱取平均，把 HRTF 进一步拆成<strong>公共传递函数（CTF）</strong>与<strong>方向传递函数（DTF）</strong>（综述见 <a href="https://doi.org/10.1146/annurev.ps.42.020191.001031">Middlebrooks 与 Green，1991</a>）：</p>
+<p id="eq-1-13" class="equation-anchor">$$
+\begin{aligned}
+H_{L/R}(f,\theta,\phi) &= \frac{P_{L/R}(f,\theta,\phi)}{P_{\mathrm{ref}}(f)}, \\
+\ln\left|H_{\mathrm{CTF},L/R}(f)\right| &= \frac{1}{Q}\sum_{q=1}^{Q}\ln\left|H_{L/R}(f,\theta_q,\phi_q)\right|, \\
+H_{\mathrm{DTF},L/R}(f,\theta,\phi) &= \frac{H_{L/R}(f,\theta,\phi)}{H_{\mathrm{CTF},L/R}(f)}.
+\end{aligned} \tag{1-13}
+$$</p>
+<p>剥离公共色彩 $H_{\mathrm{CTF}}$ 后，DTF 只保留纯方向相关的头影与耳廓谱形，在空间音频渲染与耳机均衡时能显著避免过度染色。</p>
+<p><strong>2. 最小相位 + 纯延时分解与耳廓单反射凹口</strong></p>
+<p>任何因果稳定的 HRIR 均可分解为<strong>最小相位分量</strong>（承载全部幅度、ILD 与耳廓谱凹口）与<strong>全通纯延时分量</strong>（承载宽带群延迟 ITD）之积；其中最小相位谱的相位由对数幅度谱的 <strong>Hilbert 变换</strong> $\mathcal{H}\{\cdot\}$（实倒谱因果加窗）唯一决定。若将耳廓高阶散射简化为幅度 $\alpha \in (-1,1)$、额外声程 $\Delta l$ 的单反射梳状滤波 $H_{\mathrm{pinna}}(f) = 1 + \alpha e^{-\mathrm{j}2\pi f\Delta l/c}$，则当 $\alpha > 0$（同相反射）时会在半波长奇数倍处切出谷深 $20\log_{10}(1-\alpha)$ 的谱凹口：</p>
+<p id="eq-1-14" class="equation-anchor">$$
+\begin{aligned}
+H_{L/R}(f,\theta,\phi) &\approx H_{\min,L/R}(f,\theta,\phi)\,e^{-\mathrm{j}2\pi f\,\tau_{L/R}(\theta,\phi)}, \\
+\angle H_{\min,L/R}(f) &= -\mathcal{H}\!\left\{\ln\left|H_{L/R}(f)\right|\right\}, \qquad
+\mathrm{ITD}(\theta,\phi) = \tau_L(\theta,\phi) - \tau_R(\theta,\phi), \\
+f_m &= \frac{(2m+1)c}{2\Delta l}\quad(m = 0,1,2,\dots).
+\end{aligned} \tag{1-14}
+$$</p>
+<p>例如正前方耳廓反射多走 $\Delta l = 2.1\ \mathrm{cm}$ 时，基阶凹口（$m=0$）落在 $f_0 = 343 / (2 \times 0.021) \approx 8.17\ \mathrm{kHz}$；声源抬高至 $\Delta l = 1.7\ \mathrm{cm}$ 时，凹口上移至约 $10.09\ \mathrm{kHz}$，与图 91(b) 的 $6$～$10\ \mathrm{kHz}$ 俯仰角移动规律一致。下面这张处理流程图总结了本节 G02 听诊台如何把实测 HRIR 拆成独立可调的最小相位与 ITD 通路：</p>
+<pre><code class="language-text">实测 HRIR_L,R --&gt; 补零 FFT --&gt; ln max(|H|,ε) --&gt; IFFT 实倒谱加窗
+(SADIE II 48k)    H_L, H_R     (防深凹口 log0)   w[0]=1, w[1..N/2-1]=2
+                                                       |
+ 独立双耳听诊  &lt;-- 最小相位 H_min_L/R (ILD &amp; 耳廓凹口) &lt;--+
+ (ITD/ILD/冲突)&lt;-- 超额相位 H/H_min 16x 互相关 (求 τ_L, τ_R)
+</code></pre>
+<p><strong>失效边界</strong>：单一纯音只占一根谱线、看不出凹口形状，必须依赖宽带声源或逐频复谱比值才能约去未知源谱（见练习 <a href="#e01-10">E01-10</a>）。此外，在谷深超过 $20\ \mathrm{dB}$ 的极深耳廓凹口附近，真实 HRIR 可能存在单位圆外的非最小相位零点，导致超额相位略微偏离严格常数时延（实测 HRTF 坐标系换算见<a href="03_array-geometry.html#sec-3-1-1">第 3 章 §3.1.1</a>）。</p>
+<h3 id="sec-1-2-4">1.2.4 双耳映射到机器阵列与五大真实应用场景指标路由</h3>
+<p>在混响房间里，直达声后几毫秒到几十毫秒内墙壁反射接踵而至，人耳仍把声源定位在最先到达的直达方向，这称为<strong>优先效应（Haas Effect）</strong>（<a href="https://doi.org/10.2307/1418275">Wallach 等，1949</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4310855/">Brown 等，2015</a>）。心理声学按反射滞后划分为三个经典时窗：小于 $1\ \mathrm{ms}$ 为<strong>求和融合区</strong>（两声合成偏移的单一虚像）；$1$～$35\ \mathrm{ms}$ 为<strong>抑制主导区</strong>（定位锁定先到直达声，反射仅增加丰满度与空间感）；超过 $50\ \mathrm{ms}$ 进入<strong>分离回声区</strong>（人耳听出独立回声）。把双耳五大物理现象一一映射到机器阵列，正好串起全书核心技术线：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（双耳听觉现象 / 机器麦克风阵列中的对应问题）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">双耳听觉现象</th>
@@ -775,17 +918,78 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>最后还要明确“输出给机器听还是给人耳听”：语音识别前端通常输出单声道；助听器、智能眼镜等穿戴设备必须交付左右双耳两路输出，否则把同一路单声道灌进双耳会让耳间线索坍缩为零（双耳保线索波束详见<a href="05_beamforming.html#sec-5-5">第 5 章 §5.5</a>与<a href="14_spatial-wearable-arrays.html#sec-14-5">第 14 章 §14.5</a>）。下一章我们将从声传播时延出发，正式建立全书通用的阵列信号数学模型。</p>
+<p>最后，不同真实终端对阵列通道数、噪声环境、混响时长与延迟预算的要求天差地别。下表汇总了五类代表性工业场景的典型工况与全书章节路由，方便你带着具体目标向下阅读：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（真实应用场景 / 典型输入 SNR）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">真实应用场景</th>
+<th scope="col">典型输入 SNR</th>
+<th scope="col">典型 $T_{60}$</th>
+<th scope="col">常见通道数与形态</th>
+<th scope="col">端到端延迟预算</th>
+<th scope="col">核心物理与工程瓶颈</th>
+<th scope="col">重点后续章节路由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>智能音箱远场唤醒</strong></td>
+<td><code>-5～+15 dB</code>（含强外放回声）</td>
+<td><code>0.3～0.8 s</code></td>
+<td>4～6 麦环形阵（直径 <code>6～9 cm</code>）</td>
+<td><code>30～100 ms</code></td>
+<td>扬声器近距强回声（SER 可达 <code>-20 dB</code>）、360° 全向拾音与打断唤醒</td>
+<td>第 4、5、6、7、10 章</td>
+</tr>
+<tr>
+<td><strong>会议室长桌拾音</strong></td>
+<td><code>0～+15 dB</code></td>
+<td><code>0.4～1.2 s</code></td>
+<td>6～16 麦线阵/圆阵或分布式多终端</td>
+<td><code>50～200 ms</code>（离线转写可放宽）</td>
+<td>远距强混响、多人自然重叠发言、跨设备时钟频偏（SRO）</td>
+<td>第 5、7、8、13、15 章</td>
+</tr>
+<tr>
+<td><strong>车载座舱强噪语音</strong></td>
+<td><code>-10～+10 dB</code></td>
+<td><code>0.05～0.15 s</code></td>
+<td>2～8 麦顶棚/音区阵</td>
+<td><code>15～40 ms</code></td>
+<td>胎噪/风噪强低频相关噪、多音区串音隔离、车窗震动与强回声</td>
+<td>第 3、5、6、10、11 章</td>
+</tr>
+<tr>
+<td><strong>AR 眼镜与 TWS 穿戴</strong></td>
+<td><code>-5～+15 dB</code></td>
+<td><code>0.2～0.7 s</code></td>
+<td>2～5 麦超小孔径 + 骨导/耳内麦</td>
+<td><strong><code>4～12 ms</code></strong>（助听/通透红线）</td>
+<td>极小间距低频 $1/f^3$ 底噪、风噪、开放耳道梳状延迟与双耳线索坍缩</td>
+<td>第 3、5、10、14 章</td>
+</tr>
+<tr>
+<td><strong>具身人形机器人自噪声</strong></td>
+<td><strong><code>-25～0 dB</code></strong></td>
+<td><code>0.3～1.0 s</code></td>
+<td>4～12 麦头部/躯干共形阵</td>
+<td><code>20～50 ms</code></td>
+<td>关节电机/风扇近距非平稳强自噪声、头部自转姿态变化与外壳散射</td>
+<td>第 3、4、5、9、10、11 章</td>
+</tr>
+</tbody>
+</table></div>
+<p>还要时刻确认最终交付对象是“机器识别器”还是“人类双耳”：语音识别前端通常输出单声道；助听器、智能眼镜等穿戴设备必须交付左右双耳两路输出，否则把同一路单声道灌进双耳会让耳间线索坍缩为零（双耳保线索波束详见<a href="05_beamforming.html#sec-5-5">第 5 章 §5.5</a>与<a href="14_spatial-wearable-arrays.html#sec-14-5">第 14 章 §14.5</a>）。下一章我们将从声传播时延出发，正式建立全书通用的阵列信号数学模型。</p>
 <span id="sec-u-f7a201edb9" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-3">1.3 本章练习</h2>
 <p>本章练习 <code>E01-01</code>～<code>E01-03</code> 对应<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_spatial.py">跨章空间练习脚本</a>，<code>E01-04</code>～<code>E01-11</code> 对应<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/chapter01_experiments.py">第 1 章配套实验脚本</a>。两条命令均无需联网，在仓库根目录直接运行即可：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_spatial
 .venv/bin/python -m codes.chapters.ch01.chapter01_experiments
 </code></pre>
 <blockquote>
-<p><strong>适用范围与复现提示</strong>：本章配套合成音频（统一增益 $1$）用于隔离时延错位与双耳线索机理，通用试听与复现约定见<a href="00a_quickstart.html">15 分钟入门指南</a>，详细参数见<a href="research/05_exercises_and_audio.html">音频实验手册</a>。</p>
+<p><strong>适用范围与复现提示</strong>：下方习题附带的随仓合成 WAV（统一导出增益 <code>1</code>）仅作<strong>受控数值复算对照</strong>，用于隔离单变量时延错位、纯数字 ILD/ITD 标定与两抽头 FIR 谱形效应；真实物理录音主听诊请以本章开篇 G01 与 §1.2.2 G02 为准，详细实验参数见<a href="research/05_exercises_and_audio.html">音频实验手册</a>。</p>
 </blockquote>
 <p>全部 11 道练习按先修门槛分为两层，初学者可先完成基础与核心练习，进阶题按对应跨章节点回做：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（练习分层 / 题号范围）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（练习分层 / 题号范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">练习分层</th>
@@ -812,7 +1016,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-01">
 <summary>查看思路提示与独立解答（卷三 · E01-01）</summary>
 <ul>
-<li><strong>思考切入点</strong>：将四路等权平均的噪声总方差展开为 $4$ 个对角自方差项与 $12$ 个跨通道协方差项（得 $(1+3\rho)/4$），再依次代入 $\rho=0,0.5,1$ 对比输出底噪与 SNR 增益。</li>
+<li><strong>思考切入点</strong>：将四路等权平均的噪声总方差按式(1-5)展开为 $4$ 个对角自方差项与 $12$ 个跨通道协方差项（得 $(1+3\rho)/4$），再依次代入 $\rho=0,0.5,1$ 对比输出底噪与 SNR 增益。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-01">solutions/exercises/ch01.md#e01-01</a></li>
 </ul>
 </details>
@@ -822,7 +1026,7 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-02">
 <summary>查看思路提示与独立解答（卷三 · E01-02）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先用式(1-1)算出缩放前后的均方功率并按 $10\log_{10}$ 换算电平变化，再把公共因子 $0.5^2$ 代入信噪比分子分母检验是否约消。</li>
+<li><strong>思考切入点</strong>：先用式(1-1)算出缩放前后的均方功率并按 $10\log_{10}$ 换算电平变化，再把公共因子 $0.5^2$ 代入式(1-2)分子分母检验是否约消。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-02">solutions/exercises/ch01.md#e01-02</a></li>
 </ul>
 </details>
@@ -852,17 +1056,17 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-05">
 <summary>查看思路提示与独立解答（卷三 · E01-05）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先计算单采样点时延在不同频率上对应的相位差 $2\pi f\Delta t$，再看同相叠加随频率的衰减。</li>
+<li><strong>思考切入点</strong>：先计算单采样点时延在不同频率上对应的相位差 $2\pi f\Delta t$，再看同相叠加因子 $\cos(\pi f\Delta t)$ 随频率的衰减。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-05">solutions/exercises/ch01.md#e01-05</a></li>
 </ul>
 </details>
 <p><a id="e01-06"></a></p>
 <h3 id="sec-u-759110492b">E01-06：有头部与没有头部，时差能差多少</h3>
-<p>利用式(1-5)球头模型与式(1-6)自由场无遮挡双点模型，取 $a=0.0875\ \mathrm{m}$（双点间距 $2a=0.175\ \mathrm{m}$）、声速 $c=343\ \mathrm{m/s}$，分别计算方位角 $0^\circ$、$1^\circ$、$30^\circ$、$90^\circ$ 处的理论 ITD，说明左侧负角度的符号规律，并换算球头正侧面最大时差在 $16\ \mathrm{kHz}$ 采样率下折合多少个采样点间隔。</p>
+<p>利用式(1-11) Woodworth 高频球头模型与式(1-12)自由场无遮挡双点模型（可对照式(1-10) Kuhn 低频模型），取 $a=0.0875\ \mathrm{m}$（双点间距 $2a=0.175\ \mathrm{m}$）、声速 $c=343\ \mathrm{m/s}$，分别计算方位角 $0^\circ$、$1^\circ$、$30^\circ$、$90^\circ$ 处的理论 ITD，说明左侧负角度的符号规律，并换算球头正侧面最大时差在 $16\ \mathrm{kHz}$ 采样率下折合多少个采样点间隔。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-06">
 <summary>查看思路提示与独立解答（卷三 · E01-06）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先将角度换算为弧度分别代入球头绕射式(1-5)与自由场式(1-6)对比时差增量，再乘以 $16\ \mathrm{kHz}$ 采样率折算采样点间隔。</li>
+<li><strong>思考切入点</strong>：先将角度换算为弧度分别代入 Woodworth 球头绕射式(1-11)与自由场式(1-12)对比时差增量（并与 Kuhn 低频式(1-10)比较），再乘以 $16\ \mathrm{kHz}$ 采样率折算采样点间隔。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-06">solutions/exercises/ch01.md#e01-06</a></li>
 </ul>
 </details>
@@ -879,8 +1083,8 @@ $$</p>
 </details>
 <p><a id="e01-08"></a></p>
 <h3 id="sec-u-d10085615c">E01-08：左右相差一半幅度，ILD 是多少</h3>
-<p>采用本章“右耳减左耳”的符号约定。在同一时间窗口和同一幅度标定下，测得右通道均方根幅度为 $A_R = 0.4$，左通道均方根幅度为 $A_L = 0.2$。先分别从幅度比和功率比两条路径计算 ILD；再计算两路同时乘以 $0.5$、以及仅将右通道乘以 $0.5$ 后的 ILD；最后结合随仓五条合成双声道音频检验：右耳先听到与右耳更响必须同时出现吗？</p>
-<p>配套试听（随仓合成 PCM，按顺序对听）：</p>
+<p>采用本章“右耳减左耳”的符号约定。在同一时间窗口和同一幅度标定下，测得右通道均方根幅度为 $A_R = 0.4$，左通道均方根幅度为 $A_L = 0.2$。先分别从幅度比和功率比两条路径计算 ILD；再计算两路同时乘以 $0.5$、以及仅将右通道乘以 $0.5$ 后的 ILD；最后结合下方五条受控数值复算对照音频检验：右耳先听到与右耳更响必须同时出现吗？</p>
+<p>受控数值复算对照（随仓合成 PCM，按顺序对听）：</p>
 <ul id="audio-binaural" data-audio-group="binaural">
 <li><a href="binaural_audio/reference.wav">参考：同相同幅</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="参考：同相同幅" src="binaural_audio/reference.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="binaural_audio/itd_only.wav">仅改变时间差</a><audio class="audio-sample" controls preload="none" data-audio-group="binaural" aria-label="仅改变时间差" src="binaural_audio/itd_only.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -917,7 +1121,7 @@ $$</p>
 <li><strong>倾斜源谱 <code>tilted</code></strong>：两音峰值幅度改为 $(0.12, 0.04)$（低频更强、高频更弱）。</li>
 </ul>
 <p>请完成三项求解：（1）推导 $H_L(f), H_R(f)$，并计算 $1\ \mathrm{kHz}$ 与 $7\ \mathrm{kHz}$ 两处的逐频右减左 $\mathrm{ILD}(f)$ 与 $\mathrm{IPD}(f)$；（2）分别计算 <code>flat</code> 与 <code>tilted</code> 的全频带均方功率与全带总 $\mathrm{ILD}$，说明为何逐频线索不变而全带总 $\mathrm{ILD}$ 显著偏移；（3）指出逐频复比约去源谱时的两类零点失效边界。</p>
-<p>配套试听（随仓合成 PCM，按顺序对听）：</p>
+<p>受控数值复算对照（随仓合成 PCM，按顺序对听）：</p>
 <ul id="audio-spectral" data-audio-group="spectral">
 <li><a href="spectral_audio/flat_source.wav">等幅源谱单声道输入</a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="等幅源谱单声道输入" src="spectral_audio/flat_source.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="spectral_audio/flat_stereo.wav">等幅源谱双声道滤波输出</a><audio class="audio-sample" controls preload="none" data-audio-group="spectral" aria-label="等幅源谱双声道滤波输出" src="spectral_audio/flat_stereo.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -935,7 +1139,7 @@ $$</p>
 <p><a id="e01-11"></a></p>
 <h3 id="sec-u-c3d820fa3f" data-track-tier="2">E01-11：硅麦 dBA 信噪比陷阱与差分低频自噪声预算</h3>
 <blockquote>
-<p><strong>[★★ 进阶选读]</strong>：本题连接了<a href="#sec-1-1-5">§1.1.5</a>的 A 计权表与小孔径差分均衡，建议读完<a href="03_array-geometry.html#sec-3-2-2">第 3 章算例 3-3</a>与<a href="05_beamforming.html#sec-5-4-1">第 5 章 §5.4.1</a>后再回做。</p>
+<p><strong>[★★ 进阶选读]</strong>：本题连接了<a href="#sec-1-1-7">§1.1.7</a>的 A 计权表与小孔径差分均衡，建议读完<a href="03_array-geometry.html#sec-3-2-2">第 3 章算例 3-3</a>与<a href="05_beamforming.html#sec-5-4-1">第 5 章 §5.4.1</a>后再回做。</p>
 </blockquote>
 <p>硬件选型常遇到“标称 $\mathrm{dB(A)}$ 更高的硅麦装上小孔径阵列反而更吵”的反转现象，参考实现见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/core/spatial_coherence_and_dba.py">空间相干与 A 计权核心模块</a>中的 <code>iec61672_a_weighting</code> 与 <code>differential_1f_noise_budget</code>。</p>
 <p>设甲款硅麦（<code>Mic A</code>）的未计权自噪声功率谱平坦，为 $S_A(f) = S_0$；乙款硅麦（<code>Mic B</code>）高频热噪声减半，但带有拐点 $f_{\mathrm{c}} = 1000\ \mathrm{Hz}$ 的 $1/f$ 闪烁噪声，即 $S_B(f) = 0.5\,S_0(1 + 1000/f)$。请完成三项核算：</p>
@@ -947,18 +1151,18 @@ $$</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch01.md#e01-11">
 <summary>查看思路提示与独立解答（卷三 · E01-11）</summary>
 <ul>
-<li><strong>思考切入点</strong>：先按 IEC 61672-1 曲线对两款硅麦自噪声谱做 A 计权积分，再乘以一阶差分均衡器的低频 $1/f^2$ 功率放大因子（使 $1/f$ 闪烁噪声变为 $1/f^3$）核算语音频带总底噪。</li>
+<li><strong>思考切入点</strong>：先按式(1-9)的 IEC 61672-1 曲线对两款硅麦自噪声谱做 A 计权积分，再乘以一阶差分均衡器的低频 $1/f^2$ 功率放大因子（使 $1/f$ 闪烁噪声变为 $1/f^3$）核算语音频带总底噪。</li>
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch01.html#e01-11">solutions/exercises/ch01.md#e01-11</a></li>
 </ul>
 </details>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 7 张 ｜ <a href="index.html">回首页</a></p>
+<p>📄 本篇信息：编号配图 7 张 + 听诊室实测图谱 7 张 ｜ <a href="index.html">回首页</a></p>
 </blockquote><div class="pn"><span><a href="00_math-foundations.html">← 上一篇</a></span><span><a href="02_basics-signal-model.html">下一篇 →</a></span></div>
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-b81e91d2ac">开篇 30 秒实听：先用耳朵听懂“为什么要对齐”</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-1-1">1.1 任务定义与理想阵列收益</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-1">1.1.1 客厅里的远距离语音问题</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-2">1.1.2 空间处理的三项任务</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-3">1.1.3 先分清音量、功率与信噪比</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-4">1.1.4 传声器物理特性与人声语音频带</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-5">1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-6">1.1.6 从求和到平均：四麦的 6 dB 怎样得到</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-7">1.1.7 为什么四麦有时拿不到 +6 dB：相关性与后文路标</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-1-2">1.2 双耳听觉的三类定位线索</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-1">1.2.1 双耳时间差：把几何模型算清楚</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-2">1.2.2 声级差、细结构与包络要分别判断</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-3">1.2.3 方向相关频谱与头相关传递函数</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-4">1.2.4 双耳线索怎样对应机器阵列</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-1-3">1.3 本章练习</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-54237d6b7d">开篇 30 秒实听：从真实物理录音听懂“为什么要对齐”</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-1-1">1.1 任务定义与理想阵列收益</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-1">1.1.1 客厅里的远距离语音问题与全书前端路线</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-2">1.1.2 空间处理的三项任务与物理局限</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-3">1.1.3 先分清音量、功率、信噪比与独立噪声账本</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-4">1.1.4 从求和到平均：多麦的 10 log10 M 增益推导与微玩具实战</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-5">1.1.5 为什么真实房间拿不到 +6 dB：相关性与 WNG/DI 物理边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-6">1.1.6 MEMS 硅麦声-电-数完整链路、近讲效应与电平预算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1-7">1.1.7 器件手册的 dB(A) 陷阱、1/f³ 差分底噪与人声语音频带 [★★ 进阶选读]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-1-2">1.2 人类双耳声学物理与多场景工程实战导览</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-1">1.2.1 双耳时间差与 Kuhn 刚性球头绕射推导</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-2">1.2.2 声级差、细结构与包络、相位绕圈与真实双耳听诊</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-3">1.2.3 方向谱凹口与 HRTF 测量分解（CTF、DTF 与最小相位）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2-4">1.2.4 双耳映射到机器阵列与五大真实应用场景指标路由</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-1-3">1.3 本章练习</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e01-01","e01-01"],["e01-02","e01-02"],["e01-03","e01-03"],["e01-04","e01-04"],["e01-05","e01-05"],["e01-06","e01-06"],["e01-07","e01-07"],["e01-08","e01-08"],["e01-09","e01-09"],["e01-10","e01-10"],["e01-11","e01-11"],["eq-1-1","eq-1-1"],["eq-1-2","eq-1-2"],["eq-1-3","eq-1-3"],["eq-1-4","eq-1-4"],["eq-1-5","eq-1-5"],["eq-1-6","eq-1-6"],["sec-1-1","sec-1-1"],["sec-1-1-1","sec-1-1-1"],["sec-1-1-2","sec-1-1-2"],["sec-1-1-3","sec-1-1-3"],["sec-1-1-4","sec-1-1-4"],["sec-1-1-5","sec-1-1-5"],["sec-1-1-6","sec-1-1-6"],["sec-1-1-7","sec-1-1-7"],["sec-1-2","sec-1-2"],["sec-1-2-1","sec-1-2-1"],["sec-1-2-2","sec-1-2-2"],["sec-1-2-3","sec-1-2-3"],["sec-1-2-4","sec-1-2-4"],["sec-1-3","sec-1-3"],["sec-u-13bdf48a99","sec-u-a9bd8902f8"],["sec-u-18de151f2c","sec-u-1cff66bd0a"],["sec-u-5a8c86a7c7","sec-u-ec7260361a"],["sec-u-5cd90bfd4e","sec-u-b6e1d46e8a"],["sec-u-759110492b","sec-u-1f25bd5c32"],["sec-u-7c4b67ce5c","sec-u-36a9604f4f"],["sec-u-814afa6804","sec-u-a473c02eff"],["sec-u-b81e91d2ac","sec-u-bf255d4ad0"],["sec-u-c36045fcae","sec-u-e69f031d84"],["sec-u-c3d820fa3f","sec-u-25bb72e618"],["sec-u-d10085615c","sec-u-5a48d70925"],["sec-u-dcdd7fffd2","sec-u-5b247422f2"],["sec-u-f277de1aa7","sec-u-3549682306"]]);
+  const peerFragments = new Map([["e01-01","e01-01"],["e01-02","e01-02"],["e01-03","e01-03"],["e01-04","e01-04"],["e01-05","e01-05"],["e01-06","e01-06"],["e01-07","e01-07"],["e01-08","e01-08"],["e01-09","e01-09"],["e01-10","e01-10"],["e01-11","e01-11"],["eq-1-1","eq-1-1"],["eq-1-10","eq-1-10"],["eq-1-11","eq-1-11"],["eq-1-12","eq-1-12"],["eq-1-13","eq-1-13"],["eq-1-14","eq-1-14"],["eq-1-2","eq-1-2"],["eq-1-3","eq-1-3"],["eq-1-4","eq-1-4"],["eq-1-5","eq-1-5"],["eq-1-6","eq-1-6"],["eq-1-7","eq-1-7"],["eq-1-8","eq-1-8"],["eq-1-9","eq-1-9"],["sec-1-1","sec-1-1"],["sec-1-1-1","sec-1-1-1"],["sec-1-1-2","sec-1-1-2"],["sec-1-1-3","sec-1-1-3"],["sec-1-1-4","sec-1-1-4"],["sec-1-1-5","sec-1-1-5"],["sec-1-1-6","sec-1-1-6"],["sec-1-1-7","sec-1-1-7"],["sec-1-2","sec-1-2"],["sec-1-2-1","sec-1-2-1"],["sec-1-2-2","sec-1-2-2"],["sec-1-2-3","sec-1-2-3"],["sec-1-2-4","sec-1-2-4"],["sec-1-3","sec-1-3"],["sec-u-13bdf48a99","sec-u-a9bd8902f8"],["sec-u-18de151f2c","sec-u-1cff66bd0a"],["sec-u-54237d6b7d","sec-u-6759cfc916"],["sec-u-5a8c86a7c7","sec-u-ec7260361a"],["sec-u-5cd90bfd4e","sec-u-b6e1d46e8a"],["sec-u-759110492b","sec-u-1f25bd5c32"],["sec-u-7c4b67ce5c","sec-u-36a9604f4f"],["sec-u-814afa6804","sec-u-a473c02eff"],["sec-u-c36045fcae","sec-u-e69f031d84"],["sec-u-c3d820fa3f","sec-u-25bb72e618"],["sec-u-d10085615c","sec-u-5a48d70925"],["sec-u-dcdd7fffd2","sec-u-5b247422f2"],["sec-u-f277de1aa7","sec-u-3549682306"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

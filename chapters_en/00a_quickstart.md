@@ -1,112 +1,106 @@
 🌐 [简体中文](../chapters/00a_quickstart.md) ｜ **English**
 
-> Quick-Start · Previous: [Course Overview](00_overview.md) | Next: [Chapter 1: Problem Definition & Binaural Inspiration](01_problem-definition.md) | [On-Demand Math Warm-Up (Ch. 0)](00_math-foundations.md)
+> Quick-Start · Previous: [Course Overview](00_overview.md) | Next: [Chapter 1: Problem Definition & Binaural Inspiration](01_problem-definition.md) | [Core Math Warm-Up (Ch. 0)](00_math-foundations.md)
 
 ---
 
 ## Quick-Start: 15-Minute Two-Mic Boot Camp
 
-After finishing the [Course Overview](00_overview.md), skip the wall of equations for now. Newcomers rarely stall on array processing because the math is impossible; they stall because they hit pages of complex matrices before ever hearing an array work or running a two-mic script.
+After reading the [Course Overview](00_overview.md), the fastest way into array signal processing is to hear a genuine multi-microphone room recording before and after alignment, then reproduce the mechanism in a few lines of code. Rather than duplicating the MEMS hardware chain, full decibel theory, or binaural physics of [Chapter 1](01_problem-definition.md), this 15-minute boot camp stays strictly hands-on:
 
-In the next 15 minutes you will do three concrete things. First, **hear spatial steering and real-speech comparisons directly in your browser**. Second, **work out two-mic `+3 dB` denoising with a ruler shortcut and an integer coin-flip tally**. Third, **run 15 lines of pure NumPy plus the `toy01` fault test** using `numpy` alone. Afterward, you can bypass Chapter 0 and head straight into [Chapter 1](01_problem-definition.md).
+1. **Real 4-mic clinic**: Audition **G01** from the genuine LOCATA Task 1 DICIT 4-mic room recording (with waveform and spectrogram plots) and test the 7 offline real-audio browser labs.
+2. **Two-mic mental math**: Grasp fractional-sample alignment and `+3.01 dB` uncorrelated-noise halving with one physical ruler (`3.4 cm ≈ 100 μs`) and a four-line integer ledger.
+3. **Real-WAV terminal run**: Execute a 15-line pure-NumPy script, `toy01 --mode real` on physical recordings, and blind GCC-PHAT localization.
 
 ---
 
-### 1. Listen First: 7 Zero-Install Browser Labs & Real Speech
+### 1. Listen First: LOCATA 4-Mic Recording G01 & 7 Offline Real-Audio Labs
 
-Before opening a terminal, spend three minutes hearing why multiple microphones pick out a direction. The book ships **7 zero-install browser labs** that compute audio locally in real time—no Python install and no microphone permission required. Open the [online 4-mic beamforming lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) (or open [`array-lab.html`](../assets/readme/lab/array-lab.html?lang=en) offline; instructions in [`README_EN.md`](../assets/readme/lab/README_EN.md)):
+#### Physical 4-Mic Clinic (Group G01 · LOCATA Task 1 DICIT Recording)
 
-1. **Hear directional pickup**: Listen to single mic `M1`, then toggle between steering left to **A** (`1000 / 3000 Hz` tones) and right to **B** (`3000 / 5000 Hz` taps). When steered to A, delay alignment and averaging leave under `0.01%` of B's single-mic power.
-2. **Hear the low-frequency physical wall**: Keep steering left to A and check *"Switch B to 250 Hz low tone."* Neither mic positions nor delays changed, yet B leaks back at about `82.1%` power. At `250 Hz`, the wavelength spans `1.37 m`, so four closely spaced mics barely see any phase shift—explaining why [Chapter 5](05_beamforming.md) introduces adaptive and superdirective beamformers.
+Lower your headphone volume first. These three 16 kHz, 3.23 s clips come from **G01** of the zero-Oracle Real-Audio Listening Clinic—a genuine 4-channel physical capture from the LOCATA Task 1 DICIT array exported under one shared gain (`22.39`, ODC-By-1.0, zero synthetic waveforms, zero oracle priors; full checksums and metrics live in the [Metric Manifest](../assets/real_audio_clinic_v3/MANIFEST.json) and [Provenance Notice](../assets/real_audio_clinic_v3/NOTICE.txt)):
 
-As you move through the book, pair each chapter with its interactive browser lab (all seven run online or offline by double-clicking):
-
-| Interactive Browser Lab | Online & Local Links | Core Phenomenon to Experience (Chapter) |
-|---|---|---|
-| 4-Mic Beamforming Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) \| [`array-lab.html`](../assets/readme/lab/array-lab.html?lang=en) | Delay alignment, directional pickup, low-frequency limits & grating lobes ([Chapters 1, 3, 5](05_beamforming.md)) |
-| DOA Localization Sandbox | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en) \| [`doa-lab.html`](../assets/readme/lab/doa-lab.html?lang=en) | Delay peak search, spatial spectra, coherent collapse & aliasing ([Chapter 4](04_doa-estimation.md)) |
-| AEC Interactive Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) \| [`aec-lab.html`](../assets/readme/lab/aec-lab.html?lang=en) | Far-end echo convergence, double-talk freeze, clipping & circular aliasing ([Chapter 6](06_aec.md)) |
-| WPE Blind Dereverberation Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) \| [`wpe-lab.html`](../assets/readme/lab/wpe-lab.html?lang=en) | Guard delay $\Delta$ and late reverberation tail reduction ([Chapter 7](07_wpe-dereverberation.md)) |
-| Blind Speech Separation Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/separation-lab.html?lang=en) \| [`separation-lab.html`](../assets/readme/lab/separation-lab.html?lang=en) | Unmixing Gaussian bell curves into sparse peaks & fixing permutation chaos ([Chapter 8](08_speech-separation.md)) |
-| Multi-Source Tracking Sandbox | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en) \| [`tracking-lab.html`](../assets/readme/lab/tracking-lab.html?lang=en) | Reflection gating, particle resampling & $\pm 179^\circ$ circular averaging ([Chapter 9](09_source-tracking.md)) |
-| End-to-End Pipeline Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en) \| [`pipeline-lab.html`](../assets/readme/lab/pipeline-lab.html?lang=en) | Cascade latency, true RTF, clock-drift countdown & hear-through comb filtering ([Chapters 10, 14](10_engineering-practice.md)) |
-
-Synthetic tones isolate individual laws, while real speech tests your ears immediately. Lower your headphone volume and audition **G01: 4-Mic Mandarin Alignment** from the Real-Audio Listening Clinic (16 kHz, built from public AISHELL-3 speech and real room noise under one shared export gain; licenses in [`NOTICE.txt`](../assets/real_audio_clinic/NOTICE.txt)):
-
-| Listening Order & Clip (G01 · Shared Export Gain) | Measured SNR | 2–6 kHz HF Change | Audible Effect & Physics |
+| Listening Order & Clip (G01 · LOCATA Task 1 Real 4-Mic) | RMS / Peak (dBFS) | 2–6 kHz vs. Mic 0 | Audible Result & Blind Processing |
 |---|---:|---:|---|
-| 1. [Single-mic raw mix `g01_single_mic.wav`](../assets/real_audio_clinic/audio/g01_single_mic.wav) | `+2.50 dB` | `0.00 dB` (ref.) | Mandarin male voice mixed with room and broadband hiss |
-| 2. [Unaligned 4-mic sum `g01_unaligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav) | `+6.63 dB` | **`-12.58 dB`** | Ignoring $48^\circ$ oblique delays cancels 2–6 kHz sibilants and muffles speech |
-| 3. [Time-aligned 4-mic sum `g01_aligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_aligned_4mic.wav) | **`+7.32 dB`** | `0.00 dB` (flat) | Aligning delays first keeps crisp highs and lifts SNR by `+4.82 dB` |
+| 1. [Single-mic physical recording `g01_single_mic.wav`](../assets/real_audio_clinic_v3/audio/g01_single_mic.wav) | `-15.77 / -1.00` | `0.00 dB` (ref.) | Raw DICIT reference channel containing true direct speech, room reverberation, and ambient floor (SRMR `13.85 dB`) |
+| 2. [Unaligned 4-mic direct sum `g01_unaligned_4mic.wav`](../assets/real_audio_clinic_v3/audio/g01_unaligned_4mic.wav) | `-17.87 / -3.67` | **`-3.69 dB`** | Summing 4 physical channels without delay alignment causes destructive 2–6 kHz comb attenuation and muffled sibilants |
+| 3. [Blind GCC-PHAT aligned 4-mic sum `g01_aligned_4mic.wav`](../assets/real_audio_clinic_v3/audio/g01_aligned_4mic.wav) | `-17.56 / -2.32` | **`-1.20 dB`** | Blind GCC-PHAT estimates delays **`[0.0, 13.19, 26.86, 32.92]` samples** and aligns with a 31-tap windowed sinc, recovering `+2.49 dB` in 2–6 kHz |
 
-To hear 15 microphones suppress a competing talker in a real reverberant room, audition the bundled **LOCATA 15-mic demo** next (48 kHz, shared gain 4; details in [`NOTICE.txt`](../assets/readme/cases/locata/NOTICE.txt) and [`levels-en.svg`](../assets/readme/cases/locata/levels-en.svg)): [single mic `before.wav`](../assets/readme/cases/locata/before.wav) → [delay-and-sum `after.wav`](../assets/readme/cases/locata/after.wav) (`8.96 dB` interferer drop) → [loaded MVDR `mvdr.wav`](../assets/readme/cases/locata/mvdr.wav) (`16.38 dB` drop) → [MVDR + postfilter `focus.wav`](../assets/readme/cases/locata/focus.wav) (`21.90 dB` drop).
+Inspect the three paired waveform and spectrogram plots below, tracking the `2–6 kHz` harmonics: naive summation dims the upper band (`-3.69 dB`), while blind fractional-sample GCC-PHAT alignment restores crisp consonant energy (`-1.20 dB`):
+
+![G01 single-mic physical recording waveform and spectrogram](../assets/real_audio_clinic_v3/plots/g01_single_mic.webp)
+
+![G01 unaligned 4-mic direct sum waveform and spectrogram (-3.69 dB in 2-6 kHz)](../assets/real_audio_clinic_v3/plots/g01_unaligned_4mic.webp)
+
+![G01 blind GCC-PHAT aligned 4-mic sum waveform and spectrogram (-1.20 dB in 2-6 kHz)](../assets/real_audio_clinic_v3/plots/g01_aligned_4mic.webp)
+
+**One-step launch for the offline real-audio browser labs**: All **7 offline browser labs** run locally with zero external CDNs, bundling 23 real scenes and 27 genuine 16 kHz multichannel WAV files plus flagship paper demos (details in [`README_EN.md`](../assets/readme/lab/README_EN.md)). Start the local HTTP `206` preview server from the repository root and open `array-lab.html`: you can compare high-frequency rejection (`1000 / 3000 / 5000 Hz`) against the `250 Hz` low-frequency leak (`82.1%` residual power), then switch the input directly to real 4-mic captures (`LOCATA Task 1`, `RealMAN`, or `DEMAND`) and sweep the steering angle live:
+
+```bash
+.venv/bin/python scripts/serve_site.py --lang en --open
+# Open http://127.0.0.1:8000/assets/readme/lab/array-lab.html?lang=en
+```
+
+| Interactive Browser Lab | Online & Local Links | Real Multichannel Audio & Core Experience (Chapter) |
+|---|---|---|
+| 4-Mic Beamforming Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) \| [`array-lab.html`](../assets/readme/lab/array-lab.html?lang=en) | LOCATA/RealMAN/DEMAND 4-mic alignment, low-frequency limits & grating lobes ([Chapters 1, 3, 5](05_beamforming.md)) |
+| DOA Localization Sandbox | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en) \| [`doa-lab.html`](../assets/readme/lab/doa-lab.html?lang=en) | LOCATA/STARSS23/RealMAN spatial spectra, coherent collapse & aliasing ([Chapter 4](04_doa-estimation.md)) |
+| AEC Interactive Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) \| [`aec-lab.html`](../assets/readme/lab/aec-lab.html?lang=en) | AEC-Challenge real double-talk, NKF-AEC demo, double-talk freeze & circular aliasing ([Chapter 6](06_aec.md)) |
+| WPE Blind Dereverberation Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) \| [`wpe-lab.html`](../assets/readme/lab/wpe-lab.html?lang=en) | SLR28 measured RIR, StoRM/SGMSE+ demo & guard-delay $\Delta$ limits ([Chapter 7](07_wpe-dereverberation.md)) |
+| Blind Speech Separation Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/separation-lab.html?lang=en) \| [`separation-lab.html`](../assets/readme/lab/separation-lab.html?lang=en) | LOCATA/STARSS23 overlap, ArrayDPS demo, kurtosis unmixing & permutation repair ([Chapter 8](08_speech-separation.md)) |
+| Multi-Source Tracking Sandbox | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en) \| [`tracking-lab.html`](../assets/readme/lab/tracking-lab.html?lang=en) | LOCATA Tasks 3/4/5 walking, crossing & robot motion, resampling & circular mean ([Chapter 9](09_source-tracking.md)) |
+| End-to-End Pipeline Lab | [Open Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en) \| [`pipeline-lab.html`](../assets/readme/lab/pipeline-lab.html?lang=en) | LibriWASN async SRO, Vibravox air+bone, true RTF & hear-through comb filter ([Chapters 10, 14](10_engineering-practice.md)) |
+
+**Baseline Comparison / Compatibility Tracks**: For controlled-SNR Mandarin 4-mic reference tracks (16 kHz, shared gain; [compatibility notice](../assets/real_audio_clinic/NOTICE.txt)), you can also audition [single-mic raw mix `g01_single_mic.wav`](../assets/real_audio_clinic/audio/g01_single_mic.wav) (`+2.50 dB`) → [unaligned 4-mic sum `g01_unaligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav) (`-12.58 dB` in 2–6 kHz) → [time-aligned 4-mic sum `g01_aligned_4mic.wav`](../assets/real_audio_clinic/audio/g01_aligned_4mic.wav) (`+7.32 dB`). Pair that with the bundled 48 kHz **LOCATA 15-mic two-talker demo** ([`NOTICE.txt`](../assets/readme/cases/locata/NOTICE.txt) · [`levels-en.svg`](../assets/readme/cases/locata/levels-en.svg)): [single mic `before.wav`](../assets/readme/cases/locata/before.wav) → [delay-and-sum `after.wav`](../assets/readme/cases/locata/after.wav) (`8.96 dB` drop) → [loaded MVDR `mvdr.wav`](../assets/readme/cases/locata/mvdr.wav) (`16.38 dB` drop) → [MVDR + postfilter `focus.wav`](../assets/readme/cases/locata/focus.wav) (`21.90 dB` drop).
 
 ---
 
-### 2. Ruler Mental Math & The Integer Coin-Flip Ledger
+### 2. Ruler Mental Math & Integer-Ledger Intuition
 
-Now that you have heard the effect, Figure 183 unpacks why aligning and averaging two mics lowers noise in three comic panels (on narrow screens, [open Figure 183 full size](../figures_en/fig183_two_mic_align_comic.png)):
+With real 4-mic speech fresh in your ears, Figure 183 shows in three comic panels why aligning before averaging keeps consonants intact while cutting background noise (on narrow screens, [open Figure 183 full size](../figures_en/fig183_two_mic_align_comic.png)):
 
 ![Figure 183: Three-step comic of two-mic delay alignment—aligning speech while canceling noise](../figures_en/fig183_two_mic_align_comic.png)
 
-Read Figure 183 from left to right. In Panel 1, the two waveforms are offset by `0.25 ms` (4 samples), so naive averaging weakens speech peaks. In Panel 2, advancing the lagging mic 2 by `0.25 ms` snaps speech peaks into lockstep while both independent noise floors stay uncorrelated. In Panel 3, averaging preserves speech completely while halving independent noise power, boosting SNR by roughly `+3 dB`.
+In Panel 1, the two waveforms lag by `0.25 ms` (4 samples), so direct averaging smears high-frequency peaks. In Panel 2, shifting the lagging channel forward by `0.25 ms` locks speech peaks together while independent noise stays uncorrelated. In Panel 3, averaging keeps speech untouched and halves independent noise power (`+3 dB` SNR gain).
 
-#### Ruler Mental-Math Shortcut: `3.4 cm ≈ 100 μs` vs. `62.5 μs` Per Sample
+#### One Physical Ruler: `3.4 cm ≈ 100 μs` vs. `62.5 μs` Per Sample
 
-Skip memorizing formulas by keeping one physical ruler in mind. At room temperature, sound travels at roughly $c = 343\ \mathrm{m/s}$, meaning **sound covers $3.43\ \mathrm{cm}$ in exactly $100\ \mu\mathrm{s}$**:
+At room temperature ($c = 343\ \mathrm{m/s}$), sound travels $3.43\ \mathrm{cm}$ in $100\ \mu\mathrm{s}$:
 
 $$
 3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}.
 $$
 
-Compare that ruler against one sample interval at standard $16\ \mathrm{kHz}$ speech sampling. At $16000$ samples per second, adjacent samples sit $1 / 16000 = 62.5\ \mu\mathrm{s}$ apart (a travel distance of $2.14\ \mathrm{cm}$).
+At standard $16\ \mathrm{kHz}$ sampling, one sample period spans $1/16000 = 62.5\ \mu\mathrm{s}$. For two mics spaced $d = 4\ \mathrm{cm}$ apart with a wave arriving at $\theta = +30^\circ$, sound reaches right mic $M_2$ first and covers an extra $d\sin 30^\circ = 2.0\ \mathrm{cm}$ to reach $M_1$, yielding $\tau_{12} = 0.02/343 \approx 58.31\ \mu\mathrm{s}$—**shorter than one sample period!** That is why real arrays (just like the `[0.0, 13.19, 26.86, 32.92]`-sample delays estimated in G01) require **fractional-sample alignment** via phase rotation or windowed-sinc interpolation rather than integer array shifts.
 
-Plug in our starter two-mic array: two mics sit $d = 4\ \mathrm{cm}$ apart, and a wave arrives from $\theta = +30^\circ$ on the right. Sound hits right mic $M_2$ first, then travels an extra horizontal projection $d\sin 30^\circ = 4 \times 0.5 = 2.0\ \mathrm{cm}$ to reach left mic $M_1$. By our "$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$" rule, $2.0\ \mathrm{cm}$ is just over half of $3.4\ \mathrm{cm}$, giving about $58\ \mu\mathrm{s}$ (exact value: $\tau_{12} = 0.02 / 343 \approx 58.31\ \mu\mathrm{s}$).
+#### Four-Line Integer Ledger: Why Averaging Halves Uncorrelated Noise (`+3.01 dB`)
 
-Notice a striking engineering consequence: **$58.31\ \mu\mathrm{s}$ is shorter than one $16\ \mathrm{kHz}$ sample interval ($62.5\ \mu\mathrm{s}$)!** Real arrays therefore cannot align channels merely by shifting array indices by integer steps; they require **fractional-sample (subsample)** shifts via frequency-domain phase rotation or interpolation.
+Suppose aligned speech equals `+2` at both mics, while independent white noise equals `+2` or `-2` with equal odds (single-mic noise energy `4`). Taking $y = (\text{mic}_1 + \text{mic}_2)/2$:
 
-#### Grade-School Integer Ledger: Why Averaging Halves Independent Noise (`+3.01 dB`)
+- **In-phase speech**: $(2+2)/2 = 2$, keeping energy $2^2 = 4$ intact.
+- **Four equally likely noise pairs**: `(+2,+2)` and `(-2,-2)` keep energy `4`, while `(+2,-2)` and `(-2,+2)` cancel to `0`, giving average output noise energy $(4+4+0+0)/4 = 2$—exact halving.
 
-Instead of quoting $\operatorname{Var}(\frac{v_1+v_2}{2}) = \frac{1}{2}\sigma^2$, verify it with four integer outcomes. Suppose that after alignment both mics capture target speech amplitude **`+2`**, plus independent white noise taking **`+2`** or **`-2`** with equal probability (single-mic noise energy $(\pm 2)^2 = 4$). Average the two channels via $y = (\text{mic}_1 + \text{mic}_2) / 2$:
-
-- **Aligned speech stays in phase**: $(2 + 2) / 2 = 2$, so speech amplitude stays `2` and energy remains $2^2 = 4$ ($100\%$ intact).
-- **Independent noise has four equally likely pairs**:
-  - `(+2, +2)` → average `+2`, output noise energy $2^2 = 4$;
-  - `(-2, -2)` → average `-2`, output noise energy $(-2)^2 = 4$;
-  - `(+2, -2)` → average `0`, output noise energy $0$;
-  - `(-2, +2)` → average `0`, output noise energy $0$.
-
-Averaging across all four equally likely outcomes gives output noise energy $(4 + 4 + 0 + 0) / 4 = 2$—**exactly half** of the single-mic noise energy `4`. Target power holds steady while noise power halves, doubling SNR:
-
-$$
-G_{\mathrm{DSB}} = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
-$$
-
-This tiny ledger also exposes both failure modes immediately. If both mics see identical in-phase noise (only `(+2,+2)` and `(-2,-2)`—**correlated noise**), average noise energy stays `4` and the `+3.01 dB` gain vanishes. If speech is misaligned or inverted (`+2` against `-2`), averaging wipes out the voice instead.
-
-Figure 127 brings the full three-stage chain—geometry delay, GCC-PHAT peak search, and wideband alignment gain—into one view (on narrow screens, [open Figure 127 full size](../figures_en/fig127_two_mic_quickstart_intuition.png)):
+Steady signal over halved noise doubles SNR to $G_{\mathrm{DSB}} = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}$. Correlated noise (same sign at both mics) removes the gain, while an inverted alignment sign cancels the speech itself. Full decibel and multi-mic derivations follow in [Chapter 1](01_problem-definition.md) and [Chapter 0 §0.1](00_math-foundations.md#sec-0-1). Figure 127 links geometry, GCC-PHAT peak search, and wideband alignment gain in one view (on narrow screens, [open Figure 127 full size](../figures_en/fig127_two_mic_quickstart_intuition.png)):
 
 ![Figure 127: Two-mic plane-wave TDOA, GCC-PHAT peak search, and delay-and-sum denoising](../figures_en/fig127_two_mic_quickstart_intuition.png)
 
-Check every panel of Figure 127 from `(a) → (b) → (c)`:
-
-- **Left panel `(a)` Geometry & TDOA**: Shows the $d = 4\ \mathrm{cm}$ array, the extra path $d\sin\theta = 2.0\ \mathrm{cm}$ at $+30^\circ$, and $\tau_{12} = +58.3\ \mu\mathrm{s}$.
-- **Top-right `(b)` GCC-PHAT peak**: Whitening cross-spectrum magnitudes (solid blue) produces a far sharper peak at `+58.6 μs` than ordinary cross-correlation (dashed gray).
-- **Bottom-right `(c)` Wideband SNR gain**: Both single-mic inputs sit at `6.02 dB`. Unaligned averaging reaches only `6.32 dB` due to high-frequency cancellation, whereas delay-and-sum (DSB) climbs to `9.04 dB` (`+3.02 dB` net gain, matching the `+3.01 dB` theoretical dashed line).
+- **Left panel `(a)`**: $d = 4\ \mathrm{cm}$ two-mic geometry with $+30^\circ$ arrival path difference $2.0\ \mathrm{cm}$ ($\tau_{12} = +58.3\ \mu\mathrm{s}$).
+- **Top-right `(b)`**: Phase whitening in GCC-PHAT (solid blue) sharpens the lag peak at `+58.6 μs` compared with plain cross-correlation (dashed gray).
+- **Bottom-right `(c)`**: Single-mic inputs sit at `6.02 dB`, unaligned averaging reaches only `6.32 dB`, and aligned DSB jumps to `9.04 dB` (`+3.02 dB` gain against the `+3.01 dB` theoretical dashed line).
 
 ---
 
-### 3. Zero-Friction Hands-On: 15-Line NumPy Script & `toy01` Fault Tests
+### 3. Zero-Friction Hands-On: 15-Line NumPy Script & `toy01` Real-WAV Run
 
-You do not need the full plotting or website build stack for this boot camp. Installing `numpy` alone lets you run the two-mic experiment and all 12 micro-toys in under a minute:
+These terminal exercises require only Python 3 and `numpy` (enough to run all 18 pure-NumPy micro-toys):
 
 ```bash
 python3 -m pip install numpy
 ```
 
-#### Step 1: Copy and Run 15 Self-Contained Lines of NumPy
+#### Step 1: 15 Self-Contained Lines for Fractional-Sample Alignment
 
-These 15 lines are completely self-contained. Paste them into a `python3` shell or save them as a `.py` file to verify `58.31 μs` subsample alignment and `+3 dB` SNR gain:
+Paste into `python3` to verify `58.31 μs` subsample shifting and `+3 dB` gain:
 
 ```python
 import numpy as np
@@ -126,61 +120,43 @@ snr_out = snr(s, 0.5 * (shift(v1, -tau) + v2))
 print(f"tau={tau*1e6:.2f} us | 1-mic={snr_in:.2f} dB -> aligned={snr_out:.2f} dB (gain +{snr_out-snr_in:.2f} dB)")
 ```
 
-The script immediately prints:
+The terminal prints `tau=58.31 us | 1-mic=5.98 dB -> aligned=9.02 dB (gain +3.04 dB)`. Line 8 (`shift`) splits the signal into sinusoids via `rfft`, applies exact fractional-delay phase rotation `np.exp(-2j * np.pi * f * dt)`, and returns to the time domain via `irfft`.
 
-```text
-tau=58.31 us | 1-mic=5.98 dB -> aligned=9.02 dB (gain +3.04 dB)
-```
+#### Step 2: Run `toy01` on Real Physical WAV Audio and Trigger Faults
 
-Only line 8 (`shift`) looks subtle at first glance. Because `58.31 μs` is less than one sample, you cannot shift array indices by an integer. Calling `rfft` splits the waveform into sinusoids, multiplying by the pure phase factor `np.exp(-2j * np.pi * f * dt)` rotates each frequency by its exact fractional delay, and `irfft` reassembles the time-domain wave cleanly.
-
-#### Step 2: Intentionally Break the Array with `toy01`
-
-Running the happy path is only half the lesson—you truly learn physical boundaries by **breaking them on purpose**. From the repository root, run the first of the book's 12 micro-toys, [`micro_toys/toy01_two_mic_align.py`](../micro_toys/toy01_two_mic_align.py):
+From the repository root, run [`micro_toys/toy01_two_mic_align.py`](../micro_toys/toy01_two_mic_align.py) in real-audio mode and with fault injection:
 
 ```bash
-python3 micro_toys/toy01_two_mic_align.py
-python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
-python3 micro_toys/toy01_two_mic_align.py --break correlated_noise
+.venv/bin/python micro_toys/toy01_two_mic_align.py --mode real --en
+.venv/bin/python micro_toys/toy01_two_mic_align.py --break wrong_sign --en
+.venv/bin/python micro_toys/toy01_two_mic_align.py --break correlated_noise --en
 ```
 
-All three runs directly confirm our integer ledger and Figure 183:
+Passing `--mode real` automatically locates genuine 16 kHz PCM16 audio inside `micro_toys/real_samples/`. Here are all four measured outcomes:
 
 | Run Mode | Target Power | Noise Power | Net SNR Gain | Physical Diagnosis |
 |---|---:|---:|---:|---|
+| Real WAV (`--mode real`) | `1.0012` | `0.4972` | **`+3.04 dB`** | Loads real speech from `micro_toys/real_samples/`; preserves speech and halves white noise (wrong-sign contrast drops target power to `0.5973`, gain `+0.77 dB`) |
 | Baseline (`--mode baseline`) | `1.0000` | `0.4972` | **`+3.03 dB`** | Advancing mic 2 by 4 samples aligns speech (`1×`) and halves independent white noise |
-| Sign flip (`--break wrong_sign`) | **`0.0000`** | `0.4997` | **`-116.99 dB`** | Reversing the delay sign doubles the offset to 8 samples ($180^\circ$ anti-phase), wiping out speech |
-| Correlated noise (`--break correlated_noise`) | `1.0000` | `0.9851` | **`+0.07 dB`** | Low-frequency hum arrives nearly in phase at both mics, so averaging yields no `+3 dB` gain |
+| Sign flip (`--break wrong_sign`) | **`0.0000`** | `0.4997` | **`-116.99 dB`** | Reversing the delay sign doubles the lag to 8 samples ($180^\circ$ anti-phase), canceling the tone |
+| Correlated noise (`--break correlated_noise`) | `1.0000` | `0.9851` | **`+0.07 dB`** | In-phase low-frequency hum survives averaging, erasing the `+3 dB` array gain |
 
-To test your own grasp of those two alignment lines, run the fill-in exercise and self-check (browse all 12 scripts in [`micro_toys/README_EN.md`](../micro_toys/README_EN.md)):
+To practice rewriting the alignment kernel and run automated physics assertions, use `--student` and `--verify` (all **18 pure-NumPy micro-toys** support real WAV inputs; browse [`micro_toys/README_EN.md`](../micro_toys/README_EN.md)):
 
 ```bash
-python3 micro_toys/toy01_two_mic_align.py --student
-python3 micro_toys/toy01_two_mic_align.py --verify
+.venv/bin/python micro_toys/toy01_two_mic_align.py --student --en
+.venv/bin/python micro_toys/toy01_two_mic_align.py --verify --en
 ```
 
-#### Step 3: Run Automatic GCC-PHAT Localization + Alignment in One Command
+#### Step 3: Run Blind GCC-PHAT Localization + Alignment in One Command
 
-Our 15-line script assumed the delay `tau` was known. In real systems, the array estimates the delay automatically using **GCC-PHAT** before aligning channels. Run the built-in module from the repository root (also `numpy`-only):
+Real devices rarely know the talker's angle ahead of time, so they estimate lag blindly via **GCC-PHAT** first. Run the built-in module (also `numpy`-only) to reproduce every number in Figure 127:
 
 ```bash
 python3 -m codes.chapters.ch00.quickstart_two_mic --en
 ```
 
-Under default settings ($\theta = +30^\circ$, $d = 4\ \mathrm{cm}$, single-mic SNR `6.0 dB`), the terminal table matches Figure 127 exactly:
-
-```text
-+-----------------------------+----------------------+----------------------+--------------------------------+
-| Metric                      | Ground Truth / Input |      Measured Output | Delta / Note                   |
-+-----------------------------+----------------------+----------------------+--------------------------------+
-| Azimuth Angle               |           +30.00 deg |           +30.16 deg | err +0.16 deg                  |
-| Arrival Time Diff (TDOA)    |            +58.31 us |            +58.59 us | err +0.28 us (grid 3.91 us)    |
-| Signal-to-Noise Ratio (SNR) |     +6.02 dB (1 mic) | +9.04 dB (2-mic DSB) | gain +3.02 dB (limit +3.01 dB) |
-| Target Signal Retention     |   100.00% (0.000 dB) | 100.00% (-0.0001 dB) | aligned target preserved       |
-+-----------------------------+----------------------+----------------------+--------------------------------+
-```
-
-Without editing code, append four parameter flags to explore core physical boundaries right from the shell:
+Under defaults ($\theta = +30^\circ$, $d = 4\ \mathrm{cm}$, single-mic `6.0 dB`), it estimates `+58.59 μs` (true `+58.31 μs`), `+30.16 deg`, and `+9.04 dB` output SNR (`+3.02 dB` net gain). Append four flags to probe geometric limits directly:
 
 | Flag Appended to `quickstart_two_mic --en` | Measured Output | Physical Law Revealed (Chapter) |
 |---|---|---|
@@ -189,20 +165,20 @@ Without editing code, append four parameter flags to explore core physical bound
 | `--spacing-cm 8` | True lag doubles to `116.62 us`; peak `117.19 us` (`+30.16 deg`) | Wider spacing amplifies timing cues while lowering the spatial-aliasing ceiling ([Chapter 3](03_array-geometry.md)) |
 | `--snr-db 0` | Input `+0.02 dB` → output `+3.04 dB`; angle `+30.16 deg` | With aligned targets and independent noise, `+3.01 dB` gain holds even at `0 dB` ([Chapter 1](01_problem-definition.md)) |
 
-Why does `--angle 80` suddenly lose angular precision? Picture the two-mic axis as a horizontal ruler and the sound direction as a clock hand. Near 12 o'clock (broadside, $0^\circ$), each $1^\circ$ tilt shifts the horizontal projection $d\sin\theta$ rapidly. Near 3 or 9 o'clock (endfire, $\pm 90^\circ$), the hand lies nearly flat, so tilting several degrees barely changes the projection. Inverting that flat projection with $\arcsin$ magnifies small lag errors, and because $\sin 60^\circ = \sin 120^\circ$, a two-mic line also cannot tell front from back.
-
 ---
 
-### 4. Where to Go Next & Optional Full `.venv` Setup
+### 4. Bridge to Chapter 1 & Optional Full `.venv` Setup
 
-The book's single master roadmap (Weekend Intuition Sprint ~6 h, Core Algorithm Engineer ~4 weeks, and Frontier Research & Full Mastery) lives in [Overview Section 5](00_overview.md). Now that your two-mic script works and you have seen polarity cancellation firsthand, **skip the queue at Chapter 0** and open [Chapter 1: Problem Definition & Binaural Inspiration](01_problem-definition.md). Whenever a decibel, phasor, or matrix identity pops up, jump back on demand to [Chapter 0](00_math-foundations.md) or the [Unified Math First-Aid Toolbox](../deep-dives_en/math-toolbox.md#card-m01).
+In 15 minutes you have heard and verified the core two-mic laws firsthand: **alignment preserves speech, sign errors cancel it, correlated noise resists averaging, and fractional-sample shifts matter**. Moving into [Chapter 1: Problem Definition & Binaural Inspiration](01_problem-definition.md) extends this intuition to physical hardware and human hearing—tracing sound through the MEMS microphone acoustic–electrical–digital chain, deriving the full 4-mic `+6 dB` gain and its limits, and connecting human binaural ITD, ILD, and head-shadow (HRTF) physics to array signal processing.
 
-> **Scope & Listening Safety Note**: Lower headphone or speaker volume before playing any `.wav` clip, because pure tones and pulses sound louder than speech. Synthetic and clinic clips share a fixed export gain within each group so level drops stay honest instead of being masked by loudness normalization. Browse all clips in the [Overview Audio Index](00_overview.md#audio-assets) and diagnose weird artifacts via the [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md).
+Whenever phasors, conjugate inner products, Hermitian covariances, or STFT identities appear, open [Chapter 0 Core Math Warm-Up](00_math-foundations.md) or the [Unified Math First-Aid Toolbox](../deep-dives_en/math-toolbox.md#card-m01) on demand. All three tailored study tracks live in [Overview Section 5](00_overview.md).
+
+> **Scope & Listening Safety Note**: Lower headphone or speaker volume before playing any `.wav` clip. Every comparison group in the Real-Audio Clinic and interactive labs shares one fixed export gain so true attenuation and distortion stay audible rather than hidden by loudness normalization. Browse all clips in the [Overview Audio Index](00_overview.md#audio-assets) and diagnose artifacts via the [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md).
 
 <details class="tutorial-details" data-pdf="summary-ref" data-ref="Full virtual environment setup for 360 exercises and local site preview">
-<summary>Expand on demand: Full Python virtual environment setup for 360 exercises, cross-chapter baselines & local site preview</summary>
+<summary>Expand on demand: Full Python virtual environment setup for 360 exercises, cross-chapter baselines & local HTTP 206 preview</summary>
 
-When you want to run cross-chapter baselines, regenerate all 220 figures, or launch the local preview server with HTTP `206` audio seeking, create a Python 3.12+ virtual environment at the repository root. On Windows PowerShell, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`:
+When you want to run cross-chapter baselines, test all 18 micro-toys, regenerate all 220 figures, or launch the local HTTP `206` preview server for offline browser labs and audio scrubbing, create a Python 3.12+ virtual environment at the repository root. On Windows PowerShell, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`:
 
 ```bash
 python3 -m venv .venv
@@ -216,4 +192,4 @@ Quick fixes: if you see `No module named 'codes'`, `cd` back to the repository r
 
 ---
 
-> 📄 Page Info: 2 figures (Figs. 127, 183) | [Back to Overview](00_overview.md) | [Next: Chapter 1 Problem Definition](01_problem-definition.md) | [On-Demand Math Warm-Up (Ch. 0)](00_math-foundations.md)
+> 📄 Page Info: 2 figures (Figs. 127, 183) plus 3 G01 real-recording plots | [Back to Overview](00_overview.md) | [Next: Chapter 1 Problem Definition](01_problem-definition.md) | [Core Math Warm-Up (Ch. 0)](00_math-foundations.md)

@@ -2,17 +2,52 @@
 
 🌐 [简体中文](../chapters/00_overview.md) ｜ **English**
 
-When two microphones hear the same sound, which one receives it first? Measuring that arrival-time difference lets you estimate direction and align both waveforms to cut noise. Starting from this everyday physical cue, the book builds up to simultaneous talkers, loudspeaker echo, room reverberation, and real-time hardware limits on clocks, latency, and power.
+When two microphones hear the same sound, which one receives it first? Measuring that arrival-time difference lets you estimate direction and align both waveforms to cut noise. Starting from this everyday physical cue, the book progresses through simultaneous talkers, loudspeaker echo, room reverberation, modern neural speech front ends, and real-time hardware limits on clocks, latency, quantization, and power.
 
-- **Start from scratch**: Try the [7 interactive browser labs](../assets/readme/lab/README_EN.md), spend 15 minutes in the [Two-Mic Boot Camp (`00a_quickstart.md`)](00a_quickstart.md), and **jump straight into [Chapter 1](01_problem-definition.md)**. Keep Chapter 0 as an on-demand math warm-up rather than a gatekeeper.
+- **Hands-on start from scratch**: Audition the [7 offline real-audio browser labs](../assets/readme/lab/README_EN.md), spend 15 minutes in the [Two-Mic Boot Camp (`00a_quickstart.md`)](00a_quickstart.md) with real 4-mic recordings, then move into [Chapter 1](01_problem-definition.md) while keeping [Chapter 0 Core Math Warm-Up](00_math-foundations.md) at hand as an on-demand reference.
 - **Jump by algorithm**: Use Section 1 to go directly to [localization](04_doa-estimation.md), [beamforming](05_beamforming.md), [echo cancellation](06_aec.md), [dereverberation](07_wpe-dereverberation.md), [speech separation](08_speech-separation.md), or [source tracking](09_source-tracking.md).
-- **Ship and debug**: Head straight to [Chapter 10 Real-Time Engineering](10_engineering-practice.md#sec-10-1), the [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md), and the capstone selection guide in [Chapter 11](11_selection-guide.md).
+- **Deploy and debug**: Head straight to [Chapter 10 Real-Time Engineering & Edge Deployment](10_engineering-practice.md#sec-10-1), the [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md), and the capstone selection guide in [Chapter 11](11_selection-guide.md).
 
 ---
 
 ## 1. What Kind of Tutorial This Is
 
-The book revolves around a familiar acoustic scene. You speak to a smart speaker from 3 meters away while wall reflections, loudspeaker playback, and a nearby television or competing talker all hit the microphones at once. Figure 181 maps this living-room sound field onto the six core front-end modules (on narrow screens, [open Figure 181 full size](../figures_en/fig181_living_room_pipeline_overview.png)):
+The book follows one progressive arc: start with real multi-mic recordings to build acoustic intuition, construct the sound-field and array geometry foundation, master six core tasks across both classical DSP and modern neural tracks, and finish with real-time edge deployment, lab certification, specialized array form factors, and system selection.
+
+```text
++-------------------------------------------------------------------------+
+| Quick-Start 00a (15-Min Real-Mic Camp) <-- On-Demand --> Chapter 0 (00) |
+|   LOCATA 4-Mic Clinic / toy01 --mode real / 7 Labs   4 Core Math Blocks |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part I · Acoustic Field & Array Geometry Foundations (Ch. 01–03)        |
+|   Ch01 Problem & Binaural -> Ch02 Sound Field/RIR/STFT -> Ch03 Geometry |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part II · Classical DSP + Modern Neural Six Core Tasks (Ch. 04–09)      |
+|   Ch04 DOA/3D SELD -> Ch05 Beamforming/Neural -> Ch06 AEC3/Neural AEC   |
+|   Ch07 WPE/Generative Derev -> Ch08 BSS/Neural/CSS -> Ch09 Tracking     |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part III · Edge Deployment, Certification & 9 Systems (Ch. 10–11)       |
+|   Ch10 Clocks/SRO/Quantization/Eval -> Ch11 Industrial Selection Guide  |
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Part IV · Specialized Arrays & Speech LLM Front Ends (Ch. 12–15)        |
+|   Ch12 Imaging | Ch13 Distributed | Ch14 Spatial/Wearable | Ch15 TSE/LLM|
++------------------------------------+------------------------------------+
+                                     v
++-------------------------------------------------------------------------+
+| Unified Appendices & Desk Reference (Ch. 16–18)                         |
+|   Ch16 App A Symbols N1–N10 -> Ch17 App B Triage -> Ch18 App C Adv Math |
++-------------------------------------------------------------------------+
+```
+
+Ground that roadmap in a familiar acoustic scene. You speak to a smart speaker from 3 meters away while wall reflections, loudspeaker playback, and a nearby television or competing talker all hit the microphones at once. Figure 181 maps this living-room sound field onto the six core front-end modules (on narrow screens, [open Figure 181 full size](../figures_en/fig181_living_room_pipeline_overview.png)):
 
 ![Figure 181: Living-room acoustic scene and overview of the six core microphone-array modules](../figures_en/fig181_living_room_pipeline_overview.png)
 
@@ -43,44 +78,48 @@ Before reading Chapter 1, learn to read the three core plots used throughout thi
 
 ## 2. Four-Layer Architecture, Three-Volume PDFs & All 21 Documents
 
-To isolate timeless principles, heavy proofs, exercise answers, and fast-moving hardware specs, the book uses a **four-layer half-life architecture** paired with interactive web pages and a portable three-volume PDF set:
+To isolate timeless principles, heavy proofs, exercise answers, and fast-moving hardware specs, the book uses a **four-layer half-life architecture** paired with interactive web pages and a portable three-volume PDF set (volume contents match the PDF builder specification verbatim):
 
 | Layer & Print Volume | Repository Path | Contents and How to Use It |
 |---|---|---|
-| **Layer 1 · Core Textbook Backbone (Vols. 1 & 2; Appendices in Vol. 3)** | `chapters_en/` (21 files) | **Vol. 1 (Foundations & Core Tasks)**: Overview, Quick-Start, on-demand Math Warm-Up (Ch. 0), and Chapters 1–9 (12 files).<br>**Vol. 2 (Real-Time Engineering, Topics & Selection)**: Chapters 10–15 in numerical order—Chapter 10 Real-Time Engineering, Chapter 11 Summary & Selection Guide, and Chapters 12–15 Special Topics (6 files; reading Chapter 11 last as a capstone is still recommended). Appendices A–C (3 files) are bound into Vol. 3 as reference sheets. |
+| **Layer 1 · Core Textbook Backbone (Vols. 1 & 2; Appendices in Vol. 3)** | `chapters_en/` (21 files) | **Vol. 1 (Foundations & Core Tasks)**: Overview, Quick-Start, on-demand Math Warm-Up (Ch. 0), and Chapters 1–9 (12 files).<br>**Vol. 2 (Real-Time Engineering, Topics & Selection)**: Chapters 10–15 in numerical order—Chapter 10 Real-Time Engineering, Chapter 11 Summary & Selection Guide, and Chapters 12–15 Special Topics (6 files; revisiting Chapter 11 after the special topics ties the whole system together). Appendices A–C (3 files) are bound into Vol. 3 as reference sheets. |
 | **Layer 2 · Deep Dives & Math First-Aid** | [`../deep-dives_en/README.md`](../deep-dives_en/README.md) | 18 chapter-indexed math cards ([`math-toolbox.md`](../deep-dives_en/math-toolbox.md#card-m01)) plus long-form manuals on AEC, DOA/beamforming, and separation/tracking. Consult on demand without stalling the main track. |
 | **Layer 3 · Standalone Solutions & Triage (Vol. 3)** | [`../solutions/README_EN.md`](../solutions/README_EN.md) | Vol. 3 binds all **360 exercise solutions** (`E00-01`–`E17-13`) together with [Appendices A](16_appendix-symbols-math.md), [B](17_appendix-guide.md), and [C](18_appendix-advanced-math.md), paired online with the ear-first [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md). Chapters keep only problem statements and collapsible hints. |
-| **Layer 4 · Living Ecosystem Yearbook (Web Only)** | [`../ecosystem/README_EN.md`](../ecosystem/README_EN.md) | Quarterly updates on benchmark challenges, audio chips, seven device BOMs, 2026 standards, and governance for 129 upstream repos. Excluded from print PDFs. |
+| **Layer 4 · Living Ecosystem Yearbook (Web Only)** | [`../ecosystem/README_EN.md`](../ecosystem/README_EN.md) | Quarterly updates on benchmark challenges, audio chips, industrial BOMs, current standards, and governance for upstream open-source repos. Excluded from print PDFs. |
 
-Three hands-on companions reinforce the text: **7 zero-install browser labs** ([`../assets/readme/lab/README_EN.md`](../assets/readme/lab/README_EN.md), including the blind speech separation lab), **12 pure-NumPy break-and-fix micro-toys** ([`../micro_toys/README_EN.md`](../micro_toys/README_EN.md)), and the **12-group, 53-clip Real-Audio Listening Clinic** ([`../assets/real_audio_clinic/`](../assets/real_audio_clinic/)).
+Three **offline interactive and real-audio infrastructures** reinforce the textbook locally:
 
-All chapters use one three-tier marking scheme. **Unmarked sections** form the core track for a first pass. **`[★★ Advanced]`** marks algorithmic variants you can skip initially. **`[★★★ Specialized]`** draws on [Appendix C](18_appendix-advanced-math.md) for on-demand depth. Here are all 21 documents:
+- **18 Pure-NumPy Micro-Toys** ([`../micro_toys/README_EN.md`](../micro_toys/README_EN.md), `toy01`–`toy18`): cover two-mic alignment, conjugate steering, aliasing, GCC-PHAT, MUSIC, WNG-constrained MVDR, AEC, WPE, ICA/uPIT, tracking, real-time killers, near-field bubbles, acoustic imaging CLEAN-SC, distributed DANSE+SRO, causal streaming caches, and flow-matching ODEs—all runnable on real physical WAV recordings with `--break` fault injection.
+- **7 Offline Real-Audio Browser Labs** ([`../assets/readme/lab/README_EN.md`](../assets/readme/lab/README_EN.md)): zero external CDN dependencies, powered by 23 offline scenes and 27 genuine 16 kHz multichannel WAV recordings plus flagship paper official demos across beamforming, DOA, AEC, WPE, separation, tracking, and end-to-end pipelines.
+- **16-Group, 66-Clip Zero-Oracle Real-Audio Listening Clinic** ([`../assets/real_audio_clinic_v3/`](../assets/real_audio_clinic_v3/)): anchored entirely to open physical recordings (LOCATA, DEMAND, STARSS23, LibriWASN, RealMAN, Vibravox, AEC-Challenge, SADIE II, Pyramic, DREGON) and 13 flagship paper demo sets, documented in the [Metric & Checksum Manifest](../assets/real_audio_clinic_v3/MANIFEST.json) and [Provenance Notice](../assets/real_audio_clinic_v3/NOTICE.txt). The earlier baseline comparison archive remains at [`assets/real_audio_clinic/`](../assets/real_audio_clinic/) for compatibility.
+
+All chapters use one three-tier marking scheme. **Unmarked sections** form the core track for a first pass. **`[★★ Advanced]`** marks algorithmic variants you can consult as needed. **`[★★★ Specialized]`** pairs with [Appendix C](18_appendix-advanced-math.md) for on-demand depth. Here are all 21 documents:
 
 | No. | File | Level & Role | Key Focus |
 |---|---|---|---|
-| Overview | `00_overview.md` (this page) | Introductory | Living-room map, three-view visual guide, four-layer design & master routes |
-| Quick-Start | `00a_quickstart.md` | Introductory | 15-minute two-mic camp, ruler shortcut, 15-line NumPy script & `toy01` fault test |
-| Chapter 0 | `00_math-foundations.md` | On-Demand | **Not a gatekeeper**: 4 mental-math warm-up cards, math index & 16 exercises |
-| Chapter 1 | `01_problem-definition.md` | Introductory | Far-field tasks, dB & SNR, 4-mic `+6 dB` gain & binaural cues |
+| Overview | `00_overview.md` (this page) | Introductory | Book roadmap, three-view guide, four-layer design, real-audio hub & three tracks |
+| Quick-Start | `00a_quickstart.md` | Introductory | 15-minute real multi-mic camp, LOCATA G01 clinic, `toy01 --mode real` & `array-lab` |
+| Chapter 0 | `00_math-foundations.md` | On-Demand Warm-Up | Four core multichannel math blocks (phasors, inner products/covariance, SVD/Rayleigh, DFT/STFT) & 16 exercises |
+| Chapter 1 | `01_problem-definition.md` | Introductory | Far-field tasks, MEMS hardware chain, dB & SNR, 4-mic `+6 dB` gain & binaural cues |
 | Chapter 2 | `02_basics-signal-model.md` | Intermediate | Delays & conjugate steering inner products, RIR & STFT, covariance & beampatterns |
-| Chapter 3 | `03_array-geometry.md` | Intermediate | Six geometry families, spatial aliasing grating lobes, coarrays & calibration |
-| Chapter 4 | `04_doa-estimation.md` | Advanced | TDOA & spatial scanning, near-field DOA, subspaces, wideband focusing & bounds |
-| Chapter 5 | `05_beamforming.md` | Advanced | DSB & superdirective, MVDR/LCMV & diagonal loading, GSC & mask beamformers |
-| Chapter 6 | `06_aec.md` | Advanced | Core main track (essential) plus deep links to `deep-dives_en/aec-advanced-filters.md` |
-| Chapter 7 | `07_wpe-dereverberation.md` | Intermediate | Delayed linear prediction intuition, batch & online WPE, guard-delay bounds |
-| Chapter 8 | `08_speech-separation.md` | Advanced | Permutation ambiguity & BSS, guided separation (GSS), neural masks & streaming CSS |
-| Chapter 9 | `09_source-tracking.md` | Advanced | Kalman & particle filters, multi-target association, circular mean & track lifecycle |
-| Chapter 10 | `10_engineering-practice.md` | Intermediate | Master cascade, clock sync & SRO, fixed-point range, latency/power & evaluation |
-| Chapter 11 | `11_selection-guide.md` | Capstone Selection | **Best read as a capstone**: hard-constraint funnel, Pareto trade-offs & testable specs |
-| Chapter 12 | `12_acoustic-imaging.md` | Special Topic I | Acoustic cameras, CSM, PSF, DAMAS/CLEAN-SC deconvolution & metrology |
-| Chapter 13 | `13_distributed-enhancement.md` | Special Topic II | Bandwidth-limited wireless arrays (DANSE), compressed broadcasts, skew & packet loss |
-| Chapter 14 | `14_spatial-wearable-arrays.md` | Special Topic III | Ambisonics, wearable binaural matching, wind-robust own-voice & hear-through comb limits |
-| Chapter 15 | `15_target-extraction-diarization.md` | Special Topic IV | Conditioned target extraction, near-field bubbles, meeting diarization & AV sync |
-| Appendix A | `16_appendix-symbols-math.md` | Reference | Unified symbol table, bilingual glossary & numerical pitfall exercises |
+| Chapter 3 | `03_array-geometry.md` | Intermediate | Six geometry families, spatial aliasing grating lobes, coarrays & hardware calibration |
+| Chapter 4 | `04_doa-estimation.md` | Advanced | TDOA, spatial scanning, subspaces & bounds, bridging to neural DOA and 3D SELD |
+| Chapter 5 | `05_beamforming.md` | Advanced | DSB, superdirective, MVDR/LCMV & GSC, bridging to differentiable mask and neural spatial filtering |
+| Chapter 6 | `06_aec.md` | Advanced | Partitioned frequency-domain AEC, WebRTC AEC3 state machine, double-talk freeze & neural full-duplex AEC |
+| Chapter 7 | `07_wpe-dereverberation.md` | Intermediate | Delayed linear prediction, batch & online WPE, guard-delay bounds & neural/generative dereverberation |
+| Chapter 8 | `08_speech-separation.md` | Advanced | Permutation ambiguity & BSS, GSS, discriminative & generative neural separation & streaming CSS |
+| Chapter 9 | `09_source-tracking.md` | Advanced | Kalman & particle filters, multi-target association, circular mean, track lifecycle & neural/AV tracking |
+| Chapter 10 | `10_engineering-practice.md` | Intermediate | Master cascade, clock sync & SRO, fixed-point & edge neural quantization, lab certification & evaluation |
+| Chapter 11 | `11_selection-guide.md` | Capstone Selection | Hard-constraint funnel, Pareto trade-offs, nine industrial terminal schemes & testable specs |
+| Chapter 12 | `12_acoustic-imaging.md` | Special Topic I | Acoustic cameras, CSM, diagonal removal, DAMAS/CLEAN-SC deconvolution & metrology |
+| Chapter 13 | `13_distributed-enhancement.md` | Special Topic II | Bandwidth-limited wireless arrays (DANSE), compressed broadcasts, async SRO & packet loss |
+| Chapter 14 | `14_spatial-wearable-arrays.md` | Special Topic III | Ambisonics & binaural rendering, wearable micro-arrays, air+bone fusion & hear-through comb limits |
+| Chapter 15 | `15_target-extraction-diarization.md` | Special Topic IV | Conditioned target extraction (TSE), near-field bubbles, diarization, AV cues & speech LLM front ends |
+| Appendix A | `16_appendix-symbols-math.md` | Reference | Unified symbol charter `N1–N10`, bilingual glossary & numerical pitfall exercises |
 | Appendix B | `17_appendix-guide.md` | Reference | Literature & challenge map, troubleshooting table, formula card & capstones |
-| Appendix C | `18_appendix-advanced-math.md` | Advanced Reference | Gate 3 toolbox ($\mathrm{SO}(3)$, $z$-domain polyphase, convex/MM, EM & spherical harmonics) |
+| Appendix C | `18_appendix-advanced-math.md` | Advanced Reference | Gate 3 toolbox ($\mathrm{SO}(3)$, $z$-domain polyphase, tensors/Schur, convex/MM, EM & spherical harmonics) |
 
-> **Why read [Chapter 11: Summary & Selection Guide](11_selection-guide.md) as your capstone?** Chapter 11 synthesizes the core algorithms (Chapters 1–9), hardware budgets (Chapter 10), and four form-factor topics (Chapters 12–15) into unified Pareto trade-offs and acceptance thresholds. Studying it last turns individual modules into a complete product spec. Product leads and architects can still skim [§11.1–§11.2](11_selection-guide.md#sec-11-1) upfront to set system boundaries, then dive into specific chapters.
+> **How to use [Chapter 11: Summary & Selection Guide](11_selection-guide.md)?** Chapter 11 synthesizes the core algorithms (Chapters 1–9), real-time deployment and certification (Chapter 10), and four form-factor topics (Chapters 12–15) into unified Pareto trade-offs and acceptance thresholds. Studying it as a capstone turns individual modules into a complete product spec, while architects can also skim [§11.1–§11.2](11_selection-guide.md#sec-11-1) early to frame system limits.
 
 ---
 
@@ -88,15 +127,15 @@ All chapters use one three-tier marking scheme. **Unmarked sections** form the c
 
 ### [00a · Quick-Start: 15-Minute Two-Mic Boot Camp](00a_quickstart.md)
 
-Audition the 7 browser labs and real-room recordings without installing anything. Use the "$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$" ruler shortcut and an integer coin-flip tally to understand `+3.01 dB` denoising, then run 15 lines of pure NumPy and trigger polarity cancellation in `toy01`.
+Audition the 7 offline real-audio browser labs and genuine LOCATA 4-mic **G01** recordings. Use the "$3.4\ \mathrm{cm} \approx 100\ \mu\mathrm{s}$" ruler shortcut and an integer noise tally to understand alignment gain, then run 15 lines of pure NumPy and `toy01 --mode real` on physical WAV audio.
 
 ### [00 · On-Demand Math Warm-Up & Book-Wide Math Index](00_math-foundations.md)
 
-Not a prerequisite wall—beginners can skip straight to Chapter 1. This chapter keeps only 4 mental-math warm-up cards (decibels and `+3/+6 dB`, phasors and conjugate inner products, STFT and COLA, pre-whitening and diffuse coherence), routes full proofs to the [Unified Math First-Aid Toolbox](../deep-dives_en/math-toolbox.md#card-m01) and [Appendix C](18_appendix-advanced-math.md), and hosts all 16 foundation exercises.
+Organized around four core mathematical warm-up blocks for multichannel arrays—complex phasors and Euler's formula, inner products/projections and Hermitian covariance, eigendecomposition/SVD and generalized Rayleigh quotients, and DFT/STFT with the convolution theorem—paired with tiny hand-calculable toy examples, a lookup table, and 16 self-contained exercises.
 
 ### [01 · Problem Definition and Binaural Inspiration](01_problem-definition.md)
 
-Starts from a far-field living-room scene to build intuition for power, decibels, SNR, and microphone physics. Derives by hand how four microphones cut uncorrelated noise by `6 dB`, then links human interaural time, level, and pinna cues to array processing.
+Starts from a far-field living-room scene to connect MEMS microphone chains, power, decibels, SNR, and four-mic `+6 dB` gain. Links human interaural time, level, and pinna cues directly to array signal processing.
 
 ### [02 · Basics: What Happens When Sound Reaches an Array](02_basics-signal-model.md)
 
@@ -108,55 +147,55 @@ Compares linear, circular, planar, spherical, and sparse coarrays. Explains aper
 
 ### [04 · Sound Source Localization (DOA Estimation)](04_doa-estimation.md)
 
-Covers cross-correlation TDOA, spatial grid scanning, high-resolution subspace methods, wideband focusing, data-driven DOA, and precision bounds. Prepares you to pick estimators under reverberation, multiple talkers, and compute budgets while diagnosing multipath ghosts and coherent collapse.
+Moves from cross-correlation TDOA, spatial scanning, high-resolution subspaces, wideband focusing, and precision bounds to modern neural DOA and 3D semantic acoustic event localization and detection (SELD).
 
 ### [05 · Beamforming](05_beamforming.md)
 
-Develops delay-and-sum, superdirective and differential designs, adaptive nulling (MVDR/LCMV), diagonal loading, and neural mask beamformers. Equips you to derive core weights, prevent high-SNR MPDR self-cancellation, and balance white-noise gain against directivity index.
+Develops delay-and-sum, superdirective and differential designs, adaptive nulling (MVDR/LCMV), diagonal loading, and GSC, then extends into differentiable mask beamformers and all-neural spatial-spectral filtering.
 
 ### [06 · Acoustic Echo Cancellation (AEC)](06_aec.md)
 
-The core track connects playback reference taps, partitioned block frequency-domain adaptive filtering, double-talk freeze, nonlinear distortion ceilings, and cascade order. Subband, APA, and frequency-domain Kalman proofs link on demand to the [AEC Advanced Filters Manual](../deep-dives_en/aec-advanced-filters.md#sec-2-1).
+Connects playback reference taps, partitioned block frequency-domain adaptive filtering, WebRTC dual-filter state machines, double-talk freeze, nonlinear ceilings, and modern neural/hybrid full-duplex AEC. Subband, APA, and frequency-domain Kalman proofs link on demand to the [AEC Advanced Filters Manual](../deep-dives_en/aec-advanced-filters.md#sec-2-1).
 
 ### [07 · Dereverberation (WPE)](07_wpe-dereverberation.md)
 
-Explains blind dereverberation via Weighted Prediction Error (WPE): skipping a guard delay to predict and subtract late reverberation tails while preserving direct speech and early reflections. Covers batch IRLS, online RLS updates, and tuning limits against harmonic cancellation.
+Explains blind dereverberation via Weighted Prediction Error (WPE): skipping a guard delay to predict and subtract late reverberation tails while preserving direct speech and early reflections, contrasted with neural and generative dereverberation boundaries.
 
 ### [08 · Speech Separation](08_speech-separation.md)
 
-Organizes overlapping-speech separation into statistical blind separation, activity-guided source separation (GSS), and neural streaming separation (CSS). Explains frequency permutation ambiguity and teaches how to prevent talker flips across stitched audio chunks.
+Organizes overlapping-speech separation across statistical blind separation (ICA/AuxIVA/ILRMA), activity-guided source separation (GSS), discriminative and generative neural separation, and streaming long-meeting CSS.
 
 ### [09 · Source Tracking](09_source-tracking.md)
 
-Builds from the Kalman predict–gate–update loop to particle filters, circular angle averaging, multi-target data association, and track-lifecycle state machines. Shows how to feed smooth trajectories from noisy frame detections into adaptive beamformers.
+Builds from the Kalman predict–gate–update loop to particle filters, circular angle averaging, multi-target data association, track-lifecycle state machines, and neural/audiovisual tracking for adaptive beamformers.
 
 ### [10 · Engineering Implementation, Evaluation, and Industrial Practice](10_engineering-practice.md)
 
-Establishes the authoritative front-end cascade and audits end-to-end latency, clock synchronization and sampling-rate offset (SRO), fixed-point headroom, dead-mic fallback, and compute/power budgets alongside aligned objective and subjective evaluation.
+Establishes the authoritative front-end cascade and audits end-to-end latency, clock synchronization and sampling-rate offset (SRO), fixed-point headroom, dead-mic fallback, edge neural quantization and causal caching, plus lab certification and evaluation protocols.
 
 ### [11 · Summary and Selection Guide (Capstone Selection)](11_selection-guide.md)
 
-Acts as a product decision handbook: filter infeasible options with hard latency, memory, and power bounds, then balance suppression, fidelity, and robustness along the Pareto front. Uses speaker, automotive, conference, and wearable cases to draft testable specs.
+Acts as a product decision handbook: filter infeasible options with hard latency, memory, and power bounds, then balance suppression, fidelity, and robustness across nine industrial terminal architectures to draft testable specs.
 
 ### [12 · Special Topic I: Acoustic Imaging and Noise Source Diagnostics](12_acoustic-imaging.md)
 
-Designed for industrial noise diagnostics and aeroacoustics (best after Chapters 2, 3, and 5). Moves from cross-spectral matrices to DAMAS and CLEAN-SC deconvolved maps while clarifying sensor calibration and sound-power metrology.
+Designed for industrial noise diagnostics and aeroacoustics (best after Chapters 2, 3, and 5). Moves from cross-spectral matrices and diagonal removal to DAMAS and CLEAN-SC deconvolved maps while clarifying calibration and sound-power metrology.
 
 ### [13 · Special Topic II: Distributed Microphone Collaborative Enhancement](13_distributed-enhancement.md)
 
-Designed for bandwidth-limited wireless sensor networks (best after Chapters 2, 5, and 10). Derives when compressed node broadcasts match centralized filtering (DANSE), then analyzes alternating convergence, link quantization, clock skew, and packet-loss fallback.
+Designed for bandwidth-limited wireless sensor networks (best after Chapters 2, 5, and 10). Derives when compressed node broadcasts match centralized filtering (DANSE), then analyzes alternating convergence, link quantization, asynchronous clock skew, and packet-loss fallback.
 
 ### [14 · Special Topic III: Spatial Sound Field Capture, Parametric Coding, and Wearable Arrays](14_spatial-wearable-arrays.md)
 
-Designed for Ambisonics, smart glasses, earbuds, and hearing aids (best after Chapters 1, 2, and 5). Covers first-order Ambisonic rotation, binaural matching on irregular micro-arrays, wind-robust own-voice fusion, and hear-through comb-filtering limits.
+Designed for Ambisonics, smart glasses, earbuds, and hearing aids (best after Chapters 1, 2, and 5). Covers first-order Ambisonic rotation, binaural matching on irregular micro-arrays, air+bone own-voice fusion, and hear-through comb-filtering limits.
 
 ### [15 · Special Topic IV: Conditioned Target Speaker Extraction, Multichannel Diarization, and Far-Field Multimodal Front Ends](15_target-extraction-diarization.md)
 
-Designed for personalized voice pickup and overlapping meeting transcription (best after Chapters 2, 5, and 8). Integrates voiceprints, near-field distance bubbles, speaker diarization, and visual lip cues across modular and end-to-end designs.
+Designed for personalized voice pickup, meeting transcription, and full-duplex speech LLM front ends (best after Chapters 2, 5, and 8). Integrates voiceprints, near-field distance bubbles, speaker diarization, visual lip cues, and low-latency barge-in boundaries.
 
 ### [16 · Appendix A: Symbols, Terminology, and Mathematics](16_appendix-symbols-math.md)
 
-A single desk reference unifying notation, a bilingual glossary, and 15 numerical-pitfall verification exercises for quick lookup while reading.
+A single desk reference unifying the `N1–N10` symbol charter, a bilingual glossary, and 15 numerical-pitfall verification exercises for quick lookup while reading.
 
 ### [17 · Appendix B: Learning Paths, Domain Map, Frontiers, Troubleshooting, Exercises, and Reproduction](17_appendix-guide.md)
 
@@ -170,47 +209,53 @@ Collects **Gate 3** specialized math (§18.1–§18.6): four-frame 3D coordinate
 
 ## 4. Reading Pace & On-Demand Math Rhythm
 
-After finishing the two-mic experiment in the [Quick-Start (`00a`)](00a_quickstart.md), **do not read Chapter 0 cover to cover**. Follow a brisk "stay on the acoustic track, look up math on demand" four-stage rhythm:
+After completing the real 4-mic clinic and two-mic lab in the [Quick-Start (`00a`)](00a_quickstart.md), follow a steady **"stay on the acoustic track, warm up math on demand"** rhythm, using [Chapter 0's four core math blocks](00_math-foundations.md) as a workbench right beside the main chapters:
 
-1. **Enter Chapter 1 directly (skim [§0.1](00_math-foundations.md#sec-0-1) as needed)**: Pair the 15-minute two-mic lab with the dB/angle warm-up card to master multi-mic gain and binaural cues in [Chapter 1](01_problem-definition.md). For system context, skim [Chapter 11 §11.1–§11.2](11_selection-guide.md#sec-11-1).
-2. **Chapters 2–3 (check [§0.2](00_math-foundations.md#sec-0-2) on demand)**: Whenever phasors, conjugate inner products, or STFT reconstruction appear, glance back at the warm-up cards and Figure 84 to clear signal modeling and array geometry smoothly.
-3. **Chapters 4–10 core track (check [§0.3–§0.5](00_math-foundations.md#sec-0-3) & [Math Toolbox](../deep-dives_en/math-toolbox.md#card-m01))**: Read unmarked core sections alongside each chapter's browser lab and NumPy micro-toy. Pull cards `M-01`–`M-12` only when you want full SVD, Woodbury, Wirtinger, or Kalman proofs.
-4. **Special topics & capstone (Chapters 12–15 + Chapter 11)**: Pick form-factor chapters matching your product and consult [Appendix C](18_appendix-advanced-math.md) (Gate 3 cards `M-13`–`M-18`) as needed. Finish with [Chapter 11](11_selection-guide.md) to lock in Pareto trade-offs and acceptance specs.
+1. **Part I · Sound Field & Geometry (Chapters 1–3, paired with [§0.1–§0.2](00_math-foundations.md#sec-0-1))**: Build multi-mic gain, MEMS hardware chain, and binaural intuition in [Chapter 1](01_problem-definition.md), checking Chapter 0's phasor, conjugate inner-product, and STFT cards whenever needed across [Chapters 2–3](02_basics-signal-model.md).
+2. **Part II · Classical + Neural Core Tasks (Chapters 4–9, paired with [§0.3–§0.5](00_math-foundations.md#sec-0-3))**: Read unmarked core sections alongside each chapter's offline real-audio lab, micro-toys, and 16-group listening clinic. Pull [Math Toolbox](../deep-dives_en/math-toolbox.md#card-m01) cards `M-01`–`M-12` when you want full SVD, Woodbury, Wirtinger, or Kalman proofs.
+3. **Part III · Real-Time Edge Deployment & Certification (Chapters 10–11)**: Read [Chapter 10](10_engineering-practice.md) for clocks, SRO, fixed-point quantization, and lab certification, paired with the [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md).
+4. **Part IV · Specialized Topics & Capstone Review (Chapters 12–15 → Revisit Chapter 11)**: Choose form-factor topics matching your target product, consult [Appendix C](18_appendix-advanced-math.md) (`M-13`–`M-18`) on demand, and finish with [Chapter 11](11_selection-guide.md) to lock in Pareto trade-offs and acceptance specs.
 
 ---
 
 ## 5. Master Study Roadmap (Three Tailored Routes)
 
-This section and Figure 128 serve as the single source of truth for all study tracks in the book. Inspect Figure 128 to see how four on-demand math gates map onto three executable routes (on narrow screens, [open Figure 128 full size](../figures_en/fig128_book_roadmap_tracks.png)):
+This section and Figure 128 serve as the single source of truth for all study tracks in the book. Inspect Figure 128 to see how on-demand math checkpoints support three focused tracks (on narrow screens, [open Figure 128 full size](../figures_en/fig128_book_roadmap_tracks.png)):
 
 ![Figure 128: Four on-demand math gates and three tailored study routes](../figures_en/fig128_book_roadmap_tracks.png)
 
-Read Figure 128 by pairing top and bottom rows. Along the top, four rounded boxes list the on-demand math checkpoints from left to right: `1A` real basics, `1B` waves and STFT, `02` core engine (`2A`–`2C`), and the dashed `03` specialized box. Along the bottom, learners split cleanly into three actionable routes:
+Figure 128 aligns the on-demand math checkpoints across the top with three non-overlapping learner tracks across the bottom. Use the quick chooser below to pick your track, then follow its dedicated step-by-step syllabus directly underneath:
 
-| Study Route | Audience & Time Budget | Exact Reading & Hands-On Sequence | Key Takeaway |
+| Study Track | Detailed Syllabus | Audience & Time Budget | Core Outcome |
 |---|---|---|---|
-| **Route 1: Weekend Intuition Sprint** | Career switchers, PMs, interview prep<br>**~6 hours** | [Quick-Start (`00a`)](00a_quickstart.md) + [§0.1 card](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Chapter 11 §11.1–§11.2](11_selection-guide.md#sec-11-1) + [4-Mic Lab](../assets/readme/lab/array-lab.html?lang=en) & [`toy01`](../micro_toys/toy01_two_mic_align.py) | Build clear intuition for decibels, array gain, binaural cues, and hard product bounds without heavy matrices |
-| **Route 2: Core Algorithm Engineer** | Courses, DSP & embedded audio engineers<br>**~4 weeks** | Consult [§0.1–§0.5](00_math-foundations.md#sec-0-1) on demand: [Chapters 1–3](01_problem-definition.md) → [Chapters 4–9 unmarked core](04_doa-estimation.md) → [Chapter 10](10_engineering-practice.md) → capstone [Chapter 11](11_selection-guide.md); run 7 labs, `toy01`–`toy11` & [Triage Card](../solutions_en/cheatsheets/symptom_troubleshooting.md) | Master DOA, beamforming, AEC, WPE, separation, tracking, clocks, latency budgets, and real-world debugging |
-| **Route 3: Frontier Research & Full Mastery** | Research reproduction & specialist domains<br>**Extended study** | Route 2 core + [Chapters 12–15 Special Topics](12_acoustic-imaging.md) (with `toy12`) → capstone [Chapter 11](11_selection-guide.md) + [`deep-dives_en/`](../deep-dives_en/README.md) & [Appendix C](18_appendix-advanced-math.md) + [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#sec-1-1) & [Source Manuals](../codes/chapters/ch00/research_en/README.md) | Command advanced matrix/spherical tools, four frontier form factors, benchmark protocols, and upstream codebases |
+| **Zero-Foundation Hands-On Track** | Path A | Newcomers, PMs, interview prep<br>**~6 hours** | Audition real 4-mic alignment, run two-mic scripts & fault tests, and grasp physical limits and product constraints |
+| **Speech Algorithm & Deep Learning R&D Track** | Path B | Audio/ML researchers & graduate courses<br>**~4 weeks** | Master both classical DSP and modern neural/generative front ends across DOA, beamforming, AEC, dereverberation, separation, tracking, and TSE/LLM |
+| **Embedded Hardware & Production Delivery Track** | Path C | Embedded DSP, acoustic-hardware & specialist engineers<br>**Project-driven / extended** | Own hardware capture chains, SRO clocks, fixed-point/edge quantization, lab certification, nine industrial designs, and specialized arrays |
 
 ### Path A: Weekend Intuition Sprint (~6 Hours)
 
-1. Study Figures 181 and 182 on this page, complete the 15-minute [Quick-Start (`00a`)](00a_quickstart.md) and `toy01` fault test, and audition the [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html?lang=en).
-2. Glance at the `+3/+6 dB` mental-math card in [Chapter 0 §0.1](00_math-foundations.md#sec-0-1), read [Chapter 1](01_problem-definition.md), and solve [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02) (verify against [Vol. 3 Solutions](../solutions_en/exercises/ch01.md#e01-01)).
+This is the **Zero-Foundation Hands-On Track**, building physical intuition through ears and terminal code first:
+
+1. Study Figures 181 and 182 on this page, complete the 15-minute [Quick-Start (`00a`)](00a_quickstart.md) with LOCATA 4-mic **G01** and `toy01 --mode real`, and audition the [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html?lang=en).
+2. Review the `+3/+6 dB` and phasor warm-up cards in [Chapter 0 §0.1](00_math-foundations.md#sec-0-1), read [Chapter 1](01_problem-definition.md), and solve [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02) (check against [Vol. 3 Solutions](../solutions_en/exercises/ch01.md#e01-01)).
 3. Skim requirements and hard constraints in [Chapter 11 §11.1–§11.2](11_selection-guide.md#sec-11-1), and bookmark the [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md).
 
 ### Path B: Core Algorithm Engineer (~4 Weeks)
 
-1. **Week 1 (Modeling & Geometry)**: Read [Chapters 1–3](01_problem-definition.md) and run `toy01`–`toy03`. Lock down conjugate steering inner products, STFT reconstruction, and spatial-aliasing grating lobes.
-2. **Week 2 (Localization & Beamforming)**: Read the unmarked core of [Chapters 4–5](04_doa-estimation.md) with `doa-lab`, `array-lab`, and `toy04`–`toy06`. Trigger coherent-reflection collapse and high-SNR MPDR self-cancellation firsthand.
-3. **Week 3 (Echo, Dereverberation, Separation & Tracking)**: Read the unmarked core of [Chapters 6–9](06_aec.md) alongside `aec-lab`, `wpe-lab`, `separation-lab`, `tracking-lab`, and `toy07`–`toy10`. Jump into [`deep-dives_en/`](../deep-dives_en/README.md) only when you want full proofs.
-4. **Week 4 (Real-Time Delivery & Capstone Selection)**: Read all of [Chapter 10](10_engineering-practice.md) with `toy11` and `pipeline-lab`, practice diagnosing bugs via the [Symptom Triage Card](../solutions_en/cheatsheets/symptom_troubleshooting.md) and [Appendix B §17.4](17_appendix-guide.md#sec-17-4), and close with [Chapter 11](11_selection-guide.md). Embedded engineers can also read Chapter 6 core, Chapter 10, and Chapter 11 first, then backfill Chapters 3–5.
+This is the **Speech Algorithm & Deep Learning R&D Track**, uniting classical array physics with modern neural and generative front ends:
+
+1. **Week 1 (Modeling & Geometry)**: Read [Chapters 1–3](01_problem-definition.md) alongside [Chapter 0 §0.1–§0.3](00_math-foundations.md#sec-0-1), and run `toy01`–`toy03` in real-audio mode to lock down conjugate steering, STFT reconstruction, and spatial aliasing.
+2. **Week 2 (Localization & Beamforming Dual Track)**: Read [Chapters 4–5](04_doa-estimation.md) across classical and neural SELD/spatial filtering with `doa-lab`, `array-lab`, clinic groups `G04-DOA`/`G04-BF`, `toy04`–`toy06`, and `toy15` (WNG-constrained MVDR).
+3. **Week 3 (Echo, Dereverberation, Separation & Tracking Dual Track)**: Read [Chapters 6–9](06_aec.md) alongside `aec-lab`, `wpe-lab`, `separation-lab`, `tracking-lab`, clinic groups `G05`–`G08`, `toy07`–`toy10`, `toy16` (uPIT & silence loss), and `toy18` (flow-matching ODE). Pull [`deep-dives_en/`](../deep-dives_en/README.md) whenever you want full derivations.
+4. **Week 4 (TSE, Speech LLM Front Ends & Fair Baselines)**: Read [Chapter 15](15_target-extraction-diarization.md) (with `toy12` and clinic `G12`/`G15`) plus [Chapter 10 evaluation and causal caching](10_engineering-practice.md#sec-10-5) (`toy17`). Freeze verified pure-NumPy analytical baselines in `codes/chapters/` before iterating on neural models.
 
 ### Path C: Frontier Research & Full Mastery (Extended Study)
 
-1. After completing Route 2, study [Chapters 12–15](12_acoustic-imaging.md) with `toy12`. Use the [Unified Math First-Aid Toolbox](../deep-dives_en/math-toolbox.md#card-m13) and [Appendix C](18_appendix-advanced-math.md) for $\mathrm{SO}(3)$, convex/MM optimization, EM, Hungarian matching, and spherical harmonics.
-2. Before iterating on neural front ends, freeze a verified pure-NumPy analytical baseline from `codes/chapters/` and align data splits, channel layouts, and official scorers per [Chapter 10 §10.5–§10.6](10_engineering-practice.md#sec-10-5).
-3. Track current challenges, open-source baselines, and hardware envelopes using the [Living Ecosystem Yearbook (`ecosystem/frontiers_EN.md`)](../ecosystem/frontiers_EN.md#sec-1-1), [Appendix B §17.2–§17.3](17_appendix-guide.md#sec-17-2), and the 6 [source research manuals](../codes/chapters/ch00/research_en/README.md).
+This is the **Embedded Hardware & Production Delivery Track (plus Frontier Specialty Mastery)**, centered on real-time hardware budgets, certification, and specialized form factors:
+
+1. **Real-Time Architecture & Hardware Limits**: Prioritize [Chapter 3 calibration](03_array-geometry.md), [Chapter 6 real-time AEC](06_aec.md), and all of [Chapter 10](10_engineering-practice.md), running `pipeline-lab`, `toy11` (three real-time killers), `toy17` (strict causal streaming cache), and clinic groups `G09`/`G14`.
+2. **Nine Industrial Architectures & Triage**: Master [Chapter 11](11_selection-guide.md) across all terminal form factors, pairing the [Symptom Triage Card](../solutions_en/cheatsheets/symptom_troubleshooting.md) with [Appendix B §17.4](17_appendix-guide.md#sec-17-4) to trace audio defects back to clocks, hardware, or algorithms.
+3. **Specialized Form Factors & Source Codebases**: Pick [Chapter 12 Acoustic Imaging](12_acoustic-imaging.md) (`toy13`, `G13`), [Chapter 13 Distributed Wireless](13_distributed-enhancement.md) (`toy14`, `G10`), or [Chapter 14 Spatial/Wearable Arrays](14_spatial-wearable-arrays.md) (`G11`). Consult [Appendix C](18_appendix-advanced-math.md), the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#sec-1-1), and the 6 [source research manuals](../codes/chapters/ch00/research_en/README.md) to track current challenges and open-source implementations.
 
 ---
 
@@ -221,7 +266,7 @@ The textbook provides **220 script-generated numbered figures**: classical numer
 | Document | Main Figure Ranges | Visual Themes & What to Inspect |
 |---|---|---|
 | Overview `00_overview.md` | Figs. 29, 128, 181–182 | Living-room six-module map, waveform/spectrogram/beampattern guide, three routes & synthetic audio |
-| Quick-Start `00a_quickstart.md` | Figs. 127, 183 | Two-mic alignment comic, plane-wave TDOA geometry, GCC-PHAT peak & wideband gain |
+| Quick-Start `00a_quickstart.md` | Figs. 127, 183 | Two-mic alignment comic, plane-wave TDOA geometry, GCC-PHAT peak & wideband gain (plus G01 real-recording plots) |
 | Chapter 0 `00_math-foundations.md` | Figs. 84, 129, 131, 133 | Decibel scales & noise averaging, delay phase/zero-padded conv/COLA, pre-whitening & diffuse coherence |
 | Chapter 1 `01_problem-definition.md` | Figs. 1, 90–91, 134–135, 184–185 | Binaural ITD/ILD & head shadow, living-room map, speech bands, 4-mic `+6 dB` & cone of confusion |
 | Chapter 2 `02_basics-signal-model.md` | Figs. 2–7, 45, 92, 136–137, 186–187 | Path difference, near/far mismatch, conjugate steering triad, STFT/WOLA tiles & reverb critical distance |
@@ -233,7 +278,7 @@ The textbook provides **220 script-generated numbered figures**: classical numer
 | Chapter 8 `08_speech-separation.md` | Figs. 37–38, 55, 71, 101–103, 151–154, 209–211 | Permutation ambiguity, ICA kurtosis & four locks, CGMM vs. cACGMM, GSS, CSS & neural separation |
 | Chapter 9 `09_source-tracking.md` | Figs. 21, 39, 56, 72, 104–105, 125, 155–157, 212–214 | Kalman trust seesaw, particle filter comic & circular compass, PHD, multi-target association & dual clocks |
 | Chapter 10 `10_engineering-practice.md` | Figs. 22, 24, 35, 40, 57–58, 73, 106–107, 158–160, 215–216, 220 | Master cascade (Fig. 22), 4-layer WOLA, 100 ppm SRO countdown, cascade disasters, RTF & fixed-point |
-| Chapter 11 `11_selection-guide.md` | Figs. 41–42, 59, 74, 108, 161–162 | Selection tree, meeting WER protocols, seven-device constraint funnel, Pareto fronts & evidence checks |
+| Chapter 11 `11_selection-guide.md` | Figs. 41–42, 59, 74, 108, 161–162 | Selection tree, meeting WER protocols, device constraint funnel, Pareto fronts & evidence checks |
 | Chapter 12 `12_acoustic-imaging.md` | Figs. 62–64, 75, 109–110, 163–166, 217 | Acoustic camera pipeline, CSM anatomy, DAMAS/CLEAN-SC peeling, evanescent waves & calibration |
 | Chapter 13 `13_distributed-enhancement.md` | Figs. 65–67, 111–112, 167–170 | WASN/DANSE topology, compressed broadcast, alternating convergence, 3-clock sync & packet loss |
 | Chapter 14 `14_spatial-wearable-arrays.md` | Figs. 76–79, 113–114, 171–174, 218 | FOA lobes & binaural BRIR, head-tracked rotation, BSM-MagLS, wind-robust own-voice & comb limits |
@@ -263,14 +308,15 @@ Use these ten threads to connect concepts across chapters into a single mental m
 
 ## 8. Hands-On Reproduction & Companion Audio
 
-Running starter micro-toys requires only Python and `numpy`. Launch two-mic alignment and fault injection in two lines:
+Running starter micro-toys requires only Python and `numpy`. Launch synthetic baseline, real physical WAV alignment, and fault injection in three lines:
 
 ```bash
-python3 micro_toys/toy01_two_mic_align.py
-python3 micro_toys/toy01_two_mic_align.py --break wrong_sign
+python3 micro_toys/toy01_two_mic_align.py --en
+python3 micro_toys/toy01_two_mic_align.py --mode real --en
+python3 micro_toys/toy01_two_mic_align.py --break wrong_sign --en
 ```
 
-To run all 360 standard exercises, cross-chapter baselines, or the local interactive preview server, build `.venv` using the [Quick-Start instructions](00a_quickstart.md). On Windows PowerShell, substitute `.\.venv\Scripts\python.exe` for `.venv/bin/python`. Run from the repository root:
+To run all 360 standard exercises, cross-chapter baselines, or the local HTTP `206` preview server (needed for offline browser lab WAV loading and audio scrubbing), build `.venv` using the [Quick-Start instructions](00a_quickstart.md). On Windows PowerShell, substitute `.\.venv\Scripts\python.exe` for `.venv/bin/python`. Run from the repository root:
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.quickstart_two_mic --en
@@ -278,19 +324,20 @@ To run all 360 standard exercises, cross-chapter baselines, or the local interac
 .venv/bin/python scripts/serve_site.py --lang en --open
 ```
 
-All 38 exercise CLIs (39 bilingual `--en` entry points including `quickstart_two_mic`) accept `--list`, `--exercise <ID>`, `--en`, and `--json` across all 360 exercises (`E00-01`–`E17-13`), indexed in the [Code Directory Guide](../codes/chapters/README_EN.md). For offline reading, download the portable three-volume PDF set (Vol. 1: Foundations & Core Tasks, Vol. 2: Real-Time Engineering, Topics & Selection, Vol. 3: Solutions & Reference Cheatsheets) from [GitHub Releases · v2.1.0](https://github.com/nanless/microphone-array-tutorial/releases/tag/v2.1.0).
+All 38 exercise CLIs (39 bilingual `--en` entry points including `quickstart_two_mic`) accept `--list`, `--exercise <ID>`, `--en`, and `--json` across all 360 exercises (`E00-01`–`E17-13`), indexed in the [Code Directory Guide](../codes/chapters/README_EN.md). For offline reading, download the portable three-volume PDF set (Vol. 1: Foundations & Core Tasks, Vol. 2: Real-Time Engineering, Topics & Selection, Vol. 3: Solutions & Reference Cheatsheets) from the pinned tag [GitHub Releases · v2.1.0](https://github.com/nanless/microphone-array-tutorial/releases/tag/v2.1.0).
 
 <a id="audio-assets"></a>
 
 ### Companion Audio & Listening Overview
 
-The table below collects every listening and browser-lab resource. Lower playback volume before listening; per-manifest details appear in the [Code Directory Guide](../codes/chapters/README_EN.md) and the [Audio Experiment Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md):
+The table below collects every real-audio and browser-lab resource. Lower playback volume before listening; per-manifest details appear in the [Code Directory Guide](../codes/chapters/README_EN.md) and the [Audio Experiment Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md):
 
 | Listening & Interactive Resource | Scale | Contents & Direct Entry |
 |---|---|---|
-| **7 Zero-Install Browser Labs** | 7 interactive pages | [4-Mic Beam](../assets/readme/lab/array-lab.html?lang=en) · [DOA](../assets/readme/lab/doa-lab.html?lang=en) · [AEC](../assets/readme/lab/aec-lab.html?lang=en) · [WPE](../assets/readme/lab/wpe-lab.html?lang=en) · [Separation](../assets/readme/lab/separation-lab.html?lang=en) · [Tracking](../assets/readme/lab/tracking-lab.html?lang=en) · [Pipeline](../assets/readme/lab/pipeline-lab.html?lang=en) |
-| **12 Pure-NumPy Micro-Toys** | 12 short scripts | Interactive fault-injection and fill-in scripts for 12 core mechanisms ([`micro_toys/README_EN.md`](../micro_toys/README_EN.md)) |
-| **Real-Speech Clinic & Room Recordings** | 4 LOCATA + 53 clinic WAVs | 15-mic LOCATA two-talker demo ([level plot](../assets/readme/cases/locata/levels-en.svg)) and 12-group Real-Audio Clinic ([notice](../assets/real_audio_clinic/NOTICE.txt) · [folder](../assets/real_audio_clinic/)) |
+| **7 Offline Real-Audio Browser Labs** | 7 pages, 23 scenes, 27 real WAVs | [4-Mic Beam](../assets/readme/lab/array-lab.html?lang=en) · [DOA](../assets/readme/lab/doa-lab.html?lang=en) · [AEC](../assets/readme/lab/aec-lab.html?lang=en) · [WPE](../assets/readme/lab/wpe-lab.html?lang=en) · [Separation](../assets/readme/lab/separation-lab.html?lang=en) · [Tracking](../assets/readme/lab/tracking-lab.html?lang=en) · [Pipeline](../assets/readme/lab/pipeline-lab.html?lang=en) |
+| **18 Pure-NumPy Micro-Toys** | 18 scripts (all real-WAV ready) | Cover DSP, imaging, distributed SRO, WNG-MVDR, uPIT, causal caches & flow matching ([`micro_toys/README_EN.md`](../micro_toys/README_EN.md)) |
+| **16-Group, 66-Clip Zero-Oracle Clinic** | 16 groups, 66 WAVs + 66 plots | Anchored to LOCATA/DEMAND/STARSS23/LibriWASN/RealMAN/Vibravox/AEC-Challenge/SADIE II/Pyramic/DREGON + 13 paper demos ([Metric Manifest](../assets/real_audio_clinic_v3/MANIFEST.json) · [Provenance Notice](../assets/real_audio_clinic_v3/NOTICE.txt) · [Folder](../assets/real_audio_clinic_v3/)) |
+| **Baseline / Compatibility & LOCATA 15-Mic** | 4 LOCATA + 53 baseline WAVs | 15-mic LOCATA two-talker demo ([level plot](../assets/readme/cases/locata/levels-en.svg)) and compatibility clinic archive ([notice](../assets/real_audio_clinic/NOTICE.txt) · [folder](../assets/real_audio_clinic/)) |
 | **[Main Synthetic Manifest](../codes/chapters/ch00/audio/MANIFEST.json)** | 27 groups, 109 WAVs | Covers Figure 29 alignment, AEC double-talk freeze, gated GSC, WPE, polarity inversion, and clock drift |
 | **Per-Chapter Specialized Suites** | 30 suites, 170 WAVs | Covers binaural cues, sweeps, aliasing, differential beams, APA, GSS, dead-mic fallback, and Topics I–IV |
 | **[DEMAND Real Outdoor Recording](../codes/chapters/ch02/real_audio/MANIFEST.json)** | 4 WAVs | 10-second 16-mic river excerpt from [DEMAND v1.0](https://zenodo.org/records/1227121) comparing 1-mic, 2-mic, and 16-mic averages |
@@ -309,7 +356,7 @@ Use one three-color rule when reading Figure 29: **solid blue** is the raw input
 - **(b) AEC echo cancellation and double-talk freeze**: Over $0$–$1.2\ \mathrm{s}$, far-end echo drops rapidly; when near-end speech enters during the shaded $1.2$–$1.8\ \mathrm{s}$ window, adaptation freezes to protect the near-end voice. Listen: [clean near-end reference](../codes/chapters/ch06/audio/aec_near.wav) | [microphone mixture](../codes/chapters/ch06/audio/aec_microphone.wav) | [double-talk frozen residual](../codes/chapters/ch06/audio/aec_frozen.wav).
 - **(c) Gated GSC adaptive beamformer**: During the $0$–$0.5\ \mathrm{s}$ interferer-only window, the auxiliary branch learns a spatial null; once target speech starts over $0.6$–$2.0\ \mathrm{s}$, weights freeze to avoid self-cancellation ([Chapter 5 §5.6](05_beamforming.md#sec-5-6)). Listen: [target reference](../codes/chapters/ch05/audio/gsc_reference.wav) | [array input with interference](../codes/chapters/ch05/audio/gsc_array.wav) | [gated GSC output](../codes/chapters/ch05/audio/gsc_gate_frozen.wav).
 
-> **Scope & Reproduction Note**: Figure 29 clips come from deterministic models exported with a shared gain per group so each mechanism stays cleanly isolated. For real-room acoustics, compare them with the Real-Audio Clinic, the 15-mic LOCATA recordings, and the 16-mic DEMAND outdoor recording.
+> **Scope & Reproduction Note**: Figure 29 clips come from deterministic models exported with a shared gain per group so each mechanism stays cleanly isolated. For real-room acoustics, compare them with the 16-group zero-Oracle Real-Audio Clinic, the 15-mic LOCATA recordings, and the 16-mic DEMAND outdoor recording.
 
 ---
 
@@ -319,13 +366,13 @@ Use one three-color rule when reading Figure 29: **solid blue** is the raw input
 
 Keep the repository folder structure intact and open Markdown files inside the workspace. Figures use relative paths, so copying a single Markdown file elsewhere breaks image links.
 
-**Must I finish Chapter 0 before starting Chapter 1?**
+**How should I use Chapter 0?**
 
-No. Chapter 0 serves as an on-demand math warm-up and lookup page. Beginners can move straight from the [Quick-Start (`00a`)](00a_quickstart.md) into [Chapter 1](01_problem-definition.md), clicking back to [Chapter 0](00_math-foundations.md) or the [Unified Math First-Aid Toolbox](../deep-dives_en/math-toolbox.md#card-m01) whenever an unfamiliar tool appears.
+Treat [Chapter 0](00_math-foundations.md) as a desk workbench of four core math warm-up blocks. You can spend 20 minutes walking through its tiny hand-calculable examples upfront, or head from the [Quick-Start (`00a`)](00a_quickstart.md) into [Chapter 1](01_problem-definition.md) and consult each Chapter 0 block whenever phasors, conjugate inner products, pre-whitening, SVD, or STFT arise.
 
 **What if a derivation feels hard to follow?**
 
-Start with the companion figure, browser lab, or pure-NumPy micro-toy to see the physical picture before tracing the algebra. Look up symbols in [Appendix A](16_appendix-symbols-math.md), full proofs in [`deep-dives_en/math-toolbox.md`](../deep-dives_en/math-toolbox.md#card-m01), and all 360 solutions in [`solutions/README_EN.md`](../solutions/README_EN.md).
+Start with the companion figure, offline browser lab, or pure-NumPy micro-toy (with `--mode real` on physical WAV audio) to see the physical picture before tracing the algebra. Look up symbols in [Appendix A](16_appendix-symbols-math.md), full proofs in [`deep-dives_en/math-toolbox.md`](../deep-dives_en/math-toolbox.md#card-m01), and all 360 solutions in [`solutions/README_EN.md`](../solutions/README_EN.md).
 
 **Can metric numbers from different experiments be compared directly?**
 
@@ -335,13 +382,13 @@ Not when aperture, microphone count, reverberation time, input SNR, or scoring d
 
 ## Appendix: Next-Steps Checklist
 
-- [ ] Study Figures 181 and 182, explore the [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html?lang=en), and complete the [Quick-Start (`00a`)](00a_quickstart.md) two-mic experiment.
-- [ ] Run `micro_toys/toy01_two_mic_align.py` and `--break wrong_sign` in your terminal to experience `+3 dB` alignment gain versus polarity cancellation.
-- [ ] Jump straight into [Chapter 1](01_problem-definition.md), checking [Chapter 0 §0.1](00_math-foundations.md#sec-0-1) as needed, and solve [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02) by hand.
-- [ ] Follow your chosen Section 5 route through the core backbone of Chapters 2–10, pairing each chapter with its browser lab and micro-toy.
+- [ ] Read the book roadmap, Figures 181 and 182, explore the [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html?lang=en), and audition LOCATA 4-mic **G01** in the [Quick-Start (`00a`)](00a_quickstart.md).
+- [ ] Run `micro_toys/toy01_two_mic_align.py --mode real --en` and `--break wrong_sign --en` in your terminal to compare real-audio alignment gain against polarity cancellation.
+- [ ] Enter [Chapter 1](01_problem-definition.md), using [Chapter 0](00_math-foundations.md)'s four math warm-up blocks as needed, and solve [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02) by hand.
+- [ ] Follow your chosen Section 5 study track through the core backbone, pairing each chapter with its offline real-audio lab, 18 micro-toys, and 16-group listening clinic.
 - [ ] Read any relevant special topics (Chapters 12–15), then finish with [Chapter 11](11_selection-guide.md) to draft a testable product specification.
 - [ ] Bookmark the [Symptom Troubleshooting Cheatsheet](../solutions_en/cheatsheets/symptom_troubleshooting.md) and the [Living Ecosystem Yearbook](../ecosystem/frontiers_EN.md#sec-1-1) for ongoing debugging and frontier tracking.
 
 ---
 
-> 📄 Page Info: 4 figures (Figs. 29, 128, 181, 182) | Next: [Quick-Start: 15-Minute Two-Mic Boot Camp](00a_quickstart.md) | [On-Demand Math Warm-Up (Ch. 0)](00_math-foundations.md) | [Chapter 1: Problem Definition](01_problem-definition.md)
+> 📄 Page Info: 4 figures (Figs. 29, 128, 181, 182) | Next: [Quick-Start: 15-Minute Two-Mic Boot Camp](00a_quickstart.md) | [Core Math Warm-Up (Ch. 0)](00_math-foundations.md) | [Chapter 1: Problem Definition](01_problem-definition.md)

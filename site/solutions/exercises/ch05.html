@@ -3,7 +3,7 @@
 <meta name="description" content="第 5 章 · 波束形成习题全解：参考解答：因 mathbf C=mathbf I2，式(5-11)直接得 vec w=vec f。若原样传入 [1,+j]top，按 y=vec wHvec x 算出的实际输出响应为 vec wHmath…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 5 章 · 波束形成习题全解 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="7ec8eb528585"><style>
+<meta name="source-digest" content="ac221396933c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -618,11 +618,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <ul>
 <li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-04">返回正文 E05-04</a></li>
 </ul>
-<p><strong>参考解答</strong>：记 $h=11+\varepsilon$，有 $\mathbf R_\varepsilon=\begin{bmatrix}h&-10\mathrm j\\+10\mathrm j&h\end{bmatrix}$、$\det\mathbf R_\varepsilon=h^2-100$，得 $\mathbf R_\varepsilon^{-1}\vec a=\frac{1}{h^2-100}[h+10\mathrm j,\,h-10\mathrm j]^\top$ 与 $q=\frac{2h}{h^2-100}$。代入式(5-9)约去行列式并算 $\|\vec w_\varepsilon\|_2^2=1/2+50/h^2$，得闭式解：</p>
+<p><strong>参考解答</strong>：记 $h=11+\varepsilon$，有 $\mathbf R_\varepsilon=\begin{bmatrix}h&-10\mathrm j\\+10\mathrm j&h\end{bmatrix}$、$\det\mathbf R_\varepsilon=h^2-100$，得 $\mathbf R_\varepsilon^{-1}\vec a=\frac{1}{h^2-100}[h+10\mathrm j,\,h-10\mathrm j]^\top$ 与 $q=\frac{2h}{h^2-100}$。代入式(5-7)约去行列式并算 $\|\vec w_\varepsilon\|_2^2=1/2+50/h^2$，得闭式解：</p>
 <p>$$\begin{aligned}
 \vec w_\varepsilon&=\big[\tfrac12+5\mathrm{j}/h,\ \tfrac12-5\mathrm{j}/h\big]^\top,\\
 G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
-\end{aligned}\tag{5-30}$$</p>
+\end{aligned}\tag{S5-1}$$</p>
 <p>要求 $\|\vec w_\varepsilon\|_2^2\le 1/1.6=5/8\iff 50/h^2\le 1/8\iff h^2\ge 400\iff h\ge 20$，故最小绝对加载量 $\varepsilon^\star=20-11=9$。因 $\operatorname{tr}(\mathbf R_{nn})/2=11$，相对加载 $\alpha_{\mathrm{dl}}^\star=9/11\approx 0.818182$，下表四组加载均代回未加载 $\mathbf R_{nn}$ 核算：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（绝对加载 / 相对加载）" aria-description="可横向滚动"><table>
 <thead>
@@ -673,7 +673,7 @@ G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
 </ul>
 <p><strong>参考解答</strong>：</p>
 <ol>
-<li>$\mathbf B^H\vec a=\vec 0$ 保证对任意 $\vec h$（含 $[1+2\mathrm{j},-3\mathrm{j}]^\top$）恒有 $\vec w^H\vec a=1$。直接乘出 $\mathbf R_{uu}=\mathbf B^H\mathbf R_{nn}\mathbf B=\begin{bmatrix}3&1\\1&5\end{bmatrix}$（$\det=14$）与 $\vec r_{ud}=\mathbf B^H\mathbf R_{nn}\vec w_q=[-1/3,-1]^\top$，求逆解得 $\vec h_{\mathrm{opt}}=\frac{1}{14}\begin{bmatrix}5&-1\\-1&3\end{bmatrix}\begin{bmatrix}-1/3\\-1\end{bmatrix}=[-1/21,\,-4/21]^\top$，合成权重 $\vec w=\vec w_q-\mathbf B\vec h_{\mathrm{opt}}=[4/7,\,2/7,\,1/7]^\top$（输出噪声 $4/7$），与式(5-9)完全一致，可见 $\mathbf B$ 只需满列秩张满零空间而不必正交。</li>
+<li>$\mathbf B^H\vec a=\vec 0$ 保证对任意 $\vec h$（含 $[1+2\mathrm{j},-3\mathrm{j}]^\top$）恒有 $\vec w^H\vec a=1$。直接乘出 $\mathbf R_{uu}=\mathbf B^H\mathbf R_{nn}\mathbf B=\begin{bmatrix}3&1\\1&5\end{bmatrix}$（$\det=14$）与 $\vec r_{ud}=\mathbf B^H\mathbf R_{nn}\vec w_q=[-1/3,-1]^\top$，求逆解得 $\vec h_{\mathrm{opt}}=\frac{1}{14}\begin{bmatrix}5&-1\\-1&3\end{bmatrix}\begin{bmatrix}-1/3\\-1\end{bmatrix}=[-1/21,\,-4/21]^\top$，合成权重 $\vec w=\vec w_q-\mathbf B\vec h_{\mathrm{opt}}=[4/7,\,2/7,\,1/7]^\top$（输出噪声 $4/7$），与式(5-7)完全一致，可见 $\mathbf B$ 只需满列秩张满零空间而不必正交。</li>
 <li>算例 5-3 单帧强令 $e=0$ 得 $h_{\mathrm{single}}\approx 0.5-0.213610\mathrm{j}$，利用该帧偶发相位把目标与干扰同归于尽；在相关干扰模型下，$d=s,\ u=2i$，得 $\mathbb E[|u|^2]=4$、$\mathbb E[ud^*]=2\mathbb E[is^*]=2\rho$，式(5-17)给出 $h_{\mathrm{opt}}=2\rho/4=\rho/2$、$e=s-\rho i$、$\mathbb{E}[|e|^2]=1-2\rho^2+\rho^2=1-\rho^2$。当 $\rho=1$（完全相干早反射 $i=s$）时，虽仍满足 $\vec w^H\vec a=1$，但等效权重在镜像方向打出 $-1$ 响应使输出归零，证实无门控 GSC 会把相干早反射与直达声一起抵消。</li>
 </ol>
 <p><a id="e05-06"></a></p>
@@ -787,7 +787,7 @@ G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
 <li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-09">返回正文 E05-09</a></li>
 </ul>
 <p><strong>参考解答</strong>：赤道四点全部 $z=0$，第 $4$ 列全零，$\mathbf A_{\mathrm{eq}}^\top\mathbf A_{\mathrm{eq}}=\operatorname{diag}(4,2,2,0)$，奇异值 $[2,\sqrt 2,\sqrt 2,0]$，秩仅 $3$（条件数无穷大），存在彻底的垂直偶极盲区。</p>
-<p>正四面体四顶点满秩 $4$，$\mathbf A_{\mathrm{tet}}^\top\mathbf A_{\mathrm{tet}}=\operatorname{diag}(4,4/3,4/3,4/3)$，奇异值 $[2,2/\sqrt 3,2/\sqrt 3,2/\sqrt 3]$，在此实基尺度下条件数为 $\sqrt 3$；若按式(5-24)标准正交球谐基缩放则条件数达最优值 $1$。这正是 FOA 胶囊阵列普遍采用正四面体布局的几何原因（衔接<a href="../../14_spatial-wearable-arrays.html#sec-14-2">第 14 章 §14.2</a>）。</p>
+<p>正四面体四顶点满秩 $4$，$\mathbf A_{\mathrm{tet}}^\top\mathbf A_{\mathrm{tet}}=\operatorname{diag}(4,4/3,4/3,4/3)$，奇异值 $[2,2/\sqrt 3,2/\sqrt 3,2/\sqrt 3]$，在此实基尺度下条件数为 $\sqrt 3$；若按<a href="../../18_appendix-advanced-math.html#sec-18-6-3">附录 C 式(18-21)</a>标准正交球谐基缩放则条件数达最优值 $1$。这正是 FOA 胶囊阵列普遍采用正四面体布局的几何原因（衔接<a href="../../14_spatial-wearable-arrays.html#sec-14-2">第 14 章 §14.2</a>）。</p>
 <p><a id="e05-10"></a></p>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="e05-10逐样本更新的-gsc-为什么需要冻结目标泄漏" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-36c3d134ab">E05-10：逐样本更新的 GSC 为什么需要冻结目标泄漏？</h3>
 <ul>
@@ -863,7 +863,7 @@ G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
 <li><strong>原题题干</strong>：<a href="../../05_beamforming.html#e05-13">返回正文 E05-13</a></li>
 </ul>
 <p><strong>参考解答</strong>：球内最坏幅度响应为 $\max(0,|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2)$，原问题化为</p>
-<p>$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2\ge 1.\tag{5-31}$$</p>
+<p>$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\varepsilon_a\|\vec w\|_2\ge 1.\tag{S5-2}$$</p>
 <p>由柯西—施瓦茨不等式 $|\vec w^H\vec a_0|\le\sqrt 2\|\vec w\|_2$，约束要求 $(\sqrt 2-\varepsilon_a)\|\vec w\|_2\ge 1$，故 $\varepsilon_a\lt \sqrt 2$ 时范数下界为 $\|\vec w\|_2\ge 1/(\sqrt 2-\varepsilon_a)$。取共线实权重 $\vec w=[t,t]^\top$（$\|\vec w\|_2=\sqrt 2 t$）使不等式取等，解得 $t=1/(2-\sqrt 2\varepsilon_a)\approx 0.582358$。</p>
 <p>此时名义响应 $2t\approx 1.164716>1$，因为必须先把名义响应垫高，扣掉误差圆盘半径 $\varepsilon_a\|\vec w\|_2\approx 0.164716$ 后最坏点才卡在 $1$。</p>
 <p>当 $\varepsilon_a\ge\sqrt 2$ 时误差球包含零向量而无解。计算名义 WNG 须回到式(5-3)完整定义 $G_{\mathrm{WNG}}=(2t)^2/(2t^2)=2$，不应误套 $1/\|\vec w\|_2^2\approx 1.4743$。</p>
@@ -954,7 +954,7 @@ G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
 <p>$$\begin{aligned}
 G_{\mathrm{WNG}}(f)&=2\sin^2(\kappa d),\\
 |B_{\mathrm{leak}}(f,180^\circ)|&=\frac{\sin(\delta\phi/2)}{\sin(\kappa d)}.
-\end{aligned}\tag{5-32}$$</p>
+\end{aligned}\tag{S5-3}$$</p>
 <ul>
 <li><strong>$200\ \mathrm{Hz}$</strong>（$\kappa_1 d\approx 0.036637\ \mathrm{rad}\approx 2.10^\circ$）：$G_{\mathrm{WNG}}\approx 2.6833\times 10^{-3}\implies\mathrm{WNG}_{\mathrm{dB}}\approx -25.71\ \mathrm{dB}$；</li>
 <li><strong>$100\ \mathrm{Hz}$</strong>（$\kappa_2 d\approx 0.018318\ \mathrm{rad}$）：$G_{\mathrm{WNG}}\approx 6.7105\times 10^{-4}\implies\mathrm{WNG}_{\mathrm{dB}}\approx -31.73\ \mathrm{dB}$（频率减半再跌 $6.02\ \mathrm{dB}$）；</li>
@@ -973,7 +973,7 @@ G_{\mathrm{WNG}}(f)&=2\sin^2(\kappa d),\\
     \vec w_{\mathrm{joint}}
     &=\frac{(\mathbf R_x^{-1}\vec a_x)\otimes(\mathbf R_y^{-1}\vec a_y)}{q_x q_y}\\
     &=\vec w_x\otimes\vec w_y=\vec w_{\mathrm{kron}}.
-    \end{aligned}\tag{5-33}$$</p>
+    \end{aligned}\tag{S5-4}$$</p>
 <p>手算两维逆矩阵：$\mathbf R_x^{-1}=\frac{1}{3}\begin{bmatrix}2&\mathrm j\\-\mathrm j&2\end{bmatrix}$ 与 $q_x=4/3$ 得 $\vec w_x=\frac{1}{4}[2+\mathrm{j},2-\mathrm{j}]^\top$；$\mathbf R_y^{-1}=\operatorname{diag}(1,1/3)$ 与 $q_y=4/3$ 得 $\vec w_y=\frac{1}{4}[3,1]^\top$。</p>
 <p>两者张量积给出 $\vec w_{\mathrm{kron}}=\frac{1}{16}[6+3\mathrm{j},\,2+\mathrm{j},\,6-3\mathrm{j},\,2-\mathrm{j}]^\top$，最小输出噪声同为 $1/(q_x q_y)=9/16$。</p>
 </li>

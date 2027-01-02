@@ -3,7 +3,7 @@
 <meta name="description" content="第 5 章 · 波束形成：① 本章目标与双轨阅读节奏：上一章我们找出了说话人在哪个方向；本章回答下一个核心问题——如何组合多只麦克风的波形，把目标说话人干净捞出来、把旁侧干扰与背景噪声压下去？全章以“经典物理波束（约 55%）+ 现代可微…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 5 章 · 波束形成 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="9815c3756b28"><style>
+<meta name="source-digest" content="2ecc7c8da0c4"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -344,22 +344,32 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-d460cb23ca">算例 5-1：复数 2 麦 MVDR——为什么它故意“少拧 $2.73^\circ$”？</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-c22457a494">灵魂警报：纯噪 MVDR vs 含目标 MPDR（仅偏 $3^\circ$ 自消 $-23.25\ \mathrm{dB}$！）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-1ea438ff16">对角加载（全书统一定义）与 WNG 约束特征域 $O(M)$ 二分求解</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-35a3c4bc87">WNG 约束特征域 $O(M)$ 二分对角加载（与 Toy 15 精确对应）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-0cbc569e6a">把实录估出的方向交给波束</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-3-1">5.3.1 稳健波束形成与宽带频率不变（FIB）概览 [★★ 进阶选读]</a></li>
 <li><a href="05_beamforming.html#sec-5-4">5.4 超指向与差分麦克风阵列：MVDR 在弥散噪声下的特例</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-4-1">5.4.1 差分麦克风：从一阶心形到高阶设计与垫圈漏气 [★★ 进阶选读]</a></li>
 <li><a href="05_beamforming.html#sec-5-5">5.5 线性约束最小方差（LCMV）与多通道维纳滤波</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-5-1">5.5.1 多通道维纳滤波（MWF / SDW-MWF）与秩一分解</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-d63a980138">GEVD 降秩稳健 SDW-MWF（R1-MWF）与防负特征值伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-5-2">5.5.2 Frost 时域约束波束形成 [★★ 进阶选读]</a></li>
 <li><a href="05_beamforming.html#sec-5-6">5.6 广义旁瓣对消器（GSC）：约束下的自适应对消</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-1ffb6744a1">算例 5-3 与 2 麦 GSC 目标泄漏透视（图 199）</a></li>
 <li><a href="05_beamforming.html#sec-5-7">5.7 后置滤波：从单通道 SPP 到神经掩码的桥梁</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-7-1">5.7.1 逐时频点语音存在概率（SPP）与 MCRA</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-27332ca666">盲 MCRA-SPP 多通道噪声协方差实时递归估计（零 Oracle MVDR 闭环）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-7-2">5.7.2 Wiener、LSA 与 OM-LSA 后置滤波（含图 51）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-7-3">5.7.3 音乐噪声与算例 5-4</a></li>
 <li><a href="05_beamforming.html#sec-5-8">5.8 球谐域三维波束形成（延伸指针）</a></li>
 <li><a href="05_beamforming.html#sec-5-9">5.9 可微混合波束与全神经空谱滤波（2016–2026 完整谱系）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-9-1">5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-7f15dce4bc">端到端可微波束自动微分、复数 Cholesky 奇异梯度爆炸与 WNG-MVDR（2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-177e7a1a90">全深度混合波束：ADL-MVDR 与 GRNN-BF</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-fa5626ff66">时域与通道无关多麦架构：FaSNet-TAC</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-1118ca6146">纯频域窄带-全带联合空谱滤波：FT-JNF、McNet、NBSS / NBC2 与 MC TF-GridNet</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-e94043554d">3D 空谱嵌入与泰勒展开解耦：EaBNet 与 TaylorBeamformer</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-792e4f7f40">SpatialNet、严格因果流式 oSpatialNet 与 Mamba 空谱滤波（2024–2026 旗舰）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-78f0c76e27">2025–2026 前沿趋势：阵列几何自适应与多麦语音大模型前端衔接</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-9-2">5.9.2 可执行基线与上线检查</a></li>
 <li><a href="05_beamforming.html#sec-5-10">5.10 波束形成算法总对比</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-9c4e3959ec">同输入算例：零陷、WNG 与目标损伤</a></li>
@@ -419,22 +429,32 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-d460cb23ca">算例 5-1：复数 2 麦 MVDR——为什么它故意“少拧 $2.73^\circ$”？</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-c22457a494">灵魂警报：纯噪 MVDR vs 含目标 MPDR（仅偏 $3^\circ$ 自消 $-23.25\ \mathrm{dB}$！）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-1ea438ff16">对角加载（全书统一定义）与 WNG 约束特征域 $O(M)$ 二分求解</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-35a3c4bc87">WNG 约束特征域 $O(M)$ 二分对角加载（与 Toy 15 精确对应）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-0cbc569e6a">把实录估出的方向交给波束</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-3-1">5.3.1 稳健波束形成与宽带频率不变（FIB）概览 [★★ 进阶选读]</a></li>
 <li><a href="05_beamforming.html#sec-5-4">5.4 超指向与差分麦克风阵列：MVDR 在弥散噪声下的特例</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-4-1">5.4.1 差分麦克风：从一阶心形到高阶设计与垫圈漏气 [★★ 进阶选读]</a></li>
 <li><a href="05_beamforming.html#sec-5-5">5.5 线性约束最小方差（LCMV）与多通道维纳滤波</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-5-1">5.5.1 多通道维纳滤波（MWF / SDW-MWF）与秩一分解</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-d63a980138">GEVD 降秩稳健 SDW-MWF（R1-MWF）与防负特征值伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-5-2">5.5.2 Frost 时域约束波束形成 [★★ 进阶选读]</a></li>
 <li><a href="05_beamforming.html#sec-5-6">5.6 广义旁瓣对消器（GSC）：约束下的自适应对消</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-1ffb6744a1">算例 5-3 与 2 麦 GSC 目标泄漏透视（图 199）</a></li>
 <li><a href="05_beamforming.html#sec-5-7">5.7 后置滤波：从单通道 SPP 到神经掩码的桥梁</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-7-1">5.7.1 逐时频点语音存在概率（SPP）与 MCRA</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-27332ca666">盲 MCRA-SPP 多通道噪声协方差实时递归估计（零 Oracle MVDR 闭环）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-7-2">5.7.2 Wiener、LSA 与 OM-LSA 后置滤波（含图 51）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-7-3">5.7.3 音乐噪声与算例 5-4</a></li>
 <li><a href="05_beamforming.html#sec-5-8">5.8 球谐域三维波束形成（延伸指针）</a></li>
 <li><a href="05_beamforming.html#sec-5-9">5.9 可微混合波束与全神经空谱滤波（2016–2026 完整谱系）</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-9-1">5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-7f15dce4bc">端到端可微波束自动微分、复数 Cholesky 奇异梯度爆炸与 WNG-MVDR（2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-177e7a1a90">全深度混合波束：ADL-MVDR 与 GRNN-BF</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-fa5626ff66">时域与通道无关多麦架构：FaSNet-TAC</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-1118ca6146">纯频域窄带-全带联合空谱滤波：FT-JNF、McNet、NBSS / NBC2 与 MC TF-GridNet</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-e94043554d">3D 空谱嵌入与泰勒展开解耦：EaBNet 与 TaylorBeamformer</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-792e4f7f40">SpatialNet、严格因果流式 oSpatialNet 与 Mamba 空谱滤波（2024–2026 旗舰）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="05_beamforming.html#sec-u-78f0c76e27">2025–2026 前沿趋势：阵列几何自适应与多麦语音大模型前端衔接</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-5-9-2">5.9.2 可执行基线与上线检查</a></li>
 <li><a href="05_beamforming.html#sec-5-10">5.10 波束形成算法总对比</a></li>
 <li>&nbsp;&nbsp;<a href="05_beamforming.html#sec-u-9c4e3959ec">同输入算例：零陷、WNG 与目标损伤</a></li>
@@ -740,7 +760,7 @@ python micro_toys/toy06_mvdr_self_cancel.py --student
 <blockquote>
 <p><strong>怎么读图 96</strong>：(a) 白化 $\mathbf R_{nn}^{-1/2}$ 把拉长的有色干扰椭圆压回单位圆，使反变权重 $\tilde{\vec w}$ 与白化导向 $\tilde{\vec a}$ 共线；(b) 在 6 麦端射线阵上扫过 $\alpha_{\mathrm{dl}}\in[10^{-4},40]$，左端高 DI（$11.9\ \mathrm{dB}$）伴随深负 WNG（$-18.3\ \mathrm{dB}$），右端退回 DSB（WNG $+7.8\ \mathrm{dB}$、DI $3.1\ \mathrm{dB}$），绿色区间 $\alpha_{\mathrm{dl}}\approx 0.05$～$0.6$ 是工程兼顾甜点（评分均代回未加载物理协方差）。</p>
 </blockquote>
-<h5>WNG 约束特征域 $O(M)$ 二分对角加载（与 Toy 15 精确对应）</h5>
+<h4 id="sec-u-35a3c4bc87">WNG 约束特征域 $O(M)$ 二分对角加载（与 Toy 15 精确对应）</h4>
 <p>静态相对加载 $\alpha_{\mathrm{dl}}$ 的缺陷在于跨频段一刀切：在低频小间距处加载不够会引发 WNG 崩塌，在高频处同样比例又会把干扰零陷填浅。更优的物理做法是直接锁定下限 $G_{\mathrm{WNG}}\ge G_{\mathrm{WNG},\min}$（即 $\|\vec w\|_2^2\le \gamma_{\max}=1/G_{\mathrm{WNG},\min}$，且须满足 $G_{\mathrm{WNG},\min}\lt \|\vec a_0\|_2^2$ 否则无解），并将求解搬到特征域实现零重复矩阵求逆。</p>
 <p><strong>推导与单调性证明</strong>：对厄米正定 $\hat{\mathbf R}_{nn}$ 做<strong>一次性特征分解</strong> $\hat{\mathbf R}_{nn}=\mathbf U\boldsymbol\Lambda\mathbf U^H$，其中 $\boldsymbol\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_M)$，并计算导向矢量在各特征方向上的投影 $\vec p=\mathbf U^H\vec a_0$ 与投影功率 $c_i=|p_i|^2$。对任意加载量 $\delta\ge 0$，载荷矩阵的逆即为 $\mathbf U(\boldsymbol\Lambda+\delta\mathbf I)^{-1}\mathbf U^H$，代入式(5-7)化简可得标量形式：</p>
 <p>$$\vec w(\delta)=\frac{\mathbf U\big(\vec p\oslash(\vec\lambda+\delta)\big)}{\sum_{i=1}^M \dfrac{c_i}{\lambda_i+\delta}},\qquad
@@ -1003,7 +1023,7 @@ Q(\alpha)=\frac{(\alpha+1)^2}{\alpha^2+1/3}.
 <p id="eq-5-11" class="equation-anchor">$$\mathbf G=\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C,\qquad
 \vec w_{\mathrm{LCMV}}=\mathbf R_{nn}^{-1}\mathbf C\mathbf G^{-1}\vec f.\tag{5-11}$$</p>
 <p>每增加 1 条独立约束就消耗 1 个复自由度，仅剩 $M-K_c$ 维零空间用于自适应压噪。例如 3 麦线阵锁死 $0^\circ$ 目标为 $1$、$+30^\circ$ 干扰为 $0$ 后仍余 1 个自由度：当第 3 麦底噪飙升 $9$ 倍时，LCMV 自动压低第 3 麦权重，在严守双约束的同时将总输出噪声砍半（直降 $3.12\ \mathrm{dB}$）。</p>
-<h5>质心原点证明与一阶／二阶导数展宽约束</h5>
+<p><strong>质心原点证明与一阶／二阶导数展宽约束</strong></p>
 <p><strong>一阶导数平顶约束为何必须以阵列质心为相位原点？</strong> 考察方向图功率响应对角度的一阶导数：$\left.\frac{\partial |\vec w^H\vec a(\theta)|^2}{\partial\theta}\right|_{\theta_0}=2\operatorname{Re}\!\left\{(\vec w^H\vec a_0)^*(\vec w^H\vec a'(\theta_0))\right\}$。对均匀线阵，第 $m$ 麦坐标为 $x_m$，则 $\vec a'(\theta_0)=\mathrm{j}\frac{2\pi f\cos\theta_0}{c}\operatorname{diag}(x_1,\dots,x_M)\vec a(\theta_0)$。若选<strong>阵列质心为原点</strong>（$\sum_{m=1}^M x_m=0$），则 $\vec a_0^H\vec a'(\theta_0)=\mathrm{j}\frac{2\pi f\cos\theta_0}{c}\sum x_m=0$，两列约束严格正交，附加 $\vec a'(\theta_0)^H\vec w=0$ 不会与 $\vec a_0^H\vec w=1$ 冲突而拉垮 WNG；若错选麦 1 为原点（$x_m\ge 0$），则 $\vec a'(\theta_0)$ 在 $\vec a_0$ 方向有巨大非零投影，强行同时满足两条约束会让权重范数剧增。</p>
 <p><strong>一阶与二阶导数零陷展宽约束</strong>：在已知干扰方向 $\theta_i$ 存在小幅摆动时，单点硬零陷 $\vec a(\theta_i)^H\vec w=0$ 过于尖窄。可在约束矩阵 $\mathbf C$ 中追加一阶与二阶导数列：</p>
 <p>$$\mathbf C=\big[\vec a(\theta_0),\;\vec a(\theta_i),\;\vec a'(\theta_i),\;\vec a''(\theta_i)\big],\qquad
@@ -1042,7 +1062,7 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\qquad
 <blockquote>
 <p><strong>怎么读图 146 与 $\mu$ 调音档位</strong>：(a) 揭示秩一 SDW-MWF 等价于“级 1 MVDR 空域波束 + 级 2 单通道维纳后滤 $G_\mu$”；(b) 绘出语音失真与总抑噪帕累托曲线——在 $\xi_{\mathrm{out}}=1$（$0\ \mathrm{dB}$）处，$\mu=0.1$ 仅衰减 $-0.83\ \mathrm{dB}$（偏保真），$\mu=1$ 衰减 $-6.02\ \mathrm{dB}$（居中折中），$\mu=10$ 猛压 $-20.83\ \mathrm{dB}$（强降噪但人声易发闷）。</p>
 </blockquote>
-<h5>GEVD 降秩稳健 SDW-MWF（R1-MWF）与防负特征值伪代码</h5>
+<h4 id="sec-u-d63a980138">GEVD 降秩稳健 SDW-MWF（R1-MWF）与防负特征值伪代码</h4>
 <p>工程中若通过相减 $\hat{\mathbf R}_{ss}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$ 估计语音协方差，有限快拍误差常使 $\hat{\mathbf R}_{ss}$ 出现负特征值而令式(5-13)失稳。稳健解法是对 $(\hat{\mathbf R}_{xx},\hat{\mathbf R}_{nn})$ 做 Cholesky 白化广义特征分解（GEVD），仅保留大于 $1$ 的最大广义特征值 $\lambda_{\max}$ 构造严格半正定的秩一主分量：</p>
 <pre><code class="language-text">R_xx, R_nn (F,M,M)
   │
@@ -1111,7 +1131,7 @@ e=d-\vec h^H\vec u=(\vec w_q-\mathbf B\vec h)^H\vec x,\\
 \mathbf C^H\vec w=\mathbf C^H\vec w_q-(\mathbf C^H\mathbf B)\vec h=\vec f.
 \end{aligned}\tag{5-16}$$</p>
 <p><strong>Schur 补等价 LCMV 证明</strong>：最小化输出功率 $\mathbb E[|e|^2]=(\vec w_q-\mathbf B\vec h)^H\mathbf R_{nn}(\vec w_q-\mathbf B\vec h)$，对 $\vec h^*$ 求 Wirtinger 梯度置零得下支路维纳最优解 $\vec h_{\mathrm{opt}}=(\mathbf B^H\mathbf R_{nn}\mathbf B)^{-1}\mathbf B^H\mathbf R_{nn}\vec w_q$。构造酉基 $\mathbf U=[\mathbf Q_1,\mathbf Q_2]$（其中 $\mathbf Q_1=\mathbf C(\mathbf C^H\mathbf C)^{-1/2}$、$\mathbf Q_2=\mathbf B$ 满足 $\mathbf B^H\mathbf B=\mathbf I$），将 $\mathbf U^H\mathbf R_{nn}\mathbf U$ 分块为 $\begin{bmatrix}\mathbf R_{11}&\mathbf R_{12}\\\mathbf R_{21}&\mathbf R_{22}\end{bmatrix}$。由 $2\times 2$ 分块矩阵逆的 Schur 补公式，块逆左上列恰为 $\begin{bmatrix}\mathbf I\\-\mathbf R_{22}^{-1}\mathbf R_{21}\end{bmatrix}\mathbf S_1^{-1}$（$\mathbf S_1=\mathbf R_{11}-\mathbf R_{12}\mathbf R_{22}^{-1}\mathbf R_{21}$），左乘 $\mathbf U$ 并按约束归一后精确得到 $\vec w_q-\mathbf B\vec h_{\mathrm{opt}}\equiv\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f=\vec w_{\mathrm{LCMV}}$（<a href="https://doi.org/10.1109/LSP.2002.800506">Breed &amp; Strauss, 2002</a>；手算见 <a href="#e05-05">E05-05</a>）。</p>
-<h5>阻塞矩阵 $\mathbf B$ 四种工业构造、ABM 抗泄漏与 TJR 冻结状态机</h5>
+<p><strong>阻塞矩阵 $\mathbf B$ 四种工业构造、ABM 抗泄漏与 TJR 冻结状态机</strong></p>
 <p>工程落地 GSC 的成败取决于阻塞矩阵 $\mathbf B$ 的构造与防泄漏门控，常用四种方案：</p>
 <ol>
 <li><strong>相邻差分阵</strong>（面向预对齐 $0^\circ$ 单约束 $\vec c=\vec 1$）：$B_{m,m}=1,\ B_{m+1,m}=-1$，双对角稀疏阵、零乘法开销，但各路参考噪声相关；</li>
@@ -1200,7 +1220,7 @@ C=\frac{2}{M(M-1)}\sum_{1\le i\lt j\le M}\operatorname{Re}\Phi_{ij},\\
 \hat\lambda_d[k,\ell+1]&=\tilde\alpha_d[k,\ell]\hat\lambda_d[k,\ell]
 +\big(1-\tilde\alpha_d[k,\ell]\big)|Y[k,\ell]|^2.
 \end{aligned}\tag{5-20}$$</p>
-<h5>盲 MCRA-SPP 多通道噪声协方差实时递归估计（零 Oracle MVDR 闭环）</h5>
+<h4 id="sec-u-27332ca666">盲 MCRA-SPP 多通道噪声协方差实时递归估计（零 Oracle MVDR 闭环）</h4>
 <p>把单通道 MCRA 思想推广到多通道空间协方差矩阵，正是章首 <strong>G04-BF 第 3 轨</strong>所用的经典零 Oracle 盲波束内核：<code>g04bf_blind_mcra_mvdr.wav</code> 在无真值掩码下将 RealMAN 实录 SRMR 由 <code>13.42 dB</code> 提升至 <code>14.05 dB</code>。具体步骤是先对各麦平滑功率谱做最小值追踪，估出噪声存在权重 $m_n[k,\ell]=1-p_n[k,\ell]$ 与语音权重 $m_s[k,\ell]=p_n[k,\ell]$，再按时变遗忘因子递归更新多通道协方差，最后用盲 GEVD-RTF（见 §5.9.1）与对角加载求 MVDR 权重。</p>
 <pre><code class="language-text">M 麦复谱 X[k,l] ─► 跨麦均值功率 P[k,l] ─► 滑窗最小值追踪 S_min[k,l]
   │
@@ -1252,6 +1272,10 @@ G&=G_{H_1}^{p_s}G_{\min}^{1-p_s}.
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-7-3">5.7.3 音乐噪声与算例 5-4</h3>
 <p>时频增益剧烈抖动会催生刺耳闪烁的<strong>音乐噪声</strong>，工程靠三枚旋钮权衡：适度抬高地板 $G_{\min}$（如 $-12\ \mathrm{dB}$）、调大判决引导平滑 $\alpha_{\mathrm{DD}}$、谨慎使用过减因子 $\alpha_{\mathrm{os}}>1$。</p>
 <p><strong>算例 5-4（Zelinski 相关噪声低估）</strong>：三麦对齐后目标 $\phi_s=3$、噪声 $\mathbf R_{nn}=0.7\mathbf I+0.3\vec 1\vec 1^\top$、等权 $\vec w=\vec 1/3$。真实输出残噪 $0.533$ 对应理想 Wiener 增益 $0.849$；忽略正相关性的 Zelinski 式(5-19)把 $0.3$ 相关噪声误算进目标，仅估出 $0.233$ 残噪，给出偏高增益 $0.934$ 导致降噪不足。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig230_mvdr_wng_gsc_sdwmwf_unified_flow.png"><img alt="图230：MVDR、WNG 约束、GSC 旁瓣对消与 SDW-MWF 统一工程流程" src="../figures/fig230_mvdr_wng_gsc_sdwmwf_unified_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 230</strong>：四条经典求解路线（WNG 二分 MVDR、GSC/ABM、LCMV/Frost 与 SDW-MWF）在秩一目标模型下全部共线于最优空域方向 $\mathbf R_{nn}^{-1}\vec b$，仅差逐频实标量增益。尾部衔接零 Oracle 盲 MCRA-SPP 与 OM-LSA 后置滤波压制残余弥散噪，构成完整经典物理前端闭环。</p>
+</blockquote>
 <p><strong>自然衔接到现代可微波束与全神经空谱滤波</strong>：无论是 MCRA 的 $p_n[k,\ell]$ 还是 OM-LSA 的 $p_s[k,\ell]$，本质上都在用单通道能量统计预测每个时频格是语音还是噪声；一旦面对非平稳干扰人声或强混响，传统能量门控极易误判。把“时频标注员”交给深度神经网络，甚至让网络直接端到端学习复数空谱滤波映射，正是 §5.9 现代多麦空间滤波爆发式演进的起点。</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-5-8">5.8 球谐域三维波束形成（延伸指针）</h2>
 <p>当麦克风布置在刚性球壳表面以追求三维全空间无镜像、旋转不变波束时，需将声压场投影到球谐函数正交基 $Y_l^m(\Omega)$。$N$ 阶球阵在任意指向均可达到与 §5.4 Uzkov 定理同源的最大指向因数 $Q_{\max}=(N+1)^2$，但须配合 Tikhonov 径向正则化解低频 $(\kappa R)^{-2l}$ 底噪悬崖。</p>
@@ -1373,7 +1397,7 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
             W[k] = w_ban * np.exp(-1j * phi_r)
     return W, ref_mic
 </code></pre>
-<h5>端到端可微波束自动微分、复数 Cholesky 奇异梯度爆炸与 WNG-MVDR（2026）</h5>
+<h4 id="sec-u-7f15dce4bc">端到端可微波束自动微分、复数 Cholesky 奇异梯度爆炸与 WNG-MVDR（2026）</h4>
 <p>早期掩码波束用离线理想二值/比值掩码（IBM/IRM）训练网络，与最终波形质量或 ASR 词错率存在目标错配。端到端可微波束（Boeddeker 等 ICASSP 2018、Ochiai 等）将复数线性求解 $\hat{\mathbf R}_{nn}\mathbf U=\hat{\mathbf R}_{ss}$ 直接纳入计算图，让波形 SI-SDR 或复数谱损失的梯度反向穿过 MVDR 闭式解更新掩码网络。</p>
 <p><strong>复数线性求解的伴随反向传播与奇异梯度爆炸</strong>：记实值训练损失为 $\mathcal L$，对线性方程 $\mathbf R\vec u=\vec a$（其中 $\mathbf R=\hat{\mathbf R}_{nn}+\delta\mathbf I$ 为厄米正定阵），求微分 $\mathbf R\,\mathrm d\vec u+(\mathrm d\mathbf R)\vec u=\mathrm d\vec a$ 并利用 Wirtinger 伴随恒等式 $\mathrm d\mathcal L=2\operatorname{Re}(\bar{\vec u}^H\mathrm d\vec u)$，导出损失关于 $\mathbf R$ 的复数反向梯度：</p>
 <p id="eq-5-27" class="equation-anchor">$$\bar{\vec v}=\mathbf R^{-1}\bar{\vec u},\qquad
@@ -1414,7 +1438,11 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
     return S_hat, w
 </code></pre>
 <p><strong>2026 分布式逐通道掩码在线研究（Middelberg 等, IWAENC 2026, <a href="https://arxiv.org/abs/2607.26623">arXiv:2607.26623</a>）</strong>：在空间分布式麦克风阵中，各麦信噪比差异极大，传统“跨麦取中值共享掩码”会被极低 SNR 远麦拖垮；但若直接用每麦独立预测掩码做平方根预滤波 $\vec z_\ell=\sqrt{\vec m_\ell}\odot\vec x_\ell$ 再算外积，其 §3.1 严格证明：通道各异的时变掩码会<strong>扭曲真实相对传递函数（RTF）并人为抬高目标协方差秩</strong>（手算验证见 <a href="#e05-12">E05-12</a>），在线流式协方差更新必须改用指数遗忘加权 $\hat{\mathbf R}_{nn}[k,\ell]=\alpha\hat{\mathbf R}_{nn}[k,\ell-1]+(1-\alpha)m_n[k,\ell]\vec x\vec x^H$ 并谨慎处理跨节点掩码融合。以 $F=257,M=6$ 计，流式在线掩码 MVDR 显式缓存仅需 <code>R_ss, R_nn: [257, 6, 6]</code>（<code>Complex64</code> 约 <code>144.6 KiB</code>），延迟锁定在 STFT 窗长 <code>32 ms</code>。</p>
-<h5>全深度混合波束：ADL-MVDR 与 GRNN-BF</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig272_diff_wng_mvdr_and_realman_gap.png"><img alt="图272：可微稳健 WNG-MVDR 架构与 RealMAN 32 麦仿真-实录域间鸿沟对比" src="../figures/fig272_diff_wng_mvdr_and_realman_gap.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 272</strong>：(a) 可微 WNG-MVDR 双分支联合预测噪声掩码与频变下限 $\gamma[k]$，借隐函数梯度端到端学习最优对角加载；(b) RealMAN 32 麦实测柱图揭示纯仿真训练全神经模型的 CER 反噬，凸显实录对齐与线性物理保底的价值。本图基于 Deng 等（2026，<code>arXiv:2606.24137</code>）与 Yang 等（2024）独立重绘。</p>
+</blockquote>
+<h4 id="sec-u-177e7a1a90">全深度混合波束：ADL-MVDR 与 GRNN-BF</h4>
 <p>为彻底绕开反向传播穿过 $\mathbf R_{nn}^{-1}$ 与特征分解的病态风险，同时守住末级线性滤波求和的低 ASR 失真特性，研究者提出了用循环神经网络替代矩阵求逆的全深度混合波束路线：</p>
 <ul>
 <li><strong>ADL-MVDR（Zhang 等, ICASSP 2021, <code>arXiv:2008.06994</code>）</strong>：先由前端复数比值掩码（cRM）网络估出语音/噪声复掩码并逐帧算外积 $\mathbf\Phi_{ss},\mathbf\Phi_{nn}\in\mathbb C^{M\times M}$，展平实虚部为 $2M^2$ 维向量，分别送入两组逐频共享的循环网络 <code>RNN_inv</code>（隐式替代 $\mathbf R_{nn}^{-1}$）与 <code>RNN_pca</code>（隐式替代主特征分解求导向矢量），再合并输出逐帧复数波束权重 $\vec w[k,\ell]$ 做严格线性求和。</li>
@@ -1429,7 +1457,7 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
   ▼  线性求和: S_hat[k,l] = w^H[k,l] Y[k,l] ─► iSTFT ─► [B, L]
 </code></pre>
 <p><strong>训练配方、因果性与失效边界</strong>：采用多通道空间化语音 + 图像源法 RIR 仿真，以端到端波形 <strong>SI-SDR</strong> 损失驱动 Adam 优化（STFT <code>512</code> 点、<code>32 ms</code> 窗 / <code>16 ms</code> 移，免去中间协方差监督）；前端卷积与双路 RNN 全部单向因果化后，算法延迟锁定 <code>32 ms</code>（消除块级 MVDR 等整句统计的延迟）。其失效边界在于：输入维随 $2M^2$ 平方增长且强绑定固定通道数 $M$（适合 $M\le 8$），且神经预测的权重不再满足解析无失真约束 $\vec w^H\vec a=1$。</p>
-<h5>时域与通道无关多麦架构：FaSNet-TAC</h5>
+<h4 id="sec-u-fa5626ff66">时域与通道无关多麦架构：FaSNet-TAC</h4>
 <p>STFT 窗长通常带来 <code>16</code>～<code>32 ms</code> 起步算法延迟，难以满足助听器或主动降噪耳机 <code>&lt; 10 ms</code> 的超低延迟红线；同时消费级无线设备阵列麦数与摆放次序经常变动。<strong>FaSNet-TAC</strong>（Luo 等，ASRU 2019 与 ICASSP 2020，<code>arXiv:1910.14104</code>）通过“两阶段极短时域滤-合 + 置换等变 TAC 模块”一举攻克这两大痛点。</p>
 <pre><code class="language-text">任意 M 麦波形 x: [B, M, L] ─► 极短分帧 (W=64=4ms, H=32=2ms @16kHz)
   │  张量: [B, M, T, W]
@@ -1459,7 +1487,11 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
     return F_in + norm_layer(fc_out(G_cat))               # 残差回加 [B, M, N, T]
 </code></pre>
 <p>失效边界在于：TAC 均值池化平等对待每只麦克风，若某只远麦信噪比极低或损坏，直接平均会稀释全局空间表征；且缺少频域窄带精细分解，强混响长尾分离上限弱于 TF-GridNet 与 SpatialNet。工程上若存在坏麦或高异构信噪比节点，可将式(5-29)的等权平均升级为注意力加权聚合（如 ASA Beamformer），自动压低劣质通道权重。</p>
-<h5>纯频域窄带-全带联合空谱滤波：FT-JNF、McNet、NBSS / NBC2 与 MC TF-GridNet</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig269_fasnet_tac_architecture.png"><img alt="图269：FaSNet-TAC 置换等变时域多麦架构" src="../figures/fig269_fasnet_tac_architecture.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 269</strong>：(a) 两阶段时域滤-合主链路以极短帧长把因果算法延迟压至 <code>2–8 ms</code>；(b) 展开 TAC 变换-均值-拼接三步算子，从结构上严格满足任意麦数 $M$ 与麦序置换双等变。本图基于 Luo 等（2020，<code>arXiv:1910.14104</code>）独立重绘。</p>
+</blockquote>
+<h4 id="sec-u-1118ca6146">纯频域窄带-全带联合空谱滤波：FT-JNF、McNet、NBSS / NBC2 与 MC TF-GridNet</h4>
 <p>过去很长一段时间内，阵列研究者认为神经网络必须看懂整张二维时频图才能做降噪。<strong>FT-JNF（<a href="https://doi.org/10.1109/TASLP.2022.3221046">Tesch &amp; Gerkmann, 2023</a>）</strong>与 <strong>NBSS / NBC2（Quan &amp; Li, ICASSP/TASLP）</strong>彻底颠覆了这一直觉，揭示了一个深刻的物理机理：<strong>为何仅靠单个频点沿时间轴的窄带递归，就能利用通道间空间相位差完成强抗混响降噪与分离？</strong></p>
 <p>答案藏在多通道声学平稳性里：固定一个频点 $k$，目标直达声在 $M$ 支麦之间形成稳定复相位比（RTF），沿时间帧 $\ell$ 呈高度相干的窄带子空间轨迹；而房间晚期混响与多方向散射噪声在时间上呈现随机漫散相位抖动。因此，<strong>共享参数的窄带时间序列网络（BLSTM / Conformer）本质上在每个频点独立执行非线性、时变的空间协方差聚类与隐式波束滤波</strong>！但纯窄带模型看不见其他频率，在多说话人分离时会遭遇经典跨频排列歧义（频点 $k_1$ 把男声放通道 1、频点 $k_2$ 放通道 2）。为此，现代纯频域空谱架构统一走向<strong>“窄带跨时间 + 全带跨频率”双轴交替联合建模</strong>：</p>
 <ul>
@@ -1483,6 +1515,10 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
             ─► ③ 压通道 E=4/8 展平 [B,T,E*F] + 4头 MHSA ─► [B,D,T,F]
   ─► Deconv2d(3x3) ─► S 路参考麦复谱 [B, 2S, T, F] ─► iSTFT
 </code></pre>
+<p><a class="figure-original" tabindex="0" href="../figures/fig295_paper_mc_tfgridnet.png"><img alt="图295：多通道 TF-GridNet 官方总架构原图" src="../figures/fig295_paper_mc_tfgridnet.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 295</strong>：多通道 TF-GridNet 在每个模块内依次串联帧内全频带 BiLSTM、子带时序 BiLSTM 与跨帧全局多头自注意力，实现高分辨率空时频联合复谱映射。原图来源：Wang et al., <em>IEEE/ACM TASLP</em> 2023, <code>arXiv:2211.12433</code>, Fig. 2，CC BY 4.0。</p>
+</blockquote>
 <p>下表对比四类纯频域空谱滤波架构的核心拓扑差异、因果流式可行性与资源开销：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（架构 / 跨频建模（沿 ））" aria-description="可横向滚动"><table>
 <thead>
@@ -1525,14 +1561,18 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
 </tr>
 </tbody>
 </table></div>
-<h5>3D 空谱嵌入与泰勒展开解耦：EaBNet 与 TaylorBeamformer</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig296_paper_twostage_tfgridnet.png"><img alt="图296：两阶段 TF-GridNet + MFWF 神经物理混合框架与单麦原版对照原图" src="../figures/fig296_paper_twostage_tfgridnet.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 296</strong>：(a) 两阶段框架在 DNN1 初分离与 DNN2 精修之间插入物理多帧维纳滤波 MFWF，兼顾物理空间抑噪与神经谱修复；(b) 对照单级基础 TF-GridNet 复谱映射骨干。原图来源：Wang et al., <code>arXiv:2211.12433</code> 与 <code>arXiv:2209.03952</code>，CC BY 4.0。</p>
+</blockquote>
+<h4 id="sec-u-e94043554d">3D 空谱嵌入与泰勒展开解耦：EaBNet 与 TaylorBeamformer</h4>
 <p>若想兼具“神经网络的高维表征力”与“多通道空间滤波的结构归纳偏置”，<strong>EaBNet</strong> 与 <strong>TaylorBeamformer</strong> 走出两条极具启发性的结构化路线：</p>
 <ul>
 <li><strong>EaBNet</strong>（Li 等，ICASSP 2022，<code>arXiv:2109.00265</code>）：摒弃显式估计二阶空间协方差矩阵，先用严格因果的 2D U-Net 编码器 + 18 层因果空洞 <code>S-TCN</code>（扩张率 $\{1,2,4,8,16,32\}\times 3$）提取高维 <strong>3D 复数空谱嵌入张量</strong> $\tilde{\mathbf E}\in\mathbb C^{F\times T\times 64}$，再由逐频共享的 2 层因果 LSTM 将嵌入直接映射为复数波束权重 $\tilde{\mathbf M}\in\mathbb C^{F\times T\times M}$ 并执行线性滤波求和。全模型严格帧因果（时间卷积核 $k_t=2$、零前瞻），仅 <strong><code>2.84M</code></strong> 参数（<code>7.42 GMACs/s</code>），在 Intel Core i5-4300 CPU 上实测 <strong><code>RTF = 0.59</code></strong>，2 层 BM-LSTM 状态缓存为 <code>257.0 KiB</code>；在 DNS 9 麦仿真上以幅值幂压缩（$\beta=0.5$）复谱损失训得 PESQ <code>2.90</code> / ESTOI <code>75.97%</code> / SDR <code>5.73 dB</code>（接 PostNet 达 <code>3.03 / 78.06% / 6.12 dB</code>）。</li>
 <li><strong>TaylorBeamformer（Li 等, Interspeech 2022, <code>arXiv:2203.07195</code>）</strong>：受复变函数泰勒级数展开启发，把从含噪多麦频谱 $\mathbf X$ 到干净参考麦频谱 $S$ 的复杂非线性映射 $\mathcal F(\mathbf X)$ 显式拆解为 <strong>0 阶空间线性波束滤波 + $Q$ 阶残差非线性精修</strong>：</li>
 </ul>
-<p id="eq-5-30" class="equation-anchor">$$\hat S[k,\ell]=\underbrace{\vec w_0^H[k,\ell]\,\vec x[k,\ell]}_{\text{0 阶：神经线性空域波束（保真抽目标）}}
-+\sum_{q=1}^{Q}\underbrace{\frac{1}{q!}\,\mathcal G_q\!\left(\hat S^{(q-1)}[k,\ell],\,\mathbf Z[k,\ell]\right)}_{\text{1～Q 阶：残差非线性去噪与去混响精修}}.\tag{5-30}$$</p>
+<p id="eq-5-30" class="equation-anchor">$$\hat S[k,\ell]=\underbrace{\vec w_0^H[k,\ell]\,\vec x[k,\ell]}_{\text{0 阶: 神经线性空域波束 (保真抽目标)}}
++\sum_{q=1}^{Q}\underbrace{\frac{1}{q!}\,\mathcal G_q\!\left(\hat S^{(q-1)}[k,\ell],\,\mathbf Z[k,\ell]\right)}_{\text{1-Q 阶: 残差非线性去噪与去混响精修}}.\tag{5-30}$$</p>
 <pre><code class="language-text">[EaBNet 严格因果 3D 嵌入张量流 (F=257)]
   X [B,2M,T,257] ─► 5层因果 2D-GLU ─► [B,64,T,4] ─► 展平 [B,256,T]
     ─► 3x6层因果 S-TCN ─► 5层 DeGLU 跳连 ─► 复嵌入 E [B,64,T,257]x2
@@ -1545,7 +1585,11 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
     └─► 1..Q 阶: 逐阶以 S^(q-1) 与 Z 预测高阶残差 dS^(q) 累加 ─► S_hat
 </code></pre>
 <p>TaylorBeamformer 的优势在于把“空间定向抑干扰”与“单通道谱精修”显式解耦，显著减轻单级全黑盒映射在低信噪比下的语音涂抹；二者共同边界是固定绑定训练阵列的麦数与几何排布，且在快速移动说话人下记忆追踪弱于下文 Mamba 流式架构。</p>
-<h5>SpatialNet、严格因果流式 oSpatialNet 与 Mamba 空谱滤波（2024–2026 旗舰）</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig270_ftjnf_eabnet_taylorbf_arch.png"><img alt="图270：FT-JNF/McNet、EaBNet 与 TaylorBeamformer 架构对比" src="../figures/fig270_ftjnf_eabnet_taylorbf_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 270</strong>：横向并置三条代表路线——(a) FT-JNF 先频后时极简双层 LSTM 到 McNet 四线索级联，(b) EaBNet 用 3D 复数嵌入替代显式协方差矩阵，(c) TaylorBeamformer 拆分为 0 阶线性空滤与高阶泰勒残差精修。本图基于 Tesch &amp; Gerkmann（2023）与 Li 等（2022，<code>arXiv:2203.07195</code>）独立重绘。</p>
+</blockquote>
+<h4 id="sec-u-792e4f7f40">SpatialNet、严格因果流式 oSpatialNet 与 Mamba 空谱滤波（2024–2026 旗舰）</h4>
 <p><strong>SpatialNet（<a href="https://doi.org/10.1109/TASLP.2024.3357036">Quan &amp; Li, 2024</a>）</strong>与严格因果流式版 <strong>OnlineSpatialNet / <code>oSpatialNet</code></strong>（Quan &amp; Li，<em>IEEE SPL</em> 2024，<code>arXiv:2403.07675</code>）已成为当前多麦语音增强、去混响与分离统一架构的标杆（章首 G04-BF 第 5 轨即为 WestlakeU <code>SpatialNet-small</code> 官方实跑输出）。其精髓在于将网络彻底解耦为 $L$ 层交替堆叠的<strong>跨带块（Cross-Band Block）</strong>与<strong>窄带块（Narrow-Band Block）</strong>：</p>
 <pre><code class="language-text">M 麦 STFT 实虚部 X: [B, F, T, 2M] (16kHz F=257)
   ▼  输入 1D Conv (沿 T, k=5, 流式左填充, 2M-&gt;H) ─► Z: [B, F, T, H]
@@ -1655,15 +1699,17 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
 <td><strong>输入依赖 $\Delta_t$ 动态锁静、瞬忘旧位</strong></td>
 <td style="text-align: right;"><strong><code>15.2 / 12.2 dB</code></strong></td>
 </tr>
-<tr>
-<td>- <strong>同族 Mamba 三强补充（2024–2025）</strong>：<strong>DeFT-Mamba</strong>（KAIST, <code>arXiv:2409.12413</code>）将门控局部卷积与位置混合 Mamba 结合，4 s 音频仅 <strong><code>4.2M / 58.2 G MACs</code></strong>（对比同口径 TF-GridNet 的 <code>462 G MACs</code> 暴降近 8 倍）；<strong>MCMamba</strong>（<code>arXiv:2409.10376</code>）将 McNet 四级全换为 Mamba；<strong>MC-SEMamba-6</strong>（<code>arXiv:2409.17898</code>）在单麦 SEMamba 首层极简扩展 6 通道，仅 <strong><code>2.3M</code></strong> 参数即创 CHiME-3 新高。</td>
-<td></td>
-<td></td>
-<td></td>
-<td style="text-align: right;"></td>
-</tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures/fig271_spatialnet_ospatialnet_mamba_arch.png"><img alt="图271：SpatialNet 与因果 oSpatialNet-Mamba 跨带/窄带交替架构及 32 ms 缓存清单" src="../figures/fig271_spatialnet_ospatialnet_mamba_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 271</strong>：(a)–(c) 拆解主干流水线、逐帧零前瞻的 Cross-Band 跨带块，以及采用选择性 SSM 的因果 Narrow-Band 窄带块与 <code>32 ms</code> 定长 $O(1)$ 状态缓存清单。本图基于 Quan &amp; Li（2024）独立重绘。
+- <strong>同族 Mamba 三强补充（2024–2025）</strong>：<strong>DeFT-Mamba</strong>（KAIST, <code>arXiv:2409.12413</code>）将门控局部卷积与位置混合 Mamba 结合，4 s 音频仅 <strong><code>4.2M / 58.2 G MACs</code></strong>（对比同口径 TF-GridNet 的 <code>462 G MACs</code> 暴降近 8 倍）；<strong>MCMamba</strong>（<code>arXiv:2409.10376</code>）将 McNet 四级全换为 Mamba；<strong>MC-SEMamba-6</strong>（<code>arXiv:2409.17898</code>）在单麦 SEMamba 首层极简扩展 6 通道，仅 <strong><code>2.3M</code></strong> 参数即创 CHiME-3 新高。</p>
+</blockquote>
+<p><a class="figure-original" tabindex="0" href="../figures/fig297_paper_deft_mamba.png"><img alt="图297：DeFT-Mamba 三维全空时频建模官方原图" src="../figures/fig297_paper_deft_mamba.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 297</strong>：DeFT-Mamba 将门控卷积块 GCB、Flash Attention 多头自注意力与双向 Mamba2-FFN 在频率与时间轴交替组合，以大幅降低的计算开销完成多通道分离与分类。原图来源：Lee et al., <code>arXiv:2409.12413</code>, Fig. 1，CC BY 4.0。</p>
+</blockquote>
 <p><strong>多麦主流基准权威实测总榜单（CHiME-3/4 · SMS-WSJ · RealMAN）</strong>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（评测基准与条件 / 模型架构）" aria-description="可横向滚动"><table>
 <thead>
@@ -1765,7 +1811,7 @@ g_{\mathrm{BAN}}=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat
 <blockquote>
 <p><strong>核心工程警钟（Sim-to-Real 鸿沟）</strong>：RealMAN 实测表最值得工程师铭记——纯用理想鞋盒仿真训练的全神经空谱滤波在真实物理阵列上会因微米级阵位偏差、器件相幅不一致与真实散射场而发生严重负优化（CER 从 <code>19.9%</code> 倒退至 <code>26.5%</code>）；要么引入真实物理录音数据微调（将 CER 拉低至 <code>16.0%</code>），要么采用“神经掩码 + 物理线性 MVDR”混合架构守住零负优化底线。</p>
 </blockquote>
-<h5>2025–2026 前沿趋势：阵列几何自适应与多麦语音大模型前端衔接</h5>
+<h4 id="sec-u-78f0c76e27">2025–2026 前沿趋势：阵列几何自适应与多麦语音大模型前端衔接</h4>
 <p>传统全神经模型（EaBNet / FT-JNF / SpatialNet）最大的工程软肋是<strong>首层通道维 $2M$ 写死特定阵列几何</strong>——换一款麦克风间距或减掉一只麦，整个大模型就得重训。2025–2026 年学术与工业界围绕<strong>几何自适应</strong>与<strong>原生语音大模型前端</strong>形成五条标志性路线：</p>
 <ol>
 <li><strong>球谐统一域自适应（AmbiDrop，Tatarjitzky &amp; Rafaely, <code>arXiv:2509.14855</code>）</strong>：先用 Ambisonics 信号匹配（ASM）线性投影将任意 $M$ 麦信号统一映射至固定 $(N+1)^2$ 维球谐域，训练期施加通道级 Dropout 模拟不同物理阵列的编码截断误差，使标准 FT-JNF 零真实数据重训即可跨硬件泛化到未见 AR 眼镜阵列。</li>
@@ -1832,6 +1878,10 @@ C. Spatial-Magnifier:
 </tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures/fig298_paper_ambidrop.png"><img alt="图298：AmbiDrop 几何无关多麦泛化官方原图" src="../figures/fig298_paper_ambidrop.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 298</strong>：(a) 展示训练期球谐通道随机丢弃与推理期任意阵列 ASM 编码的统一接口；(b) 对照 6 种训练阵型与 6 种未见测试阵型，验证跨硬件零重训泛化能力。原图来源：Tatarjitzky &amp; Rafaely（2025）, <code>arXiv:2509.14855</code>, Figs. 1–3，CC BY 4.0。</p>
+</blockquote>
 <ol start="5">
 <li><strong>多麦波束与全双工语音大模型（Speech LLM）前端衔接</strong>：新一代原生多模态语音大模型直接消费离散音频词元（Audio Codec Tokens）或端到端语音编码特征。实践表明，激进的单通道或纯黑盒全神经降噪极易破坏高频清辅音相位与细微韵律，引发 Codec 词元失真与 ASR 错词。2026 工业前沿普遍转向三项准则：① <strong>低延迟线性保真优先</strong>（<code>≤ 32 ms</code> 因果掩码/可微 WNG-MVDR 或实录对齐的 <code>oSpatialNet-Mamba</code>）；② <strong>观测加回（Observation Adding）</strong>——在增强波形中按比例混回 <code>-15</code>～<code>-20 dB</code> 原始对齐语音，填平过抑制黑洞并保护语音大模型词元分布；③ <strong>与回声消除、打断检测联调</strong>（详接<a href="06_aec.html">第 6 章</a>与<a href="15_target-extraction-diarization.html">第 15 章</a>）。</li>
 </ol>
@@ -1847,6 +1897,10 @@ C. Spatial-Magnifier:
 <li><strong>跨块状态续算等价性</strong>：逐帧/逐块透传显式状态（<code>ssm_state</code> / <code>conv_state</code> / <code>R_nn</code>）的流式输出，须与整句因果前向在数值精度内一致；</li>
 <li><strong>Sim-to-Real 与后端 ASR 联验</strong>：不可仅凭仿真 SI-SDR 或 DNSMOS 放行上线，必须在真实物理录音上同步验证目标保真度与下游 ASR WER。</li>
 </ol>
+<p><a class="figure-original" tabindex="0" href="../figures/fig231_diff_mvdr_and_neural_spatial_flow.png"><img alt="图231：可微物理 WNG-MVDR 与端到端因果神经空滤双路线训练与推理流程" src="../figures/fig231_diff_mvdr_and_neural_spatial_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 231</strong>：同一多麦动态 RIR 与实录数据入口分流两条现代路线——路线 A 在 <code>Complex64</code> 精度区运行可微 WNG-MVDR 与 Wirtinger 伴随反传，主打线性保真与低 WER；路线 B 以 <code>oSpatialNet-Mamba</code> 显式透传 <code>32 ms</code> 定长 $O(1)$ 状态缓存，主打强抑噪与移动追踪。</p>
+</blockquote>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-5-10">5.10 波束形成算法总对比</h2>
 <p>下表把全章经典物理波束、可微混合波束与全神经空谱滤波按优化准则、所需先验、保真与延迟及典型失效模式统一对照：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（方法 / 优化准则 / 核心机理）" aria-description="可横向滚动"><table>
@@ -2308,7 +2362,7 @@ P_{in}=10|\vec w^H\vec a_{40}|^2+\|\vec w\|_2^2,\qquad
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-561247afe6">章首导航：学完收获、演进全景与首屏真实听诊钩子</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-1">5.1 统一问题表述</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-82eb313da5">时域滤波与频域权重</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-2">5.2 延迟求和波束形成器（DSB）：“合唱前先把大家对齐”</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-09814a29c9">双麦手算、阵因子与白噪声增益硬上限</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-3">5.3 最小方差无失真响应（MVDR 与 MPDR）与对角加载</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d142d38dac">灵魂门槛 5：纯实数 2 麦风扇口算例 [1.75, -0.75]（一例打通五概念！）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d460cb23ca">算例 5-1：复数 2 麦 MVDR——为什么它故意“少拧 $2.73^\circ$”？</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c22457a494">灵魂警报：纯噪 MVDR vs 含目标 MPDR（仅偏 $3^\circ$ 自消 $-23.25\ \mathrm{dB}$！）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1ea438ff16">对角加载（全书统一定义）与 WNG 约束特征域 $O(M)$ 二分求解</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0cbc569e6a">把实录估出的方向交给波束</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-3-1">5.3.1 稳健波束形成与宽带频率不变（FIB）概览 [★★ 进阶选读]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-4">5.4 超指向与差分麦克风阵列：MVDR 在弥散噪声下的特例</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-4-1">5.4.1 差分麦克风：从一阶心形到高阶设计与垫圈漏气 [★★ 进阶选读]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-5">5.5 线性约束最小方差（LCMV）与多通道维纳滤波</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-5-1">5.5.1 多通道维纳滤波（MWF / SDW-MWF）与秩一分解</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-5-2">5.5.2 Frost 时域约束波束形成 [★★ 进阶选读]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-6">5.6 广义旁瓣对消器（GSC）：约束下的自适应对消</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1ffb6744a1">算例 5-3 与 2 麦 GSC 目标泄漏透视（图 199）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-7">5.7 后置滤波：从单通道 SPP 到神经掩码的桥梁</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-7-1">5.7.1 逐时频点语音存在概率（SPP）与 MCRA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-7-2">5.7.2 Wiener、LSA 与 OM-LSA 后置滤波（含图 51）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-7-3">5.7.3 音乐噪声与算例 5-4</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-8">5.8 球谐域三维波束形成（延伸指针）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-9">5.9 可微混合波束与全神经空谱滤波（2016–2026 完整谱系）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-9-1">5.9.1 掩码解析波束（CW-RTF / Souden / GEV-BAN）与端到端可微自动微分</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-9-2">5.9.2 可执行基线与上线检查</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-10">5.10 波束形成算法总对比</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9c4e3959ec">同输入算例：零陷、WNG 与目标损伤</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-10-1">5.10.1 延伸阅读：Kumatani 等的远场语音阵列处理综述</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-5-11">5.11 本章练习</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e05-01","e05-01"],["e05-02","e05-02"],["e05-03","e05-03"],["e05-04","e05-04"],["e05-05","e05-05"],["e05-06","e05-06"],["e05-07","e05-07"],["e05-08","e05-08"],["e05-09","e05-09"],["e05-10","e05-10"],["e05-11","e05-11"],["e05-12","e05-12"],["e05-13","e05-13"],["e05-14","e05-14"],["e05-15","e05-15"],["e05-16","e05-16"],["e05-17","e05-17"],["e05-18","e05-18"],["e05-19","e05-19"],["e05-20","e05-20"],["eq-5-1","eq-5-1"],["eq-5-10","eq-5-10"],["eq-5-11","eq-5-11"],["eq-5-12","eq-5-12"],["eq-5-13","eq-5-13"],["eq-5-14","eq-5-14"],["eq-5-15","eq-5-15"],["eq-5-16","eq-5-16"],["eq-5-17","eq-5-17"],["eq-5-18","eq-5-18"],["eq-5-19","eq-5-19"],["eq-5-2","eq-5-2"],["eq-5-20","eq-5-20"],["eq-5-21","eq-5-21"],["eq-5-22","eq-5-22"],["eq-5-23","eq-5-23"],["eq-5-24","eq-5-24"],["eq-5-25","eq-5-25"],["eq-5-26","eq-5-26"],["eq-5-27","eq-5-27"],["eq-5-28","eq-5-28"],["eq-5-29","eq-5-29"],["eq-5-3","eq-5-3"],["eq-5-30","eq-5-30"],["eq-5-31","eq-5-31"],["eq-5-32","eq-5-32"],["eq-5-33","eq-5-33"],["eq-5-4","eq-5-4"],["eq-5-5","eq-5-5"],["eq-5-6","eq-5-6"],["eq-5-7","eq-5-7"],["eq-5-8","eq-5-8"],["eq-5-9","eq-5-9"],["locata-estimated-steering","locata-estimated-steering"],["sec-5-1","sec-5-1"],["sec-5-10","sec-5-10"],["sec-5-10-1","sec-5-10-1"],["sec-5-11","sec-5-11"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-5-3-1","sec-5-3-1"],["sec-5-4","sec-5-4"],["sec-5-4-1","sec-5-4-1"],["sec-5-5","sec-5-5"],["sec-5-5-1","sec-5-5-1"],["sec-5-5-2","sec-5-5-2"],["sec-5-6","sec-5-6"],["sec-5-7","sec-5-7"],["sec-5-7-1","sec-5-7-1"],["sec-5-7-2","sec-5-7-2"],["sec-5-7-3","sec-5-7-3"],["sec-5-8","sec-5-8"],["sec-5-9","sec-5-9"],["sec-5-9-1","sec-5-9-1"],["sec-5-9-2","sec-5-9-2"],["sec-u-01315e48d3","sec-u-c07accf255"],["sec-u-08690c7716","sec-u-cd4e0ac557"],["sec-u-096c2cd939","sec-u-37daa3cad3"],["sec-u-09814a29c9","sec-u-b937d2a85d"],["sec-u-0cbc569e6a","sec-u-50ee184ad3"],["sec-u-1053dad59f","sec-u-475181a5f1"],["sec-u-1471c3c5fb","sec-u-941d2d0268"],["sec-u-1ea438ff16","sec-u-f1b107951e"],["sec-u-1ffb6744a1","sec-u-1dc556e67d"],["sec-u-233e781826","sec-u-48e2e8e15c"],["sec-u-3169f1dc7a","sec-u-b811ef7fba"],["sec-u-36c3d134ab","sec-u-521c2e710d"],["sec-u-3cdf49e736","sec-u-45916e5bc5"],["sec-u-4257667b13","sec-u-822a0eaaa9"],["sec-u-443a2d5280","sec-u-a09208cf7f"],["sec-u-4924cea5c3","sec-u-3b727f9e79"],["sec-u-561247afe6","sec-u-e0f2ca54e8"],["sec-u-5b20e7dd9d","sec-u-0f5a7d2e90"],["sec-u-63637c7674","sec-u-2f37b250b7"],["sec-u-6b8228a582","sec-u-7a2d9d76b6"],["sec-u-82eb313da5","sec-u-92c69a462b"],["sec-u-84e0ac3b57","sec-u-43b0ae6658"],["sec-u-91f5802886","sec-u-3cf7dda802"],["sec-u-9c4e3959ec","sec-u-68978091ba"],["sec-u-a2a30874bf","sec-u-e9259f4c1b"],["sec-u-c22457a494","sec-u-c215ec919b"],["sec-u-ca7bfce26a","sec-u-0511b71234"],["sec-u-d142d38dac","sec-u-16053688f0"],["sec-u-d345e46c98","sec-u-bd5bfe50e2"],["sec-u-d460cb23ca","sec-u-bfca02fae4"],["sec-u-f6f4e999d8","sec-u-3725ef7db1"]]);
+  const peerFragments = new Map([["e05-01","e05-01"],["e05-02","e05-02"],["e05-03","e05-03"],["e05-04","e05-04"],["e05-05","e05-05"],["e05-06","e05-06"],["e05-07","e05-07"],["e05-08","e05-08"],["e05-09","e05-09"],["e05-10","e05-10"],["e05-11","e05-11"],["e05-12","e05-12"],["e05-13","e05-13"],["e05-14","e05-14"],["e05-15","e05-15"],["e05-16","e05-16"],["e05-17","e05-17"],["e05-18","e05-18"],["e05-19","e05-19"],["e05-20","e05-20"],["eq-5-1","eq-5-1"],["eq-5-10","eq-5-10"],["eq-5-11","eq-5-11"],["eq-5-12","eq-5-12"],["eq-5-13","eq-5-13"],["eq-5-14","eq-5-14"],["eq-5-15","eq-5-15"],["eq-5-16","eq-5-16"],["eq-5-17","eq-5-17"],["eq-5-18","eq-5-18"],["eq-5-19","eq-5-19"],["eq-5-2","eq-5-2"],["eq-5-20","eq-5-20"],["eq-5-21","eq-5-21"],["eq-5-22","eq-5-22"],["eq-5-23","eq-5-23"],["eq-5-24","eq-5-24"],["eq-5-25","eq-5-25"],["eq-5-26","eq-5-26"],["eq-5-27","eq-5-27"],["eq-5-28","eq-5-28"],["eq-5-29","eq-5-29"],["eq-5-3","eq-5-3"],["eq-5-30","eq-5-30"],["eq-5-31","eq-5-31"],["eq-5-32","eq-5-32"],["eq-5-33","eq-5-33"],["eq-5-4","eq-5-4"],["eq-5-5","eq-5-5"],["eq-5-6","eq-5-6"],["eq-5-7","eq-5-7"],["eq-5-8","eq-5-8"],["eq-5-9","eq-5-9"],["locata-estimated-steering","locata-estimated-steering"],["sec-5-1","sec-5-1"],["sec-5-10","sec-5-10"],["sec-5-10-1","sec-5-10-1"],["sec-5-11","sec-5-11"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-5-3-1","sec-5-3-1"],["sec-5-4","sec-5-4"],["sec-5-4-1","sec-5-4-1"],["sec-5-5","sec-5-5"],["sec-5-5-1","sec-5-5-1"],["sec-5-5-2","sec-5-5-2"],["sec-5-6","sec-5-6"],["sec-5-7","sec-5-7"],["sec-5-7-1","sec-5-7-1"],["sec-5-7-2","sec-5-7-2"],["sec-5-7-3","sec-5-7-3"],["sec-5-8","sec-5-8"],["sec-5-9","sec-5-9"],["sec-5-9-1","sec-5-9-1"],["sec-5-9-2","sec-5-9-2"],["sec-u-01315e48d3","sec-u-c07accf255"],["sec-u-08690c7716","sec-u-cd4e0ac557"],["sec-u-096c2cd939","sec-u-37daa3cad3"],["sec-u-09814a29c9","sec-u-b937d2a85d"],["sec-u-0cbc569e6a","sec-u-50ee184ad3"],["sec-u-1053dad59f","sec-u-475181a5f1"],["sec-u-1118ca6146","sec-u-dfbcabc75f"],["sec-u-1471c3c5fb","sec-u-941d2d0268"],["sec-u-177e7a1a90","sec-u-5f52bff729"],["sec-u-1ea438ff16","sec-u-f1b107951e"],["sec-u-1ffb6744a1","sec-u-1dc556e67d"],["sec-u-233e781826","sec-u-48e2e8e15c"],["sec-u-27332ca666","sec-u-61bff19827"],["sec-u-3169f1dc7a","sec-u-b811ef7fba"],["sec-u-35a3c4bc87","sec-u-357d94a8af"],["sec-u-36c3d134ab","sec-u-521c2e710d"],["sec-u-3cdf49e736","sec-u-45916e5bc5"],["sec-u-4257667b13","sec-u-822a0eaaa9"],["sec-u-443a2d5280","sec-u-a09208cf7f"],["sec-u-4924cea5c3","sec-u-3b727f9e79"],["sec-u-561247afe6","sec-u-e0f2ca54e8"],["sec-u-5b20e7dd9d","sec-u-0f5a7d2e90"],["sec-u-63637c7674","sec-u-2f37b250b7"],["sec-u-6b8228a582","sec-u-7a2d9d76b6"],["sec-u-78f0c76e27","sec-u-29dc20e59f"],["sec-u-792e4f7f40","sec-u-92c3798991"],["sec-u-7f15dce4bc","sec-u-d0fbe05137"],["sec-u-82eb313da5","sec-u-92c69a462b"],["sec-u-84e0ac3b57","sec-u-43b0ae6658"],["sec-u-91f5802886","sec-u-3cf7dda802"],["sec-u-9c4e3959ec","sec-u-68978091ba"],["sec-u-a2a30874bf","sec-u-e9259f4c1b"],["sec-u-c22457a494","sec-u-c215ec919b"],["sec-u-ca7bfce26a","sec-u-0511b71234"],["sec-u-d142d38dac","sec-u-16053688f0"],["sec-u-d345e46c98","sec-u-bd5bfe50e2"],["sec-u-d460cb23ca","sec-u-bfca02fae4"],["sec-u-d63a980138","sec-u-4cba617ef2"],["sec-u-e94043554d","sec-u-81dcbbeb4b"],["sec-u-f6f4e999d8","sec-u-3725ef7db1"],["sec-u-fa5626ff66","sec-u-99f0ab744a"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

@@ -189,6 +189,14 @@ NATIVE_BILINGUAL_FIGURE_SCRIPTS = frozenset({
     "scripts/make_v2_intuition_figures.py",
     "scripts/v2_intuition_figures_part1.py",
     "scripts/v2_intuition_figures_part2.py",
+    "scripts/v3_flowcharts_part1.py",
+    "scripts/v3_flowcharts_part2.py",
+    "scripts/v3_flowcharts_part3.py",
+    "scripts/v3_flowcharts_part4.py",
+    "scripts/v3_paper_redraws_part1.py",
+    "scripts/v3_paper_redraws_part2.py",
+    "scripts/v3_paper_redraws_part3.py",
+    "scripts/fetch_ccby_paper_figures.py",
     "scripts/redraw_room_results.py",
 })
 
@@ -213,6 +221,22 @@ def figure_source_script(filename: str) -> str:
         return "scripts/make_pedagogy_figures.py"
     if 181 <= number <= 220:
         return "scripts/make_v2_intuition_figures.py"
+    if 221 <= number <= 231:
+        return "scripts/v3_flowcharts_part1.py"
+    if 232 <= number <= 242:
+        return "scripts/v3_flowcharts_part2.py"
+    if 243 <= number <= 253:
+        return "scripts/v3_flowcharts_part3.py"
+    if 254 <= number <= 262:
+        return "scripts/v3_flowcharts_part4.py"
+    if 263 <= number <= 272:
+        return "scripts/v3_paper_redraws_part1.py"
+    if 273 <= number <= 282:
+        return "scripts/v3_paper_redraws_part2.py"
+    if 283 <= number <= 292:
+        return "scripts/v3_paper_redraws_part3.py"
+    if 293 <= number <= 304:
+        return "scripts/fetch_ccby_paper_figures.py"
     if number in (25, 26, 27, 32, 33, 34):
         return "scripts/make_aec_figures.py"
     return "scripts/make_figures.py"

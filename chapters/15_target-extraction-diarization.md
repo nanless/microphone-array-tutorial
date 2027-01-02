@@ -407,6 +407,10 @@ $$\mathbf M_{\mathrm{pow}} = \begin{bmatrix}0&0&0\\ 1&0&0\\ 0&1&0\\ 0&0&1\\ 1&1&
 
    其缓冲延迟满足精确公式 $\mathrm{Latency}_{\mathrm{buf}}=(L_k+L_r)\times 80\,\mathrm{ms}$：在单卡 RTX 6000 Ada 上，**超低延迟档（$L_k=3, L_r=1$）延迟 `0.32 s`（RTF `0.180`）**，**主力流式档（$L_k=6, L_r=7$）延迟 `1.04 s`（RTF `0.093`）**，在 DIHARD III（$\le 4$ 人）达 **`14.49%` DER**。其工程红线在于硬编码 **4 人上限**：面对 $\ge 5$ 人会议时，DIHARD III 子集 DER 会飙升至 **`40.74%–42.22%`**，大型圆桌须换用 DiariZen 或全局声纹聚类。
 
+![图304：pyannote.audio 模块化日志流水线与 Sortformer 到达时间排序混合损失官方原图对照](../figures/fig304_paper_pyannote_sortformer.png)
+
+图 304 对照两代日志范式的官方原图。(a) 展示 `pyannote.audio` 的模块化日志流水线，(b) 展示 Sortformer 结合到达时间排序与排列不变混合损失的端到端架构。原图署名：Bredin et al., `arXiv:1911.01255` Fig. 1 & Park et al., `arXiv:2409.06656` Fig. 2, CC BY 4.0。
+
 | 代表架构 | 核心机制 | 延迟与规模特性 | 典型适用落位与上限边界 |
 |---|---|---|---|
 | **EEND-STB / EEND-GLA** | 追踪缓存 / 局部吸引子 + 全局在线聚类 | $1$～$2\,\mathrm{s}$ 块流式，突破全局人数上限 | 在线多语种会议长流追踪 |
@@ -433,7 +437,7 @@ $$\begin{aligned}
 
 $$\gamma_{s,\ell}=\sigma(\eta_{s,\ell})=\frac{1}{1+\exp(-\eta_{s,\ell})}.\tag{15-26}$$
 
-##### 多通道神经 TS-VAD 与记忆感知序列解码（NSD-MS2S / MC-NSD-MS2S）
+**多通道神经 TS-VAD 与记忆感知序列解码（NSD-MS2S / MC-NSD-MS2S）**
 
 上述贝叶斯对数几率揭示了空谱融合的统计直觉；在真实 4～8 人远场会议（CHiME-7/8、MISP 2025）中，工业多通道神经日志进一步以 **NSD-MS2S**（`arXiv:2305.06071`、`2309.09180`）与多通道扩展 **MC-NSD-MS2S**（`arXiv:2505.16387`）化解两大核心难题：
 
@@ -519,6 +523,10 @@ $$M_{\mathrm{fused}}[k,\ell]=\bigl(1-\alpha_\ell\bigr)M_{\mathrm{audio}}[k,\ell]
 - **Falcon（NeurIPS 2026，`arXiv:2610.32749`）**：采用严格因果分块 STFT 与**单通多尺度 T-F 编码—解码器**（避免循环多层叠加延迟），并在训练期引入零推理开销的**编码器空间说话人对比损失**，强推开隐空间中目标与近场干扰余弦距离以抑制泄漏。与因果 AV-TF-GridNet 相比，Falcon 参数量削减 **`91.9%`** 至仅 **`~0.5M`**，计算量暴降 **`20.2×`**，GPU 推理延迟压缩 **`11.1×`** 至 **`~51.3 ms`**。随文发布的 **RealSSA** 基准（涵盖 `1–5` 近场干扰 + `10–15` 远场干扰的仿真与实录集）验证了其真实多干扰场景的因果流式优势。
 - **锁定后遮挡保持（Occlusion Retention）与 MoMuSE（`arXiv:2412.08247`）**：纯视觉线索在目标侧脸或口罩遮挡时立即失效。**MoMuSE** 在视频有效且目标清晰发声的帧上，持续提取在线声纹特征并以指数动量记忆更新目标状态 $\vec m_t = \alpha_{\mathrm{mem}}\vec m_{t-1} + (1-\alpha_{\mathrm{mem}})\vec e_t$；一旦视觉置信度骤降或人脸出画，提取器无缝切换至动量声纹记忆接管，显著提升遮挡保持率。在长视频流式部署中，还需叠加音画时钟漂移在线标定与 `150–250 ms` 双态平滑释放门控，防止短暂眨眼或侧头误切话。
 
+![图290：Sound Bubbles 8 ms 距离气泡提取与 Falcon 单通因果视听目标提取架构](../figures/fig290_sound_bubbles_and_falcon_arch.png)
+
+图 290 基于 Chen et al.（*Nature Electronics* 2024）与 Falcon（`arXiv:2610.32749`）独立重绘。(a) 概括 §15.3 的 Sound Bubbles `8 ms` 距离气泡流程；(b) 展示 Falcon 单通因果视听主干与 MoMuSE 遮挡保持。
+
 ##### 文本与开放语义条件 TSE：AudioSep、CLAPSep、FlowSep 与 FlowTSE
 
 当用户希望用一句自然语言（如 `"female speech"` 或 `"dog barking"`）而非预先录好的声纹去抠出目标声源时，就进入了**第四模态——文本与开放语义条件提取**：
@@ -570,13 +578,17 @@ $$M_{\mathrm{fused}}[k,\ell]=\bigl(1-\alpha_\ell\bigr)M_{\mathrm{audio}}[k,\ell]
 | **③ 视觉唇动条件**（§15.6） | 嘴唇 ROI + 3D-CNN/ResNet + 因果多尺度融合（Falcon / MoMuSE） | 彻底免疫强混响与纯声学串音 | 端杯遮挡、侧脸、相机 $+120\,\mathrm{ms}$ 滞后吃字 | 音频 FIFO 对齐 + 式(15-32) 回退 + MoMuSE 声纹动量 |
 | **④ 文本与开放语义条件**（§15.6） | CLAP 文本/音例嵌入 + 条件流匹配（AudioSep / CLAPSep / FlowSep / FlowTSE） | 零注册按语义自由筛选任意声源，支持正/负提示 | 无法区分同类标签的多个体（如两位男性），低 SIR 生成幻觉 | 与声纹/空间锚点组合，实时端侧用判别轻主干 |
 
+![图260：声纹、方向距离、视觉与语义四模态条件目标说话人提取统一融合框架](../figures/fig260_four_modality_tse_fusion_flow.png)
+
+图 260 将声纹、近场距离气泡、视觉唇动与文本语义四类线索收束至统一框架。四路线索经 Concat、FiLM 或交叉注意力注入主干，分流至判别式或生成式 FlowTSE 分支，并由双态静音损失抑制缺席泄漏。
+
 <a name="sec-15-7"></a>
 
 ### 15.7 多人会议转写架构、主流基准与全双工语音大模型前端 `[★★ 进阶选读]`
 
 多人会议转写主要有三条路线（图 115(b)）：**模块化级联（`TS-VAD → GSS → 单人 ASR`）**、**序列化联合输出（`SOT`，单解码器插 `<sc>` 切换符）**与**日志条件大模型（`DiCoW / SE-DiCoW`，帧级四态掩码直驱 Whisper）**。评测词错率用[第 11 章 §11.2](11_selection-guide.md#sec-11-2) 统一的 `cpWER` / `tcpWER`：一本 **10 词会议账本**即可看清串槽双倍惩罚——甲说 6 词、乙说 4 词，识别全对却把甲的 3 词错贴给乙，原轨计 3 删、错轨计 3 插，瞬间飙出 **$60\%$ `cpWER`**。
 
-##### DiCoW v3.3 与 SE-DiCoW：STNO 四态时间掩码与 FDDT 调制 Whisper 数据流
+**DiCoW v3.3 与 SE-DiCoW：STNO 四态时间掩码与 FDDT 调制 Whisper 数据流**
 
 传统单麦远场（SDM）场景无法施展多麦 GSS，而 SOT 又易丢失预训练大模型的强语言先验并出现时间戳漂移。**DiCoW v3.3**（`arXiv:2501.00114`，*CSL* 2026）与 **SE-DiCoW**（`arXiv:2601.19194`，ICASSP 2026）绕开显式声纹注册，把上游日志（如 DiariZen）输出的 $S$ 名说话人逐帧概率 $p_{t,j}\in[0,1]$（对齐 Whisper 50 Hz / 20 ms 帧率）转化为针对目标说话人 $k$ 的四类互斥完备概率 **STNO**（静音 $S_t$、目标单讲 $T_t$、目标重叠 $O_t$、仅非目标 $N_t$）：
 
@@ -604,7 +616,11 @@ $$\hat{\vec z}_t^l = (\mathbf W_S^l\vec z_t^l+\vec b_S^l)\,S_t + (\mathbf W_T^l\
   -> Whisper Decoder (QKb 抑非目标帧) -> 目标 k 时间戳转写 -> tcpWER
 ```
 
-##### 主流会议基准同底座对照（AMI / AliMeeting / NOTSOFAR-1 / CHiME-8 / MISP）
+![图261：DiariZen、Sortformer v2 说话人日志与 SE-DiCoW 目标条件转写会议全管线](../figures/fig261_diarization_sedicow_meeting_flow.png)
+
+图 261 串联现代多通道日志引擎、STNO 四态概率掩码与 FDDT 条件化转写全流程。上游日志输出经 STNO 与可选多通道 GSS 衔接至 Whisper 各层 FDDT 仿射调制，再由 SE-DiCoW 自注册特征抑制重叠串词。
+
+**主流会议基准同底座对照（AMI / AliMeeting / NOTSOFAR-1 / CHiME-8 / MISP）**
 
 横向对比会议日志与多说话人转写系统时，必须把 **DER（严格标明 `0 s collar` 含重叠）** 与 **cpWER / tcpWER（标明 `5 s collar` 与 ASR 底座规模）** 分账对照，避免跨口径混比：
 
@@ -617,6 +633,10 @@ $$\hat{\vec z}_t^l = (\mathbf W_S^l\vec z_t^l+\vec b_S^l)\,S_t + (\mathbf W_T^l\
 | **MISP 2025** | 6 麦线阵 + 多视角高清相机中文家居会议 | AVSD DER / AVDR cpCER | 多通道视听 **MC-NSD-MS2S** 路线推动冠军 **AVSD DER `8.09%`**、**AVDR cpCER `11.56%`**（`2505.13971`） |
 | **DIHARD III / VoxConverse** | 11 域极难单麦（1–9 人） / 野外视听（1–21 人） | DER（`0 s` collar） | 离线 **DiariZen-s80**：DIHARD III **`14.5%`** / VoxConverse **`9.1%`**；在线流式 **Streaming Sortformer v2**（`1.04 s`）：DIHARD III（$\le 4$ 人）**`14.49%`**（$\ge 5$ 人升至 `40.74%–42.22%`） |
 | **CHiME-9 MCoRec** | 单室 8 人 4 组并行对话（最高 `100%` 重叠 + 360° 视频） | AVSD + 对话分组 + tcpWER | 突破单组 $\le 2$ 重叠上限，检验 360° 视觉 + 多麦空间分组与大槽位日志联合极限（`2510.23276`） |
+
+![图291：DiariZen-Large-s80、Streaming Sortformer v2 与 SE-DiCoW STNO+FDDT 三联架构](../figures/fig291_diarizen_sortformer_dicow_arch.png)
+
+图 291 基于 Han et al.（2025）、Park et al.（2025）与 Polok et al.（2026）独立重绘三套代表会议系统。(a) 为剪枝 WavLM 加 Powerset/VBx 离线高精度方案，(b) 为 AOSC/FIFO 亚秒流式方案，(c) 为 STNO/FDDT 驱动的自注册会议转写结构。
 
 <a id="same-meetings-transcript-scoring"></a>
 
@@ -632,7 +652,7 @@ $$\hat{\vec z}_t^l = (\mathbf W_S^l\vec z_t^l+\vec b_S^l)\,S_t + (\mathbf W_T^l\
 
 选型结论十分直接：需要留存各人可听波形人工复核、替换热词或已配备标定多麦阵列时，首选 `DiariZen/MC-NSD-MS2S + WPE + GSS + 单人 ASR`；单通道远场且算力充足时优先权衡 `DiariZen + SE-DiCoW`（并注意后者依赖上游日志且受限于 30 s 窗离线/块级延迟）。
 
-##### 全双工与空间原生语音大模型前端新范式（Moshi / Qwen3–3.8-Omni / Freeze-Omni / Spatial-AST / BAT）
+**全双工与空间原生语音大模型前端新范式（Moshi / Qwen3–3.8-Omni / Freeze-Omni / Spatial-AST / BAT）**
 
 2024–2026 年，智能语音交互正从“半双工级联（`VAD → ASR → 文本 LLM → TTS`，响应延迟 `1.5–4.0 s`）”跃迁为**原生全双工与空间音频大模型**。代表模型包括采用 12.5 Hz / `80 ms` 帧 Mimi 编解码器与三轨并行自回归的 **Moshi**（`arXiv:2410.00037`，理论 `160 ms` / L4 实测 `~200 ms`），采用 Thinker-Talker 双轨与 TMRoPE 的 **Qwen2.5 / Qwen3 / Qwen3.5–3.8-Omni**（`arXiv:2503.20215`、`2509.17765`、`2604.15804`、`2609.25611`），其中 Qwen3-Omni 冷启动理论首包低至 **`234 ms`**，采用冻结文本底座配块级状态头的 **Freeze-Omni**（`arXiv:2411.00774`，实验 `~745 ms`），以及 **StepAudio 3 Realtime**（`arXiv:2609.14005`）、**LLaMA-Omni 2**（`arXiv:2505.02625`）与面向三维空间声景推理的 **Spatial-AST / BAT**。这一范式对前端麦克风阵列提出五大颠覆性要求：
 
@@ -668,6 +688,10 @@ $$\theta_{\mathrm{vad}}^{\mathrm{eff}}[\ell] = \mathrm{clip}\!\Big(\theta_0 + \k
 | **Freeze-Omni**（`2411.00774`） | 冻结文本 LLM + 三阶段前缀微调 + **块级对话状态头** | 实验 **`~745 ms`**（含路由约 `~1.2 s`） | 状态头逐块判定继续听/可插话/立即打断，保住文本智力 |
 | **StepAudio 3 Realtime**（`2609.14005`） | **Think-While-Speaking** 思维与发声并行循环 | 实时低延迟流式（Full-Duplex Bench `98.9`） | 播音期间持续并行评估外部抢话与语境变化 |
 | **LLaMA-Omni 2**（`2505.02625`） | 语音编码 + 适配器 + `0.5B–14B` LLM + 自回归流式解码器 | v1 `226–346 ms`；v2 **`540–580 ms`** | 边生成文本边流式合成，全双工打断依赖前端 VAD 与 Cancel 信令 |
+
+![图292：全双工与空间原生语音大模型三轨硬件接口及 TTFA 延迟拆解](../figures/fig292_fullduplex_speech_llm_interface.png)
+
+图 292 基于 Moshi、Qwen3-Omni、Freeze-Omni 与 Spatial-AST 相关研究独立重绘。(a) 拆解保真音频、打断控制与空间元数据三轨硬件接口；(b) 对照半双工级联与原生全双工架构的端到端首字延迟（TTFA）构成。
 
 **G15 主听诊台：全双工密集双讲防自打断与 OA 地板保真对照（3 WAV + 3 WebP）**
 

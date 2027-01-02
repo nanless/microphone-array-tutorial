@@ -495,6 +495,10 @@ def ess_deconvolve(fs=48000, f1=20.0, f2=20000.0, T_s=10.0, y_rec=None, pre_ms=2
 
 **适用边界与失效条件**：第一，若扫频过短导致 $L_s\ln 2 < T_{60}$，二次谐波混响尾会渗入线性主峰；第二，真实环境存在带外背景噪声时，$f<f_1$ 或 $f>f_2$ 处直接反卷积会抬高底噪，应配合 Kirkeby 频域正则化与恰当时间窗截断；第三，播录两端若非同晶振（存在时钟频偏 SRO），长扫频高频相位会错拍模糊，需先同步或校准。
 
+![图223：Allen-Berkley 镜像源法 ISM 与 Farina 指数扫频 ESS 实测 RIR 流程](../figures/fig223_ism_and_farina_ess_flow.png)
+
+图 223 并列对比了鞋盒 ISM 仿真与 Farina 指数扫频硬件实测两条 RIR 获取路线。两条路径分别得到仿真响应 $h_{\mathrm{ISM}}[n]$ 与剥离谐波后的线性实测响应 $h_{\mathrm{ESS}}[n]$，最终统一用 Schroeder 反向积分核验 $T_{60}$、EDT 与 DRR。
+
 <a name="sec-2-5"></a>
 
 ### 2.5 数据怎么组织：STFT、WOLA/COLA 与空间协方差（全书唯一基准）
@@ -694,6 +698,10 @@ def rir_to_sameband_ctf(h, w_a, w_s, H, n_fft):
 
 现在把这段信号放进 $T_{60}=0.6\ \mathrm{s}$ 的会议室：混响脉冲长度达 $L_{\mathrm{RIR}}=0.6\times 16000=9600$ 样本，足足是单帧窗长 $512$ 点的 **$18.75$ 倍**！单帧窄带乘法 MTF 只能装下 $512/9600\approx 5.33\%$ 的冲激支撑，剩余 $94.7\%$ 能量被迫漏向后续帧。改用同带 CTF 后，因果抽头数为 $L_c=\lceil 9600/128\rceil = 75$ 帧（若计入帧内重叠溢出的非因果前缀，另含 $p_0=\lceil N_w/H\rceil-1=3$ 帧超前项）；实测中纳入同带 CTF 即把近似重建 SDR 从 MTF 的负值区间拉升至 $+14$～$+17\ \mathrm{dB}$，再补齐邻带 $|k'-k|\le 1$ 泄漏项可达 $+28\ \mathrm{dB}$ 以上。
 
+![图264：Farina ESS 谐波左移分离与 MTF/CTF 建模误差对比](../figures/fig264_ess_harmonics_and_ctf_error.png)
+
+图 264 基于 Farina (2000) 与 Talmon 等 (2009) 独立重绘（$f_s=16\ \mathrm{kHz}$ 纯 NumPy 复算）。左图 `(a)` 印证了 §2.4.4 的 ESS 反卷积把 2、3 阶谐波自动压到负时间轴 $-L_s\ln 2$ 与 $-L_s\ln 3$；右图 `(b)` 显示在 $N_w=512$ 下长混响令 MTF 误差贴近 $0\ \mathrm{dB}$，而 3 带解析 CTF 与辨识同带 CTF 分别稳压在约 $-20\ \mathrm{dB}$ 与 $-29\ \mathrm{dB}$。
+
 **适用边界与失效条件**：若帧移过大导致 $D[n]$ 出现零值点（违背 NOLA），任何综合窗都无法恢复丢失样本；若选用矩形窗配低重叠率（如 $0\%$ 或 $50\%$），旁瓣高达 $-13\ \mathrm{dB}$ 会让带间泄漏项盖过同带主项，同带 CTF 近似随之失效；实时通信若需压低算法延迟，可采用长左尾短右升沿的非对称双窗对，以轻微增加修饰误差换取更小帧移延迟。
 
 <a name="sec-2-5-4"></a>
@@ -810,6 +818,10 @@ def update_ema_noise_cov(R_tilde, b_n, x_vec, p_s, alpha=0.96, eps_b=1e-8):
 再手算一组 $M=2$、$L=4$ 的复数 OAS 收缩：设样本协方差 $\mathbf S=\begin{bmatrix}3 & 1+\mathrm{j}\\ 1-\mathrm{j} & 1\end{bmatrix}$。逐项算得 $\operatorname{tr}\mathbf S=4$、$\|\mathbf S\|_F^2=3^2+1^2+|1+\mathrm{j}|^2+|1-\mathrm{j}|^2=14$。代入复数 OAS 公式：分子 $=4^2-14/2=9$，分母 $=(4-0.5)(14-16/2)=3.5\times 6=21$，得精确最优收缩系数 $\hat\rho_{\mathrm{OAS}}^{\mathbb{C}}=9/21\approx 0.4286$。与 $\mathbf F=2\mathbf I_2$ 混合后，矩阵特征值从 $[0.268,3.732]$（条件数 **`13.93`**）稳健收敛为 $[1.010,2.990]$（条件数骤降至 **`2.96`**）。至于帧移 $H=8\ \mathrm{ms}$ 下的 EMA 权衡：$\alpha=0.96$ 对应 $\tau_{\mathrm{ema}}\approx 196\ \mathrm{ms}$、等效 $L_{\mathrm{ema}}=49$ 帧，跟踪灵快但估计方差略大；$\alpha=0.99$ 拉长至 $\tau_{\mathrm{ema}}\approx 796\ \mathrm{ms}$、$L_{\mathrm{ema}}=199$ 帧，噪底更平滑但说话人突然移动会产生明显拖尾。
 
 **适用边界与失效条件**：OAS 以平稳圆对称复高斯与各向同性目标 $\mathbf F$ 为前提，遇到突发性单点敲击或剧烈非平稳干扰时，各向同性收缩会略微拉浅瞬态零陷；在线 EMA 必须防长段单讲时 $b_n$ 持续衰减冻死，且 $\alpha$ 需随帧移变化重新标定。
+
+![图224：WOLA 分析合成、CTF 卷积传递函数与 OAS 协方差正则化流程](../figures/fig224_wola_ctf_oas_covariance_flow.png)
+
+图 224 将 §2.5.3 的 WOLA/CTF 通道与本节的协方差收缩递推连成一体。上路执行分析加窗、跨带 CTF 建模与规范对偶窗 OLA 重建，下路则借助 RMB 门槛、LW/复高斯 OAS 凸收缩与双掩码 EMA 持续输出稳健满秩协方差 $\hat{\mathbf R}$。
 
 <a name="sec-2-5-5"></a>
 

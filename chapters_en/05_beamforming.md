@@ -245,6 +245,8 @@ python micro_toys/toy06_mvdr_self_cancel.py --student --en
 
 $$\hat{\mathbf R}_{nn,\mathrm{load}}=\hat{\mathbf R}_{nn}+\alpha_{\mathrm{dl}}\,\frac{\operatorname{tr}(\hat{\mathbf R}_{nn})}{M}\mathbf I.\tag{5-8}$$
 
+##### $O(M)$ Eigendomain WNG Bisection and RCB Secular Equivalence (Toy 15 Match)
+
 Static $\alpha_{\mathrm{dl}}$, however, under-loads low-frequency diffuse bins and over-loads high-frequency point-interference bins. A cleaner formulation enforces an explicit per-bin WNG floor $G_{\mathrm{WNG}}\ge G_{\mathrm{WNG},\min}$ (equivalently $\|\vec w\|_2^2\le\gamma_{\max}=1/G_{\mathrm{WNG},\min}$, requiring $\gamma_{\max}\ge 1/\|\vec a_0\|_2^2$). By Cox–Zeskind–Owen KKT duality ([Advanced Deep-Dive Manual](../deep-dives_en/doa-bf-advanced.md#sec-5-1)), the dual multiplier is precisely the optimal loading $\delta_{\mathrm{dl}}^\star\ge 0$.
 
 Take one eigendecomposition $\mathbf R_{nn}=\mathbf U\operatorname{diag}(\lambda_1,\dots,\lambda_M)\mathbf U^H$ and project $\vec z=\mathbf U^H\vec a_0$ ($c_m=|z_m|^2$). Then the squared weight norm becomes a scalar function evaluated in **$O(M)$ operations with zero repeated matrix inversions**:
@@ -429,7 +431,9 @@ $$\mathbf G=\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C,\qquad
 
 Every independent constraint consumes one complex degree of freedom, leaving $M-K_c$ nullspace dimensions for noise reduction. On a $3$-mic ULA pinning $0^\circ$ to $1$ and $+30^\circ$ to $0$, one free dimension remains: if Mic 3's noise floor jumps $9\times$, LCMV downweights Mic 3 automatically and cuts output noise by $3.12\ \mathrm{dB}$ while satisfying both constraints exactly.
 
-**First-Order Derivative Flatness Constraint and Centroid-Origin Proof (Figure 50).** Requiring a flat mainlobe peak at $\theta_0$ sets $\left.\frac{\partial|\vec w^H\vec a(\theta)|^2}{\partial\theta}\right|_{\theta_0}=2\operatorname{Re}\{(\vec w^H\vec a_0)^*(\vec w^H\vec a'(\theta_0))\}=0$, enforced linearly by adding $\vec a'(\theta_0)^H\vec w=0$. On a ULA, $\vec a'(\theta_0)=\mathrm j\frac{2\pi f\cos\theta_0}{c}\operatorname{diag}(x_1,\dots,x_M)\vec a(\theta_0)$. Why must the phase origin sit at the array **centroid** $\sum_{m=1}^M x_m=0$? Computing the inner product gives
+**Centroid-Origin Proof and First-Order Derivative Flatness Constraint (Figure 50)**
+
+Requiring a flat mainlobe peak at $\theta_0$ sets $\left.\frac{\partial|\vec w^H\vec a(\theta)|^2}{\partial\theta}\right|_{\theta_0}=2\operatorname{Re}\{(\vec w^H\vec a_0)^*(\vec w^H\vec a'(\theta_0))\}=0$, enforced linearly by adding $\vec a'(\theta_0)^H\vec w=0$. On a ULA, $\vec a'(\theta_0)=\mathrm j\frac{2\pi f\cos\theta_0}{c}\operatorname{diag}(x_1,\dots,x_M)\vec a(\theta_0)$. Why must the phase origin sit at the array **centroid** $\sum_{m=1}^M x_m=0$? Computing the inner product gives
 
 $$\vec a(\theta_0)^H\vec a'(\theta_0)=\mathrm j\frac{2\pi f\cos\theta_0}{c}\sum_{m=1}^{M}x_m.$$
 
@@ -501,7 +505,9 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\qquad
 
 Two properties follow immediately: as $\mu\to 0^+$, $G_\mu\to 1$ so SDW-MWF converges smoothly to distortionless MVDR; and because real scalar $G_\mu$ scales both signal and noise identically, **SDW-MWF attains the exact same maximum narrowband output SNR as MVDR for every $\mu>0$**.
 
-**GEVD Rank-1 Reduction (`R1-MWF`) Against Indefinite Subtraction.** In real rooms, estimating $\hat{\mathbf R}_{ss}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$ often produces negative eigenvalues under finite snapshots or full-rank reverberation tails ([E05-11](#e05-11)). Solving the generalized eigenproblem $\hat{\mathbf R}_{xx}\mathbf Q=\hat{\mathbf R}_{nn}\mathbf Q\boldsymbol\Lambda$ via Cholesky whitening $\hat{\mathbf R}_{nn}=\mathbf L\mathbf L^H$ and keeping only the dominant target mode $\lambda_{\max}>1$ guarantees positive semidefiniteness and cleanly filters noise-only bins:
+##### GEVD Rank-1 Reduction (`R1-MWF`) Against Indefinite Subtraction
+
+In real rooms, estimating $\hat{\mathbf R}_{ss}=\hat{\mathbf R}_{xx}-\hat{\mathbf R}_{nn}$ often produces negative eigenvalues under finite snapshots or full-rank reverberation tails ([E05-11](#e05-11)). Solving the generalized eigenproblem $\hat{\mathbf R}_{xx}\mathbf Q=\hat{\mathbf R}_{nn}\mathbf Q\boldsymbol\Lambda$ via Cholesky whitening $\hat{\mathbf R}_{nn}=\mathbf L\mathbf L^H$ and keeping only the dominant target mode $\lambda_{\max}>1$ guarantees positive semidefiniteness and cleanly filters noise-only bins:
 
 ```text
   R_xx, R_nn (F,M,M) -> [Cholesky L L^H = R_nn_reg] -> [EVD: L^-1 R_xx L^-H]
@@ -542,7 +548,9 @@ e=d-\vec h^H\vec u=(\vec w_q-\mathbf B\vec h)^H\vec x,\\
 \mathbf C^H\vec w=\mathbf C^H\vec w_q-(\mathbf C^H\mathbf B)\vec h=\vec f.
 \end{aligned}\tag{5-16}$$
 
-**Four Industrial Constructions of Blocking Matrix $\mathbf B$ and Schur-Complement Equivalence.** Choosing $\mathbf B$ governs both compute cost and leakage immunity:
+**Four Industrial Constructions of Blocking Matrix $\mathbf B$, ABM, and TJR Guard**
+
+Choosing $\mathbf B$ governs both compute cost and leakage immunity:
 
 1. **Adjacent-difference matrix** (pre-aligned single constraint $\vec c=\vec 1$): $B_{m,m}=1, B_{m+1,m}=-1$, sparse and multiplier-free.
 2. **Griffiths–Jim Walsh–Hadamard matrix**: For $M=2^p$, drop the all-ones column of a Hadamard matrix to get orthogonal blocking channels.
@@ -649,6 +657,8 @@ $$\begin{aligned}
 +\big(1-\tilde\alpha_d[k,\ell]\big)|Y[k,\ell]|^2.
 \end{aligned}\tag{5-20}$$
 
+##### Blind MCRA-SPP Multichannel Noise Covariance Recursion (Zero-Oracle MVDR Loop)
+
 This exact blind MCRA-SPP recursion powers **Track 3 of our primary G04-BF clinic**: using $(1-p_n[k,\ell])$ as a blind per-bin noise weight updates the multichannel covariance $\hat{\mathbf R}_{nn}[k,\ell]$ without any oracle noise labels, lifting RealMAN SRMR clarity from `13.42 dB` (raw mic) and `13.26 dB` (blind DSB) to `14.05 dB`.
 
 <a name="sec-5-7-2"></a>
@@ -689,6 +699,10 @@ G&=G_{H_1}^{p_s}G_{\min}^{1-p_s}.
 Rapidly fluctuating bin gains create metallic warbling called **musical noise**. Three practical knobs suppress it: raising gain floor $G_{\min}$ (e.g., to $-12\ \mathrm{dB}$), increasing DD smoothing $\alpha_{\mathrm{DD}}$, and using spectral over-subtraction $\alpha_{\mathrm{os}}>1$ conservatively.
 
 **Worked Example 5-4 (Zelinski Underestimation Under Correlated Noise).** Consider three aligned mics with target $\phi_s=3$, correlated noise $\mathbf R_{nn}=0.7\mathbf I+0.3\vec 1\vec 1^\top$, and equal weights $\vec w=\vec 1/3$. True output noise is $0.533$, calling for Wiener gain $0.849$. Ignoring positive correlation, Zelinski Eq. (5-19) absorbs the $0.3$ common noise into speech, underestimating noise as $0.233$ and setting an overly high gain of $0.934$.
+
+![Figure 230: Unified classical beamforming workflow across MVDR-WNG, GSC, LCMV/Frost, SDW-MWF, and blind post-filtering](../figures_en/fig230_mvdr_wng_gsc_sdwmwf_unified_flow.png)
+
+> **How to read Figure 230**: Four classical branches—eigendomain WNG-loaded MVDR, GSC with ABM and TJR freezing, LCMV/Frost, and SDW-MWF—all align along $\mathbf R_{nn}^{-1}\vec b$ under rank-1 targets, differing only by a real per-bin scalar. Appending blind MCRA-SPP and OM-LSA suppresses residual diffuse noise to close the classical front-end loop.
 
 **Natural Bridge to Neural Spatial Filtering.** Both MCRA's $p_n[k,\ell]$ and OM-LSA's $p_s[k,\ell]$ rely on single-channel energy statistics to label each time–frequency bin as speech or noise, which falters under nonstationary competing talkers. Handing that time–frequency estimation role to deep networks—first as mask predictors inside analytical MVDR, then as differentiable layers and full spectro-spatial neural networks—defines modern multichannel speech enhancement (§5.9).
 
@@ -800,7 +814,7 @@ def souden_mvdr_weights(R_ss, R_nn, diag_load=1e-4, ref_mic=None):
 
 > **How to read Figure 68**: Holding $500\ \mathrm{Hz}$ fixed and multiplying $1500\ \mathrm{Hz}$ by $-1$ (red) or $+\mathrm j$ (green) leaves steady-state power identical at $0.010$, yet visibly corrupts the waveform (MSE $0.000$, $0.020$, $0.010$), showing why cross-frequency phase anchoring matters.
 
-##### Differentiable Mask-MVDR, 2026 WNG-MVDR, Distributed Masking, and ADL-MVDR
+##### Differentiable Mask-MVDR, Complex Cholesky Gradients, and 2026 WNG-MVDR
 
 Early mask beamformers (Heymann et al., ICASSP 2016; Erdogan et al., Interspeech 2016) trained masks with fixed IRM/IBM targets disconnected from the linear solver. Modern pipelines backpropagate waveform SI-SDR or compressed complex-spectrum losses **directly through the differentiable Souden/MVDR linear solve** (Boeddeker et al., ICASSP 2018). For a Hermitian positive-definite linear solve $\mathbf R\vec u=\vec a$ with $\mathbf R=\hat{\mathbf R}_{nn}+\delta\mathbf I$ and real-valued training loss $\mathcal L$, the Wirtinger adjoint gradient is
 
@@ -824,7 +838,13 @@ Via the implicit function theorem, end-to-end waveform losses backpropagate dire
 
 **2. Online Distributed Per-Channel Masking (Middelberg et al., IWAENC 2026, [arXiv:2607.26623](https://arxiv.org/abs/2607.26623)).** In spatially distributed arrays where microphones sit at very different SNRs, pooling one shared mask across channels fails. Each node instead predicts its own mask $m_m[k,\ell]$ and pre-filters $\sqrt{m_m[k,\ell]}\,x_m[k,\ell]$ inside a causal sliding-window SCM update—yet as Section 3.1 of that study cautions (and [E05-12](#e05-12) proves by hand), unequal per-channel masks alter both target RTFs and covariance rank, requiring careful trade-offs.
 
-**3. ADL-MVDR (Zhang et al., ICASSP 2021, `arXiv:2008.06994`).** Eliminates matrix inversion and eigendecomposition altogether by feeding flattened frame-wise outer products $\Phi_{ss}[k,\ell],\Phi_{nn}[k,\ell]$ into two lightweight recurrent modules (`RNN_inv` and `RNN_pca`) that directly output frame-wise complex beam weights $\vec w[k,\ell]$ before final linear summation $y[k,\ell]=\vec w^H[k,\ell]\vec x[k,\ell]$.
+![Figure 272: Differentiable robust WNG-MVDR architecture and RealMAN 32-mic sim-to-real gap](../figures_en/fig272_diff_wng_mvdr_and_realman_gap.png)
+
+> **How to read Figure 272**: (a) Dual-branch differentiable WNG-MVDR predicts noise masks and frequency-wise floors $\gamma[k]$, backpropagating through implicit loading $\delta^\star$. (b) RealMAN 32-mic CER bars expose severe degradation from simulation-only neural training, underscoring real-data alignment and linear physical safeguards. Independently redrawn after Deng et al. (2026, `arXiv:2606.24137`) and Yang et al. (2024).
+
+##### All-Deep Hybrid Beamforming: ADL-MVDR
+
+**ADL-MVDR** (Zhang et al., ICASSP 2021, `arXiv:2008.06994`) eliminates matrix inversion and eigendecomposition altogether by feeding flattened frame-wise outer products $\Phi_{ss}[k,\ell],\Phi_{nn}[k,\ell]$ into two lightweight recurrent modules (`RNN_inv` and `RNN_pca`) that directly output frame-wise complex beam weights $\vec w[k,\ell]$ before final linear summation $y[k,\ell]=\vec w^H[k,\ell]\vec x[k,\ell]$.
 
 ```text
 +-------------------------------------------------------------------------+
@@ -850,11 +870,9 @@ Via the implicit function theorem, end-to-end waveform losses backpropagate dire
 
 **Training, Causality, and Boundaries.** ADL-MVDR trains end-to-end with negative SI-SDR (512-point STFT, `32 ms` window / `16 ms` hop) and becomes strictly causal with unidirectional GRUs (`32 ms` algorithmic latency). However, its $2M^2$ input width ties it to a fixed channel count $M$ ($M\le 8$ in practice), and learned weights no longer guarantee exact analytical $\vec w^H\vec a=1$. Linear mask-MVDR preserves low ASR distortion (down to `1.77%` WER on CHiME-4 `et05_real` with strong SSL backends), yet remains bounded by $M-1$ spatial nulling degrees of freedom.
 
-##### Time-Domain Channel-Invariant and Complex-Embedding Beamformers (FaSNet-TAC, EaBNet, TaylorBeamformer)
+##### Time-Domain Channel-Invariant Multichannel Architecture: FaSNet-TAC
 
-To break the STFT latency ceiling or replace second-order SCMs with learned nonlinear spatial representations, Generation 3 architectures predict time-domain FIR filters or STFT-domain complex beamforming weights directly.
-
-**1. FaSNet-TAC (Luo et al., ASRU 2019; ICASSP 2020, `arXiv:1910.14104`).** Replaces STFT framing with ultra-short `4 ms` time-domain windows (`64` samples @ $16\ \mathrm{kHz}$, `2 ms` hop) and normalized cross-correlation (NCC) cues. Its core innovation is **Transform–Average–Concatenate (TAC)** interleaved inside Dual-Path RNN (DPRNN) blocks: every channel passes through a shared nonlinear transform $\mathcal T(\cdot)$, averages symmetrically across all $M$ channels, and concatenates the global mean back to each channel via $\mathcal H(\cdot)$. By algebraic symmetry, FaSNet-TAC is **strictly invariant to both microphone permutation and channel count $M$**:
+To break the STFT latency ceiling with learned spatial filters, **FaSNet-TAC** (Luo et al., ASRU 2019; ICASSP 2020, `arXiv:1910.14104`) replaces STFT framing with ultra-short `4 ms` time-domain windows (`64` samples @ $16\ \mathrm{kHz}$, `2 ms` hop) and normalized cross-correlation (NCC) cues. Its core innovation is **Transform–Average–Concatenate (TAC)** interleaved inside Dual-Path RNN (DPRNN) blocks: every channel passes through a shared nonlinear transform $\mathcal T(\cdot)$, averages symmetrically across all $M$ channels, and concatenates the global mean back to each channel via $\mathcal H(\cdot)$. By algebraic symmetry, FaSNet-TAC is **strictly invariant to both microphone permutation and channel count $M$**:
 
 $$\vec g_m=\mathcal T(\vec f_m),\qquad
 \bar{\vec g}=\frac{1}{M}\sum_{j=1}^M \vec g_j,\qquad
@@ -876,7 +894,13 @@ $$\vec g_m=\mathcal T(\vec f_m),\qquad
 
 Trained with uPIT negative SI-SDR on dynamically simulated spatialized WSJ0-2mix (2–6 ad-hoc or fixed mics), FaSNet-TAC uses only **`0.7M–2.6M` parameters** and **`1–5 GMACs/s`**, achieving `2–8 ms` causal latency suitable for hearing aids. Its main weakness is uniform averaging inside TAC (Eq. 5-29): one severely noisy or occluded microphone degrades the pooled mean, and lacking explicit frequency decomposition caps its performance in heavy reverberation.
 
-**2. EaBNet (Li et al., ICASSP 2022, `arXiv:2109.00265`) and TaylorBeamformer (Li et al., Interspeech 2022, `arXiv:2203.07195`).** **EaBNet** replaces classical $M\times M$ spatial covariances with a learned 3D complex embedding tensor $\tilde{\mathbf E}\in\mathbb C^{F\times T\times 64}$. Its **Embedding Module (EM)** uses a 5-stage causal 2D-GLU U-Net (`k=(2,3)` looking only at current and past 1 frame, frequency stride `2`) plus an 18-layer causal dilated S-TCN bottleneck (`dilation={1,2,4,8,16,32}`), followed by a frequency-shared **Beamforming Module (BM)** with 2-layer unidirectional LSTMs outputting frame-wise complex weights $\tilde{\mathbf M}[k,\ell]\in\mathbb C^M$:
+![Figure 269: FaSNet-TAC permutation-equivariant time-domain multichannel architecture](../figures_en/fig269_fasnet_tac_architecture.png)
+
+> **How to read Figure 269**: (a) Two-stage time-domain filter-and-sum cuts causal algorithmic latency down to `2–8 ms` across arbitrary microphone counts. (b) The three-step TAC operator enforces exact permutation and channel-count equivariance. Independently redrawn after Luo et al. (2020, `arXiv:1910.14104`).
+
+##### 3D Complex-Embedding and Taylor-Expansion Beamformers: EaBNet and TaylorBeamformer
+
+**EaBNet** (Li et al., ICASSP 2022, `arXiv:2109.00265`) replaces classical $M\times M$ spatial covariances with a learned 3D complex embedding tensor $\tilde{\mathbf E}\in\mathbb C^{F\times T\times 64}$. Its **Embedding Module (EM)** uses a 5-stage causal 2D-GLU U-Net (`k=(2,3)` looking only at current and past 1 frame, frequency stride `2`) plus an 18-layer causal dilated S-TCN bottleneck (`dilation={1,2,4,8,16,32}`), followed by a frequency-shared **Beamforming Module (BM)** with 2-layer unidirectional LSTMs outputting frame-wise complex weights $\tilde{\mathbf M}[k,\ell]\in\mathbb C^M$:
 
 $$\hat S_{\mathrm{bf}}[k,\ell]=\sum_{m=1}^{M}\tilde M_m^*[k,\ell]\,X_m[k,\ell],\qquad
 \mathcal L_{\mathrm{comp}}=\left\|\,|S|^{0.5}e^{\mathrm j\theta_S}-|\hat S|^{0.5}e^{\mathrm j\theta_{\hat S}}\,\right\|_2^2.$$
@@ -893,7 +917,7 @@ $$\hat S_{\mathrm{bf}}[k,\ell]=\sum_{m=1}^{M}\tilde M_m^*[k,\ell]\,X_m[k,\ell],\
            |-> Weights M_tilde [B,257,T,M,2] -> Sum + Optional PostNet
 ```
 
-Trained with Adam and power-compressed complex MMSE ($\beta=0.5$) on 9-mic simulated DNS data (`-5` to `+2 dB` SNR), EaBNet reaches **`2.84M` parameters**, **`7.42–7.45 GMACs/s`**, and measured **Intel Core i5-4300 CPU (`1.90 GHz`) `RTF = 0.59`**, with BM LSTM states occupying just `257.0 KiB` in FP32 ($2\times 2\times 257\times 64\times 4\ \mathrm B$). On 9-mic DNS simulation, EaBNet achieves **PESQ `2.90` / ESTOI `75.97%` / SDR `5.73 dB`** (`3.03 / 78.06% / 6.12 dB` with a GaGNet PostNet). **TaylorBeamformer** extends this paradigm by framing multichannel enhancement as a complex Taylor-series expansion: a zeroth-order spatial beamforming term isolates coarse target speech, while $Q$ higher-order spectral-spatial residual blocks refine nonlinear distortions iteratively:
+Trained with Adam and power-compressed complex MMSE ($\beta=0.5$) on 9-mic simulated DNS data (`-5` to `+2 dB` SNR), EaBNet reaches **`2.84M` parameters**, **`7.42–7.45 GMACs/s`**, and measured **Intel Core i5-4300 CPU (`1.90 GHz`) `RTF = 0.59`**, with BM LSTM states occupying just `257.0 KiB` in FP32 ($2\times 2\times 257\times 64\times 4\ \mathrm B$). On 9-mic DNS simulation, EaBNet achieves **PESQ `2.90` / ESTOI `75.97%` / SDR `5.73 dB`** (`3.03 / 78.06% / 6.12 dB` with a GaGNet PostNet). **TaylorBeamformer** (Li et al., Interspeech 2022, `arXiv:2203.07195`) extends this paradigm by framing multichannel enhancement as a complex Taylor-series expansion: a zeroth-order spatial beamforming term isolates coarse target speech, while $Q$ higher-order spectral-spatial residual blocks refine nonlinear distortions iteratively:
 
 $$\hat S[k,\ell]=\underbrace{\vec w_0^H[k,\ell]\,\vec x[k,\ell]}_{\text{0th-order linear spatial beamformer}}
 +\sum_{q=1}^{Q}\underbrace{\frac{1}{q!}\,\mathcal G_q\!\left(\hat S^{(q-1)}[k,\ell],\,\mathbf Z[k,\ell]\right)}_{\text{orders }1\text{--}Q\text{: residual nonlinear refinement}}.\tag{5-30}$$
@@ -906,6 +930,10 @@ Instead of compressing frequency axes through U-Net downsampling, Generation 4 n
 
 1. **FT-JNF** ([Tesch and Gerkmann, *IEEE/ACM TASLP* 2023](https://doi.org/10.1109/TASLP.2022.3221046)): Proves that just **two stacked LSTMs** unlock strong nonlinear spatial filtering—**provided frequency scanning runs before time scanning**. Layer 1 (`F-LSTM`, bidirectional, `H=256`) scans `[B*T, F, 2M]` independently per frame (**zero temporal lookahead**) to integrate cross-frequency IPD slopes; Layer 2 (`T-LSTM`, `H=128`) scans `[B*F, T, 512]` per bin to track temporal stationarity before predicting a complex ratio mask (cIRM). Switching Layer 2 to a unidirectional LSTM yields strict `32 ms` causality with only **`1.2M–1.4M` parameters** and `257.0 KiB` FP32 state cache.
 2. **McNet (Yang et al., ICASSP 2023, `arXiv:2211.08872`)**: Explicitly factors acoustic cues into a four-stage cascade—full-band spatial (along $F$) → narrowband spatial (along $T$) → subband spectral ($\pm N$ neighbor bins along $T$) → full-band spectral (along $F$)—reaching **`1.9M` parameters** (`29.7 GFLOPs/s` causal) and jumping CHiME-3 SDR from `16.9 dB` (FT-JNF) to **`19.0 dB`**.
+
+![Figure 270: Architecture comparison of FT-JNF/McNet, EaBNet, and TaylorBeamformer](../figures_en/fig270_ftjnf_eabnet_taylorbf_arch.png)
+
+> **How to read Figure 270**: Three compact designs sit side by side: (a) two-layer F-then-T FT-JNF expanding into four-cue McNet, (b) EaBNet replacing explicit SCMs with a 3D complex embedding, and (c) TaylorBeamformer decoupling zeroth-order linear beamforming from higher-order residual refinement. Independently redrawn after Tesch & Gerkmann (2023) and Li et al. (2022, `arXiv:2203.07195`).
 3. **NBSS and NBC2 (Quan & Li, 2022–2024)**: Showed that even a pure narrowband network processing each frequency bin independently across time (`[B*F, T, 2M]`) performs implicit spatial-covariance clustering (NBSS), and adding lightweight cross-frequency self-attention or convolutions (NBC2) resolves cross-bin permutation ambiguity—laying the direct foundation for SpatialNet.
 4. **Multi-Channel TF-GridNet** ([Wang et al., *IEEE/ACM TASLP* 2023](https://doi.org/10.1109/TASLP.2023.3304482)): Stacks `B_blk = 6` three-path blocks on `Z: [B, D, T, F]` ($D=48$) using `Wav+Mag+MC` composite loss:
    - **Path 1 (Intra-frame full-band along $F$)**: `Unfold(k=4, s=1)` → `[B*T, F', 4D]` → LN → BiLSTM (`H=192/256`) → `Deconv1d`;
@@ -929,9 +957,17 @@ Instead of compressing frequency axes through U-Net downsampling, Generation 4 n
     +-> Deconv2d(3x3) -> Target Complex Spectra [B,2S,T,F] -> iSTFT
 ```
 
+![Figure 295: Multi-channel TF-GridNet official overall architecture](../figures_en/fig295_paper_mc_tfgridnet.png)
+
+> **How to read Figure 295**: Each multi-channel TF-GridNet block cascades intra-frame full-band BiLSTM, subband temporal BiLSTM, and cross-frame multi-head self-attention for joint spectro-spatial complex spectral mapping. Source: Wang et al., *IEEE/ACM TASLP* 2023, `arXiv:2211.12433`, Fig. 2, CC BY 4.0.
+
 On 6-mic SMS-WSJ, single-stage TF-GridNet achieves **`19.9 dB` SI-SDR**, and two-stage TF-GridNet bridged by a linear MFWF/MVDR beamformer reaches **`22.8 dB` SI-SDR / `3.89–4.08` PESQ / `6.76%–6.92%` WER** (and **`2.00%` WER** on CHiME-4 `et05_real` with joint ASR). Its drawbacks are heavy compute (`14.7M` / `462 G MACs` per 4 s clip) and $O(T^2)$ full-utterance attention memory on long meetings.
 
-##### SpatialNet, Streaming `oSpatialNet-Mamba`, Multi-Channel SSMs, and Geometry-Agnostic Frontiers (2024–2026)
+![Figure 296: Two-stage TF-GridNet + MFWF hybrid framework versus single-stage base TF-GridNet](../figures_en/fig296_paper_twostage_tfgridnet.png)
+
+> **How to read Figure 296**: (a) The two-stage hybrid inserts a physical multi-frame Wiener filter between DNN1 initial separation and DNN2 refinement to combine spatial linearity with neural spectral repair. (b) Comparison against the single-stage base TF-GridNet backbone. Source: Wang et al., `arXiv:2211.12433` & `arXiv:2209.03952`, CC BY 4.0.
+
+##### SpatialNet, Streaming `oSpatialNet-Mamba`, and Multi-Channel SSMs (2024–2026)
 
 **1. SpatialNet and OnlineSpatialNet (`oSpatialNet-Mamba`).** **SpatialNet** ([Quan and Li, *IEEE/ACM TASLP* 2024](https://doi.org/10.1109/TASLP.2024.3357036)) strips away heavy `Unfold/Deconv` layers in favor of clean alternating **Cross-Band** and **Narrow-Band** blocks (`small`: $L=8, H=96, C'=192, C''=8$; `large`: $L=12, H=192, C'=384, C''=16$). Crucially, its Cross-Band block operates strictly frame-by-frame (`[B*T, F, H]`) using two `F-Conv1d(k=3)` layers flanking a bottleneck **Full-Band Linear** layer ($H\to C''\to F\times F\to H$) that aligns cross-frequency phase slopes with **zero temporal lookahead**.
 
@@ -975,13 +1011,23 @@ Why does Eq. (5-31) beat both causal masked attention (`oSpatialNet-MSA`) and fi
 
 **Training Recipe (`ST+LF`).** Offline SpatialNet trains with negative SI-SDR (plus uPIT for multi-speaker separation) using Adam (`lr = 1e-3`, exponential decay $0.99^{\text{epoch}}$). Streaming `oSpatialNet-Mamba` introduces **Short-signal Training + Long-signal Fine-tuning (`ST+LF`)** with negative SNR loss and **AdamW (`weight_decay = 0.001`)**: short utterances converge spatial filters rapidly, and long moving-speaker fine-tuning unlocks minute-scale streaming extrapolation without state drift.
 
+![Figure 271: SpatialNet and causal oSpatialNet-Mamba cross-band/narrow-band architecture with 32 ms cache manifest](../figures_en/fig271_spatialnet_ospatialnet_mamba_arch.png)
+
+> **How to read Figure 271**: Panels (a)–(c) detail the alternating backbone, the frame-local zero-lookahead Cross-Band block, and the causal Narrow-Band Mamba block with its length-invariant 32 ms $O(1)$ state cache manifest. Independently redrawn after Quan & Li (2024).
+
 **2. 2024 Multi-Channel Mamba Trio.** Three 2024 architectures extended selective SSMs across both speech enhancement and general sound separation:
 
 - **DeFT-Mamba (Lee & Choi, 2024, `arXiv:2409.12413`)**: Combines gated local time–frequency convolutions (GCB) with hybrid position-wise Mamba blocks for universal multichannel separation, cutting 4 s compute from `462 G MACs` (TF-GridNet, `14.7M`) and `71.8 G MACs` (SpatialNet-large, `7.3M`) down to **`4.2M / 58.2 G MACs`** while outperforming both.
 - **MCMamba (Ren et al., 2024, `arXiv:2409.10376`)**: Replaces all four RNN cue stages of McNet with Mamba blocks, reaching **`20.8 dB` SDR** non-causal and **`19.8 dB` SDR** strictly causal on CHiME-3.
 - **MC-SEMamba-6 (Ting et al., 2024, `arXiv:2409.17898`)**: Expands single-channel SEMamba's front 2D convolution to 6 mics (~128 extra parameters per mic; **`2.3M` total**) with TF-Mamba blocks and magnitude/phase heads, setting **`3.07` WB-PESQ / `98.5%` STOI / `21.9 dB` SDR** on CHiME-3.
 
-**3. 2025–2026 Geometry-Agnostic, Virtual-Aperture, and Variable-I/O Frontiers.** Fixed-input models break whenever a product changes microphone count or PCB spacing. Four recent strategies decouple the neural backbone from hardware geometry:
+![Figure 297: DeFT-Mamba three-dimensional spectro-spatial-temporal architecture](../figures_en/fig297_paper_deft_mamba.png)
+
+> **How to read Figure 297**: DeFT-Mamba pairs gated convolution blocks with Flash Attention and bidirectional Mamba2 feed-forward layers across frequency and time for compact multichannel separation and classification. Source: Lee et al., `arXiv:2409.12413`, Fig. 1, CC BY 4.0.
+
+##### Geometry-Agnostic, Virtual-Aperture, and Variable-I/O Frontiers (2025–2026)
+
+Fixed-input models break whenever a product changes microphone count or PCB spacing. Four recent strategies decouple the neural backbone from hardware geometry:
 
 $$\begin{aligned}
 \text{AmbiDrop:}\quad &\tilde{\mathbf X}_{\mathrm{SH}}[k,\ell]=\mathbf M_{\mathrm{drop}}\,\mathbf E_{\mathrm{ASM}}[k]\,\vec x[k,\ell]\in\mathbb C^{(N+1)^2},\\
@@ -993,7 +1039,11 @@ $$\begin{aligned}
 - **Spatial-Magnifier (Meta Reality Labs & KAIST, 2026, `arXiv:2605.04749`)**: Uses a STFT-domain GAN trained with spatial audio representation learning (SARL) to synthesize virtual microphones expanding compact wearable apertures, trading wider virtual aperture against potential generative hallucination risk for downstream ASR.
 - **FlexIO and UniArray (Masuyama et al., ICASSP 2026, `arXiv:2510.21485`; UniArray, `arXiv:2503.05110`)**: Combine array-agnostic cross-channel communication layers with prompt-based output routing so a single weight set supports both variable microphone inputs ($1$–$5+$ channels) and variable target speaker outputs ($1$–$3+$ speakers), though asynchronous multi-device arrays still require upstream SRO/STO synchronization.
 
-**4. Critical Engineering Red Line: The RealMAN Sim-to-Real Reversal.** All-neural spatial filters achieve startling simulated scores, yet carry a sharp deployment trap. On the real-recorded **RealMAN 32-mic dataset (`arXiv:2406.19959`, Table 4)**, a SpatialNet trained purely on synthetic RIRs **degraded Mandarin ASR Character Error Rate (CER) from `19.9%` (unprocessed) to `26.5%`** (with SI-SDR `-2.6 dB`) because sub-millimeter capsule tolerances and housing diffraction violated its simulated training manifold. Retraining the identical model on real RealMAN recordings immediately dropped CER to **`16.0%`** (SI-SDR **`+6.1 dB`**, DNSMOS-OVR **`2.62`**). Always validate all-neural models on genuine device recordings—or pair them with linear mask-MVDR front ends when real training data is scarce.
+![Figure 298: AmbiDrop geometry-agnostic multichannel generalization architecture](../figures_en/fig298_paper_ambidrop.png)
+
+> **How to read Figure 298**: (a) Training with spherical-harmonic channel dropout pairs with arbitrary-array ASM encoding at inference. (b) Six training layouts versus six unseen test geometries demonstrate zero-retraining hardware transfer. Source: Tatarjitzky & Rafaely (2025), `arXiv:2509.14855`, Figs. 1–3, CC BY 4.0.
+
+**Critical Engineering Red Line: The RealMAN Sim-to-Real Reversal.** All-neural spatial filters achieve startling simulated scores, yet carry a sharp deployment trap. On the real-recorded **RealMAN 32-mic dataset (`arXiv:2406.19959`, Table 4)**, a SpatialNet trained purely on synthetic RIRs **degraded Mandarin ASR Character Error Rate (CER) from `19.9%` (unprocessed) to `26.5%`** (with SI-SDR `-2.6 dB`) because sub-millimeter capsule tolerances and housing diffraction violated its simulated training manifold. Retraining the identical model on real RealMAN recordings immediately dropped CER to **`16.0%`** (SI-SDR **`+6.1 dB`**, DNSMOS-OVR **`2.62`**). Always validate all-neural models on genuine device recordings—or pair them with linear mask-MVDR front ends when real training data is scarce.
 
 <a name="sec-5-9-2"></a>
 
@@ -1007,6 +1057,10 @@ Before shipping analytical or neural spatial pipelines, verify four safeguards:
 - **Third-party API formulas**: Check whether BAN includes the $1/\sqrt M$ factor, whether SDW-MWF hard-codes rank-$1$ trace shortcuts instead of full Eq. (5-13), and whether complex conjugation matches $y=\vec w^H\vec x$.
 - **Real-device Sim-to-Real gate**: Verify both speech quality (DNSMOS/PESQ) and downstream ASR WER/CER on real device hardware before promoting any all-neural filter over a mask-MVDR hybrid.
 - **Enhancement vs. imaging**: Acoustic imaging tools like Acoular (Chapter 12) output spatial power maps rather than listenable speech waveforms.
+
+![Figure 231: Differentiable physical WNG-MVDR and end-to-end causal neural spatial filtering dual-route workflow](../figures_en/fig231_diff_mvdr_and_neural_spatial_flow.png)
+
+> **How to read Figure 231**: From shared dynamic RIR and real-recording data, Route A runs differentiable WNG-MVDR with Wirtinger adjoint gradients in `Complex64` for distortion-free ASR, while Route B streams causal `oSpatialNet-Mamba` with an explicit 32 ms $O(1)$ cache for strong suppression and moving-speaker tracking.
 
 <a name="sec-5-10"></a>
 
@@ -1027,7 +1081,7 @@ The table below compares every major classical, hybrid, and all-neural beamformi
 | **FaSNet-TAC** | Time-domain filter-and-sum | Ad-hoc / multi-mic waveforms | Ultra-low `2–8 ms`; $M$ & permutation invariant | Uniform TAC average hurt by bad/far mics |
 | **SpatialNet / oSpatialNet-Mamba** | Cross-band + Narrow-band SSM | Multi-mic STFT (`ST+LF`) | Causal `32 ms`, $O(1)$ cache; tracks motion | Sensitive to Sim-to-Real mismatch; fixed $M$ without TACT |
 
-##### Cross-Benchmark Empirical Ledger (CHiME-3/4, SMS-WSJ, Streaming Motion, and RealMAN)
+**Cross-Benchmark Empirical Ledger (CHiME-3/4, SMS-WSJ, Streaming Motion, and RealMAN).**
 
 Because benchmarks differ in mic count, room acoustics, and metric definitions, compare models strictly within the same dataset and protocol:
 

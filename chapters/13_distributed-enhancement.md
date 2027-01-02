@@ -392,7 +392,7 @@ $$\begin{gathered}
 \sum_{i=0}^{\infty}\alpha_i=\infty.
 \end{gathered}\tag{13-15}$$
 
-##### 基底翻转抵消手算锚点与 $rS$-DANSE$^+$ 消歧机理
+**基底翻转抵消手算锚点与 $rS$-DANSE$^+$ 消歧机理**
 
 考虑极简 $U=2, Q=1$ 标量反号场景：设第 $i$ 轮节点 1 广播 $z_1^i = +w_1 x_1$，第 $i+1$ 轮因符号自由度翻转算得新方向 $\hat w_1^{i+1} = -w_1$（与 $+w_1$ 张成完全相同的一维子空间，仅差负号）。若套用式(13-13)直接取 $\alpha_i = 0.5$ 平均，得到 $f_1^{i+1} = 0.5 w_1 + 0.5(-w_1) = 0$，**广播信号瞬间抵消归零**！而在 $rS$-DANSE$^+$ 中，辅助方程估出自对齐系数 $G_{11}^{i+1}=-1$：
 
@@ -690,6 +690,10 @@ class ClosedLoopDwacdSync:
 
 **DWACD 失效边界**：在强混响（$T_{60}>0.8\,\mathrm{s}$）叠加说话人每 $<1\,\mathrm{s}$ 快速轮换的激烈争论中，相隔 $L$ 帧（$2$～$4\,\mathrm{s}$）常跨越不同说话人，空间传递函数跳变会污染相干积 $P_k[\ell]$，必须缩短 $L$ 或接入说话人日志门控。
 
+![图256：分布式无线阵列双环协同架构：外环 DWACD 同步与内环 TI-DANSE+ / F-DASF 融合](../figures/fig256_dwacd_sro_and_tidanse_dasf_flow.png)
+
+图 256 给出异步无线声学传感器网络的双环协同流程。外环经 Online DWACD 盲估晶振漂移并执行闭环重采样，内环再运行去自环树状广播 TI-DANSE$^+$ 或 F-DASF 分布式融合，无中心算力瓶颈地逼近全局大孔径性能。
+
 <a id="clock-recovery-recordings"></a>
 
 #### 2. 三部手机实录（LibriWASN）验证与丢包/量化评分
@@ -805,6 +809,10 @@ $$\begin{aligned}
 精确 S 路复谱 Ŝ -> iSTFT             二阶平均吸收 INT8 量化噪 -> ŝ_L,ŝ_R
 ```
 
+![图286：三类现代异构分布式协同架构：VarArray/UniArray、FlexIO 与 MN-TANGO](../figures/fig286_vararray_flexio_mntango_arch.png)
+
+图 286 对照了三类几何无关的现代分布式协同架构，基于 Yoshioka 等（2022）、MERL（2025）与 Benslimane 等（2026）对应论文独立重绘。子图 (a)–(c) 依次展示置换等变与虚拟阵定算力、变麦变人 Prompt 路由，以及 8–32 kbps 超窄带 INT8 掩码协同。
+
 **3. 低码率压缩域盲分离（Compressed BSS，Weiss, *IEEE TSP* 2026，[arXiv:2611.23024](https://arxiv.org/abs/2611.23024)）**
 
 如果必须直接把压缩波形上传融合中心做盲源分离（BSS / ICA），传统确定性低比特量化（如每样点 $R_u = 2$～$4\,\mathrm{bit}$）会让量化误差与语音高度相关，扭曲协方差非对角元与高阶累积量，直接破坏混合矩阵可辨识性。Weiss（2026）引入**抖动量化（Dithered Quantization）**与高斯率失真下界建立严密理论防线：
@@ -818,6 +826,10 @@ $$\hat{\mathbf R}_{xx}^{\mathrm{debiased}} = \hat{\mathbf R}_{\tilde x\tilde x} 
 $$D_u(R_u) \ge \sigma_{x,u}^2\,2^{-2R_u}.\tag{13-31}$$
 
 **快速手算例**：取单位方差 $\sigma_{x,u}^2=1$，每样点分给 $R_u=2\,\mathrm{bit}$ 时最小编码失真高达 $2^{-4}=0.0625$（约 $-12.0\,\mathrm{dB}$），提到 $R_u=4\,\mathrm{bit}$ 则降至 $2^{-8}\approx 0.00391$（约 $-24.1\,\mathrm{dB}$），每加 $1\,\mathrm{bit}$ 改善约 $6.02\,\mathrm{dB}$；将该最小失真对角阵代入 Fisher 信息矩阵可推导出速率受限分离精度下界（RD-CRLB），并指导总比特预算 $\sum_u R_u\le R_{\mathrm{tot}}$ 优先向高信干比、高空间条件数贡献的节点倾斜。**失效边界**：若低码率下语音峰值发生过载削波，Schuchman 条件破裂、式(13-30)去偏失效；同时 Opus / BLE LC3 / EnCodec 等感知编解码器主动改写相位，不可直接混入线性相干 BSS/DANSE，须改走 MN-TANGO 类掩码统计协同。
+
+![图287：低码率压缩域盲源分离的抖动量化失真、高斯 RD-CRLB 与注水比特分配](../figures/fig287_compressed_bss_rd_crlb.png)
+
+图 287 展示了压缩域盲源分离的率失真下界与比特分配规律，基于 Weiss（2026，`arXiv:2611.23024`）理论曲线独立重绘。子图 (a) 标出减法均匀抖动与非减法 TPDF 抖动相对高斯下界的恒定间距；子图 (b) 说明总码率受限时应向高 SIR 节点倾斜分配比特。
 
 **三类分布式范式工程选型总表**：
 
@@ -848,6 +860,10 @@ $$\hat{\mathbf R}_{xx}^{(s)}[k] = \frac{\sum_\ell m_s[k,\ell]\,\vec x[k,\ell]\ve
 $$\mathcal U(v) = \Delta\mathrm{SNR}_{u\leftarrow v} - \gamma_{\mathrm{bw}} R_v - \gamma_{\mathrm{drop}} p_{\mathrm{loss},v} > \tau_{\mathrm{admit}}.\tag{13-33}$$
 
 其中 $R_v$ 为节点 $v$ 上行码率、$p_{\mathrm{loss},v}$ 为实时丢包率、$\gamma_{\mathrm{bw}},\gamma_{\mathrm{drop}}$ 为系统能耗与可靠性惩罚权重；仅当综合效用 $\mathcal U(v)$ 超过准入门限 $\tau_{\mathrm{admit}}$ 时才纳入协同，否则自动剪枝以保护主输出免受劣质远端节点拖累。
+
+![图257：Ad-hoc 异构多手机会议前端五级流水线与容错降级机制](../figures/fig257_adhoc_multiphone_meeting_flow.png)
+
+图 257 汇总了多手机即席会议网络从异构拾音、DWACD 同步、效用剪枝到跨设备日志与分布式增强的五级全链路。当单机遭遇 Wi-Fi 突发高丢包或断连时，第 3 级节点剪枝立即隔离故障源并无缝回退至剩余本地通道。
 
 下表汇总五大国际真实异步/多设备基准的实测 SRO 范围、硬件拓扑与工程选型准则，帮助开发者选对评测标尺：
 

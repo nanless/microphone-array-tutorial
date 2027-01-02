@@ -3,7 +3,7 @@
 <meta name="description" content="第 12 章 · 声学成像与噪声源诊断：把一辆实车推进汽车风洞，以 120 km/h 气流吹过车身，车舱里响起尖锐呼啸。单看一支麦克风的频谱，只能知道 2～4 kHz 能量偏高，却分不清吵声究竟来自后视镜外壳、A 柱缝隙还是门框密封条。本…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 12 章 · 声学成像与噪声源诊断 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="9815c3756b28"><style>
+<meta name="source-digest" content="2ecc7c8da0c4"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -348,6 +348,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-3">12.3 从同步录音形成互谱矩阵</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-4ad9b5fc5f">一次外积保存了什么</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-69cbf5919d">Welch 单边谱与非相干源假设</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-867cffaac5">单边 CSM 的 Parseval 能量精确校准与双口径换算</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-4">12.4 扫描图为什么出现主瓣和旁瓣</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-6d4b697882">扫描二次型与点扩散函数（PSF）</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-44b11c0f5f">贯穿全章的双麦两格锚点手算</a></li>
@@ -355,6 +356,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-5">12.5 从 PSF 方程学习 DAMAS 与 NNLS</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-b28f01fa5d">为什么不能直接求 $\mathbf P^{-1}\vec b$</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-ce70ab425d">扫描域 NNLS 与 KKT 条件 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-7b2d190d20">快速移不变反卷积：DAMAS2 与 FFT-NNLS（$O(J\log J)$ 加速）</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-6">12.6 对角去零：少一种污染，也少一部分目标</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-269d002f98">为什么对角去零能清走风洞自噪声</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-26b917957d">为什么会出现负扫描值与非等幅精确补偿因子</a></li>
@@ -364,12 +366,21 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-8">12.8 CLEAN-SC 如何逐次扣除相干成分</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-69aa956fdf">“剥洋葱去脏点”与完整 CSM 四步剥离</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-51ec0cd7c8">半正定性与删对角 CLEAN-SC 分支 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-42979c6441">超瑞利重定位：HR-CLEAN-SC 突破瑞利极限</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-cb2c815cf9">四大反卷积与高分辨引擎数据流总览</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-f15d4331c5">直观对比：DAMAS 联合反演与 CLEAN-SC 相干剥离</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-9">12.9 哪些条件改变后，漂亮的图会误导</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-10">12.10 地图求和、频带积分和物理单位</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-11">12.11 工业测量、近场声全息（NAH）与先进方法选型</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-13ff874a7f">Part A：通道标定、风洞气流、旋转机械与声学相机配准</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-48dc6dea90">通道幅相标定与风洞对流格林函数</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-fb62f79e65">旋转声源去多普勒（ROSI）与虚拟旋转阵（VRA）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-c925f3251f">Vogel 黄金角螺旋布阵与光学配准视差</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-2965679a2e">40 kHz 超声检漏与 Hilbert-SSB 单边带外差听诊</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-4f5294e2c1">Part B：函数波束形成、近场声全息（NAH）与方法选型</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-6ff7f0e5ad">近场声全息正则化与曲面拓展：Veronesi–Maynard 窗、SONAH 与等效源法（ESM）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-ec4bf03f7d">2024–2026 前沿：稀疏贝叶斯（SBL）、神经声学成像与 DCASE 2026 语义成像（SAID）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-c9b6b0e2d3">工业权威开源基准矩阵：MIRACLE 64 麦与 BTU/DLR/NASA Array Benchmark（B1–B12）</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-12">12.12 本书代码、微玩具与音频怎样使用</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-13">12.13 练习与逐步答案</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-99b7bb34d6">E12-01：复幅度平方为什么还要除以2</a></li>
@@ -415,6 +426,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-3">12.3 从同步录音形成互谱矩阵</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-4ad9b5fc5f">一次外积保存了什么</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-69cbf5919d">Welch 单边谱与非相干源假设</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-867cffaac5">单边 CSM 的 Parseval 能量精确校准与双口径换算</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-4">12.4 扫描图为什么出现主瓣和旁瓣</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-6d4b697882">扫描二次型与点扩散函数（PSF）</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-44b11c0f5f">贯穿全章的双麦两格锚点手算</a></li>
@@ -422,6 +434,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-5">12.5 从 PSF 方程学习 DAMAS 与 NNLS</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-b28f01fa5d">为什么不能直接求 $\mathbf P^{-1}\vec b$</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-ce70ab425d">扫描域 NNLS 与 KKT 条件 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-7b2d190d20">快速移不变反卷积：DAMAS2 与 FFT-NNLS（$O(J\log J)$ 加速）</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-6">12.6 对角去零：少一种污染，也少一部分目标</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-269d002f98">为什么对角去零能清走风洞自噪声</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-26b917957d">为什么会出现负扫描值与非等幅精确补偿因子</a></li>
@@ -431,12 +444,21 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="12_acoustic-imaging.html#sec-12-8">12.8 CLEAN-SC 如何逐次扣除相干成分</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-69aa956fdf">“剥洋葱去脏点”与完整 CSM 四步剥离</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-51ec0cd7c8">半正定性与删对角 CLEAN-SC 分支 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-42979c6441">超瑞利重定位：HR-CLEAN-SC 突破瑞利极限</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-cb2c815cf9">四大反卷积与高分辨引擎数据流总览</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-f15d4331c5">直观对比：DAMAS 联合反演与 CLEAN-SC 相干剥离</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-9">12.9 哪些条件改变后，漂亮的图会误导</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-10">12.10 地图求和、频带积分和物理单位</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-11">12.11 工业测量、近场声全息（NAH）与先进方法选型</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-13ff874a7f">Part A：通道标定、风洞气流、旋转机械与声学相机配准</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-48dc6dea90">通道幅相标定与风洞对流格林函数</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-fb62f79e65">旋转声源去多普勒（ROSI）与虚拟旋转阵（VRA）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-c925f3251f">Vogel 黄金角螺旋布阵与光学配准视差</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-2965679a2e">40 kHz 超声检漏与 Hilbert-SSB 单边带外差听诊</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-4f5294e2c1">Part B：函数波束形成、近场声全息（NAH）与方法选型</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-6ff7f0e5ad">近场声全息正则化与曲面拓展：Veronesi–Maynard 窗、SONAH 与等效源法（ESM）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-ec4bf03f7d">2024–2026 前沿：稀疏贝叶斯（SBL）、神经声学成像与 DCASE 2026 语义成像（SAID）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="12_acoustic-imaging.html#sec-u-c9b6b0e2d3">工业权威开源基准矩阵：MIRACLE 64 麦与 BTU/DLR/NASA Array Benchmark（B1–B12）</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-12">12.12 本书代码、微玩具与音频怎样使用</a></li>
 <li><a href="12_acoustic-imaging.html#sec-12-13">12.13 练习与逐步答案</a></li>
 <li>&nbsp;&nbsp;<a href="12_acoustic-imaging.html#sec-u-99b7bb34d6">E12-01：复幅度平方为什么还要除以2</a></li>
@@ -471,7 +493,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 - <strong>跨章接力棒</strong>：本章承接<a href="04_doa-estimation.html">第 4 章</a>空间谱与<a href="05_beamforming.html">第 5 章</a>扫描权重，将多麦阵列从提取语音波形拓展为量化辐射功率的声学热像仪；本章系统拆解互谱矩阵、对角去零、DAMAS/DAMAS2/CMF/CLEAN-SC/HR-CLEAN-SC 反卷积、ROSI 旋转去多普勒、Hilbert-SSB 超声外差、NAH/SONAH/ESM 与神经语义成像；下一站<a href="13_distributed-enhancement.html">第 13 章</a>将把同一套空间协方差思想延伸至无线受限带宽的多节点分布式协同增强。</p>
 </blockquote>
 <p>把一辆实车推进汽车风洞，以 $120\,\mathrm{km/h}$ 气流吹过车身，车舱里响起尖锐呼啸。单看一支麦克风的频谱，只能知道 $2$～$4\,\mathrm{kHz}$ 能量偏高，却分不清吵声究竟来自后视镜外壳、A 柱缝隙还是门框密封条。本章把麦克风阵列从语音增强的“长焦定向话筒”切换为工业诊断的“<strong>声学红外热像仪</strong>”——用同步多麦通道间的幅相差异，把看不见的声音画成带物理量纲的<strong>噪声源功率分布图</strong>，并讲透如何去掉胖主瓣、假旁瓣与通道自噪声，甚至在近场抓出突破半波长极限的亚波长细节。</p>
-<h5>真实物理声学成像与超声外差主听诊台（G13 · 零合成、零 Oracle）</h5>
+<p><strong>真实物理声学成像与超声外差主听诊台（G13 · 零合成、零 Oracle）</strong></p>
 <p>在展开矩阵方程前，先调低耳机音量，依次试听真实物理声学成像听诊组 <strong>G13</strong>（零合成、零真值先验）。三段 <code>16 kHz</code>、<code>3.19 s</code> 音轨均源自 <a href="https://doi.org/10.5281/zenodo.1209563">Pyramic 48 通道 MEMS 声学成像阵列语料</a>（<code>fq_sample1_spkr1_angle14</code>，CC-BY-4.0，EPFL LCAV），采用共同导出增益 <code>12.38</code>；完整溯源与指标见<a href="../assets/real_audio_clinic_v3/MANIFEST.json">听诊室 v3 实测指标清单</a>与<a href="../assets/real_audio_clinic_v3/NOTICE.txt">数据溯源说明</a>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（实录样本（点击试听） / 实测关键指标与参数）" aria-description="可横向滚动" id="audio-real-audio-clinic-v3" data-audio-group="real_audio_clinic_v3"><table>
 <thead>
@@ -667,7 +689,7 @@ a_{mj}(f)=\frac{r_{0j}}{r_{mj}}e^{-\mathrm{j}\kappa\Delta r_{mj}},\\
 \Delta f=\frac{f_s}{N}.
 \end{aligned}\tag{12-5}$$</p>
 <p>式中单边折叠因子 $\varepsilon_k$ 在内部正频点（$1\le k \lt  N/2$）取 $2$ 以合拢对称负频能量，在直流（$k=0$）和偶数 $N$ 的 Nyquist 端点（$k=N/2$）取 $1$（核验见 <a href="#e12-11">E12-11</a>）。由离散 Parseval 定理，对全部单边频格对角元求和，精确还原时域<strong>窗平方加权均方值</strong>，采用 $50\%$～$75\%$ 重叠可避免非平稳瞬态落入窗端零值死区。</p>
-<h5>单边 CSM 的 Parseval 能量精确校准与双口径换算</h5>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-867cffaac5">单边 CSM 的 Parseval 能量精确校准与双口径换算</h4>
 <p>工程核算声压级时，必须区分<strong>单频格均方功率矩阵</strong>与<strong>互功率谱密度</strong>两套量纲：</p>
 <ul>
 <li><strong>均方声压 CSM（$\mathrm{Pa}^2$）</strong>：将 $\Delta f=f_s/N$ 代入式(12-5)，系数化为 $\frac{\varepsilon_k}{L N U}$，对所有单边频格 $0\le k\le \lfloor N/2\rfloor$ 求和即可得到时域均方声压 $\sum_k R_{\mathrm{bin},mm}[k] = \hat P_{\mathrm{rms},m}^2$。若代码误将直流或 Nyquist 端点同样乘以 $2$，端点功率会直接翻倍，导致宽带总能量偏高。</li>
@@ -680,8 +702,8 @@ a_{mj}(f)=\frac{r_{0j}}{r_{mj}}e^{-\mathrm{j}\kappa\Delta r_{mj}},\\
 q_j&=\mathbb{E}[|s_j|^2]\ge 0.
 \end{aligned}\tag{12-6}$$</p>
 <p>这里需要注意一个常见直觉误区：<strong>时域正交不等于频域不相干</strong>。同频余弦与正弦波整周期实内积为零，但其单频复互谱为纯虚非零值（$100\%$ 相干），硬套非相干反演会解出负源强（见 <a href="#e12-03">E12-03</a>）。</p>
-<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-4">12.4 扫描图为什么出现主瓣和旁瓣</h2>
-<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6d4b697882">扫描二次型与点扩散函数（PSF）</h3>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-4">12.4 扫描图为什么出现主瓣和旁瓣</h2>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6d4b697882">扫描二次型与点扩散函数（PSF）</h3>
 <p>像探照灯一样逐格扫描候选点 $i=1,\ldots,J$：用空间权重 $\vec w_i$ 计算输出 $y_i=\vec w_i^H\vec x$，其均方功率即常规扫描二次型：</p>
 <p id="eq-12-7" class="equation-anchor">$$\begin{aligned}
 b_i&=\mathbb{E}[|y_i|^2]
@@ -701,7 +723,7 @@ b_{n,i}=\vec w_i^H\mathbf R_{nn}\vec w_i,\\
 \vec b&=\mathbf P\vec q+\vec b_n.
 \end{aligned}\tag{12-9}$$</p>
 <p>看清下标分工：$P_{ij}=|\vec w_i^H\vec a_j|^2$ 的第 $2$ 下标 $j$ 是<strong>真源所在列</strong>，第 $1$ 下标 $i$ 是<strong>扫描观察行</strong>。仅在第 $j$ 格放一个单位点源时，它在整张网格上留下的模糊光斑正是 $\mathbf P$ 的第 $j$ 列——即<strong>点扩散函数（PSF）</strong>。因为有限孔径下不同格点的传播向量无法处处正交，点源能量会向四周溢出，形成有限宽度的<strong>主瓣</strong>与远处的<strong>旁瓣</strong>；近场下 PSF 随源位置变化，因此式(12-9)是稠密线性方程，不能直接套用二维 FFT 循环反卷积。</p>
-<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-44b11c0f5f">贯穿全章的双麦两格锚点手算</h3>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-44b11c0f5f">贯穿全章的双麦两格锚点手算</h3>
 <p>设定双麦（$M=2$）、两格（$J=2$）锚点算例：</p>
 <p id="eq-12-10" class="equation-anchor">$$\begin{aligned}
 \vec a_1&=\begin{pmatrix}1\\1\end{pmatrix},\qquad
@@ -722,7 +744,7 @@ b_{n,i}=\vec w_i^H\mathbf R_{nn}\vec w_i,\\
 <p>读图 62 的四个子图：(a) 为半径 $0.2\,\mathrm{m}$ 的 $8$ 麦圆环阵与 $z=0.6\,\mathrm{m}$ 处的 $21\times 21$ 扫描面（红星标出左侧强源 $1.0$ 与右侧弱源 $0.25$）；(b) 展示式(12-11)的 $2\times 2$ PSF 矩阵；(c) 在 $4\,\mathrm{kHz}$ 下仅点亮左强源，其弧形旁瓣在右侧弱源位置垫起约 $0.255$ 底色；(d) 同时点亮双源后，强源旁瓣斜坡把右侧弱源局部峰（黄叉）向外推偏了一个网格步长（$30\,\mathrm{mm}$，见 <a href="#e12-05">E12-05</a>）。图 164 进一步对比了传播与阵元失配对脏图和反演的破坏。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig164_imaging_model_mismatch.png"><img alt="图164：传播与阵元失配对常规扫描主瓣与非负反演源强的影响" src="../figures/fig164_imaging_model_mismatch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 164：(a) 沿 $z=35\,\mathrm{cm}$ 扫描面横向切线对比，误用远场平面波（红虚线）或叠加 $\pm 12\,\mathrm{mm}$ 阵元位置误差（橙点划线）都会令主瓣下坠偏位；(b) 两格非负反演在 $22^\circ$ 相位失配下歪曲为 $[0.88, 0.45]$，在完全相干源下整体高估为 $[1.20, 0.45]$（详见 §12.9）。</p>
-<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-15f05ecdbe" data-track-tier="2">未知深度三维扫描：Sarradj 四类导向权重 <code>[★★ 进阶选读]</code></h3>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-15f05ecdbe" data-track-tier="2">未知深度三维扫描：Sarradj 四类导向权重 <code>[★★ 进阶选读]</code></h3>
 <p>把扫描面扩到未知深度 $z$ 的三维空间时，因球面波向量范数 $\|\vec a_i\|_2$ 在浅处更小，式(12-8)的权重范数 $\|\vec w_i\|_2=1/\|\vec a_i\|_2$ 在浅处越放越大，会把真源峰位拉向靠近阵列的浅深度侧。<a href="https://doi.org/10.1155/2012/292695">Sarradj 2012</a> 对比了四类经典导向权重（Acoular <code>steer_type</code> 命名）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（约定与 Acoular 名称 / 导向权重表达式）" aria-description="可横向滚动"><table>
 <thead>
@@ -766,8 +788,8 @@ b_{n,i}=\vec w_i^H\mathbf R_{nn}\vec w_i,\\
 </tbody>
 </table></div>
 <p>可见不存在同时保证三维未知深度“峰位无偏”与“源强无偏”的固定常规权重。工程上对平坦机械面常先用激光测距或 CAD 锁定二维发声面，再用式(12-8)兼顾定位与定量。</p>
-<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d6bcd65a94" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8c3fd50486" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-5">12.5 从 PSF 方程学习 DAMAS 与 NNLS</h2>
-<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b28f01fa5d">为什么不能直接求 $\mathbf P^{-1}\vec b$</h3>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d6bcd65a94" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8c3fd50486" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-5">12.5 从 PSF 方程学习 DAMAS 与 NNLS</h2>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b28f01fa5d">为什么不能直接求 $\mathbf P^{-1}\vec b$</h3>
 <p>实际成像中网格数 $J$ 常达数百上千，而 $M$ 支麦克风的互谱矩阵最多提供 $M^2$ 个实自由度，因此 $\mathbf P$ 既严重秩亏又高度病态。无约束直接求逆会剧烈放大统计涨落，算出物理上荒谬的<strong>负声源功率</strong>互相正负抵消去硬凑脏图。既然独立源均方功率 $q_j\ge 0$ 物理非负，<a href="https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf">Brooks 与 Humphreys 2004</a> 提出 <strong>DAMAS</strong> 算法：从全零初值 $\vec q^{(0)}=\vec 0$ 起步，按格逐一扣除其余格点泄漏的旁瓣、除以自响应 $P_{ii}$ 并将负值截断归零：</p>
 <p id="eq-12-12" class="equation-anchor">$$\begin{aligned}
 t_i&=b_i-\sum_{j\ne i}P_{ij}\tilde q_j,\\
@@ -804,7 +826,7 @@ q_i&\leftarrow\max\left\{0,\frac{t_i}{P_{ii}}\right\}.
 <p>仅 3 轮就已精确到万分之三以内。为什么邻格靠得很近时 DAMAS 会变慢？记误差 $e_i^{(t)} = q_i^{(t)} - q_i^\star$，在两格正象限内点无截断时，第 $2$ 格误差经 $P_{12}/P_{11}$ 传给第 $1$ 格、再经 $P_{21}/P_{22}$ 弹回第 $2$ 格，满足一步递推 $e_2^{(t+1)} = \rho_{\mathrm{GS}}\,e_2^{(t)}$，其中收敛收缩因子为两列归一化相关度 $\rho_{12}=|\vec a_1^H\vec a_2|^2/(\|\vec a_1\|_2^2\|\vec a_2\|_2^2)$ 的平方：</p>
 <p>$$\rho_{\mathrm{GS}} = \frac{P_{12}P_{21}}{P_{11}P_{22}} = \rho_{12}^2.$$</p>
 <p>在两格锚点例中 $\rho_{12}=1/4$，每轮误差直缩 $1/16$；但若两格靠得极近使 $\rho_{12}=0.99$，每轮仅收缩 $0.9801$，就需要数百轮才收敛（见 <a href="#e12-02">E12-02</a>）。</p>
-<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ce70ab425d" data-track-tier="2">扫描域 NNLS 与 KKT 条件 <code>[★★ 进阶选读]</code></h3>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ce70ab425d" data-track-tier="2">扫描域 NNLS 与 KKT 条件 <code>[★★ 进阶选读]</code></h3>
 <p>当观测含噪或离网格使 $\mathbf P\vec q=\vec b$ 无精确非负解时，<strong>扫描域非负最小二乘（NNLS）</strong>显式最小化整张脏图的平方残差：</p>
 <p id="eq-12-13" class="equation-anchor">$$\min_{\vec q\ge 0}\;\frac{1}{2}\|\mathbf P\vec q-\vec b\|_2^2.\tag{12-13}$$</p>
 <p>记梯度 $\vec u = \mathbf P^\top(\mathbf P\vec q - \vec b)$。正如开口向上的抛物线撞上 $q_i\ge 0$ 左墙，内点最优点（$q_i>0$）切线必水平（$u_i=0$），边界锁死点（$q_i=0$）向右斜率必非负（$u_i\ge 0$），合写为 KKT 一阶充要条件（详证见<a href="deep-dives/math-toolbox.html#card-m15">数学工具箱 M-15</a>）：</p>
@@ -819,7 +841,7 @@ q_i u_i=0\quad\text{对每个 }i=1,\ldots,J.
 <li><strong>子图 (a) DAMAS 非负反卷积迭代收敛</strong>：灰色虚线为 <strong>DAS 脏图（输入观测）</strong>，呈现胖主瓣与旁瓣；跑至 <strong>DAMAS 10 轮</strong>（橙点划线）主峰已大幅收窄；跑至 <strong>DAMAS 200 轮</strong>（绿实线）旁瓣清零，双峰精准命中蓝点标出的真实源强。</li>
 <li><strong>子图 (b) 对角去零（DR）负旁瓣成因（详推见 §12.6）</strong>：蓝虚线为含自噪底的完整 CSM 扫描，处处非负；红实线将 CSM 主对角清零后矩阵失去半正定性，抬升主峰对比度的同时，旁瓣区二次型跌破零线（淡红阴影区）。</li>
 </ul>
-<h5>快速移不变反卷积：DAMAS2 与 FFT-NNLS（$O(J\log J)$ 加速）</h5>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-7b2d190d20">快速移不变反卷积：DAMAS2 与 FFT-NNLS（$O(J\log J)$ 加速）</h4>
 <ul>
 <li><strong>物理直觉与计算瓶颈</strong>：在 $64\times 64$ 网格（$J=4096$）上，稠密矩阵 $\mathbf P\in\mathbb R^{J\times J}$ 含 $1.68\times 10^7$ 个浮点数（FP64 占 $134\,\mathrm{MB}$），每轮 DAMAS 耗 $O(J^2)$ 乘加，500 轮需数十秒。当扫描平面距阵列较远（$z\gg D$）且视场半角较小时，点扩散函数近似满足<strong>空间平移不变性</strong> $P(\vec p_i,\vec p_j)\approx \tilde P(\vec p_i-\vec p_j)$：只需算一次网格中心参考核 $\tilde{\mathbf P}$，矩阵-向量乘 $\mathbf P\vec q$ 就退化为二维线性卷积，零填充至 $(2N_y)\times(2N_x)$ 后经 2D-FFT 在 $O(J\log J)$ 内完成。</li>
 <li><strong>零跳步迭代公式</strong>：Dougherty (2005) 提出的 <strong>DAMAS2</strong> 在二维网格 $\mathbf Q^{(t)}\in\mathbb R_+^{N_y\times N_x}$ 上引入阻尼因子 $\alpha = \sum_{u,v}\tilde P(u,v)$ 以保证频域迭代收缩稳定，按式下更新脏图 $\mathbf B$：</li>
@@ -846,8 +868,8 @@ q_i u_i=0\quad\text{对每个 }i=1,\ldots,J.
 <ul>
 <li><strong>失效边界</strong>：当边缘入射角超过 $25^\circ$～$30^\circ$ 或测距 $z/D \lt  1.5$ 进入近场时，实测 PSF 在视场边缘明显拉宽并发生透视畸变，移不变假设破裂，会引发边缘源定位漂移与声压级低估，此时应退回标准 DAMAS、分块 PSF 或下一节的 CLEAN-SC。</li>
 </ul>
-<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-6">12.6 对角去零：少一种污染，也少一部分目标</h2>
-<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-269d002f98">为什么对角去零能清走风洞自噪声</h3>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-6">12.6 对角去零：少一种污染，也少一部分目标</h2>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-269d002f98">为什么对角去零能清走风洞自噪声</h3>
 <p>风洞中高速气流掠过麦克风保护网会产生强烈局部湍流自噪声。只要阵元间距大于湍流相关尺度，各麦自噪声彼此独立，$\mathbf R_{vv}=\operatorname{diag}(\sigma_1^2,\ldots,\sigma_M^2)$ 全部落在 CSM 主对角线上，非对角互谱干净无污。工程上因此普遍采用<strong>对角去零（Diagonal Removal，DR，文献亦称对角删除）</strong>，将观测 CSM 主对角直接清零：</p>
 <p id="eq-12-15" class="equation-anchor">$$\begin{gathered}
 \mathbf D_R=\operatorname{diag}(R_{11},\ldots,R_{MM}),\\
@@ -861,7 +883,7 @@ q_i u_i=0\quad\text{对每个 }i=1,\ldots,J.
 <li><strong>主对角置零（9 格挖 3 格剩 6 格）</strong>：把 $3$ 个红色对角格清零得 $\mathbf R_{\mathrm{trim}} = \begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}$，自噪声整块消失，但目标自身的 $3$ 个对角自功率格也一起被挖走，未补偿扫描缩水为 $b_{\mathrm{DR,raw}} = 6/9 = 2/3$。</li>
 <li><strong>补回缺失比例</strong>：$9$ 个格里留了 $6$ 个，乘回补偿因子 $\gamma = 9/6 = 3/2 = M/(M-1)$，立刻精准还原 $b_{\mathrm{DR}} = \frac{3}{2}\times\frac{2}{3} = 1.00 = q$！</li>
 </ol>
-<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-26b917957d">为什么会出现负扫描值与非等幅精确补偿因子</h3>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-26b917957d">为什么会出现负扫描值与非等幅精确补偿因子</h3>
 <p>挖掉主对角正能量后，$\mathbf R_{\mathrm{trim}}$ 迹为零、必含负特征值（不再半正定）。用 $2\times 2$ 矩阵 $\mathbf R_{\mathrm{trim}}=\begin{pmatrix}0&1/2\\1/2&0\end{pmatrix}$ 配反相权重 $\vec w=[1/2,-1/2]^\top$ 即可心算：$b = \vec w^H\mathbf R_{\mathrm{trim}}\vec w = -1/4 \lt  0$。负值仅代表跨通道互相关在该方向反相抵消，并非存在“负声能”；绘制 dB 热力图时可截断到色标下限，但送入去对角反演前必须保留有符号原始值。</p>
 <p>同时，PSF 必须同步扣掉各通道自功率项：$P_{\mathrm{DR,raw},ij} = |\vec w_i^H\vec a_j|^2 - \sum_{m=1}^M |w_{mi}|^2|a_{mj}|^2$（跨格耦合弱于自功率减项时即现负旁瓣）。令真源格补偿后自响应 $P_{\mathrm{DR},ii} = \gamma_i P_{\mathrm{DR,raw},ii} = 1$，就解出适用于近场不等幅阵列的精确格点补偿因子：</p>
 <p id="eq-12-16" class="equation-anchor">$$\gamma_i=
@@ -869,8 +891,8 @@ q_i u_i=0\quad\text{对每个 }i=1,\ldots,J.
 {(\vec a_i^H\vec a_i)^2-\sum_{m=1}^{M}|a_{mi}|^4}.
 \tag{12-16}$$</p>
 <p>等幅远场下式(12-16)精确退化为 $M/(M-1)$；但一旦近场通道幅度不等——如双麦 $\vec a=[1,2]^\top$（见 <a href="#e12-06">E12-06</a> 与图 64(b)）——主对角能量占比高达 $(1^4+2^4)/(1^2+2^2)^2 = 17/25 = 68\%$，直接 DR 后读数暴跌至 $0.32$，硬套远场双麦因子 $2$ 只能拉回 $0.64$（仍低估 $36\%$），必须乘精确因子 $\gamma = 25/(25-17) = 25/8$ 才精确恢复 $1.00$。配合 §12.3 的单边 Parseval 归一化与式(12-16)精确补偿，单极子参考点声压级可保持无偏。注意：对角去零无法消除跨通道相关的背景噪声（如大尺度湍流或混响），且 DR 扫描图必须与 DR PSF（或在 §12.7 去对角 CMF、§12.8 DR CLEAN-SC 中同步置零对角）成对配套。</p>
-<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c93fb52739" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8378eb57b1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-7">12.7 保留互谱矩阵：直接拟合源统计模型</h2>
-<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4ffa0e3a63">从矩阵元素构造字典与 $\sqrt{2}$ 实向量化</h3>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c93fb52739" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8378eb57b1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-7">12.7 保留互谱矩阵：直接拟合源统计模型</h2>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4ffa0e3a63">从矩阵元素构造字典与 $\sqrt{2}$ 实向量化</h3>
 <p>常规扫描把 $M\times M$ 复互谱压缩成了 $J$ 个实标量，也可以绕开扫描投影，直接用各格秩一模板 $\mathbf T_j = \vec a_j\vec a_j^H$ 拟合观测 $\hat{\mathbf R}$ 的全部元素——这就是<strong>协方差矩阵拟合（CMF）</strong>。把矩阵按列拉直记为 $\operatorname{vec}(\cdot)$，利用列向 Khatri–Rao 积 $\diamond$（详见<a href="deep-dives/math-toolbox.html#card-m07">数学工具箱 M-07</a>），矩阵域非负最小二乘写为：</p>
 <p id="eq-12-17" class="equation-anchor">$$\begin{aligned}
 \vec c&=\operatorname{vec}(\hat{\mathbf R}),\\
@@ -886,7 +908,7 @@ q_i u_i=0\quad\text{对每个 }i=1,\ldots,J.
 &\quad+2\sum_{1\le m\lt n\le M}(\operatorname{Im} E_{mn})^2.
 \end{aligned}\tag{12-18}$$</p>
 <p>因此实列向量须由 $M$ 个实对角元、以及<strong>均乘以 $\sqrt{2}$</strong> 的 $\frac{M(M-1)}{2}$ 个上三角实部与虚部拼成（共 $M^2$ 维）。漏乘 $\sqrt{2}$ 会使跨通道相位互谱权重减半，调用通用回归时还须关闭常数截距项（见 <a href="#e12-10">E12-10</a> 与图 64(c)）。</p>
-<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1b6c10f674" data-track-tier="3">DAMAS 固定点与完整 CSM 拟合的等价性 <code>[★★★ 专题深化]</code></h3>
+<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1b6c10f674" data-track-tier="3">DAMAS 固定点与完整 CSM 拟合的等价性 <code>[★★★ 专题深化]</code></h3>
 <p><a href="https://gilleschardon.fr/papers/damascmf.pdf">Chardon 等 2021</a> 证明：在<strong>完整 CSM</strong> 与<strong>式(12-8)匹配权重</strong>下，未松弛 DAMAS 迭代的每一步恰是在对完整 CSM 目标 $F(\vec q)=\|\mathbf E_q\|_F^2$ 做单坐标下降！记模板 Gram 矩阵 $G_{ij}=\operatorname{tr}(\mathbf T_i^H\mathbf T_j)=|\vec a_i^H\vec a_j|^2$、一次项 $\beta_i=\vec a_i^H\hat{\mathbf R}\vec a_i$ 与正定对角行尺度阵 $\Lambda_{a,ii}=(\vec a_i^H\vec a_i)^2>0$，由迹循环律直接可得：</p>
 <p id="eq-12-19" class="equation-anchor">$$\begin{aligned}
 G_{ij}&=|\vec a_i^H\vec a_j|^2,\qquad
@@ -929,8 +951,8 @@ S(q_1,q_2)&=\left(q_1+\frac{q_2}{4}-1\right)^2+\left(\frac{q_1}{4}+q_2\right)^2.
 \min_{\vec d,\sigma^2}\;&\|\hat{\mathbf R}-\mathbf M_d\|_F^2,\\
 \text{s.t.}\;&d_j\ge 0,\;\sigma^2\ge 0,\;\sum_{j=1}^J d_j\le\Lambda.
 \end{aligned}\tag{12-24}$$</p>
-<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-26f08c7b50" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6073af47a1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-571e5e9650" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-484b06fc29" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-8">12.8 CLEAN-SC 如何逐次扣除相干成分</h2>
-<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-69aa956fdf">“剥洋葱去脏点”与完整 CSM 四步剥离</h3>
+<span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-26f08c7b50" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6073af47a1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-571e5e9650" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-484b06fc29" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-8">12.8 CLEAN-SC 如何逐次扣除相干成分</h2>
+<span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-69aa956fdf">“剥洋葱去脏点”与完整 CSM 四步剥离</h3>
 <p>DAMAS 与扫描域 NNLS 强依赖理论自由场 PSF 矩阵 $\mathbf P$；现场一旦存在轻微折射或通道幅相偏差，实测旁瓣就偏离理论 $\mathbf P$，扣不干净的残渣会被误判成新声源。<a href="https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content">Sijtsma 2007</a> 提出的 <strong>CLEAN-SC</strong> 换了一套极聪明的“<strong>剥洋葱</strong>”思路（可视化过程同步见 §12.11 图 217(b)）：不靠纸面 PSF 去猜旁瓣，而是直接从当前残差互谱矩阵 $\mathbf D$（初值 $\mathbf D^{(0)}=\hat{\mathbf R}$）中提取与最强峰 $p$ <strong>空间相干的真实通道向量 $\vec h$</strong>，把最强源连同它在实测通道里造出的整套旁瓣一起剥掉！</p>
 <p>单轮完整 CSM CLEAN-SC 只需四行公式（循环增益 $0\lt \phi\le 1$，工程常取 $0.5$～$0.6$，并在干净图峰位 $p$ 累加 $\phi B$）：</p>
 <p id="eq-12-25" class="equation-anchor">$$\begin{aligned}
@@ -989,7 +1011,7 @@ def imaging_core(X, A, n_iter=10, phi=0.8, use_dr=False):
 </code></pre>
 <p>在式(12-10)非相干双源例中，$\mathbf R=\begin{pmatrix}5/4 & 7/8+\mathrm{j}\sqrt{3}/8\\ 7/8-\mathrm{j}\sqrt{3}/8 & 5/4\end{pmatrix}$。首轮锁定第 $1$ 格峰值 $B=17/16$，提取相干向量 $\vec h=[1+\mathrm{j}\sqrt{3}/17,\; 1-\mathrm{j}\sqrt{3}/17]^\top$。</p>
 <p>取 $\phi=1$ 扣除后，残差 $\mathbf D_{\mathrm{next}}=\frac{3}{17}\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$ 特征值为 $0$ 与 $6/17\ge 0$。注意 $\vec h$ 带上了微小虚部 $\pm\mathrm{j}\sqrt{3}/17$，原因是第 $2$ 源串入波束 $1$ 的 $1/16$ 功率略微拉偏了首轮相干向量（第二轮剥离见 <a href="#e12-09">E12-09</a>）。</p>
-<span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-51ec0cd7c8" data-track-tier="2">半正定性与删对角 CLEAN-SC 分支 <code>[★★ 进阶选读]</code></h3>
+<span id="sec-26" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-51ec0cd7c8" data-track-tier="2">半正定性与删对角 CLEAN-SC 分支 <code>[★★ 进阶选读]</code></h3>
 <p>只要当前 $\mathbf D\succeq 0$，记单位向量 $\vec u=\mathbf D^{1/2}\vec w_p/\sqrt{B}$，则完整 CSM 剥离满足正交投影分解，保证每轮残差永远半正定：</p>
 <p id="eq-12-26" class="equation-anchor">$$\begin{aligned}
 \mathbf G_{\mathrm{sc}}&=\mathbf D^{1/2}\vec u\vec u^H\mathbf D^{1/2},\\
@@ -1004,7 +1026,7 @@ def imaging_core(X, A, n_iter=10, phi=0.8, use_dr=False):
 {\sqrt{1+\vec w_{\mathrm{DR},p}^H\mathbf D_{\vec h}\vec w_{\mathrm{DR},p}}}.
 \tag{12-27}$$</p>
 <p>工程实现通常仅需 $5$～$20$ 次内层迭代即可收敛（辅以 $0.5$ 阻尼防振荡）。因对角去零后矩阵不定，DR CLEAN-SC 不再享有式(12-26)的半正定保证，须监控残差矩阵 Frobenius 范数并在 $B\le 0$ 或残差回升时立即停机。</p>
-<h5>超瑞利重定位：HR-CLEAN-SC 突破瑞利极限</h5>
+<span id="sec-27" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-42979c6441">超瑞利重定位：HR-CLEAN-SC 突破瑞利极限</h4>
 <ul>
 <li><strong>物理瓶颈</strong>：当两个非相干声源间距小于瑞利分辨率（$\Delta x \lt  1.22\lambda z/D$）时，常规脏图将两峰融成单个宽峰，峰顶 $p$ 落在两源中点。标准 CLEAN-SC 会把全部剥离锚定在错误中点，将两源能量混作一团。</li>
 <li><strong>主瓣内偏心重定位机制</strong>：<a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2016/papers/BeBeC-2016-S1.pdf">Sijtsma 与 Snellen (2016)</a> 与 <a href="https://doi.org/10.1177/1475472X19852938">Luesutthiviboon 等 (2019)</a> 提出的 <strong>HR-CLEAN-SC</strong> 不再盲信脏图主峰 $p$，而是在当前主瓣 $-3\,\mathrm{dB}$ 候选格点集 $\mathcal M_k=\{j : b_j^{(k)}\ge \beta_{\mathrm{hr}} b_p^{(k)}\}$（典型 $\beta_{\mathrm{hr}}=0.5$）内回扫：对每个偏心试探格点 $j\in\mathcal M_k$，沿用其对应导向约束构造相干剥离分量 $\hat p_j\vec h_j\vec h_j^H$（DR 下取非对角部分），选取使残差矩阵 Frobenius 范数最小的重定位格点：</li>
@@ -1012,7 +1034,7 @@ def imaging_core(X, A, n_iter=10, phi=0.8, use_dr=False):
 <p>$$j^* = \arg\min_{j\in\mathcal M_k}\;\left\|\mathbf D^{(k-1)} - \hat p_j\big[\vec h_j\vec h_j^H\big]_{\mathrm{eff}}\right\|_F^2.$$</p>
 <p>在间距仅 $0.6\times$ 瑞利宽度的双源测试（如 MIRACLE 64 麦螺旋阵）中，首轮重定位准确锚定偏心强源并剥除其真实相干旁瓣，次轮残差脏图中被遮挡的第二源随即显现为独立尖峰。
 - <strong>失效边界</strong>：HR-CLEAN-SC 依赖低最高旁瓣级阵列且要求 $\mathrm{SNR}\ge 10\,\mathrm{dB}$；若信噪比过低，主瓣内残差寻优易受噪声涨落牵引而跳偏，且面对完全相干双源仍会将其并剥。</p>
-<h5>四大反卷积与高分辨引擎数据流总览</h5>
+<span id="sec-28" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-cb2c815cf9">四大反卷积与高分辨引擎数据流总览</h4>
 <pre><code class="language-text">实测互谱矩阵 R_hat (单边 Parseval 归一化 + 可选对角去零 DR)
   ├──► [DAMAS / CMF]      理论 PSF 奇偶交替非负迭代 (等价无惩罚 CMF)
   ├──► [DAMAS2 / FFT]     近轴移不变 2D-FFT 卷积加速 O(J log J)
@@ -1021,10 +1043,10 @@ def imaging_core(X, A, n_iter=10, phi=0.8, use_dr=False):
   └──► [FB / OBF]         单次特征分解: R^{1/nu} 压旁瓣 / 主模态定位
 </code></pre>
 <p><a name="damas-联合反演与-clean-sc-相干剥离直观对比"></a></p>
-<span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f15d4331c5">直观对比：DAMAS 联合反演与 CLEAN-SC 相干剥离</h3>
+<span id="sec-29" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f15d4331c5">直观对比：DAMAS 联合反演与 CLEAN-SC 相干剥离</h3>
 <p>图 110 基于 $12$ 麦线阵直观对比扫描域 NNLS 与 CLEAN-SC，场景设为 $4\,\mathrm{kHz}$、$z=1.2\,\mathrm{m}$，含强源 $0\,\mathrm{dB}$ 与弱源 $-11\,\mathrm{dB}$：常规 DAS 蓝线受强源旁瓣拖偏把弱源峰推偏一格；子图 (a) 扫描域 NNLS 红竖线精确复原 $0\,\mathrm{dB}$ 与 $-11\,\mathrm{dB}$；子图 (b) CLEAN-SC 首轮剥掉强峰后，橙色残差中旁瓣大幅塌陷、弱源立刻浮现。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig110_damas_vs_cleansc.png"><img alt="图110：同一双源场景中的扫描域 NNLS 与 CLEAN-SC 相干剥离" src="../figures/fig110_damas_vs_cleansc.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-9">12.9 哪些条件改变后，漂亮的图会误导</h2>
+<span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-9">12.9 哪些条件改变后，漂亮的图会误导</h2>
 <p>热力图看起来“干净锐利”绝不等于物理真值准确。现场最常见的四类误导源分别是：<strong>源间相干、字典整体不可辨识、离网格与轴向失焦、坏道与快拍不足</strong>。</p>
 <ol>
 <li><strong>相干双源（零扫描残差仍可错解）</strong>：沿用式(12-10)几何，令两源发出完全正相干信号 $\vec s=\alpha[1,1/2]^\top$（$\mathbb{E}[|\alpha|^2]=1$）。边际功率虽仍为 $[1,\,0.25]^\top$，但源间干涉打破了式(12-6)非相干假设（记 $\zeta=9+\mathrm{j}3\sqrt{3}$）：</li>
@@ -1061,7 +1083,7 @@ b_i=\vec w_i^H\mathbf R_{\mathrm{coh}}\vec w_i,\qquad
 <li><strong>子图 (c) 完全相干（$\gamma_{\mathrm{coh}}=1$）下的源强高估</strong>：扫描残差为零却错估为 $[1.20,\,0.45]$，而完整 CSM 相对残差 $0.39$ 直接敲响警钟。</li>
 <li><strong>子图 (d) CLEAN-SC 迭代剥离与能量守恒</strong>：单源真值 $2.00$（$\phi=0.6$），剩余扫描功率指数衰减，累计剥离功率平滑逼近真值 $2.00$。</li>
 </ul>
-<span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-10" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-10">12.10 地图求和、频带积分和物理单位</h2>
+<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-10" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-10">12.10 地图求和、频带积分和物理单位</h2>
 <p>完成单频反演后，定量汇报必须守住四条量纲底线（演练见 <a href="#e12-08">E12-08</a>、<a href="#e12-13">E12-13</a>）：</p>
 <ol>
 <li><strong>点源量直接求和，不乘格面积</strong>：本章 $q_j$ 为每格点源在参考点的均方声压（$\mathrm{Pa}^2$），不相干区域 $\mathcal G$ 的总贡献直接线性相加（只有连续面源密度 $\mathrm{Pa}^2/\mathrm{m}^2$ 才乘网格面积 $\Delta A_j$）：</li>
@@ -1088,9 +1110,9 @@ Q_{\mathcal G,\mathcal B}
 </ol>
 <p id="eq-12-32" class="equation-anchor">$$W=4\pi r^2\frac{q}{\rho c}.\tag{12-32}$$</p>
 <p>反射、遮挡、指向性与气流均会破坏式(12-32)，工程报告默认保留参考点均方声压或标定声压级更可靠。</p>
-<span id="sec-28" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-11">12.11 工业测量、近场声全息（NAH）与先进方法选型</h2>
-<span id="sec-29" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-13ff874a7f">Part A：通道标定、风洞气流、旋转机械与声学相机配准</h3>
-<h5>通道幅相标定与风洞对流格林函数</h5>
+<span id="sec-32" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-11">12.11 工业测量、近场声全息（NAH）与先进方法选型</h2>
+<span id="sec-33" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-13ff874a7f">Part A：通道标定、风洞气流、旋转机械与声学相机配准</h3>
+<span id="sec-34" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-48dc6dea90">通道幅相标定与风洞对流格林函数</h4>
 <ol>
 <li><strong>通道幅相校准矩阵 $\mathbf K(f)$</strong>：原始数字向量 $\vec d$ 经复数灵敏度与相位频响校准矩阵 $\mathbf K$ 映射至物理声压 $\vec x$，在统计窗内 $\mathbf K$ 恒定时可直接左右夹乘 CSM（中途发生极性翻转或量程切换须先逐快拍修正再平均）：</li>
 </ol>
@@ -1111,7 +1133,7 @@ r_{c,mj} &= \frac{1}{\beta^2}\!\left(
 \tau_{mj} &= \frac{r_{c,mj}}{c}.
 \end{aligned}\tag{12-34}$$</p>
 <p>在 $M_a=0.2$ 下，顺风有效距离缩为 $L/1.2$、逆风拉长至 $L/0.8$（耗时长 $50\%$），不修正会把汽车后视镜噪声向下游拉偏约 $0.2\,\mathrm{m}$；开口喷流风洞还需叠加 <strong>Amiet（1978）</strong> 薄剪切层折射费马最短时间修正。</p>
-<h5>旋转声源去多普勒（ROSI）与虚拟旋转阵（VRA）</h5>
+<span id="sec-35" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-fb62f79e65">旋转声源去多普勒（ROSI）与虚拟旋转阵（VRA）</h4>
 <ul>
 <li><strong>物理直觉与多普勒畸变</strong>：高速旋转的风机叶片或螺旋桨相对静止麦克风不断改变传播距离 $r_m(t)$，声波被周期性压缩或拉伸形成<strong>多普勒频移</strong>；若直接做静态频域 CSM 平均，单个缺陷叶尖的热点会被抹成整圈模糊光环。</li>
 <li><strong>ROSI 滞后发射时间非均匀重采样推导</strong>：<a href="https://doi.org/10.2514/6.2001-2167">Sijtsma、Oerlemans 与 Holthusen (2001)</a> 在随叶片旋转坐标系中追踪候选格点轨迹 $\vec p_s(t_e)$（由转速编码器脉冲插值求得转角 $\theta(t_e)$）。无来流时，发射时刻 $t_e$ 的声波抵达第 $m$ 麦的接收时刻满足滞后方程：</li>
@@ -1147,7 +1169,9 @@ r_{c,mj} &= \frac{1}{\beta^2}\!\left(
 <ul>
 <li><strong>失效边界</strong>：当叶尖径向速度逼近声速（$M_{r,m}\to 1$）时多普勒因子出现奇异性；转速编码器抖动会导致虚拟随转坐标系相位失锁；VRA 要求周向对称环阵，且阵元数过少时高阶旋转模态会发生圆周空间混叠。</li>
 </ul>
-<h5>Vogel 黄金角螺旋布阵与光学配准视差</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig254_imaging_deconv_and_rosi_flow.png"><img alt="图254：声学成像四大反卷积引擎与 ROSI 旋转声源去多普勒总流程" src="../figures/fig254_imaging_deconv_and_rosi_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 254 将静态风洞声场的四类频域反卷积与函数波束支路，与旋转机械声源的 ROSI 时域重采样支路并排对照。两条链路分别对应稳态互谱反演与随动坐标系去多普勒重构，避免直接对高速叶片做静态 CSM 平均引发环状伪影。</p>
+<span id="sec-36" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-c925f3251f">Vogel 黄金角螺旋布阵与光学配准视差</h4>
 <p>在 $40\,\mathrm{kHz}$ 超声频段空气波长仅 $\lambda=8.58\,\mathrm{mm}$；若按规则 $8\times 8$ 矩形阵排布 $20\,\mathrm{cm}$ 孔径，阵元间距 $d\approx 28\,\mathrm{mm}>3\lambda$，空间谱会布满与主瓣等高的周期栅瓣。工业声学相机普遍采用<strong>非冗余螺旋阵</strong>打散共阵向量差集，包括 <strong>Underbrink 多臂对数螺旋阵</strong>（$N_a$ 条臂、等面积环带半径 $r_n=\sqrt{r_0^2+\frac{2n-1}{2N_m}(r_{\max}^2-r_0^2)}$ 与极角 $\theta_{a,n}=\frac{2\pi(a-1)}{N_a}+\frac{\ln(r_n/r_0)}{\tan\nu}$）与 <strong>Vogel 黄金角向日葵螺旋阵</strong>（Acoular 与 MIRACLE 标准）：</p>
 <p>$$r_m = R_{\max}\left(\frac{m}{M}\right)^{H/2},\qquad \theta_m = \pi m(3 - \sqrt{5}) \approx m\cdot 137.508^\circ,\qquad m=1,\ldots,M.$$</p>
 <p>其中 $H=1$ 为等面积排布，$H>1$ 向阵心加密压制高频旁瓣，$H\lt 1$ 向外圈偏置收窄低频主瓣。例如在 $64$ 麦 $R_{\max}=0.25\,\mathrm{m}$ 阵列上（对应章首 <code>toy13</code>），将黄金角替换为周期 $4$ 辐条排布会使峰旁瓣比暴跌逾 $4\,\mathrm{dB}$。连续填充圆盘的横向瑞利尺度与针孔相机齐次像素投影分别为：</p>
@@ -1155,7 +1179,7 @@ r_{c,mj} &= \frac{1}{\beta^2}\!\left(
 <p id="eq-12-37" class="equation-anchor">$$\tilde{\vec u}_{\mathrm{px}} \propto \mathbf K_{\mathrm{cam}}\,[\mathbf R_{\mathrm{cam}} \mid \vec t_{\mathrm{cam}}]\,\tilde{\vec p}_j.\tag{12-37}$$</p>
 <p>若镜头相对阵心偏置基线 $b_{\mathrm{cam}}$ 且扫描面深度 $\hat z$ 设错，光学叠加斑点会产生视差偏移 $\Delta x_{\mathrm{par}} = b_{\mathrm{cam}}|1 - z/\hat z|$，现场应优先选用阵心同轴镜头并配合激光测距。图 166 将螺旋阵、剪切层折射、光学视差与函数波束收在一张全景图中。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig166_spiral_shear_parallax_funcbf.png"><img alt="图166：工业声学成像物理全景：黄金角螺旋阵、风洞剪切层折射、光学视差与函数波束形成" src="../figures/fig166_spiral_shear_parallax_funcbf.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<h5>40 kHz 超声检漏与 Hilbert-SSB 单边带外差听诊</h5>
+<span id="sec-37" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-2965679a2e">40 kHz 超声检漏与 Hilbert-SSB 单边带外差听诊</h4>
 <ul>
 <li><strong>物理直觉与 DSB 混频陷阱</strong>：工厂压缩空气微漏能量集中于 $35$～$45\,\mathrm{kHz}$，高压局放产生带 $100/120\,\mathrm{Hz}$ 工频包络的 $30$～$80\,\mathrm{kHz}$ 脉冲串；此频段须在式(12-2)中补入大气声吸收因子 $10^{-\alpha_{\mathrm{air}}(f)r_{mj}/20}$（$40$～$100\,\mathrm{kHz}$ 达 $1$～$3\,\mathrm{dB/m}$）。波束聚焦热点得到单路高速流 $y_{\mathrm{bf}}[n]$（$f_s\ge 192\,\mathrm{kHz}$）并带通至 $[f_L,f_H]$ 得 $y_{\mathrm{bp}}[n]$ 后，若直接乘实余弦 $2\cos(2\pi f_{\mathrm{lo}}t)$（<strong>DSB 双边带外差</strong>），其频谱分裂为上下两份平移拷贝：</li>
 </ul>
@@ -1190,7 +1214,9 @@ r_{c,mj} &= \frac{1}{\beta^2}\!\left(
 <ul>
 <li><strong>失效边界</strong>：整段 FFT 在流式监听中会产生块边爆音，工程须改用重叠保留（Overlap-Save）分块 FFT 或奇数阶线性相位 FIR 希尔伯特滤波器（直通支路补齐 $(L_{\mathrm{hilb}}-1)/2$ 采样群延迟）；车间强变频器电磁干扰若串入未屏蔽 PDM 时钟线会在声图正中央造出共模假亮斑，且 IP67 防油膜沾污会在 $40\,\mathrm{kHz}$ 引入 $3$～$8\,\mathrm{dB}$ 衰减，需开机超声参考源原位自检。</li>
 </ul>
-<span id="sec-30" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4f5294e2c1">Part B：函数波束形成、近场声全息（NAH）与方法选型</h3>
+<p><a class="figure-original" tabindex="0" href="../figures/fig255_ultrasonic_hilbert_ssb_flow.png"><img alt="图255：40 kHz 超声检漏与 Hilbert-SSB 单边带外差下变频听诊流程" src="../figures/fig255_ultrasonic_hilbert_ssb_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 255 对比了常规实本振双边带混频与希尔伯特解析单边带下变频在 $40\,\mathrm{kHz}$ 超声听诊中的频谱差异。实混频会将 $36\,\mathrm{kHz}$ 邻频干扰与 $40\,\mathrm{kHz}$ 目标同时折入 $2\,\mathrm{kHz}$，而 Hilbert-SSB 仅平移正频解析信号并滤除镜像混叠。</p>
+<span id="sec-38" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4f5294e2c1">Part B：函数波束形成、近场声全息（NAH）与方法选型</h3>
 <p><strong>1. 函数波束形成（Functional Beamforming，FB，<code>[★★ 进阶选读]</code>）</strong>：实时监控常希望免迭代压低旁瓣。<a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2014/papers/BeBeC-2014-01.pdf">Dougherty 2014</a> 对完整半正定 $\mathbf R=\sum_m\lambda_m\vec u_m\vec u_m^H$ 取<strong>特征值 $1/\nu$ 次幂</strong>（$\nu\ge 1$，非逐元素开方），以单位导向 $\tilde{\vec a}_i=\vec a_i/\|\vec a_i\|_2$ 扫描后再取 $\nu$ 次幂还原尺度：</p>
 <p id="eq-12-38" class="equation-anchor">$$\begin{aligned}
 \mathbf R^{1/\nu}
@@ -1217,7 +1243,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <li><strong>子图 (a) NAH 近场声全息：倏逝波指数衰减</strong>：蓝实线传播波（$|k_x|\lt \kappa$）幅值恒 $0\,\mathrm{dB}$ 不衰；橙点划线（$1.15\kappa$）与红点线（高细节 $1.6\kappa$）沿距离呈指数陡降，越过红虚线 $z=\lambda/2$ 即跌入亚波长细节淹没的远场失明区，直观钉牢 $z\lt \lambda/2$ 黄金区。</li>
 <li><strong>子图 (b) DAMAS / CLEAN-SC“剥洋葱去脏点”三步法</strong>：① <strong>脏声图（DAS）</strong> 出现胖主瓣与满地假旁瓣；② <strong>剥去最强源整套 PSF</strong> 后旁瓣瞬间清空，右侧 $+26^\circ$ 弱源干净现形；③ <strong>剥洋葱收敛</strong>输出零旁瓣净图，准确还原双源方位与强弱。</li>
 </ul>
-<h5>近场声全息正则化与曲面拓展：Veronesi–Maynard 窗、SONAH 与等效源法（ESM）</h5>
+<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-6ff7f0e5ad">近场声全息正则化与曲面拓展：Veronesi–Maynard 窗、SONAH 与等效源法（ESM）</h4>
 <ul>
 <li><strong>欧拉法向振速重建与 $k$-空间低通正则化</strong>：在全书前向时间傅里叶核 $e^{-\mathrm j\omega t}$（逆变换时谐因子 $e^{+\mathrm j\omega t}$）下，线性欧拉方程 $\mathrm j\omega\rho_0 v_z = -\partial p/\partial z$ 对沿 $+z$ 传播的角谱 $P(z)\propto e^{-\mathrm j k_z z}$ 给出表面声压与法向振速联合逆传播公式；为遏制倏逝区 $e^{+\sqrt{k_\parallel^2-\kappa^2}\Delta z}$ 对热噪声的指数放大，施加 Veronesi–Maynard $k$-空间指数低通窗 $W_k(k_\parallel)$（截止波数 $k_c$ 由测量动态范围定出 $\sqrt{k_c^2-\kappa^2}\Delta z \approx \ln(\mathrm{SNR}_{\mathrm{amp}})$）：</li>
 </ul>
@@ -1259,7 +1285,7 @@ W_k(k_\parallel) &= \begin{cases}
 <ul>
 <li><strong>失效边界</strong>：ESM 回缩距离 $\delta_{\mathrm{ret}}$ 过小导致格林矩阵奇异、过大则条件数剧增；若测距 $\Delta z\ge\lambda/2$，无论 NAH、SONAH 还是 ESM 均因倏逝波淹没于热噪而退回半波长衍射极限。</li>
 </ul>
-<h5>2024–2026 前沿：稀疏贝叶斯（SBL）、神经声学成像与 DCASE 2026 语义成像（SAID）</h5>
+<span id="sec-40" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-ec4bf03f7d">2024–2026 前沿：稀疏贝叶斯（SBL）、神经声学成像与 DCASE 2026 语义成像（SAID）</h4>
 <ol>
 <li><strong>稀疏贝叶斯学习（SBL）</strong>：经典 CMF 需人工设定 $\ell_1$ 总能量预算 $\Lambda$（式(12-24)）。<strong>SBL</strong> 为每格源复系数赋予零均值独立高斯先验 $s_{j,\ell}\sim\mathcal{CN}(0,\gamma_j)$，将网格方差向量 $\vec\gamma=[\gamma_1,\ldots,\gamma_J]^\top\ge \vec 0$ 视为超参数；在观测协方差模型 $\boldsymbol\Sigma_x(\vec\gamma)=\mathbf A\operatorname{diag}(\vec\gamma)\mathbf A^H+\sigma_v^2\mathbf I$ 下最大化跨 $L$ 快拍的对数边缘似然（II 型最大似然证据）：</li>
 </ol>
@@ -1304,6 +1330,8 @@ W_k(k_\parallel) &= \begin{cases}
 </tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures/fig285_damas_fistanet_and_said_arch.png"><img alt="图285：DAMAS-FISTA-Net 物理展开反卷积与 DCASE 2026 冠军 SAID 语义成像架构" src="../figures/fig285_damas_fistanet_and_said_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 285 对比了神经声学成像的两条代表性路线，基于 Liang 等（2023，<code>arXiv:2306.10772</code>）与 Wang 等（2026，<code>arXiv:2609.31492</code>）对应论文独立重绘。子图 (a) 保留精确物理 PSF 并将反卷积展开为 8–15 层近端网络；子图 (b) 经 <code>Audio2Sph</code> 与 <code>Sph2Imaging</code> 输出 10 FPS 全景语义热图。</p>
 <p>下方纯文本架构图概括了 DCASE 2026 <strong>SAID</strong>（代码库 <a href="https://github.com/IN03X/SAID">IN03X/SAID</a>）的两阶段张量流：</p>
 <pre><code class="language-text">输入: 4 通道低通道空间音频 (对齐 10 FPS 时间步, 源自 STAIRS26 子集)
   │
@@ -1315,7 +1343,9 @@ W_k(k_\parallel) &= \begin{cases}
   │
   ▼  输出: 10 FPS × 360°×180° 稠密语义辐射图 (13 类事件 + 多边形掩码)
 </code></pre>
-<h5>工业权威开源基准矩阵：MIRACLE 64 麦与 BTU/DLR/NASA Array Benchmark（B1–B12）</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig294_paper_said_architecture.png"><img alt="图294：DCASE 2026 Task 3 冠军 SAID 语义声学成像官方总架构原图" src="../figures/fig294_paper_said_architecture.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 294 展示了 SAID 官方两阶段完整架构：子图 (a) <code>Audio2Sph</code> 经 ConvNeXt 与球面交叉注意力提取全景特征，子图 (b) <code>Sph2Imaging</code> 融合多尺度可变形注意力、PaSST 语义特征与 9 层掩码解码器输出标注热图。原图署名：SAID Authors, <code>arXiv:2609.31492</code>, CC BY 4.0。</p>
+<span id="sec-41" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-c9b6b0e2d3">工业权威开源基准矩阵：MIRACLE 64 麦与 BTU/DLR/NASA Array Benchmark（B1–B12）</h4>
 <p>评估声学成像算法在真实散射、风洞剪切层与旋转叶片下的定量精度，建议优先采用以下公开基准而非单一无噪合成点源：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（权威基准与入口 / 阵列与声学条件）" aria-description="可横向滚动"><table>
 <thead>
@@ -1425,7 +1455,7 @@ W_k(k_\parallel) &= \begin{cases}
 </tbody>
 </table></div>
 <p><strong>开源库（如 <a href="https://github.com/acoular/acoular">Acoular</a>）联调三项必查</strong>：① 核对互谱共轭方向、单边折叠因子 $\varepsilon_k$ 与带宽 $\Delta f$、对角去零 <code>r_diag</code> 及 Sarradj 导向约定；② 核对 CLEAN-SC 是完整 CSM 式(12-25)还是删对角式(12-27)，以及 CMF 上三角是否乘 $\sqrt{2}$ 且关闭截距；③ 留意有效集 NNLS 的 <code>unique=True</code> 仅保证当前非零支撑正定，不排除全字典多解（<a href="#e12-16">E12-16</a>）。</p>
-<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f6ba2c18b2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bb8a35f8e2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c85acd8ab0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aa3d2fb96c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4162fad5f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17a46d009d" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-12">12.12 本书代码、微玩具与音频怎样使用</h2>
+<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f6ba2c18b2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bb8a35f8e2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c85acd8ab0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aa3d2fb96c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4162fad5f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17a46d009d" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-12">12.12 本书代码、微玩具与音频怎样使用</h2>
 <ul id="audio-real-audio-clinic-v3-2" data-audio-group="real_audio_clinic_v3">
 <li><strong>纯 NumPy 算法核与练习复算</strong>：核心实现位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch12/core/imaging.py">声学成像核心模块</a>与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch12/core/functional_beamforming.py">函数波束形成核心模块</a>，在仓库根目录运行 <code>.venv/bin/python -m codes.chapters.ch12.chapter12_exercises</code> 可复算全部 18 道练习（<code>E12-01</code>～<code>E12-18</code>）。</li>
 <li><strong>纯 NumPy 声学成像微玩具（Toy 13）</strong>：运行 <code>.venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --real-wav ch12_pyramic_8ch.wav</code> 可直接在真实 Pyramic 多通道录音切片上对比 64 麦 Vogel 黄金角螺旋阵、对角去零（<code>--break no_dr</code>）、周期辐条栅瓣故障（<code>--break wrong_golden_angle</code>）与 CLEAN-SC 剥离；支持 <code>--student</code> 挖空练习与 <code>--verify</code> 自动验收。</li>
@@ -1433,7 +1463,7 @@ W_k(k_\parallel) &= \begin{cases}
 <li><strong>确定性双音算法校验音频</strong>（$24\,\mathrm{kHz}$，专用于检验跨块相位编码、Parseval 能量与同频相干失配，与 G13 物理听诊台分工明确）：<a href="imaging_audio/source_1.wav">第一源</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="第一源" src="imaging_audio/source_1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="imaging_audio/source_2_phase_code.wav">第二源：相位编码</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="第二源：相位编码" src="imaging_audio/source_2_phase_code.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="imaging_audio/source_2_coherent.wav">第二源：相干对照</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="第二源：相干对照" src="imaging_audio/source_2_coherent.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="imaging_audio/array_phase_code.wav">双通道：相位编码</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="双通道：相位编码" src="imaging_audio/array_phase_code.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="imaging_audio/array_coherent.wav">双通道：相干对照</a><audio class="audio-sample" controls preload="none" data-audio-group="imaging" aria-label="双通道：相干对照" src="imaging_audio/array_coherent.wav">请使用上方 WAV 链接下载。</audio>。详细合成参数与开源接口比对归档于<a href="research/05_exercises_and_audio.html">练习与音频手册</a>及<a href="research/06_frontier_and_verification.html">前沿方法与接口核验手册</a>。</li>
 </ul>
 <p>各校验音频文件的生成参数与校验值见<a href="imaging_audio/MANIFEST.json">音频参数与校验清单</a>。</p>
-<span id="sec-32" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f0f86235ee" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-864e5d6a6f" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-49095438be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e29150686" class="anchor-alias" aria-hidden="true"></span><span id="e14-02" class="anchor-alias" aria-hidden="true"></span><span id="e14-08" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-13">12.13 练习与逐步答案</h2>
+<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f0f86235ee" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-864e5d6a6f" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-49095438be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e29150686" class="anchor-alias" aria-hidden="true"></span><span id="e14-02" class="anchor-alias" aria-hidden="true"></span><span id="e14-08" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-13">12.13 练习与逐步答案</h2>
 <p>下面 18 道练习与本章练习入口中的稳定题号（<code>E12-01</code>～<code>E12-18</code>）一一对应。除特别说明外，小规模矩阵均采用精确有理数或根式输入，复数内积与外积统一使用共轭转置 $^H$。建议先按分级导引表选做：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（分级 / 建议题号）" aria-description="可横向滚动"><table>
 <thead>
@@ -1457,7 +1487,7 @@ W_k(k_\parallel) &= \begin{cases}
 </tbody>
 </table></div>
 <p><span id="e14-01" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-01"></a></p>
-<span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-813d6e11ac" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-99b7bb34d6">E12-01：复幅度平方为什么还要除以2</h3>
+<span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-813d6e11ac" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-99b7bb34d6">E12-01：复幅度平方为什么还要除以2</h3>
 <p><strong>题干。</strong> 实正弦序列为 $x[n] = 0.2\cos(2\pi n / 12)$，在整数周期稳定窗内计算其时域均方功率。若直接用峰值复幅度形成外积，数值会偏大多少倍？把两支麦克风的信号幅度同时翻倍后，CSM 如何变化？</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-01">
 <summary>查看思路提示与独立解答（卷三 · E12-01）</summary>
@@ -1467,7 +1497,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-03" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-02"></a></p>
-<span id="sec-34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1844251c9d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6c96807a5e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6afcc47205">E12-02：一次双向迭代与一次前向遍历相同吗</h3>
+<span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1844251c9d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6c96807a5e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6afcc47205">E12-02：一次双向迭代与一次前向遍历相同吗</h3>
 <p><strong>题干。</strong> 从全零初值求解式(12-11)，对比单向遍历与原论文双向迭代前两轮的中间值，并分析在 $J = 2$ 下图 63(a) 对数误差曲线为何严格平行。若把 $\mathbf P$ 与 $\vec b$ 同乘 $2$ 但漏除 $P_{ii}$，后果如何？最后将非对角耦合改为 $0.99$，解释收敛变慢的原因。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-02">
 <summary>查看思路提示与独立解答（卷三 · E12-02）</summary>
@@ -1477,7 +1507,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-04" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-03"></a></p>
-<span id="sec-35" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab20495b47" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e515878ce9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-10593ce475">E12-03：时间正交能保证同频谱不相干吗</h3>
+<span id="sec-46" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab20495b47" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e515878ce9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-10593ce475">E12-03：时间正交能保证同频谱不相干吗</h3>
 <p><strong>题干。</strong> 同频率的余弦波 $\cos(\Omega_{\mathrm{d}} n)$ 与正弦波 $\sin(\Omega_{\mathrm{d}} n)$ 在整周期内时域实内积为零，这能否保证它们在该频点的复互谱为零？再结合 $20$ 块相位编码音频，说明“跨快拍平均互谱抵消”与“单快拍内部同频相干”的区别。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-03">
 <summary>查看思路提示与独立解答（卷三 · E12-03）</summary>
@@ -1487,7 +1517,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-05" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-04"></a></p>
-<span id="sec-36" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fcef4767e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-977742d93b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5f859559c9">E12-04：扫描残差为零是否证明源功率正确</h3>
+<span id="sec-47" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fcef4767e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-977742d93b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5f859559c9">E12-04：扫描残差为零是否证明源功率正确</h3>
 <p><strong>题干。</strong> 针对式(12-28)的完全正相干双源观测，手算非相干 PSF 方程的解，对比扫描域残差与完整 CSM Frobenius 残差；若在实验中连续改变源间相干系数，应同步记录什么参数？</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-04">
 <summary>查看思路提示与独立解答（卷三 · E12-04）</summary>
@@ -1497,7 +1527,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-06" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-05"></a></p>
-<span id="sec-37" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cdd0dc66e7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9936ab612e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8523691e41" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0295e9517e">E12-05：重复列、离网格与二维441格基准对照</h3>
+<span id="sec-48" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cdd0dc66e7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9936ab612e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8523691e41" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0295e9517e">E12-05：重复列、离网格与二维441格基准对照</h3>
 <p><strong>题干。</strong> （1）若 $2 \times 2$ 的 $\mathbf P$ 四个元素全为 $1$、$\vec b = [1.25, 1.25]^\top$，写出三组不同的非负精确解；（2）令单个单位真实源落在两格之间的 $[1, e^{-\mathrm{j}\pi/3}]^\top$，仍用两格字典反演，检查总功率与 CSM 残差；（3）复核图 62 二维 $441$ 格算例的峰位偏移与全图数值总和。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-05">
 <summary>查看思路提示与独立解答（卷三 · E12-05）</summary>
@@ -1507,7 +1537,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-07" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-06"></a></p>
-<span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e1197de104" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7b455416cd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fc79dc44f2">E12-06：删对角后PSF还能照旧使用吗</h3>
+<span id="sec-49" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e1197de104" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7b455416cd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fc79dc44f2">E12-06：删对角后PSF还能照旧使用吗</h3>
 <p><strong>题干。</strong> 将 §12.8 非相干双源观测 CSM 主对角置零并乘两麦远场因子 $2$，求删对角扫描值、配套新 PSF 矩阵及删对角 CSM 特征值；再用近场不等幅向量 $[1, 2]^\top$ 检验常数补偿因子是否仍准确。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-06">
 <summary>查看思路提示与独立解答（卷三 · E12-06）</summary>
@@ -1517,7 +1547,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-09" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-07"></a></p>
-<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7731a0181a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c4ac7e60a3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-25be8b6461">E12-07：增益校准怎样改变扫描绝对值</h3>
+<span id="sec-50" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7731a0181a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c4ac7e60a3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-25be8b6461">E12-07：增益校准怎样改变扫描绝对值</h3>
 <p><strong>题干。</strong> 目标源到达两麦真实复系数为 $[1, 1]^\top$，但第 $2$ 通道混入未标定幅度增益 $g \in \{0.5, 1, 2\}$。先用等权波束 $[1/2, 1/2]^\top$ 算未校准扫描值，再用 $\mathbf K = \operatorname{diag}(1, 1/g)$ 按式(12-33)校准 CSM 后重算。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-07">
 <summary>查看思路提示与独立解答（卷三 · E12-07）</summary>
@@ -1527,7 +1557,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-10" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-08"></a></p>
-<span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c1484bb4f1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7e62131a27" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b9276fe765">E12-08：区域总量、dB与实际PCM读回</h3>
+<span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c1484bb4f1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7e62131a27" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b9276fe765">E12-08：区域总量、dB与实际PCM读回</h3>
 <p><strong>题干。</strong> 对两格锚点例，以共同数字参考功率 $1$ 为基准，比较真实源功率总和与常规扫描总和的相对分贝值（$\mathrm{dB\ re}\ 1$），检验“各自转分贝后求平均”是否等于总分贝；结合配套音频核对解析值与读回值。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-08">
 <summary>查看思路提示与独立解答（卷三 · E12-08）</summary>
@@ -1537,7 +1567,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-11" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-09"></a></p>
-<span id="sec-41" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ce6e25be4f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0601a344c4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-95831eb566">E12-09：完整CSM的CLEAN-SC逐步剥离</h3>
+<span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ce6e25be4f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0601a344c4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-95831eb566">E12-09：完整CSM的CLEAN-SC逐步剥离</h3>
 <p><strong>题干。</strong> （1）设单源完整观测 $\mathbf R = 2\,\vec 1\vec 1^\top$、权重 $\vec w = \vec 1 / 2$、循环增益 $\phi = 0.6$，手算前 $3$ 轮及第 $20$ 轮的累计剥离功率与剩余峰值；（2）对 §12.8 非相干双源取 $\phi = 1$ 连跑两轮，检验残差归零时干净图累计值是否等于真实源强 $[1, 1/4]^\top$。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-09">
 <summary>查看思路提示与独立解答（卷三 · E12-09）</summary>
@@ -1547,7 +1577,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-12" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-10"></a></p>
-<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f72f530d8f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-95fd4aa0c7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fdc10bae1e">E12-10：完整Frobenius、半三角与截距</h3>
+<span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f72f530d8f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-95fd4aa0c7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fdc10bae1e">E12-10：完整Frobenius、半三角与截距</h3>
 <p><strong>题干。</strong> 已知单源传播列 $\vec a = [1, 2]^\top$，观测 $\mathbf R = \operatorname{diag}(1, 10)$。用 $q\vec a\vec a^H$ 拟合，对比完整 Frobenius 目标与上三角漏乘 $\sqrt{2}$ 的未加权目标；若再多加一列全 $1$ 常数截距项，能否代表物理白噪声？</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-10">
 <summary>查看思路提示与独立解答（卷三 · E12-10）</summary>
@@ -1557,7 +1587,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-13" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-11"></a></p>
-<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-54ce6bf1ed" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-83271345e6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9b2b724fdf">E12-11：窗能量、PSD与端点因子</h3>
+<span id="sec-54" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-54ce6bf1ed" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-83271345e6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9b2b724fdf">E12-11：窗能量、PSD与端点因子</h3>
 <p><strong>题干。</strong> 取采样率 $f_s = 24000\,\mathrm{Hz}$、FFT 长度 $N = 24$，输入单频正弦 $x[n] = 0.2\cos(2\pi \cdot 2n / 24)$。分别用矩形窗与周期 Hann 窗按式(12-5)计算单边谱各频格的单频格均方功率；再对直流常值 $0.2$ 与 Nyquist 交替序列 $0.2(-1)^n$ 核对端点因子 $\varepsilon_k$。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-11">
 <summary>查看思路提示与独立解答（卷三 · E12-11）</summary>
@@ -1567,7 +1597,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-14" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-12"></a></p>
-<span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c010f17b9c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-abb9f41705" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-df2535e30e">E12-12：参考点变化后，CSM为什么不变</h3>
+<span id="sec-55" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c010f17b9c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-abb9f41705" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-df2535e30e">E12-12：参考点变化后，CSM为什么不变</h3>
 <p><strong>题干。</strong> 沿用 <a href="#e12-05">E12-05</a> 二维平面算例中的两处点源 $(\mp 0.15, 0, 0.6)\,\mathrm{m}$，把公共参考位置从 $(0, 0, 0)$ 移到 $(0, 0, 0.2)\,\mathrm{m}$。计算新参考点下的均方源量 $\vec q'$，并证明阵列观测 CSM 保持不变。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-12">
 <summary>查看思路提示与独立解答（卷三 · E12-12）</summary>
@@ -1577,7 +1607,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-15" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-13"></a></p>
-<span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ca5815de33" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-596f3ec930" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-65dbe997d4">E12-13：频带宽度与格面积属于哪个量</h3>
+<span id="sec-56" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ca5815de33" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-596f3ec930" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-65dbe997d4">E12-13：频带宽度与格面积属于哪个量</h3>
 <p><strong>题干。</strong> （1）两个相邻频格的源功率谱密度为 $0.01$ 和 $0.02$（数字幅度平方/$\mathrm{Hz}$），带宽分别为 $100\,\mathrm{Hz}$ 和 $200\,\mathrm{Hz}$，求合成频带均方功率；（2）两格面积均为 $0.04\,\mathrm{m}^2$、格值 $1$ 和 $0.25$，分别计算“每格点源量”与“面源密度”下的区域总量，并说明一格四等分时的转换规则。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-13">
 <summary>查看思路提示与独立解答（卷三 · E12-13）</summary>
@@ -1587,7 +1617,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-16" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-14"></a></p>
-<span id="sec-46" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3a315b135c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a3a4304578" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6454fae4c0">E12-14：已知白噪声模型能否分开源与噪声</h3>
+<span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3a315b135c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a3a4304578" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6454fae4c0">E12-14：已知白噪声模型能否分开源与噪声</h3>
 <p><strong>题干。</strong> 已知单源传播列 $\vec a = [1, 2]^\top$，观测 CSM 主对角为 $2.5, 8.5$、非对角均为 $4$，按模型 $q\vec a\vec a^H + \sigma^2\mathbf I$ 联合估计 $q$ 与 $\sigma^2$：写出实字典列、Gram 矩阵与解；若退化为单支麦克风（$a = 1, R = 2.5$），还能分开两者吗？</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-14">
 <summary>查看思路提示与独立解答（卷三 · E12-14）</summary>
@@ -1597,7 +1627,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-17" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-15"></a></p>
-<span id="sec-47" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-35150a13e5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8666ed1826" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cd2132f69a">E12-15：同一个扫描图，两个不同的最小化目标</h3>
+<span id="sec-58" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-35150a13e5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8666ed1826" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cd2132f69a">E12-15：同一个扫描图，两个不同的最小化目标</h3>
 <p><strong>题干。</strong> 沿用式(12-10)～(12-11)的字典与 $\mathbf P$，观测取 $\mathbf R = \vec v\vec v^H$（$\vec v = \sqrt{4/3}[1, e^{\mathrm{j}\pi/3}]^\top$）。对照正文 §12.7 式(12-19)～(12-23)与图 75，逐项核验无约束逆、DAMAS / 完整 CSM 拟合与扫描域 NNLS 的 KKT 条件，并完成一致去对角投影与不等范数传播列的延伸证明。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-15">
 <summary>查看思路提示与独立解答（卷三 · E12-15）</summary>
@@ -1607,7 +1637,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><span id="e14-18" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e12-16"></a></p>
-<span id="sec-48" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-21b3677ebd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5ec4086bb5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-25728c151b">E12-16：四个不同的传播列为什么仍分不清</h3>
+<span id="sec-59" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-21b3677ebd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5ec4086bb5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-25728c151b">E12-16：四个不同的传播列为什么仍分不清</h3>
 <p><strong>题干。</strong> 设传感器噪声为零，双麦阵列有四个相位不同的候选列 $\vec a_j = [1, z_j]^\top$（$z_j = 1, \mathrm{j}, -1, -\mathrm{j}$）。证明互不重叠的两源分布 $[1, 0, 1, 0]^\top$ 与 $[0, 1, 0, 1]^\top$ 生成同一完整 CSM；求扫描向量 $\vec b$、实字典秩与通解族，并讨论加入未知白噪声后的变化。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-16">
 <summary>查看思路提示与独立解答（卷三 · E12-16）</summary>
@@ -1617,7 +1647,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><a id="e12-17"></a></p>
-<span id="sec-49" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d68a801711">E12-17：函数波束形成为何能保住单源峰值并按指数压低旁瓣</h3>
+<span id="sec-60" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d68a801711">E12-17：函数波束形成为何能保住单源峰值并按指数压低旁瓣</h3>
 <p><strong>题干。</strong> 对完整半正定矩阵 $\mathbf R \succeq 0$ 与阶数 $\nu \ge 1$，沿用 §12.11 式(12-38)的函数波束形成定义。（1）对无噪单源 $\mathbf R = q_1\vec a_1\vec a_1^H$（$q_1 > 0$）推导 $b_{\mathrm{FB},i}(\nu)$，证明真源格恒有 $b_{\mathrm{FB},1}(\nu) = q_1$，并在等范数下化简为 $q_1 P_{i1}^\nu$；（2）在两格基准（$q_1 = 1, q_2 = 0, P_{21} = 1/4$）手算 $\nu = 1, 2, 4$，并说明为何不能代入去对角矩阵。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-17">
 <summary>查看思路提示与独立解答（卷三 · E12-17）</summary>
@@ -1627,7 +1657,7 @@ W_k(k_\parallel) &= \begin{cases}
 </ul>
 </details>
 <p><a id="e12-18"></a></p>
-<span id="sec-50" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-45893ccfa1">E12-18：二阶矩阵平方根手算、积分功率不守恒与弱源低估机理</h3>
+<span id="sec-61" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-45893ccfa1">E12-18：二阶矩阵平方根手算、积分功率不守恒与弱源低估机理</h3>
 <p><strong>题干。</strong> （1）在非相干双源基准（$\vec q = [1, 1/4]^\top$）上用二阶 Cayley–Hamilton 平方根公式手算 $\mathbf R^{1/2}$ 与 $\vec b_{\mathrm{FB}}(2)$；（2）检验两格之和及除以单源 PSF 列和是否仍等于 $1.25$；（3）在三麦双源算例中，强源 $q_1 = 1$ 在格上，正交弱源 $q_2 = 1/4$ 的离网格匹配度 $\eta = 4/5$，手算 $\nu = 1, 2, 8$ 的弱源读数并解释机理。</p>
 <details class="tutorial-details is-hint" data-pdf="summary-ref" data-ref="../solutions/exercises/ch12.md#e12-18">
 <summary>查看思路提示与独立解答（卷三 · E12-18）</summary>
@@ -1636,7 +1666,7 @@ W_k(k_\parallel) &= \begin{cases}
 <li><strong>完整推导与检验</strong>：见独立题解卷 <a href="solutions/exercises/ch12.html#e12-18">solutions/exercises/ch12.md#e12-18</a></li>
 </ul>
 </details>
-<span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-14" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-14">12.14 原始资料与继续阅读</h2>
+<span id="sec-62" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-14" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-14">12.14 原始资料与继续阅读</h2>
 <p>以下文献支撑本章的声传播模型、反演算法推导与工程测量规范：</p>
 <ul>
 <li>Brooks, T. F. 与 Humphreys, W. M.，<em>A Deconvolution Approach for the Mapping of Acoustic Sources (DAMAS) Determined from Phased Microphone Arrays</em>，AIAA 2004-2954：式(18)～(24)给出标准与去对角 DAMAS 迭代，第 10～13 页讨论离网格分摊、扫描边界与镜面反射影响；见 <a href="https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf">NASA 会议版 PDF</a> 及期刊版 <em>Journal of Sound and Vibration</em> 294, 2006，<a href="https://doi.org/10.1016/j.jsv.2005.12.046">DOI</a>。</li>
@@ -1675,7 +1705,7 @@ W_k(k_\parallel) &= \begin{cases}
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-12-1">12.1 从“声音在哪里”到“哪个区域贡献了多少声音”</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2832cd8cc4">30 秒看清声学成像与语音增强的区别</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-2">12.2 先给每个候选源一个传播模型</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c4a02b49d1">单频多源线性叠加模型</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-3">12.3 从同步录音形成互谱矩阵</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4ad9b5fc5f">一次外积保存了什么</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-69cbf5919d">Welch 单边谱与非相干源假设</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-4">12.4 扫描图为什么出现主瓣和旁瓣</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6d4b697882">扫描二次型与点扩散函数（PSF）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-44b11c0f5f">贯穿全章的双麦两格锚点手算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-15f05ecdbe">未知深度三维扫描：Sarradj 四类导向权重 [★★ 进阶选读]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-5">12.5 从 PSF 方程学习 DAMAS 与 NNLS</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b28f01fa5d">为什么不能直接求 $\mathbf P^{-1}\vec b$</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ce70ab425d">扫描域 NNLS 与 KKT 条件 [★★ 进阶选读]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-6">12.6 对角去零：少一种污染，也少一部分目标</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-269d002f98">为什么对角去零能清走风洞自噪声</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-26b917957d">为什么会出现负扫描值与非等幅精确补偿因子</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-7">12.7 保留互谱矩阵：直接拟合源统计模型</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4ffa0e3a63">从矩阵元素构造字典与 $\sqrt{2}$ 实向量化</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1b6c10f674">DAMAS 固定点与完整 CSM 拟合的等价性 [★★★ 专题深化]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-8">12.8 CLEAN-SC 如何逐次扣除相干成分</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-69aa956fdf">“剥洋葱去脏点”与完整 CSM 四步剥离</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-51ec0cd7c8">半正定性与删对角 CLEAN-SC 分支 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f15d4331c5">直观对比：DAMAS 联合反演与 CLEAN-SC 相干剥离</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-9">12.9 哪些条件改变后，漂亮的图会误导</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-10">12.10 地图求和、频带积分和物理单位</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-11">12.11 工业测量、近场声全息（NAH）与先进方法选型</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-13ff874a7f">Part A：通道标定、风洞气流、旋转机械与声学相机配准</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4f5294e2c1">Part B：函数波束形成、近场声全息（NAH）与方法选型</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-12">12.12 本书代码、微玩具与音频怎样使用</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-13">12.13 练习与逐步答案</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-12-14">12.14 原始资料与继续阅读</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e12-01","e12-01"],["e12-02","e12-02"],["e12-03","e12-03"],["e12-04","e12-04"],["e12-05","e12-05"],["e12-06","e12-06"],["e12-07","e12-07"],["e12-08","e12-08"],["e12-09","e12-09"],["e12-10","e12-10"],["e12-11","e12-11"],["e12-12","e12-12"],["e12-13","e12-13"],["e12-14","e12-14"],["e12-15","e12-15"],["e12-16","e12-16"],["e12-17","e12-17"],["e12-18","e12-18"],["eq-12-1","eq-12-1"],["eq-12-10","eq-12-10"],["eq-12-11","eq-12-11"],["eq-12-12","eq-12-12"],["eq-12-13","eq-12-13"],["eq-12-14","eq-12-14"],["eq-12-15","eq-12-15"],["eq-12-16","eq-12-16"],["eq-12-17","eq-12-17"],["eq-12-18","eq-12-18"],["eq-12-19","eq-12-19"],["eq-12-2","eq-12-2"],["eq-12-20","eq-12-20"],["eq-12-21","eq-12-21"],["eq-12-22","eq-12-22"],["eq-12-23","eq-12-23"],["eq-12-24","eq-12-24"],["eq-12-25","eq-12-25"],["eq-12-26","eq-12-26"],["eq-12-27","eq-12-27"],["eq-12-28","eq-12-28"],["eq-12-29","eq-12-29"],["eq-12-3","eq-12-3"],["eq-12-30","eq-12-30"],["eq-12-31","eq-12-31"],["eq-12-32","eq-12-32"],["eq-12-33","eq-12-33"],["eq-12-34","eq-12-34"],["eq-12-35","eq-12-35"],["eq-12-36","eq-12-36"],["eq-12-37","eq-12-37"],["eq-12-38","eq-12-38"],["eq-12-39","eq-12-39"],["eq-12-4","eq-12-4"],["eq-12-40","eq-12-40"],["eq-12-41","eq-12-41"],["eq-12-42","eq-12-42"],["eq-12-43","eq-12-43"],["eq-12-5","eq-12-5"],["eq-12-6","eq-12-6"],["eq-12-7","eq-12-7"],["eq-12-8","eq-12-8"],["eq-12-9","eq-12-9"],["sec-12-1","sec-12-1"],["sec-12-10","sec-12-10"],["sec-12-11","sec-12-11"],["sec-12-12","sec-12-12"],["sec-12-13","sec-12-13"],["sec-12-14","sec-12-14"],["sec-12-2","sec-12-2"],["sec-12-3","sec-12-3"],["sec-12-4","sec-12-4"],["sec-12-5","sec-12-5"],["sec-12-6","sec-12-6"],["sec-12-7","sec-12-7"],["sec-12-8","sec-12-8"],["sec-12-9","sec-12-9"],["sec-u-0295e9517e","sec-u-04b3fc0807"],["sec-u-10593ce475","sec-u-f76afe9f65"],["sec-u-13ff874a7f","sec-u-2d1cea49f8"],["sec-u-15f05ecdbe","sec-u-122b46b330"],["sec-u-1b6c10f674","sec-u-b764c47cb4"],["sec-u-25728c151b","sec-u-bbbba612d0"],["sec-u-25be8b6461","sec-u-c8ad8a8840"],["sec-u-269d002f98","sec-u-a41edb1c7c"],["sec-u-26b917957d","sec-u-632a7991b4"],["sec-u-2832cd8cc4","sec-u-e8050021e0"],["sec-u-44b11c0f5f","sec-u-4202e509f8"],["sec-u-45893ccfa1","sec-u-403d186ef8"],["sec-u-4ad9b5fc5f","sec-u-a8a3d2d4af"],["sec-u-4f5294e2c1","sec-u-fb11d75e66"],["sec-u-4ffa0e3a63","sec-u-03461ee978"],["sec-u-51ec0cd7c8","sec-u-690bedb11a"],["sec-u-5f859559c9","sec-u-30d6fa1b5d"],["sec-u-6454fae4c0","sec-u-8ef33f8d54"],["sec-u-65dbe997d4","sec-u-1d8d295ca0"],["sec-u-69aa956fdf","sec-u-85de255f70"],["sec-u-69cbf5919d","sec-u-c1e67b7204"],["sec-u-6afcc47205","sec-u-b9d4c4e427"],["sec-u-6d4b697882","sec-u-0cd6e09033"],["sec-u-95831eb566","sec-u-63dd283420"],["sec-u-99b7bb34d6","sec-u-232cb4450c"],["sec-u-9b2b724fdf","sec-u-85266563d3"],["sec-u-ab429db433","sec-u-19e49140eb"],["sec-u-b28f01fa5d","sec-u-78fa75e0f7"],["sec-u-b9276fe765","sec-u-fa03d4b558"],["sec-u-c4a02b49d1","sec-u-a32035ddbb"],["sec-u-cd2132f69a","sec-u-da13a81df8"],["sec-u-ce70ab425d","sec-u-4e5b38db3d"],["sec-u-d68a801711","sec-u-1ece7d29a3"],["sec-u-df2535e30e","sec-u-30fd80a69c"],["sec-u-f15d4331c5","sec-u-dddb937e4d"],["sec-u-fc79dc44f2","sec-u-579ecf474f"],["sec-u-fdc10bae1e","sec-u-41472f38bf"]]);
+  const peerFragments = new Map([["e12-01","e12-01"],["e12-02","e12-02"],["e12-03","e12-03"],["e12-04","e12-04"],["e12-05","e12-05"],["e12-06","e12-06"],["e12-07","e12-07"],["e12-08","e12-08"],["e12-09","e12-09"],["e12-10","e12-10"],["e12-11","e12-11"],["e12-12","e12-12"],["e12-13","e12-13"],["e12-14","e12-14"],["e12-15","e12-15"],["e12-16","e12-16"],["e12-17","e12-17"],["e12-18","e12-18"],["eq-12-1","eq-12-1"],["eq-12-10","eq-12-10"],["eq-12-11","eq-12-11"],["eq-12-12","eq-12-12"],["eq-12-13","eq-12-13"],["eq-12-14","eq-12-14"],["eq-12-15","eq-12-15"],["eq-12-16","eq-12-16"],["eq-12-17","eq-12-17"],["eq-12-18","eq-12-18"],["eq-12-19","eq-12-19"],["eq-12-2","eq-12-2"],["eq-12-20","eq-12-20"],["eq-12-21","eq-12-21"],["eq-12-22","eq-12-22"],["eq-12-23","eq-12-23"],["eq-12-24","eq-12-24"],["eq-12-25","eq-12-25"],["eq-12-26","eq-12-26"],["eq-12-27","eq-12-27"],["eq-12-28","eq-12-28"],["eq-12-29","eq-12-29"],["eq-12-3","eq-12-3"],["eq-12-30","eq-12-30"],["eq-12-31","eq-12-31"],["eq-12-32","eq-12-32"],["eq-12-33","eq-12-33"],["eq-12-34","eq-12-34"],["eq-12-35","eq-12-35"],["eq-12-36","eq-12-36"],["eq-12-37","eq-12-37"],["eq-12-38","eq-12-38"],["eq-12-39","eq-12-39"],["eq-12-4","eq-12-4"],["eq-12-40","eq-12-40"],["eq-12-41","eq-12-41"],["eq-12-42","eq-12-42"],["eq-12-43","eq-12-43"],["eq-12-5","eq-12-5"],["eq-12-6","eq-12-6"],["eq-12-7","eq-12-7"],["eq-12-8","eq-12-8"],["eq-12-9","eq-12-9"],["sec-12-1","sec-12-1"],["sec-12-10","sec-12-10"],["sec-12-11","sec-12-11"],["sec-12-12","sec-12-12"],["sec-12-13","sec-12-13"],["sec-12-14","sec-12-14"],["sec-12-2","sec-12-2"],["sec-12-3","sec-12-3"],["sec-12-4","sec-12-4"],["sec-12-5","sec-12-5"],["sec-12-6","sec-12-6"],["sec-12-7","sec-12-7"],["sec-12-8","sec-12-8"],["sec-12-9","sec-12-9"],["sec-u-0295e9517e","sec-u-04b3fc0807"],["sec-u-10593ce475","sec-u-f76afe9f65"],["sec-u-13ff874a7f","sec-u-2d1cea49f8"],["sec-u-15f05ecdbe","sec-u-122b46b330"],["sec-u-1b6c10f674","sec-u-b764c47cb4"],["sec-u-25728c151b","sec-u-bbbba612d0"],["sec-u-25be8b6461","sec-u-c8ad8a8840"],["sec-u-269d002f98","sec-u-a41edb1c7c"],["sec-u-26b917957d","sec-u-632a7991b4"],["sec-u-2832cd8cc4","sec-u-e8050021e0"],["sec-u-2965679a2e","sec-u-04f7813fbc"],["sec-u-42979c6441","sec-u-d92fdf44fa"],["sec-u-44b11c0f5f","sec-u-4202e509f8"],["sec-u-45893ccfa1","sec-u-403d186ef8"],["sec-u-48dc6dea90","sec-u-20b8ccb4fa"],["sec-u-4ad9b5fc5f","sec-u-a8a3d2d4af"],["sec-u-4f5294e2c1","sec-u-fb11d75e66"],["sec-u-4ffa0e3a63","sec-u-03461ee978"],["sec-u-51ec0cd7c8","sec-u-690bedb11a"],["sec-u-5f859559c9","sec-u-30d6fa1b5d"],["sec-u-6454fae4c0","sec-u-8ef33f8d54"],["sec-u-65dbe997d4","sec-u-1d8d295ca0"],["sec-u-69aa956fdf","sec-u-85de255f70"],["sec-u-69cbf5919d","sec-u-c1e67b7204"],["sec-u-6afcc47205","sec-u-b9d4c4e427"],["sec-u-6d4b697882","sec-u-0cd6e09033"],["sec-u-6ff7f0e5ad","sec-u-f5d27e42bf"],["sec-u-7b2d190d20","sec-u-cb29423109"],["sec-u-867cffaac5","sec-u-1a7e400637"],["sec-u-95831eb566","sec-u-63dd283420"],["sec-u-99b7bb34d6","sec-u-232cb4450c"],["sec-u-9b2b724fdf","sec-u-85266563d3"],["sec-u-ab429db433","sec-u-19e49140eb"],["sec-u-b28f01fa5d","sec-u-78fa75e0f7"],["sec-u-b9276fe765","sec-u-fa03d4b558"],["sec-u-c4a02b49d1","sec-u-a32035ddbb"],["sec-u-c925f3251f","sec-u-8611c9ea12"],["sec-u-c9b6b0e2d3","sec-u-5b85cf216b"],["sec-u-cb2c815cf9","sec-u-51b35545fd"],["sec-u-cd2132f69a","sec-u-da13a81df8"],["sec-u-ce70ab425d","sec-u-4e5b38db3d"],["sec-u-d68a801711","sec-u-1ece7d29a3"],["sec-u-df2535e30e","sec-u-30fd80a69c"],["sec-u-ec4bf03f7d","sec-u-769e286bbf"],["sec-u-f15d4331c5","sec-u-dddb937e4d"],["sec-u-fb62f79e65","sec-u-a1398c841b"],["sec-u-fc79dc44f2","sec-u-579ecf474f"],["sec-u-fdc10bae1e","sec-u-41472f38bf"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

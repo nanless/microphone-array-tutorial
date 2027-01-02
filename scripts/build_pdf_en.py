@@ -397,7 +397,7 @@ def build_volume_html_en(
         )
         if not is_solution:
             html = inject_exercise_aliases(html, fname, prefix=prefix)
-        html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = re.sub(r"<(h[1-5])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
         html = build_pdf.promote_pdf_named_anchors(html, prefix)
         html = build_pdf.route_cross_volume_links(
             html,
@@ -508,7 +508,7 @@ def build_volume_html_en(
         "</div>"
     )
 
-    real_ids = re.findall(r'<(?:h[1-4]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
+    real_ids = re.findall(r'<(?:h[1-5]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
     references = (
         '<div class="pdf-anchor-references" aria-hidden="true">'
         + "".join(f'<a href="#{identity}">.</a>' for identity in real_ids)
@@ -602,7 +602,7 @@ def build_html_en(build_date: str | None = None):
             html,
         )
         html = inject_exercise_aliases(html, fname, prefix=f"ch-{i}-")
-        html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = re.sub(r"<(h[1-5])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
         html = build_pdf.promote_pdf_named_anchors(html, f"ch-{i}-")
         html = rewrite_repository_links_en(html, SRC_EN / fname)
         html = rewrite_book_links_en(html)
@@ -702,7 +702,7 @@ def build_html_en(build_date: str | None = None):
         "</div>"
     )
 
-    real_ids = re.findall(r'<(?:h[1-4]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
+    real_ids = re.findall(r'<(?:h[1-5]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
     references = (
         '<div class="pdf-anchor-references" aria-hidden="true">'
         + "".join(f'<a href="#{identity}">.</a>' for identity in real_ids)

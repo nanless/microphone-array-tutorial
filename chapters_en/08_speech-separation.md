@@ -457,6 +457,10 @@ $$\tilde Y_c[k,\ell]=\hat A_{r_0,c}[k]\,Y_c[k,\ell].\tag{8-17}$$
 
 Remember that $\sum_c\tilde Y_c=X_{r_0}$ is an algebraic identity of matrix inversion, not proof of clean separation. If mic $r_0$ sits in a deep acoustic null for speaker $c$, choose a cleaner reference channel for that speaker.
 
+![Figure 237: Iterative blind source separation pipelines of AuxIVA, ILRMA, and joint-diagonalization FastMNMF2](../figures_en/fig237_auxiva_ilrma_fastmnmf2_flow.png)
+
+Figure 237 compares the iterative loops of three classical statistical separators side by side. AuxIVA and ILRMA lock permutations via broadband envelopes and low-rank NMF before MDP projection back, while FastMNMF2 uses shared joint diagonalization $\mathbf Q[k]$ and underdetermined MWF to handle $K>M$ and reverberant mixtures.
+
 **Classical BSS Family Selection Guide**:
 
 | Classical Method | Regime | Permutation Lock | Per-Bin Strength | Primary Failure Boundary |
@@ -677,6 +681,10 @@ Our [GSS teaching core module](../codes/chapters/ch08/core/gss_teaching.py) and 
 
 Audition the five shared-gain controlled synthetic WAV clips (lower volume first; index in the [GSS audio manifest](../codes/chapters/ch08/gss_audio/MANIFEST.json)): [Source 1](../codes/chapters/ch08/gss_audio/source_1.wav) | [Source 2](../codes/chapters/ch08/gss_audio/source_2.wav) | [2-Mic Mix](../codes/chapters/ch08/gss_audio/mixture.wav) | [Correct-Label Output](../codes/chapters/ch08/gss_audio/enhanced_correct.wav) | [Missed-Label Output](../codes/chapters/ch08/gss_audio/enhanced_missed.wav). For GPU-accelerated meeting batches, see [GPU-GSS](https://github.com/desh2608/gss).
 
+![Figure 238: Industrial three-lane Guided Source Separation (GSS) meeting pipeline with missed-diarization guard](../figures_en/fig238_gss_three_lane_meeting_flow.png)
+
+Figure 238 traces the industrial meeting GSS loop from $\pm 15\ \mathrm{s}$ RTTM context expansion and MIMO-WPE dereverberation through the critical split between unit-sphere cACGMM clustering and unnormalized Souden-MVDR beamforming. The side guard highlights how missed diarization leaks target speech into $\mathbf R_{\mathrm{int}}$ and causes self-cancellation, along with context and boundary-padding mitigations.
+
 <a name="sec-8-5"></a>
 
 ### 8.5 Separation Metrics and Dataset Conventions
@@ -724,6 +732,10 @@ Avoid comparing decibel scores across different corpora or mismatched training s
 | **LibriCSS** | $7$-mic UCA, $16\ \mathrm{kHz}$ | $10\ \mathrm{h}$ continuous meeting-room playback across `0S/0L/10%–40%` overlap ([paper](https://doi.org/10.1109/ICASSP40776.2020.9053426)) |
 | **AMI / AliMeeting** | $8$-mic UCA, $16\ \mathrm{kHz}$ | Real workplace meetings (~100 h English / 118.75 h Mandarin, AliMeeting 40%–42% overlap) |
 | **NOTSOFAR-1** | $7$-mic UCA + mono, $16\ \mathrm{kHz}$ | CHiME-8 Task 2 real office meetings (~300 sessions + 1000 h measured-ATF sim); `tcpWER` ([paper](https://arxiv.org/abs/2401.08887)) |
+
+![Figure 303: Official NOTSOFAR-1 recording array geometries and 315-meeting multi-channel benchmark split tables](../figures_en/fig303_paper_notsofar1_pipeline.png)
+
+Figure 303 presents the official NOTSOFAR-1 specifications for eight tabletop circular and front-of-room linear recording devices alongside the 315-meeting train, dev, and eval splits. Source: Vinnikov et al., *Interspeech* 2024, `arXiv:2401.08887`, Tables 1–2, licensed under CC BY 4.0.
 
 <a name="sec-8-6"></a>
 
@@ -855,6 +867,10 @@ Masking W * M_c (or decode) -> ConvTranspose1d -> s_hat: [B, C, 32000]
 - **MossFormer2 ([Zhao et al., ICASSP 2024](https://arxiv.org/abs/2312.11825))**: Eliminates chunking and serial BiLSTM bottlenecks by combining local quadratic attention, $O(L)$ global linear attention, and an RNN-free gated dilated FSMN branch. Trained on one V100 GPU, it hits **`24.1 dB`** on WSJ0-2mix, **`18.1 dB`** on WHAM!, and **`21.7 dB`** on Libri2Mix; streaming requires causal FSMN convolutions and causal prefix-sum linear attention.
 - **SepReformer ([Shin et al., NeurIPS 2024](https://arxiv.org/abs/2405.11468))**: Uses an Early Split with Shared Decoder (ESSD) design that separates speaker streams early inside a multi-scale downsampling encoder and reconstructs them through a shared lightweight decoder, pushing WSJ0-2mix (+DM) to **`25.1–25.4 dB`**.
 
+![Figure 278: Architecture comparison of Conv-TasNet and RNN-free hybrid-attention MossFormer2](../figures_en/fig278_convtasnet_mossformer2_arch.png)
+
+Figure 278 contrasts the dilated 1-D TCN encoder-decoder of Conv-TasNet against MossFormer2's chunk-free hybrid of local quadratic attention, $O(L)$ linear global attention, and gated dilated FSMN branches. Independently redrawn after Luo & Mesgarani 2019 `arXiv:1809.07454` and Zhao et al. 2024 `arXiv:2312.11825`.
+
 ##### Multichannel TF Leaders and Efficient Compression: TF-GridNet, TF-Locoformer, SpatialNet, SPMamba, and TIGER
 
 In reverberant multi-mic scenes, time-frequency grids dominate. **Multi-Channel TF-GridNet** follows this three-path tensor flow:
@@ -885,6 +901,10 @@ Full-bandwidth TF-GridNet costs `14M–16M` parameters and `300–450 GMACs/s` (
 3. **Selective State Spaces and Sub-Million Edge Compression (SPMamba / Mamba-TasNet & TIGER)**:
    - **SPMamba ([Li et al., 2024](https://arxiv.org/abs/2404.02063))** and **Mamba-TasNet ([Jiang et al., 2024](https://arxiv.org/abs/2403.18257))** replace BiLSTM or Transformer cores with bidirectional selective SSMs ($h_t=\bar{\mathbf A}_t h_{t-1}+\bar{\mathbf B}_t x_t$), cutting sequence complexity from $O(L^2)$ to $O(L)$. SPMamba achieves `22.5 dB` SI-SNRi on WSJ0-2mix with only `6.1M` parameters. Keep one distinction firm: bidirectional Mamba is still offline; only **unidirectional causal Mamba** unlocks constant $O(1)$ streaming state cache.
    - **TIGER ([Xu et al., ICLR 2025](https://arxiv.org/abs/2410.01469))** eliminates TF-GridNet's wasted compute across hundreds of linear high-frequency bins via psychoacoustic nonlinear frequency band-splitting, interleaved Multi-Scale Selective Attention (MSA), and lightweight Full-Frequency-Frame Attention ($F^3A$). At just **`0.76M–0.82M`** parameters and **`7.65–10.57 GMACs/s`** (`>94%` parameter and `~95.3%` MAC reduction vs. TF-GridNet), TIGER matches heavy TF-GridNet on Libri2Mix, LRS2-2Mix, and 3-D reverberant EchoSet.
+
+![Figure 279: TF-Locoformer local-convolution dual-path Transformer and TIGER band-split lightweight architecture](../figures_en/fig279_tflocoformer_and_tiger_arch.png)
+
+Figure 279 pairs TF-Locoformer's parallel Conv-SwiGLU plus RoPE dual-axis blocks with TIGER's psychoacoustic band-split backbone alongside their parameter and compute Pareto curves. Independently redrawn after Saijo et al. 2024 `arXiv:2408.03440` and Xu et al. 2025 `arXiv:2410.01469`.
 
 The leaderboard below compares flagship discriminative models under their exact published protocols:
 
@@ -939,6 +959,10 @@ At each reverse step $\tau$, the posterior score sums the learned vocal prior an
 $$\nabla_{\vec S_\tau}\log p(\vec S_\tau\mid\vec Y)
 =\underbrace{\vec s_\theta(\vec S_\tau,\tau)}_{\text{single-speaker diffusion prior}}
 +\underbrace{\zeta_\tau\,\nabla_{\vec S_\tau}\log p(\vec Y\mid\vec S_\tau)}_{\text{multichannel spatial likelihood}}.$$
+
+![Figure 280: Zero-shot multichannel diffusion posterior sampling architecture of ArrayDPS and Uni-ArrayDPS](../figures_en/fig280_arraydps_uniarraydps_arch.png)
+
+Figure 280 illustrates how ArrayDPS and Uni-ArrayDPS decouple an array-agnostic single-channel speech diffusion prior from test-time multichannel physical mixture likelihood gradients at each reverse step. Independently redrawn after Xu et al. 2025 `arXiv:2505.05657` and 2026 `arXiv:2603.24810`.
 
 Because the likelihood term forces every separated stream to reconstruct the observed multichannel mixture $\vec Y$ through the physical mixing matrix, sampling resists speaker swapping and generalizes zero-shot to arbitrary microphone counts and geometries. Official demo measurements confirm two complementary roles:
 
@@ -1003,6 +1027,10 @@ Continuous Multi-Mic Meeting [M=7, T_total] (open speakers, dynamic turns)
     CSS streams -> Diarization / JDS -> Multi-mic GPU-GSS (+/-15 s context)
                 -> Fine-tuned ASR (Whisper/Conformer) -> Timestamped tcpWER
 ```
+
+![Figure 239: End-to-end training and inference flows of uPIT, Graph-PIT conflict coloring, and sliding-window CSS](../figures_en/fig239_upit_css_graphpit_flow.png)
+
+Figure 239 unifies the training and long-meeting inference loops of neural separation. The top row pairs uPIT's dual-mode silence-aware loss with Graph-PIT conflict-graph coloring, while the bottom row traces 2.4 s sliding-window CSS with overlap matching and polarity/gain calibration.
 
 - **Latency evolution**: Classic sliding Conformer-CSS incurs **`800 ms–1.6 s`** algorithmic latency due to its $0.8\ \mathrm{s}$ future lookahead. Streaming 2025 multichannel front-ends—**TF-CorrNet ([arXiv:2509.16481](https://arxiv.org/abs/2509.16481))** with $\mathrm{PHAT}\text{-}\beta$ spatial correlation features, **TFACM ([arXiv:2505.13094](https://arxiv.org/abs/2505.13094))**, and causal `oSpatialNet-Mamba`—cut real-time separation latency down to **`16–64 ms`**.
 - **Real meeting benchmark summary** (score anonymous streams with `ORC-WER`, diarized tracks with `cpWER / tcpWER`, and enrolled identities with `sa-WER`; see [Chapter 10 §10.5](10_engineering-practice.md#sec-10-5) and [Chapter 15 §15.7](15_target-extraction-diarization.md#sec-15-7)):

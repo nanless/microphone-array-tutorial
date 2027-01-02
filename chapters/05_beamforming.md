@@ -438,7 +438,7 @@ $$\mathbf G=\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C,\qquad
 
 每增加 1 条独立约束就消耗 1 个复自由度，仅剩 $M-K_c$ 维零空间用于自适应压噪。例如 3 麦线阵锁死 $0^\circ$ 目标为 $1$、$+30^\circ$ 干扰为 $0$ 后仍余 1 个自由度：当第 3 麦底噪飙升 $9$ 倍时，LCMV 自动压低第 3 麦权重，在严守双约束的同时将总输出噪声砍半（直降 $3.12\ \mathrm{dB}$）。
 
-##### 质心原点证明与一阶／二阶导数展宽约束
+**质心原点证明与一阶／二阶导数展宽约束**
 
 **一阶导数平顶约束为何必须以阵列质心为相位原点？** 考察方向图功率响应对角度的一阶导数：$\left.\frac{\partial |\vec w^H\vec a(\theta)|^2}{\partial\theta}\right|_{\theta_0}=2\operatorname{Re}\!\left\{(\vec w^H\vec a_0)^*(\vec w^H\vec a'(\theta_0))\right\}$。对均匀线阵，第 $m$ 麦坐标为 $x_m$，则 $\vec a'(\theta_0)=\mathrm{j}\frac{2\pi f\cos\theta_0}{c}\operatorname{diag}(x_1,\dots,x_M)\vec a(\theta_0)$。若选**阵列质心为原点**（$\sum_{m=1}^M x_m=0$），则 $\vec a_0^H\vec a'(\theta_0)=\mathrm{j}\frac{2\pi f\cos\theta_0}{c}\sum x_m=0$，两列约束严格正交，附加 $\vec a'(\theta_0)^H\vec w=0$ 不会与 $\vec a_0^H\vec w=1$ 冲突而拉垮 WNG；若错选麦 1 为原点（$x_m\ge 0$），则 $\vec a'(\theta_0)$ 在 $\vec a_0$ 方向有巨大非零投影，强行同时满足两条约束会让权重范数剧增。
 
@@ -594,7 +594,7 @@ e=d-\vec h^H\vec u=(\vec w_q-\mathbf B\vec h)^H\vec x,\\
 
 **Schur 补等价 LCMV 证明**：最小化输出功率 $\mathbb E[|e|^2]=(\vec w_q-\mathbf B\vec h)^H\mathbf R_{nn}(\vec w_q-\mathbf B\vec h)$，对 $\vec h^*$ 求 Wirtinger 梯度置零得下支路维纳最优解 $\vec h_{\mathrm{opt}}=(\mathbf B^H\mathbf R_{nn}\mathbf B)^{-1}\mathbf B^H\mathbf R_{nn}\vec w_q$。构造酉基 $\mathbf U=[\mathbf Q_1,\mathbf Q_2]$（其中 $\mathbf Q_1=\mathbf C(\mathbf C^H\mathbf C)^{-1/2}$、$\mathbf Q_2=\mathbf B$ 满足 $\mathbf B^H\mathbf B=\mathbf I$），将 $\mathbf U^H\mathbf R_{nn}\mathbf U$ 分块为 $\begin{bmatrix}\mathbf R_{11}&\mathbf R_{12}\\\mathbf R_{21}&\mathbf R_{22}\end{bmatrix}$。由 $2\times 2$ 分块矩阵逆的 Schur 补公式，块逆左上列恰为 $\begin{bmatrix}\mathbf I\\-\mathbf R_{22}^{-1}\mathbf R_{21}\end{bmatrix}\mathbf S_1^{-1}$（$\mathbf S_1=\mathbf R_{11}-\mathbf R_{12}\mathbf R_{22}^{-1}\mathbf R_{21}$），左乘 $\mathbf U$ 并按约束归一后精确得到 $\vec w_q-\mathbf B\vec h_{\mathrm{opt}}\equiv\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f=\vec w_{\mathrm{LCMV}}$（[Breed & Strauss, 2002](https://doi.org/10.1109/LSP.2002.800506)；手算见 [E05-05](#e05-05)）。
 
-##### 阻塞矩阵 $\mathbf B$ 四种工业构造、ABM 抗泄漏与 TJR 冻结状态机
+**阻塞矩阵 $\mathbf B$ 四种工业构造、ABM 抗泄漏与 TJR 冻结状态机**
 
 工程落地 GSC 的成败取决于阻塞矩阵 $\mathbf B$ 的构造与防泄漏门控，常用四种方案：
 
@@ -757,6 +757,10 @@ G&=G_{H_1}^{p_s}G_{\min}^{1-p_s}.
 时频增益剧烈抖动会催生刺耳闪烁的**音乐噪声**，工程靠三枚旋钮权衡：适度抬高地板 $G_{\min}$（如 $-12\ \mathrm{dB}$）、调大判决引导平滑 $\alpha_{\mathrm{DD}}$、谨慎使用过减因子 $\alpha_{\mathrm{os}}>1$。
 
 **算例 5-4（Zelinski 相关噪声低估）**：三麦对齐后目标 $\phi_s=3$、噪声 $\mathbf R_{nn}=0.7\mathbf I+0.3\vec 1\vec 1^\top$、等权 $\vec w=\vec 1/3$。真实输出残噪 $0.533$ 对应理想 Wiener 增益 $0.849$；忽略正相关性的 Zelinski 式(5-19)把 $0.3$ 相关噪声误算进目标，仅估出 $0.233$ 残噪，给出偏高增益 $0.934$ 导致降噪不足。
+
+![图230：MVDR、WNG 约束、GSC 旁瓣对消与 SDW-MWF 统一工程流程](../figures/fig230_mvdr_wng_gsc_sdwmwf_unified_flow.png)
+
+> **怎么读图 230**：四条经典求解路线（WNG 二分 MVDR、GSC/ABM、LCMV/Frost 与 SDW-MWF）在秩一目标模型下全部共线于最优空域方向 $\mathbf R_{nn}^{-1}\vec b$，仅差逐频实标量增益。尾部衔接零 Oracle 盲 MCRA-SPP 与 OM-LSA 后置滤波压制残余弥散噪，构成完整经典物理前端闭环。
 
 **自然衔接到现代可微波束与全神经空谱滤波**：无论是 MCRA 的 $p_n[k,\ell]$ 还是 OM-LSA 的 $p_s[k,\ell]$，本质上都在用单通道能量统计预测每个时频格是语音还是噪声；一旦面对非平稳干扰人声或强混响，传统能量门控极易误判。把“时频标注员”交给深度神经网络，甚至让网络直接端到端学习复数空谱滤波映射，正是 §5.9 现代多麦空间滤波爆发式演进的起点。
 
@@ -928,6 +932,10 @@ def differentiable_souden_mvdr_torch(X_c64, M_s, M_n, ref_mic=0,
 
 **2026 分布式逐通道掩码在线研究（Middelberg 等, IWAENC 2026, [arXiv:2607.26623](https://arxiv.org/abs/2607.26623)）**：在空间分布式麦克风阵中，各麦信噪比差异极大，传统“跨麦取中值共享掩码”会被极低 SNR 远麦拖垮；但若直接用每麦独立预测掩码做平方根预滤波 $\vec z_\ell=\sqrt{\vec m_\ell}\odot\vec x_\ell$ 再算外积，其 §3.1 严格证明：通道各异的时变掩码会**扭曲真实相对传递函数（RTF）并人为抬高目标协方差秩**（手算验证见 [E05-12](#e05-12)），在线流式协方差更新必须改用指数遗忘加权 $\hat{\mathbf R}_{nn}[k,\ell]=\alpha\hat{\mathbf R}_{nn}[k,\ell-1]+(1-\alpha)m_n[k,\ell]\vec x\vec x^H$ 并谨慎处理跨节点掩码融合。以 $F=257,M=6$ 计，流式在线掩码 MVDR 显式缓存仅需 `R_ss, R_nn: [257, 6, 6]`（`Complex64` 约 `144.6 KiB`），延迟锁定在 STFT 窗长 `32 ms`。
 
+![图272：可微稳健 WNG-MVDR 架构与 RealMAN 32 麦仿真-实录域间鸿沟对比](../figures/fig272_diff_wng_mvdr_and_realman_gap.png)
+
+> **怎么读图 272**：(a) 可微 WNG-MVDR 双分支联合预测噪声掩码与频变下限 $\gamma[k]$，借隐函数梯度端到端学习最优对角加载；(b) RealMAN 32 麦实测柱图揭示纯仿真训练全神经模型的 CER 反噬，凸显实录对齐与线性物理保底的价值。本图基于 Deng 等（2026，`arXiv:2606.24137`）与 Yang 等（2024）独立重绘。
+
 ##### 全深度混合波束：ADL-MVDR 与 GRNN-BF
 
 为彻底绕开反向传播穿过 $\mathbf R_{nn}^{-1}$ 与特征分解的病态风险，同时守住末级线性滤波求和的低 ASR 失真特性，研究者提出了用循环神经网络替代矩阵求逆的全深度混合波束路线：
@@ -987,6 +995,10 @@ def tac_block_forward(F_in, fc_tr, fc_avg, fc_out, norm_layer):
 
 失效边界在于：TAC 均值池化平等对待每只麦克风，若某只远麦信噪比极低或损坏，直接平均会稀释全局空间表征；且缺少频域窄带精细分解，强混响长尾分离上限弱于 TF-GridNet 与 SpatialNet。工程上若存在坏麦或高异构信噪比节点，可将式(5-29)的等权平均升级为注意力加权聚合（如 ASA Beamformer），自动压低劣质通道权重。
 
+![图269：FaSNet-TAC 置换等变时域多麦架构](../figures/fig269_fasnet_tac_architecture.png)
+
+> **怎么读图 269**：(a) 两阶段时域滤-合主链路以极短帧长把因果算法延迟压至 `2–8 ms`；(b) 展开 TAC 变换-均值-拼接三步算子，从结构上严格满足任意麦数 $M$ 与麦序置换双等变。本图基于 Luo 等（2020，`arXiv:1910.14104`）独立重绘。
+
 ##### 纯频域窄带-全带联合空谱滤波：FT-JNF、McNet、NBSS / NBC2 与 MC TF-GridNet
 
 过去很长一段时间内，阵列研究者认为神经网络必须看懂整张二维时频图才能做降噪。**FT-JNF（[Tesch & Gerkmann, 2023](https://doi.org/10.1109/TASLP.2022.3221046)）**与 **NBSS / NBC2（Quan & Li, ICASSP/TASLP）**彻底颠覆了这一直觉，揭示了一个深刻的物理机理：**为何仅靠单个频点沿时间轴的窄带递归，就能利用通道间空间相位差完成强抗混响降噪与分离？**
@@ -1015,6 +1027,10 @@ def tac_block_forward(F_in, fc_tr, fc_avg, fc_out, norm_layer):
   ─► Deconv2d(3x3) ─► S 路参考麦复谱 [B, 2S, T, F] ─► iSTFT
 ```
 
+![图295：多通道 TF-GridNet 官方总架构原图](../figures/fig295_paper_mc_tfgridnet.png)
+
+> **怎么读图 295**：多通道 TF-GridNet 在每个模块内依次串联帧内全频带 BiLSTM、子带时序 BiLSTM 与跨帧全局多头自注意力，实现高分辨率空时频联合复谱映射。原图来源：Wang et al., *IEEE/ACM TASLP* 2023, `arXiv:2211.12433`, Fig. 2，CC BY 4.0。
+
 下表对比四类纯频域空谱滤波架构的核心拓扑差异、因果流式可行性与资源开销：
 
 | 架构 | 跨频建模（沿 $F$） | 跨时建模（沿 $T$） | 因果流式改造成本 | 代表参数 / 算力 |
@@ -1024,6 +1040,10 @@ def tac_block_forward(F_in, fc_tr, fc_avg, fc_out, norm_layer):
 | **NBSS / NBC2** | 无显式跨频层（靠全带 PIT 对齐） | 共享窄带 Conformer 跨 $T$ | 需改因果卷积与因果注意力 | 中等（Conformer 块数可调） |
 | **MC TF-GridNet** | 帧内 Unfold + BiLSTM | 子带 BiLSTM + 全句跨帧 MHSA | 较高：须双改单向并限滑窗注意力 | `8M–14.7M` / `462 G MACs`(4s) |
 
+![图296：两阶段 TF-GridNet + MFWF 神经物理混合框架与单麦原版对照原图](../figures/fig296_paper_twostage_tfgridnet.png)
+
+> **怎么读图 296**：(a) 两阶段框架在 DNN1 初分离与 DNN2 精修之间插入物理多帧维纳滤波 MFWF，兼顾物理空间抑噪与神经谱修复；(b) 对照单级基础 TF-GridNet 复谱映射骨干。原图来源：Wang et al., `arXiv:2211.12433` 与 `arXiv:2209.03952`，CC BY 4.0。
+
 ##### 3D 空谱嵌入与泰勒展开解耦：EaBNet 与 TaylorBeamformer
 
 若想兼具“神经网络的高维表征力”与“多通道空间滤波的结构归纳偏置”，**EaBNet** 与 **TaylorBeamformer** 走出两条极具启发性的结构化路线：
@@ -1031,8 +1051,8 @@ def tac_block_forward(F_in, fc_tr, fc_avg, fc_out, norm_layer):
 - **EaBNet**（Li 等，ICASSP 2022，`arXiv:2109.00265`）：摒弃显式估计二阶空间协方差矩阵，先用严格因果的 2D U-Net 编码器 + 18 层因果空洞 `S-TCN`（扩张率 $\{1,2,4,8,16,32\}\times 3$）提取高维 **3D 复数空谱嵌入张量** $\tilde{\mathbf E}\in\mathbb C^{F\times T\times 64}$，再由逐频共享的 2 层因果 LSTM 将嵌入直接映射为复数波束权重 $\tilde{\mathbf M}\in\mathbb C^{F\times T\times M}$ 并执行线性滤波求和。全模型严格帧因果（时间卷积核 $k_t=2$、零前瞻），仅 **`2.84M`** 参数（`7.42 GMACs/s`），在 Intel Core i5-4300 CPU 上实测 **`RTF = 0.59`**，2 层 BM-LSTM 状态缓存为 `257.0 KiB`；在 DNS 9 麦仿真上以幅值幂压缩（$\beta=0.5$）复谱损失训得 PESQ `2.90` / ESTOI `75.97%` / SDR `5.73 dB`（接 PostNet 达 `3.03 / 78.06% / 6.12 dB`）。
 - **TaylorBeamformer（Li 等, Interspeech 2022, `arXiv:2203.07195`）**：受复变函数泰勒级数展开启发，把从含噪多麦频谱 $\mathbf X$ 到干净参考麦频谱 $S$ 的复杂非线性映射 $\mathcal F(\mathbf X)$ 显式拆解为 **0 阶空间线性波束滤波 + $Q$ 阶残差非线性精修**：
 
-$$\hat S[k,\ell]=\underbrace{\vec w_0^H[k,\ell]\,\vec x[k,\ell]}_{\text{0 阶：神经线性空域波束（保真抽目标）}}
-+\sum_{q=1}^{Q}\underbrace{\frac{1}{q!}\,\mathcal G_q\!\left(\hat S^{(q-1)}[k,\ell],\,\mathbf Z[k,\ell]\right)}_{\text{1～Q 阶：残差非线性去噪与去混响精修}}.\tag{5-30}$$
+$$\hat S[k,\ell]=\underbrace{\vec w_0^H[k,\ell]\,\vec x[k,\ell]}_{\text{0 阶: 神经线性空域波束 (保真抽目标)}}
++\sum_{q=1}^{Q}\underbrace{\frac{1}{q!}\,\mathcal G_q\!\left(\hat S^{(q-1)}[k,\ell],\,\mathbf Z[k,\ell]\right)}_{\text{1-Q 阶: 残差非线性去噪与去混响精修}}.\tag{5-30}$$
 
 ```text
 [EaBNet 严格因果 3D 嵌入张量流 (F=257)]
@@ -1048,6 +1068,10 @@ $$\hat S[k,\ell]=\underbrace{\vec w_0^H[k,\ell]\,\vec x[k,\ell]}_{\text{0 阶：
 ```
 
 TaylorBeamformer 的优势在于把“空间定向抑干扰”与“单通道谱精修”显式解耦，显著减轻单级全黑盒映射在低信噪比下的语音涂抹；二者共同边界是固定绑定训练阵列的麦数与几何排布，且在快速移动说话人下记忆追踪弱于下文 Mamba 流式架构。
+
+![图270：FT-JNF/McNet、EaBNet 与 TaylorBeamformer 架构对比](../figures/fig270_ftjnf_eabnet_taylorbf_arch.png)
+
+> **怎么读图 270**：横向并置三条代表路线——(a) FT-JNF 先频后时极简双层 LSTM 到 McNet 四线索级联，(b) EaBNet 用 3D 复数嵌入替代显式协方差矩阵，(c) TaylorBeamformer 拆分为 0 阶线性空滤与高阶泰勒残差精修。本图基于 Tesch & Gerkmann（2023）与 Li 等（2022，`arXiv:2203.07195`）独立重绘。
 
 ##### SpatialNet、严格因果流式 oSpatialNet 与 Mamba 空谱滤波（2024–2026 旗舰）
 
@@ -1136,7 +1160,15 @@ def ospatialnet_mamba_stream_step(x_frame, states, model):
 | **oSpatialNet-MSA** | 因果掩码多头自注意 | $O(T)$ KV 膨胀 | 需截断滑窗防旧方位历史拖累 | `14.5 / 10.8 dB` |
 | **oSpatialNet-Ret** | 因果多头 Retention | $O(1)$ 常数 | 固定指数衰减 $\gamma$，动静权衡受限 | 居中（略逊 Mamba） |
 | **oSpatialNet-Mamba** | 因果选择性状态空间 | **$O(1)$ 常数** | **输入依赖 $\Delta_t$ 动态锁静、瞬忘旧位** | **`15.2 / 12.2 dB`** |
+
+![图271：SpatialNet 与因果 oSpatialNet-Mamba 跨带/窄带交替架构及 32 ms 缓存清单](../figures/fig271_spatialnet_ospatialnet_mamba_arch.png)
+
+> **怎么读图 271**：(a)–(c) 拆解主干流水线、逐帧零前瞻的 Cross-Band 跨带块，以及采用选择性 SSM 的因果 Narrow-Band 窄带块与 `32 ms` 定长 $O(1)$ 状态缓存清单。本图基于 Quan & Li（2024）独立重绘。
 - **同族 Mamba 三强补充（2024–2025）**：**DeFT-Mamba**（KAIST, `arXiv:2409.12413`）将门控局部卷积与位置混合 Mamba 结合，4 s 音频仅 **`4.2M / 58.2 G MACs`**（对比同口径 TF-GridNet 的 `462 G MACs` 暴降近 8 倍）；**MCMamba**（`arXiv:2409.10376`）将 McNet 四级全换为 Mamba；**MC-SEMamba-6**（`arXiv:2409.17898`）在单麦 SEMamba 首层极简扩展 6 通道，仅 **`2.3M`** 参数即创 CHiME-3 新高。
+
+![图297：DeFT-Mamba 三维全空时频建模官方原图](../figures/fig297_paper_deft_mamba.png)
+
+> **怎么读图 297**：DeFT-Mamba 将门控卷积块 GCB、Flash Attention 多头自注意力与双向 Mamba2-FFN 在频率与时间轴交替组合，以大幅降低的计算开销完成多通道分离与分类。原图来源：Lee et al., `arXiv:2409.12413`, Fig. 1，CC BY 4.0。
 
 **多麦主流基准权威实测总榜单（CHiME-3/4 · SMS-WSJ · RealMAN）**：
 
@@ -1187,6 +1219,10 @@ C. Spatial-Magnifier:
 | **Spatial-Magnifier** | 视训练配置 | 中高（生成器） | 软件扩充少麦穿戴虚拟孔径 | GAN 生成幻觉对高保真 ASR 存风险 |
 | **FlexIO / UniArray** | 否（跨通道通信） | 中等 | 麦数与目标人数双向动态可变 | 异步跨设备仍须前置 SRO/STO 同步 |
 
+![图298：AmbiDrop 几何无关多麦泛化官方原图](../figures/fig298_paper_ambidrop.png)
+
+> **怎么读图 298**：(a) 展示训练期球谐通道随机丢弃与推理期任意阵列 ASM 编码的统一接口；(b) 对照 6 种训练阵型与 6 种未见测试阵型，验证跨硬件零重训泛化能力。原图来源：Tatarjitzky & Rafaely（2025）, `arXiv:2509.14855`, Figs. 1–3，CC BY 4.0。
+
 5. **多麦波束与全双工语音大模型（Speech LLM）前端衔接**：新一代原生多模态语音大模型直接消费离散音频词元（Audio Codec Tokens）或端到端语音编码特征。实践表明，激进的单通道或纯黑盒全神经降噪极易破坏高频清辅音相位与细微韵律，引发 Codec 词元失真与 ASR 错词。2026 工业前沿普遍转向三项准则：① **低延迟线性保真优先**（`≤ 32 ms` 因果掩码/可微 WNG-MVDR 或实录对齐的 `oSpatialNet-Mamba`）；② **观测加回（Observation Adding）**——在增强波形中按比例混回 `-15`～`-20 dB` 原始对齐语音，填平过抑制黑洞并保护语音大模型词元分布；③ **与回声消除、打断检测联调**（详接[第 6 章](06_aec.md)与[第 15 章](15_target-extraction-diarization.md)）。
 
 <a name="sec-5-9-2"></a>
@@ -1204,6 +1240,10 @@ C. Spatial-Magnifier:
 5. **未来帧因果扰动单测**：随机修改第 $t+1$ 帧及之后的输入样本，因果流式模型在第 $t$ 帧的输出差分须低于 $10^{-6}$；
 6. **跨块状态续算等价性**：逐帧/逐块透传显式状态（`ssm_state` / `conv_state` / `R_nn`）的流式输出，须与整句因果前向在数值精度内一致；
 7. **Sim-to-Real 与后端 ASR 联验**：不可仅凭仿真 SI-SDR 或 DNSMOS 放行上线，必须在真实物理录音上同步验证目标保真度与下游 ASR WER。
+
+![图231：可微物理 WNG-MVDR 与端到端因果神经空滤双路线训练与推理流程](../figures/fig231_diff_mvdr_and_neural_spatial_flow.png)
+
+> **怎么读图 231**：同一多麦动态 RIR 与实录数据入口分流两条现代路线——路线 A 在 `Complex64` 精度区运行可微 WNG-MVDR 与 Wirtinger 伴随反传，主打线性保真与低 WER；路线 B 以 `oSpatialNet-Mamba` 显式透传 `32 ms` 定长 $O(1)$ 状态缓存，主打强抑噪与移动追踪。
 
 <a name="sec-5-10"></a>
 

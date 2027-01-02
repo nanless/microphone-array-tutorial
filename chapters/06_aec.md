@@ -539,6 +539,10 @@ G_{\mathrm{RES}}[k,\ell]
 
 另一条异曲同工的路线是 **Meta-AF（Casebeer 等，[`arXiv:2204.11942`](https://arxiv.org/abs/2204.11942)，官方代码 [`adobe-research/MetaAF`](https://github.com/adobe-research/MetaAF)）**：它在底层严格保留 PBFDAF 重叠保留线性卷积（零语音伪影），将归一化物理瞬时梯度 $\nabla[k,\ell]=-X^*[k,\ell]E[k,\ell]$ 与特征喂给跨频共享的轻量 `fGRU` 元优化器预测权重增量 $\Delta W_p[k,\ell]$，经重叠保留约束投影提交新权重。凭借 TBPTT 展开，Meta-AF 既支持有监督 AEC 训练也支持无干净标签自监督学习，统一覆盖 AEC、系统辨识、去混响与波束形成五类阵列任务。**共同失效边界**：NKF 与 Meta-AF 均属线性权重更新器，受限抽头窗长与线性假设，面对强功放削顶非线性谐波仍须串联轻量后置 RES。
 
+![图273：NKF-AEC 神经卡尔曼滤波与 Meta-AF 元学习步长架构对照](../figures/fig273_nkf_aec_and_metaaf_arch.png)
+
+图273基于 Yang 等 2022（`arXiv:2207.11388`）与 Casebeer 等 2023（`arXiv:2204.11942`）独立重绘，对比两类物理-神经混合滤波器。上图展示 NKF-AEC 用跨频共享的 `5.3K` 复数 GRU 预测卡尔曼增益，下图展示 Meta-AF 用 `fGRU` 元优化器经重叠保留投影更新 PBFDAF 权重。
+
 ##### 经典工业神经基线：PercepNet-AEC、DTLN-aec 与 DeepVQE / DeepVQE-S
 
 若想一并清除功放削顶、机壳共振与超长混响尾，则需神经后滤波或端到端复谱建模。三套里程碑架构奠定了工业设计蓝本：
@@ -560,6 +564,10 @@ G_{\mathrm{RES}}[k,\ell]
 ```
 
 DeepVQE 训练采用功率压缩复谱损失（压缩指数 $c=0.3$）叠加回声加权惩罚，算法延迟锁定 **`20 ms`**（$10\ \mathrm{ms}$ 帧移），显式状态缓存包含远端注意力键值环形队列 `far_kv_buf: [1, C', F2, d_max]`（支持高达 **`1.0 s`** 未知延迟与跳变）、因果 GRU 隐状态与过去 2 帧复谱缓冲。在 Intel i7-11370H 上，完整版（`~7.5M`）单帧耗时 `3.66 ms`，而面向 **Microsoft Teams** 亿级日活部署的裁剪版 **DeepVQE-S** 仅 **`0.59M` 参数**、单帧仅 **`0.14 ms`（`RTF ≈ 0.014`）**，并在 ICASSP 2023 AEC Challenge 盲测斩获 **`0.821`** 综合分。当真实环路延迟超过 $d_{\max}$ 时仍需外围缓冲护航。
+
+![图274：DeepVQE 跨帧对齐块 AlignBlock 与复数卷积掩码 CCM 架构](../figures/fig274_deepvqe_alignblock_ccm_arch.png)
+
+图274基于 Indenbom 等 2023（`arXiv:2306.03177`）独立重绘，拆解 DeepVQE 在 `20 ms` 因果预算下的端到端流式架构。图(a)–(c)依次给出双编码器缓存、覆盖 `1.0 s` 未知滞后的交叉注意力对齐块 `AlignBlock`，以及融合回声尾与早混响的 `3×3` 因果 CCM 方程与算力账本。
 
 ##### 端到端自对齐与轻量化突破：Align-ULCNet、EchoFree 与约束递归 VS-TF NLMS（2024–2026）
 
@@ -585,6 +593,10 @@ $$\mathcal{L}_{\mathrm{comp}}=(1-\alpha)\,\bigl\||S|^c-|\hat S|^c\bigr\|_2^2+\al
 
 整套网络仅 **`0.69M` 参数 / `100 MMACs/s`**，严格满足 $\le 20\ \mathrm{ms}$ 实时预算，混合版实测扩展 **EMOS Echo `≈ 4.60`**、**EMOS Noise `≈ 4.77`**。结合[Align-ULCNet 官方演示页](https://fhgainr.github.io/alignulcnet-aenr/)中 `39.0 s` 真实 AEC-Challenge 困难双讲大延迟/非线性实测样例（`3b096944-fb83-4580-9eda-c903895c3c81_doubletalk`）：前置线性 AEC 残差 `err`（RMS `0.01507`）仍遗留明显未对齐远端串声；未带潜空间对齐的 `ULCNet-AENR` 仅压至低频局部残余，而启用潜空间交叉注意力对齐的 **Align-ULCNet** 在不破坏近端语音包络的前提下显著消除了未同步远端非线性回声。
 
+![图299：Align-ULCNet 轻量化延迟对齐与联合降噪回声消除官方原图](../figures/fig299_paper_align_ulcnet.png)
+
+图299直接援引官方原图（Shetu et al., `arXiv:2410.13620`, Fig. 1, CC BY 4.0），呈现 Align-ULCNet 的两阶段低复杂度设计。第一阶段经双路 C-SamFR 特征提取与潜空间时间对齐吸收滞后跳变，第二阶段结合原始复谱精细恢复近端语音。
+
 2. **EchoFree（X. Li 等，[`arXiv:2508.06271`](https://arxiv.org/abs/2508.06271)）**：承接 PercepNet 的感知频带压缩思路，将线性自适应前端的输出映射至 **Bark 感知频带**，仅用一套 **`278K` 参数 / `30 MMACs/s`** 的极简因果 Bark-band U-Net 做残余抑制，并通过**两阶段自监督语音表征（SSL）蒸馏**借冻结大模型教师保住人声自然度，推理期零教师开销，在 AEC Challenge 盲测上以不到一半参数量逼近 DeepVQE-S；
 3. **VS-TF NLMS 约束递归混合框架（H. Zhang、M. Yu、D. Yu 等，[`arXiv:2610.09655`](https://arxiv.org/abs/2610.09655)，IWAENC 2026）**：用同一个仅 **`~253K` 参数**的多输出轻量因果网络，同步预测时频 NLMS 的变步长 $\mu[k,\ell]$、变状态转移因子 $\alpha[k,\ell]$ 以及后置残余抑制掩码 $M_{\mathrm{res}}[k,\ell]$：
 
@@ -595,6 +607,10 @@ $$W_l[k,\ell]=\alpha[k,\ell]W_l[k,\ell-1]+\mu[k,\ell]\frac{X[k,\ell-l]\,E^*[k,\e
 $$\mathcal{L}_{\mathrm{total}}=\mathcal{L}_{\mathrm{enh}}(\hat S,S)+\lambda_{\mathrm{con}}\max\!\Bigl(0,\;\mathcal{L}_{\mathrm{lin}}(E,S_{\mathrm{lin}})-\tau_{\mathrm{ub}}\Bigr),$$
 
 强迫线性支路守住物理收敛轨迹。同期的 **Mamba-Masking（Mishaly 等，[`arXiv:2502.01185`](https://arxiv.org/abs/2502.01185)）**则引入 $O(T)$ 线性复杂度的因果选择性状态空间块（Causal Mamba SSM）替代循环层捕获长时参考—观测相位演变。
+
+![图275：EchoFree 超轻量 Bark 频带 AEC 与时频变步长 VS-TF NLMS 架构](../figures/fig275_echofree_and_vstfnlms_arch.png)
+
+图275基于 Li 等 2025（`arXiv:2508.06271`）与 Zhang 等 2026（`arXiv:2610.09655`）独立重绘，对照两类超轻量混合架构。上图展示 EchoFree 借 Bark 频带 U-Net 与仅训练期启用的 SSL 蒸馏压缩至 `278K` 参数，下图展示 VS-TF NLMS 用单网同控步长、遗忘因子与残余掩码并以上界损失防发散。
 
 ##### 全双工原生语音大模型（Speech LLM）毫秒级打断与 G15 实测听诊
 
@@ -618,6 +634,10 @@ $$\hat S_{\mathrm{oa}}[k,\ell]=\max\!\bigl(G_{\mathrm{gate}}[k,\ell],\,\gamma_{\
 ##### 神经 AEC 训练数据仿真链与 2021–2026 旗舰选型总表
 
 要让神经或混合 AEC 在千万台异构消费设备上不翻车，训练数据仿真必须严丝合缝地覆写全部物理退化：首先按比例混配 **Microsoft AEC-Challenge 真实设备录音**与大规模合成集（干声近/远端语音 + 随机房间 RIR $T_{60}\in[0.1,1.0]\ \mathrm{s}$）；其次在远端参考侧串入**随机非线性失真链**（数字硬削顶、$\tanh$ / Sigmoid 软饱和、多项式奇偶次谐波与随机高通模拟微型扬声器低频滚降）；再次注入 **$0$～$1000\ \mathrm{ms}$ 随机块延迟、句中延迟跳变与微弱采样率偏移**；最后用**功率压缩复谱损失（$c=0.3$）+ 回声泄漏加权惩罚**（或混合模型的上界约束递归损失）联合优化，并在远端单讲、近端单讲、多 SER 双讲与带移动场景上按 AECMOS + ASR WER 联合挑优。
+
+![图234：混合神经 AEC 训练数据物理仿真、多目标复合损失与因果流式推理流程](../figures/fig234_neural_aec_train_infer_flow.png)
+
+图234串联了神经与自对齐 AEC 的离线物理仿真链与在线因果推理流。上路覆盖扬声器削波非线性、动态 RIR、随机缓冲偏移与多目标复合损失，下路并列对比保相位的混合神经卡尔曼路线与免外部时延估计的自对齐路线。
 
 下表汇总本章经典工业标杆与 2021–2026 神经/混合旗舰模型的实测规格与工程选型坐标：
 
@@ -789,6 +809,10 @@ $$\hat\Phi_{e_{\mathrm{res}}}^{\mathrm{SS}}[k,\ell]=\frac{1}{2}\sum_{p=0}^{P-1}\
 
 **一条关键失效防线**：若只靠 $\hat R=\lambda_R\hat R+(1-\lambda_R)|E|^2$ 估计观测方差，房间里人走动导致真实路径突变时 $|E|^2$ 也会猛涨，容易被误认成双讲而锁死 $K_p$！工业部署须辅以快速阴影滤波器或残余能量突变比监控，一旦确认远端单讲突变即主动抬升过程噪 $Q_p$ 或重置 $P_p$。
 
+![图232：PBFDAF 与多块状态空间卡尔曼 PBFDKF 完整数据流对照](../figures/fig232_pbfdaf_pbfdkf_aec_flow.png)
+
+图232把经典 PBFDAF 与多块状态空间 PBFDKF 的逐块闭环上下对照。上路靠 50% 重叠保留与梯度去混叠约束在频域完成长卷积，但双讲仍依赖外挂硬冻结。下路凭先验不确定度与观测误差功率实时计算卡尔曼增益，在双讲突发时自动实现连续软刹车。
+
 把 IPNLMS、RLS 与卡尔曼放到图33同屏对照，三类状态驱动机制一目了然：图33(a)显示 IPNLMS 按 $\kappa$ 重新切分抽头步长份额；图33(b)展示 RLS 借逆相关阵一步直指椭圆谷底、摆脱 NLMS 锯齿；图33(c)浓缩了卡尔曼最核心的软门控法则——每个频点都挂着两把尺子，**路径不确定度 $P^-$** 与**双讲观测干扰方差 $\Psi$**，增益 $K=P^-/(P^-+\Psi)$ 随二者比值连续自适应：路径突变使 $P^-$ 飙升，增益自动拉高至 $0.800$ 极速追赶；双讲突发使 $\Psi$ 飙升，增益自动缩至 $0.091$ 优雅软刹车！
 
 ![图33 IPNLMS、RLS 与 Kalman 三类方法的状态与更新控制](../figures/fig33_aec_four_methods.png)
@@ -940,6 +964,10 @@ Capture 10 ms (160) ──► FrameBlocker (64/4ms) ──► + LagAggregator �
 - **主/阴影双滤波切换**：`Subtractor` 并行驱动大步长 `CoarseFilter`（旧称 Shadow）与准卡尔曼变步长 `RefinedFilter`（旧称 Main，由 `RefinedFilterUpdateGain` 控步）。`SubtractorOutputAnalyzer` 对比两路能量：阴影连续明显胜出时拷贝至主滤波加速路径突变重收敛；阴影受双讲干扰劣于主滤波时用主滤波复位阴影；
 - **线/非线双模残余回声与透明模式**：`ErlEstimator`、`ErleEstimator` 与指数衰减晚期混响 `ReverbModel` 共同喂给 `ResidualEchoEstimator`；线性可用时按 $|\hat Y|^2/\widehat{\mathrm{ERLE}}+\text{ReverbTail}$ 估残余，一旦检测到功放削顶进入 `SaturatedEcho` 状态，则切换至基于 ERL 与远端包络的保守非线性饱和模型。`AecState` 同时维护 `TransparentMode`（当长期无回声时切入透明模式减轻后滤，防止近端语音抽吸与变闷），末端由 `SuppressionGain` 结合 `DominantNearendDetector` 计算时频平滑增益并经 `ComfortNoiseGenerator` 补齐底噪。
 
+![图233：WebRTC AEC3 九大核心模块与主阴影双滤波器四态状态机](../figures/fig233_webrtc_aec3_state_machine_flow.png)
+
+图233按源码级三层结构展开 WebRTC AEC3 的九大模块闭环。第一层完成 `4 ms` 分块、`4 kHz` 匹配滤波粗延迟锁定与环形渲染对齐，第二与第三层串联双 PBFDAF 切换、`AecState` 四态机及线/非线双模残余抑制与 CNG 重建。
+
 ```python
 import numpy as np
 
@@ -1037,6 +1065,10 @@ $$\begin{aligned}
 而在数据驱动的神经与混合 AEC 时代，[Microsoft AEC-Challenge 官方仓库](https://github.com/microsoft/AEC-Challenge) 连续三届把评测推向了真实消费电子大样本盲测：**ICASSP 2021**（Sridhar 等，[`arXiv:2009.04972`](https://arxiv.org/abs/2009.04972)，$>2500$ 台真机 $16\ \mathrm{kHz}$）实证单靠 ERLE 与 PESQ 同人类 P.808 听感相关性极低；**ICASSP 2022**（Cutler 等，[`arXiv:2202.13290`](https://arxiv.org/abs/2202.13290)，升至 $48\ \mathrm{kHz}$、$>10000$ 台真机）纳入移动端非线性与 **ASR 词准确率（WAcc）**；**ICASSP 2023**（Cutler 等，[`arXiv:2309.12553`](https://arxiv.org/abs/2309.12553)）将延迟红线收紧至总计 $\le 20\ \mathrm{ms}$ 并细分通用与个性化 Track 2。
 
 为实现大规模研发自动打分，**AECMOS（Purin 等，[`arXiv:2110.03010`](https://arxiv.org/abs/2110.03010)，ICASSP 2022）**以三路 `(lpb, mic, enh)` 无参考 Conv+GRU 同步输出 **Echo MOS**（回声压制分）与 **Other/Deg MOS**（近端语音保真分）。工程验收须特别警惕——单用无参考降噪打分器（如 DNSMOS）无法识别清晰漏出的远端回声，必须将 **AECMOS 双分、P.340 收发衰减与下游 ASR WER** 绑定签收。
+
+![图300：ICASSP 2023 AEC 挑战赛官方评测管线、混响分布与 P.808 MOS 统计原图](../figures/fig300_paper_aec2023_challenge.png)
+
+图300直接援引官方原图（Cutler et al., `arXiv:2309.12553`, Figs. 1, 2, 5, CC BY 4.0），展示实测盲测集的测试协议与声学分布。图(a)标定 ITU-T P.831 传输延迟与回声路径链路，图(b)与(c)分别给出桌面与移动端实测 $T_{60}$ 分布以及 5000 条近端单讲语段的 P.808 MOS 置信区间。
 
 下表列出 ITU-T P.340 双讲行为分档——白话理解三指标：发端衰减 $A_{H,S,\mathrm{dt}}$ 越小越不吞字、收端衰减 $A_{H,R,\mathrm{dt}}$ 越小越不发闷、双讲通话者回声响度评定 $\mathrm{TELR}_{\mathrm{dt}}$ 越大远端听自己回声越轻：
 

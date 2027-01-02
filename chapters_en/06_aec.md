@@ -539,6 +539,10 @@ On edge budgets, NKF-AEC sets a compact benchmark. Algorithmic latency is **`64 
 
 A closely related paradigm is **Meta-AF** by Casebeer et al. ([`arXiv:2204.11942`](https://arxiv.org/abs/2204.11942); code at [`adobe-research/MetaAF`](https://github.com/adobe-research/MetaAF)). Meta-AF keeps exact PBFDAF overlap-save convolution underneath for zero speech artifacts, feeding normalized physical gradients $\nabla[k,\ell]=-X^*[k,\ell]E[k,\ell]$ into a bin-shared `fGRU` meta-optimizer that predicts $\Delta W_p[k,\ell]$ before overlap-save projection. Trained via TBPTT, it supports both supervised AEC and label-free self-supervised adaptation across five adaptive-filtering tasks. **Shared failure boundary**: both NKF and Meta-AF update linear taps only, so severe amplifier clipping still calls for a lightweight downstream RES stage.
 
+![Figure 273: Architecture comparison of NKF-AEC neural Kalman filtering and Meta-AF learned step-size updates](../figures_en/fig273_nkf_aec_and_metaaf_arch.png)
+
+Figure 273 is independently redrawn from Yang et al. (2022, `arXiv:2207.11388`) and Casebeer et al. (2023, `arXiv:2204.11942`) to compare two physics-neural hybrid filters. The top panel shows NKF-AEC predicting Kalman gains via a bin-shared `5.3K` complex GRU, while the bottom panel shows Meta-AF updating PBFDAF weights with a shared `fGRU` meta-optimizer under overlap-save projection.
+
 ##### Classical Neural Baselines: PercepNet-AEC, DTLN-aec, and DeepVQE / DeepVQE-S
 
 Removing amplifier clipping, cabinet rattle, and ultra-long reverb tails together requires neural post-filtering or end-to-end complex modeling. Three milestone architectures anchor industrial design:
@@ -560,6 +564,10 @@ Ref x[n] -> STFT [B,2,257,T] -> FarEnc  [B,128,F2,T] --+-> AlignBlock
 ```
 
 Trained with power-compressed complex spectrum loss ($c=0.3$) plus echo penalty, DeepVQE locks algorithmic latency at **`20 ms`** ($10\ \mathrm{ms}$ hop). Streaming state holds the far-end key/value ring buffer `far_kv_buf: [1, C', F2, d_max]` covering up to **`1.0 s`** of unknown lag or delay jumps, causal GRU state, and two past complex frames. On Intel i7-11370H, full DeepVQE (`~7.5M`) takes `3.66 ms/frame`, whereas production **DeepVQE-S** shrinks to **`0.59M`** parameters and **`0.14 ms/frame` (`RTF ≈ 0.014`)**, scoring **`0.821`** on ICASSP 2023 AEC Challenge blind tests and shipping inside **Microsoft Teams**. Loopback delays exceeding $d_{\max}$ still require external buffering.
+
+![Figure 274: DeepVQE AlignBlock cross-frame alignment and 3x3 causal Complex Convolving Mask architecture](../figures_en/fig274_deepvqe_alignblock_ccm_arch.png)
+
+Figure 274 is independently redrawn from Indenbom et al. (2023, `arXiv:2306.03177`) to unpack DeepVQE under a `20 ms` causal budget. Panels (a)–(c) detail the dual-encoder streaming buffers, the cross-attention `AlignBlock` covering up to `1.0 s` of unknown delay, and the `3x3` causal CCM equation alongside Full and S-tier footprints.
 
 ##### End-to-End Self-Alignment and Ultra-Light Breakthroughs: Align-ULCNet, EchoFree, and VS-TF NLMS (2024–2026)
 
@@ -585,6 +593,10 @@ $$\mathcal{L}_{\mathrm{comp}}=(1-\alpha)\,\bigl\||S|^c-|\hat S|^c\bigr\|_2^2+\al
 
 Using just **`0.69M` parameters and `100 MMACs/s`** under $\le 20\ \mathrm{ms}$ causal latency, hybrid Align-ULCNet reaches **EMOS Echo `≈ 4.60`** and **EMOS Noise `≈ 4.77`**. On the `39.0 s` real AEC-Challenge nonlinear large-delay double-talk demo clip (`3b096944-fb83-4580-9eda-c903895c3c81_doubletalk`) hosted on the [Align-ULCNet official page](https://fhgainr.github.io/alignulcnet-aenr/), the linear error signal `err` (RMS `0.01507`) still leaks substantial unaligned playback and `ULCNet-AENR` leaves low-frequency residue, whereas latent-aligned **Align-ULCNet** strips out the unsynchronized nonlinear echo while preserving near-end speech envelope.
 
+![Figure 299: Official Align-ULCNet diagram for lightweight delay alignment and joint noise/echo suppression](../figures_en/fig299_paper_align_ulcnet.png)
+
+Figure 299 reproduces the official paper diagram (Shetu et al., `arXiv:2410.13620`, Fig. 1, CC BY 4.0) showing the two-stage low-complexity Align-ULCNet architecture. Stage 1 extracts dual-stream C-SamFR features and absorbs lag jumps via latent Time Alignment before Stage 2 refines the complex near-end spectrum.
+
 2. **EchoFree** (X. Li et al., [`arXiv:2508.06271`](https://arxiv.org/abs/2508.06271)): Maps linear adaptive residuals onto **Bark perceptual bands** processed by a **`278K`-parameter / `30 MMACs/s`** causal Bark-band U-Net. Two-stage **self-supervised learning (SSL) distillation** uses a frozen speech foundation teacher during training—with zero teacher cost at inference—to approach DeepVQE-S AECMOS at under half the parameter count.
 3. **Constrained Recursive VS-TF NLMS** (H. Zhang, M. Yu, D. Yu et al., [`arXiv:2610.09655`](https://arxiv.org/abs/2610.09655), IWAENC 2026): Uses one **`~253K`-parameter** multi-output causal network to jointly predict variable step sizes $\mu[k,\ell]$, state-transition factors $\alpha[k,\ell]$, and residual suppression masks $M_{\mathrm{res}}[k,\ell]$:
 
@@ -595,6 +607,10 @@ Unconstrained joint backpropagation through recursive filters often lets gradien
 $$\mathcal{L}_{\mathrm{total}}=\mathcal{L}_{\mathrm{enh}}(\hat S,S)+\lambda_{\mathrm{con}}\max\!\Bigl(0,\;\mathcal{L}_{\mathrm{lin}}(E,S_{\mathrm{lin}})-\tau_{\mathrm{ub}}\Bigr).$$
 
 Alongside this hybrid branch, **Mamba-Masking** (Mishaly et al., [`arXiv:2502.01185`](https://arxiv.org/abs/2502.01185)) replaces recurrent blocks with $O(T)$ causal selective state-space blocks to capture long-horizon reference-to-mic phase dynamics.
+
+![Figure 275: EchoFree ultra-light Bark-band AEC and variable-step VS-TF NLMS constrained recursive architecture](../figures_en/fig275_echofree_and_vstfnlms_arch.png)
+
+Figure 275 is independently redrawn from Li et al. (2025, `arXiv:2508.06271`) and Zhang et al. (2026, `arXiv:2610.09655`) to contrast two ultra-light hybrid designs. The top panel shows EchoFree compressing its Bark-band U-Net to `278K` parameters via training-only SSL distillation, while the bottom panel shows VS-TF NLMS predicting step sizes, forgetting factors, and residual masks under an upper-bound linear loss.
 
 ##### Millisecond Barge-In for Full-Duplex Speech LLMs and G15 Real-Hardware Clinic
 
@@ -618,6 +634,10 @@ Listen directly to the **Real Full-Duplex High-Overlap Barge-In Clinic (Group G1
 ##### Neural AEC Training Simulation Chain and 2021–2026 Selection Matrix
 
 Deploying neural or hybrid AEC across diverse consumer hardware demands realistic training synthesis. Pipelines mix **Microsoft AEC-Challenge real recordings** with synthetic rooms ($T_{60}\in[0.1,1.0]\ \mathrm{s}$), inject **loudspeaker distortion chains** (hard clipping, $\tanh$/sigmoid saturation, polynomial harmonics, and micro-speaker high-pass roll-off), randomize **$0$–$1000\ \mathrm{ms}$ bulk lags, mid-utterance delay jumps, and mild clock drift**, and train with **power-compressed complex spectrum loss ($c=0.3$) plus echo penalties** (or constrained recursive losses). Model selection must score STFE, STNE, multi-SER double-talk, and movement jointly via AECMOS and ASR WER.
+
+![Figure 234: Hybrid neural AEC physical training pipeline, composite loss, and causal streaming inference flow](../figures_en/fig234_neural_aec_train_infer_flow.png)
+
+Figure 234 links the offline physical training simulator to the online causal inference loop for neural and self-aligning AEC. The upper path synthesizes loudspeaker clipping, dynamic RIRs, random buffer offsets, and multi-term composite losses, while the lower path contrasts phase-preserving hybrid neural Kalman filtering against self-aligning backbones.
 
 The table below consolidates classical production engines and 2021–2026 neural/hybrid flagships:
 
@@ -789,6 +809,10 @@ $$\hat\Phi_{e_{\mathrm{res}}}^{\mathrm{SS}}[k,\ell]=\frac{1}{2}\sum_{p=0}^{P-1}\
 
 **Path-change deadlock guard.** If $\hat R$ relies solely on smoothed $|E|^2$, a sudden physical echo-path shift also spikes $|E|^2$, risking a false double-talk lockup where $K_p\to 0$. Production implementations pair PBFDKF with a fast shadow filter or residual-to-mic energy ratio monitor to boost $Q_p$ and reset $P_p$ during confirmed single-talk path shifts.
 
+![Figure 232: Complete data flow comparing overlap-save PBFDAF against partitioned-block state-space PBFDKF](../figures_en/fig232_pbfdaf_pbfdkf_aec_flow.png)
+
+Figure 232 compares the blockwise closed loops of classical PBFDAF and state-space PBFDKF side by side. The upper loop moves long convolutions into the frequency domain via 50% overlap-save and gradient constraints while relying on external double-talk freezes, whereas the lower loop derives continuous per-bin Kalman gains from path and observation uncertainties for automatic soft braking.
+
 Figure 33 places IPNLMS, RLS, and Kalman control side by side. Panel (a) shows IPNLMS reallocating per-tap step shares via $\kappa$, and panel (b) shows RLS jumping straight to the ellipse floor instead of zigzagging like NLMS. Panel (c) distills Kalman soft gating: each bin tracks **path uncertainty $P^-$** and **observation disturbance variance $\Psi$**, setting gain $K=P^-/(P^-+\Psi)$. A path shift inflates $P^-$, pushing gain up to $0.800$ for fast tracking; sudden double-talk inflates $\Psi$, automatically throttling gain down to $0.091$ for a smooth brake.
 
 ![Figure 33: State and update control across IPNLMS, RLS, and Kalman filtering](../figures_en/fig33_aec_four_methods.png)
@@ -940,6 +964,10 @@ Capture 10ms (160) -> FrameBlocker (64/4ms) -> + LagAggregator mode hist
 - **Refined/Coarse dual-filter switching**: `Subtractor` runs aggressive `CoarseFilter` (formerly Shadow) alongside quasi-Kalman `RefinedFilter` (formerly Main, gated by `RefinedFilterUpdateGain`). `SubtractorOutputAnalyzer` copies `CoarseFilter` to `RefinedFilter` after consistent wins during path shifts, and resets `CoarseFilter` back to `RefinedFilter` when double-talk causes divergence.
 - **Dual-mode residual echo model and transparent mode**: `ErlEstimator`, `ErleEstimator`, and exponential `ReverbModel` feed `ResidualEchoEstimator`. Under clean linear lock, it predicts $|\hat Y|^2/\widehat{\mathrm{ERLE}}+\text{ReverbTail}$; under clipping (`SaturatedEcho`), it switches to a conservative ERL-scaled nonlinear envelope. `AecState` also enters `TransparentMode` when echo disappears, relaxing `SuppressionGain` to prevent near-end pumping, while `ComfortNoiseGenerator` refills ambient noise.
 
+![Figure 233: WebRTC AEC3 nine-module industrial pipeline and dual-filter four-state machine](../figures_en/fig233_webrtc_aec3_state_machine_flow.png)
+
+Figure 233 maps the nine Chromium `echo_canceller3` modules across three source-level tiers. Tier 1 reblocks frames to `4 ms`, locks coarse lag at `4 kHz`, and aligns the render ring buffer; Tiers 2 and 3 connect Refined/Coarse dual-filter switching, the four-state `AecState` machine, dual-mode residual suppression, and CNG synthesis.
+
 ```python
 import numpy as np
 
@@ -1037,6 +1065,10 @@ Respect three measurement red lines. (1) Ambient room noise raises the denominat
 In the neural and hybrid AEC era, the [Microsoft AEC-Challenge repository](https://github.com/microsoft/AEC-Challenge) established large-scale blind consumer benchmarks. **ICASSP 2021** (Sridhar et al., [`arXiv:2009.04972`](https://arxiv.org/abs/2009.04972), $>2500$ real $16\ \mathrm{kHz}$ devices) proved ERLE and PESQ correlate poorly with human P.808 MOS. **ICASSP 2022** (Cutler et al., [`arXiv:2202.13290`](https://arxiv.org/abs/2202.13290), $48\ \mathrm{kHz}$, $>10000$ devices) added mobile nonlinearity and **ASR word accuracy (WAcc)**. **ICASSP 2023** (Cutler et al., [`arXiv:2309.12553`](https://arxiv.org/abs/2309.12553)) tightened total latency to $\le 20\ \mathrm{ms}$ and split general and personalized tracks.
 
 To automate regression scoring, **AECMOS** (Purin et al., [`arXiv:2110.03010`](https://arxiv.org/abs/2110.03010), ICASSP 2022) feeds three streams `(lpb, mic, enh)` into a reference-free Conv+GRU model outputting **Echo MOS** (echo suppression) and **Other/Deg MOS** (near-end fidelity). Never rely on noise-only scorers such as DNSMOS alone, as they cannot tell whether clean speech is leaked far-end echo; sign off jointly on **AECMOS, P.340 send/receive attenuation, and ASR WER**.
+
+![Figure 300: Official ICASSP 2023 AEC Challenge evaluation pipeline, RT60 distributions, and P.808 MOS statistics](../figures_en/fig300_paper_aec2023_challenge.png)
+
+Figure 300 reproduces the official challenge diagrams (Cutler et al., `arXiv:2309.12553`, Figs. 1, 2, 5, CC BY 4.0) summarizing blind-test protocols and room acoustics. Panel (a) defines the ITU-T P.831 transmission-delay and echo-path loop, while panels (b) and (c) report measured desktop/mobile $T_{60}$ histograms and sorted P.808 MOS confidence intervals across 5,000 near-end single-talk clips.
 
 The table below lists ITU-T P.340 double-talk performance categories. Lower send attenuation $A_{H,S,\mathrm{dt}}$ means less local word clipping, lower receive attenuation $A_{H,R,\mathrm{dt}}$ means cleaner playback, and higher double-talk Talker Echo Loudness Rating $\mathrm{TELR}_{\mathrm{dt}}$ means quieter echo returning to the far end:
 

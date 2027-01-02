@@ -43,7 +43,7 @@ This section catalogs classic textbooks, public benchmarks, open-source software
 | Zotter & Frank, *Ambisonics: A Practical 3D Audio Theory* (Springer, 2019, Open Access) | Covers ACN/SN3D encoding, $\max\text{-}r_E$ decoding, 3D rotation, and binaural rendering (pairs with [Topic III](14_spatial-wearable-arrays.md)) |
 | Surveys: Park et al., *A Review of Speaker Diarization*, *CSL* 72:101317 (2022); Žmolíková et al., *Neural Target Speech Extraction*, *IEEE SPM* 40(3):8–29 (2023) | Authoritative overviews of diarization (clustering, EEND, TS-VAD, DER) and conditioned TSE (pairs with [§8.6](08_speech-separation.md#sec-8-6) & [Topic IV](15_target-extraction-diarization.md)) |
 
-##### Field-Wide Public Dataset and Benchmark Encyclopedia (8 Task Tracks, 58+ Corpora)
+**Field-Wide Public Dataset and Benchmark Encyclopedia (8 Task Tracks, 58+ Corpora)**
 
 Before reproducing published results or choosing a system benchmark, lock down the task track, array geometry, realism tier, and license boundary. The eight tracks below cover more than 58 public corpora and benchmarks across the entire book, annotated with a three-tier license system:
 
@@ -51,7 +51,7 @@ Before reproducing published results or choosing a system benchmark, lock down t
 - **T2 (Share-Alike)**: CC BY-SA 3.0 or 4.0, permitting modification and redistribution under compatible share-alike terms.
 - **T3 (Non-Commercial / No-Derivatives / Gated DUA)**: Carries NC/ND clauses, requires an LDC license, or requires manual approval under a Data Use Agreement; verify upstream terms before use.
 
-##### Track 1: RIR, Room Acoustics, and Dereverberation Benchmarks
+**Track 1: RIR, Room Acoustics, and Dereverberation Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@ Before reproducing published results or choosing a system benchmark, lock down t
 | 8 | **[Motus](https://doi.org/10.5281/zenodo.4923187)** | 32-ch Eigenmike em32 (4th-order HOA) | Pure real room across 830 furniture layouts ($T_{60}$ 0.50–1.50 s) | 48 kHz; 3,320 HOA RIRs (7 files, 60.70 GB) | **T1** (CC BY 4.0) | Benchmark for spherical-harmonic fields and BRIRs; fetch the 68 MB metadata archive first |
 | 9 | **[EARS-Reverb](https://arxiv.org/abs/2406.06185)** | Single-channel fullband | Semi-synthetic (100 h anechoic speech x 7 real RIR corpora) | 48 kHz; 100 h speech + multi-corpus real RIR test set | **T1** (CC BY / MIT) | Dry-reference SI-SDR is often negative; pair with 50 ms early-ref, SRMR, and WER |
 
-##### Track 2: DOA, 3D SELD, and Multi-Target Tracking Benchmarks
+**Track 2: DOA, 3D SELD, and Multi-Target Tracking Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
@@ -80,7 +80,7 @@ Before reproducing published results or choosing a system benchmark, lock down t
 | 18 | **[CAV3D](https://arxiv.org/abs/2410.05964)** | 8-mic UCA + co-located monocular camera (15 fps) | Pure real reverberant room with frequent occlusion and out-of-FOV | 96 kHz; 20 calibrated sequences (15–80 s) | **T1/T3** (CC BY 4.0 / request) | Verify 96 kHz downsampling alignment against 15 fps video timestamps |
 | 19 | **SSLRL (Real Multi-Mic SSL Benchmark)** | 4–8 mic indoor and tabletop real arrays | Real room speech localization captures with measured geometry | 16 / 48 kHz; multi-room real SSL clips | **T1/T3** (Per release terms) | Align coordinate origins, active-frame gates, and circular wrapping before comparing |
 
-##### Track 3: Multichannel Enhancement, Separation, and Long-Meeting ASR Benchmarks
+**Track 3: Multichannel Enhancement, Separation, and Long-Meeting ASR Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
@@ -104,14 +104,14 @@ Before reproducing published results or choosing a system benchmark, lock down t
 | 37 | **[DEMAND](https://doi.org/10.5281/zenodo.1227121) & VoiceBank+DEMAND** | DEMAND 16-mic 4x4 planar; VB-DEMAND mono | DEMAND pure real noise; VB-DEMAND semi-synthetic dry | 16 / 48 kHz; DEMAND >6 h (7.02 GB); VB ~4 GB | **T1/T2** (CC BY 4.0 / BY-SA 3.0) | VB-DEMAND tests only 2 speakers with zero reverb; see [book excerpt](../codes/chapters/ch02/real_audio/README.md) |
 | 38 | **[DIHARD III / VoxConverse](https://arxiv.org/abs/2506.18623)** | Mono (DIHARD 11 domains; VoxConverse in-the-wild A/V) | Pure real hard multi-speaker speech and broadcasts | 16 kHz; DIHARD ~67 h; VoxConverse ~64–74 h | **T3/T1** (DIHARD LDC; Vox BY 4.0) | DIHARD III enforces 0 s collar + overlap; VoxConverse intro music/applause drives FA |
 
-##### Track 4: Acoustic Echo Cancellation and Non-Intrusive Scoring Benchmarks
+**Track 4: Acoustic Echo Cancellation and Non-Intrusive Scoring Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
 | 39 | **[Microsoft AEC Challenge](https://arxiv.org/abs/2309.12553)** (2021–2023) | 1 mic + 1 far-end loopback (plus pAEC track) | Crowdsourced >10,000 real devices + 10,000 synthetic clips | 16 / 48 kHz; tens of thousands of STFE/DT/STNE clips | **T1/T3** (MIT code; [clip terms](https://github.com/microsoft/AEC-Challenge#dataset-licenses)) | 2023 tightened latency to $\le 20\ \mathrm{ms}$; real clips contain lag jumps and clipping |
 | 40 | **[AECMOS Benchmark & Model](https://arxiv.org/abs/2110.03010)** | Three inputs (loopback + mic + enhanced output) | Trained/validated on crowdsourced ITU-T P.808 ratings | 16 / 48 kHz; needs no clean near-end reference | **T1** (MIT code & ONNX scorer) | ERLE or DNSMOS alone can score leaked echo highly; report DT Echo and DT Deg separately |
 
-##### Track 5: Distributed Asynchronous Wireless Array (WASN) Benchmarks
+**Track 5: Distributed Asynchronous Wireless Array (WASN) Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
@@ -119,7 +119,7 @@ Before reproducing published results or choosing a system benchmark, lock down t
 | 42 | **[DiPCo](https://doi.org/10.5281/zenodo.8122551) & Mixer 6 Speech** | DiPCo five 7-mic UCAs (35 ch); Mixer 6 14 mixed mics | Pure real multi-room dinners (DiPCo) and interviews (Mixer 6) | 16 kHz; DiPCo ~6 h; Mixer 6 ~80+ h | **T1/T3** (DiPCo CDLA-1.0; Mixer 6 LDC) | Core CHiME-7/8 heterogeneous subsets; watch clock skew and large channel-level spread |
 | 43 | **ASN-UPB (CN-UPB / WASN)** | Multi-node asynchronous Raspberry Pi sensor network | Real-room captures and async clock-sync testbeds | 16 kHz; multi-room asynchronous synchronization suite | **T1** (Academic open) | Checks sub-ppm blind SRO tracking (WACD/DWACD) over long continuous recordings |
 
-##### Track 6: Spatial Sound Fields, HRTF, Wearables, and Hearing-Aid Benchmarks
+**Track 6: Spatial Sound Fields, HRTF, Wearables, and Hearing-Aid Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
@@ -133,7 +133,7 @@ Before reproducing published results or choosing a system benchmark, lock down t
 | 51 | **[Clarity CEC1–3 / CPC](https://arxiv.org/abs/2311.14490)** | Binaural 6-mic BTE hearing aids (3L + 3R) + audiograms | CEC1–2 sim living rooms; [CEC3](https://doi.org/10.5281/zenodo.17063943) adds real HOA RIRs & turns | 32 / 44.1 kHz; thousands of scenes (CEC3 20.3 GB) | **T1** (CEC3 CC BY 4.0) | **Hard $\le 5\ \mathrm{ms}$ causal cap**: standard 32 ms frames violate hearing-aid limits |
 | 52 | **Spatial-LibriSpeech & SonicSet** | Sphere, FOA, and dynamic binaural multi-mic renders | Geometric acoustic rendering with moving sources | 16 / 48 kHz; large-scale geometry & acoustic ground truth | **T1/T3** (Per release terms) | Useful for $T_{60}$/DRR pretraining and 3D ablations; fine-tune on real data before ship |
 
-##### Track 7: Industrial Acoustic Imaging and Embodied Robot Ego-Noise Benchmarks
+**Track 7: Industrial Acoustic Imaging and Embodied Robot Ego-Noise Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
@@ -146,7 +146,7 @@ Before reproducing published results or choosing a system benchmark, lock down t
 | 59 | **AIRA & AIRA-UAS** | Equilateral triangle, 3D 16-mic, and UAV arrays | Pure real captures from anechoic chambers to loud malls | 16 / 48 kHz; real-time robot DOA & enhancement clips | **T1/T3** (Academic open) | Pairs with ODAS / HARK to stress-test multi-source robot tracking in real crowds |
 | 60 | **[RoboHEARD](https://arxiv.org/abs/2612.40614)** | Mobile service-robot multi-mic array + multi-view cameras | Pure real HRI with motor/fan ego-noise and body motion | Multimodal synchronized A/V and 3D tracking sequences | **T3** (Per project release) | Jointly scores multi-talker ASR WER and dynamic 3D tracking under robot self-noise |
 
-##### Track 8: Conditional Target Extraction, Audio-Visual, and Full-Duplex LLM Benchmarks
+**Track 8: Conditional Target Extraction, Audio-Visual, and Full-Duplex LLM Benchmarks**
 
 | # | Dataset / Benchmark | Channels & Geometry | Real vs. Synthetic | Sample Rate & Scale | License Tier | Key Pitfalls & Evaluation Notes |
 |---|---|---|---|---|---|---|
@@ -157,7 +157,7 @@ Before reproducing published results or choosing a system benchmark, lock down t
 | 65 | **[AudioCaps / AudioSet](https://arxiv.org/abs/2308.04437)** | Mono/stereo general environmental audio | Real in-the-wild sounds (527 AudioSet classes; captions) | 16 / 32 / 48 kHz; AudioSet ~5,800 h; AudioCaps ~51k | **T1/T3** (Labels BY 4.0; media terms) | Standard text-queried extraction benchmark (AudioSep/FlowSep); report SI-SDRi & SDRi |
 | 66 | **[Full-Duplex-Bench](https://arxiv.org/abs/2503.04721) ([v1.5](https://arxiv.org/abs/2507.23159))** | Full-duplex Speech-LLM bidirectional real-time streams | Interactive barge-in, backchannel, and pause dialogue suite | 16 / 24 kHz; covers Yield, Keep, and background talk | **T1** (Academic open suite) | Measures Stop Latency, Yield/Keep accuracy, and overlapping semantic/ASR preservation |
 
-##### Cross-Track Lookup by Array Geometry and Causal Latency Budget
+**Cross-Track Lookup by Array Geometry and Causal Latency Budget**
 
 Use this cross-reference matrix to map hardware geometry or end-to-end latency caps directly onto target benchmarks:
 
@@ -209,7 +209,7 @@ Use this cross-reference matrix to map hardware geometry or end-to-end latency c
 
 Fast-moving frontier surveys, CHiME/DCASE calendars, open-source releases, and hardware BOMs live in Layer 4 at **[Living Ecosystem Yearbook §1.2](../ecosystem/frontiers_EN.md#sec-1-2)**, while detailed reproduction scopes stay in the [Source Reproduction Guide](../codes/chapters/ch00/research_en/04_source_reproduction.md#appendix-b-reproduction) and [AEC/WPE/Separation Research Guide](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md). This section consolidates three durable training and evaluation foundations: dynamic multichannel simulation pipelines, the measured Sim-to-Real gap with mixed-data recipes, and ten recurring evaluation pitfalls, closing with the permutation-symmetry rule for [E17-09](#e17-09).
 
-##### Industrial Dynamic Online Mixing and Multichannel RIR Simulation Pipeline
+**Industrial Dynamic Online Mixing and Multichannel RIR Simulation Pipeline**
 
 Static pre-mixed synthetic datasets allow deep networks to memorize fixed early-reflection patterns and speaker pairings. Production multichannel training therefore relies on **dynamic online mixing**: every training step draws disjoint dry speech, measured or image-source RIRs, multichannel noise, and hardware perturbations on the fly while isolating speakers and physical rooms strictly across train, validation, and test splits.
 
@@ -241,7 +241,11 @@ Static pre-mixed synthetic datasets allow deep networks to memorize fixed early-
 
 Four engineering rules govern this pipeline. First, enforce **strict disjoint splits** across speakers, physical rooms (such as multi-position captures inside BUT ReverbDB, ACE, or Arni), and source noise files. Second, **align direct-path peaks** to the reference-mic RIR maximum so the model does not waste receptive field compensating fractional-delay group lag. Third, **inject realistic hardware imperfections** after RIR convolution, including $\pm 1$–$3\ \mathrm{dB}$ gain error, $\pm 5^\circ$–$15^\circ$ phase skew, soft speaker clipping, cross-device SRO drift, and random channel zeroing for dead-mic resilience. Fourth, **balance operating regimes** across single-talk, double-talk, zero-overlap, and target-silent segments so models remain stable outside full-overlap mixtures.
 
-##### Quantified Sim-to-Real Gap and Mixed Real-Data Recipes
+![Figure 262: Dynamic online multichannel simulation training pipeline with hardware non-ideality injection](../figures_en/fig262_dynamic_multich_sim_training_flow.png)
+
+Figure 262 summarizes the online multichannel simulation pipeline from disjoint source pools to Sim-to-Real fine-tuning. On-the-fly RIR convolution injects gain/phase skew, clipping, SRO drift, and dead-mic dropouts while generating paired $s_{\mathrm{dry}}$ and $s_{\mathrm{early50}}$ targets.
+
+**Quantified Sim-to-Real Gap and Mixed Real-Data Recipes**
 
 Multichannel corpora span three realism tiers: **L1 pure real recordings** (preserving true vocal directivity, head shadowing, mic mismatch, and speaker nonlinearity, but lacking sample-exact dry targets), **L2 semi-synthetic bridges** (real-room playback or measured RIR/ATF convolution such as LibriCSS, NOTSOFAR-1's 1,000 h ATF set, and EARS-Reverb), and **L3 pure geometric simulation** (shoebox ISM, ideal for ablations and pretraining yet separated from reality by five gaps: ideal transducers, flat rigid walls, omnidirectional point sources, zero nonlinearity, and zero SRO).
 
@@ -256,7 +260,7 @@ Table 4 of [RealMAN (NeurIPS 2024)](https://arxiv.org/abs/2406.19959) provides h
 
 Production teams therefore adopt a **two-stage mixed recipe**: pretrain on L3 dynamic simulation blended with 20%–40% L2 measured RIRs, real multichannel noise, and aggressive mic/channel perturbations, then fine-tune at a low learning rate on L1 real recordings or L2 target-hardware ATFs while retaining replay regularization. For cross-array deployment, pair geometry-agnostic networks with analytic mask-based MVDR/GSS and smooth low-confidence fallback.
 
-##### Ten Recurring Evaluation Pitfalls Checklist
+**Ten Recurring Evaluation Pitfalls Checklist**
 
 Before citing external numbers or signing off internal releases, audit these ten recurring benchmark failures:
 
@@ -273,7 +277,7 @@ Before citing external numbers or signing off internal releases, audit these ten
 | 9 | **Mixing Dynamic Mixing or silence-gate rules** | Static vs. DM mixing or active-frame filters shift DOA MAE by 2–3x | Match augmentation recipes, overlap ratios, and active-speech gates |
 | 10 | **Labeling offline non-causal scores as real-time** | Bidirectional models fail 5–20 ms hearing-aid and telecom caps | State lookahead, STFT framing latency, parameter count, and on-target RTF |
 
-##### Permutation-Symmetric Front-End Principle (Anchoring E17-09)
+**Permutation-Symmetric Front-End Principle (Anchoring E17-09)**
 
 Beyond data recipes, array-agnostic neural front-ends rely on permutation symmetry. The canonical **Transform-Average-Concatenate (TAC)** block (Luo et al., [ICASSP 2020](https://arxiv.org/html/1910.14104v3)) keeps the pooled mean permutation-invariant and per-channel outputs permutation-equivariant, though adding or duplicating channels shifts the mean (see [E17-09](#e17-09) for hand checks and zero-padding mask traps).
 
@@ -959,7 +963,7 @@ For real hardware or public challenge reproduction, consult the [Industrial Depl
 
 Figure regeneration, audio manifest checks, bilingual site/PDF builds, and portable CI workflows live in [Scripts Guide](../scripts/README_EN.md) and the [Source Reproduction Guide](../codes/chapters/ch00/research_en/04_source_reproduction.md). Core instructional code depends solely on `numpy`, plotting depends on `numpy` and `matplotlib` with fixed seeds, and full coverage matrices live in [Code README](../codes/chapters/README_EN.md), [Exercise Coverage Index](../codes/chapters/ch00/COVERAGE_EN.md), and the [upstream source lock](../codes/chapters/ch00/SOURCES.lock.json).
 
-##### Book-Wide 16-Group, 66-Track Zero-Oracle Real Audio Clinic Index and Practice Loop
+**Book-Wide 16-Group, 66-Track Zero-Oracle Real Audio Clinic Index and Practice Loop**
 
 Alongside scripted tests, the textbook ships a **16-group, 66-track 16 kHz / 16-bit PCM zero-Oracle real audio clinic** (zero synthetic pseudo-speech, shared per-group export gains). Every audio file and spectrogram's SHA-256 digest, blind algorithm parameters, and upstream credits are recorded in the [Real Audio Clinic Inventory](../assets/real_audio_clinic_v3/MANIFEST.json) and [Real Audio Attribution and License Notice](../assets/real_audio_clinic_v3/NOTICE.txt):
 

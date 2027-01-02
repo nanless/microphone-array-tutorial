@@ -407,7 +407,7 @@ $$\mathbf F_{\mathrm{OU}}=\begin{bmatrix}1&\frac{1-a}{\beta}\\0&a\end{bmatrix},\
 
 - **Singer 相关机动加速度模型**（[Singer, 1970](https://doi.org/10.1109/TAES.1970.310128)）：为了应对急转弯、突然折返或机器人急转，把加速度建模为一阶指数相关高斯—马尔可夫过程 $\dot a(t)=-\alpha a(t)+w(t)$（机动衰减率 $\alpha=1/\tau_m$，稳态加速度方差 $\sigma_m^2$，白噪声强度 $2\alpha\sigma_m^2$）。对三维状态 $[\theta,\dot\theta,a]^\top$ 令无量纲步长 $u=\alpha T$、$e_1=e^{-u}$，精确离散转移阵与噪声协方差（零跳步 Itô 积分证明及标定表见[进阶深度手册 §3.4](../deep-dives/separation-tracking-advanced.md#34-singer-机动加速度动力学模型与小步长防相消离散化)）为：
 
-$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\[4pt]0&1&\dfrac{1-e_1}{\alpha}\\[4pt]0&0&e_1\end{bmatrix},\qquad
+$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\0&1&\dfrac{1-e_1}{\alpha}\\0&0&e_1\end{bmatrix},\qquad
 \mathbf Q_{\mathrm{Singer}}=\begin{bmatrix}q_{11}&q_{12}&q_{13}\\q_{12}&q_{22}&q_{23}\\q_{13}&q_{23}&q_{33}\end{bmatrix},$$
 
 其中 $q_{11}=\frac{\sigma_m^2}{\alpha^4}(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4ue_1)$，$q_{12}=\frac{\sigma_m^2}{\alpha^3}(e^{-2u}+1-2e_1+2ue_1-2u+u^2)$，$q_{13}=\frac{\sigma_m^2}{\alpha^2}(1-e^{-2u}-2ue_1)$，$q_{22}=\frac{\sigma_m^2}{\alpha^2}(4e_1-3-e^{-2u}+2u)$，$q_{23}=\frac{\sigma_m^2}{\alpha}(1-e_1)^2$，$q_{33}=\sigma_m^2(1-e^{-2u})$。
@@ -666,6 +666,10 @@ def jpda_cluster_update(tracks, z_list, H, R, P_D=0.85, P_G=0.99, lam_c=0.05, ga
 
 **2. MHT 多假说追踪与 $N$-scan 剪枝**（[Reid, 1979](https://doi.org/10.1109/TAC.1979.1102177)）：JPDA 每帧都会把多条分支压回单高斯，双人紧贴同行时容易出现轨迹粘连合并（coalescence）。**面向轨迹的多假说追踪（TOMHT）**为每条轨迹维护一棵分支假设树，每帧累积对数似然比得分 $\Delta L=\ln\frac{P_D\,\mathcal N(\vec\nu;\vec 0,\mathbf S)}{\lambda_{\mathrm c}}$（漏检记 $\ln(1-P_D)$），通过求解最大权独立集选出全局最优无冲突假设集合，再执行 **$N$-scan 剪枝**（回溯 $N$ 帧，如 $N=3\sim 5$，只保留当前最优路径的祖先根节点，剪掉全部竞争子树），以 $N$ 帧延迟换取交叉场景极低的身份切换率。失效边界：当密集杂波令集群规模超过 6～8 个目标时，JPDA 与 MHT 的枚举复杂度均急剧上升，须配合 Murty Top-$K$ 近似或转向随机有限集（RFS）。
 
+![图240：圆周 UKF、对数域粒子滤波与 GNN、JPDA、MHT 多目标关联追踪流程](../figures/fig240_ukf_pf_jpda_mht_tracking_flow.png)
+
+图 240 把单目标非线性圆周滤波与多目标经典关联闭环合为一图。上排对照圆周 UKF 与对数域 SIR 粒子滤波，下排并列给出 GNN 硬指派、JPDA 软加权与 MHT $N$-scan 剪枝闭环。
+
 #### 绕开 $N!$ 关联爆炸：PHD“曲线下面积数人数 + 观测分蛋糕”
 
 一旦会议室进出四五个人，枚举全部一对一合法事件很快面临 $N!$ 组合爆炸。**概率假设密度（PHD）滤波**换了一个天才视角：不再给每个人单独排号，而是直接维护一条铺在方向轴上的“人数密度曲线”——强度函数 $D_t(\theta)$！先看图 214 的两幅漫画直觉：
@@ -857,6 +861,10 @@ $$\begin{aligned}
 - **三态生命周期状态机**：在核心流式实现中，轨迹在 `Tentative（候选试用）`、`Confirmed（确认锁定）` 与 `Coasting（滑行保持）` 三态间流转（超时后进入回收销毁，见图 157），分别负责滤除单帧拍手虚警、向波束输出平滑指向以及在 $0.2\sim 2.0\ \mathrm s$ 停顿窗内保号；
 - **下游 Ch15 目标提取与声纹重连契约**：追踪器向[第 15 章](15_target-extraction-diarization.md)输出 `(track_id, t_state, θ̂, P_θ, state_flag)`。一旦说话人长停顿超过保号窗口重新开口，纯声学轨迹会分配新局部 `track_id`，需由下游说话人声纹注册模块（Speaker Re-ID）接力完成跨停顿永久身份对齐。
 
+![图241：GM-PHD 与 LMB 随机有限集追踪、Bar-Shalom 一步乱序量测 OOSM 与三态生命周期管理](../figures/fig241_gmphd_lmb_oosm_lifecycle_flow.png)
+
+图 241 汇总了多目标随机有限集滤波与系统级异步接口三大核心闭环。顶层对照无标签 GM-PHD 四步递推与带出生标签的 LMB 升级，左下与右下分别给出含过程噪声的 Bar-Shalom 一步 OOSM 回溯和轨迹三态生命周期状态机。
+
 #### 状态时间、观测龄期与双时钟闭环
 
 异步线程交互中，最常踩的雷是把“消息发布时刻 $t_{\mathrm{pub}}$”错当成“状态所属时刻 $t_{\mathrm{state}}$”，或把“剩余外推步长”与“真实观测龄期”混为一谈。下表以 $16\ \mathrm{kHz}$、$512$ 点窗（半窗 $16\ \mathrm{ms}$）、最近有效观测在 $1.000\ \mathrm s$ 为例一次排清五个时间刻度：
@@ -1026,6 +1034,10 @@ def odas_3state_track_step(tracks, pots, dt=0.008, N_prob=5,
 | **ODAS** | 端到端 C 实时听觉引擎（MIT） | `mod_ssl` 二十面体 SRP → `mod_sst` 6D KF/PF → `mod_sss` DGSS | `Probation / Active / Inactive` 双池，默认 4 源 | 树莓派 / ARM 嵌入式单核 CPU $<25\%$、数 MiB RAM |
 | **SAF (`saf_tracker`)** | 空间音频 C 库模块（ISC） | RBMCDA 关联树粒子采样 + 解析 KF + Gamma 死亡模型 | 动态变源数，原生抗交叉换号 | PC / 空间音频插件 / 球谐（Ambisonics）实时渲染工作站 |
 
+![图242：ODAS 工业级实时 3D 追踪管线与移动机器人 IMU 自转前馈补偿闭环](../figures/fig242_odas_pipeline_and_imu_tracking_flow.png)
+
+图 242 上路拆解 ODAS 纯 C 实时引擎的 `mod_ssl` 二十面体查表、`mod_sst` 双池追踪与 `mod_sss` 几何分离三级流水线。下路给出移动机器人板载 IMU 陀螺仪自转前馈扣除与世界系 3D 融合闭环，用于消除载体转头引发的表观漂移。
+
 ##### 现代神经时序声源追踪：Track-wise SELD、IPDnet / IPDnet2 与 Attn-DPF（2020–2026）
 
 2020 年以来，声源追踪逐步突破“手工寻峰 + 线性高斯滤波”两段式瓶颈，演化出四条互补的神经时序路线：
@@ -1054,6 +1066,10 @@ $$\hat{\vec y}_t=\frac{\sum_i p_t(v_i)\,\vec v_i}{\left\|\sum_i p_t(v_i)\,\vec v
 $$q_{\mathrm{soft}}^{(i)}=\alpha\,w_t^{(i)}+\frac{1-\alpha}{N_p},\qquad \tilde w_t^{(i)}\propto \frac{w_t^{(i)}}{q_{\mathrm{soft}}^{(i)}},\qquad \alpha\in(0,1].\tag{9-31}$$
 
 在 AV16.3 真实会议室实录中，Attn-DPF 较传统手工 Langevin PF 显著压低追踪 MAE；其边界在于说话人长静默时单模态音频仍缺空间锚点，需引入视觉与声纹。
+
+![图281：icoDOA 球面旋转等变追踪与 Attn-DPF 注意力可微粒子滤波架构](../figures/fig281_icodoa_and_attndpf_arch.png)
+
+图 281 对比两条神经追踪路线：上方 icoDOA 以 5 张等变图块配 `soft-argmax` 回归球面方向，下方 Attn-DPF 以注意力与软重采样实现可微粒子滤波。本图基于 Díaz-Guerra 等 2023/2024 `arXiv:2203.16940` 与 Zhao 等 *IEEE OJSP* 2024 独立重绘。
 
 | 代表神经追踪模型 | 年份 | 追踪与身份维持机制 | 流式因果性 | 阵列通用性与主要边界 |
 |---|---|---|---|---|
@@ -1085,6 +1101,10 @@ $$\theta_{k|k-1}=\operatorname{wrap}_{180}\!\bigl(\theta_{k-1}+\dot\theta_{k-1}\
 \vec u_{\mathrm W,k}=\mathbf R_{\mathrm{WA}}(t_k)\,\vec u_{\mathrm A,k}.\tag{9-32}$$
 
 在预测步先扣除平台自身转角，卡尔曼滤波仅需追踪目标真实的物理运动，彻底消除机器人转头引发的“假移动漂移”与马氏门控误拒。截至 2026 年底，具身多说话人听觉正沿着真实基准与主动物理重构双线推进：[RoboHEARD（2026-12，预印本）](https://arxiv.org/abs/2612.40614) 建立了含本体电机/风扇强自噪与 6-DoF 自运动的真实服务机器人多说话人视听追踪与 ASR 基准；[Lend me an Ear（2026-02，预印本）](https://arxiv.org/abs/2602.17818) 将 16 麦阵列装于 7-DOF 机械臂末端主动逼近说话人突破小孔径物理上限；[RecurGraph + Transfer-DiT（2026-09，预印本）](https://arxiv.org/abs/2609.07440) 则利用足式机器人步态周期图实现免人工标注的开放集近场自噪声分离。
+
+![图282：ROAM-ASD 开放世界声纹保号追踪与 RoboHEARD 具身机器人主动听觉追踪架构](../figures/fig282_roamasd_and_roboheard_arch.png)
+
+图 282 展示两套多模态与具身追踪架构：上方 ROAM-ASD 联合视听与在线声纹记忆库应对遮挡出画，下方 RoboHEARD 融合本体位姿与头部多麦抑制近场自噪。本图基于 Wang 等 2026 `arXiv:2609.26648`/`2610.33127` 与 RoboHEARD 2026 `arXiv:2612.40614` 独立重绘。
 
 ##### 国际多声源追踪基准体系、LOCATA Task 3–6 口径与多目标评测全景
 

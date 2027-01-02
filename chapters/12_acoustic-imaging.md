@@ -13,7 +13,7 @@
 
 把一辆实车推进汽车风洞，以 $120\,\mathrm{km/h}$ 气流吹过车身，车舱里响起尖锐呼啸。单看一支麦克风的频谱，只能知道 $2$～$4\,\mathrm{kHz}$ 能量偏高，却分不清吵声究竟来自后视镜外壳、A 柱缝隙还是门框密封条。本章把麦克风阵列从语音增强的“长焦定向话筒”切换为工业诊断的“**声学红外热像仪**”——用同步多麦通道间的幅相差异，把看不见的声音画成带物理量纲的**噪声源功率分布图**，并讲透如何去掉胖主瓣、假旁瓣与通道自噪声，甚至在近场抓出突破半波长极限的亚波长细节。
 
-##### 真实物理声学成像与超声外差主听诊台（G13 · 零合成、零 Oracle）
+**真实物理声学成像与超声外差主听诊台（G13 · 零合成、零 Oracle）**
 
 在展开矩阵方程前，先调低耳机音量，依次试听真实物理声学成像听诊组 **G13**（零合成、零真值先验）。三段 `16 kHz`、`3.19 s` 音轨均源自 [Pyramic 48 通道 MEMS 声学成像阵列语料](https://doi.org/10.5281/zenodo.1209563)（`fq_sample1_spkr1_angle14`，CC-BY-4.0，EPFL LCAV），采用共同导出增益 `12.38`；完整溯源与指标见[听诊室 v3 实测指标清单](../assets/real_audio_clinic_v3/MANIFEST.json)与[数据溯源说明](../assets/real_audio_clinic_v3/NOTICE.txt)：
 
@@ -721,6 +721,10 @@ def rosi_grid_power(p_mics, fs, r_mics, p_rot_fn, t_e, c=343.0):
 
 - **失效边界**：当叶尖径向速度逼近声速（$M_{r,m}\to 1$）时多普勒因子出现奇异性；转速编码器抖动会导致虚拟随转坐标系相位失锁；VRA 要求周向对称环阵，且阵元数过少时高阶旋转模态会发生圆周空间混叠。
 
+![图254：声学成像四大反卷积引擎与 ROSI 旋转声源去多普勒总流程](../figures/fig254_imaging_deconv_and_rosi_flow.png)
+
+图 254 将静态风洞声场的四类频域反卷积与函数波束支路，与旋转机械声源的 ROSI 时域重采样支路并排对照。两条链路分别对应稳态互谱反演与随动坐标系去多普勒重构，避免直接对高速叶片做静态 CSM 平均引发环状伪影。
+
 ##### Vogel 黄金角螺旋布阵与光学配准视差
 
 在 $40\,\mathrm{kHz}$ 超声频段空气波长仅 $\lambda=8.58\,\mathrm{mm}$；若按规则 $8\times 8$ 矩形阵排布 $20\,\mathrm{cm}$ 孔径，阵元间距 $d\approx 28\,\mathrm{mm}>3\lambda$，空间谱会布满与主瓣等高的周期栅瓣。工业声学相机普遍采用**非冗余螺旋阵**打散共阵向量差集，包括 **Underbrink 多臂对数螺旋阵**（$N_a$ 条臂、等面积环带半径 $r_n=\sqrt{r_0^2+\frac{2n-1}{2N_m}(r_{\max}^2-r_0^2)}$ 与极角 $\theta_{a,n}=\frac{2\pi(a-1)}{N_a}+\frac{\ln(r_n/r_0)}{\tan\nu}$）与 **Vogel 黄金角向日葵螺旋阵**（Acoular 与 MIRACLE 标准）：
@@ -778,6 +782,10 @@ def ultrasonic_hilbert_ssb(y_bf, fs=192000.0, f_low=38500.0, f_high=42500.0,
 ```
 
 - **失效边界**：整段 FFT 在流式监听中会产生块边爆音，工程须改用重叠保留（Overlap-Save）分块 FFT 或奇数阶线性相位 FIR 希尔伯特滤波器（直通支路补齐 $(L_{\mathrm{hilb}}-1)/2$ 采样群延迟）；车间强变频器电磁干扰若串入未屏蔽 PDM 时钟线会在声图正中央造出共模假亮斑，且 IP67 防油膜沾污会在 $40\,\mathrm{kHz}$ 引入 $3$～$8\,\mathrm{dB}$ 衰减，需开机超声参考源原位自检。
+
+![图255：40 kHz 超声检漏与 Hilbert-SSB 单边带外差下变频听诊流程](../figures/fig255_ultrasonic_hilbert_ssb_flow.png)
+
+图 255 对比了常规实本振双边带混频与希尔伯特解析单边带下变频在 $40\,\mathrm{kHz}$ 超声听诊中的频谱差异。实混频会将 $36\,\mathrm{kHz}$ 邻频干扰与 $40\,\mathrm{kHz}$ 目标同时折入 $2\,\mathrm{kHz}$，而 Hilbert-SSB 仅平移正频解析信号并滤除镜像混叠。
 
 #### Part B：函数波束形成、近场声全息（NAH）与方法选型
 
@@ -873,6 +881,10 @@ $$\max_{\vec\gamma\ge\vec 0,\;\sigma_v^2>0}\; -L\left(\ln\det\boldsymbol\Sigma_x
 | **条件扩散成像**（[Jia 等 2026](https://doi.org/10.1121/10.0042815)）与 **阵型无关 MPNN/GNN**（Zaid, Kujawski & Sarradj, *Forum Acusticum* 2026） | 扩散模型以脏图/CSM 为条件迭代去噪并量化像素方差；MPNN 将无量纲波数-位移 $\kappa(\vec r_m-\vec r_n)$ 编入图边特征 | 扩散模型克服 MSE 均值模糊；MPNN 实现频率与阵型双不变，坏损 10% 阵元仍可直接推理 | 扩散存在假漏点幻觉与绝对声压级漂移风险（工业计量验收仍需物理校准）；完全图边数 $O(M^2)$ 随通道数膨胀 |
 | **语义声学成像 SAID**（[Wang 等 2026](https://arxiv.org/abs/2609.31492)，`arXiv:2609.31492`，DCASE 2026 冠军） | `Audio2Sph + Sph2Imaging` 两阶段架构：4 麦空间音频经无类标声场自监督预训练，再于 [STAIRS26](https://doi.org/10.5281/zenodo.18171005)（32 麦 Eigenmike 近端梯度真值图）微调 | 从 4 麦超分辨重建 10 FPS $360^\circ\times 180^\circ$ 语义辐射热图（13 类事件 + 多边形掩码），正式打通第 4 章 SELD 与声学成像 | 4 麦到 32 麦属严重欠定反问题，DCASE 2026 Task 3 Track A 官方评估 Macro mAP `0.1080`、Macro Pearson $r$ `0.3962`，强混响下仍处早期爬坡期 |
 
+![图285：DAMAS-FISTA-Net 物理展开反卷积与 DCASE 2026 冠军 SAID 语义成像架构](../figures/fig285_damas_fistanet_and_said_arch.png)
+
+图 285 对比了神经声学成像的两条代表性路线，基于 Liang 等（2023，`arXiv:2306.10772`）与 Wang 等（2026，`arXiv:2609.31492`）对应论文独立重绘。子图 (a) 保留精确物理 PSF 并将反卷积展开为 8–15 层近端网络；子图 (b) 经 `Audio2Sph` 与 `Sph2Imaging` 输出 10 FPS 全景语义热图。
+
 下方纯文本架构图概括了 DCASE 2026 **SAID**（代码库 [IN03X/SAID](https://github.com/IN03X/SAID)）的两阶段张量流：
 
 ```text
@@ -886,6 +898,10 @@ $$\max_{\vec\gamma\ge\vec 0,\;\sigma_v^2>0}\; -L\left(\ln\det\boldsymbol\Sigma_x
   │
   ▼  输出: 10 FPS × 360°×180° 稠密语义辐射图 (13 类事件 + 多边形掩码)
 ```
+
+![图294：DCASE 2026 Task 3 冠军 SAID 语义声学成像官方总架构原图](../figures/fig294_paper_said_architecture.png)
+
+图 294 展示了 SAID 官方两阶段完整架构：子图 (a) `Audio2Sph` 经 ConvNeXt 与球面交叉注意力提取全景特征，子图 (b) `Sph2Imaging` 融合多尺度可变形注意力、PaSST 语义特征与 9 层掩码解码器输出标注热图。原图署名：SAID Authors, `arXiv:2609.31492`, CC BY 4.0。
 
 ##### 工业权威开源基准矩阵：MIRACLE 64 麦与 BTU/DLR/NASA Array Benchmark（B1–B12）
 

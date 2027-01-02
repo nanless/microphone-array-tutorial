@@ -570,6 +570,10 @@ L_u^{\mathrm{NA}}&=N_2(N_1+1)-1=O(M^2/4),
 2. **Exceeding the $M-1$ source barrier**: Those 23 lags build an $L_s=12$-element virtual ULA capable of resolving up to **$K_{\max}=11$ uncorrelated sources from only 6 physical mics** (e.g., 8 sources cleanly separated at $T=2000$ snapshots and $\mathrm{SNR}=10\ \mathrm{dB}$)—nearly doubling a 6-mic ULA's 5-source limit.
 3. **Coprime and DSB contrast**: Figure 10's 6-mic coprime array $\{0,3,4,6,8,9\}$ spans 17 lags with holes at $\pm 7$, leaving 7 virtual mics ([E03-01](#e03-01), [E03-11](#e03-11)). Remember that for conventional equal-weight DSB at fixed $0.11\ \mathrm{m}$ span, both 6-mic ULA and nested arrays share $\approx 33.87^\circ$ HPBW and $7.78\ \mathrm{dB}$ WNG, while nested gaps raise peak sidelobes from $-12.43\ \mathrm{dB}$ to $-5.60\ \mathrm{dB}$.
 
+![Figure 265: Rigid vs. open sphere radial modal amplitude and Nested/Coprime/Super-Nested coarray weights](../figures_en/fig265_rigid_sphere_bn_and_supernested.png)
+
+Figure 265 is independently redrawn after Rafaely (2005), Pal & Vaidyanathan (2010), and Liu & Vaidyanathan (2016). Panel `(a)` contrasts §3.2.3's null-free rigid-sphere modal gain against open-sphere $j_0(\pi)=0$ nulls, while `(b)` compares 6-mic sparse layouts and coarray weights $w(\ell)$, showing how Super-Nested preserves hole-free $L_u=11$ while cutting adjacent pairs $w(1)$ from `3` to `1`.
+
 <a name="sec-3-3-2"></a>
 
 #### 3.3.2 Difference-Coarray Vectorization, Toeplitz Assembly, and Spatial Smoothing (SS-MUSIC)
@@ -869,6 +873,10 @@ $$\begin{aligned}
                               +-------------------------------------------+
 ```
 
+![Figure 225: Diffuse-field sinc coherence and Classical MDS anchor-free self-calibration flow](../figures_en/fig225_diffuse_mds_self_calibration_flow.png)
+
+Figure 225 illustrates the six-step anchor-free geometry calibration loop. Diffuse-noise Welch cross-spectra across `200–4000 Hz` are fitted against $\operatorname{sinc}(2fd/c)$ to recover pairwise distances $\hat{\mathbf D}$, followed by double centering and eigendecomposition to return centered 2D/3D relative coordinates.
+
 **Executable Pseudocode (Diffuse-Field $\operatorname{sinc}$ Ranging & Classical MDS)**:
 
 ```python
@@ -958,6 +966,10 @@ $$\begin{aligned}
 | Minor phase -> biquad IIR |     | or |Δφ_100| > 8° -> reject for rework  |
 +---------------------------+     +----------------------------------------+
 ```
+
+![Figure 226: Three-gate factory hardware self-test and acoustic sealing QC flow](../figures_en/fig226_factory_three_gate_selftest_flow.png)
+
+Figure 226 maps the sequential pass/reject branches of the three-gate production QC flow. Units must clear polarity inversion, $1\ \mathrm{kHz}$ sensitivity matching, and $100\ \mathrm{Hz}$ gasket micro-leak screening before their per-bin calibration table $H_{\mathrm{cal}}$ is written to OTP.
 
 **Executable Pseudocode (Automated Polarity / Gain / 100 Hz Leak QC)**:
 
@@ -1073,6 +1085,10 @@ def diff_geometry_step(P, grad_task_P, box_min, box_max, d_min=0.012,
 | **Conference bar** | 4–8 mic ULA or 9-mic harmonic nested | $D\approx 15\text{--}32\ \mathrm{cm}$; one-sided $\pm 90^\circ$ | Endfire $1/\cos\theta$ blow-up, wideband grating lobes, tabletop comb notches | Harmonic nested subarrays + flush low-profile mount + linear/neural MVDR |
 | **AR glasses** | 4–6 mic irregular temple & bridge | Local $1\text{--}2\ \mathrm{cm}$, cross-temple $\approx 14\ \mathrm{cm}$ | Tiny-aperture WNG cliff, strong head shadowing, wearing-pose shift | Band-limited 1st-order DMA; cross-topology AmbiDrop ([Tatarjitzky & Rafaely, 2025](https://arxiv.org/abs/2509.14855)) or virtual-mic Spatial-Magnifier ([Meta Reality Labs & KAIST, 2026](https://arxiv.org/abs/2605.04749)) |
 | **Humanoid robot head** | 8–32 mic rigid sphere / curved array | $D\approx 8.4\text{--}18\ \mathrm{cm}$; full $4\pi$ space | Non-spherical head scattering, motor ego-noise, high-order low-band noise cliff | GHRTF effective-rank curved placement ([Tourbabin & Rafaely, 2024](https://arxiv.org/abs/2401.03286)) + Tikhonov SH limiting + measured-manifold calibration |
+
+![Figure 293: LOCATA official multi-form-factor real hardware arrays (12-mic robot head, 15-mic DICIT, and 4-mic hearing aids)](../figures_en/fig293_paper_locata_arrays.png)
+
+Figure 293 reproduces the official LOCATA hardware schematics from Evers et al., *IEEE/ACM TASLP* 2020, `arXiv:1909.01008`, CC BY 4.0. Panels `(a)`–`(c)` document a 12-mic NAO robot head, the 15-mic DICIT harmonic nested linear array (source of our opening G03 capture), and 4-mic dummy-head hearing aids, grounding the multi-form-factor selection matrix above in real benchmark hardware.
 
 **Three-Toy Hands-On Suite**: Run these three commands together to verify **real-speech wideband anti-aliasing (Toy 03)**, **Vogel golden-angle sidelobe suppression (Toy 13)**, and **$O(M)$ eigendomain bisection WNG protection under mismatch (Toy 15)**:
 

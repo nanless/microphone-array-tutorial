@@ -3,7 +3,7 @@
 <meta name="description" content="第 9 章 · 声源追踪：先听真声，再看公式（真实移动/交叉/自转多麦主听诊台 G08 · 零合成、零 Oracle）：下面五段 16 kHz、5.5 s、共用导出增益 17.11 的真实物理多麦实录均取自公开的 LOCATA 真实房间语…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 9 章 · 声源追踪 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="9815c3756b28"><style>
+<meta name="source-digest" content="2ecc7c8da0c4"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -346,21 +346,32 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-2-3">9.2.3 粒子滤波四格漫画、等距梳子与 ±179° 圆周平均</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-ca62bbdb8a">圆周罗盘避坑：为什么 (+179° + (-179°)) / 2 = 0° 是惨案？</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-ef12255f38">10 行三合一微代码与 toy10 故障注入实验</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-055f47f339">圆周 SIR 粒子滤波对数域防下溢与系统重采样完整伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-2-4">9.2.4 单目标追踪仿真与缺测边界</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-2-5">9.2.5 运动模型切换与非线性观测选型骨架 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-4141720dc3">运动学三剑客：CV / CA / Langevin-OU / Singer 机动模型与小步长防相消展开</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-cc35940e2f">完整圆周 UKF（2n+1 Sigma 点、交叉协方差与卡尔曼增益）推导与伪代码</a></li>
 <li><a href="09_source-tracking.html#sec-9-3">9.3 多目标追踪</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-3-1">9.3.1 数据关联与目标数</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-3-2">9.3.2 硬/软数据关联与 PHD“面积数人数 + 观测分蛋糕”</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-034a19f5ad">多目标数据关联三剑客：GNN 匈牙利、JPDA 确认矩阵手算与 MHT $N$-scan 剪枝</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-f9d278ba3c">绕开 $N!$ 关联爆炸：PHD“曲线下面积数人数 + 观测分蛋糕”</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-0e92849efe">随机有限集（RFS）闭环：GM-PHD 四步伪代码与 LMB / $\delta$-GLMB 带标签防换号</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-3-3">9.3.3 双目标交叉实验与多目标评测（OSPA / GOSPA / MOTA）</a></li>
 <li><a href="09_source-tracking.html#sec-9-4">9.4 定位、追踪与波束形成的接口</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-e3649f7575">滤波、预测与在线固定滞后平滑</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-12f6d88403">扬声器回声禁区与视听延迟回溯</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-b6de785b10">含过程噪声的 Bar-Shalom 一步乱序量测（OOSM）回溯更新与上下游契约</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-fd809c8a9a">状态时间、观测龄期与双时钟闭环</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-fd04b1db29">定位取点对照：线性 AEC 后 vs WPE 去混响后</a></li>
 <li><a href="09_source-tracking.html#sec-9-5">9.5 自由场移动声源的双麦音频与传播真值</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-f70ad7b6fe">发射时刻与接收时刻（闭式迟滞方程）</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-419156548c">带噪双麦波形定位、追踪与半采样生命周期时钟</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-bcfd5b7999">工业级 C 实时追踪管线深潜：ODAS（modssl → modsst → modsss）与 SAF RBMCDA</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-6e99244b7d">现代神经时序声源追踪：Track-wise SELD、IPDnet / IPDnet2 与 Attn-DPF（2020–2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-7bcbc6ffac">视听多模态与移动机器人具身追踪（2024–2026）：STNet、ROAM-ASD、RoboHEARD 与 IMU 自转补偿</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-bf03531654">国际多声源追踪基准体系、LOCATA Task 3–6 口径与多目标评测全景</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-bb2e4c023f">参考文献（经典奠基与 2020–2026 前沿）</a></li>
 <li><a href="09_source-tracking.html#sec-9-6">9.6 本章练习</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-4ef311a598">练习实现说明与复现边界</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-87e2fb92df">E09-01：把“每帧”改为“每秒”</a></li>
@@ -416,21 +427,32 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-2-3">9.2.3 粒子滤波四格漫画、等距梳子与 ±179° 圆周平均</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-ca62bbdb8a">圆周罗盘避坑：为什么 (+179° + (-179°)) / 2 = 0° 是惨案？</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-ef12255f38">10 行三合一微代码与 toy10 故障注入实验</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-055f47f339">圆周 SIR 粒子滤波对数域防下溢与系统重采样完整伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-2-4">9.2.4 单目标追踪仿真与缺测边界</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-2-5">9.2.5 运动模型切换与非线性观测选型骨架 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-4141720dc3">运动学三剑客：CV / CA / Langevin-OU / Singer 机动模型与小步长防相消展开</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-cc35940e2f">完整圆周 UKF（2n+1 Sigma 点、交叉协方差与卡尔曼增益）推导与伪代码</a></li>
 <li><a href="09_source-tracking.html#sec-9-3">9.3 多目标追踪</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-3-1">9.3.1 数据关联与目标数</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-3-2">9.3.2 硬/软数据关联与 PHD“面积数人数 + 观测分蛋糕”</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-034a19f5ad">多目标数据关联三剑客：GNN 匈牙利、JPDA 确认矩阵手算与 MHT $N$-scan 剪枝</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-f9d278ba3c">绕开 $N!$ 关联爆炸：PHD“曲线下面积数人数 + 观测分蛋糕”</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-0e92849efe">随机有限集（RFS）闭环：GM-PHD 四步伪代码与 LMB / $\delta$-GLMB 带标签防换号</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-9-3-3">9.3.3 双目标交叉实验与多目标评测（OSPA / GOSPA / MOTA）</a></li>
 <li><a href="09_source-tracking.html#sec-9-4">9.4 定位、追踪与波束形成的接口</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-e3649f7575">滤波、预测与在线固定滞后平滑</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-12f6d88403">扬声器回声禁区与视听延迟回溯</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-b6de785b10">含过程噪声的 Bar-Shalom 一步乱序量测（OOSM）回溯更新与上下游契约</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-fd809c8a9a">状态时间、观测龄期与双时钟闭环</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-fd04b1db29">定位取点对照：线性 AEC 后 vs WPE 去混响后</a></li>
 <li><a href="09_source-tracking.html#sec-9-5">9.5 自由场移动声源的双麦音频与传播真值</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-f70ad7b6fe">发射时刻与接收时刻（闭式迟滞方程）</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-419156548c">带噪双麦波形定位、追踪与半采样生命周期时钟</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-bcfd5b7999">工业级 C 实时追踪管线深潜：ODAS（modssl → modsst → modsss）与 SAF RBMCDA</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-6e99244b7d">现代神经时序声源追踪：Track-wise SELD、IPDnet / IPDnet2 与 Attn-DPF（2020–2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-7bcbc6ffac">视听多模态与移动机器人具身追踪（2024–2026）：STNet、ROAM-ASD、RoboHEARD 与 IMU 自转补偿</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-bf03531654">国际多声源追踪基准体系、LOCATA Task 3–6 口径与多目标评测全景</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="09_source-tracking.html#sec-u-bb2e4c023f">参考文献（经典奠基与 2020–2026 前沿）</a></li>
 <li><a href="09_source-tracking.html#sec-9-6">9.6 本章练习</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-4ef311a598">练习实现说明与复现边界</a></li>
 <li>&nbsp;&nbsp;<a href="09_source-tracking.html#sec-u-87e2fb92df">E09-01：把“每帧”改为“每秒”</a></li>
@@ -804,7 +826,7 @@ print(f&quot;K={K:.2f}, x+={x_post:.1f} | 梳子={x3[idx]} | 算术={ang.mean():
 .venv/bin/python micro_toys/toy10_kf_pf_circular.py --mode real \
   --real-wav assets/real_audio_clinic_v3/audio/g08_t3_walk_kalman_3state.wav
 </code></pre>
-<h5>圆周 SIR 粒子滤波对数域防下溢与系统重采样完整伪代码</h5>
+<h4 id="sec-u-055f47f339">圆周 SIR 粒子滤波对数域防下溢与系统重采样完整伪代码</h4>
 <p>实际声学工程中，直接连乘高斯或 von Mises 似然很容易在强混响跳峰帧发生浮点下溢（权重全变成 <code>0.0</code> 引发除以零）。稳健实现须全程在<strong>对数域</strong>累加权重，用缩放贝塞尔函数 $I_{0e}(\kappa)=I_0(\kappa)e^{-\kappa}$ 防止大集中度溢出，并在系统重采样后加入微弱核抖动打破克隆退化：</p>
 <pre><code class="language-python">def wrap_to_pi(angle_rad):
     return (angle_rad + pi) % (2.0 * pi) - pi
@@ -862,7 +884,7 @@ def circular_sir_pf_step(particles, log_w, z_obs, dt, beta=1.5, v_bar=0.8,
 <p id="eq-9-15" class="equation-anchor">$$\mathbf F(h)=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
 \mathbf Q(h)=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.\tag{9-15}$$</p>
 <p>为避免说话人停步静默时匀速惯性把波束带跑，<a href="https://doi.org/10.1109/TSA.2003.818112">Ward 等（2003）</a> 引入阻尼率 $\beta>0$、稳态速度标准差 $\bar v$ 的 <strong>Langevin（OU）阻尼速度模型</strong>：令 $a=e^{-\beta h}$、$b=\bar v\sqrt{1-a^2}$，离散更新为 $\dot\theta_t=a\dot\theta_{t-1}+bu_t$（$u_t\sim\mathcal N(0,1)$），静默期速度自动衰减向零。精确连续离散化 $\mathbf F_{\mathrm{OU}},\mathbf Q_{\mathrm{OU}}$ 详见<a href="deep-dives/separation-tracking-advanced.html#31-非等间隔白加速度与-itô-随机微分方程精确离散化ou-过程">进阶深度手册 §3.1</a>。</p>
-<h5>运动学三剑客：CV / CA / Langevin-OU / Singer 机动模型与小步长防相消展开</h5>
+<h4 id="sec-u-4141720dc3">运动学三剑客：CV / CA / Langevin-OU / Singer 机动模型与小步长防相消展开</h4>
 <p>真实会议室与移动机器人场景中的说话人运动横跨“原地站立、平稳踱步、突然启停与急转头”四种形态。下面把四大动力学模型放在同一坐标系下直接对照其物理方程与离散矩阵（步长记 $T>0$）：</p>
 <ul>
 <li><strong>恒速（CV）与恒加速（CA）</strong>：CV 取状态 $[\theta,\dot\theta]^\top$，由式(9-15) 给出；CA 扩展为三维 $[\theta,\dot\theta,a]^\top$，在匀速段易把噪声当加速度放大，在静默段更会按二次曲线甩飞；</li>
@@ -874,7 +896,7 @@ def circular_sir_pf_step(particles, log_w, z_obs, dt, beta=1.5, v_bar=0.8,
 <ul>
 <li><strong>Singer 相关机动加速度模型</strong>（<a href="https://doi.org/10.1109/TAES.1970.310128">Singer, 1970</a>）：为了应对急转弯、突然折返或机器人急转，把加速度建模为一阶指数相关高斯—马尔可夫过程 $\dot a(t)=-\alpha a(t)+w(t)$（机动衰减率 $\alpha=1/\tau_m$，稳态加速度方差 $\sigma_m^2$，白噪声强度 $2\alpha\sigma_m^2$）。对三维状态 $[\theta,\dot\theta,a]^\top$ 令无量纲步长 $u=\alpha T$、$e_1=e^{-u}$，精确离散转移阵与噪声协方差（零跳步 Itô 积分证明及标定表见<a href="deep-dives/separation-tracking-advanced.html#34-singer-机动加速度动力学模型与小步长防相消离散化">进阶深度手册 §3.4</a>）为：</li>
 </ul>
-<p>$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\[4pt]0&1&\dfrac{1-e_1}{\alpha}\\[4pt]0&0&e_1\end{bmatrix},\qquad
+<p>$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\0&1&\dfrac{1-e_1}{\alpha}\\0&0&e_1\end{bmatrix},\qquad
 \mathbf Q_{\mathrm{Singer}}=\begin{bmatrix}q_{11}&q_{12}&q_{13}\\q_{12}&q_{22}&q_{23}\\q_{13}&q_{23}&q_{33}\end{bmatrix},$$</p>
 <p>其中 $q_{11}=\frac{\sigma_m^2}{\alpha^4}(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4ue_1)$，$q_{12}=\frac{\sigma_m^2}{\alpha^3}(e^{-2u}+1-2e_1+2ue_1-2u+u^2)$，$q_{13}=\frac{\sigma_m^2}{\alpha^2}(1-e^{-2u}-2ue_1)$，$q_{22}=\frac{\sigma_m^2}{\alpha^2}(4e_1-3-e^{-2u}+2u)$，$q_{23}=\frac{\sigma_m^2}{\alpha}(1-e_1)^2$，$q_{33}=\sigma_m^2(1-e^{-2u})$。</p>
 <p><strong>小步长 $u=\alpha T\lt 10^{-3}$ 数值防相消边界</strong>：在 IEEE 754 双精度下，当 $u=10^{-4}$ 时直接计算 $q_{11}$ 括号内的指数减多项式会因灾难性相消翻转成负值 $-1.14\times 10^{-17}$（真值为 $+1.00\times 10^{-21}$），瞬间破坏协方差半正定性。工程代码必须在 $u\lt 10^{-3}$ 时自动切入显式泰勒展开（将全部六个元素相对误差压至 $\lt 4\times 10^{-10}$）：</p>
@@ -924,7 +946,7 @@ def circular_sir_pf_step(particles, log_w, z_obs, dt, beta=1.5, v_bar=0.8,
 <p>EKF 只保留一阶切线，在角度误差较大时会丢掉圆弧曲率：例如 $y=r_0\cos\delta\theta$（$r_0=2\ \mathrm m,\ \sigma_\theta=0.4\ \mathrm{rad}$）精确期望为 $r_0 e^{-\sigma_\theta^2/2}\approx 1.846\ \mathrm m$，EKF 却高估为 $2.00\ \mathrm m$。</p>
 <p><strong>无迹卡尔曼滤波（UKF）</strong>（<a href="https://doi.org/10.1109/JPROC.2003.823141">Julier &amp; Uhlmann, 2004</a>）免去求导，对 $L$ 维先验 $(\vec m,\mathbf P)$ 令 $\lambda=\alpha^2(L+\kappa)-L$、$\mathbf A\mathbf A^\top=(L+\lambda)\mathbf P$，生成 $2L+1$ 个对称 Sigma 点 $\vec\chi_0=\vec m,\ \vec\chi_i=\vec m+\vec A_i,\ \vec\chi_{i+L}=\vec m-\vec A_i$。</p>
 <p>各点权重取 $W_0^{(m)}=\lambda/(L+\lambda)$、$W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta$、$W_i=1/[2(L+\lambda)]$，高斯先验推荐 $\beta=2$。把代表点直接穿过非线性函数 $h(\cdot)$ 加权求矩，即可将上述极坐标余弦误差从 $0.154\ \mathrm m$ 骤降至 $0.0041\ \mathrm m$。完整四阶矩展开与负权证明见<a href="deep-dives/separation-tracking-advanced.html#32-ekf-曲率偏差与-ukf-四阶矩精确展开">进阶深度手册 §3.2</a>，偶函数边界见 <a href="#e09-11">E09-11</a>。</p>
-<h5>完整圆周 UKF（2n+1 Sigma 点、交叉协方差与卡尔曼增益）推导与伪代码</h5>
+<h4 id="sec-u-cc35940e2f">完整圆周 UKF（2n+1 Sigma 点、交叉协方差与卡尔曼增益）推导与伪代码</h4>
 <p>当 UKF 用于方位角量测 $z_k=\operatorname{atan2}(x-x_0, y-y_0)+w_k$ 时，除了常规五步递推，必须解决两大工程陷阱：① <strong>经典教材常设 $\alpha=10^{-3}$</strong>，导致中心协方差权重 $W_0^{(c)}$ 变成极大负数，数值舍入下轻易令新息方差 $S$ 或后验协方差 $\mathbf P$ 失去正定性，声学工程建议取 $\alpha\in[0.5, 1.0],\ \kappa=0,\ \beta=2$，或改用平方根 SR-UKF（<a href="https://doi.org/10.1109/ICASSP.2001.940586">van der Merwe &amp; Wan, 2001</a>）；② <strong>Sigma 点观测跨 $\pm\pi$ 接缝</strong>，预测观测均值与残差必须全程执行单位圆相量均值与 <code>wrap_to_pi</code>。完整更新方程如下：</p>
 <p>$$\begin{aligned}
 \mathcal Z_i&=h(\vec\chi_i),\qquad
@@ -1055,7 +1077,7 @@ L(A)&=(1-p_D)^{T-|A|}\prod_{(i,j)\in A}\frac{p_D\,\mathcal N(\vec z_j;\hat{\vec 
 \bar{\mathbf P}_i=\sum_j\beta_{ij}\bigl(\mathbf P_{ij}+(\vec m_{ij}-\bar{\vec m}_i)(\vec m_{ij}-\bar{\vec m}_i)^\top\bigr).
 \end{aligned}\tag{9-19}$$</p>
 <p>当两条轨迹在交叉瞬间完全对称时，JPDA 把归属不确定度摊进协方差，但仍可能引发轨迹合并；<strong>MHT</strong> 则把两个分支留在假设树里，等下一帧两人拉开速度差后再剪枝裁决。</p>
-<h5>多目标数据关联三剑客：GNN 匈牙利、JPDA 确认矩阵手算与 MHT $N$-scan 剪枝</h5>
+<h4 id="sec-u-034a19f5ad">多目标数据关联三剑客：GNN 匈牙利、JPDA 确认矩阵手算与 MHT $N$-scan 剪枝</h4>
 <p>把“硬配对、软加权、延迟树”三条经典关联路线一次拆透，先看整体数据流差异：</p>
 <pre><code class="language-text">无标签观测集 Z_k ──► 逐轨马氏门控 (d_jt^2 &lt;= γ) ──► 拆连通分量集群
   ├── GNN (匈牙利): 拼 T×(m+T) 增广代价阵 ──► 唯一硬配对 (快但交叉易换号)
@@ -1116,6 +1138,8 @@ L(A)&=(1-p_D)^{T-|A|}\prod_{(i,j)\in A}\frac{p_D\,\mathcal N(\vec z_j;\hat{\vec 
     return tracks, beta
 </code></pre>
 <p><strong>2. MHT 多假说追踪与 $N$-scan 剪枝</strong>（<a href="https://doi.org/10.1109/TAC.1979.1102177">Reid, 1979</a>）：JPDA 每帧都会把多条分支压回单高斯，双人紧贴同行时容易出现轨迹粘连合并（coalescence）。<strong>面向轨迹的多假说追踪（TOMHT）</strong>为每条轨迹维护一棵分支假设树，每帧累积对数似然比得分 $\Delta L=\ln\frac{P_D\,\mathcal N(\vec\nu;\vec 0,\mathbf S)}{\lambda_{\mathrm c}}$（漏检记 $\ln(1-P_D)$），通过求解最大权独立集选出全局最优无冲突假设集合，再执行 <strong>$N$-scan 剪枝</strong>（回溯 $N$ 帧，如 $N=3\sim 5$，只保留当前最优路径的祖先根节点，剪掉全部竞争子树），以 $N$ 帧延迟换取交叉场景极低的身份切换率。失效边界：当密集杂波令集群规模超过 6～8 个目标时，JPDA 与 MHT 的枚举复杂度均急剧上升，须配合 Murty Top-$K$ 近似或转向随机有限集（RFS）。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig240_ukf_pf_jpda_mht_tracking_flow.png"><img alt="图240：圆周 UKF、对数域粒子滤波与 GNN、JPDA、MHT 多目标关联追踪流程" src="../figures/fig240_ukf_pf_jpda_mht_tracking_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 240 把单目标非线性圆周滤波与多目标经典关联闭环合为一图。上排对照圆周 UKF 与对数域 SIR 粒子滤波，下排并列给出 GNN 硬指派、JPDA 软加权与 MHT $N$-scan 剪枝闭环。</p>
 <h3 id="sec-u-f9d278ba3c">绕开 $N!$ 关联爆炸：PHD“曲线下面积数人数 + 观测分蛋糕”</h3>
 <p>一旦会议室进出四五个人，枚举全部一对一合法事件很快面临 $N!$ 组合爆炸。<strong>概率假设密度（PHD）滤波</strong>换了一个天才视角：不再给每个人单独排号，而是直接维护一条铺在方向轴上的“人数密度曲线”——强度函数 $D_t(\theta)$！先看图 214 的两幅漫画直觉：</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig214_phd_area_cake_intuition.png"><img alt="图214：PHD 多目标追踪直觉：曲线下面积数人数 + 观测分蛋糕免关联" src="../figures/fig214_phd_area_cake_intuition.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
@@ -1135,7 +1159,7 @@ D_t(\vec x)&=(1-p_D)D_{t|t-1}(\vec x)+\sum_{\vec z\in Z_t}\frac{p_D\,g_t(\vec z\
 <p><strong>带标签单伯努利空观测更新与检测前追踪（TBD） <code>[★★★ 专题深化]</code>。</strong> PHD / CPHD 本身无身份标签；<strong>LMB / $\delta$-GLMB</strong> 为每个潜在目标绑定唯一出生标签 $\ell^{(i)}=(t_b,k)$ 与存在概率 $r^{(i)}\in[0,1]$。对单候选声源收到空观测 $Z=\varnothing$，贝叶斯存在更新式为（<a href="#e09-13">E09-13</a>、<a href="#e09-22">E09-22</a> 直接复算）：</p>
 <p id="eq-9-21" class="equation-anchor">$$r^+=\Pr(\text{存在}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D}.\tag{9-21}$$</p>
 <p>例如 $r=0.8$ 时，高检出率 $p_D=0.9$ 下 $r^+$ 骤降至 $0.286$，停顿期低检出率 $p_D=0.1$ 下稳在 $0.783$。<strong>检测前追踪（TBD）</strong>则免寻峰直接把连续空间谱送入粒子似然 $g_{\mathrm{TBD}}\propto[\max(P_{\mathrm{SRP}},0)]^\zeta+\varepsilon_0$（杂波底垫 $\varepsilon_0>0$，高阶推导见<a href="deep-dives/separation-tracking-advanced.html#33-多目标递推gm-phd-lmb-与-ospa--gospa--mota">进阶深度手册 §3.3</a>）。</p>
-<h5>随机有限集（RFS）闭环：GM-PHD 四步伪代码与 LMB / $\delta$-GLMB 带标签防换号</h5>
+<h4 id="sec-u-0e92849efe">随机有限集（RFS）闭环：GM-PHD 四步伪代码与 LMB / $\delta$-GLMB 带标签防换号</h4>
 <p>把无标签 <strong>GM-PHD</strong> 与带出生标签 <strong>LMB / $\delta$-GLMB</strong> 并排拆解，看清二者在“算力、基数稳定性与交叉身份保持”上的核心分工：</p>
 <pre><code class="language-text">[GM-PHD (无关联, 多项式复杂度)]
   预测(存活 P_S·w + 新生 γ) ──► 更新((1-P_D)w 漏检 + 每观测分蛋糕)
@@ -1293,7 +1317,7 @@ Z_t,& \text{其他情形}.
 <p>对滞后视觉角 $z_v(t_1)$（$t_1=t-\Delta t_{\mathrm{lag}}$），若有短窗缓存可按时间戳重排回放，等价于联合高斯条件更新 $\mathbf K_Z=\mathbf C\mathbf S_Z^{-1}$、$m_{t|Z}=m_t^{\mathrm{prior}}+\mathbf K_Z(\vec Z-\bar{\vec Z})$、$P_{t|Z}=P_t^{\mathrm{prior}}-\mathbf C\mathbf S_Z^{-1}\mathbf C^\top$。若来不及回放，可在匀速短窗下用<strong>一步回溯观测矩阵</strong>把当前状态映射回曝光瞬间再算新息，不宜篡改时间戳硬套 $\mathbf H=[1,0]$（复算见 <a href="#e09-15">E09-15</a>、<a href="#e09-22">E09-22</a>）：</p>
 <p id="eq-9-25" class="equation-anchor">$$\mathbf H_{\mathrm{retro}}=\mathbf H\mathbf F(-\Delta t_{\mathrm{lag}})=\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\qquad
 \nu_{\mathrm{retro}}=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)-\mathbf H_{\mathrm{retro}}\hat{\vec s}_t^a\bigr).\tag{9-25}$$</p>
-<h5>含过程噪声的 Bar-Shalom 一步乱序量测（OOSM）回溯更新与上下游契约</h5>
+<h4 id="sec-u-b6de785b10">含过程噪声的 Bar-Shalom 一步乱序量测（OOSM）回溯更新与上下游契约</h4>
 <p>当视觉检测滞后 $\Delta t_{\mathrm{lag}}=60\sim 150\ \mathrm{ms}$ 且说话人在此期间存在不可忽略的过程噪声 $\mathbf Q_{k,d}$ 时，无噪退化映射式(9-25) 会低估回溯不确定度。利用前向模型 $\vec s_k=\mathbf F_{k,d}\vec s_d+\vec v_{k,d}$（$d\lt k$），<strong>Bar-Shalom 精确一步 OOSM</strong> 同时重构过去时刻的过程噪声条件均值 $\hat{\vec v}_{k,d|k}$ 与当前态—过程噪声交叉协方差 $\mathbf P_{sv|k}$：</p>
 <p>$$\begin{aligned}
 \hat{\vec v}_{k,d|k}&=\mathbf Q_{k,d}\mathbf H_k^\top\mathbf S_k^{-1}\vec\nu_k,\qquad
@@ -1311,6 +1335,8 @@ Z_t,& \text{其他情形}.
 <li><strong>三态生命周期状态机</strong>：在核心流式实现中，轨迹在 <code>Tentative（候选试用）</code>、<code>Confirmed（确认锁定）</code> 与 <code>Coasting（滑行保持）</code> 三态间流转（超时后进入回收销毁，见图 157），分别负责滤除单帧拍手虚警、向波束输出平滑指向以及在 $0.2\sim 2.0\ \mathrm s$ 停顿窗内保号；</li>
 <li><strong>下游 Ch15 目标提取与声纹重连契约</strong>：追踪器向<a href="15_target-extraction-diarization.html">第 15 章</a>输出 <code>(track_id, t_state, θ̂, P_θ, state_flag)</code>。一旦说话人长停顿超过保号窗口重新开口，纯声学轨迹会分配新局部 <code>track_id</code>，需由下游说话人声纹注册模块（Speaker Re-ID）接力完成跨停顿永久身份对齐。</li>
 </ul>
+<p><a class="figure-original" tabindex="0" href="../figures/fig241_gmphd_lmb_oosm_lifecycle_flow.png"><img alt="图241：GM-PHD 与 LMB 随机有限集追踪、Bar-Shalom 一步乱序量测 OOSM 与三态生命周期管理" src="../figures/fig241_gmphd_lmb_oosm_lifecycle_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 241 汇总了多目标随机有限集滤波与系统级异步接口三大核心闭环。顶层对照无标签 GM-PHD 四步递推与带出生标签的 LMB 升级，左下与右下分别给出含过程噪声的 Bar-Shalom 一步 OOSM 回溯和轨迹三态生命周期状态机。</p>
 <h3 id="sec-u-fd809c8a9a">状态时间、观测龄期与双时钟闭环</h3>
 <p>异步线程交互中，最常踩的雷是把“消息发布时刻 $t_{\mathrm{pub}}$”错当成“状态所属时刻 $t_{\mathrm{state}}$”，或把“剩余外推步长”与“真实观测龄期”混为一谈。下表以 $16\ \mathrm{kHz}$、$512$ 点窗（半窗 $16\ \mathrm{ms}$）、最近有效观测在 $1.000\ \mathrm s$ 为例一次排清五个时间刻度：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（时间刻度 / 示例读数）" aria-description="可横向滚动"><table>
@@ -1439,7 +1465,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <p>将单槽四态状态机（连中 $3$ 帧确认、超时 $0.20\ \mathrm s$ 退役、每帧先判过期再理新峰、ID 单调不复用）接入同一段 197 帧双麦 PCM，结果如图 72 所示：</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig72_tracking_lifecycle.png"><img alt="图72：实际双麦PCM检测及两个时钟下的单槽候选、确认与退役" src="../figures/fig72_tracking_lifecycle.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 72(b) 清晰展示单槽先后经历 <code>候选 ID 1 → 确认 ID 1 → 无轨迹 → 候选 ID 2 → 确认 ID 2</code>——同一声源停顿 $0.26\ \mathrm s$ 后复出，仅凭角度的单槽状态机也会分配新局部 ID；图 72(c) 则把实时整窗可用时钟（第 100 帧退役）与离线窗中心时钟（第 102 帧退役）同屏对比，直观露出 $16\ \mathrm{ms}$ 半窗采集等待带来的 $2$ 帧退役时差。</p>
-<h5>工业级 C 实时追踪管线深潜：ODAS（<code>mod_ssl</code> → <code>mod_sst</code> → <code>mod_sss</code>）与 SAF RBMCDA</h5>
+<h4 id="sec-u-bcfd5b7999">工业级 C 实时追踪管线深潜：ODAS（<code>mod_ssl</code> → <code>mod_sst</code> → <code>mod_sss</code>）与 SAF RBMCDA</h4>
 <p>把前文经典算法落进树莓派或嵌入式机器人主控，最具代表性的开源工业 C 引擎是 <strong>ODAS（Open embeddeD Audition System）</strong>（<a href="https://doi.org/10.3389/frobt.2022.854444">Grondin 等, 2022</a>；预印本 <a href="https://arxiv.org/abs/2103.03954">arXiv:2103.03954</a>；<a href="https://github.com/introlab/odas">官方仓库</a>）。ODAS 在 $16\ \mathrm{kHz}$、帧移 $128$ 点（$8\ \mathrm{ms}$）下用纯 C 零动态分配串联三大模块：</p>
 <pre><code class="language-text">16kHz M麦 PCM (hop=128, 8ms)
   ├──► mod_ssl: 正二十面体层级 SRP-PHAT (L=2 162点 → L=4 2562点)
@@ -1525,7 +1551,9 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 </tr>
 </tbody>
 </table></div>
-<h5>现代神经时序声源追踪：Track-wise SELD、IPDnet / IPDnet2 与 Attn-DPF（2020–2026）</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig242_odas_pipeline_and_imu_tracking_flow.png"><img alt="图242：ODAS 工业级实时 3D 追踪管线与移动机器人 IMU 自转前馈补偿闭环" src="../figures/fig242_odas_pipeline_and_imu_tracking_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 242 上路拆解 ODAS 纯 C 实时引擎的 <code>mod_ssl</code> 二十面体查表、<code>mod_sst</code> 双池追踪与 <code>mod_sss</code> 几何分离三级流水线。下路给出移动机器人板载 IMU 陀螺仪自转前馈扣除与世界系 3D 融合闭环，用于消除载体转头引发的表观漂移。</p>
+<h4 id="sec-u-6e99244b7d">现代神经时序声源追踪：Track-wise SELD、IPDnet / IPDnet2 与 Attn-DPF（2020–2026）</h4>
 <p>2020 年以来，声源追踪逐步突破“手工寻峰 + 线性高斯滤波”两段式瓶颈，演化出四条互补的神经时序路线：</p>
 <pre><code class="language-text">多通道 STFT / 球面空间谱
   ├─ [1. Track-wise SELD]: EINV2 / Multi-ACCDOA / SELD-Mamba → K 轨连续 DOA
@@ -1542,6 +1570,8 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 <p><strong>4. Attn-DPF（端到端可微粒子滤波）</strong>：<a href="https://doi.org/10.1109/OJSP.2024.3363649">Attn-DPF（Zhao 等, <em>IEEE OJSP</em> 2024，CC BY 4.0）</a> 保留贝叶斯粒子滤波的多峰抗混响骨架，将最难手工标定的三步全部神经化并端到端反传梯度：① 用 <strong>Self-Attention</strong> 沿粒子历史学习非刚性运动转移，替代固定参数 CV/Langevin 方程；② 用 <strong>Cross-Attention</strong> 将预测粒子作为 Query 查询声学 GCC-PHAT/GCF 嵌入计算似然权重；③ 用<strong>可微软重采样</strong>构造混合提议分布，打破离散重采样梯度断裂：</p>
 <p id="eq-9-31" class="equation-anchor">$$q_{\mathrm{soft}}^{(i)}=\alpha\,w_t^{(i)}+\frac{1-\alpha}{N_p},\qquad \tilde w_t^{(i)}\propto \frac{w_t^{(i)}}{q_{\mathrm{soft}}^{(i)}},\qquad \alpha\in(0,1].\tag{9-31}$$</p>
 <p>在 AV16.3 真实会议室实录中，Attn-DPF 较传统手工 Langevin PF 显著压低追踪 MAE；其边界在于说话人长静默时单模态音频仍缺空间锚点，需引入视觉与声纹。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig281_icodoa_and_attndpf_arch.png"><img alt="图281：icoDOA 球面旋转等变追踪与 Attn-DPF 注意力可微粒子滤波架构" src="../figures/fig281_icodoa_and_attndpf_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 281 对比两条神经追踪路线：上方 icoDOA 以 5 张等变图块配 <code>soft-argmax</code> 回归球面方向，下方 Attn-DPF 以注意力与软重采样实现可微粒子滤波。本图基于 Díaz-Guerra 等 2023/2024 <code>arXiv:2203.16940</code> 与 Zhao 等 <em>IEEE OJSP</em> 2024 独立重绘。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（代表神经追踪模型 / 年份）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1583,7 +1613,7 @@ a_k=k_{\mathrm{avail}}-k_{\mathrm{last}}>a_{\max}\ \text{超时退役}.
 </tr>
 </tbody>
 </table></div>
-<h5>视听多模态与移动机器人具身追踪（2024–2026）：STNet、ROAM-ASD、RoboHEARD 与 IMU 自转补偿</h5>
+<h4 id="sec-u-7bcbc6ffac">视听多模态与移动机器人具身追踪（2024–2026）：STNet、ROAM-ASD、RoboHEARD 与 IMU 自转补偿</h4>
 <p>真实会议室与移动服务机器人同时面临“说话人闭嘴（纯声学失明）、人物遮挡出画（纯视觉失明）、平台自转与近场电机自噪”三大复合难题。2024–2026 年的音视频与具身听觉系统形成了清晰的“视觉 + 声学 + 声纹 + IMU”四维协同闭环：</p>
 <pre><code class="language-text">RGB 同步相机 ──► 视觉人脸/唇动编码 ──► 视觉引导声学增强 (VGA)
                                            │
@@ -1598,7 +1628,9 @@ IMU 角速度 ω_ego / R_WA(t) ────────► 世界系补偿 ─�
 <p id="eq-9-32" class="equation-anchor">$$\theta_{k|k-1}=\operatorname{wrap}_{180}\!\bigl(\theta_{k-1}+\dot\theta_{k-1}\Delta t-\omega_{\mathrm{ego},k-1}\Delta t\bigr),\qquad
 \vec u_{\mathrm W,k}=\mathbf R_{\mathrm{WA}}(t_k)\,\vec u_{\mathrm A,k}.\tag{9-32}$$</p>
 <p>在预测步先扣除平台自身转角，卡尔曼滤波仅需追踪目标真实的物理运动，彻底消除机器人转头引发的“假移动漂移”与马氏门控误拒。截至 2026 年底，具身多说话人听觉正沿着真实基准与主动物理重构双线推进：<a href="https://arxiv.org/abs/2612.40614">RoboHEARD（2026-12，预印本）</a> 建立了含本体电机/风扇强自噪与 6-DoF 自运动的真实服务机器人多说话人视听追踪与 ASR 基准；<a href="https://arxiv.org/abs/2602.17818">Lend me an Ear（2026-02，预印本）</a> 将 16 麦阵列装于 7-DOF 机械臂末端主动逼近说话人突破小孔径物理上限；<a href="https://arxiv.org/abs/2609.07440">RecurGraph + Transfer-DiT（2026-09，预印本）</a> 则利用足式机器人步态周期图实现免人工标注的开放集近场自噪声分离。</p>
-<h5>国际多声源追踪基准体系、LOCATA Task 3–6 口径与多目标评测全景</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig282_roamasd_and_roboheard_arch.png"><img alt="图282：ROAM-ASD 开放世界声纹保号追踪与 RoboHEARD 具身机器人主动听觉追踪架构" src="../figures/fig282_roamasd_and_roboheard_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 282 展示两套多模态与具身追踪架构：上方 ROAM-ASD 联合视听与在线声纹记忆库应对遮挡出画，下方 RoboHEARD 融合本体位姿与头部多麦抑制近场自噪。本图基于 Wang 等 2026 <code>arXiv:2609.26648</code>/<code>2610.33127</code> 与 RoboHEARD 2026 <code>arXiv:2612.40614</code> 独立重绘。</p>
+<h4 id="sec-u-bf03531654">国际多声源追踪基准体系、LOCATA Task 3–6 口径与多目标评测全景</h4>
 <p>评测声源追踪器切忌只报单一“平均角度误差”。下面先汇总六大国际真实多麦追踪基准的核心口径，特别是 <strong>LOCATA</strong>（<a href="https://doi.org/10.5281/zenodo.3630471">Zenodo ODC-By-1.0</a>）的 6 项任务分层：Task 1/2 为静态单/多源，<strong>Task 3</strong> 为单移动源，<strong>Task 4</strong> 为多移动交叉源，<strong>Task 5</strong> 为单移动源加移动机器人阵列，<strong>Task 6</strong> 为多移动源加移动阵列：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（国际基准 / 阵列与传感器构型）" aria-description="可横向滚动"><table>
 <thead>
@@ -1659,7 +1691,7 @@ IMU 角速度 ω_ego / R_WA(t) ────────► 世界系补偿 ─�
 <p id="eq-9-33" class="equation-anchor">$$\mathrm{MOTP}=\frac{\sum_{t,i} d_{t,i}}{\sum_t c_t},\qquad
 \mathrm{HOTA}=\sqrt{\mathrm{DetA}\cdot\mathrm{AssA}}.\tag{9-33}$$</p>
 <p>其中 $c_t$ 为第 $t$ 帧成功匹配对数，$d_{t,i}$ 为匹配定位误差。实务口径须做到“双表并行”：用 <strong>GOSPA</strong> 拆出定位、漏检、虚警三本独立账（避开 OSPA 人数稀释），再用 <strong>MOTA / MOTP / IDSW / HOTA</strong> 锁定交叉场景的长期身份连贯性。</p>
-<h5>参考文献（经典奠基与 2020–2026 前沿）</h5>
+<h4 id="sec-u-bb2e4c023f">参考文献（经典奠基与 2020–2026 前沿）</h4>
 <ul>
 <li><strong>单目标滤波与机动动力学</strong>：Kalman (1960), <em>J. Basic Eng.</em> (<a href="https://people.duke.edu/~hpgavin/SystemID/References/Kalman-JBE-1960.pdf">PDF</a>); Singer (1970), <em>IEEE TAES</em> (<a href="https://doi.org/10.1109/TAES.1970.310128">DOI</a>); Blom &amp; Bar-Shalom (1988), IMM, <em>IEEE TAC</em> (<a href="https://doi.org/10.1109/9.1299">DOI</a>); Payne (1989), bearings-only observability, <em>Int. J. Control</em> (<a href="https://doi.org/10.1080/00207178908559665">DOI</a>); van der Merwe &amp; Wan (2001), SR-UKF, <em>ICASSP</em> (<a href="https://doi.org/10.1109/ICASSP.2001.940586">DOI</a>); Ward, Lehmann &amp; Williamson (2003), Langevin PF, <em>IEEE TSAP</em> (<a href="https://doi.org/10.1109/TSA.2003.818112">DOI</a>); Julier &amp; Uhlmann (2004), UKF, <em>Proc. IEEE</em> (<a href="https://doi.org/10.1109/JPROC.2003.823141">DOI</a>).</li>
 <li><strong>多目标数据关联、RFS 与评测指标</strong>：Reid (1979), MHT, <em>IEEE TAC</em> (<a href="https://doi.org/10.1109/TAC.1979.1102177">DOI</a>); Fortmann, Bar-Shalom &amp; Scheffe (1983), JPDA, <em>IEEE JOE</em> (<a href="https://doi.org/10.1109/JOE.1983.1145560">DOI</a>); Vo &amp; Ma (2006), GM-PHD, <em>IEEE TSP</em> (<a href="https://doi.org/10.1109/TSP.2006.881190">DOI</a>); Bernardin &amp; Stiefelhagen (2008), CLEAR MOT / MOTA, <em>EURASIP JIVP</em> (<a href="https://doi.org/10.1155/2008/246309">DOI</a>); Schuhmacher, Vo &amp; Vo (2008), OSPA, <em>IEEE TSP</em> (<a href="https://doi.org/10.1109/TSP.2008.920469">DOI</a>); Rahmathullah et al. (2017), GOSPA (<a href="https://arxiv.org/abs/1601.05585">arXiv:1601.05585</a>); Luiten et al. (2021), HOTA, <em>IJCV</em> (<a href="https://doi.org/10.1007/s11263-020-01375-2">DOI</a>).</li>
@@ -1993,7 +2025,7 @@ IMU 角速度 ω_ego / R_WA(t) ────────► 世界系补偿 ─�
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-9-1">9.1 问题与声学特殊性</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0ef998564c">从直观一维移动追踪到位置可观测性</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-2">9.2 单目标追踪（卡尔曼滤波全书规范定义）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-1">9.2.1 直觉先行：卡尔曼“信任跷跷板”与五步递推</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-2">9.2.2 算例 9-1：卡尔曼滤波单步复算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-3">9.2.3 粒子滤波四格漫画、等距梳子与 ±179° 圆周平均</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ca62bbdb8a">圆周罗盘避坑：为什么 (+179° + (-179°)) / 2 = 0° 是惨案？</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ef12255f38">10 行三合一微代码与 toy10 故障注入实验</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-4">9.2.4 单目标追踪仿真与缺测边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-2-5">9.2.5 运动模型切换与非线性观测选型骨架 [★★ 进阶选读]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-3">9.3 多目标追踪</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-3-1">9.3.1 数据关联与目标数</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-3-2">9.3.2 硬/软数据关联与 PHD“面积数人数 + 观测分蛋糕”</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f9d278ba3c">绕开 $N!$ 关联爆炸：PHD“曲线下面积数人数 + 观测分蛋糕”</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-9-3-3">9.3.3 双目标交叉实验与多目标评测（OSPA / GOSPA / MOTA）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-4">9.4 定位、追踪与波束形成的接口</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e3649f7575">滤波、预测与在线固定滞后平滑</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-12f6d88403">扬声器回声禁区与视听延迟回溯</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fd809c8a9a">状态时间、观测龄期与双时钟闭环</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fd04b1db29">定位取点对照：线性 AEC 后 vs WPE 去混响后</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-5">9.5 自由场移动声源的双麦音频与传播真值</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f70ad7b6fe">发射时刻与接收时刻（闭式迟滞方程）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-419156548c">带噪双麦波形定位、追踪与半采样生命周期时钟</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-6">9.6 本章练习</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4ef311a598">练习实现说明与复现边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3a07028035">进阶概念自测</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-9-7">9.7 本章小结</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e09-01","e09-01"],["e09-02","e09-02"],["e09-03","e09-03"],["e09-04","e09-04"],["e09-05","e09-05"],["e09-06","e09-06"],["e09-07","e09-07"],["e09-08","e09-08"],["e09-09","e09-09"],["e09-10","e09-10"],["e09-11","e09-11"],["e09-12","e09-12"],["e09-13","e09-13"],["e09-14","e09-14"],["e09-15","e09-15"],["e09-16","e09-16"],["e09-17","e09-17"],["e09-18","e09-18"],["e09-19","e09-19"],["e09-20","e09-20"],["e09-21","e09-21"],["e09-22","e09-22"],["e09-23","e09-23"],["eq-9-1","eq-9-1"],["eq-9-10","eq-9-10"],["eq-9-11","eq-9-11"],["eq-9-12","eq-9-12"],["eq-9-13","eq-9-13"],["eq-9-14","eq-9-14"],["eq-9-15","eq-9-15"],["eq-9-16","eq-9-16"],["eq-9-17","eq-9-17"],["eq-9-18","eq-9-18"],["eq-9-19","eq-9-19"],["eq-9-2","eq-9-2"],["eq-9-20","eq-9-20"],["eq-9-21","eq-9-21"],["eq-9-22","eq-9-22"],["eq-9-23","eq-9-23"],["eq-9-24","eq-9-24"],["eq-9-25","eq-9-25"],["eq-9-26","eq-9-26"],["eq-9-27","eq-9-27"],["eq-9-28","eq-9-28"],["eq-9-29","eq-9-29"],["eq-9-3","eq-9-3"],["eq-9-30","eq-9-30"],["eq-9-31","eq-9-31"],["eq-9-32","eq-9-32"],["eq-9-33","eq-9-33"],["eq-9-4","eq-9-4"],["eq-9-5","eq-9-5"],["eq-9-6","eq-9-6"],["eq-9-7","eq-9-7"],["eq-9-8","eq-9-8"],["eq-9-9","eq-9-9"],["locata-dicit-front-end","locata-dicit-front-end"],["same-recording-front-end","same-recording-front-end"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-2-1","sec-9-2-1"],["sec-9-2-2","sec-9-2-2"],["sec-9-2-3","sec-9-2-3"],["sec-9-2-4","sec-9-2-4"],["sec-9-2-5","sec-9-2-5"],["sec-9-3","sec-9-3"],["sec-9-3-1","sec-9-3-1"],["sec-9-3-2","sec-9-3-2"],["sec-9-3-3","sec-9-3-3"],["sec-9-4","sec-9-4"],["sec-9-5","sec-9-5"],["sec-9-6","sec-9-6"],["sec-9-7","sec-9-7"],["sec-u-0ef998564c","sec-u-9e17b89ea8"],["sec-u-12f6d88403","sec-u-3cda996df1"],["sec-u-17c21f0cd2","sec-u-ae3f85ebc1"],["sec-u-2f2ad30a53","sec-u-0162035ce2"],["sec-u-3a07028035","sec-u-8b0a108730"],["sec-u-4125ba21cf","sec-u-0aa2ddfa14"],["sec-u-419156548c","sec-u-0f43ee9eab"],["sec-u-456bbb7bea","sec-u-f7bf729da4"],["sec-u-498a388ca6","sec-u-375113447a"],["sec-u-4ab7048272","sec-u-7d137d9d8d"],["sec-u-4eac91651a","sec-u-4c4d1f2bd3"],["sec-u-4ef311a598","sec-u-0357b0223c"],["sec-u-544a827dbe","sec-u-a999d42fe6"],["sec-u-54f4d57776","sec-u-1229aecde6"],["sec-u-6521bc6f00","sec-u-2ea0112e85"],["sec-u-773d5afb0b","sec-u-64223b3ef7"],["sec-u-8544f6e60c","sec-u-0de40a765f"],["sec-u-87e2fb92df","sec-u-fa4505e1df"],["sec-u-a202b27fd4","sec-u-7857ea7460"],["sec-u-a419cffd2b","sec-u-1c0e2232b7"],["sec-u-a7c0af57e7","sec-u-745876ac2d"],["sec-u-be7139a79f","sec-u-b2f5362ac8"],["sec-u-ca62bbdb8a","sec-u-466de64eb5"],["sec-u-cf84a7cb3c","sec-u-3cf0c9a58d"],["sec-u-d42521e451","sec-u-2e201cc774"],["sec-u-d81726d5ac","sec-u-cfc2ed57b7"],["sec-u-df0655edf8","sec-u-1959e024fe"],["sec-u-e007faae85","sec-u-59b600d6fa"],["sec-u-e3649f7575","sec-u-7418d8f914"],["sec-u-e45700d293","sec-u-26740268b7"],["sec-u-ef12255f38","sec-u-c542af150e"],["sec-u-f70ad7b6fe","sec-u-7573c97d12"],["sec-u-f90dd825f2","sec-u-8e78e7e92c"],["sec-u-f9d278ba3c","sec-u-c032dc7bc5"],["sec-u-fd04b1db29","sec-u-81a279e72e"],["sec-u-fd809c8a9a","sec-u-1fa8ec93f0"]]);
+  const peerFragments = new Map([["e09-01","e09-01"],["e09-02","e09-02"],["e09-03","e09-03"],["e09-04","e09-04"],["e09-05","e09-05"],["e09-06","e09-06"],["e09-07","e09-07"],["e09-08","e09-08"],["e09-09","e09-09"],["e09-10","e09-10"],["e09-11","e09-11"],["e09-12","e09-12"],["e09-13","e09-13"],["e09-14","e09-14"],["e09-15","e09-15"],["e09-16","e09-16"],["e09-17","e09-17"],["e09-18","e09-18"],["e09-19","e09-19"],["e09-20","e09-20"],["e09-21","e09-21"],["e09-22","e09-22"],["e09-23","e09-23"],["eq-9-1","eq-9-1"],["eq-9-10","eq-9-10"],["eq-9-11","eq-9-11"],["eq-9-12","eq-9-12"],["eq-9-13","eq-9-13"],["eq-9-14","eq-9-14"],["eq-9-15","eq-9-15"],["eq-9-16","eq-9-16"],["eq-9-17","eq-9-17"],["eq-9-18","eq-9-18"],["eq-9-19","eq-9-19"],["eq-9-2","eq-9-2"],["eq-9-20","eq-9-20"],["eq-9-21","eq-9-21"],["eq-9-22","eq-9-22"],["eq-9-23","eq-9-23"],["eq-9-24","eq-9-24"],["eq-9-25","eq-9-25"],["eq-9-26","eq-9-26"],["eq-9-27","eq-9-27"],["eq-9-28","eq-9-28"],["eq-9-29","eq-9-29"],["eq-9-3","eq-9-3"],["eq-9-30","eq-9-30"],["eq-9-31","eq-9-31"],["eq-9-32","eq-9-32"],["eq-9-33","eq-9-33"],["eq-9-4","eq-9-4"],["eq-9-5","eq-9-5"],["eq-9-6","eq-9-6"],["eq-9-7","eq-9-7"],["eq-9-8","eq-9-8"],["eq-9-9","eq-9-9"],["locata-dicit-front-end","locata-dicit-front-end"],["same-recording-front-end","same-recording-front-end"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-2-1","sec-9-2-1"],["sec-9-2-2","sec-9-2-2"],["sec-9-2-3","sec-9-2-3"],["sec-9-2-4","sec-9-2-4"],["sec-9-2-5","sec-9-2-5"],["sec-9-3","sec-9-3"],["sec-9-3-1","sec-9-3-1"],["sec-9-3-2","sec-9-3-2"],["sec-9-3-3","sec-9-3-3"],["sec-9-4","sec-9-4"],["sec-9-5","sec-9-5"],["sec-9-6","sec-9-6"],["sec-9-7","sec-9-7"],["sec-u-034a19f5ad","sec-u-1d899f6105"],["sec-u-055f47f339","sec-u-21d13996eb"],["sec-u-0e92849efe","sec-u-d5e95f134c"],["sec-u-0ef998564c","sec-u-9e17b89ea8"],["sec-u-12f6d88403","sec-u-3cda996df1"],["sec-u-17c21f0cd2","sec-u-ae3f85ebc1"],["sec-u-2f2ad30a53","sec-u-0162035ce2"],["sec-u-3a07028035","sec-u-8b0a108730"],["sec-u-4125ba21cf","sec-u-0aa2ddfa14"],["sec-u-4141720dc3","sec-u-210a5b3747"],["sec-u-419156548c","sec-u-0f43ee9eab"],["sec-u-456bbb7bea","sec-u-f7bf729da4"],["sec-u-498a388ca6","sec-u-375113447a"],["sec-u-4ab7048272","sec-u-7d137d9d8d"],["sec-u-4eac91651a","sec-u-4c4d1f2bd3"],["sec-u-4ef311a598","sec-u-0357b0223c"],["sec-u-544a827dbe","sec-u-a999d42fe6"],["sec-u-54f4d57776","sec-u-1229aecde6"],["sec-u-6521bc6f00","sec-u-2ea0112e85"],["sec-u-6e99244b7d","sec-u-939ff86c50"],["sec-u-773d5afb0b","sec-u-64223b3ef7"],["sec-u-7bcbc6ffac","sec-u-7984d72bd8"],["sec-u-8544f6e60c","sec-u-0de40a765f"],["sec-u-87e2fb92df","sec-u-fa4505e1df"],["sec-u-a202b27fd4","sec-u-7857ea7460"],["sec-u-a419cffd2b","sec-u-1c0e2232b7"],["sec-u-a7c0af57e7","sec-u-745876ac2d"],["sec-u-b6de785b10","sec-u-940f63433d"],["sec-u-bb2e4c023f","sec-u-5d20d0fee3"],["sec-u-bcfd5b7999","sec-u-e607f91032"],["sec-u-be7139a79f","sec-u-b2f5362ac8"],["sec-u-bf03531654","sec-u-c3149a5e5e"],["sec-u-ca62bbdb8a","sec-u-466de64eb5"],["sec-u-cc35940e2f","sec-u-06b7b8d1cd"],["sec-u-cf84a7cb3c","sec-u-3cf0c9a58d"],["sec-u-d42521e451","sec-u-2e201cc774"],["sec-u-d81726d5ac","sec-u-cfc2ed57b7"],["sec-u-df0655edf8","sec-u-1959e024fe"],["sec-u-e007faae85","sec-u-59b600d6fa"],["sec-u-e3649f7575","sec-u-7418d8f914"],["sec-u-e45700d293","sec-u-26740268b7"],["sec-u-ef12255f38","sec-u-c542af150e"],["sec-u-f70ad7b6fe","sec-u-7573c97d12"],["sec-u-f90dd825f2","sec-u-8e78e7e92c"],["sec-u-f9d278ba3c","sec-u-c032dc7bc5"],["sec-u-fd04b1db29","sec-u-81a279e72e"],["sec-u-fd809c8a9a","sec-u-1fa8ec93f0"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

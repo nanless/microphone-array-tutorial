@@ -390,7 +390,7 @@ $$\begin{gathered}
 \sum_{i=0}^{\infty}\alpha_i=\infty.
 \end{gathered}\tag{13-15}$$
 
-##### Scalar Sign-Flip Hand Anchor and $rS$-DANSE$^+$ Alignment Mechanics
+**Scalar Sign-Flip Hand Anchor and $rS$-DANSE$^+$ Alignment Mechanics**
 
 Consider a minimal $U=2, Q=1$ sign flip: Node 1 broadcasts $z_1^i = +w_1 x_1$ on round $i$, and the next solve flips sign to $\hat w_1^{i+1} = -w_1$ (spanning the exact same 1D subspace). Naive half-step blending via Eq. (13-13) yields $0.5 w_1 + 0.5(-w_1) = 0$, **annihilating the broadcast completely**. In $rS$-DANSE$^+$, the auxiliary solve detects $G_{11}^{i+1}=-1$:
 
@@ -692,6 +692,10 @@ class ClosedLoopDwacdSync:
 
 **DWACD failure boundary**: Under heavy reverberation ($T_{60}>0.8\,\mathrm{s}$) with rapid turn-taking ($<1\,\mathrm{s}$), frames $\ell$ and $\ell-L$ often span different talkers. Spatial transfer jumps then corrupt $P_k[\ell]$, requiring shorter $L$ or diarization gating.
 
+![Figure 256: Dual-loop distributed wireless array architecture combining outer DWACD sync with inner TI-DANSE+ and F-DASF fusion](../figures_en/fig256_dwacd_sro_and_tidanse_dasf_flow.png)
+
+Figure 256 outlines the dual-loop cooperation workflow for asynchronous wireless acoustic sensor networks. The outer loop estimates crystal drift blindly via Online DWACD with closed-loop fractional resampling, feeding synchronized streams into the inner TI-DANSE$^+$ tree broadcast or unified F-DASF fusion loop.
+
 <a id="clock-recovery-recordings"></a>
 
 #### 2. Three-Phone Validation (LibriWASN) and Dropout/Quantization Scoring
@@ -813,6 +817,10 @@ Fused Feature Z [B,D,F,T]             Local masks M_s, M_n (0.177 MB)
 Exact S Outputs [B,S,2,F,T] -> iSTFT  2nd-order avg absorbs INT8 noise
 ```
 
+![Figure 286: Three modern heterogeneous distributed cooperation architectures: VarArray/UniArray, FlexIO, and MN-TANGO](../figures_en/fig286_vararray_flexio_mntango_arch.png)
+
+Figure 286 compares three geometry-agnostic distributed neural architectures, independently redrawn from Yoshioka et al. (2022), MERL (2025), and Benslimane et al. (2026). Panels (a)–(c) contrast permutation-equivariant and virtual-array aggregation, flexible input–output prompt routing, and 8–32 kbps INT8 mask cooperation with local linear beamforming.
+
 **3. Low-Bitrate Compressed BSS (Weiss, *IEEE TSP* 2026; [arXiv:2611.23024](https://arxiv.org/abs/2611.23024))**
 
 When nodes must upload low-rate quantized waveforms ($R_u = 2\text{--}4\,\mathrm{bit/sample}$) for centralized blind source separation (BSS/ICA), deterministic quantization introduces signal-correlated error that corrupts off-diagonal covariances and higher-order cumulants, destroying identifiability. Weiss (2026) solves this using **dithered quantization** and derives the **rate-distortion Cramér–Rao lower bound (RD-CRLB)**:
@@ -826,6 +834,10 @@ $$\hat{\mathbf R}_{xx}^{\mathrm{debiased}} = \hat{\mathbf R}_{\tilde x\tilde x} 
 $$D_u(R_u) \ge \sigma_{x,u}^2\,2^{-2R_u}.\tag{13-31}$$
 
 **Quick hand check**: For $\sigma_{x,u}^2=1$, $R_u=2\,\mathrm{bit}$ forces at least $2^{-4}=0.0625$ ($-12.0\,\mathrm{dB}$) coding noise, whereas $R_u=4\,\mathrm{bit}$ lowers it to $2^{-8}\approx 0.00391$ ($-24.1\,\mathrm{dB}$)—roughly $6.02\,\mathrm{dB}$ per bit. Embedding this diagonal bound into the Fisher information matrix yields the RD-CRLB on interference-to-signal ratio and dictates allocating total bits $\sum_u R_u\le R_{\mathrm{tot}}$ preferentially to high-SIR, spatially well-conditioned nodes. **Failure boundary**: Amplitude clipping violates Schuchman's condition and breaks Eq. (13-30); perceptual codecs (Opus, BLE LC3, EnCodec) rewrite phase and cannot feed coherent BSS or DANSE directly.
+
+![Figure 287: Dithered quantization distortion, Gaussian RD-CRLB floor, and water-filling bit allocation for compressed BSS](../figures_en/fig287_compressed_bss_rd_crlb.png)
+
+Figure 287 illustrates the rate–distortion bounds and bit allocation behavior of compressed blind source separation, independently redrawn from Weiss (2026, `arXiv:2611.23024`). Panel (a) tracks subtractive uniform and non-subtractive TPDF dithering above the Gaussian floor at $-6.02\,\mathrm{dB/bit}$, while Panel (b) shows water-filling shifting bits toward high-SIR nodes.
 
 **Engineering Selection Matrix Across Three Distributed Paradigms**:
 
@@ -856,6 +868,10 @@ $$\hat{\mathbf R}_{xx}^{(s)}[k] = \frac{\sum_\ell m_s[k,\ell]\,\vec x[k,\ell]\ve
 $$\mathcal U(v) = \Delta\mathrm{SNR}_{u\leftarrow v} - \gamma_{\mathrm{bw}} R_v - \gamma_{\mathrm{drop}} p_{\mathrm{loss},v} > \tau_{\mathrm{admit}}.\tag{13-33}$$
 
 Here $R_v$ is uplink rate, $p_{\mathrm{loss},v}$ is live packet-loss rate, and $\gamma_{\mathrm{bw}},\gamma_{\mathrm{drop}}$ weight airtime and reliability costs. Peers failing $\mathcal U(v)>\tau_{\mathrm{admit}}$ are pruned so noisy or lossy links never degrade the primary output.
+
+![Figure 257: Five-stage ad-hoc heterogeneous multi-phone meeting front-end pipeline and fault-tolerant fallback](../figures_en/fig257_adhoc_multiphone_meeting_flow.png)
+
+Figure 257 traces the five-stage ad-hoc meeting pipeline from heterogeneous phone capture through DWACD synchronization, utility pruning, multi-channel diarization, and distributed enhancement. If a device suffers sudden Wi-Fi packet loss or disconnects, Stage 3 isolates the faulty link and falls back cleanly to surviving local channels.
 
 The table below summarizes five real-world asynchronous and multi-device benchmarks to guide evaluation and architecture selection:
 

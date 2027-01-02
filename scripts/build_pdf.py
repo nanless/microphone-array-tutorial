@@ -2350,7 +2350,7 @@ def build_volume_html(
         )
         if not is_solution:
             html = inject_exercise_aliases(html, fname, prefix=prefix)
-        html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = re.sub(r"<(h[1-5])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
         html = promote_pdf_named_anchors(html, prefix)
         html = route_cross_volume_links(
             html,
@@ -2465,7 +2465,7 @@ def build_volume_html(
         '</div>'
     )
 
-    real_ids = re.findall(r'<(?:h[1-4]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
+    real_ids = re.findall(r'<(?:h[1-5]|div|a)\b[^>]*\bid="([^"]+)"', "\n".join(body_parts))
     references = (
         '<div class="pdf-anchor-references" aria-hidden="true">'
         + "".join(f'<a href="#{identity}">.</a>' for identity in real_ids)
@@ -2540,7 +2540,7 @@ def build_html(build_date=None):
             r'(<a\s+id=[\"\'])([a-z0-9][a-z0-9_-]*)([\"\']\s*>)',
             lambda m: f'{m.group(1)}ch-{i}-{m.group(2)}{m.group(3)}', html)
         html = inject_exercise_aliases(html, fname, prefix=f"ch-{i}-")
-        html = re.sub(r"<(h[1-4])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
+        html = re.sub(r"<(h[1-5])>(.*?)</\1>", tag_source_heading, html, flags=re.S)
         html = promote_pdf_named_anchors(html, f"ch-{i}-")
         html = rewrite_repository_links(html, SRC / fname)
         html = rewrite_book_links(html)
@@ -2648,7 +2648,7 @@ def build_html(build_date=None):
     # out-of-flow reference strip makes every real heading addressable without
     # adding entries to the visible TOC or affecting pagination. Alias names are
     # then copied from these exact real destinations after printing.
-    real_ids = re.findall(r'<(?:h[1-4]|div|a)\b[^>]*\bid="([^"]+)"',
+    real_ids = re.findall(r'<(?:h[1-5]|div|a)\b[^>]*\bid="([^"]+)"',
                           "\n".join(body_parts))
     references = ('<div class="pdf-anchor-references" aria-hidden="true">'
                   + ''.join(f'<a href="#{identity}">.</a>' for identity in real_ids)

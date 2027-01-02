@@ -6,7 +6,7 @@
 
 **[🌐 在线交互教程站（可试听）](https://nanless.github.io/microphone-array-tutorial/site/)** ｜ **[🚀 15 分钟两麦动手营](chapters/00a_quickstart.md)** ｜ **[🧪 7 大浏览器交互实验室](assets/readme/lab/README.md)** ｜ **[📄 离线包与三卷 PDF（Releases）](https://github.com/nanless/microphone-array-tutorial/releases/latest)**
 
-支持在线互动阅读与便携三卷精装 PDF（卷一基础与核心 / 卷二工程与专题 / 卷三独立习题全解与速查）。全仓包含 **16 章正文、3 篇附录、220 张编号插图、360 道独立题解（36 份中英分章题解统一采用独立 `\tag{S{c}-k}` 命名空间零跨卷撞号）、406 条入站可试听音轨（含 16 组 66 轨零 Oracle 真实音频听诊室）、7 大离线真实音频浏览器实验室与 18 个纯 NumPy 微玩具**。
+支持在线互动阅读与便携三卷精装 PDF（卷一基础与核心 / 卷二工程与专题 / 卷三独立习题全解与速查）。全仓包含 **16 章正文、3 篇附录、304 张编号插图（含 87 张数值/实验图、39 张概念图、54 张教学直觉图、40 张 2.0 直觉图、42 张全书工程流程图、30 张原论文架构重绘图与 12 张 CC BY 4.0 原论文官方原图）、360 道独立题解（36 份中英分章题解统一采用独立 `\tag{S{c}-k}` 命名空间零跨卷撞号）、406 条入站可试听音轨（含 16 组 66 轨零 Oracle 真实音频听诊室）、7 大离线真实音频浏览器实验室与 18 个纯 NumPy 微玩具**。
 
 许可：[MIT 代码](LICENSE) · [CC BY-NC-SA 4.0 正文与插图](LICENSE-DOCS) ｜ 离线简介：[本地离线简介页](assets/readme/course-intro.html)
 
@@ -86,7 +86,7 @@ python3 micro_toys/toy01_two_mic_align.py --mode real
 | **Layer 3 · 独立题解卷与微玩具** | [`solutions/README.md`](solutions/README.md) · [`micro_toys/README.md`](micro_toys/README.md) | 全部 360 道标准习题独立解答（36 份双语分章题解使用独立 `\tag{S{c}-k}` 命名空间，卷三）、[听感排错速查卡](solutions/cheatsheets/symptom_troubleshooting.md)与 18 个纯 NumPy 微玩具（含 8 个真实物理 WAV） | 正文仅留题干与折叠思路提示，先独立推导或跑微玩具再核对题解 |
 | **Layer 4 · 活体生态年鉴** | [`ecosystem/README.md`](ecosystem/README.md) | 季度滚动更新的挑战赛历、芯片料号、终端 BOM、2026 标准版次与 129 个开源参考仓维护契约（不入印刷卷） | 调研最新赛历、硬件选型与开源库版本时按需查阅 |
 
-全书 **3 条定制学习路径**（周末直觉速通约 6 小时 / 核心算法工程师约 4 周 / 前沿研究与全书通读）、21 篇文档总表与 220 张插图地图统一维护在[全书导读（`chapters/00_overview.md`）](chapters/00_overview.md)，避免多处路线表口径分叉。
+全书 **3 条定制学习路径**（周末直觉速通约 6 小时 / 核心算法工程师约 4 周 / 前沿研究与全书通读）、21 篇文档总表与 304 张插图地图统一维护在[全书导读（`chapters/00_overview.md`）](chapters/00_overview.md)，避免多处路线表口径分叉。
 
 ---
 
@@ -96,4 +96,4 @@ python3 micro_toys/toy01_two_mic_align.py --mode real
 - **开源实现研究、前沿年鉴与许可署名**：[`deep-dives/README.md`](deep-dives/README.md) · [`solutions/README.md`](solutions/README.md) · [`ecosystem/README.md`](ecosystem/README.md) · [`codes/chapters/ch00/research/README.md`](codes/chapters/ch00/research/README.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md)
 - **维护者构建链、门禁与英文版**：站点/PDF 编译与校验手册见 [`scripts/README.md`](scripts/README.md)，协作规范见 [`AGENTS.md`](AGENTS.md)，完整英文版入口见 [`README_EN.md`](README_EN.md) 与 [`chapters_en/00_overview.md`](chapters_en/00_overview.md)。
 
-本仓库原创软件代码与脚本采用 [MIT 许可证](LICENSE)，原创教材正文、进阶手册、题解与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)；引用的第三方源码片段与公开声学数据集均保留各自原始许可条款。
+本仓库原创软件代码与脚本采用 [MIT 许可证](LICENSE)，原创教材正文、进阶手册、题解与原创教学插图（`fig01`～`fig292`）采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)；引用的第三方源码片段、12 组 CC BY 4.0 原论文官方原图（`fig293`～`fig304`，见 `scripts/PAPER_FIGURES.lock.json` 与 `THIRD_PARTY.md`）与公开声学数据集均保留各自原始许可条款。

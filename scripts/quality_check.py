@@ -181,7 +181,7 @@ EXPECTED_SUBSECTION_COUNTS = {
     "00_math-foundations.md": 39,
     "01_problem-definition.md": 22,
     "02_basics-signal-model.md": 47,
-    "03_array-geometry.md": 30,
+    "03_array-geometry.md": 31,
     "04_doa-estimation.md": 47,
     "05_beamforming.md": 39,
     "06_aec.md": 58,
@@ -189,7 +189,7 @@ EXPECTED_SUBSECTION_COUNTS = {
     "08_speech-separation.md": 54,
     "09_source-tracking.md": 43,
     "10_engineering-practice.md": 46,
-    "11_selection-guide.md": 38,
+    "11_selection-guide.md": 41,
     "12_acoustic-imaging.md": 36,
     "13_distributed-enhancement.md": 33,
     "14_spatial-wearable-arrays.md": 26,
@@ -243,9 +243,9 @@ EXPECTED_LEGACY_ROUTES = {
     "17_target-extraction-diarization.html": "15_target-extraction-diarization.html",
 }
 EXPECTED_SECTION_COUNT = 184
-EXPECTED_SUBSECTION_COUNT = 700
-EXPECTED_OUTLINE_ITEM_COUNT = 905
-EXPECTED_FIGURE_NUMBERS = set(range(1, 221))
+EXPECTED_SUBSECTION_COUNT = 704
+EXPECTED_OUTLINE_ITEM_COUNT = 909
+EXPECTED_FIGURE_NUMBERS = set(range(1, 305))
 # Independent publication catalog; update explicitly when numbered figures change.
 EXPECTED_FIGURES = (
     'fig01_binaural.png',
@@ -468,6 +468,90 @@ EXPECTED_FIGURES = (
     'fig218_foa_petals_and_binaural_brir.png',
     'fig219_speaker_embedding_and_diarization_pipe.png',
     'fig220_cascade_order_disaster.png',
+    'fig221_mems_level_budget_flow.png',
+    'fig222_hrtf_ctf_dtf_minphase_flow.png',
+    'fig223_ism_and_farina_ess_flow.png',
+    'fig224_wola_ctf_oas_covariance_flow.png',
+    'fig225_diffuse_mds_self_calibration_flow.png',
+    'fig226_factory_three_gate_selftest_flow.png',
+    'fig227_gcc_two_stage_wls_lm_flow.png',
+    'fig228_srp_accel_and_subspace_flow.png',
+    'fig229_seld_multi_accdoa_train_infer_flow.png',
+    'fig230_mvdr_wng_gsc_sdwmwf_unified_flow.png',
+    'fig231_diff_mvdr_and_neural_spatial_flow.png',
+    'fig232_pbfdaf_pbfdkf_aec_flow.png',
+    'fig233_webrtc_aec3_state_machine_flow.png',
+    'fig234_neural_aec_train_infer_flow.png',
+    'fig235_wpe_rlswpe_wpd_flow.png',
+    'fig236_diffusion_and_streamfm_flow.png',
+    'fig237_auxiva_ilrma_fastmnmf2_flow.png',
+    'fig238_gss_three_lane_meeting_flow.png',
+    'fig239_upit_css_graphpit_flow.png',
+    'fig240_ukf_pf_jpda_mht_tracking_flow.png',
+    'fig241_gmphd_lmb_oosm_lifecycle_flow.png',
+    'fig242_odas_pipeline_and_imu_tracking_flow.png',
+    'fig243_hw_bus_spsc_farrow_sro_flow.png',
+    'fig244_real_onnx_w8a16_ort_deploy_flow.png',
+    'fig245_bad_mic_hysteresis_selfheal_flow.png',
+    'fig246_scheme1_2_speaker_confbar_arch.png',
+    'fig247_scheme3_automotive_multizone_arch.png',
+    'fig248_scheme4_5_tws_aiglasses_arch.png',
+    'fig249_scheme6_hearing_aid_nfmi_arch.png',
+    'fig250_scheme7_acoustic_camera_fpga_arch.png',
+    'fig251_scheme8_humanoid_robot_head_arch.png',
+    'fig252_scheme9_fullduplex_speech_llm_arch.png',
+    'fig253_nine_schemes_master_decision_tree.png',
+    'fig254_imaging_deconv_and_rosi_flow.png',
+    'fig255_ultrasonic_hilbert_ssb_flow.png',
+    'fig256_dwacd_sro_and_tidanse_dasf_flow.png',
+    'fig257_adhoc_multiphone_meeting_flow.png',
+    'fig258_ivas_masa_dirac_bsm_flow.png',
+    'fig259_hybrid_anc_oec_hearthrough_flow.png',
+    'fig260_four_modality_tse_fusion_flow.png',
+    'fig261_diarization_sedicow_meeting_flow.png',
+    'fig262_dynamic_multich_sim_training_flow.png',
+    'fig263_kuhn_woodworth_itd_dispersion.png',
+    'fig264_ess_harmonics_and_ctf_error.png',
+    'fig265_rigid_sphere_bn_and_supernested.png',
+    'fig266_seldnet_multi_accdoa_salsa_arch.png',
+    'fig267_cst_former_triaxis_arch.png',
+    'fig268_ipdnet_ipdnet2_streaming_arch.png',
+    'fig269_fasnet_tac_architecture.png',
+    'fig270_ftjnf_eabnet_taylorbf_arch.png',
+    'fig271_spatialnet_ospatialnet_mamba_arch.png',
+    'fig272_diff_wng_mvdr_and_realman_gap.png',
+    'fig273_nkf_aec_and_metaaf_arch.png',
+    'fig274_deepvqe_alignblock_ccm_arch.png',
+    'fig275_echofree_and_vstfnlms_arch.png',
+    'fig276_sgmse_and_storm_arch.png',
+    'fig277_sbve_and_streamfm_arch.png',
+    'fig278_convtasnet_mossformer2_arch.png',
+    'fig279_tflocoformer_and_tiger_arch.png',
+    'fig280_arraydps_uniarraydps_arch.png',
+    'fig281_icodoa_and_attndpf_arch.png',
+    'fig282_roamasd_and_roboheard_arch.png',
+    'fig283_gtcrn_and_fastenhancer_arch.png',
+    'fig284_urgent25_disc_vs_gen_pareto.png',
+    'fig285_damas_fistanet_and_said_arch.png',
+    'fig286_vararray_flexio_mntango_arch.png',
+    'fig287_compressed_bss_rd_crlb.png',
+    'fig288_bsm_imagls_and_sparo_arch.png',
+    'fig289_eben_tramba_vibomni_arch.png',
+    'fig290_sound_bubbles_and_falcon_arch.png',
+    'fig291_diarizen_sortformer_dicow_arch.png',
+    'fig292_fullduplex_speech_llm_interface.png',
+    'fig293_paper_locata_arrays.png',
+    'fig294_paper_said_architecture.png',
+    'fig295_paper_mc_tfgridnet.png',
+    'fig296_paper_twostage_tfgridnet.png',
+    'fig297_paper_deft_mamba.png',
+    'fig298_paper_ambidrop.png',
+    'fig299_paper_align_ulcnet.png',
+    'fig300_paper_aec2023_challenge.png',
+    'fig301_paper_dns5_challenge.png',
+    'fig302_paper_urgent24_benchmark.png',
+    'fig303_paper_notsofar1_pipeline.png',
+    'fig304_paper_pyannote_sortformer.png',
 )
 EXPECTED_EXERCISE_COUNT = 360
 EXPECTED_EXERCISE_COUNTS = {
@@ -870,14 +954,14 @@ def check_sources(errors: list[str], notices: list[str]):
     if readme_zh.exists():
         readme_zh_text = readme_zh.read_text(encoding="utf-8")
         if not ("16 章正文" in readme_zh_text and "3 篇附录" in readme_zh_text
-                and "360" in readme_zh_text and "220 张编号" in readme_zh_text):
-            fail(errors, "README.md 全书统计基线过期：应含 16 章正文、3 篇附录、220 张编号插图与 360 道题解")
+                and "360" in readme_zh_text and "304 张编号" in readme_zh_text):
+            fail(errors, "README.md 全书统计基线过期：应含 16 章正文、3 篇附录、304 张编号插图与 360 道题解")
     readme_en = ROOT / "README_EN.md"
     if readme_en.exists():
         readme_en_text = readme_en.read_text(encoding="utf-8")
         if not ("16 chapters" in readme_en_text and "3 appendices" in readme_en_text
-                and "360" in readme_en_text and "220 numbered figures" in readme_en_text):
-            fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters, 3 appendices, 220 numbered figures, 360")
+                and "360" in readme_en_text and "304 numbered figures" in readme_en_text):
+            fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters, 3 appendices, 304 numbered figures, 360")
     for path in paths:
         original = path.read_text(encoding="utf-8")
         errors.extend(f"{path.relative_to(ROOT)}: {issue}"
@@ -1007,6 +1091,11 @@ def expected_site_content(name: str, source: str):
     ids = {primary for _level, _title, primary in semantic_heading_ids(source)}
     images = Counter(f"../figures/{figure_name}"
                      for _alt, figure_name, _number in extract_figure_references(source))
+    for clinic_img in re.findall(
+        r"!\[[^\]]*\]\((\.\./assets/real_audio_clinic(?:_v3)?/plots/[A-Za-z0-9_.-]+\.webp)\)",
+        strip_fenced_code(source),
+    ):
+        images[clinic_img] += 1
     if name == "00_overview.md":
         images["../assets/readme/cases/locata/levels.svg"] += 1
     if name == "17_appendix-guide.md":
@@ -1246,7 +1335,23 @@ def check_figures(errors: list[str]):
             if width < 800 or height < 300:
                 fail(errors, f"图片分辨率过低：figures/{name}: {width}×{height}")
             number = int(re.match(r"fig(\d{2,3})_", name).group(1))
-            if 181 <= number <= 220:
+            if 293 <= number <= 304:
+                script_name = "fetch_ccby_paper_figures.py"
+            elif 283 <= number <= 292:
+                script_name = "v3_paper_redraws_part3.py"
+            elif 273 <= number <= 282:
+                script_name = "v3_paper_redraws_part2.py"
+            elif 263 <= number <= 272:
+                script_name = "v3_paper_redraws_part1.py"
+            elif 254 <= number <= 262:
+                script_name = "v3_flowcharts_part4.py"
+            elif 243 <= number <= 253:
+                script_name = "v3_flowcharts_part3.py"
+            elif 232 <= number <= 242:
+                script_name = "v3_flowcharts_part2.py"
+            elif 221 <= number <= 231:
+                script_name = "v3_flowcharts_part1.py"
+            elif 181 <= number <= 220:
                 part_script = "v2_intuition_figures_part1.py" if number <= 200 else "v2_intuition_figures_part2.py"
                 with Image.open(path) as image:
                     recorded_src = image.info.get("SourceScript", "")
@@ -1260,10 +1365,10 @@ def check_figures(errors: list[str]):
             script_path = ROOT / "scripts" / script_name
             for issue in png_provenance_issues(path, script_path):
                 fail(errors, f"PNG 溯源失效：figures/{name}: {issue}")
-            if 127 <= number <= 220:
+            if 127 <= number <= 304:
                 with Image.open(path) as image:
                     raw_inputs = image.info.get("GeneratorInputs")
-                if raw_inputs is not None or 127 <= number <= 180:
+                if raw_inputs is not None or 127 <= number <= 180 or 221 <= number <= 304:
                     try:
                         parsed_inputs = json.loads(raw_inputs) if raw_inputs else None
                     except (TypeError, ValueError):
@@ -2568,7 +2673,8 @@ def check_real_audio(errors):
         parser.feed((SITE / "research/05_exercises_and_audio.html").read_text(encoding="utf-8"))
         allowed_audio_roots = ("../audio/", "../real_audio/", "../room_audio/",
                                "../gss_audio/", "../moving_audio/", "../tracking_audio/", "../binaural_audio/", "../spectral_audio/", "../stft_audio/", "../sweep_audio/", "../baseline_audio/", "../reflection_audio/", "../phase_audio/", "../binaural_beamforming_audio/", "../geometry_audio/", "../focus_audio/", "../derivative_audio/", "../apa_audio/", "../reference_audio/", "../delay_audio/", "../css_audio/", "../mint_audio/", "../mask_audio/", "../noise_audio/", "../channel_audio/", "../scenario_audio/", "../weighted_audio/", "../response_audio/", "../imaging_audio/", "../distributed_audio/", "../wearable_audio/", "../tse_audio/",
-                               "../assets/real_audio_clinic/", "../../assets/real_audio_clinic/")
+                               "../assets/real_audio_clinic/", "../../assets/real_audio_clinic/",
+                               "../assets/real_audio_clinic_v3/", "../../assets/real_audio_clinic_v3/")
         if any(not (p.get("src") or "").startswith(allowed_audio_roots)
                for p in parser.items):
             fail(errors, "未知试听控件来源")

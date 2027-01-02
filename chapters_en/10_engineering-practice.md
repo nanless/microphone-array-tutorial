@@ -197,6 +197,10 @@ bool spsc_push_isr(SpscRingBuffer *rb, const float *src, uint32_t n) {
 
 Linux and RTOS targets also require **priority-inversion protection**. If a low-priority telemetry thread holds a shared lock and gets preempted by medium-priority work, the real-time audio thread stalls indefinitely. Isolate data through lock-free SPSC queues, pass control updates via double-buffered atomic pointer swaps or priority-inheriting locks (`PTHREAD_PRIO_INHERIT`), and disable CPU frequency scaling and conflicting IRQ affinity on the dedicated audio core.
 
+![Figure 243: Embedded real-time capture flow across audio buses, lock-free SPSC ring buffer, and 3rd-order Farrow SRO](../figures_en/fig243_hw_bus_spsc_farrow_sro_flow.png)
+
+Figure 243 unifies digital audio buses (PDM, I2S, TDM, A2B, and USB UAC2), DMA ping-pong interrupts, and 64-byte-aligned lock-free SPSC ring buffers into one real-time loop. It also connects directly to the third-order Farrow SRO resampler and WOLA hop scheduler covered in the next section, highlighting clock-domain isolation and jitter boundaries.
+
 <a name="sec-10-2"></a>
 
 ### 10.2 Acoustic Pickup, SRO Synchronization (Canonical Reference), and Calibration
@@ -517,6 +521,10 @@ mix [1, 257, 1, 2] (Pure-Real Re/Im, 2,056 B)
 
 All three explicit state tensors total **`72,192 B` (`70.5 KiB` FP32)**, fitting completely inside Cortex-M55 or HiFi 5 tightly coupled SRAM with zero external DDR jitter. Run [`micro_toys/toy17_causal_streaming_cache.py`](../micro_toys/toy17_causal_streaming_cache.py) (`--verify --en`) to verify pure-NumPy dilated causal Conv1D + GRU shift caches. Frame-by-frame streaming matches full-utterance inference to **`0.00e+00`** ($<10^{-12}$) with `0.0` future leakage, whereas resetting caches every 8 frames spikes error to `0.489` and symmetric padding leaks `0.508` from future frames.
 
+![Figure 283: GTCRN 48.2K streaming architecture with 70.5 KiB state cache breakdown and faster-enhancer.c single-core RTF](../figures_en/fig283_gtcrn_and_fastenhancer_arch.png)
+
+Figure 283 is an independent redraw based on Rong et al. (2024, `arXiv:2308.15165`), Ahn et al. (2026, `arXiv:2509.21867`), and Kim (2026, `arXiv:2607.25350`). The upper panel breaks down GTCRN's three explicit on-chip streaming caches totaling `70.5 KiB`, while the lower panels compare the pure-C11 dynamic W8A8 `faster-enhancer.c` runtime against FP32 ONNX Runtime single-core CPU RTF.
+
 ##### Edge Quantization Safeguards, Pure-Real ONNX Export Contract, and Platform Budgets
 
 Image pixels occupy a narrow $[0,255]$ range, whereas speech STFT magnitudes span $80\text{--}100\ \mathrm{dB}$. **Naive full-network static PTQ W8A8 frequently collapses on speech front ends.** A static step $\Delta_a=A_{\max}/127$ crushes $-40\ \mathrm{dBFS}$ weak consonants onto integer levels `0` and `±1`. Worse, in a GRU update $\vec h_\ell=(1-\vec z_\ell)\odot\vec h_{\ell-1}+\vec z_\ell\odot\tilde{\vec h}_\ell$, silence drives $z_{\ell,i}\to 0$ so coarse 8-bit rounding bias integrates indefinitely and saturates hidden states over long calls. Production deployment therefore splits into two hardware-matched paths:
@@ -563,6 +571,10 @@ class StreamingOnnxRunner:
         self.toggle ^= 1  # O(1) ping-pong swap with zero memory copy
         return self.out_spec
 ```
+
+![Figure 244: Pure-real ONNX operator rewrite, mixed quantization whitelist, and zero-copy real-time deployment pipeline](../figures_en/fig244_real_onnx_w8a16_ort_deploy_flow.png)
+
+Figure 244 traces the end-to-end edge deployment workflow from PyTorch export to silicon execution, covering real/imaginary spectral rewriting, explicit state I/O, precision-sensitive operator whitelists, and W8A16 versus dynamic W8A8 branching. It also highlights single-thread affinity and `I/O Binding` ping-pong execution for zero-copy streaming.
 
 The budget table below maps four common edge platforms to their on-chip memory, quantization sweet spots, and power envelopes:
 
@@ -685,6 +697,10 @@ When wiring automated scorers (`POLQA`, `ViSQOL v3`, `STOI/ESTOI`, `DNSMOS`, `AE
 3. **Mono Downmix Erases Spatial Cues**: Most objective scorers downmix to mono, missing off-axis steering errors and binaural ITD/ILD distortion.
 4. **Generative "Phoneme Hallucination" and Per-Clip Peak Normalization**: Diffusion enhancers at very low SNR can invent fluent-sounding wrong words with high `DNSMOS` (always pair with ASR WER). Listening comparisons must share **one fixed linear export gain**—per-clip peak normalization boosts $-20\ \mathrm{dB}$ residual echo right back to full volume.
 
+![Figure 301: ICASSP 2023 DNS5 Challenge 48 kHz personalized enhancement blind-test results](../figures_en/fig301_paper_dns5_challenge.png)
+
+Figure 301 reproduces the official ICASSP 2023 DNS5 Challenge blind-test leaderboards for Track 1 (headset) and Track 2 (speakerphone), pairing subjective ITU-T P.835 `SIG / BAK / OVRL` ratings with downstream word accuracy `WAcc` to show why single perceptual scores are insufficient (Source: Dubey et al., `arXiv:2303.11510`, Fig. 1, CC BY 4.0).
+
 ##### Acoustic Lab Fixtures and Industrial Certification Thresholds
 
 Before mass production, phones, conference bars, headsets, and vehicles pass repeatable tests inside standardized acoustic labs. Standard test rigs combine three elements: a **full or hemi-anechoic chamber** (noise floor typically $\le 15\text{--}20\ \mathrm{dB(A)}$), an **ITU-T P.58 HATS** artificial head and torso calibrated at the mouth and ear reference points (MRP/ERP) to reproduce human head diffraction, and a **spatial background-noise playback array**. That noise rig evolved from 4-speaker **ETSI ES 202 396-1** to 8-speaker spatially equalized **ETSI TS 103 224**, which reproduces realistic pub, road, cafeteria, and office fields and drives `3QUEST` scores (`S-MOS`, `N-MOS`, `G-MOS`).
@@ -705,6 +721,14 @@ Alongside full-reference scores (`SI-SDR`, `STOI`, `POLQA`, and legacy `PESQ` co
 - **No-Reference Speech and Echo Scorers**: **DNSMOS P.835** ([Reddy et al., 2022](https://arxiv.org/abs/2110.01763)) predicts `SIG / BAK / OVRL`; **AECMOS** ([Purin et al., 2022](https://arxiv.org/abs/2110.03010)) ingests mic, far-end reference, and output jointly to rate Echo removal and Degradation separately, catching clear leaked echo missed by DNSMOS; **NISQA** diagnoses noisiness, coloration, discontinuity, and loudness across calling impairments.
 - **URGENT 2025 Multi-Distortion Universal Benchmark** ([Saijo et al., 2025](https://arxiv.org/abs/2505.23212); [2025 lessons](https://arxiv.org/abs/2506.01611)): Spans $8\text{--}48\ \mathrm{kHz}$ sampling rates and **seven combined distortions** (additive noise, reverberation, clipping, bandwidth limitation, codec artifacts, packet loss, and wind), jointly ranking fidelity, MOS predictors, speaker similarity, and ASR WER. As heard in [Primary Clinic G09](#clinic-g09) `fileid_8` (`6.1 dB` noise + clipping + BWE + MP3), discriminative front ends preserve WER but sound dull at extreme SNR, pure generative models risk phoneme hallucination, and **hybrid discriminative-generative systems (`T2`, raising SRMR from `13.91 dB` to `18.88 dB`)** achieve the strongest overall balance.
 - **Multi-Speaker Meeting Evaluation**: Standardize on **MeetEval** ([von Neumann et al., 2023](https://arxiv.org/abs/2307.11394); [2025](https://arxiv.org/abs/2508.02112)) to compute `cpWER`, `tcpWER`, and `ORC-WER` with uniform normalization and alignment rules.
+
+![Figure 302: URGENT 2024 universal cross-sampling-rate SE task and multi-metric benchmark radar](../figures_en/fig302_paper_urgent24_benchmark.png)
+
+Figure 302 shows the official URGENT 2024 universal speech enhancement task across 8–48 kHz sampling rates and seven degradations alongside its multi-metric baseline radar spanning perceptual MOS, waveform fidelity, speaker similarity, and ASR word accuracy (Source: Zhang et al., `arXiv:2406.04660`, Figs. 1 & 3, CC BY 4.0).
+
+![Figure 284: URGENT 2025 discriminative, generative, and hybrid Pareto frontier across four metric families](../figures_en/fig284_urgent25_disc_vs_gen_pareto.png)
+
+Figure 284 is an independent redraw based on URGENT 2025 empirical results (Saijo et al., 2025, `arXiv:2505.23212`), contrasting discriminative, purely generative, and hybrid architectures across four metric families. It highlights the phoneme-hallucination risk zone where purely generative models score high on no-reference MOS yet lose recognition fidelity, whereas hybrid systems reach the balanced frontier.
 
 **Statistical Significance and Automated CI Regression Gates**: Comparing candidate pipelines solely by test-set means is fragile under heavy-tailed errors. Before shipping, run two statistical checks: (1) a paired nonparametric **Wilcoxon signed-rank test** (requiring no Gaussian assumption on WER or MOS deltas, reporting two-sided $p$-value and effect size); and (2) **cluster-stratified Bootstrap resampling ($B=2000$)** grouped by speaker or room to obtain $95\%$ confidence intervals $[\Delta_{\mathrm{low}},\Delta_{\mathrm{high}}]$ without pseudo-replication. Wire all four axes into one automated CI release gate:
 
@@ -848,6 +872,10 @@ def update_beamformer_with_health(R_nn, d_vec, health_mask, prev_w, fade_alpha=0
     w_new = np.zeros(M, dtype=np.complex128); w_new[H_idx] = w_sub
     return (1.0 - fade_alpha) * prev_w + fade_alpha * w_new, f"SUBARRAY_{len(H_idx)}CH"
 ```
+
+![Figure 245: Online four-cue bad-mic detection, hysteresis state machine, and healthy subarray self-healing flow](../figures_en/fig245_bad_mic_hysteresis_selfheal_flow.png)
+
+Figure 245 illustrates the production self-healing loop for failed, wet, or clogged microphones. On the left, four blind cues monitor energy deviation, DC offset, clipping rate, and speech-band coherence; on the right, a four-state hysteresis FSM triggers healthy subarray recomputation, cross-faded weight updates, and graceful single-mic fallback.
 
 **Two Key Failure Boundaries**: (1) Under strong outdoor wind, turbulent eddies have millimeter coherence lengths so every channel's $\overline{\mathrm{MSC}}_m$ drops below $0.1$ together. Reject channels only when a minority deviates from the group; global coherence collapse should switch to wind-noise or bone-conduction mode instead. (2) On a 2-mic array ($M=2$), low $\gamma_{12}^2$ cannot identify which mic failed, so single-channel $\Delta E_m$, DC offset, and clipping cues must break the tie.
 

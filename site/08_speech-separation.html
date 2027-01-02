@@ -3,7 +3,7 @@
 <meta name="description" content="第 8 章 · 语音分离：如果客厅左侧 -38° 的男声 A 与右侧 +42° 的女声 B 同时开口，麦克风录到的就是两路人声叠在一起的混合波形——这就是经典的“鸡尾酒会问题”。先用第 7 章的 MIMO-WPE 把数百毫秒的晚期混响剪短…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 8 章 · 语音分离 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="9815c3756b28"><style>
+<meta name="source-digest" content="2ecc7c8da0c4"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -348,14 +348,18 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-f451a9f622">灵魂门槛 8：为什么“把声音挤回尖塔”就能拆开混音？</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-ac0d5e7fc0">10 行即贴即跑旋转扫峰度微代码与 toy09 故障注入</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-b669295539">ICA 的可辨识条件与最小互信息桥梁</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-a597f9f50a">FD-ICA 频点排列模糊与两级后对齐机制</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-c873276c33">AuxIVA：包络绳锁排列与“交换求和拆频点”魔术步</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-e74683306c">迭代源导向（ISS）[★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-80d98c0504">ILRMA：音色拉链与中学“对勾函数”开方直觉</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-45990f1d78">ILRMA 对非平稳人声的局限与统一交替优化伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-1bf0a688f0">欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-ce69d35474">FastMNMF2 全频共享空间权重与欠定维纳重构</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-293de11bb6">回投影与尺度恢复</a></li>
 <li><a href="08_speech-separation.html#sec-8-4">8.4 GSS：从 CGMM 到 cACGMM 的空间聚类与活动导引分离</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-1">8.4.1 从 CGMM 到 cACGMM：补齐单位球归一化的关键阶梯</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-2">8.4.2 活动约束下的 EM 迭代 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-ae2045698f">工业 GSS 扩窗流程、安全 log-sum-exp E 步与可执行伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-3">8.4.3 活动门控手算与错误标注反例</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-4">8.4.4 掩码协方差、波束权重与有效样本数</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-5">8.4.5 可运行的 cACGMM—SCM—MVDR 受控链</a></li>
@@ -365,8 +369,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="08_speech-separation.html#sec-8-6">8.6 深度语音分离、PIT 与连续语音分离（CSS）</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-28bc4f3b72">时频掩码的幅相天花板与多麦空间特征</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-2d201d8da7">置换不变训练（PIT / uPIT）：破解监督训练的槽位模糊</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-0c6d0e3de4">uPIT 目标缺席静音梯度爆炸与双态静音感知损失</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-6c941d4d61">现代工业深度分离双主力：时域 Conv-TasNet vs 多通道时频 TF-GridNet</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-f3afca631b">时域演进与无 RNN 混合注意力：DPRNN、SepFormer、MossFormer2 与 SepReformer</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-f77d3bf63c">多通道时频顶流与线性压缩：TF-GridNet、TF-Locoformer、SpatialNet、SPMamba 与 TIGER</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-aee8208e3e">生成式与物理引导多麦分离：DiffSep、FlowSep、FLOSS、ArrayDPS 与 Uni-ArrayDPS</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-d0f906c6eb">连续语音分离（CSS）：滑窗拼接与极性/增益校准</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-e4092720b2">长会议 Conformer-CSS、Graph-PIT 图着色与工业实测榜单</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-b8b015a142">混合一致性与 STFT 一致性 [★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-51209198a6">条件目标提取预告：声纹与文本查询</a></li>
 <li><a href="08_speech-separation.html#sec-8-7">8.7 教学代码与源码复现</a></li>
@@ -431,14 +440,18 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-f451a9f622">灵魂门槛 8：为什么“把声音挤回尖塔”就能拆开混音？</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-ac0d5e7fc0">10 行即贴即跑旋转扫峰度微代码与 toy09 故障注入</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-b669295539">ICA 的可辨识条件与最小互信息桥梁</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-a597f9f50a">FD-ICA 频点排列模糊与两级后对齐机制</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-c873276c33">AuxIVA：包络绳锁排列与“交换求和拆频点”魔术步</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-e74683306c">迭代源导向（ISS）[★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-80d98c0504">ILRMA：音色拉链与中学“对勾函数”开方直觉</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-45990f1d78">ILRMA 对非平稳人声的局限与统一交替优化伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-1bf0a688f0">欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-ce69d35474">FastMNMF2 全频共享空间权重与欠定维纳重构</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-293de11bb6">回投影与尺度恢复</a></li>
 <li><a href="08_speech-separation.html#sec-8-4">8.4 GSS：从 CGMM 到 cACGMM 的空间聚类与活动导引分离</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-1">8.4.1 从 CGMM 到 cACGMM：补齐单位球归一化的关键阶梯</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-2">8.4.2 活动约束下的 EM 迭代 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-ae2045698f">工业 GSS 扩窗流程、安全 log-sum-exp E 步与可执行伪代码</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-3">8.4.3 活动门控手算与错误标注反例</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-4">8.4.4 掩码协方差、波束权重与有效样本数</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-8-4-5">8.4.5 可运行的 cACGMM—SCM—MVDR 受控链</a></li>
@@ -448,8 +461,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="08_speech-separation.html#sec-8-6">8.6 深度语音分离、PIT 与连续语音分离（CSS）</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-28bc4f3b72">时频掩码的幅相天花板与多麦空间特征</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-2d201d8da7">置换不变训练（PIT / uPIT）：破解监督训练的槽位模糊</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-0c6d0e3de4">uPIT 目标缺席静音梯度爆炸与双态静音感知损失</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-6c941d4d61">现代工业深度分离双主力：时域 Conv-TasNet vs 多通道时频 TF-GridNet</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-f3afca631b">时域演进与无 RNN 混合注意力：DPRNN、SepFormer、MossFormer2 与 SepReformer</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-f77d3bf63c">多通道时频顶流与线性压缩：TF-GridNet、TF-Locoformer、SpatialNet、SPMamba 与 TIGER</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-aee8208e3e">生成式与物理引导多麦分离：DiffSep、FlowSep、FLOSS、ArrayDPS 与 Uni-ArrayDPS</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-d0f906c6eb">连续语音分离（CSS）：滑窗拼接与极性/增益校准</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="08_speech-separation.html#sec-u-e4092720b2">长会议 Conformer-CSS、Graph-PIT 图着色与工业实测榜单</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-b8b015a142">混合一致性与 STFT 一致性 [★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="08_speech-separation.html#sec-u-51209198a6">条件目标提取预告：声纹与文本查询</a></li>
 <li><a href="08_speech-separation.html#sec-8-7">8.7 教学代码与源码复现</a></li>
@@ -828,7 +846,7 @@ y_c[k,\ell]=\vec w_c^H[k]\,\vec x[k,\ell].\tag{8-5}$$</p>
 <p>信息论用<strong>互信息</strong>衡量输出独立性。对 $M$ 维复线性变换 $\vec y=\mathbf W\vec x$，一维复乘 $y=wx$ 将实虚两轴各拉长 $|w|$ 倍、面积缩放 $|w|^2$，推广到 $2M$ 维实空间 $\mathbb R^{2M}$ 体积缩放倍数为 $|\det\mathbf W|^2$，使微分熵增加 $2\ln|\det\mathbf W|$：</p>
 <p>$$I(y_1,\dots,y_M)=\sum_{c=1}^{M}H(y_c)-H(\vec x)-2\ln|\det\mathbf W|.$$</p>
 <p>用非高斯负对数先验密度 $-\ln p(y_c)$ 逼近边缘熵 $H(y_c)$，最小化互信息便等价于最大似然：<strong>先验项把各路输出挤成尖塔，体积屏障 $-2\ln|\det\mathbf W|$ 防止所有行塌缩成同一路</strong>。</p>
-<h5>FD-ICA 频点排列模糊与两级后对齐机制</h5>
+<h4 id="sec-u-a597f9f50a">FD-ICA 频点排列模糊与两级后对齐机制</h4>
 <p>早期 <strong>FD-ICA（频域独立成分分析）</strong> 在每个频点 $k$ 上各自独立优化 $\mathbf W[k]$，虽然单频点能分开两路信号，却无法保证 $500\ \mathrm{Hz}$ 与 $2500\ \mathrm{Hz}$ 的第 1 槽属于同一位说话人。经典修复遵循两级排列对齐（<a href="https://doi.org/10.1109/TSA.2004.832994">Sawada 等，2004</a>）：</p>
 <ol>
 <li><strong>第一级：DOA 空间聚类粗对齐</strong>：由 $\hat{\mathbf A}[k]=\mathbf W^{-1}[k]$ 提取各列相对参考麦的相位差，反推波达方向 $\hat\theta_c[k]$ 并在跨频间按方位聚类。该步在低中频（$d \lt  \lambda/2$）极其可靠，但在空间混叠高频段会出现多方向重叠。</li>
@@ -905,7 +923,7 @@ v_{cp}&=\begin{cases}
 IS 散度由凸倒数项 $P/\lambda$ 与凹对数项 $\ln\lambda$ 拉锯而成：用 Jensen 不等式拆分 $1/\sum_r T_{kr}H_{r\ell}$、用一阶切线上界拆开 $\ln\lambda$，关于单个元素 $x=T_{kr}>0$ 的辅助上界立刻化为中学数学最熟悉的<strong>对勾函数</strong></p>
 <p>$$g(x)=\frac{c_1}{x}+c_2 x,\qquad c_1=(T_{kr}^{\mathrm{old}})^2[\mathbf U\mathbf H^\top]_{kr},\quad c_2=[\mathbf D\mathbf H^\top]_{kr}.$$</p>
 <p>由基本均值不等式 $\frac{c_1}{x}+c_2 x\ge 2\sqrt{c_1 c_2}$，当且仅当两项打平 $\frac{c_1}{x}=c_2 x$ 即 <strong>$x^\star=\sqrt{c_1/c_2}=T_{kr}^{\mathrm{old}}\sqrt{[\mathbf U\mathbf H^\top]_{kr}/[\mathbf D\mathbf H^\top]_{kr}}$</strong> 时直达唯一谷底！这正是那层平方根号的全部秘密（实现时元素须严格正初始化并设功率地板，防零锁死）。</p>
-<h5>ILRMA 对非平稳人声的局限与统一交替优化伪代码</h5>
+<h4 id="sec-u-45990f1d78">ILRMA 对非平稳人声的局限与统一交替优化伪代码</h4>
 <p>为什么 ILRMA 在乐器分离和清晰双人对话上远胜 AuxIVA，却在复杂非平稳人声与强混响中碰到天花板？核心原因有两条：一是语音的基频与共振峰随音节快速滑移，谱基秩 $R$ 设得过小（如 $R=1$）会欠拟合复杂音色，设得过大（如 $R\ge 20$）又会让各频点独立拟合、削弱跨频拉链约束（语音经验值通常取 $R=2$）；二是每轮交替后若不沿全频全时轴 <code>(F, T)</code> 同步重标定 $\vec w_c[k], Y_c[k,\ell], \mathbf T_c$ 的功率尺度，数值容易发生浮点上下溢。</p>
 <p>下图统一概括了 AuxIVA、ILRMA 与 FastMNMF2 的交替优化张量流：</p>
 <pre><code class="language-text">多麦 STFT X: [F, M, T]
@@ -998,7 +1016,7 @@ d_m[k,\ell]&=\sum_{c=1}^{K}\lambda_c[k,\ell]\,g_{c,m}[k],
 -2T\sum_{k=0}^{F-1}\ln\lvert\det\mathbf Q[k]\rvert.\tag{8-15}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig152_fastmnmf_joint_diag.png"><img alt="图152：从满秩 MNMF 到 FastMNMF 的共享联合对角化结构降维与阵元规模算力对比" src="../figures/fig152_fastmnmf_joint_diag.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 152：图 152(a) 展示共享 $\mathbf Q[k]$ 如何将稠密空间矩阵压成对角权重向量 $\vec g_c[k]$；图 152(b) 对比 $3$ 源随阵元数增长的算力曲线，$8$ 麦降 $25\times$、$16$ 麦降 $54\times$。</p>
-<h5>FastMNMF2 全频共享空间权重与欠定维纳重构</h5>
+<h4 id="sec-u-ce69d35474">FastMNMF2 全频共享空间权重与欠定维纳重构</h4>
 <p>初代 FastMNMF 的对角权重 $\vec g_c[k]$ 逐频独立，跨频排列只靠 NMF 激活弱耦合。<strong>FastMNMF2</strong> 进一步将空间权重设为<strong>全频共享非负向量</strong> $\tilde{\vec g}_c\in\mathbb R_+^M$（令 $d_m[k,\ell]=\sum_{c=1}^K \lambda_c[k,\ell]\tilde g_{c,m}$），用同一条跨频空间通道分布把每个说话人的所有频带钉在一起，同时直接求解欠定（$K>M$）与强混响满秩混合：</p>
 <p>$$\tilde g_{c,m}\leftarrow \tilde g_{c,m}\sqrt{\frac{\sum_{k,\ell}\lambda_c[k,\ell]\,|\tilde x_m[k,\ell]|^2\,d_m^{-2}[k,\ell]}{\sum_{k,\ell}\lambda_c[k,\ell]\,d_m^{-1}[k,\ell]}},$$</p>
 <p>$$\hat{\vec s}_c[k,\ell]=\mathbf Q^{-1}[k]\operatorname{diag}\!\left(\frac{\lambda_c[k,\ell]\,\tilde{\vec g}_c}{\vec d[k,\ell]}\right)\mathbf Q[k]\vec x[k,\ell].$$</p>
@@ -1014,6 +1032,8 @@ d_m[k,\ell]&=\sum_{c=1}^{K}\lambda_c[k,\ell]\,g_{c,m}[k],
 <p>频域盲分离输出的每一路都带着任意逐频复缩放，直接逆 STFT 会产生严重金属罐失真。确定混合下的标准修复是<strong>最小失真原理回投影（MDP / projection back，<a href="https://doi.org/10.1016/S0925-2312(00)00345-3">Murata 等，2001</a>）</strong>：令 $\hat{\mathbf A}[k]=(\mathbf W[k]+\varepsilon\mathbf I_M)^{-1}$（加微小 Tikhonov 正则防止接近奇异频点炸出尖峰），选参考麦 $r_0$ 逐路乘上对应元素还原源图像尺度（验证见<a href="#e08-04">E08-04</a>、<a href="#e08-11">E08-11</a>）：</p>
 <p id="eq-8-17" class="equation-anchor">$$\tilde Y_c[k,\ell]=\hat A_{r_0,c}[k]\,Y_c[k,\ell].\tag{8-17}$$</p>
 <p>需注意：加和守恒 $\sum_c\tilde Y_c=X_{r_0}$ 是矩阵求逆恒等式，不代表分离成功；参考麦若落在某源声学零点上，应换选能稳定拾取该源的参考通道。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig237_auxiva_ilrma_fastmnmf2_flow.png"><img alt="图237：AuxIVA、ILRMA 与 FastMNMF2 空间联合对角化盲源分离迭代流程" src="../figures/fig237_auxiva_ilrma_fastmnmf2_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 237 横向对照三代经典统计盲分离的迭代闭环。AuxIVA 与 ILRMA 依次借助宽带包络和低秩 NMF 音色锁排列并经 MDP 回投，FastMNMF2 则以共享对角化矩阵 $\mathbf Q[k]$ 突破正定上限，用欠定多通道维纳滤波重构多源。</p>
 <p><strong>经典统计 BSS 全族选型速查</strong>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（经典算法 / 适用体制）" aria-description="可横向滚动"><table>
 <thead>
@@ -1125,7 +1145,7 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 =\sum_\ell\ln\!\left(\sum_j a_j[\ell]\pi_j p_j(\vec z_\ell)\right)
 -\sum_\ell\ln\!\left(\sum_j a_j[\ell]\pi_j\right).\tag{8-21}$$</p>
 <p>因为后一项也依赖 $\pi_j$，直接套用无门控均值 $\pi_j\leftarrow\frac{1}{T}\sum_\ell\gamma_{j,\ell}$ 并不保证式(8-21)单调上升（三帧反例见<a href="#e08-12">E08-12</a>）。</p>
-<h5>工业 GSS 扩窗流程、安全 log-sum-exp E 步与可执行伪代码</h5>
+<h4 id="sec-u-ae2045698f">工业 GSS 扩窗流程、安全 log-sum-exp E 步与可执行伪代码</h4>
 <p>在真实长会议（CHiME-6/8 与 NOTSOFAR-1）中落地 GSS 时，仅靠单个短话段（如 $1.5\ \mathrm{s}$）往往缺少独白帧，空间矩阵 $\mathbf B_j[k]$ 极易欠估计。标准工业流程对目标话段 $[t_s,t_e]$ 向左右各扩窗 $15\ \mathrm{s}$ 上下文，全链张量流如下：</p>
 <pre><code class="language-text">长会议多麦录音 + RTTM -&gt; 截取 [t_s - 15s, t_e + 15s] 扩窗段
   |
@@ -1248,6 +1268,8 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 </table></div>
 <p id="audio-gss" data-audio-group="gss">配套 5 段共增益导出的受控合成教学音频（播放前请先调低音量，清单见<a href="gss_audio/MANIFEST.json">GSS 音频清单</a>）：
 <a href="gss_audio/source_1.wav">第一路源</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="第一路源" src="gss_audio/source_1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="gss_audio/source_2.wav">第二路源</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="第二路源" src="gss_audio/source_2.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="gss_audio/mixture.wav">混合双麦</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="混合双麦" src="gss_audio/mixture.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="gss_audio/enhanced_correct.wav">正确活动输出</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="正确活动输出" src="gss_audio/enhanced_correct.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="gss_audio/enhanced_missed.wav">漏标输出</a><audio class="audio-sample" controls preload="none" data-audio-group="gss" aria-label="漏标输出" src="gss_audio/enhanced_missed.wav">请使用上方 WAV 链接下载。</audio>（大规模会议 GPU 并行版见 <a href="https://github.com/desh2608/gss">GPU-GSS</a>）。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig238_gss_three_lane_meeting_flow.png"><img alt="图238：引导源分离 GSS 三车道会议处理管线与漏检防护机制" src="../figures/fig238_gss_three_lane_meeting_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 238 梳理了长会议工业级 GSS 的三车道闭环：先扩窗 $\pm 15\ \mathrm{s}$ 做 MIMO-WPE 去混响，再分叉出单位球聚类与未归一化 Souden-MVDR 两条支路。图中同时标出日志漏标反灌干扰协方差引发自消的风险，以及扩窗和边界缓冲防护措施。</p>
 <span id="sec-8-1-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-5">8.5 分离指标与数据集口径</h2>
 <h3 id="sec-u-ad41b5b20b">SI-SDR 几何正交直觉与 CI-SDR</h3>
 <p>传统波形 SNR 对纯音量缩放极其敏感（音量无损减半就会从 $+\infty$ 暴跌至 $+6.02\ \mathrm{dB}$）。<strong>尺度不变信号失真比（SI-SDR，<a href="https://www.merl.com/publications/docs/TR2019-013.pdf">Le Roux 等，ICASSP 2019</a>）</strong>将去均值估计 $\hat{\vec s}$ 向参考 $\vec s$ 做一维欧氏正交投影，把平行分量定为有效目标 $\vec s_{\mathrm{tar}}=\alpha\vec s$、垂直残差定为失真，几何上恰好等于向量夹角余切的平方对数 $10\log_{10}(\cot^2\phi)$：</p>
@@ -1332,6 +1354,8 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 </tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures/fig303_paper_notsofar1_pipeline.png"><img alt="图303：NOTSOFAR-1 真实会议室 315 场多通道基准划分与 8 类桌面及房前阵列规格原表" src="../figures/fig303_paper_notsofar1_pipeline.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 303 展示 NOTSOFAR-1 基准中 8 类桌面环形 7 麦与房前线阵的布置规格，以及 315 场真实会议的训练、开发与盲测集划分。原表引自 Vinnikov et al., <em>Interspeech</em> 2024, <code>arXiv:2401.08887</code>, Tables 1–2，按 CC BY 4.0 许可使用。</p>
 <span id="sec-8-1-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-033765bc26" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2280f8610a" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-6">8.6 深度语音分离、PIT 与连续语音分离（CSS）</h2>
 <p>单麦克风（$M=1$）或重度重叠场景突破了线性空间自由度的物理上限，必须借助深度神经网络从海量语音里学到的声学先验。本节分三大板块系统展开：① <strong>判别式深度分离全景</strong>，覆盖掩码天花板、uPIT 静音感知损失及 Conv-TasNet 到 TF-GridNet / TF-Locoformer / SPMamba / TIGER 的张量流与算力账本；② <strong>生成式与物理引导多通道分离</strong>，拆解 DiffSep、FlowSep、FLOSS 与 ArrayDPS / Uni-ArrayDPS；③ <strong>长会议连续语音分离（CSS）与 Graph-PIT 图着色</strong>。</p>
 <h3 id="sec-u-28bc4f3b72">时频掩码的幅相天花板与多麦空间特征</h3>
@@ -1402,7 +1426,7 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 \sum_{c=1}^{K}\mathcal L\bigl(\hat s_c,\ s_{\pi(c)}\bigr).\tag{8-28}$$</p>
 <p><strong>$2\times 2$ 手算</strong>：若成对损失矩阵为 $\mathbf L=[0.4,3.1;\ 2.8,0.6]$，顺排总损 $0.4+0.6=1.0$、反排总损 $3.1+2.8=5.9$，顺排胜出，本步损失取 $1.0$。从优化几何看，几个函数取最小值构成开口朝下的非凸折线（如 $\min(x,-x)=-|x|$），并列交点处不具备凸次梯度性质；自动微分框架按胜出分支 $(\hat s_c,s_{\pi^\star(c)})$ 局部回传梯度即可。</p>
 <p>工程上需用<strong>整句级 uPIT</strong> 取代早期逐帧 PIT：逐帧独立选排列会在停顿或能量接近处让两声道来回串人，uPIT 强制整句话共享同一排列 $\pi^\star$，迫使网络靠音色与空间连续性自始至终锁住同一说话人（块边界跨块翻转则交由下文 CSS 解决，见<a href="#e08-02">E08-02</a>、<a href="#e08-06">E08-06</a>）。</p>
-<h5>uPIT 目标缺席静音梯度爆炸与双态静音感知损失</h5>
+<h4 id="sec-u-0c6d0e3de4">uPIT 目标缺席静音梯度爆炸与双态静音感知损失</h4>
 <p>固定 $C=3$ 个输出槽的模型在遇到仅 2 人或 1 人说话的会议片段时，必然有空槽对应的参考真值为全零 $\vec s_c=\vec 0$。若直接套用标准负 SI-SDR 损失，分子中投影范数 $\|\vec s_{\mathrm{tar}}\|_2^2$ 恒为零，梯度退化为 $\nabla_{\hat{\vec s}}\mathcal L\propto\hat{\vec s}/(\|\hat{\vec s}\|_2^2+\varepsilon)$：当模型把残余泄漏压到 $-60\ \mathrm{dB}$ 时，分母趋近 $\varepsilon$，梯度范数反而炸到上万倍，直接冲毁网络权重！</p>
 <p>标准工程解法是<strong>双态静音感知损失</strong>：活跃槽（$\|\vec s_c\|_2^2 > 0$）继续用截断负 SI-SDR（如软截断至 $-30\ \mathrm{dB}$），缺席静音槽（$\|\vec s_c\|_2^2 = 0$）自动切换为以混合能量 $\|\vec x\|_2^2$ 为基底的温和压制目标（典型 $\tau=10^{-3}$ 对应 $-30\ \mathrm{dB}$ 地板）：</p>
 <p>$$\mathcal L_{\mathrm{silent}}(\hat{\vec s},\vec x)
@@ -1437,7 +1461,7 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 <li><strong>模块 3（全频跨帧自注意力）</strong>：用点卷积把通道压至 $E=4$ 后展平为 <code>[B, T, E·F]</code> 做多头自注意力，借助独白帧把整句话的说话人身份牢牢锁死；</li>
 <li><strong>输出层</strong>：由 <code>Deconv2d</code> 直接回归参考麦 $K$ 路干净目标复谱 <code>[B, 2K, T, F]</code> 经 iSTFT 还原波形，或接解析 MVDR 构成两阶段波束精修链路。</li>
 </ul>
-<h5>时域演进与无 RNN 混合注意力：DPRNN、SepFormer、MossFormer2 与 SepReformer</h5>
+<h4 id="sec-u-f3afca631b">时域演进与无 RNN 混合注意力：DPRNN、SepFormer、MossFormer2 与 SepReformer</h4>
 <p>为突破 Conv-TasNet 卷积感受野上限，时域路线沿四步演进（逐层张量流以 $8\ \mathrm{kHz},\ 4\ \mathrm{s}$ 单通道混合为例）：</p>
 <pre><code class="language-text">混合波形 x: [B, 1, 32000] -&gt; Conv1d(k=16, s=8, N=256/512) -&gt; W: [B, N, 3999]
   |
@@ -1460,7 +1484,9 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 <li><strong>MossFormer2（<a href="https://arxiv.org/abs/2312.11825">Zhao 等，ICASSP 2024</a>）</strong>：免去显式双路径切块与 BiLSTM 串行瓶颈，用局部二次注意力加 $O(L)$ 全局线性注意力融合无 RNN 膨胀 FSMN 门控循环，在单张 V100 上即可训出 <strong>WSJ0-2mix <code>24.1 dB</code></strong>、<strong>WHAM! <code>18.1 dB</code></strong> 与 <strong>Libri2Mix <code>21.7 dB</code></strong>，成为工业离线开源主力；流式化需将 FSMN 换因果卷积、线性注意力换因果前缀和。</li>
 <li><strong>SepReformer（<a href="https://arxiv.org/abs/2405.11468">Shin 等，NeurIPS 2024</a>）</strong>：采用非对称早分离共享解码器（ESSD），在多尺度编码下采样中尽早拆出各路特征，再用共享轻量解码器重建，将 WSJ0-2mix (+DM) 推至 <strong><code>25.1–25.4 dB</code></strong>。</li>
 </ul>
-<h5>多通道时频顶流与线性压缩：TF-GridNet、TF-Locoformer、SpatialNet、SPMamba 与 TIGER</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig278_convtasnet_mossformer2_arch.png"><img alt="图278：Conv-TasNet 与 MossFormer2 混合注意力加循环门控架构对比" src="../figures/fig278_convtasnet_mossformer2_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 278 对照时域编解码基石 Conv-TasNet 与无 RNN 混合注意力主力 MossFormer2，呈现空洞 1D-TCN 到局部二次注意力、线性全局注意力与膨胀 FSMN 门控循环的演进。本图基于 Luo &amp; Mesgarani 2019 <code>arXiv:1809.07454</code> 与 Zhao 等 2024 <code>arXiv:2312.11825</code> 独立重绘。</p>
+<h4 id="sec-u-f77d3bf63c">多通道时频顶流与线性压缩：TF-GridNet、TF-Locoformer、SpatialNet、SPMamba 与 TIGER</h4>
 <p>面对远场混响和多麦阵列，时频网格架构展现出显著统治力。首先看 <strong>Multi-Channel TF-GridNet</strong> 的精确张量流与尺度保持训练目标：</p>
 <pre><code class="language-text">M 麦 STFT 实虚部 X: [B, 2M, T, F] -&gt; Conv2d(3x3) + gLN -&gt; Z: [B, D=48, T, F]
   |
@@ -1485,6 +1511,8 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
    - <strong>SPMamba（<a href="https://arxiv.org/abs/2404.02063">Li 等，2024</a>）</strong>与 <strong>Mamba-TasNet（<a href="https://arxiv.org/abs/2403.18257">Jiang 等，2024</a>）</strong>将 TF-GridNet 的 BiLSTM 或 SepFormer 的 Transformer 替换为双向选择性 SSM（$h_t=\bar{\mathbf A}_t h_{t-1}+\bar{\mathbf B}_t x_t$，算力从 $O(L^2)$ 降至 $O(L)$）。SPMamba 仅 <strong><code>6.1M</code></strong> 参数即在 WSJ0-2mix 拿 <code>22.5 dB</code> SI-SNRi。需注意：双向 Mamba 仍属离线架构，唯有将时间轴改为<strong>单向因果 Mamba</strong>，才能真正解锁每步 $O(1)$ 固定隐状态缓存的流式红利。
    - <strong>TIGER（<a href="https://arxiv.org/abs/2410.01469">Xu 等，ICLR 2025</a>）</strong>直击 TF-GridNet 在高频数百线性频点上浪费算力的痛点：按人耳听觉低频密、高频疏的非线性频带切分压缩频轴，再交错堆叠多尺度选择卷积（MSA）与轻量全频帧注意力（$F^3A$）。TIGER 把参数量压到惊人的 <strong><code>0.76M–0.82M</code></strong>，每秒算力仅 <strong><code>7.65–10.57 GMACs</code></strong>（较 TF-GridNet 削减超 <code>94%</code> 参数与约 <code>95.3%</code> MACs），却在 Libri2Mix、LRS2-2Mix 与 3D 遮挡混响集 EchoSet 上追平重型网格网。</li>
 </ol>
+<p><a class="figure-original" tabindex="0" href="../figures/fig279_tflocoformer_and_tiger_arch.png"><img alt="图279：TF-Locoformer 局域卷积增强双轴 Transformer 与 TIGER 频带切分轻量架构" src="../figures/fig279_tflocoformer_and_tiger_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 279 并列拆解 TF-Locoformer 的 Conv-SwiGLU 加 RoPE 双轴并行块与 TIGER 的非线性频带切分轻量主干，并在右侧给出参数与算力帕累托实证。本图基于 Saijo 等 2024 <code>arXiv:2408.03440</code> 与 Xu 等 2025 <code>arXiv:2410.01469</code> 独立重绘。</p>
 <p>下表汇总判别式旗舰架构的规模、延迟与实测榜单（所有成绩均按原论文严格口径列示）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（代表模型 / 域 / 通道）" aria-description="可横向滚动"><table>
 <thead>
@@ -1565,7 +1593,7 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 <p>部署流式逐频—跨带骨干网前，可先按式(8-30)估算线性投影算力。记帧率 $R=f_s/H$、骨干 $B$ 层、频带数 $F$、每层 $K_{\mathrm{proj}}$ 次 $D\times D$ 投影（实算见<a href="#e08-26">E08-26</a>，梅尔子带实测见 <a href="https://www.isca-archive.org/interspeech_2025/yang25k_interspeech.pdf">Yang 等，Interspeech 2025</a>）：</p>
 <p id="eq-8-30" class="equation-anchor">$$\mathrm{MAC/s}=R\cdot B\cdot F\cdot K_{\mathrm{proj}}D^2,\qquad R=\frac{f_s}{H}.\tag{8-30}$$</p>
 <p>面对未知动态人数，递归剥离路线（OR-PIT、RSAN）虽能按残余预算逐人剥离，但串行延迟与误差随人数累积；真实会议前端更常采用下文的<strong>固定槽位连续语音分离（CSS）</strong>与 <strong>Graph-PIT</strong>。</p>
-<h5>生成式与物理引导多麦分离：DiffSep、FlowSep、FLOSS、ArrayDPS 与 Uni-ArrayDPS</h5>
+<h4 id="sec-u-aee8208e3e">生成式与物理引导多麦分离：DiffSep、FlowSep、FLOSS、ArrayDPS 与 Uni-ArrayDPS</h4>
 <p>判别式网络以均方误差或 SI-SDR 回归后验均值，在重度混响与极低信噪比下容易把丢失的高频清辅音“抹平发闷”。生成式模型改用扩散随机微分方程（SDE）或<strong>条件流匹配（Flow Matching）</strong>从噪声分布采样重建逼真语音细节：</p>
 <ul>
 <li><strong>DiffSep（<a href="https://arxiv.org/abs/2210.17327">Scheibler 等，ICASSP 2023</a>）</strong>：构建从单源分布渐进漂移至混合分布的正向 SDE，再借逆向分数采样拆出自然声学细节。</li>
@@ -1591,6 +1619,8 @@ q_\ell^{(r)}&=\vec z_\ell^H\bigl(\mathbf B^{(r)}\bigr)^{-1}\vec z_\ell,\\
 <p>$$\nabla_{\vec S_\tau}\log p(\vec S_\tau\mid\vec Y)
 =\underbrace{\vec s_\theta(\vec S_\tau,\tau)}_{\text{单人语音扩散先验}}
 +\underbrace{\zeta_\tau\,\nabla_{\vec S_\tau}\log p(\vec Y\mid\vec S_\tau)}_{\text{多麦空间混合似然引导}}.$$</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig280_arraydps_uniarraydps_arch.png"><img alt="图280：ArrayDPS 与 Uni-ArrayDPS 零样本多麦扩散后验采样分离架构" src="../figures/fig280_arraydps_uniarraydps_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 280 展示 ArrayDPS 与 Uni-ArrayDPS 如何将单通道语音扩散先验与测试期多麦物理混合似然解耦，在反向扩散每步联合在线空间估计与似然梯度引导。本图基于 Xu 等 2025 <code>arXiv:2505.05657</code> 与 2026 <code>arXiv:2603.24810</code> 独立重绘。</p>
 <p>由于似然项强制分离结果经空间传递矩阵叠加后逐频贴合真实多麦观测 $\vec Y$，生成采样不再盲目“脑补”成另一位说话人，而且一套单通道语音先验就能零样本泛化到任意麦克风数与几何排布。官方实测演示验证了两条互补定位：</p>
 <ul>
 <li><strong>ArrayDPS 零配对无监督盲分离（<a href="https://arraydps.github.io/ArrayDPSDemo/">官方 Demo</a>）</strong>：在 3 麦 SMS-WSJ 会议双人混合样本（<code>7.03 s</code>，$8\ \mathrm{kHz}$ 上采 $16\ \mathrm{kHz}$）上，经典 IVA 基线残留明显串话，而无监督 ArrayDPS 将节选听诊段 <code>g07_arraydps_demo_in.wav</code>（SRMR <code>15.96 dB</code>）分离为 <code>g07_arraydps_demo_out.wav</code>（SRMR <code>16.20 dB</code>）；其双路输出 RMS 达 <code>0.0146 / 0.0137</code>，贴近干净参考 <code>0.0148 / 0.0141</code>。</li>
@@ -1613,7 +1643,7 @@ C_{ij}&=\frac{|\vec u_i^\top\vec v_j|}{\|\vec u_i\|_2\|\vec v_j\|_2},\\
 <p><a class="figure-original" tabindex="0" href="../figures/fig38_css_overlap.png"><img alt="图38：跨块槽位交换的重叠相关匹配与连续包络恢复" src="../figures/fig38_css_overlap.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig71_css_polarity_gain.png"><img alt="图71：槽位排列对齐后的极性与增益跳变校正及相对误差对比" src="../figures/fig71_css_polarity_gain.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>对照图 38 与图 71 一目了然：图 38 展示不关联硬拼让 SI-SDR 从 $+20.00\ \mathrm{dB}$ 暴跌至 $-3.34\ \mathrm{dB}$，重叠配对后完美恢复；图 71 揭示排列对了但带 $-2$ 倍极性跳变时，未校正包络 $1-3r$ 在 $r=1/3$ 处精确过零断声，唯有经式(8-32)标量校准后主后两窗误差才双双归零。</p>
-<h5>长会议 Conformer-CSS、Graph-PIT 图着色与工业实测榜单</h5>
+<h4 id="sec-u-e4092720b2">长会议 Conformer-CSS、Graph-PIT 图着色与工业实测榜单</h4>
 <p>传统 uPIT 要求整个训练片段内累计出现的总说话人数 $K\le C$（最多 2～3 人）。但一小时会议往往有 6～8 位参会者轮流插话，任意瞬间同时开口人数通常不超过 2～3 人。<strong>Graph-PIT（<a href="https://arxiv.org/abs/2103.00560">von Neumann 等，Interspeech 2021</a>）</strong>用一个简洁的图论思想打破了人数上限：</p>
 <p>把长片段内所有独立话语视作图顶点 $V$，凡时间存在重叠的两条话语之间连一条无向边 $E$，构成<strong>重叠冲突图 $G=(V,E)$</strong>。只要两条话语彼此不重叠，就可以安全地复用同一条输出轨 $c\in\{1,\dots,C\}$！训练时在所有合法图 $C$-着色分配 $\phi:V\to\{1,\dots,C\}$ 中挑选总损失最小的一组回传梯度：</p>
 <p>$$\mathcal L_{\mathrm{Graph\text{-}PIT}}
@@ -1635,6 +1665,8 @@ C_{ij}&=\frac{|\vec u_i^\top\vec v_j|}{\|\vec u_i\|_2\|\vec v_j\|_2},\\
     CSS 子流 -&gt; 说话人日志/JDS -&gt; 反向驱动多麦 GPU-GSS (左右扩 15 s)
             -&gt; 领域微调 ASR (Whisper/Conformer) -&gt; 带时间戳转写 (评 tcpWER)
 </code></pre>
+<p><a class="figure-original" tabindex="0" href="../figures/fig239_upit_css_graphpit_flow.png"><img alt="图239：uPIT、连续语音分离 CSS 滑窗拼接与 Graph-PIT 无上限说话人训练与推理流程" src="../figures/fig239_upit_css_graphpit_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 239 串联了长会议深度分离的训练与推理闭环。上排对比 uPIT 双态静音感知损失与 Graph-PIT 重叠冲突图着色，下排展示 2.4 s 滑窗、重叠区配对与极性增益校准的 CSS 连续拼接流程。</p>
 <ul>
 <li><strong>延迟演进账本</strong>：经典滑窗 Conformer-CSS 因需 $0.8\ \mathrm{s}$ 右前瞻窗，算法延迟高达 <strong><code>800 ms–1.6 s</code></strong>；2025 年面向流式多通道会议的 <strong>TF-CorrNet（<a href="https://arxiv.org/abs/2509.16481">arXiv:2509.16481</a>）</strong>（引入 $\mathrm{PHAT}\text{-}\beta$ 空间相关特征）、<strong>TFACM（<a href="https://arxiv.org/abs/2505.13094">arXiv:2505.13094</a>）</strong>与因果 <code>oSpatialNet-Mamba</code> 已将多麦实时流式分离延迟压缩至 <strong><code>16–64 ms</code></strong> 级。</li>
 <li><strong>三大真实会议基准权威战绩与端到端选型表</strong>：指标口径上，<code>ORC-WER</code> 评匿名分流，<code>cpWER / tcpWER</code> 评带说话人归属转写，<code>sa-WER</code> 评实名注册；统一定义见<a href="10_engineering-practice.html#sec-10-5">第 10 章 §10.5</a> 与<a href="15_target-extraction-diarization.html#sec-15-7">第 15 章 §15.7</a>。</li>
@@ -2150,7 +2182,7 @@ p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-8-1">8.1 多说话人语音分离：鸡尾酒会问题</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-930289a3ad">首屏真声听诊与浏览器交互实验室</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1fbe990281">最小术语与 N1–N10 统一记号</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f005148cde">卷积混合与三类混合体制</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b3164d992a">窄带模型、空间统计与掩码分工</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b62335d281">30 秒看懂“源排列模糊”：贯穿全章的三重置换</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-2">8.2 处理模块的顺序</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-3">8.3 经典盲源分离：尖塔变胖钟与四把排列锁</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f451a9f622">灵魂门槛 8：为什么“把声音挤回尖塔”就能拆开混音？</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ac0d5e7fc0">10 行即贴即跑旋转扫峰度微代码与 toy09 故障注入</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b669295539">ICA 的可辨识条件与最小互信息桥梁</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c873276c33">AuxIVA：包络绳锁排列与“交换求和拆频点”魔术步</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e74683306c">迭代源导向（ISS）[★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-80d98c0504">ILRMA：音色拉链与中学“对勾函数”开方直觉</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1bf0a688f0">欠定与超定拓展：MNMF、FastMNMF2、OverIVA 与 TRINICON [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-293de11bb6">回投影与尺度恢复</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-4">8.4 GSS：从 CGMM 到 cACGMM 的空间聚类与活动导引分离</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-1">8.4.1 从 CGMM 到 cACGMM：补齐单位球归一化的关键阶梯</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-2">8.4.2 活动约束下的 EM 迭代 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-3">8.4.3 活动门控手算与错误标注反例</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-4">8.4.4 掩码协方差、波束权重与有效样本数</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-8-4-5">8.4.5 可运行的 cACGMM—SCM—MVDR 受控链</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-5">8.5 分离指标与数据集口径</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ad41b5b20b">SI-SDR 几何正交直觉与 CI-SDR</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-547fe50bc9">主流公开数据集定位速查</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-6">8.6 深度语音分离、PIT 与连续语音分离（CSS）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-28bc4f3b72">时频掩码的幅相天花板与多麦空间特征</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2d201d8da7">置换不变训练（PIT / uPIT）：破解监督训练的槽位模糊</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6c941d4d61">现代工业深度分离双主力：时域 Conv-TasNet vs 多通道时频 TF-GridNet</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d0f906c6eb">连续语音分离（CSS）：滑窗拼接与极性/增益校准</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b8b015a142">混合一致性与 STFT 一致性 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-51209198a6">条件目标提取预告：声纹与文本查询</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-7">8.7 教学代码与源码复现</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-8-8">8.8 练习与可复算答案</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9e8ec1ff16">自测三题</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e08-01","e08-01"],["e08-02","e08-02"],["e08-03","e08-03"],["e08-04","e08-04"],["e08-05","e08-05"],["e08-06","e08-06"],["e08-07","e08-07"],["e08-08","e08-08"],["e08-09","e08-09"],["e08-10","e08-10"],["e08-11","e08-11"],["e08-12","e08-12"],["e08-13","e08-13"],["e08-14","e08-14"],["e08-15","e08-15"],["e08-16","e08-16"],["e08-17","e08-17"],["e08-18","e08-18"],["e08-19","e08-19"],["e08-20","e08-20"],["e08-21","e08-21"],["e08-22","e08-22"],["e08-23","e08-23"],["e08-24","e08-24"],["e08-25","e08-25"],["e08-26","e08-26"],["e08-27","e08-27"],["eq-8-1","eq-8-1"],["eq-8-10","eq-8-10"],["eq-8-11","eq-8-11"],["eq-8-12","eq-8-12"],["eq-8-13","eq-8-13"],["eq-8-14","eq-8-14"],["eq-8-15","eq-8-15"],["eq-8-16","eq-8-16"],["eq-8-17","eq-8-17"],["eq-8-18","eq-8-18"],["eq-8-19","eq-8-19"],["eq-8-2","eq-8-2"],["eq-8-20","eq-8-20"],["eq-8-21","eq-8-21"],["eq-8-22","eq-8-22"],["eq-8-23","eq-8-23"],["eq-8-24","eq-8-24"],["eq-8-25","eq-8-25"],["eq-8-26","eq-8-26"],["eq-8-27","eq-8-27"],["eq-8-28","eq-8-28"],["eq-8-29","eq-8-29"],["eq-8-3","eq-8-3"],["eq-8-30","eq-8-30"],["eq-8-31","eq-8-31"],["eq-8-32","eq-8-32"],["eq-8-33","eq-8-33"],["eq-8-34","eq-8-34"],["eq-8-35","eq-8-35"],["eq-8-36","eq-8-36"],["eq-8-37","eq-8-37"],["eq-8-38","eq-8-38"],["eq-8-4","eq-8-4"],["eq-8-5","eq-8-5"],["eq-8-6","eq-8-6"],["eq-8-7","eq-8-7"],["eq-8-8","eq-8-8"],["eq-8-9","eq-8-9"],["sec-8-1","sec-8-1"],["sec-8-2","sec-8-2"],["sec-8-3","sec-8-3"],["sec-8-4","sec-8-4"],["sec-8-4-1","sec-8-4-1"],["sec-8-4-2","sec-8-4-2"],["sec-8-4-3","sec-8-4-3"],["sec-8-4-4","sec-8-4-4"],["sec-8-4-5","sec-8-4-5"],["sec-8-5","sec-8-5"],["sec-8-6","sec-8-6"],["sec-8-7","sec-8-7"],["sec-8-8","sec-8-8"],["sec-u-0005fcb8d2","sec-u-ca25f9ce0f"],["sec-u-0a539cc7dd","sec-u-c3fc09e1f9"],["sec-u-101a87657b","sec-u-40642d2187"],["sec-u-12eaa5464b","sec-u-f28ca75bf1"],["sec-u-1bf0a688f0","sec-u-29954fe127"],["sec-u-1c78bfb118","sec-u-9fb40387f3"],["sec-u-1fbe990281","sec-u-574e58f43b"],["sec-u-28bc4f3b72","sec-u-cd03083692"],["sec-u-293de11bb6","sec-u-d402cb5fc7"],["sec-u-2d201d8da7","sec-u-a03684d8a6"],["sec-u-3040d26235","sec-u-654c060069"],["sec-u-305c26b041","sec-u-f2b2e14011"],["sec-u-40b779f072","sec-u-bc6cf5c7d1"],["sec-u-51209198a6","sec-u-06e210079c"],["sec-u-51249d9ff5","sec-u-e6674a4193"],["sec-u-547fe50bc9","sec-u-082fdbcb64"],["sec-u-671fa28787","sec-u-ee5337019a"],["sec-u-68f23c2dfd","sec-u-0756a463e7"],["sec-u-6c941d4d61","sec-u-09aab03b23"],["sec-u-711ec0579a","sec-u-94fffc0f16"],["sec-u-75f6ca65fa","sec-u-30e854bbe4"],["sec-u-7a64fb0483","sec-u-698d11ee1a"],["sec-u-7c0095c9a8","sec-u-5749250c95"],["sec-u-80d98c0504","sec-u-0ac3254f9e"],["sec-u-88897ec969","sec-u-3846ed627b"],["sec-u-930289a3ad","sec-u-ef3a1f4f8b"],["sec-u-9de4e54866","sec-u-af0e534b25"],["sec-u-9e8ec1ff16","sec-u-53b78d8038"],["sec-u-a88a31a5cb","sec-u-485e483a5c"],["sec-u-aac6b2c6ee","sec-u-db0b75406a"],["sec-u-ac0d5e7fc0","sec-u-8e44a5d5ab"],["sec-u-ac6be39cf8","sec-u-7bcbc03fe9"],["sec-u-ad41b5b20b","sec-u-5266694ca1"],["sec-u-af1ec9689a","sec-u-37c45fa145"],["sec-u-b3164d992a","sec-u-99c64b37fc"],["sec-u-b62335d281","sec-u-32cbc8b4fc"],["sec-u-b669295539","sec-u-1143ab1dcd"],["sec-u-b8b015a142","sec-u-e4d71adf7d"],["sec-u-b8f4955f4d","sec-u-8614943529"],["sec-u-c568f912b5","sec-u-ee66378e10"],["sec-u-c873276c33","sec-u-71260d62e0"],["sec-u-d0f906c6eb","sec-u-e8b30f5c0a"],["sec-u-da79957d25","sec-u-ef9fc22996"],["sec-u-db0a4b288d","sec-u-24ad4d9745"],["sec-u-e28a1b1b00","sec-u-8d9c1db95a"],["sec-u-e74683306c","sec-u-f090c059a4"],["sec-u-e8f50aa774","sec-u-90aac667ad"],["sec-u-f005148cde","sec-u-a50ef89479"],["sec-u-f11b5fe4a2","sec-u-8e13cf0eeb"],["sec-u-f451a9f622","sec-u-0f2420c457"]]);
+  const peerFragments = new Map([["e08-01","e08-01"],["e08-02","e08-02"],["e08-03","e08-03"],["e08-04","e08-04"],["e08-05","e08-05"],["e08-06","e08-06"],["e08-07","e08-07"],["e08-08","e08-08"],["e08-09","e08-09"],["e08-10","e08-10"],["e08-11","e08-11"],["e08-12","e08-12"],["e08-13","e08-13"],["e08-14","e08-14"],["e08-15","e08-15"],["e08-16","e08-16"],["e08-17","e08-17"],["e08-18","e08-18"],["e08-19","e08-19"],["e08-20","e08-20"],["e08-21","e08-21"],["e08-22","e08-22"],["e08-23","e08-23"],["e08-24","e08-24"],["e08-25","e08-25"],["e08-26","e08-26"],["e08-27","e08-27"],["eq-8-1","eq-8-1"],["eq-8-10","eq-8-10"],["eq-8-11","eq-8-11"],["eq-8-12","eq-8-12"],["eq-8-13","eq-8-13"],["eq-8-14","eq-8-14"],["eq-8-15","eq-8-15"],["eq-8-16","eq-8-16"],["eq-8-17","eq-8-17"],["eq-8-18","eq-8-18"],["eq-8-19","eq-8-19"],["eq-8-2","eq-8-2"],["eq-8-20","eq-8-20"],["eq-8-21","eq-8-21"],["eq-8-22","eq-8-22"],["eq-8-23","eq-8-23"],["eq-8-24","eq-8-24"],["eq-8-25","eq-8-25"],["eq-8-26","eq-8-26"],["eq-8-27","eq-8-27"],["eq-8-28","eq-8-28"],["eq-8-29","eq-8-29"],["eq-8-3","eq-8-3"],["eq-8-30","eq-8-30"],["eq-8-31","eq-8-31"],["eq-8-32","eq-8-32"],["eq-8-33","eq-8-33"],["eq-8-34","eq-8-34"],["eq-8-35","eq-8-35"],["eq-8-36","eq-8-36"],["eq-8-37","eq-8-37"],["eq-8-38","eq-8-38"],["eq-8-4","eq-8-4"],["eq-8-5","eq-8-5"],["eq-8-6","eq-8-6"],["eq-8-7","eq-8-7"],["eq-8-8","eq-8-8"],["eq-8-9","eq-8-9"],["sec-8-1","sec-8-1"],["sec-8-2","sec-8-2"],["sec-8-3","sec-8-3"],["sec-8-4","sec-8-4"],["sec-8-4-1","sec-8-4-1"],["sec-8-4-2","sec-8-4-2"],["sec-8-4-3","sec-8-4-3"],["sec-8-4-4","sec-8-4-4"],["sec-8-4-5","sec-8-4-5"],["sec-8-5","sec-8-5"],["sec-8-6","sec-8-6"],["sec-8-7","sec-8-7"],["sec-8-8","sec-8-8"],["sec-u-0005fcb8d2","sec-u-ca25f9ce0f"],["sec-u-0a539cc7dd","sec-u-c3fc09e1f9"],["sec-u-0c6d0e3de4","sec-u-34326dbce1"],["sec-u-101a87657b","sec-u-40642d2187"],["sec-u-12eaa5464b","sec-u-f28ca75bf1"],["sec-u-1bf0a688f0","sec-u-29954fe127"],["sec-u-1c78bfb118","sec-u-9fb40387f3"],["sec-u-1fbe990281","sec-u-574e58f43b"],["sec-u-28bc4f3b72","sec-u-cd03083692"],["sec-u-293de11bb6","sec-u-d402cb5fc7"],["sec-u-2d201d8da7","sec-u-a03684d8a6"],["sec-u-3040d26235","sec-u-654c060069"],["sec-u-305c26b041","sec-u-f2b2e14011"],["sec-u-40b779f072","sec-u-bc6cf5c7d1"],["sec-u-45990f1d78","sec-u-9e864d6b6c"],["sec-u-51209198a6","sec-u-06e210079c"],["sec-u-51249d9ff5","sec-u-e6674a4193"],["sec-u-547fe50bc9","sec-u-082fdbcb64"],["sec-u-671fa28787","sec-u-ee5337019a"],["sec-u-68f23c2dfd","sec-u-0756a463e7"],["sec-u-6c941d4d61","sec-u-09aab03b23"],["sec-u-711ec0579a","sec-u-94fffc0f16"],["sec-u-75f6ca65fa","sec-u-30e854bbe4"],["sec-u-7a64fb0483","sec-u-698d11ee1a"],["sec-u-7c0095c9a8","sec-u-5749250c95"],["sec-u-80d98c0504","sec-u-0ac3254f9e"],["sec-u-88897ec969","sec-u-3846ed627b"],["sec-u-930289a3ad","sec-u-ef3a1f4f8b"],["sec-u-9de4e54866","sec-u-af0e534b25"],["sec-u-9e8ec1ff16","sec-u-53b78d8038"],["sec-u-a597f9f50a","sec-u-1377f2d0d6"],["sec-u-a88a31a5cb","sec-u-485e483a5c"],["sec-u-aac6b2c6ee","sec-u-db0b75406a"],["sec-u-ac0d5e7fc0","sec-u-8e44a5d5ab"],["sec-u-ac6be39cf8","sec-u-7bcbc03fe9"],["sec-u-ad41b5b20b","sec-u-5266694ca1"],["sec-u-ae2045698f","sec-u-f39d18c344"],["sec-u-aee8208e3e","sec-u-5761a6e039"],["sec-u-af1ec9689a","sec-u-37c45fa145"],["sec-u-b3164d992a","sec-u-99c64b37fc"],["sec-u-b62335d281","sec-u-32cbc8b4fc"],["sec-u-b669295539","sec-u-1143ab1dcd"],["sec-u-b8b015a142","sec-u-e4d71adf7d"],["sec-u-b8f4955f4d","sec-u-8614943529"],["sec-u-c568f912b5","sec-u-ee66378e10"],["sec-u-c873276c33","sec-u-71260d62e0"],["sec-u-ce69d35474","sec-u-7a15e3d22e"],["sec-u-d0f906c6eb","sec-u-e8b30f5c0a"],["sec-u-da79957d25","sec-u-ef9fc22996"],["sec-u-db0a4b288d","sec-u-24ad4d9745"],["sec-u-e28a1b1b00","sec-u-8d9c1db95a"],["sec-u-e4092720b2","sec-u-9225a38422"],["sec-u-e74683306c","sec-u-f090c059a4"],["sec-u-e8f50aa774","sec-u-90aac667ad"],["sec-u-f005148cde","sec-u-a50ef89479"],["sec-u-f11b5fe4a2","sec-u-8e13cf0eeb"],["sec-u-f3afca631b","sec-u-a85a354ef6"],["sec-u-f451a9f622","sec-u-0f2420c457"],["sec-u-f77d3bf63c","sec-u-438b065af0"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

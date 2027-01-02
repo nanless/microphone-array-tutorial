@@ -13,7 +13,7 @@
 
 Roll a test car into a wind tunnel at $120\,\mathrm{km/h}$ and a sharp whistle cuts into the cabin. A single microphone spectrum shows excess energy across $2\text{--}4\,\mathrm{kHz}$, yet it cannot separate the side mirror from the A-pillar seam or the door seal. This chapter shifts the microphone array from a speech-enhancement "shotgun mic" to an industrial **acoustic thermal camera**. Using inter-channel amplitude and phase differences, we map invisible sound onto physical **source-power distributions**, strip wide mainlobes and self-noise, and capture sub-wavelength detail in the near field.
 
-##### Real Physical Acoustic Imaging and Ultrasound Heterodyne Clinic (G13 · Zero-Synthetic, Zero-Oracle)
+**Real Physical Acoustic Imaging and Ultrasound Heterodyne Clinic (G13 · Zero-Synthetic, Zero-Oracle)**
 
 Before deriving matrix equations, lower your headphone volume and audition real physical imaging group **G13** (zero synthetic audio, zero oracle priors). All three `16 kHz`, `3.19 s` clips come from the [Pyramic 48-Channel MEMS Acoustic Array Corpus](https://doi.org/10.5281/zenodo.1209563) (`fq_sample1_spkr1_angle14`, CC-BY-4.0, EPFL LCAV) exported with shared gain `12.38`; full provenance and checksums live in the [clinic v3 metric manifest](../assets/real_audio_clinic_v3/MANIFEST.json) and [attribution notice](../assets/real_audio_clinic_v3/NOTICE.txt):
 
@@ -724,6 +724,10 @@ def rosi_grid_power(p_mics, fs, r_mics, p_rot_fn, t_e, c=343.0):
 
 - **Failure boundary**: As radial Mach number approaches unity ($M_{r,m}\to 1$), the Doppler factor becomes singular. Tachometer jitter breaks rotating-frame phase lock, and VRA suffers circumferential spatial aliasing if too few ring microphones sample high-order spinning modes.
 
+![Figure 254: Four acoustic imaging deconvolution engines and the ROSI rotating-source de-Dopplerization pipeline](../figures_en/fig254_imaging_deconv_and_rosi_flow.png)
+
+Figure 254 contrasts the static frequency-domain deconvolution and functional beamforming track against the time-domain ROSI resampling track for rotating machinery. Separating stationary CSM inversion from co-rotating retarded-time reconstruction prevents high-speed blade tips from smearing into circular halos.
+
 ##### Vogel Golden-Angle Spirals and Optical Parallax
 
 At $40\,\mathrm{kHz}$ ultrasound, air wavelength shrinks to $\lambda=8.58\,\mathrm{mm}$. A regular $8\times 8$ grid spanning $20\,\mathrm{cm}$ has spacing $d\approx 28\,\mathrm{mm}>3\lambda$, filling the map with full-height grating lobes. Industrial cameras break co-array periodicity with **Underbrink multi-arm log spirals** (equal-area ring radii $r_n=\sqrt{r_0^2+\frac{2n-1}{2N_m}(r_{\max}^2-r_0^2)}$ and angles $\theta_{a,n}=\frac{2\pi(a-1)}{N_a}+\frac{\ln(r_n/r_0)}{\tan\nu}$) or **Vogel golden-angle sunflower spirals** (used in Acoular and MIRACLE):
@@ -781,6 +785,10 @@ def ultrasonic_hilbert_ssb(y_bf, fs=192000.0, f_low=38500.0, f_high=42500.0,
 ```
 
 - **Failure boundary**: Whole-record FFTs introduce block-edge clicks in live monitoring, so real-time cameras use overlap-save FFTs or odd-length linear-phase FIR Hilbert filters (matching $(L_{\mathrm{hilb}}-1)/2$-sample delay on the real path). Unshielded PDM clock traces near factory variable-frequency drives inject common-mode EMI that creates a false dead-center hotspot, and oil-fouled IP67 membranes attenuate $40\,\mathrm{kHz}$ levels by $3\text{--}8\,\mathrm{dB}$, requiring an onboard startup reference emitter check.
+
+![Figure 255: 40 kHz ultrasonic leak detection and Hilbert-SSB single-sideband heterodyne listening flow](../figures_en/fig255_ultrasonic_hilbert_ssb_flow.png)
+
+Figure 255 compares real double-sideband mixing against Hilbert analytic single-sideband downconversion for $40\,\mathrm{kHz}$ ultrasonic listening. Whereas real mixing folds a $36\,\mathrm{kHz}$ interferer onto the $40\,\mathrm{kHz}$ leak at $2\,\mathrm{kHz}$, Hilbert-SSB shifts only the positive analytic band and eliminates mirror aliasing.
 
 #### Part B: Functional Beamforming, Nearfield Acoustic Holography (NAH), and Method Selection
 
@@ -877,6 +885,10 @@ The log-determinant acts as an automatic Occam's razor that prunes inactive grid
 | **Conditional Diffusion** ([Jia et al. 2026](https://doi.org/10.1121/10.0042815)) & **Geometry-Agnostic MPNN/GNN** (Zaid, Kujawski & Sarradj, *Forum Acusticum* 2026) | Diffusion sharpens multi-peak maps and estimates pixel variance; MPNN encodes dimensionless wavenumber-displacement edges $\kappa(\vec r_m-\vec r_n)$ | Diffusion avoids MSE blur; MPNN generalizes across frequencies, array shapes, and 10% dead sensors without retraining | Diffusion risks hallucinated hotspots and level drift (metrology sign-off still requires physical calibration); dense graphs scale as $O(M^2)$ |
 | **Semantic Acoustic Imaging SAID** ([Wang et al. 2026](https://arxiv.org/abs/2609.31492), `arXiv:2609.31492`, 1st in DCASE 2026 Task 3 Track A) | Two-stage `Audio2Sph + Sph2Imaging`: label-free spherical field pretraining on 4-ch audio, fine-tuned on [STAIRS26](https://doi.org/10.5281/zenodo.18171005) 32-ch Eigenmike proximal-gradient maps | Reconstructs 10 FPS $360^\circ\times 180^\circ$ dense semantic radiation maps (13 classes + polygon masks) from 4 mics, bridging Ch. 4 SELD and imaging | Super-resolving 4 channels to 32-ch ground truth is highly underdetermined (Macro mAP `0.1080`, Macro Pearson $r$ `0.3962`), with early headroom in strong reverb |
 
+![Figure 285: DAMAS-FISTA-Net physics-unrolled deconvolution and DCASE 2026 winner SAID semantic imaging architecture](../figures_en/fig285_damas_fistanet_and_said_arch.png)
+
+Figure 285 contrasts two representative neural acoustic imaging architectures, independently redrawn from Liang et al. (2023, `arXiv:2306.10772`) and Wang et al. (2026, `arXiv:2609.31492`). Panel (a) preserves the exact physical PSF inside 8–15 unrolled proximal layers, whereas Panel (b) super-resolves 4-channel audio into 10 FPS panoramic semantic radiation maps through `Audio2Sph` and `Sph2Imaging`.
+
 The text schematic below traces the two-stage tensor flow of DCASE 2026 **SAID** ([IN03X/SAID](https://github.com/IN03X/SAID)):
 
 ```text
@@ -890,6 +902,10 @@ Input: 4-Ch Spatial Audio (10 FPS Frames, STAIRS26 Eigenmike Subset)
   |
   v  Output: 10 FPS x 360x180 Dense Semantic Maps (13 Classes + Masks)
 ```
+
+![Figure 294: Official overall architecture of SAID, winner of DCASE 2026 Task 3 semantic acoustic imaging](../figures_en/fig294_paper_said_architecture.png)
+
+Figure 294 presents the official two-stage SAID architecture: Panel (a) `Audio2Sph` maps 4-channel spectra to panoramic grids via ConvNeXt and spherical cross-attention, and Panel (b) `Sph2Imaging` combines multi-scale deformable attention, PaSST features, and a 9-layer mask decoder. Attribution: SAID Authors, `arXiv:2609.31492`, CC BY 4.0.
 
 ##### Authoritative Open Benchmarks: MIRACLE 64-Mic and BTU/DLR/NASA Array Benchmark (B1–B12)
 

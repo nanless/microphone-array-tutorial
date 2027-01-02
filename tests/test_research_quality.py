@@ -67,9 +67,9 @@ class ResearchQualityTests(unittest.TestCase):
     def test_explicit_baselines_preserve_tutorial_pdf_and_figure_counts(self):
         self.assertEqual(quality.EXPECTED_CHAPTER_COUNT, 21)
         self.assertEqual(quality.EXPECTED_SECTION_COUNT, 184)
-        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNT, 700)
-        self.assertEqual(quality.EXPECTED_OUTLINE_ITEM_COUNT, 905)
-        self.assertEqual(quality.EXPECTED_FIGURE_NUMBERS, set(range(1, 221)))
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNT, 704)
+        self.assertEqual(quality.EXPECTED_OUTLINE_ITEM_COUNT, 909)
+        self.assertEqual(quality.EXPECTED_FIGURE_NUMBERS, set(range(1, 305)))
         self.assertEqual(quality.EXPECTED_EXERCISE_COUNT, 360)
         self.assertEqual(quality.EXPECTED_SECTION_COUNTS['00a_quickstart.md'], 4)
         self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['00_math-foundations.md'], 39)

@@ -22,6 +22,14 @@ SHARED_SCRIPTS = (
     "concept_figures_part3.py",
     "make_pedagogy_figures.py", "pedagogy_figures_part1.py", "pedagogy_figures_part2.py",
     "pedagogy_figures_part3.py", "pedagogy_figures_part4.py",
+    "make_v2_intuition_figures.py", "v2_intuition_figures_part1.py",
+    "v2_intuition_figures_part2.py",
+    "v3_flowcharts_part1.py", "v3_flowcharts_part2.py",
+    "v3_flowcharts_part3.py", "v3_flowcharts_part4.py",
+    "v3_paper_redraws_part1.py", "v3_paper_redraws_part2.py",
+    "v3_paper_redraws_part3.py",
+    "fetch_ccby_paper_figures.py", "PAPER_FIGURES.lock.json",
+    "redraw_room_results.py",
     "figure_report_contracts.py", "portable_figure_report_checks.py",
     "pdf_input_identity.py",
     "quality_check.py",
@@ -73,6 +81,9 @@ def site_sources(root: Path, source: Path, research: Path, research_names) -> li
     clinic_dir = root / "assets/real_audio_clinic"
     if clinic_dir.is_dir():
         paths += sorted(p for p in clinic_dir.rglob("*") if p.is_file())
+    clinic_v3_dir = root / "assets/real_audio_clinic_v3"
+    if clinic_v3_dir.is_dir():
+        paths += sorted(p for p in clinic_v3_dir.rglob("*") if p.is_file())
     # English players link to these same chapter assets through the Chinese site.
     for manifest in sorted((root / "codes/chapters").glob("*/*/MANIFEST.json")):
         paths += sorted(p for p in manifest.parent.iterdir() if p.is_file())

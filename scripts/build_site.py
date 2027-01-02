@@ -1733,6 +1733,10 @@ def source_digest():
               ROOT / "scripts" / "make_tse_figures.py",
               ROOT / "scripts" / "make_v2_intuition_figures.py",
               *sorted((ROOT / "scripts").glob("v2_intuition_figures_part*.py"), key=path_order),
+              *sorted((ROOT / "scripts").glob("v3_flowcharts_part*.py"), key=path_order),
+              *sorted((ROOT / "scripts").glob("v3_paper_redraws_part*.py"), key=path_order),
+              ROOT / "scripts" / "fetch_ccby_paper_figures.py",
+              ROOT / "scripts" / "PAPER_FIGURES.lock.json",
               ROOT / "scripts" / "redraw_room_results.py",
               ROOT / "requirements.txt"]
     paths.append(ROOT / "codes/chapters/ch00/io_contracts.py")
@@ -1751,7 +1755,7 @@ def source_digest():
 def parse_headings(md):
     """Use the pinned Markdown grammar while retaining our label/anchor policy."""
     return [(level, clean_label(label)) for level, label in parsed_markdown_headings(md)
-            if level <= 4]
+            if level <= 5]
 
 
 def heading_anchor(text, fallback_index):
@@ -2330,12 +2334,12 @@ def build_meta_description(
                 "Open bilingual textbook on Microphone Array Signal Processing: "
                 "DOA localization, beamforming, AEC, WPE dereverberation, speech separation, "
                 "source tracking, and real-time deployment, with 7 interactive browser labs, "
-                "340 audio clips, 220 figures, and pure-NumPy code."
+                "340 audio clips, 304 figures, and pure-NumPy code."
             )
         return (
             "麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、"
             "去混响（WPE）、语音分离、声源追踪与实时工程实践，含 7 大浏览器互动实验室、"
-            "340 段配套音频、220 张编号图与纯 NumPy 复算代码。"
+            "340 段配套音频、304 张编号图与纯 NumPy 复算代码。"
         )
 
     in_fence = False
@@ -2911,7 +2915,7 @@ def render(md_text, source_path=None):
                 alias_parts.append(f'<span id="{escape(aid, quote=True)}" class="anchor-alias" aria-hidden="true"></span>')
         return f'{"".join(alias_parts)}<{tag} id="{primary}">{inner}</{tag}>'
 
-    html = re.sub(r"<(h[1-4])>(.*?)</\1>", repl, html, flags=re.S)
+    html = re.sub(r"<(h[1-5])>(.*?)</\1>", repl, html, flags=re.S)
     if is_companion:
         html = promote_named_anchors(html, used_ids)
     if not is_companion:
@@ -3112,7 +3116,7 @@ def render(md_text, source_path=None):
 
 def promote_content_headings(html, heads):
     """内容页源文件以 h2 写篇名；站点中提升一级，得到唯一 h1 和连续层级。"""
-    for old, new in (("h2", "h1"), ("h3", "h2"), ("h4", "h3")):
+    for old, new in (("h2", "h1"), ("h3", "h2"), ("h4", "h3"), ("h5", "h4")):
         html = re.sub(fr"<{old}([^>]*)>(.*?)</{old}>",
                       fr"<{new}\1>\2</{new}>", html, flags=re.S)
     promoted = [(max(1, level - 1), text) for level, text in heads]

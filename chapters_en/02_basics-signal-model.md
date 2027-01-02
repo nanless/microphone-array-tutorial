@@ -124,8 +124,8 @@ Place a talker in the **near field at $r=0.5\ \mathrm{m}$** (leaning over the ta
 |---|---:|---:|---:|---:|
 | Near field $r=0.5\ \mathrm{m}$ · Broadside $0^\circ$ | $0.5250$ vs. $0.5000$ ($\Delta r=24.98\ \mathrm{mm}$) | **`104.86°`** (far above $22.5^\circ$) | $1.05\times$ ($0.42\ \mathrm{dB}$) | **`-2.97 dB`** (defocused) |
 | Near field $r=0.5\ \mathrm{m}$ · Endfire $90^\circ$ | $0.6600$ vs. $0.3400$ (center $0.5000$) | **`0.00°`** (zero curvature) | **`1.94×` (`+5.76 dB`)** | Phase aligned, level skewed |
-| Far field $r=3.5\ \mathrm{m}$ · Broadside $0^\circ$ | $3.5037$ vs. $3.5000$ ($\Delta r=3.66\ \mathrm{mm}$) | `$15.35^\circ$` (under $22.5^\circ$) | $1.001\times$ ($0.01\ \mathrm{dB}$) | `-0.06 dB` (nearly lossless) |
-| Far field $r=3.5\ \mathrm{m}$ · Endfire $90^\circ$ | $3.6600$ vs. $3.3400$ (center $3.5000$) | `$0.00^\circ$` | $1.10\times$ ($0.79\ \mathrm{dB}$) | Plane-wave model holds |
+| Far field $r=3.5\ \mathrm{m}$ · Broadside $0^\circ$ | $3.5037$ vs. $3.5000$ ($\Delta r=3.66\ \mathrm{mm}$) | $15.35^\circ$ (under $22.5^\circ$) | $1.001\times$ ($0.01\ \mathrm{dB}$) | `-0.06 dB` (nearly lossless) |
+| Far field $r=3.5\ \mathrm{m}$ · Endfire $90^\circ$ | $3.6600$ vs. $3.3400$ (center $3.5000$) | $0.00^\circ$ | $1.10\times$ ($0.79\ \mathrm{dB}$) | Plane-wave model holds |
 
 The split is unmistakable: at broadside, near-field breakdown is driven by **quadratic wavefront phase curvature** ($104.86^\circ$ at $0.5\ \mathrm{m}$, costing nearly $3\ \mathrm{dB}$ on plane-wave DSB); at endfire, phase curvature vanishes identically while **$1/r_m$ amplitude contrast** ($5.76\ \mathrm{dB}$ across the array) dominates. Once the talker moves beyond $r_F=2.39\ \mathrm{m}$ to $3.5\ \mathrm{m}$, both mismatches shrink to negligible levels.
 
@@ -484,6 +484,10 @@ def ess_deconvolve(fs=48000, f1=20.0, f2=20000.0, T_s=10.0, y_rec=None, pre_ms=2
 
 **Validity & Failure Boundaries**: First, sweeps shorter than $T_{60}/\ln 2$ let the second-harmonic tail bleed into the linear impulse. Second, ambient noise outside $[f_1,f_2]$ gets boosted by naive inversion, requiring Kirkeby regularization and careful tail windowing. Third, playback-to-capture sampling-rate offset (SRO) smears high-frequency sweep phase unless both converters share a hardware clock or undergo SRO compensation.
 
+![Figure 223: Allen-Berkley ISM simulation and Farina ESS measured RIR acquisition flow](../figures_en/fig223_ism_and_farina_ess_flow.png)
+
+Figure 223 contrasts the two RIR acquisition tracks side by side: shoebox ISM simulation on the left and Farina ESS hardware deconvolution on the right. Both paths converge on Schroeder backward integration to verify $T_{60}$, EDT, and DRR.
+
 <a name="sec-2-5"></a>
 
 ### 2.5 Organizing Multichannel Data: STFT, WOLA/COLA, and Spatial Covariance (Canonical Reference)
@@ -679,6 +683,10 @@ def rir_to_sameband_ctf(h, w_a, w_s, H, n_fft):
 
 Now place this STFT in a $T_{60}=0.6\ \mathrm{s}$ room: the RIR spans $L_{\mathrm{RIR}}=0.6\times 16000=9600$ samples—**$18.75\times$ longer** than a $512$-sample window. Single-frame MTF covers only $5.33\%$ of the impulse support, leaking $94.7\%$ across later frames. In-band CTF needs $L_c=\lceil 9600/128\rceil=75$ causal taps (plus $p_0=\lceil N_w/H\rceil-1=3$ noncausal overlap taps if kept exact). In practice, switching from MTF to in-band CTF lifts approximation SDR from negative dB into $+14\text{--}+17\ \mathrm{dB}$, while adding adjacent bands $|k'-k|\le 1$ exceeds $+28\ \mathrm{dB}$.
 
+![Figure 264: Farina ESS harmonic left-shift separation and MTF vs. CTF modeling error](../figures_en/fig264_ess_harmonics_and_ctf_error.png)
+
+Figure 264 is independently redrawn after Farina (2000) and Talmon et al. (2009) via pure NumPy simulation at $f_s=16\ \mathrm{kHz}$. Panel `(a)` verifies the §2.4.4 ESS deconvolution packing 2nd and 3rd harmonics onto $-L_s\ln 2$ and $-L_s\ln 3$; panel `(b)` shows single-frame MTF error collapsing near $0\ \mathrm{dB}$ at $N_w=512$ whereas 3-band and identified in-band CTF remain near $-20\ \mathrm{dB}$ and $-29\ \mathrm{dB}$.
+
 **Validity & Failure Boundaries**: Whenever $H$ is too large and $D[n]$ hits zero (violating NOLA), missing samples cannot be recovered. Low-overlap rectangular windows carry $-13\ \mathrm{dB}$ sidelobes that inflate cross-band leakage and break in-band CTF. Ultra-low-latency links can use asymmetric dual windows with a long left tail and short right rise to cut algorithmic delay at a modest modification-error trade-off.
 
 <a name="sec-2-5-4"></a>
@@ -795,6 +803,10 @@ def update_ema_noise_cov(R_tilde, b_n, x_vec, p_s, alpha=0.96, eps_b=1e-8):
 Next compute complex OAS by hand for $M=2$, $L=4$, and $\mathbf S=\begin{bmatrix}3 & 1+\mathrm{j}\\ 1-\mathrm{j} & 1\end{bmatrix}$. We have $\operatorname{tr}\mathbf S=4$ and $\|\mathbf S\|_F^2=9+1+2+2=14$. Plugging into $\hat\rho_{\mathrm{OAS}}^{\mathbb{C}}$ gives numerator $4^2-14/2=9$ and denominator $(4-0.5)(14-16/2)=21$, so $\hat\rho_{\mathrm{OAS}}^{\mathbb{C}}=9/21\approx 0.4286$. Shrinking toward $\mathbf F=2\mathbf I_2$ moves eigenvalues from $[0.268,3.732]$ (condition number **`13.93`**) to $[1.010,2.990]$ (condition number **`2.96`**). For streaming EMA at $H=8\ \mathrm{ms}$, $\alpha=0.96$ yields $\tau_{\mathrm{ema}}\approx 196\ \mathrm{ms}$ ($L_{\mathrm{ema}}=49$ frames, nimble tracking with higher variance), whereas $\alpha=0.99$ extends to $\tau_{\mathrm{ema}}\approx 796\ \mathrm{ms}$ ($L_{\mathrm{ema}}=199$ frames, smoother noise estimates but slower motion response).
 
 **Validity & Failure Boundaries**: OAS assumes stationary circular complex Gaussian snapshots and an isotropic target $\mathbf F$, so sudden point-source transients slightly soften spatial nulls. Streaming EMA must guard against $b_n$ decaying to zero during long uninterrupted speech and recalibrate $\alpha$ whenever hop duration changes.
+
+![Figure 224: WOLA analysis-synthesis, CTF convolutive transfer function, and OAS covariance regularization flow](../figures_en/fig224_wola_ctf_oas_covariance_flow.png)
+
+Figure 224 connects the WOLA/CTF path from §2.5.3 with the covariance shrinkage loop in this section. The upper branch runs windowed analysis, cross-band CTF modeling, and canonical dual-window OLA synthesis, while the lower branch supplies full-rank covariance estimates $\hat{\mathbf R}$ via RMB checks, LW/complex OAS shrinkage, and dual-mask EMA.
 
 <a name="sec-2-5-5"></a>
 

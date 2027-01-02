@@ -1437,7 +1437,7 @@ $$\frac{\partial\mathcal L}{\partial\mathbf R^*}
 $$\begin{aligned}
 \mathcal L_{\mathrm{CFM}}(\theta) &= \mathcal L_{\mathrm{FM}}(\theta) + C\qquad(C\ge 0\text{ 与 }\theta\text{ 无关}),\\
 \nabla_\theta\mathcal L_{\mathrm{CFM}}(\theta) &= \nabla_\theta\mathcal L_{\mathrm{FM}}(\theta),\\
-\text{OT-CFM 直线路径：}\quad \vec x_\tau &= (1-\tau)\vec x_0 + \tau\vec x_1,\qquad \vec u_\tau(\vec x_\tau\mid\vec x_0,\vec x_1)=\vec x_1-\vec x_0.
+\text{OT-CFM 直线路径: }\quad \vec x_\tau &= (1-\tau)\vec x_0 + \tau\vec x_1,\qquad \vec u_\tau(\vec x_\tau\mid\vec x_0,\vec x_1)=\vec x_1-\vec x_0.
 \end{aligned}\tag{18-23}$$
 
 式(18-23)表明：只需随机抽取样本对 $(\vec x_0,\vec x_1)$ 与 $\tau\sim\mathcal U(0,1)$ 并回归直线速度 $\vec x_1-\vec x_0$，随机梯度便无偏指向真实边际速度场的最优解；由于直线路径曲率趋零，推理端 $1$～$5$ 步欧拉积分即可逼近目标分布（对应[微玩具 Toy 18](../micro_toys/toy18_flow_matching_ode.py)的 1-NFE 实测对比）。
@@ -1455,7 +1455,7 @@ $$\begin{aligned}
 $$\begin{aligned}
 \mathbf D(\alpha,\beta,\gamma) &= \operatorname{blkdiag}\!\bigl(\mathbf D^{(0)},\mathbf D^{(1)},\ldots,\mathbf D^{(N_{\mathrm{sh}})}\bigr),\\
 D_{m',m}^{(l)}(\alpha,\beta,\gamma) &= e^{-\mathrm{j}m'\alpha}\,d_{m',m}^{(l)}(\beta)\,e^{-\mathrm{j}m\gamma}\qquad(-l\le m',m\le l),\\
-\text{实球谐低阶块（ACN 序 }[W,Y,Z,X]\text{）：}\quad
+\text{实球谐低阶块 (ACN 序 }[W,Y,Z,X]\text{): }\quad
 \mathbf R_{\mathrm{SH}}^{(0)} &= [1],\qquad
 \mathbf R_{\mathrm{SH}}^{(1)} = \mathbf P_{\mathrm{ACN}}\mathbf R\,\mathbf P_{\mathrm{ACN}}^\top,
 \end{aligned}\tag{18-24}$$

@@ -3,7 +3,7 @@
 <meta name="description" content="第 4 章 · 声源定位（DOA 估计）：① 本章目标与双轨阅读节奏：声源定位首先要分清“找方向”和“定坐标”两件事。波达方向（Direction of Arrival，DOA）只需角度，远场平面波模型即可支撑；完整三维坐标还含距离，通常…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 4 章 · 声源定位（DOA 估计） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="9815c3756b28"><style>
+<meta name="source-digest" content="2ecc7c8da0c4"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -361,6 +361,14 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="04_doa-estimation.html#sec-4-7">4.7 稀疏重构、无网格定位与现代神经 DOA / 3D SELD / SAID</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-ed12cf379b">稀疏重构与无网格连续压缩感知（$\ell_1$-SVD / SBL / FRIDA / ANM） [★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-aad99b11a5">现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-41e93d13d6">声学特征与目标编码演进：复数 STFT / FOA IV / SALSA-Lite 与 Multi-ACCDOA + ADPIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-b0d89bfb5c">EINV2：事件无关双分支软参数共享（Cross-Stitch）与帧级 PIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-4bf84a1c17">CST-former：通道-频谱-时间三轴解耦自注意力</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-c4eac01d77">FN-SSL、IPDnet 与 IPDnet2：全带-窄带交错与物理 DP-IPD 跨阵列通用标杆</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-4214259744">Cross3D 与 Neural-SRP：经典 SRP 的两条因果神经化路线</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-119673933c">2024–2026 距离感知 3D SELD 与消费级立体声 SELD：USTC NERC-SLIP、SELD-Mamba 与 DCASE 2025 Stereo</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-2c1c92bae2">2026 语义声学成像范式：SAID 与 STAIRS26 稠密辐射定位</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-82463988a7">现代神经 DOA / SELD 横向实测榜单与流式部署账本</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-8ddb5b2473">多角度真实案例对比与工程选型决策树</a></li>
 <li><a href="04_doa-estimation.html#sec-4-8">4.8 定位算法总对比与分辨率边界</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-4-8-1">4.8.1 双源分辨率：先规定成功，再重复抽样</a></li>
@@ -443,6 +451,14 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="04_doa-estimation.html#sec-4-7">4.7 稀疏重构、无网格定位与现代神经 DOA / 3D SELD / SAID</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-ed12cf379b">稀疏重构与无网格连续压缩感知（$\ell_1$-SVD / SBL / FRIDA / ANM） [★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-aad99b11a5">现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-41e93d13d6">声学特征与目标编码演进：复数 STFT / FOA IV / SALSA-Lite 与 Multi-ACCDOA + ADPIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-b0d89bfb5c">EINV2：事件无关双分支软参数共享（Cross-Stitch）与帧级 PIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-4bf84a1c17">CST-former：通道-频谱-时间三轴解耦自注意力</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-c4eac01d77">FN-SSL、IPDnet 与 IPDnet2：全带-窄带交错与物理 DP-IPD 跨阵列通用标杆</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-4214259744">Cross3D 与 Neural-SRP：经典 SRP 的两条因果神经化路线</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-119673933c">2024–2026 距离感知 3D SELD 与消费级立体声 SELD：USTC NERC-SLIP、SELD-Mamba 与 DCASE 2025 Stereo</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-2c1c92bae2">2026 语义声学成像范式：SAID 与 STAIRS26 稠密辐射定位</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-82463988a7">现代神经 DOA / SELD 横向实测榜单与流式部署账本</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-8ddb5b2473">多角度真实案例对比与工程选型决策树</a></li>
 <li><a href="04_doa-estimation.html#sec-4-8">4.8 定位算法总对比与分辨率边界</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-4-8-1">4.8.1 双源分辨率：先规定成功，再重复抽样</a></li>
@@ -1078,6 +1094,10 @@ def chan_wls_and_lm(mic_xy, r_diff, Q, run_lm=True, max_iter=30):
     return p
 </code></pre>
 <p>在边长 $1\ \mathrm{m}$ 的 4 麦桌阵定位 $2.5\ \mathrm{m}$ 近场源（测距标准差 $1\ \mathrm{cm}$）时，Chan 两步 WLS 无迭代误差约 $3.2\ \mathrm{cm}$，经 4 步 LM 精修逼近 CRLB（$2.8\ \mathrm{cm}$）。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig227_gcc_two_stage_wls_lm_flow.png"><img alt="图227：GCC-PHAT、抛物线插值与两阶段 WLS / Nielsen GLS-LM 3D 定位流程" src="../figures/fig227_gcc_two_stage_wls_lm_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 227</strong>：流程从 VAD 门控 GCC-PHAT 与亚采样插值出发，先由球面插值 SX 或 Chan–Ho 两步 WLS 给出无迭代 3D 初值，再经 Nielsen 增益比阻尼 GLS-LM 迭代闭环约 4 步收敛逼近 CRLB。底栏提示端射 GDOP 与平面阵零仰角 VDOP 误差边界，多人同讲须转向后续空间谱与子空间方法。</p>
+</blockquote>
 <span id="sec-4-7-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-00305faff5" class="anchor-alias" aria-hidden="true"></span><span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5e2f79facd">几何误差放大（GDOP）与近场逆距离参数化</h3>
 <p>同样 $10\ \mu\mathrm{s}$ 的时延抖动，在正横与端射造成的角度误差天差地别。对 $\tau=(d/c)\sin\theta$ 微分可得<strong>几何精度衰减因子（GDOP）</strong>一阶误差传播：</p>
 <p id="eq-4-12" class="equation-anchor">$$\operatorname{var}(\hat\theta)\approx\left(\frac{c}{d\cos\theta}\right)^2\sigma_\tau^2.\tag{4-12}$$</p>
@@ -1408,6 +1428,10 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 <blockquote>
 <p><strong>怎么读图 142</strong>：(a) 强混响时频格的 DPD 直达主导测试——绿框标出局部奇异值比 $\sigma_1/\sigma_2\ge 4.5$ 的直达起振格（保留用于 DOA），浅色格为多反射混响尾音（剔除）；(b) 上图为 8 麦样本协方差降序特征值谱，红虚线切开 2 个高信号柱与 6 个平坦噪声底；下图同标尺对比 <code>AIC(k)/2</code>（橙虚线）与 <code>MDL(k)</code>（蓝实线），二者在真实源数 $\hat K=2$ 处精准触底形成拐点。</p>
 </blockquote>
+<p><a class="figure-original" tabindex="0" href="../figures/fig228_srp_accel_and_subspace_flow.png"><img alt="图228：SRP-PHAT 四路加速与宽带子空间 MUSIC/ESPRIT 聚焦流程" src="../figures/fig228_srp_accel_and_subspace_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 228</strong>：上路串联 §4.3 的 SRP-PHAT 空间投票及 SRC、H-SRP、SVD-PHAT 与 SMP-PHAT 四条加速路径，免源数先验且抗混响稳健。下路串联 §4.6 的 DPD/盲 CDR 直达筛选、FBSS 去相干与源数估计，以及 root-MUSIC、TLS-ESPRIT 与 RSS/TOPS 宽带聚焦，用于突破瑞利限分离近邻多源。</p>
+</blockquote>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-7">4.7 稀疏重构、无网格定位与现代神经 DOA / 3D SELD / SAID</h2>
 <p>当可用快拍数极少（甚至单快拍）或存在强烈相干多径时，统计协方差估计会急剧退化，此时可引入<strong>空间稀疏与无网格连续压缩感知</strong>；当房间强混响、多源同类重叠、3D 盲测距与语义事件识别交织在一起，超出了解析传播模型的刻画能力时，现代系统则转向<strong>物理特征对齐与深度神经定位（SSL / 3D SELD / SAID）</strong>。下表先串起全章三代演进脉络：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（演进代际 / 代表算法与模型）" aria-description="可横向滚动"><table>
@@ -1518,7 +1542,7 @@ def sbl_doa_with_noise_update(R_hat, A_dict, K, max_iter=100, tol=1e-4):
 </blockquote>
 <h3 id="sec-u-aad99b11a5">现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）</h3>
 <p>当真实场景同时包含强混响、非平稳环境噪、多个同类声源重叠、3D 盲测距以及声学事件类别识别时，传统手工规则面临组合爆炸。2019 年至 2026 年底，基于深度学习的声源定位（SSL）与声事件定位检测（SELD）完成了四代范式跃迁：从早期分头网络（SELDnet），走向物理特征对齐（SALSA-Lite / DP-IPD）与统一多轨输出（Multi-ACCDOA + ADPIT），再到通道-频谱-时间三轴解耦（CST-former）、任意阵列高效在线定位（IPDnet2）、线性复杂度状态空间 3D 测距（SELD-Mamba）与 2026 年的<strong>语义声学成像（SAID）</strong>。下面按“声学特征与目标编码 → 代表旗舰架构张量流、训练配方与流式缓存 → 实测榜单”逐层拆透。</p>
-<h5>声学特征与目标编码演进：复数 STFT / FOA IV / SALSA-Lite 与 Multi-ACCDOA + ADPIT</h5>
+<h4 id="sec-u-41e93d13d6">声学特征与目标编码演进：复数 STFT / FOA IV / SALSA-Lite 与 Multi-ACCDOA + ADPIT</h4>
 <p>决定神经定位上限的第一道关口不是骨干有多深，而是<strong>输入特征是否保持时频与空间坐标严格对齐</strong>，以及<strong>输出表示能否优雅拆解同类多源重叠</strong>。</p>
 <ol>
 <li><strong>四大主流输入特征对比</strong>：
@@ -1557,6 +1581,10 @@ def extract_salsa_lite(X_stft, freqs_hz, d_max, c=343.0, eps=1e-8):
 </ol>
 <p id="eq-4-34" class="equation-anchor">$$\mathcal L_{\mathrm{ADPIT}}=\frac{1}{TCN}\sum_{\ell=1}^{T}\sum_{c=1}^{C}\min_{\pi\in\mathcal P}\sum_{n=1}^{N}\left\|\hat{\vec y}_{c,n}[\ell]-\vec y_{c,\pi(n)}[\ell]\right\|_2^2.\tag{4-34}$$</p>
 <p>推理阶段执行两步极轻量的<strong>轨统一后处理（Track Unification）</strong>（自身零额外延迟、零状态缓存）：先滤出所有 $\|\hat{\vec y}_{c,n}[\ell]\|_2>\tau_{\mathrm{act}}$（官方基线 $0.5$）的活跃轨，再把同类活跃多轨中夹角小于 $15^\circ$ 的重复预测求平均合并。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig266_seldnet_multi_accdoa_salsa_arch.png"><img alt="图266：SALSA-Lite 特征与 SELDnet 到 Multi-ACCDOA/ADPIT 演进架构" src="../figures/fig266_seldnet_multi_accdoa_salsa_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 266</strong>：(a) SALSA-Lite 用混叠截断 NIPD 与对数幅度谱实现逐像素时频对齐，省去逐格特征分解；(b) 后端从 SELDnet 分头回归演进为 Multi-ACCDOA 三轨矢量与 ADPIT 辅助复制训练，消除 $\beta$ 调参与同类重叠坍缩。本图基于 Adavanne 等（2019）、Nguyen 等（2022）与 Shimada 等（2022）独立重绘。</p>
+</blockquote>
 <pre><code class="language-text">Multi-ACCDOA + ADPIT 训练匹配与推理后处理流程
 骨干特征 [B, T, D] (10 Hz) --&gt; Linear 投影头 --&gt; ŷ: [B, T, N=3, C, 3]
   ├── [训练期 ADPIT] 1 活跃源 R1 辅助复制填满空轨（3/6/6 种排列）
@@ -1614,7 +1642,11 @@ def multi_accdoa_unify(y_hat_frame, tau_act=0.5, merge_deg=15.0):
     return detections
 </code></pre>
 <p><strong>空间数据增强基石——ACS（Audio Channel Swapping）8 组物理等效旋转</strong>：真实 3D SELD 标注采集成本极高（STARSS23 仅数小时真录），直接训练深层 Transformer 极易过拟合房间朝向。<strong>ACS</strong>（Wang 等, ICASSP 2021 <code>arXiv:2101.02919</code>）利用 4 通道 FOA 球谐对称性或正四面体 MIC 阵的几何对称群，对输入音频通道做符号翻转与置换（无需重算 RIR），并同步对真值笛卡尔标签 $(x,y,z)$ 施加精确对应的 8 组旋转/镜像变换（$0^\circ,\pm 90^\circ,180^\circ$ 方位旋转 $\times$ 上下镜像，FOA 只需翻转 $X,Y,Z$ 符号或互换 $X\leftrightarrow Y$），把空间训练样本物理无损扩增 <strong>8 倍</strong>，几乎成为 EINV2、SALSA、CST-former 与 SELD-Mamba 的共同标配。</p>
-<h5>EINV2：事件无关双分支软参数共享（Cross-Stitch）与帧级 PIT</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig229_seld_multi_accdoa_train_infer_flow.png"><img alt="图229：SELD Multi-ACCDOA + ADPIT 训练与流式推理完整流程" src="../figures/fig229_seld_multi_accdoa_train_infer_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 229</strong>：训练期在入口叠加 ACS 8 组物理等效旋转，经 SALSA-Lite 前端、时空骨干与 Multi-ACCDOA 三轨头输出后，以 ADPIT 最小排列 MSE 反传。推理期关闭增强并执行模长门限与 $15^\circ$ 轨统一合并，自身零额外状态缓存即可输出 3D 方位、距离与事件类别。</p>
+</blockquote>
+<h4 id="sec-u-b0d89bfb5c">EINV2：事件无关双分支软参数共享（Cross-Stitch）与帧级 PIT</h4>
 <p><strong>EINV2</strong>（Cao 等, Univ. of Surrey, ICASSP 2021 <code>arXiv:2010.13092</code>）直击 SELDnet“硬共享梯度打架”与“同类重叠盲区”两大痛点：架构拆为纯频谱语义支路（SED 输入多通道 Log-Mel <code>[B, 4, T, F]</code>）与空谱联合支路（DOA 输入 Log-Mel + FOA IV 7ch 或 MIC GCC-PHAT 10ch），在每级并行 2D CNN 块之间插入可学习 $2\times 2$ <strong>Cross-Stitch 跨缝矩阵</strong>，让网络自主决定浅层与深层各共享多少特征；后端通过多头自注意力（MHSA）或 Conformer 解码出与类别无关的 $N$ 条轨迹（SED <code>[B, T, N, C]</code> 与 DOA <code>[B, T, N, 3]</code>），以<strong>帧级 PIT</strong> 联合训练。</p>
 <pre><code class="language-text">EINV2 双分支软参数共享（Cross-Stitch）张量流
 SED 支路: Log-Mel [B, 4, T, F] -------+--&gt; [并行双流 2D CNN 编码器]
@@ -1630,7 +1662,7 @@ DOA 支路: Log-Mel+IV/GCC [B,C_in,T,F]-+    每级插入 2×2 Cross-Stitch:
 </ul>
 <p>$$\mathcal L_{\mathrm{EINV2}}[\ell]=\min_{\pi\in\mathcal P_N}\sum_{n=1}^{N}\Bigl[\mathcal L_{\mathrm{BCE}}\bigl(\hat{\vec y}^{\mathrm{SED}}_{\ell,n},\vec y^{\mathrm{SED}}_{\ell,\pi(n)}\bigr)+\beta\,\mathcal L_{\mathrm{MSE}}\bigl(\hat{\vec y}^{\mathrm{DOA}}_{\ell,n},\vec y^{\mathrm{DOA}}_{\ell,\pi(n)}\bigr)\Bigr].$$</p>
 <p>其主要局限在于帧级 PIT 缺乏跨帧身份连续性约束（轨迹易在帧间跳变），仍需人工调节双分支权重 $\beta$；且在 2024 年扩展为三分支 Conformer-EINV2（含距离头，<code>arXiv:2408.05057</code> Table 1）时，参数飙升至 <strong><code>127.93M</code></strong>、算力高达 <strong><code>34.36 G MACs/s</code></strong>，难以直接端侧部署。</p>
-<h5>CST-former：通道-频谱-时间三轴解耦自注意力</h5>
+<h4 id="sec-u-4bf84a1c17">CST-former：通道-频谱-时间三轴解耦自注意力</h4>
 <p>传统 Conformer 把通道维与频率维直接展平拼接，丢掉了通道间的显式相位/声强拓扑。<strong>CST-former</strong>（Shul &amp; Choi, KAIST, ICASSP 2024 <code>arXiv:2312.12821</code>，MIT 许可）提出在保留局部 $(t,f)$ 邻域的前提下，依次沿<strong>通道轴（CA）</strong>、<strong>频谱轴（SA）</strong>与<strong>时间轴（TA）</strong>解耦施加自注意力，在 STARSS22/STARSS23 上显著超越同级 ResNet-Conformer。</p>
 <pre><code class="language-text">CST-former 三轴解耦自注意力完整张量流（24 kHz, 5 s 切片, 10 Hz 标签）
 输入: Log-Mel(64)+FOA IV (7ch) 或 SALSA-Lite -&gt; [B, C_in, T=250, F=64]
@@ -1696,11 +1728,15 @@ DOA 支路: Log-Mel+IV/GCC [B,C_in,T,F]-+    每级插入 2×2 Cross-Stitch:
 </tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures/fig267_cst_former_triaxis_arch.png"><img alt="图267：CST-former 通道-频谱-时间三轴解耦注意力架构" src="../figures/fig267_cst_former_triaxis_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 267</strong>：(a) 展示 24 kHz 5 s 切片经 2D CNN 降至 10 Hz 再到 Multi-ACCDOA 3 轨的整网张量流；(b) 展开单个 CST 块内部的 LPU、CA+ULE、SA、TA 与 IRFFN 逐层重排路径。本图基于 Shul &amp; Choi（2024）独立重绘。</p>
+</blockquote>
 <ul>
 <li><strong>训练配方与增强</strong>：数据集为 STARSS22 / STARSS23 加合成空间场景预训练/混训；增强采用 ACS 8 组空间旋转、随机频移与 SpecAugment；损失为 Multi-ACCDOA + ADPIT MSE；优化器 Adam，三阶段学习率调度（线性 Warmup + 余弦衰减，峰值学习率 <code>1e-3</code>），Batch Size <code>32</code>，总计 <code>500 Epochs</code>。</li>
 <li><strong>流式因果改造与边界</strong>：CA 与 SA 仅在单帧或局部邻域作用、天然低延迟；流式化的唯一瓶颈在 TA 的 <code>5 s</code> 整段全双向注意力（块延迟 <code>5000 ms</code>）。实时部署须将 LPU/IRFFN 改为时间因果深度卷积，并将 TA 替换为因果滑窗自注意力，维护定长 <code>K, V</code> 滑窗缓存：以滑窗 $W=20$ 帧（$2\ \mathrm{s}$）估算，单层 <code>K, V</code> 缓存 <code>[2, 8, 20, 64]</code> 在 FP32 下仅占约 <code>80 KiB</code>。此外，CST-former 强绑定固定通道数（4ch FOA 或 4ch MIC），无法零样本迁移至任意新阵列几何。</li>
 </ul>
-<h5>FN-SSL、IPDnet 与 IPDnet2：全带-窄带交错与物理 DP-IPD 跨阵列通用标杆</h5>
+<h4 id="sec-u-c4eac01d77">FN-SSL、IPDnet 与 IPDnet2：全带-窄带交错与物理 DP-IPD 跨阵列通用标杆</h4>
 <p>端到端黑盒直接回归角度有一个致命弱点：<strong>换一副麦克风间距或阵型就全盘失效</strong>。西湖大学团队（Wang, Yang &amp; Li）提出的 <strong>FN-SSL</strong>（INTERSPEECH 2023 <code>arXiv:2305.19610</code>）→ <strong>IPDnet</strong>（<em>IEEE/ACM TASLP</em> 2024 <code>arXiv:2405.07021</code>）→ <strong>IPDnet2</strong>（2025-09 <code>arXiv:2509.21900</code>，仓库 <code>Audio-WestlakeU/FN-SSL</code>）走通了“<strong>神经净化物理量 + 经典几何查表</strong>”的跨阵列通用范式：网络不直接猜角度，而是从混响含噪多麦 STFT 中回归干净的<strong>多轨直达路径通道间相位差（DP-IPD）</strong>，后端再与任意当前物理阵列的理论导向相位做内积寻峰。</p>
 <pre><code class="language-text">FN-SSL / IPDnet / IPDnet2 跨阵列通用在线定位张量流（16 kHz, 32/16 ms）
 任意 M 麦音频 -&gt; STFT(512, 移256, F=257) -&gt; 归一化实虚部 [B, 2M, F, T]
@@ -1751,7 +1787,11 @@ def decode_dp_ipd_to_doa(dp_ipd_frame, mic_pos, pair_list, freqs_hz,
 <li><strong>训练流水线与损失</strong>：采用 LibriSpeech 干声 + <code>gpuRIR</code> 随机房间混响 + Noise92/扩散噪 + <strong>随机麦克风间距与阵型</strong>动态仿真训练；多轨 DP-IPD 回归采用 <strong>MSE + 多源排列不变训练（PIT）</strong>，活跃源回归单位圆上真实直达相位、非活跃轨回归零向量（天然兼具源数检测能力）。</li>
 <li><strong>原生因果流式缓存与 98% 算力削减</strong>：窄带层采用单向因果 LSTM 或 oSpatialNet 因果卷积/状态空间核，STFT 帧移 <code>16 ms</code>（窗长 <code>32 ms</code>，零未来前瞻）。原 IPDnet 逐频窄带循环耗费 <strong><code>54.4 GFLOPs/s</code></strong>；<strong>IPDnet2-Small（$H=96$）</strong>凭借频时池化将算力砍掉 <strong>$>98\%$</strong>（降至约 <strong><code>&lt; 1.1 GFLOPs/s</code></strong> 级，边缘 CPU 可实时运行）同时精度匹敌原 IPDnet，而 <strong>IPDnet2-Large（$H=256$）</strong>在 <strong>LOCATA</strong>（零样本泛化）与 <strong>RealMAN</strong>（32 麦 228 h 真实室内静态/移动录音，CC-BY-4.0）上刷新多任务 SSL 基准纪录。显式因果状态缓存为 8 层 oSpatialNet 的窄带隐状态与短因果卷积缓冲，随压缩频点数 $F'$ 与 $H$ 线性缩放（以 $F'=64, H=96$、8 层单向隐态估算，FP32 缓存仅数 MB 量级）。其边界在于后端几何匹配仍依赖精确已知的麦克风相对坐标；若遭遇未知严重机身衍射遮挡（如异形机器人头罩），自由场理论相位与实测流形失配仍会引入系统偏角。</li>
 </ul>
-<h5>Cross3D 与 Neural-SRP：经典 SRP 的两条因果神经化路线</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig268_ipdnet_ipdnet2_streaming_arch.png"><img alt="图268：IPDnet2 因果流式架构与零样本 DP-IPD 几何字典推理及算力对比" src="../figures/fig268_ipdnet_ipdnet2_streaming_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<blockquote>
+<p><strong>怎么读图 268</strong>：(a) IPDnet2 在 <code>16 ms</code> 零前瞻流式框内经频时池化与因果 oSpatialNet 预测多轨直达 DP-IPD，再与任意标定阵列导向字典内积寻峰实现零样本跨阵迁移；(b) 对比原 IPDnet 与 IPDnet2 各档算力，展现超过 98% 的计算压缩。本图基于 Wang 等（2024/2025）独立重绘。</p>
+</blockquote>
+<h4 id="sec-u-4214259744">Cross3D 与 Neural-SRP：经典 SRP 的两条因果神经化路线</h4>
 <p>另一种极具工程亲和力的思路，是保留经典 SRP 的空间映射直觉，把“去伪峰、抗混响、跨麦对聚合”交给轻量因果网络。</p>
 <pre><code class="language-text">路线 A: Cross3D (固定阵列 · 因果 3D 时空滤波, 2021)
   经典 SRP-PHAT 球面功率谱序列 [B, 1, T, N_el, N_az]
@@ -1769,7 +1809,7 @@ def decode_dp_ipd_to_doa(dp_ipd_frame, mic_pos, pair_list, freqs_hz,
 <li><strong>Cross3D</strong> 由 Díaz-Guerra 等提出（TASLP 2021 <code>arXiv:2006.09006</code>），开源实现见 <code>DavidDiazGuerra/Cross3D</code>，在 <code>gpuRIR</code> 仿真训练后零样本迁移至 LOCATA 真实录音表现稳健，但强绑定固定阵型且默认单源追踪。</li>
 <li><strong>Neural-SRP</strong>由 Grinstein 等提出（2024 <code>arXiv:2403.09455</code>，仓库 <code>egrinstein/neural_srp</code>），用几何元数据拼接加置换不变均值聚合解放任意分布式无线节点拓扑（直接衔接<a href="13_distributed-enhancement.html">第 13 章</a>），采用预测空间概率热图与高斯目标热图间的 MSE 或交叉熵监督。两条路线均原生支持因果在线推理；Neural-SRP 的计算量随有效麦对数 $N_{\mathrm{pairs}}=M(M-1)/2$ 线性增长，大规模分布式网络中需按邻域子集选取麦对，且高并发多说话人强重叠下仍受限于单热图多峰歧义。</li>
 </ul>
-<h5>2024–2026 距离感知 3D SELD 与消费级立体声 SELD：USTC NERC-SLIP、SELD-Mamba 与 DCASE 2025 Stereo</h5>
+<h4 id="sec-u-119673933c">2024–2026 距离感知 3D SELD 与消费级立体声 SELD：USTC NERC-SLIP、SELD-Mamba 与 DCASE 2025 Stereo</h4>
 <p>2024 年起，DCASE Task 3（基于带厘米级距离真值的 STARSS23，距离 $0.05$–$7.5\ \mathrm{m}$）将定位从 2D 球面方向推进至<strong>含盲测距的 3D 空间定位（3D SELD）</strong>；2025 年进一步推出面向手机与相机的<strong>消费级 2 通道立体声 + $100^\circ$ 常规视频 SELD</strong>（Shimada 等, <code>arXiv:2507.12042</code>）。这一阶段的三大突破均直指物理本质：</p>
 <ol>
 <li>
@@ -1794,7 +1834,7 @@ def decode_dp_ipd_to_doa(dp_ipd_frame, mic_pos, pair_list, freqs_hz,
     --&gt; Stereo Multi-ACCDOA (类 + 折叠方位 + 距离 + 画内/画外二分类)
     --&gt; 增强: 左右声道互换 + 视频水平镜像 + 方位取反（物理严格等效）
 </code></pre>
-<h5>2026 语义声学成像范式：SAID 与 STAIRS26 稠密辐射定位</h5>
+<h4 id="sec-u-2c1c92bae2">2026 语义声学成像范式：SAID 与 STAIRS26 稠密辐射定位</h4>
 <p>传统 DOA 与 Multi-ACCDOA 均把声源理想化为“无体积几何点”，无法刻画乐器、多人聚谈区或机械面源的空间延展分布。2026 年 DCASE Task 3 正式升级为<a href="https://dcase.community/challenge2026/task-semantic-acoustic-imaging-for-sound-event-localization-and-detection-from-spatial-audio-and-audiovisual-scenes">语义声学成像</a>，以 4 通道低通道空间音频预测 32 麦 Eigenmike 级别的 $360^\circ\times 180^\circ$（$1^\circ/\text{pixel}$）稠密语义声学辐射图。对应基准数据集 <strong>STAIRS26</strong>（Zenodo <code>10.5281/zenodo.18171005</code>）由 32 麦近端梯度下降构造辐射真值。</p>
 <p>DCASE 2026 Task 3 Track A 第 1 名工作 <strong>SAID</strong> 由 Wang、Liang、Cao 与 Kong 提出（<a href="https://arxiv.org/html/2609.31492v1">arXiv:2609.31492v1</a>，仓库 <code>IN03X/SAID</code>，详见<a href="research/01_spatial_and_tracking.html#said-semantic-imaging">空间处理研究手册</a>），采用两阶段物理-语义解耦架构：</p>
 <pre><code class="language-text">SAID（2026 语义声学成像）两阶段张量流（4ch -&gt; 32 麦级全景辐射图）
@@ -1811,7 +1851,7 @@ def decode_dp_ipd_to_doa(dp_ipd_frame, mic_pos, pair_list, freqs_hz,
 <ul>
 <li><strong>实测榜单与物理边界</strong>：在 DCASE 2026 Task 3 Track A 官方评估集上，SAID 取得 <strong>Macro mAP = <code>0.1080</code></strong>、<strong>Macro Pearson $r$ = <code>0.3962</code></strong> 夺得第 1 名，正式打通了第 4 章 SELD 与<a href="12_acoustic-imaging.html">第 12 章声学成像</a>的边界。需要客观认识其物理与工程边界：用 4 麦输入去超分辨重建 32 麦空间辐射图属于高度欠定反问题，当多个近邻声源夹角小于 4 麦瑞利限或遇到强墙壁镜面反射时，像素级精度仍处早期爬坡阶段（<code>0.1080</code> 恰反映出任务本身的高难度）；同时逐帧解码 $360\times 180$ 多类别全景图显存与计算量远高于点坐标回归，目前主要面向服务器端或高算力 GPU 准实时场景。</li>
 </ul>
-<h5>现代神经 DOA / SELD 横向实测榜单与流式部署账本</h5>
+<h4 id="sec-u-82463988a7">现代神经 DOA / SELD 横向实测榜单与流式部署账本</h4>
 <p>下表集中汇总全部代表性神经模型的输入/输出张量契约、参数与算力、因果流式状态缓存与核心适用边界（详细补充对比亦见<a href="deep-dives/doa-bf-advanced.html#sec-3-3">进阶深度手册</a>）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（旗舰模型（年份） / 输入张量与物理特征）" aria-description="可横向滚动"><table>
 <thead>
@@ -2438,7 +2478,7 @@ G_\theta=M(M^2-1)\eta^2(\theta),\\
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-e495754bc3">章首导航：学完收获、真实物理听诊台与 30 秒直觉钩子</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-1">4.1 总览：从经典物理定位到现代神经 3D 感知</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-2">4.2 GCC-PHAT：“对齐两段录音，找最吻合的错位”</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-301f6bc399">时延符号与时频两种计算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f319464203">灵魂直觉：GCC-PHAT 为什么能把宽馒头削成细针？</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e4238f0f58">频谱加权、多帧递归平滑与跨帧 ML 相干保护</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-becbc48f13">从时延峰到角度：亚采样插值与图 12 复算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-90e399b209">混响实验：$T_{60}$ 与 DRR 的联合作用</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-3">4.3 SRP-PHAT：跨麦对累积空间响应与加速家族</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-19e35ad7c4">离散实现与四大加速家族（GEMV / SRC / H-SRP / SVD-PHAT / SMP-PHAT）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-30ee055131">算例 4-1：SRP-PHAT 的六麦对累积与孔径边界</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-4">4.4 两阶段法的几何解算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ab27c6e360">算例 4-2：直角三麦 TDOA 反演三维方向</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-872c0890a3">两阶段闭式解与非线性精修：球面插值 SX、Chan–Ho WLS 与 LM 增益比阻尼 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-5e2f79facd">几何误差放大（GDOP）与近场逆距离参数化</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-5">4.5 波束扫描类：Bartlett 与 Capon</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1de7ae8b01">算例 4-3：Bartlett 与 Capon——同一个 $\hat{\mathbf R}_{xx}$，两种读法</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-6">4.6 子空间类：MUSIC、ESPRIT、宽带聚焦、直达筛选与源数估计</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-1">4.6.1 MUSIC 与相干多径空间平滑（FBSS）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8f3e34dd0d">灵魂直觉：相干多径合体坍缩与 2 行空间平滑救场</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-19be010502">root-MUSIC：均匀线阵伴随矩阵多项式求根</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-2">4.6.2 旋转不变子空间法（LS/TLS-ESPRIT 与 UCA-ESPRIT） [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-3">4.6.3 宽带相干子空间聚焦（ISM / CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-4">4.6.4 强混响直达路径筛选（DPD / 抗噪跨段 DP-RTF / 盲 CDR） [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-5">4.6.5 声源个数估计（AIC、MDL 与 SORTE 特征间隙法）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-7">4.7 稀疏重构、无网格定位与现代神经 DOA / 3D SELD / SAID</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ed12cf379b">稀疏重构与无网格连续压缩感知（$\ell_1$-SVD / SBL / FRIDA / ANM） [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-aad99b11a5">现代神经 DOA、3D SELD 与语义声学成像 SAID（2019–2026）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8ddb5b2473">多角度真实案例对比与工程选型决策树</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-8">4.8 定位算法总对比与分辨率边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-8-1">4.8.1 双源分辨率：先规定成功，再重复抽样</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-8-2">4.8.2 理论精度下界：窄带 ULA 与宽带 Knapp–Carter CRLB</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-9">4.9 本章练习</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e04-01","e04-01"],["e04-02","e04-02"],["e04-03","e04-03"],["e04-04","e04-04"],["e04-05","e04-05"],["e04-06","e04-06"],["e04-07","e04-07"],["e04-08","e04-08"],["e04-09","e04-09"],["e04-10","e04-10"],["e04-11","e04-11"],["e04-12","e04-12"],["e04-13","e04-13"],["e04-14","e04-14"],["e04-15","e04-15"],["e04-16","e04-16"],["e04-17","e04-17"],["e04-18","e04-18"],["e04-19","e04-19"],["e04-20","e04-20"],["e04-21","e04-21"],["e04-22","e04-22"],["e04-23","e04-23"],["e04-24","e04-24"],["eq-4-1","eq-4-1"],["eq-4-10","eq-4-10"],["eq-4-11","eq-4-11"],["eq-4-12","eq-4-12"],["eq-4-13","eq-4-13"],["eq-4-14","eq-4-14"],["eq-4-15","eq-4-15"],["eq-4-16","eq-4-16"],["eq-4-17","eq-4-17"],["eq-4-18","eq-4-18"],["eq-4-19","eq-4-19"],["eq-4-2","eq-4-2"],["eq-4-20","eq-4-20"],["eq-4-21","eq-4-21"],["eq-4-22","eq-4-22"],["eq-4-23","eq-4-23"],["eq-4-24","eq-4-24"],["eq-4-25","eq-4-25"],["eq-4-26","eq-4-26"],["eq-4-27","eq-4-27"],["eq-4-28","eq-4-28"],["eq-4-29","eq-4-29"],["eq-4-3","eq-4-3"],["eq-4-30","eq-4-30"],["eq-4-31","eq-4-31"],["eq-4-32","eq-4-32"],["eq-4-33","eq-4-33"],["eq-4-34","eq-4-34"],["eq-4-36","eq-4-36"],["eq-4-37","eq-4-37"],["eq-4-4","eq-4-4"],["eq-4-5","eq-4-5"],["eq-4-6","eq-4-6"],["eq-4-7","eq-4-7"],["eq-4-8","eq-4-8"],["eq-4-9","eq-4-9"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-6-1","sec-4-6-1"],["sec-4-6-2","sec-4-6-2"],["sec-4-6-3","sec-4-6-3"],["sec-4-6-4","sec-4-6-4"],["sec-4-6-5","sec-4-6-5"],["sec-4-7","sec-4-7"],["sec-4-8","sec-4-8"],["sec-4-8-1","sec-4-8-1"],["sec-4-8-2","sec-4-8-2"],["sec-4-9","sec-4-9"]]);
+  const peerFragments = new Map([["e04-01","e04-01"],["e04-02","e04-02"],["e04-03","e04-03"],["e04-04","e04-04"],["e04-05","e04-05"],["e04-06","e04-06"],["e04-07","e04-07"],["e04-08","e04-08"],["e04-09","e04-09"],["e04-10","e04-10"],["e04-11","e04-11"],["e04-12","e04-12"],["e04-13","e04-13"],["e04-14","e04-14"],["e04-15","e04-15"],["e04-16","e04-16"],["e04-17","e04-17"],["e04-18","e04-18"],["e04-19","e04-19"],["e04-20","e04-20"],["e04-21","e04-21"],["e04-22","e04-22"],["e04-23","e04-23"],["e04-24","e04-24"],["eq-4-1","eq-4-1"],["eq-4-10","eq-4-10"],["eq-4-11","eq-4-11"],["eq-4-12","eq-4-12"],["eq-4-13","eq-4-13"],["eq-4-14","eq-4-14"],["eq-4-15","eq-4-15"],["eq-4-16","eq-4-16"],["eq-4-17","eq-4-17"],["eq-4-18","eq-4-18"],["eq-4-19","eq-4-19"],["eq-4-2","eq-4-2"],["eq-4-20","eq-4-20"],["eq-4-21","eq-4-21"],["eq-4-22","eq-4-22"],["eq-4-23","eq-4-23"],["eq-4-24","eq-4-24"],["eq-4-25","eq-4-25"],["eq-4-26","eq-4-26"],["eq-4-27","eq-4-27"],["eq-4-28","eq-4-28"],["eq-4-29","eq-4-29"],["eq-4-3","eq-4-3"],["eq-4-30","eq-4-30"],["eq-4-31","eq-4-31"],["eq-4-32","eq-4-32"],["eq-4-33","eq-4-33"],["eq-4-34","eq-4-34"],["eq-4-36","eq-4-36"],["eq-4-37","eq-4-37"],["eq-4-4","eq-4-4"],["eq-4-5","eq-4-5"],["eq-4-6","eq-4-6"],["eq-4-7","eq-4-7"],["eq-4-8","eq-4-8"],["eq-4-9","eq-4-9"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-6-1","sec-4-6-1"],["sec-4-6-2","sec-4-6-2"],["sec-4-6-3","sec-4-6-3"],["sec-4-6-4","sec-4-6-4"],["sec-4-6-5","sec-4-6-5"],["sec-4-7","sec-4-7"],["sec-4-8","sec-4-8"],["sec-4-8-1","sec-4-8-1"],["sec-4-8-2","sec-4-8-2"],["sec-4-9","sec-4-9"],["sec-u-0d66a87e86","sec-u-cd80aee5b7"],["sec-u-10983698db","sec-u-a4c6629522"],["sec-u-119673933c","sec-u-f577b22162"],["sec-u-1907dfe09b","sec-u-a42255427e"],["sec-u-19be010502","sec-u-308a3de87f"],["sec-u-19e35ad7c4","sec-u-6088a1cee1"],["sec-u-1b10aa26db","sec-u-a50f595f9e"],["sec-u-1de7ae8b01","sec-u-8d12ab46d4"],["sec-u-2c1c92bae2","sec-u-a1f6e3cfff"],["sec-u-301f6bc399","sec-u-b4e280ae33"],["sec-u-30ee055131","sec-u-194b416ffa"],["sec-u-41e93d13d6","sec-u-d0f3f80cb4"],["sec-u-4214259744","sec-u-0beab8fd36"],["sec-u-43db8bf2e4","sec-u-e6d0c93e49"],["sec-u-4b364739e5","sec-u-cf16f93214"],["sec-u-4bf84a1c17","sec-u-f2ef38e106"],["sec-u-4cad4c44cd","sec-u-ee03c666a1"],["sec-u-4d395de753","sec-u-cff9341881"],["sec-u-4e14c96b52","sec-u-d18f5826aa"],["sec-u-4fe506c471","sec-u-9c74018d45"],["sec-u-5e2f79facd","sec-u-614380540e"],["sec-u-5f6a688613","sec-u-3f8b772ae4"],["sec-u-66b7bc0761","sec-u-cac1b3e4d5"],["sec-u-704192c198","sec-u-f88834539e"],["sec-u-81112153bb","sec-u-e0fdebb878"],["sec-u-82463988a7","sec-u-74e5bd5126"],["sec-u-864b262929","sec-u-658a3dd834"],["sec-u-872c0890a3","sec-u-2dc85ccd06"],["sec-u-89a85afe3e","sec-u-052985a23f"],["sec-u-8bec69c624","sec-u-9bf84f53b2"],["sec-u-8ddb5b2473","sec-u-1c3cf74e2b"],["sec-u-8f3e34dd0d","sec-u-761ead6d76"],["sec-u-90e399b209","sec-u-c4c65fe03b"],["sec-u-aad99b11a5","sec-u-88cd8f591a"],["sec-u-ab27c6e360","sec-u-fd4514d535"],["sec-u-b0738d4f79","sec-u-3cde5119a4"],["sec-u-b0d89bfb5c","sec-u-da426d5ef4"],["sec-u-b5c1c0bb0a","sec-u-b67e7866ba"],["sec-u-b9933e68d1","sec-u-2681568d5e"],["sec-u-becbc48f13","sec-u-eec07bb7b6"],["sec-u-c33328c3e0","sec-u-564ae18da8"],["sec-u-c4eac01d77","sec-u-3072cea75b"],["sec-u-e4238f0f58","sec-u-b6956a220d"],["sec-u-e495754bc3","sec-u-9bb2cd376c"],["sec-u-e4b7b5c5da","sec-u-3b7fa68806"],["sec-u-e9a377dc30","sec-u-0d91a44d87"],["sec-u-ed12cf379b","sec-u-1eb476bfe9"],["sec-u-f22b315ca1","sec-u-bacaf08838"],["sec-u-f319464203","sec-u-fea82e8332"],["sec-u-f568af8505","sec-u-4b9466439b"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

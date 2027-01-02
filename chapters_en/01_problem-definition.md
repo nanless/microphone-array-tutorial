@@ -295,6 +295,10 @@ Evaluate a typical digital MEMS capsule ($S_{\mathrm{dig}} = -26\ \mathrm{dBFS\ 
 3. **Loud music playback (108 dB SPL at mic)**: Local playback lands at $(108 - 94) - 26 = -12\ \mathrm{dBFS}$, leaving `12 dB` of linear headroom below both `0 dBFS` and `120 dB SPL` so Chapter 6's linear AEC operates cleanly.
 4. **120 dB SPL clipping boundary**: Pushing playback to `120 dB SPL` (or overdriving an analog PGA) hits both digital full scale $L_{\mathrm{SPL,FS}} = 94 - (-26) = 120\ \mathrm{dB\ SPL}$ (`0 dBFS` hard clipping) and `10% THD` mechanical overload. The resulting odd harmonics collapse linear AEC echo return loss enhancement (ERLE) from above $20\ \mathrm{dB}$ down below $6\ \mathrm{dB}$.
 
+![Figure 221: MEMS microphone SPL-to-dBFS level budget and pre-chain clipping gate flow](../figures_en/fig221_mems_level_budget_flow.png)
+
+Figure 221 combines the six-stage MEMS capture chain with the level-budget ruler calculated above. Stages `01–06` trace acoustic pressure through $\Sigma\Delta$ modulation and CIC decimation into 24-bit PCM, while the lower bar marks the linear operating window from `29 dB EIN` (`-91 dBFS`) to the `120 dB AOP` (`0 dBFS`) clipping gate.
+
 <a name="sec-1-1-7"></a>
 
 #### 1.1.7 Datasheet dB(A) SNR Ratings, 1/f³ Differential Self-Noise, and the Speech Band [★★ Advanced]
@@ -393,6 +397,10 @@ With adult head radius $a = 8.75\ \mathrm{cm}$ ($0.0875\ \mathrm{m}$) and $c = 3
 | $60^\circ$ (front-right) | `662.8 μs` | `488.1 μs` | `441.9 μs` | `175 μs` ($\approx 26\%$) dispersion drop from low to high frequency; compare measured KU100 `505 μs` below |
 | $90^\circ$ (due right) | `765.3 μs` | `655.8 μs` | `510.2 μs` | Rigid-head diffraction adds `146--255 μs` over free space (see [Ch. 3 E03-17](03_array-geometry.md#e03-17)) |
 
+![Figure 263: Kuhn 1977 rigid-sphere ITD frequency dispersion vs. Woodworth classical model](../figures_en/fig263_kuhn_woodworth_itd_dispersion.png)
+
+Figure 263 is independently redrawn after Kuhn (1977) using the exact rigid-sphere spherical-harmonic scattering series. Panel `(a)` tracks normalized phase-delay ITD dropping from the low-frequency `3.0` limit toward `2.0` across the $\kappa a \approx 1$ ($624\ \mathrm{Hz}$) crossover, while `(b)` compares full azimuth curves and highlights the `663 → 488 μs` dispersion drop at $60^\circ$.
+
 **Failure boundaries**: Eqs. (1-10) and (1-11) assume far-field plane waves and a smooth sphere. Inside near-field range ($r < 0.5\ \mathrm{m}$), spherical wavefront curvature alters ITD and creates substantial low-frequency ILD via path-length ratio $(r_L/r_R)$; torso reflections and pinna geometry also perturb phase above $1\ \mathrm{kHz}$.
 
 <a name="sec-1-2-2"></a>
@@ -476,6 +484,10 @@ Measured HRIR_L/R --> Zero-Pad FFT --> ln max(|H|,eps) --> Causal Cepstrum
   Binaural Render <-- Min-Phase H_min_L/R (ILD & pinna) <--------+
   (ITD/ILD/Split) <-- Excess H/H_min 16x XCorr (extract tau_L, tau_R)
 ```
+
+![Figure 222: HRTF decomposition into CTF, DTF, and minimum-phase plus pure delay flow](../figures_en/fig222_hrtf_ctf_dtf_minphase_flow.png)
+
+Figure 222 summarizes the two-stage HRTF decomposition and binaural synthesis workflow. Stage 1 factors out the direction-independent CTF to isolate directional DTF cues, and Stage 2 separates minimum-phase magnitude via log-magnitude Hilbert transform from pure fractional delay via excess-phase cross-correlation.
 
 **Failure boundaries**: A single pure tone hides notch shape, so spectral cues require broadband content or bin-wise complex ratios to cancel unknown source spectra ([E01-10](#e01-10)). Near very deep pinna notches ($>20\ \mathrm{dB}$), real HRIRs can carry non-minimum-phase zeros outside the unit circle, making excess phase deviate slightly from a pure constant delay (coordinate conversions appear in [Chapter 3 §3.1.1](03_array-geometry.md#sec-3-1-1)).
 

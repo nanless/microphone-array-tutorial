@@ -3,7 +3,7 @@
 <meta name="description" content="第 3 章 · 阵列几何形态：阵列波束全靠各麦克风之间的相位关系配合。调低耳机音量，先对比下面这组 G03 实测听诊音轨——取自 LOCATA Task 1 DICIT 阵列原生 48 kHz 相邻物理通道，同组共用同一导出增益，数据与许…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 3 章 · 阵列几何形态 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="9815c3756b28"><style>
+<meta name="source-digest" content="2ecc7c8da0c4"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -337,8 +337,16 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-1-1">3.1.1 从三维坐标到导向矢量与四套坐标系对照</a></li>
 <li><a href="03_array-geometry.html#sec-3-2">3.2 经典几何波束图、一般阶差分阵与 3D 刚性球谐</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-1">3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-78b45dafbf">1. 均匀线阵（ULA）波束图、空间采样定理与栅瓣精确位置</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-e11930c43d">2. 平面矩形阵与 Vogel 黄金角螺旋阵</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-49aa4d5293">3. UCA 模态空间（相模变换）与 $J_n(\kappa r)$ 贝塞尔零点陷阱</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-2">3.2.2 算法 3.3：一般 $N$ 阶差分麦克风阵列（DMA）与白噪声增益红线</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-717b0ac12e">1. 一阶端射差分与单位圆弦长几何（算例 3-3）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-3edfa0000d">2. 一般 $N$ 阶端射 DMA 与 2D 圆形可转向 $N$ 阶 Jacobi-Anger 构造</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-3">3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-e79ca83900">1. 基线矩阵秩与近共面敏感性</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-17f64cd836">2. 二维六麦圆环精确边界与多频消歧（算例 3-4）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-622b92a972">3. 3D 刚性球形阵列（Rigid Spherical Array）与球谐模态强度 $b_n(\kappa R)$</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-4">3.2.4 四条设计规律、麦数权衡与选型核对清单</a></li>
 <li><a href="03_array-geometry.html#sec-3-3">3.3 算法 3.4：稀疏阵列（嵌套 / 互质 / 超级嵌套阵）与差分协同阵</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-3-1">3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested）</a></li>
@@ -400,8 +408,16 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-1-1">3.1.1 从三维坐标到导向矢量与四套坐标系对照</a></li>
 <li><a href="03_array-geometry.html#sec-3-2">3.2 经典几何波束图、一般阶差分阵与 3D 刚性球谐</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-1">3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-78b45dafbf">1. 均匀线阵（ULA）波束图、空间采样定理与栅瓣精确位置</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-e11930c43d">2. 平面矩形阵与 Vogel 黄金角螺旋阵</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-49aa4d5293">3. UCA 模态空间（相模变换）与 $J_n(\kappa r)$ 贝塞尔零点陷阱</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-2">3.2.2 算法 3.3：一般 $N$ 阶差分麦克风阵列（DMA）与白噪声增益红线</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-717b0ac12e">1. 一阶端射差分与单位圆弦长几何（算例 3-3）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-3edfa0000d">2. 一般 $N$ 阶端射 DMA 与 2D 圆形可转向 $N$ 阶 Jacobi-Anger 构造</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-3">3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-e79ca83900">1. 基线矩阵秩与近共面敏感性</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-17f64cd836">2. 二维六麦圆环精确边界与多频消歧（算例 3-4）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="03_array-geometry.html#sec-u-622b92a972">3. 3D 刚性球形阵列（Rigid Spherical Array）与球谐模态强度 $b_n(\kappa R)$</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-2-4">3.2.4 四条设计规律、麦数权衡与选型核对清单</a></li>
 <li><a href="03_array-geometry.html#sec-3-3">3.3 算法 3.4：稀疏阵列（嵌套 / 互质 / 超级嵌套阵）与差分协同阵</a></li>
 <li>&nbsp;&nbsp;<a href="03_array-geometry.html#sec-3-3-1">3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested）</a></li>
@@ -621,7 +637,7 @@ a_m(f,\vec u)&=e^{-\mathrm{j}2\pi f\tau_{m1}}
 <p>本节把几何声学的三大经典支柱彻底展开：先吃透 <strong>算法 3.1（ULA / 平面矩阵 / Vogel 螺旋阵与 UCA 相模变换）</strong> 的空间混叠与贝塞尔零点陷阱，再剖析 <strong>算法 3.3（一般 $N$ 阶差分阵 DMA）</strong> 如何在极小孔径下换取指向性却直面 $(\kappa d)^{-2N}$ 白噪红线，最后推进到 <strong>算法 3.2（2D 基线秩与 3D 刚性球形阵列）</strong> 讲透刚性球壳为何能彻底消灭开放球零点。</p>
 <span id="sec-3-1-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-83d5019885" class="anchor-alias" aria-hidden="true"></span><span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2-1">3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠</h3>
 <p><strong>物理直觉</strong>：麦克风阵列把连续的声场按空间位置离散采样。间距越宽、孔径越大，主瓣越尖；可一旦间距越过半波长，不同方向波前在阵元上会采出完全相同的相位指纹，生出假主瓣（栅瓣）。打破周期排布（如 Vogel 螺旋阵）或跨频平均投票，是工程上压制空间混叠的两把利器；而在圆环阵列上，把通道观测变换到圆谐模态空间后，还会冒出另一类陷阱——径向贝塞尔零点导致的特定频率“失明”。</p>
-<h5>1. 均匀线阵（ULA）波束图、空间采样定理与栅瓣精确位置</h5>
+<h4 id="sec-u-78b45dafbf">1. 均匀线阵（ULA）波束图、空间采样定理与栅瓣精确位置</h4>
 <p>设 $M$ 只麦克风沿 $+x$ 轴等距排列（间距 $d$，0 起点循环索引 $i=0,\dots,M-1$ 对应物理麦 $m=i+1$），相邻两麦残余相位差为 $\psi=\frac{2\pi d}{\lambda}(\sin\theta-\sin\theta_0)$。对有限等比级数 $\sum_{i=0}^{M-1}e^{\mathrm{j}i\psi}$ 求和并提半角因子 $e^{\mathrm{j}(M-1)\psi/2}$，得到等权 DSB 幅度响应（离散狄利克雷核）与正横窄主瓣半功率宽度近似：</p>
 <p id="eq-3-2" class="equation-anchor">$$\begin{aligned}
 \bigl|B(f,\theta;\theta_0)\bigr|
@@ -673,7 +689,7 @@ for name, fs in [(&quot;单频 4kHz&quot;, (4000,)), (&quot;三频打假&quot;, 
 \delta\theta&\approx\frac{c\,\delta\tau_{12}}{d\cos\theta}.
 \end{aligned}\tag{3-4}$$</p>
 <p>取 $d=4\ \mathrm{cm}$、$c=343\ \mathrm{m/s}$、亚采样时延误差 $\delta\tau_{12}=10\ \mu\mathrm{s}$（最大物理时延 $\tau_{\max}=d/c\approx 116.62\ \mu\mathrm{s}$）：正横 $\theta=0^\circ$ 时角度偏差仅 <strong>$4.91^\circ$</strong>（精确反算 $4.92^\circ$）；到近端射 $\theta=85^\circ$（真实时差 $116.17\ \mu\mathrm{s}$），$-10\ \mu\mathrm{s}$ 误差令精确反算偏至 $65.57^\circ$（偏差暴涨至 <strong>$19.4^\circ$</strong>），而 $+10\ \mu\mathrm{s}$ 误差使观测时差 $126.17\ \mu\mathrm{s}>\tau_{\max}$，直接跳出反正弦 $[-1,1]$ 实数域（完整四组核对见 <a href="#e03-02">E03-02</a>，曲线见图 139(b)）。</p>
-<h5>2. 平面矩形阵与 Vogel 黄金角螺旋阵</h5>
+<h4 id="sec-u-e11930c43d">2. 平面矩形阵与 Vogel 黄金角螺旋阵</h4>
 <p>将 $M_x\times M_y$ 只麦克风排成间距 $(d_x,d_y)$ 的二维平面矩形阵时，由位置向量可分离性 $\vec r_{m_x,m_y}^\top\vec u=(m_x-1)d_x u_x+(m_y-1)d_y u_y$，二维波束响应精确分解为两轴 ULA 响应之积；然而规则网格在高频仍会出现二维周期栅瓣。声学成像相机（如 64 麦阵）通常采用 <strong>Vogel 黄金角螺旋阵</strong>，利用无理数黄金角 $\theta_{\mathrm{gold}}=\pi(3-\sqrt{5})\approx 137.508^\circ$ 使阵元间距覆盖连续尺度且互不成简单整数比，彻底打散周期栅瓣：</p>
 <p id="eq-3-5" class="equation-anchor">$$\begin{aligned}
 B_{\mathrm{rect}}(u_x,u_y)&=B_x(u_x)\,B_y(u_y),\\
@@ -682,7 +698,7 @@ r_m&=R\sqrt{\frac{m}{M}},\qquad
 \qquad(m=1,\dots,M).
 \end{aligned}\tag{3-5}$$</p>
 <p>在 <code>micro_toys/toy13_acoustic_imaging_clean_sc.py</code> 的 64 麦 $R=0.25\ \mathrm{m}$、$6\ \mathrm{kHz}$ 实测中，把规则等角排布换成式(3-5)的 Vogel 黄金角螺旋阵后，点扩散函数的主旁瓣比（PSLR）从 <code>4.4 dB</code> 跃升至 <strong><code>21.3 dB</code></strong>，直接压扁周期伪峰。</p>
-<h5>3. UCA 模态空间（相模变换）与 $J_n(\kappa r)$ 贝塞尔零点陷阱</h5>
+<h4 id="sec-u-49aa4d5293">3. UCA 模态空间（相模变换）与 $J_n(\kappa r)$ 贝塞尔零点陷阱</h4>
 <p>把 $M$ 只麦克风均匀排在半径 $r$ 的圆周上（极角 $\alpha_i=2\pi i/M$，$i=m-1$），水平来波方向 $\theta$ 对应的导向矢量由 <strong>Jacobi-Anger 恒等式</strong>展开为无穷阶圆谐（相位模式）级数。对 $M$ 路观测施加 $n$ 阶圆谐空间 DFT 权重 $w_{n,i}=\frac{1}{M}e^{+\mathrm{j}n\alpha_i}$，利用离散单位根正交性 $\frac{1}{M}\sum_{i=0}^{M-1}e^{\mathrm{j}(q-n)\alpha_i}=\sum_{p\in\mathbb Z}\delta_{q-n,pM}$，得到第 $n$ 阶激发相位模式 $b_n(\theta)$：</p>
 <p id="eq-3-6" class="equation-anchor">$$\begin{aligned}
 a_{i+1}(\theta)&=e^{+\mathrm{j}\kappa r\cos(\theta-\alpha_i)}
@@ -747,7 +763,7 @@ y_0&=\frac{J_0(\kappa r)\,x_{\mathrm{pm},0}+x_{\mathrm{center}}}{J_0^2(\kappa r)
 </code></pre>
 <span id="sec-u-1d1a0d7440" class="anchor-alias" aria-hidden="true"></span><span id="sec-3-1-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2-2">3.2.2 算法 3.3：一般 $N$ 阶差分麦克风阵列（DMA）与白噪声增益红线</h3>
 <p><strong>物理直觉</strong>：无线耳机柄与 AR 眼镜镜腿上的麦距往往只有 $d=1$～$1.5\ \mathrm{cm}$，在 $1\ \mathrm{kHz}$ 时还不到波长的二十分之一，等权 DSB 几乎退化成全向球。<strong>差分麦克风阵列（DMA）</strong>通过测量声压的空间一阶乃至 $N$ 阶差分（近似各阶空间导数 $\partial^N p/\partial x^N$），在极小孔径内即可“挤”出与频率无关的心形、超心形或高阶尖锐波束——代价是低频目标信号按 $(\kappa d)^N$ 急剧衰减，而独立电路底噪却因相减反向叠加，引发白噪声增益（WNG）按 $(\kappa d)^{-2N}$ 陡峭暴跌。</p>
-<h5>1. 一阶端射差分与单位圆弦长几何（算例 3-3）</h5>
+<h4 id="sec-u-717b0ac12e">1. 一阶端射差分与单位圆弦长几何（算例 3-3）</h4>
 <p>直接把前麦 $x_1$ 与后麦 $x_2$ 相减 $x_1(t)-x_2(t)$ 因前后对称只能得到“8 字形”（三档增益对比见 <a href="#e03-05">E03-05</a>）。给后麦串入等于麦间传播时间 $\tau_0=d/c$ 的电延迟后再相减，即可精准抵消正后方来声并得到一阶心形：</p>
 <p id="eq-3-8" class="equation-anchor">$$\begin{aligned}
 y(t)&=x_1(t)-x_2(t-d/c),\\
@@ -763,7 +779,7 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
 <li><strong>独立底噪代价</strong>：两路独立等方差噪声相减时功率相加（$(-1)^2=+1$）涨 $+3.01\ \mathrm{dB}$，合计 $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(2\sin^2\phi_{\mathrm d})\approx\mathbf{-11.78\ \mathrm{dB}}$（电路噪底功率抬升 $15.07$ 倍）。</li>
 <li><strong>$1\%$ 增益失配后果</strong>：后麦高 $1\%$（$1.01$）时，后方残差幅度 $0.01$（$-40\ \mathrm{dB}$），除以失配前方响应 $0.3663$ 后，归一化零陷立刻从 $-\infty\ \mathrm{dB}$ 填浅至 <strong>$-31.28\ \mathrm{dB}$</strong>（试听见 <a href="#e03-12">E03-12</a>）。</li>
 </ol>
-<h5>2. 一般 $N$ 阶端射 DMA 与 2D 圆形可转向 $N$ 阶 Jacobi-Anger 构造</h5>
+<h4 id="sec-u-3edfa0000d">2. 一般 $N$ 阶端射 DMA 与 2D 圆形可转向 $N$ 阶 Jacobi-Anger 构造</h4>
 <p>将一阶推广到一般 $N$ 阶（Elko 2000；Benesty 与 Chen 2012）有两种互补结构：</p>
 <ul>
 <li><strong>级联与最小范数端射 $N$ 阶 DMA</strong>：将 $N$ 个一阶差分器级联，或直接用 $M\ge N+1$ 麦紧密线阵在端射目标 $0^\circ$ 约束无失真、在 $N$ 个指定方向 $\theta_1,\dots,\theta_N$ 置零陷。令导向矩阵 $\mathbf A(f)=[\vec a(f,0),\vec a(f,\theta_1),\dots,\vec a(f,\theta_N)]\in\mathbb C^{M\times(N+1)}$，当 $M>N+1$ 时取<strong>最小范数正则解</strong>（最大化 WNG 并用对角加载 $\delta_{\mathrm{dl}}$ 护底）：</li>
@@ -862,7 +878,7 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
 <p><strong>失效边界</strong>：① 仅 $\pm 0.5\ \mathrm{dB}$ / $\pm 2^\circ$ 的通道失配就会把二阶 DMA 的 $-30\ \mathrm{dB}$ 零陷填浅到 $-8\ \mathrm{dB}$；② 当高频越过 $\kappa d = \pi$（$d=1.5\ \mathrm{cm}$ 对应 $11.43\ \mathrm{kHz}$）时，心形零陷反转到正前方，出现严重前后倒置。</p>
 <span id="sec-3-1-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2-3">3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）</h3>
 <p><strong>物理直觉</strong>：1D 线阵和双麦差分都只能看清绕阵列轴的一维张角，无法分辨前后与上下。把传感器铺成二维平面仍会留有上下镜像，唯有撑开三维基线秩才能无歧义定位全空间；而一旦把麦克风嵌在实心刚性球壳表面，声波在硬球面激发的正交散射波还能一举填平开放球阵所有球贝塞尔零点。</p>
-<h5>1. 基线矩阵秩与近共面敏感性</h5>
+<h4 id="sec-u-e79ca83900">1. 基线矩阵秩与近共面敏感性</h4>
 <p>把其余 $M-1$ 只麦相对麦 1 的基线向量 $\vec b_m^\top=(\vec r_m-\vec r_1)^\top$ 叠成 $(M-1)\times 3$ 基线矩阵 $\mathbf G$，式(3-1)化作下方首行线性方程组；对四麦正交近共面阵 $\mathbf G=\operatorname{diag}(d,d,h)$，第三条时差扰动 $\Delta\tau_z$ 引起的无约束法向偏移写作末行：</p>
 <p id="eq-3-11" class="equation-anchor">$$\begin{aligned}
 \mathbf G\vec u&=-c\vec\tau,\qquad \|\vec u\|_2=1,\\
@@ -871,7 +887,7 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
 <p>基线矩阵的秩 $\operatorname{rank}(\mathbf G)$ 就是阵列撑开的独立空间维数（对照图 139 与图 46）：$\operatorname{rank}(\mathbf G)=1$（1D 线阵）留有绕轴<strong>锥面模糊</strong>；$\operatorname{rank}(\mathbf G)=2$（2D 平面阵）留有<strong>上下平面镜像</strong> $u_z=\pm\sqrt{1-u_x^2-u_y^2}$；$\operatorname{rank}(\mathbf G)=3$（3D 非共面阵）唯一锁定三维 $\vec u$。但离面高度 $h$ 不能过薄——如图 46 所示，把 $h$ 从 $40\ \mathrm{mm}$ 压扁到 $0.4\ \mathrm{mm}$ 时，条件数暴涨百倍，$1\ \mu\mathrm{s}$ 时差抖动就会把法向估计甩出 $[-1,1]$ 物理域（复算见 <a href="#e03-14">E03-14</a>）。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig139_rank_ambiguity_endfire_error.png"><img alt="图139 几何秩不足镜像模糊与端射 1/cosθ 误差放大" src="../figures/fig139_rank_ambiguity_endfire_error.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig46_near_planar_sensitivity.png"><img alt="图46 近共面布局的无约束线性分量敏感性与镜像时差" src="../figures/fig46_near_planar_sensitivity.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<h5>2. 二维六麦圆环精确边界与多频消歧（算例 3-4）</h5>
+<h4 id="sec-u-17f64cd836">2. 二维六麦圆环精确边界与多频消歧（算例 3-4）</h4>
 <p>桌面智能音箱常用半径 $r=3.75\ \mathrm{cm}$（直径 $D=7.5\ \mathrm{cm}$）的 6 麦均匀圆环（极角间隔 $60^\circ$，相邻弦长 $d=r=3.75\ \mathrm{cm}$）：</p>
 <ol>
 <li><strong>精确水平无混叠边界 $d\lt \lambda/\sqrt{3}$（$5.28\ \mathrm{kHz}$）</strong>：六边形顶点按 $y$ 坐标分成三层水平线，层距 $d_\perp=\frac{\sqrt{3}}{2}d$，要求 $d_\perp\lt \lambda/2\iff d\lt \lambda/\sqrt{3}\approx 0.577\lambda$，得临界混叠频率 <strong>$f_*=c/(\sqrt{3}d)\approx 5280.8\ \mathrm{Hz}$</strong>（对偶格充分性证明见 <a href="https://doi.org/10.1109/LSP.2022.3224834">Tucker 等，IEEE SPL 2022</a> 与<a href="deep-dives/doa-bf-advanced.html#sec-1-1">进阶推导专题</a>）。一般三维阵列完全混叠的充要条件是全部基线相位差同为整圈：</li>
@@ -900,7 +916,7 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
    \end{aligned}\tag{3-14}$$</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig47_hexagon_multifrequency.png"><img alt="图47 六麦圆环两方向的多频相对流形比较" src="../figures/fig47_hexagon_multifrequency.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 47 演示了 $8\ \mathrm{kHz}$ 下关于 $+x$ 轴对称的混叠方向对 $\vec u$（$48.69^\circ$）与 $\vec v$（$131.31^\circ$）：$8\ \mathrm{kHz}$ 虚线在两处同为 $1$，而 $4\ \mathrm{kHz}$ 实线在假方向 $\vec v$ 压低至 $\rho_f^2=1/9\approx 0.111$（$\eta_f=8/9$），干净解开单频歧义（完整手算与倍频反例见 <a href="#e03-15">E03-15</a>，圆心加第 7 麦辨析见 <a href="#e03-08">E03-08</a>）。</p>
-<h5>3. 3D 刚性球形阵列（Rigid Spherical Array）与球谐模态强度 $b_n(\kappa R)$</h5>
+<h4 id="sec-u-622b92a972">3. 3D 刚性球形阵列（Rigid Spherical Array）与球谐模态强度 $b_n(\kappa R)$</h4>
 <p>覆盖全空间 $4\pi$ 立体角时（如 32 麦 Eigenmike em32 声场球阵），设半径 $R$ 的球面上布设 $M$ 只阵元（位于单位球面方向 $\Omega_m$），外部单位平面波从 $\Omega_k$ 入射（Meyer 与 Elko 2002；Rafaely 2015）。球坐标系下将自由场入射波与刚性球面激发的外行散射波同时按 $n$ 阶 $m'$ 次球谐函数 $Y_n^{m'}(\Omega)$ 展开：</p>
 <ul>
 <li><strong>入射波</strong>：$p_{\mathrm{inc}}(r,\Omega)=\sum_{n=0}^{\infty}\sum_{m'=-n}^{n} 4\pi\mathrm{j}^n j_n(\kappa r)Y_n^{m'*}(\Omega_k)Y_n^{m'}(\Omega)$；</li>
@@ -1005,6 +1021,8 @@ L_u^{\mathrm{NA}}&=N_2(N_1+1)-1=O(M^2/4),
 <li><strong>打破物理麦数上限</strong>：用这 23 个滞后可拼出 $L_s=L_u+1=12$ 维虚拟均匀线阵，在快拍充足且源互不相关时，仅凭 <strong>6 支物理麦</strong>即可在 SS-MUSIC 下同时分辨多达 <strong>$K_{\max}=11$ 个声源</strong>（实测 $T=2000$ 帧、$\mathrm{SNR}=10\ \mathrm{dB}$ 可清晰分辨 8 个独立远场源），远超 6 麦 ULA 至多 $M-1=5$ 源的物理极限！</li>
 <li><strong>对比同麦数互质阵与 DSB 旁瓣</strong>：图 10 中 6 麦互质阵 $\{0,3,4,6,8,9\}$ 虽跨度 17 个滞后，却在 $\pm 7$ 出现孔洞，连续中心段仅 <code>-6..+6</code>（虚拟 7 麦，见 <a href="#e03-01">E03-01</a> 与 <a href="#e03-11">E03-11</a>）。且须牢记：若固定相同物理总跨度 $0.11\ \mathrm{m}$ 做常规等权 DSB，6 麦 ULA 与 6 麦嵌套阵主瓣宽度同约 $33.87^\circ$、$\mathrm{WNG}_{\mathrm{dB}}$ 同为 $7.78\ \mathrm{dB}$，但嵌套阵因外侧空档使峰值旁瓣恶化至 $-5.60\ \mathrm{dB}$（ULA 为 $-12.43\ \mathrm{dB}$）。</li>
 </ol>
+<p><a class="figure-original" tabindex="0" href="../figures/fig265_rigid_sphere_bn_and_supernested.png"><img alt="图265：刚性球/开放球径向模式响应与 Nested/Coprime/Super-Nested 差分共阵权重对比" src="../figures/fig265_rigid_sphere_bn_and_supernested.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 265 基于 Rafaely (2005) 与 Pal/Liu (2010, 2016) 独立重绘。左图 <code>(a)</code> 直观对照了 §3.2.3 的刚性球无零点曲线与开放球 $j_0(\pi)=0$ 深渊零陷；右图 <code>(b)</code> 比较了三类 6 麦稀疏阵布局与差分共阵权重 $w(\ell)$，超级嵌套阵在保住 $L_u=11$ 无孔洞的同时将紧邻对 $w(1)$ 从 <code>3</code> 压降至 <code>1</code>。</p>
 <span id="sec-u-20a0d88f74" class="anchor-alias" aria-hidden="true"></span><span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-3-2">3.3.2 差分协同阵向量化、Toeplitz 拼装与空间平滑（SS-MUSIC）</h3>
 <p>在 $K$ 个互不相关远场源（功率 $P_k$）叠加空间白噪声 $\sigma_v^2\mathbf I_M$ 的假设下，物理协方差元素与同滞后去重平均估计（0 起点刻度索引 $i,j=0,\dots,M-1$，对应格点 $p_i$）写为：</p>
 <p id="eq-3-18" class="equation-anchor">$$\begin{aligned}
@@ -1247,6 +1265,8 @@ f_H&=\frac{c}{2\pi}\sqrt{\frac{A_{\mathrm{port}}}{V_{\mathrm{cav}}\,L_{\mathrm{e
                            | 估测两两欧氏间距矩阵 D_hat            |
                            +---------------------------------------+
 </code></pre>
+<p><a class="figure-original" tabindex="0" href="../figures/fig225_diffuse_mds_self_calibration_flow.png"><img alt="图225：扩散场 sinc 相干与 MDS 盲自标定流程" src="../figures/fig225_diffuse_mds_self_calibration_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 225 展示了无锚阵列自标定的六个完整步骤。流程先由弥散噪声 Welch 互谱在 <code>200–4000 Hz</code> 拟合 $\operatorname{sinc}(2fd/c)$ 还原间距矩阵 $\hat{\mathbf D}$，再经双中心化与特征分解输出质心归零的 2D/3D 相对坐标。</p>
 <p><strong>可执行伪代码（弥散场 $\operatorname{sinc}$ 盲测距与 Classical MDS）</strong>：</p>
 <pre><code class="language-python">def blind_geometry_calibration_mds(X_stft, fs, n_fft, dim=2, d_max=0.5,
                                    f_range=(200.0, 4000.0), c=343.0):
@@ -1360,6 +1380,8 @@ f_H&=\frac{c}{2\pi}\sqrt{\frac{A_{\mathrm{port}}}{V_{\mathrm{cav}}\,L_{\mathrm{e
 | 轻微相偏用双二阶 IIR  |    | 或 |Δφ_100| &gt; 8° -&gt; 判漏气返工      |
 +-----------------------+    +-------------------------------------+
 </code></pre>
+<p><a class="figure-original" tabindex="0" href="../figures/fig226_factory_three_gate_selftest_flow.png"><img alt="图226：量产三关硬件自检与声学气密门禁流程" src="../figures/fig226_factory_three_gate_selftest_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 226 给出了产线三关硬件自检的串联拦截逻辑与返工分流。三道门禁依次排查极性反接、$1\ \mathrm{kHz}$ 灵敏度超差与 $100\ \mathrm{Hz}$ 垫圈微缝漏气，全部通过后才将逐频校准表 $H_{\mathrm{cal}}$ 写入 OTP。</p>
 <p><strong>可执行伪代码（产线极性 / 灵敏度 / 100 Hz 漏气一键自检）</strong>：</p>
 <pre><code class="language-python">def factory_array_qc(x_rec, fs=16000, ref_idx=0, n_fft=4096):
     &quot;&quot;&quot;x_rec: float64 (M, T) 工装等距正轴录音; 返回每麦三关判定报告&quot;&quot;&quot;
@@ -1490,6 +1512,8 @@ f_H&=\frac{c}{2\pi}\sqrt{\frac{A_{\mathrm{port}}}{V_{\mathrm{cav}}\,L_{\mathrm{e
 </tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures/fig293_paper_locata_arrays.png"><img alt="图293：LOCATA 真实多形态麦克风阵列官方原图（机器人头 12 麦、DICIT 15 麦与助听器 4 麦）" src="../figures/fig293_paper_locata_arrays.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图 293 为 LOCATA 挑战赛官方原图，来源为 Evers et al., <em>IEEE/ACM TASLP</em> 2020, <code>arXiv:1909.01008</code>, CC BY 4.0。三幅实机示意图分别对应 <code>(a)</code> 12 麦 NAO 机器人曲面头阵、<code>(b)</code> 15 麦 DICIT 嵌套不等距线阵（本章开篇 G03 实录来源）与 <code>(c)</code> 4 麦人工头双耳助听器，为上表多形态选型提供公开硬件参照。</p>
 <p><strong>本章微玩具三联动实操</strong>：按顺序运行下面三条命令，把本章<strong>真实宽带防混叠（Toy 03）</strong>、<strong>Vogel 黄金角螺旋阵打散旁瓣（Toy 13）</strong>与<strong>失配场景下用 $O(M)$ 特征域二分加载守住 WNG 红线（Toy 15）</strong>一次跑通：</p>
 <pre><code class="language-bash">.venv/bin/python micro_toys/toy03_spatial_aliasing.py --mode real
 .venv/bin/python micro_toys/toy13_acoustic_imaging_clean_sc.py --verify
@@ -1813,7 +1837,7 @@ x_2(t)&=1.01\bigl[F(t-b-\tau)+B(t-b)\bigr].
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-9ad750b477">开篇 30 秒真实多麦实听：焊反一颗硅麦，为什么会让整个阵列失灵？</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-3-1">3.1 形态总览与全书统一三维坐标系</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1-1">3.1.1 从三维坐标到导向矢量与四套坐标系对照</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-3-2">3.2 经典几何波束图、一般阶差分阵与 3D 刚性球谐</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2-1">3.2.1 算法 3.1：经典几何（ULA / UCA / 平面矩阵 / Vogel 螺旋阵）波束图与空间混叠</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2-2">3.2.2 算法 3.3：一般 $N$ 阶差分麦克风阵列（DMA）与白噪声增益红线</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2-3">3.2.3 算法 3.2：二维圆环、基线秩与 3D 刚性球形阵列（Rigid Spherical Array）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2-4">3.2.4 四条设计规律、麦数权衡与选型核对清单</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-3-3">3.3 算法 3.4：稀疏阵列（嵌套 / 互质 / 超级嵌套阵）与差分协同阵</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3-1">3.3.1 稀疏尺子直觉与三类闭式位置构造（Nested / Co-prime / Super-Nested）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3-2">3.3.2 差分协同阵向量化、Toeplitz 拼装与空间平滑（SS-MUSIC）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3-3">3.3.3 现实门槛与宽带谐波嵌套子阵</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-3-4">3.4 算法 3.5：硬件失配建模、产线自检闭环与无锚自标定</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-4-1">3.4.1 增益-相位失配破坏建模与交替最小化 / Weiss-Friedlander 联合标定</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-4-2">3.4.2 互耦参数化补偿与结构声腔失配</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-4-3">3.4.3 有锚测绘与弥散场 $\operatorname{sinc}$ + Classical MDS 无锚位置自标定</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-4-4">3.4.4 失配灵敏度表与产线极性/灵敏度/100 Hz 漏气一键自检 SOP</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-4-5">3.4.5 算法 3.6：2024–2026 可微阵列几何协同设计与多形态终端选型</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-3-5">3.5 本章练习</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e03-01","e03-01"],["e03-02","e03-02"],["e03-03","e03-03"],["e03-04","e03-04"],["e03-05","e03-05"],["e03-06","e03-06"],["e03-07","e03-07"],["e03-08","e03-08"],["e03-09","e03-09"],["e03-10","e03-10"],["e03-11","e03-11"],["e03-12","e03-12"],["e03-13","e03-13"],["e03-14","e03-14"],["e03-15","e03-15"],["e03-16","e03-16"],["e03-17","e03-17"],["e03-18","e03-18"],["eq-3-1","eq-3-1"],["eq-3-10","eq-3-10"],["eq-3-11","eq-3-11"],["eq-3-12","eq-3-12"],["eq-3-13","eq-3-13"],["eq-3-14","eq-3-14"],["eq-3-15","eq-3-15"],["eq-3-16","eq-3-16"],["eq-3-17","eq-3-17"],["eq-3-18","eq-3-18"],["eq-3-19","eq-3-19"],["eq-3-2","eq-3-2"],["eq-3-20","eq-3-20"],["eq-3-21","eq-3-21"],["eq-3-22","eq-3-22"],["eq-3-23","eq-3-23"],["eq-3-24","eq-3-24"],["eq-3-25","eq-3-25"],["eq-3-26","eq-3-26"],["eq-3-27","eq-3-27"],["eq-3-28","eq-3-28"],["eq-3-29","eq-3-29"],["eq-3-3","eq-3-3"],["eq-3-30","eq-3-30"],["eq-3-4","eq-3-4"],["eq-3-5","eq-3-5"],["eq-3-6","eq-3-6"],["eq-3-7","eq-3-7"],["eq-3-8","eq-3-8"],["eq-3-9","eq-3-9"],["sec-3-1","sec-3-1"],["sec-3-1-1","sec-3-1-1"],["sec-3-2","sec-3-2"],["sec-3-2-1","sec-3-2-1"],["sec-3-2-2","sec-3-2-2"],["sec-3-2-3","sec-3-2-3"],["sec-3-2-4","sec-3-2-4"],["sec-3-3","sec-3-3"],["sec-3-3-1","sec-3-3-1"],["sec-3-3-2","sec-3-3-2"],["sec-3-3-3","sec-3-3-3"],["sec-3-4","sec-3-4"],["sec-3-4-1","sec-3-4-1"],["sec-3-4-2","sec-3-4-2"],["sec-3-4-3","sec-3-4-3"],["sec-3-4-4","sec-3-4-4"],["sec-3-4-5","sec-3-4-5"],["sec-3-5","sec-3-5"],["sec-u-0a02335e9e","sec-u-52ab794db7"],["sec-u-0cb1d2aa09","sec-u-6363cef963"],["sec-u-0ddf05fef8","sec-u-bf5091cdca"],["sec-u-350e79508e","sec-u-0f4f0914e0"],["sec-u-39061a7a7b","sec-u-fbd5939c2d"],["sec-u-490a1e7e53","sec-u-f515c16dfe"],["sec-u-4cd4d600f1","sec-u-d243765d64"],["sec-u-593c20601c","sec-u-04c45102f6"],["sec-u-635b40b643","sec-u-55beaba4c2"],["sec-u-6867e7c18f","sec-u-b51fe44c55"],["sec-u-7b5d824b48","sec-u-c0ff6cc63b"],["sec-u-88cf586092","sec-u-cbc1b58536"],["sec-u-9ad750b477","sec-u-8186d7d0b5"],["sec-u-a43e31e3ec","sec-u-22b4edb5c2"],["sec-u-b04bb1ced8","sec-u-57fca10d77"],["sec-u-caa61a7b6c","sec-u-ddff31b70a"],["sec-u-de208653a7","sec-u-c315a658ce"],["sec-u-e1032bc540","sec-u-a2cc4c2d22"],["sec-u-f427088c44","sec-u-482a909711"],["sec-u-fde3cd2ab6","sec-u-ce23e0e25a"]]);
+  const peerFragments = new Map([["e03-01","e03-01"],["e03-02","e03-02"],["e03-03","e03-03"],["e03-04","e03-04"],["e03-05","e03-05"],["e03-06","e03-06"],["e03-07","e03-07"],["e03-08","e03-08"],["e03-09","e03-09"],["e03-10","e03-10"],["e03-11","e03-11"],["e03-12","e03-12"],["e03-13","e03-13"],["e03-14","e03-14"],["e03-15","e03-15"],["e03-16","e03-16"],["e03-17","e03-17"],["e03-18","e03-18"],["eq-3-1","eq-3-1"],["eq-3-10","eq-3-10"],["eq-3-11","eq-3-11"],["eq-3-12","eq-3-12"],["eq-3-13","eq-3-13"],["eq-3-14","eq-3-14"],["eq-3-15","eq-3-15"],["eq-3-16","eq-3-16"],["eq-3-17","eq-3-17"],["eq-3-18","eq-3-18"],["eq-3-19","eq-3-19"],["eq-3-2","eq-3-2"],["eq-3-20","eq-3-20"],["eq-3-21","eq-3-21"],["eq-3-22","eq-3-22"],["eq-3-23","eq-3-23"],["eq-3-24","eq-3-24"],["eq-3-25","eq-3-25"],["eq-3-26","eq-3-26"],["eq-3-27","eq-3-27"],["eq-3-28","eq-3-28"],["eq-3-29","eq-3-29"],["eq-3-3","eq-3-3"],["eq-3-30","eq-3-30"],["eq-3-4","eq-3-4"],["eq-3-5","eq-3-5"],["eq-3-6","eq-3-6"],["eq-3-7","eq-3-7"],["eq-3-8","eq-3-8"],["eq-3-9","eq-3-9"],["sec-3-1","sec-3-1"],["sec-3-1-1","sec-3-1-1"],["sec-3-2","sec-3-2"],["sec-3-2-1","sec-3-2-1"],["sec-3-2-2","sec-3-2-2"],["sec-3-2-3","sec-3-2-3"],["sec-3-2-4","sec-3-2-4"],["sec-3-3","sec-3-3"],["sec-3-3-1","sec-3-3-1"],["sec-3-3-2","sec-3-3-2"],["sec-3-3-3","sec-3-3-3"],["sec-3-4","sec-3-4"],["sec-3-4-1","sec-3-4-1"],["sec-3-4-2","sec-3-4-2"],["sec-3-4-3","sec-3-4-3"],["sec-3-4-4","sec-3-4-4"],["sec-3-4-5","sec-3-4-5"],["sec-3-5","sec-3-5"],["sec-u-0a02335e9e","sec-u-52ab794db7"],["sec-u-0cb1d2aa09","sec-u-6363cef963"],["sec-u-0ddf05fef8","sec-u-bf5091cdca"],["sec-u-17f64cd836","sec-u-40a129b76e"],["sec-u-350e79508e","sec-u-0f4f0914e0"],["sec-u-39061a7a7b","sec-u-fbd5939c2d"],["sec-u-3edfa0000d","sec-u-d4c3108482"],["sec-u-490a1e7e53","sec-u-f515c16dfe"],["sec-u-49aa4d5293","sec-u-7671eff109"],["sec-u-4cd4d600f1","sec-u-d243765d64"],["sec-u-593c20601c","sec-u-04c45102f6"],["sec-u-622b92a972","sec-u-0bb92d48b0"],["sec-u-635b40b643","sec-u-55beaba4c2"],["sec-u-6867e7c18f","sec-u-b51fe44c55"],["sec-u-717b0ac12e","sec-u-179153bf10"],["sec-u-78b45dafbf","sec-u-f336b37ca8"],["sec-u-7b5d824b48","sec-u-c0ff6cc63b"],["sec-u-88cf586092","sec-u-cbc1b58536"],["sec-u-9ad750b477","sec-u-8186d7d0b5"],["sec-u-a43e31e3ec","sec-u-22b4edb5c2"],["sec-u-b04bb1ced8","sec-u-57fca10d77"],["sec-u-caa61a7b6c","sec-u-ddff31b70a"],["sec-u-de208653a7","sec-u-c315a658ce"],["sec-u-e1032bc540","sec-u-a2cc4c2d22"],["sec-u-e11930c43d","sec-u-89723e8072"],["sec-u-e79ca83900","sec-u-c2ce871a2d"],["sec-u-f427088c44","sec-u-482a909711"],["sec-u-fde3cd2ab6","sec-u-ce23e0e25a"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

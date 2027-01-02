@@ -790,6 +790,10 @@ $$\mathcal L_{\mathrm{StoRM}}(\phi,\theta)=\bigl\|D_\phi(y)-x_0\bigr\|_2^2 + \la
 
 On WSJ0-REVERB, discriminative NCSN++M alone scores PESQ `2.08` / SI-SDR `6.1 dB` and diffusion-only SGMSE+M scores PESQ `2.66` / SI-SDR `2.4 dB`, whereas **StoRM wins all metrics at PESQ `2.83`, ESTOI `0.88`, and SI-SDR `6.5 dB`**. Re-audition clips 4 and 5 in §7.1 Group G06 (`g06_gen_demo_in.wav` and `g06_gen_demo_out.wav`) and sample `440c020a203090` ($9.72\ \mathrm{s}$, five-way comparison of reverb input, predictive NCSN++, SGMSE+, StoRM, and clean target) on the [StoRM Official Demo Page](https://uhh.de/inf-sp-storm).
 
+![Figure 276: SGMSE+ OU-SDE score network and StoRM two-stage predictive-generative architecture](../figures_en/fig276_sgmse_and_storm_arch.png)
+
+Figure 276 is independently redrawn from Richter et al. (2023, `arXiv:2208.05830`) and Lemercier et al. (2023, `arXiv:2212.11851`) to compare two complex-STFT diffusion architectures. Panel (a) outlines SGMSE+ OUVE-SDE perturbation and reverse PC sampling limits, while panels (b) and (c) show StoRM anchoring phoneme structure with a predictive network before conditional diffusion restores high-frequency detail for top PESQ and SI-SDR.
+
 ##### 3. Zero-Mismatch Schrödinger Bridges and Long-Context Hybrids: SB-VE, A2SB, and MambAttention
 
 To eliminate OUVE prior mismatch mathematically, NVIDIA introduced the analytical Gaussian **Schrödinger Bridge** for dereverberation in **SB-SE / SB-VE** ([Jukić et al., Interspeech 2024](https://arxiv.org/abs/2407.16074)). Its data-to-data marginal $p_t(x_t)=\mathcal{CN}\bigl(w_x(t)x_0+w_y(t)y,\ \sigma_x(t)^2\mathbf I\bigr)$ hits exact endpoints $x_0$ at $t=0$ and $\delta(x_1-y)$ at $t=1$. Instead of predicting score, a `65M` NCSN++ network $f_\theta(x_t,y,t)$ performs **direct data prediction** under combined spectral and time-domain L1 loss:
@@ -841,6 +845,10 @@ Audition sample `1_p102_84` ($12.0\ \mathrm{s}$, EARS-Reverb) on the [Stream.FM 
 .venv/bin/python micro_toys/toy18_flow_matching_ode.py --en --break reverse_sign           # Fault 2: flipped ODE sign diverges
 ```
 
+![Figure 277: SB-VE Schrödinger bridge enhancement and Stream.FM dual-axis causal flow-matching architecture](../figures_en/fig277_sbve_and_streamfm_arch.png)
+
+Figure 277 is independently redrawn from Jukić et al. (2024, `arXiv:2407.16074`) and Richter et al. (2025/2026, `arXiv:2512.19442`), linking zero-mismatch bridges to frame-causal flow matching. Panels (a)–(b) contrast exact SB-VE endpoint convergence and WSJ0-Reverb gains over SB-VP, while panel (c) details Stream.FM dropping temporal pooling and assigning an isolated causal buffer `Cache_k` to each ODE step.
+
 ##### 5. Deep Counterexample: Low-DRR Phonetic Hallucination and Anti-Hallucination Rules
 
 The sharpest operational hazard of generative dereverberation is **metric-to-ASR divergence**: under very low direct-to-reverberant ratio ($\mathrm{DRR} < -10\ \mathrm{dB}$), heavy noise, or underrepresented languages, unanchored diffusion or flow models can synthesize natural-sounding yet wrong consonants—**DNSMOS jumps sharply while downstream ASR WER degrades**. The URGENT 2025 Challenge ([arXiv:2505.23212](https://arxiv.org/abs/2505.23212)) across 5 languages and 7 distortion types confirmed this exact pattern: discriminative models guard WER best, discriminative-plus-generative hybrids achieve the strongest overall balance, and pure generative models risk cross-lingual hallucinations.
@@ -851,6 +859,10 @@ Production front-ends should enforce **four anti-hallucination engineering rules
 2. **Enforce direct-peak target alignment**: Align simulated training targets strictly to the direct arrival (or early $50\ \mathrm{ms}$ window) so networks never waste capacity learning arbitrary shifts.
 3. **Require four-metric evaluation**: Report $\mathrm{SI\text{-}SDR}_{\mathrm{dry}}$ (relative gain), $\mathrm{SI\text{-}SDR}_{\mathrm{early50}}$ (guarding against vowel damage), and non-intrusive **SRMR / DNSMOS** together.
 4. **Gate releases on ASR WER**: Any front-end feeding ASR, speaker verification, or speech LLMs should pass real far-field WER regression—higher DNSMOS paired with worse WER indicates phonetic hallucination.
+
+![Figure 236: Complete flow comparison of SGMSE+/StoRM diffusion dereverberation and OT-CFM/Stream.FM streaming flow matching](../figures_en/fig236_diffusion_and_streamfm_flow.png)
+
+Figure 236 summarizes both generative dereverberation pipelines together with the anti-hallucination guardrail. The upper path outlines SGMSE+ mean drift and StoRM predictive anchoring for offline regeneration, while the lower path shows straight OT-CFM velocity fields and per-stage Stream.FM caches compressing inference to `1–5 NFE` within `20–48 ms` causal latency.
 
 ##### 6. Comparative Model Matrix and Eight International Reverberation Benchmarks
 
@@ -1047,6 +1059,10 @@ def wpd_unified_beamformer(X_stft, rtf_v, taps=10, delay=3, iterations=3,
     S_out[:, start:] = s_hat
     return S_out
 ```
+
+![Figure 235: Unified flow across batch WPE, causal sliding-window RLS-WPE, and joint dereverberation-beamforming WPD](../figures_en/fig235_wpe_rlswpe_wpd_flow.png)
+
+Figure 235 unifies the three generations of linear statistical dereverberation covered in this chapter. The left and center columns summarize batch IRLS inverse-variance updates alongside causal RLS-WPE ring buffering and silence freeze guards, while the right column shows joint WPD merging spatial nulling and historical tail cancellation into one closed-form solve.
 
 <a name="sec-7-7"></a>
 

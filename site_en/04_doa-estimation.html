@@ -3,7 +3,7 @@
 <meta name="description" content="Chapter 4 · Sound Source Localization (DOA): 1. Chapter Goals and Balanced Classical–Neural Architecture. Sound source localization separates two distinct…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 4 · Sound Source Localization (DOA) · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="32787b5fda82"><style>
+<meta name="source-digest" content="a75e8ad78d93"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -361,8 +361,16 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="04_doa-estimation.html#sec-4-7">4.7 Sparse Recovery, Gridless Methods, and Modern Neural DOA / 3D SELD / SAID</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-1eb476bfe9">Sparse and Gridless Localization (L1-SVD, SBL, FRIDA, and ANM) [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-88cd8f591a">Modern Neural DOA, 3D SELD, and Semantic Acoustic Imaging SAID (2019–2026)</a></li>
-<li><a href="04_doa-estimation.html#sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-d0f3f80cb4">Modern Neural SELD Foundations: Physical Spatial Features and Multi-ACCDOA + ADPIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-da426d5ef4">EINV2: Event-Independent Dual-Branch Soft Sharing (Cross-Stitch) and Frame-Level PIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-f2ef38e106">CST-former: Channel-Spectro-Temporal Tri-Axis Decoupled Self-Attention</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-3072cea75b">FN-SSL, IPDnet, and IPDnet2: Full-Band/Narrow-Band Interleaving and Geometry-Agnostic DP-IPD</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-0beab8fd36">Cross3D, SRP-DNN, and Neural-SRP: Causal Neuralization of Classical SRP</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-f577b22162">3D Distance-Aware SELD (2024) and Consumer Stereo-SELD (2025): USTC NERC-SLIP, SELD-Mamba, and DCASE 2025 Stereo</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-a1f6e3cfff">Semantic Acoustic Imaging Paradigm (2026): SAID and STAIRS26 Dense Radiation Mapping</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-74e5bd5126">Modern Neural DOA / 3D SELD Comparison Ledger and Streaming Causal State Cache</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-1c3cf74e2b">Multi-Angle Real-Scene Contrasts and Classical vs. Neural Engineering Decision Matrix</a></li>
+<li><a href="04_doa-estimation.html#sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-4-8-1">4.8.1 Two-Source Resolution: Define Success First, Then Run Repeated Trials</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-4-8-2">4.8.2 Theoretical Precision Floor: Narrowband ULA and Wideband Knapp–Carter CRLB</a></li>
 <li><a href="04_doa-estimation.html#sec-4-9">4.9 Chapter Exercises</a></li>
@@ -443,8 +451,16 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="04_doa-estimation.html#sec-4-7">4.7 Sparse Recovery, Gridless Methods, and Modern Neural DOA / 3D SELD / SAID</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-1eb476bfe9">Sparse and Gridless Localization (L1-SVD, SBL, FRIDA, and ANM) [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-88cd8f591a">Modern Neural DOA, 3D SELD, and Semantic Acoustic Imaging SAID (2019–2026)</a></li>
-<li><a href="04_doa-estimation.html#sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-d0f3f80cb4">Modern Neural SELD Foundations: Physical Spatial Features and Multi-ACCDOA + ADPIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-da426d5ef4">EINV2: Event-Independent Dual-Branch Soft Sharing (Cross-Stitch) and Frame-Level PIT</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-f2ef38e106">CST-former: Channel-Spectro-Temporal Tri-Axis Decoupled Self-Attention</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-3072cea75b">FN-SSL, IPDnet, and IPDnet2: Full-Band/Narrow-Band Interleaving and Geometry-Agnostic DP-IPD</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-0beab8fd36">Cross3D, SRP-DNN, and Neural-SRP: Causal Neuralization of Classical SRP</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-f577b22162">3D Distance-Aware SELD (2024) and Consumer Stereo-SELD (2025): USTC NERC-SLIP, SELD-Mamba, and DCASE 2025 Stereo</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-a1f6e3cfff">Semantic Acoustic Imaging Paradigm (2026): SAID and STAIRS26 Dense Radiation Mapping</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="04_doa-estimation.html#sec-u-74e5bd5126">Modern Neural DOA / 3D SELD Comparison Ledger and Streaming Causal State Cache</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-u-1c3cf74e2b">Multi-Angle Real-Scene Contrasts and Classical vs. Neural Engineering Decision Matrix</a></li>
+<li><a href="04_doa-estimation.html#sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-4-8-1">4.8.1 Two-Source Resolution: Define Success First, Then Run Repeated Trials</a></li>
 <li>&nbsp;&nbsp;<a href="04_doa-estimation.html#sec-4-8-2">4.8.2 Theoretical Precision Floor: Narrowband ULA and Wideband Knapp–Carter CRLB</a></li>
 <li><a href="04_doa-estimation.html#sec-4-9">4.9 Chapter Exercises</a></li>
@@ -1086,6 +1102,10 @@ def chan_wls_and_lm(mic_xy, r_diff, Q, run_lm=True, max_lm_iter=30):
             mu, nu = mu * nu, nu * 2.0
     return p
 </code></pre>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig227_gcc_two_stage_wls_lm_flow.png"><img alt="Figure 227: Two-stage localization pipeline from GCC-PHAT parabolic interpolation to WLS and Nielsen GLS-LM" src="../figures_en/fig227_gcc_two_stage_wls_lm_flow.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<blockquote>
+<p><strong>How to read Figure 227</strong>: Starting from VAD-gated GCC-PHAT and subsample delay interpolation, closed-form SX or two-step Chan–Ho WLS initializes the 3D position without iteration, and the Nielsen gain-ratio GLS-LM loop tightens error to the CRLB in about four steps. The footer flags endfire GDOP, planar VDOP, and multi-talker TDOA pairing limits.</p>
+</blockquote>
 <span id="sec-4-7-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-00305faff5" class="anchor-alias" aria-hidden="true"></span><span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e2f79facd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-614380540e">Geometric Dilution of Precision (GDOP) and Near-Field Inverse-Range Parameterization</h3>
 <p>An identical $10\ \mu\mathrm{s}$ delay jitter causes very different angular errors at broadside versus endfire. Differentiating $\tau=(d/c)\sin\theta$ yields first-order <strong>Geometric Dilution of Precision (GDOP)</strong> error propagation:</p>
 <p id="eq-4-12" class="equation-anchor">$$\operatorname{var}(\hat\theta)\approx\left(\frac{c}{d\cos\theta}\right)^2\sigma_\tau^2.\tag{4-12}$$</p>
@@ -1440,6 +1460,10 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 <blockquote>
 <p><strong>How to read Figure 142</strong>: (a) DPD screening across reverberant time–frequency bins. Green boxes keep direct-dominated onset bins ($\sigma_1/\sigma_2\ge 4.5$) for DOA, while pale bins discard reverberant tails. (b) Top plots descending $8$-mic eigenvalues split by a dashed red line into $2$ signal bars and $6$ flat noise bars. Bottom compares <code>AIC(k)/2</code> (dashed orange) and <code>MDL(k)</code> (solid blue) on one scale, both bottoming out at true $\hat K=2$.</p>
 </blockquote>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig228_srp_accel_and_subspace_flow.png"><img alt="Figure 228: Wideband localization dual engines comparing accelerated SRP-PHAT and subspace focusing" src="../figures_en/fig228_srp_accel_and_subspace_flow.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<blockquote>
+<p><strong>How to read Figure 228</strong>: The top engine summarizes Section 4.3 SRP-PHAT voting with its four accelerators—SRC, H-SRP, SVD-PHAT, and SMP-PHAT—delivering robust reverberant DOA without a source-count prior. The bottom engine connects Section 4.6 DPD/CDR screening, FBSS decorrelation, source counting, and root-MUSIC, TLS-ESPRIT, and wideband RSS/TOPS focusing for closely spaced sources.</p>
+</blockquote>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-7">4.7 Sparse Recovery, Gridless Methods, and Modern Neural DOA / 3D SELD / SAID</h2>
 <p>When snapshots are scarce—even a single frame—<strong>spatial sparsity priors</strong> break subspace rank barriers. When severe room reverberation, overlapping same-class sound events, or joint event classification overwhelm analytical wave models, <strong>modern neural DOA, 3D SELD, and Semantic Acoustic Imaging</strong> take over. The table below traces three generations of localization paradigms through 2026:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Generation / Representative Methods)" aria-description="Scrollable horizontally"><table>
@@ -1538,7 +1562,7 @@ def sbl_doa_with_noise_update(R_hat, A_dict, K, max_iter=100, tol=1e-4):
 <p><strong>How to read Figure 143</strong>: Left contrasts discrete off-grid energy splitting and sidelobe leakage against exact continuous gridless recovery. Right depicts the unified ACCDOA vector, whose direction encodes DOA and whose norm triggers event detection above threshold.</p>
 </blockquote>
 <span id="sec-u-aad99b11a5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-88cd8f591a">Modern Neural DOA, 3D SELD, and Semantic Acoustic Imaging SAID (2019–2026)</h3>
-<h5>Modern Neural SELD Foundations: Physical Spatial Features and Multi-ACCDOA + ADPIT</h5>
+<span id="sec-u-41e93d13d6" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-d0f3f80cb4">Modern Neural SELD Foundations: Physical Spatial Features and Multi-ACCDOA + ADPIT</h4>
 <p>Deep localization networks perform poorly when fed raw waveforms blindly across varying rooms and microphone arrays. Breakthroughs over 2019–2026 came from pairing <strong>physically aligned spectro-spatial front-end features</strong> with <strong>permutation-invariant, multi-track Cartesian output contracts</strong> and <strong>exact spatial data augmentations</strong>.</p>
 <p><strong>1. Physically Aligned Input Features: FOA Intensity Vector vs. SALSA / SALSA-Lite.</strong></p>
 <ul>
@@ -1580,6 +1604,10 @@ def sbl_doa_with_noise_update(R_hat, A_dict, K, max_iter=100, tol=1e-4):
 <p id="eq-4-34" class="equation-anchor">$$\mathcal L_{\mathrm{ADPIT}}=\frac{1}{TCN}\sum_{\ell=1}^{T}\sum_{c=1}^{C}\min_{\pi\in\mathcal P}\sum_{n=1}^{N}\left\|\hat{\mathbf y}_{c,n}[\ell]-\mathbf y_{c,\pi(n)}[\ell]\right\|_2^2.\tag{4-34}$$</p>
 <p>At inference, <strong>track unification</strong> marks track $n$ active if $\|\hat{\mathbf y}_{c,n}[\ell]\|_2>\tau_{\mathrm{act}}$ (official baseline $\tau_{\mathrm{act}}=0.5$) and merges active same-class tracks separated by less than $15^\circ$.</p>
 <p><strong>Mental Worked Example (Why ADPIT Beats Plain PIT on a Single Active Source).</strong> Suppose class "Speech" has one true source at $\vec u_1=[1,0,0]^\top$ and $N=3$ tracks predict $\hat{\mathbf y}_1=[0.9,0,0]^\top$, $\hat{\mathbf y}_2=[0.85,0,0]^\top$, and $\hat{\mathbf y}_3=[0,0,0]^\top$. Under plain PIT (targets $[\vec u_1,\vec 0,\vec 0]$), track 2 incurs squared error $0.85^2=0.7225$ even though it points at the true talker, causing noisy gradient oscillation between tracks 1 and 2. Under ADPIT, the single-source duplicated target is $[\vec u_1,\vec u_1,\vec u_1]$, rewarding coherent redundant alignment while inference track unification merges tracks 1 and 2 ($0^\circ\lt 15^\circ$) into one clean detection.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig266_seldnet_multi_accdoa_salsa_arch.png"><img alt="Figure 266: SALSA-Lite features and backend evolution from SELDnet to Multi-ACCDOA and ADPIT" src="../figures_en/fig266_seldnet_multi_accdoa_salsa_arch.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<blockquote>
+<p><strong>How to read Figure 266</strong>: (a) SALSA-Lite aligns aliasing-masked NIPD pixel-for-pixel with log-magnitude spectrograms without per-bin eigendecomposition. (b) Backend outputs evolve from SELDnet dual heads to 3-track Multi-ACCDOA with ADPIT, removing $\beta$ tuning and same-class overlap collapse. Independently redrawn after Adavanne et al. (2019), Nguyen et al. (2022), and Shimada et al. (2022).</p>
+</blockquote>
 <p><strong>Executable Reference: SALSA-Lite Extraction, ADPIT Loss, Track Unification, and ACS Augmentation.</strong></p>
 <pre><code class="language-python">import numpy as np
 
@@ -1631,9 +1659,12 @@ def unify_multi_accdoa_tracks(pred_frame, act_th=0.5, merge_deg=15.0):
     return detections
 </code></pre>
 <p><strong>3. Exact Spatial Data Augmentation: Audio Channel Swapping (ACS).</strong> Real annotated 3D corpora such as STARSS23 remain relatively small (a few hours). <strong>ACS</strong> (Wang et al., ICASSP 2021, <code>arXiv:2101.02919</code>) exploits the octahedral symmetry of 4-channel FOA or tetrahedral arrays to generate <strong>8 physically exact spatial views</strong> per clip without any acoustic distortion: swapping/negating FOA dipoles $(X,Y,Z)$ while applying the identical signed permutation to target DOA coordinates $(x,y,z)$—for example, $(X,Y,Z)\mapsto(-Y,X,Z)$ rotates the entire soundfield by $+90^\circ$ in azimuth, and $(X,Y,Z)\mapsto(X,-Y,Z)$ mirrors left and right. Combining ACS with SpecAugment and random frequency shifting forms the universal training recipe across EINV2, CST-former, and SELD-Mamba.</p>
-<h5>Flagship Neural SELD Backbones: EINV2 and CST-former</h5>
-<p>To overcome SELDnet's hard-sharing conflict and capture multi-axis spectro-spatial structure, two backbone families set DCASE benchmarks.</p>
-<p><strong>1. EINV2 (Event-Independent Network v2, Cao et al., ICASSP 2021, <code>arXiv:2010.13092</code>).</strong></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig229_seld_multi_accdoa_train_infer_flow.png"><img alt="Figure 229: End-to-end SELD Multi-ACCDOA and ADPIT training and streaming inference workflow" src="../figures_en/fig229_seld_multi_accdoa_train_infer_flow.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<blockquote>
+<p><strong>How to read Figure 229</strong>: During training, 8-group ACS rotation expands spatial views before SALSA-Lite encoding, spectro-temporal modeling, and Multi-ACCDOA + ADPIT permutation matching. At inference, norm thresholding and $15^\circ$ track unification output 3D bearings, optional range, and event classes with zero extra state cache.</p>
+</blockquote>
+<span id="sec-u-b0d89bfb5c" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-da426d5ef4">EINV2: Event-Independent Dual-Branch Soft Sharing (Cross-Stitch) and Frame-Level PIT</h4>
+<p>To overcome SELDnet's hard-sharing conflict, <strong>EINV2</strong> (Event-Independent Network v2, Cao et al., ICASSP 2021, <code>arXiv:2010.13092</code>) separates SED and DOA into parallel softly coupled streams:</p>
 <pre><code class="language-text">SED stream: Log-Mel [B, 4, T, F] ───────┐
 DOA stream: Log-Mel + IV (7ch) /        ├──► [Dual 2D CNN Encoders]
             MIC GCC (10ch) [B,C_in,T,F] │    Cross-Stitch after each block:
@@ -1653,7 +1684,8 @@ DOA stream: Log-Mel + IV (7ch) /        ├──► [Dual 2D CNN Encoders]
 <li><strong>Training &amp; streaming ledger</strong>: Trained at <code>24 kHz</code> on <code>4–5 s</code> clips with <code>Adam/AdamW</code>, ACS 8-group rotation, and SpecAugment. Original 2021 CNN+MHSA is compact, whereas a 2024 3-branch Conformer EINV2 scales to <strong><code>127.93M</code> parameters and <code>34.36 G MACs/s</code></strong>. Because MHSA spans full clips, streaming requires causal convolutions plus sliding-window KV-cache or unidirectional GRU/Mamba.</li>
 <li><strong>Failure boundary</strong>: Frame-level PIT aligns permutations independently per frame, so track identities can swap across consecutive frames without a downstream tracker; dual-head weighting $\beta$ also persists.</li>
 </ul>
-<p><strong>2. CST-former (Channel-Spectro-Temporal Transformer, Shul &amp; Choi, ICASSP 2024, <code>arXiv:2312.12821</code>).</strong></p>
+<span id="sec-u-4bf84a1c17" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-f2ef38e106">CST-former: Channel-Spectro-Temporal Tri-Axis Decoupled Self-Attention</h4>
+<p><strong>CST-former</strong> (Channel-Spectro-Temporal Transformer, Shul &amp; Choi, ICASSP 2024, <code>arXiv:2312.12821</code>) captures multi-axis spectro-spatial structure across channels, frequencies, and time:</p>
 <pre><code class="language-text">24 kHz audio -&gt; STFT (40 ms/960-pt win, 20 ms/480-pt hop)
   -&gt; Log-Mel+IV (7ch) or SALSA-Lite (7ch)
   Input (5 s chunk): [B, C_in=7, T=250, F=64]
@@ -1717,14 +1749,17 @@ DOA stream: Log-Mel + IV (7ch) /        ├──► [Dual 2D CNN Encoders]
 </tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig267_cst_former_triaxis_arch.png"><img alt="Figure 267: CST-former channel-spectral-temporal tri-axis decoupled attention architecture" src="../figures_en/fig267_cst_former_triaxis_arch.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<blockquote>
+<p><strong>How to read Figure 267</strong>: (a) End-to-end tensor flow maps 5 s clips at 24 kHz through the 2D CNN stem into 10 Hz 3-track Multi-ACCDOA vectors. (b) Zoomed block internals trace LPU, CA with ULE, spectral attention SA, temporal attention TA, and IRFFN. Independently redrawn after Shul &amp; Choi (2024).</p>
+</blockquote>
 <ul>
 <li><strong>Key mechanism</strong>: Standard Conformer baselines flatten channels and frequency bins together, discarding explicit cross-channel phase/intensity structure. CST-former uses <strong>Unfolded Local Embedding (ULE)</strong> to preserve local $(t,f)$ neighborhoods during <strong>Channel Attention (CA)</strong>, then separates <strong>Spectral Attention (SA)</strong> and <strong>Temporal Attention (TA)</strong>.</li>
 <li><strong>Training recipe &amp; streaming ledger</strong>: Trained on STARSS22/23 plus synthetic spatial pretraining with ACS, frequency shifting, and SpecAugment; Multi-ACCDOA + ADPIT loss; <code>Adam</code> with 3-stage linear warmup + cosine decay (peak LR <code>1e-3</code>, batch size <code>32</code>, <code>500</code> epochs). CA and SA operate locally per frame; streaming conversion replaces TA's 5 s bidirectional attention with causal sliding-window KV-cache and causal depthwise convolutions in LPU/IRFFN.</li>
 <li><strong>Failure boundary</strong>: Bound to fixed 4-channel FOA or MIC geometry; cannot transfer zero-shot to arbitrary unseen microphone layouts.</li>
 </ul>
-<h5>Geometry-Agnostic Streaming SSL, SRP-DNN, and Neural-SRP (FN-SSL / IPDnet2, Cross3D, Neural-SRP)</h5>
-<p>A core obstacle of end-to-end SELD networks is <strong>array lock-in</strong>: moving from a 4-mic circle to a 6-mic linear bar forces retraining from scratch. Two families preserve physical geometry invariance while harnessing deep temporal modeling.</p>
-<p><strong>1. FN-SSL → IPDnet → IPDnet2 (Audio-WestlakeU: INTERSPEECH 2023 <code>arXiv:2305.19610</code>; <em>IEEE/ACM TASLP</em> 2024 <code>arXiv:2405.07021</code>; 2025 <code>arXiv:2509.21900</code>).</strong></p>
+<span id="sec-u-c4eac01d77" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-3072cea75b">FN-SSL, IPDnet, and IPDnet2: Full-Band/Narrow-Band Interleaving and Geometry-Agnostic DP-IPD</h4>
+<p>A core obstacle of end-to-end SELD networks is <strong>array lock-in</strong>: moving from a 4-mic circle to a 6-mic linear bar forces retraining from scratch. <strong>FN-SSL → IPDnet → IPDnet2</strong> (Audio-WestlakeU: INTERSPEECH 2023 <code>arXiv:2305.19610</code>; <em>IEEE/ACM TASLP</em> 2024 <code>arXiv:2405.07021</code>; 2025 <code>arXiv:2509.21900</code>) preserve physical geometry invariance while harnessing deep temporal modeling:</p>
 <pre><code class="language-text">Any M-mic 16 kHz audio -&gt; STFT (512-pt/32 ms win, 256-pt/16 ms hop, F=257)
   Real/Imag normalized input: [B, 2M, F, T] (or pairwise for arbitrary M)
   ▼
@@ -1775,7 +1810,11 @@ def dpipd_geometric_scan(dp_ipd_frame, pair_baselines, grid_dirs, freqs_hz,
         doas.append(int(np.argmax(score)))
     return doas
 </code></pre>
-<p><strong>2. Neuralized SRP Family: SRP-DNN, Cross3D, and Neural-SRP.</strong></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig268_ipdnet_ipdnet2_streaming_arch.png"><img alt="Figure 268: IPDnet2 causal streaming architecture, zero-shot DP-IPD geometric scan, and compute savings" src="../figures_en/fig268_ipdnet_ipdnet2_streaming_arch.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<blockquote>
+<p><strong>How to read Figure 268</strong>: (a) IPDnet2 runs strictly causal 16 ms frames through frequency–time pooling and oSpatialNet blocks to predict clean DP-IPD vectors, which match any calibrated array dictionary zero-shot. (b) The log-scale chart shows compute reductions exceeding 98% over original IPDnet. Independently redrawn after Wang et al. (2024/2025).</p>
+</blockquote>
+<span id="sec-u-4214259744" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-0beab8fd36">Cross3D, SRP-DNN, and Neural-SRP: Causal Neuralization of Classical SRP</h4>
 <p>Classical SRP-PHAT weights every bin equally and sums heuristic correlations. Three neural architectures replace or refine parts of the SRP pipeline while preserving spatial interpretability:</p>
 <ul>
 <li><strong>SRP-DNN</strong> (Wang et al., ICASSP / <em>IEEE/ACM TASLP</em>): Trains a deep CRNN/TCN to predict clean direct-path phase features or soft per-bin spatial likelihood weights that directly replace raw PHAT weights inside the SRP spatial grid search. Like IPDnet, SRP-DNN decouples neural denoising from array geometry so a single trained checkpoint transfers across sensor layouts.</li>
@@ -1789,8 +1828,8 @@ def dpipd_geometric_scan(dp_ipd_frame, pair_baselines, grid_dirs, freqs_hz,
   Mean / Sum over all N_pairs -&gt; MLP -&gt; Spatial heatmap [B, T, H_g, W_g]
 </code></pre>
 <p>Trained on <code>gpuRIR</code> multi-room distributed layouts with heatmap MSE or cross-entropy loss, Neural-SRP natively supports streaming causal inference via per-pair RNN hidden states. Compute scales linearly with active pairs $N_{\mathrm{pairs}}=M(M-1)/2$, so large wireless networks (<a href="13_distributed-enhancement.html">Chapter 13</a>) restrict pairing to local neighborhoods.</p>
-<h5>3D Distance-Aware SELD (2024), Consumer Stereo-SELD (2025), and SAID Semantic Imaging (2026)</h5>
-<p>Between 2024 and 2026, DCASE Task 3 drove three major paradigm shifts beyond 2D/3D bearing-only SELD:</p>
+<span id="sec-u-119673933c" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-f577b22162">3D Distance-Aware SELD (2024) and Consumer Stereo-SELD (2025): USTC NERC-SLIP, SELD-Mamba, and DCASE 2025 Stereo</h4>
+<p>Between 2024 and 2025, DCASE Task 3 drove two major paradigm shifts beyond 2D/3D bearing-only SELD:</p>
 <p><strong>1. Distance-Aware 3D SELD (DCASE 2024): USTC NERC-SLIP and SELD-Mamba.</strong>
 Adding continuous source distance $d\in[0.05,7.5]\ \mathrm{m}$ into single-branch Multi-ACCDDOA (<code>[B, T, N, C, 4]</code>) triggers severe gradient imbalance: unbounded distance errors outweigh unit-vector DOA/SED losses by roughly $10:1$, dragging down detection $F_{20^\circ}$. Two 2024–2025 flagships solved this bottleneck:</p>
 <ul>
@@ -1812,8 +1851,8 @@ To match mass-market smartphones and laptops, DCASE 2025 Task 3 converted 4-chan
 - <strong>Physical Mirror Augmentation</strong>: <strong>Left–Right Channel Swapping</strong> exchanges stereo L/R audio tracks while horizontally flipping video frames and negating azimuth labels—100% physically exact.
 - <strong>BiMamba-PSELDnet</strong> (Gao et al., <code>arXiv:2506.13455</code> / <code>arXiv:2507.09570</code>): Pairs a pretrained PSELDnet encoder with asymmetric convolutions and BiMamba decoding to beat Conformer baselines at lower compute.
 - <strong>CLAP + OWL-ViT Cross-Modal Conformer</strong> (Berghi &amp; Jackson, DCASE 2025 Track B #2, <code>arXiv:2509.06598</code>): Fuses pretrained CLAP audio semantics with OWL-ViT open-vocabulary visual detections and human keypoints inside a Cross-Modal Conformer, using visual presence to break stereo front–back ambiguity and onscreen/offscreen boundaries (offline clip-level due to CLAP and bidirectional context).</p>
-<p><strong>3. Semantic Acoustic Imaging — SAID (DCASE 2026 Task 3 Track A #1, <a href="https://arxiv.org/html/2609.31492v1">arXiv:2609.31492v1</a>).</strong>
-In 2026, <a href="https://dcase.community/challenge2026/task-semantic-acoustic-imaging-for-sound-event-localization-and-detection-from-spatial-audio-and-audiovisual-scenes">Semantic Acoustic Imaging</a> broke free of point-source coordinates altogether. <strong>SAID</strong> (Wang, Liang, Cao, Kong, CUHK et al., 2026-09-25; see the <a href="research/01_spatial_and_tracking.html#said-semantic-imaging">Spatial Processing Research Manual</a>) predicts dense $360^\circ\times 180^\circ$ panoramic semantic radiation maps at $10\ \mathrm{FPS}$ ($1^\circ/\text{pixel}$) from just <strong>4-channel spatial audio</strong>, supervising against 32-channel Eigenmike proximal-gradient ground truth on <strong>STAIRS26</strong>:</p>
+<span id="sec-u-2c1c92bae2" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-a1f6e3cfff">Semantic Acoustic Imaging Paradigm (2026): SAID and STAIRS26 Dense Radiation Mapping</h4>
+<p>In 2026, <a href="https://dcase.community/challenge2026/task-semantic-acoustic-imaging-for-sound-event-localization-and-detection-from-spatial-audio-and-audiovisual-scenes">Semantic Acoustic Imaging</a> broke free of point-source coordinates altogether. <strong>SAID</strong> (DCASE 2026 Task 3 Track A #1, <a href="https://arxiv.org/html/2609.31492v1">arXiv:2609.31492v1</a>; Wang, Liang, Cao, Kong, CUHK et al., 2026-09-25; see the <a href="research/01_spatial_and_tracking.html#said-semantic-imaging">Spatial Processing Research Manual</a>) predicts dense $360^\circ\times 180^\circ$ panoramic semantic radiation maps at $10\ \mathrm{FPS}$ ($1^\circ/\text{pixel}$) from just <strong>4-channel spatial audio</strong>, supervising against 32-channel Eigenmike proximal-gradient ground truth on <strong>STAIRS26</strong>:</p>
 <pre><code class="language-text">Input: 4-ch spatial audio (STAIRS26 32-ch Eigenmike subset, 10 FPS)
   ▼
 [Stage 1: Audio2Sph Encoder]  (Pretrained LABEL-FREE on online scenes)
@@ -1827,8 +1866,8 @@ In 2026, <a href="https://dcase.community/challenge2026/task-semantic-acoustic-i
     (3) Per-pixel normalized acoustic radiation intensity in [0.0, 1.0]
 </code></pre>
 <p>SAID won <strong>DCASE 2026 Task 3 Track A (#1)</strong> with <strong>Macro mAP = <code>0.1080</code></strong> and <strong>Macro Pearson $r$ = <code>0.3962</code></strong>, directly uniting Chapter 4 SELD with <a href="12_acoustic-imaging.html">Chapter 12 Acoustic Imaging</a>. Its core boundary reflects physics: super-resolving 4 channels into a 32-channel radiation map is severely underdetermined when sources sit closer than the 4-mic Rayleigh limit or reflect strongly off hard walls, and dense panoramic decoding currently targets GPU servers rather than microcontrollers.</p>
-<p><strong>4. Streaming Causal Latency and Explicit State-Cache Ledger.</strong>
-Before exporting any neural localizer to ONNX or C/C++ firmware, audit its total algorithmic latency $D_{\mathrm{alg}} = (L_{\mathrm{win}} + N_{\mathrm{la}} H + D_{\mathrm{buf}})/f_s$ and the exact cross-frame state tensors that must persist at batch size $B=1$:</p>
+<span id="sec-u-82463988a7" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-74e5bd5126">Modern Neural DOA / 3D SELD Comparison Ledger and Streaming Causal State Cache</h4>
+<p><strong>Streaming Causal Latency and Explicit State-Cache Ledger.</strong> Before exporting any neural localizer to ONNX or C/C++ firmware, audit its total algorithmic latency $D_{\mathrm{alg}} = (L_{\mathrm{win}} + N_{\mathrm{la}} H + D_{\mathrm{buf}})/f_s$ and the exact cross-frame state tensors that must persist at batch size $B=1$:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Streaming Architecture / Window / Hop / Look-Ahead)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1955,17 +1994,66 @@ Before exporting any neural localizer to ONNX or C/C++ firmware, audit its total
 </tbody>
 </table></div>
 <p>A fuller architecture comparison table also lives in the <a href="deep-dives/doa-bf-advanced.html#sec-3-3">Advanced Deep-Dive Manual</a>.</p>
-<h5>Four Deployment Checkpoints</h5>
-<p>Before shipping a localization pipeline or wrapping open-source libraries such as <code>pyroomacoustics</code>, <code>doatools</code>, or ODAS (catalogued in the <a href="research/01_spatial_and_tracking.html">Spatial Processing Research Manual</a>), pass four checks:</p>
+<span id="sec-u-8ddb5b2473" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1c3cf74e2b">Multi-Angle Real-Scene Contrasts and Classical vs. Neural Engineering Decision Matrix</h3>
+<p>Real deployments rarely match one textbook assumption. Map your acoustic environment across five contrasting scenarios—anchored directly to the <code>G04-DOA</code> real clinic recordings—before committing to a classical or neural stack:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Real Scenario (G04-DOA Anchor) / Primary Bottleneck)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Real Scenario (<code>G04-DOA</code> Anchor)</th>
+<th scope="col">Primary Bottleneck</th>
+<th scope="col">Recommended Baseline &amp; Upgrade</th>
+<th scope="col">Why Alternative Families Fail Here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Smart speaker single talker</strong> (<code>g04doa_locata_t1_single.wav</code>)</td>
+<td>Moderate room reverb (<code>5.0°</code> SRP/MUSIC spread) + tight MCU budget</td>
+<td><strong>SVD-PHAT / SMP-PHAT</strong> + VAD freeze; add CDR weights if $T_{60}>0.6\ \mathrm{s}$</td>
+<td>Full neural SELD wastes RAM/power when event classes are unneeded</td>
+</tr>
+<tr>
+<td><strong>2. Meeting room overlapping talkers</strong> (<code>g04doa_locata_t2_dual.wav</code>)</td>
+<td>Close angular overlap (<code>-17°</code> vs. <code>-26°</code>, <code>9°</code> gap) + coherent reflections</td>
+<td><strong>FBSS-MUSIC</strong> / <strong>IPDnet2-Small</strong> (<code>&lt;1.1 GFLOPs/s</code>, causal <code>16 ms</code> hop)</td>
+<td>Dual-mic GCC-PHAT merges peaks; Bartlett cannot resolve inside mainlobe</td>
+</tr>
+<tr>
+<td><strong>3. Reverberant moving indoor speech</strong> (<code>g04doa_realman_indoor.wav</code>)</td>
+<td>Multipath tails + non-stationary talker motion (<code>2.0°</code> blind agreement)</td>
+<td><strong>CDR/DPD-weighted SRP-PHAT</strong> or <strong>IPDnet2</strong> + Ch. 9 Kalman tracker</td>
+<td>Unweighted single-frame MUSIC/Capon jumps onto specular wall bursts</td>
+</tr>
+<tr>
+<td><strong>4. 3D multi-event smart home / AR</strong> (<code>g04doa_starss23_foa_3d.wav</code>)</td>
+<td>Simultaneous 3D azimuth/elevation (<code>-159.4°/+78.3°</code>), class ID, and distance</td>
+<td><strong>SALSA-Lite / FOA IV + SELD-Mamba</strong> (3-branch) or <strong>Stereo-SELD</strong> (2-ch+video)</td>
+<td>Classical DOA cannot classify 13 sound events or regress blind range</td>
+</tr>
+<tr>
+<td><strong>5. Distributed WASNs / Dense Imaging</strong> (Ch. 12 &amp; Ch. 13 handoff)</td>
+<td>Arbitrary unregularized node placement or extended non-point sources</td>
+<td><strong>Neural-SRP</strong> / <strong>IPDnet2</strong> (arbitrary layouts); <strong>SAID</strong> (dense semantic maps)</td>
+<td>Root-MUSIC, FBSS, and fixed-4ch CST-former break on irregular geometries</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use this compact engineering decision rubric when choosing between <strong>Classical Physical</strong> and <strong>Modern Neural</strong> localization:</p>
+<ul>
+<li><strong>Pick Classical Physical (GCC/SRP-PHAT, FBSS-MUSIC, TLS-ESPRIT)</strong> when compute is sub-10 MFLOPs (MCU/DSP), zero training data exists, microphone geometry is calibrated, and strict deterministic interpretability or <code>1–5 ms</code> latency is mandatory.</li>
+<li><strong>Pick Hybrid Geometry-Aware Neural (IPDnet2, Neural-SRP)</strong> when severe reverberation and multi-speaker overlap degrade SRP-PHAT, yet your product line spans multiple microphone geometries and needs <code>&lt; 20 ms</code> causal streaming on an edge CPU/NPU.</li>
+<li><strong>Pick End-to-End 3D SELD / Semantic Imaging (CST-former, SELD-Mamba, Stereo-SELD, SAID)</strong> when downstream tasks require joint sound-event classification, blind distance estimation, audio-visual onscreen binding, or dense semantic radiation maps.</li>
+</ul>
+<p><strong>Four Deployment Checkpoints.</strong> Before shipping a localization pipeline or wrapping open-source libraries such as <code>pyroomacoustics</code>, <code>doatools</code>, or ODAS (catalogued in the <a href="research/01_spatial_and_tracking.html">Spatial Processing Research Manual</a>), pass four checks:</p>
 <ul>
 <li><strong>Axis and angle conventions</strong>: Verify <code>(channel, dim)</code> coordinates, <code>(channel, freq, frame)</code> STFT layouts, and clockwise-from-$+y$ azimuth.</li>
 <li><strong>Ill-conditioning guards</strong>: Raise relative loading or fall back smoothly to SRP-PHAT when Capon faces scarce snapshots so outputs never emit <code>NaN</code>.</li>
 <li><strong>Physical constants</strong>: Log sample rate, channel wiring order, speed of sound, and active speech band together.</li>
 <li><strong>Cross-array validation</strong>: Confirm that neural SELD or IPDnet2 beats analytical baselines on unseen rooms and calibrated hardware under matched metrics.</li>
 </ul>
-<span id="sec-4-7-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-374bae76e9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-467e2bd676" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e48a77123" class="anchor-alias" aria-hidden="true"></span><span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8ddb5b2473" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</h2>
+<span id="sec-4-7-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-374bae76e9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-467e2bd676" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5e48a77123" class="anchor-alias" aria-hidden="true"></span><span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</h2>
 <p>The table below compares all localization families across inputs, source-count priors, assumptions, and failure modes:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Method / Input → Output)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Method / Input → Output)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method</th>
@@ -2043,56 +2131,6 @@ Before exporting any neural localizer to ONNX or C/C++ firmware, audit its total
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-u-1c3cf74e2b">Multi-Angle Real-Scene Contrasts and Classical vs. Neural Engineering Decision Matrix</h3>
-<p>Real deployments rarely match one textbook assumption. Map your acoustic environment across five contrasting scenarios—anchored directly to the <code>G04-DOA</code> real clinic recordings—before committing to a classical or neural stack:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Real Scenario (G04-DOA Anchor) / Primary Bottleneck)" aria-description="Scrollable horizontally"><table>
-<thead>
-<tr>
-<th scope="col">Real Scenario (<code>G04-DOA</code> Anchor)</th>
-<th scope="col">Primary Bottleneck</th>
-<th scope="col">Recommended Baseline &amp; Upgrade</th>
-<th scope="col">Why Alternative Families Fail Here</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>1. Smart speaker single talker</strong> (<code>g04doa_locata_t1_single.wav</code>)</td>
-<td>Moderate room reverb (<code>5.0°</code> SRP/MUSIC spread) + tight MCU budget</td>
-<td><strong>SVD-PHAT / SMP-PHAT</strong> + VAD freeze; add CDR weights if $T_{60}>0.6\ \mathrm{s}$</td>
-<td>Full neural SELD wastes RAM/power when event classes are unneeded</td>
-</tr>
-<tr>
-<td><strong>2. Meeting room overlapping talkers</strong> (<code>g04doa_locata_t2_dual.wav</code>)</td>
-<td>Close angular overlap (<code>-17°</code> vs. <code>-26°</code>, <code>9°</code> gap) + coherent reflections</td>
-<td><strong>FBSS-MUSIC</strong> / <strong>IPDnet2-Small</strong> (<code>&lt;1.1 GFLOPs/s</code>, causal <code>16 ms</code> hop)</td>
-<td>Dual-mic GCC-PHAT merges peaks; Bartlett cannot resolve inside mainlobe</td>
-</tr>
-<tr>
-<td><strong>3. Reverberant moving indoor speech</strong> (<code>g04doa_realman_indoor.wav</code>)</td>
-<td>Multipath tails + non-stationary talker motion (<code>2.0°</code> blind agreement)</td>
-<td><strong>CDR/DPD-weighted SRP-PHAT</strong> or <strong>IPDnet2</strong> + Ch. 9 Kalman tracker</td>
-<td>Unweighted single-frame MUSIC/Capon jumps onto specular wall bursts</td>
-</tr>
-<tr>
-<td><strong>4. 3D multi-event smart home / AR</strong> (<code>g04doa_starss23_foa_3d.wav</code>)</td>
-<td>Simultaneous 3D azimuth/elevation (<code>-159.4°/+78.3°</code>), class ID, and distance</td>
-<td><strong>SALSA-Lite / FOA IV + SELD-Mamba</strong> (3-branch) or <strong>Stereo-SELD</strong> (2-ch+video)</td>
-<td>Classical DOA cannot classify 13 sound events or regress blind range</td>
-</tr>
-<tr>
-<td><strong>5. Distributed WASNs / Dense Imaging</strong> (Ch. 12 &amp; Ch. 13 handoff)</td>
-<td>Arbitrary unregularized node placement or extended non-point sources</td>
-<td><strong>Neural-SRP</strong> / <strong>IPDnet2</strong> (arbitrary layouts); <strong>SAID</strong> (dense semantic maps)</td>
-<td>Root-MUSIC, FBSS, and fixed-4ch CST-former break on irregular geometries</td>
-</tr>
-</tbody>
-</table></div>
-<p>Use this compact engineering decision rubric when choosing between <strong>Classical Physical</strong> and <strong>Modern Neural</strong> localization:</p>
-<ul>
-<li><strong>Pick Classical Physical (GCC/SRP-PHAT, FBSS-MUSIC, TLS-ESPRIT)</strong> when compute is sub-10 MFLOPs (MCU/DSP), zero training data exists, microphone geometry is calibrated, and strict deterministic interpretability or <code>1–5 ms</code> latency is mandatory.</li>
-<li><strong>Pick Hybrid Geometry-Aware Neural (IPDnet2, Neural-SRP)</strong> when severe reverberation and multi-speaker overlap degrade SRP-PHAT, yet your product line spans multiple microphone geometries and needs <code>&lt; 20 ms</code> causal streaming on an edge CPU/NPU.</li>
-<li><strong>Pick End-to-End 3D SELD / Semantic Imaging (CST-former, SELD-Mamba, Stereo-SELD, SAID)</strong> when downstream tasks require joint sound-event classification, blind distance estimation, audio-visual onscreen binding, or dense semantic radiation maps.</li>
-</ul>
 <p>When feeding DOA estimates downstream to Chapter 9 trackers or Chapter 5 beamformers, always attach <strong>peak-to-background prominence</strong>, <strong>circular frame-to-frame consistency</strong>, and a <strong>VAD silence freeze gate</strong>. Even a $3^\circ$ pointing error can trigger more than $20\ \mathrm{dB}$ of target self-cancellation inside a target-contaminated adaptive beamformer. Below we establish empirical resolution limits and theoretical CRLB floors before tackling beamforming and mismatch protection in <a href="05_beamforming.html">Chapter 5</a>.</p>
 <h3 id="sec-4-8-1">4.8.1 Two-Source Resolution: Define Success First, Then Run Repeated Trials</h3>
 <p>To quantify close-source separation, place two uncorrelated narrowband sources at $\pm\Delta\theta/2$ before an $M=8$ half-wavelength ULA in free field. Run $200$ paired Monte Carlo trials per regime, counting success only when both peaks are detected with absolute error $\le 3^\circ$ each (reproduce via <a href="#e04-08">E04-08</a>):</p>
@@ -2475,9 +2513,9 @@ G_\theta=M(M^2-1)\eta^2(\theta),\\
 <p>📄 Page Info: 17 numbered figures + 4 real-audio clinic plots | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="03_array-geometry.html">← Previous Chapter</a></span><span><a href="05_beamforming.html">Next Chapter →</a></span></div>
 <footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">7 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
-</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-9bb2cd376c">Chapter Navigation: Takeaways, Real-Audio Clinic (G04-DOA), and 30-Second Intuition Hook</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-1">4.1 Overview: Classical Physical and Modern Neural Families</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-2">4.2 GCC-PHAT: Pairwise Delay Estimation, Multi-Frame ML, and Subsample Refinement</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b4e280ae33">Delay Sign Convention and Time- vs. Frequency-Domain Computation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fea82e8332">Core Intuition: Why GCC-PHAT Sharpens a Broad Lobe into a Needle</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b6956a220d">Spectral Weighting, Multi-Frame Recursion, and Single-Frame ML Explosion Guard</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-eec07bb7b6">Exact Zero-Padded FFT Assembly, Subsample Interpolation, and Streaming Pseudocode</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c4c65fe03b">Reverberation Experiment: Joint Effect of $T_{60}$ and DRR</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-3">4.3 SRP-PHAT: Multi-Pair Spatial Voting and Fast Acceleration Family</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6088a1cee1">Discrete GEMV Formulation and Fast Accelerators (SRC, H-SRP, SVD-PHAT, SMP-PHAT)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-194b416ffa">Worked Example 4-1: Six-Pair SRP-PHAT Accumulation and Aperture Bounds</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-4">4.4 Geometric Solvers for Two-Stage Localization</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fd4514d535">Worked Example 4-2: Inverting 3D Direction from an L-Shaped 3-Mic Array</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2dc85ccd06">Spherical Intersection (SX), Chan–Ho Two-Stage WLS, and LM Damped Refinement [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-614380540e">Geometric Dilution of Precision (GDOP) and Near-Field Inverse-Range Parameterization</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-5">4.5 Beam-Scanning Methods: Bartlett and Capon</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8d12ab46d4">Worked Example 4-3: Bartlett vs. Capon—Two Ways to Read the Same $\hat{\mathbf R}_{xx}$</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-6">4.6 Subspace Methods: MUSIC, ESPRIT, Wideband Focusing, Direct-Path Screening, and Source Counting</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-1">4.6.1 MUSIC, Forward–Backward Spatial Smoothing (FBSS), and root-MUSIC</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-761ead6d76">Core Intuition: Coherent Multipath Collapse and FBSS Rank-Restoration Proof</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-308a3de87f">root-MUSIC: Companion-Matrix Polynomial Root-Finding for ULAs</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-2">4.6.2 Rotational Invariance Subspace Methods (LS/TLS-ESPRIT and UCA-ESPRIT) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-3">4.6.3 Wideband Coherent Subspace Focusing (ISM / CSSM / RSS / WAVES / TOPS) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-4">4.6.4 Direct-Path Screening in Heavy Reverberation (DPD / DP-RTF / CDR) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-5">4.6.5 Source-Count Estimation (AIC and MDL Information Criteria)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-7">4.7 Sparse Recovery, Gridless Methods, and Modern Neural DOA / 3D SELD / SAID</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1eb476bfe9">Sparse and Gridless Localization (L1-SVD, SBL, FRIDA, and ANM) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-88cd8f591a">Modern Neural DOA, 3D SELD, and Semantic Acoustic Imaging SAID (2019–2026)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1c3cf74e2b">Multi-Angle Real-Scene Contrasts and Classical vs. Neural Engineering Decision Matrix</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-8-1">4.8.1 Two-Source Resolution: Define Success First, Then Run Repeated Trials</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-8-2">4.8.2 Theoretical Precision Floor: Narrowband ULA and Wideband Knapp–Carter CRLB</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-9">4.9 Chapter Exercises</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-9bb2cd376c">Chapter Navigation: Takeaways, Real-Audio Clinic (G04-DOA), and 30-Second Intuition Hook</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-1">4.1 Overview: Classical Physical and Modern Neural Families</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-2">4.2 GCC-PHAT: Pairwise Delay Estimation, Multi-Frame ML, and Subsample Refinement</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b4e280ae33">Delay Sign Convention and Time- vs. Frequency-Domain Computation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fea82e8332">Core Intuition: Why GCC-PHAT Sharpens a Broad Lobe into a Needle</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b6956a220d">Spectral Weighting, Multi-Frame Recursion, and Single-Frame ML Explosion Guard</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-eec07bb7b6">Exact Zero-Padded FFT Assembly, Subsample Interpolation, and Streaming Pseudocode</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c4c65fe03b">Reverberation Experiment: Joint Effect of $T_{60}$ and DRR</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-3">4.3 SRP-PHAT: Multi-Pair Spatial Voting and Fast Acceleration Family</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6088a1cee1">Discrete GEMV Formulation and Fast Accelerators (SRC, H-SRP, SVD-PHAT, SMP-PHAT)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-194b416ffa">Worked Example 4-1: Six-Pair SRP-PHAT Accumulation and Aperture Bounds</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-4">4.4 Geometric Solvers for Two-Stage Localization</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fd4514d535">Worked Example 4-2: Inverting 3D Direction from an L-Shaped 3-Mic Array</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2dc85ccd06">Spherical Intersection (SX), Chan–Ho Two-Stage WLS, and LM Damped Refinement [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-614380540e">Geometric Dilution of Precision (GDOP) and Near-Field Inverse-Range Parameterization</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-5">4.5 Beam-Scanning Methods: Bartlett and Capon</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8d12ab46d4">Worked Example 4-3: Bartlett vs. Capon—Two Ways to Read the Same $\hat{\mathbf R}_{xx}$</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-6">4.6 Subspace Methods: MUSIC, ESPRIT, Wideband Focusing, Direct-Path Screening, and Source Counting</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-1">4.6.1 MUSIC, Forward–Backward Spatial Smoothing (FBSS), and root-MUSIC</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-761ead6d76">Core Intuition: Coherent Multipath Collapse and FBSS Rank-Restoration Proof</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-308a3de87f">root-MUSIC: Companion-Matrix Polynomial Root-Finding for ULAs</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-2">4.6.2 Rotational Invariance Subspace Methods (LS/TLS-ESPRIT and UCA-ESPRIT) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-3">4.6.3 Wideband Coherent Subspace Focusing (ISM / CSSM / RSS / WAVES / TOPS) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-4">4.6.4 Direct-Path Screening in Heavy Reverberation (DPD / DP-RTF / CDR) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6-5">4.6.5 Source-Count Estimation (AIC and MDL Information Criteria)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-7">4.7 Sparse Recovery, Gridless Methods, and Modern Neural DOA / 3D SELD / SAID</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1eb476bfe9">Sparse and Gridless Localization (L1-SVD, SBL, FRIDA, and ANM) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-88cd8f591a">Modern Neural DOA, 3D SELD, and Semantic Acoustic Imaging SAID (2019–2026)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1c3cf74e2b">Multi-Angle Real-Scene Contrasts and Classical vs. Neural Engineering Decision Matrix</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-8">4.8 Master Comparison, Multi-Angle Real Scenarios, and Resolution Boundaries</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-8-1">4.8.1 Two-Source Resolution: Define Success First, Then Run Repeated Trials</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-8-2">4.8.2 Theoretical Precision Floor: Narrowband ULA and Wideband Knapp–Carter CRLB</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-4-9">4.9 Chapter Exercises</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e04-01","e04-01"],["e04-02","e04-02"],["e04-03","e04-03"],["e04-04","e04-04"],["e04-05","e04-05"],["e04-06","e04-06"],["e04-07","e04-07"],["e04-08","e04-08"],["e04-09","e04-09"],["e04-10","e04-10"],["e04-11","e04-11"],["e04-12","e04-12"],["e04-13","e04-13"],["e04-14","e04-14"],["e04-15","e04-15"],["e04-16","e04-16"],["e04-17","e04-17"],["e04-18","e04-18"],["e04-19","e04-19"],["e04-20","e04-20"],["e04-21","e04-21"],["e04-22","e04-22"],["e04-23","e04-23"],["e04-24","e04-24"],["eq-4-1","eq-4-1"],["eq-4-10","eq-4-10"],["eq-4-11","eq-4-11"],["eq-4-12","eq-4-12"],["eq-4-13","eq-4-13"],["eq-4-14","eq-4-14"],["eq-4-15","eq-4-15"],["eq-4-16","eq-4-16"],["eq-4-17","eq-4-17"],["eq-4-18","eq-4-18"],["eq-4-19","eq-4-19"],["eq-4-2","eq-4-2"],["eq-4-20","eq-4-20"],["eq-4-21","eq-4-21"],["eq-4-22","eq-4-22"],["eq-4-23","eq-4-23"],["eq-4-24","eq-4-24"],["eq-4-25","eq-4-25"],["eq-4-26","eq-4-26"],["eq-4-27","eq-4-27"],["eq-4-28","eq-4-28"],["eq-4-29","eq-4-29"],["eq-4-3","eq-4-3"],["eq-4-30","eq-4-30"],["eq-4-31","eq-4-31"],["eq-4-32","eq-4-32"],["eq-4-33","eq-4-33"],["eq-4-34","eq-4-34"],["eq-4-36","eq-4-36"],["eq-4-37","eq-4-37"],["eq-4-4","eq-4-4"],["eq-4-5","eq-4-5"],["eq-4-6","eq-4-6"],["eq-4-7","eq-4-7"],["eq-4-8","eq-4-8"],["eq-4-9","eq-4-9"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-6-1","sec-4-6-1"],["sec-4-6-2","sec-4-6-2"],["sec-4-6-3","sec-4-6-3"],["sec-4-6-4","sec-4-6-4"],["sec-4-6-5","sec-4-6-5"],["sec-4-7","sec-4-7"],["sec-4-8","sec-4-8"],["sec-4-8-1","sec-4-8-1"],["sec-4-8-2","sec-4-8-2"],["sec-4-9","sec-4-9"]]);
+  const peerFragments = new Map([["e04-01","e04-01"],["e04-02","e04-02"],["e04-03","e04-03"],["e04-04","e04-04"],["e04-05","e04-05"],["e04-06","e04-06"],["e04-07","e04-07"],["e04-08","e04-08"],["e04-09","e04-09"],["e04-10","e04-10"],["e04-11","e04-11"],["e04-12","e04-12"],["e04-13","e04-13"],["e04-14","e04-14"],["e04-15","e04-15"],["e04-16","e04-16"],["e04-17","e04-17"],["e04-18","e04-18"],["e04-19","e04-19"],["e04-20","e04-20"],["e04-21","e04-21"],["e04-22","e04-22"],["e04-23","e04-23"],["e04-24","e04-24"],["eq-4-1","eq-4-1"],["eq-4-10","eq-4-10"],["eq-4-11","eq-4-11"],["eq-4-12","eq-4-12"],["eq-4-13","eq-4-13"],["eq-4-14","eq-4-14"],["eq-4-15","eq-4-15"],["eq-4-16","eq-4-16"],["eq-4-17","eq-4-17"],["eq-4-18","eq-4-18"],["eq-4-19","eq-4-19"],["eq-4-2","eq-4-2"],["eq-4-20","eq-4-20"],["eq-4-21","eq-4-21"],["eq-4-22","eq-4-22"],["eq-4-23","eq-4-23"],["eq-4-24","eq-4-24"],["eq-4-25","eq-4-25"],["eq-4-26","eq-4-26"],["eq-4-27","eq-4-27"],["eq-4-28","eq-4-28"],["eq-4-29","eq-4-29"],["eq-4-3","eq-4-3"],["eq-4-30","eq-4-30"],["eq-4-31","eq-4-31"],["eq-4-32","eq-4-32"],["eq-4-33","eq-4-33"],["eq-4-34","eq-4-34"],["eq-4-36","eq-4-36"],["eq-4-37","eq-4-37"],["eq-4-4","eq-4-4"],["eq-4-5","eq-4-5"],["eq-4-6","eq-4-6"],["eq-4-7","eq-4-7"],["eq-4-8","eq-4-8"],["eq-4-9","eq-4-9"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-6-1","sec-4-6-1"],["sec-4-6-2","sec-4-6-2"],["sec-4-6-3","sec-4-6-3"],["sec-4-6-4","sec-4-6-4"],["sec-4-6-5","sec-4-6-5"],["sec-4-7","sec-4-7"],["sec-4-8","sec-4-8"],["sec-4-8-1","sec-4-8-1"],["sec-4-8-2","sec-4-8-2"],["sec-4-9","sec-4-9"],["sec-u-052985a23f","sec-u-89a85afe3e"],["sec-u-0beab8fd36","sec-u-4214259744"],["sec-u-0d91a44d87","sec-u-e9a377dc30"],["sec-u-194b416ffa","sec-u-30ee055131"],["sec-u-1c3cf74e2b","sec-u-8ddb5b2473"],["sec-u-1eb476bfe9","sec-u-ed12cf379b"],["sec-u-2681568d5e","sec-u-b9933e68d1"],["sec-u-2dc85ccd06","sec-u-872c0890a3"],["sec-u-3072cea75b","sec-u-c4eac01d77"],["sec-u-308a3de87f","sec-u-19be010502"],["sec-u-3b7fa68806","sec-u-e4b7b5c5da"],["sec-u-3cde5119a4","sec-u-b0738d4f79"],["sec-u-3f8b772ae4","sec-u-5f6a688613"],["sec-u-4b9466439b","sec-u-f568af8505"],["sec-u-564ae18da8","sec-u-c33328c3e0"],["sec-u-6088a1cee1","sec-u-19e35ad7c4"],["sec-u-614380540e","sec-u-5e2f79facd"],["sec-u-658a3dd834","sec-u-864b262929"],["sec-u-74e5bd5126","sec-u-82463988a7"],["sec-u-761ead6d76","sec-u-8f3e34dd0d"],["sec-u-88cd8f591a","sec-u-aad99b11a5"],["sec-u-8d12ab46d4","sec-u-1de7ae8b01"],["sec-u-9bb2cd376c","sec-u-e495754bc3"],["sec-u-9bf84f53b2","sec-u-8bec69c624"],["sec-u-9c74018d45","sec-u-4fe506c471"],["sec-u-a1f6e3cfff","sec-u-2c1c92bae2"],["sec-u-a42255427e","sec-u-1907dfe09b"],["sec-u-a4c6629522","sec-u-10983698db"],["sec-u-a50f595f9e","sec-u-1b10aa26db"],["sec-u-b4e280ae33","sec-u-301f6bc399"],["sec-u-b67e7866ba","sec-u-b5c1c0bb0a"],["sec-u-b6956a220d","sec-u-e4238f0f58"],["sec-u-bacaf08838","sec-u-f22b315ca1"],["sec-u-c4c65fe03b","sec-u-90e399b209"],["sec-u-cac1b3e4d5","sec-u-66b7bc0761"],["sec-u-cd80aee5b7","sec-u-0d66a87e86"],["sec-u-cf16f93214","sec-u-4b364739e5"],["sec-u-cff9341881","sec-u-4d395de753"],["sec-u-d0f3f80cb4","sec-u-41e93d13d6"],["sec-u-d18f5826aa","sec-u-4e14c96b52"],["sec-u-da426d5ef4","sec-u-b0d89bfb5c"],["sec-u-e0fdebb878","sec-u-81112153bb"],["sec-u-e6d0c93e49","sec-u-43db8bf2e4"],["sec-u-ee03c666a1","sec-u-4cad4c44cd"],["sec-u-eec07bb7b6","sec-u-becbc48f13"],["sec-u-f2ef38e106","sec-u-4bf84a1c17"],["sec-u-f577b22162","sec-u-119673933c"],["sec-u-f88834539e","sec-u-704192c198"],["sec-u-fd4514d535","sec-u-ab27c6e360"],["sec-u-fea82e8332","sec-u-f319464203"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

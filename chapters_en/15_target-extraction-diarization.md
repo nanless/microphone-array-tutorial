@@ -405,6 +405,10 @@ $$\mathbf M_{\mathrm{pow}} = \begin{bmatrix}0&0&0\\ 1&0&0\\ 0&1&0\\ 0&0&1\\ 1&1&
 
    Buffering latency obeys $\mathrm{Latency}_{\mathrm{buf}}=(L_k+L_r)\times 80\,\mathrm{ms}$. On an RTX 6000 Ada GPU, the **ultra-low-latency tier ($L_k=3, L_r=1$)** runs at **`0.32 s`** (RTF `0.180`), while the **primary streaming tier ($L_k=6, L_r=7$)** runs at **`1.04 s`** (RTF `0.093`) and achieves **`14.49%` DER** on DIHARD III (`<= 4` speakers). Its hard ceiling is **4 speakers**: on `>= 5`-speaker DIHARD III sessions, DER climbs to **`40.74%–42.22%`**, requiring DiariZen or global clustering for larger roundtables.
 
+![Figure 304: Official pyannote.audio modular diarization pipeline and Sortformer arrival-time hybrid-loss architecture](../figures_en/fig304_paper_pyannote_sortformer.png)
+
+Figure 304 contrasts two diarization paradigms using official paper figures. Panel (a) maps the modular `pyannote.audio` pipeline, while Panel (b) illustrates Sortformer's end-to-end hybrid Sort-Loss and permutation-invariant supervision. Source attribution: Bredin et al., `arXiv:1911.01255` Fig. 1 & Park et al., `arXiv:2409.06656` Fig. 2, CC BY 4.0.
+
 | Architecture | Core Mechanism | Latency and Footprint | Operating Fit and Hard Ceiling |
 |---|---|---|---|
 | **EEND-STB / EEND-GLA** | Speaker-tracing buffer / local attractors + online global clustering | `1–2 s` chunk streaming; unbounded global talkers | Long online multi-talker streams |
@@ -431,7 +435,7 @@ $$\begin{aligned}
 
 $$\gamma_{s,\ell}=\sigma(\eta_{s,\ell})=\frac{1}{1+\exp(-\eta_{s,\ell})}.\tag{15-26}$$
 
-##### Multichannel Neural TS-VAD and Memory-Aware Sequence Decoding (NSD-MS2S / MC-NSD-MS2S)
+**Multichannel Neural TS-VAD and Memory-Aware Sequence Decoding (NSD-MS2S / MC-NSD-MS2S)**
 
 While Bayesian log-odds capture spatial–spectral fusion cleanly, crowded 4–8 speaker conferences (CHiME-7/8 and MISP 2025) rely on **NSD-MS2S** (`arXiv:2305.06071`, `2309.09180`) and its multichannel extension **MC-NSD-MS2S** (`arXiv:2505.16387`) to solve two industrial bottlenecks:
 
@@ -524,6 +528,10 @@ High-accuracy offline AV-TSE models such as **AV-TF-GridNet** (`arXiv:2310.19644
 - **Falcon (NeurIPS 2026, `arXiv:2610.32749`)**: Uses chunked causal STFT and a **single-pass multi-scale time-frequency encoder–decoder** to avoid stacked recurrent delay, trained with a zero-inference-cost **encoder-space speaker contrastive loss** that separates target and near-field interferer embeddings in latent space. Compared to causal AV-TF-GridNet, Falcon trims parameters by **`91.9%`** down to **`~0.5M`**, cuts compute by **`20.2x`**, and lowers GPU latency by **`11.1x`** to **`~51.3 ms`**. Its companion **RealSSA** benchmark (1–5 near-field plus 10–15 far-field interferers across simulated and real recordings) validates streaming robustness outside clean two-speaker studio mixtures.
 - **Occlusion Retention and MoMuSE (`arXiv:2412.08247`)**: Whenever lips turn away or disappear behind a cup, pure visual gating drops target speech. **MoMuSE** accumulates an online exponential-momentum speaker embedding $\vec m_t = \alpha_{\mathrm{mem}}\vec m_{t-1} + (1-\alpha_{\mathrm{mem}})\vec e_t$ during visually confident frames so the audio extractor seamlessly retains target lock across occlusions. Long-form deployments pair this momentum memory with online AV drift calibration and `150–250 ms` hangover smoothing to prevent brief head turns from muting speech.
 
+![Figure 290: Sound Bubbles 8 ms distance-bubble extraction and Falcon single-pass causal audio-visual TSE architectures](../figures_en/fig290_sound_bubbles_and_falcon_arch.png)
+
+Figure 290 is independently redrawn from Chen et al. (*Nature Electronics* 2024) and Falcon (`arXiv:2610.32749`). Panel (a) summarizes the 6-mic `8 ms` Sound Bubbles radius-FiLM pipeline from §15.3, while Panel (b) details Falcon's single-pass causal AV backbone with contrastive loss and MoMuSE occlusion retention.
+
 ##### Text and Open-Vocabulary Semantic TSE: AudioSep, CLAPSep, FlowSep, and FlowTSE
 
 When a user specifies a sound source via natural language (such as `"female speech"` or `"dog barking"`) instead of enrolled speech, extraction enters the **fourth modality—text and open-semantic conditioning**:
@@ -575,13 +583,17 @@ Below is the **G12 zero-oracle real-audio main clinic** ($16\,\mathrm{kHz}$, sha
 | **3. Visual Lip ROI** (§15.6) | Lip ROI + 3D-CNN/ResNet + causal multi-scale fusion (Falcon, MoMuSE) | Completely immune to reverb and acoustic crosstalk | Mugs, side profiles, $+120\,\mathrm{ms}$ camera-lag clipping | Audio FIFO + Eq. (15-32) fallback + MoMuSE momentum |
 | **4. Text & Open Semantics** (§15.6) | CLAP embeddings + rectified flow matching (AudioSep, CLAPSep, FlowSep, FlowTSE) | Zero enrollment for arbitrary classes; positive/negative prompts | Cannot split two talkers sharing a label; low-SIR hallucination | Combine with voiceprint/spatial anchors; light discriminative edge models |
 
+![Figure 260: Unified four-modality target speaker extraction fusion framework across voiceprint, distance, visual, and text cues](../figures_en/fig260_four_modality_tse_fusion_flow.png)
+
+Figure 260 unifies voiceprint, near-field distance-bubble, lip-ROI, and text cues inside one extraction architecture. Conditioned features enter discriminative or generative FlowTSE backbones through Concat, FiLM, or cross-attention under a dual-state silence-aware loss.
+
 <a name="sec-15-7"></a>
 
 ### 15.7 Meeting Transcription Architectures, Benchmarks, and Full-Duplex Speech LLM Front-Ends `[★★ Advanced]`
 
 Multi-speaker meeting transcription follows three architectures (Fig. 115(b)): **modular cascades (`TS-VAD → GSS → single-talker ASR`)**, **Serialized Output Training (`SOT`, inserting `<sc>` speaker-change tokens)**, and **diarization-conditioned LLMs (`DiCoW / SE-DiCoW`, driving Whisper via frame-level four-state masks)**. Standardized scoring uses `cpWER` and `tcpWER` ([Chapter 11, §11.2](11_selection-guide.md#sec-11-2)). A **10-word ledger** shows why speaker attribution mistakes hurt twice: if Speaker A says 6 words and Speaker B says 4, recognizing every word cleanly yet assigning 3 of A's words to B counts 3 deletions on A and 3 insertions on B, spiking to **$60\%$ `cpWER`**.
 
-##### DiCoW v3.3 and SE-DiCoW: STNO Four-State Masks and FDDT-Conditioned Whisper Data Flow
+**DiCoW v3.3 and SE-DiCoW: STNO Four-State Masks and FDDT-Conditioned Whisper Data Flow**
 
 On single-mic far-field recordings (SDM), multichannel GSS is unavailable, whereas SOT risks weakening pretrained Whisper language priors and drifting timestamps. **DiCoW v3.3** (`arXiv:2501.00114`, *CSL* 2026) and **SE-DiCoW** (`arXiv:2601.19194`, ICASSP 2026) eliminate external speaker embeddings by mapping upstream diarization posteriors $p_{t,j}\in[0,1]$ (aligned to Whisper's 50 Hz / 20 ms encoder rate) into four mutually exclusive **STNO** probabilities for target speaker $k$—Silence $S_t$, Target-solo $T_t$, Overlap $O_t$, and Non-target $N_t$:
 
@@ -609,7 +621,11 @@ Initializing $\mathbf W_T^l=\mathbf I_d,\ \vec b_T^l=\vec 0$ preserves native Wh
   -> Whisper Decoder (QKb suppresses N_t) -> timestamped text -> tcpWER
 ```
 
-##### Unified Meeting Benchmark Comparison (AMI / AliMeeting / NOTSOFAR-1 / CHiME-8 / MISP)
+![Figure 261: End-to-end meeting pipeline linking DiariZen and Sortformer v2 diarization with SE-DiCoW target-conditioned transcription](../figures_en/fig261_diarization_sedicow_meeting_flow.png)
+
+Figure 261 links modern diarization front-ends, STNO four-state masks, and FDDT-conditioned transcription into one meeting loop. Frame probabilities feed layerwise Whisper FDDT transforms alongside optional multichannel GSS and SE-DiCoW self-enrollment to cut overlap crosstalk.
+
+**Unified Meeting Benchmark Comparison (AMI / AliMeeting / NOTSOFAR-1 / CHiME-8 / MISP)**
 
 Fair cross-system evaluation separates **DER (`0 s` collar with overlap)** from **cpWER / tcpWER (`5 s` collar with matched ASR backbone)**:
 
@@ -622,6 +638,10 @@ Fair cross-system evaluation separates **DER (`0 s` collar with overlap)** from 
 | **MISP 2025** | 6-mic linear array + multi-view cameras (home) | AVSD DER / AVDR cpCER | Multichannel AV **MC-NSD-MS2S** family reaches **`8.09%` AVSD DER** and **`11.56%` AVDR cpCER** (`2505.13971`) |
 | **DIHARD III / VoxConverse** | 11 hard domains (1–9 spk) / in-the-wild (1–21 spk) | DER (`0 s` collar) | Offline **DiariZen-s80**: DIHARD III **`14.5%`**, VoxConverse **`9.1%`**; online **Streaming Sortformer v2** (`1.04 s`): DIHARD III `<= 4` spk **`14.49%`** (`>= 5` spk `40.74%–42.22%`) |
 | **CHiME-9 MCoRec** | 8 talkers in 4 parallel room groups (up to `100%` overlap + 360-deg video) | AVSD + grouping + tcpWER | Stress-tests 360-deg visual + spatial grouping beyond local `<= 2`-overlap caps (`2510.23276`) |
+
+![Figure 291: Architectural triad of DiariZen-Large-s80, Streaming Sortformer v2, and SE-DiCoW STNO+FDDT](../figures_en/fig291_diarizen_sortformer_dicow_arch.png)
+
+Figure 291 is independently redrawn from Han et al. (2025), Park et al. (2025), and Polok et al. (2026). Panels (a)–(c) contrast pruned-WavLM offline diarization, AOSC/FIFO sub-second streaming, and STNO/FDDT self-enrolled Whisper transcription.
 
 <a id="same-meetings-transcript-scoring"></a>
 
@@ -637,7 +657,7 @@ On NOTSOFAR-1 dev-set-2, BUT/JHU's multichannel `Diarization + GSS + Whisper Med
 
 Choose `DiariZen/MC-NSD-MS2S + WPE + GSS + single-talker ASR` whenever you need playable per-speaker audio, custom hotwords, or calibrated multi-mic arrays. Weigh `DiariZen + SE-DiCoW` on single-mic far-field audio when compute headroom accommodates 30 s chunked Whisper decoding.
 
-##### Full-Duplex and Spatially Native Speech LLM Front-Ends (Moshi / Qwen3–3.8-Omni / Freeze-Omni / Spatial-AST / BAT)
+**Full-Duplex and Spatially Native Speech LLM Front-Ends (Moshi / Qwen3–3.8-Omni / Freeze-Omni / Spatial-AST / BAT)**
 
 Between 2024 and 2026, voice interaction shifted from half-duplex cascades (`VAD → ASR → text LLM → TTS`, `1.5–4.0 s` turn latency) to **native full-duplex and spatial Speech LLMs**. Flagship systems include **Moshi** (`arXiv:2410.00037`, 12.5 Hz / `80 ms` Mimi neural codec with three parallel streams, `160 ms` theoretical / `~200 ms` L4 GPU latency), **Qwen2.5 / Qwen3 / Qwen3.5–3.8-Omni** (`arXiv:2503.20215`, `2509.17765`, `2604.15804`, `2609.25611`, Thinker-Talker dual tracks with TMRoPE and sliding DiT, **`234 ms`** theoretical Qwen3-Omni first-packet latency), **Freeze-Omni** (`arXiv:2411.00774`, frozen text LLM plus chunk-level dialogue-state head, `~745 ms` experimental), **StepAudio 3 Realtime** (`arXiv:2609.14005`, think-while-speaking), **LLaMA-Omni 2** (`arXiv:2505.02625`, `0.5B–14B`), and 3D spatial reasoning models such as **Spatial-AST** and **BAT**. This paradigm imposes five disruptive demands on microphone-array front-ends:
 
@@ -673,6 +693,10 @@ Suspected barge-in ducks playback by `6 dB` during a `150–300 ms` grace window
 | **Freeze-Omni** (`2411.00774`) | Frozen text LLM + 3-stage prefix tuning + **chunk state head** | **`~745 ms`** lab (`~1.2 s` deployed) | Chunk-level head predicts listen/interrupt states while preserving text IQ |
 | **StepAudio 3 Realtime** (`2609.14005`) | **Think-While-Speaking** parallel reasoning and vocalization | Real-time low latency (FD-Bench `98.9`) | Evaluates incoming interruptions and context continuously while speaking |
 | **LLaMA-Omni 2** (`2505.02625`) | Speech encoder + adapter + `0.5B–14B` LLM + streaming decoder | v1 `226–346 ms`; v2 **`540–580 ms`** | Streams speech alongside text; barge-in relies on front-end VAD + cancel frame |
+
+![Figure 292: Three-track hardware front-end interface and TTFA latency breakdown for full-duplex and spatially native Speech LLMs](../figures_en/fig292_fullduplex_speech_llm_interface.png)
+
+Figure 292 is independently redrawn from studies on Moshi, Qwen3-Omni, Freeze-Omni, and Spatial-AST. Panel (a) separates fidelity audio, barge-in control, and spatial-metadata tracks, while Panel (b) compares end-to-end TTFA budgets against half-duplex cascades.
 
 **Main Clinic G15: Full-Duplex Dense Double-Talk Anti-Self-Barge-In and OA-Floor Contrast (3 WAV + 3 WebP)**
 

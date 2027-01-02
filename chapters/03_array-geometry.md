@@ -570,6 +570,10 @@ L_u^{\mathrm{NA}}&=N_2(N_1+1)-1=O(M^2/4),
 2. **打破物理麦数上限**：用这 23 个滞后可拼出 $L_s=L_u+1=12$ 维虚拟均匀线阵，在快拍充足且源互不相关时，仅凭 **6 支物理麦**即可在 SS-MUSIC 下同时分辨多达 **$K_{\max}=11$ 个声源**（实测 $T=2000$ 帧、$\mathrm{SNR}=10\ \mathrm{dB}$ 可清晰分辨 8 个独立远场源），远超 6 麦 ULA 至多 $M-1=5$ 源的物理极限！
 3. **对比同麦数互质阵与 DSB 旁瓣**：图 10 中 6 麦互质阵 $\{0,3,4,6,8,9\}$ 虽跨度 17 个滞后，却在 $\pm 7$ 出现孔洞，连续中心段仅 `-6..+6`（虚拟 7 麦，见 [E03-01](#e03-01) 与 [E03-11](#e03-11)）。且须牢记：若固定相同物理总跨度 $0.11\ \mathrm{m}$ 做常规等权 DSB，6 麦 ULA 与 6 麦嵌套阵主瓣宽度同约 $33.87^\circ$、$\mathrm{WNG}_{\mathrm{dB}}$ 同为 $7.78\ \mathrm{dB}$，但嵌套阵因外侧空档使峰值旁瓣恶化至 $-5.60\ \mathrm{dB}$（ULA 为 $-12.43\ \mathrm{dB}$）。
 
+![图265：刚性球/开放球径向模式响应与 Nested/Coprime/Super-Nested 差分共阵权重对比](../figures/fig265_rigid_sphere_bn_and_supernested.png)
+
+图 265 基于 Rafaely (2005) 与 Pal/Liu (2010, 2016) 独立重绘。左图 `(a)` 直观对照了 §3.2.3 的刚性球无零点曲线与开放球 $j_0(\pi)=0$ 深渊零陷；右图 `(b)` 比较了三类 6 麦稀疏阵布局与差分共阵权重 $w(\ell)$，超级嵌套阵在保住 $L_u=11$ 无孔洞的同时将紧邻对 $w(1)$ 从 `3` 压降至 `1`。
+
 <a name="sec-3-3-2"></a>
 
 #### 3.3.2 差分协同阵向量化、Toeplitz 拼装与空间平滑（SS-MUSIC）
@@ -872,6 +876,10 @@ $$\begin{aligned}
                            +---------------------------------------+
 ```
 
+![图225：扩散场 sinc 相干与 MDS 盲自标定流程](../figures/fig225_diffuse_mds_self_calibration_flow.png)
+
+图 225 展示了无锚阵列自标定的六个完整步骤。流程先由弥散噪声 Welch 互谱在 `200–4000 Hz` 拟合 $\operatorname{sinc}(2fd/c)$ 还原间距矩阵 $\hat{\mathbf D}$，再经双中心化与特征分解输出质心归零的 2D/3D 相对坐标。
+
 **可执行伪代码（弥散场 $\operatorname{sinc}$ 盲测距与 Classical MDS）**：
 
 ```python
@@ -961,6 +969,10 @@ $$\begin{aligned}
 | 轻微相偏用双二阶 IIR  |    | 或 |Δφ_100| > 8° -> 判漏气返工      |
 +-----------------------+    +-------------------------------------+
 ```
+
+![图226：量产三关硬件自检与声学气密门禁流程](../figures/fig226_factory_three_gate_selftest_flow.png)
+
+图 226 给出了产线三关硬件自检的串联拦截逻辑与返工分流。三道门禁依次排查极性反接、$1\ \mathrm{kHz}$ 灵敏度超差与 $100\ \mathrm{Hz}$ 垫圈微缝漏气，全部通过后才将逐频校准表 $H_{\mathrm{cal}}$ 写入 OTP。
 
 **可执行伪代码（产线极性 / 灵敏度 / 100 Hz 漏气一键自检）**：
 
@@ -1076,6 +1088,10 @@ def diff_geometry_step(P, grad_task_P, box_min, box_max, d_min=0.012,
 | **会议条形阵** | 4～8 麦 ULA 或 9 麦谐波嵌套阵 | $D\approx 15$～$32\ \mathrm{cm}$；单侧 $\pm 90^\circ$ | 端射 $1/\cos\theta$ 退化、宽带栅瓣与会议桌梳状反射 | 谐波嵌套子阵分频覆盖 + 贴面低高度安装 + 线性/神经 MVDR |
 | **AR 眼镜** | 4～6 麦非规则耳柄与鼻梁阵 | 局部间距 $1$～$2\ \mathrm{cm}$、跨镜腿 $\approx 14\ \mathrm{cm}$ | 极小孔径低频 WNG 红线、强头部遮挡散射与配戴姿态变化 | 一阶端射 DMA 配合带限均衡；跨拓扑用球谐域 AmbiDrop（[Tatarjitzky 与 Rafaely，2025](https://arxiv.org/abs/2509.14855)）或虚拟麦扩容 Spatial-Magnifier（[Meta Reality Labs 与 KAIST，2026](https://arxiv.org/abs/2605.04749)） |
 | **具身机器人头部** | 8～32 麦刚性球阵或曲面阵 | $D\approx 8.4$～$18\ \mathrm{cm}$；全空间 $4\pi$ | 非球面机身散射流形、电机强自噪声与低频高阶球谐噪底爆炸 | 刚性球/曲面阵按 GHRTF 有效秩布阵（[Tourbabin 与 Rafaely，2024](https://arxiv.org/abs/2401.03286)）+ Tikhonov 模态限幅 + 实测流形自校准 |
+
+![图293：LOCATA 真实多形态麦克风阵列官方原图（机器人头 12 麦、DICIT 15 麦与助听器 4 麦）](../figures/fig293_paper_locata_arrays.png)
+
+图 293 为 LOCATA 挑战赛官方原图，来源为 Evers et al., *IEEE/ACM TASLP* 2020, `arXiv:1909.01008`, CC BY 4.0。三幅实机示意图分别对应 `(a)` 12 麦 NAO 机器人曲面头阵、`(b)` 15 麦 DICIT 嵌套不等距线阵（本章开篇 G03 实录来源）与 `(c)` 4 麦人工头双耳助听器，为上表多形态选型提供公开硬件参照。
 
 **本章微玩具三联动实操**：按顺序运行下面三条命令，把本章**真实宽带防混叠（Toy 03）**、**Vogel 黄金角螺旋阵打散旁瓣（Toy 13）**与**失配场景下用 $O(M)$ 特征域二分加载守住 WNG 红线（Toy 15）**一次跑通：
 

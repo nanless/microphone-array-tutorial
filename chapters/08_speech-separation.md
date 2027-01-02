@@ -458,6 +458,10 @@ $$\tilde Y_c[k,\ell]=\hat A_{r_0,c}[k]\,Y_c[k,\ell].\tag{8-17}$$
 
 需注意：加和守恒 $\sum_c\tilde Y_c=X_{r_0}$ 是矩阵求逆恒等式，不代表分离成功；参考麦若落在某源声学零点上，应换选能稳定拾取该源的参考通道。
 
+![图237：AuxIVA、ILRMA 与 FastMNMF2 空间联合对角化盲源分离迭代流程](../figures/fig237_auxiva_ilrma_fastmnmf2_flow.png)
+
+图 237 横向对照三代经典统计盲分离的迭代闭环。AuxIVA 与 ILRMA 依次借助宽带包络和低秩 NMF 音色锁排列并经 MDP 回投，FastMNMF2 则以共享对角化矩阵 $\mathbf Q[k]$ 突破正定上限，用欠定多通道维纳滤波重构多源。
+
 **经典统计 BSS 全族选型速查**：
 
 | 经典算法 | 适用体制 | 排列锁定机制 | 单频算力 / 核心优势 | 主要失效边界 |
@@ -679,6 +683,10 @@ $$N_{\mathrm{eff}}[k]
 配套 5 段共增益导出的受控合成教学音频（播放前请先调低音量，清单见[GSS 音频清单](../codes/chapters/ch08/gss_audio/MANIFEST.json)）：
 [第一路源](../codes/chapters/ch08/gss_audio/source_1.wav) ｜ [第二路源](../codes/chapters/ch08/gss_audio/source_2.wav) ｜ [混合双麦](../codes/chapters/ch08/gss_audio/mixture.wav) ｜ [正确活动输出](../codes/chapters/ch08/gss_audio/enhanced_correct.wav) ｜ [漏标输出](../codes/chapters/ch08/gss_audio/enhanced_missed.wav)（大规模会议 GPU 并行版见 [GPU-GSS](https://github.com/desh2608/gss)）。
 
+![图238：引导源分离 GSS 三车道会议处理管线与漏检防护机制](../figures/fig238_gss_three_lane_meeting_flow.png)
+
+图 238 梳理了长会议工业级 GSS 的三车道闭环：先扩窗 $\pm 15\ \mathrm{s}$ 做 MIMO-WPE 去混响，再分叉出单位球聚类与未归一化 Souden-MVDR 两条支路。图中同时标出日志漏标反灌干扰协方差引发自消的风险，以及扩窗和边界缓冲防护措施。
+
 <a name="sec-8-5"></a>
 
 ### 8.5 分离指标与数据集口径
@@ -726,6 +734,10 @@ $$\begin{aligned}
 | **LibriCSS** | $7$ 麦圆阵，$16\ \mathrm{kHz}$ | 真实会议室 $10\ \mathrm{h}$ 连续回放，覆盖 `0S/0L/10%–40%` 六档重叠（[论文](https://doi.org/10.1109/ICASSP40776.2020.9053426)） |
 | **AMI / AliMeeting** | $8$ 麦圆阵，$16\ \mathrm{kHz}$ | 纯真实职场会议（英文 ~100 h / 中文 118.75 h，AliMeeting 平均重叠率 40%～42%），评 DER / cpCER |
 | **NOTSOFAR-1** | $7$ 麦圆阵 + 单麦，$16\ \mathrm{kHz}$ | CHiME-8 Task 2 真实办公室短会议（~300 场 + 1000 h 真实 ATF 仿真），主指标 `tcpWER`（[论文](https://arxiv.org/abs/2401.08887)） |
+
+![图303：NOTSOFAR-1 真实会议室 315 场多通道基准划分与 8 类桌面及房前阵列规格原表](../figures/fig303_paper_notsofar1_pipeline.png)
+
+图 303 展示 NOTSOFAR-1 基准中 8 类桌面环形 7 麦与房前线阵的布置规格，以及 315 场真实会议的训练、开发与盲测集划分。原表引自 Vinnikov et al., *Interspeech* 2024, `arXiv:2401.08887`, Tables 1–2，按 CC BY 4.0 许可使用。
 
 <a name="sec-8-6"></a>
 
@@ -857,6 +869,10 @@ $$\vec h=E_\theta(\vec x),\qquad
 - **MossFormer2（[Zhao 等，ICASSP 2024](https://arxiv.org/abs/2312.11825)）**：免去显式双路径切块与 BiLSTM 串行瓶颈，用局部二次注意力加 $O(L)$ 全局线性注意力融合无 RNN 膨胀 FSMN 门控循环，在单张 V100 上即可训出 **WSJ0-2mix `24.1 dB`**、**WHAM! `18.1 dB`** 与 **Libri2Mix `21.7 dB`**，成为工业离线开源主力；流式化需将 FSMN 换因果卷积、线性注意力换因果前缀和。
 - **SepReformer（[Shin 等，NeurIPS 2024](https://arxiv.org/abs/2405.11468)）**：采用非对称早分离共享解码器（ESSD），在多尺度编码下采样中尽早拆出各路特征，再用共享轻量解码器重建，将 WSJ0-2mix (+DM) 推至 **`25.1–25.4 dB`**。
 
+![图278：Conv-TasNet 与 MossFormer2 混合注意力加循环门控架构对比](../figures/fig278_convtasnet_mossformer2_arch.png)
+
+图 278 对照时域编解码基石 Conv-TasNet 与无 RNN 混合注意力主力 MossFormer2，呈现空洞 1D-TCN 到局部二次注意力、线性全局注意力与膨胀 FSMN 门控循环的演进。本图基于 Luo & Mesgarani 2019 `arXiv:1809.07454` 与 Zhao 等 2024 `arXiv:2312.11825` 独立重绘。
+
 ##### 多通道时频顶流与线性压缩：TF-GridNet、TF-Locoformer、SpatialNet、SPMamba 与 TIGER
 
 面对远场混响和多麦阵列，时频网格架构展现出显著统治力。首先看 **Multi-Channel TF-GridNet** 的精确张量流与尺度保持训练目标：
@@ -887,6 +903,10 @@ $$\mathcal L_{\mathrm{GridNet}}
 3. **选择性状态空间与亚百万端侧压缩（SPMamba / Mamba-TasNet & TIGER）**：
    - **SPMamba（[Li 等，2024](https://arxiv.org/abs/2404.02063)）**与 **Mamba-TasNet（[Jiang 等，2024](https://arxiv.org/abs/2403.18257)）**将 TF-GridNet 的 BiLSTM 或 SepFormer 的 Transformer 替换为双向选择性 SSM（$h_t=\bar{\mathbf A}_t h_{t-1}+\bar{\mathbf B}_t x_t$，算力从 $O(L^2)$ 降至 $O(L)$）。SPMamba 仅 **`6.1M`** 参数即在 WSJ0-2mix 拿 `22.5 dB` SI-SNRi。需注意：双向 Mamba 仍属离线架构，唯有将时间轴改为**单向因果 Mamba**，才能真正解锁每步 $O(1)$ 固定隐状态缓存的流式红利。
    - **TIGER（[Xu 等，ICLR 2025](https://arxiv.org/abs/2410.01469)）**直击 TF-GridNet 在高频数百线性频点上浪费算力的痛点：按人耳听觉低频密、高频疏的非线性频带切分压缩频轴，再交错堆叠多尺度选择卷积（MSA）与轻量全频帧注意力（$F^3A$）。TIGER 把参数量压到惊人的 **`0.76M–0.82M`**，每秒算力仅 **`7.65–10.57 GMACs`**（较 TF-GridNet 削减超 `94%` 参数与约 `95.3%` MACs），却在 Libri2Mix、LRS2-2Mix 与 3D 遮挡混响集 EchoSet 上追平重型网格网。
+
+![图279：TF-Locoformer 局域卷积增强双轴 Transformer 与 TIGER 频带切分轻量架构](../figures/fig279_tflocoformer_and_tiger_arch.png)
+
+图 279 并列拆解 TF-Locoformer 的 Conv-SwiGLU 加 RoPE 双轴并行块与 TIGER 的非线性频带切分轻量主干，并在右侧给出参数与算力帕累托实证。本图基于 Saijo 等 2024 `arXiv:2408.03440` 与 Xu 等 2025 `arXiv:2410.01469` 独立重绘。
 
 下表汇总判别式旗舰架构的规模、延迟与实测榜单（所有成绩均按原论文严格口径列示）：
 
@@ -941,6 +961,10 @@ $$\mathrm{MAC/s}=R\cdot B\cdot F\cdot K_{\mathrm{proj}}D^2,\qquad R=\frac{f_s}{H
 $$\nabla_{\vec S_\tau}\log p(\vec S_\tau\mid\vec Y)
 =\underbrace{\vec s_\theta(\vec S_\tau,\tau)}_{\text{单人语音扩散先验}}
 +\underbrace{\zeta_\tau\,\nabla_{\vec S_\tau}\log p(\vec Y\mid\vec S_\tau)}_{\text{多麦空间混合似然引导}}.$$
+
+![图280：ArrayDPS 与 Uni-ArrayDPS 零样本多麦扩散后验采样分离架构](../figures/fig280_arraydps_uniarraydps_arch.png)
+
+图 280 展示 ArrayDPS 与 Uni-ArrayDPS 如何将单通道语音扩散先验与测试期多麦物理混合似然解耦，在反向扩散每步联合在线空间估计与似然梯度引导。本图基于 Xu 等 2025 `arXiv:2505.05657` 与 2026 `arXiv:2603.24810` 独立重绘。
 
 由于似然项强制分离结果经空间传递矩阵叠加后逐频贴合真实多麦观测 $\vec Y$，生成采样不再盲目“脑补”成另一位说话人，而且一套单通道语音先验就能零样本泛化到任意麦克风数与几何排布。官方实测演示验证了两条互补定位：
 
@@ -1005,6 +1029,10 @@ Graph-PIT 让 2～3 轨输出网络直接学会处理任意人数的长会议流
     CSS 子流 -> 说话人日志/JDS -> 反向驱动多麦 GPU-GSS (左右扩 15 s)
             -> 领域微调 ASR (Whisper/Conformer) -> 带时间戳转写 (评 tcpWER)
 ```
+
+![图239：uPIT、连续语音分离 CSS 滑窗拼接与 Graph-PIT 无上限说话人训练与推理流程](../figures/fig239_upit_css_graphpit_flow.png)
+
+图 239 串联了长会议深度分离的训练与推理闭环。上排对比 uPIT 双态静音感知损失与 Graph-PIT 重叠冲突图着色，下排展示 2.4 s 滑窗、重叠区配对与极性增益校准的 CSS 连续拼接流程。
 
 - **延迟演进账本**：经典滑窗 Conformer-CSS 因需 $0.8\ \mathrm{s}$ 右前瞻窗，算法延迟高达 **`800 ms–1.6 s`**；2025 年面向流式多通道会议的 **TF-CorrNet（[arXiv:2509.16481](https://arxiv.org/abs/2509.16481)）**（引入 $\mathrm{PHAT}\text{-}\beta$ 空间相关特征）、**TFACM（[arXiv:2505.13094](https://arxiv.org/abs/2505.13094)）**与因果 `oSpatialNet-Mamba` 已将多麦实时流式分离延迟压缩至 **`16–64 ms`** 级。
 - **三大真实会议基准权威战绩与端到端选型表**：指标口径上，`ORC-WER` 评匿名分流，`cpWER / tcpWER` 评带说话人归属转写，`sa-WER` 评实名注册；统一定义见[第 10 章 §10.5](10_engineering-practice.md#sec-10-5) 与[第 15 章 §15.7](15_target-extraction-diarization.md#sec-15-7)。

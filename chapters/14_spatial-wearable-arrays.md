@@ -212,7 +212,7 @@ $$\vec b_{\mathrm{head}}
 
 ![图172：Ambisonics 头部追踪稳定渲染：为何必须施加逆旋转矩阵 R^T](../figures/fig172_ambisonic_head_tracking_rt.png)
 
-##### 高阶 Wigner-D 分块稀疏旋转（ZYZ 欧拉角 / 四元数）与 OLA 平滑防拉链噪
+**高阶 Wigner-D 分块稀疏旋转（ZYZ 欧拉角 / 四元数）与 OLA 平滑防拉链噪**
 
 对于 $N_{\mathrm{sh}}\ge 2$ 的高阶全景声，旋转变换保持各阶球谐子空间封闭，总旋转阵 $\mathbf T_{\mathrm{SH}}(\mathbf q)\in\mathbb{R}^{(N_{\mathrm{sh}}+1)^2\times(N_{\mathrm{sh}}+1)^2}$ 呈严格**分块对角稀疏结构**：第 $n$ 阶子块 $\mathbf D^{(n)}\in\mathbb{R}^{(2n+1)\times(2n+1)}$ 仅在同一阶内线性混合，零阶恒为 $1$，一阶等价于 $\mathrm{SO}(3)$ 矩阵的重排。直接构造任意旋转的三维稠密矩阵开销较高，实时渲染器普遍先将头追 IMU 输出的单位四元数 $\mathbf q$ 转为 **$Z$-$Y$-$Z$ 欧拉角 $(\alpha,\beta,\gamma)$**，将每个阶块进一步拆为三步稀疏乘积：
 
@@ -260,7 +260,7 @@ $$\psi = 1-\frac{\|\mathbb{E}[\vec I_a]\|_2}{c\,\mathbb{E}[E]}\in[0,1].\tag{14-1
 
 ![图76：FOA 声强参数化分析：双波干涉、扩散度映射与开球模态边界](../figures/fig76_foa_intensity_diffuseness.png)
 
-##### DirAC 直达/弥散双路合成管线与 3GPP IVAS MASA / MPEG-H 3D / MPEG-I 国际标准
+**DirAC 直达/弥散双路合成管线与 3GPP IVAS MASA / MPEG-H 3D / MPEG-I 国际标准**
 
 获得每个时频格 $[k,\ell]$ 的波达方向 $\hat{\vec n}_{\mathrm{DOA}}[k,\ell]$ 与扩散度 $\psi[k,\ell]$ 后，DirAC 合成端并不直接回放低空间分辨的原始 FOA，而是把全向参考流按能量守恒拆成**直达定向流**与**去相关弥散流**双路并行渲染：
 
@@ -293,6 +293,10 @@ FOA [W,X,Y,Z] -> [STFT/CLDFB] -+-> 声强分析 -> DOA (θ,φ) + 扩散度 ψ[k,
 ```
 
 需要注意两类协议边界：一是 MASA 每格最多表达 2 个独立方向，同一时频格内出现 3 个及以上等能声源时会退化为能量重心折中；二是 MPEG-I 6DoF 的虚实声学融合（AR 房间早期反射与 $T_{60}$ 匹配）高度依赖端侧对真实房间混响的准确估计。
+
+![图258：三维空间音频编解码与双耳渲染闭环：球谐采集、IVAS MASA 与 BSM-iMagLS](../figures/fig258_ivas_masa_dirac_bsm_flow.png)
+
+图 258 串联了刚性球 FOA/HOA 采集、Wigner-D 头追逆旋转、DirAC 与 3GPP IVAS MASA 编码，以及分频段 BSM-iMagLS 双耳渲染的完整闭环。底部的 IMU 头部姿态反馈同步更新球谐旋转与双耳滤波，将总头追延迟压在 $20\,\mathrm{ms}$ 以内。
 
 #### HOA 扬声器解码与 Gerzon 能量矢量 $\max\text{-}r_E$ `[★★ 进阶选读]`
 
@@ -394,7 +398,7 @@ $$\mathbf A
 
 BSM-LS 解出 $\vec w_{\mathrm{LS}}=[0.5,-0.5]^\top$，在正横 $0^\circ$ 直接相消挖出**零陷**（幅度 $[0.707,\,0,\,0.707]^\top$，平均幅度误差 $0.391$）。相比之下，BSM-MagLS 从零相位出发仅 $1$ 步就解出 $\vec w_{\mathrm{MagLS}}^{(1)}=[1,0]^\top$，三方向合成幅度全为 $[1,1,1]^\top$，误差降至零。
 
-##### BSM-iMagLS（2025）跨频导数与 ILD 联合优化及完整求解伪代码
+**BSM-iMagLS（2025）跨频导数与 ILD 联合优化及完整求解伪代码**
 
 独立求解左耳与右耳的常规 BSM-MagLS 仍潜藏两处听觉痛点：其一，在侧面大方位角（如 $\theta=90^\circ$ 对侧耳跌入深头影区），左耳微高 $+2\,\mathrm{dB}$、右耳微低 $-3\,\mathrm{dB}$ 会叠加成 **$+5\,\mathrm{dB}$ 的双耳 ILD 定位偏差**；其二，单纯拟合逐频点幅度容易抹平 $6\text{–}12\,\mathrm{kHz}$ 的精细耳廓谱凹口（仰角与前后定位线索）。
 
@@ -435,12 +439,16 @@ def solve_bsm_imagls(A_all, p_l_all, p_r_all, w_omega, f_cut_idx,
 
 工程渲染器普遍采用“低频 BSM-LS 保 ITD + 高频 BSM-MagLS/iMagLS 救耳廓谱与 ILD”的分频拼接；若输入已是球谐流则对应球谐域 **HOA-MagLS**（便于直接配合 Wigner-D 旋转），非规则镜框则采用传声器域 **BSM-iMagLS**。需要注意权重偏置边界：$\alpha_{\mathrm{ILD}}$ 过大虽可压低侧向定位误差，但会牺牲单耳响度平坦度并引入染色。
 
-##### 神经双耳渲染与 HRTF 个性化前沿：WarpNet、感知隐空间与 SPARO（2021–2026）
+**神经双耳渲染与 HRTF 个性化前沿：WarpNet、感知隐空间与 SPARO（2021–2026）**
 
 面对动态 6DoF 双耳合成与听者个体耳廓差异，神经渲染沿两条互补路径推进：
 
 1. **端到端时域神经双耳渲染（WarpNet，Richard 等，ICLR 2021 Oral）**：直接对 48 kHz 波形做 $\ell_2$ 回归时，微小相位偏差便会招致高额损失并诱发高频滚降。WarpNet 引入**可微神经时间扭曲（Neural Time Warping）**显式剥离几何传播时延、ITD 与多普勒频移，再交由 3 组 10 层因果扩张卷积（经 7 维三维位姿条件调制）专注学习精细耳廓谱凹口与早期反射，辅以显式相位损失支撑 48 kHz 实时流式合成；其局限在于权重绑定训练人头几何，跨听者迁移仍需个性化 HRTF 支撑。
 2. **神经算子 HRTF 上采样与感知隐空间（SPARO & MMDS，2025–2026）**：传统隐式神经场（如 RANF）每查询一个新方向都要重跑一次 MLP，难以支撑快速头动重采样。**SPARO**（Krishnan 等，2026，[arXiv:2610.20400](https://arxiv.org/abs/2610.20400)）用神经算子将稀疏实测方向交叉投影至紧致球面潜在模态，经全局球面自注意力后一次性并行解码全向稠密 HRTF（联合优化对数谱失真 LSD 与 ILD 误差），在 SONICOM 与 HUTUBS 基准上较 RANF 提速 **`15×`～`373×`** 且同步刷新更低 LSD 与 ILD 误差。姊妹工作（Zhang 等，WASPAA 2025，[arXiv:2507.02815](https://arxiv.org/abs/2507.02815)）则在 HRTF 隐空间引入度量多维缩放（MMDS），直接对齐人类听觉定位感知距离而非单纯对数谱均方误差。当稀疏采样严重缺漏正后方或高仰角方向时，外推区 $>8\,\mathrm{kHz}$ 耳廓凹口仍依赖人群统计先验，偶发前后混淆。
+
+![图288：BSM-LS 与 BSM-iMagLS 高频误差对比及 SPARO 神经算子双耳渲染架构](../figures/fig288_bsm_imagls_and_sparo_arch.png)
+
+图 288 总结了高频双耳匹配与 HRTF 上采样的两项前沿进展，基于 Berebi 等（2025，`arXiv:2501.18227`）与 Krishnan 等（2026，`arXiv:2610.20400`）对应论文独立重绘。子图 (a) 显示 BSM-iMagLS 在 $1.5\,\mathrm{kHz}$ 以上同步压低单耳幅度与双耳 ILD 误差；子图 (b) 展示 SPARO 一次并行解码全向稠密 HRTF 的架构。
 
 <a name="sec-14-7"></a>
 
@@ -473,7 +481,7 @@ r_{\mathrm{LR}}(\beta)=\tilde{\vec w}_{\mathrm{L}}^H(\beta)\,\mathbf R_{nn}\,\ti
 2. **BLCMV（双耳线性约束最小方差）**：面向含少数明确**定向点干扰**（如邻桌大声说话人）的场景，同时对目标施加无失真约束、对第 $i$ 个干扰施加缩放保向约束（压低干扰响度却保留其真实耳外方位），代价是每多锁一个方向就消耗 $1$ 个阵列自由度。
 3. **BMWF-IC（相干度约束双耳多通道维纳滤波，Marquardt 等 2015/2018）**：面向漫反射**扩散背景噪声**，直接在多通道维纳代价中加入耳间相干度偏差惩罚（或配合部分噪声估计与谱后置滤波），按频段精细守住耳外包围感。
 
-##### BMVDR 秩 1 坍缩严格证明、BLCMV 闭式拉格朗日推导与 BMWF-IC / 神经双耳保线索
+**BMVDR 秩 1 坍缩严格证明、BLCMV 闭式拉格朗日推导与 BMWF-IC / 神经双耳保线索**
 
 设双耳阵列共 $M$ 支麦，以左参考麦 $r_{\mathrm{L}}$ 归一化目标相对传递函数为 $\vec a_{\mathrm{L}}=\vec a/a_{r_{\mathrm{L}}}$，定义目标耳间传递函数 $\mathrm{ITF}_{\mathrm{tar}}\triangleq a_{r_{\mathrm{R}}}/a_{r_{\mathrm{L}}}$。由式(14-20)可把双耳权重并排写成 $M\times 2$ 矩阵 $\mathbf W_{\mathrm{BMVDR}}=\vec w_{\mathrm{L},\mathrm{BMVDR}}\,[1,\;\mathrm{ITF}_{\mathrm{tar}}^*]$；由于两列严格成标量比例，该矩阵满足 $\operatorname{rank}(\mathbf W_{\mathrm{BMVDR}})=1$。对任意正定噪声协方差 $\mathbf R_{nn}$，双耳残余噪声互谱矩阵为：
 
@@ -561,7 +569,7 @@ $$\begin{aligned}
 
 在耳机 $d=1.5\,\mathrm{cm},U_c=3\,\mathrm{m/s},\alpha_{\mathrm{long}}=0.14$ 下，$250\,\mathrm{Hz}$ 远场声波相干度高达 $0.999$，风噪却跌至 $0.333$，$1\,\mathrm{kHz}$ 更跌至 $0.012$ 近乎互不相关。因此，小孔径超指向差分波束在 $250\,\mathrm{Hz}$ 会先抵消掉 $86\%$ 的目标人声，施加 $+17.3\,\mathrm{dB}$ 低频均衡拉回人声时，反而把互不相关的双麦风噪连同相减翻倍一并**放大逾 $+20.3\,\mathrm{dB}$**。
 
-##### 完整 Corcos 横纵向衰减、低频跨麦相干风噪检测与单麦降级状态机
+**完整 Corcos 横纵向衰减、低频跨麦相干风噪检测与单麦降级状态机**
 
 对于二维平放或错位排布的眼镜与耳机微阵列（沿顺风方向间距 $\Delta x$、垂直横风方向间距 $\Delta y$），完整 Corcos 复空间相干函数同时包含**流向衰减**、**更剧烈的横向衰减**（典型 $\alpha_{\mathrm{lat}}\approx 0.7\text{–}1.2 \gg \alpha_{\mathrm{long}}\approx 0.10\text{–}0.16$）以及慢速对流相位滞后：
 
@@ -622,7 +630,7 @@ $$\begin{aligned}
 
 作为单因素受控机制对照（人工三阶低通模拟骨导低通特性，与上表真实物理采集严格区分）：[受控强风外置气导麦（$-4.00\,\mathrm{dB}$）](../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav) ｜ [受控三阶低通骨导模型（$+26.97\,\mathrm{dB}$）](../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav) ｜ [受控跨模态线性融合（$+24.59\,\mathrm{dB}$）](../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav)。
 
-##### 线性融合信息论天花板与神经气骨融合前沿：EBEN、TRAMBA、VibOmni 与 OVD 自语音门控
+**线性融合信息论天花板与神经气骨融合前沿：EBEN、TRAMBA、VibOmni 与 OVD 自语音门控**
 
 由式(14-25)立见线性融合不可逾越的物理边界：在高频段（$f>2\,\mathrm{kHz}$），受颅骨与软组织黏滞阻尼限制，$|H_{\mathrm{occ}}(f)|\to 0$（商业 TWS 内置 IMU 采样率往往仅 $800\text{–}1600\,\mathrm{Hz}$，奈奎斯特频率更是硬截止在 $400\text{–}800\,\mathrm{Hz}$）。一旦外置气导在高频也遭遇强宽带噪声（$\mathrm{SNR}_{\mathrm{air}}\to 0$），则有效信噪比 $\mathrm{SNR}_{\mathrm{eff}}=\mathrm{SNR}_{\mathrm{air}}+\mathrm{SNR}_{\mathrm{bone}}\to 0$，任何线性滤波器都无法凭空恢复清擦音 `/s/,/f/,/sh/`。跨越这一死墙需引入条件生成与跨模态神经架构：
 
@@ -643,6 +651,10 @@ $$\mathcal L_G = -\mathbb E\bigl[D(G(x_{\mathrm{bc}}))\bigr]
 | 线性跨模态 MVDR / MMSE | 当前帧气导 + 骨导物理加权 | 低频极强；高频受式(14-25)上限锁死 | 极低（$<10\,\mathrm{kB}$ SRAM） | 依赖 $H_{\mathrm{occ}}$ 在线跟踪与精准 OVD |
 | 单骨导神经 BWE | 低频体传导 + 语言音素先验 | 可脱离气导恢复清亮全带听感 | PQMF 4× 降采样轻量 U-Net（EBEN） | 清擦音 `/s/` 与 `/f/` 信息论歧义与咬合爆音 |
 | 气骨双支路神经融合 | 气导高频真线索 + 骨振低频抗噪锚 | 综合最优（兼顾高可懂与低幻觉） | `< 20 MB` / 延迟降 `31×`（TRAMBA / VibOmni） | 佩戴极松或强运动冲击时须降权骨振支路 |
+
+![图289：三代气骨导融合语音增强架构演进：EBEN、TRAMBA 与 VibOmni](../figures/fig289_eben_tramba_vibomni_arch.png)
+
+图 289 梳理了气骨导融合语音增强的三代架构演进，基于 Hauret 等（2023）、Sui 等（2024）与 He 等（2025）对应论文独立重绘。三代方案依次从 PQMF 单骨导扩展、SAFiLM 与 Mamba 状态空间建模，演进至结合商用 TWS 低采 IMU 与 OVD 门控的双支路自适应融合。
 
 <a name="sec-14-10"></a>
 
@@ -680,6 +692,10 @@ $$f_m = \frac{2m+1}{2\tau_{\mathrm{proc}}},\qquad m=0,1,2,\ldots\tag{14-27}$$
 ```
 
 该硬件拓扑揭示四条设计要点：一是**前馈 FF** 借外麦提前感知外界宽带噪声，经次级路径滤波参考 `FxLMS` 在鼓膜处生成反相抵消波；二是**反馈 FB** 借耳内误差麦在低频执行闭环抑制，并自然延伸为**主动堵耳抵消（OEC，Liebich & Vary 2022）**，专门压制 $100\text{–}800\,\mathrm{Hz}$ 自身语音堵塞闷响；三是回放音乐或通透信号前须经预辨识的次级路径模型 $\hat S(z)$ 从误差麦中预先扣除，防止反馈环路把有用音乐或通透声当噪声抵消；四是开放耳道助听器在高增益下须串联**自适应声反馈消除（AFC）**抑制啸叫，并在 OVD 检测到自语音时及时限制 `FxLMS` 步长防发散。
+
+![图259：可穿戴耳机三大声学回路硬件集成框图：混合 ANC、主动堵耳抵消 OEC 与超低延迟通透](../figures/fig259_hybrid_anc_oec_hearthrough_flow.png)
+
+图 259 展示了入耳耳机在 $96\text{–}768\,\mathrm{kHz}$ 专用低延迟协处理器上集成混合 ANC、主动堵耳抵消（OEC）与超低延迟通透模式的硬件闭环。耳道残余声压 $e(n)$ 持续驱动反馈与 OEC 自适应更新，同时在内麦端经 $\hat S(z)$ 预先抵消播放音乐以防误消有用信号。
 
 **2～5 ms 超低延迟非对称 WOLA（助听器核心破局）**：常规对称汉宁窗要在 $16\,\mathrm{kHz}$ 维持 $62.5\,\mathrm{Hz}$ 频率分辨率，须取 $N=256$（算法延迟 $16\,\mathrm{ms}$），直接击穿助听器 $5\,\mathrm{ms}$ 延迟红线。商用助听器 ASIC 广泛采用**长分析窗 + 短尾部非对称综合窗**（Mauler & Martin 2007）：保持 $N=256$ 长分析窗 $w_{\mathrm{a}}[n]$ 换取窄频带分辨，同时取仅覆盖尾部 $M_{\mathrm{s}}=2H$ 个最新样本的短窗 $g[m]=\sin^2(\pi m/M_{\mathrm{s}})$（满足 $H$ 移位精确重建），反解对偶综合窗 $w_{\mathrm{s}}[n]$：
 

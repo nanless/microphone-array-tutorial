@@ -588,6 +588,10 @@ def chan_wls_and_lm(mic_xy, r_diff, Q, run_lm=True, max_iter=30):
 
 在边长 $1\ \mathrm{m}$ 的 4 麦桌阵定位 $2.5\ \mathrm{m}$ 近场源（测距标准差 $1\ \mathrm{cm}$）时，Chan 两步 WLS 无迭代误差约 $3.2\ \mathrm{cm}$，经 4 步 LM 精修逼近 CRLB（$2.8\ \mathrm{cm}$）。
 
+![图227：GCC-PHAT、抛物线插值与两阶段 WLS / Nielsen GLS-LM 3D 定位流程](../figures/fig227_gcc_two_stage_wls_lm_flow.png)
+
+> **怎么读图 227**：流程从 VAD 门控 GCC-PHAT 与亚采样插值出发，先由球面插值 SX 或 Chan–Ho 两步 WLS 给出无迭代 3D 初值，再经 Nielsen 增益比阻尼 GLS-LM 迭代闭环约 4 步收敛逼近 CRLB。底栏提示端射 GDOP 与平面阵零仰角 VDOP 误差边界，多人同讲须转向后续空间谱与子空间方法。
+
 #### 几何误差放大（GDOP）与近场逆距离参数化
 
 同样 $10\ \mu\mathrm{s}$ 的时延抖动，在正横与端射造成的角度误差天差地别。对 $\tau=(d/c)\sin\theta$ 微分可得**几何精度衰减因子（GDOP）**一阶误差传播：
@@ -1020,6 +1024,10 @@ $$\mathrm{SORTE}(k)=
 
 > **怎么读图 142**：(a) 强混响时频格的 DPD 直达主导测试——绿框标出局部奇异值比 $\sigma_1/\sigma_2\ge 4.5$ 的直达起振格（保留用于 DOA），浅色格为多反射混响尾音（剔除）；(b) 上图为 8 麦样本协方差降序特征值谱，红虚线切开 2 个高信号柱与 6 个平坦噪声底；下图同标尺对比 `AIC(k)/2`（橙虚线）与 `MDL(k)`（蓝实线），二者在真实源数 $\hat K=2$ 处精准触底形成拐点。
 
+![图228：SRP-PHAT 四路加速与宽带子空间 MUSIC/ESPRIT 聚焦流程](../figures/fig228_srp_accel_and_subspace_flow.png)
+
+> **怎么读图 228**：上路串联 §4.3 的 SRP-PHAT 空间投票及 SRC、H-SRP、SVD-PHAT 与 SMP-PHAT 四条加速路径，免源数先验且抗混响稳健。下路串联 §4.6 的 DPD/盲 CDR 直达筛选、FBSS 去相干与源数估计，以及 root-MUSIC、TLS-ESPRIT 与 RSS/TOPS 宽带聚焦，用于突破瑞利限分离近邻多源。
+
 <a name="sec-4-7"></a>
 
 ### 4.7 稀疏重构、无网格定位与现代神经 DOA / 3D SELD / SAID
@@ -1159,6 +1167,10 @@ $$\mathcal L_{\mathrm{ADPIT}}=\frac{1}{TCN}\sum_{\ell=1}^{T}\sum_{c=1}^{C}\min_{
 
 推理阶段执行两步极轻量的**轨统一后处理（Track Unification）**（自身零额外延迟、零状态缓存）：先滤出所有 $\|\hat{\vec y}_{c,n}[\ell]\|_2>\tau_{\mathrm{act}}$（官方基线 $0.5$）的活跃轨，再把同类活跃多轨中夹角小于 $15^\circ$ 的重复预测求平均合并。
 
+![图266：SALSA-Lite 特征与 SELDnet 到 Multi-ACCDOA/ADPIT 演进架构](../figures/fig266_seldnet_multi_accdoa_salsa_arch.png)
+
+> **怎么读图 266**：(a) SALSA-Lite 用混叠截断 NIPD 与对数幅度谱实现逐像素时频对齐，省去逐格特征分解；(b) 后端从 SELDnet 分头回归演进为 Multi-ACCDOA 三轨矢量与 ADPIT 辅助复制训练，消除 $\beta$ 调参与同类重叠坍缩。本图基于 Adavanne 等（2019）、Nguyen 等（2022）与 Shimada 等（2022）独立重绘。
+
 ```text
 Multi-ACCDOA + ADPIT 训练匹配与推理后处理流程
 骨干特征 [B, T, D] (10 Hz) --> Linear 投影头 --> ŷ: [B, T, N=3, C, 3]
@@ -1221,6 +1233,10 @@ def multi_accdoa_unify(y_hat_frame, tau_act=0.5, merge_deg=15.0):
 
 **空间数据增强基石——ACS（Audio Channel Swapping）8 组物理等效旋转**：真实 3D SELD 标注采集成本极高（STARSS23 仅数小时真录），直接训练深层 Transformer 极易过拟合房间朝向。**ACS**（Wang 等, ICASSP 2021 `arXiv:2101.02919`）利用 4 通道 FOA 球谐对称性或正四面体 MIC 阵的几何对称群，对输入音频通道做符号翻转与置换（无需重算 RIR），并同步对真值笛卡尔标签 $(x,y,z)$ 施加精确对应的 8 组旋转/镜像变换（$0^\circ,\pm 90^\circ,180^\circ$ 方位旋转 $\times$ 上下镜像，FOA 只需翻转 $X,Y,Z$ 符号或互换 $X\leftrightarrow Y$），把空间训练样本物理无损扩增 **8 倍**，几乎成为 EINV2、SALSA、CST-former 与 SELD-Mamba 的共同标配。
 
+![图229：SELD Multi-ACCDOA + ADPIT 训练与流式推理完整流程](../figures/fig229_seld_multi_accdoa_train_infer_flow.png)
+
+> **怎么读图 229**：训练期在入口叠加 ACS 8 组物理等效旋转，经 SALSA-Lite 前端、时空骨干与 Multi-ACCDOA 三轨头输出后，以 ADPIT 最小排列 MSE 反传。推理期关闭增强并执行模长门限与 $15^\circ$ 轨统一合并，自身零额外状态缓存即可输出 3D 方位、距离与事件类别。
+
 ##### EINV2：事件无关双分支软参数共享（Cross-Stitch）与帧级 PIT
 
 **EINV2**（Cao 等, Univ. of Surrey, ICASSP 2021 `arXiv:2010.13092`）直击 SELDnet“硬共享梯度打架”与“同类重叠盲区”两大痛点：架构拆为纯频谱语义支路（SED 输入多通道 Log-Mel `[B, 4, T, F]`）与空谱联合支路（DOA 输入 Log-Mel + FOA IV 7ch 或 MIC GCC-PHAT 10ch），在每级并行 2D CNN 块之间插入可学习 $2\times 2$ **Cross-Stitch 跨缝矩阵**，让网络自主决定浅层与深层各共享多少特征；后端通过多头自注意力（MHSA）或 Conformer 解码出与类别无关的 $N$ 条轨迹（SED `[B, T, N, C]` 与 DOA `[B, T, N, 3]`），以**帧级 PIT** 联合训练。
@@ -1273,6 +1289,10 @@ CST-former 三轴解耦自注意力完整张量流（24 kHz, 5 s 切片, 10 Hz �
 | SA（频谱注意力） | `[B·50, 8, 64]` | 沿频率轴 $F'=8$ 做 8 头 MHSA，打通跨频谐波关联 | `[B·50, 8, 64]` |
 | TA（时间注意力） | `[B·8, 50, 64]` | 沿时间轴 $T'=50$ 做 8 头 MHSA + IRFFN（隐藏扩至 $4\times$） | `[B, 50, 512]` |
 | Multi-ACCDOA 头 | `[B, 50, 512]` | 线性投影为 3 轨 × 13 类 × 3D 坐标 | `[B, 50, 3, 13, 3]` |
+
+![图267：CST-former 通道-频谱-时间三轴解耦注意力架构](../figures/fig267_cst_former_triaxis_arch.png)
+
+> **怎么读图 267**：(a) 展示 24 kHz 5 s 切片经 2D CNN 降至 10 Hz 再到 Multi-ACCDOA 3 轨的整网张量流；(b) 展开单个 CST 块内部的 LPU、CA+ULE、SA、TA 与 IRFFN 逐层重排路径。本图基于 Shul & Choi（2024）独立重绘。
 
 - **训练配方与增强**：数据集为 STARSS22 / STARSS23 加合成空间场景预训练/混训；增强采用 ACS 8 组空间旋转、随机频移与 SpecAugment；损失为 Multi-ACCDOA + ADPIT MSE；优化器 Adam，三阶段学习率调度（线性 Warmup + 余弦衰减，峰值学习率 `1e-3`），Batch Size `32`，总计 `500 Epochs`。
 - **流式因果改造与边界**：CA 与 SA 仅在单帧或局部邻域作用、天然低延迟；流式化的唯一瓶颈在 TA 的 `5 s` 整段全双向注意力（块延迟 `5000 ms`）。实时部署须将 LPU/IRFFN 改为时间因果深度卷积，并将 TA 替换为因果滑窗自注意力，维护定长 `K, V` 滑窗缓存：以滑窗 $W=20$ 帧（$2\ \mathrm{s}$）估算，单层 `K, V` 缓存 `[2, 8, 20, 64]` 在 FP32 下仅占约 `80 KiB`。此外，CST-former 强绑定固定通道数（4ch FOA 或 4ch MIC），无法零样本迁移至任意新阵列几何。
@@ -1334,6 +1354,10 @@ def decode_dp_ipd_to_doa(dp_ipd_frame, mic_pos, pair_list, freqs_hz,
 
 - **训练流水线与损失**：采用 LibriSpeech 干声 + `gpuRIR` 随机房间混响 + Noise92/扩散噪 + **随机麦克风间距与阵型**动态仿真训练；多轨 DP-IPD 回归采用 **MSE + 多源排列不变训练（PIT）**，活跃源回归单位圆上真实直达相位、非活跃轨回归零向量（天然兼具源数检测能力）。
 - **原生因果流式缓存与 98% 算力削减**：窄带层采用单向因果 LSTM 或 oSpatialNet 因果卷积/状态空间核，STFT 帧移 `16 ms`（窗长 `32 ms`，零未来前瞻）。原 IPDnet 逐频窄带循环耗费 **`54.4 GFLOPs/s`**；**IPDnet2-Small（$H=96$）**凭借频时池化将算力砍掉 **$>98\%$**（降至约 **`< 1.1 GFLOPs/s`** 级，边缘 CPU 可实时运行）同时精度匹敌原 IPDnet，而 **IPDnet2-Large（$H=256$）**在 **LOCATA**（零样本泛化）与 **RealMAN**（32 麦 228 h 真实室内静态/移动录音，CC-BY-4.0）上刷新多任务 SSL 基准纪录。显式因果状态缓存为 8 层 oSpatialNet 的窄带隐状态与短因果卷积缓冲，随压缩频点数 $F'$ 与 $H$ 线性缩放（以 $F'=64, H=96$、8 层单向隐态估算，FP32 缓存仅数 MB 量级）。其边界在于后端几何匹配仍依赖精确已知的麦克风相对坐标；若遭遇未知严重机身衍射遮挡（如异形机器人头罩），自由场理论相位与实测流形失配仍会引入系统偏角。
+
+![图268：IPDnet2 因果流式架构与零样本 DP-IPD 几何字典推理及算力对比](../figures/fig268_ipdnet_ipdnet2_streaming_arch.png)
+
+> **怎么读图 268**：(a) IPDnet2 在 `16 ms` 零前瞻流式框内经频时池化与因果 oSpatialNet 预测多轨直达 DP-IPD，再与任意标定阵列导向字典内积寻峰实现零样本跨阵迁移；(b) 对比原 IPDnet 与 IPDnet2 各档算力，展现超过 98% 的计算压缩。本图基于 Wang 等（2024/2025）独立重绘。
 
 ##### Cross3D 与 Neural-SRP：经典 SRP 的两条因果神经化路线
 

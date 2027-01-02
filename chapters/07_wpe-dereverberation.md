@@ -789,6 +789,10 @@ $$\mathcal L_{\mathrm{StoRM}}(\phi,\theta)=\bigl\|D_\phi(y)-x_0\bigr\|_2^2 + \la
 
 同口径 WSJ0-REVERB 对比彻底验证了“判别定骨架 + 生成修纹理”的威力：纯判别 NCSN++M 得 PESQ `2.08` / SI-SDR `6.1 dB`，纯扩散 SGMSE+M 得 PESQ `2.66` / SI-SDR `2.4 dB`，而 **StoRM 拿下 PESQ `2.83` / ESTOI `0.88` / SI-SDR `6.5 dB` 三项全胜**。读者可直接回听 §7.1 主听诊台 G06 的第 4、5 轨（`g06_gen_demo_in.wav` 与 `g06_gen_demo_out.wav`），以及 [StoRM 官方试听页](https://uhh.de/inf-sp-storm) 样例 `440c020a203090`（$9.72\ \mathrm{s}$，同句对比混响输入、判别 NCSN++、SGMSE+、StoRM 与干净参考五轨），亲耳感受判别锚点如何消除纯扩散的偶发失真并保留清亮高频。
 
+![图276：SGMSE+ 复数 STFT 扩散评分网络与 StoRM 判别-生成两阶段架构](../figures/fig276_sgmse_and_storm_arch.png)
+
+图276基于 Richter 等 2023（`arXiv:2208.05830`）与 Lemercier 等 2023（`arXiv:2212.11851`）独立重绘，对比两代复谱扩散去混响架构。图(a)给出 SGMSE+ 的 OUVE-SDE 扰动与逆向 PC 采样边界。图(b)与(c)说明 StoRM 先以判别预测器锚定音素骨架再借条件扩散修补高频，从而在 PESQ 与 SI-SDR 上实现双优。
+
 ##### 3. 零先验失配薛定谔桥与长序列混合：SB-VE、A2SB 与 MambAttention
 
 为了从数学根源彻底消灭 OUVE-SDE 的终点先验失配，NVIDIA 团队将**解析高斯薛定谔桥（Schrödinger Bridge）**引入去混响，提出 **SB-SE / SB-VE**（[Jukić 等，Interspeech 2024](https://arxiv.org/abs/2407.16074)）。薛定谔桥直接构造连接干净谱 $x_0$ 与退化谱 $y$ 的数据-到-数据桥接边缘分布 $p_t(x_t)=\mathcal{CN}\bigl(w_x(t)x_0+w_y(t)y,\ \sigma_x(t)^2\mathbf I\bigr)$，在 $t=1$ 处精确收敛到点质量 $\delta(x_1-y)$（零先验失配）。网络 $f_\theta(x_t,y,t)$（约 `65M` NCSN++）改为**直接预测干净复谱**，配以复谱 L1 与时域波形 L1 复合损失：
@@ -842,6 +846,10 @@ $$u(x_t,r,t)=v(x_t,t)-(t-r)\,\frac{\mathrm{d}}{\mathrm{d}t}u(x_t,r,t).$$
 .venv/bin/python micro_toys/toy18_flow_matching_ode.py --break reverse_sign           # 故障 2: ODE 积分反号沿反方向发散
 ```
 
+![图277：SB-VE 薛定谔桥语音增强与 Stream.FM 物理时间×流时间因果流匹配架构](../figures/fig277_sbve_and_streamfm_arch.png)
+
+图277基于 Jukić 等 2024（`arXiv:2407.16074`）与 Richter 等 2025/2026（`arXiv:2512.19442`）独立重绘，连接零先验失配桥接与帧因果流匹配两项进展。图(a)–(b)展示 SB-VE 在终点精确对齐观测谱且优于 SB-VP 的实测数据。图(c)拆解 Stream.FM 取消时间降采样并为每个 ODE 步配备独立因果缓存 `Cache_k` 的双轴解耦设计。
+
 ##### 5. 深度反例：极低 DRR 下的音素幻觉与防幻觉工程准则
 
 生成式去混响最大的实战暗礁是**指标与识别结果的戏剧性背离**：在极低直达混响比（$\mathrm{DRR} < -10\ \mathrm{dB}$）、强底噪或训练集覆盖不足的小语种语段里，纯扩散或纯流匹配网络会把模糊的混响拖尾“脑补”成清晰自然却完全错误的清辅音或音节——**无参考听感分 DNSMOS 暴涨，下游 ASR 词错率（WER）却反向恶化**。URGENT 2025 挑战赛（[arXiv:2505.23212](https://arxiv.org/abs/2505.23212)）跨 5 语种、7 类退化的大规模复盘明确印证了这一点：纯判别模型对词错率保真最稳，判别前端加生成精修的混合路线综合听感与准确度最优，而纯生成模型在未见语种上存在显著幻觉风险。
@@ -852,6 +860,10 @@ $$u(x_t,r,t)=v(x_t,t)-(t-r)\,\frac{\mathrm{d}}{\mathrm{d}t}u(x_t,r,t).$$
 2. **训练目标严格时间对齐**：仿真卷积时将干净参考严格对齐至直达声主峰（或截留前 $50\ \mathrm{ms}$ 早反射），防止网络被迫学习无物理规律的时间平移。
 3. **四联口径强制联合验收**：同步考核 $\mathrm{SI\text{-}SDR}_{\mathrm{dry}}$（看净增量）、$\mathrm{SI\text{-}SDR}_{\mathrm{early50}}$（看保早去晚是否伤元音）、无参考 **SRMR / DNSMOS**（看残余拖尾与听感），杜绝单看一项指标下结论。
 4. **下游 ASR WER 一票否决**：凡涉及语音识别、声纹核验或语音大模型输入的前端，上线前必须跑真实远场语料 WER/CER 回归，出现听感提升但错词率上升即判为幻觉失格。
+
+![图236：SGMSE+/StoRM 扩散去混响与 OT-CFM/Stream.FM 流式流匹配完整流程](../figures/fig236_diffusion_and_streamfm_flow.png)
+
+图236汇总生成式去混响的两条完整工程流水线与防幻觉红线。上路归纳 SGMSE+ 均值漂移与 StoRM 判别锚定下的离线多步再生。下路展示 OT-CFM 直线速度场配合 Stream.FM 分步独立缓存将推理压至 `1–5 NFE`，在 `20–48 ms` 延迟内兼顾低幻觉与高干度。
 
 ##### 6. 主流神经与生成式去混响模型对比及八大国际混响基准总表
 
@@ -1048,6 +1060,10 @@ def wpd_unified_beamformer(X_stft, rtf_v, taps=10, delay=3, iterations=3,
     S_out[:, start:] = s_hat
     return S_out
 ```
+
+![图235：批量 WPE、因果滑窗 RLS-WPE 与联合去混响波束形成 WPD 统一流程](../figures/fig235_wpe_rlswpe_wpd_flow.png)
+
+图235把本章三代线性统计去混响闭环并列收束在同一视图下。左栏与中栏分别概括批量 IRLS 离线 WPE 的逆方差迭代以及在线 RLS-WPE 的环形缓冲与静音防爆冻结门控。右栏呈现联合 WPD 将空间置零与历史消尾合并为单步闭式卷积波束的统一框架。
 
 <a name="sec-7-7"></a>
 

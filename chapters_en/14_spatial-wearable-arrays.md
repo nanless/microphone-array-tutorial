@@ -208,7 +208,7 @@ $$\vec b_{\mathrm{head}}
 
 ![Figure 172: World-locked Ambisonic head tracking showing why the inverse rotation matrix R^T is required](../figures_en/fig172_ambisonic_head_tracking_rt.png)
 
-##### Higher-Order Block-Sparse Wigner-D Rotation (ZYZ Euler / Quaternion) and OLA Click Smoothing
+**Higher-Order Block-Sparse Wigner-D Rotation (ZYZ Euler / Quaternion) and OLA Click Smoothing**
 
 For higher-order Ambisonics ($N_{\mathrm{sh}}\ge 2$), 3D rotation leaves each spherical-harmonic order invariant. The full rotation operator $\mathbf T_{\mathrm{SH}}(\mathbf q)\in\mathbb{R}^{(N_{\mathrm{sh}}+1)^2\times(N_{\mathrm{sh}}+1)^2}$ is strictly **block-diagonal sparse**: each order-$n$ block $\mathbf D^{(n)}\in\mathbb{R}^{(2n+1)\times(2n+1)}$ mixes only channels within order $n$. To accelerate real-time updates, renderers convert the head-tracker unit quaternion $\mathbf q$ into **$Z$-$Y$-$Z$ Euler angles $(\alpha,\beta,\gamma)$** and factor every block into three sparse steps:
 
@@ -254,7 +254,7 @@ A single traveling plane wave yields $\psi=0$, whereas a standing wave or isotro
 
 ![Figure 76: FOA intensity analysis showing two-wave interference, diffuseness mapping, and open-sphere modal limits](../figures_en/fig76_foa_intensity_diffuseness.png)
 
-##### DirAC Direct/Diffuse Synthesis and International Codecs: 3GPP IVAS MASA, MPEG-H 3D, and MPEG-I
+**DirAC Direct/Diffuse Synthesis and International Codecs: 3GPP IVAS MASA, MPEG-H 3D, and MPEG-I**
 
 Once direction $\hat{\vec n}_{\mathrm{DOA}}[k,\ell]$ and diffuseness $\psi[k,\ell]$ are extracted, DirAC avoids rendering low-resolution raw FOA directly. Instead, it splits the omnidirectional stream into an energy-conserving **direct stream** and a **decorrelated diffuse stream**:
 
@@ -287,6 +287,10 @@ For broadcast, streaming, and 6DoF XR, ISO/IEC standardizes **MPEG-H 3D Audio (I
 ```
 
 Two protocol limits matter in practice. First, MASA tracks at most two dominant directions per time–frequency tile, so three or more equal-energy simultaneous sources collapse toward an energy centroid. Second, realistic AR room matching in MPEG-I 6DoF depends on accurate on-device estimation of the physical room's early reflections and $T_{60}$.
+
+![Figure 258: End-to-end 3D spatial audio coding and binaural rendering loop spanning SH capture, IVAS MASA, and BSM-iMagLS](../figures_en/fig258_ivas_masa_dirac_bsm_flow.png)
+
+Figure 258 connects rigid-sphere FOA/HOA capture and Wigner-D head-tracked rotation with DirAC and 3GPP IVAS MASA parametric coding and split-band BSM-iMagLS binaural rendering. The bottom IMU pose feedback loop updates both spherical counter-rotation and binaural lookup filters synchronously to keep head-tracking latency below $20\,\mathrm{ms}$.
 
 #### HOA Loudspeaker Decoding and Gerzon's $\max\text{-}r_E$ Energy Vector `[★★ Advanced]`
 
@@ -390,7 +394,7 @@ $$\mathbf A
 
 BSM-LS yields $\vec w_{\mathrm{LS}}=[0.5,-0.5]^\top$, carving an exact **zero null** at $0^\circ$ (magnitudes $[0.707,\,0,\,0.707]^\top$, mean magnitude error $0.391$). Starting from zero phase, BSM-MagLS reaches $\vec w_{\mathrm{MagLS}}^{(1)}=[1,0]^\top$ in **1 step**, recovering $[1,1,1]^\top$ with zero magnitude error.
 
-##### BSM-iMagLS (2025) Joint Spectral-Derivative and ILD Optimization with Pseudocode
+**BSM-iMagLS (2025) Joint Spectral-Derivative and ILD Optimization with Pseudocode**
 
 Solving left and right ears independently in standard BSM-MagLS still leaves two perceptual defects. First, at lateral angles ($\theta=90^\circ$) where the contralateral ear sits deep in the head shadow, a $+2\,\mathrm{dB}$ left overshoot paired with a $-3\,\mathrm{dB}$ right undershoot compounds into a **$+5\,\mathrm{dB}$ ILD localization error**. Second, pointwise magnitude fitting can smooth over fine $6\text{--}12\,\mathrm{kHz}$ pinna notches essential for elevation and front–back discrimination.
 
@@ -431,12 +435,16 @@ def solve_bsm_imagls(A_all, p_l_all, p_r_all, w_omega, f_cut_idx,
 
 Production renderers splice low-frequency BSM-LS (ITD) with high-frequency BSM-MagLS/iMagLS (pinna spectrum and ILD). When inputs are already Ambisonic streams, use SH-domain **HOA-MagLS** for lightweight Wigner-D tracking; for irregular glasses, use mic-domain **BSM-iMagLS**. Keep $\alpha_{\mathrm{ILD}}$ balanced, as over-weighting ILD degrades monaural timbral flatness.
 
-##### Neural Binaural Rendering and HRTF Personalization: WarpNet, Perceptual Latents, and SPARO (2021–2026)
+**Neural Binaural Rendering and HRTF Personalization: WarpNet, Perceptual Latents, and SPARO (2021–2026)**
 
 Neural spatial rendering advances along two complementary fronts to tackle 6DoF dynamics and listener-specific ear geometry:
 
 1. **End-to-end time-domain neural binaural synthesis (WarpNet; Richard et al., ICLR 2021 Oral)**: Direct waveform $\ell_2$ regression penalizes tiny phase shifts heavily and induces high-frequency roll-off. WarpNet introduces differentiable **Neural Time Warping** to factor out geometric propagation delay, ITD, and Doppler shifts explicitly, letting a 3-block, 10-layer causal dilated convolutional stack (conditioned on 7-D 3D pose) learn fine pinna notches and early reflections with explicit phase loss for real-time 48 kHz synthesis. Its weights remain tied to the captured head geometry, motivating personalized HRTF models.
 2. **Neural-operator HRTF upsampling and perceptual latents (SPARO & MMDS, 2025–2026)**: Implicit neural fields (such as RANF) re-run an MLP per queried direction, creating bottlenecks under rapid head tracking. **SPARO** (Krishnan et al., 2026, [arXiv:2610.20400](https://arxiv.org/abs/2610.20400)) projects sparse measured directions onto compact spherical latent modes via cross-attention, applies global spherical self-attention, and decodes dense all-direction HRTFs in one parallel pass under joint LSD and ILD loss. On SONICOM and HUTUBS, SPARO runs **`15x`–`373x` faster** than RANF while lowering both LSD and ILD errors. In parallel, Zhang et al. (WASPAA 2025, [arXiv:2507.02815](https://arxiv.org/abs/2507.02815)) align latent HRTF spaces via metric multidimensional scaling (MMDS) to match human localization distances rather than raw log-spectral MSE. When sparse inputs omit rear or high-elevation points, extrapolated $>8\,\mathrm{kHz}$ pinna notches still rely on population priors and can allow occasional front–back confusions.
+
+![Figure 288: High-frequency BSM-LS versus BSM-iMagLS error comparison and the SPARO neural-operator binaural rendering architecture](../figures_en/fig288_bsm_imagls_and_sparo_arch.png)
+
+Figure 288 summarizes two advances in high-frequency binaural matching and HRTF upsampling, independently redrawn from Berebi et al. (2025, `arXiv:2501.18227`) and Krishnan et al. (2026, `arXiv:2610.20400`). Panel (a) shows BSM-iMagLS cutting both monaural magnitude and binaural ILD error above $1.5\,\mathrm{kHz}$, while Panel (b) outlines SPARO's single-pass parallel spherical neural-operator decoding.
 
 <a name="sec-14-7"></a>
 
@@ -469,7 +477,7 @@ r_{\mathrm{LR}}(\beta)=\tilde{\vec w}_{\mathrm{L}}^H(\beta)\,\mathbf R_{nn}\,\ti
 2. **BLCMV (Binaural Linearly Constrained Minimum Variance)**: Best suited for localized **point interferers** (such as a loud neighbor). Add scaled directional constraints alongside target unity so each interferer is attenuated while keeping its outside bearing, at the cost of one spatial degree of freedom per locked source.
 3. **BMWF-IC (Interaural-Coherence-Preserving Binaural MWF; Marquardt et al. 2015/2018)**: Tailored to **diffuse ambient noise**, augmenting the multichannel Wiener objective with an explicit coherence deviation penalty (or partial noise estimation with spectral postfiltering).
 
-##### Rigorous Proof of BMVDR Rank-1 Collapse, Closed-Form BLCMV Derivation, and BMWF-IC / Neural Cue Preservation
+**Rigorous Proof of BMVDR Rank-1 Collapse, Closed-Form BLCMV Derivation, and BMWF-IC / Neural Cue Preservation**
 
 Let the $M$-mic binaural array normalize target RTF to left reference $r_{\mathrm{L}}$ as $\vec a_{\mathrm{L}}=\vec a/a_{r_{\mathrm{L}}}$, with target interaural transfer function $\mathrm{ITF}_{\mathrm{tar}}\triangleq a_{r_{\mathrm{R}}}/a_{r_{\mathrm{L}}}$. By Eq. (14-20), the $M\times 2$ binaural filter matrix factors as $\mathbf W_{\mathrm{BMVDR}}=\vec w_{\mathrm{L},\mathrm{BMVDR}}\,[1,\;\mathrm{ITF}_{\mathrm{tar}}^*]$, which has rank $1$. For any positive-definite noise covariance $\mathbf R_{nn}$, the $2\times 2$ output residual noise matrix collapses to:
 
@@ -557,7 +565,7 @@ $$\begin{aligned}
 
 For earbud spacing $d=1.5\,\mathrm{cm}$, $U_c=3\,\mathrm{m/s}$, and $\alpha_{\mathrm{long}}=0.14$, acoustic coherence at $250\,\mathrm{Hz}$ stays at $0.999$, while wind coherence drops to $0.333$ and plunges to $0.012$ by $1\,\mathrm{kHz}$. Consequently, a compact differential beamformer cancels $86\%$ of own-voice speech at $250\,\mathrm{Hz}$; restoring speech with $+17.3\,\mathrm{dB}$ of low-frequency EQ amplifies uncorrelated wind noise by over **$+20.3\,\mathrm{dB}$**.
 
-##### Full Corcos Streamwise/Cross-Stream Decay, Low-Frequency Coherence Detector, and Fallback State Machine
+**Full Corcos Streamwise/Cross-Stream Decay, Low-Frequency Coherence Detector, and Fallback State Machine**
 
 On 2D glasses or earbud housings with streamwise separation $\Delta x$ and cross-stream separation $\Delta y$, the full complex Corcos spatial coherence includes **streamwise decay**, **steeper lateral decay** ($\alpha_{\mathrm{lat}}\approx 0.7\text{--}1.2 \gg \alpha_{\mathrm{long}}\approx 0.10\text{--}0.16$), and convective phase lag:
 
@@ -618,7 +626,7 @@ Under diagonal noise, output SINR equals the sum of both channels' SNRs (Maximum
 
 For controlled single-factor mechanism illustration (using a third-order low-pass bone proxy, distinct from the genuine Vibravox recordings above): [controlled wind outer air mic ($-4.00\,\mathrm{dB}$)](../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav) | [controlled low-pass bone proxy ($+26.97\,\mathrm{dB}$)](../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav) | [controlled linear fusion ($+24.59\,\mathrm{dB}$)](../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav).
 
-##### Information-Theoretic Ceiling of Linear Fusion and Neural Air–Bone Models: EBEN, TRAMBA, VibOmni, and OVD
+**Information-Theoretic Ceiling of Linear Fusion and Neural Air–Bone Models: EBEN, TRAMBA, VibOmni, and OVD**
 
 Equation (14-25) exposes an exact physical ceiling. Above $2\,\mathrm{kHz}$, skull and tissue damping drives $|H_{\mathrm{occ}}(f)|\to 0$ (commercial TWS IMUs sample at only $800\text{--}1600\,\mathrm{Hz}$, imposing a hard $400\text{--}800\,\mathrm{Hz}$ Nyquist cutoff). When broadband noise also swamps the outer air mic ($\mathrm{SNR}_{\mathrm{air}}\to 0$), effective SNR $\mathrm{SNR}_{\mathrm{eff}}=\mathrm{SNR}_{\mathrm{air}}+\mathrm{SNR}_{\mathrm{bone}}\to 0$, leaving linear filters unable to recover fricatives such as `/s/`, `/f/`, or `/sh/`. Crossing this wall calls for generative bandwidth extension and cross-modal neural fusion:
 
@@ -639,6 +647,10 @@ Its companion dataset **Vibravox** (Hauret et al., 2024, [arXiv:2407.11828](http
 | Linear cross-modal MVDR / MMSE | Live air + bone physical weighting | Strong lows; highs hit Eq. (14-25) ceiling | Minimal ($<10\,\mathrm{kB}$ SRAM) | Needs live $H_{\mathrm{occ}}$ tracking and accurate OVD |
 | Single-bone neural BWE | Low-band body signal + speech prior | Restores full-band clarity without air mic | 4x-decimated PQMF U-Net (EBEN) | Fricative `/s/` vs. `/f/` ambiguity and jaw-click artifacts |
 | Dual-branch neural fusion | High-band air cues + bone noise anchor | Best overall clarity and low hallucination | `< 20 MB` / `31x` lower lag (TRAMBA / VibOmni) | Loose ear fit or heavy jogging shock requires bone down-weighting |
+
+![Figure 289: Three generations of air-bone fusion speech enhancement architectures: EBEN, TRAMBA, and VibOmni](../figures_en/fig289_eben_tramba_vibomni_arch.png)
+
+Figure 289 traces three generations of body-conducted and air–bone enhancement architectures, independently redrawn from Hauret et al. (2023), Sui et al. (2024), and He et al. (2025). The designs progress from PQMF single-bone bandwidth extension and SAFiLM–Mamba modeling to commercial TWS dual-branch air–IMU fusion gated by own-voice detection.
 
 <a name="sec-14-10"></a>
 
@@ -676,6 +688,10 @@ Ambient x(n) -> [Primary P(z) + Vent Leakage H_leak(z)] --------------+
 ```
 
 Four design principles govern this hardware loop. First, **feedforward (FF)** `FxLMS` uses the outer mic to cancel broadband external noise before it reaches the eardrum. Second, **feedback (FB)** uses the inner error mic for low-band attenuation and extends directly to **Active Occlusion Effect Cancellation (OEC; Liebich and Vary 2022)**, suppressing the $100\text{--}800\,\mathrm{Hz}$ booming resonance of the wearer's own voice. Third, playback music or hear-through audio passes through a secondary-path estimate $\hat S(z)$ to subtract itself from the error mic so the feedback loop never cancels desired sound. Fourth, vented high-gain hearing aids add **adaptive feedback cancellation (AFC)** against acoustic howling and freeze `FxLMS` updates during OVD speech activity.
+
+![Figure 259: Wearable earbud three-loop acoustic hardware integration: hybrid ANC, occlusion cancellation OEC, and ultra-low-latency hear-through](../figures_en/fig259_hybrid_anc_oec_hearthrough_flow.png)
+
+Figure 259 details the hardware loop integrating hybrid ANC, active occlusion effect cancellation (OEC), and sub-$0.5\,\mathrm{ms}$ hear-through on a dedicated $96\text{--}768\,\mathrm{kHz}$ acoustic coprocessor. Residual ear-canal pressure $e(n)$ drives feedback adaptation continuously while $\hat S(z)$ cancels playback audio from the error mic so desired sound is never attenuated.
 
 **2–5 ms Ultra-Low-Latency Asymmetric WOLA (Breaking the Hearing-Aid Wall).** A symmetric Hann window achieving $62.5\,\mathrm{Hz}$ resolution at $16\,\mathrm{kHz}$ requires $N=256$ ($16\,\mathrm{ms}$ algorithmic delay), violating the $5\,\mathrm{ms}$ hearing-aid ceiling. Commercial hearing-aid ASICs adopt **asymmetric WOLA** (Mauler and Martin 2007): retain a long $N=256$ analysis window $w_{\mathrm{a}}[n]$ for sharp frequency selectivity, pick a short tail window $g[m]=\sin^2(\pi m/M_{\mathrm{s}})$ spanning only the newest $M_{\mathrm{s}}=2H$ samples, and solve for the exact dual synthesis window $w_{\mathrm{s}}[n]$:
 

@@ -3,7 +3,7 @@
 <meta name="description" content="第 6 章 · 声学回声消除（AEC）：免提通话时，设备明明握有自己刚刚发给扬声器的数字参考 x[n]，为什么不能直接算一句 e = d - x 一减了之？">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 6 章 · 声学回声消除（AEC） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="9815c3756b28"><style>
+<meta name="source-digest" content="2ecc7c8da0c4"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -340,10 +340,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-1-1">6.1.1 回声从哪来：系统模型与四种场景</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-1-2">6.1.2 线性自适应滤波：NLMS 推导与四步手算</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-u-d3b9be5ad7">算例 6-1：两抽头 NLMS 四步收敛口算</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-7e8dce6576">稳态失调、收敛时间常数与防漂移 Leaky NLMS</a></li>
 <li><a href="06_aec.html#sec-6-2">6.2 分区块频域自适应滤波（PBFDAF）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-2-1">6.2.1 重叠保存、“贪吃蛇穿墙”与逐块闭环</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-u-8417855697">算例 6-2：4 点 FFT 重叠保存口算与 10 行微代码</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-2-2">6.2.2 频域多抽头 NLMS：逐频白化与矩阵投影要点</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-5055e61766">平滑功率分母、AUMDF 轮转投影与流式可执行伪代码</a></li>
 <li><a href="06_aec.html#sec-6-3">6.3 非线性回声与扬声器保护</a></li>
 <li><a href="06_aec.html#sec-6-4">6.4 延迟对齐、双讲检测与主/阴影双滤波器</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-u-5cf94f5b4c">双讲一拍踢飞惨案：为什么必须冻结权重？</a></li>
@@ -353,6 +355,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="06_aec.html#sec-6-5">6.5 残余回声抑制（RES/CNG）与学习型混合 AEC</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-5-1">6.5.1 频域残余回声抑制（RES）与舒适噪声（CNG）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-5-2">6.5.2 学习型混合 AEC 与神经卡尔曼</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-7920767672">混合架构路线：NKF-AEC（5.3K 复数 GRU 卡尔曼）与 Meta-AF</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-8db0309452">经典工业神经基线：PercepNet-AEC、DTLN-aec 与 DeepVQE / DeepVQE-S</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-363a9e2cbe">端到端自对齐与轻量化突破：Align-ULCNet、EchoFree 与约束递归 VS-TF NLMS（2024–2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-6fa2014043">全双工原生语音大模型（Speech LLM）毫秒级打断与 G15 实测听诊</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-f0262d1563">神经 AEC 训练数据仿真链与 2021–2026 旗舰选型总表</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-5-3">6.5.3 个性化 AEC（pAEC）与合规边界</a></li>
 <li><a href="06_aec.html#sec-6-6">6.6 进阶线性自适应滤波全景（六代演进与深度手册导航）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-6-1">6.6.1 子带 AEC（SAF）：跨带混叠与过采样解法</a></li>
@@ -366,6 +373,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="06_aec.html#sec-6-8">6.8 播放链参考取点与工业引擎闭环（WebRTC AEC3 / SpeexDSP）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-8-1">6.8.1 播放链参考取点（T1～T5）与时变增益顺序</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-8-2">6.8.2 工业引擎闭环（WebRTC AEC3 / SpeexDSP）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-7c186036de">WebRTC AEC3 全模块工业状态机拆解</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-152a104964">SpeexDSP Valin 连续最优变步长与线性+残差公式</a></li>
 <li><a href="06_aec.html#sec-6-9">6.9 全双工评测标准、验收矩阵与故障诊断</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-9-1">6.9.1 客观指标、ITU-T 全双工标准与双运行探针</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-9-2">6.9.2 测试覆盖与产线回归矩阵</a></li>
@@ -433,10 +442,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-1-1">6.1.1 回声从哪来：系统模型与四种场景</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-1-2">6.1.2 线性自适应滤波：NLMS 推导与四步手算</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-u-d3b9be5ad7">算例 6-1：两抽头 NLMS 四步收敛口算</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-7e8dce6576">稳态失调、收敛时间常数与防漂移 Leaky NLMS</a></li>
 <li><a href="06_aec.html#sec-6-2">6.2 分区块频域自适应滤波（PBFDAF）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-2-1">6.2.1 重叠保存、“贪吃蛇穿墙”与逐块闭环</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-u-8417855697">算例 6-2：4 点 FFT 重叠保存口算与 10 行微代码</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-2-2">6.2.2 频域多抽头 NLMS：逐频白化与矩阵投影要点</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-5055e61766">平滑功率分母、AUMDF 轮转投影与流式可执行伪代码</a></li>
 <li><a href="06_aec.html#sec-6-3">6.3 非线性回声与扬声器保护</a></li>
 <li><a href="06_aec.html#sec-6-4">6.4 延迟对齐、双讲检测与主/阴影双滤波器</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-u-5cf94f5b4c">双讲一拍踢飞惨案：为什么必须冻结权重？</a></li>
@@ -446,6 +457,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="06_aec.html#sec-6-5">6.5 残余回声抑制（RES/CNG）与学习型混合 AEC</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-5-1">6.5.1 频域残余回声抑制（RES）与舒适噪声（CNG）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-5-2">6.5.2 学习型混合 AEC 与神经卡尔曼</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-7920767672">混合架构路线：NKF-AEC（5.3K 复数 GRU 卡尔曼）与 Meta-AF</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-8db0309452">经典工业神经基线：PercepNet-AEC、DTLN-aec 与 DeepVQE / DeepVQE-S</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-363a9e2cbe">端到端自对齐与轻量化突破：Align-ULCNet、EchoFree 与约束递归 VS-TF NLMS（2024–2026）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-6fa2014043">全双工原生语音大模型（Speech LLM）毫秒级打断与 G15 实测听诊</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-f0262d1563">神经 AEC 训练数据仿真链与 2021–2026 旗舰选型总表</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-5-3">6.5.3 个性化 AEC（pAEC）与合规边界</a></li>
 <li><a href="06_aec.html#sec-6-6">6.6 进阶线性自适应滤波全景（六代演进与深度手册导航）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-6-1">6.6.1 子带 AEC（SAF）：跨带混叠与过采样解法</a></li>
@@ -459,6 +475,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="06_aec.html#sec-6-8">6.8 播放链参考取点与工业引擎闭环（WebRTC AEC3 / SpeexDSP）</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-8-1">6.8.1 播放链参考取点（T1～T5）与时变增益顺序</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-8-2">6.8.2 工业引擎闭环（WebRTC AEC3 / SpeexDSP）</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-7c186036de">WebRTC AEC3 全模块工业状态机拆解</a></li>
+<li>&nbsp;&nbsp;&nbsp;&nbsp;— <a href="06_aec.html#sec-u-152a104964">SpeexDSP Valin 连续最优变步长与线性+残差公式</a></li>
 <li><a href="06_aec.html#sec-6-9">6.9 全双工评测标准、验收矩阵与故障诊断</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-9-1">6.9.1 客观指标、ITU-T 全双工标准与双运行探针</a></li>
 <li>&nbsp;&nbsp;<a href="06_aec.html#sec-6-9-2">6.9.2 测试覆盖与产线回归矩阵</a></li>
@@ -708,7 +726,7 @@ e[n]&=d[n]-\hat y[n].
 <p><strong>充分激励（persistent excitation）与窄带病态边界。</strong> NLMS 每拍只沿当前 $\vec x[n]$ 一维方向修正权重；要唯一辨识全部 $L$ 个抽头，自相关矩阵 $\mathbf R_{xx}$ 必须满秩且良态。若远端只播纯正弦单音，任意滞后组合仅张成二维子空间，只要 $L\ge 3$ 就有无穷多组假权重能把单音消到零，一换宽带人声立刻漏回声。</p>
 <p>即便参考是半宽为 $b$ 的连续窄带过程，自相关为 $r[q]=\sin(qb)/(qb)$。对 $L=3$ 抽头，通带半宽从 $b=\pi/2$ 缩至 $\pi/8$ 再到 $\pi/32$，矩阵条件数会从 $19$ 飙升至 $8134$ 乃至 $217\text{ 万}$！因此台架排障总是先用白噪声或扫频确认通路极限，再用真实人声测收敛速度；单个脉冲能否收敛见练习 <a href="#e06-01">E06-01</a>。</p>
 <p>标定 $\varepsilon_{\mathrm{nlms}}$ 时须留意幅度尺度：从 $[-1,1)$ 浮点切换到 16 位整型 $[-32768,32767]$ 时，分母能量会放大 $32768^2\approx 1.07\times 10^9$ 倍，不应硬抄同一绝对常数，而应与平滑参考功率按比例标定。</p>
-<h5>稳态失调、收敛时间常数与防漂移 Leaky NLMS</h5>
+<h4 id="sec-u-7e8dce6576">稳态失调、收敛时间常数与防漂移 Leaky NLMS</h4>
 <p>在白噪声远端激励与加性底噪 $v[n]$ 下，NLMS 稳定边界为 $0\lt \mu\lt 2$，其稳态超额均方误差比（失调，Misadjustment）与权重收敛时间常数近似满足：</p>
 <p>$$\mathcal{M}_{\mathrm{NLMS}}\approx\frac{\mu}{2-\mu},\qquad \tau_{\mathrm{NLMS}}\approx\frac{L}{2\mu}\ \text{样本}.$$</p>
 <p>代入一组典型值就能看清“速度—精度”硬权衡：取 $\mu=1$ 时收敛最快，但稳态失调达 $100\%$（把近端底噪或微弱干扰额外放大 $+3\ \mathrm{dB}$）；取工程常用稳态步长 $\mu=0.25$ 时，失调降至 $14.3\%$（约 $+0.58\ \mathrm{dB}$），对 $L=1024$ 抽头白噪约需 $\tau_{\mathrm{NLMS}}\approx 2048$ 样本（$16\ \mathrm{kHz}$ 下约 $128\ \mathrm{ms}$），而在真实强有色语谱上耗时还要拉长数倍。面对弱激励频带，工程常在式(6-3)前乘以微弱衰减 $(1-\gamma_{\mathrm{leak}})$（$\gamma_{\mathrm{leak}}\in[0,10^{-4}]$）构成 <strong>Leaky NLMS</strong>：</p>
@@ -763,7 +781,7 @@ R[k,\ell]&=\delta+\sum_{q=0}^{P-1}\bigl|X[k,\ell-q]\bigr|^2,\\
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-2-2">6.2.2 频域多抽头 NLMS：逐频白化与矩阵投影要点</h3>
 <p>固定频点 $k$ 看式(6-5)，每个频点都在独立运行一条 $P$ 抽头复数 NLMS。它与时域 NLMS 最大的区别在于<strong>逐频功率归一化 $1/R[k,\ell]$</strong>：有色语音的低频能量常高出高频数十倍，时域 NLMS 只用总能量归一化会陷入条件数峡谷，而 PBFDAF 压低强频点步长、抬高弱频点步长，天然自带“频域预白化”加速效果。</p>
 <p>同时要牢记两条边界：第一，<strong>不要漏掉误差左补零与权重右清零投影</strong>，否则前半块循环混叠残值会制造假梯度把已收敛权重推偏；第二，<strong>单音训练残差极低不等于路径辨识成功</strong>——用周期纯音训练 9 抽头稀疏路径后，训练末残差虽低至 $1.1\times 10^{-8}$，相对路径误差仍高达 $86.8\%$，换宽带测试时残差骤升至 $0.382$。完整的伴随矩阵投影证明、单步过冲反例与普通 STFT 跨频项缺失证明，统一收录于 Layer 2 深度手册<a href="deep-dives/aec-advanced-filters.html#二频域重叠保存矩阵伴随投影完整证明">《声学回声消除进阶》第二节</a>。</p>
-<h5>平滑功率分母、AUMDF 轮转投影与流式可执行伪代码</h5>
+<h4 id="sec-u-5055e61766">平滑功率分母、AUMDF 轮转投影与流式可执行伪代码</h4>
 <p>在真实语音激励下，单个块内某些弱频点的瞬时功率 $\sum_q|X[k,\ell-q]|^2$ 可能跌至接近零，直接做分母会放大误差谱引发尖刺。工程实现几乎一致对全分区参考功率做跨块指数平滑（遗忘因子 $\gamma_{\mathrm{psd}}\in[0.85,0.95]$）：</p>
 <p>$$R_{\mathrm{psd}}[k,\ell]=\gamma_{\mathrm{psd}}R_{\mathrm{psd}}[k,\ell-1]+(1-\gamma_{\mathrm{psd}})\sum_{q=0}^{P-1}\bigl|X[k,\ell-q]\bigr|^2.$$</p>
 <p>为了在不牺牲线性卷积严谨性的前提下省掉全分区投影的 $2P$ 次额外 FFT，<strong>交替无约束多延迟滤波（AUMDF，SpeexDSP 核心提速方案）</strong>仅对能量最集中的首分区 $p=0$ 每块执行“IFFT→后 $N$ 点清零→FFT”投影，其余 $P-1$ 个尾分区每块轮流投影 $1$ 个分区 $p_{\mathrm{rot}}=1+((\ell-1)\bmod(P-1))$，未轮到的分区暂做无约束频域更新，从而把反变换开销直降约 $P/2$ 倍。整套 50% 重叠保留流式闭环如下：</p>
@@ -1011,7 +1029,7 @@ G_{\mathrm{RES}}[k,\ell]
 </tr>
 </tbody>
 </table></div>
-<h5>混合架构路线：NKF-AEC（5.3K 复数 GRU 卡尔曼）与 Meta-AF</h5>
+<h4 id="sec-u-7920767672">混合架构路线：NKF-AEC（5.3K 复数 GRU 卡尔曼）与 Meta-AF</h4>
 <p>经典频域卡尔曼滤波器（§6.6.5）的痛点在于状态协方差 $\mathbf P$、过程噪方差 $\mathbf Q$ 与双讲观测方差 $\Psi_e$ 极难在真实房间准确手估。<strong>神经卡尔曼滤波（NKF-AEC，Yang 与 Jiang 等，<a href="https://arxiv.org/abs/2207.11388"><code>arXiv:2207.11388</code></a>）</strong>——统一状态空间综述见 Seidel 等 <a href="https://arxiv.org/abs/2501.16367"><code>arXiv:2501.16367</code></a>——保留完整的线性频域滤波闭环，仅用一个跨全频共享的极小复数门控循环单元（KGNet）隐式追踪协方差演化并直接预测复卡尔曼增益向量 $\vec k[k,\ell]\in\mathbb C^L$：</p>
 <pre><code class="language-text">16 kHz STFT (FFT=1024, Hop=256 -&gt; F=513, L=4 抽头)
   物理前向: E[k,l] = D[k,l] - x^T[k,l] * h_hat[k,l-1]
@@ -1027,7 +1045,9 @@ G_{\mathrm{RES}}[k,\ell]
 <p>隐藏维设为 $L^2+2=18$ 并非拍脑袋凑数：对 $L$ 抽头状态空间，$L\times L$ 复误差协方差阵加上观测干扰方差与状态转移因子，理论最小充分自由度恰为 $L^2+2$。训练时用截断随时间反向传播（TBPTT）穿过权重递推步，令残差 $E[k,\ell]$ 逼近干净近端复谱 $S[k,\ell]$。</p>
 <p>在部署账本上，NKF-AEC 堪称轻量标杆：算法延迟 <strong><code>64 ms</code></strong>（$1024$ 点窗 / $256$ 点移），全模型仅 <strong><code>5.3K</code> 实数参数</strong>（FP32 权重 <code>20.7 KiB</code>，INT8 约 <code>5.3 KB</code>），单核 CPU 实测 <strong><code>RTF = 0.09</code></strong>；显式状态缓存仅含 <code>h_hat: [513, 4]</code>（<code>16.0 KiB</code>）、<code>x_buf: [513, 4]</code>（<code>16.0 KiB</code>）与 2 层复 GRU 隐状态 <code>gru_h: [2, 513, 18]</code>（<code>144.3 KiB</code>），总计 <strong><code>176.3 KiB</code></strong> 可直接塞进 DSP 片上 SRAM。在 <a href="https://arxiv.org/abs/2207.11388"><code>arXiv:2207.11388</code></a> 与<a href="https://fjiang9.github.io/NKF-AEC/">官方仓库及演示页</a>（代码见 <a href="https://github.com/fjiang9/NKF-AEC"><code>fjiang9/NKF-AEC</code></a>）的真实带移动双讲盲测中，NKF 以不到 <code>1%</code> 的参数量在路径突变与双讲场景全面快于传统 TFDKF（传统基线 FST ERLE <code>24.50 dB</code>、路径突变 FST-EPC <code>18.62 dB</code>）；对照开篇主听诊台 <strong>G05-4 与 G05-5</strong>，同一段真实移动双讲原录经 NKF-AEC 输出后 SRMR 清晰度从 <code>19.85 dB</code> 保持并提升至 <code>19.89 dB</code>。</p>
 <p>另一条异曲同工的路线是 <strong>Meta-AF（Casebeer 等，<a href="https://arxiv.org/abs/2204.11942"><code>arXiv:2204.11942</code></a>，官方代码 <a href="https://github.com/adobe-research/MetaAF"><code>adobe-research/MetaAF</code></a>）</strong>：它在底层严格保留 PBFDAF 重叠保留线性卷积（零语音伪影），将归一化物理瞬时梯度 $\nabla[k,\ell]=-X^*[k,\ell]E[k,\ell]$ 与特征喂给跨频共享的轻量 <code>fGRU</code> 元优化器预测权重增量 $\Delta W_p[k,\ell]$，经重叠保留约束投影提交新权重。凭借 TBPTT 展开，Meta-AF 既支持有监督 AEC 训练也支持无干净标签自监督学习，统一覆盖 AEC、系统辨识、去混响与波束形成五类阵列任务。<strong>共同失效边界</strong>：NKF 与 Meta-AF 均属线性权重更新器，受限抽头窗长与线性假设，面对强功放削顶非线性谐波仍须串联轻量后置 RES。</p>
-<h5>经典工业神经基线：PercepNet-AEC、DTLN-aec 与 DeepVQE / DeepVQE-S</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig273_nkf_aec_and_metaaf_arch.png"><img alt="图273：NKF-AEC 神经卡尔曼滤波与 Meta-AF 元学习步长架构对照" src="../figures/fig273_nkf_aec_and_metaaf_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图273基于 Yang 等 2022（<code>arXiv:2207.11388</code>）与 Casebeer 等 2023（<code>arXiv:2204.11942</code>）独立重绘，对比两类物理-神经混合滤波器。上图展示 NKF-AEC 用跨频共享的 <code>5.3K</code> 复数 GRU 预测卡尔曼增益，下图展示 Meta-AF 用 <code>fGRU</code> 元优化器经重叠保留投影更新 PBFDAF 权重。</p>
+<h4 id="sec-u-8db0309452">经典工业神经基线：PercepNet-AEC、DTLN-aec 与 DeepVQE / DeepVQE-S</h4>
 <p>若想一并清除功放削顶、机壳共振与超长混响尾，则需神经后滤波或端到端复谱建模。三套里程碑架构奠定了工业设计蓝本：</p>
 <ol>
 <li><strong>PercepNet-AEC（Valin 等，<a href="https://arxiv.org/abs/2102.05245"><code>arXiv:2102.05245</code></a>，ICASSP 2021 AEC 冠军）</strong>：采用“低复杂度线性频域 AEC + 感知 ERB 临界带因果 Conv/GRU 后滤 + 基音梳状滤波”架构。它把 $10\ \mathrm{ms}$ 帧移（总延迟 $\le 40\ \mathrm{ms}$）的 $e,d,x$ 能量包络压入人耳 ERB 临界带，以一阶加二阶感知增益损失 $\mathcal L_g=\sum_b\mathcal D(g_b,\hat g_b)+\lambda_4\sum_b[\mathcal D(g_b,\hat g_b)]^2$ 训练，既彻底消灭逐频点音乐噪声，又利用基音梳状滤波清扫人声谐波谷底残余，单核 x86 CPU 实测仅占 <strong><code>~5.2%</code></strong>（<code>4%</code>～<code>5.5%</code>）；</li>
@@ -1045,7 +1065,9 @@ G_{\mathrm{RES}}[k,\ell]
     ▼ S_hat[k,l] = Σ_{df,dt} M_ccm * X_mic[k+df, l-dt] -&gt; iSTFT -&gt; 联合输出
 </code></pre>
 <p>DeepVQE 训练采用功率压缩复谱损失（压缩指数 $c=0.3$）叠加回声加权惩罚，算法延迟锁定 <strong><code>20 ms</code></strong>（$10\ \mathrm{ms}$ 帧移），显式状态缓存包含远端注意力键值环形队列 <code>far_kv_buf: [1, C', F2, d_max]</code>（支持高达 <strong><code>1.0 s</code></strong> 未知延迟与跳变）、因果 GRU 隐状态与过去 2 帧复谱缓冲。在 Intel i7-11370H 上，完整版（<code>~7.5M</code>）单帧耗时 <code>3.66 ms</code>，而面向 <strong>Microsoft Teams</strong> 亿级日活部署的裁剪版 <strong>DeepVQE-S</strong> 仅 <strong><code>0.59M</code> 参数</strong>、单帧仅 <strong><code>0.14 ms</code>（<code>RTF ≈ 0.014</code>）</strong>，并在 ICASSP 2023 AEC Challenge 盲测斩获 <strong><code>0.821</code></strong> 综合分。当真实环路延迟超过 $d_{\max}$ 时仍需外围缓冲护航。</p>
-<h5>端到端自对齐与轻量化突破：Align-ULCNet、EchoFree 与约束递归 VS-TF NLMS（2024–2026）</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig274_deepvqe_alignblock_ccm_arch.png"><img alt="图274：DeepVQE 跨帧对齐块 AlignBlock 与复数卷积掩码 CCM 架构" src="../figures/fig274_deepvqe_alignblock_ccm_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图274基于 Indenbom 等 2023（<code>arXiv:2306.03177</code>）独立重绘，拆解 DeepVQE 在 <code>20 ms</code> 因果预算下的端到端流式架构。图(a)–(c)依次给出双编码器缓存、覆盖 <code>1.0 s</code> 未知滞后的交叉注意力对齐块 <code>AlignBlock</code>，以及融合回声尾与早混响的 <code>3×3</code> 因果 CCM 方程与算力账本。</p>
+<h4 id="sec-u-363a9e2cbe">端到端自对齐与轻量化突破：Align-ULCNet、EchoFree 与约束递归 VS-TF NLMS（2024–2026）</h4>
 <p>2024 至 2026 年的神经 AEC 聚焦于“把 1 s 软对齐、强非线性与端到端联训压缩进嵌入式亚兆级算力”：</p>
 <ol>
 <li><strong>Align-ULCNet（Shetu、Habets 等，<a href="https://arxiv.org/abs/2410.13620"><code>arXiv:2410.13620</code></a>，<a href="https://fhgainr.github.io/alignulcnet-aenr/">官方演示页</a>）</strong>：在经典线性/卡尔曼前端之后接入双支路超轻量编码器，引入<strong>通道采样特征重排（C-SamFR）</strong>抵御窄带/带限电话频谱突变，并在潜空间部署跨滞后窗交叉注意力时间对齐（<strong>TA</strong>），即便前置线性滤波因延迟跳变失锁也能无缝兜底：</li>
@@ -1063,6 +1085,8 @@ G_{\mathrm{RES}}[k,\ell]
 <p>训练采用幂律幅值压缩复谱与幅值联合损失（典型 $c=0.3$）：</p>
 <p>$$\mathcal{L}_{\mathrm{comp}}=(1-\alpha)\,\bigl\||S|^c-|\hat S|^c\bigr\|_2^2+\alpha\,\bigl\||S|^c e^{\mathrm{j}\theta_S}-|\hat S|^c e^{\mathrm{j}\theta_{\hat S}}\bigr\|_2^2.$$</p>
 <p>整套网络仅 <strong><code>0.69M</code> 参数 / <code>100 MMACs/s</code></strong>，严格满足 $\le 20\ \mathrm{ms}$ 实时预算，混合版实测扩展 <strong>EMOS Echo <code>≈ 4.60</code></strong>、<strong>EMOS Noise <code>≈ 4.77</code></strong>。结合<a href="https://fhgainr.github.io/alignulcnet-aenr/">Align-ULCNet 官方演示页</a>中 <code>39.0 s</code> 真实 AEC-Challenge 困难双讲大延迟/非线性实测样例（<code>3b096944-fb83-4580-9eda-c903895c3c81_doubletalk</code>）：前置线性 AEC 残差 <code>err</code>（RMS <code>0.01507</code>）仍遗留明显未对齐远端串声；未带潜空间对齐的 <code>ULCNet-AENR</code> 仅压至低频局部残余，而启用潜空间交叉注意力对齐的 <strong>Align-ULCNet</strong> 在不破坏近端语音包络的前提下显著消除了未同步远端非线性回声。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig299_paper_align_ulcnet.png"><img alt="图299：Align-ULCNet 轻量化延迟对齐与联合降噪回声消除官方原图" src="../figures/fig299_paper_align_ulcnet.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图299直接援引官方原图（Shetu et al., <code>arXiv:2410.13620</code>, Fig. 1, CC BY 4.0），呈现 Align-ULCNet 的两阶段低复杂度设计。第一阶段经双路 C-SamFR 特征提取与潜空间时间对齐吸收滞后跳变，第二阶段结合原始复谱精细恢复近端语音。</p>
 <ol start="2">
 <li><strong>EchoFree（X. Li 等，<a href="https://arxiv.org/abs/2508.06271"><code>arXiv:2508.06271</code></a>）</strong>：承接 PercepNet 的感知频带压缩思路，将线性自适应前端的输出映射至 <strong>Bark 感知频带</strong>，仅用一套 <strong><code>278K</code> 参数 / <code>30 MMACs/s</code></strong> 的极简因果 Bark-band U-Net 做残余抑制，并通过<strong>两阶段自监督语音表征（SSL）蒸馏</strong>借冻结大模型教师保住人声自然度，推理期零教师开销，在 AEC Challenge 盲测上以不到一半参数量逼近 DeepVQE-S；</li>
 <li><strong>VS-TF NLMS 约束递归混合框架（H. Zhang、M. Yu、D. Yu 等，<a href="https://arxiv.org/abs/2610.09655"><code>arXiv:2610.09655</code></a>，IWAENC 2026）</strong>：用同一个仅 <strong><code>~253K</code> 参数</strong>的多输出轻量因果网络，同步预测时频 NLMS 的变步长 $\mu[k,\ell]$、变状态转移因子 $\alpha[k,\ell]$ 以及后置残余抑制掩码 $M_{\mathrm{res}}[k,\ell]$：</li>
@@ -1071,7 +1095,9 @@ G_{\mathrm{RES}}[k,\ell]
 <p>以往端到端递归联训自适应滤波器与神经后滤极易因梯度走捷径把滤波权重带偏；该框架在主增强损失 $\mathcal L_{\mathrm{enh}}(\hat S,S)$ 上叠加<strong>显式线性输出上界约束</strong>：</p>
 <p>$$\mathcal{L}_{\mathrm{total}}=\mathcal{L}_{\mathrm{enh}}(\hat S,S)+\lambda_{\mathrm{con}}\max\!\Bigl(0,\;\mathcal{L}_{\mathrm{lin}}(E,S_{\mathrm{lin}})-\tau_{\mathrm{ub}}\Bigr),$$</p>
 <p>强迫线性支路守住物理收敛轨迹。同期的 <strong>Mamba-Masking（Mishaly 等，<a href="https://arxiv.org/abs/2502.01185"><code>arXiv:2502.01185</code></a>）</strong>则引入 $O(T)$ 线性复杂度的因果选择性状态空间块（Causal Mamba SSM）替代循环层捕获长时参考—观测相位演变。</p>
-<h5>全双工原生语音大模型（Speech LLM）毫秒级打断与 G15 实测听诊</h5>
+<p><a class="figure-original" tabindex="0" href="../figures/fig275_echofree_and_vstfnlms_arch.png"><img alt="图275：EchoFree 超轻量 Bark 频带 AEC 与时频变步长 VS-TF NLMS 架构" src="../figures/fig275_echofree_and_vstfnlms_arch.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图275基于 Li 等 2025（<code>arXiv:2508.06271</code>）与 Zhang 等 2026（<code>arXiv:2610.09655</code>）独立重绘，对照两类超轻量混合架构。上图展示 EchoFree 借 Bark 频带 U-Net 与仅训练期启用的 SSL 蒸馏压缩至 <code>278K</code> 参数，下图展示 VS-TF NLMS 用单网同控步长、遗忘因子与残余掩码并以上界损失防发散。</p>
+<h4 id="sec-u-6fa2014043">全双工原生语音大模型（Speech LLM）毫秒级打断与 G15 实测听诊</h4>
 <p>当免提通话的另一端换成原生全双工语音大模型——例如双轨并行的 <strong>Moshi（<a href="https://arxiv.org/abs/2410.00037"><code>arXiv:2410.00037</code></a>）</strong>或冻结文本底座的 <strong>Freeze-Omni（<a href="https://arxiv.org/abs/2411.00774"><code>arXiv:2411.00774</code></a>，ICML 2025）</strong>，并在 <strong>Full-Duplex-Bench（Lin 等，<a href="https://arxiv.org/abs/2503.04721"><code>arXiv:2503.04721</code></a>，ASRU 2025）</strong>下评测毫秒级插话打断（Barge-in）时，前端 AEC 面临两道前所未有的夹击：</p>
 <ul>
 <li><strong>夹击一：自打断死循环（Self-Interruption Loop）</strong>：外放场景下，只要前端漏出哪怕 $-20\ \mathrm{dB}$、持续 $100\ \mathrm{ms}$ 的 AI 自身播音，下游流式 VAD 或大模型监听轨就会误判“人类开口插话”，触发立即闭嘴或自言自语死循环。针对此痛点，<strong>移动端小足迹全双工 AEC + PWF（Jiang &amp; Tian，<a href="https://arxiv.org/abs/2508.07561"><code>arXiv:2508.07561</code></a>，ICASSP 2025）</strong>用渐进监督骨干配合保真约束维纳后滤 $G_{\mathrm{PWF}}[k,\ell]=\max\!\bigl(\hat\psi_s/(\hat\psi_s+\beta\hat\psi_{\mathrm{echo}}+\varepsilon_{\mathrm{reg}}),\,G_{\min}\bigr)$，将误打断率（False Alarm）压低的同时兼顾 ASR 词准确率；</li>
@@ -1106,8 +1132,10 @@ G_{\mathrm{RES}}[k,\ell]
 </tr>
 </tbody>
 </table></div>
-<h5>神经 AEC 训练数据仿真链与 2021–2026 旗舰选型总表</h5>
+<h4 id="sec-u-f0262d1563">神经 AEC 训练数据仿真链与 2021–2026 旗舰选型总表</h4>
 <p>要让神经或混合 AEC 在千万台异构消费设备上不翻车，训练数据仿真必须严丝合缝地覆写全部物理退化：首先按比例混配 <strong>Microsoft AEC-Challenge 真实设备录音</strong>与大规模合成集（干声近/远端语音 + 随机房间 RIR $T_{60}\in[0.1,1.0]\ \mathrm{s}$）；其次在远端参考侧串入<strong>随机非线性失真链</strong>（数字硬削顶、$\tanh$ / Sigmoid 软饱和、多项式奇偶次谐波与随机高通模拟微型扬声器低频滚降）；再次注入 <strong>$0$～$1000\ \mathrm{ms}$ 随机块延迟、句中延迟跳变与微弱采样率偏移</strong>；最后用<strong>功率压缩复谱损失（$c=0.3$）+ 回声泄漏加权惩罚</strong>（或混合模型的上界约束递归损失）联合优化，并在远端单讲、近端单讲、多 SER 双讲与带移动场景上按 AECMOS + ASR WER 联合挑优。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig234_neural_aec_train_infer_flow.png"><img alt="图234：混合神经 AEC 训练数据物理仿真、多目标复合损失与因果流式推理流程" src="../figures/fig234_neural_aec_train_infer_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图234串联了神经与自对齐 AEC 的离线物理仿真链与在线因果推理流。上路覆盖扬声器削波非线性、动态 RIR、随机缓冲偏移与多目标复合损失，下路并列对比保相位的混合神经卡尔曼路线与免外部时延估计的自对齐路线。</p>
 <p>下表汇总本章经典工业标杆与 2021–2026 神经/混合旗舰模型的实测规格与工程选型坐标：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（方案 / 模型 / 架构范式）" aria-description="可横向滚动"><table>
 <thead>
@@ -1343,6 +1371,8 @@ def qr_rls_givens_step(x_vec, d_val, R_tri, u_vec, lam=0.995):
 <p><strong>连续双讲保护与 SS-RES 红利</strong>：紧盯 $K_p[k,\ell]$ 的分母即可瞬间看懂它如何告别脆弱的 0/1 硬开关——<strong>远端单讲路径突变</strong>时，$P_p^-$ 较大而 $\hat R$ 较小，$K_p$ 自动飙升至近 $1$ 极速追赶；<strong>强近端双讲突发</strong>瞬间，$|E[k,\ell]|^2$ 与 $\hat R[k,\ell]$ 暴涨百倍，分母把 $K_p$ 自动压向 $0$ 完成无级软刹车！此外，状态不确定度 $P_p[k,\ell]$ 物理上正好量化了“尚未收敛的残余路径失配方差”，据此可直接写出送往后级维纳 RES 的<strong>状态空间残余回声功率谱（SS-RES）</strong>：</p>
 <p>$$\hat\Phi_{e_{\mathrm{res}}}^{\mathrm{SS}}[k,\ell]=\frac{1}{2}\sum_{p=0}^{P-1}\bigl|X[k,\ell-p]\bigr|^2\,P_p[k,\ell].$$</p>
 <p><strong>一条关键失效防线</strong>：若只靠 $\hat R=\lambda_R\hat R+(1-\lambda_R)|E|^2$ 估计观测方差，房间里人走动导致真实路径突变时 $|E|^2$ 也会猛涨，容易被误认成双讲而锁死 $K_p$！工业部署须辅以快速阴影滤波器或残余能量突变比监控，一旦确认远端单讲突变即主动抬升过程噪 $Q_p$ 或重置 $P_p$。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig232_pbfdaf_pbfdkf_aec_flow.png"><img alt="图232：PBFDAF 与多块状态空间卡尔曼 PBFDKF 完整数据流对照" src="../figures/fig232_pbfdaf_pbfdkf_aec_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图232把经典 PBFDAF 与多块状态空间 PBFDKF 的逐块闭环上下对照。上路靠 50% 重叠保留与梯度去混叠约束在频域完成长卷积，但双讲仍依赖外挂硬冻结。下路凭先验不确定度与观测误差功率实时计算卡尔曼增益，在双讲突发时自动实现连续软刹车。</p>
 <p>把 IPNLMS、RLS 与卡尔曼放到图33同屏对照，三类状态驱动机制一目了然：图33(a)显示 IPNLMS 按 $\kappa$ 重新切分抽头步长份额；图33(b)展示 RLS 借逆相关阵一步直指椭圆谷底、摆脱 NLMS 锯齿；图33(c)浓缩了卡尔曼最核心的软门控法则——每个频点都挂着两把尺子，<strong>路径不确定度 $P^-$</strong> 与<strong>双讲观测干扰方差 $\Psi$</strong>，增益 $K=P^-/(P^-+\Psi)$ 随二者比值连续自适应：路径突变使 $P^-$ 飙升，增益自动拉高至 $0.800$ 极速追赶；双讲突发使 $\Psi$ 飙升，增益自动缩至 $0.091$ 优雅软刹车！</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig33_aec_four_methods.png"><img alt="图33 IPNLMS、RLS 与 Kalman 三类方法的状态与更新控制" src="../figures/fig33_aec_four_methods.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>看图148把这一机理落到动态时间轴上：第 $4\ \mathrm{s}$ 房间路径突变瞬间，PBFDKF 自动抬升有效步长 $\mu_{\mathrm{eff}}$ 实现毫秒级快重收敛（远甩小步长 NLMS）；到了 $7.5\sim 9.5\ \mathrm{s}$ 双讲窗口，无需脆弱的 0/1 硬开关，PBFDKF 自动将 $\mu_{\mathrm{eff}}$ 压至近零、稳稳锁住 $>20\ \mathrm{dB}$ 收敛度，而大步长 NLMS 则立刻发散崩盘（数值复算见练习 <a href="#e06-31">E06-31</a>）。</p>
@@ -1453,7 +1483,7 @@ e_{\mathrm{a}}[n]&=y[n]-\hat y_{\mathrm{after}}[n]
 <p>图69用 $16\ \mathrm{kHz}$ 双音冻结路径实验（$h[0]=0.7,h[1600]=0.35$，第 $1\ \mathrm{s}$ 翻倍）一图验证两件事：图69(a)–(c)证实 T5 晚参考全程零残差，而后乘支路在 $1.0$～$1.1\ \mathrm{s}$ 整整 $100\ \mathrm{ms}$ 过渡窗内持续漏回声；图69(d)证实第 $2\ \mathrm{s}$ 停播后的 $100\ \mathrm{ms}$ 尾窗内，保留历史缓存的晚参考滤波器依然将纯回声尾声精准归零。</p>
 <h3 id="sec-6-8-2">6.8.2 工业引擎闭环（WebRTC AEC3 / SpeexDSP）</h3>
 <p>把前述模块串成完整产品引擎，最值得精读的两大开源标杆是 <strong>WebRTC AEC3</strong> 与 <strong>SpeexDSP</strong>（逐文件源码走读与底层变体对照见<a href="deep-dives/aec-advanced-filters.html#七七类线性自适应算法总选型与工业引擎对照">《声学回声消除进阶》第七节</a>及<a href="research/02_aec_wpe_separation.html#aec">AEC 源码研究手册</a>）。下面直接拆开两套工业引擎的内部状态机、核心公式与块级伪代码。</p>
-<h5>WebRTC AEC3 全模块工业状态机拆解</h5>
+<h4 id="sec-u-7c186036de">WebRTC AEC3 全模块工业状态机拆解</h4>
 <p>Chromium <code>echo_canceller3</code> 外部以 $10\ \mathrm{ms}$ 帧交互（$16\ \mathrm{kHz}$ 下 $160$ 样本；$32/48\ \mathrm{kHz}$ 先经 QMF 拆分为 2～3 个 $16\ \mathrm{kHz}$ 子带，低带走全套 AEC3、高带做包络延伸），内部经 <code>FrameBlocker / BlockFramer</code> 重组为 <code>kBlockSize = 64</code>（严格 $4\ \mathrm{ms}$）、<code>kFftLength = 128</code>（有效单边 <code>kFftLengthBy2Plus1 = 65</code> 频点），由九大核心模块构成全闭环：</p>
 <pre><code class="language-text">Render  10 ms (160) ──► FrameBlocker (64/4ms) ──► MatchedFilter (4x下采4kHz)
 Capture 10 ms (160) ──► FrameBlocker (64/4ms) ──► + LagAggregator 滞后众数
@@ -1477,6 +1507,8 @@ Capture 10 ms (160) ──► FrameBlocker (64/4ms) ──► + LagAggregator �
 <li><strong>主/阴影双滤波切换</strong>：<code>Subtractor</code> 并行驱动大步长 <code>CoarseFilter</code>（旧称 Shadow）与准卡尔曼变步长 <code>RefinedFilter</code>（旧称 Main，由 <code>RefinedFilterUpdateGain</code> 控步）。<code>SubtractorOutputAnalyzer</code> 对比两路能量：阴影连续明显胜出时拷贝至主滤波加速路径突变重收敛；阴影受双讲干扰劣于主滤波时用主滤波复位阴影；</li>
 <li><strong>线/非线双模残余回声与透明模式</strong>：<code>ErlEstimator</code>、<code>ErleEstimator</code> 与指数衰减晚期混响 <code>ReverbModel</code> 共同喂给 <code>ResidualEchoEstimator</code>；线性可用时按 $|\hat Y|^2/\widehat{\mathrm{ERLE}}+\text{ReverbTail}$ 估残余，一旦检测到功放削顶进入 <code>SaturatedEcho</code> 状态，则切换至基于 ERL 与远端包络的保守非线性饱和模型。<code>AecState</code> 同时维护 <code>TransparentMode</code>（当长期无回声时切入透明模式减轻后滤，防止近端语音抽吸与变闷），末端由 <code>SuppressionGain</code> 结合 <code>DominantNearendDetector</code> 计算时频平滑增益并经 <code>ComfortNoiseGenerator</code> 补齐底噪。</li>
 </ul>
+<p><a class="figure-original" tabindex="0" href="../figures/fig233_webrtc_aec3_state_machine_flow.png"><img alt="图233：WebRTC AEC3 九大核心模块与主阴影双滤波器四态状态机" src="../figures/fig233_webrtc_aec3_state_machine_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图233按源码级三层结构展开 WebRTC AEC3 的九大模块闭环。第一层完成 <code>4 ms</code> 分块、<code>4 kHz</code> 匹配滤波粗延迟锁定与环形渲染对齐，第二与第三层串联双 PBFDAF 切换、<code>AecState</code> 四态机及线/非线双模残余抑制与 CNG 重建。</p>
 <pre><code class="language-python">import numpy as np
 
 def webrtc_aec3_block_step(x_aligned_64, d_64, st):
@@ -1511,7 +1543,7 @@ def webrtc_aec3_block_step(x_aligned_64, d_64, st):
     return np.fft.irfft(S_out, n=128)[:64]
 </code></pre>
 <p>在常规笔记本 $100\ \mathrm{ms}$ 系统延迟与突然挪屏实测中，AEC3 可在 $\lt 0.5\ \mathrm{s}$ 内锁定粗延迟、路径突变后 $\lt 150\ \mathrm{ms}$ 触发阴影拷贝，单核 CPU 占用低于 <code>2%</code>。其边界在于廉价微型扬声器高谐波削顶（$\mathrm{THD}>15\%$）叠加低 SER 双讲时，饱和强压易引起轻微闷糊，此时应切换至 §6.5.2 的混合神经 RES。</p>
-<h5>SpeexDSP Valin 连续最优变步长与线性+残差公式</h5>
+<h4 id="sec-u-152a104964">SpeexDSP Valin 连续最优变步长与线性+残差公式</h4>
 <p><strong>SpeexDSP</strong> 在底层以 §6.2.2 的 <strong>AUMDF</strong> 轮转投影大幅降低 FFT 开销，并用 <strong>Valin（2007）连续最优变步长</strong>彻底替代 0/1 硬双讲开关。设频点 $k$ 误差谱由残余回声 $R[k,\ell]$ 与近端语音加底噪 $V[k,\ell]$ 叠加，即 $\mathbb E[|E|^2]=\mathbb E[|R|^2]+\mathbb E[|V|^2]$；最小化下一块权重失配方差，对步长求导得理论最优逐频学习率：</p>
 <p>$$\mu_{\mathrm{opt}}[k,\ell]=\frac{\mathbb E\!\left[|R[k,\ell]|^2\right]}{\mathbb E\!\left[|E[k,\ell]|^2\right]}\in[0,1].$$</p>
 <p>由于真实残余回声 $|R|^2$ 未知，Valin 假定残余回声功率与已估计回声功率成比例 $|R[k,\ell]|^2\approx\eta\,|\hat Y[k,\ell]|^2$，通过跨频带递归无偏线性回归估出全局<strong>泄漏因子（Leak Estimate）$\hat\eta[\ell]$</strong>，同步驱动自适应步长与后端残余抑制器：</p>
@@ -1550,6 +1582,8 @@ def speex_valin_step_and_res(E_f, Y_f, st, beta_a=0.05, eps=1e-10):
 <p><strong>ITU-T 全双工通信标准与 Microsoft AEC-Challenge / AECMOS 评测体系。</strong> 整机单讲回声衰减由加权终端耦合损耗 <strong>TCLw</strong> 度量（忽略频权时近似 $\mathrm{ERL}+\mathrm{ERLE}_{\mathrm{total}}$）。注意区分标准边界：<strong>G.167</strong>（声学回声控制）已撤销并由 <strong>P.340</strong> 与 <strong>G.161</strong> 承接，<strong>G.168</strong> 仅面向电信网混合电路网络回声消除，车载免提另行执行 <strong>P.1100/P.1110</strong>（2026 标准版次追踪见<a href="ecosystem/frontiers.html#三itu-t-与行业声学评测标准-2026-版次追踪">生态年鉴</a>）。</p>
 <p>而在数据驱动的神经与混合 AEC 时代，<a href="https://github.com/microsoft/AEC-Challenge">Microsoft AEC-Challenge 官方仓库</a> 连续三届把评测推向了真实消费电子大样本盲测：<strong>ICASSP 2021</strong>（Sridhar 等，<a href="https://arxiv.org/abs/2009.04972"><code>arXiv:2009.04972</code></a>，$>2500$ 台真机 $16\ \mathrm{kHz}$）实证单靠 ERLE 与 PESQ 同人类 P.808 听感相关性极低；<strong>ICASSP 2022</strong>（Cutler 等，<a href="https://arxiv.org/abs/2202.13290"><code>arXiv:2202.13290</code></a>，升至 $48\ \mathrm{kHz}$、$>10000$ 台真机）纳入移动端非线性与 <strong>ASR 词准确率（WAcc）</strong>；<strong>ICASSP 2023</strong>（Cutler 等，<a href="https://arxiv.org/abs/2309.12553"><code>arXiv:2309.12553</code></a>）将延迟红线收紧至总计 $\le 20\ \mathrm{ms}$ 并细分通用与个性化 Track 2。</p>
 <p>为实现大规模研发自动打分，<strong>AECMOS（Purin 等，<a href="https://arxiv.org/abs/2110.03010"><code>arXiv:2110.03010</code></a>，ICASSP 2022）</strong>以三路 <code>(lpb, mic, enh)</code> 无参考 Conv+GRU 同步输出 <strong>Echo MOS</strong>（回声压制分）与 <strong>Other/Deg MOS</strong>（近端语音保真分）。工程验收须特别警惕——单用无参考降噪打分器（如 DNSMOS）无法识别清晰漏出的远端回声，必须将 <strong>AECMOS 双分、P.340 收发衰减与下游 ASR WER</strong> 绑定签收。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig300_paper_aec2023_challenge.png"><img alt="图300：ICASSP 2023 AEC 挑战赛官方评测管线、混响分布与 P.808 MOS 统计原图" src="../figures/fig300_paper_aec2023_challenge.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>图300直接援引官方原图（Cutler et al., <code>arXiv:2309.12553</code>, Figs. 1, 2, 5, CC BY 4.0），展示实测盲测集的测试协议与声学分布。图(a)标定 ITU-T P.831 传输延迟与回声路径链路，图(b)与(c)分别给出桌面与移动端实测 $T_{60}$ 分布以及 5000 条近端单讲语段的 P.808 MOS 置信区间。</p>
 <p>下表列出 ITU-T P.340 双讲行为分档——白话理解三指标：发端衰减 $A_{H,S,\mathrm{dt}}$ 越小越不吞字、收端衰减 $A_{H,R,\mathrm{dt}}$ 越小越不发闷、双讲通话者回声响度评定 $\mathrm{TELR}_{\mathrm{dt}}$ 越大远端听自己回声越轻：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（双讲行为档 / 发端衰减 （dB））" aria-description="可横向滚动"><table>
 <thead>
@@ -2242,7 +2276,7 @@ P_5(x)&=\frac{1}{8}(63x^5-70x^3+15x).
 <footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">7 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-0e72648a43">30 秒直觉钩子：为什么不能直接拿麦克风减去播放参考？</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-1">6.1 回声模型与基础自适应滤波</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-1-1">6.1.1 回声从哪来：系统模型与四种场景</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-1-2">6.1.2 线性自适应滤波：NLMS 推导与四步手算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d3b9be5ad7">算例 6-1：两抽头 NLMS 四步收敛口算</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-2">6.2 分区块频域自适应滤波（PBFDAF）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-2-1">6.2.1 重叠保存、“贪吃蛇穿墙”与逐块闭环</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8417855697">算例 6-2：4 点 FFT 重叠保存口算与 10 行微代码</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-2-2">6.2.2 频域多抽头 NLMS：逐频白化与矩阵投影要点</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-3">6.3 非线性回声与扬声器保护</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-4">6.4 延迟对齐、双讲检测与主/阴影双滤波器</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-5cf94f5b4c">双讲一拍踢飞惨案：为什么必须冻结权重？</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d96b09233c">算例 6-3：仅 1 拍把完美权重 $w=0.5$ 踢飞到 $5.5$</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-57cc3b17ac">工业王牌：WebRTC 主/阴影双滤波器（Foreground / Shadow）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-4-1">6.4.1 自动双讲检测的四状态实验与尾声陷阱</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-5">6.5 残余回声抑制（RES/CNG）与学习型混合 AEC</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-5-1">6.5.1 频域残余回声抑制（RES）与舒适噪声（CNG）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-5-2">6.5.2 学习型混合 AEC 与神经卡尔曼</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-5-3">6.5.3 个性化 AEC（pAEC）与合规边界</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-6">6.6 进阶线性自适应滤波全景（六代演进与深度手册导航）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-6-1">6.6.1 子带 AEC（SAF）：跨带混叠与过采样解法</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-6-2">6.6.2 IPNLMS：稀疏路径的比例步长分配</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-6-3">6.6.3 仿射投影（APA）：多拍正交化与噪声放大代价</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-6-4">6.6.4 RLS：全历史白化、QR-RLS 平方根稳定化与四道门槛</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-6-5">6.6.5 频域分块卡尔曼（PBFDKF）：状态空间方程与双不确定度自动软门控</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-7">6.7 阵列、多参考与立体声 AEC</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-7-1">6.7.1 麦克风阵列与 AEC 的三种级联顺序</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-7-2">6.7.2 多参考与立体声 AEC 去相关</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-8">6.8 播放链参考取点与工业引擎闭环（WebRTC AEC3 / SpeexDSP）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-8-1">6.8.1 播放链参考取点（T1～T5）与时变增益顺序</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-8-2">6.8.2 工业引擎闭环（WebRTC AEC3 / SpeexDSP）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-9">6.9 全双工评测标准、验收矩阵与故障诊断</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-9-1">6.9.1 客观指标、ITU-T 全双工标准与双运行探针</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-9-2">6.9.2 测试覆盖与产线回归矩阵</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-9-3">6.9.3 故障诊断与工程排查顺序</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-6-9-4">6.9.4 代码、微玩具与开源实现指引</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-10">6.10 概念自测与精选练习</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-6-11">6.11 延伸阅读</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["e06-01","e06-01"],["e06-02","e06-02"],["e06-03","e06-03"],["e06-04","e06-04"],["e06-05","e06-05"],["e06-06","e06-06"],["e06-07","e06-07"],["e06-08","e06-08"],["e06-09","e06-09"],["e06-10","e06-10"],["e06-11","e06-11"],["e06-12","e06-12"],["e06-13","e06-13"],["e06-14","e06-14"],["e06-15","e06-15"],["e06-16","e06-16"],["e06-17","e06-17"],["e06-18","e06-18"],["e06-19","e06-19"],["e06-20","e06-20"],["e06-21","e06-21"],["e06-22","e06-22"],["e06-23","e06-23"],["e06-24","e06-24"],["e06-25","e06-25"],["e06-26","e06-26"],["e06-27","e06-27"],["e06-28","e06-28"],["e06-29","e06-29"],["e06-30","e06-30"],["e06-31","e06-31"],["e06-32","e06-32"],["eq-6-1","eq-6-1"],["eq-6-10","eq-6-10"],["eq-6-11","eq-6-11"],["eq-6-12","eq-6-12"],["eq-6-13","eq-6-13"],["eq-6-14","eq-6-14"],["eq-6-15","eq-6-15"],["eq-6-16","eq-6-16"],["eq-6-17","eq-6-17"],["eq-6-18","eq-6-18"],["eq-6-19","eq-6-19"],["eq-6-2","eq-6-2"],["eq-6-20","eq-6-20"],["eq-6-21","eq-6-21"],["eq-6-3","eq-6-3"],["eq-6-4","eq-6-4"],["eq-6-5","eq-6-5"],["eq-6-6","eq-6-6"],["eq-6-7","eq-6-7"],["eq-6-8","eq-6-8"],["eq-6-9","eq-6-9"],["sec-6-1","sec-6-1"],["sec-6-1-1","sec-6-1-1"],["sec-6-1-2","sec-6-1-2"],["sec-6-10","sec-6-10"],["sec-6-11","sec-6-11"],["sec-6-2","sec-6-2"],["sec-6-2-1","sec-6-2-1"],["sec-6-2-2","sec-6-2-2"],["sec-6-3","sec-6-3"],["sec-6-4","sec-6-4"],["sec-6-4-1","sec-6-4-1"],["sec-6-5","sec-6-5"],["sec-6-5-1","sec-6-5-1"],["sec-6-5-2","sec-6-5-2"],["sec-6-5-3","sec-6-5-3"],["sec-6-6","sec-6-6"],["sec-6-6-1","sec-6-6-1"],["sec-6-6-2","sec-6-6-2"],["sec-6-6-3","sec-6-6-3"],["sec-6-6-4","sec-6-6-4"],["sec-6-6-5","sec-6-6-5"],["sec-6-7","sec-6-7"],["sec-6-7-1","sec-6-7-1"],["sec-6-7-2","sec-6-7-2"],["sec-6-8","sec-6-8"],["sec-6-8-1","sec-6-8-1"],["sec-6-8-2","sec-6-8-2"],["sec-6-9","sec-6-9"],["sec-6-9-1","sec-6-9-1"],["sec-6-9-2","sec-6-9-2"],["sec-6-9-3","sec-6-9-3"],["sec-6-9-4","sec-6-9-4"],["sec-u-0e72648a43","sec-u-6facace76f"],["sec-u-154beeba17","sec-u-1bfceb701f"],["sec-u-1628d2ae59","sec-u-28b3575391"],["sec-u-172d990ccc","sec-u-823428405a"],["sec-u-18695ba4de","sec-u-76eeec867d"],["sec-u-1964f88839","sec-u-2bd48cb3cd"],["sec-u-2434bb4bfe","sec-u-dbeab2f21f"],["sec-u-2b8e73019b","sec-u-5bc5b8e71e"],["sec-u-306e7b30f5","sec-u-d65ea0cf27"],["sec-u-3755395776","sec-u-cc9a2527aa"],["sec-u-44e7e35bd3","sec-u-f19145a21d"],["sec-u-4512621b1f","sec-u-278f5c1ba2"],["sec-u-49ee8e7b47","sec-u-ae9bab8a63"],["sec-u-4f444b2b4b","sec-u-eeb8d6a490"],["sec-u-57cc3b17ac","sec-u-b479913263"],["sec-u-5cf94f5b4c","sec-u-64ad5c9668"],["sec-u-608f870c2c","sec-u-76719125a2"],["sec-u-6656e613c5","sec-u-fbb2468766"],["sec-u-66d3911b22","sec-u-0c1c51b1b0"],["sec-u-6829f9c3bf","sec-u-7e8c86c429"],["sec-u-691fbc9a46","sec-u-f98dee47ea"],["sec-u-69979bc737","sec-u-25a82e40a1"],["sec-u-6d7defcea5","sec-u-dcfcef48a5"],["sec-u-6e5c50619d","sec-u-3dec948b5e"],["sec-u-703b26f269","sec-u-2c22b94673"],["sec-u-716b51ef19","sec-u-237a0faf15"],["sec-u-73377d094d","sec-u-eec0c1ab04"],["sec-u-7c0ab081a1","sec-u-9b3f85cc1e"],["sec-u-8417855697","sec-u-b75c43975f"],["sec-u-b8137dc3cc","sec-u-b963129216"],["sec-u-c2cdd7d8d4","sec-u-82a855f096"],["sec-u-d2d384f53a","sec-u-834774b47e"],["sec-u-d3b9be5ad7","sec-u-8c98813afa"],["sec-u-d96b09233c","sec-u-50a3b7f192"],["sec-u-ef8eec5d32","sec-u-470d1966af"],["sec-u-f0ea6cbea7","sec-u-f92d037c29"],["sec-u-f398071047","sec-u-4ecb01c7a0"],["sec-u-f54b1871f8","sec-u-012b24eced"],["sec-u-f8e8ed540c","sec-u-1df5dd8eb1"]]);
+  const peerFragments = new Map([["e06-01","e06-01"],["e06-02","e06-02"],["e06-03","e06-03"],["e06-04","e06-04"],["e06-05","e06-05"],["e06-06","e06-06"],["e06-07","e06-07"],["e06-08","e06-08"],["e06-09","e06-09"],["e06-10","e06-10"],["e06-11","e06-11"],["e06-12","e06-12"],["e06-13","e06-13"],["e06-14","e06-14"],["e06-15","e06-15"],["e06-16","e06-16"],["e06-17","e06-17"],["e06-18","e06-18"],["e06-19","e06-19"],["e06-20","e06-20"],["e06-21","e06-21"],["e06-22","e06-22"],["e06-23","e06-23"],["e06-24","e06-24"],["e06-25","e06-25"],["e06-26","e06-26"],["e06-27","e06-27"],["e06-28","e06-28"],["e06-29","e06-29"],["e06-30","e06-30"],["e06-31","e06-31"],["e06-32","e06-32"],["eq-6-1","eq-6-1"],["eq-6-10","eq-6-10"],["eq-6-11","eq-6-11"],["eq-6-12","eq-6-12"],["eq-6-13","eq-6-13"],["eq-6-14","eq-6-14"],["eq-6-15","eq-6-15"],["eq-6-16","eq-6-16"],["eq-6-17","eq-6-17"],["eq-6-18","eq-6-18"],["eq-6-19","eq-6-19"],["eq-6-2","eq-6-2"],["eq-6-20","eq-6-20"],["eq-6-21","eq-6-21"],["eq-6-3","eq-6-3"],["eq-6-4","eq-6-4"],["eq-6-5","eq-6-5"],["eq-6-6","eq-6-6"],["eq-6-7","eq-6-7"],["eq-6-8","eq-6-8"],["eq-6-9","eq-6-9"],["sec-6-1","sec-6-1"],["sec-6-1-1","sec-6-1-1"],["sec-6-1-2","sec-6-1-2"],["sec-6-10","sec-6-10"],["sec-6-11","sec-6-11"],["sec-6-2","sec-6-2"],["sec-6-2-1","sec-6-2-1"],["sec-6-2-2","sec-6-2-2"],["sec-6-3","sec-6-3"],["sec-6-4","sec-6-4"],["sec-6-4-1","sec-6-4-1"],["sec-6-5","sec-6-5"],["sec-6-5-1","sec-6-5-1"],["sec-6-5-2","sec-6-5-2"],["sec-6-5-3","sec-6-5-3"],["sec-6-6","sec-6-6"],["sec-6-6-1","sec-6-6-1"],["sec-6-6-2","sec-6-6-2"],["sec-6-6-3","sec-6-6-3"],["sec-6-6-4","sec-6-6-4"],["sec-6-6-5","sec-6-6-5"],["sec-6-7","sec-6-7"],["sec-6-7-1","sec-6-7-1"],["sec-6-7-2","sec-6-7-2"],["sec-6-8","sec-6-8"],["sec-6-8-1","sec-6-8-1"],["sec-6-8-2","sec-6-8-2"],["sec-6-9","sec-6-9"],["sec-6-9-1","sec-6-9-1"],["sec-6-9-2","sec-6-9-2"],["sec-6-9-3","sec-6-9-3"],["sec-6-9-4","sec-6-9-4"],["sec-u-0e72648a43","sec-u-6facace76f"],["sec-u-152a104964","sec-u-ff8e933682"],["sec-u-154beeba17","sec-u-1bfceb701f"],["sec-u-1628d2ae59","sec-u-28b3575391"],["sec-u-172d990ccc","sec-u-823428405a"],["sec-u-18695ba4de","sec-u-76eeec867d"],["sec-u-1964f88839","sec-u-2bd48cb3cd"],["sec-u-2434bb4bfe","sec-u-dbeab2f21f"],["sec-u-2b8e73019b","sec-u-5bc5b8e71e"],["sec-u-306e7b30f5","sec-u-d65ea0cf27"],["sec-u-363a9e2cbe","sec-u-31e7f3ec00"],["sec-u-3755395776","sec-u-cc9a2527aa"],["sec-u-44e7e35bd3","sec-u-f19145a21d"],["sec-u-4512621b1f","sec-u-278f5c1ba2"],["sec-u-49ee8e7b47","sec-u-ae9bab8a63"],["sec-u-4f444b2b4b","sec-u-eeb8d6a490"],["sec-u-5055e61766","sec-u-f3bf1c2a86"],["sec-u-57cc3b17ac","sec-u-b479913263"],["sec-u-5cf94f5b4c","sec-u-64ad5c9668"],["sec-u-608f870c2c","sec-u-76719125a2"],["sec-u-6656e613c5","sec-u-fbb2468766"],["sec-u-66d3911b22","sec-u-0c1c51b1b0"],["sec-u-6829f9c3bf","sec-u-7e8c86c429"],["sec-u-691fbc9a46","sec-u-f98dee47ea"],["sec-u-69979bc737","sec-u-25a82e40a1"],["sec-u-6d7defcea5","sec-u-dcfcef48a5"],["sec-u-6e5c50619d","sec-u-3dec948b5e"],["sec-u-6fa2014043","sec-u-577994d299"],["sec-u-703b26f269","sec-u-2c22b94673"],["sec-u-716b51ef19","sec-u-237a0faf15"],["sec-u-73377d094d","sec-u-eec0c1ab04"],["sec-u-7920767672","sec-u-2d497013b8"],["sec-u-7c0ab081a1","sec-u-9b3f85cc1e"],["sec-u-7c186036de","sec-u-0096df34e2"],["sec-u-7e8dce6576","sec-u-f78e9939f1"],["sec-u-8417855697","sec-u-b75c43975f"],["sec-u-8db0309452","sec-u-83d923e134"],["sec-u-b8137dc3cc","sec-u-b963129216"],["sec-u-c2cdd7d8d4","sec-u-82a855f096"],["sec-u-d2d384f53a","sec-u-834774b47e"],["sec-u-d3b9be5ad7","sec-u-8c98813afa"],["sec-u-d96b09233c","sec-u-50a3b7f192"],["sec-u-ef8eec5d32","sec-u-470d1966af"],["sec-u-f0262d1563","sec-u-7a380d3b88"],["sec-u-f0ea6cbea7","sec-u-f92d037c29"],["sec-u-f398071047","sec-u-4ecb01c7a0"],["sec-u-f54b1871f8","sec-u-012b24eced"],["sec-u-f8e8ed540c","sec-u-1df5dd8eb1"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

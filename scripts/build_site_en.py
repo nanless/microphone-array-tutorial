@@ -433,7 +433,7 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
                 alias_spans.append(f'<span id="{escape(aid, quote=True)}" class="anchor-alias" aria-hidden="true"></span>')
         return f'{"".join(alias_spans)}<{tag} id="{primary}">{inner}</{tag}>'
 
-    html = re.sub(r"<(h[1-4])>(.*?)</\1>", repl, html, flags=re.S)
+    html = re.sub(r"<(h[1-5])>(.*?)</\1>", repl, html, flags=re.S)
     if is_companion:
         html = build_site.promote_named_anchors(html, used_ids)
     if not is_companion:

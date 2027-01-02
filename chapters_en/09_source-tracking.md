@@ -407,7 +407,7 @@ Because speed decays naturally to zero when silence exceeds $1/\beta$, Langevin 
 
 - **Singer Correlated Maneuvering Acceleration** ([Singer, 1970](https://doi.org/10.1109/TAES.1970.310128)): To track abrupt turns or robot pivots, Singer models acceleration as a first-order exponentially correlated Gauss–Markov process $\dot a(t)=-\alpha a(t)+w(t)$ with decay rate $\alpha=1/\tau_m$, steady variance $\sigma_m^2$, and white-noise PSD $2\alpha\sigma_m^2$. For $[\theta,\dot\theta,a]^\top$ with dimensionless step $u=\alpha T$ and $e_1=e^{-u}$, exact discretization gives (full Itô derivation and parameter table in [Advanced Deep Dive §3.4](../deep-dives_en/separation-tracking-advanced.md#34-singer-maneuvering-acceleration-model-and-small-step-cancellation-safe-discretization)):
 
-$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\[4pt]0&1&\dfrac{1-e_1}{\alpha}\\[4pt]0&0&e_1\end{bmatrix},\qquad
+$$\mathbf F_{\mathrm{Singer}}=\begin{bmatrix}1&T&\dfrac{u-1+e_1}{\alpha^2}\\0&1&\dfrac{1-e_1}{\alpha}\\0&0&e_1\end{bmatrix},\qquad
 \mathbf Q_{\mathrm{Singer}}=\begin{bmatrix}q_{11}&q_{12}&q_{13}\\q_{12}&q_{22}&q_{23}\\q_{13}&q_{23}&q_{33}\end{bmatrix},$$
 
 where $q_{11}=\frac{\sigma_m^2}{\alpha^4}(1-e^{-2u}+2u+\frac{2}{3}u^3-2u^2-4ue_1)$, $q_{12}=\frac{\sigma_m^2}{\alpha^3}(e^{-2u}+1-2e_1+2ue_1-2u+u^2)$, $q_{13}=\frac{\sigma_m^2}{\alpha^2}(1-e^{-2u}-2ue_1)$, $q_{22}=\frac{\sigma_m^2}{\alpha^2}(4e_1-3-e^{-2u}+2u)$, $q_{23}=\frac{\sigma_m^2}{\alpha}(1-e_1)^2$, and $q_{33}=\sigma_m^2(1-e^{-2u})$.
@@ -666,6 +666,10 @@ def jpda_cluster_update(tracks, z_list, H, R, P_D=0.85, P_G=0.99, lam_c=0.05, ga
 
 **2. Multiple Hypothesis Tracking (MHT) and $N$-Scan Pruning** ([Reid, 1979](https://doi.org/10.1109/TAC.1979.1102177)): Because JPDA collapses competing hypotheses back into one Gaussian every frame, closely spaced speakers can coalesce into one merged track. **Track-Oriented MHT (TOMHT)** maintains a branching hypothesis tree per track, accumulating log-likelihood ratio increments $\Delta L=\ln\frac{P_D\,\mathcal N(\vec\nu;\vec 0,\mathbf S)}{\lambda_{\mathrm c}}$ (or $\ln(1-P_D)$ on misses). Solving a maximum-weight independent set selects the best conflict-free global hypothesis, and **$N$-scan pruning** steps $N$ frames back (typically $N=3\text{--}5$), commits the winning root branch, and discards rival subtrees—trading $N$ frames of lag for low crossing swap rates. Failure boundary: Once dense clutter creates clusters above $6\text{--}8$ overlapping targets, exact enumeration in both JPDA and MHT blows up combinatorially, calling for Murty Top-$K$ truncation or Random Finite Set (RFS) filters.
 
+![Figure 240: Circular UKF, log-domain particle filtering, and GNN, JPDA, and MHT multi-target association workflows](../figures_en/fig240_ukf_pf_jpda_mht_tracking_flow.png)
+
+Figure 240 links single-target circular filtering with the three classical multi-target association loops. The top row contrasts wrap-safe circular UKF against multimodal log-domain SIR particle filtering, while the bottom row compares Hungarian GNN, soft JPDA validation matrices, and MHT $N$-scan pruning.
+
 #### Escaping $N!$ Association Explosion: PHD "Area Counting + Observation Cake Slicing"
 
 With four or five people talking, enumerating all valid 1-to-1 matchings quickly hits an $N!$ combinatorial wall. The **Probability Hypothesis Density (PHD) filter** takes a clever shortcut: instead of numbering individuals, maintain one continuous "speaker density curve" across azimuth—the intensity function $D_t(\theta)$. Figure 214 captures both core visuals:
@@ -857,6 +861,10 @@ Updating $\hat{\vec s}_{k|k}^{\mathrm{new}}=\hat{\vec s}_{k|k}+\mathbf W_{\mathr
 - **Three-State Lifecycle Machine**: Streaming trackers cycle tracks across `Tentative`, `Confirmed`, and `Coasting` states before deletion (Fig. 157), filtering out single-frame claps, feeding smooth bearings to the beamformer, and preserving IDs across $0.2\text{--}2.0\ \mathrm s$ speech pauses.
 - **Downstream Ch. 15 Target-Extraction & Re-ID Contract**: The tracker emits `(track_id, t_state, θ̂, P_θ, state_flag)` to [Chapter 15](15_target-extraction-diarization.md). After a silent gap exceeds the coasting timeout, a bearings-only tracker issues a fresh local `track_id`, relying on downstream speaker-embedding Re-ID to restore permanent identity.
 
+![Figure 241: GM-PHD and LMB random finite set tracking, Bar-Shalom one-step OOSM retrodiction, and three-state lifecycle management](../figures_en/fig241_gmphd_lmb_oosm_lifecycle_flow.png)
+
+Figure 241 brings together random finite set multi-target filtering and asynchronous system interfaces. The top band links four-step GM-PHD recursion to birth-labeled LMB updates, while the bottom panels detail Bar-Shalom process-noise-aware one-step OOSM fusion and the three-state track lifecycle machine.
+
 #### State Epoch, Measurement Age, and the Dual-Clock Loop
 
 A common threading bug confuses message publish time $t_{\mathrm{pub}}$ with state epoch $t_{\mathrm{state}}$, or confuses remaining extrapolation step with true measurement age. The table below separates all five clocks for a $16\ \mathrm{kHz}$, $512$-sample window (half-window $16\ \mathrm{ms}$) whose last accepted reading occurred at $1.000\ \mathrm s$:
@@ -1026,6 +1034,10 @@ def odas_3state_track_step(tracks, pots, dt=0.008, N_prob=5,
 | **ODAS** | End-to-end C real-time engine (MIT) | `mod_ssl` icosahedral SRP → `mod_sst` 6-D KF/PF → `mod_sss` DGSS | `Probation / Active / Inactive` dual pools, default 4 sources | Raspberry Pi / embedded ARM ($<25\%$ single core, few MiB RAM) |
 | **SAF (`saf_tracker`)** | Modular spatial audio C library (ISC) | RBMCDA association-tree particles + analytic KF + Gamma death | Dynamic variable count; strong crossing ID stability | Desktop / spatial audio plugins / Ambisonics workstations |
 
+![Figure 242: ODAS embedded real-time 3-D tracking pipeline and mobile robot IMU ego-rotation feedforward loop](../figures_en/fig242_odas_pipeline_and_imu_tracking_flow.png)
+
+Figure 242 pairs ODAS's pure-C real-time pipeline—icosahedral `mod_ssl`, dual-pool `mod_sst`, and geometric `mod_sss`—in the upper lane with mobile-robot IMU yaw-rate feedforward and world-frame 3-D fusion below to cancel apparent self-rotation drift.
+
 ##### Modern Neural Temporal Tracking: Track-Wise SELD, IPDnet / IPDnet2, and Attn-DPF (2020–2026)
 
 Since 2020, neural trackers have moved beyond brittle "peak picking plus hand-tuned Kalman filter" cascades along four complementary lines:
@@ -1054,6 +1066,10 @@ This eliminates polar distortion and $\pm 180^\circ$ wrap jumps, holding RMSE be
 $$q_{\mathrm{soft}}^{(i)}=\alpha\,w_t^{(i)}+\frac{1-\alpha}{N_p},\qquad \tilde w_t^{(i)}\propto \frac{w_t^{(i)}}{q_{\mathrm{soft}}^{(i)}},\qquad \alpha\in(0,1].\tag{9-31}$$
 
 On real AV16.3 recordings, Attn-DPF significantly reduces MAE over hand-tuned Langevin particle filters, though prolonged silence in audio-only mode still calls for visual or voiceprint anchors.
+
+![Figure 281: Equivariant spherical icoDOA and Attention-based Differentiable Particle Filter (Attn-DPF) architectures](../figures_en/fig281_icodoa_and_attndpf_arch.png)
+
+Figure 281 contrasts spherical equivariant icoDOA—unfolding the icosahedron into five 2-D charts with `soft-argmax` regression—against Attn-DPF, which makes particle propagation, observation likelihoods, and soft resampling differentiable via attention. Independently redrawn after Díaz-Guerra et al. 2023/2024 `arXiv:2203.16940` and Zhao et al. *IEEE OJSP* 2024.
 
 | Neural Tracker | Year | Tracking & Identity Mechanism | Streaming Causality | Geometry Generalization & Limits |
 |---|---|---|---|---|
@@ -1085,6 +1101,10 @@ $$\theta_{k|k-1}=\operatorname{wrap}_{180}\!\bigl(\theta_{k-1}+\dot\theta_{k-1}\
 \vec u_{\mathrm W,k}=\mathbf R_{\mathrm{WA}}(t_k)\,\vec u_{\mathrm A,k}.\tag{9-32}$$
 
 Subtracting platform rotation inside prediction lets the Kalman filter track true target motion without false drift or gate rejections. Through late 2026, embodied audition advances along both real benchmarks and active sensing: [RoboHEARD (Dec 2026, preprint)](https://arxiv.org/abs/2612.40614) establishes a real mobile service-robot multi-speaker AV tracking and ASR benchmark under motor/fan ego-noise and 6-DoF motion; [Lend me an Ear (Feb 2026, preprint)](https://arxiv.org/abs/2602.17818) mounts a 16-mic array on a 7-DOF robotic arm to move physically closer to the talker; and [RecurGraph + Transfer-DiT (Sept 2026, preprint)](https://arxiv.org/abs/2609.07440) exploits legged-robot gait periodicity for annotation-free open-set ego-noise separation.
+
+![Figure 282: Open-world ROAM-ASD voiceprint-memory tracking and RoboHEARD embodied robot audition architectures](../figures_en/fig282_roamasd_and_roboheard_arch.png)
+
+Figure 282 pairs ROAM-ASD—fusing video, spatial acoustics, and an online speaker memory bank across occlusions—with RoboHEARD's ego-state and head-array architecture for noise-robust embodied tracking. Independently redrawn after Wang et al. 2026 `arXiv:2609.26648`/`2610.33127` and RoboHEARD 2026 `arXiv:2612.40614`.
 
 ##### International Tracking Benchmarks, LOCATA Tasks 3–6, and Multi-Target Metrics
 
